@@ -55,35 +55,51 @@ export function PagamentoConfig() {
     }
   }
 
+  const propria = pixModo === 'chave_propria'
+
   return (
     <div className="grid items-start gap-4 lg:grid-cols-2">
-      <Card className="flex flex-col gap-3">
-        <h2 className="flex items-center gap-2 text-lg text-salvia">
-          <Landmark strokeWidth={1.75} className="size-5" aria-hidden />
-          Pix dos pedidos
-        </h2>
-        <p className="text-sm text-tinta-2">Como você recebe o Pix dos pedidos.</p>
-        <SegmentedControl ariaLabel="Modo de recebimento do Pix" value={pixModo} onChange={setPixModo} options={PIX_MODO} />
-        <p className="text-xs text-tinta-2">
-          {pixModo === 'chave_propria'
-            ? 'O dinheiro cai direto na sua chave Pix. Sem taxa de intermediação, mas você confirma o pagamento à mão.'
-            : 'O Whaviso gera a cobrança e confirma o pagamento sozinho. Cobra uma pequena taxa por transação.'}
-        </p>
-      </Card>
+      <div className="lg:col-span-2">
+        <Banner tom={propria ? 'sucesso' : 'info'}>
+          {propria
+            ? 'Hoje o Pix cai direto na sua chave. Você não paga nenhuma taxa ao Whaviso por ele.'
+            : 'Hoje o Whaviso gera o Pix e confirma o pagamento sozinho. Por isso cobra uma taxa em cada pagamento confirmado.'}
+        </Banner>
+      </div>
 
       <Card className="flex flex-col gap-3">
         <h2 className="flex items-center gap-2 text-lg text-salvia">
-          <Receipt strokeWidth={1.75} className="size-5" aria-hidden />
-          Taxa de intermediação
+          <Landmark strokeWidth={1.75} className="size-5" aria-hidden />
+          Como você recebe o Pix
         </h2>
-        <p className="text-sm text-tinta-2">Quando a cobrança passa pelo Whaviso, quem paga a taxa.</p>
-        <SegmentedControl ariaLabel="Quem paga a taxa" value={encargo} onChange={setEncargo} options={ENCARGO} />
-        <p className="text-xs text-tinta-2">
-          {encargo === 'absorve'
-            ? 'A taxa sai do seu repasse. O cliente paga só o valor do pedido.'
-            : 'A taxa é somada ao valor que o cliente paga. Você recebe o pedido cheio.'}
+        <SegmentedControl ariaLabel="Modo de recebimento do Pix" value={pixModo} onChange={setPixModo} options={PIX_MODO} />
+        <p className="text-sm text-tinta-2">
+          {propria
+            ? 'O cliente paga na sua chave Pix e o dinheiro cai na sua conta. Você não paga taxa ao Whaviso. Você confere o pagamento e marca o pedido como pago.'
+            : 'O Whaviso cria a cobrança e confirma o pagamento sozinho, sem você conferir. Em troca, cobra uma taxa em cada pagamento confirmado.'}
         </p>
       </Card>
+
+      {!propria && (
+        <Card className="flex flex-col gap-3">
+          <h2 className="flex items-center gap-2 text-lg text-salvia">
+            <Receipt strokeWidth={1.75} className="size-5" aria-hidden />
+            Taxa do Whaviso
+          </h2>
+          <ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-tinta-2">
+            <li>Quanto: um valor fixo em reais por pagamento. O valor depende do seu plano.</li>
+            <li>Quem cobra: o Whaviso, só nos pagamentos que passam por ele.</li>
+            <li>Quando: no momento em que o pagamento é confirmado. Sem pagamento, sem taxa.</li>
+          </ul>
+          <p className="text-sm text-tinta-2">Quem paga essa taxa?</p>
+          <SegmentedControl ariaLabel="Quem paga a taxa" value={encargo} onChange={setEncargo} options={ENCARGO} />
+          <p className="text-xs text-tinta-2">
+            {encargo === 'absorve'
+              ? 'Eu pago: a taxa é descontada do que você recebe. O cliente paga só o valor do pedido.'
+              : 'O cliente paga: a taxa é somada ao valor do pedido. Você recebe o valor cheio do pedido.'}
+          </p>
+        </Card>
+      )}
 
       <Card className="flex flex-col gap-3 lg:col-span-2">
         <div className="flex items-start justify-between gap-4">
@@ -93,7 +109,9 @@ export function PagamentoConfig() {
               Cartão
             </h2>
             <p className="text-sm text-tinta-2">
-              Aceitar cartão nos pedidos. O cartão é sempre processado pelo Whaviso (com a taxa de intermediação).
+              {cartao
+                ? 'Ligado: o cliente pode pagar no cartão. O Whaviso processa o pagamento e cobra a taxa dele em cada venda. A operadora do cartão também cobra a taxa dela, paga por você.'
+                : 'Desligado: o cliente não paga no cartão pelo Whaviso e você não paga nenhuma taxa de cartão. Ligue para aceitar cartão. Aí o Whaviso cobra a taxa dele em cada venda no cartão.'}
             </p>
           </div>
           <Switch ligado={cartao} onMudar={setCartao} rotulo="Aceitar cartão" />

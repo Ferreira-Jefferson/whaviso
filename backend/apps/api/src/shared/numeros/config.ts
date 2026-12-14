@@ -15,6 +15,7 @@
 // quebra por falta dessas vars; quem nao as configurou so falha ao chamar a rota.
 import { z } from 'zod'
 import type { EnvApiTipado as EnvApi } from '@whaviso/shared/config'
+import { ConfiguracaoAusente } from '../http_errors'
 import { criarCripto } from './cripto'
 import { criarMetaOnboardingHttp } from './meta_onboarding'
 import type { DepsNumeros } from './service'
@@ -29,11 +30,11 @@ const FORMATO_PIN = /^\d{6}$/
 /** Monta as deps de producao a partir da env da api (lanca se faltar config). */
 export function depsDeProducao(env: EnvApi): DepsNumeros {
   if (!env.MASTER_KEY) {
-    throw new Error('MASTER_KEY ausente: cifra do token indisponivel')
+    throw new ConfiguracaoAusente('MASTER_KEY ausente: cifra do token indisponivel')
   }
   const meta = metaSchema.safeParse(process.env)
   if (!meta.success) {
-    throw new Error('credenciais do app Meta ausentes (META_APP_ID/META_APP_SECRET)')
+    throw new ConfiguracaoAusente('credenciais do app Meta ausentes (META_APP_ID/META_APP_SECRET)')
   }
   // PIN opcional e best-effort: so e injetado quando valido (6 digitos); invalido => passo pulado.
   const pinBruto = process.env.META_REGISTER_PIN

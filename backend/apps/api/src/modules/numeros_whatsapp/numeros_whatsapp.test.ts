@@ -6,7 +6,7 @@ import { construirApp } from '../../app'
 import { envSchema } from '../../env'
 import { verificadorFake } from '../../../test/app'
 import { criarCripto, ErroMeta, type MetaOnboarding } from '../../shared/numeros'
-import { criarRotasNumeros } from './routes'
+import { criarRotasNumeros, numerosRoutes } from './routes'
 import { criarPool, criarPoolSuper, bancoDoWorker, HOST } from '../../../../../test-support/banco'
 
 const poolApi = criarPool('whaviso_api', 'whaviso_api_dev', 3)
@@ -175,6 +175,47 @@ function registrar(f: Fixtura): Fixtura {
   cenarios.push(f.cenario)
   return f
 }
+
+describe('POST /numeros sem configuracao no servidor', () => {
+  it('sem MASTER_KEY: 503 configuracao_ausente com mensagem clara, nunca 500', async () => {
+    if (!disponivel) return
+    const f = registrar(await seedLojaComMembro('dono'))
+    const app = await construirApp({
+      env: { ...env, MASTER_KEY: undefined },
+      pool: poolApi,
+      logger: false,
+      verificador: verificadorFake,
+      modulos: [{ prefixo: 'numeros', plugin: numerosRoutes }],
+    })
+    const res = await app.inject({
+      method: 'POST',
+      url: '/v1/numeros',
+      headers: auth(f.userId, f.lojaId),
+      payload: { codigo: 'code-es-123', waba_id: 'WABA1', phone_number_id: 'PN1' },
+    })
+    await app.close()
+    expect(res.statusCode).toBe(503)
+    expect(res.json().error.code).toBe('configuracao_ausente')
+    expect(res.json().error.message).toContain('suporte')
+    expect(res.body).not.toContain('MASTER_KEY')
+  })
+
+  it('falha da Meta vira 502 meta_indisponivel com orientação em português', async () => {
+    if (!disponivel) return
+    const f = registrar(await seedLojaComMembro('dono'))
+    const app = await montarApp(stubFalha)
+    const res = await app.inject({
+      method: 'POST',
+      url: '/v1/numeros',
+      headers: auth(f.userId, f.lojaId),
+      payload: { codigo: 'invalido', waba_id: 'W', phone_number_id: 'P' },
+    })
+    await app.close()
+    expect(res.statusCode).toBe(502)
+    expect(res.json().error.code).toBe('meta_indisponivel')
+    expect(res.json().error.message).toContain('tente de novo')
+  })
+})
 
 describe('POST /numeros (conectar via Embedded Signup)', () => {
   it('conecta, grava hash+cifra e responde SEM token nem numero (SEC-020)', async () => {
