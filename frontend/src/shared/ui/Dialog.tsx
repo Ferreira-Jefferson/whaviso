@@ -1,7 +1,7 @@
 // Dialog / ConfirmDialog: modal acessível via <dialog> nativo.
 // Sombra única e difusa (design system seção 1); fecha em Esc/backdrop.
 // ConfirmDialog: confirmação pessimista (ex.: encerrar lembretes, risco nº 3).
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { Button } from './Button'
 import { cn } from './cn'
 
@@ -17,6 +17,7 @@ interface DialogProps {
 
 export function Dialog({ aberto, onFechar, titulo, children, acoes, className }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
+  const idTitulo = useId()
 
   useEffect(() => {
     const el = ref.current
@@ -35,9 +36,15 @@ export function Dialog({ aberto, onFechar, titulo, children, acoes, className }:
   return (
     <dialog
       ref={ref}
-      aria-labelledby="dialog-titulo"
-      onClose={onFechar}
-      onCancel={onFechar}
+      aria-labelledby={idTitulo}
+      // close/cancel sobem pela arvore do React: o <dialog> de uma zona dentro do da loja fechava
+      // a loja junto. So reage ao evento do proprio <dialog>.
+      onClose={(e) => {
+        if (e.target === e.currentTarget) onFechar()
+      }}
+      onCancel={(e) => {
+        if (e.target === e.currentTarget) onFechar()
+      }}
       onClick={(e) => {
         // Clique no backdrop (fora do conteúdo) fecha.
         if (e.target === ref.current) onFechar()
@@ -48,7 +55,7 @@ export function Dialog({ aberto, onFechar, titulo, children, acoes, className }:
         className,
       )}
     >
-      <h2 id="dialog-titulo" className="font-display text-xl font-semibold text-salvia">
+      <h2 id={idTitulo} className="font-display text-xl font-semibold text-salvia">
         {titulo}
       </h2>
       {children && <div className="mt-3 text-sm text-tinta-2">{children}</div>}
