@@ -29,6 +29,8 @@ export interface ItemRow {
   preco_centavos: number
   ativo: boolean
   esgotado_ate: Date | null
+  /** Dias/horários do item (null/ausente = sempre). */
+  programacao?: CategoriaRow['programacao']
   // Contador de estoque do item (historia 03): saldo zerado tira o item da oferta. Opcionais
   // porque opcoes reusam `estaDisponivel` e nao tem contador.
   controla_estoque?: boolean

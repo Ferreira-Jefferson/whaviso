@@ -216,6 +216,8 @@ export interface RawItem {
   preco_centavos: number
   ativo: boolean
   esgotado_ate: Date | null
+  /** Dias/horários do item (null = sempre). */
+  programacao?: unknown
   ordem: number
   // Contador de estoque do item (historia 03): saldo zerado tira o item da oferta.
   controla_estoque: boolean
@@ -268,7 +270,7 @@ export async function lerCardapioRaw(tx: Executor, lojaId: string): Promise<Card
   )
   const itens = await consultar<RawItem>(
     tx,
-    sql`select id, categoria_id, nome, preco_centavos, ativo, esgotado_ate, ordem,
+    sql`select id, categoria_id, nome, preco_centavos, ativo, esgotado_ate, programacao, ordem,
                controla_estoque, quantidade_disponivel
           from public.itens where loja_id = ${lojaId} order by ordem`,
   )

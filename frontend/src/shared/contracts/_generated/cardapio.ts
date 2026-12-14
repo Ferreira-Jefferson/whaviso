@@ -20,11 +20,13 @@ const ordemInt = z.number().int().min(0).max(1_000_000)
 // Janelas semanais em America/Sao_Paulo. dias: 0=domingo..6=sabado. fim e exclusivo; fim < inicio
 // cruza a meia-noite (a janela pertence ao dia de inicio e continua ate o fim no dia seguinte).
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'use HH:MM')
+// `fim` aceita 24:00 (fim do dia): é como se marca o dia inteiro, de 00:00 a 24:00.
+const hhmmFim = z.union([hhmm, z.literal('24:00')])
 export const Janela = z
   .strictObject({
     dias: z.array(z.number().int().min(0).max(6)).min(1).max(7),
     inicio: hhmm,
-    fim: hhmm,
+    fim: hhmmFim,
   })
   .refine((j) => j.inicio !== j.fim, { message: 'inicio e fim nao podem ser iguais', path: ['fim'] })
   .refine((j) => new Set(j.dias).size === j.dias.length, { message: 'dias repetidos', path: ['dias'] })
@@ -156,6 +158,8 @@ export const ItemCriar = z.strictObject({
   preco_centavos: Centavos.default(0),
   imagem_url: ImagemUrl.nullable().default(null),
   sugerivel: z.boolean().default(false),
+  /** Dias/horários em que o item aparece (America/Sao_Paulo). null = sempre. */
+  programacao: Programacao.nullable().default(null),
   ordem: ordemInt.optional(),
 })
 export const ItemAtualizar = z
@@ -166,6 +170,7 @@ export const ItemAtualizar = z
     preco_centavos: Centavos.optional(),
     imagem_url: ImagemUrl.nullable().optional(),
     sugerivel: z.boolean().optional(),
+    programacao: Programacao.nullable().optional(),
     ativo: z.boolean().optional(),
     ordem: ordemInt.optional(),
   })
@@ -188,6 +193,7 @@ export const ItemSaida = z.strictObject({
   preco_centavos: Centavos,
   imagem_url: z.string().nullable(),
   sugerivel: z.boolean(),
+  programacao: Programacao.nullable(),
   ativo: z.boolean(),
   esgotado_ate: DataHoraIso.nullable(),
   ordem: z.number().int(),
@@ -196,6 +202,18 @@ export const ItemSaida = z.strictObject({
 })
 export type ItemSaida = z.infer<typeof ItemSaida>
 export const ItemMutacaoSaida = ItemSaida.extend({ excecoes_resetadas: z.boolean() })
+
+// Copiar itens (com as escolhas do cliente) para outra loja da mesma conta.
+export const CopiarItensEntrada = z.strictObject({
+  loja_destino_id: UuidSchema,
+  item_ids: z.array(UuidSchema).min(1).max(200),
+})
+export const CopiarItensSaida = z.strictObject({
+  copiados: z.number().int(),
+  ignorados: z.number().int(),
+  itens: z.array(z.strictObject({ origem_id: UuidSchema, id: UuidSchema })),
+})
+export type CopiarItensSaida = z.infer<typeof CopiarItensSaida>
 
 // ---------------------------------------------------------------- disponibilidade
 export const DisponibilidadeEntrada = z

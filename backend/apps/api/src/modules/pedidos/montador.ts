@@ -47,6 +47,9 @@ export function montarLinha(c: CardapioLido, entrada: LinhaEntrada, agora: Date)
   if (!cat?.ativo || !dentroDaProgramacao(cat.programacao, agora)) {
     throw invalida('item_indisponivel', 'Item fora da programacao')
   }
+  if (!dentroDaProgramacao(item.programacao ?? null, agora)) {
+    throw invalida('item_indisponivel', 'Item fora do dia ou horário de venda')
+  }
   if (!estaDisponivel(item, agora)) throw invalida('item_indisponivel', 'Item indisponivel')
 
   const unicas = new Set(entrada.opcoes_ids)

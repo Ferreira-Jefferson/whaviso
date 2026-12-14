@@ -84,6 +84,8 @@ export function montarCardapio(raw: CardapioRaw, agora: Date): CardapioCtx {
 
   for (const it of raw.itens) {
     if (!categoriasAtivasIds.has(it.categoria_id) || !disponivel(it, agora)) continue
+    // Item por dia da semana (ex.: feijoada só no sábado): fora da janela, não é oferecido.
+    if (!lojaAberta(it.programacao, agora)) continue
     const item: ItemCtx = { id: it.id, categoria_id: it.categoria_id, nome: it.nome, preco_centavos: it.preco_centavos }
     const lista = itensPorCategoria.get(it.categoria_id) ?? []
     lista.push(item)

@@ -12,6 +12,7 @@ interface Variacao {
   itemEsgotado?: Date | null
   catProg?: { janelas: { dias: number[]; inicio: string; fim: string }[] } | null
   opEsgotada?: Date | null
+  itemProg?: { janelas: { dias: number[]; inicio: string; fim: string }[] } | null
 }
 
 function cardapio(v: Variacao = {}): CardapioLido {
@@ -25,7 +26,7 @@ function cardapio(v: Variacao = {}): CardapioLido {
   ]
   return {
     itens: new Map([
-      [id(1), { id: id(1), categoria_id: id(2), nome: 'Burger', preco_centavos: 2000, ativo: v.itemAtivo ?? true, esgotado_ate: v.itemEsgotado ?? null }],
+      [id(1), { id: id(1), categoria_id: id(2), nome: 'Burger', preco_centavos: 2000, ativo: v.itemAtivo ?? true, esgotado_ate: v.itemEsgotado ?? null, programacao: v.itemProg ?? null }],
       [id(5), { id: id(5), categoria_id: id(2), nome: 'Suco', preco_centavos: 800, ativo: true, esgotado_ate: null }],
     ]),
     categorias: new Map([[id(2), { id: id(2), ativo: true, programacao: v.catProg ?? null }]]),
@@ -88,5 +89,12 @@ describe('montador de pedido', () => {
     expect(codigo(linha(cardapio({ catProg: domingo }), 1, [20]))).toBe('item_indisponivel')
     const terca = { janelas: [{ dias: [2], inicio: '00:00', fim: '23:59' }] }
     expect(codigo(linha(cardapio({ catProg: terca }), 1, [20]))).toBe('ok')
+  })
+
+  it('item por dia da semana: AGORA e terca em Sao Paulo, entao o item de sabado e recusado', () => {
+    const sabado = { janelas: [{ dias: [6], inicio: '00:00', fim: '24:00' }] }
+    const terca = { janelas: [{ dias: [2], inicio: '00:00', fim: '24:00' }] }
+    expect(codigo(linha(cardapio({ itemProg: sabado }), 1, [20]))).toBe('item_indisponivel')
+    expect(codigo(linha(cardapio({ itemProg: terca }), 1, [20]))).toBe('ok')
   })
 })
