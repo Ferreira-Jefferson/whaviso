@@ -4,7 +4,9 @@ import { Banknote, CreditCard, Clock, Receipt, TrendingDown, TrendingUp, Wallet 
 import { Badge, Card, MoneyText, StatCard, cn } from '@/shared/ui'
 import { dataHoraPtBR, formatarCentavos } from '@/shared/format'
 import type { CaixaRelatorioSaida, MovimentoSaida } from '@/shared/contracts/_generated/caixa'
-import { DIRECAO_MOVIMENTO, FORMAS_PAGAMENTO, ROTULO_FORMA, ROTULO_TIPO_MOVIMENTO } from '../estados'
+import {
+  DIRECAO_MOVIMENTO, FORMAS_PAGAMENTO, ROTULO_DIFERENCA, ROTULO_FORMA, ROTULO_TIPO_MOVIMENTO, tomDaDiferenca,
+} from '../estados'
 import type { TipoMovimentoCaixa } from '@/shared/contracts/_generated/caixa'
 
 interface ResumoSessaoProps {
@@ -33,7 +35,8 @@ function valorAssinado(m: MovimentoSaida): { texto: string; classe: string } {
 }
 
 export function ResumoSessao({ relatorio }: ResumoSessaoProps) {
-  const { caixa, totais_por_forma } = relatorio
+  const { caixa, total_por_forma } = relatorio
+  const fechado = caixa.status === 'fechado'
   // Movimentos mais recentes primeiro (apresentacao).
   const movimentos = [...relatorio.movimentos].sort(
     (a, b) => new Date(b.criado_em).getTime() - new Date(a.criado_em).getTime(),
@@ -42,10 +45,12 @@ export function ResumoSessao({ relatorio }: ResumoSessaoProps) {
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <Badge tom="sucesso">Caixa aberto</Badge>
+        <Badge tom={fechado ? 'neutro' : 'sucesso'}>{fechado ? 'Caixa fechado' : 'Caixa aberto'}</Badge>
         <span className="inline-flex items-center gap-1.5 text-sm text-tinta-2">
           <Clock className="size-3.5" strokeWidth={1.75} aria-hidden />
-          Desde {dataHoraPtBR(caixa.aberto_em)}
+          {fechado && caixa.fechado_em
+            ? `De ${dataHoraPtBR(caixa.aberto_em)} até ${dataHoraPtBR(caixa.fechado_em)}`
+            : `Desde ${dataHoraPtBR(caixa.aberto_em)}`}
         </span>
       </div>
 
@@ -53,15 +58,15 @@ export function ResumoSessao({ relatorio }: ResumoSessaoProps) {
         <StatCard
           rotulo="Esperado em dinheiro"
           centavos={relatorio.saldo_esperado_dinheiro_centavos}
-          detalhe="Saldo inicial + suprimentos + vendas em dinheiro - sangrias"
+          detalhe="Saldo inicial + suprimentos + dinheiro de vendas, pedidos e fiado - sangrias"
           icone={<Wallet className="size-4" strokeWidth={1.75} aria-hidden />}
           tom="salvia"
           className="border-salvia/30 bg-salvia-claro/40 ring-1 ring-salvia/10"
         />
         <StatCard
-          rotulo="Total de vendas"
-          centavos={relatorio.total_vendas_centavos}
-          detalhe={`${relatorio.qtd_movimentos} movimento${relatorio.qtd_movimentos === 1 ? '' : 's'}`}
+          rotulo="Total recebido"
+          centavos={relatorio.total_recebido_centavos}
+          detalhe="Caixa, pedidos e fiado recebido"
           icone={<Receipt className="size-4" strokeWidth={1.75} aria-hidden />}
           tom="folha"
         />
@@ -79,14 +84,41 @@ export function ResumoSessao({ relatorio }: ResumoSessaoProps) {
         />
       </div>
 
+      {fechado && caixa.saldo_calculado_centavos != null && caixa.saldo_informado_centavos != null && (
+        <ConferenciaFechamento
+          esperado={caixa.saldo_calculado_centavos}
+          contado={caixa.saldo_informado_centavos}
+          diferenca={caixa.diferenca_centavos ?? 0}
+          observacoes={caixa.observacoes}
+        />
+      )}
+
+      <Card className="flex flex-col gap-3">
+        <h3 className="font-display text-base font-semibold text-tinta">De onde veio</h3>
+        <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          <Origem rotulo="Balcão" centavos={relatorio.por_origem.balcao} />
+          <Origem rotulo="Salão" centavos={relatorio.por_origem.salao} />
+          <Origem
+            rotulo="Delivery e retirada"
+            centavos={relatorio.por_origem.delivery}
+            nota={`${relatorio.qtd_pedidos} pedido${relatorio.qtd_pedidos === 1 ? '' : 's'} pago${relatorio.qtd_pedidos === 1 ? '' : 's'}`}
+          />
+          <Origem rotulo="Fiado recebido" centavos={relatorio.por_origem.fiado_recebido} />
+        </dl>
+        <p className="text-xs text-tinta-2">
+          Fiado marcado neste turno: {formatarCentavos(relatorio.fiado_marcado_centavos)}. Total que ainda devem:{' '}
+          {formatarCentavos(relatorio.fiado_em_aberto_centavos)}. O fiado só entra no recebido na baixa.
+        </p>
+      </Card>
+
       <Card className="flex flex-col gap-3">
         <div className="flex items-center gap-2">
           <CreditCard className="size-4 text-tinta-2" strokeWidth={1.75} aria-hidden />
-          <h3 className="font-display text-base font-semibold text-tinta">Vendas por forma</h3>
+          <h3 className="font-display text-base font-semibold text-tinta">Entrou por forma de pagamento</h3>
         </div>
         <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
           {FORMAS_PAGAMENTO.map((forma) => {
-            const zerado = totais_por_forma[forma] === 0
+            const zerado = total_por_forma[forma] === 0
             return (
               <div
                 key={forma}
@@ -95,7 +127,7 @@ export function ResumoSessao({ relatorio }: ResumoSessaoProps) {
                 <dt className="text-sm text-tinta-2">{ROTULO_FORMA[forma]}</dt>
                 <dd>
                   <MoneyText
-                    centavos={totais_por_forma[forma]}
+                    centavos={total_por_forma[forma]}
                     className={cn('text-sm', zerado ? 'font-normal text-tinta-2' : 'font-medium text-tinta')}
                   />
                 </dd>
@@ -141,5 +173,51 @@ export function ResumoSessao({ relatorio }: ResumoSessaoProps) {
         )}
       </Card>
     </div>
+  )
+}
+
+function Origem({ rotulo, centavos, nota }: { rotulo: string; centavos: number; nota?: string }) {
+  return (
+    <div className="flex flex-col gap-0.5 rounded-input border border-linha bg-papel-2 px-3 py-2">
+      <dt className="text-sm text-tinta-2">{rotulo}</dt>
+      <dd>
+        <MoneyText
+          centavos={centavos}
+          className={cn('text-sm', centavos === 0 ? 'font-normal text-tinta-2' : 'font-medium text-tinta')}
+        />
+      </dd>
+      {nota && <span className="text-xs text-tinta-2">{nota}</span>}
+    </div>
+  )
+}
+
+const COR_DIFERENCA = { exato: 'text-folha', sobra: 'text-ambar', falta: 'text-barro' } as const
+
+/** Esperado x contado e a diferença. Só apresentação: o cálculo vem do servidor. */
+function ConferenciaFechamento(props: {
+  esperado: number
+  contado: number
+  diferenca: number
+  observacoes: string | null
+}) {
+  const { esperado, contado, diferenca, observacoes } = props
+  const tom = tomDaDiferenca(diferenca)
+  return (
+    <Card className="flex flex-col gap-3">
+      <h3 className="font-display text-base font-semibold text-tinta">Conferência do caixa</h3>
+      <dl className="grid gap-2 sm:grid-cols-3">
+        <Origem rotulo="Esperado em dinheiro" centavos={esperado} />
+        <Origem rotulo="Contado na gaveta" centavos={contado} />
+        <div className="flex flex-col gap-0.5 rounded-input border border-linha bg-papel-2 px-3 py-2">
+          <dt className="text-sm text-tinta-2">Diferença</dt>
+          <dd className={cn('tabular text-sm font-semibold', COR_DIFERENCA[tom])}>
+            {diferenca > 0 ? '+' : diferenca < 0 ? '-' : ''}
+            {formatarCentavos(Math.abs(diferenca))}
+          </dd>
+          <span className="text-xs text-tinta-2">{ROTULO_DIFERENCA[tom]}</span>
+        </div>
+      </dl>
+      {observacoes && <p className="text-sm text-tinta-2">Observações: {observacoes}</p>}
+    </Card>
   )
 }

@@ -7,10 +7,14 @@ import { apiClient } from '@/shared/api_client'
 import {
   CaixaRelatorioSaida,
   CaixaSaida,
+  FiadoCandidatosSaida,
+  FiadoListaSaida,
+  FiadoMarcadoSaida,
   MovimentoSaida,
   SessaoAbertaSaida,
   type CaixaAbrirEntrada,
   type CaixaFecharEntrada,
+  type FormaPagamento,
   type MovimentoEntrada,
 } from '@/shared/contracts/_generated/caixa'
 
@@ -67,6 +71,51 @@ export function useFecharCaixa() {
   return useMutation<CaixaSaida, Error, { caixaId: string } & CaixaFecharEntrada>({
     mutationFn: ({ caixaId, ...body }) =>
       apiClient.post<CaixaSaida>(`/caixa/${caixaId}/fechar`, { body, schema: CaixaSaida }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: [RAIZ] })
+    },
+  })
+}
+
+/** GET /v1/caixa/fiado: quem ainda deve (pedidos fiado sem baixa). */
+export function useFiado() {
+  return useQuery({
+    queryKey: [RAIZ, 'fiado'],
+    queryFn: ({ signal }) => apiClient.get<FiadoListaSaida>('/caixa/fiado', { schema: FiadoListaSaida, signal }),
+  })
+}
+
+/** GET /v1/caixa/fiado/candidatos: pedidos recentes que ainda podem virar fiado. Só carrega com `ativo`. */
+export function useFiadoCandidatos(ativo: boolean) {
+  return useQuery({
+    queryKey: [RAIZ, 'fiado', 'candidatos'],
+    enabled: ativo,
+    queryFn: ({ signal }) =>
+      apiClient.get<FiadoCandidatosSaida>('/caixa/fiado/candidatos', { schema: FiadoCandidatosSaida, signal }),
+  })
+}
+
+/** POST /v1/caixa/fiado/:pedidoId: marca o pedido como fiado (cliente paga depois). */
+export function useMarcarFiado() {
+  const qc = useQueryClient()
+  return useMutation<FiadoMarcadoSaida, Error, { pedidoId: string }>({
+    mutationFn: ({ pedidoId }) =>
+      apiClient.post<FiadoMarcadoSaida>(`/caixa/fiado/${pedidoId}`, { body: {}, schema: FiadoMarcadoSaida }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: [RAIZ] })
+    },
+  })
+}
+
+/** POST /v1/caixa/fiado/:pedidoId/baixa: o cliente pagou; informa a forma de pagamento. */
+export function useBaixaFiado() {
+  const qc = useQueryClient()
+  return useMutation<FiadoMarcadoSaida, Error, { pedidoId: string; forma: FormaPagamento }>({
+    mutationFn: ({ pedidoId, forma }) =>
+      apiClient.post<FiadoMarcadoSaida>(`/caixa/fiado/${pedidoId}/baixa`, {
+        body: { forma_pagamento: forma },
+        schema: FiadoMarcadoSaida,
+      }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: [RAIZ] })
     },
