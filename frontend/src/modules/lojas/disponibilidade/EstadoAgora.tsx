@@ -10,7 +10,7 @@ import type { DisponibilidadeAgoraSaida } from '@/shared/contracts/_generated/di
 const MODO = {
   atendimento: { texto: 'Atendente respondendo', Icone: MessageSquareDot },
   agendamento: { texto: 'Aceitando só agendamento', Icone: CalendarClock },
-  fechado: { texto: 'Atendente em silêncio', Icone: MessageSquareOff },
+  fechado: { texto: 'Atendente não responde agora', Icone: MessageSquareOff },
 } as const
 
 export function EstadoAgora({

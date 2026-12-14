@@ -46,8 +46,7 @@ export interface RotaModulo {
   grupo: GrupoNav
   /** Aparece na barra inferior do mobile (maximo 4; o resto vai em "Mais"). */
   fixoNoMobile?: boolean
-  /** Fica fora do menu lateral e da barra mobile, mas segue roteavel (ex.: primeiros passos,
-   *  que e um guia de setup, nao um destino permanente). */
+  /** Fica fora do menu lateral e da barra mobile, mas segue roteavel. */
   ocultoNoMenu?: boolean
   /** Permissao de loja (chave ':ver') que libera o item no menu. Ausente = sempre visivel. Isto so
    *  ADAPTA o menu ao papel; o servidor continua decidindo o acesso real (nega com 403). So mapeia
@@ -63,7 +62,7 @@ export const ROTAS: readonly RotaModulo[] = [
   { caminho: 'conversas', rotulo: 'Conversas', descricao: 'Atendimento pelo WhatsApp.', icone: MessageCircle, grupo: 'operacao', fixoNoMobile: true, permissao: 'conversas:ver', pagina: lazy(() => import('@/modules/conversas')) },
   // Cozinha e despacho sao visoes dos pedidos; nao ha chave ':ver' propria, entao ficam sem gate.
   { caminho: 'cozinha', rotulo: 'Cozinha', descricao: 'Tela da cozinha: prepare e marque pronto.', icone: ChefHat, grupo: 'operacao', pagina: lazy(() => import('@/modules/kds')) },
-  { caminho: 'despacho', rotulo: 'Despacho', descricao: 'Pedidos prontos para sair.', icone: Bike, grupo: 'operacao', pagina: lazy(() => import('@/modules/despacho')) },
+  { caminho: 'despacho', rotulo: 'Entregas', descricao: 'Pedidos prontos para sair com o motoboy.', icone: Bike, grupo: 'operacao', pagina: lazy(() => import('@/modules/despacho')) },
   { caminho: 'salao', rotulo: 'Salão', descricao: 'Mesas e comandas do salão.', icone: LayoutGrid, grupo: 'operacao', permissao: 'salao:ver', pagina: lazy(() => import('@/modules/salao')) },
   { caminho: 'caixa', rotulo: 'Caixa', descricao: 'Abra, registre e feche o caixa do dia.', icone: Wallet, grupo: 'operacao', permissao: 'caixa:ver', pagina: lazy(() => import('@/modules/caixa')) },
   // Cardápio (o que você vende)
@@ -73,7 +72,7 @@ export const ROTAS: readonly RotaModulo[] = [
   // Entrega não tem mais rota própria: o cadastro de entregadores vive em Pessoas, o acerto em
   // Contas a pagar, as zonas no editor da loja (aba Entrega) e o despacho absorve a roteirização.
   // Clientes (relacionamento e marketing)
-  { caminho: 'clientes', rotulo: 'Clientes', descricao: 'Quem pede na sua loja.', icone: Users, grupo: 'clientes', fixoNoMobile: true, permissao: 'clientes:ver', pagina: lazy(() => import('@/modules/clientes')) },
+  { caminho: 'clientes', rotulo: 'Clientes', descricao: 'Quem pede na sua loja.', icone: Users, grupo: 'clientes', permissao: 'clientes:ver', pagina: lazy(() => import('@/modules/clientes')) },
   // Clientes absorve o CRM (segmentos, ticket, frequência): mesma entidade cliente.
   { caminho: 'campanhas', rotulo: 'Campanhas', descricao: 'Mensagens de WhatsApp para quem já pediu.', icone: Megaphone, grupo: 'clientes', permissao: 'campanhas:ver', pagina: lazy(() => import('@/modules/campanhas')) },
   { caminho: 'promocoes', rotulo: 'Promoções', descricao: 'Cupons e combos para vender mais.', icone: TicketPercent, grupo: 'clientes', permissao: 'promocoes:ver', pagina: lazy(() => import('@/modules/promocoes')) },
@@ -81,7 +80,7 @@ export const ROTAS: readonly RotaModulo[] = [
   // Avaliacoes nao tem chave ':ver' propria (guarda por pedidos); sem gate.
   { caminho: 'avaliacoes', rotulo: 'Avaliações', descricao: 'O que os clientes acharam dos pedidos.', icone: Star, grupo: 'clientes', pagina: lazy(() => import('@/modules/avaliacoes')) },
   // Análise (os números). Dashboard nao tem chave ':ver' inequivoca (guarda por pedidos); sem gate.
-  { caminho: 'dashboard', rotulo: 'Dashboard', descricao: 'Números do dia e do período.', icone: BarChart3, grupo: 'analise', pagina: lazy(() => import('@/modules/dashboard')) },
+  { caminho: 'dashboard', rotulo: 'Dashboard', descricao: 'Números do dia e do período.', icone: BarChart3, grupo: 'analise', fixoNoMobile: true, pagina: lazy(() => import('@/modules/dashboard')) },
   { caminho: 'relatorios', rotulo: 'Relatórios', descricao: 'Vendas, pagamentos, problemas e retenção.', icone: FileBarChart, grupo: 'analise', permissao: 'relatorios:ver', pagina: lazy(() => import('@/modules/relatorios')) },
   // Financeiro (o dinheiro)
   { caminho: 'pagamentos', rotulo: 'Pagamentos', descricao: 'Pix dos pedidos e chave Pix.', icone: QrCode, grupo: 'financeiro', permissao: 'pagamentos:ver', pagina: lazy(() => import('@/modules/pagamentos')) },
@@ -98,7 +97,7 @@ export const ROTAS: readonly RotaModulo[] = [
   { caminho: 'pessoas', rotulo: 'Pessoas', descricao: 'Equipe, cargos e escalas.', icone: Contact, grupo: 'config', permissao: 'pessoas:ver', pagina: lazy(() => import('@/modules/pessoas')) },
   { caminho: 'canais', rotulo: 'Canais', descricao: 'WhatsApp, iFood e outros canais de pedidos.', icone: Link2, grupo: 'config', permissao: 'canais:ver', pagina: lazy(() => import('@/modules/canais')) },
   { caminho: 'llm', rotulo: 'Atendente', descricao: 'A IA que atende: chave e consumo, conhecimento e fluxo da conversa.', icone: Bot, grupo: 'config', permissao: 'ia:ver', pagina: lazy(() => import('@/modules/llm')) },
-  { caminho: 'onboarding', rotulo: 'Primeiros passos', descricao: 'Configure a loja para receber pedidos.', icone: Rocket, grupo: 'config', ocultoNoMenu: true, pagina: lazy(() => import('@/modules/onboarding')) },
+  { caminho: 'onboarding', rotulo: 'Primeiros passos', descricao: 'Configure a loja para receber pedidos.', icone: Rocket, grupo: 'config', pagina: lazy(() => import('@/modules/onboarding')) },
   // Suporte: fala com a equipe Whaviso (chamados) e concede/revoga o acesso assistido as conversas.
   // Chave de loja dedicada `suporte_loja:gerir` (nao ha `:ver`); a api decide o acesso real (403).
   { caminho: 'suporte', rotulo: 'Suporte', descricao: 'Fale com a equipe Whaviso e gerencie o acesso dela às suas conversas.', icone: LifeBuoy, grupo: 'config', permissao: 'suporte_loja:gerir', pagina: lazy(() => import('@/modules/suporte')) },
@@ -116,9 +115,9 @@ export interface GrupoInfo {
 
 export const GRUPOS_NAV: readonly GrupoInfo[] = [
   { id: 'operacao', rotulo: 'Operação', icone: ClipboardList, abertoPadrao: true },
+  { id: 'analise', rotulo: 'Números e relatórios', icone: BarChart3, abertoPadrao: true },
   { id: 'cardapio', rotulo: 'Cardápio e estoque', icone: UtensilsCrossed },
   { id: 'clientes', rotulo: 'Clientes e marketing', icone: Users },
-  { id: 'analise', rotulo: 'Análise', icone: BarChart3 },
   { id: 'financeiro', rotulo: 'Financeiro', icone: Wallet },
   { id: 'config', rotulo: 'Configuração', icone: Settings },
 ]
@@ -130,6 +129,9 @@ export const ROTULO_GRUPO: Record<GrupoNav, string> = Object.fromEntries(
 /** Mostra a rota no menu quando ela nao tem gate de permissao, quando a grade do usuario ainda nao
  *  chegou (`granted === null`, para o menu nao piscar vazio), ou quando o usuario tem a permissao.
  *  O servidor segue decidindo o acesso real (nega com 403); isto so adapta o menu ao papel. */
+/** Rotas que a conta ainda sem loja precisa ver (so o cadastro da 1a loja). */
+export const ROTAS_SEM_LOJA: readonly string[] = ['lojas']
+
 export function podeVerRota(rota: RotaModulo, granted: Set<string> | null): boolean {
   return !rota.permissao || granted === null || granted.has(rota.permissao)
 }
