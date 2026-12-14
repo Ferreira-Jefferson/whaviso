@@ -12,6 +12,8 @@ import {
   contarDonosAtivos,
   emailAprovado,
   emailDoUsuario,
+  emailsDosUsuarios,
+  retirarLiberacaoDeConvite,
   inserirConta,
   inserirMembro,
   listarMembros,
@@ -26,9 +28,12 @@ import {
 import type { MembroPapelAtualizarEntradaT } from './schemas'
 
 export type ContaSaida = ContaLinha
-export type MembroSaida = Omit<MembroLinha, 'conta_id'>
+export type MembroSaida = Omit<MembroLinha, 'conta_id'> & { email: string | null }
 
-const paraMembroSaida = ({ conta_id: _c, ...resto }: MembroLinha): MembroSaida => resto
+const paraMembroSaida = ({ conta_id: _c, ...resto }: MembroLinha, email: string | null): MembroSaida => ({
+  ...resto,
+  email,
+})
 
 /** Bootstrap idempotente: devolve a conta existente do usuario ou cria conta + membro dono. */
 export async function criarConta(
@@ -92,7 +97,9 @@ export async function listar(pool: Pool, userId: string): Promise<MembroSaida[]>
   exigirGestor(ator)
   const todos = await listarMembros(pool, ator.contaId)
   // Gerente restrito a lojas enxerga so quem esta nas suas lojas.
-  return todos.filter((m) => alcanca(ator, m.loja_id)).map(paraMembroSaida)
+  const visiveis = todos.filter((m) => alcanca(ator, m.loja_id))
+  const emails = await emailsDosUsuarios(pool, [...new Set(visiveis.map((m) => m.user_id))])
+  return visiveis.map((m) => paraMembroSaida(m, emails.get(m.user_id) ?? null))
 }
 
 export async function alterarMembro(
@@ -150,6 +157,12 @@ export async function alterarMembro(
         detalhes: { ativo },
       })
     }
-    return paraMembroSaida(novo)
+    const email = (await emailsDosUsuarios(tx, [novo.user_id])).get(novo.user_id) ?? null
+    // Tirar o acesso: se foi um convite que liberou o e-mail no login e a pessoa nao tem mais
+    // nenhum vinculo ativo, o e-mail deixa de entrar (nao vira dono de conta propria).
+    if (!ativo && alvo.ativo && email && (await vinculosAtivos(tx, novo.user_id)).length === 0) {
+      await retirarLiberacaoDeConvite(tx, email, ator.contaId)
+    }
+    return paraMembroSaida(novo, email)
   })
 }
