@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 // Navegador de persona para o laboratório (só dev). Um processo por persona mantém um
 // Chromium com perfil próprio (sessão, localStorage e abas sobrevivem entre comandos).
 // O agente da persona dirige a tela por comandos curtos, como um usuário real:
@@ -19,7 +20,7 @@ import { createRequire } from 'node:module'
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
-const ESTADO = resolve(process.env.PERSONAS_ESTADO ?? join(process.cwd(), '..', '.claude', 'personas-qa', 'estado'))
+const ESTADO = resolve(process.env.PERSONAS_ESTADO ?? fileURLToPath(new URL('../../../.claude/personas-qa/estado', import.meta.url)))
 const FRONT = process.env.PERSONAS_FRONT ?? 'http://localhost:5173'
 
 const AJUDA = `Comandos (node scripts/personas/navegador.mjs <persona> <comando> ...):
@@ -299,7 +300,7 @@ async function daemon({ persona, email, nome, celular, visivel }) {
         const loja = r.includes('--loja') ? r[r.indexOf('--loja') + 1] : null
         const corpo = r.includes('--corpo') ? r[r.indexOf('--corpo') + 1] : null
         const api = process.env.PERSONAS_API_URL ?? 'http://127.0.0.1:3001'
-        const res = await pg().evaluate(async ({ metodo, caminho, loja, corpo, api }) => {
+        const chamar = () => pg().evaluate(async ({ metodo, caminho, loja, corpo, api }) => {
           const chave = Object.keys(localStorage).find((k) => k.startsWith('sb-') && k.endsWith('-auth-token'))
           const tk = chave ? JSON.parse(localStorage.getItem(chave)).access_token : null
           if (!tk) return { status: 0, texto: 'sem sessão no navegador (faça login antes)' }
@@ -309,6 +310,13 @@ async function daemon({ persona, email, nome, celular, visivel }) {
           const resp = await fetch(api + '/v1' + (caminho.startsWith('/') ? caminho : '/' + caminho), { method: metodo, headers: h, body: corpo ?? undefined })
           return { status: resp.status, texto: (await resp.text()).slice(0, 3000) }
         }, { metodo, caminho: desconverter(caminho), loja, corpo, api })
+        let res = await chamar()
+        if (res.status === 401) {
+          // Sessão vencida numa aba parada: recarregar faz o supabase-js renovar o token.
+          await pg().reload({ waitUntil: 'networkidle' }).catch(() => {})
+          await pg().waitForTimeout(1500)
+          res = await chamar()
+        }
         return `HTTP ${res.status}\n${res.texto}`
       }
       case 'fechar': setTimeout(async () => { await ctx.close().catch(() => {}); rmSync(arqPorta(persona), { force: true }); process.exit(0) }, 100); return 'fechando'

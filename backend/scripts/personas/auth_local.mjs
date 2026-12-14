@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 // Supabase Auth LOCAL para o laboratório de personas (só dev, nunca produção).
 //
 // Emula o mínimo do GoTrue que o app usa: JWKS, login por id_token do Google
@@ -21,7 +22,7 @@ import { SignJWT, exportJWK, generateKeyPair, importJWK, jwtVerify } from 'jose'
 const PORTA = Number(process.env.PERSONAS_AUTH_PORTA ?? 54398)
 const BASE = `http://127.0.0.1:${PORTA}`
 const ISS = `${BASE}/auth/v1`
-const ESTADO = process.env.PERSONAS_ESTADO ?? join(process.cwd(), '..', '.claude', 'personas-qa', 'estado')
+const ESTADO = process.env.PERSONAS_ESTADO ?? fileURLToPath(new URL('../../../.claude/personas-qa/estado', import.meta.url))
 const DB_URL = process.env.PERSONAS_DB_URL ?? 'postgresql://postgres:personas_dev@127.0.0.1:54399/whaviso_personas'
 const VALIDADE_S = 60 * 60 // 1h, igual ao Supabase: força o caminho de refresh do front
 
