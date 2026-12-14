@@ -4,7 +4,7 @@
 import { useState } from 'react'
 import { Plus, Smartphone } from 'lucide-react'
 import { Button, ConfirmDialog, EmptyState, ErrorState, PageHeader, Skeleton, useToast } from '@/shared/ui'
-import { ApiError } from '@/shared/api_client'
+import { mensagemDeErro } from '@/shared/api_client'
 import {
   useConectarNumero,
   useMudarStatusNumero,
@@ -59,7 +59,7 @@ export default function Numeros() {
             fecharDialog()
             mostrarToast('Número reconectado.')
           },
-          onError: (e) => setErroDialog(e instanceof ApiError ? e.message : 'Não foi possível reconectar o número.'),
+          onError: (e) => setErroDialog(mensagemDeErro(e, 'reconectar o número')),
         },
       )
       return
@@ -71,7 +71,7 @@ export default function Numeros() {
           fecharDialog()
           mostrarToast('Número conectado.')
         },
-        onError: (e) => setErroDialog(e instanceof ApiError ? e.message : 'Não foi possível conectar o número.'),
+        onError: (e) => setErroDialog(mensagemDeErro(e, 'conectar o número')),
       },
     )
   }
@@ -82,7 +82,7 @@ export default function Numeros() {
       {
         onSuccess: () => mostrarToast(sucesso),
         onError: (e) =>
-          mostrarToast(e instanceof ApiError ? e.message : 'Não foi possível atualizar o número.', { tom: 'erro' }),
+          mostrarToast(mensagemDeErro(e, 'atualizar o número'), { tom: 'erro' }),
       },
     )
   }
@@ -98,7 +98,7 @@ export default function Numeros() {
           mostrarToast('Número removido.')
         },
         onError: (e) =>
-          mostrarToast(e instanceof ApiError ? e.message : 'Não foi possível remover o número.', { tom: 'erro' }),
+          mostrarToast(mensagemDeErro(e, 'remover o número'), { tom: 'erro' }),
       },
     )
   }
@@ -145,7 +145,7 @@ export default function Numeros() {
         <EmptyState
           icone={<Smartphone className="size-7" aria-hidden />}
           titulo="Nenhum número conectado"
-          descricao="Conecte um número de WhatsApp pela Meta (Cloud API) para começar a atender. A conexão é por credenciais, sem QR."
+          descricao="Ligue o WhatsApp da loja para enviar e receber mensagens pelo Whaviso. Você entra com a sua conta do Facebook e escolhe o número. Não precisa de QR code."
           acao={
             <Button variante="primary" onClick={abrirConectar}>
               <Plus strokeWidth={1.75} className="size-4" aria-hidden />

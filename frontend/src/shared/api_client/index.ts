@@ -8,4 +8,5 @@ export {
   type OpcoesRequisicao,
 } from './client'
 export { ApiError } from './errors'
+export { mensagemDeErro } from './mensagens'
 export { definirLojaAtiva, lerLojaAtiva } from './loja_ativa'

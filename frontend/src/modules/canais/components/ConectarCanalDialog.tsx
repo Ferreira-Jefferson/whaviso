@@ -1,7 +1,7 @@
 // Conecta um canal ou troca a credencial. A credencial e WRITE-ONLY: campo de senha, sem
 // autocompletar, e limpo assim que o envio termina (com sucesso ou nao). Nunca e exibida de volta.
 import { useEffect, useState } from 'react'
-import { ApiError } from '@/shared/api_client'
+import { mensagemDeErro } from '@/shared/api_client'
 import { Banner, Button, Dialog, Field, Input, useToast } from '@/shared/ui'
 import { CredencialCanal, type CanalEstado } from '@/shared/contracts/_generated/canais'
 import { useConectarCanal } from '../api'
@@ -54,13 +54,7 @@ export function ConectarCanalDialog({ canal, atual, onFechar }: Props) {
       mostrarToast(atual ? 'Credencial atualizada.' : `${canal.nome} conectado.`, { tom: 'sucesso' })
       onFechar()
     } catch (e) {
-      setErro(
-        e instanceof ApiError
-          ? e.isForbidden
-            ? 'Só o dono da conta pode conectar ou trocar a credencial.'
-            : e.message
-          : 'Não foi possível conectar o canal.',
-      )
+      setErro(mensagemDeErro(e, atual ? 'trocar a credencial' : `conectar o ${canal.nome}`))
     } finally {
       setCredencial('')
     }

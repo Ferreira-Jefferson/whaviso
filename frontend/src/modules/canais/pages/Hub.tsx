@@ -14,7 +14,7 @@ const ABAS = [
 ] as const
 
 export default function CanaisHub() {
-  const [aba, setAba] = useState<Aba>('canais')
+  const [aba, setAba] = useState<Aba>('numeros')
   return (
     <div>
       <div className="mb-4">
