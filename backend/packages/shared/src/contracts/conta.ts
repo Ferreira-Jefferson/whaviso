@@ -24,6 +24,8 @@ export const MembroSaida = z.strictObject({
   papel: papelMembro,
   ativo: z.boolean(),
   criado_em: dataHora,
+  /** E-mail do login (Auth). null se o usuario nao tem e-mail. */
+  email: z.string().nullable(),
 })
 export const MembrosSaida = z.strictObject({ membros: z.array(MembroSaida) })
 
@@ -37,10 +39,13 @@ export const ConviteCriarEntrada = z.strictObject({
   papel: papelMembro,
   /** null/ausente = todas as lojas da conta. */
   loja_id: uuid.nullable().optional(),
+  /** E-mail de quem recebe o convite: libera o login e amarra o aceite a este e-mail. */
+  email: z.string().trim().toLowerCase().email().max(254).optional(),
 })
 export const ConviteSaida = z.strictObject({
   id: uuid,
   loja_id: uuid.nullable(),
+  email: z.string().nullable(),
   papel: papelMembro,
   expira_em: dataHora,
   criado_em: dataHora,

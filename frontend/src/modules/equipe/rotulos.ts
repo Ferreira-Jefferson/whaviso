@@ -1,0 +1,42 @@
+// Textos do modulo equipe: nome de cada cargo e o que ele pode e nao pode. Espelha a grade padrao do
+// backend (migrations 0072/0073: papel_permissoes). A api decide o acesso real; isto so explica.
+import type { PapelMembro } from '@/shared/contracts/_generated/enums'
+
+export const ROTULO_CARGO: Record<PapelMembro, string> = {
+  dono: 'Dono',
+  gerente: 'Gerente',
+  atendente: 'Atendente',
+  convidado: 'Convidado',
+}
+
+export interface ResumoCargo {
+  cargo: 'gerente' | 'atendente'
+  titulo: string
+  pode: string[]
+  naoPode: string[]
+}
+
+export const RESUMO_CARGOS: readonly ResumoCargo[] = [
+  {
+    cargo: 'gerente',
+    titulo: 'Gerente da loja',
+    pode: [
+      'Ver e atender pedidos e conversas só das lojas liberadas',
+      'Ver relatórios, clientes, custos e contas a pagar dessas lojas',
+      'Editar o perfil e o cardápio das lojas liberadas',
+      'Ver e remover quem trabalha só nas lojas liberadas',
+    ],
+    naoPode: [
+      'Ver o faturamento ou os dados das outras lojas',
+      'Mexer na conta, no plano ou na fatura',
+      'Ver ou trocar as chaves da IA e do WhatsApp',
+      'Convidar alguém para outra loja ou como dono',
+    ],
+  },
+  {
+    cargo: 'atendente',
+    titulo: 'Atendente',
+    pode: ['Ver e atender pedidos e conversas das lojas liberadas', 'Ver e cadastrar clientes'],
+    naoPode: ['Ver relatórios e custos', 'Mexer na conta, no plano ou na loja', 'Convidar pessoas'],
+  },
+]
