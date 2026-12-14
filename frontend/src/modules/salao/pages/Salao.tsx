@@ -46,7 +46,7 @@ export default function Salao() {
         { mesa_id: mesa.id },
         {
           onSuccess: (c) => setComandaSelecionada(c.id),
-          onError: (e) => mostrarToast(e instanceof ApiError ? e.message : 'Nao foi possivel abrir a comanda.', { tom: 'erro' }),
+          onError: (e) => mostrarToast(e instanceof ApiError ? e.message : 'Não foi possível abrir a comanda.', { tom: 'erro' }),
         },
       )
     },
@@ -83,7 +83,7 @@ export default function Salao() {
         <EmptyState
           icone={<LayoutGrid className="size-7" aria-hidden />}
           titulo="Nenhuma mesa cadastrada"
-          descricao="Cadastre a primeira mesa do salao para comecar a abrir comandas."
+          descricao="Cadastre a primeira mesa do salão para começar a abrir comandas."
           acao={
             <Button onClick={() => setDlgMesa({ aberto: true, mesa: null })}>
               <Plus strokeWidth={1.75} className="size-4" aria-hidden />
