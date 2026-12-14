@@ -222,7 +222,6 @@ async function daemon({ persona, email, nome, celular, visivel }) {
     const lista = erros.splice(0)
     return lista.length ? `\n--- erros novos (${lista.length}) ---\n${lista.slice(0, 25).join('\n')}` : ''
   }
-  let nFoto = 0
 
   async function executar({ acao, args: a = [] }) {
     switch (acao) {
@@ -269,7 +268,6 @@ async function daemon({ persona, email, nome, celular, visivel }) {
       }
       case 'esperar': await pg().waitForTimeout(Number(a[0] ?? 1000)); return `esperou${errosNovos()}`
       case 'foto': {
-        nFoto += 1
         const nome = `${String(Date.now()).slice(-7)}-${(a[0] ?? 'tela').replace(/[^\w-]+/g, '_')}.png`
         const caminho = join(fotos, nome)
         await assentar()
