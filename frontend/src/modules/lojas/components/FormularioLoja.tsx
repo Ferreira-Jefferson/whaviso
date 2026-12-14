@@ -15,7 +15,7 @@ import {
   type LojaSaida as Loja,
 } from '@/shared/contracts/_generated/lojas'
 import { useAtualizarLoja, useCriarConta, useCriarLoja } from '../api'
-import { enderecoParaForm, montarEndereco, type EnderecoForm } from '../campos'
+import { enderecoFaltando, enderecoParaForm, montarEndereco, type EnderecoForm } from '../campos'
 import { GestaoEntrega } from '../entrega/GestaoEntrega'
 import { PainelDisponibilidade } from '../disponibilidade/Painel'
 import { EditorEndereco } from './EditorEndereco'
@@ -63,6 +63,12 @@ export function FormularioLoja({ loja, onFechar }: { loja: Loja | null; onFechar
     setErro(null)
     const nomeLimpo = nome.trim()
     const enderecoDto = montarEndereco(endereco)
+    const faltando = enderecoFaltando(endereco)
+    if (faltando.length > 0) {
+      return setErro(
+        `Falta preencher no endereço: ${faltando.join(', ')}. Preencha o endereço completo ou deixe todos os campos em branco.`,
+      )
+    }
 
     if (lojaAtual) {
       const corpo = { nome: nomeLimpo, endereco: enderecoDto }
@@ -95,7 +101,12 @@ export function FormularioLoja({ loja, onFechar }: { loja: Loja | null; onFechar
           // do tenant a conhecer) e libera Entrega/Horarios no mesmo editor.
           setLojaAtual(nova)
           setAlvoSelecao(nova.id)
-          mostrarToast('Loja criada. Agora configure a entrega e os horários.', { tom: 'sucesso' })
+          mostrarToast(
+            lojas.length > 0
+              ? `Loja criada. Esta aba agora mostra "${nova.nome}". As outras abas continuam na loja em que estavam.`
+              : 'Loja criada. Agora configure a entrega e os horários.',
+            { tom: 'sucesso' },
+          )
         },
         onError: (e2) => setErro(e2 instanceof ApiError ? e2.message : 'Não foi possível criar a loja.'),
       })
@@ -128,6 +139,12 @@ export function FormularioLoja({ loja, onFechar }: { loja: Loja | null; onFechar
   const painelPerfil = (
     <form onSubmit={aoEnviar} className="flex flex-col gap-6 text-left">
       {erro && <Banner tom="erro">{erro}</Banner>}
+      {lojaAtual == null && lojas.length > 0 && (
+        <Banner tom="info">
+          Ao criar, esta aba passa a mostrar a nova loja
+          {lojaAtiva ? ` (hoje ela mostra "${lojaAtiva.nome}")` : ''}. Para voltar, use o botão Trocar de loja.
+        </Banner>
+      )}
 
       <Field label="Nome da loja">
         <Input
@@ -143,7 +160,7 @@ export function FormularioLoja({ loja, onFechar }: { loja: Loja | null; onFechar
       <section className="flex flex-col gap-3 border-t border-linha pt-6">
         <div>
           <h3 className="font-display text-base font-semibold text-tinta">Endereço</h3>
-          <p className="mt-0.5 text-xs text-tinta-2">Onde a loja fica. Deixe em branco se não quiser informar.</p>
+          <p className="mt-0.5 text-xs text-tinta-2">Onde a loja fica. Preencha o endereço completo (rua, número, bairro, cidade, UF e CEP) ou deixe todos os campos em branco.</p>
         </div>
         <EditorEndereco valor={endereco} onChange={setEndereco} />
       </section>

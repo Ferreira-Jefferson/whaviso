@@ -6,7 +6,7 @@
 import { useState } from 'react'
 import { Plus, RotateCcw, X } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { Badge, Button, Input, cn, useToast } from '@/shared/ui'
+import { Badge, Button, Input, useToast } from '@/shared/ui'
 import { useAtualizarHorario, useCriarHorario, useDesativarHorario, type Horario } from './api'
 import { DIAS_SEMANA, ORDEM_DIAS, rotuloFaixa } from './estados'
 
@@ -105,7 +105,19 @@ export function EditorHorarioAtendimento({ itens }: { itens: Horario[] }) {
 
             <div className="min-w-0 flex-1">
               {ativas.length === 0 && inativas.length === 0 ? (
-                <p className="py-2 text-sm text-tinta-2">Sem horário cadastrado.</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="py-2 text-sm text-tinta-2">Sem horário cadastrado.</p>
+                  <Button
+                    type="button"
+                    variante="ghost"
+                    loading={criar.isPending && criar.variables?.dia_semana === dia}
+                    onClick={() => adicionar(dia)}
+                    className="min-h-9 px-2 text-sm"
+                  >
+                    <Plus strokeWidth={1.75} className="size-4" />
+                    Abrir neste dia
+                  </Button>
+                </div>
               ) : (
                 <div className="flex flex-col gap-2">
                   {ativas.map((h) => {
@@ -175,7 +187,7 @@ export function EditorHorarioAtendimento({ itens }: { itens: Horario[] }) {
                     variante="ghost"
                     loading={criar.isPending && criar.variables?.dia_semana === dia}
                     onClick={() => adicionar(dia)}
-                    className={cn('min-h-9 self-start px-2 text-sm', ativas.length === 0 && inativas.length === 0 && 'mt-0')}
+                    className="min-h-9 self-start px-2 text-sm"
                   >
                     <Plus strokeWidth={1.75} className="size-4" />
                     {ativas.length === 0 ? 'Abrir neste dia' : 'Mais um período'}

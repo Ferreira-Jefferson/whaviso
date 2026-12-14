@@ -10,23 +10,35 @@ export interface InfoEtapa {
 }
 
 export const INFO_ETAPA: Record<EtapaOnboarding, InfoEtapa> = {
-  perfil: {
-    titulo: 'Perfil da loja',
-    descricao: 'Informe o endereço e os dias e horários em que a loja abre.',
+  horario: {
+    titulo: 'Horário de atendimento',
+    descricao: 'Diga em que dias e horas a loja abre. Em Lojas, toque em Editar e abra a aba Horários.',
     destino: '/lojas',
-    acao: 'Completar perfil',
-  },
-  numero: {
-    titulo: 'Número de WhatsApp',
-    descricao: 'Conecte o número que vai atender os pedidos dos seus clientes.',
-    destino: '/numeros',
-    acao: 'Conectar número',
+    acao: 'Definir horário',
   },
   cardapio: {
     titulo: 'Cardápio',
     descricao: 'Cadastre ao menos um item ativo, à mão ou importando uma foto do cardápio.',
     destino: '/cardapio',
     acao: 'Montar cardápio',
+  },
+  zona: {
+    titulo: 'Bairros de entrega',
+    descricao: 'Cadastre onde você entrega e quanto cobra. Em Lojas, toque em Editar e abra a aba Entrega.',
+    destino: '/lojas',
+    acao: 'Cadastrar bairros',
+  },
+  motoboy: {
+    titulo: 'Motoboy',
+    descricao: 'Cadastre quem entrega. Em Pessoas, crie uma pessoa com o cargo Motoboy. O valor que ele recebe fica em cada bairro de entrega.',
+    destino: '/pessoas',
+    acao: 'Cadastrar motoboy',
+  },
+  numero: {
+    titulo: 'Número de WhatsApp',
+    descricao: 'Conecte o número que vai atender os pedidos dos seus clientes.',
+    destino: '/canais',
+    acao: 'Conectar número',
   },
   primeiro_pedido: {
     titulo: 'Primeiro pedido',

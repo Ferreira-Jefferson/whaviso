@@ -3,15 +3,16 @@
 // com 4 areas fixas e "Mais". O conteudo (Outlet) so aparece com loja ativa; antes disso o shell
 // mostra carregando, erro ou o estado "sem loja".
 import { useEffect, useRef, useState } from 'react'
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
-import { ChevronRight, LayoutDashboard, MoreHorizontal, Plus, Store } from 'lucide-react'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
+import { ArrowRight, ChevronRight, LayoutDashboard, MoreHorizontal, Plus, Rocket, Store } from 'lucide-react'
 import { BotaoSair } from './BotaoSair'
 import { SeletorLoja, useTenant } from '@/shared/tenant'
 import { useEstadoRealtime } from '@/shared/realtime'
 import { BellLogo, Button, EmptyState, ErrorState, Skeleton, cn } from '@/shared/ui'
-import { GRUPOS_NAV, ROTAS, podeVerRota, type GrupoNav, type RotaModulo } from '../rotas'
+import { GRUPOS_NAV, ROTAS, ROTAS_SEM_LOJA, podeVerRota, type GrupoNav, type RotaModulo } from '../rotas'
 import { useEhOperador } from '../sonda_operador'
 import { useMinhasPermissoes } from '@/modules/lojas/api'
+import { useOnboarding } from '@/modules/onboarding/api'
 
 const FOCO = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia'
 
@@ -29,6 +30,19 @@ function usePermissoesLojaAtiva(): Set<string> | null {
   const { data } = useMinhasPermissoes()
   if (!data || !lojaAtiva) return null
   return new Set(data[lojaAtiva.id] ?? [])
+}
+
+/** Conta que ainda nao tem loja: o menu mostra so o cadastro da loja, sem o resto do painel. */
+function useSemLoja(): boolean {
+  const { status, lojas } = useTenant()
+  return status === 'ok' && lojas.length === 0
+}
+
+/** Rotas do menu: respeita a permissao e, sem loja, so deixa o cadastro da 1a loja. */
+function rotasDoMenu(granted: Set<string> | null, semLoja: boolean): RotaModulo[] {
+  return ROTAS.filter(
+    (r) => !r.ocultoNoMenu && podeVerRota(r, granted) && (!semLoja || ROTAS_SEM_LOJA.includes(r.caminho)),
+  )
 }
 
 /** Estado aberto/fechado de cada seção do menu, por visitante (tolera storage bloqueado). */
@@ -81,8 +95,8 @@ function ItemNav({ rota, onNavegar }: { rota: RotaModulo; onNavegar?: () => void
 
 /** Uma seção recolhível do menu lateral: cabeçalho (chevron + rótulo) + lista de itens.
  *  A seção da rota atual fica sempre aberta, para o usuário nunca "perder" onde está. */
-function GrupoSecao({ id, rotulo, aberto, ativo, onAlternar, granted }: { id: GrupoNav; rotulo: string; aberto: boolean; ativo: boolean; onAlternar: (id: GrupoNav) => void; granted: Set<string> | null }) {
-  const itens = ROTAS.filter((r) => r.grupo === id && !r.ocultoNoMenu && podeVerRota(r, granted))
+function GrupoSecao({ id, rotulo, aberto, ativo, onAlternar, granted, semLoja }: { id: GrupoNav; rotulo: string; aberto: boolean; ativo: boolean; onAlternar: (id: GrupoNav) => void; granted: Set<string> | null; semLoja: boolean }) {
+  const itens = rotasDoMenu(granted, semLoja).filter((r) => r.grupo === id)
   if (itens.length === 0) return null
   const expandido = aberto || ativo
   return (
@@ -130,6 +144,7 @@ function Sidebar({ onRecolher }: { onRecolher: () => void }) {
   const { abertos, alternar } = useGruposAbertos()
   const grupoAtivo = useGrupoAtivo()
   const granted = usePermissoesLojaAtiva()
+  const semLoja = useSemLoja()
   // O conteudo rola num div interno; o `aside` fica sem corte horizontal para o puxador da borda
   // (whv-edge) poder vazar 6px e pintar a linha verde no hover, igual ao trilho recolhido.
   return (
@@ -143,7 +158,7 @@ function Sidebar({ onRecolher }: { onRecolher: () => void }) {
         </div>
         <div className="flex flex-col gap-0.5">
           {GRUPOS_NAV.map((g) => (
-            <GrupoSecao key={g.id} id={g.id} rotulo={g.rotulo} aberto={abertos[g.id] ?? false} ativo={grupoAtivo === g.id} onAlternar={alternar} granted={granted} />
+            <GrupoSecao key={g.id} id={g.id} rotulo={g.rotulo} aberto={abertos[g.id] ?? false} ativo={grupoAtivo === g.id} onAlternar={alternar} granted={granted} semLoja={semLoja} />
           ))}
         </div>
         <div className="mt-auto flex flex-col gap-0.5">
@@ -180,6 +195,7 @@ const CARENCIA_MS = 290
 function RailColapsado({ onExpandir }: { onExpandir: () => void }) {
   const grupoAtivo = useGrupoAtivo()
   const granted = usePermissoesLojaAtiva()
+  const semLoja = useSemLoja()
   const navegar = useNavigate()
   const [aberto, setAberto] = useState<GrupoNav | null>(null)
   const timer = useRef<number | null>(null)
@@ -198,7 +214,7 @@ function RailColapsado({ onExpandir }: { onExpandir: () => void }) {
 
   const grupos = GRUPOS_NAV.map((g) => ({
     ...g,
-    itens: ROTAS.filter((r) => r.grupo === g.id && !r.ocultoNoMenu && podeVerRota(r, granted)),
+    itens: rotasDoMenu(granted, semLoja).filter((r) => r.grupo === g.id),
   })).filter((g) => g.itens.length > 0)
 
   return (
@@ -298,6 +314,8 @@ function RailColapsado({ onExpandir }: { onExpandir: () => void }) {
 
 function EstadoAoVivo() {
   const estado = useEstadoRealtime()
+  // Sem loja nao ha o que acompanhar ao vivo: "Offline" so assustaria quem acabou de entrar.
+  if (useSemLoja()) return null
   const rotulo = { ao_vivo: 'Ao vivo', conectando: 'Conectando', reconectando: 'Reconectando', desligado: 'Offline' }[estado]
   const ok = estado === 'ao_vivo'
   return (
@@ -315,11 +333,14 @@ function BarraInferior() {
   const [aberto, setAberto] = useState(false)
   const { pathname } = useLocation()
   const granted = usePermissoesLojaAtiva()
-  const visiveis = ROTAS.filter((r) => !r.ocultoNoMenu && podeVerRota(r, granted))
+  const semLoja = useSemLoja()
+  const visiveis = rotasDoMenu(granted, semLoja)
   const fixas = visiveis.filter((r) => r.fixoNoMobile).slice(0, 4)
   const resto = visiveis.filter((r) => !fixas.includes(r))
   const restoAtivo = resto.some((r) => pathname.startsWith(`/${r.caminho}`))
   const painel = useRef<HTMLDivElement>(null)
+  // Folha "Mais": uma secao por tema, recolhida; so a da rota atual abre sozinha.
+  const [secaoAberta, setSecaoAberta] = useState<GrupoNav | null>(null)
 
   useEffect(() => {
     if (!aberto) return
@@ -345,12 +366,19 @@ function BarraInferior() {
             {GRUPOS_NAV.map((g) => {
               const itens = resto.filter((r) => r.grupo === g.id)
               if (itens.length === 0) return null
+              const expandido = secaoAberta === g.id || itens.some((r) => pathname.startsWith(`/${r.caminho}`))
               return (
-                <nav key={g.id} aria-label={g.rotulo} className="mb-2 flex flex-col gap-0.5">
-                  <p className="px-3 pb-1 pt-2 text-xs font-bold uppercase tracking-wider text-tinta-2">{g.rotulo}</p>
-                  {itens.map((r) => (
-                    <ItemNav key={r.caminho} rota={r} onNavegar={() => setAberto(false)} />
-                  ))}
+                <nav key={g.id} aria-label={g.rotulo} className="mb-1 flex flex-col gap-0.5">
+                  <button
+                    type="button"
+                    aria-expanded={expandido}
+                    onClick={() => setSecaoAberta(secaoAberta === g.id ? null : g.id)}
+                    className={cn('flex min-h-11 items-center gap-1.5 px-3 text-xs font-bold uppercase tracking-wider text-tinta-2', FOCO)}
+                  >
+                    <ChevronRight className={cn('size-3.5 flex-none transition-transform', expandido && 'rotate-90')} strokeWidth={2.5} aria-hidden />
+                    {g.rotulo}
+                  </button>
+                  {expandido && itens.map((r) => <ItemNav key={r.caminho} rota={r} onNavegar={() => setAberto(false)} />)}
                 </nav>
               )
             })}
@@ -389,6 +417,32 @@ function BarraInferior() {
         </button>
       </nav>
     </>
+  )
+}
+
+/** Guia de loja nova: enquanto faltar passo (horario, cardapio, zona, motoboy, WhatsApp), um aviso
+ *  no topo leva para /onboarding. Quem nao gere a loja (403) nunca ve nem consulta. */
+function AvisoPrimeirosPassos() {
+  const { pathname } = useLocation()
+  const granted = usePermissoesLojaAtiva()
+  const { data } = useOnboarding({ enabled: granted?.has('loja:gerir') ?? false })
+  if (!data || data.completo || pathname.startsWith('/onboarding')) return null
+  const proxima = data.etapas.find((e) => !e.concluida)
+  return (
+    <div className="mb-4 flex flex-wrap items-center gap-3 rounded-card border border-linha bg-salvia-claro/60 p-3.5">
+      <Rocket className="size-5 flex-none text-salvia" strokeWidth={1.75} aria-hidden />
+      <p className="min-w-0 flex-1 text-sm text-tinta">
+        <span className="font-semibold">Falta pouco para abrir a sua loja.</span>{' '}
+        {data.concluidas} de {data.total} passos feitos{proxima ? '.' : ''}
+      </p>
+      <Link
+        to="/onboarding"
+        className={cn('inline-flex min-h-11 items-center gap-1.5 rounded-pill bg-salvia px-4 text-sm font-medium text-papel hover:bg-tinta', FOCO)}
+      >
+        Ver primeiros passos
+        <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden />
+      </Link>
+    </div>
   )
 }
 
@@ -433,7 +487,12 @@ function ConteudoComLoja() {
       />
     )
   }
-  return <Outlet />
+  return (
+    <>
+      <AvisoPrimeirosPassos />
+      <Outlet />
+    </>
+  )
 }
 
 /** Preferencia por-visitante da barra lateral (so conveniencia visual; tolera storage bloqueado). */
