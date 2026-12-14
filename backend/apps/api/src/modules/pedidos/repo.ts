@@ -135,9 +135,49 @@ export interface CardLinha {
   corrida_id: string | null
   ordem_parada: number | null
   zona_id: string | null
+  forma_pagamento: FormaPagamento | null
+  troco_para_centavos: number | null
+  observacao: string | null
+  endereco_resumo: string | null
+  agendado_para: string | null
+  sinal_centavos: number
   criado_em: string
   cursor_ts: string
 }
+
+export interface CardItemLinha {
+  quantidade: number
+  nome: string
+  opcoes: string[]
+  observacao: string | null
+}
+
+/** Itens ativos (com as opcoes escolhidas) de varios pedidos, numa ida ao banco. */
+export async function itensResumo(exec: Executor, lojaId: string, pedidoIds: readonly string[]) {
+  const mapa = new Map<string, CardItemLinha[]>()
+  if (pedidoIds.length === 0) return mapa
+  const linhas = await consultar<{ pedido_id: string; nome: string; quantidade: number; observacao: string | null; opcoes: string[] }>(
+    exec,
+    sql`select ip.pedido_id, ip.nome_snapshot as nome, ip.quantidade::int as quantidade, ip.observacao,
+               coalesce((select array_agg(o.grupo_nome_snapshot || ': ' || o.nome_snapshot order by o.criado_em, o.id)
+                           from public.itens_pedido_opcoes o
+                          where o.item_pedido_id = ip.id and o.loja_id = ${lojaId}), '{}') as opcoes
+          from public.itens_pedido ip
+         where ip.loja_id = ${lojaId} and not ip.cancelado and ip.pedido_id = any(${[...pedidoIds]}::uuid[])
+         order by ip.criado_em, ip.id`,
+  )
+  for (const l of linhas) {
+    const a = mapa.get(l.pedido_id) ?? []
+    a.push({ quantidade: l.quantidade, nome: l.nome, opcoes: l.opcoes, observacao: l.observacao })
+    mapa.set(l.pedido_id, a)
+  }
+  return mapa
+}
+
+const RESUMO_ENDERECO = sqlBruto(
+  `(select e.logradouro || coalesce(', ' || e.numero, '') || coalesce(' · ' || e.bairro, '')
+      from public.enderecos e where e.id = p.endereco_id)`,
+)
 export interface FiltroColuna {
   status: StatusPedido
   modalidade?: ModalidadePedido | undefined
@@ -168,7 +208,9 @@ export async function listarColuna(exec: Executor, lojaId: string, f: FiltroColu
     sql`with pagina as (
           select p.id, p.codigo, p.status, p.origem, p.modalidade, p.total_centavos,
                  c.nome as cliente_nome, p.problema_motivo, p.motoboy_nome, p.corrida_id,
-                 p.ordem_parada::int as ordem_parada, p.zona_id, p.criado_em as criado_ts
+                 p.ordem_parada::int as ordem_parada, p.zona_id, p.criado_em as criado_ts,
+                 p.forma_pagamento, p.troco_para_centavos, p.observacao, p.sinal_centavos,
+                 ${RESUMO_ENDERECO} as endereco_resumo, ${TS('p.agendado_para')} as agendado_para
             from public.pedidos p left join public.clientes c on c.id = p.cliente_id
            where p.loja_id = ${lojaId} and p.status = ${f.status}::status_pedido${filtroMod}${filtroOri}${filtroData}${filtroCur}
            ${ordem}
@@ -183,12 +225,47 @@ export async function listarColuna(exec: Executor, lojaId: string, f: FiltroColu
         select pg.id, pg.codigo, pg.status, pg.origem, pg.modalidade, pg.total_centavos,
                coalesce(q.n, 0) as qtd_itens,
                pg.cliente_nome, pg.problema_motivo, pg.motoboy_nome, pg.corrida_id,
-               pg.ordem_parada, pg.zona_id, t.ts as criado_em, t.ts as cursor_ts
+               pg.ordem_parada, pg.zona_id, pg.forma_pagamento, pg.troco_para_centavos, pg.observacao,
+               pg.sinal_centavos, pg.endereco_resumo, pg.agendado_para, t.ts as criado_em, t.ts as cursor_ts
           from pagina pg
           left join qtd q on q.pedido_id = pg.id
           cross join lateral (select ${TS('pg.criado_ts')} as ts) t
          order by ${sqlBruto(desc ? 'pg.criado_ts desc, pg.id desc' : 'pg.criado_ts asc, pg.id asc')}`,
   )
+}
+
+/** Encomendas (pedidos com data de entrega) entre dois dias de negocio, mais cedo primeiro. */
+export async function listarEncomendas(exec: Executor, lojaId: string, de: string, ate: string) {
+  return consultar<CardLinha>(
+    exec,
+    sql`select p.id, p.codigo, p.status, p.origem, p.modalidade, p.total_centavos,
+               (select count(*)::int from public.itens_pedido ip
+                 where ip.pedido_id = p.id and ip.loja_id = ${lojaId} and not ip.cancelado) as qtd_itens,
+               c.nome as cliente_nome, p.problema_motivo, p.motoboy_nome, p.corrida_id,
+               p.ordem_parada::int as ordem_parada, p.zona_id,
+               p.forma_pagamento, p.troco_para_centavos, p.observacao, p.sinal_centavos,
+               ${RESUMO_ENDERECO} as endereco_resumo, ${TS('p.agendado_para')} as agendado_para,
+               ${TS('p.criado_em')} as criado_em, ${TS('p.criado_em')} as cursor_ts
+          from public.pedidos p left join public.clientes c on c.id = p.cliente_id
+         where p.loja_id = ${lojaId} and p.status <> 'rascunho' and p.agendado_para is not null
+           and p.agendado_para >= (${de}::date)::timestamp at time zone ${TZ}
+           and p.agendado_para < ((${ate}::date) + 1)::timestamp at time zone ${TZ}
+         order by p.agendado_para asc, p.id asc
+         limit 200`,
+  )
+}
+
+export interface RegrasEncomenda {
+  antecedencia_min_horas: number | null
+  sinal_percentual: number | null
+}
+/** Regras da encomenda da loja (leitura cruzada de agendamento_config; sem linha = sem regra). */
+export async function regrasEncomenda(exec: Executor, lojaId: string): Promise<RegrasEncomenda> {
+  const r = await consultarUm<RegrasEncomenda>(
+    exec,
+    sql`select antecedencia_min_horas, sinal_percentual from public.agendamento_config where loja_id = ${lojaId}`,
+  )
+  return r ?? { antecedencia_min_horas: null, sinal_percentual: null }
 }
 
 export interface PedidoLinha {
@@ -205,6 +282,8 @@ export interface PedidoLinha {
   observacao: string | null
   problema_motivo: string | null
   entregue_em: string | null
+  agendado_para: string | null
+  sinal_centavos: number
   criado_em: string
   atualizado_em: string
   conversa_id: string | null
@@ -225,7 +304,8 @@ export async function obterPedido(exec: Executor, lojaId: string, id: string) {
     sql`select p.id, p.codigo, p.status, p.origem, p.modalidade, p.subtotal_centavos,
                p.taxa_entrega_centavos, p.total_centavos, p.forma_pagamento, p.troco_para_centavos,
                p.observacao, p.problema_motivo,
-               ${TS('p.entregue_em')} as entregue_em, ${TS('p.criado_em')} as criado_em,
+               ${TS('p.entregue_em')} as entregue_em, ${TS('p.agendado_para')} as agendado_para,
+               p.sinal_centavos, ${TS('p.criado_em')} as criado_em,
                ${TS('p.atualizado_em')} as atualizado_em, p.conversa_id, p.zona_id, p.corrida_id,
                p.ordem_parada::int as ordem_parada, p.motoboy_id, p.motoboy_nome,
                p.cliente_id, c.nome as cliente_nome, c.telefone_cifrado, p.endereco_id

@@ -37,6 +37,8 @@ export async function carregarDetalhe(
     observacao: p.observacao,
     problema_motivo: p.problema_motivo,
     entregue_em: p.entregue_em,
+    agendado_para: p.agendado_para,
+    sinal_centavos: p.sinal_centavos,
     criado_em: p.criado_em,
     atualizado_em: p.atualizado_em,
     conversa_id: p.conversa_id,

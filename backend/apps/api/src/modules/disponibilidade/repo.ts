@@ -86,7 +86,7 @@ export function desativarHorario(exec: Executor, lojaId: string, id: string) {
 
 // --- Janela de agendamento da loja (uma linha por loja; modo desligado|faixa|24h) ---
 const SAIDA_AG = sql`modo, ${HM('inicio')} as inicio, ${HM('fim')} as fim, dias,
-  ${TS('atualizado_em')} as atualizado_em`
+  antecedencia_min_horas, sinal_percentual, ${TS('atualizado_em')} as atualizado_em`
 
 export async function obterAgendamento(
   exec: Executor,
@@ -105,6 +105,8 @@ function mapAgendamento(r: Record<string, unknown>): AgendamentoConfigSaida {
     inicio: (r['inicio'] as string | null) ?? null,
     fim: (r['fim'] as string | null) ?? null,
     dias: (r['dias'] as number[] | null) ?? [], // [] quando nao e faixa
+    antecedencia_min_horas: (r['antecedencia_min_horas'] as number | null) ?? null,
+    sinal_percentual: (r['sinal_percentual'] as number | null) ?? null,
     atualizado_em: r['atualizado_em'] as string,
   }
 }
@@ -112,14 +114,21 @@ function mapAgendamento(r: Record<string, unknown>): AgendamentoConfigSaida {
 export async function upsertAgendamento(
   exec: Executor,
   lojaId: string,
-  a: { modo: AgendamentoConfigSaida['modo']; inicio: string | null; fim: string | null; dias: number[] | null },
+  a: {
+    modo: AgendamentoConfigSaida['modo']; inicio: string | null; fim: string | null; dias: number[] | null
+    antecedenciaMinHoras: number | null; sinalPercentual: number | null
+  },
 ): Promise<AgendamentoConfigSaida> {
   const r = await consultarUm<Record<string, unknown>>(
     exec,
-    sql`insert into public.agendamento_config (loja_id, modo, inicio, fim, dias)
-        values (${lojaId}, ${a.modo}::modo_agendamento, ${a.inicio}::time, ${a.fim}::time, ${a.dias}::smallint[])
+    sql`insert into public.agendamento_config
+          (loja_id, modo, inicio, fim, dias, antecedencia_min_horas, sinal_percentual)
+        values (${lojaId}, ${a.modo}::modo_agendamento, ${a.inicio}::time, ${a.fim}::time, ${a.dias}::smallint[],
+                ${a.antecedenciaMinHoras}::int, ${a.sinalPercentual}::int)
         on conflict (loja_id) do update
-          set modo = excluded.modo, inicio = excluded.inicio, fim = excluded.fim, dias = excluded.dias
+          set modo = excluded.modo, inicio = excluded.inicio, fim = excluded.fim, dias = excluded.dias,
+              antecedencia_min_horas = excluded.antecedencia_min_horas,
+              sinal_percentual = excluded.sinal_percentual
         returning ${SAIDA_AG}`,
   )
   return mapAgendamento(r!)

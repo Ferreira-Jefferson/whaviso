@@ -102,6 +102,7 @@ export function criarServicoDisponibilidade(pool: Pool) {
       return {
         agendamento: atual ?? {
           modo: 'desligado' as const, inicio: null, fim: null, dias: [],
+          antecedencia_min_horas: null, sinal_percentual: null,
           atualizado_em: new Date().toISOString(),
         },
       }
@@ -109,11 +110,16 @@ export function criarServicoDisponibilidade(pool: Pool) {
 
     async definirAgendamento(a: Ator, e: TAgendamentoEntrada) {
       const faixa = e.modo === 'faixa'
+      // Campo ausente mantem o valor salvo (o editor antigo nao apaga a regra); null limpa.
+      const atual = await repo.obterAgendamento(pool, a.lojaId)
       const agendamento = await repo.upsertAgendamento(pool, a.lojaId, {
         modo: e.modo,
         inicio: faixa ? e.inicio ?? null : null,
         fim: faixa ? e.fim ?? null : null,
         dias: faixa ? e.dias ?? null : null,
+        antecedenciaMinHoras:
+          e.antecedencia_min_horas === undefined ? atual?.antecedencia_min_horas ?? null : e.antecedencia_min_horas,
+        sinalPercentual: e.sinal_percentual === undefined ? atual?.sinal_percentual ?? null : e.sinal_percentual,
       })
       await evento(a, 'disponibilidade.agendamento_alterado', 'agendamento_config', a.lojaId)
       return agendamento

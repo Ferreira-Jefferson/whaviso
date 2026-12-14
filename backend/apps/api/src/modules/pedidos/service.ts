@@ -13,7 +13,7 @@ import { montarLinha, montarPedido, type LinhaEntrada, type LinhaMontada } from 
 import * as repo from './repo'
 import * as escrita from './repo_escrita'
 import type {
-  ColunaKanban, KanbanQuery, PedidoCriarManualEntrada, PedidoDetalheSaida, PedidoImpressaoSaida,
+  ColunaKanban, EncomendasQuery, KanbanQuery, PedidoCriarManualEntrada, PedidoEncomendasSaida, PedidoSinalEntrada, PedidoDetalheSaida, PedidoImpressaoSaida,
   PedidoKanbanSaida, PedidoRepetirEntrada, PedidoStatusEntrada, PedidoTransicaoLoteEntrada,
   PedidoTransicaoLoteSaida,
 } from './schemas'
@@ -28,6 +28,8 @@ interface PedidoParaInserir {
   formaPagamento: PedidoDetalheSaida['forma_pagamento']
   trocoPara: number | null
   observacao: string | null
+  agendadoPara?: string | null
+  sinalCentavos?: number
   linhas: LinhaMontada[]
   evento: Record<string, unknown>
   chaveIdempotencia: string | null
@@ -98,6 +100,32 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
     }
   }
 
+  /**
+   * Encomenda: o horario precisa ser futuro, ate 30 dias e respeitar a antecedencia minima da loja.
+   * O sinal nunca passa do total.
+   */
+  async function validarEncomenda(a: Ator, agendadoPara: string | undefined, sinal: number, total: number) {
+    if (sinal > total) throw regraNegocio('sinal_maior_que_total', 'O sinal não pode ser maior que o total do pedido')
+    if (!agendadoPara) {
+      if (sinal > 0) throw regraNegocio('sinal_sem_encomenda', 'Sinal só vale para encomenda com data de entrega')
+      return
+    }
+    const quando = new Date(agendadoPara).getTime()
+    const agora = Date.now()
+    if (quando <= agora) throw regraNegocio('agendamento_no_passado', 'A data da encomenda precisa ser futura')
+    if (quando > agora + 30 * 86_400_000) {
+      throw regraNegocio('agendamento_muito_distante', 'Encomenda em até 30 dias')
+    }
+    const regras = await repo.regrasEncomenda(pool, a.lojaId)
+    const horas = regras.antecedencia_min_horas
+    if (horas != null && quando < agora + horas * 3_600_000) {
+      throw regraNegocio(
+        'antecedencia_minima',
+        `Esta loja só aceita encomenda com ${horas} horas de antecedência. Escolha uma data mais distante.`,
+      )
+    }
+  }
+
   async function detalhe(a: Ator, id: string): Promise<PedidoDetalheSaida> {
     const p = await repo.obterPedido(pool, a.lojaId, id)
     if (!p) throw naoEncontrado('Pedido nao encontrado')
@@ -127,11 +155,14 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
     const m = montarPedido(cardapio, b.itens, b.taxa_entrega_centavos, new Date())
     if (m.total_centavos > TETO_TOTAL) throw regraNegocio('total_acima_do_teto', 'Total acima do limite')
 
+    await validarEncomenda(a, b.agendado_para, b.sinal_centavos ?? 0, m.total_centavos)
     const id = await inserirPedidoComRetry(a, {
       clienteId: b.cliente_id, enderecoId: b.endereco_id ?? null, modalidade: b.modalidade,
       subtotal: m.subtotal_centavos, taxa: m.taxa_entrega_centavos, total: m.total_centavos,
       formaPagamento: b.forma_pagamento ?? null, trocoPara: b.troco_para_centavos ?? null,
       observacao: b.observacao ?? null, linhas: m.linhas,
+      agendadoPara: b.agendado_para ? new Date(b.agendado_para).toISOString() : null,
+      sinalCentavos: b.sinal_centavos ?? 0,
       evento: { user_id: a.userId, origem: 'manual', modalidade: b.modalidade, total_centavos: m.total_centavos },
       chaveIdempotencia: b.chave_idempotencia ?? null,
     })
@@ -164,7 +195,8 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
           const { id: pedidoId, criado } = await escrita.inserirPedido(tx, {
             lojaId: a.lojaId, clienteId: p.clienteId, enderecoId: p.enderecoId, modalidade: p.modalidade,
             codigo, subtotal: p.subtotal, taxa: p.taxa, total: p.total, formaPagamento: p.formaPagamento,
-            trocoPara: p.trocoPara, observacao: p.observacao, chaveIdempotencia: p.chaveIdempotencia,
+            trocoPara: p.trocoPara, observacao: p.observacao, agendadoPara: p.agendadoPara ?? null,
+            sinalCentavos: p.sinalCentavos ?? 0, chaveIdempotencia: p.chaveIdempotencia,
           })
           // Corrida: outra tx com a mesma chave ganhou entre a checagem acima e o insert. Devolve o
           // pedido dela sem reprocessar (nao insere itens/evento, nao dispara a baixa duas vezes).
@@ -318,12 +350,43 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
       })
       const pagina = linhas.slice(0, q.limite)
       const ultima = pagina.at(-1)
+      const itensPorPedido = await repo.itensResumo(pool, a.lojaId, pagina.map((c) => c.id))
       colunas[coluna] = {
-        itens: pagina.map(({ cursor_ts: _ts, ...c }) => ({ ...c, destinos: destinosValidos(c.status, c.modalidade) })),
+        itens: pagina.map(({ cursor_ts: _ts, ...c }) => ({
+          ...c, itens: itensPorPedido.get(c.id) ?? [], destinos: destinosValidos(c.status, c.modalidade),
+        })),
         proximoCursor: linhas.length > q.limite && ultima ? codificarCursor(ultima.cursor_ts, ultima.id) : null,
       }
     }
     return { colunas }
+  }
+
+  async function encomendas(a: Ator, q: EncomendasQuery): Promise<PedidoEncomendasSaida> {
+    if (q.ate < q.de) throw regraNegocio('periodo_invalido', 'A data final vem antes da inicial')
+    const linhas = await repo.listarEncomendas(pool, a.lojaId, q.de, q.ate)
+    const itensPorPedido = await repo.itensResumo(pool, a.lojaId, linhas.map((c) => c.id))
+    return {
+      itens: linhas.map(({ cursor_ts: _ts, ...c }) => ({
+        ...c, itens: itensPorPedido.get(c.id) ?? [], destinos: destinosValidos(c.status, c.modalidade),
+      })),
+    }
+  }
+
+  async function registrarSinal(a: Ator, id: string, b: PedidoSinalEntrada): Promise<PedidoDetalheSaida> {
+    const p = await repo.obterPedido(pool, a.lojaId, id)
+    if (!p) throw naoEncontrado('Pedido nao encontrado')
+    if (b.sinal_centavos > p.total_centavos) {
+      throw regraNegocio('sinal_maior_que_total', 'O sinal não pode ser maior que o total do pedido')
+    }
+    await comTransacao(pool, async (tx) => {
+      await escrita.gravarSinal(tx, a.lojaId, id, b.sinal_centavos)
+      await escrita.registrarEvento(tx, {
+        lojaId: a.lojaId, tipo: 'pedido.sinal_registrado', pedidoId: id,
+        detalhes: { user_id: a.userId, sinal_centavos: b.sinal_centavos },
+      })
+      await emitir(tx, a.lojaId, id, p.status)
+    })
+    return detalhe(a, id)
   }
 
   async function mudarStatus(a: Ator, id: string, b: PedidoStatusEntrada): Promise<PedidoDetalheSaida> {
@@ -381,5 +444,5 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
     return { formato, conteudo }
   }
 
-  return { criarManual, repetir, kanban, detalhe, mudarStatus, transicaoLote, cancelarLinha, imprimir }
+  return { criarManual, repetir, encomendas, registrarSinal, kanban, detalhe, mudarStatus, transicaoLote, cancelarLinha, imprimir }
 }
