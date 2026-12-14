@@ -50,6 +50,35 @@ export async function linhasAtivas(
   )
 }
 
+export interface LinhaFichaComCusto extends LinhaFicha {
+  custo_unitario_centavos: number | null
+}
+
+/** Linhas ativas com o custo unitario do insumo (para custo e margem do item). */
+export async function linhasComCusto(
+  exec: Executor,
+  lojaId: string,
+  itemId: string,
+): Promise<LinhaFichaComCusto[]> {
+  return consultar<LinhaFichaComCusto>(
+    exec,
+    sql`select f.insumo_id, f.quantidade::float8 as quantidade, i.custo_unitario_centavos
+          from public.fichas_tecnicas f
+          join public.insumos i on i.id = f.insumo_id and i.loja_id = f.loja_id
+         where f.loja_id = ${lojaId} and f.item_id = ${itemId} and f.ativo
+         order by f.insumo_id`,
+  )
+}
+
+/** Preco de venda do item (centavos); null se o item nao e da loja. */
+export async function precoDoItem(exec: Executor, lojaId: string, itemId: string): Promise<number | null> {
+  const r = await consultarUm<{ preco_centavos: number }>(
+    exec,
+    sql`select preco_centavos from public.itens where id = ${itemId} and loja_id = ${lojaId}`,
+  )
+  return r?.preco_centavos ?? null
+}
+
 /** Upsert de uma linha: reativa e reajusta a quantidade quando o par (item, insumo) ja existe. */
 export async function salvarLinha(
   exec: Executor,
