@@ -1,8 +1,7 @@
 # onboarding (frontend)
 
 ## Proposito
-Pagina `/onboarding`: checklist guiado de configuracao da loja (perfil, numero, cardapio, primeiro
-pedido) com barra de progresso, atalho para cumprir cada etapa pendente e o tempo ate o primeiro pedido.
+Pagina `/onboarding`: checklist guiado de configuracao da loja (horario, cardapio, zona, motoboy, numero, primeiro pedido) com barra de progresso, atalho para cumprir cada etapa pendente e o tempo ate o primeiro pedido.
 
 ## Entry points
 - `index.ts`: export default da pagina (`lazy(() => import('@/modules/onboarding'))`).
@@ -13,4 +12,4 @@ pedido) com barra de progresso, atalho para cumprir cada etapa pendente e o temp
 
 ## Notas
 - Etapas, progresso e tempo vem do servidor; o cliente nunca calcula "etapa feita".
-- Os destinos das etapas (`/lojas`, `/numeros`, `/cardapio`, `/pedidos`) sao rotas do registry, usadas por `Link` (nao import de modulo).
+- Os destinos das etapas (`/lojas`, `/cardapio`, `/pessoas`, `/canais`, `/pedidos`) sao rotas do registry, usadas por `Link` (nao import de modulo).

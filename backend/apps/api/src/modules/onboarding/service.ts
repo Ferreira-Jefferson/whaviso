@@ -9,10 +9,12 @@ const iso = (d: Date | null): string | null => (d ? d.toISOString() : null)
 /** Funcao pura: monta o checklist e a metrica a partir dos sinais crus. */
 export function montar(s: repo.SinaisLinha): OnboardingSaida {
   const etapas: OnboardingEtapa[] = [
-    // Perfil: endereco informado e ao menos um dia aberto nos horarios (sem marco de data proprio).
-    { chave: 'perfil', concluida: s.endereco_ok && s.horarios_ok, concluida_em: null },
-    { chave: 'numero', concluida: s.numero_em !== null, concluida_em: iso(s.numero_em) },
+    // Ordem de uso de uma loja nova. Horario, zona e motoboy nao tem marco de data proprio.
+    { chave: 'horario', concluida: s.horarios_ok, concluida_em: null },
     { chave: 'cardapio', concluida: s.cardapio_em !== null, concluida_em: iso(s.cardapio_em) },
+    { chave: 'zona', concluida: s.zona_ok, concluida_em: null },
+    { chave: 'motoboy', concluida: s.motoboy_ok, concluida_em: null },
+    { chave: 'numero', concluida: s.numero_em !== null, concluida_em: iso(s.numero_em) },
     {
       chave: 'primeiro_pedido',
       concluida: s.primeiro_pedido_em !== null,
