@@ -25,7 +25,7 @@ const log = criarLogger('numeros')
 
 /** Erro padronizado para qualquer falha de integracao com a Meta (sem vazar detalhe). */
 function erroMeta(): HttpError {
-  return new HttpError(502, 'meta_indisponivel', 'Nao foi possivel concluir com a Meta')
+  return new HttpError(502, 'meta_indisponivel', 'Não foi possível concluir com a Meta. Confira o código e os dois IDs, ou gere um código novo, e tente de novo.')
 }
 
 /**

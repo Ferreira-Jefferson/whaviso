@@ -47,6 +47,21 @@ export const proibido = (msg = 'Sem permissão para esta ação') =>
 export const naoEncontrado = (msg = 'Recurso não encontrado') =>
   new HttpError(404, 'nao_encontrado', msg)
 export const conflito = (code: string, msg: string) => new HttpError(409, code, msg)
+/**
+ * Credencial ou chave de servico ausente no servidor (ex.: CANAIS_MASTER_KEY). Nunca vira 500
+ * "Erro interno": o dono recebe um 503 com codigo proprio e a orientacao de falar com o suporte.
+ * `detalhe` vai so para o log (nome da variavel), nunca para a resposta.
+ */
+export class ConfiguracaoAusente extends HttpError {
+  constructor(
+    public readonly detalhe: string,
+    message = 'Este recurso ainda não foi ativado na sua conta. Fale com o suporte do Whaviso para liberar.',
+  ) {
+    super(503, 'configuracao_ausente', message)
+    this.name = 'ConfiguracaoAusente'
+  }
+}
+
 export const regraNegocio = (code: string, msg: string) => new HttpError(422, code, msg)
 
 function enviar(reply: FastifyReply, status: number, code: string, message: string): void {
@@ -80,6 +95,12 @@ export function tratadorDeErros(
   req: FastifyRequest,
   reply: FastifyReply,
 ): void {
+  if (erro instanceof ConfiguracaoAusente) {
+    req.log.error({ detalhe: erro.detalhe, acao: 'configuracao_ausente' }, 'configuracao ausente no servidor')
+    enviar(reply, erro.statusCode, erro.code, erro.message)
+    return
+  }
+
   if (erro instanceof HttpError) {
     enviar(reply, erro.statusCode, erro.code, erro.message)
     return
