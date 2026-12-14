@@ -22,6 +22,7 @@ const PlataformaPlanos = lazy(() => import('@/modules/plataforma_cobranca').then
 const PlataformaFunil = lazy(() => import('@/modules/plataforma_funil'))
 const PlataformaAcessos = lazy(() => import('@/modules/acessos'))
 const PlataformaAcessosLogin = lazy(() => import('@/modules/acessos_login'))
+const AceitarConvite = lazy(() => import('@/modules/equipe').then((m) => ({ default: m.AceitarConvite })))
 const PlataformaEvals = lazy(() => import('@/modules/plataforma_evals'))
 const PlataformaConfiguracoes = lazy(() => import('@/modules/plataforma_configuracoes'))
 // Paginas publicas de compliance ja em producao (politica e termos): seguem servidas pelo
@@ -50,6 +51,7 @@ export const rotas: RouteObject[] = [
           </RedirectSeLogado>
         ),
       },
+      { path: '/convite/:token', element: <AceitarConvite /> },
       {
         element: <LegalLayout />,
         children: [

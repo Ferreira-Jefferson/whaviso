@@ -4,6 +4,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { Navigate } from 'react-router'
 import { useSessao } from '@/shared/auth'
+import { lerConvitePendente } from '@/shared/convite'
 import { ErrorState, Spinner } from '@/shared/ui'
 import { ROTA_INICIAL } from './rotas'
 import { useEhOperador } from './sonda_operador'
@@ -43,6 +44,9 @@ export function RedirectSeLogado({ children }: { children: ReactNode }) {
 
   if (status === 'deslogado') return <>{children}</>
   if (decisao.estado === 'ok') {
+    // Convite guardado antes do login: volta para o aceite em vez de ir ao painel.
+    const convite = lerConvitePendente()
+    if (convite) return <Navigate to={`/convite/${convite}`} replace />
     return <Navigate to={decisao.operador && !decisao.ativo ? '/plataforma' : ROTA_INICIAL} replace />
   }
   // Logado: aguarda a decisao (carregando/erro/barrado-deslogando) sem redirecionar para rota protegida.
