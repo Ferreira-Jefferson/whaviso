@@ -35,6 +35,17 @@ d('cardapio: CRUD', () => {
       expect(r.corpo.impactos).toEqual([])
     })
 
+    it('mínimo 1 sem a caixa obrigatório já sai como obrigatório (a tela marca igual)', async () => {
+      const r = await chamar(m, dono(), A(), 'POST', '/grupos', {
+        nome: 'Mistura do dia',
+        min_escolhas: 1,
+        max_escolhas: 1,
+        opcoes: [{ nome: 'Frango' }, { nome: 'Carne' }],
+      })
+      expect(r.status).toBe(201)
+      expect(r.corpo.obrigatorio).toBe(true)
+    })
+
     it('limites do banco viram erro amigavel 422 (codigos estaveis)', async () => {
       const semMin = await chamar(m, dono(), A(), 'POST', '/grupos', {
         nome: 'X',

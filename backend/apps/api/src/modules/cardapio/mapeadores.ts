@@ -31,7 +31,7 @@ export function grupoSaida(g: GrupoRow, opcoes: readonly OpcaoRow[], agora: Date
     id: g.id,
     nome: g.nome,
     tipo: g.tipo,
-    obrigatorio: g.obrigatorio,
+    obrigatorio: g.obrigatorio || g.min_escolhas >= 1,
     min_escolhas: g.min_escolhas,
     max_escolhas: g.max_escolhas,
     aplica_a_opcao_id: g.aplica_a_opcao_id,
