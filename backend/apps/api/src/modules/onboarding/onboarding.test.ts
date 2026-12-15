@@ -16,7 +16,7 @@ const base = new Date('2026-03-04T12:00:00Z')
 
 describe('montar (puro)', () => {
   const vazio = {
-    loja_id: randomUUID(), criado_em: base, horarios_ok: false, zona_ok: false, motoboy_ok: false,
+    loja_id: randomUUID(), criado_em: base, horarios_ok: false, zona_ok: false, motoboy_ok: false, pix_ok: false,
     numero_em: null, cardapio_em: null, primeiro_pedido_em: null,
   }
   it('loja nova: nada feito, sem metrica', () => {
@@ -27,16 +27,23 @@ describe('montar (puro)', () => {
     expect(r.tempo_ate_primeiro_pedido_min).toBeNull()
     expect(OnboardingSaida.safeParse(r).success).toBe(true)
   })
-  it('etapas na ordem de uso: horario, cardapio, zona, motoboy, numero, primeiro pedido', () => {
+  it('etapas na ordem de uso: horario, cardapio, zona, motoboy, pix, numero, primeiro pedido', () => {
     expect(montar(vazio).etapas.map((e) => e.chave)).toEqual([
-      'horario', 'cardapio', 'zona', 'motoboy', 'numero', 'primeiro_pedido',
+      'horario', 'cardapio', 'zona', 'motoboy', 'pix', 'numero', 'primeiro_pedido',
     ])
+  })
+  it('pix e opcional (cida-r6-p3-pix-passos): aparece nos primeiros passos e fica fora do total', () => {
+    const r = montar({ ...vazio, pix_ok: true })
+    expect(r.etapas.find((e) => e.chave === 'pix')).toMatchObject({ opcional: true, concluida: true })
+    expect(r.total).toBe(5)
+    expect(r.concluidas).toBe(0)
+    expect(montar(vazio).etapas.find((e) => e.chave === 'pix')).toMatchObject({ opcional: true, concluida: false })
   })
   it('horario, zona e motoboy refletem cada sinal', () => {
     const c = (s: Partial<typeof vazio>) => montar({ ...vazio, ...s }).etapas.map((e) => e.concluida)
-    expect(c({ horarios_ok: true })).toEqual([true, false, false, false, false, false])
-    expect(c({ zona_ok: true })).toEqual([false, false, true, false, false, false])
-    expect(c({ motoboy_ok: true })).toEqual([false, false, false, true, false, false])
+    expect(c({ horarios_ok: true })).toEqual([true, false, false, false, false, false, false])
+    expect(c({ zona_ok: true })).toEqual([false, false, true, false, false, false, false])
+    expect(c({ motoboy_ok: true })).toEqual([false, false, false, true, false, false, false])
   })
   it('motoboy e opcional: fica fora do total e nao impede o onboarding de completar', () => {
     const r = montar({
@@ -147,6 +154,11 @@ d('onboarding (integracao)', () => {
        select $1, 'Diego', id from public.cargos where chave = 'motoboy' and loja_id is null`,
       [lojaA],
     )
+    await poolSuper.query(
+      `insert into public.loja_pix (loja_id, tipo, chave_hash, chave_cifrada, titular, ultimos4)
+       values ($1, 'aleatoria', repeat('a', 64), '\\x00'::bytea, 'Loja', '0000')`,
+      [lojaA],
+    )
     const cat = randomUUID()
     await poolSuper.query(`insert into public.categorias (id, loja_id, nome) values ($1, $2, 'Pizzas')`, [cat, lojaA])
     await poolSuper.query(
@@ -159,7 +171,7 @@ d('onboarding (integracao)', () => {
       [lojaA],
     )
     let j = (await get(dono, lojaA)).json()
-    expect(j.etapas.map((e: { concluida: boolean }) => e.concluida)).toEqual([true, true, true, true, true, false])
+    expect(j.etapas.map((e: { concluida: boolean }) => e.concluida)).toEqual([true, true, true, true, true, true, false])
     expect(j.percentual).toBe(80)
     expect(j.completo).toBe(false)
 
