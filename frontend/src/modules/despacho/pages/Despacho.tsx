@@ -123,7 +123,7 @@ export default function Despacho() {
       <header className="mb-6 border-b border-linha pb-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl text-salvia sm:text-3xl">Despacho</h1>
+            <h1 className="text-2xl text-salvia sm:text-3xl">Entregas</h1>
             <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-tinta-2">
               <span className="inline-flex items-center gap-1.5 rounded-pill bg-folha/10 px-2 py-0.5 text-xs font-bold text-folha">
                 <span className="relative flex size-1.5" aria-hidden>
