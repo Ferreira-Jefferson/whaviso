@@ -76,7 +76,8 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
     }
     // Obrigatório sem mínimo é erro na api: o mínimo vira 1 sozinho.
     const minEscolhas = obrigatorio ? Math.max(1, numero(min) ?? 0) : (numero(min) ?? 0)
-    const maxEscolhas = numero(max)
+    // Tamanho é escolha única: o máximo é sempre 1 (a api também impõe).
+    const maxEscolhas = tipo === 'tamanho' ? 1 : numero(max)
     if (maxEscolhas !== null && minEscolhas > maxEscolhas) {
       setErro('O mínimo não pode ser maior que o máximo.')
       return
@@ -133,10 +134,10 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
       className="max-w-lg"
       acoes={
         <>
-          <Button className="w-full" loading={salvando} onClick={() => void salvar()}>
+          <Button type="button" className="w-full" loading={salvando} onClick={() => void salvar()}>
             {avisoSemItem ? 'Salvar mesmo assim' : 'Salvar'}
           </Button>
-          <Button variante="secondary" className="w-full" disabled={salvando} onClick={onFechar}>
+          <Button type="button" variante="secondary" className="w-full" disabled={salvando} onClick={onFechar}>
             Cancelar
           </Button>
         </>
@@ -160,9 +161,15 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
           <Field label="Mínimo" dica="Quantas opções o cliente precisa escolher no mínimo.">
             <Input value={min} onChange={(e) => setMin(e.target.value)} inputMode="numeric" placeholder="0" />
           </Field>
-          <Field label="Máximo" dica="Deixe em branco para não limitar.">
-            <Input value={max} onChange={(e) => setMax(e.target.value)} inputMode="numeric" placeholder="Sem limite" />
-          </Field>
+          {tipo === 'tamanho' ? (
+            <Field label="Máximo" dica="Tamanho é uma escolha só: o cliente escolhe 1 tamanho.">
+              <Input value="1" readOnly disabled aria-label="Máximo de escolhas (fixo em 1 no tipo Tamanho)" />
+            </Field>
+          ) : (
+            <Field label="Máximo" dica="Deixe em branco para não limitar.">
+              <Input value={max} onChange={(e) => setMax(e.target.value)} inputMode="numeric" placeholder="Sem limite" />
+            </Field>
+          )}
         </div>
         <CampoCheck
           checked={obrigatorio}

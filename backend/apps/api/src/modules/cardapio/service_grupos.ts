@@ -94,7 +94,8 @@ export async function criarGrupo(pool: Pool, lojaId: string, e: GrupoCriar): Pro
       tipo: e.tipo,
       obrigatorio: e.obrigatorio,
       min_escolhas: e.min_escolhas ?? (e.obrigatorio ? 1 : 0),
-      max_escolhas: e.max_escolhas,
+      // Tamanho é escolha única: o máximo é sempre 1, mesmo que o dono não preencha.
+      max_escolhas: e.tipo === 'tamanho' ? 1 : e.max_escolhas,
       aplica_a_opcao_id: e.aplica_a_opcao_id,
     }
     const provisorio: GrupoRow = { ...base, id: '', ativo: true, ordem: e.ordem ?? 0 }
@@ -141,6 +142,7 @@ export async function atualizarGrupo(
       ativo: p.ativo ?? atual.ativo,
       ordem: p.ordem ?? atual.ordem,
     }
+    if (novo.tipo === 'tamanho') novo.max_escolhas = 1
     // Marcar obrigatorio sem informar o minimo sobe o minimo para 1 (o banco exige).
     if (p.obrigatorio === true && p.min_escolhas === undefined && novo.min_escolhas < 1) novo.min_escolhas = 1
 

@@ -43,7 +43,7 @@ export async function lerCardapio(exec: Executor, lojaId: string, itemIds: strin
   )
   const grupos = await consultar<GrupoRow>(
     exec,
-    sql`select id, nome, obrigatorio, min_escolhas::int as min_escolhas, max_escolhas::int as max_escolhas,
+    sql`select id, nome, obrigatorio, min_escolhas::int as min_escolhas, case when tipo = 'tamanho' then 1 else max_escolhas::int end as max_escolhas,
                aplica_a_opcao_id, ativo, ordem from public.grupos_opcoes where loja_id = ${lojaId}`,
   )
   const opcoes = await consultar<OpcaoRow>(
