@@ -433,7 +433,7 @@ function AvisoPrimeirosPassos() {
       <Rocket className="size-5 flex-none text-salvia" strokeWidth={1.75} aria-hidden />
       <p className="min-w-0 flex-1 text-sm text-tinta">
         <span className="font-semibold">Falta pouco para abrir a sua loja.</span>{' '}
-        {data.concluidas} de {data.total} passos feitos{proxima ? '.' : ''}
+        {data.concluidas} de {data.total} passos obrigatórios feitos{proxima ? '.' : ''}
       </p>
       <Link
         to="/onboarding"

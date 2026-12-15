@@ -48,12 +48,16 @@ export function ChecklistOnboarding({ dados }: { dados: OnboardingSaida }) {
           />
         </div>
         <p className="tabular mt-2 text-xs text-tinta-2">
-          {dados.concluidas} de {dados.total} etapas concluídas
+          {dados.concluidas} de {dados.total} etapas obrigatórias concluídas
+          {dados.etapas.some((e) => e.opcional) && '. As etapas marcadas com + são opcionais e não entram na conta.'}
         </p>
       </div>
 
       <ol>
-        {dados.etapas.map((etapa, i) => {
+        {dados.etapas.map((etapa, idx) => {
+          // A numeração conta só as etapas obrigatórias: bate com "N de M" do topo.
+          // A etapa opcional não leva número.
+          const i = dados.etapas.slice(0, idx).filter((e) => !e.opcional).length
           const info = INFO_ETAPA[etapa.chave]
           const destaque = etapa.chave === proxima
           const estado = etapa.concluida ? 'feita' : destaque ? 'ativa' : 'futura'
@@ -77,6 +81,8 @@ export function ChecklistOnboarding({ dados }: { dados: OnboardingSaida }) {
               >
                 {etapa.concluida ? (
                   <Check strokeWidth={2.25} className="size-4" />
+                ) : etapa.opcional ? (
+                  <span className="text-xs font-bold">+</span>
                 ) : (
                   <span className="tabular text-xs font-bold">{i + 1}</span>
                 )}
@@ -86,7 +92,7 @@ export function ChecklistOnboarding({ dados }: { dados: OnboardingSaida }) {
                   <p className="text-[0.7rem] font-bold uppercase tracking-wide text-salvia">Próximo passo</p>
                 )}
                 <p className="text-sm font-medium text-tinta">
-                  <span className="sr-only">Etapa {i + 1}: </span>
+                  <span className="sr-only">{etapa.opcional ? 'Etapa opcional: ' : `Etapa ${i + 1}: `}</span>
                   {info.titulo}
                   <span className="sr-only">{etapa.concluida ? ' (concluída)' : ' (pendente)'}</span>
                 </p>

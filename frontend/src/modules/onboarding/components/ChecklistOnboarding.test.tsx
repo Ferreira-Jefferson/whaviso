@@ -1,0 +1,51 @@
+// A contagem do topo e a numeração da lista contam as mesmas etapas: a opcional (motoboy) não
+// entra na conta e não leva número.
+import { cleanup, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import { afterEach, describe, expect, it } from 'vitest'
+import type { OnboardingSaida } from '@/shared/contracts/_generated/onboarding'
+import { ChecklistOnboarding } from './ChecklistOnboarding'
+
+const etapa = (chave: OnboardingSaida['etapas'][number]['chave'], concluida: boolean, opcional = false) => ({
+  chave,
+  concluida,
+  opcional,
+  concluida_em: null,
+})
+
+const dados: OnboardingSaida = {
+  loja_id: '11111111-1111-4111-8111-111111111111',
+  etapas: [
+    etapa('horario', true),
+    etapa('cardapio', true),
+    etapa('zona', true),
+    etapa('motoboy', true, true),
+    etapa('numero', false),
+    etapa('primeiro_pedido', true),
+  ],
+  concluidas: 4,
+  total: 5,
+  percentual: 80,
+  completo: false,
+  iniciado_em: '2026-01-01T00:00:00.000Z',
+  primeiro_pedido_em: null,
+  tempo_ate_primeiro_pedido_min: null,
+}
+
+afterEach(cleanup)
+
+describe('ChecklistOnboarding', () => {
+  it('numera só as 5 etapas obrigatórias e marca o motoboy como opcional', () => {
+    render(
+      <MemoryRouter>
+        <ChecklistOnboarding dados={dados} />
+      </MemoryRouter>,
+    )
+    expect(screen.getByText(/4 de 5 etapas obrigatórias concluídas/)).toBeTruthy()
+    expect(screen.getByText(/Etapa 4:/)).toBeTruthy()
+    expect(screen.getByText(/Etapa 5:/)).toBeTruthy()
+    expect(screen.queryByText(/Etapa 6:/)).toBeNull()
+    expect(screen.getByText(/Etapa opcional:/)).toBeTruthy()
+    expect(screen.getByText(/marcadas com \+ são opcionais/)).toBeTruthy()
+  })
+})
