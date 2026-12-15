@@ -9,8 +9,8 @@
 //
 // Proteção contra erro de digitação (rodada 4): ao focar, o texto inteiro fica selecionado (digitar
 // substitui, não emenda em "R$ 15,00" e vira 1.514,00). E, quando o valor digitado fica 10 vezes
-// maior que o anterior (com diferença de R$ 50 ou mais) ou passa de R$ 1.000 num campo que estava
-// vazio, uma linha de aviso mostra o valor em reais. A regra de conversão não muda.
+// maior que o anterior (com diferença de R$ 50 ou mais) ou (só com `avisarValorAlto`, nos preços de item e opção) passa de R$ 1.000 num campo que
+// estava vazio, uma linha de aviso mostra o valor em reais. A regra de conversão não muda.
 import { forwardRef, useCallback, useEffect, useRef, useState, type InputHTMLAttributes } from 'react'
 import { brl } from '../format'
 import { cn } from './cn'
@@ -31,10 +31,12 @@ type MoneyInputProps = Omit<
   /** Emite o novo valor em centavos (int) ou null. */
   onChange: (centavos: number | null) => void
   invalido?: boolean
+  /** Avisa quando o campo vazio recebe mais de R$ 1.000. Só para preço de item e opção (aluguel e saldo são altos de verdade). */
+  avisarValorAlto?: boolean
 }
 
 export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(
-  ({ value, onChange, className, invalido, onFocus, onBlur, ...rest }, ref) => {
+  ({ value, onChange, className, invalido, avisarValorAlto = false, onFocus, onBlur, ...rest }, ref) => {
     // Texto em edição (só enquanto o campo tem foco); fora disso mostra o valor formatado.
     const [editando, setEditando] = useState<string | null>(null)
     // Valor de quando o campo ganhou foco: base do aviso de salto.
@@ -53,10 +55,10 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(
         const limpo = e.target.value.replace(/[^\d.,]/g, '')
         setEditando(limpo)
         const novo = centavosDeTexto(limpo)
-        setAviso(avisoDeValor(anterior.current, novo))
+        setAviso(avisoDeValor(anterior.current, novo, avisarValorAlto))
         onChange(novo)
       },
-      [onChange],
+      [onChange, avisarValorAlto],
     )
 
     return (

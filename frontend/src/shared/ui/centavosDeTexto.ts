@@ -37,7 +37,12 @@ const FATOR_SALTO = 10
 const SALTO_MINIMO_CENTAVOS = 5_000
 
 /** Texto do aviso, ou null quando o valor digitado parece normal. */
-export function avisoDeValor(anterior: number | null, novo: number | null): string | null {
+export function avisoDeValor(
+  anterior: number | null,
+  novo: number | null,
+  /** Liga o aviso de "campo vazio passou de R$ 1.000" (só para preço de item e opção). */
+  avisarValorAlto = false,
+): string | null {
   if (novo === null) return null
   if (anterior !== null && anterior > 0) {
     if (novo >= anterior * FATOR_SALTO && novo - anterior >= SALTO_MINIMO_CENTAVOS) {
@@ -45,6 +50,6 @@ export function avisoDeValor(anterior: number | null, novo: number | null): stri
     }
     return null
   }
-  if (novo >= LIMITE_AVISO_CENTAVOS) return `Confira: este campo vale ${brl(novo)}.`
+  if (avisarValorAlto && novo >= LIMITE_AVISO_CENTAVOS) return `Confira: este campo vale ${brl(novo)}.`
   return null
 }

@@ -98,6 +98,7 @@ function ItemEditor({
         </Field>
         <Field label="Preço">
           <MoneyInput
+            avisarValorAlto
             value={item.preco_centavos}
             disabled={desabilitado}
             onChange={(v) => onChange({ ...item, preco_centavos: v ?? 0 })}
@@ -222,6 +223,7 @@ function OpcaoEditor({
       />
       <MoneyInput
         aria-label="Preço da opção"
+        avisarValorAlto
         className="w-28 flex-none"
         value={opcao.preco_centavos}
         disabled={desabilitado}

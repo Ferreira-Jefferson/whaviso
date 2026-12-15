@@ -5,7 +5,7 @@ import { ApiError } from '@/shared/api_client'
 import type { GrupoSaida } from '@/shared/contracts/_generated/cardapio'
 import { GrupoDialog } from './GrupoDialog'
 
-const criar = vi.fn(async () => ({ id: 'g1' }))
+const criar = vi.fn(async (body?: unknown) => ({ id: body ? 'g1' : 'g1' }))
 const apagar = vi.fn(async (arg: { id: string }) => ({ ok: !!arg.id }))
 vi.mock('../api', () => ({
   useCriarGrupo: () => ({ mutateAsync: criar, isPending: false }),
@@ -74,5 +74,27 @@ describe('GrupoDialog sem item', () => {
     const botoes = screen.getAllByRole('button', { name: 'Apagar grupo' })
     fireEvent.click(botoes[botoes.length - 1]!)
     await waitFor(() => expect(screen.getByText(/dependem deste grupo/)).toBeTruthy())
+  })
+
+  it('tipo Tamanho fixa o máximo em 1 e envia max_escolhas 1', async () => {
+    render(<GrupoDialog aberto grupo={null} onFechar={() => {}} />)
+    fireEvent.change(screen.getByPlaceholderText(/Tamanho, Adicionais/), { target: { value: 'Tamanho' } })
+    fireEvent.change(screen.getByLabelText('Tipo do grupo'), { target: { value: 'tamanho' } })
+    const max = screen.getByLabelText(/Máximo de escolhas/) as HTMLInputElement
+    expect(max.value).toBe('1')
+    expect(max.disabled).toBe(true)
+    fireEvent.click(screen.getByLabelText('Marmita P'))
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+    await waitFor(() => expect(criar).toHaveBeenCalledTimes(1))
+    expect(criar.mock.calls[0]?.[0]).toMatchObject({ tipo: 'tamanho', max_escolhas: 1 })
+  })
+
+  it('o botão Cancelar fecha o diálogo', () => {
+    const fechar = vi.fn()
+    render(<GrupoDialog aberto grupo={null} onFechar={fechar} />)
+    const cancelar = screen.getByRole('button', { name: 'Cancelar' })
+    expect(cancelar.getAttribute('type')).toBe('button')
+    fireEvent.click(cancelar)
+    expect(fechar).toHaveBeenCalledTimes(1)
   })
 })

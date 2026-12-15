@@ -54,10 +54,10 @@ export function CategoriaDialog({ aberto, categoria, onFechar }: Props) {
       titulo={categoria ? 'Editar categoria' : 'Nova categoria'}
       acoes={
         <>
-          <Button className="w-full" loading={salvando} onClick={() => void salvar()}>
+          <Button type="button" className="w-full" loading={salvando} onClick={() => void salvar()}>
             Salvar
           </Button>
-          <Button variante="secondary" className="w-full" disabled={salvando} onClick={onFechar}>
+          <Button type="button" variante="secondary" className="w-full" disabled={salvando} onClick={onFechar}>
             Cancelar
           </Button>
         </>
@@ -66,7 +66,15 @@ export function CategoriaDialog({ aberto, categoria, onFechar }: Props) {
       <div className="flex flex-col gap-4">
         {erro && <Banner tom="erro">{erro}</Banner>}
         <Field label="Nome">
-          <Input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: Pizzas" maxLength={80} autoFocus />
+          <Input value={nome} onChange={(e) => setNome(e.target.value)}
+            onKeyDown={(e) => {
+              // Enter no Nome salva, como o botão (não há <form> em volta).
+              if (e.key === 'Enter' && !salvando) {
+                e.preventDefault()
+                void salvar()
+              }
+            }}
+            placeholder="Ex.: Pizzas" maxLength={80} autoFocus />
         </Field>
         <Field label="Descrição" dica="Aparece como apresentação da categoria. Opcional.">
           <Textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="Opcional" maxLength={500} />
