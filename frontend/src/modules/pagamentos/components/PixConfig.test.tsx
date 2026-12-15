@@ -75,4 +75,13 @@ describe('Chave Pix: trocar é do dono', () => {
     expect(screen.getByRole('button', { name: /Salvar chave/ })).toBeTruthy()
     expect(screen.queryByText('Só o dono troca a chave')).toBeNull()
   })
+
+  it('diz que a chave vale só para a loja ativa e mostra o nome dela (kenji-r6-002)', async () => {
+    stubApi(['pagamentos:ver', 'pagamentos:gerir', 'pagamentos:pix_trocar'])
+    renderizar()
+    await screen.findByText('Trocar a chave')
+    const aviso = screen.getByText(/A chave Pix vale só para/)
+    expect(aviso.textContent).toContain('Loja 1')
+    expect(aviso.textContent).toMatch(/Cada loja tem a sua chave/)
+  })
 })

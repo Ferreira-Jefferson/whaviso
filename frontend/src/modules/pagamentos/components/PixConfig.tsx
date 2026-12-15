@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { KeyRound, ShieldCheck } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { Badge, Banner, Button, Card, ChavePixInput, ErrorState, Field, Input, SecretField, Skeleton, useToast } from '@/shared/ui'
+import { useLojaAtiva } from '@/shared/tenant'
 import { ROTULO_TIPO_CHAVE, formatarDataHora } from '@/shared/format'
 import { LojaPixEntrada } from '@/shared/contracts/_generated/pagamentos'
 import type { TipoChavePix } from '@/shared/contracts/_generated/enums'
@@ -18,6 +19,7 @@ export function PixConfig() {
   const { mostrarToast } = useToast()
   // Trocar a chave é só do dono (a api devolve 403 para a gerente): a tela nem oferece o formulário.
   const podeTrocar = usePodeNaLojaAtiva('pagamentos:pix_trocar')
+  const nomeLoja = useLojaAtiva()?.nome
 
   const [tipo, setTipo] = useState<TipoChavePix | ''>('')
   const [chave, setChave] = useState('')
@@ -75,6 +77,11 @@ export function PixConfig() {
 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-2">
+      {/* kenji-r6-002: a chave é de uma loja só; o dono com 2 lojas precisa ver isso na tela. */}
+      <p className="rounded-input border border-linha bg-papel-2 px-3.5 py-2.5 text-sm text-tinta lg:col-span-2">
+        A chave Pix vale só para {nomeLoja ? <strong>{nomeLoja}</strong> : 'esta loja'}. Cada loja tem a sua chave: para
+        receber em outra loja, troque a loja no topo da tela e cadastre a chave dela.
+      </p>
       <Card className="flex flex-col gap-3">
         <h2 className="flex items-center gap-2 text-lg text-salvia">
           <KeyRound strokeWidth={1.75} className="size-5" aria-hidden />
@@ -86,7 +93,7 @@ export function PixConfig() {
           <div className="flex flex-col items-start gap-2 rounded-input border border-dashed border-linha bg-papel-2 px-4 py-5">
             <Badge tom="atencao">Sem chave</Badge>
             <p className="text-sm text-tinta-2">
-              Nenhuma chave cadastrada. Sem ela, não é possível gerar o Pix de copia e cola nos pedidos.
+              Nenhuma chave cadastrada para {nomeLoja ?? 'esta loja'}. Sem ela, não é possível gerar o Pix de copia e cola nos pedidos.
             </p>
           </div>
         )}
