@@ -64,6 +64,7 @@ export interface ContaPagarLinha {
   vencimento: string | null
   competencia: string | null
   status: 'a_pagar' | 'pago'
+  vencida: boolean
   pago_em: string | null
   criado_em: string
 }
@@ -74,7 +75,9 @@ const COLS_CONTA = sql`c.id, c.credor_tipo,
   coalesce(f.nome, p.nome) as credor_nome,
   c.descricao, c.valor_centavos,
   ${DIA('c.vencimento')} as vencimento, ${DIA('c.competencia')} as competencia,
-  c.status, ${TS('c.pago_em')} as pago_em, ${TS('c.criado_em')} as criado_em`
+  c.status,
+  (c.status = 'a_pagar' and c.vencimento < (now() at time zone 'America/Sao_Paulo')::date) as vencida,
+  ${TS('c.pago_em')} as pago_em, ${TS('c.criado_em')} as criado_em`
 
 const JOIN_CREDOR = sql`from public.contas_pagar c
   left join public.fornecedores f on f.id = c.fornecedor_id
@@ -98,7 +101,9 @@ export async function listarContas(exec: Executor, lojaId: string, f: ContasFilt
     exec,
     sql`select ${COLS_CONTA} ${JOIN_CREDOR}
          where ${where}
-         order by c.vencimento desc nulls last, c.criado_em desc
+         order by (c.status = 'pago'),
+                  case when c.status = 'a_pagar' then c.vencimento end asc nulls last,
+                  c.vencimento desc nulls last, c.criado_em desc
          limit 200`,
   )
 }

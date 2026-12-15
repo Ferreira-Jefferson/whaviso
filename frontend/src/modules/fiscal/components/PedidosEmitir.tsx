@@ -9,7 +9,7 @@ import { formatarDataHora } from '@/shared/format'
 import type { PedidoEmissivelDto } from '@/shared/contracts/_generated/fiscal'
 import { useEmitirAuto, useEmitirDocumento, useFiscalConfig, usePedidosEmissiveis } from '../api'
 
-export function PedidosEmitir() {
+export function PedidosEmitir({ aoConfigurar }: { aoConfigurar?: () => void } = {}) {
   const config = useFiscalConfig()
   const emissiveis = usePedidosEmissiveis()
   const emitir = useEmitirDocumento()
@@ -20,7 +20,26 @@ export function PedidosEmitir() {
 
   const cfg = config.data
   // Sem emissor ativo nao ha o que emitir: a secao fica fora do caminho.
-  if (!cfg?.configurada || !cfg.ativo) return null
+  if (config.isSuccess && (!cfg?.configurada || !cfg.ativo)) {
+    return (
+      <Card className="mb-4 flex flex-col gap-2">
+        <h2 className="text-lg text-salvia">Antes de emitir uma nota</h2>
+        <p className="text-sm text-tinta-2">
+          A nota fiscal sai por um serviço emissor contratado pela sua loja. Cadastre os dados dele (e o CNPJ da sua loja)
+          na aba Emissor. Depois disso, os pedidos entregues aparecem aqui para você emitir a nota, com o CPF ou o CNPJ do
+          comprador.
+        </p>
+        {aoConfigurar && (
+          <div>
+            <Button variante="secondary" onClick={aoConfigurar}>
+              Ir para o Emissor
+            </Button>
+          </div>
+        )}
+      </Card>
+    )
+  }
+  if (!cfg) return null
 
   const lista = emissiveis.data ?? []
 
@@ -76,12 +95,19 @@ export function PedidosEmitir() {
             <div className="min-w-0">
               <span className="font-medium text-tinta">{p.codigo}</span>
               <span className="ml-2 text-xs text-tinta-2">{formatarDataHora(p.criado_em)}</span>
+              {(p.cliente_nome || p.documento_resumo) && (
+                <p className="text-xs text-tinta-2">
+                  {[p.cliente_nome, p.documento_resumo ? `nota com ${p.documento_resumo} (do cadastro do cliente)` : null]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+              )}
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <Input
                 className="w-44"
                 inputMode="numeric"
-                placeholder="CPF/CNPJ (opcional)"
+                placeholder={p.documento_resumo ? "Outro CPF/CNPJ (opcional)" : "CPF/CNPJ (opcional)"}
                 aria-label={`CPF ou CNPJ do comprador do pedido ${p.codigo}`}
                 value={docs[p.pedido_id] ?? ''}
                 onChange={(e) => setDocs((d) => ({ ...d, [p.pedido_id]: e.target.value }))}

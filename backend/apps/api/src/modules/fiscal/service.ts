@@ -21,6 +21,8 @@ import type {
 export interface DepsFiscal {
   cifra: CifraFiscal
   emissor: ClienteFiscal
+  /** Decifra o CPF/CNPJ guardado no cliente (MASTER_KEY geral, não a do emissor). Lazy em produção. */
+  cifraPii: { decifrar(cifrado: Buffer): Buffer }
 }
 
 const ESTADO_VAZIO: FiscalConfigEstado = {
@@ -182,6 +184,19 @@ export async function emitir(
     )
   }
 
+  // Documento do comprador: o digitado na emissão vence; senão, o guardado no cliente do pedido.
+  let documentoComprador = entrada.documento_comprador
+  if (!documentoComprador && pedido.documento_cifrado) {
+    try {
+      documentoComprador = deps.cifraPii.decifrar(pedido.documento_cifrado).toString('utf8')
+    } catch {
+      throw regraNegocio(
+        'documento_cliente_ilegivel',
+        'Não foi possível ler o CPF/CNPJ guardado no cliente. Digite o documento do comprador e tente de novo.',
+      )
+    }
+  }
+
   const id = await repo.reservar(pool, {
     lojaId, pedidoId: pedido.id, tipo: entrada.tipo, valorTotalCentavos: pedido.total_centavos,
   })
@@ -200,7 +215,7 @@ export async function emitir(
       referencia: id,
       tipo: entrada.tipo,
       emitente,
-      ...(entrada.documento_comprador ? { documentoComprador: entrada.documento_comprador } : {}),
+      ...(documentoComprador ? { documentoComprador } : {}),
       pedido: {
         codigo: pedido.codigo,
         totalCentavos: pedido.total_centavos,

@@ -55,6 +55,8 @@ export const ContaPagarSaida = z.strictObject({
   vencimento: Dia.nullable(),
   competencia: Dia.nullable(),
   status: statusContaPagar,
+  /** Conta a pagar cujo vencimento já passou (dia de negócio em America/Sao_Paulo). */
+  vencida: z.boolean(),
   pago_em: z.string().nullable(),
   criado_em: z.string().min(1),
 })

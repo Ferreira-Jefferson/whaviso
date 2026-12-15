@@ -12,7 +12,7 @@ const Fluxo = lazy(() => import('../fluxo/pages/Fluxo'))
 type Aba = 'chave' | 'conhecimento' | 'fluxo'
 
 const ABAS = [
-  { value: 'chave', label: 'Chave e consumo' },
+  { value: 'chave', label: 'Serviço de IA e gasto' },
   { value: 'conhecimento', label: 'Conhecimento' },
   { value: 'fluxo', label: 'Fluxo' },
 ] as const

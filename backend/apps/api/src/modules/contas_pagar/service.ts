@@ -54,6 +54,7 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
     vencimento: c.vencimento,
     competencia: c.competencia,
     status: c.status,
+    vencida: c.vencida,
     pago_em: c.pago_em,
     criado_em: c.criado_em,
   })

@@ -63,7 +63,7 @@ export function criarClientesRoutes(cifra?: Cifra): FastifyPluginAsync {
     app.patch('/:id', {
       ...loja(), preHandler: escrita,
       schema: { params: IdParams, body: ClienteAtualizarEntrada, response: { 200: ClienteSaida } },
-    }, async (req) => svc.atualizar(ator(req), req.params.id, req.body.nome))
+    }, async (req) => svc.atualizar(ator(req), req.params.id, req.body))
 
     app.post('/:id/telefone/revelar', {
       ...loja({ rateLimit: { max: 10, timeWindow: '1 minute' } }),

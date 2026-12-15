@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { ApiError } from '@/shared/api_client'
 import { formatarCentavos, formatarData, formatarHora } from '@/shared/format'
 import { useLojaAtiva } from '@/shared/tenant'
@@ -110,6 +111,17 @@ function Ficha({ p }: { p: PedidoDetalheSaida }) {
       {p.observacao && (
         <Secao titulo="Observação do pedido">
           <p>{p.observacao}</p>
+        </Secao>
+      )}
+
+      {p.status !== 'rascunho' && (
+        <Secao titulo="Nota fiscal">
+          <p className="text-sm text-tinta-2">
+            Para pôr o CPF ou o CNPJ do comprador na nota, informe o documento no cadastro do cliente ou digite na hora de emitir.
+          </p>
+          <Link to="/fiscal" className="mt-1 inline-block text-sm font-medium text-salvia underline">
+            Emitir nota deste pedido (Fiscal)
+          </Link>
         </Secao>
       )}
 

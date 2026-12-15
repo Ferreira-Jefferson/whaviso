@@ -14,7 +14,7 @@ export const OPCOES_PROVEDOR = (Object.keys(ROTULO_PROVEDOR) as ProvedorLlm[]).m
 }))
 
 export const MENSAGEM_TESTE: Record<ResultadoValidacaoLlm, { tom: 'sucesso' | 'erro' | 'info'; texto: string }> = {
-  valida: { tom: 'sucesso', texto: 'A chave é válida. Nada foi salvo: use o botão de salvar para gravar.' },
-  invalida: { tom: 'erro', texto: 'O provedor recusou a chave. Confira se copiou inteira e se está ativa.' },
-  indisponivel: { tom: 'info', texto: 'O provedor não respondeu agora. Tente de novo em instantes.' },
+  valida: { tom: 'sucesso', texto: 'A senha funciona. Nada foi salvo ainda: use o botão de salvar para gravar.' },
+  invalida: { tom: 'erro', texto: 'O serviço recusou a senha. Confira se copiou inteira e se ela está ativa.' },
+  indisponivel: { tom: 'info', texto: 'O serviço não respondeu agora. Tente de novo em instantes.' },
 }

@@ -45,7 +45,7 @@ export function FormularioChave({
         chave: chave.trim(),
         ...(modelo.trim() ? { modelo_preferido: modelo.trim() } : {}),
       })
-      mostrarToast(configurada ? 'Chave trocada.' : 'Chave salva.', { tom: 'sucesso' })
+      mostrarToast(configurada ? 'Senha trocada.' : 'Senha salva.', { tom: 'sucesso' })
       setModelo('')
     } catch (err) {
       setErro(mensagemErro(err))
@@ -82,21 +82,21 @@ export function FormularioChave({
       <div className="flex items-start gap-2.5 rounded-input border border-salvia/20 bg-salvia-claro px-3 py-2.5 text-sm text-salvia">
         <ShieldCheck className="mt-0.5 size-4 flex-none" strokeWidth={1.75} aria-hidden />
         <p>
-          A chave é guardada cifrada e nunca é mostrada de novo, nem para você. Ao salvar, ela é conferida no
-          provedor antes de ser gravada.
+          A senha é guardada protegida e nunca é mostrada de novo, nem para você. Ao salvar, conferimos se ela
+          funciona no serviço antes de gravar.
         </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Provedor">
-          <Select value={provedor} onChange={setProvedor} options={OPCOES_PROVEDOR} ariaLabel="Provedor" disabled={ocupado} />
+        <Field label="Serviço de IA" dica="Onde você criou a conta. O OpenRouter junta vários modelos em uma conta só e é o mais simples para começar.">
+          <Select value={provedor} onChange={setProvedor} options={OPCOES_PROVEDOR} ariaLabel="Serviço de IA" disabled={ocupado} />
         </Field>
-        <Field label="Modelo preferido ">
+        <Field label="Modelo de IA (opcional)" dica="Deixe vazio para o serviço escolher.">
           <Input value={modelo} maxLength={120} onChange={(e) => setModelo(e.target.value)} disabled={ocupado} />
         </Field>
       </div>
 
-      <Field label={configurada ? 'Nova chave' : 'Chave do provedor'}>
+      <Field label={configurada ? 'Nova senha de acesso' : 'Senha de acesso (chave) do serviço'}>
         <Input
           type="password"
           value={chave}
@@ -112,8 +112,7 @@ export function FormularioChave({
 
       {provedor === 'outro' && (
         <Banner tom="info">
-          Este provedor não tem conferência automática, então o servidor pode recusar o cadastro. Prefira um
-          provedor da lista.
+          Este serviço não tem conferência automática, então o cadastro pode ser recusado. Prefira um serviço da lista.
         </Banner>
       )}
       {msg && <Banner tom={msg.tom}>{msg.texto}</Banner>}
@@ -127,10 +126,10 @@ export function FormularioChave({
           disabled={definir.isPending || !chave}
           onClick={() => void testarChave()}
         >
-          Testar chave
+          Testar senha
         </Button>
         <Button type="submit" loading={definir.isPending} disabled={testar.isPending || !chave}>
-          {configurada ? 'Trocar chave' : 'Salvar chave'}
+          {configurada ? 'Trocar senha' : 'Salvar senha'}
         </Button>
       </div>
     </form>

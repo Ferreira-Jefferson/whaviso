@@ -2,6 +2,7 @@
 // Schemas Zod estritos (SEC-081). Telefone em claro so existe na ENTRADA (cadastro/busca)
 // e em TelefoneRevelarSaida.
 import { z } from 'zod'
+import { DocumentoComprador } from './fiscal'
 import { UuidSchema } from './primitivos'
 
 const Uuid = UuidSchema
@@ -23,11 +24,17 @@ export const ClienteBuscaTelefoneEntrada = z.strictObject({
 export const ClienteCriarEntrada = z.strictObject({
   telefone: z.string().trim().min(8).max(30),
   nome: z.string().trim().min(1).max(120).optional(),
+  /** CPF ou CNPJ para a nota fiscal (aceita pontos e traço; guardado só com dígitos, cifrado). */
+  documento: DocumentoComprador.optional(),
 })
 
-export const ClienteAtualizarEntrada = z.strictObject({
-  nome: z.string().trim().min(1).max(120),
-})
+/** PATCH parcial: `documento: null` apaga o CPF/CNPJ guardado. */
+export const ClienteAtualizarEntrada = z
+  .strictObject({
+    nome: z.string().trim().min(1).max(120).optional(),
+    documento: DocumentoComprador.nullable().optional(),
+  })
+  .refine((o) => o.nome !== undefined || o.documento !== undefined, { message: 'informe ao menos um campo' })
 
 export const ClienteListaItem = z.strictObject({
   id: Uuid,
@@ -111,6 +118,8 @@ export const ClienteDetalheSaida = z.strictObject({
   id: Uuid,
   nome: z.string().nullable(),
   telefone_mascarado: z.string().nullable(),
+  /** "CPF final 4725" ou "CNPJ final 0182": o número inteiro nunca sai da api. Null = sem documento. */
+  documento_resumo: z.string().nullable(),
   criado_em: DataHora,
   enderecos: z.array(EnderecoSaida),
   resumo_pedidos: z.strictObject({
@@ -125,6 +134,7 @@ export const ClienteSaida = z.strictObject({
   id: Uuid,
   nome: z.string().nullable(),
   telefone_mascarado: z.string().nullable(),
+  documento_resumo: z.string().nullable(),
   criado_em: DataHora,
 })
 

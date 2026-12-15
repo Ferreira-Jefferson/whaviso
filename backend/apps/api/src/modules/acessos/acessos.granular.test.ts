@@ -129,10 +129,12 @@ d('acessos: granularidade e riscos eliminados', () => {
     expect((await api(suporte, 'GET', '/v1/plataforma-painel/resumo')).status).toBe(200)
   })
 
-  it('C1: a sonda continua restrita a operadores (401 sem token, 403 para membro de loja)', async () => {
+  it('C1: a sonda dá 401 sem token e 200 com operador:false para membro de loja (sem 403 no console)', async () => {
     expect((await api(undefined, 'GET', '/v1/plataforma-painel/eu')).status).toBe(401)
     for (const quem of [dono, atendente, convidado]) {
-      expect((await api(quem, 'GET', '/v1/plataforma-painel/eu')).status).toBe(403)
+      const r = await api(quem, 'GET', '/v1/plataforma-painel/eu')
+      expect(r.status).toBe(200)
+      expect(r.corpo).toEqual({ operador: false, papel: '' })
     }
   })
 
