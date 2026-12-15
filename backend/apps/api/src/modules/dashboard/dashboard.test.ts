@@ -83,6 +83,21 @@ d('modulo dashboard', () => {
     await item(p3, lojaA, 'Pizza', 1, 1000)
     await item(rascunho, lojaA, 'Burger', 9, 9999) // rascunho nao conta
 
+    // Dia 12/03 (SP): regra única de faturamento. Pedido entregue de R$ 40,00 em produtos mais R$ 10,00
+    // de taxa de entrega, e uma comanda de salão fechada de R$ 25,00.
+    const pt = randomUUID()
+    await poolSuper.query(
+      `insert into public.pedidos (id, loja_id, codigo, status, origem, subtotal_centavos, taxa_entrega_centavos, total_centavos,
+         criado_em, entregue_em)
+       values ($1, $2, $3, 'entregue', 'whatsapp', 4000, 1000, 5000, '2026-03-12T15:00:00Z', '2026-03-12T15:30:00Z')`,
+      [pt, lojaA, `D${++seq}`])
+    const mesa = (await poolSuper.query(
+      `insert into public.mesas (loja_id, nome) values ($1, 'M1') returning id`, [lojaA])).rows[0].id as string
+    await poolSuper.query(
+      `insert into public.comandas (loja_id, mesa_id, status, aberta_por_user_id, aberta_em, fechada_em, total_centavos)
+       values ($1, $2, 'fechada', $3, '2026-03-12T16:00:00Z', '2026-03-12T17:00:00Z', 2500)`,
+      [lojaA, mesa, donoA])
+
     // Loja B: dado que A nunca pode ver.
     const pb = await pedido(lojaB, { status: 'entregue', total: 777777, criado: '2026-03-10T15:00:00Z', entregue: '2026-03-10T16:00:00Z' })
     await item(pb, lojaB, 'Segredo B', 5, 777777)
@@ -140,6 +155,18 @@ d('modulo dashboard', () => {
     expect(j.faturamento_em_andamento_centavos).toBe(1000)
     expect(j.ticket_medio_centavos).toBe(3001)
     expect(j.tempo_medio_entrega_minutos).toBe(20)
+  })
+
+  it('faturamento: produtos sem taxa de entrega mais o salão; a taxa sai à parte; ticket só de pedidos', async () => {
+    const q = '?de=2026-03-12&ate=2026-03-12'
+    const j = (await chamar(donoA, lojaA, `/resumo${q}`)).json()
+    expect(j.faturamento_realizado_centavos).toBe(6500) // 4000 de produtos + 2500 do salão
+    expect(j.faturamento_salao_centavos).toBe(2500)
+    expect(j.taxa_entrega_centavos).toBe(1000)
+    expect(j.total_pedidos).toBe(1)
+    expect(j.ticket_medio_centavos).toBe(4000)
+    const dias = (await chamar(donoA, lojaA, `/serie-diaria${q}`)).json()
+    expect(dias.dias[0].faturamento_centavos).toBe(6500)
   })
 
   it('resumo do dia anterior pega o pedido das 23:59', async () => {

@@ -220,7 +220,8 @@ export interface FormaLinha {
 
 /**
  * Formas de pagamento: vendas lancadas no caixa (forma informada) + Pix online conciliado
- * (`pagamentos.pago`) de pedidos que NAO tiveram venda no caixa (evita contar duas vezes).
+ * (`pagamentos.pago`) de pedidos que NAO tiveram venda no caixa (evita contar duas vezes)
+ * + pedidos entregues pela forma do pedido + fiado recebido (pela baixa).
  */
 export async function formasPagamento(exec: Executor, j: Janela): Promise<FormaLinha[]> {
   return consultar<FormaLinha>(
@@ -239,6 +240,24 @@ export async function formasPagamento(exec: Executor, j: Janela): Promise<FormaL
                and not exists (
                  select 1 from public.movimentos_caixa m2
                   where m2.loja_id = g.loja_id and m2.pedido_id = g.pedido_id and m2.tipo = 'venda')
+            union all
+            -- Delivery/retirada entregue, pela forma escolhida no pedido (data da entrega). Fica de
+            -- fora: fiado (entra pela baixa), pedido ja lancado no caixa e pedido com Pix online
+            -- (cobertos pelos ramos de cima).
+            select coalesce(p.forma_pagamento, 'outro'), p.total_centavos
+              from public.pedidos p
+             where p.loja_id = ${j.lojaId} and p.status = 'entregue' and p.fiado_em is null
+               and coalesce(p.entregue_em, p.atualizado_em) >= ${j.inicio}
+               and coalesce(p.entregue_em, p.atualizado_em) < ${j.fim}
+               and not exists (select 1 from public.movimentos_caixa m3
+                                where m3.loja_id = p.loja_id and m3.pedido_id = p.id and m3.tipo = 'venda')
+               and not exists (select 1 from public.pagamentos g3
+                                where g3.loja_id = p.loja_id and g3.pedido_id = p.id and g3.status = 'pago')
+            union all
+            -- Fiado recebido: pela data da baixa, na forma escolhida na baixa.
+            select f.fiado_baixa_forma, f.total_centavos
+              from public.pedidos f
+             where f.loja_id = ${j.lojaId} and f.fiado_baixa_em >= ${j.inicio} and f.fiado_baixa_em < ${j.fim}
           ) t
          group by forma
          order by valor desc, forma`,
