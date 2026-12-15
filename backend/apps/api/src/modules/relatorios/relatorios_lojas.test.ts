@@ -105,15 +105,20 @@ d('relatorios: todas as lojas', () => {
     expect(JSON.stringify(j)).not.toContain('777777')
   })
 
-  it('motoboy no consolidado: a mesma pessoa em duas lojas vira UMA linha somada', async () => {
+  it('motoboy no consolidado: a mesma pessoa tem uma linha por loja, com o nome da loja (kenji-p3)', async () => {
     const j = (await vendas(dono, l1, { agrupar_por: 'motoboy' })).json()
-    const kenji = j.linhas.find((l: { chave: string }) => l.chave === grupoMoto)
-    expect(kenji.rotulo).toBe('Kenji')
-    expect(kenji.faturamento_centavos).toBe(8000)
-    expect(kenji.pedidos).toBe(2)
+    const nomes = (await poolSuper.query('select id, nome from public.lojas where id = any($1)', [[l1, l2]])).rows as
+      { id: string; nome: string }[]
+    const nomeDe = (id: string) => nomes.find((n) => n.id === id)!.nome
+    const l1Linha = j.linhas.find((l: { chave: string }) => l.chave === `${grupoMoto}:${l1}`)
+    const l2Linha = j.linhas.find((l: { chave: string }) => l.chave === `${grupoMoto}:${l2}`)
+    expect(l1Linha.rotulo).toBe(`Kenji (${nomeDe(l1)})`)
+    expect(l1Linha.faturamento_centavos).toBe(5000)
+    expect(l2Linha.rotulo).toBe(`Kenji (${nomeDe(l2)})`)
+    expect(l2Linha.faturamento_centavos).toBe(3000)
     // Sem consolidar, cada loja tem o seu motoboy separado.
     const so = (await vendas(dono, l1, { agrupar_por: 'motoboy', lojas: 'ativa' })).json()
-    expect(so.linhas.find((l: { chave: string }) => l.chave === grupoMoto)).toBeUndefined()
+    expect(so.linhas.find((l: { chave: string }) => l.chave.startsWith(grupoMoto))).toBeUndefined()
     expect(so.total_faturamento_centavos).toBe(7000)
   })
 
