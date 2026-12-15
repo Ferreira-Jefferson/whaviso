@@ -11,7 +11,7 @@ import { lerTexto } from '../texto'
 
 const EXEMPLO = 'X-Burger; 25,90; Lanches\nCoca-Cola lata; 6,00; Bebidas\nPudim; 9,50; Sobremesas'
 
-export function TextoColadoCard() {
+export function TextoColadoCard({ aoConcluir }: { aoConcluir?: () => void } = {}) {
   const cardapio = useCardapio()
   const qc = useQueryClient()
   const { mostrarToast } = useToast()
@@ -36,8 +36,9 @@ export function TextoColadoCard() {
     setFeitos(0)
     try {
       await aplicarLote(lido.lote, p, setFeitos)
-      mostrarToast(`${total} ${total === 1 ? 'item entrou' : 'itens entraram'} no cardápio.`, { tom: 'sucesso' })
+      mostrarToast(`${total} ${total === 1 ? 'item adicionado' : 'itens adicionados'} ao cardápio.`, { tom: 'sucesso' })
       setTexto('')
+      aoConcluir?.()
     } catch (e) {
       setErro(
         `${e instanceof ApiError ? e.message : 'Não foi possível criar todos os itens.'} Os itens já criados ficam no cardápio. Confira antes de tentar de novo.`,

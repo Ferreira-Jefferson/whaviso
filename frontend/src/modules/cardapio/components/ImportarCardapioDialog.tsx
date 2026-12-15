@@ -21,7 +21,7 @@ export function ImportarCardapioDialog({ aberto, onFechar }: { aberto: boolean; 
           <ListaImportacoes selecionada={selecionada} aoAbrir={setSelecionada} />
         </div>
         <div className="flex flex-col gap-6">
-          <TextoColadoCard />
+          <TextoColadoCard aoConcluir={onFechar} />
           <UploadCard aoEnviar={setSelecionada} />
           {selecionada && <RevisaoImportacao key={selecionada} id={selecionada} aoDescartar={() => setSelecionada(null)} />}
         </div>

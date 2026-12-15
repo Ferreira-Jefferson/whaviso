@@ -71,9 +71,10 @@ export function OpcaoDialog({ aberto, opcao, grupoId, onFechar }: Props) {
         <Field label="Nome">
           <Input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: Borda recheada" maxLength={80} autoFocus />
         </Field>
-        <Field label="Preço" dica="Quanto esta opção soma ao item. Deixe zerado se não cobra a mais.">
+        <Field label="Preço" dica="O preço da opção soma ao preço do item. Ex.: item R$ 20,00 e opção R$ 5,00 fica R$ 25,00. Deixe R$ 0,00 se não cobra a mais.">
           <MoneyInput value={preco} onChange={setPreco} />
         </Field>
+        <p className="-mt-2 text-xs text-tinta-2">O preço da opção soma ao preço do item. Deixe R$ 0,00 se não cobra a mais.</p>
         <CampoCheck checked={padrao} onChange={setPadrao} titulo="Vem marcada por padrão" />
       </div>
     </Dialog>

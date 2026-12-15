@@ -25,6 +25,7 @@ import type { InsumoDto } from '@/shared/contracts/_generated/estoque_insumos'
 import type { FichaTecnicaSaida } from '@/shared/contracts/_generated/ficha_tecnica'
 import { useDefinirFichaTecnica, useFichaTecnica, useItensCardapio } from '../api'
 import { parseQuantidade } from '../estados'
+import { TamanhosFicha } from './TamanhosFicha'
 
 interface LinhaEditavel {
   /** Chave estavel so da UI (nao vai pro servidor). */
@@ -79,6 +80,7 @@ export function FichaTecnicaEditor({ insumos }: Props) {
   const { mostrarToast } = useToast()
   const [itemId, setItemId] = useState<string>('')
   const [linhas, setLinhas] = useState<LinhaEditavel[]>([])
+  const [multiplicadores, setMultiplicadores] = useState<Record<string, string>>({})
   const [erro, setErro] = useState<string | null>(null)
 
   const itens = useItensCardapio()
@@ -94,6 +96,9 @@ export function FichaTecnicaEditor({ insumos }: Props) {
         insumo_id: l.insumo_id,
         quantidade: String(l.quantidade).replace('.', ','),
       })),
+    )
+    setMultiplicadores(
+      Object.fromEntries(ficha.data.tamanhos.map((t) => [t.opcao_id, String(t.multiplicador).replace('.', ',')])),
     )
     setErro(null)
   }, [ficha.isSuccess, ficha.data])
@@ -149,9 +154,18 @@ export function FichaTecnicaEditor({ insumos }: Props) {
       setErro('Há insumo repetido na ficha. Deixe cada insumo uma vez só.')
       return
     }
+    const mults: { opcao_id: string; multiplicador: number }[] = []
+    for (const t of ficha.data?.tamanhos ?? []) {
+      const m = parseQuantidade(multiplicadores[t.opcao_id] ?? '1')
+      if (m === null || m <= 0) {
+        setErro(`Em "${t.nome}", diga quantas vezes a ficha é gasta (maior que zero, por exemplo 1 ou 2).`)
+        return
+      }
+      if (m !== 1) mults.push({ opcao_id: t.opcao_id, multiplicador: m })
+    }
     setErro(null)
     try {
-      await definir.mutateAsync({ itemId, body: { linhas: montadas } })
+      await definir.mutateAsync({ itemId, body: { linhas: montadas, multiplicadores: mults } })
       mostrarToast('Ficha técnica salva.', { tom: 'sucesso' })
     } catch (e) {
       setErro(e instanceof ApiError ? e.message : 'Não foi possível salvar a ficha.')
@@ -257,6 +271,14 @@ export function FichaTecnicaEditor({ insumos }: Props) {
               })}
 
               <ResumoCusto ficha={ficha.data} />
+
+              {ficha.data.tamanhos.length > 0 && (
+                <TamanhosFicha
+                  tamanhos={ficha.data.tamanhos}
+                  valores={multiplicadores}
+                  onChange={(id, v) => setMultiplicadores((m) => ({ ...m, [id]: v }))}
+                />
+              )}
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-linha pt-3">
                 <Button variante="secondary" onClick={adicionarLinha}>

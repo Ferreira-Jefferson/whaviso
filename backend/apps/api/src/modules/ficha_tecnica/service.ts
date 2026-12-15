@@ -49,6 +49,34 @@ export function calcularCustoFicha(
   }
 }
 
+/**
+ * Custo e lucro de UMA unidade vendida em cada opcao de tamanho (funcao pura). Preco = preco do
+ * item + preco da opcao; custo = custo da ficha x multiplicador da opcao, ao centavo.
+ */
+export function calcularTamanhos(
+  tamanhos: readonly repo.TamanhoDoItem[],
+  precoItemCentavos: number,
+  custoFichaCentavos: number,
+  temLinhas: boolean,
+) {
+  return tamanhos.map((t) => {
+    const preco = precoItemCentavos + t.preco_opcao_centavos
+    const custo = Math.round(custoFichaCentavos * t.multiplicador)
+    const lucro = temLinhas && preco > 0 ? preco - custo : null
+    return {
+      opcao_id: t.opcao_id,
+      grupo_nome: t.grupo_nome,
+      nome: t.nome,
+      preco_opcao_centavos: t.preco_opcao_centavos,
+      multiplicador: t.multiplicador,
+      preco_centavos: preco,
+      custo_centavos: custo,
+      lucro_centavos: lucro,
+      margem_percentual: lucro === null ? null : Math.round((lucro / preco) * 1000) / 10,
+    }
+  })
+}
+
 export function criarServicoFichaTecnica(pool: Pool) {
   async function exigirItem(exec: Executor, a: Ator, itemId: string): Promise<void> {
     if (!(await repo.itemDaLoja(exec, a.lojaId, itemId))) {
@@ -57,11 +85,17 @@ export function criarServicoFichaTecnica(pool: Pool) {
   }
 
   async function montarFicha(exec: Executor, a: Ator, itemId: string) {
-    const [linhas, preco] = await Promise.all([
+    const [linhas, preco, tamanhos] = await Promise.all([
       repo.linhasComCusto(exec, a.lojaId, itemId),
       repo.precoDoItem(exec, a.lojaId, itemId),
+      repo.tamanhosDoItem(exec, a.lojaId, itemId),
     ])
-    return { item_id: itemId, ...calcularCustoFicha(linhas, preco ?? 0) }
+    const ficha = calcularCustoFicha(linhas, preco ?? 0)
+    return {
+      item_id: itemId,
+      ...ficha,
+      tamanhos: calcularTamanhos(tamanhos, preco ?? 0, ficha.custo_total_centavos, linhas.length > 0),
+    }
   }
 
   return {
@@ -82,10 +116,23 @@ export function criarServicoFichaTecnica(pool: Pool) {
             throw regraNegocio('insumo_invalido', 'Um ou mais insumos não pertencem a loja')
           }
         }
+        const multiplicadores = entrada.multiplicadores
+        if (multiplicadores) {
+          const opcaoIds = multiplicadores.map((m) => m.opcao_id)
+          if ((await repo.contarOpcoesDaLoja(cx, a.lojaId, opcaoIds)) !== opcaoIds.length) {
+            throw regraNegocio('opcao_invalida', 'Uma ou mais opções não pertencem à loja')
+          }
+        }
         for (const l of entrada.linhas) {
           await repo.salvarLinha(cx, a.lojaId, itemId, l.insumo_id, l.quantidade)
         }
         await repo.desativarForaDe(cx, a.lojaId, itemId, insumoIds)
+        if (multiplicadores) {
+          for (const m of multiplicadores) {
+            await repo.salvarMultiplicador(cx, a.lojaId, itemId, m.opcao_id, m.multiplicador)
+          }
+          await repo.desativarMultiplicadoresForaDe(cx, a.lojaId, itemId, multiplicadores.map((m) => m.opcao_id))
+        }
         await repo.registrarEvento(cx, {
           lojaId: a.lojaId,
           itemId,

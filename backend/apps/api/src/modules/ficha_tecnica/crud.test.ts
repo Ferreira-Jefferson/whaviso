@@ -1,6 +1,7 @@
 // Integracao do modulo ficha_tecnica (role whaviso_api, via app HTTP). CRUD da ficha de um item.
 // Depende da 0027 (fichas_tecnicas) e da 0026 (insumos): se o banco de teste ainda nao tiver essas
 // tabelas, a suite se pula (o modulo roda apos a integracao dessas migrations).
+import { randomUUID } from 'node:crypto'
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { criarLogger } from '@whaviso/shared/logger'
 import {
@@ -145,6 +146,50 @@ d('modulo ficha_tecnica: CRUD (integracao)', () => {
     expect(ls).toMatchObject({ custo_unitario_centavos: null, custo_centavos: null })
     const g = await chamar(dono, 'GET', `/itens/${itemId}`)
     expect(g.json().custo_total_centavos).toBe(800)
+  })
+
+  it('tamanhos: multiplicador por opcao muda custo e lucro; sem multiplicador vale 1', async () => {
+    // Grupo de tamanho no item: 1 kg (+0) e 2 kg (+10000). Preco do item 1000; custo da ficha 800.
+    const grupo = randomUUID()
+    const cat = (await poolSuper.query<{ categoria_id: string }>('select categoria_id from public.itens where id = $1', [itemId])).rows[0]!.categoria_id
+    await poolSuper.query(
+      `insert into public.grupos_opcoes (id, loja_id, nome, tipo) values ($1, $2, 'Tamanho', 'tamanho')`,
+      [grupo, loja],
+    )
+    await poolSuper.query('insert into public.categoria_grupos (categoria_id, grupo_id, loja_id) values ($1,$2,$3)', [cat, grupo, loja])
+    const um = randomUUID()
+    const dois = randomUUID()
+    await poolSuper.query(
+      `insert into public.opcoes (id, loja_id, grupo_id, nome, preco_centavos) values ($1,$3,$4,'1 kg',0), ($2,$3,$4,'2 kg',10000)`,
+      [um, dois, loja, grupo],
+    )
+    const linhas = [{ insumo_id: insumoA, quantidade: 0.5 }, { insumo_id: insumoB, quantidade: 2 }]
+    const sem = await chamar(dono, 'PUT', `/itens/${itemId}`, { linhas })
+    expect(sem.statusCode).toBe(200)
+    const t0 = sem.json().tamanhos as { opcao_id: string; multiplicador: number; custo_centavos: number }[]
+    expect(t0.map((t) => t.multiplicador)).toEqual([1, 1])
+
+    const r = await chamar(dono, 'PUT', `/itens/${itemId}`, { linhas, multiplicadores: [{ opcao_id: dois, multiplicador: 2 }] })
+    expect(r.statusCode).toBe(200)
+    const t = r.json().tamanhos as Record<string, unknown>[]
+    expect(t.find((x) => x.opcao_id === um)).toMatchObject({ preco_centavos: 1000, custo_centavos: 800, lucro_centavos: 200, margem_percentual: 20 })
+    // 2 kg: preco 1000 + 10000; custo 800 x 2 = 1600; lucro 9400.
+    expect(t.find((x) => x.opcao_id === dois)).toMatchObject({
+      multiplicador: 2, preco_centavos: 11000, custo_centavos: 1600, lucro_centavos: 9400,
+    })
+
+    // Omitir `multiplicadores` mantem; lista vazia volta tudo para 1.
+    const mantem = await chamar(dono, 'PUT', `/itens/${itemId}`, { linhas })
+    expect((mantem.json().tamanhos as { multiplicador: number }[]).map((x) => x.multiplicador)).toEqual([1, 2])
+    const zera = await chamar(dono, 'PUT', `/itens/${itemId}`, { linhas, multiplicadores: [] })
+    expect((zera.json().tamanhos as { multiplicador: number }[]).map((x) => x.multiplicador)).toEqual([1, 1])
+
+    // Opcao de outra loja e multiplicador nao positivo sao recusados.
+    const fora = await chamar(dono, 'PUT', `/itens/${itemId}`, { linhas, multiplicadores: [{ opcao_id: randomUUID(), multiplicador: 2 }] })
+    expect(fora.statusCode).toBe(422)
+    expect(fora.json().error.code).toBe('opcao_invalida')
+    const zero = await chamar(dono, 'PUT', `/itens/${itemId}`, { linhas, multiplicadores: [{ opcao_id: dois, multiplicador: 0 }] })
+    expect(zero.statusCode).toBe(400)
   })
 
   it('PUT vazio zera a ficha (desativa todas as linhas)', async () => {
