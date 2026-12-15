@@ -13,7 +13,10 @@
 //        --cliente "Nome" --telefone "+5511988887777" --modalidade entrega|retirada \
 //        [--rua "Rua X" --numero 10 --bairro "Pinheiros"] \
 //        --itens "Temaki de salmão x2 [Grande]; Coca lata" [--pagamento pix|dinheiro|credito|debito] \
-//        [--troco 10000] [--obs "sem cebola"]
+//        [--troco 10000] [--obs "sem cebola"] \
+//        [--data 18/12/2026 --hora 10:00 [--sinal 7500]]
+// Encomenda: --data (dd/mm/aaaa ou aaaa-mm-dd) e --hora (hh:mm, padrão 12:00) agendam o pedido
+// no horário de Brasília; --sinal informa o sinal já recebido, em centavos. Sem --data o pedido é imediato.
 // Itens: "Nome do item xN [opção, opção]". Grupo obrigatório sem opção informada usa a opção
 // padrão (ou a primeira). A taxa de entrega vem da zona da loja cujo bairro bate.
 import pg from 'pg'
@@ -26,6 +29,16 @@ const pool = new pg.Pool({ connectionString: DB_URL, max: 2 })
 
 const [cmd, ...resto] = process.argv.slice(2)
 const opt = (n) => { const i = resto.indexOf(`--${n}`); return i >= 0 ? resto[i + 1] : undefined }
+/** "18/12/2026" ou "2026-12-18" + "10:00" -> ISO com offset de Brasília (sem horário de verão desde 2019). */
+function instanteDaEncomenda(data, hora) {
+  if (!data) return undefined
+  const br = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(data)
+  const dia = br ? `${br[3]}-${br[2]}-${br[1]}` : data
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) throw new Error(`--data inválida: "${data}" (use dd/mm/aaaa)`)
+  const h = hora ?? '12:00'
+  if (!/^\d{2}:\d{2}$/.test(h)) throw new Error(`--hora inválida: "${h}" (use hh:mm)`)
+  return `${dia}T${h}:00-03:00`
+}
 const q = async (s, p = []) => (await pool.query(s, p)).rows
 const brl = (c) => `R$ ${(c / 100).toFixed(2).replace('.', ',')}`
 
@@ -139,9 +152,11 @@ async function main() {
   if (!itens.length) throw new Error('informe --itens')
 
   const pagamento = opt('pagamento')
+  const agendadoPara = instanteDaEncomenda(opt('data'), opt('hora'))
   r = await api(tk, loja.id, 'POST', '/pedidos', {
     cliente_id: clienteId, modalidade, ...(enderecoId ? { endereco_id: enderecoId } : {}), taxa_entrega_centavos: taxa,
     observacao: opt('obs') ?? null, itens, chave_idempotencia: randomUUID(),
+    ...(agendadoPara ? { agendado_para: agendadoPara, ...(opt('sinal') ? { sinal_centavos: Number(opt('sinal')) } : {}) } : {}),
     ...(pagamento ? { forma_pagamento: pagamento } : {}), ...(opt('troco') ? { troco_para_centavos: Number(opt('troco')) } : {}),
   })
   if (r.status >= 300) throw new Error(`criar pedido falhou ${r.status}: ${JSON.stringify(r.corpo)}`)

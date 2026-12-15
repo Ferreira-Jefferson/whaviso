@@ -62,8 +62,12 @@ export function useAtribuirMotoboy() {
 /** POST /v1/despacho/pedidos/:id/sair: pedido pronto com motoboy atribuido sai para entrega. */
 export function useSairPedido() {
   const invalidar = useInvalidar()
-  return useMutation<unknown, Error, { pedidoId: string }>({
-    mutationFn: ({ pedidoId }) => apiClient.post<unknown>(`/despacho/pedidos/${pedidoId}/sair`),
+  return useMutation<unknown, Error, { pedidoId: string; confirmarForaDaArea?: boolean }>({
+    mutationFn: ({ pedidoId, confirmarForaDaArea }) =>
+      apiClient.post<unknown>(
+        `/despacho/pedidos/${pedidoId}/sair`,
+        confirmarForaDaArea ? { body: { confirmar_fora_da_area: true } } : undefined,
+      ),
     onSuccess: invalidar,
   })
 }
@@ -138,8 +142,12 @@ export type AcaoCorrida = 'despachar' | 'concluir' | 'cancelar'
 /** POST /v1/despacho/corridas/:id/despachar|concluir|cancelar. */
 export function useAcaoCorrida() {
   const invalidar = useInvalidar()
-  return useMutation<unknown, Error, { corridaId: string; acao: AcaoCorrida }>({
-    mutationFn: ({ corridaId, acao }) => apiClient.post<unknown>(`/despacho/corridas/${corridaId}/${acao}`),
+  return useMutation<unknown, Error, { corridaId: string; acao: AcaoCorrida; confirmarForaDaArea?: boolean }>({
+    mutationFn: ({ corridaId, acao, confirmarForaDaArea }) =>
+      apiClient.post<unknown>(
+        `/despacho/corridas/${corridaId}/${acao}`,
+        confirmarForaDaArea ? { body: { confirmar_fora_da_area: true } } : undefined,
+      ),
     onSuccess: invalidar,
   })
 }

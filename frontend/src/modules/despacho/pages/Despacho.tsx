@@ -4,12 +4,14 @@
 import { useMemo, useState } from 'react'
 import { Bike, PackageCheck, Route } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
+import { useTenant } from '@/shared/tenant'
 import {
   Badge,
   Banner,
   Button,
   Card,
   EmptyState,
+  ConfirmDialog,
   ErrorState,
   Select,
   Skeleton,
@@ -20,7 +22,7 @@ import {
 } from '../api'
 import { CorridaCard } from '../components/CorridaCard'
 import { PedidoProntoCard } from '../components/PedidoProntoCard'
-import { ROTULO_VEICULO, estadoDaCorrida } from '../estados'
+import { ROTULO_VEICULO, estadoDaCorrida, exigeConfirmarForaDaArea } from '../estados'
 
 function mensagem(e: unknown, padrao: string): string {
   return e instanceof ApiError ? e.message : padrao
@@ -34,6 +36,10 @@ export default function Despacho() {
   const sair = useSairPedido()
   const retirado = useMarcarRetirado()
   const { mostrarToast } = useToast()
+  const tenant = useTenant()
+  // Com mais de uma loja os códigos repetem: o título e os cartões dizem de qual loja é a tela.
+  const lojaNome = tenant.lojas.length > 1 ? tenant.lojaAtiva?.nome : undefined
+  const [foraDaAreaId, setForaDaAreaId] = useState<string | null>(null)
 
   const [selecionados, setSelecionados] = useState<ReadonlySet<string>>(new Set())
   const [motoboyNova, setMotoboyNova] = useState('')
@@ -74,18 +80,25 @@ export default function Despacho() {
     )
   }
 
-  function sairPedido(pedidoId: string, retirada: boolean) {
+  function sairPedido(pedidoId: string, retirada: boolean, confirmarForaDaArea = false) {
     setErro(null)
     setSaindoId(pedidoId)
-    const acao = retirada ? retirado : sair
-    acao.mutate(
-      { pedidoId },
-      {
-        onSuccess: () => mostrarToast(retirada ? 'Retirada registrada.' : 'Pedido saiu para entrega.', { tom: 'sucesso' }),
-        onError: (e) => setErro(mensagem(e, 'Não foi possível concluir. Tente de novo.')),
-        onSettled: () => setSaindoId(null),
+    const opcoes = {
+      onSuccess: () => mostrarToast(retirada ? 'Retirada registrada.' : 'Pedido saiu para entrega.', { tom: 'sucesso' }),
+      onError: (e: Error) => setErro(mensagem(e, 'Não foi possível concluir. Tente de novo.')),
+      onSettled: () => {
+        setSaindoId(null)
+        setForaDaAreaId(null)
       },
-    )
+    }
+    if (retirada) retirado.mutate({ pedidoId }, opcoes)
+    else sair.mutate({ pedidoId, confirmarForaDaArea }, opcoes)
+  }
+
+  /** Entrega fora da área e sem taxa pede confirmação antes de sair; as demais saem direto. */
+  function pedirSaida(pedido: (typeof prontos)[number]) {
+    if (exigeConfirmarForaDaArea(pedido)) setForaDaAreaId(pedido.pedido_id)
+    else sairPedido(pedido.pedido_id, false)
   }
 
   function novaCorrida() {
@@ -123,7 +136,7 @@ export default function Despacho() {
       <header className="mb-6 border-b border-linha pb-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl text-salvia sm:text-3xl">Entregas</h1>
+            <h1 className="text-2xl text-salvia sm:text-3xl">Entregas{lojaNome ? ` · ${lojaNome}` : ''}</h1>
             <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-tinta-2">
               <span className="inline-flex items-center gap-1.5 rounded-pill bg-folha/10 px-2 py-0.5 text-xs font-bold text-folha">
                 <span className="relative flex size-1.5" aria-hidden>
@@ -229,7 +242,8 @@ export default function Despacho() {
                       aoAlternar={() => alternar(p.pedido_id)}
                       aoAtribuir={(motoboyId) => atribuirMotoboy(p.pedido_id, motoboyId)}
                       atribuindo={atribuindoId === p.pedido_id}
-                      aoSair={() => sairPedido(p.pedido_id, false)}
+                      aoSair={() => pedirSaida(p)}
+                      lojaNome={lojaNome}
                       saindo={saindoId === p.pedido_id}
                     />
                   </li>
@@ -251,6 +265,7 @@ export default function Despacho() {
                       pedido={p}
                       motoboys={motoboys}
                       retirada
+                      lojaNome={lojaNome}
                       selecionado={false}
                       aoAlternar={() => undefined}
                       aoAtribuir={() => undefined}
@@ -279,7 +294,7 @@ export default function Despacho() {
               <ul className="grid grid-cols-1 gap-3 xl:grid-cols-2">
                 {corridas.map((c) => (
                   <li key={c.id}>
-                    <CorridaCard corrida={c} motoboys={motoboys} />
+                    <CorridaCard corrida={c} motoboys={motoboys} lojaNome={lojaNome} />
                   </li>
                 ))}
               </ul>
@@ -341,6 +356,19 @@ export default function Despacho() {
           </section>
         </div>
       )}
+
+      <ConfirmDialog
+        aberto={foraDaAreaId !== null}
+        titulo="Entrega fora da área e sem taxa"
+        textoConfirmar="Sair mesmo assim"
+        textoCancelar="Voltar"
+        carregando={saindoId !== null}
+        onConfirmar={() => foraDaAreaId && sairPedido(foraDaAreaId, false, true)}
+        onCancelar={() => setForaDaAreaId(null)}
+      >
+        Este pedido está fora da área de entrega e com taxa de R$ 0,00. Combine a taxa com o cliente antes de sair, ou
+        confirme para sair sem cobrar.
+      </ConfirmDialog>
     </div>
   )
 }

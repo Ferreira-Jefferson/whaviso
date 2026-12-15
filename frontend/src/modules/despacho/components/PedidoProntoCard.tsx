@@ -2,11 +2,11 @@
 // marcar para montar uma corrida, atribuir motoboy e, com motoboy atribuido, "Saiu para entrega".
 // Retirada pronta usa o mesmo card com a acao "Cliente retirou". Endereco so em resumo/bairro, sem telefone nem nome do cliente.
 import { useState } from 'react'
-import { MapPin } from 'lucide-react'
+import { Banknote, MapPin, ShoppingBag } from 'lucide-react'
 import { formatarCentavos, formatarHora } from '@/shared/format'
 import { Badge, Button, Card, Select, cn } from '@/shared/ui'
 import type { MotoboyCarga, PedidoPronto } from '../api'
-import { ROTULO_STATUS_PEDIDO } from '../estados'
+import { ROTULO_ORIGEM, ROTULO_STATUS_PEDIDO, exigeConfirmarForaDaArea, textoPagamento, trocoALevar } from '../estados'
 
 interface Props {
   pedido: PedidoPronto
@@ -19,12 +19,16 @@ interface Props {
   saindo: boolean
   /** Retirada pronta: sem motoboy nem corrida, so "Cliente retirou". */
   retirada?: boolean
+  /** Nome da loja, mostrado só quando a conta tem mais de uma (os códigos repetem entre lojas). */
+  lojaNome?: string
 }
 
-export function PedidoProntoCard({ pedido, motoboys, selecionado, aoAlternar, aoAtribuir, atribuindo, aoSair, saindo, retirada = false }: Props) {
+export function PedidoProntoCard({ pedido, motoboys, selecionado, aoAlternar, aoAtribuir, atribuindo, aoSair, saindo, retirada = false, lojaNome }: Props) {
   const [motoboyId, setMotoboyId] = useState('')
   const temMotoboy = pedido.motoboy_id !== null
   const destino = [pedido.endereco.resumo, pedido.endereco.bairro].filter(Boolean).join(' · ')
+  const troco = trocoALevar(pedido)
+  const semTaxa = exigeConfirmarForaDaArea(pedido)
 
   return (
     <Card className={cn('flex flex-col gap-3 p-4', selecionado && 'border-salvia ring-1 ring-salvia')}>
@@ -41,26 +45,48 @@ export function PedidoProntoCard({ pedido, motoboys, selecionado, aoAlternar, ao
             <span className="flex flex-wrap items-center gap-2 text-base font-medium text-tinta">
               Pedido {pedido.codigo}
               <Badge tom="marca">{ROTULO_STATUS_PEDIDO[pedido.status]}</Badge>
-              {pedido.fora_da_area && <Badge tom="atencao">Fora da área</Badge>}
+              <Badge tom="neutro">{ROTULO_ORIGEM[pedido.origem]}</Badge>
+              {!retirada && pedido.fora_da_area && <Badge tom="atencao">Fora da área</Badge>}
             </span>
-            <span className="flex items-start gap-1 text-sm text-tinta-2">
-              <MapPin className="mt-0.5 size-3.5 flex-none" aria-hidden />
-              <span className="min-w-0 break-words">{destino || 'Endereço não informado'}</span>
-            </span>
+            {(lojaNome || pedido.cliente_nome) && (
+              <span className="text-sm text-tinta-2">{[lojaNome, pedido.cliente_nome].filter(Boolean).join(' · ')}</span>
+            )}
+            {retirada ? (
+              <span className="flex items-start gap-1 text-sm text-tinta-2">
+                <ShoppingBag className="mt-0.5 size-3.5 flex-none" aria-hidden />
+                <span>Retirada no balcão</span>
+              </span>
+            ) : (
+              <span className="flex items-start gap-1 text-sm text-tinta-2">
+                <MapPin className="mt-0.5 size-3.5 flex-none" aria-hidden />
+                <span className="min-w-0 break-words">{destino || 'Endereço não informado'}</span>
+              </span>
+            )}
           </span>
         </label>
         <span className="tabular flex-none text-sm font-medium text-tinta">{formatarCentavos(pedido.total_centavos)}</span>
       </div>
 
+      <p className="flex gap-1.5 text-sm font-medium text-tinta">
+        <Banknote className="mt-0.5 size-3.5 flex-none text-tinta-2" aria-hidden />
+        <span>
+          {textoPagamento(pedido, formatarCentavos)}
+          {troco != null && <span className="font-bold text-ambar"> (levar {formatarCentavos(troco)} de troco)</span>}
+        </span>
+      </p>
+
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-tinta-2">
-        <span>Zona: {pedido.zona_nome ?? 'sem zona'}</span>
-        <span className="tabular">Motoboy recebe: {formatarCentavos(pedido.valor_motoboy_centavos)}</span>
+        {!retirada && <span>Zona: {pedido.zona_nome ?? 'sem zona'}</span>}
+        {!retirada && <span className="tabular">Taxa de entrega: {formatarCentavos(pedido.taxa_entrega_centavos)}</span>}
+        {!retirada && <span className="tabular">Motoboy recebe: {formatarCentavos(pedido.valor_motoboy_centavos)}</span>}
         <span>Pedido às {formatarHora(pedido.criado_em)}</span>
       </p>
 
-      {pedido.fora_da_area && (
+      {!retirada && pedido.fora_da_area && (
         <p className="text-xs font-medium text-ambar">
-          Endereço sem zona de entrega ou fora da área atendida. Confira com o cliente antes de despachar.
+          {semTaxa
+            ? 'Fora da área de entrega e sem taxa. Combine a taxa com o cliente ou confirme ao sair.'
+            : 'Fora da área de entrega, com taxa definida.'}
         </p>
       )}
 

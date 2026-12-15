@@ -1,7 +1,8 @@
-import { Bike, Check, ChefHat, Clock, ShoppingBag } from 'lucide-react'
+import { Bike, CalendarClock, Check, ChefHat, Clock, ShoppingBag } from 'lucide-react'
 import type { PedidoCard, PedidoDetalheSaida } from '@/shared/contracts/_generated/pedidos'
+import { formatarCentavos, formatarData, formatarHora } from '@/shared/format'
 import { cn, Spinner } from '@/shared/ui'
-import { acaoPrincipal, minutosDesde, rotuloTempo, tomDoTempo, type TomTempo } from '../estados'
+import { acaoPrincipal, minutosDesde, ROTULO_ORIGEM, rotuloTempo, tomDoTempo, type TomTempo } from '../estados'
 
 interface Props {
   card: PedidoCard
@@ -13,6 +14,8 @@ interface Props {
   /** Pedido recem alterado ao vivo (realce breve). */
   destacado: boolean
   aoAvancar: (card: PedidoCard) => void
+  /** Nome da loja, só quando a conta tem mais de uma (o código do pedido repete entre lojas). */
+  lojaNome?: string
 }
 
 const BORDA_TOM: Record<TomTempo, string> = {
@@ -27,7 +30,7 @@ const TEXTO_TOM: Record<TomTempo, string> = {
 }
 
 /** Um ticket da cozinha: codigo, tempo, modalidade, itens e a acao grande para avancar. */
-export function CartaoCozinha({ card, detalhe, agora, ocupado, destacado, aoAvancar }: Props) {
+export function CartaoCozinha({ card, detalhe, agora, ocupado, destacado, aoAvancar, lojaNome }: Props) {
   const minutos = minutosDesde(card.criado_em, agora)
   const tom = tomDoTempo(card.status, minutos)
   const acao = acaoPrincipal(card)
@@ -55,8 +58,13 @@ export function CartaoCozinha({ card, detalhe, agora, ocupado, destacado, aoAvan
               {entrega ? <Bike className="size-3.5" aria-hidden /> : <ShoppingBag className="size-3.5" aria-hidden />}
               {entrega ? 'Entrega' : 'Retirada'}
             </span>
+            <span className="inline-flex items-center rounded-pill bg-papel-2 px-2 py-0.5 text-xs font-bold text-tinta-2">
+              {ROTULO_ORIGEM[card.origem]}
+            </span>
           </div>
-          {card.cliente_nome && <p className="mt-1 truncate text-sm text-tinta-2">{card.cliente_nome}</p>}
+          {(lojaNome || card.cliente_nome) && (
+            <p className="mt-1 truncate text-sm text-tinta-2">{[lojaNome, card.cliente_nome].filter(Boolean).join(' · ')}</p>
+          )}
         </div>
         <div className={cn('flex shrink-0 items-center gap-1 text-sm font-bold tabular-nums', TEXTO_TOM[tom])}>
           <Clock className="size-4" aria-hidden />
@@ -65,6 +73,17 @@ export function CartaoCozinha({ card, detalhe, agora, ocupado, destacado, aoAvan
       </header>
 
       <div className="flex-1 px-4 py-3">
+        {card.agendado_para && (
+          <p className="mb-3 flex items-center gap-1.5 rounded-input bg-ambar-claro px-2.5 py-1.5 text-sm font-bold text-[#8a5d14]">
+            <CalendarClock className="size-4 flex-none" aria-hidden />
+            <span>
+              Encomenda para {formatarData(card.agendado_para)} às {formatarHora(card.agendado_para)}
+              {card.sinal_centavos > 0 && (
+                <span className="font-normal"> · sinal pago {formatarCentavos(card.sinal_centavos)}</span>
+              )}
+            </span>
+          </p>
+        )}
         {detalhe ? (
           <ul className="flex flex-col gap-2.5">
             {itens.map((i) => (

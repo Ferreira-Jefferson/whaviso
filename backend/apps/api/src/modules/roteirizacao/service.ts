@@ -7,6 +7,7 @@ import { comTransacao, notificar, type Executor, type Pool } from '@whaviso/shar
 import type {
   DespachoConfigEntrada, GeocodificarEnderecoEntrada, GeocodificarPendentesEntrada, RoteirizacaoAceitarEntrada,
   RoteirizacaoReordenarEntrada, RoteirizacaoSugerirEntrada, StatusPedido,
+  FormaPagamento, OrigemPedido,
 } from '@whaviso/shared/contracts'
 import { conflito, naoEncontrado, regraNegocio } from '../../shared/http_errors'
 import { agrupar, type Candidato } from './agrupar'
@@ -252,6 +253,11 @@ export function criarServicoRoteirizacao(pool: Pool, mapas: ClienteMapas, op: Op
         total_centavos: p.total_centavos, zona_id: p.zona_id, zona_nome: p.zona_nome,
         valor_motoboy_centavos: p.valor_motoboy_centavos,
         fora_da_area: pedidoForaDaArea(zonas, { modalidade: 'entrega', zona_id: p.zona_id, bairro: p.bairro }),
+        taxa_entrega_centavos: p.taxa_entrega_centavos,
+        forma_pagamento: p.forma_pagamento as FormaPagamento | null,
+        troco_para_centavos: p.troco_para_centavos,
+        origem: p.origem as OrigemPedido,
+        cliente_nome: p.cliente_nome,
         endereco: { resumo: p.endereco_resumo, bairro: p.bairro, lat: p.lat, lng: p.lng },
       })),
     }

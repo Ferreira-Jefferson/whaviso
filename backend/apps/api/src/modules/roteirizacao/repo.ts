@@ -286,6 +286,11 @@ export interface ParadaLinha {
   bairro: string | null
   lat: number | null
   lng: number | null
+  taxa_entrega_centavos: number
+  forma_pagamento: string | null
+  troco_para_centavos: number | null
+  origem: string
+  cliente_nome: string | null
 }
 
 export function paradasDaCorrida(ex: Executor, lojaId: string, corridaId: string) {
@@ -294,10 +299,12 @@ export function paradasDaCorrida(ex: Executor, lojaId: string, corridaId: string
     sql`select p.id as pedido_id, p.codigo, p.status, p.ordem_parada, p.total_centavos, p.zona_id,
                z.nome as zona_nome, coalesce(z.valor_motoboy_centavos, 0)::int as valor_motoboy_centavos,
                nullif(concat_ws(', ', e.logradouro, e.numero), '') as endereco_resumo, e.bairro,
-               e.lat::float8 as lat, e.lng::float8 as lng
+               e.lat::float8 as lat, e.lng::float8 as lng,
+               p.taxa_entrega_centavos, p.forma_pagamento, p.troco_para_centavos, p.origem, cl.nome as cliente_nome
           from public.pedidos p
           left join public.zonas_entrega z on z.id = p.zona_id and z.loja_id = p.loja_id
           left join public.enderecos e on e.id = p.endereco_id and e.loja_id = p.loja_id
+          left join public.clientes cl on cl.id = p.cliente_id and cl.loja_id = p.loja_id
          where p.loja_id = ${lojaId} and p.corrida_id = ${corridaId}
          order by p.ordem_parada, p.id`,
   )

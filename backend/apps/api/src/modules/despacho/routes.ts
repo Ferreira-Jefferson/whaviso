@@ -3,9 +3,17 @@ import type { ZodTypeProvider } from 'fastify-type-provider-zod'
 import { HttpError } from '../../shared/http_errors'
 import {
   AdicionarPedidosEntrada, AtribuirMotoboyEntrada, CorridaEntrada, CorridaPedidoParams, CorridaSaida,
-  DespachoPainelSaida, IdParams, MotoboySeletorListaSaida, PedidoDespachoSaida, ReordenarParadasEntrada,
+  DespachoPainelSaida, IdParams, MotoboySeletorListaSaida, PedidoDespachoSaida, ReordenarParadasEntrada, SaidaEntrada,
 } from './schemas'
 import * as service from './service'
+
+/** O corpo é opcional (as chamadas antigas não enviam nada), por isso a validação é manual. */
+function confirmouForaDaArea(corpo: unknown): boolean {
+  if (corpo === undefined || corpo === null) return false
+  const r = SaidaEntrada.safeParse(corpo)
+  if (!r.success) throw new HttpError(400, 'entrada_invalida', 'Entrada invalida: (corpo)')
+  return r.data.confirmar_fora_da_area === true
+}
 import type { Ator } from './service'
 
 /** Loja efetiva = SO a do escopo resolvido (nunca corpo/query). */
@@ -40,7 +48,7 @@ export const despachoRoutes: FastifyPluginAsync = async (instancia) => {
   // Saida avulsa (pronto + motoboy -> saiu_entrega) e retirada (pronto -> entregue).
   app.post('/pedidos/:id/sair', {
     ...operar, schema: { params: IdParams, response: { 200: PedidoDespachoSaida } },
-  }, async (req) => service.sairPedido(app.pool, ator(req), req.params.id))
+  }, async (req) => service.sairPedido(app.pool, ator(req), req.params.id, confirmouForaDaArea(req.body)))
 
   app.post('/pedidos/:id/retirado', {
     ...operar, schema: { params: IdParams, response: { 200: PedidoDespachoSaida } },
@@ -73,7 +81,7 @@ export const despachoRoutes: FastifyPluginAsync = async (instancia) => {
 
   app.post('/corridas/:id/despachar', {
     ...operar, schema: { params: IdParams, response: { 200: CorridaSaida } },
-  }, async (req) => service.despachar(app.pool, ator(req), req.params.id))
+  }, async (req) => service.despachar(app.pool, ator(req), req.params.id, confirmouForaDaArea(req.body)))
 
   app.post('/corridas/:id/concluir', {
     ...operar, schema: { params: IdParams, response: { 200: CorridaSaida } },
