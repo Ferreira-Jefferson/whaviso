@@ -33,18 +33,27 @@ export const EventoConversaHandoff = z
   .strict()
 export type EventoConversaHandoff = z.infer<typeof EventoConversaHandoff>
 
+// Sinaliza que o dinheiro do caixa mudou por um caminho fora do pedido (ex.: comanda do salão
+// fechada). O front refaz as consultas do caixa; o valor vem do endpoint autenticado.
+export const EventoCaixaAtualizado = z
+  .object({ caixa_id: UuidSchema, loja_id: UuidSchema })
+  .strict()
+export type EventoCaixaAtualizado = z.infer<typeof EventoCaixaAtualizado>
+
 // Mapa tipo-do-evento -> schema do payload. Fonte única do contrato de realtime: o
 // produtor (api) valida contra ele antes do NOTIFY; o consumidor (front) contra o mesmo.
 export const CANAIS_REALTIME = {
   'pedido.atualizado': EventoPedidoAtualizado,
   'conversa.mensagem': EventoConversaMensagem,
   'conversa.handoff': EventoConversaHandoff,
+  'caixa.atualizado': EventoCaixaAtualizado,
 } as const
 
 export const tipoEvento = z.enum([
   'pedido.atualizado',
   'conversa.mensagem',
   'conversa.handoff',
+  'caixa.atualizado',
 ])
 export type TipoEvento = z.infer<typeof tipoEvento>
 

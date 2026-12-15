@@ -1,6 +1,6 @@
 // Regra do modulo salao. Sem acesso HTTP aqui; erros de dominio via shared/http_errors.
 // Nenhum dado pessoal vai para log/evento. Dinheiro em centavos; preco vem SO do cardapio.
-import { comTransacao, ErroBanco, type Executor, type Pool } from '@whaviso/shared/db'
+import { comTransacao, ErroBanco, notificar, type Executor, type Pool } from '@whaviso/shared/db'
 import { conflito, naoEncontrado, regraNegocio } from '../../shared/http_errors'
 import { lerCardapio, montarLinha } from '../../shared/cardapio_montador'
 import * as repo from './repo'
@@ -226,6 +226,12 @@ export function criarServicoSalao(pool: Pool) {
         })
         await evento(tx, a, 'salao.comanda_fechada', 'comanda', comandaId, {
           caixa_id: caixa.id, forma_pagamento: b.forma_pagamento, lancado_no_caixa: lancado,
+        })
+        // Avisa a tela do Caixa (sai no COMMIT): o esperado muda sem recarregar. Só referência, sem PII.
+        await notificar(tx, {
+          tipo: 'caixa.atualizado',
+          loja_id: a.lojaId,
+          payload: { caixa_id: caixa.id, loja_id: a.lojaId },
         })
       })
       return montarComanda(a, comandaId)
