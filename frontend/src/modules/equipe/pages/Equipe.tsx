@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import { UserPlus, Users } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
+import { useSessao } from '@/shared/auth'
 import { useTenant } from '@/shared/tenant/context'
 import { formatarData } from '@/shared/format'
 import {
@@ -23,6 +24,7 @@ import { ROTULO_CARGO } from '../rotulos'
 
 export default function Equipe() {
   const { lojas } = useTenant()
+  const { userId } = useSessao()
   const membros = useMembros()
   const convites = useConvites()
   const convidar = useConvidar()
@@ -163,7 +165,7 @@ export default function Equipe() {
                       <span className="text-sm text-tinta-2">{rotuloLoja(m.loja_id)}</span>
                     </div>
                   </div>
-                  {m.papel !== 'dono' && (
+                  {m.papel !== 'dono' && m.user_id !== userId && (
                     <Button variante="secondary" onClick={() => setARemover(m)}>
                       Tirar acesso
                     </Button>

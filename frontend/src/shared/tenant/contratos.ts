@@ -10,6 +10,8 @@ export const LojaResumo = z.object({
   logo_url: z.string().nullish(),
   cores: z.record(z.string(), z.unknown()).nullish(),
   ativo: z.boolean().optional(),
+  /** Papel de quem está logado nesta loja (dono, gerente, atendente...). */
+  papel: z.string().optional(),
 })
 export type LojaResumo = z.infer<typeof LojaResumo>
 
