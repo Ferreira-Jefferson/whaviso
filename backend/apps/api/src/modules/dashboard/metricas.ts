@@ -1,6 +1,6 @@
 // Definicoes de metrica (fonte unica). Puro: divisao por zero devolve null, nunca erro.
 
-/** Ticket medio = faturamento realizado / pedidos entregues (centavos inteiros, arredondado). */
+/** Ticket medio = faturamento realizado / (pedidos entregues + comandas fechadas do salão) (centavos inteiros, arredondado). */
 export function ticketMedio(faturamentoRealizado: number, entregues: number): number | null {
   return entregues > 0 ? Math.round(faturamentoRealizado / entregues) : null
 }

@@ -64,15 +64,15 @@ export async function resumo(exec: Executor, j: Janela): Promise<ResumoLinha> {
  * Faturamento do salao no periodo: comandas FECHADAS, pela data de fechamento (dia civil de SP).
  * Mesma regra de relatorios.salao. Comanda nao e pedido: entra so no faturamento, nunca nas contagens.
  */
-export async function faturamentoSalao(exec: Executor, j: Janela): Promise<number> {
-  const r = await consultarUm<{ total: number }>(
+export async function faturamentoSalao(exec: Executor, j: Janela): Promise<{ total: number; comandas: number }> {
+  const r = await consultarUm<{ total: number; comandas: number }>(
     exec,
-    sql`select coalesce(sum(total_centavos), 0)::float8 as total
+    sql`select coalesce(sum(total_centavos), 0)::float8 as total, count(*)::int as comandas
           from public.comandas
          where loja_id = any(${j.lojaIds}::uuid[]) and status = 'fechada'
            and fechada_em >= ${j.inicio} and fechada_em < ${j.fim}`,
   )
-  return r!.total
+  return r!
 }
 
 export interface DiaLinha {
@@ -204,6 +204,8 @@ export interface LojaLinha {
   fat_realizado: number
   /** Comandas fechadas do salao da loja no periodo. */
   fat_salao: number
+  /** Comandas fechadas do salao no periodo: entram no ticket medio junto com os pedidos entregues. */
+  comandas_salao: number
   fat_andamento: number
 }
 
@@ -218,6 +220,9 @@ export function porLoja(exec: Executor, j: Janela) {
                (select coalesce(sum(c.total_centavos), 0)::float8 from public.comandas c
                  where c.loja_id = l.id and c.status = 'fechada'
                    and c.fechada_em >= ${j.inicio} and c.fechada_em < ${j.fim}) as fat_salao,
+               (select count(*)::int from public.comandas c
+                 where c.loja_id = l.id and c.status = 'fechada'
+                   and c.fechada_em >= ${j.inicio} and c.fechada_em < ${j.fim}) as comandas_salao,
                coalesce(sum(p.subtotal_centavos) filter (where p.status in ('novo', 'em_preparo', 'pronto', 'saiu_entrega')), 0)::float8
                  as fat_andamento
           from public.lojas l
