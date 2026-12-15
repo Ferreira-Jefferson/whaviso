@@ -251,7 +251,7 @@ export default function Pedidos() {
 
       {visao === 'quadro' && kanban.isSuccess && (total > 0 || modalidade !== 'todas' || origem !== 'todas') && (
         <>
-          <div role="tablist" aria-label="Colunas do quadro" className="sticky top-[60px] z-[4] -mx-4 flex gap-1.5 overflow-x-auto bg-papel px-4 pb-2.5 pt-2 md:hidden">
+          <div role="tablist" aria-label="Colunas do quadro" className="sticky top-[60px] z-[4] -mx-4 flex flex-wrap gap-1.5 bg-papel px-4 pb-2.5 pt-2 md:hidden">
             {COLUNAS.map((c) => {
               const ativa = colunaAtiva === c.chave
               return (

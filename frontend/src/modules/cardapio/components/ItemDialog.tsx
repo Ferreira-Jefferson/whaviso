@@ -151,7 +151,7 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
             />
           </Field>
         </div>
-        <CampoCheck checked={sugerivel} onChange={setSugerivel} titulo="Sugerir no atendimento" />
+        <CampoCheck checked={sugerivel} onChange={setSugerivel} titulo="O atendente pode sugerir este item no WhatsApp" />
         <Field
           label="Escolhas do cliente"
           dica="Marque os grupos de opções que o cliente deve responder neste item (tamanho, borda, adicionais)."
