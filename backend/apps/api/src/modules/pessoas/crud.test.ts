@@ -103,6 +103,12 @@ d('pessoas: crud', () => {
     expect(rev1.status).toBe(200)
     expect(rev1.corpo.telefone).toBe('+5511966660000')
     expect(rev1.body).toBeTruthy()
+    const aud = await poolSuper.query<{ d: string }>(
+      "select detalhes::text as d from public.eventos where loja_id = $1 and tipo = 'pessoa.telefone_revelado' and entidade_id = $2",
+      [m.lojaA, f.id],
+    )
+    expect(aud.rows).toHaveLength(1)
+    expect(aud.rows[0]!.d).not.toContain('11966660000')
     const p = await chamar(m, m.dono, m.lojaA, 'PATCH', `/${f.id}`, { cargo_id: motoboyId, telefone: null })
     expect(p.corpo).toMatchObject({ cargo_chave: 'motoboy', telefone_mascarado: null })
     const semTel = await chamar(m, m.dono, m.lojaA, 'POST', `/${f.id}/telefone/revelar`)
