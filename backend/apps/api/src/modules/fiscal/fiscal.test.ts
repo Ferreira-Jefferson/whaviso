@@ -8,7 +8,7 @@ import { construirApp } from '../../app'
 import { envSchema } from '../../env'
 import { verificadorFake } from '../../../test/app'
 import { criarCifraFiscal } from './cifra'
-import { criarRotasFiscal } from './routes'
+import { criarRotasFiscal, fiscalRoutes } from './routes'
 import type { DepsFiscal } from './service'
 
 const poolApi = criarPool('whaviso_api', 'whaviso_api_dev', 3)
@@ -468,5 +468,29 @@ describe('stub de producao', () => {
     const { emissorNaoConfigurado } = await import('./config')
     const r = await emissorNaoConfigurado.emitir({} as never)
     expect(r).toEqual(falha(expect.objectContaining({ codigo: 'emissor_nao_configurado' })))
+  })
+})
+
+describe('sem FISCAL_MASTER_KEY', () => {
+  it('PUT /config devolve 503 configuracao_ausente com mensagem clara, nunca 500', async () => {
+    if (!disponivel) return
+    const guardada = process.env.FISCAL_MASTER_KEY
+    delete process.env.FISCAL_MASTER_KEY
+    const f = await seed('dono')
+    const app = await construirApp({
+      env, pool: poolApi, logger: false, verificador: verificadorFake,
+      modulos: [{ prefixo: 'fiscal', plugin: fiscalRoutes }],
+    })
+    try {
+      const r = await app.inject({ method: 'PUT', url: '/v1/fiscal/config', headers: hdr(f), payload: CONFIG })
+      expect(r.statusCode).toBe(503)
+      expect(r.json().error.code).toBe('configuracao_ausente')
+      expect(r.json().error.message).toContain('suporte')
+      expect(r.body).not.toContain('FISCAL_MASTER_KEY')
+      expect(r.body).not.toContain(SEGREDO)
+    } finally {
+      await app.close()
+      if (guardada !== undefined) process.env.FISCAL_MASTER_KEY = guardada
+    }
   })
 })
