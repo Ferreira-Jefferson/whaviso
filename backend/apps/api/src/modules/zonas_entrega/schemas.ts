@@ -17,6 +17,7 @@ export {
   type ZonaLote,
   type ZonaDto,
   type ResolverZonaDto,
+  type ResolverZonaEntradaDto,
   type ZonaAreaPoligonoDto,
   type ZonaAreaRaioDto,
 } from '@whaviso/shared/contracts'

@@ -154,3 +154,15 @@ export async function registrarEvento(
         values (${e.lojaId}, ${e.tipo}, 'zona', ${e.zonaId}, 'loja', ${JSON.stringify(e.detalhes)}::jsonb)`,
   )
 }
+
+/** Endereco salvo da loja, so com o que o resolver usa (texto para geocodificar e ponto ja gravado). */
+export function enderecoParaResolver(ex: Executor, lojaId: string, id: string) {
+  return consultarUm<{
+    logradouro: string; numero: string | null; bairro: string | null; cidade: string | null; uf: string | null
+    cep: string | null; lat: number | null; lng: number | null
+  }>(
+    ex,
+    sql`select logradouro, numero, bairro, cidade, uf, cep, lat::float8 as lat, lng::float8 as lng
+          from public.enderecos where id = ${id} and loja_id = ${lojaId}`,
+  )
+}

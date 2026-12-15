@@ -45,6 +45,8 @@ const CARDAPIO = {
 
 describe('PedidoNovoDialog', () => {
   let zonas: unknown[] = []
+  let resolucao: unknown = { fora_da_area: true }
+  let corposResolver: unknown[] = []
 
   beforeAll(() => {
     HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
@@ -58,9 +60,15 @@ describe('PedidoNovoDialog', () => {
   beforeEach(() => {
     localStorage.clear()
     zonas = [ZONA]
+    resolucao = { fora_da_area: true }
+    corposResolver = []
     vi.stubGlobal(
       'fetch',
-      vi.fn(async (url: string) => {
+      vi.fn(async (url: string, init?: RequestInit) => {
+        if (url.endsWith('/v1/zonas/resolver')) {
+          corposResolver.push(JSON.parse(String(init?.body ?? '{}')))
+          return json(resolucao)
+        }
         if (url.endsWith('/v1/lojas')) return json(LOJAS)
         if (url.includes('/v1/clientes?')) {
           return json({ itens: [{ id: U(3), nome: 'Ana', telefone_mascarado: '(11) *****-1234', pedidos_total: 1, ultima_atividade: AGORA }], proximoCursor: null })
@@ -150,5 +158,47 @@ describe('PedidoNovoDialog', () => {
     fireEvent.change(screen.getByRole('combobox', { name: 'Item' }), { target: { value: U(2) } })
     fireEvent.click(screen.getByRole('button', { name: /Adicionar item/ }))
     expect(screen.getAllByRole('combobox', { name: 'Item' })).toHaveLength(2)
+  })
+
+  describe('taxa pela zona do endereço digitado (loja com zona por raio)', () => {
+    const taxaInput = () => document.querySelector('input[aria-label="Taxa de entrega"]') as HTMLInputElement
+    const digitarEndereco = async () => {
+      await abrirNoFormulario()
+      fireEvent.change(await screen.findByLabelText('Rua'), { target: { value: 'Rua do Sítio' } })
+      fireEvent.change(screen.getByLabelText('Número'), { target: { value: '12' } })
+    }
+    const ZONA_RAIO = { fora_da_area: false, zona_id: U(6), nome: 'Raio 4 km', taxa_cliente_centavos: 1100, valor_motoboy_centavos: 700, pedido_minimo_centavos: null, frete_gratis_acima_centavos: null }
+
+    it('dentro do raio: manda o endereço ao servidor e preenche a taxa da zona', async () => {
+      resolucao = ZONA_RAIO
+      await digitarEndereco()
+      await waitFor(() => expect((taxaInput()).value).toMatch(/11,00/), { timeout: 3000 })
+      expect(corposResolver).toContainEqual({ endereco: { logradouro: 'Rua do Sítio', numero: '12' } })
+      expect(screen.queryByText(/fora da área/)).toBeNull()
+    })
+
+    it('fora do raio: avisa que está fora da área de entrega', async () => {
+      resolucao = { fora_da_area: true }
+      await digitarEndereco()
+      expect(await screen.findByText(/está fora da área de entrega/, undefined, { timeout: 3000 })).toBeTruthy()
+    })
+
+    it('sem coordenada: diz que não achou a zona e deixa digitar a taxa, sem cobrar R$ 0 calado', async () => {
+      resolucao = { fora_da_area: true, sem_coordenada: true }
+      await digitarEndereco()
+      expect(await screen.findByText(/Não consegui achar este endereço no mapa/, undefined, { timeout: 3000 })).toBeTruthy()
+      expect(screen.queryByText(/está fora da área de entrega/)).toBeNull()
+      const taxa = taxaInput()
+      fireEvent.change(taxa, { target: { value: '8' } })
+      await waitFor(() => expect(taxa.value).toMatch(/8/))
+    })
+
+    it('só o bairro (sem rua): resolve pelo bairro, como antes', async () => {
+      resolucao = { fora_da_area: false, zona_id: U(5), nome: 'Centro', taxa_cliente_centavos: 500, valor_motoboy_centavos: 300, pedido_minimo_centavos: null, frete_gratis_acima_centavos: null }
+      await abrirNoFormulario()
+      fireEvent.change(await screen.findByLabelText('Bairro'), { target: { value: 'Centro' } })
+      await waitFor(() => expect((taxaInput()).value).toMatch(/5,00/), { timeout: 3000 })
+      expect(corposResolver).toContainEqual({ bairro: 'Centro' })
+    })
   })
 })

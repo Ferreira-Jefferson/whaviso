@@ -5,9 +5,11 @@ import { comTransacao, notificar, ErroBanco, type Executor, type Pool, type Pool
 import { hojeSp } from '@whaviso/shared/datas'
 import type { StatusPedido } from '@whaviso/shared/contracts'
 import type { Cifra } from '@whaviso/shared/cifra'
+import type { ClienteMapas } from '@whaviso/shared/clientes'
 import { HttpError, conflito, naoEncontrado, regraNegocio } from '../../shared/http_errors'
 import { pedidoForaDaArea, zonasAtivasDaLoja } from '../../shared/area_entrega'
 import { zonaDoEndereco } from '../../shared/area_entrega/casamento'
+import { coordenadaDaZona } from '../../shared/area_entrega/coordenadas'
 import { carregarDetalhe } from './detalhe'
 import { desfazEntrega, destinosDoPedido, exigeMotoboy, motivoObrigatorio, permiteCancelarLinha, podeTransicionar, temEntregador } from './estados'
 import { comandaEscpos, comandaHtml, comandaTexto } from './impressao'
@@ -70,7 +72,7 @@ const voltarDeEntregueErro = (codigos: string[]) =>
     `O pedido ${codigos.join(', ')} já foi entregue. Voltar tira o pedido do caixa do dia e estorna o valor do acerto do motoboy. O estoque já baixado não volta. Confirme para continuar.`,
   )
 
-export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
+export function criarServicoPedidos(pool: Pool, cifra: () => Cifra, mapas: ClienteMapas) {
   /** Evento de realtime: so referencia (ids + status), sem PII. Dentro da transacao (sai no COMMIT). */
   const emitir = (exec: Executor, lojaId: string, pedidoId: string, status: StatusPedido) =>
     notificar(exec, {
@@ -196,6 +198,12 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
    */
   async function inserirPedidoComRetry(a: Ator, p: PedidoParaInserir): Promise<string> {
     const dia = hojeSp().slice(2).replace(/-/g, '')
+    // Endereco sem lat/lng (pedido a mao) em loja com zona por raio ou poligono: acha o ponto ANTES da
+    // transacao (chamada de rede), para a zona e o valor do motoboy casarem como no pedido do WhatsApp.
+    const pre = p.modalidade === 'entrega' && p.enderecoId
+      ? await escrita.localDoEndereco(pool, a.lojaId, p.enderecoId)
+      : null
+    const ponto = pre ? await coordenadaDaZona(pool, mapas, a.lojaId, pre) : null
     for (let tentativa = 0; tentativa < 5; tentativa++) {
       try {
         return await comTransacao(pool, async (tx: PoolClient) => {
@@ -212,9 +220,10 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
           const codigo = await escrita.proximoCodigo(tx, a.lojaId, dia)
           // Pedido de entrega casa a zona pelo endereco, como o pedido que chega pelo WhatsApp:
           // e a zona que paga o motoboy (valor_motoboy) e tira o pedido de "sem zona" na tela.
-          const local = p.modalidade === 'entrega' && p.enderecoId
+          const lido = p.modalidade === 'entrega' && p.enderecoId
             ? await escrita.localDoEndereco(tx, a.lojaId, p.enderecoId)
             : null
+          const local = lido ? { ...lido, lat: lido.lat ?? ponto?.lat ?? null, lng: lido.lng ?? ponto?.lng ?? null } : null
           const zona = local ? await zonaDoEndereco(tx, a.lojaId, local) : null
           const { id: pedidoId, criado } = await escrita.inserirPedido(tx, {
             lojaId: a.lojaId, clienteId: p.clienteId, enderecoId: p.enderecoId, zonaId: zona?.id ?? null,
