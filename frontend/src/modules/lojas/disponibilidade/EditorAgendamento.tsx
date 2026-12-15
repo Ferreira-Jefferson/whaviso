@@ -33,6 +33,8 @@ export function EditorAgendamento({ agendamento }: { agendamento: Agendamento })
   const [inicio, setInicio] = useState(agendamento.inicio ?? FAIXA_PADRAO.inicio)
   const [fim, setFim] = useState(agendamento.fim ?? FAIXA_PADRAO.fim)
   const [dias, setDias] = useState<number[]>(agendamento.dias.length ? [...agendamento.dias] : FAIXA_PADRAO.dias)
+  const [antecedencia, setAntecedencia] = useState<string>(String(agendamento.antecedencia_min_horas ?? ''))
+  const [sinal, setSinal] = useState<string>(String(agendamento.sinal_percentual ?? ''))
   const [erro, setErro] = useState<string | null>(null)
 
   // Resseta o formulario quando o servidor devolve um agendamento diferente (ex.: apos recarregar).
@@ -41,6 +43,8 @@ export function EditorAgendamento({ agendamento }: { agendamento: Agendamento })
     setInicio(agendamento.inicio ?? FAIXA_PADRAO.inicio)
     setFim(agendamento.fim ?? FAIXA_PADRAO.fim)
     setDias(agendamento.dias.length ? [...agendamento.dias] : FAIXA_PADRAO.dias)
+    setAntecedencia(String(agendamento.antecedencia_min_horas ?? ''))
+    setSinal(String(agendamento.sinal_percentual ?? ''))
     setErro(null)
   }, [agendamento])
 
@@ -50,6 +54,17 @@ export function EditorAgendamento({ agendamento }: { agendamento: Agendamento })
 
   function salvar() {
     setErro(null)
+    const horas = antecedencia.trim() === '' ? null : Number(antecedencia)
+    const pct = sinal.trim() === '' ? null : Number(sinal)
+    if (horas !== null && (!Number.isInteger(horas) || horas < 0 || horas > 720)) {
+      setErro('A antecedência mínima vai de 0 a 720 horas.')
+      return
+    }
+    if (pct !== null && (!Number.isInteger(pct) || pct < 0 || pct > 100)) {
+      setErro('O sinal vai de 0% a 100%.')
+      return
+    }
+    const regras = { antecedencia_min_horas: horas, sinal_percentual: pct }
     let corpo: AgendamentoEntrada
     if (modo === 'faixa') {
       if (!HHMM.test(inicio) || !HHMM.test(fim)) {
@@ -64,9 +79,9 @@ export function EditorAgendamento({ agendamento }: { agendamento: Agendamento })
         setErro('Escolha pelo menos um dia.')
         return
       }
-      corpo = { modo: 'faixa', inicio, fim, dias }
+      corpo = { modo: 'faixa', inicio, fim, dias, ...regras }
     } else {
-      corpo = { modo }
+      corpo = { modo, ...regras }
     }
     definir.mutate(corpo, {
       onSuccess: () => mostrarToast('Agendamento salvo.', { tom: 'sucesso' }),
@@ -143,6 +158,33 @@ export function EditorAgendamento({ agendamento }: { agendamento: Agendamento })
             <p className="-mt-2 text-xs text-tinta-2">A janela termina no dia seguinte.</p>
           )}
         </>
+      )}
+
+      {modo !== 'desligado' && (
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+          <Field label="Antecedência mínima da encomenda (horas)" dica="Ex.: 48. Deixe vazio para aceitar a qualquer hora.">
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={720}
+              value={antecedencia}
+              onChange={(e) => setAntecedencia(e.target.value)}
+              className="min-h-11 px-2.5 tabular-nums"
+            />
+          </Field>
+          <Field label="Sinal cobrado (% do total)" dica="Ex.: 50. O pedido mostra o valor do sinal e o saldo.">
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={100}
+              value={sinal}
+              onChange={(e) => setSinal(e.target.value)}
+              className="min-h-11 px-2.5 tabular-nums"
+            />
+          </Field>
+        </div>
       )}
 
       {erro && <Banner tom="erro">{erro}</Banner>}
