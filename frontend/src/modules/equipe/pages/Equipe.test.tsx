@@ -75,5 +75,7 @@ describe('Equipe: Tirar acesso', () => {
     await screen.findByText('bruno@x.lab', {}, { timeout: 8000 })
     expect(screen.getByText('larissa@x.lab')).toBeTruthy()
     expect(screen.getAllByRole('button', { name: 'Tirar acesso' })).toHaveLength(1)
+    // A faixa vale para qualquer cargo convidado (não fala só de gerente).
+    expect(screen.getByText(/Gerente e atendente entram só nas lojas que você liberar/)).toBeTruthy()
   })
 })

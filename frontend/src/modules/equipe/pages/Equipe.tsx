@@ -189,8 +189,8 @@ export default function Equipe() {
         </section>
 
         <Banner tom="info">
-          A gerente entra só nas lojas que você liberar. Ela não vê o faturamento das outras lojas e não mexe na
-          conta, no plano nem nas chaves.
+          Gerente e atendente entram só nas lojas que você liberar. Eles não veem o faturamento das outras lojas e
+          não mexem na conta, no plano nem nas chaves.
         </Banner>
       </div>
 

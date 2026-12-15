@@ -51,6 +51,8 @@ export const rotas: RouteObject[] = [
           </RedirectSeLogado>
         ),
       },
+      // Quem digita /acessos (o nome do menu) cai em /equipe, onde a tela vive.
+      { path: '/acessos', element: <Navigate to="/equipe" replace /> },
       { path: '/convite/:token', element: <AceitarConvite /> },
       {
         element: <LegalLayout />,
