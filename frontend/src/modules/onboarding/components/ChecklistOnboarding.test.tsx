@@ -48,4 +48,16 @@ describe('ChecklistOnboarding', () => {
     expect(screen.getByText(/Etapa opcional:/)).toBeTruthy()
     expect(screen.getByText(/marcadas com \+ são opcionais/)).toBeTruthy()
   })
+
+  it('a etapa do motoboy manda para a tela Motoboys, não para Pessoas', () => {
+    const pendente = { ...dados, etapas: dados.etapas.map((e) => (e.chave === 'motoboy' ? { ...e, concluida: false } : e)) }
+    render(
+      <MemoryRouter>
+        <ChecklistOnboarding dados={pendente} />
+      </MemoryRouter>,
+    )
+    expect(screen.getByText(/Na tela Motoboys, toque em Novo motoboy/)).toBeTruthy()
+    expect(screen.queryByText(/Em Pessoas, crie/)).toBeNull()
+    expect(screen.getByRole('link', { name: /Cadastrar motoboy/ }).getAttribute('href')).toBe('/motoboys')
+  })
 })
