@@ -8,11 +8,14 @@ import { Plus, RotateCcw, X } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { Badge, Button, Input, cn, useToast } from '@/shared/ui'
 import { useAtualizarHorario, useCriarHorario, useDesativarHorario, type Horario } from './api'
-import { DIAS_SEMANA, ORDEM_DIAS, rotuloFaixa } from './estados'
+import { DIAS_SEMANA, ORDEM_DIAS, rotuloFaixa, sugerirProximaFaixa } from './estados'
 
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/
 
 function msgErro(e: unknown, padrao: string): string {
+  if (e instanceof ApiError && e.code === 'horario_sobreposto') {
+    return 'Esse horário se sobrepõe a outro período do mesmo dia. Ajuste os horários para não coincidirem.'
+  }
   return e instanceof ApiError ? e.message : padrao
 }
 
@@ -126,24 +129,39 @@ export function EditorHorarioAtendimento({ itens }: { itens: Horario[] }) {
     }
   }, [salvarFaixa])
 
+  // Erro de adicionar, remover ou reativar período, por dia, fixo na tela: o toast some e o dono ficava sem o motivo.
+  const [erroDia, setErroDia] = useState<Record<number, string>>({})
+
   function adicionar(dia: number) {
+    // O período novo nasce depois do último do dia, para não sobrepor; o dono só ajusta.
+    const ativas = itens.filter((h) => h.dia_semana === dia && h.ativo)
+    setErroDia((m) => {
+      const resto = { ...m }
+      delete resto[dia]
+      return resto
+    })
     criar.mutate(
-      { dia_semana: dia, abre: '09:00', fecha: '18:00' },
-      { onError: (e) => mostrarToast(msgErro(e, 'Não foi possível adicionar o período.'), { tom: 'erro' }) },
+      { dia_semana: dia, ...sugerirProximaFaixa(ativas) },
+      { onError: (e) => avisarDia(dia, msgErro(e, 'Não foi possível adicionar o período.')) },
     )
+  }
+
+  function avisarDia(dia: number, texto: string) {
+    setErroDia((m) => ({ ...m, [dia]: texto }))
+    mostrarToast(texto, { tom: 'erro' })
   }
 
   function remover(h: Horario) {
     desativar.mutate(
       { id: h.id },
-      { onError: (e) => mostrarToast(msgErro(e, 'Não foi possível remover o período.'), { tom: 'erro' }) },
+      { onError: (e) => avisarDia(h.dia_semana, msgErro(e, 'Não foi possível remover o período.')) },
     )
   }
 
   function reativar(h: Horario) {
     atualizar.mutate(
       { id: h.id, body: { ativo: true } },
-      { onError: (e) => mostrarToast(msgErro(e, 'Não foi possível reativar o período.'), { tom: 'erro' }) },
+      { onError: (e) => avisarDia(h.dia_semana, msgErro(e, 'Não foi possível reativar o período.')) },
     )
   }
 
@@ -250,6 +268,12 @@ export function EditorHorarioAtendimento({ itens }: { itens: Horario[] }) {
                       </Button>
                     </div>
                   ))}
+
+                  {erroDia[dia] && (
+                    <p role="alert" className="text-sm text-barro">
+                      {erroDia[dia]}
+                    </p>
+                  )}
 
                   <Button
                     type="button"

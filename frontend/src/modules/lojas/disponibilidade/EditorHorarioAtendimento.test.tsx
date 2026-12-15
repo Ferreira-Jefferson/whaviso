@@ -10,6 +10,7 @@ vi.mock('./api', () => ({
   useDesativarHorario: () => ({ mutate: vi.fn(), isPending: false, variables: undefined }),
 }))
 
+import { ApiError } from '@/shared/api_client'
 import { ToastProvider } from '@/shared/ui'
 import { EditorHorarioAtendimento } from './EditorHorarioAtendimento'
 import type { Horario } from './api'
@@ -67,6 +68,29 @@ describe('EditorHorarioAtendimento', () => {
     fireEvent.change(screen.getByLabelText('Sábado: fecha'), { target: { value: '22:00' } })
     unmount()
     expect(atualizarAsync).toHaveBeenCalledWith({ id: faixa.id, body: { abre: '09:00', fecha: '22:00' } })
+  })
+
+  it('"Mais um período" nasce depois do fim do anterior, sem sobrepor', () => {
+    render(
+      <ToastProvider>
+        <EditorHorarioAtendimento itens={[{ ...faixa, dia_semana: 1, abre: '11:00', fecha: '15:00' }]} />
+      </ToastProvider>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Mais um período' }))
+    expect(criarMutate.mock.calls[0]![0]).toEqual({ dia_semana: 1, abre: '18:00', fecha: '21:00' })
+  })
+
+  it('sobreposição ao adicionar vira aviso fixo em português na tela', async () => {
+    render(
+      <ToastProvider>
+        <EditorHorarioAtendimento itens={[{ ...faixa, dia_semana: 1, abre: '11:00', fecha: '15:00' }]} />
+      </ToastProvider>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Mais um período' }))
+    const opcoes = criarMutate.mock.calls[0]![1] as { onError: (e: unknown) => void }
+    opcoes.onError(new ApiError('horario_sobreposto', 'x', 422))
+    await waitFor(() => expect(screen.getAllByText(/se sobrepõe a outro período/).length).toBeGreaterThan(0))
+    expect(screen.getAllByRole('alert').some((el) => /se sobrepõe/.test(el.textContent ?? ''))).toBe(true)
   })
 
   it('hora igual não salva e avisa, sem descartar o que foi digitado', () => {

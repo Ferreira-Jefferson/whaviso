@@ -33,7 +33,7 @@ export function criarServicoDisponibilidade(pool: Pool) {
   async function checarSobreposicao(exec: Executor, lojaId: string, dia: number, faixa: { abre: string; fecha: string }, exceto: string | null) {
     const ativos = await repo.ativosDoDia(exec, lojaId, dia, exceto)
     if (ativos.some((f) => faixasSobrepoem(f, faixa))) {
-      throw regraNegocio('horario_sobreposto', 'A faixa se sobrepoe a outra do mesmo dia')
+      throw regraNegocio('horario_sobreposto', 'Esse horário se sobrepõe a outro período do mesmo dia. Ajuste os horários para não coincidirem.')
     }
   }
 
