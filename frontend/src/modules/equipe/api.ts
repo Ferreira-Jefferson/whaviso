@@ -70,6 +70,26 @@ export function useCancelarConvite() {
   })
 }
 
+/**
+ * Gera um link novo para um convite pendente. O link antigo some junto com o convite (o banco só
+ * guarda o hash do token): revoga o convite e cria outro igual (mesmo e-mail, cargo e loja).
+ * Devolve o link novo, que só existe nesta resposta.
+ */
+export function useGerarNovoLink() {
+  const qc = useQueryClient()
+  return useMutation<string, Error, Convite>({
+    mutationFn: async (c) => {
+      await apiClient.post(`/conta/convites/${c.id}/revogar`)
+      const novo = await apiClient.post<Convite>('/conta/convites', {
+        body: { ...(c.email ? { email: c.email } : {}), papel: c.papel, loja_destino_id: c.loja_id },
+        schema: ConviteSaida,
+      })
+      return novo.link ?? ''
+    },
+    onSettled: () => void qc.invalidateQueries({ queryKey: [RAIZ] }),
+  })
+}
+
 /** Tira (ativo=false) ou devolve (ativo=true) o acesso de um membro. */
 export function useAlterarAcesso() {
   const qc = useQueryClient()

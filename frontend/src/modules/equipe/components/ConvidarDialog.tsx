@@ -38,9 +38,12 @@ export function ConvidarDialog({ aberto, lojas, carregando, erro, link, onConfir
     if (aberto) {
       setEmail('')
       setCargo('gerente')
-      setMarcadas(new Set())
+      // Conta com uma loja só: a loja já vem marcada (não há o que escolher).
+      setMarcadas(new Set(lojas.length === 1 ? [lojas[0]!.id] : []))
       setTentou(false)
     }
+    // Só reinicia ao abrir: `lojas` muda de referência a cada render do pai.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aberto])
 
   const emailLimpo = email.trim().toLowerCase()
@@ -81,7 +84,10 @@ export function ConvidarDialog({ aberto, lojas, carregando, erro, link, onConfir
             esse mesmo e-mail.
           </p>
           <CopyLinkButton link={link} />
-          <Banner tom="atencao">Copie o link agora. Por segurança, ele não aparece de novo.</Banner>
+          <Banner tom="atencao">
+            Copie o link agora. Por segurança, ele não aparece de novo. Se perder, use "Gerar novo link" na lista de
+            convites pendentes.
+          </Banner>
         </div>
       </Dialog>
     )
