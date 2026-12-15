@@ -370,10 +370,18 @@ export interface CargaLinha {
   veiculo: 'moto' | 'bicicleta' | 'carro' | 'a_pe'
   corridas_abertas: number
   pedidos_em_aberto: number
+  corridas_abertas_outras_lojas: number
+  pedidos_em_aberto_outras_lojas: number
+  ocupado_em_lojas: string[]
 }
 
-/** Motoboys ativos com a carga atual (agregado, uma query). */
-export function motoboysComCarga(ex: Executor, lojaId: string) {
+/**
+ * Motoboys ativos com a carga atual (agregado, uma query). O motoboy da conta atende varias lojas:
+ * a carga nas OUTRAS lojas (mesmo `motoboy_conta_id`) vem separada, para o despacho mostrar que ele
+ * ja esta ocupado la. Os nomes das outras lojas so saem para as lojas em `lojasVisiveis` (quem tem
+ * acesso a uma loja so nao ve o nome da outra); as contagens nao identificam loja.
+ */
+export function motoboysComCarga(ex: Executor, lojaId: string, lojasVisiveis: string[]) {
   return consultar<CargaLinha>(
     ex,
     sql`select m.id, coalesce(pe.nome, m.nome) as nome, m.veiculo,
@@ -382,8 +390,31 @@ export function motoboysComCarga(ex: Executor, lojaId: string) {
                    and c.status in ('montando', 'despachada')) as corridas_abertas,
                (select count(*)::int from public.pedidos p
                  where p.loja_id = m.loja_id and p.motoboy_id = m.id
-                   and p.status in ('novo', 'em_preparo', 'pronto', 'saiu_entrega')) as pedidos_em_aberto
+                   and p.status in ('novo', 'em_preparo', 'pronto', 'saiu_entrega')) as pedidos_em_aberto,
+               coalesce(o.corridas, 0)::int as corridas_abertas_outras_lojas,
+               coalesce(o.pedidos, 0)::int as pedidos_em_aberto_outras_lojas,
+               coalesce(o.lojas, '{}'::text[]) as ocupado_em_lojas
           from public.motoboys m left join public.pessoas pe on pe.id = m.pessoa_id
+          left join lateral (
+            select sum((select count(*) from public.corridas c
+                         where c.loja_id = x.loja_id and c.motoboy_id = x.id
+                           and c.status in ('montando', 'despachada'))) as corridas,
+                   sum((select count(*) from public.pedidos p
+                         where p.loja_id = x.loja_id and p.motoboy_id = x.id
+                           and p.status in ('novo', 'em_preparo', 'pronto', 'saiu_entrega'))) as pedidos,
+                   array_agg(l.nome order by l.nome) filter (
+                     where l.id = any(${lojasVisiveis}::uuid[])
+                       and (exists (select 1 from public.corridas c
+                                     where c.loja_id = x.loja_id and c.motoboy_id = x.id
+                                       and c.status in ('montando', 'despachada'))
+                            or exists (select 1 from public.pedidos p
+                                        where p.loja_id = x.loja_id and p.motoboy_id = x.id
+                                          and p.status in ('novo', 'em_preparo', 'pronto', 'saiu_entrega')))
+                   ) as lojas
+              from public.motoboys x
+              join public.lojas l on l.id = x.loja_id
+             where x.motoboy_conta_id = m.motoboy_conta_id and x.id <> m.id
+          ) o on true
          where m.loja_id = ${lojaId} and m.ativo
          order by nome, m.id`,
   )

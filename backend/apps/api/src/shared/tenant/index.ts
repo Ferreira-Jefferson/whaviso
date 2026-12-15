@@ -12,6 +12,7 @@ export {
   papelNaLojaAtiva,
   escopoPermite,
   escopoTemPapel,
+  lojasComPermissao,
 } from './consulta'
 export {
   PERMISSOES,

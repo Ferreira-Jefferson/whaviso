@@ -22,12 +22,14 @@ import type { z } from 'zod'
 import { apiClient } from '@/shared/api_client'
 import {
   AcertoAjusteEntrada,
+  AcertoContaSaida,
   AcertoLancamento,
   AcertoPagoSaida,
   AcertoPeriodoSaida,
   ContaPagarListaSaida,
   ContaPagarSaida,
   PagarAcertoEntrada,
+  type AcertoContaDto,
   type AcertoPagoDto,
   type AcertoPeriodoDto,
   type ContaPagarDto,
@@ -249,5 +251,19 @@ export function usePagarAcerto() {
     mutationFn: (body) =>
       apiClient.post<AcertoPagoDto>('/contas-pagar/acertos/pagar', { body, schema: AcertoPagoSaida }),
     onSuccess: invalidar,
+  })
+}
+
+/** GET /v1/contas-pagar/acertos/conta?de=&ate=: acerto SOMADO das lojas da conta (so leitura). */
+export function useAcertoConta(de: string, ate: string, ligado: boolean) {
+  return useQuery({
+    queryKey: [RAIZ, 'acertos', 'conta', de, ate],
+    enabled: ligado,
+    queryFn: ({ signal }) =>
+      apiClient.get<AcertoContaDto>('/contas-pagar/acertos/conta', {
+        query: { de, ate },
+        schema: AcertoContaSaida,
+        signal,
+      }),
   })
 }

@@ -14,6 +14,8 @@ export const DataNegocio = z.iso.date()
 export const DashboardFiltro = z.strictObject({
   de: DataNegocio.optional(),
   ate: DataNegocio.optional(),
+  /** 'todas' soma as lojas da conta que o usuario enxerga (com quebra por loja); 'ativa' = so a loja ativa. */
+  lojas: z.enum(['ativa', 'todas']).default('ativa'),
 })
 export type DashboardFiltro = z.infer<typeof DashboardFiltro>
 
@@ -98,7 +100,20 @@ export type AtendimentoSaude = z.infer<typeof AtendimentoSaude>
 /** Resposta agregada de todo o dashboard numa chamada so (GET /dashboard/geral). O servidor
  * resolve os cinco read-models em paralelo, de modo que a pagina paga uma ida ao banco em vez de
  * cinco. Cada campo e identico ao retorno da rota individual correspondente. */
+export const DashboardLoja = z.strictObject({
+  loja_id: z.uuid(),
+  loja_nome: z.string(),
+  total_pedidos: Contagem,
+  entregues: Contagem,
+  faturamento_realizado_centavos: CentavosOuNulo,
+  faturamento_em_andamento_centavos: CentavosOuNulo,
+  ticket_medio_centavos: CentavosOuNulo,
+})
+export type DashboardLoja = z.infer<typeof DashboardLoja>
+
 export const DashboardGeral = z.strictObject({
+  /** Presente so em `lojas=todas`: a quebra por loja (o total esta em `resumo`). */
+  por_loja: z.array(DashboardLoja).nullable().default(null),
   resumo: DashboardResumo,
   serie_diaria: SeriePorDia,
   por_hora: SeriePorHora,

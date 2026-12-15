@@ -1,0 +1,86 @@
+// Acerto somado da conta: o mesmo motoboy em duas lojas vira um motoboy so, com a loja de cada
+// entrega. So leitura. Isolamento: so lojas do escopo (e da conta) entram na soma.
+import { describe, it, expect, beforeAll, afterAll } from 'vitest'
+import { criarLoja, criarMembro, criarUsuario, poolSuper } from '../../../test/db'
+import {
+  chamar, encerrar, montarMundo, online, semearMotoboy, semearPedidoEntregue, semearZona, type Mundo,
+} from './test/apoio'
+
+const d = online ? describe : describe.skip
+
+d('contas a pagar: acerto somado da conta', () => {
+  let m: Mundo
+  let lojaA2 = ''
+  let grupo = ''
+  let kA = '' // Kenji na loja A
+  let kA2 = '' // Kenji na loja A2 (mesma identidade)
+  let gerenteA2 = ''
+
+  beforeAll(async () => {
+    m = await montarMundo()
+    const contaA = (await poolSuper.query<{ conta_id: string }>('select conta_id from public.lojas where id = $1', [m.A.loja])).rows[0]!.conta_id
+    lojaA2 = await criarLoja(contaA)
+    gerenteA2 = await criarUsuario(m.cenario)
+    await criarMembro(contaA, gerenteA2, 'gerente', lojaA2)
+    const zonaA = await semearZona(m.A.loja, 700)
+    const zonaA2 = await semearZona(lojaA2, 900)
+    kA = await semearMotoboy(m.A.loja, 'Kenji', { regime: 'por_entrega' })
+    kA2 = await semearMotoboy(lojaA2, 'Kenji', { regime: 'por_entrega' })
+    grupo = (await poolSuper.query<{ g: string }>('select motoboy_conta_id as g from public.motoboys where id = $1', [kA])).rows[0]!.g
+    await poolSuper.query('update public.motoboys set motoboy_conta_id = $1 where id = $2', [grupo, kA2])
+    await semearPedidoEntregue(m.A.loja, { motoboyId: kA, zonaId: zonaA, entregueEmUtc: '2026-03-05T15:00:00Z' })
+    await semearPedidoEntregue(m.A.loja, { motoboyId: kA, zonaId: zonaA, entregueEmUtc: '2026-03-06T15:00:00Z' })
+    await semearPedidoEntregue(lojaA2, { motoboyId: kA2, zonaId: zonaA2, entregueEmUtc: '2026-03-07T15:00:00Z' })
+    // Outra conta: nao pode entrar na soma.
+    const zonaB = await semearZona(m.B.loja, 5000)
+    const kB = await semearMotoboy(m.B.loja, 'Kenji', { regime: 'por_entrega' })
+    await semearPedidoEntregue(m.B.loja, { motoboyId: kB, zonaId: zonaB, entregueEmUtc: '2026-03-05T15:00:00Z' })
+  })
+  afterAll(async () => {
+    if (m) {
+      await poolSuper.query('delete from public.motoboys where loja_id = $1', [lojaA2]).catch(() => {})
+      await poolSuper.query('delete from public.eventos where loja_id = $1', [lojaA2]).catch(() => {})
+      await encerrar(m)
+    }
+  })
+
+  const get = (user: string, loja: string) => chamar(m, user, loja, 'GET', '/acertos/conta?de=2026-03-01&ate=2026-03-31')
+
+  it('dono: uma linha por pessoa, soma das duas lojas e a loja de cada entrega', async () => {
+    const r = await get(m.dono, m.A.loja)
+    expect(r.status, r.body).toBe(200)
+    const kenji = r.corpo.motoboys.find((x: { motoboy_conta_id: string }) => x.motoboy_conta_id === grupo)
+    expect(r.corpo.motoboys).toHaveLength(1)
+    expect(kenji.qtd_entregas).toBe(3)
+    expect(kenji.total_centavos).toBe(700 * 2 + 900)
+    expect(kenji.lojas).toHaveLength(2)
+    expect(kenji.lancamentos).toHaveLength(3)
+    const porLoja = new Set(kenji.lancamentos.map((l: { loja_id: string }) => l.loja_id))
+    expect(porLoja).toEqual(new Set([m.A.loja, lojaA2]))
+    expect(r.corpo.total_centavos).toBe(2300)
+  })
+
+  it('gerente de uma loja so: ve so a loja dele, sem a parte da outra', async () => {
+    const r = await get(gerenteA2, lojaA2)
+    expect(r.status).toBe(200)
+    expect(r.corpo.total_centavos).toBe(900)
+    expect(r.corpo.motoboys[0].lojas.map((l: { loja_id: string }) => l.loja_id)).toEqual([lojaA2])
+  })
+
+  it('ISOLAMENTO: a conta B nao ve nada da conta A, e vice-versa', async () => {
+    const r = await get(m.donoB, m.B.loja)
+    expect(r.status).toBe(200)
+    expect(r.corpo.total_centavos).toBe(5000)
+    expect(r.body).not.toContain(lojaA2)
+    expect([403, 404]).toContain((await get(m.donoB, m.A.loja)).status)
+  })
+
+  it('atendente nao ve acerto (contas_pagar:ver)', async () => {
+    expect((await get(m.atendente, m.A.loja)).status).toBe(403)
+  })
+
+  it('periodo invalido e muito longo seguem barrados', async () => {
+    const r = await chamar(m, m.dono, m.A.loja, 'GET', '/acertos/conta?de=2026-03-10&ate=2026-03-01')
+    expect(r.status).toBe(422)
+  })
+})

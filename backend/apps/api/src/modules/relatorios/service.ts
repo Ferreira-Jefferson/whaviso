@@ -11,7 +11,10 @@ import type {
 } from './schemas'
 
 export interface Ator {
-  lojaId: string
+  /** Lojas somadas: so a ativa ou, no modo "todas", as do escopo onde o papel ve relatorios. */
+  lojaIds: string[]
+  /** true no modo "todas as lojas" (agrupa motoboy pela conta, oferece a dimensao Loja). */
+  consolidado: boolean
 }
 
 type DimensaoDisponivel = DimensoesSaida['dimensoes'][number]
@@ -32,7 +35,9 @@ function periodoDe(f: { de?: string | undefined; ate?: string | undefined }): Pe
   }
 }
 
-const janela = (a: Ator, p: Periodo): repo.Janela => ({ lojaId: a.lojaId, inicio: p.inicio, fim: p.fim })
+const janela = (a: Ator, p: Periodo): repo.Janela => ({
+  lojaIds: a.lojaIds, consolidado: a.consolidado, inicio: p.inicio, fim: p.fim,
+})
 const saidaPeriodo = (p: Periodo) => ({ de: p.de, ate: p.ate })
 const razao = (parte: number, total: number): number | null => (total > 0 ? parte / total : null)
 
@@ -80,11 +85,13 @@ export function criarServicoRelatorios(pool: Pool) {
 
     /** Catalogo de dimensoes da loja (fixas + grupos de opcao do cardapio) para montar o relatorio. */
     async dimensoes(a: Ator): Promise<DimensoesSaida> {
-      const [grupos, opcoes, motoboys, categorias] = await Promise.all([
-        repo.gruposOpcaoDaLoja(pool, a.lojaId),
-        repo.opcoesPorGrupo(pool, a.lojaId),
-        repo.motoboysDaLoja(pool, a.lojaId),
-        repo.categoriasDaLoja(pool, a.lojaId),
+      // Grupos de opcao sao por loja: no modo consolidado nao entram (nao fazem sentido somados).
+      const [grupos, opcoes, motoboys, categorias, lojas] = await Promise.all([
+        a.consolidado ? Promise.resolve([]) : repo.gruposOpcaoDaLoja(pool, a.lojaIds),
+        a.consolidado ? Promise.resolve([]) : repo.opcoesPorGrupo(pool, a.lojaIds),
+        a.consolidado ? repo.motoboysDaConta(pool, a.lojaIds) : repo.motoboysDaLoja(pool, a.lojaIds),
+        repo.categoriasDaLoja(pool, a.lojaIds),
+        a.consolidado ? repo.lojasPorIds(pool, a.lojaIds) : Promise.resolve([]),
       ])
       const valoresPorGrupo = new Map<string, DimensaoValor[]>()
       for (const o of opcoes) {
@@ -113,10 +120,16 @@ export function criarServicoRelatorios(pool: Pool) {
             { chave: 'sem', rotulo: 'Sem motoboy' },
           ],
         },
+        ...(a.consolidado
+          ? [{
+            chave: 'loja', rotulo: 'Loja', grupo: 'pedido', filtravel: true,
+            valores: lojas.map((l) => ({ chave: l.id, rotulo: l.nome })),
+          } as DimensaoDisponivel]
+          : []),
         {
           chave: 'categoria', rotulo: 'Categoria', grupo: 'item', filtravel: true,
           valores: [
-            ...categorias.map((c) => ({ chave: c.nome, rotulo: c.nome })),
+            ...[...new Map(categorias.map((c) => [c.nome, c])).values()].map((c) => ({ chave: c.nome, rotulo: c.nome })),
             { chave: 'Sem categoria', rotulo: 'Sem categoria' },
           ],
         },
@@ -186,7 +199,7 @@ export function criarServicoRelatorios(pool: Pool) {
 
     async coortes(a: Ator, f: RelatorioPeriodo): Promise<CoortesSaida> {
       const p = periodoDe(f)
-      const linhas = await repo.coortes(pool, a.lojaId, p.de, p.ate)
+      const linhas = await repo.coortes(pool, a.lojaIds, p.de, p.ate)
       const mesAtual = hojeSp().slice(0, 7)
       const porCoorte = new Map<string, Map<number, number>>()
       for (const l of linhas) {

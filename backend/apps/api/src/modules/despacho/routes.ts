@@ -12,7 +12,7 @@ import type { Ator } from './service'
 function ator(req: FastifyRequest): Ator {
   const e = req.escopo
   if (!e?.loja_ativa) throw new HttpError(422, 'loja_ativa_obrigatoria', 'Informe a loja (x-loja-id)')
-  return { lojaId: e.loja_ativa, userId: e.user_id }
+  return { lojaId: e.loja_ativa, userId: e.user_id, lojasVisiveis: e.loja_ids }
 }
 
 export const despachoRoutes: FastifyPluginAsync = async (instancia) => {

@@ -1,0 +1,1 @@
+export { motoboysContaRoutes } from './routes'

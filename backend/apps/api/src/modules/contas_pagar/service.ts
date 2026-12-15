@@ -10,7 +10,7 @@ import type { Cifra } from './cripto'
 import * as repo from './repo'
 import * as escrita from './repo_escrita'
 import type {
-  AcertoAjusteNovo, AcertoMotoboyLinhaDto, AcertoPagoDto, AcertoPeriodoDto, ContaPagarDto,
+  AcertoAjusteNovo, AcertoContaDto, AcertoMotoboyLinhaDto, AcertoPagoDto, AcertoPeriodoDto, ContaPagarDto,
   ContaPagarNovo, ContaPagarPatch, FornecedorDto, FornecedorNovo, FornecedorPatch, PagarAcertoNovo,
 } from './schemas'
 
@@ -108,6 +108,16 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
         : g.valor_fixo_centavos * meses
     const total = (temFixo ? fixo : 0) + (temEntrega ? g.entregas_centavos : 0) + g.ajustes_centavos
     return { fixo, total }
+  }
+
+  function validarPeriodoAcerto(de: string, ate: string): void {
+    if (ate < de) {
+      throw regraNegocio('periodo_invalido', 'A data final nao pode ser anterior a inicial')
+    }
+    const dias = Math.round((Date.parse(`${ate}T00:00:00Z`) - Date.parse(`${de}T00:00:00Z`)) / 86_400_000) + 1
+    if (dias > MAX_DIAS_ACERTO) {
+      throw regraNegocio('periodo_muito_longo', `O periodo maximo e de ${MAX_DIAS_ACERTO} dias`)
+    }
   }
 
   function montarLinhaAcerto(
@@ -285,13 +295,7 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
 
     /** Acerto de [de,ate]: materializa as entregas e devolve o breakdown por regime (total DERIVADO). */
     async acertoPeriodo(a: Ator, de: string, ate: string): Promise<AcertoPeriodoDto> {
-      if (ate < de) {
-        throw regraNegocio('periodo_invalido', 'A data final nao pode ser anterior a inicial')
-      }
-      const dias = Math.round((Date.parse(`${ate}T00:00:00Z`) - Date.parse(`${de}T00:00:00Z`)) / 86_400_000) + 1
-      if (dias > MAX_DIAS_ACERTO) {
-        throw regraNegocio('periodo_muito_longo', `O periodo maximo e de ${MAX_DIAS_ACERTO} dias`)
-      }
+      validarPeriodoAcerto(de, ate)
       await comTransacao(pool, (tx) => escrita.materializarEntregasPeriodo(tx, a.lojaId, de, ate))
       const [agregados, lancs] = await Promise.all([
         repo.acertosDoPeriodo(pool, a.lojaId, de, ate),
@@ -300,6 +304,45 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
       const meses = mesesNoPeriodo(de, ate)
       const linhas = agregados.map((g) => montarLinhaAcerto(g, meses, lancs))
       return { de, ate, total_centavos: linhas.reduce((s, l) => s + l.total_centavos, 0), linhas }
+    },
+
+    /**
+     * Acerto somado da CONTA: a mesma pessoa em varias lojas vira um motoboy so, com o total, o
+     * detalhe por loja e a loja de cada entrega. So leitura: pagar e ajustar seguem por loja.
+     * `lojaIds` ja vem filtrado pelo escopo e pela permissao (nunca por entrada do cliente).
+     */
+    async acertoConta(lojaIds: string[], de: string, ate: string): Promise<AcertoContaDto> {
+      validarPeriodoAcerto(de, ate)
+      for (const lojaId of lojaIds) await comTransacao(pool, (tx) => escrita.materializarEntregasPeriodo(tx, lojaId, de, ate))
+      const [agregados, lancs] = await Promise.all([
+        repo.acertosDasLojas(pool, lojaIds, de, ate),
+        repo.lancamentosDasLojas(pool, lojaIds, de, ate),
+      ])
+      const meses = mesesNoPeriodo(de, ate)
+      const grupos = new Map<string, AcertoContaDto['motoboys'][number]>()
+      for (const g of agregados) {
+        const { fixo, total } = calcularAcerto(g, meses)
+        const m = grupos.get(g.motoboy_conta_id) ?? {
+          motoboy_conta_id: g.motoboy_conta_id, motoboy_nome: g.motoboy_nome, qtd_entregas: 0, total_centavos: 0,
+          lojas: [], lancamentos: [],
+        }
+        m.qtd_entregas += g.qtd_entregas
+        m.total_centavos += total
+        m.lojas.push({
+          loja_id: g.loja_id, loja_nome: g.loja_nome, motoboy_id: g.motoboy_id, regime_pagamento: g.regime_pagamento,
+          qtd_entregas: g.qtd_entregas, entregas_centavos: g.entregas_centavos, fixo_centavos: fixo,
+          ajustes_centavos: g.ajustes_centavos, total_centavos: total, pago: g.pago,
+        })
+        m.lancamentos.push(...lancs.filter((x) => x.motoboy_id === g.motoboy_id).map((x) => ({
+          id: x.id, data: x.data, tipo: x.tipo, pedido_id: x.pedido_id, valor_centavos: x.valor_centavos,
+          descricao: x.descricao, criado_em: x.criado_em, loja_id: x.loja_id, loja_nome: x.loja_nome,
+        })))
+        grupos.set(g.motoboy_conta_id, m)
+      }
+      const motoboys = [...grupos.values()].map((m) => ({
+        ...m, lancamentos: m.lancamentos.sort((x, y) => x.data.localeCompare(y.data) || x.id.localeCompare(y.id)),
+      }))
+      return { de, ate, total_centavos: motoboys.reduce((s, m) => s + m.total_centavos, 0), motoboys }
     },
 
     /** Ajuste manual no acerto (append-only, valor com sinal). Dia em acerto pago = 409. */

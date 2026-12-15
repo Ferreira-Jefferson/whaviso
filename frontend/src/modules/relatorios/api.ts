@@ -42,12 +42,12 @@ export function useVendas(p: Periodo, consulta: ConsultaVendas) {
 }
 
 /** GET /v1/relatorios/dimensoes: catalogo de dimensoes da loja (fixas + grupos de opcao). */
-export function useDimensoes() {
+export function useDimensoes(lojas: 'ativa' | 'todas' = 'ativa') {
   return useQuery({
-    queryKey: [RAIZ, 'dimensoes'],
+    queryKey: [RAIZ, 'dimensoes', lojas],
     staleTime: 60_000,
     queryFn: ({ signal }) =>
-      apiClient.get<DimensoesSaida>('/relatorios/dimensoes', { schema: DimensoesSaida, signal }),
+      apiClient.get<DimensoesSaida>('/relatorios/dimensoes', { query: { lojas }, schema: DimensoesSaida, signal }),
   })
 }
 

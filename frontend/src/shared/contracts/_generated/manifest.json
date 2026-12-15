@@ -30,6 +30,7 @@
     "fornecedores.ts",
     "index.ts",
     "lojas.ts",
+    "motoboys_conta.ts",
     "node.ts",
     "numeros_whatsapp.ts",
     "onboarding.ts",
@@ -52,5 +53,5 @@
     "tool.ts",
     "zonas_entrega.ts"
   ],
-  "hash": "c03b7296f184c08b26421fba73541e75d35f4ab6a0c05086d3654ebd6ab838a6"
+  "hash": "6a9f4740b947da7a58587bca2b6fffe81ec49baa3383b803c5450379b46843d8"
 }

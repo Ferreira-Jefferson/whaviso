@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react'
 import { Bot, Clock, Receipt, ShoppingBag, TrendingUp, Wallet } from 'lucide-react'
 import { Card, EmptyState, GraficoBarras, PageHeader } from '@/shared/ui'
 import { formatarCentavos } from '@/shared/format'
+import { SeletorAlcance, type Alcance } from '@/shared/tenant'
 import { useDashboardGeral } from '../api'
 import { BarrasVerticais, type Coluna } from '../components/BarrasVerticais'
 import { Secao } from '../components/Secao'
@@ -43,7 +44,8 @@ function detalheFaturamento(r: { faturamento_salao_centavos: number | null; taxa
 
 export default function Dashboard() {
   const [dias, setDias] = useState(7)
-  const periodo = useMemo(() => periodoDosUltimosDias(dias), [dias])
+  const [alcance, setAlcance] = useState<Alcance>('ativa')
+  const periodo = useMemo(() => ({ ...periodoDosUltimosDias(dias), lojas: alcance }), [dias, alcance])
 
   // Uma unica chamada agregada alimenta todas as secoes (a pagina paga uma ida em vez de cinco).
   // Os aliases preservam a forma { data, isPending, isError, refetch } que cada secao ja consumia,
@@ -96,7 +98,12 @@ export default function Dashboard() {
       <PageHeader
         titulo="Dashboard"
         descricao="Números do dia e do período da sua loja."
-        acoes={<SeletorPeriodo dias={dias} onChange={setDias} opcoes={OPCOES_PERIODO} />}
+        acoes={
+          <div className="flex flex-wrap items-center gap-2">
+            <SeletorAlcance value={alcance} onChange={setAlcance} />
+            <SeletorPeriodo dias={dias} onChange={setDias} opcoes={OPCOES_PERIODO} />
+          </div>
+        }
       />
 
       {resumo.isError ? (
@@ -107,6 +114,37 @@ export default function Dashboard() {
           <Tile rotulo="Em andamento" carregando={carregando} valor={dinheiro(r?.faturamento_em_andamento_centavos)} tom="ambar" icone={<TrendingUp className="size-4" aria-hidden />} detalhe="Novos, em preparo e a caminho" />
           <Tile rotulo="Pedidos" carregando={carregando} valor={r ? String(r.total_pedidos) : null} icone={<ShoppingBag className="size-4" aria-hidden />} detalhe={r ? `${r.por_status.entregue} entregues` : undefined} />
           <Tile rotulo="Ticket médio" carregando={carregando} valor={dinheiro(r?.ticket_medio_centavos)} icone={<Receipt className="size-4" aria-hidden />} detalhe={r?.tempo_medio_entrega_minutos != null ? `Entrega em ${Math.round(r.tempo_medio_entrega_minutos)} min, em média` : undefined} />
+        </div>
+      )}
+
+      {g?.por_loja && g.por_loja.length > 0 && (
+        <div className="mt-4">
+          <Secao titulo="Por loja" descricao="O total acima soma as lojas abaixo.">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-xs text-tinta-2">
+                    <th className="py-1 pr-3 font-normal">Loja</th>
+                    <th className="px-3 py-1 text-right font-normal">Pedidos</th>
+                    <th className="px-3 py-1 text-right font-normal">Entregues</th>
+                    <th className="px-3 py-1 text-right font-normal">Faturamento</th>
+                    <th className="py-1 pl-3 text-right font-normal">Ticket médio</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {g.por_loja.map((l) => (
+                    <tr key={l.loja_id} className="border-t border-papel-2">
+                      <td className="py-2 pr-3 text-tinta">{l.loja_nome}</td>
+                      <td className="tabular px-3 py-2 text-right">{l.total_pedidos}</td>
+                      <td className="tabular px-3 py-2 text-right">{l.entregues}</td>
+                      <td className="tabular px-3 py-2 text-right">{dinheiro(l.faturamento_realizado_centavos) ?? '-'}</td>
+                      <td className="tabular py-2 pl-3 text-right">{dinheiro(l.ticket_medio_centavos) ?? '-'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Secao>
         </div>
       )}
 

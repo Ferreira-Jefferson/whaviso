@@ -97,6 +97,7 @@ export const ROTAS: readonly RotaModulo[] = [
   { caminho: 'agendamento', rotulo: 'Agenda', descricao: 'Pedidos agendados.', icone: CalendarDays, grupo: 'config', pagina: lazy(() => import('@/modules/agendamento')) },
   { caminho: 'pessoas', rotulo: 'Pessoas', descricao: 'Equipe, cargos e escalas.', icone: Contact, grupo: 'config', permissao: 'pessoas:ver', pagina: lazy(() => import('@/modules/pessoas')) },
   { caminho: 'equipe', rotulo: 'Acessos', descricao: 'Convide gerentes e atendentes e escolha as lojas de cada um.', icone: UserPlus, grupo: 'config', permissao: 'pessoas:gerir', pagina: lazy(() => import('@/modules/equipe')) },
+  { caminho: 'motoboys', rotulo: 'Motoboys', descricao: 'Motoboy que atende várias lojas da conta.', icone: Bike, grupo: 'config', permissao: 'pessoas:ver', pagina: lazy(() => import('@/modules/motoboys_conta')) },
   { caminho: 'canais', rotulo: 'Canais', descricao: 'WhatsApp, iFood e outros canais de pedidos.', icone: Link2, grupo: 'config', permissao: 'canais:ver', pagina: lazy(() => import('@/modules/canais')) },
   { caminho: 'llm', rotulo: 'Atendente', descricao: 'A IA que atende: chave e consumo, conhecimento e fluxo da conversa.', icone: Bot, grupo: 'config', permissao: 'ia:ver', pagina: lazy(() => import('@/modules/llm')) },
   { caminho: 'onboarding', rotulo: 'Primeiros passos', descricao: 'Configure a loja para receber pedidos.', icone: Rocket, grupo: 'config', pagina: lazy(() => import('@/modules/onboarding')) },

@@ -15,8 +15,14 @@ const Contagem = z.number().int().nonnegative()
 export const RelatorioPeriodo = z.strictObject({
   de: DataNegocio.optional(),
   ate: DataNegocio.optional(),
+  /** 'todas' soma as lojas da conta que o usuario enxerga; 'ativa' = so a loja ativa. */
+  lojas: z.enum(['ativa', 'todas']).default('ativa'),
 })
 export type RelatorioPeriodo = z.infer<typeof RelatorioPeriodo>
+
+/** Query do catalogo de dimensoes: so escolhe o alcance (a loja ativa ou todas as lojas). */
+export const DimensoesQuery = z.strictObject({ lojas: z.enum(['ativa', 'todas']).default('ativa') })
+export type DimensoesQuery = z.infer<typeof DimensoesQuery>
 
 // --- Relatorio de vendas combinavel (montador) -------------------------------
 // O usuario escolhe UMA dimensao de agrupamento e zero ou mais filtros. Dimensoes "fixas"
@@ -26,7 +32,7 @@ export type RelatorioPeriodo = z.infer<typeof RelatorioPeriodo>
 // descontos de pedido), pedidos = pedidos distintos, unidades = soma das quantidades. Pedidos
 // `entregue` apenas. O salao (mesa/comanda) NAO entra aqui: nao se liga a pedido.
 export const DimensaoFixa = z.enum([
-  'dia', 'semana', 'mes', 'hora', 'dia_semana', 'origem', 'modalidade', 'categoria', 'item', 'motoboy',
+  'dia', 'semana', 'mes', 'hora', 'dia_semana', 'origem', 'modalidade', 'categoria', 'item', 'motoboy', 'loja',
 ])
 export type DimensaoFixa = z.infer<typeof DimensaoFixa>
 

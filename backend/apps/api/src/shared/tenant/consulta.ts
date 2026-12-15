@@ -19,6 +19,17 @@ export function fragmentoLojaIds(
   return { sql: `loja_id = any($${posicao})`, valores: [escopo.loja_ids] }
 }
 
+/**
+ * Lojas do escopo em que o usuario tem a permissao (cada loja avaliada pelo papel DELE nela).
+ * Base das visoes "todas as lojas": quem tem acesso a uma loja so, so recebe essa.
+ */
+export function lojasComPermissao(escopo: EscopoLoja, permissao: Permissao): string[] {
+  return escopo.loja_ids.filter((id) => {
+    const papel = escopo.papel_por_loja[id]
+    return !!papel && papelPermite(papel, permissao)
+  })
+}
+
 /** Papel do usuario na loja ativa; null se nenhuma loja ativa foi fixada. */
 export function papelNaLojaAtiva(escopo: EscopoLoja): PapelMembro | null {
   if (!escopo.loja_ativa) return null

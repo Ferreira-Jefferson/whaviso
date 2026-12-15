@@ -11,7 +11,8 @@ import type {
 } from './schemas'
 
 export interface Ator {
-  lojaId: string
+  /** Lojas somadas: so a loja ativa ou, no modo "todas", as lojas do escopo onde o papel gere pedidos. */
+  lojaIds: string[]
   /** true se o papel tem `relatorios:ver` (dono/gerente): libera faturamento e ticket. */
   verFinanceiro: boolean
 }
@@ -25,7 +26,7 @@ function periodoDe(f: DashboardFiltro): Periodo {
   }
 }
 
-const janela = (a: Ator, p: Periodo): repo.Janela => ({ lojaId: a.lojaId, inicio: p.inicio, fim: p.fim })
+const janela = (a: Ator, p: Periodo): repo.Janela => ({ lojaIds: a.lojaIds, inicio: p.inicio, fim: p.fim })
 const saidaPeriodo = (p: Periodo) => ({ de: p.de, ate: p.ate })
 const fin = (a: Ator, v: number): number | null => (a.verFinanceiro ? v : null)
 
@@ -107,7 +108,19 @@ export function criarServicoDashboard(pool: Pool) {
       const [resumo, serie_diaria, por_hora, top_itens, atendimento] = await Promise.all([
         this.resumo(a, f), this.serieDiaria(a, f), this.porHora(a, f), this.topItens(a, f), this.atendimento(a, f),
       ])
-      return { resumo, serie_diaria, por_hora, top_itens, atendimento }
+      const por_loja = f.lojas === 'todas' ? await this.porLoja(a, f) : null
+      return { resumo, serie_diaria, por_hora, top_itens, atendimento, por_loja }
+    },
+
+    /** Quebra por loja da visao "todas as lojas": uma linha por loja do conjunto. */
+    async porLoja(a: Ator, f: DashboardFiltro): Promise<NonNullable<DashboardGeral['por_loja']>> {
+      const linhas = await repo.porLoja(pool, janela(a, periodoDe(f)))
+      return linhas.map((l) => ({
+        loja_id: l.loja_id, loja_nome: l.loja_nome, total_pedidos: l.total, entregues: l.entregues,
+        faturamento_realizado_centavos: fin(a, l.fat_realizado),
+        faturamento_em_andamento_centavos: fin(a, l.fat_andamento),
+        ticket_medio_centavos: a.verFinanceiro ? ticketMedio(l.fat_realizado, l.entregues) : null,
+      }))
     },
   }
 }

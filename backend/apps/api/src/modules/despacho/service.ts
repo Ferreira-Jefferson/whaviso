@@ -15,6 +15,8 @@ import type {
 export interface Ator {
   lojaId: string
   userId: string
+  /** Lojas que o usuario enxerga (escopo). So estas tem o nome mostrado em "ocupado em outra loja". */
+  lojasVisiveis?: string[]
 }
 
 /** Atribuicao individual vale ate a saida; entregue/problema/rascunho nao entram no despacho. */
@@ -355,7 +357,7 @@ export async function painel(pool: Pool, a: Ator): Promise<DespachoPainelDto> {
     repo.pedidosProntos(pool, a.lojaId),
     repo.retiradasProntas(pool, a.lojaId),
     repo.listarCorridasAbertas(pool, a.lojaId),
-    repo.motoboysComCarga(pool, a.lojaId),
+    repo.motoboysComCarga(pool, a.lojaId, a.lojasVisiveis ?? [a.lojaId]),
     zonasAtivasDaLoja(pool, a.lojaId),
   ])
   const paradas = corridas.length ? await repo.paradasDasCorridas(pool, a.lojaId, corridas.map((c) => c.id)) : []

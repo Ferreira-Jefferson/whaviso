@@ -300,7 +300,8 @@ export default function Despacho() {
             ) : (
               <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {motoboys.map((m) => {
-                  const livre = m.corridas_abertas === 0 && m.pedidos_em_aberto === 0
+                  const ocupadoFora = m.corridas_abertas_outras_lojas > 0 || m.pedidos_em_aberto_outras_lojas > 0
+                  const livre = m.corridas_abertas === 0 && m.pedidos_em_aberto === 0 && !ocupadoFora
                   return (
                     <li key={m.id}>
                       <Card className="flex items-center gap-3 p-4">
@@ -313,6 +314,11 @@ export default function Despacho() {
                         <span className="flex min-w-0 flex-1 flex-col">
                           <span className="truncate text-sm font-medium text-tinta">{m.nome}</span>
                           <span className="text-xs text-tinta-2">{ROTULO_VEICULO[m.veiculo]}</span>
+                          {ocupadoFora && (
+                            <span className="text-xs text-ambar">
+                              Ocupado em outra loja{m.ocupado_em_lojas.length > 0 ? `: ${m.ocupado_em_lojas.join(', ')}` : ''}
+                            </span>
+                          )}
                         </span>
                         {livre ? (
                           <Badge tom="sucesso">Livre</Badge>

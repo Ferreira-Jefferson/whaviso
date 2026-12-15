@@ -113,6 +113,11 @@ export const MotoboyCargaSaida = z.strictObject({
   veiculo: tipoVeiculo,
   corridas_abertas: z.number().int(),
   pedidos_em_aberto: z.number().int(),
+  /** O mesmo motoboy (cadastro da conta) em OUTRAS lojas: corridas e pedidos em aberto lá. */
+  corridas_abertas_outras_lojas: z.number().int().default(0),
+  pedidos_em_aberto_outras_lojas: z.number().int().default(0),
+  /** Nomes das outras lojas onde ele esta ocupado (so as que o usuario enxerga). */
+  ocupado_em_lojas: z.array(z.string()).default([]),
 })
 export type MotoboyCargaSaida = z.infer<typeof MotoboyCargaSaida>
 
