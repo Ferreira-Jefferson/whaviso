@@ -31,7 +31,7 @@ export function PainelUso({ uso }: { uso: Uso }) {
         <Contagem rotulo="Tokens de entrada" valor={uso.tokens_entrada_mes} />
         <Contagem rotulo="Tokens de saída" valor={uso.tokens_saida_mes} />
       </div>
-      <p className="text-xs text-tinta-2">O valor é uma estimativa; a cobrança real vem do seu provedor.</p>
+      <p className="text-xs text-tinta-2">O valor é uma estimativa; a cobrança real vem da sua conta no serviço de IA.</p>
 
       {uso.por_dia.length > 0 && (
         <div className="rounded-card border border-linha bg-cartao p-4">

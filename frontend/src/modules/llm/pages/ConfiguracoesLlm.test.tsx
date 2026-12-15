@@ -79,4 +79,23 @@ describe('Atendente: a chave da IA é do dono', () => {
     expect(screen.getByRole('switch')).toBeTruthy()
     expect(screen.queryByText('Só o dono troca a senha de acesso')).toBeNull()
   })
+
+  it('a tela fala em linguagem de dono: sem "chave do provedor" nem explicação de OpenRouter (patricia-r2-p3-03)', async () => {
+    stubApi(['ia:ver', 'ia:configurar'])
+    const { container } = render(
+      <QueryClientProvider client={criarQueryClient()}>
+        <ToastProvider>
+          <ConfiguracoesLlm />
+        </ToastProvider>
+      </QueryClientProvider>,
+    )
+    await screen.findByText('Trocar a senha de acesso')
+    // O nome do serviço só aparece dentro da lista de escolha (o dono precisa saber onde criou a conta).
+    container.querySelectorAll('select, option, [role="listbox"], [role="option"]').forEach((el) => el.remove())
+    const texto = container.textContent ?? ''
+    expect(texto).not.toMatch(/chave do provedor/i)
+    // Só o cartão da credencial diz qual serviço está ligado; texto de ajuda não explica o nome.
+    expect(texto.match(/openrouter/gi)?.length ?? 0).toBeLessThanOrEqual(1)
+    expect(texto).not.toMatch(/provedor/i)
+  })
 })
