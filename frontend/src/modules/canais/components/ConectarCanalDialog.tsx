@@ -58,7 +58,9 @@ export function ConectarCanalDialog({ canal, atual, onFechar }: Props) {
         e instanceof ApiError
           ? e.isForbidden
             ? 'Só o dono da conta pode conectar ou trocar a credencial.'
-            : e.message
+            : e.status === 503
+              ? 'Este canal ainda não foi liberado para a sua conta, então nada foi guardado. Fale com o suporte do Whaviso para liberar.'
+              : e.message
           : 'Não foi possível conectar o canal.',
       )
     } finally {

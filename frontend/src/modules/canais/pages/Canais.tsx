@@ -16,7 +16,7 @@ import {
   type ColunaTabela,
 } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
-import { usePedidosDosCanais, useCanais } from '../api'
+import { usePedidosDosCanais, useCanais, usePodeNaLojaAtiva } from '../api'
 import { CANAIS } from '../estados'
 import { CardCanal } from '../components/CardCanal'
 import { ConectarCanalDialog } from '../components/ConectarCanalDialog'
@@ -34,6 +34,8 @@ export default function Canais() {
   const [conectando, setConectando] = useState<(typeof CANAIS)[number] | null>(null)
   const canais = useCanais()
   const pedidos = usePedidosDosCanais()
+  // Conectar e trocar credencial são só do dono (a api devolve 403 para a gerente).
+  const permissaoConfigurar = usePodeNaLojaAtiva('canais:configurar')
 
   return (
     <div className="animate-rise">
@@ -43,8 +45,10 @@ export default function Canais() {
       />
 
       <Banner tom="info" className="mb-5">
-        A integração com cada canal está sendo liberada aos poucos. Você já pode guardar a credencial; quando o canal estiver
-        disponível, a sincronização passa a funcionar sem novo cadastro.
+        A integração com cada canal só funciona depois que o Whaviso a libera para a sua conta. Até lá, nada é guardado
+        nem importado. Se ao conectar aparecer "recurso não ativado", a integração ainda não foi liberada: fale com o
+        suporte do Whaviso.
+        {permissaoConfigurar === false && ' Só o dono da conta conecta ou troca a credencial de um canal.'}
       </Banner>
 
       {canais.isPending && (
@@ -72,7 +76,7 @@ export default function Canais() {
               key={info.canal}
               info={info}
               estado={canais.data.find((c) => c.canal === info.canal)}
-              aoConectar={() => setConectando(info)}
+              aoConectar={permissaoConfigurar === true ? () => setConectando(info) : undefined}
             />
           ))}
         </div>

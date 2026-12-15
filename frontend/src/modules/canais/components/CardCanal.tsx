@@ -11,7 +11,8 @@ import { descreverErroSync, type CANAIS } from '../estados'
 interface Props {
   info: (typeof CANAIS)[number]
   estado: CanalEstado | undefined
-  aoConectar: () => void
+  /** Ausente quando o usuário não é o dono: conectar e trocar credencial são só dele. */
+  aoConectar?: () => void
 }
 
 export function CardCanal({ info, estado, aoConectar }: Props) {
@@ -97,10 +98,12 @@ export function CardCanal({ info, estado, aoConectar }: Props) {
       {erroSync && <Banner tom="erro">{erroSync}</Banner>}
 
       <div className={cn('flex flex-col gap-2 sm:flex-row sm:flex-wrap', estado && 'border-t border-linha pt-4')}>
-        <Button variante={estado ? 'secondary' : 'primary'} className="w-full sm:w-auto" onClick={aoConectar}>
-          <Link2 strokeWidth={1.75} className="size-4" aria-hidden />
-          {estado ? 'Trocar credencial' : 'Conectar'}
-        </Button>
+        {aoConectar && (
+          <Button variante={estado ? 'secondary' : 'primary'} className="w-full sm:w-auto" onClick={aoConectar}>
+            <Link2 strokeWidth={1.75} className="size-4" aria-hidden />
+            {estado ? 'Trocar credencial' : 'Conectar'}
+          </Button>
+        )}
         {estado && (
           <>
             <Button
