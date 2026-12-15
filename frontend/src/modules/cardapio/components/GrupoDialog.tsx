@@ -2,10 +2,10 @@
 // As opcoes do grupo sao gerenciadas na lista (nao aqui).
 import { useEffect, useState } from 'react'
 import { ApiError } from '@/shared/api_client'
-import { Banner, Button, Dialog, Field, Input, Select } from '@/shared/ui'
+import { Banner, Button, ConfirmDialog, Dialog, Field, Input, Select } from '@/shared/ui'
 import type { TipoGrupo } from '@/shared/contracts/_generated/enums'
 import type { GrupoSaida } from '@/shared/contracts/_generated/cardapio'
-import { useAtualizarGrupo, useCardapio, useCriarGrupo, useDefinirGruposDoItem } from '../api'
+import { useApagarGrupo, useAtualizarGrupo, useCardapio, useCriarGrupo, useDefinirGruposDoItem } from '../api'
 import { calcularExcecoes, excecoesAtuais } from '../ligacoes'
 import { CampoCheck } from './CampoCheck'
 import { OPCOES_TIPO_GRUPO } from '../estados'
@@ -29,6 +29,9 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
   const criar = useCriarGrupo()
   const atualizar = useAtualizarGrupo()
   const definirGrupos = useDefinirGruposDoItem()
+  const apagar = useApagarGrupo()
+  const [confirmaApagar, setConfirmaApagar] = useState(false)
+  const [ligado, setLigado] = useState(true)
   const arvore = useCardapio()
   const [itensMarcados, setItensMarcados] = useState<Set<string>>(new Set())
   const categorias = arvore.data?.categorias ?? []
@@ -47,6 +50,8 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
     setNome(grupo?.nome ?? '')
     setTipo(grupo?.tipo ?? 'customizado')
     setObrigatorio(grupo?.obrigatorio ?? false)
+    setLigado(grupo?.ativo ?? true)
+    setConfirmaApagar(false)
     setMin(grupo ? String(grupo.min_escolhas) : '')
     setMax(grupo?.max_escolhas != null ? String(grupo.max_escolhas) : '')
     setItensMarcados(
@@ -85,7 +90,7 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
     const body = { nome: n, tipo, obrigatorio, min_escolhas: minEscolhas, max_escolhas: maxEscolhas }
     try {
       const grupoId = grupo ? grupo.id : (await criar.mutateAsync(body)).id
-      if (grupo) await atualizar.mutateAsync({ id: grupo.id, body })
+      if (grupo) await atualizar.mutateAsync({ id: grupo.id, body: { ...body, ativo: ligado } })
       // Liga ou desliga o grupo so nos itens cuja marcacao mudou (um PUT por item).
       for (const c of categorias) {
         const herdados = c.grupos.map((g) => g.grupo_id)
@@ -105,6 +110,18 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
       onFechar()
     } catch (e) {
       setErro(e instanceof ApiError ? e.message : 'Não foi possível salvar o grupo.')
+    }
+  }
+
+  async function apagarGrupo() {
+    if (!grupo) return
+    try {
+      await apagar.mutateAsync({ id: grupo.id })
+      setConfirmaApagar(false)
+      onFechar()
+    } catch (e) {
+      setConfirmaApagar(false)
+      setErro(e instanceof ApiError ? e.message : 'Não foi possível apagar o grupo.')
     }
   }
 
@@ -186,7 +203,27 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
             </div>
           )}
         </Field>
+        {grupo && (
+          <>
+            <CampoCheck checked={ligado} onChange={setLigado} titulo="Grupo ligado (o cliente vê este grupo)" />
+            <Button variante="ghost" className="w-full text-barro" disabled={salvando} onClick={() => setConfirmaApagar(true)}>
+              Apagar grupo
+            </Button>
+          </>
+        )}
       </div>
+      <ConfirmDialog
+        aberto={confirmaApagar}
+        titulo="Apagar este grupo?"
+        textoConfirmar="Apagar grupo"
+        variante="destructive"
+        carregando={apagar.isPending}
+        onConfirmar={() => void apagarGrupo()}
+        onCancelar={() => setConfirmaApagar(false)}
+      >
+        O grupo &quot;{grupo?.nome}&quot; e as opções dele saem do cardápio. Se ele já foi usado em pedido, não dá para
+        apagar: desligue o grupo.
+      </ConfirmDialog>
     </Dialog>
   )
 }

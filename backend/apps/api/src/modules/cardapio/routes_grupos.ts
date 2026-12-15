@@ -16,6 +16,7 @@ import {
 } from './schemas'
 import {
   atualizarGrupo,
+  apagarGrupo,
   atualizarOpcao,
   criarGrupo,
   criarOpcao,
@@ -61,6 +62,19 @@ export async function rotasGrupos(instancia: FastifyInstance): Promise<void> {
       schema: { params: ParamId, body: GrupoAtualizar, response: { 200: GrupoMutacaoSaida } },
     },
     async (req) => atualizarGrupo(app.pool, lojaDoEscopo(req), req.params.id, req.body),
+  )
+
+  app.delete(
+    '/grupos/:id',
+    {
+      config: ACESSO,
+      preHandler: aoEditar(app),
+      schema: { params: ParamId, response: { 200: Ok } },
+    },
+    async (req) => {
+      await apagarGrupo(app.pool, lojaDoEscopo(req), req.params.id)
+      return { ok: true as const }
+    },
   )
 
   app.post(
