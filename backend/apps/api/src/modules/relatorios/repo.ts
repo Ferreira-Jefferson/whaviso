@@ -107,8 +107,14 @@ export async function vendasFlexivel(
     chave = sqlBruto(`coalesce(optd.nome, '(sem opção)')`)
     rotulo = sqlBruto('null')
   } else if (dim === 'motoboy') {
-    chave = sqlBruto(j.consolidado ? `coalesce(m.motoboy_conta_id::text, 'sem')` : `coalesce(m.id::text, 'sem')`)
-    rotulo = sqlBruto(j.consolidado ? `coalesce(mc.nome, 'Sem motoboy')` : `coalesce(m.nome, 'Sem motoboy')`)
+    // Em "todas as lojas" o mesmo motoboy aparece uma vez por loja, com o nome da loja no rótulo
+    // (antes somava as lojas numa linha só, sem dizer de onde vinha o valor).
+    chave = sqlBruto(j.consolidado
+      ? `coalesce(m.motoboy_conta_id::text || ':' || p.loja_id::text, 'sem')`
+      : `coalesce(m.id::text, 'sem')`)
+    rotulo = sqlBruto(j.consolidado
+      ? `coalesce(mc.nome || ' (' || lj.nome || ')', 'Sem motoboy')`
+      : `coalesce(m.nome, 'Sem motoboy')`)
   } else if (dim === 'loja') {
     chave = sqlBruto('p.loja_id::text')
     rotulo = sqlBruto('lj.nome')

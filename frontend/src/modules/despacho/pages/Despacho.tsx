@@ -3,6 +3,7 @@
 // atualiza sozinho. Todas as regras (pedido em corrida, corrida imutavel etc.) sao da api.
 import { useMemo, useState } from 'react'
 import { Bike, PackageCheck, Route } from 'lucide-react'
+import { Link } from 'react-router'
 import { ApiError } from '@/shared/api_client'
 import { useTenant } from '@/shared/tenant'
 import {
@@ -310,7 +311,12 @@ export default function Despacho() {
               <EmptyState
                 icone={<Bike className="size-7" aria-hidden />}
                 titulo="Nenhum motoboy ativo"
-                descricao="Cadastre motoboys para atribuir entregas."
+                descricao="Cadastre um motoboy para atribuir entregas."
+                acao={
+                  <Link to="/motoboys" className="font-medium text-salvia underline underline-offset-2">
+                    Cadastrar motoboy
+                  </Link>
+                }
               />
             ) : (
               <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">

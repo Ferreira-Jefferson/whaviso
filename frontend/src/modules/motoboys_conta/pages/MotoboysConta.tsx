@@ -1,9 +1,11 @@
 // /motoboys: o motoboy da conta atende várias lojas com um cadastro só. Marque as lojas em que a
 // pessoa roda, una cadastros duplicados ou separe uma loja. O histórico e o acerto seguem por loja.
 import { useState } from 'react'
-import { Bike } from 'lucide-react'
+import { Bike, Plus } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { Badge, Banner, Button, Card, EmptyState, ErrorState, PageHeader, Select, Skeleton, useToast } from '@/shared/ui'
+import { AcertoDevido } from '../components/AcertoDevido'
+import { MotoboyDialog } from '../components/MotoboyDialog'
 import { useAtenderEm, useMotoboysConta, useSeparar, useUnir, type MotoboyContaSaida } from '../api'
 
 const NENHUM = ''
@@ -19,6 +21,9 @@ export default function MotoboysConta() {
   const separar = useSeparar()
   const { mostrarToast } = useToast()
   const [erro, setErro] = useState<string | null>(null)
+  // Diálogo de cadastro (editar = null) ou de edição de uma linha do motoboy numa loja.
+  const [dialogo, setDialogo] = useState<{ editar: { pessoaId: string; lojaId: string; lojaNome: string } | null } | null>(null)
+  const lojasGerenciaveis = (lista.data?.lojas ?? []).filter((l) => l.pode_gerir)
 
   const ocupado = atender.isPending || unir.isPending || separar.isPending
   const falha = (e: Error) => setErro(mensagem(e))
@@ -31,8 +36,17 @@ export default function MotoboysConta() {
     <div className="animate-rise">
       <PageHeader
         titulo="Motoboys da conta"
-        descricao="Um motoboy que entrega em mais de uma loja tem um cadastro só. O acerto segue por loja."
+        descricao="Cadastre os motoboys e veja quanto pagar a cada um. Quem entrega em mais de uma loja tem um cadastro só."
+        acoes={
+          lojasGerenciaveis.length > 0 ? (
+            <Button variante="primary" onClick={() => setDialogo({ editar: null })}>
+              <Plus strokeWidth={1.75} className="size-4" aria-hidden />
+              Novo motoboy
+            </Button>
+          ) : undefined
+        }
       />
+      <AcertoDevido />
       {erro && <div className="mb-4"><Banner tom="atencao">{erro}</Banner></div>}
 
       {lista.isPending && <Skeleton className="h-28 w-full" />}
@@ -41,7 +55,15 @@ export default function MotoboysConta() {
         <EmptyState
           icone={<Bike className="size-7" aria-hidden />}
           titulo="Nenhum motoboy ainda"
-          descricao="Cadastre pessoas com o cargo motoboy em Pessoas. Elas aparecem aqui."
+          descricao="Cadastre o primeiro motoboy para atribuir entregas no Despacho."
+          acao={
+            lojasGerenciaveis.length > 0 ? (
+              <Button variante="primary" onClick={() => setDialogo({ editar: null })}>
+                <Plus strokeWidth={1.75} className="size-4" aria-hidden />
+                Novo motoboy
+              </Button>
+            ) : undefined
+          }
         />
       )}
       {lista.isSuccess && (
@@ -53,6 +75,7 @@ export default function MotoboysConta() {
                 todos={lista.data.itens}
                 lojasDaConta={lista.data.lojas}
                 ocupado={ocupado}
+                aoEditar={(l) => l.pessoa_id && setDialogo({ editar: { pessoaId: l.pessoa_id, lojaId: l.loja_id, lojaNome: l.loja_nome } })}
                 aoAtender={(lojaId) => atender.mutate({ id: m.id, loja_destino_id: lojaId }, { onSuccess: ok('Loja marcada.'), onError: falha })}
                 aoSeparar={(lojaId) => separar.mutate({ id: m.id, lojaId }, { onSuccess: ok('Loja separada.'), onError: falha })}
                 aoUnir={(outroId) => unir.mutate({ id: m.id, outro_id: outroId }, { onSuccess: ok('Cadastros unidos.'), onError: falha })}
@@ -61,6 +84,13 @@ export default function MotoboysConta() {
           ))}
         </ul>
       )}
+
+      <MotoboyDialog
+        aberto={dialogo != null}
+        aoFechar={() => setDialogo(null)}
+        lojas={lojasGerenciaveis}
+        editar={dialogo?.editar ?? null}
+      />
     </div>
   )
 }
@@ -70,12 +100,13 @@ interface CartaoProps {
   todos: ReadonlyArray<MotoboyContaSaida>
   lojasDaConta: ReadonlyArray<{ id: string; nome: string; pode_gerir: boolean }>
   ocupado: boolean
+  aoEditar: (l: MotoboyContaSaida['lojas'][number]) => void
   aoAtender: (lojaId: string) => void
   aoSeparar: (lojaId: string) => void
   aoUnir: (outroId: string) => void
 }
 
-function CartaoMotoboy({ m, todos, lojasDaConta, ocupado, aoAtender, aoSeparar, aoUnir }: CartaoProps) {
+function CartaoMotoboy({ m, todos, lojasDaConta, ocupado, aoEditar, aoAtender, aoSeparar, aoUnir }: CartaoProps) {
   const [outro, setOutro] = useState(NENHUM)
   const idsAtendidas = new Set(m.lojas.map((l) => l.loja_id))
   const faltam = lojasDaConta.filter((l) => !idsAtendidas.has(l.id) && l.pode_gerir)
@@ -93,6 +124,11 @@ function CartaoMotoboy({ m, todos, lojasDaConta, ocupado, aoAtender, aoSeparar, 
           <li key={l.motoboy_id} className="flex items-center gap-2">
             <span className="min-w-0 flex-1 truncate text-tinta">{l.loja_nome}</span>
             {!l.ativo && <Badge tom="neutro">Inativo</Badge>}
+            {l.pode_gerir && l.pessoa_id && (
+              <Button variante="ghost" disabled={ocupado} onClick={() => aoEditar(l)}>
+                Editar
+              </Button>
+            )}
             {l.pode_gerir && m.lojas.length > 1 && (
               <Button variante="ghost" disabled={ocupado} onClick={() => aoSeparar(l.loja_id)}>
                 Separar

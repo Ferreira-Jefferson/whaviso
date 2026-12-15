@@ -55,3 +55,7 @@ centavos; multi-tenant por `loja_id`.
 
 ## Fora de escopo
 Conciliacao com `pagamentos`/Pix, relatorio consolidado multi-sessao/periodo, folha e fiscal.
+
+## Pedidos de antes da abertura (migration 0109)
+- O relatório traz `antes_da_abertura {qtd, total_centavos, incluido}`: pedidos entregues ou pagos no mesmo dia (America/Sao_Paulo), antes de `aberto_em`, sem repetir o que um caixa anterior do dia já fechou.
+- `POST /v1/caixa/:id/incluir-anteriores` grava `caixas.contar_desde`. A janela do turno passa a começar nesse instante, então os pedidos entram no total, no esperado em dinheiro e no fechamento.

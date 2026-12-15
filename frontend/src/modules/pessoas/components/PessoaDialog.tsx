@@ -7,6 +7,7 @@ import { Lock } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import {
   Badge,
+  Banner,
   Button,
   ConfirmDialog,
   Dialog,
@@ -18,11 +19,15 @@ import {
   Skeleton,
   useToast,
 } from '@/shared/ui'
+import { useLojaAtiva } from '@/shared/tenant'
+import type { MotoboyContaSaida } from '@/shared/contracts/_generated/motoboys_conta'
 import type { PessoaEntregaNova, PessoaPatch } from '@/shared/contracts/_generated/pessoas'
 import {
   useAtualizarPessoa,
   useCargos,
+  useBuscarMotoboyParecido,
   useCriarPessoa,
+  useUsarMotoboyExistente,
   useDefinirEntrega,
   usePessoaDetalhe,
   type Cargo,
@@ -79,10 +84,15 @@ function Formulario({ pessoa, aoFechar }: { pessoa: PessoaDetalhe | null; aoFech
   const [confirmarArquivar, setConfirmarArquivar] = useState(false)
 
   const criar = useCriarPessoa()
+  const buscarParecido = useBuscarMotoboyParecido()
+  const usarExistente = useUsarMotoboyExistente()
+  const lojaAtiva = useLojaAtiva()
+  // Motoboys da conta com o mesmo nome em outra loja; o aviso só aparece uma vez por tentativa.
+  const [parecidos, setParecidos] = useState<MotoboyContaSaida[] | null>(null)
   const atualizar = useAtualizarPessoa()
   const definirEntrega = useDefinirEntrega()
   const { mostrarToast } = useToast()
-  const salvando = criar.isPending || atualizar.isPending || definirEntrega.isPending
+  const salvando = criar.isPending || atualizar.isPending || definirEntrega.isPending || usarExistente.isPending
 
   // Cargos selecionaveis: ativos + o cargo atual da pessoa (mesmo arquivado, para nao sumir).
   const opcoesCargo = useMemo<ReadonlyArray<Cargo>>(() => {
@@ -120,7 +130,7 @@ function Formulario({ pessoa, aoFechar }: { pessoa: PessoaDetalhe | null; aoFech
     return body
   }
 
-  const salvar = async () => {
+  const salvar = async (ignorarParecidos = false) => {
     const nomeLimpo = nome.trim()
     if (nomeLimpo.length === 0) {
       setErro('Informe o nome.')
@@ -136,6 +146,19 @@ function Formulario({ pessoa, aoFechar }: { pessoa: PessoaDetalhe | null; aoFech
     }
     setErro(null)
     const obs = observacoes.trim()
+
+    // Cadastro novo de motoboy: avisa se a conta já tem alguém com o mesmo nome em outra loja.
+    if (!ehEdicao && ehMotoboy && !ignorarParecidos && lojaAtiva) {
+      try {
+        const achados = await buscarParecido(nomeLimpo, lojaAtiva.id)
+        if (achados.length > 0) {
+          setParecidos(achados)
+          return
+        }
+      } catch {
+        // Sem a checagem o cadastro segue: o aviso é ajuda, não trava.
+      }
+    }
 
     try {
       let pessoaId: string
@@ -166,6 +189,17 @@ function Formulario({ pessoa, aoFechar }: { pessoa: PessoaDetalhe | null; aoFech
       aoFechar()
     } catch (e) {
       setErro(mensagem(e, ehEdicao ? 'Não foi possível salvar.' : 'Não foi possível cadastrar.'))
+    }
+  }
+
+  const usarCadastroExistente = async (grupoId: string) => {
+    if (!lojaAtiva) return
+    try {
+      await usarExistente.mutateAsync({ grupoId, lojaId: lojaAtiva.id })
+      mostrarToast('Motoboy já cadastrado: agora ele atende nesta loja.', { tom: 'sucesso' })
+      aoFechar()
+    } catch (e) {
+      setErro(mensagem(e, 'Não foi possível usar o cadastro existente.'))
     }
   }
 
@@ -277,6 +311,29 @@ function Formulario({ pessoa, aoFechar }: { pessoa: PessoaDetalhe | null; aoFech
               ehEdicao={ehEdicao}
             />
           </>
+        )}
+
+        {parecidos && parecidos.length > 0 && (
+          <Banner tom="atencao">
+            <div className="flex flex-col gap-2">
+              <span>
+                {parecidos.length === 1
+                  ? `Já existe na sua conta um motoboy chamado ${parecidos[0]!.nome}, que atende em ${parecidos[0]!.lojas.filter((l) => l.ativo).map((l) => l.loja_nome).join(', ') || 'outra loja'}.`
+                  : 'Já existem na sua conta motoboys com esse nome em outras lojas.'}{' '}
+                Use o cadastro existente para não duplicar o acerto e o histórico.
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {parecidos.map((m) => (
+                  <Button key={m.id} type="button" variante="secondary" loading={usarExistente.isPending} onClick={() => void usarCadastroExistente(m.id)}>
+                    Usar o cadastro existente{parecidos.length > 1 ? ` (${m.lojas.filter((l) => l.ativo).map((l) => l.loja_nome).join(', ')})` : ''}
+                  </Button>
+                ))}
+                <Button type="button" variante="ghost" onClick={() => { setParecidos(null); void salvar(true) }}>
+                  Cadastrar mesmo assim
+                </Button>
+              </div>
+            </div>
+          </Banner>
         )}
 
         {erro && (

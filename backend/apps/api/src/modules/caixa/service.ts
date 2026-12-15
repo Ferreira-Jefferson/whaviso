@@ -75,7 +75,7 @@ export function criarServicoCaixa(pool: Pool) {
 
   /** Tudo que entrou no turno fora do lançamento manual: pedidos pagos e fiado recebido. */
   async function turno(a: Ator, caixa: CaixaLinha, fim: Date) {
-    const inicio = new Date(caixa.aberto_em)
+    const inicio = new Date(caixa.contar_desde ?? caixa.aberto_em)
     const [pedidos, fiadoRecebido, fiado] = await Promise.all([
       repo.pedidosPagosNoTurno(pool, a.lojaId, inicio, fim),
       repo.fiadoRecebidoNoTurno(pool, a.lojaId, inicio, fim),
@@ -194,6 +194,24 @@ export function criarServicoCaixa(pool: Pool) {
     return paraCaixa(fechado)
   }
 
+  /** Inclui no turno os pedidos entregues antes da abertura (mesmo dia, sem repetir o caixa anterior). */
+  async function incluirAnteriores(a: Ator, caixaId: string): Promise<CaixaSaida> {
+    const caixa = await caixaDaLoja(a, caixaId)
+    if (caixa.status !== 'aberto') throw conflito('caixa_fechado', 'Este caixa já foi fechado')
+    if (caixa.contar_desde) return paraCaixa(caixa)
+    const desde = await repo.limiteAntesDaAbertura(pool, a.lojaId, caixa)
+    const r = await comTransacao(pool, async (tx) => {
+      const c = await repo.definirContarDesde(tx, a.lojaId, caixaId, desde)
+      if (!c) throw conflito('caixa_fechado', 'O caixa mudou de status, atualize a tela')
+      await repo.registrarEvento(tx, {
+        lojaId: a.lojaId, tipo: 'caixa.incluiu_anteriores', entidade: 'caixa', entidadeId: caixaId,
+        detalhes: { user_id: a.userId },
+      })
+      return c
+    })
+    return paraCaixa(r)
+  }
+
   async function relatorio(a: Ator, caixaId: string): Promise<CaixaRelatorioSaida> {
     const caixa = await caixaDaLoja(a, caixaId)
     const fim = caixa.fechado_em ? new Date(caixa.fechado_em) : new Date()
@@ -205,6 +223,13 @@ export function criarServicoCaixa(pool: Pool) {
     const doCaixa: TotaisFormas = {
       dinheiro: t.venda_dinheiro, credito: t.venda_credito, debito: t.venda_debito, pix: t.venda_pix, outro: t.venda_outro,
     }
+    // Pedidos entregues hoje antes da abertura: avisa o valor e deixa o dono incluir.
+    const incluido = caixa.contar_desde !== null
+    const antes = incluido
+      ? { qtd: 0, porForma: { dinheiro: 0, credito: 0, debito: 0, pix: 0, outro: 0 } }
+      : await repo.pedidosPagosNoTurno(
+          pool, a.lojaId, await repo.limiteAntesDaAbertura(pool, a.lojaId, caixa), new Date(caixa.aberto_em),
+        )
     const total = somaFormas(doCaixa, tr.pedidos.porForma, tr.fiadoRecebido)
     const totalPedidos = totalFormas(tr.pedidos.porForma)
     const totalFiadoRecebido = totalFormas(tr.fiadoRecebido)
@@ -216,6 +241,9 @@ export function criarServicoCaixa(pool: Pool) {
       fiado_recebido_por_forma: tr.fiadoRecebido,
       total_por_forma: total,
       total_recebido_centavos: totalFormas(total),
+      antes_da_abertura: {
+        qtd: antes.qtd, total_centavos: totalFormas(antes.porForma), incluido,
+      },
       por_origem: {
         balcao: t.total_vendas - t.venda_salao,
         salao: t.venda_salao,
@@ -284,7 +312,7 @@ export function criarServicoCaixa(pool: Pool) {
   }
 
   return {
-    sessaoAberta: sessaoAbertaOuNula, abrir, registrar, fechar, relatorio,
+    sessaoAberta: sessaoAbertaOuNula, abrir, registrar, fechar, relatorio, incluirAnteriores,
     fiadoLista, fiadoCandidatos, fiadoMarcar, fiadoBaixa,
   }
 }
