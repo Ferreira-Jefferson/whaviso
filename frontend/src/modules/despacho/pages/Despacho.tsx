@@ -19,7 +19,7 @@ import {
   useToast,
 } from '@/shared/ui'
 import {
-  useAdicionarPedidos, useAtribuirMotoboy, useCriarCorrida, useDespachoPainel, useMarcarRetirado, useSairPedido,
+  useAdicionarPedidos, useAtribuirMotoboy, useCriarCorrida, useDespachoPainel, useMarcarEntregue, useMarcarRetirado, useSairPedido,
 } from '../api'
 import { CorridaCard } from '../components/CorridaCard'
 import { PedidoNaRuaCard } from '../components/PedidoNaRuaCard'
@@ -37,6 +37,7 @@ export default function Despacho() {
   const adicionar = useAdicionarPedidos()
   const sair = useSairPedido()
   const retirado = useMarcarRetirado()
+  const entregue = useMarcarEntregue()
   const { mostrarToast } = useToast()
   const tenant = useTenant()
   // Com mais de uma loja os códigos repetem: o título e os cartões dizem de qual loja é a tela.
@@ -98,6 +99,19 @@ export default function Despacho() {
     }
     if (retirada) retirado.mutate({ pedidoId }, opcoes)
     else sair.mutate({ pedidoId, confirmarForaDaArea, porAplicativo }, opcoes)
+  }
+
+  function marcarEntregue(pedidoId: string) {
+    setErro(null)
+    setSaindoId(pedidoId)
+    entregue.mutate(
+      { pedidoId },
+      {
+        onSuccess: () => mostrarToast('Pedido entregue.', { tom: 'sucesso' }),
+        onError: (e) => setErro(mensagem(e, 'Não foi possível marcar como entregue. Tente de novo.')),
+        onSettled: () => setSaindoId(null),
+      },
+    )
   }
 
   /** Entrega fora da área e sem taxa pede confirmação antes de sair; as demais saem direto. */
@@ -301,7 +315,7 @@ export default function Despacho() {
               <ul className="grid grid-cols-1 gap-3 xl:grid-cols-2">
                 {naRua.map((p) => (
                   <li key={p.pedido_id}>
-                    <PedidoNaRuaCard pedido={p} lojaNome={lojaNome} />
+                    <PedidoNaRuaCard pedido={p} lojaNome={lojaNome} aoEntregue={() => marcarEntregue(p.pedido_id)} entregando={saindoId === p.pedido_id} />
                   </li>
                 ))}
               </ul>

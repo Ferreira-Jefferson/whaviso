@@ -3,7 +3,7 @@
 // motoboy liga da rua ("para quem é o troco de R$ 100?").
 import { Banknote, Bike, MapPin } from 'lucide-react'
 import { formatarCentavos } from '@/shared/format'
-import { Badge, Card } from '@/shared/ui'
+import { Badge, Button, Card } from '@/shared/ui'
 import type { PedidoPronto } from '../api'
 import { ROTULO_ORIGEM, textoPagamento, trocoALevar, trocoInsuficiente } from '../estados'
 
@@ -11,9 +11,12 @@ interface Props {
   pedido: PedidoPronto
   /** Nome da loja, mostrado só quando a conta tem mais de uma (os códigos repetem entre lojas). */
   lojaNome?: string
+  /** Fecha o pedido: o entregador avisou que entregou. */
+  aoEntregue: () => void
+  entregando?: boolean
 }
 
-export function PedidoNaRuaCard({ pedido, lojaNome }: Props) {
+export function PedidoNaRuaCard({ pedido, lojaNome, aoEntregue, entregando = false }: Props) {
   const destino = [pedido.endereco.resumo, pedido.endereco.bairro].filter(Boolean).join(' · ')
   const troco = trocoALevar(pedido)
   const quem = pedido.por_aplicativo ? 'Entregador de aplicativo' : (pedido.motoboy_nome ?? 'Motoboy não informado')
@@ -51,6 +54,11 @@ export function PedidoNaRuaCard({ pedido, lojaNome }: Props) {
       {trocoInsuficiente(pedido) && (
         <p className="text-sm font-bold text-ambar">O troco é para menos que o total. Confirme o valor com o cliente.</p>
       )}
+      <div className="flex">
+        <Button loading={entregando} onClick={aoEntregue} aria-label={`Entregue, pedido ${pedido.codigo}`}>
+          Entregue
+        </Button>
+      </div>
     </Card>
   )
 }

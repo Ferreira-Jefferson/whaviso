@@ -56,7 +56,7 @@ describe('PedidoProntoCard', () => {
 
 describe('PedidoNaRuaCard', () => {
   it('mostra com quem está, pagamento e troco a levar', () => {
-    render(<PedidoNaRuaCard pedido={{ ...base, status: 'saiu_entrega', motoboy_id: 'x', motoboy_nome: 'Diego' }} />)
+    render(<PedidoNaRuaCard pedido={{ ...base, status: 'saiu_entrega', motoboy_id: 'x', motoboy_nome: 'Diego' }} aoEntregue={() => undefined} />)
     expect(screen.getByText('Pedido 261215-004')).toBeTruthy()
     expect(screen.getByText('Com Diego')).toBeTruthy()
     expect(screen.getByText(/Dinheiro, troco para/)).toBeTruthy()
@@ -65,7 +65,14 @@ describe('PedidoNaRuaCard', () => {
   })
 
   it('entrega por aplicativo não cita motoboy', () => {
-    render(<PedidoNaRuaCard pedido={{ ...base, status: 'saiu_entrega', por_aplicativo: true }} />)
+    render(<PedidoNaRuaCard pedido={{ ...base, status: 'saiu_entrega', por_aplicativo: true }} aoEntregue={() => undefined} />)
     expect(screen.getByText('Com Entregador de aplicativo')).toBeTruthy()
+  })
+
+  it('tem o botão Entregue, que chama a ação do pedido (patricia-r4-001)', () => {
+    const aoEntregue = vi.fn()
+    render(<PedidoNaRuaCard pedido={{ ...base, status: 'saiu_entrega', por_aplicativo: true }} aoEntregue={aoEntregue} />)
+    fireEvent.click(screen.getByRole('button', { name: /Entregue/ }))
+    expect(aoEntregue).toHaveBeenCalledTimes(1)
   })
 })
