@@ -23,6 +23,7 @@ export function LancarItemDialog({ aberto, comandaId, onFechar }: Props) {
   const itens = useItensCardapio()
   const [itemId, setItemId] = useState('')
   const [quantidade, setQuantidade] = useState(1)
+  const [opcoesEscolhidas, setOpcoesEscolhidas] = useState<ReadonlySet<string>>(new Set())
   const [erro, setErro] = useState<string | null>(null)
 
   const lista = useMemo(() => itens.data ?? [], [itens.data])
@@ -31,6 +32,7 @@ export function LancarItemDialog({ aberto, comandaId, onFechar }: Props) {
     if (!aberto) return
     setItemId('')
     setQuantidade(1)
+    setOpcoesEscolhidas(new Set())
     setErro(null)
   }, [aberto])
 
@@ -41,9 +43,36 @@ export function LancarItemDialog({ aberto, comandaId, onFechar }: Props) {
     )
     return [
       { value: '', label: 'Selecione um item' },
-      ...ordenadas.map((item) => ({ value: item.id, label: `${item.nome} (${formatarCentavos(item.preco_centavos)})` })),
+      ...ordenadas.map((item) => ({
+        value: item.id,
+        label: `${item.nome} (${formatarCentavos(item.preco_centavos)})${item.pedivel ? '' : ' - fora do dia ou horário'}`,
+      })),
     ]
   }, [lista])
+
+  const item = useMemo(() => lista.find((i) => i.id === itemId) ?? null, [lista, itemId])
+
+  function escolherItem(id: string) {
+    setItemId(id)
+    setOpcoesEscolhidas(new Set())
+    setErro(null)
+  }
+
+  function alternarOpcao(idsDoGrupo: string[], id: string, unica: boolean) {
+    const prox = new Set(opcoesEscolhidas)
+    if (prox.has(id)) prox.delete(id)
+    else {
+      if (unica) idsDoGrupo.forEach((o) => prox.delete(o))
+      prox.add(id)
+    }
+    setOpcoesEscolhidas(prox)
+    setErro(null)
+  }
+
+  const precoUnitario = item
+    ? item.preco_centavos +
+      item.grupos.reduce((s, g) => s + g.opcoes.filter((o) => opcoesEscolhidas.has(o.id)).reduce((t, o) => t + o.preco_centavos, 0), 0)
+    : 0
 
   async function salvar() {
     if (!comandaId) return
@@ -53,7 +82,7 @@ export function LancarItemDialog({ aberto, comandaId, onFechar }: Props) {
     }
     setErro(null)
     try {
-      await lancar.mutateAsync({ id: comandaId, body: { item_id: itemId, quantidade } })
+      await lancar.mutateAsync({ id: comandaId, body: { item_id: itemId, quantidade, opcoes_ids: [...opcoesEscolhidas] } })
       onFechar()
     } catch (e) {
       setErro(e instanceof ApiError ? e.message : 'Não foi possível lançar o item.')
@@ -84,7 +113,7 @@ export function LancarItemDialog({ aberto, comandaId, onFechar }: Props) {
         {erro && <Banner tom="erro">{erro}</Banner>}
 
         {itens.isPending && (
-          <div aria-busy="true" aria-label="Carregando itens do cardapio" className="grid gap-2">
+          <div aria-busy="true" aria-label="Carregando itens do cardápio" className="grid gap-2">
             <Skeleton className="h-4 w-24" />
             <Skeleton className="h-11" />
           </div>
@@ -108,8 +137,39 @@ export function LancarItemDialog({ aberto, comandaId, onFechar }: Props) {
         {podeSalvar && (
           <>
             <Field label="Item do cardápio" dica="O preço e o nome vêm do cardápio, calculados pelo servidor no lançamento.">
-              <Select ariaLabel="Item do cardápio" value={itemId} onChange={setItemId} options={opcoes} />
+              <Select ariaLabel="Item do cardápio" value={itemId} onChange={escolherItem} options={opcoes} />
             </Field>
+
+            {item && !item.pedivel && (
+              <Banner tom="info">{item.nome} não é vendido neste dia ou horário. Escolha outro item.</Banner>
+            )}
+
+            {item?.grupos.map((g) => {
+              const unica = g.max_escolhas === 1
+              const ids = g.opcoes.map((o) => o.id)
+              return (
+                <fieldset key={g.id} className="grid gap-1">
+                  <legend className="text-sm font-bold text-tinta-2">
+                    {g.nome}
+                    {g.obrigatorio ? ' (obrigatório)' : ''}
+                  </legend>
+                  {g.opcoes
+                    .filter((o) => o.disponivel)
+                    .map((o) => (
+                      <label key={o.id} className="flex min-h-11 items-center gap-2 text-sm">
+                        <input
+                          type={unica ? 'radio' : 'checkbox'}
+                          name={`g-${g.id}`}
+                          checked={opcoesEscolhidas.has(o.id)}
+                          onChange={() => alternarOpcao(ids, o.id, unica)}
+                        />
+                        <span className="flex-1">{o.nome}</span>
+                        {o.preco_centavos > 0 && <span className="text-tinta-2">+{formatarCentavos(o.preco_centavos)}</span>}
+                      </label>
+                    ))}
+                </fieldset>
+              )
+            })}
 
             <Field label="Quantidade">
               <div className="flex items-center gap-2">
@@ -141,6 +201,12 @@ export function LancarItemDialog({ aberto, comandaId, onFechar }: Props) {
                 </button>
               </div>
             </Field>
+
+            {item && (
+              <p className="text-right text-sm font-semibold tabular-nums text-tinta">
+                Total do item: {formatarCentavos(precoUnitario * quantidade)}
+              </p>
+            )}
           </>
         )}
       </div>
