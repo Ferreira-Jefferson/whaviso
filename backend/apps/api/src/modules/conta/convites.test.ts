@@ -34,7 +34,7 @@ d('convites (integracao)', () => {
 
   it('dono convida, token so em hash, convidado aceita e aparece em /membros', async () => {
     const t = await montar(c)
-    const r = await chamar(t.dono, 'POST', '/convites', { papel: 'atendente', loja_id: t.lojaA })
+    const r = await chamar(t.dono, 'POST', '/convites', { papel: 'atendente', loja_destino_id: t.lojaA })
     expect(r.statusCode).toBe(201)
     const conv = r.json()
     const token = tokenDoLink(conv.link)
@@ -132,11 +132,11 @@ d('convites (integracao)', () => {
     const ger = await criarUsuario(c)
     await criarMembro(t.contaId, ger, 'gerente', t.lojaA)
     expect((await chamar(ger, 'POST', '/convites', { papel: 'dono' })).statusCode).toBe(403)
-    expect((await chamar(ger, 'POST', '/convites', { papel: 'atendente', loja_id: t.lojaB })).statusCode).toBe(403)
+    expect((await chamar(ger, 'POST', '/convites', { papel: 'atendente', loja_destino_id: t.lojaB })).statusCode).toBe(403)
     expect((await chamar(ger, 'POST', '/convites', { papel: 'atendente' })).statusCode).toBe(403)
-    expect((await chamar(ger, 'POST', '/convites', { papel: 'gerente', loja_id: t.lojaA })).statusCode).toBe(201)
-    expect((await chamar(t.dono, 'POST', '/convites', { papel: 'atendente', loja_id: o.lojaA })).statusCode).toBe(404)
-    expect((await chamar(t.dono, 'POST', '/convites', { papel: 'dono', loja_id: t.lojaA })).statusCode).toBe(422)
+    expect((await chamar(ger, 'POST', '/convites', { papel: 'gerente', loja_destino_id: t.lojaA })).statusCode).toBe(201)
+    expect((await chamar(t.dono, 'POST', '/convites', { papel: 'atendente', loja_destino_id: o.lojaA })).statusCode).toBe(404)
+    expect((await chamar(t.dono, 'POST', '/convites', { papel: 'dono', loja_destino_id: t.lojaA })).statusCode).toBe(422)
     expect((await chamar(t.dono, 'POST', '/convites', { papel: 'atendente', conta_id: o.contaId })).statusCode).toBe(400)
   })
 
