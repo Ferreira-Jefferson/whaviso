@@ -208,7 +208,7 @@ describe('registry de rotas', () => {
     expect(() => validarRegistry(mods)).toThrow(/duplicado/)
   })
   it('falha com prefixo malformado e aceita registry valido', () => {
-    expect(() => validarRegistry([{ prefixo: '/x', plugin }])).toThrow(/invalido/)
+    expect(() => validarRegistry([{ prefixo: '/x', plugin }])).toThrow(/inválido/)
     expect(() => validarRegistry([{ prefixo: 'a', plugin }, { prefixo: 'b', plugin }])).not.toThrow()
   })
 })

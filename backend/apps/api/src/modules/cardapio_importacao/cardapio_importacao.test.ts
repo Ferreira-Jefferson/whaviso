@@ -348,9 +348,9 @@ d('modulo cardapio_importacao (integracao)', () => {
     await poolSuper.query(`update public.importacoes_cardapio set status = 'erro', erro = 'sk-or-SEGREDO-no-prompt' where id = $1`, [id])
     const r = await chamar(dono, lojaA, 'GET', `/${id}`)
     expect(r.body).not.toContain('SEGREDO')
-    expect(r.json().erro).toBe('Nao foi possivel ler o cardapio deste arquivo.')
+    expect(r.json().erro).toBe('Não foi possível ler o cardápio deste arquivo.')
     await poolSuper.query(`update public.importacoes_cardapio set erro = 'llm_sem_visao' where id = $1`, [id])
-    expect((await chamar(dono, lojaA, 'GET', `/${id}`)).json().erro).toContain('visao')
+    expect((await chamar(dono, lojaA, 'GET', `/${id}`)).json().erro).toContain('visão')
   })
 
   it('job preso em processando volta para fila; apos N tentativas vira erro e zera o arquivo', async () => {
