@@ -3,10 +3,10 @@
 // e apagado); faixa inativa pode ser reativada. Faixa que cruza a meia-noite tem fecha <= abre
 // (ex.: 18:00 as 02:00). Este e o horario em que a loja aceita pedido ao vivo e o atendente abre
 // pedido imediato. Horas sao locais (America/Sao_Paulo); o backend decide, a tela so edita o cadastro.
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Plus, RotateCcw, X } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { Badge, Button, Input, useToast } from '@/shared/ui'
+import { Badge, Button, Input, cn, useToast } from '@/shared/ui'
 import { useAtualizarHorario, useCriarHorario, useDesativarHorario, type Horario } from './api'
 import { DIAS_SEMANA, ORDEM_DIAS, rotuloFaixa } from './estados'
 
@@ -24,6 +24,17 @@ export function EditorHorarioAtendimento({ itens }: { itens: Horario[] }) {
 
   // Rascunho de hora em edicao por faixa (id -> {abre, fecha}); fora dele mostramos o valor do servidor.
   const [rascunho, setRascunho] = useState<Record<string, { abre: string; fecha: string }>>({})
+  // Aviso por faixa: o dono precisa saber quando o horario foi salvo ou por que nao foi.
+  const [aviso, setAviso] = useState<Record<string, { tipo: 'salvando' | 'salvo' | 'erro'; texto: string }>>({})
+
+  // Refs: o salvamento automatico roda em timer e no desmonte, entao precisa do valor mais recente.
+  const rascunhoRef = useRef(rascunho)
+  rascunhoRef.current = rascunho
+  const itensRef = useRef(itens)
+  itensRef.current = itens
+  const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({})
+  const atualizarRef = useRef(atualizar.mutateAsync)
+  atualizarRef.current = atualizar.mutateAsync
 
   const porDia = (dia: number) =>
     itens
@@ -32,36 +43,88 @@ export function EditorHorarioAtendimento({ itens }: { itens: Horario[] }) {
 
   const valorFaixa = (h: Horario) => rascunho[h.id] ?? { abre: h.abre, fecha: h.fecha }
 
-  function editarCampo(h: Horario, campo: 'abre' | 'fecha', v: string) {
-    setRascunho((r) => ({ ...r, [h.id]: { ...valorFaixa(h), [campo]: v } }))
+  function marcarAviso(id: string, a: { tipo: 'salvando' | 'salvo' | 'erro'; texto: string } | null) {
+    setAviso((m) => {
+      const resto = { ...m }
+      if (a) resto[id] = a
+      else delete resto[id]
+      return resto
+    })
   }
 
-  function salvarFaixa(h: Horario) {
-    const atual = rascunho[h.id]
-    if (!atual) return
-    const limpar = () =>
-      setRascunho((r) => {
-        const resto = { ...r }
-        delete resto[h.id]
-        return resto
-      })
-    if (atual.abre === h.abre && atual.fecha === h.fecha) return limpar()
-    if (!HHMM.test(atual.abre) || !HHMM.test(atual.fecha)) {
-      mostrarToast('Informe um horário válido (HH:mm).', { tom: 'erro' })
-      return limpar()
-    }
-    if (atual.abre === atual.fecha) {
-      mostrarToast('Abre e fecha não podem ser iguais.', { tom: 'erro' })
-      return limpar()
-    }
-    atualizar.mutate(
-      { id: h.id, body: { abre: atual.abre, fecha: atual.fecha } },
-      {
-        onError: (e) => mostrarToast(msgErro(e, 'Não foi possível salvar o horário.'), { tom: 'erro' }),
-        onSettled: limpar,
-      },
-    )
+  function limparRascunho(id: string) {
+    setRascunho((r) => {
+      const resto = { ...r }
+      delete resto[id]
+      return resto
+    })
   }
+
+  // Salva o rascunho da faixa. Hora invalida nao descarta o que o dono digitou: fica o aviso na linha.
+  const salvarFaixa = useCallback(
+    (id: string, quieto = false) => {
+      clearTimeout(timers.current[id])
+      delete timers.current[id]
+      const atual = rascunhoRef.current[id]
+      const h = itensRef.current.find((x) => x.id === id)
+      if (!atual || !h) return
+      if (atual.abre === h.abre && atual.fecha === h.fecha) {
+        limparRascunho(id)
+        return
+      }
+      if (!HHMM.test(atual.abre) || !HHMM.test(atual.fecha)) {
+        if (!quieto) marcarAviso(id, { tipo: 'erro', texto: 'Horário ainda incompleto. Não salvo.' })
+        return
+      }
+      if (atual.abre === atual.fecha) {
+        marcarAviso(id, { tipo: 'erro', texto: 'Abre e fecha não podem ser iguais. Não salvo.' })
+        return
+      }
+      marcarAviso(id, { tipo: 'salvando', texto: 'Salvando...' })
+      atualizarRef
+        .current({ id, body: { abre: atual.abre, fecha: atual.fecha } })
+        .then(() => {
+          marcarAviso(id, { tipo: 'salvo', texto: `Salvo: ${rotuloFaixa(atual.abre, atual.fecha)}` })
+        })
+        .catch((e: unknown) => {
+          marcarAviso(id, { tipo: 'erro', texto: `${msgErro(e, 'Não foi possível salvar o horário.')} Não salvo.` })
+        })
+    },
+    [],
+  )
+
+  function editarCampo(h: Horario, campo: 'abre' | 'fecha', v: string) {
+    const novo = { ...valorFaixa(h), [campo]: v }
+    // Atualiza a ref ja, para o timer e o blur enxergarem o valor sem esperar a renderizacao.
+    rascunhoRef.current = { ...rascunhoRef.current, [h.id]: novo }
+    setRascunho(rascunhoRef.current)
+    marcarAviso(h.id, null)
+    // Salva sozinho pouco depois de parar de digitar: Tab, Esc e fechar a janela nao perdem a hora.
+    clearTimeout(timers.current[h.id])
+    timers.current[h.id] = setTimeout(() => salvarFaixa(h.id, true), 700)
+  }
+
+  // Quando o servidor ja reflete o rascunho, descarta o rascunho (a tela volta a mostrar o servidor).
+  useEffect(() => {
+    setRascunho((r) => {
+      const ids = Object.keys(r).filter((id) => {
+        const h = itens.find((x) => x.id === id)
+        return !h || (h.abre === r[id]?.abre && h.fecha === r[id]?.fecha)
+      })
+      if (ids.length === 0) return r
+      const resto = { ...r }
+      for (const id of ids) delete resto[id]
+      return resto
+    })
+  }, [itens])
+
+  // Ao fechar a aba ou a janela, grava o que ficou pendente em vez de descartar.
+  useEffect(() => {
+    const t = timers.current
+    return () => {
+      for (const id of Object.keys(t)) salvarFaixa(id, true)
+    }
+  }, [salvarFaixa])
 
   function adicionar(dia: number) {
     criar.mutate(
@@ -130,9 +193,8 @@ export function EditorHorarioAtendimento({ itens }: { itens: Horario[] }) {
                           <Input
                             type="time"
                             value={v.abre}
-                            disabled={ocupada}
                             onChange={(e) => editarCampo(h, 'abre', e.target.value)}
-                            onBlur={() => salvarFaixa(h)}
+                            onBlur={() => salvarFaixa(h.id)}
                             aria-label={`${rotulo}: abre`}
                             className="min-h-11 min-w-0 flex-1 px-2.5 tabular-nums [color-scheme:light] sm:w-32 sm:flex-none"
                           />
@@ -142,9 +204,8 @@ export function EditorHorarioAtendimento({ itens }: { itens: Horario[] }) {
                           <Input
                             type="time"
                             value={v.fecha}
-                            disabled={ocupada}
                             onChange={(e) => editarCampo(h, 'fecha', e.target.value)}
-                            onBlur={() => salvarFaixa(h)}
+                            onBlur={() => salvarFaixa(h.id)}
                             aria-label={`${rotulo}: fecha`}
                             className="min-h-11 min-w-0 flex-1 px-2.5 tabular-nums [color-scheme:light] sm:w-32 sm:flex-none"
                           />
@@ -152,13 +213,21 @@ export function EditorHorarioAtendimento({ itens }: { itens: Horario[] }) {
                             type="button"
                             variante="ghost"
                             loading={ocupada && desativar.isPending}
-                            aria-label={`Remover período ${rotuloFaixa(h.abre, h.fecha)} de ${rotulo}`}
+                            aria-label={`Remover período ${rotuloFaixa(v.abre, v.fecha)} de ${rotulo}`}
                             onClick={() => remover(h)}
                             className="min-h-11 shrink-0 px-2"
                           >
                             <X strokeWidth={1.75} className="size-4" />
                           </Button>
                         </div>
+                        {aviso[h.id] && (
+                          <p
+                            role="status"
+                            className={cn('text-xs', aviso[h.id]?.tipo === 'erro' ? 'text-barro' : 'text-tinta-2')}
+                          >
+                            {aviso[h.id]?.texto}
+                          </p>
+                        )}
                         {cruzaMeiaNoite && (
                           <p className="text-xs text-tinta-2">Termina no dia seguinte.</p>
                         )}
