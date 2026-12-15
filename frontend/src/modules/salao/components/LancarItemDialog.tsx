@@ -80,6 +80,11 @@ export function LancarItemDialog({ aberto, comandaId, onFechar }: Props) {
       setErro('Escolha um item do cardápio.')
       return
     }
+    // Mesmo que o botão seja acionado por outro caminho, item fora do dia nunca vai para a api.
+    if (item && !item.pedivel) {
+      setErro(`${item.nome} não é vendido neste dia ou horário. Escolha outro item.`)
+      return
+    }
     setErro(null)
     try {
       await lancar.mutateAsync({ id: comandaId, body: { item_id: itemId, quantidade, opcoes_ids: [...opcoesEscolhidas] } })
