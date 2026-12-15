@@ -498,22 +498,29 @@ function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoLanc
         )}
       </section>
 
-      <p className="text-base font-bold tabular-nums">
-        Total: {formatarCentavos(total)}
-        {taxaFinal > 0 && <span className="text-sm font-normal text-tinta-2"> (com entrega de {formatarCentavos(taxaFinal)})</span>}
-      </p>
-      {erro && (
-        <p role="alert" className="text-barro">
-          {erro}
+      {/* Rodapé fixo: no celular o formulário é longo e o botão ficava no fim da rolagem
+          (cida-r2-p3-lancar-rolagem). Total, erro e ações ficam sempre à vista. */}
+      <div
+        data-testid="rodape-lancar"
+        className="sticky bottom-0 z-10 -mx-6 -mb-6 grid gap-2 border-t border-linha bg-cartao px-6 pb-4 pt-3"
+      >
+        <p className="text-base font-bold tabular-nums">
+          Total: {formatarCentavos(total)}
+          {taxaFinal > 0 && <span className="text-sm font-normal text-tinta-2"> (com entrega de {formatarCentavos(taxaFinal)})</span>}
         </p>
-      )}
-      <div className="flex gap-2">
-        <Button variante="secondary" onClick={aoFechar}>
-          Cancelar
-        </Button>
-        <Button className="flex-1" loading={criar.isPending || criarEndereco.isPending} onClick={() => void enviar()}>
-          Lançar pedido
-        </Button>
+        {erro && (
+          <p role="alert" className="text-barro">
+            {erro}
+          </p>
+        )}
+        <div className="flex gap-2">
+          <Button variante="secondary" onClick={aoFechar}>
+            Cancelar
+          </Button>
+          <Button className="flex-1" loading={criar.isPending || criarEndereco.isPending} onClick={() => void enviar()}>
+            Lançar pedido
+          </Button>
+        </div>
       </div>
     </div>
   )

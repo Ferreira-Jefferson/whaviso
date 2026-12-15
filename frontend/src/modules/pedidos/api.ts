@@ -33,16 +33,17 @@ export function useKanban(filtros: FiltrosKanban) {
   })
 }
 
-/** POST /v1/pedidos/:id/status: avanca (ou marca problema, com motivo). */
+/** POST /v1/pedidos/:id/status: leva o pedido a qualquer etapa (problema leva motivo). */
 export function useMudarStatus() {
   const qc = useQueryClient()
   return useMutation<PedidoDetalheSaida, Error, { id: string } & PedidoStatusEntrada>({
-    mutationFn: ({ id, para, motivo, confirmar_fora_da_area }) =>
+    mutationFn: ({ id, para, motivo, confirmar_fora_da_area, confirmar_voltar_entregue }) =>
       apiClient.post<PedidoDetalheSaida>(`/pedidos/${id}/status`, {
         body: {
           para,
           ...(motivo ? { motivo } : {}),
           ...(confirmar_fora_da_area ? { confirmar_fora_da_area: true } : {}),
+          ...(confirmar_voltar_entregue ? { confirmar_voltar_entregue: true } : {}),
         },
         schema: PedidoDetalheSaida,
       }),

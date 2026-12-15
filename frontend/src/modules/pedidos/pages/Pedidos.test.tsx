@@ -164,4 +164,33 @@ describe('Pedidos: aviso de pedido novo', () => {
     expect(screen.queryByText('261215-003')).toBeNull()
     expect(urlsPedidos.some((u) => u.includes('origem=ifood'))).toBe(true)
   })
+
+  it('voltar um pedido entregue: o servidor pede confirmação e a tela explica o efeito', async () => {
+    const entregue = { ...card(1, 'entregue', 'Ana'), destinos: ['novo', 'em_preparo', 'pronto', 'problema'] } as unknown as ReturnType<typeof card>
+    cards = [entregue]
+    const posts: unknown[] = []
+    const base = globalThis.fetch as unknown as (url: string, init?: RequestInit) => Promise<Response>
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      if (init?.method === 'POST' && url.includes('/status')) {
+        const corpo = JSON.parse(String(init.body)) as { confirmar_voltar_entregue?: boolean }
+        posts.push(corpo)
+        if (!corpo.confirmar_voltar_entregue) {
+          return new Response(
+            JSON.stringify({ error: { code: 'confirmar_voltar_entregue', message: 'O pedido 261215-001 já foi entregue. Voltar tira o pedido do caixa do dia.' } }),
+            { status: 422, headers: { 'content-type': 'application/json' } },
+          )
+        }
+        return new Response(JSON.stringify({ message: 'ok' }), { status: 500 })
+      }
+      return base(url, init)
+    }))
+    montar()
+    fireEvent.click(await screen.findByRole('button', { name: 'Mover pedido 261215-001' }))
+    const dlg = await screen.findByText(/Para onde vai o pedido/)
+    fireEvent.click(within(dlg.closest('dialog') as HTMLElement).getByText('Pronto'))
+    expect(await screen.findByText(/Voltar tira o pedido do caixa do dia/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar o pedido' }))
+    await waitFor(() => expect(posts).toHaveLength(2))
+    expect(posts[1]).toMatchObject({ para: 'pronto', confirmar_voltar_entregue: true })
+  })
 })

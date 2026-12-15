@@ -10,6 +10,7 @@ export interface PedidoTravado {
   status: StatusPedido
   modalidade: ModalidadePedido
   motoboy_id: string | null
+  entrega_por_aplicativo: boolean
 }
 
 /**
@@ -20,26 +21,32 @@ export interface PedidoTravado {
 export async function travarPedidos(exec: Executor, lojaId: string, ids: readonly string[]) {
   return consultar<PedidoTravado>(
     exec,
-    sql`select id, codigo, status, modalidade, motoboy_id from public.pedidos
+    sql`select id, codigo, status, modalidade, motoboy_id, entrega_por_aplicativo from public.pedidos
          where loja_id = ${lojaId} and id = any(${[...ids]}::uuid[])
          order by id for update`,
   )
 }
 
-/** Proximo codigo `AAMMDD-NNN` do dia (sequencia diaria por loja). Conflito = retry no chamador. */
+/**
+ * Proximo codigo `SIGLA-AAMMDD-NNN` do dia (sequencia diaria por loja). A sigla da loja e unica na
+ * conta, entao o codigo nao repete entre lojas da mesma conta. Pedido antigo (`AAMMDD-NNN`, sem
+ * sigla) nao entra na sequencia nova. Conflito = retry no chamador.
+ */
 export async function proximoCodigo(exec: Executor, lojaId: string, aammdd: string): Promise<string> {
+  const loja = await consultarUm<{ sigla: string }>(exec, sql`select sigla from public.lojas where id = ${lojaId}`)
+  const prefixo = `${loja?.sigla ?? 'LJ'}-${aammdd}`
   // LIKE de prefixo usa o indice pedidos_codigo_loja_prefixo (so varre os pedidos do dia). Ordena por
   // tamanho antes do texto para o "1000" vir depois do "999" (o padding e de 3 digitos, nao um teto).
   const r = await consultarUm<{ codigo: string }>(
     exec,
     sql`select codigo from public.pedidos
-         where loja_id = ${lojaId} and codigo like ${aammdd} || '-%'
+         where loja_id = ${lojaId} and codigo like ${prefixo} || '-%'
          order by length(codigo) desc, codigo desc
          limit 1`,
   )
-  const ultimo = r ? Number.parseInt(r.codigo.slice(aammdd.length + 1), 10) : 0
+  const ultimo = r ? Number.parseInt(r.codigo.slice(prefixo.length + 1), 10) : 0
   const n = (Number.isFinite(ultimo) ? ultimo : 0) + 1
-  return `${aammdd}-${String(n).padStart(3, '0')}`
+  return `${prefixo}-${String(n).padStart(3, '0')}`
 }
 
 export interface PedidoNovo {
@@ -159,9 +166,54 @@ export async function atualizarStatus(
            set status = ${para}::status_pedido,
                problema_motivo = case when ${para}::status_pedido = 'problema' then ${motivo}
                                       else problema_motivo end,
-               entregue_em = case when ${para}::status_pedido = 'entregue' then now() else entregue_em end
+               entregue_em = case when ${para}::status_pedido = 'entregue' then now()
+                                  when ${de}::status_pedido = 'entregue' then null
+                                  else entregue_em end
          where id = ${id} and loja_id = ${lojaId} and status = ${de}::status_pedido
         returning id`,
+  )
+}
+
+/**
+ * Mantem o acerto do motoboy coerente quando o pedido cruza a fronteira de `entregue`. O ledger e
+ * append-only, entao nao se apaga a linha `entrega`: voltar de entregue lanca um ajuste NEGATIVO que
+ * zera o valor do pedido, e entregar de novo lanca o ajuste positivo que o devolve. So age quando a
+ * entrega ja foi materializada no ledger (o acerto materializa sob demanda). Idempotente pelo saldo.
+ */
+export async function ajustarAcertoDoPedido(
+  exec: Executor,
+  l: { lojaId: string; pedidoId: string; codigo: string; para: StatusPedido; userId: string },
+): Promise<void> {
+  const ent = await consultarUm<{ motoboy_id: string; valor: number; saldo: number }>(
+    exec,
+    sql`select e.motoboy_id::text as motoboy_id, e.valor_centavos as valor,
+               (select coalesce(sum(valor_centavos), 0)::int from public.motoboy_lancamentos
+                 where loja_id = ${l.lojaId} and pedido_id = ${l.pedidoId}) as saldo
+          from public.motoboy_lancamentos e
+         where e.loja_id = ${l.lojaId} and e.pedido_id = ${l.pedidoId} and e.tipo = 'entrega'`,
+  )
+  if (!ent || ent.valor === 0) return
+  const entregue = l.para === 'entregue'
+  if (!entregue && ent.saldo > 0) {
+    await inserirAjusteDoPedido(exec, l, ent.motoboy_id, -ent.saldo, `Entrega ${l.codigo} desfeita: o pedido saiu de Entregue`)
+  } else if (entregue && ent.saldo === 0) {
+    await inserirAjusteDoPedido(exec, l, ent.motoboy_id, ent.valor, `Entrega ${l.codigo} refeita: o pedido voltou a Entregue`)
+  }
+}
+
+async function inserirAjusteDoPedido(
+  exec: Executor,
+  l: { lojaId: string; pedidoId: string; userId: string },
+  motoboyId: string,
+  valor: number,
+  descricao: string,
+): Promise<void> {
+  await consultar(
+    exec,
+    sql`insert into public.motoboy_lancamentos
+          (loja_id, motoboy_id, data, tipo, pedido_id, valor_centavos, descricao, criado_por_user_id)
+        values (${l.lojaId}, ${motoboyId}::uuid, (now() at time zone 'America/Sao_Paulo')::date, 'ajuste',
+                ${l.pedidoId}, ${valor}, ${descricao}, ${l.userId})`,
   )
 }
 

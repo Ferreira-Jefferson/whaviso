@@ -50,6 +50,8 @@ export const PedidoStatusEntrada = z.strictObject({
   motivo: texto(300).optional(),
   /** Sair para entrega fora da área e sem taxa: o dono confirma que sabe (mesma trava do despacho). */
   confirmar_fora_da_area: z.boolean().optional(),
+  /** Voltar um pedido de Entregue: o dono confirma que sabe do efeito no caixa e no acerto do motoboy. */
+  confirmar_voltar_entregue: z.boolean().optional(),
 })
 export type PedidoStatusEntrada = z.infer<typeof PedidoStatusEntrada>
 
@@ -76,6 +78,7 @@ export const PedidoTransicaoLoteEntrada = z.strictObject({
   pedido_ids: z.array(UuidSchema).min(1).max(100),
   para: statusPedido,
   motivo: texto(300).optional(),
+  confirmar_voltar_entregue: z.boolean().optional(),
 })
 export type PedidoTransicaoLoteEntrada = z.infer<typeof PedidoTransicaoLoteEntrada>
 

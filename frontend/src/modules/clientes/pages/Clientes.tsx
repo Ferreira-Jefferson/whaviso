@@ -13,6 +13,7 @@ import {
   type ColunaTabela,
 } from '@/shared/ui'
 import { useClientes, type ClienteItem } from '../api'
+import { CelulaPedidos } from '../components/CelulaPedidos'
 import { DetalheClienteDialog } from '../components/DetalheClienteDialog'
 
 const COLUNAS: ReadonlyArray<ColunaTabela<ClienteItem>> = [
@@ -40,7 +41,7 @@ const COLUNAS: ReadonlyArray<ColunaTabela<ClienteItem>> = [
     chave: 'pedidos',
     titulo: 'Pedidos',
     alinhar: 'direita',
-    render: (c) => <span className="tabular-nums">{c.pedidos_total}</span>,
+    render: (c) => <CelulaPedidos total={c.pedidos_total} />,
   },
   {
     chave: 'atividade',

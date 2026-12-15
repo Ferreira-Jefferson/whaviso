@@ -120,6 +120,8 @@ export async function encerrar(m: Mundo): Promise<void> {
   await m.app.close()
   const lojas = [m.A.loja, m.B.loja]
   await poolSuper.query('delete from public.eventos where loja_id = any($1)', [lojas])
+  // O acerto do motoboy é um ledger imutável: o teste de "voltar de Entregue" deixa lançamentos.
+  await poolSuper.query('delete from public.motoboy_lancamentos where loja_id = any($1)', [lojas]).catch(() => undefined)
   await poolSuper.query('delete from public.pedidos where loja_id = any($1)', [lojas])
   await limpar(m.cenario)
   await fecharPools()

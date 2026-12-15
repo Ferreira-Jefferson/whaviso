@@ -106,18 +106,33 @@ export default function Pedidos() {
 
   // Saída fora da área e sem taxa: o servidor recusa até o dono confirmar (igual à tela Entregas).
   const [foraDaArea, setForaDaArea] = useState<{ card: PedidoCard; para: StatusPedido } | null>(null)
+  // Voltar um pedido de Entregue: o servidor explica o efeito no caixa e no acerto e pede confirmação.
+  const [voltarEntregue, setVoltarEntregue] = useState<{ card: PedidoCard; para: StatusPedido; texto: string } | null>(null)
   const aoMudar = useCallback(
-    (card: PedidoCard, para: StatusPedido, confirmarForaDaArea = false) => {
+    (card: PedidoCard, para: StatusPedido, confirmarForaDaArea = false, confirmarVoltar = false) => {
       mudar.mutate(
-        { id: card.id, para, ...(confirmarForaDaArea ? { confirmar_fora_da_area: true } : {}) },
         {
-          onSuccess: () => setForaDaArea(null),
+          id: card.id,
+          para,
+          ...(confirmarForaDaArea ? { confirmar_fora_da_area: true } : {}),
+          ...(confirmarVoltar ? { confirmar_voltar_entregue: true } : {}),
+        },
+        {
+          onSuccess: () => {
+            setForaDaArea(null)
+            setVoltarEntregue(null)
+          },
           onError: (e) => {
             if (e instanceof ApiError && e.code === 'fora_da_area_sem_taxa' && !confirmarForaDaArea) {
               setForaDaArea({ card, para })
               return
             }
+            if (e instanceof ApiError && e.code === 'confirmar_voltar_entregue' && !confirmarVoltar) {
+              setVoltarEntregue({ card, para, texto: e.message })
+              return
+            }
             setForaDaArea(null)
+            setVoltarEntregue(null)
             mostrarToast(e instanceof ApiError ? e.message : 'Não foi possível mudar o pedido.', { tom: 'erro' })
           },
         },
@@ -332,6 +347,18 @@ export default function Pedidos() {
         }}
         aoCancelar={() => setParaMover(null)}
       />
+
+      <ConfirmDialog
+        aberto={voltarEntregue !== null}
+        titulo="Voltar um pedido entregue"
+        textoConfirmar="Voltar o pedido"
+        textoCancelar="Deixar como está"
+        carregando={mudar.isPending}
+        onConfirmar={() => voltarEntregue && aoMudar(voltarEntregue.card, voltarEntregue.para, false, true)}
+        onCancelar={() => setVoltarEntregue(null)}
+      >
+        {voltarEntregue?.texto}
+      </ConfirmDialog>
 
       <ConfirmDialog
         aberto={foraDaArea !== null}

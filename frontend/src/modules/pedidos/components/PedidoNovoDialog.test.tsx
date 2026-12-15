@@ -111,6 +111,15 @@ describe('PedidoNovoDialog', () => {
     expect(marcado('Retirada')).toBe('true')
   })
 
+  it('"Lançar pedido" fica num rodapé fixo, sempre à vista no celular (cida-r2)', async () => {
+    await abrirNoFormulario()
+    const rodape = screen.getByTestId('rodape-lancar')
+    expect(rodape.className).toContain('sticky')
+    expect(rodape.className).toContain('bottom-0')
+    expect(rodape.contains(screen.getByRole('button', { name: 'Lançar pedido' }))).toBe(true)
+    expect(rodape.textContent).toContain('Total:')
+  })
+
   it('lembra a última escolha da dona', async () => {
     localStorage.setItem('whaviso:pedido-manual:modalidade', 'retirada')
     await abrirNoFormulario()

@@ -96,16 +96,21 @@ export async function marcarUsoEndereco(tx: Executor, lojaId: string, enderecoId
   )
 }
 
-/** Proximo codigo `AAMMDD-NNN` do dia (sequencia diaria por loja). Conflito = retry no chamador. */
+/**
+ * Proximo codigo `SIGLA-AAMMDD-NNN` do dia (sequencia diaria por loja). A sigla e unica na conta, entao
+ * o codigo nao repete entre lojas. Conflito = retry no chamador.
+ */
 export async function proximoCodigo(tx: Executor, lojaId: string, aammdd: string): Promise<string> {
+  const loja = await consultarUm<{ sigla: string }>(tx, sql`select sigla from public.lojas where id = ${lojaId}`)
+  const prefixo = `${loja?.sigla ?? 'LJ'}-${aammdd}`
   const r = await consultarUm<{ n: number }>(
     tx,
-    sql`select coalesce(max(substring(codigo from 8)::int), 0) + 1 as n
+    sql`select coalesce(max(substring(codigo from ${prefixo.length + 2}::int)::int), 0) + 1 as n
           from public.pedidos
-         where loja_id = ${lojaId} and codigo like ${aammdd} || '-%'
-           and substring(codigo from 8) ~ '^[0-9]+$'`,
+         where loja_id = ${lojaId} and codigo like ${prefixo} || '-%'
+           and substring(codigo from ${prefixo.length + 2}::int) ~ '^[0-9]+$'`,
   )
-  return `${aammdd}-${String(r?.n ?? 1).padStart(3, '0')}`
+  return `${prefixo}-${String(r?.n ?? 1).padStart(3, '0')}`
 }
 
 export interface PedidoNovo {
