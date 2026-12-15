@@ -179,6 +179,16 @@ export function useCriarConta() {
   })
 }
 
+/** POST /v1/contas-pagar/contas/:id/parar-repeticao: a conta fixa deixa de repetir todo mês. */
+export function usePararRepeticao() {
+  const invalidar = useInvalidar()
+  return useMutation<Conta, Error, { id: string }>({
+    mutationFn: ({ id }) =>
+      apiClient.post<Conta>(`/contas-pagar/contas/${id}/parar-repeticao`, { schema: ContaPagarSaida }),
+    onSuccess: invalidar,
+  })
+}
+
 /** PATCH /v1/contas-pagar/contas/:id: edita enquanto a_pagar (409 se paga). */
 export function useAtualizarConta() {
   const invalidar = useInvalidar()

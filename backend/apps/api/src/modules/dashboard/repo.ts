@@ -152,19 +152,31 @@ export interface TopItemLinha {
   receita: number
 }
 
-/** Itens mais vendidos: pedidos nem rascunho nem problema, linhas nao canceladas. */
+/**
+ * Itens mais vendidos, na mesma base do faturamento da tela: pedidos ENTREGUES (linhas nao canceladas)
+ * mais as comandas FECHADAS do salao (pela data de fechamento). Pedido em andamento ou cancelado nao entra.
+ */
 export async function topItens(exec: Executor, j: Janela, limite: number): Promise<TopItemLinha[]> {
   return consultar<TopItemLinha>(
     exec,
-    sql`select i.nome_snapshot as nome,
-               sum(i.quantidade)::int as quantidade,
-               sum(i.total_centavos)::float8 as receita
-          from public.itens_pedido i
-          join public.pedidos p on p.id = i.pedido_id and p.loja_id = i.loja_id
-         where p.loja_id = any(${j.lojaIds}::uuid[]) and p.status not in ('rascunho', 'problema')
-           and not i.cancelado
-           and p.criado_em >= ${j.inicio} and p.criado_em < ${j.fim}
-         group by i.nome_snapshot
+    sql`select v.nome,
+               sum(v.quantidade)::int as quantidade,
+               sum(v.receita)::float8 as receita
+          from (
+            select i.nome_snapshot as nome, i.quantidade, i.total_centavos as receita
+              from public.itens_pedido i
+              join public.pedidos p on p.id = i.pedido_id and p.loja_id = i.loja_id
+             where p.loja_id = any(${j.lojaIds}::uuid[]) and p.status = 'entregue'
+               and not i.cancelado
+               and p.criado_em >= ${j.inicio} and p.criado_em < ${j.fim}
+            union all
+            select ci.nome_item as nome, ci.quantidade, ci.quantidade * ci.preco_unitario_centavos as receita
+              from public.comanda_itens ci
+              join public.comandas c on c.id = ci.comanda_id and c.loja_id = ci.loja_id
+             where c.loja_id = any(${j.lojaIds}::uuid[]) and c.status = 'fechada'
+               and c.fechada_em >= ${j.inicio} and c.fechada_em < ${j.fim}
+          ) v
+         group by v.nome
          order by quantidade desc, nome
          limit ${limite}`,
   )

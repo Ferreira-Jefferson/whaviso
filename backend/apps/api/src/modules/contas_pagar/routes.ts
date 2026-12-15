@@ -61,6 +61,11 @@ export function criarContasPagarRoutes(cifra?: Cifra): FastifyPluginAsync {
       schema: { params: IdParams, body: ContaPagarAtualizarEntrada, response: { 200: ContaPagarSaida } },
     }, async (req) => svc.atualizarConta(ator(req), req.params.id, req.body))
 
+    app.post('/contas/:id/parar-repeticao', {
+      ...loja(), preHandler: gerir,
+      schema: { params: IdParams, response: { 200: ContaPagarSaida } },
+    }, async (req) => svc.pararRepeticao(ator(req), req.params.id))
+
     app.post('/contas/:id/pagar', {
       ...loja({ rateLimit: { max: 60, timeWindow: '1 minute' } }), preHandler: gerir,
       schema: { params: IdParams, body: PagarContaEntrada, response: { 200: ContaPagarSaida } },

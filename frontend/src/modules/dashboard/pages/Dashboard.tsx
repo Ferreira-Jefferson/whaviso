@@ -98,7 +98,7 @@ export default function Dashboard() {
     <div className="animate-rise">
       <PageHeader
         titulo="Dashboard"
-        descricao="Números do dia e do período da sua loja."
+        descricao={alcance === 'todas' ? 'Números do dia e do período de todas as suas lojas.' : 'Números do dia e do período da sua loja.'}
         acoes={
           <div className="flex flex-wrap items-center gap-2">
             <SeletorAlcance value={alcance} onChange={setAlcance} />
@@ -168,7 +168,7 @@ export default function Dashboard() {
             )}
           </Secao>
 
-          <Secao titulo="Mais vendidos" carregando={top.isPending} erro={top.isError} aoTentarDeNovo={() => void top.refetch()}>
+          <Secao titulo="Mais vendidos" descricao="Pedidos entregues e salão, a mesma base do faturamento." carregando={top.isPending} erro={top.isError} aoTentarDeNovo={() => void top.refetch()}>
             {top.data && top.data.itens.length === 0 ? (
               <p className="text-sm text-tinta-2">Nenhum item vendido no período.</p>
             ) : (

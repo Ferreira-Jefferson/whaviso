@@ -57,6 +57,7 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
     vencida: c.vencida,
     pago_em: c.pago_em,
     criado_em: c.criado_em,
+    repete_mensal: c.repete_mensal,
   })
 
   function evento(
@@ -223,6 +224,8 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
 
     // --- Contas a pagar (lancamentos manuais) ---
     async listarContas(a: Ator, f: repo.ContasFiltro) {
+      // As contas fixas do mes aparecem sozinhas: cria o que faltar antes de listar (idempotente).
+      await escrita.materializarRecorrencias(pool, a.lojaId)
       const linhas = await repo.listarContas(pool, a.lojaId, f)
       return { itens: linhas.map(contaSaida) }
     },
@@ -237,8 +240,18 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
         const p = await repo.pessoaDaLoja(pool, a.lojaId, e.credor_id)
         if (!p) throw naoEncontrado('Pessoa não encontrada')
       }
+      if (e.repetir && !e.vencimento) {
+        throw regraNegocio('vencimento_obrigatorio', 'Para repetir todo mês, informe a data do primeiro vencimento.')
+      }
       const id = await comTransacao(pool, async (tx) => {
+        const recorrenciaId = e.repetir && e.vencimento
+          ? await escrita.inserirRecorrencia(tx, {
+              lojaId: a.lojaId, credorTipo: e.credor_tipo, credorId: e.credor_id, descricao: e.descricao,
+              valorCentavos: e.valor_centavos, vencimento: e.vencimento, userId: a.userId,
+            })
+          : null
         const { id, criado } = await escrita.inserirConta(tx, {
+          recorrenciaId,
           lojaId: a.lojaId,
           credorTipo: e.credor_tipo,
           credorId: e.credor_id,
@@ -247,7 +260,9 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
           vencimento: e.vencimento ?? null,
           competencia: e.competencia ?? null,
           userId: a.userId,
-          chaveIdempotencia: e.chave_idempotencia ?? null,
+          chaveIdempotencia: recorrenciaId && e.vencimento
+            ? escrita.chaveRepeticao(recorrenciaId, e.vencimento)
+            : (e.chave_idempotencia ?? null),
         })
         // Reenvio com a mesma chave (duplo-clique/retry): nada de novo gravado, nao registra evento.
         if (criado) {
@@ -273,6 +288,18 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
           competencia: p.competencia,
         })
         await evento(tx, a, 'conta_pagar.atualizada', 'conta_pagar', id)
+      })
+      return contaPorId(a, id)
+    },
+
+    /** Para de repetir a conta fixa: as próximas não são criadas; as já criadas ficam. */
+    async pararRepeticao(a: Ator, id: string): Promise<ContaPagarDto> {
+      await comTransacao(pool, async (tx) => {
+        const c = await escrita.travarConta(tx, a.lojaId, id)
+        if (!c) throw naoEncontrado('Conta não encontrada')
+        const parou = await escrita.pararRecorrencia(tx, a.lojaId, id)
+        if (!parou) throw regraNegocio('conta_sem_repeticao', 'Esta conta não repete todo mês.')
+        await evento(tx, a, 'conta_pagar.repeticao_parada', 'conta_pagar', id)
       })
       return contaPorId(a, id)
     },
