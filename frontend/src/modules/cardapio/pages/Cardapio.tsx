@@ -55,6 +55,10 @@ export default function Cardapio() {
 
   const categorias = arvore.data?.categorias ?? []
   const listaCategorias = categorias.map((c) => ({ id: c.id, nome: c.nome, grupos: c.grupos.map((g) => g.grupo_id) }))
+  const gruposEmUso = new Set([
+    ...categorias.flatMap((c) => c.grupos.map((g) => g.grupo_id)),
+    ...categorias.flatMap((c) => c.itens.flatMap((i) => i.grupos.map((g) => g.id))),
+  ])
   const ocupadoItemId = dispItem.isPending ? (dispItem.variables?.id ?? null) : null
   const ocupadoOpcaoId = dispOpcao.isPending ? (dispOpcao.variables?.id ?? null) : null
 
@@ -165,6 +169,7 @@ export default function Cardapio() {
                 <GrupoCard
                   key={grupo.id}
                   grupo={grupo}
+                  semItem={arvore.isSuccess && !gruposEmUso.has(grupo.id)}
                   ocupadoOpcaoId={ocupadoOpcaoId}
                   aoEditarGrupo={(g) => setDlgGrupo({ aberto: true, grupo: g })}
                   aoNovaOpcao={(grupoId) => setDlgOpcao({ aberto: true, opcao: null, grupoId })}

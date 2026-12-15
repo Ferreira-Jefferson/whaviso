@@ -38,6 +38,8 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
   const [min, setMin] = useState('')
   const [max, setMax] = useState('')
   const [erro, setErro] = useState<string | null>(null)
+  // Grupo sem item não vale para nada: o 1º toque em Salvar avisa, o 2º confirma.
+  const [avisoSemItem, setAvisoSemItem] = useState(false)
   const salvando = criar.isPending || atualizar.isPending || definirGrupos.isPending
 
   useEffect(() => {
@@ -57,6 +59,7 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
       ),
     )
     setErro(null)
+    setAvisoSemItem(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aberto, grupo])
 
@@ -74,6 +77,11 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
       return
     }
     setErro(null)
+    const valeParaCategoria = !!grupo && categorias.some((c) => c.grupos.some((g) => g.grupo_id === grupo.id))
+    if (itensMarcados.size === 0 && !valeParaCategoria && !avisoSemItem) {
+      setAvisoSemItem(true)
+      return
+    }
     const body = { nome: n, tipo, obrigatorio, min_escolhas: minEscolhas, max_escolhas: maxEscolhas }
     try {
       const grupoId = grupo ? grupo.id : (await criar.mutateAsync(body)).id
@@ -109,7 +117,7 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
       acoes={
         <>
           <Button className="w-full" loading={salvando} onClick={() => void salvar()}>
-            Salvar
+            {avisoSemItem ? 'Salvar mesmo assim' : 'Salvar'}
           </Button>
           <Button variante="secondary" className="w-full" disabled={salvando} onClick={onFechar}>
             Cancelar
@@ -119,6 +127,12 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
     >
       <div className="flex flex-col gap-4">
         {erro && <Banner tom="erro">{erro}</Banner>}
+        {avisoSemItem && !erro && (
+          <Banner tom="atencao">
+            Nenhum item marcado: este grupo não vale para nada e o cliente não vai vê-lo. Marque ao menos um item em
+            &quot;Vale para estes itens&quot; ou toque em &quot;Salvar mesmo assim&quot;.
+          </Banner>
+        )}
         <Field label="Nome">
           <Input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: Tamanho, Adicionais" maxLength={80} autoFocus />
         </Field>
@@ -155,14 +169,15 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
                       <CampoCheck
                         key={i.id}
                         checked={itensMarcados.has(i.id)}
-                        onChange={(v) =>
+                        onChange={(v) => {
+                          setAvisoSemItem(false)
                           setItensMarcados((atual) => {
                             const novo = new Set(atual)
                             if (v) novo.add(i.id)
                             else novo.delete(i.id)
                             return novo
                           })
-                        }
+                        }}
                         titulo={i.nome}
                       />
                     ))}
