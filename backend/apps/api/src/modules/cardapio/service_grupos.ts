@@ -1,5 +1,5 @@
 // Regras de grupos de opcoes e opcoes. Sem acesso HTTP; erros de dominio via shared/http_errors.
-import { comTransacao, type Executor, type Pool } from '@whaviso/shared/db'
+import { comTransacao, consultar, consultarUm, sql, type Executor, type Pool } from '@whaviso/shared/db'
 import { naoEncontrado, regraNegocio } from '../../shared/http_errors'
 import { grupoSaida, opcaoSaida } from './mapeadores'
 import {
@@ -124,6 +124,11 @@ export async function atualizarGrupo(
   return comTransacao(pool, async (tx) => {
     const atual = await obterGrupo(tx, lojaId, id)
     if (!atual) throw naoEncontrado()
+    const arq = await consultarUm<{ arquivado: boolean }>(
+      tx,
+      sql`select arquivado_em is not null as arquivado from public.grupos_opcoes where loja_id = ${lojaId} and id = ${id}`,
+    )
+    if (arq?.arquivado) throw naoEncontrado()
     const opcoes = await opcoesDoGrupo(tx, lojaId, id)
     const novo: GrupoRow = {
       ...atual,
@@ -155,6 +160,37 @@ export async function atualizarGrupo(
     // Desativar um tamanho deixa os add-ons presos a ele inalcancaveis: avisa, nao bloqueia.
     const impactos = atual.ativo && !novo.ativo ? deps : []
     return { ...(await montarGrupo(tx, lojaId, id)), impactos }
+  })
+}
+
+/**
+ * Arquiva um grupo (o dono vê "apagar"): ele sai das listas e fica desligado, mas a linha continua no
+ * banco, então pedidos, comandas e ficha técnica antigos seguem lendo o grupo. Só recusa quando outro
+ * grupo ainda ativo usa as opções dele como base (adicional de tamanho).
+ */
+export async function arquivarGrupo(pool: Pool, lojaId: string, id: string): Promise<void> {
+  await comTransacao(pool, async (tx) => {
+    const atual = await obterGrupo(tx, lojaId, id)
+    if (!atual) throw naoEncontrado()
+    const ids = (await opcoesDoGrupo(tx, lojaId, id)).map((o) => o.id)
+    const base = await consultarUm<{ n: number }>(
+      tx,
+      sql`select count(*)::int as n from public.grupos_opcoes
+          where loja_id = ${lojaId} and id <> ${id} and arquivado_em is null
+            and aplica_a_opcao_id = any(${ids}::uuid[])`,
+    )
+    if ((base?.n ?? 0) > 0) {
+      throw regraNegocio(
+        'grupo_tamanho_referenciado',
+        'Há grupos de adicional que dependem das opções deste grupo. Apague ou ajuste esses grupos primeiro.',
+      )
+    }
+    await consultar(
+      tx,
+      sql`update public.grupos_opcoes set ativo = false, arquivado_em = coalesce(arquivado_em, now())
+          where loja_id = ${lojaId} and id = ${id}`,
+    )
+    await auditar(tx, lojaId, 'cardapio.grupo_alterado', 'grupo', id, { acao: 'arquivado' })
   })
 }
 

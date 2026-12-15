@@ -8,7 +8,7 @@ atendente le e liga/desliga disponibilidade.
 
 ## Entry points
 - `index.ts` (plugin Fastify registrado em `src/routes.ts`, prefixo `cardapio`, rotas `/v1/cardapio/*`)
-- `GET /`, `GET /publico-resolvido`, `GET|POST /grupos`, `PUT /grupos/ordem`, `PATCH /grupos/:id`,
+- `GET /`, `GET /publico-resolvido`, `GET|POST /grupos`, `PUT /grupos/ordem`, `PATCH /grupos/:id`, `POST /grupos/:id/arquivar` (some das listas; historico segue lendo),
   `POST /grupos/:id/opcoes`, `PUT /grupos/:id/opcoes/ordem`, `PATCH /opcoes/:id`,
   `POST /categorias`, `PUT /categorias/ordem`, `PATCH /categorias/:id`, `PUT /categorias/:id/grupos`,
   `POST /itens`, `PATCH /itens/:id`, `PUT /itens/:id/grupos`,

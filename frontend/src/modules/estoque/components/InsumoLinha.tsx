@@ -35,7 +35,8 @@ export function InsumoLinha({ insumo, aoMovimentar, aoEditar }: Props) {
           </span>
           {insumo.custo_unitario_centavos !== null && (
             <>
-              <span aria-hidden className="mx-1.5 text-tinta-2/50">·</span>
+              {/* Separador no texto (sem aria-hidden): leitor de tela e cópia de texto não colam as duas partes. */}
+              <span className="mx-1.5 text-tinta-2/50">{' · '}</span>
               Custo: <MoneyText centavos={insumo.custo_unitario_centavos} />
               <span className="text-tinta-2/80">{` / ${insumo.unidade}`}</span>
             </>

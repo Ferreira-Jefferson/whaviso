@@ -6,10 +6,15 @@
 // "0,5" vale R$ 0,50. Vírgula (ou ponto com 1 a 2 casas no fim) separa os centavos. Antes era
 // "caixa eletrônico" (cada dígito virava centavo) e "100" virava R$ 1,00. Ao sair do campo, o
 // valor aparece formatado (R$ 100,00). O valor controlado é o número de centavos (ou null).
-import { forwardRef, useCallback, useEffect, useState, type InputHTMLAttributes } from 'react'
+//
+// Proteção contra erro de digitação (rodada 4): ao focar, o texto inteiro fica selecionado (digitar
+// substitui, não emenda em "R$ 15,00" e vira 1.514,00). E, quando o valor digitado fica 10 vezes
+// maior que o anterior (com diferença de R$ 50 ou mais) ou passa de R$ 1.000 num campo que estava
+// vazio, uma linha de aviso mostra o valor em reais. A regra de conversão não muda.
+import { forwardRef, useCallback, useEffect, useRef, useState, type InputHTMLAttributes } from 'react'
 import { brl } from '../format'
 import { cn } from './cn'
-import { centavosDeTexto } from './centavosDeTexto'
+import { avisoDeValor, centavosDeTexto } from './centavosDeTexto'
 
 /** Centavos como texto editável em reais: 10000 -> "100"; 1250 -> "12,50". */
 function textoDeCentavos(centavos: number): string {
@@ -32,6 +37,9 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(
   ({ value, onChange, className, invalido, onFocus, onBlur, ...rest }, ref) => {
     // Texto em edição (só enquanto o campo tem foco); fora disso mostra o valor formatado.
     const [editando, setEditando] = useState<string | null>(null)
+    // Valor de quando o campo ganhou foco: base do aviso de salto.
+    const anterior = useRef<number | null>(null)
+    const [aviso, setAviso] = useState<string | null>(null)
 
     // O pai trocou o valor (ex.: dialog zerou o campo): descarta o texto em edição que não bate mais.
     useEffect(() => {
@@ -44,12 +52,15 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(
       (e: React.ChangeEvent<HTMLInputElement>) => {
         const limpo = e.target.value.replace(/[^\d.,]/g, '')
         setEditando(limpo)
-        onChange(centavosDeTexto(limpo))
+        const novo = centavosDeTexto(limpo)
+        setAviso(avisoDeValor(anterior.current, novo))
+        onChange(novo)
       },
       [onChange],
     )
 
     return (
+      <>
       <input
         ref={ref}
         type="text"
@@ -57,7 +68,12 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(
         value={texto}
         onChange={handleChange}
         onFocus={(e) => {
+          const campo = e.currentTarget
+          anterior.current = value
+          setAviso(null)
           setEditando(value === null ? '' : textoDeCentavos(value))
+          // Seleciona tudo depois da troca de texto: digitar substitui o valor em vez de emendar.
+          setTimeout(() => campo.select(), 0)
           onFocus?.(e)
         }}
         onBlur={(e) => {
@@ -76,6 +92,12 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(
         )}
         {...rest}
       />
+      {aviso && (
+        <p role="status" className="mt-1 text-xs font-medium text-ambar">
+          {aviso}
+        </p>
+      )}
+      </>
     )
   },
 )

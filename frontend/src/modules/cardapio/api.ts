@@ -155,6 +155,15 @@ export function useAtualizarGrupo() {
   })
 }
 
+/** POST /v1/cardapio/grupos/:id/arquivar: o grupo some das listas; o histórico de pedidos segue lendo. */
+export function useApagarGrupo() {
+  const invalidar = useInvalidarRaiz()
+  return useMutation<unknown, Error, { id: string }>({
+    mutationFn: ({ id }) => apiClient.post(`/cardapio/grupos/${id}/arquivar`),
+    onSettled: invalidar,
+  })
+}
+
 // ------------------------------------------------------------------- opcoes
 export function useCriarOpcao() {
   const invalidar = useInvalidarRaiz()

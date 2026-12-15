@@ -8,6 +8,8 @@ import { OpcaoLinha } from './OpcaoLinha'
 
 interface Props {
   grupo: GrupoSaida
+  /** Nenhum item nem categoria usa o grupo: ele não vale para nada. */
+  semItem?: boolean
   ocupadoOpcaoId: string | null
   aoEditarGrupo: (grupo: GrupoSaida) => void
   aoNovaOpcao: (grupoId: string) => void
@@ -17,6 +19,7 @@ interface Props {
 
 export function GrupoCard({
   grupo,
+  semItem = false,
   ocupadoOpcaoId,
   aoEditarGrupo,
   aoNovaOpcao,
@@ -31,6 +34,7 @@ export function GrupoCard({
             <h2 className="min-w-0 truncate font-display text-lg font-semibold text-salvia">{grupo.nome}</h2>
             <Badge tom="neutro" className="shrink-0">{ROTULO_TIPO_GRUPO[grupo.tipo]}</Badge>
             {!grupo.ativo && <Badge tom="neutro" className="shrink-0">Desligado</Badge>}
+            {semItem && <Badge tom="atencao" className="shrink-0">Sem item</Badge>}
           </div>
           <p className="mt-0.5 text-xs text-tinta-2">
             {regraEscolhas(grupo)}
