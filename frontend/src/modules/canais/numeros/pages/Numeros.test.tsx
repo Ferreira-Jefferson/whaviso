@@ -11,7 +11,10 @@ vi.mock('@/shared/supabase', () => ({
   renovarSessao: async () => 'tok-2',
   signOut: vi.fn(async () => undefined),
 }))
-vi.mock('@/shared/tenant', () => ({ useTenant: () => ({ lojaAtiva: { id: 'loja-1' } }) }))
+vi.mock('@/shared/tenant', () => ({
+  useTenant: () => ({ lojaAtiva: { id: 'loja-1' } }),
+  useLojaAtiva: () => ({ id: 'loja-1', nome: 'Loja 1' }),
+}))
 
 import { ToastProvider } from '@/shared/ui'
 import { criarQueryClient } from '@/app/query_client'
