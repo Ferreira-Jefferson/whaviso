@@ -117,7 +117,9 @@ export function criarServicoDashboard(pool: Pool) {
       const linhas = await repo.porLoja(pool, janela(a, periodoDe(f)))
       return linhas.map((l) => ({
         loja_id: l.loja_id, loja_nome: l.loja_nome, total_pedidos: l.total, entregues: l.entregues,
-        faturamento_realizado_centavos: fin(a, l.fat_realizado),
+        // Mesma regra do cartao de resumo: pedidos entregues + salao. A soma das lojas fecha com o total.
+        faturamento_realizado_centavos: fin(a, l.fat_realizado + l.fat_salao),
+        faturamento_salao_centavos: fin(a, l.fat_salao),
         faturamento_em_andamento_centavos: fin(a, l.fat_andamento),
         ticket_medio_centavos: a.verFinanceiro ? ticketMedio(l.fat_realizado, l.entregues) : null,
       }))

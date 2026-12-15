@@ -200,7 +200,10 @@ export interface LojaLinha {
   loja_nome: string
   total: number
   entregues: number
+  /** Produtos dos entregues (sem salao): base do ticket medio. */
   fat_realizado: number
+  /** Comandas fechadas do salao da loja no periodo. */
+  fat_salao: number
   fat_andamento: number
 }
 
@@ -212,6 +215,9 @@ export function porLoja(exec: Executor, j: Janela) {
                (count(p.id))::int as total,
                (count(p.id) filter (where p.status = 'entregue'))::int as entregues,
                coalesce(sum(p.subtotal_centavos) filter (where p.status = 'entregue'), 0)::float8 as fat_realizado,
+               (select coalesce(sum(c.total_centavos), 0)::float8 from public.comandas c
+                 where c.loja_id = l.id and c.status = 'fechada'
+                   and c.fechada_em >= ${j.inicio} and c.fechada_em < ${j.fim}) as fat_salao,
                coalesce(sum(p.subtotal_centavos) filter (where p.status in ('novo', 'em_preparo', 'pronto', 'saiu_entrega')), 0)::float8
                  as fat_andamento
           from public.lojas l
