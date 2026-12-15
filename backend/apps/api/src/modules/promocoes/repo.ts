@@ -15,6 +15,7 @@ export interface PromocaoLinha {
   valor: number
   inicio_em: string | null
   fim_em: string | null
+  dias_semana: number[] | null
   limite_total: number | null
   limite_por_cliente: number | null
   min_pedido_centavos: number
@@ -25,7 +26,7 @@ export interface PromocaoLinha {
 }
 
 const COLUNAS = sql`p.id, p.nome, p.tipo, p.codigo, p.valor, ${TS('p.inicio_em')} as inicio_em,
-  ${TS('p.fim_em')} as fim_em, p.limite_total, p.limite_por_cliente, p.min_pedido_centavos,
+  ${TS('p.fim_em')} as fim_em, p.dias_semana, p.limite_total, p.limite_por_cliente, p.min_pedido_centavos,
   p.desconto_maximo_centavos, p.ativo, ${TS('p.criado_em')} as criado_em,
   (select count(*)::int from public.promocao_usos u where u.promocao_id = p.id) as usos_total`
 
@@ -113,6 +114,7 @@ export interface NovaPromocao {
   valor: number
   inicio_em: string | null
   fim_em: string | null
+  dias_semana: number[] | null
   limite_total: number | null
   limite_por_cliente: number | null
   min_pedido_centavos: number
@@ -124,10 +126,10 @@ export async function inserir(exec: Executor, lojaId: string, userId: string, d:
   const r = await consultarUm<{ id: string }>(
     exec,
     sql`insert into public.promocoes
-          (loja_id, nome, tipo, codigo, valor, inicio_em, fim_em, limite_total, limite_por_cliente,
+          (loja_id, nome, tipo, codigo, valor, inicio_em, fim_em, dias_semana, limite_total, limite_por_cliente,
            min_pedido_centavos, desconto_maximo_centavos, ativo, criado_por_user_id)
         values (${lojaId}, ${d.nome}, ${d.tipo}::tipo_promocao, ${d.codigo}, ${d.valor},
-                ${d.inicio_em}::timestamptz, ${d.fim_em}::timestamptz, ${d.limite_total},
+                ${d.inicio_em}::timestamptz, ${d.fim_em}::timestamptz, ${d.dias_semana}::smallint[], ${d.limite_total},
                 ${d.limite_por_cliente}, ${d.min_pedido_centavos}, ${d.desconto_maximo_centavos},
                 ${d.ativo}, ${userId})
         returning id`,
@@ -149,7 +151,7 @@ export async function inserirItem(
 }
 
 const TIPO_COLUNA: Record<string, string> = {
-  nome: 'text', valor: 'integer', inicio_em: 'timestamptz', fim_em: 'timestamptz',
+  nome: 'text', valor: 'integer', inicio_em: 'timestamptz', fim_em: 'timestamptz', dias_semana: 'smallint[]',
   limite_total: 'integer', limite_por_cliente: 'integer', min_pedido_centavos: 'integer',
   desconto_maximo_centavos: 'integer', ativo: 'boolean',
 }
@@ -159,7 +161,7 @@ export async function atualizar(
   exec: Executor,
   lojaId: string,
   id: string,
-  campos: Record<string, string | number | boolean | null>,
+  campos: Record<string, string | number | boolean | number[] | null>,
 ) {
   const partes = Object.entries(campos).map(([k, v]) => {
     const tipo = TIPO_COLUNA[k]

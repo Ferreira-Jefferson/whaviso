@@ -4,11 +4,14 @@
 // A janela de validade e comparada em instantes absolutos (UTC); a conversao para
 // America/Sao_Paulo e feita na borda, onde o cliente envia/le datas com offset.
 
+import { TZ } from '@whaviso/shared/datas'
+
 export type TipoPromocao = 'cupom_percentual' | 'cupom_fixo' | 'combo'
 
 export type MotivoRecusa =
   | 'cupom_inexistente' | 'cupom_inativo' | 'cupom_nao_iniciado' | 'cupom_expirado'
   | 'cupom_esgotado' | 'cupom_cliente_esgotado' | 'pedido_abaixo_minimo' | 'combo_incompleto'
+  | 'cupom_fora_do_dia'
 
 export interface RegraPromocao {
   tipo: TipoPromocao
@@ -16,6 +19,8 @@ export interface RegraPromocao {
   ativo: boolean
   inicio_em: string | null
   fim_em: string | null
+  /** Dias da semana em que vale (0 = domingo ... 6 = sabado, Sao Paulo); null = todos. */
+  dias_semana: number[] | null
   limite_total: number | null
   limite_por_cliente: number | null
   min_pedido_centavos: number
@@ -44,6 +49,14 @@ export interface ContextoPedido {
 export type ResultadoPromocao =
   | { valido: true; desconto_centavos: number }
   | { valido: false; motivo: MotivoRecusa }
+
+const DIAS: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }
+const formatadorDia = new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short' })
+
+/** Dia da semana (0 = domingo) do instante, no fuso de Sao Paulo. */
+export function diaDaSemanaSp(d: Date): number {
+  return DIAS[formatadorDia.format(d)] ?? 0
+}
 
 /** Desconto do combo: (valor normal dos conjuntos completos) - (preco do combo x conjuntos). */
 function descontoCombo(regra: RegraPromocao, linhas: LinhaPedido[]): number | null {
@@ -75,6 +88,7 @@ export function calcularPromocao(regra: RegraPromocao, ctx: ContextoPedido): Res
   const t = ctx.agora.getTime()
   if (regra.inicio_em && t < Date.parse(regra.inicio_em)) return recusa('cupom_nao_iniciado')
   if (regra.fim_em && t >= Date.parse(regra.fim_em)) return recusa('cupom_expirado')
+  if (regra.dias_semana && !regra.dias_semana.includes(diaDaSemanaSp(ctx.agora))) return recusa('cupom_fora_do_dia')
   if (regra.limite_total !== null && ctx.usos_total >= regra.limite_total) return recusa('cupom_esgotado')
   if (ctx.tem_cliente && regra.limite_por_cliente !== null && ctx.usos_cliente >= regra.limite_por_cliente) {
     return recusa('cupom_cliente_esgotado')
