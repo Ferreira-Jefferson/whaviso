@@ -12,6 +12,7 @@ import {
   useCriarEndereco,
   useCriarOuAcharCliente,
   useEnderecosDoCliente,
+  useLojaTemZonaDeEntrega,
   useRegrasEncomenda,
   useTaxaDoBairro,
 } from '../api_manual'
@@ -37,6 +38,25 @@ const OPCOES_MODALIDADE = [
   { value: 'entrega', label: 'Entrega' },
   { value: 'retirada', label: 'Retirada' },
 ] as const
+
+const CHAVE_MODALIDADE = 'whaviso:pedido-manual:modalidade'
+
+/** Última escolha da dona (neste aparelho). Storage bloqueado não pode quebrar o formulário. */
+function lerModalidadeLembrada(): 'entrega' | 'retirada' | null {
+  try {
+    const v = localStorage.getItem(CHAVE_MODALIDADE)
+    return v === 'entrega' || v === 'retirada' ? v : null
+  } catch {
+    return null
+  }
+}
+function lembrarModalidade(m: 'entrega' | 'retirada'): void {
+  try {
+    localStorage.setItem(CHAVE_MODALIDADE, m)
+  } catch {
+    /* sem storage: só não lembra */
+  }
+}
 
 /** Fiado vem logo depois de Pix: o cliente antigo que paga no fim do mês. */
 const OPCOES_PAGAMENTO: ReadonlyArray<{ value: Forma; label: string }> = [
@@ -178,7 +198,14 @@ function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoLanc
   const criarEndereco = useCriarEndereco()
   const criar = useCriarPedido()
 
-  const [modalidade, setModalidade] = useState<'entrega' | 'retirada'>('retirada')
+  // Abre na última escolha da dona; sem escolha, em Entrega quando a loja tem zona de entrega.
+  const temZona = useLojaTemZonaDeEntrega(true)
+  const [escolhida, setEscolhida] = useState<'entrega' | 'retirada' | null>(() => lerModalidadeLembrada())
+  const modalidade = escolhida ?? (temZona ? 'entrega' : 'retirada')
+  const setModalidade = (m: 'entrega' | 'retirada') => {
+    setEscolhida(m)
+    lembrarModalidade(m)
+  }
   const [enderecoId, setEnderecoId] = useState('')
   const [novoEndereco, setNovoEndereco] = useState({ logradouro: '', numero: '', bairro: '' })
   const [taxa, setTaxa] = useState<number | null>(null)
@@ -431,6 +458,11 @@ function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoLanc
           </Field>
         )}
         {fiado && <p className="text-tinta-2">O pedido entra em "Quem deve" no Caixa. Dê baixa quando o cliente pagar.</p>}
+        {forma === 'dinheiro' && trocoPara != null && trocoPara < total && (
+          <Banner tom="atencao">
+            O troco é para menos que o total do pedido ({formatarCentavos(total)}). Corrija o valor ou deixe vazio.
+          </Banner>
+        )}
         {troco != null && <p className="text-tinta-2">Levar {formatarCentavos(troco)} de troco.</p>}
         <Field label="Observação do pedido">
           <Textarea rows={2} value={observacao} onChange={(e) => setObservacao(e.target.value)} />
