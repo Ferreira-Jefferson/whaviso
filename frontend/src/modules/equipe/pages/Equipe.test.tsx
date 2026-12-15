@@ -1,5 +1,5 @@
 // Equipe: ninguém tira o próprio acesso; a gerente vê "Tirar acesso" só nos outros.
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router'
@@ -145,5 +145,50 @@ describe('Equipe: convite pendente', () => {
     // Revogar antes tirava a liberacao de login do e-mail e a criacao dava acesso_revogado (cida-r5-003).
     expect(chamadas.some((c) => c.endsWith('/revogar'))).toBe(false)
     expect(chamadas).toContain('POST /conta/convites')
+  })
+})
+
+describe('Equipe: convite aceito em outra sessão', () => {
+  beforeEach(() => localStorage.clear())
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+  })
+
+  it('o convite pendente some da tela da dona ao voltar para a aba, sem recarregar', async () => {
+    let aceito = false
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        if (url.endsWith('/v1/lojas')) {
+          return new Response(JSON.stringify([{ id: L1, nome: 'Marmitaria da Cida', logo_url: null, cores: null, papel: 'dono' }]), { status: 200 })
+        }
+        if (url.endsWith('/v1/conta/membros')) return new Response(JSON.stringify({ membros: [] }), { status: 200 })
+        if (url.endsWith('/v1/conta/convites')) {
+          const convites = aceito
+            ? []
+            : [{ id: '88888888-8888-4888-8888-888888888888', loja_id: L1, email: 'lu@x.lab', papel: 'gerente', expira_em: '2026-12-22T00:00:00.000Z', criado_em: '2026-12-15T00:00:00.000Z' }]
+          return new Response(JSON.stringify({ convites }), { status: 200 })
+        }
+        return new Response('{}', { status: 404 })
+      }),
+    )
+    render(
+      <QueryClientProvider client={criarQueryClient()}>
+        <AuthProvider>
+          <TenantProvider>
+            <ToastProvider>
+              <MemoryRouter>
+                <Equipe />
+              </MemoryRouter>
+            </ToastProvider>
+          </TenantProvider>
+        </AuthProvider>
+      </QueryClientProvider>,
+    )
+    await screen.findByText('lu@x.lab', {}, { timeout: 15000 })
+    aceito = true
+    window.dispatchEvent(new Event('focus'))
+    await waitFor(() => expect(screen.queryByText('lu@x.lab')).toBeNull(), { timeout: 15000 })
   })
 })
