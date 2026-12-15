@@ -16,6 +16,8 @@ interface Props {
   aoAtribuir: (motoboyId: string) => void
   atribuindo: boolean
   aoSair: () => void
+  /** Saída por entregador de aplicativo: dispensa o motoboy. */
+  aoSairPorAplicativo?: () => void
   saindo: boolean
   /** Retirada pronta: sem motoboy nem corrida, so "Cliente retirou". */
   retirada?: boolean
@@ -23,7 +25,7 @@ interface Props {
   lojaNome?: string
 }
 
-export function PedidoProntoCard({ pedido, motoboys, selecionado, aoAlternar, aoAtribuir, atribuindo, aoSair, saindo, retirada = false, lojaNome }: Props) {
+export function PedidoProntoCard({ pedido, motoboys, selecionado, aoAlternar, aoAtribuir, atribuindo, aoSair, aoSairPorAplicativo, saindo, retirada = false, lojaNome }: Props) {
   const [motoboyId, setMotoboyId] = useState('')
   const temMotoboy = pedido.motoboy_id !== null
   const destino = [pedido.endereco.resumo, pedido.endereco.bairro].filter(Boolean).join(' · ')
@@ -116,8 +118,18 @@ export function PedidoProntoCard({ pedido, motoboys, selecionado, aoAlternar, ao
             <Button disabled={!temMotoboy} loading={saindo} onClick={aoSair}>
               Saiu para entrega
             </Button>
+            {aoSairPorAplicativo && (
+              <Button variante="secondary" disabled={saindo} onClick={aoSairPorAplicativo}>
+                Saiu por aplicativo
+              </Button>
+            )}
           </div>
-          {!temMotoboy && <p className="text-xs text-tinta-2">Atribua um motoboy para o pedido sair.</p>}
+          {!temMotoboy && (
+            <p className="text-xs text-tinta-2">
+              Atribua um motoboy para o pedido sair. Se um entregador de aplicativo vai levar, use "Saiu por aplicativo":
+              não precisa cadastrar motoboy e não gera repasse.
+            </p>
+          )}
         </div>
       )}
     </Card>

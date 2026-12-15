@@ -22,6 +22,7 @@ import {
   useAdicionarPedidos, useAtribuirMotoboy, useCriarCorrida, useDespachoPainel, useMarcarRetirado, useSairPedido,
 } from '../api'
 import { CorridaCard } from '../components/CorridaCard'
+import { PedidoNaRuaCard } from '../components/PedidoNaRuaCard'
 import { PedidoProntoCard } from '../components/PedidoProntoCard'
 import { ROTULO_VEICULO, estadoDaCorrida, exigeConfirmarForaDaArea } from '../estados'
 
@@ -40,7 +41,9 @@ export default function Despacho() {
   const tenant = useTenant()
   // Com mais de uma loja os códigos repetem: o título e os cartões dizem de qual loja é a tela.
   const lojaNome = tenant.lojas.length > 1 ? tenant.lojaAtiva?.nome : undefined
-  const [foraDaAreaId, setForaDaAreaId] = useState<string | null>(null)
+  // O título mostra a loja sempre (Pedidos já faz isso); os cartões só com mais de uma loja.
+  const lojaTitulo = tenant.lojaAtiva?.nome
+  const [foraDaArea, setForaDaArea] = useState<{ id: string; porAplicativo: boolean } | null>(null)
 
   const [selecionados, setSelecionados] = useState<ReadonlySet<string>>(new Set())
   const [motoboyNova, setMotoboyNova] = useState('')
@@ -50,6 +53,7 @@ export default function Despacho() {
 
   const prontos = useMemo(() => painel.data?.pedidos_prontos ?? [], [painel.data])
   const retiradas = useMemo(() => painel.data?.retiradas_prontas ?? [], [painel.data])
+  const naRua = useMemo(() => painel.data?.pedidos_na_rua ?? [], [painel.data])
   const [saindoId, setSaindoId] = useState<string | null>(null)
   const corridas = useMemo(() => painel.data?.corridas ?? [], [painel.data])
   const motoboys = useMemo(() => painel.data?.motoboys ?? [], [painel.data])
@@ -81,7 +85,7 @@ export default function Despacho() {
     )
   }
 
-  function sairPedido(pedidoId: string, retirada: boolean, confirmarForaDaArea = false) {
+  function sairPedido(pedidoId: string, retirada: boolean, confirmarForaDaArea = false, porAplicativo = false) {
     setErro(null)
     setSaindoId(pedidoId)
     const opcoes = {
@@ -89,17 +93,17 @@ export default function Despacho() {
       onError: (e: Error) => setErro(mensagem(e, 'Não foi possível concluir. Tente de novo.')),
       onSettled: () => {
         setSaindoId(null)
-        setForaDaAreaId(null)
+        setForaDaArea(null)
       },
     }
     if (retirada) retirado.mutate({ pedidoId }, opcoes)
-    else sair.mutate({ pedidoId, confirmarForaDaArea }, opcoes)
+    else sair.mutate({ pedidoId, confirmarForaDaArea, porAplicativo }, opcoes)
   }
 
   /** Entrega fora da área e sem taxa pede confirmação antes de sair; as demais saem direto. */
-  function pedirSaida(pedido: (typeof prontos)[number]) {
-    if (exigeConfirmarForaDaArea(pedido)) setForaDaAreaId(pedido.pedido_id)
-    else sairPedido(pedido.pedido_id, false)
+  function pedirSaida(pedido: (typeof prontos)[number], porAplicativo = false) {
+    if (exigeConfirmarForaDaArea(pedido)) setForaDaArea({ id: pedido.pedido_id, porAplicativo })
+    else sairPedido(pedido.pedido_id, false, false, porAplicativo)
   }
 
   function novaCorrida() {
@@ -137,7 +141,7 @@ export default function Despacho() {
       <header className="mb-6 border-b border-linha pb-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl text-salvia sm:text-3xl">Entregas{lojaNome ? ` · ${lojaNome}` : ''}</h1>
+            <h1 className="text-2xl text-salvia sm:text-3xl">Entregas{lojaTitulo ? ` · ${lojaTitulo}` : ''}</h1>
             <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-tinta-2">
               <span className="inline-flex items-center gap-1.5 rounded-pill bg-folha/10 px-2 py-0.5 text-xs font-bold text-folha">
                 <span className="relative flex size-1.5" aria-hidden>
@@ -146,7 +150,7 @@ export default function Despacho() {
                 </span>
                 Ao vivo
               </span>
-              <span>Pedidos prontos na cozinha, corridas em montagem e em rota. Atualiza sozinho.</span>
+              <span>Pedidos prontos, pedidos na rua e corridas. Atualiza sozinho.</span>
             </p>
           </div>
         </div>
@@ -168,6 +172,7 @@ export default function Despacho() {
             aria-label="Situação do despacho agora"
           >
             <Contador icone={<PackageCheck className="size-4" aria-hidden />} rotulo="Prontos" valor={prontos.length} />
+            <Contador icone={<Bike className="size-4" aria-hidden />} rotulo="Na rua" valor={naRua.length} />
             <Contador icone={<Route className="size-4" aria-hidden />} rotulo="Corridas" valor={corridas.length} />
             <Contador icone={<Bike className="size-4" aria-hidden />} rotulo="Motoboys" valor={motoboys.length} />
           </dl>
@@ -230,7 +235,7 @@ export default function Despacho() {
               <EmptyState
                 icone={<PackageCheck className="size-7" aria-hidden />}
                 titulo="Nenhum pedido pronto para sair"
-                descricao="Pedidos de entrega aparecem aqui quando a cozinha marca como pronto. Para sair, precisam de motoboy."
+                descricao="Pedidos de entrega aparecem aqui quando a cozinha marca como pronto. Para sair, precisam de motoboy ou de entrega por aplicativo."
               />
             ) : (
               <ul className="grid grid-cols-1 gap-3 xl:grid-cols-2">
@@ -244,6 +249,7 @@ export default function Despacho() {
                       aoAtribuir={(motoboyId) => atribuirMotoboy(p.pedido_id, motoboyId)}
                       atribuindo={atribuindoId === p.pedido_id}
                       aoSair={() => pedirSaida(p)}
+                      aoSairPorAplicativo={() => pedirSaida(p, true)}
                       lojaNome={lojaNome}
                       saindo={saindoId === p.pedido_id}
                     />
@@ -279,6 +285,28 @@ export default function Despacho() {
               </ul>
             </section>
           )}
+
+ <section aria-labelledby="titulo-na-rua" className="flex flex-col gap-3">
+            <h2 id="titulo-na-rua" className="flex items-baseline gap-2 text-xl text-salvia">
+              Na rua
+              {naRua.length > 0 && <span className="text-sm font-normal tabular-nums text-tinta-2">{naRua.length}</span>}
+            </h2>
+            {naRua.length === 0 ? (
+              <EmptyState
+                icone={<Bike className="size-7" aria-hidden />}
+                titulo="Nenhum pedido na rua"
+                descricao="Os pedidos que saíram sem corrida aparecem aqui, com o entregador, o pagamento e o troco."
+              />
+            ) : (
+              <ul className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+                {naRua.map((p) => (
+                  <li key={p.pedido_id}>
+                    <PedidoNaRuaCard pedido={p} lojaNome={lojaNome} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
 
           <section aria-labelledby="titulo-corridas" className="flex flex-col gap-3">
             <h2 id="titulo-corridas" className="flex items-baseline gap-2 text-xl text-salvia">
@@ -364,13 +392,13 @@ export default function Despacho() {
       )}
 
       <ConfirmDialog
-        aberto={foraDaAreaId !== null}
+        aberto={foraDaArea !== null}
         titulo="Entrega fora da área e sem taxa"
         textoConfirmar="Sair mesmo assim"
         textoCancelar="Voltar"
         carregando={saindoId !== null}
-        onConfirmar={() => foraDaAreaId && sairPedido(foraDaAreaId, false, true)}
-        onCancelar={() => setForaDaAreaId(null)}
+        onConfirmar={() => foraDaArea && sairPedido(foraDaArea.id, false, true, foraDaArea.porAplicativo)}
+        onCancelar={() => setForaDaArea(null)}
       >
         Este pedido está fora da área de entrega e com taxa de R$ 0,00. Combine a taxa com o cliente antes de sair, ou
         confirme para sair sem cobrar.

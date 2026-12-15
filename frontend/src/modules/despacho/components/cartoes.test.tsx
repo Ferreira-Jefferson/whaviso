@@ -1,0 +1,71 @@
+// Cartões do despacho: entrega por aplicativo sem motoboy (patricia-r3-003) e pedidos na rua (cida-r3-002).
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { PedidoPronto } from '../api'
+import { PedidoNaRuaCard } from './PedidoNaRuaCard'
+import { PedidoProntoCard } from './PedidoProntoCard'
+
+const base: PedidoPronto = {
+  pedido_id: '11111111-1111-4111-8111-111111111111',
+  codigo: '261215-004',
+  status: 'pronto',
+  total_centavos: 7500,
+  zona_id: null,
+  zona_nome: null,
+  valor_motoboy_centavos: 0,
+  fora_da_area: false,
+  taxa_entrega_centavos: 800,
+  forma_pagamento: 'dinheiro',
+  troco_para_centavos: 10000,
+  origem: 'whatsapp',
+  cliente_nome: 'Mariana',
+  motoboy_id: null,
+  motoboy_nome: null,
+  por_aplicativo: false,
+  endereco: { resumo: 'Rua A, 10', bairro: 'Centro', lat: null, lng: null },
+  criado_em: '2026-12-15T15:00:00.000Z',
+}
+
+afterEach(cleanup)
+
+describe('PedidoProntoCard', () => {
+  it('sem motoboy, "Saiu para entrega" fica desligado e "Saiu por aplicativo" sai sem escolher motoboy', () => {
+    const aoSair = vi.fn()
+    const aoSairPorAplicativo = vi.fn()
+    render(
+      <PedidoProntoCard
+        pedido={base}
+        motoboys={[]}
+        selecionado={false}
+        aoAlternar={() => undefined}
+        aoAtribuir={() => undefined}
+        atribuindo={false}
+        aoSair={aoSair}
+        aoSairPorAplicativo={aoSairPorAplicativo}
+        saindo={false}
+      />,
+    )
+    expect((screen.getByRole('button', { name: 'Saiu para entrega' }) as HTMLButtonElement).disabled).toBe(true)
+    const app = screen.getByRole('button', { name: 'Saiu por aplicativo' })
+    expect((app as HTMLButtonElement).disabled).toBe(false)
+    fireEvent.click(app)
+    expect(aoSairPorAplicativo).toHaveBeenCalledTimes(1)
+    expect(aoSair).not.toHaveBeenCalled()
+  })
+})
+
+describe('PedidoNaRuaCard', () => {
+  it('mostra com quem está, pagamento e troco a levar', () => {
+    render(<PedidoNaRuaCard pedido={{ ...base, status: 'saiu_entrega', motoboy_id: 'x', motoboy_nome: 'Diego' }} />)
+    expect(screen.getByText('Pedido 261215-004')).toBeTruthy()
+    expect(screen.getByText('Com Diego')).toBeTruthy()
+    expect(screen.getByText(/Dinheiro, troco para/)).toBeTruthy()
+    expect(screen.getByText(/levar .*25,00 de troco/)).toBeTruthy()
+    expect(screen.getByText('Rua A, 10 · Centro')).toBeTruthy()
+  })
+
+  it('entrega por aplicativo não cita motoboy', () => {
+    render(<PedidoNaRuaCard pedido={{ ...base, status: 'saiu_entrega', por_aplicativo: true }} />)
+    expect(screen.getByText('Com Entregador de aplicativo')).toBeTruthy()
+  })
+})
