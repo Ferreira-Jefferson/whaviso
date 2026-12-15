@@ -14,6 +14,17 @@ export const MesaCriarEntrada = z.strictObject({
 })
 export type MesaCriarEntrada = z.infer<typeof MesaCriarEntrada>
 
+/**
+ * Várias mesas de uma vez ("Mesa 1" a "Mesa 10"). A numeração continua depois da maior mesa
+ * com o mesmo prefixo, para não repetir nome.
+ */
+export const MesaLoteEntrada = z.strictObject({
+  prefixo: texto(50).default('Mesa'),
+  quantidade: z.number().int().min(1).max(50),
+  capacidade: z.number().int().min(1).max(999).nullable().optional(),
+})
+export type MesaLoteEntrada = z.infer<typeof MesaLoteEntrada>
+
 /** PATCH parcial: capacidade pode ser limpa com null; nome e ativo nao. */
 export const MesaAtualizarEntrada = z
   .strictObject({

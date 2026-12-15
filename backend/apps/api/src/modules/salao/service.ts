@@ -7,7 +7,7 @@ import * as repo from './repo'
 import * as escrita from './repo_escrita'
 import type {
   ComandaAbrirEntrada, ComandaFecharEntrada, ComandaItemEntrada, ComandaSaida, MesaCriarEntrada,
-  MesaAtualizarEntrada, MesaSaida,
+  MesaAtualizarEntrada, MesaLoteEntrada, MesaSaida,
 } from './schemas'
 
 export interface Ator {
@@ -89,6 +89,41 @@ export function criarServicoSalao(pool: Pool) {
       await evento(pool, a, 'salao.mesa_criada', 'mesa', id)
       const m = await repo.obterMesa(pool, a.lojaId, id)
       return mapaMesa(m!)
+    },
+
+    /** Cria N mesas numeradas numa transação só: se um nome colidir, nenhuma é criada. */
+    async criarMesasEmLote(a: Ator, entrada: MesaLoteEntrada): Promise<{ itens: MesaSaida[] }> {
+      const prefixo = entrada.prefixo.trim()
+      const existentes = await repo.listarMesas(pool, a.lojaId)
+      const re = new RegExp(`^${prefixo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} (\\d+)$`, 'i')
+      let ultimo = 0
+      for (const m of existentes) {
+        const n = re.exec(m.nome)?.[1]
+        if (n) ultimo = Math.max(ultimo, Number(n))
+      }
+      const ids: string[] = []
+      try {
+        await comTransacao(pool, async (tx) => {
+          for (let i = 1; i <= entrada.quantidade; i++) {
+            const r = await escrita.inserirMesa(tx, a.lojaId, {
+              nome: `${prefixo} ${ultimo + i}`, capacidade: entrada.capacidade ?? null,
+            })
+            ids.push(r.id)
+          }
+        })
+      } catch (e) {
+        if (e instanceof ErroBanco && e.tipo === 'unique') {
+          throw conflito('mesa_nome_em_uso', 'Já existe uma mesa ativa com um destes nomes. Mude o prefixo.')
+        }
+        throw e
+      }
+      await evento(pool, a, 'salao.mesas_criadas_em_lote', 'mesa', ids[0]!, { quantidade: ids.length })
+      const itens: MesaSaida[] = []
+      for (const id of ids) {
+        const m = await repo.obterMesa(pool, a.lojaId, id)
+        if (m) itens.push(mapaMesa(m))
+      }
+      return { itens }
     },
 
     async atualizarMesa(a: Ator, id: string, patch: MesaAtualizarEntrada): Promise<MesaSaida> {

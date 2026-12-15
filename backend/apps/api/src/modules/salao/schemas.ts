@@ -4,6 +4,7 @@ import { z } from 'zod'
 
 export {
   MesaCriarEntrada,
+  MesaLoteEntrada,
   MesaAtualizarEntrada,
   MesaSaida,
   MesaListaSaida,

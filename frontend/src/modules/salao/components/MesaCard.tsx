@@ -42,10 +42,9 @@ export function MesaCard({ mesa, selecionada, abrindo, aoAbrirComanda, aoVerComa
           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
             <Badge tom={TOM_ESTADO[estado]}>{ROTULO_ESTADO[estado]}</Badge>
             {lugares && (
-              <span className="inline-flex items-center gap-1 text-xs text-tinta-2" title={lugares}>
+              <span className="inline-flex items-center gap-1 text-xs text-tinta-2">
                 <Users strokeWidth={1.75} className="size-3.5" aria-hidden />
-                <span className="tabular-nums">{mesa.capacidade}</span>
-                <span className="sr-only">{lugares}</span>
+                <span className="tabular-nums">{lugares}</span>
               </span>
             )}
           </div>
