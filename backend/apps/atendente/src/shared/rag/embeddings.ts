@@ -46,7 +46,7 @@ const envSchema = z.object({ OPEN_ROUTER: z.string().min(8, 'chave da plataforma
 /** Le a chave da plataforma de `process.env.OPEN_ROUTER` (lazy). Lanca se ausente (falha fechada). */
 export function chavePlataformaPadrao(): string {
   const parsed = envSchema.safeParse(process.env)
-  if (!parsed.success) throw new Error('OPEN_ROUTER ausente ou invalida')
+  if (!parsed.success) throw new Error('OPEN_ROUTER ausente ou inválida')
   return parsed.data.OPEN_ROUTER
 }
 
@@ -79,7 +79,7 @@ export function criarClienteEmbeddingsPlataforma(op: OpcoesClienteEmbeddings): C
       } catch {
         // Mensagem sem valor: so a categoria (a chave nunca entra em log).
         op.logger.error({ escopo_tipo: e.escopo.tipo, escopo_id: e.escopo.id }, 'credencial de embedding da plataforma ausente')
-        return falha(new Permanente('credencial de embedding indisponivel', { codigo: 'rota' }))
+        return falha(new Permanente('credencial de embedding indisponível', { codigo: 'rota' }))
       }
       const credencial = new CredencialResolvida(chave)
       const r = await op.adaptador.embutir({ credencial, textos: e.textos, modelo })

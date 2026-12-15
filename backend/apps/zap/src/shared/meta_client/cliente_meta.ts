@@ -70,7 +70,7 @@ interface RespostaMidia {
   error?: { code?: number }
 }
 
-const entradaInvalida = (): Permanente => new Permanente('entrada invalida', { codigo: 'entrada_invalida' })
+const entradaInvalida = (): Permanente => new Permanente('entrada inválida', { codigo: 'entrada_invalida' })
 
 /** Valida a entrada no limite do cliente; devolve os dados ja normalizados ou undefined. */
 function validar<T>(schema: ZodType<T>, entrada: unknown): T | undefined {

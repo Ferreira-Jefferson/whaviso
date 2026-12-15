@@ -102,7 +102,7 @@ export async function processarProximoJob(
     // Falha inesperada (rede/banco): so o nome do erro e os ids vao ao log (sem PII, sem conteudo).
     deps.logger.error(
       { importacao_id: job.id, loja_id: job.lojaId, erro: (erro as Error)?.name },
-      'importacao de cardapio: falha inesperada',
+      'importação de cardápio: falha inesperada',
     )
     resultado = { ok: false, falha: { retentavel: true } }
   }
@@ -124,7 +124,7 @@ export async function processarProximoJob(
   }
   deps.logger.warn(
     { importacao_id: job.id, loja_id: job.lojaId, codigo: falha.permanente },
-    'importacao de cardapio falhou',
+    'importação de cardápio falhou',
   )
   await repo.concluirErro(deps.pool, job.id, falha.permanente)
   return { desfecho: 'erro', id: job.id }

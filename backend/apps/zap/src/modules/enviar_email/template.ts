@@ -16,10 +16,10 @@ export function renderizar(
 
 function boasVindas(para: string): EmailParaEnviar {
   const texto = [
-    'Ola,',
+    'Olá,',
     '',
-    'Seu acesso ao Whaviso foi liberado. Ja da para entrar e criar a sua conta para',
-    'comecar a automatizar o atendimento do seu restaurante pelo WhatsApp.',
+    'Seu acesso ao Whaviso foi liberado. Já dá para entrar e criar a sua conta para',
+    'começar a automatizar o atendimento do seu restaurante pelo WhatsApp.',
     '',
     'Acesse o Whaviso com o mesmo e-mail que recebeu esta mensagem.',
     '',

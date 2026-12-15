@@ -85,7 +85,7 @@ export async function criarEndereco(
         values (${lojaId}, ${clienteId}, ${logradouro}, ${bairro}, now())
         returning id`,
   )
-  if (!linha) throw new Error('insert de endereco sem retorno')
+  if (!linha) throw new Error('insert de endereço sem retorno')
   return linha.id
 }
 

@@ -201,7 +201,7 @@ describe('saudacao por modo do atendente (disponibilidade, fonte unica)', () => 
     expect(saida.proximo).toBe('pedir_categoria')
     const texto = (saida.mensagens[0] as { texto: string }).texto.toLowerCase()
     expect(texto).toContain('agendad')
-    expect(texto).toContain('horario de atendimento')
+    expect(texto).toContain('horário de atendimento')
     expect(texto).not.toMatch(/\d+\s*min/) // nunca promete "sai em X min"
   })
 
@@ -216,10 +216,10 @@ describe('agendamento nao promete entrega imediata', () => {
   it('aviso de pedido recebido: atendimento fala do preparo; agendamento fala de pedido agendado', () => {
     const atendimento = mensagemPedidoRecebido('A01', 2500, 'atendimento')
     const agendamento = mensagemPedidoRecebido('A01', 2500, 'agendamento')
-    expect(atendimento).toContain('quando comecar o preparo')
+    expect(atendimento).toContain('quando começar o preparo')
     expect(atendimento.toLowerCase()).not.toContain('agendad')
     expect(agendamento.toLowerCase()).toContain('agendad')
-    expect(agendamento).toContain('horario de atendimento')
+    expect(agendamento).toContain('horário de atendimento')
     expect(agendamento).not.toMatch(/\d+\s*min/)
   })
 
@@ -228,7 +228,7 @@ describe('agendamento nao promete entrega imediata', () => {
     const saida = await acompanharNode.executar({ ...base, pedidoStatus: 'novo' }, {}, NODE_CTX)
     const texto = (saida.mensagens[0] as { texto: string }).texto.toLowerCase()
     expect(texto).toContain('agendad')
-    expect(texto).toContain('horario de atendimento')
+    expect(texto).toContain('horário de atendimento')
     expect(texto).not.toMatch(/\d+\s*min/)
   })
 

@@ -16,8 +16,8 @@ export type ConfigSaudacao = z.infer<typeof ConfigSaudacao>
 
 /** Aviso que antecede a saudacao quando o pedido e agendado (fora do horario de atendimento). */
 const AVISO_AGENDAMENTO =
-  'Estamos fora do horario de atendimento, entao seu pedido sera agendado: a entrega sai dentro do ' +
-  'horario de atendimento, nao na hora.'
+  'Estamos fora do horário de atendimento, então seu pedido será agendado: a entrega sai dentro do ' +
+  'horário de atendimento, não na hora.'
 
 export const saudacaoNode: NodeContract<ConfigSaudacao, EntradaTurno> = {
   tipo: 'saudacao',
@@ -29,7 +29,7 @@ export const saudacaoNode: NodeContract<ConfigSaudacao, EntradaTurno> = {
     if (loja.modo === 'fechado') {
       return saida(
         null,
-        [texto(`Ola! No momento a ${loja.nome} esta fechada. Volte dentro do horario de atendimento.`)],
+        [texto(`Olá! No momento a ${loja.nome} está fechada. Volte dentro do horário de atendimento.`)],
         [efeitoEncerrar()],
       )
     }
@@ -37,14 +37,14 @@ export const saudacaoNode: NodeContract<ConfigSaudacao, EntradaTurno> = {
     if (cardapio.categorias.length === 0) {
       return saida(
         null,
-        [texto(`Ola! O cardapio da ${loja.nome} esta indisponivel agora. Tente novamente em instantes.`)],
+        [texto(`Olá! O cardápio da ${loja.nome} está indisponível agora. Tente novamente em instantes.`)],
         [efeitoEncerrar()],
       )
     }
 
     // O grafo publicado pode personalizar a saudacao; sem config, vale o texto padrao. No modo
     // agendamento, o aviso de pedido agendado antecede a saudacao (nunca promete entrega imediata).
-    const titulo = config.mensagem ?? `Ola! Bem-vindo a ${loja.nome}. Escolha uma categoria do cardapio:`
+    const titulo = config.mensagem ?? `Olá! Bem-vindo à ${loja.nome}. Escolha uma categoria do cardápio:`
     const cabecalho = loja.modo === 'agendamento' ? `${AVISO_AGENDAMENTO} ${titulo}` : titulo
     const menu = menuCategorias(cardapio, cabecalho)
     const proximo = { ...estado, etapa: 'pedir_categoria', apresentados: menu.ids, falhas: 0 }

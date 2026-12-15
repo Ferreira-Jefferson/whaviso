@@ -69,7 +69,7 @@ export async function ingerirDocumento(deps: DepsIngestor, documentoId: string):
   // Trava: nao indexa documento que cheire a dado vivo/PII/segredo (defesa mesmo apos aprovacao).
   const validacao = validarConteudoConhecimento(doc.conteudo)
   if (!validacao.ok) {
-    deps.logger.warn({ documento_id: documentoId, motivos: validacao.motivos }, 'ingestao barrada: dado vivo/sensivel')
+    deps.logger.warn({ documento_id: documentoId, motivos: validacao.motivos }, 'ingestão barrada: dado vivo/sensivel')
     return { documentoId, chunks: 0, comVetor: false, pulado: 'dado_vivo' }
   }
 
@@ -102,7 +102,7 @@ export async function ingerirDocumento(deps: DepsIngestor, documentoId: string):
   if (temVetor) {
     const r = await deps.embeddings.embutir({ exec: deps.exec, escopo: escopoLoja(doc.loja_id), textos: paraEmbutir })
     if (r.ok) vetores = r.valor.vetores
-    else deps.logger.warn({ documento_id: documentoId }, 'embedding indisponivel: chunks sem vetor')
+    else deps.logger.warn({ documento_id: documentoId }, 'embedding indisponível: chunks sem vetor')
   }
 
   // Reindexacao atomica: apaga os chunks anteriores e reinsere em um unico insert (unnest), na mesma

@@ -28,8 +28,8 @@ export function criarPixDecifra(masterKey: string): PixDecifra {
 
 /** Mensagem de degradacao elegante quando a loja nao configurou (ou nao da para gerar) o Pix. */
 export const MSG_PIX_INDISPONIVEL =
-  'Nao consegui gerar o Pix agora. Voce pode pagar na entrega (dinheiro ou cartao) ou, se preferir, ' +
-  'peca para falar com um atendente que a gente resolve.'
+  'Não consegui gerar o Pix agora. Você pode pagar na entrega (dinheiro ou cartão) ou, se preferir, ' +
+  'peça para falar com um atendente que a gente resolve.'
 
 /**
  * Efetiva a cobranca Pix do pedido recem-criado: le a chave cifrada da loja, decifra em memoria,
@@ -69,6 +69,6 @@ export async function montarCobrancaPix(
     identificador: estado.codigo,
   })
 
-  mensagensExtra.push(texto(`Pague no Pix (copia e cola) o total de ${formatarPreco(total)}:`))
+  mensagensExtra.push(texto(`Pague no Pix (cópia e cola) o total de ${formatarPreco(total)}:`))
   mensagensExtra.push(texto(brCode))
 }

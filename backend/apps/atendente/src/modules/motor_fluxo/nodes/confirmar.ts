@@ -20,11 +20,11 @@ export const confirmarNode: NodeContract<ConfigVazia, EntradaTurno> = {
     const { evento, estado, cardapio, ultimoEnderecoId } = entrada
 
     if (botaoIgual(evento, BOTAO_CANCELAR)) {
-      return saida(null, [texto('Tudo bem, pedido cancelado. Quando quiser, e so chamar.')], [efeitoEncerrar()])
+      return saida(null, [texto('Tudo bem, pedido cancelado. Quando quiser, é só chamar.')], [efeitoEncerrar()])
     }
 
     if (botaoIgual(evento, BOTAO_MAIS)) {
-      const menu = menuCategorias(cardapio, 'Claro! Escolha a categoria do proximo item:')
+      const menu = menuCategorias(cardapio, 'Claro! Escolha a categoria do próximo item:')
       const proximo: EstadoFluxo = {
         ...estado,
         etapa: 'pedir_categoria',
@@ -39,7 +39,7 @@ export const confirmarNode: NodeContract<ConfigVazia, EntradaTurno> = {
 
     if (botaoIgual(evento, BOTAO_CONFIRMAR)) {
       if (estado.carrinho.length === 0) {
-        const menu = menuCategorias(cardapio, 'Seu carrinho esta vazio. Escolha uma categoria:')
+        const menu = menuCategorias(cardapio, 'Seu carrinho está vazio. Escolha uma categoria:')
         return saida(
           'pedir_categoria',
           [texto(menu.texto)],
@@ -69,8 +69,8 @@ function irParaEndereco(estado: EstadoFluxo, ultimoEnderecoId: string | null, zo
     return saida(
       'endereco',
       [
-        botoes('Vamos a entrega. Usar seu ultimo endereco ou informar outro?', [
-          { id: BOTAO_END_ULTIMO, rotulo: 'Ultimo endereco' },
+        botoes('Vamos à entrega. Usar seu último endereço ou informar outro?', [
+          { id: BOTAO_END_ULTIMO, rotulo: 'Último endereço' },
           { id: BOTAO_END_NOVO, rotulo: 'Informar outro' },
         ]),
       ],

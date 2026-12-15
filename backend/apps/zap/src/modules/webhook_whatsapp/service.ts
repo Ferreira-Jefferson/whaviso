@@ -17,12 +17,12 @@ async function processarMensagem(deps: DepsWebhook, m: MensagemEntrada): Promise
   // Sem cifra nao da para hashear/cifrar o remetente: nao persiste (os recibos seguem). O
   // wamid NAO e reivindicado aqui, para a Meta reentregar quando a cifra voltar.
   if (!cifra) {
-    deps.logger.warn('inbound sem MASTER_KEY: mensagem nao persistida (configure a cifra)')
+    deps.logger.warn('inbound sem MASTER_KEY: mensagem não persistida (configure a cifra)')
     return 'descartada'
   }
   const e164 = cifra.normalizarTelefoneBR(m.telefone)
   if (!e164) {
-    deps.logger.warn({ wamid: m.wamid }, 'inbound com telefone invalido: descartado')
+    deps.logger.warn({ wamid: m.wamid }, 'inbound com telefone inválido: descartado')
     return 'descartada'
   }
   const telefoneHash = cifra.hashTelefone(e164)
@@ -36,7 +36,7 @@ async function processarMensagem(deps: DepsWebhook, m: MensagemEntrada): Promise
     // 2) Loja vem SO do phone_number_id resolvido no banco (SEC-001/002), nunca do payload.
     const numero = await repo.resolverNumero(tx, m.phoneNumberId)
     if (!numero || numero.status === 'removido') {
-      deps.logger.warn({ wamid: m.wamid }, 'inbound de numero desconhecido ou removido: descartado')
+      deps.logger.warn({ wamid: m.wamid }, 'inbound de número desconhecido ou removido: descartado')
       return 'descartada'
     }
 

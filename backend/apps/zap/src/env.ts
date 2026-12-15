@@ -13,7 +13,7 @@ export const envSchema = z.object({
   // Chave mestra da cifra (a MESMA da api): o zap decifra token_cifrado de numeros_whatsapp
   // e telefone_cifrado de clientes só no instante do envio (drenar a outbox). Opcional no
   // schema para o harness de teste; sem ela o dreno de envios não sobe (server.ts avisa).
-  MASTER_KEY: z.string().min(32, 'minimo 32 caracteres').optional(),
+  MASTER_KEY: z.string().min(32, 'mínimo 32 caracteres').optional(),
 
   // Meta Cloud API (transporte oficial do WhatsApp). App Secret + verify token sao do APP
   // registrado na Meta (HMAC do webhook + handshake), compartilhados por todos os numeros

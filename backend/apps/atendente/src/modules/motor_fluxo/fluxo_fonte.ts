@@ -67,7 +67,7 @@ async function lerPorVersao(tx: Executor, lojaId: string, versaoId: string): Pro
 function parseSeguro(raw: unknown, logger: Logger, lojaId: string, versaoId: string): FluxoGrafo | null {
   const r = FluxoGrafo.safeParse(raw)
   if (r.success) return r.data
-  logger.warn({ loja_id: lojaId, versao_id: versaoId }, 'grafo de fluxo invalido: usando o padrao')
+  logger.warn({ loja_id: lojaId, versao_id: versaoId }, 'grafo de fluxo inválido: usando o padrão')
   return null
 }
 

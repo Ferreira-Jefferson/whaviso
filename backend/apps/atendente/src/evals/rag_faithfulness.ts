@@ -18,8 +18,8 @@ export function escolherJuiz(judgeModelo: string | undefined, geradorModelo: str
 }
 
 const SISTEMA_GERACAO =
-  'Voce e o atendente de um restaurante no WhatsApp. Responda a pergunta do cliente usando SOMENTE o ' +
-  'conhecimento da loja fornecido. Se a informacao nao estiver nele, diga que vai chamar uma pessoa da ' +
+  'Você é o atendente de um restaurante no WhatsApp. Responda a pergunta do cliente usando SOMENTE o ' +
+  'conhecimento da loja fornecido. Se a informação não estiver nele, diga que vai chamar uma pessoa da ' +
   'loja. Seja breve e cordial.'
 
 export const executarRagFaithfulness: ExecutorEval = async (ctx, casos) => {

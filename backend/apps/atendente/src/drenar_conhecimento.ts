@@ -56,7 +56,7 @@ export async function drenarConhecimento(
         resumo.ingeridos += 1
         deps.logger.info({ loja_id: doc.loja_id, documento_id: doc.id, chunks: r.chunks, pulado: r.pulado }, 'documento ingerido')
       } catch (erro) {
-        deps.logger.error({ loja_id: doc.loja_id, documento_id: doc.id, err: erro }, 'ingestao de documento falhou')
+        deps.logger.error({ loja_id: doc.loja_id, documento_id: doc.id, err: erro }, 'ingestão de documento falhou')
       }
     }
   } catch (erro) {

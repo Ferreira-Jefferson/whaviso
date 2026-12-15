@@ -107,7 +107,7 @@ describe.skipIf(!online)('motor_fluxo: versao publicada dirige o motor (P1 wirin
     const c = await novoCenario()
     await saudar(c.conversaId, c.lojaId)
 
-    expect(await primeiroTexto(c.conversaId)).toContain('Bem-vindo a Loja teste') // saudacao padrao
+    expect(await primeiroTexto(c.conversaId)).toContain('Bem-vindo à Loja teste') // saudacao padrao
     expect((await contexto(c.conversaId))['fluxo_versao_id']).toBe('padrao')
   })
 
@@ -120,7 +120,7 @@ describe.skipIf(!online)('motor_fluxo: versao publicada dirige o motor (P1 wirin
 
     const texto = await primeiroTexto(c.conversaId)
     expect(texto).toContain(msg) // veio do grafo publicado
-    expect(texto).not.toContain('Bem-vindo a Loja teste') // nao e o padrao
+    expect(texto).not.toContain('Bem-vindo à Loja teste') // nao e o padrao
     expect((await contexto(c.conversaId))['fluxo_versao_id']).toBe(versaoId)
   })
 
@@ -193,7 +193,7 @@ describe.skipIf(!online)('motor_fluxo: loja pausada (G7) nao aceita nem avanca p
 
     await saudar(c.conversaId, c.lojaId)
 
-    expect(await primeiroTexto(c.conversaId)).toContain('Bem-vindo a Loja teste') // saudacao normal
+    expect(await primeiroTexto(c.conversaId)).toContain('Bem-vindo à Loja teste') // saudacao normal
     expect((await contexto(c.conversaId))['etapa']).toBe('pedir_categoria') // avancou normalmente
   })
 
@@ -211,7 +211,7 @@ describe.skipIf(!online)('motor_fluxo: loja pausada (G7) nao aceita nem avanca p
     expect(await processarProximaMensagem(deps(c.conversaId))).toBe('processada')
 
     const textos = (await lerEnvios(c.conversaId)).map((e) => (e.payload as { texto?: string }).texto ?? '')
-    expect(textos.join(' ')).toContain('Nao encontrei um pedido') // acompanhar respondeu, nao a pausa
+    expect(textos.join(' ')).toContain('Não encontrei um pedido') // acompanhar respondeu, nao a pausa
     expect(textos.join(' ')).not.toContain('pausados')
   })
 })

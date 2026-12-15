@@ -81,13 +81,13 @@ async function processarEnvio(
 
   const msg = MensagemProposta.safeParse(envio.payload)
   if (!msg.success) {
-    return falhar(new Permanente('payload invalido', { codigo: 'payload_invalido' }))
+    return falhar(new Permanente('payload inválido', { codigo: 'payload_invalido' }))
   }
 
   // Credencial do numero remetente (SEC-001/002: o item sai pelo numero da propria linha).
   const linhaNumero = await repo.lerNumero(pool, envio.numero_whatsapp_id)
   if (!linhaNumero) {
-    return falhar(new Permanente('numero ausente', { codigo: 'credencial_invalida' }))
+    return falhar(new Permanente('número ausente', { codigo: 'credencial_invalida' }))
   }
   const numero = resolverNumero(linhaNumero, deps.cifra)
   if (!numero) {
@@ -118,7 +118,7 @@ async function processarEnvio(
     const chave = envio.template_chave ?? msg.data.template
     const resolvido = await resolverTemplate(deps, envio.loja_id, chave, msg.data.variaveis)
     if (!resolvido) {
-      return falhar(new Permanente('template indisponivel', { codigo: 'template_indisponivel' }))
+      return falhar(new Permanente('template indisponível', { codigo: 'template_indisponivel' }))
     }
     template = resolvido
   }

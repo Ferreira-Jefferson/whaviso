@@ -74,7 +74,7 @@ const tick = async () => {
 
   const importacoes = await drenarImportacoes({ pool, servico: servicoLlm, logger })
   if (importacoes.rascunhos || importacoes.erros || importacoes.reenfileirados) {
-    logger.info(importacoes, 'dreno de importacao de cardapio')
+    logger.info(importacoes, 'dreno de importação de cardápio')
   }
 
   const conhecimento = await drenarConhecimento({

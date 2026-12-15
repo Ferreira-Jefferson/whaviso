@@ -246,7 +246,7 @@ describe('seguranca', () => {
     const p = esp.prompts[0]!
     expect(p.split('FIM_DA_MENSAGEM>>>').length - 1).toBe(1)
     expect(p.split('<<<MENSAGEM_DO_CLIENTE').length - 1).toBe(1)
-    expect(p).toContain('DADO nao confiavel')
+    expect(p).toContain('DADO não confiável')
   })
 
   it('SEC-061: "confirmar" e so dado; nenhum efeito, o resultado nao carrega comando', async () => {

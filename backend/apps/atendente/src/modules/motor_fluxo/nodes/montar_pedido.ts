@@ -32,7 +32,7 @@ function escolherItem(entrada: EntradaTurno): SaidaNode {
   const item = escolhidoId ? itensCat.find((it) => it.id === escolhidoId) : undefined
   if (!item) {
     const menu = menuNumerado(
-      'Nao reconheci o item. Escolha um:',
+      'Não reconheci o item. Escolha um:',
       itensCat.map((it) => ({ id: it.id, rotulo: `${it.nome} (${formatarPreco(it.preco_centavos)})` })),
     )
     return reapresentar({ ...estado, apresentados: menu.ids }, texto(menu.texto))
@@ -63,7 +63,7 @@ function coletarGrupo(entrada: EntradaTurno): SaidaNode {
   if (!grupo) {
     return reapresentar(
       { ...estado, item_id: null, grupos_pendentes: [], opcoes_grupo: [], opcoes_ids: [] },
-      texto('Vamos recomecar este item. Escolha novamente.'),
+      texto('Vamos recomeçar este item. Escolha novamente.'),
     )
   }
 
@@ -117,13 +117,13 @@ function fecharLinha(estado: EstadoFluxo, grupos: readonly GrupoCtx[], cardapio:
   const item = cardapio.itensPorId.get(estado.item_id ?? '')
   const linha = { item_id: estado.item_id!, quantidade: 1, opcoes_ids: estado.opcoes_ids }
   if (!item) {
-    return reapresentar(limparItem(estado), texto('Esse item ficou indisponivel. Escolha outro.'))
+    return reapresentar(limparItem(estado), texto('Esse item ficou indisponível. Escolha outro.'))
   }
   try {
     montarLinha(item, grupos, linha)
   } catch (erro) {
     if (erro instanceof ErroMontagem) {
-      return reapresentar(limparItem(estado), texto('Nao consegui montar esse item com essas opcoes. Vamos tentar de novo.'))
+      return reapresentar(limparItem(estado), texto('Não consegui montar esse item com essas opções. Vamos tentar de novo.'))
     }
     throw erro
   }
@@ -154,7 +154,7 @@ function menuGrupo(grupo: GrupoCtx, escolhidas: readonly string[]): { texto: str
     escolhidas.length > 0
       ? `${grupo.nome} (${escolhidas.length} escolhido). Adicione outra ou finalize:`
       : `${grupo.nome} - escolha:`
-  return { texto: `${titulo}\n${linhas.join('\n')}\n\nResponda com o numero.`, ids: restantes.map((o) => o.id) }
+  return { texto: `${titulo}\n${linhas.join('\n')}\n\nResponda com o número.`, ids: restantes.map((o) => o.id) }
 }
 
 /** Transiciona para `confirmar`: resumo do carrinho + botoes confirmar/adicionar/cancelar. */
