@@ -58,6 +58,8 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
     pago_em: c.pago_em,
     criado_em: c.criado_em,
     repete_mensal: c.repete_mensal,
+    proxima_vencimento: c.proxima_vencimento,
+    proxima_aparece_em: c.proxima_aparece_em,
   })
 
   function evento(

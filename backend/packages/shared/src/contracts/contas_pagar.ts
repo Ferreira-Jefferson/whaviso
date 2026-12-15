@@ -63,6 +63,10 @@ export const ContaPagarSaida = z.strictObject({
   criado_em: z.string().min(1),
   /** true enquanto a conta fixa ainda repete todo mês (a repetição não foi parada). */
   repete_mensal: z.boolean(),
+  /** Conta fixa: vencimento da próxima conta, enquanto ela ainda não entrou na lista (patricia-r6-p3-03). */
+  proxima_vencimento: Dia.nullable(),
+  /** Dia em que a próxima conta entra na lista (30 dias antes do vencimento). */
+  proxima_aparece_em: Dia.nullable(),
 })
 export type ContaPagarDto = z.infer<typeof ContaPagarSaida>
 

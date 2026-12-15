@@ -77,6 +77,39 @@ d('contas_pagar: conta fixa que repete', () => {
     expect(de_novo.corpo.error.code).toBe('conta_sem_repeticao')
   })
 
+  it('patricia-r6-p3-03: a conta fixa diz quando a próxima entra na lista (30 dias antes do vencimento)', async () => {
+    const venc = diasAtras(-5) // daqui a 5 dias: a do mês seguinte ainda não nasceu
+    const r = await chamar(m, m.dono, m.A.loja, 'POST', '/contas', {
+      credor_tipo: 'fornecedor', credor_id: fornecedorId, descricao: 'Gás fixo', valor_centavos: 38_000,
+      vencimento: venc, repetir: 'mensal',
+    })
+    expect(r.status, JSON.stringify(r.corpo)).toBe(201)
+    const [ano, mes, dia] = venc.split('-').map(Number) as [number, number, number]
+    const ultimo = new Date(Date.UTC(ano, mes + 1, 0)).getUTCDate() // último dia do mês seguinte
+    const esperado = new Date(Date.UTC(ano, mes, Math.min(dia, ultimo))).toISOString().slice(0, 10)
+    expect(r.corpo.proxima_vencimento).toBe(esperado)
+    const aparece = new Date(new Date(`${esperado}T00:00:00Z`).getTime() - 30 * 86_400_000).toISOString().slice(0, 10)
+    expect(r.corpo.proxima_aparece_em).toBe(aparece)
+
+    // Pagar a conta não some com o aviso: ela segue explicando quando a próxima entra.
+    const pago = await chamar(m, m.dono, m.A.loja, 'POST', `/contas/${r.corpo.id}/pagar`, { valor_centavos: 38_000 })
+    expect(pago.status, JSON.stringify(pago.corpo)).toBe(200)
+    expect(pago.corpo.proxima_vencimento).toBe(esperado)
+
+    // Parou de repetir: não há próxima.
+    const parou = await chamar(m, m.dono, m.A.loja, 'POST', `/contas/${r.corpo.id}/parar-repeticao`)
+    expect(parou.corpo.proxima_vencimento).toBeNull()
+    expect(parou.corpo.proxima_aparece_em).toBeNull()
+  })
+
+  it('só a última conta da fixa leva a "próxima": as que já têm sucessora na lista vêm sem', async () => {
+    const itens = await lista('Aluguel')
+    const ordenadas = [...itens].sort((a, b) => a.vencimento.localeCompare(b.vencimento)) as Array<
+      { vencimento: string; proxima_vencimento: string | null }
+    >
+    for (const c of ordenadas.slice(0, -1)) expect(c.proxima_vencimento).toBeNull()
+  })
+
   it('conta avulsa não repete e "parar" nela dá 422', async () => {
     const r = await chamar(m, m.dono, m.A.loja, 'POST', '/contas', {
       credor_tipo: 'fornecedor', credor_id: fornecedorId, descricao: 'Avulsa', valor_centavos: 1000, vencimento: diasAtras(75),

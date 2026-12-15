@@ -32,6 +32,7 @@ export function PainelContas() {
   const [criando, setCriando] = useState(false)
   const [pagando, setPagando] = useState<Conta | null>(null)
   const [erroPagar, setErroPagar] = useState<string | null>(null)
+  const [parandoConta, setParandoConta] = useState<Conta | null>(null)
 
   const contas = useContas({
     status: status === 'todos' ? undefined : status,
@@ -160,16 +161,8 @@ export function PainelContas() {
               <li key={c.id}>
                 <LinhaConta
                   conta={c}
-                  aoPararRepeticao={() =>
-                    parar.mutate(
-                      { id: c.id },
-                      {
-                        onSuccess: () => mostrarToast('Esta conta não repete mais. As próximas não serão criadas.', { tom: 'sucesso' }),
-                        onError: (e) => mostrarToast(e instanceof ApiError ? e.message : 'Não foi possível parar a repetição.', { tom: 'erro' }),
-                      },
-                    )
-                  }
-                  parando={parar.isPending}
+                  aoPararRepeticao={() => setParandoConta(c)}
+                  parando={parar.isPending && parandoConta?.id === c.id}
                   aoPagar={() => {
                     setErroPagar(null)
                     setPagando(c)
@@ -182,6 +175,37 @@ export function PainelContas() {
       )}
 
       <NovaContaDialog aberto={criando} aoFechar={() => setCriando(false)} />
+
+      <ConfirmDialog
+        aberto={parandoConta != null}
+        titulo="Parar de repetir esta conta?"
+        textoConfirmar="Parar de repetir"
+        carregando={parar.isPending}
+        onConfirmar={() => {
+          if (!parandoConta) return
+          parar.mutate(
+            { id: parandoConta.id },
+            {
+              onSuccess: () => {
+                setParandoConta(null)
+                mostrarToast('Esta conta não repete mais. As próximas não serão criadas.', { tom: 'sucesso' })
+              },
+              onError: (e) => {
+                setParandoConta(null)
+                mostrarToast(e instanceof ApiError ? e.message : 'Não foi possível parar a repetição.', { tom: 'erro' })
+              },
+            },
+          )
+        }}
+        onCancelar={() => setParandoConta(null)}
+      >
+        {parandoConta && (
+          <span>
+            {parandoConta.descricao} deixa de ser lançada todo mês. As contas que já estão na lista continuam. Para
+            voltar a repetir, será preciso lançar a conta de novo.
+          </span>
+        )}
+      </ConfirmDialog>
 
       <ConfirmDialog
         aberto={pagando != null}
@@ -232,6 +256,12 @@ function LinhaConta({
               ? `${atrasada ? 'Venceu em' : 'Vence em'} ${dataBr(conta.vencimento)}`
               : 'Sem vencimento'}
           </span>
+          {conta.repete_mensal && conta.proxima_vencimento && conta.proxima_aparece_em && (
+            <span className="text-xs text-tinta-2">
+              A próxima, de {dataBr(conta.proxima_vencimento)}, entra na lista em {dataBr(conta.proxima_aparece_em)}{' '}
+              (30 dias antes do vencimento).
+            </span>
+          )}
         </div>
         <span className={cn('tabular text-2xl', pago ? 'text-tinta-2' : 'text-salvia')}>
           {formatarCentavos(conta.valor_centavos)}
