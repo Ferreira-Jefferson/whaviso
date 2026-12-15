@@ -157,23 +157,37 @@ export default function Pedidos() {
   const total = COLUNAS.reduce((s, c) => s + (colunas?.[c.chave]?.itens.length ?? 0), 0)
   const abertos = (['novo', 'em_preparo', 'pronto', 'saiu_entrega'] as const).reduce((s, k) => s + (colunas?.[k]?.itens.length ?? 0), 0)
   const problemas = colunas?.problema?.itens.length ?? 0
-  // Pedido novo chegando com outra aba aberta (celular): avisa e marca a aba "Novo", senao a dona nao ve.
-  // Compara os ids (e nao a contagem): um pedido novo que chega junto com outro que sai de "Novo" tambem avisa.
-  const idsNovos = colunas?.novo ? colunas.novo.itens.map((c) => c.id).join(',') : null
+  // Pedido novo chegando: avisa em qualquer aba, inclusive em "Novo" (a dona cozinha de costas para a tela e
+  // só o contador subir não basta). Em outra aba, marca também a aba "Novo". Compara os ids (e não a contagem):
+  // um pedido novo que chega junto com outro que sai de "Novo" também avisa.
+  const cardsNovo = colunas?.novo?.itens
+  const idsNovos = cardsNovo ? cardsNovo.map((c) => c.id).join(',') : null
+  const cardsNovoRef = useRef(cardsNovo)
+  const colunaAtivaRef = useRef(colunaAtiva)
+  useEffect(() => {
+    cardsNovoRef.current = cardsNovo
+    colunaAtivaRef.current = colunaAtiva
+  })
   const novosVistos = useRef<ReadonlySet<string> | null>(null)
+  const lancouEm = useRef(0)
   const [novoNaoVisto, setNovoNaoVisto] = useState(false)
   useEffect(() => {
     if (idsNovos === null) return
     const agoraIds = new Set(idsNovos ? idsNovos.split(',') : [])
     const antes = novosVistos.current
     novosVistos.current = agoraIds
-    if (antes === null) return
-    if (chegouPedidoNovo(antes, [...agoraIds]) && colunaAtiva !== 'novo') {
-      setNovoNaoVisto(true)
-      // Fica mais tempo na tela que o aviso comum: quem está na cozinha olha de relance.
-      mostrarToast('Chegou um pedido novo. Veja na aba Novo.', { duracaoMs: 12000 })
-    }
-  }, [idsNovos, colunaAtiva, mostrarToast])
+    if (antes === null || !chegouPedidoNovo(antes, [...agoraIds])) return
+    // O pedido que a própria dona acabou de lançar já tem o aviso "Pedido ... lançado".
+    if (Date.now() - lancouEm.current < 6000) return
+    if (colunaAtivaRef.current !== 'novo') setNovoNaoVisto(true)
+    const chegados = (cardsNovoRef.current ?? []).filter((c) => !antes.has(c.id))
+    const nome = chegados.length === 1 ? chegados[0]?.cliente_nome : null
+    // Fica mais tempo na tela que o aviso comum: quem está na cozinha olha de relance.
+    mostrarToast(
+      chegados.length > 1 ? `Chegaram ${chegados.length} pedidos novos.` : nome ? `Chegou um pedido novo de ${nome}.` : 'Chegou um pedido novo.',
+      { duracaoMs: 12000 },
+    )
+  }, [idsNovos, mostrarToast])
   // Primeira carga: abre na primeira etapa que tem pedido (antes ficava em "Novo", vazio, e o dono achava que não havia nada).
   const abriuNaPrimeira = useRef(false)
   useEffect(() => {
@@ -300,7 +314,7 @@ export default function Pedidos() {
         </>
       )}
 
-      <PedidoNovoDialog aberto={novoAberto} aoFechar={() => setNovoAberto(false)} />
+      <PedidoNovoDialog aberto={novoAberto} aoFechar={() => setNovoAberto(false)} aoLancar={() => { lancouEm.current = Date.now() }} />
       <DetalhePedidoDialog pedidoId={detalheId} aoFechar={() => setDetalheId(null)} />
 
       <MoverPedidoDialog

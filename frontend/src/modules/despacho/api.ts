@@ -86,6 +86,19 @@ export function useMarcarRetirado() {
   })
 }
 
+/** POST /v1/pedidos/:id/status {para:'entregue'}: a mesma transição que o quadro de Pedidos usa, para fechar o pedido que está na rua. */
+export function useMarcarEntregue() {
+  const qc = useQueryClient()
+  return useMutation<unknown, Error, { pedidoId: string }>({
+    mutationFn: ({ pedidoId }) => apiClient.post<unknown>(`/pedidos/${pedidoId}/status`, { body: { para: 'entregue' } }),
+    onSettled: () => {
+      // O pedido sai de "Na rua" aqui e muda de coluna em Pedidos, no Caixa e no painel.
+      void qc.invalidateQueries({ queryKey: [RAIZ] })
+      void qc.invalidateQueries({ queryKey: ['pedidos'] })
+    },
+  })
+}
+
 /** POST /v1/despacho/corridas: nasce em `montando`, opcionalmente com motoboy e pedidos (ordem = parada). */
 export function useCriarCorrida() {
   const invalidar = useInvalidar()

@@ -12,6 +12,7 @@ import {
   useCriarEndereco,
   useCriarOuAcharCliente,
   useEnderecosDoCliente,
+  useLojaTemZonaDeEntrega,
   useRegrasEncomenda,
   useTaxaDoBairro,
 } from '../api_manual'
@@ -20,6 +21,8 @@ import { ROTULO_PAGAMENTO, saldoDoPedido, trocoADevolver } from '../estados'
 interface Props {
   aberto: boolean
   aoFechar: () => void
+  /** Chamado ao enviar o lançamento: a página não avisa "chegou pedido novo" do que a própria dona lançou. */
+  aoLancar?: () => void
 }
 
 type Forma = keyof typeof ROTULO_PAGAMENTO | 'fiado'
@@ -36,6 +39,25 @@ const OPCOES_MODALIDADE = [
   { value: 'retirada', label: 'Retirada' },
 ] as const
 
+const CHAVE_MODALIDADE = 'whaviso:pedido-manual:modalidade'
+
+/** Última escolha da dona (neste aparelho). Storage bloqueado não pode quebrar o formulário. */
+function lerModalidadeLembrada(): 'entrega' | 'retirada' | null {
+  try {
+    const v = localStorage.getItem(CHAVE_MODALIDADE)
+    return v === 'entrega' || v === 'retirada' ? v : null
+  } catch {
+    return null
+  }
+}
+function lembrarModalidade(m: 'entrega' | 'retirada'): void {
+  try {
+    localStorage.setItem(CHAVE_MODALIDADE, m)
+  } catch {
+    /* sem storage: só não lembra */
+  }
+}
+
 /** Fiado vem logo depois de Pix: o cliente antigo que paga no fim do mês. */
 const OPCOES_PAGAMENTO: ReadonlyArray<{ value: Forma; label: string }> = [
   ...(Object.keys(ROTULO_PAGAMENTO) as Array<keyof typeof ROTULO_PAGAMENTO>).filter((k) => k !== 'outro').map((k) => ({ value: k, label: ROTULO_PAGAMENTO[k] })),
@@ -47,16 +69,16 @@ const OPCOES_PAGAMENTO: ReadonlyArray<{ value: Forma; label: string }> = [
 const paraIsoSaoPaulo = (dia: string, hora: string): string => `${dia}T${hora}:00-03:00`
 
 /** Lancamento manual (telefone/balcao): cliente, itens com opcoes, entrega ou retirada, pagamento e encomenda. */
-export function PedidoNovoDialog({ aberto, aoFechar }: Props) {
+export function PedidoNovoDialog({ aberto, aoFechar, aoLancar }: Props) {
   // O estado vive no corpo: ele e desmontado ao fechar, entao cada abertura comeca limpa.
   return (
     <Dialog aberto={aberto} onFechar={aoFechar} titulo="Novo pedido" className="max-w-xl">
-      {aberto && <Formulario aoFechar={aoFechar} />}
+      {aberto && <Formulario aoFechar={aoFechar} aoLancar={aoLancar} />}
     </Dialog>
   )
 }
 
-function Formulario({ aoFechar }: { aoFechar: () => void }) {
+function Formulario({ aoFechar, aoLancar }: { aoFechar: () => void; aoLancar: (() => void) | undefined }) {
   const { mostrarToast } = useToast()
   const [clienteId, setClienteId] = useState<string | null>(null)
   const [clienteNome, setClienteNome] = useState('')
@@ -77,6 +99,7 @@ function Formulario({ aoFechar }: { aoFechar: () => void }) {
       clienteId={clienteId}
       clienteNome={clienteNome}
       aoTrocarCliente={() => setClienteId(null)}
+      aoLancar={aoLancar}
       aoCriado={(codigo) => {
         mostrarToast(`Pedido ${codigo} lançado.`)
         aoFechar()
@@ -164,17 +187,25 @@ interface EtapaProps {
   clienteNome: string
   aoTrocarCliente: () => void
   aoCriado: (codigo: string) => void
+  aoLancar: (() => void) | undefined
   aoFechar: () => void
 }
 
-function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoFechar }: EtapaProps) {
+function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoLancar, aoFechar }: EtapaProps) {
   const cardapio = useCardapioPedivel(true)
   const regras = useRegrasEncomenda(true)
   const enderecos = useEnderecosDoCliente(clienteId)
   const criarEndereco = useCriarEndereco()
   const criar = useCriarPedido()
 
-  const [modalidade, setModalidade] = useState<'entrega' | 'retirada'>('retirada')
+  // Abre na última escolha da dona; sem escolha, em Entrega quando a loja tem zona de entrega.
+  const temZona = useLojaTemZonaDeEntrega(true)
+  const [escolhida, setEscolhida] = useState<'entrega' | 'retirada' | null>(() => lerModalidadeLembrada())
+  const modalidade = escolhida ?? (temZona ? 'entrega' : 'retirada')
+  const setModalidade = (m: 'entrega' | 'retirada') => {
+    setEscolhida(m)
+    lembrarModalidade(m)
+  }
   const [enderecoId, setEnderecoId] = useState('')
   const [novoEndereco, setNovoEndereco] = useState({ logradouro: '', numero: '', bairro: '' })
   const [taxa, setTaxa] = useState<number | null>(null)
@@ -279,6 +310,7 @@ function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoFech
       ...(encomenda ? { agendado_para: paraIsoSaoPaulo(dia, hora), ...(sinal ? { sinal_centavos: sinal } : {}) } : {}),
       chave_idempotencia: chaveIdem,
     }
+    aoLancar?.()
     criar.mutate(corpo, {
       onSuccess: (p) => aoCriado(p.codigo),
       onError: (e) => setErro(e instanceof ApiError ? e.message : 'Não foi possível lançar o pedido.'),
@@ -426,6 +458,11 @@ function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoFech
           </Field>
         )}
         {fiado && <p className="text-tinta-2">O pedido entra em "Quem deve" no Caixa. Dê baixa quando o cliente pagar.</p>}
+        {forma === 'dinheiro' && trocoPara != null && trocoPara < total && (
+          <Banner tom="atencao">
+            O troco é para menos que o total do pedido ({formatarCentavos(total)}). Corrija o valor ou deixe vazio.
+          </Banner>
+        )}
         {troco != null && <p className="text-tinta-2">Levar {formatarCentavos(troco)} de troco.</p>}
         <Field label="Observação do pedido">
           <Textarea rows={2} value={observacao} onChange={(e) => setObservacao(e.target.value)} />
