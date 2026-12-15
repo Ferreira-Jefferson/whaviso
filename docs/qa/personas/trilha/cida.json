@@ -41,7 +41,7 @@
           "estado": "corrigido",
           "correcao": "215a8d8",
           "verificado_na": null,
-          "nota": "Sem conferência da persona; o diário da r3 e da r4 não cita a faixa.",
+          "nota": "Leva 7 (15/12/2026): teste de regressão conta_console.test.tsx (6b596e9) Antes: Sem conferência da persona; o diário da r3 e da r4 não cita a faixa.",
           "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
         },
         {
@@ -52,7 +52,7 @@
           "estado": "corrigido",
           "correcao": "215a8d8",
           "verificado_na": null,
-          "nota": "Sem conferência da persona.",
+          "nota": "Leva 7 (15/12/2026): teste de regressão conta_console.test.tsx (6b596e9) Antes: Sem conferência da persona.",
           "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
         },
         {
@@ -63,7 +63,7 @@
           "estado": "corrigido",
           "correcao": "c89a7cd",
           "verificado_na": null,
-          "nota": "Sem conferência da persona.",
+          "nota": "Leva 7 (15/12/2026): teste de regressão conta_console.test.tsx (6b596e9) Antes: Sem conferência da persona.",
           "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
         },
         {
@@ -74,7 +74,7 @@
           "estado": "corrigido",
           "correcao": "c89a7cd, 0bc7101",
           "verificado_na": null,
-          "nota": "A r4 não viu o 403 no console (\"corrigido ou não ocorreu\"); nenhuma rodada o reconferiu com intenção.",
+          "nota": "Leva 7 (15/12/2026): teste de regressão conta_console.test.tsx (6b596e9) Antes: A r4 não viu o 403 no console (\"corrigido ou não ocorreu\"); nenhuma rodada o reconferiu com intenção.",
           "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
         }
       ]
@@ -176,10 +176,10 @@
           "rodada": 6,
           "sev": "P3",
           "titulo": "O Pix da loja só aparece em Financeiro, Pagamentos, Chave Pix; os 5 primeiros passos não falam dele",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "98748f1",
           "verificado_na": null,
-          "nota": "Sem commit de correção.",
+          "nota": "Leva 7 (15/12/2026): primeiros passos têm a etapa opcional da chave Pix; testes onboarding.test.ts e ChecklistOnboarding.test.tsx (98748f1) Antes: Sem commit de correção.",
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/cida/_INDEX.md"
         }
       ]
@@ -239,12 +239,11 @@
       "verificado": [
         "3 bairros com taxa e R$ 5,00 do motoboy cadastrados sem dificuldade (r6)",
         "Zona Limão casa o endereço e preenche a taxa R$ 6,00 sozinha no pedido à mão (r6)",
-        "Pedido de Santana mostra \"Fora da área de entrega\" e pede \"Sair mesmo assim\" (r6)"
+        "Pedido de Santana mostra \"Fora da área de entrega\" e pede \"Sair mesmo assim\" (r6)",
+        "zona por raio: taxa, motoboy e fora da área (teste zonas_area.test.ts, aab5e09) (leva 7)",
+        "zona por polígono: cadastro e cobrança (testes zonas_area.test.ts e ZonaDialogArea.test.tsx, aab5e09) (leva 7)"
       ],
-      "nao_testado": [
-        "zona por raio",
-        "zona por polígono"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "id": "cida-009",
@@ -262,10 +261,10 @@
           "rodada": 1,
           "sev": "P3",
           "titulo": "Criar zona fecha também o diálogo \"Editar loja\"",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "809575c",
           "verificado_na": null,
-          "nota": "sem conferência nem commit",
+          "nota": "Leva 7 (15/12/2026): teste de regressão ZonaDialog.test.tsx: criar a zona não fecha o Editar loja (809575c) Antes: sem conferência nem commit",
           "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
         },
         {
@@ -273,11 +272,19 @@
           "rodada": 6,
           "sev": "P3",
           "titulo": "Pedido de bairro fora da área entra como entrega com taxa R$ 0,00 e o Diego ganha R$ 0,00; o total fica sem frete",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "caee331",
           "verificado_na": null,
-          "nota": "O aviso existe. Sem commit de correção.",
+          "nota": "Leva 7 (15/12/2026): botão \"Definir taxa e valor do motoboy\" no pedido fora da área; testes despacho_esteira.test.ts e cartoes.test.tsx (caee331) Antes: O aviso existe. Sem commit de correção.",
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/cida/_INDEX.md"
+        },
+        {
+          "rodada": 7,
+          "id": "cida-l7-mao-sem-coordenada",
+          "sev": "P2",
+          "titulo": "Pedido à mão não grava coordenadas: loja só com raio ou polígono vê taxa R$ 0 e fora da área",
+          "estado": "aberto",
+          "nota": "Leva 7 (15/12/2026): achado da verificação V1 (useTaxaDoBairro usa só o bairro)."
         }
       ]
     },
@@ -391,10 +398,10 @@
           "rodada": 3,
           "sev": "P3",
           "titulo": "Preço \"1800\" vira R$ 1.800,00 (campo em reais, sem centavos automáticos)",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "6790fb7",
           "verificado_na": null,
-          "nota": "A tela seleciona tudo ao focar e avisa \"Confira: era R$ 6,00 e agora vale R$ 61.800,00\", mas não impede. Visto de novo na r4 e na r5; continua na r6 (conferência r6).",
+          "nota": "Leva 7 (15/12/2026): campo de dinheiro único: o número é em reais, vazio não vira 0,00, mostra \"Vale R$ X\"; teste MoneyInput.test.tsx (6790fb7) Antes: A tela seleciona tudo ao focar e avisa \"Confira: era R$ 6,00 e agora vale R$ 61.800,00\", mas não impede. Visto de novo na r4 e na r5; continua na r6 (conferência r6).",
           "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
         },
         {
@@ -538,10 +545,10 @@
           "rodada": 6,
           "sev": "P3",
           "titulo": "Convite pendente continua na tela da dona depois que a gerente aceita, até recarregar",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "75f6db8",
           "verificado_na": null,
-          "nota": "Sem commit de correção.",
+          "nota": "Leva 7 (15/12/2026): a lista da equipe se atualiza a cada 15 s e ao voltar à aba; teste Equipe.test.tsx (75f6db8) Antes: Sem commit de correção.",
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/cida/_INDEX.md"
         }
       ]
@@ -560,11 +567,10 @@
       "verificado": [
         "Mensagem final clara, sem erro cru: \"Este recurso ainda não foi ativado na sua conta. Fale com o suporte do Whaviso\" (r2 a r5)",
         "Tela valida o tamanho do código (\"O código parece curto demais\") (r3)",
-        "iFood diz \"Este canal vai ficar na loja Marmitaria da Cida\" (r6)"
+        "iFood diz \"Este canal vai ficar na loja Marmitaria da Cida\" (r6)",
+        "conexão com a Meta até a fronteira, número da loja certa (testes v5_conexao_meta.test.ts e enviar_numero_da_loja.integracao.test.ts, de5742f); a Meta real só a produção prova (leva 7)"
       ],
-      "nao_testado": [
-        "conectar o número de ponta a ponta: o laboratório não tem a Meta real"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "id": "cida-004",
@@ -572,9 +578,9 @@
           "sev": "P1",
           "titulo": "Conectar número pede código da Meta e IDs",
           "estado": "parcial",
-          "correcao": "",
+          "correcao": "ce63ba6",
           "verificado_na": null,
-          "nota": "Há passo a passo e (?) em cada campo, mas ainda pede 3 códigos. Na r6 o texto do diálogo e o de Números concordam (\"janela da Meta\"), mas a janela trava (cida-r6-001). Repetido na r3 (P3 \"continua pedindo código Meta e 2 IDs\").",
+          "nota": "Leva 7 (15/12/2026): tempo limite de 15 s e 180 s com mensagem clara; o fluxo real do Embedded Signup só a produção prova (ce63ba6) Antes: Há passo a passo e (?) em cada campo, mas ainda pede 3 códigos. Na r6 o texto do diálogo e o de Números concordam (\"janela da Meta\"), mas a janela trava (cida-r6-001). Repetido na r3 (P3 \"continua pedindo código Meta e 2 IDs\").",
           "relatorio": "docs/qa/reports/personas-20261214/cida/004-conectar-whatsapp-pede-codigo-da-meta.md"
         },
         {
@@ -593,10 +599,10 @@
           "rodada": 6,
           "sev": "P2",
           "titulo": "\"Conectar com a Meta\" fica em \"Carregando\" com todos os botões desativados",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "ce63ba6",
           "verificado_na": null,
-          "nota": "Achado da r6. Pode depender da Meta ausente no laboratório; o relatório trata como defeito de tela.",
+          "nota": "Leva 7 (15/12/2026): Conectar com a Meta não fica preso em Carregando (tempo limite e Cancelar); testes ConectarNumeroDialog.test.tsx e useEmbeddedSignup.test.ts (ce63ba6) Antes: Achado da r6. Pode depender da Meta ausente no laboratório; o relatório trata como defeito de tela.",
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/cida/001-conectar-meta-fica-carregando-sem-saida.md"
         }
       ]
@@ -753,6 +759,14 @@
           "verificado_na": 6,
           "nota": "",
           "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/_INDEX.md"
+        },
+        {
+          "rodada": 7,
+          "id": "cida-l7-telefone-detalhe",
+          "sev": "P3",
+          "titulo": "O telefone do cliente no detalhe do pedido continua mascarado, sem \"Mostrar número\"",
+          "estado": "aberto",
+          "nota": "Leva 7 (15/12/2026): achado da F6 (reaproveitar TelefoneRevelavel)."
         }
       ]
     },
@@ -861,7 +875,7 @@
           "estado": "corrigido",
           "correcao": "29c8e33",
           "verificado_na": null,
-          "nota": "Sem conferência da persona.",
+          "nota": "Leva 7 (15/12/2026): teste de regressão no despacho (despacho.test.ts, cartoes.test.tsx, Despacho.test.tsx, estados_pagamento.test.ts) (1166bcd) Antes: Sem conferência da persona.",
           "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
         },
         {
@@ -932,10 +946,10 @@
           "rodada": 1,
           "sev": "P3",
           "titulo": "Telefone do cliente e do Diego aparece mascarado para a dona",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "dfc1a39",
           "verificado_na": null,
-          "nota": "sem conferência nem commit. Visto de novo na r2 e na r3 (\"continua\"). Pode ser proteção de dado de propósito: decidir antes de corrigir.",
+          "nota": "Leva 7 (15/12/2026): botão \"Mostrar número\" para dono e gerente, com auditoria; testes TelefoneRevelavel.test.tsx, MotoboyDialog.test.tsx e crud.test.ts (dfc1a39) Antes: sem conferência nem commit. Visto de novo na r2 e na r3 (\"continua\"). Pode ser proteção de dado de propósito: decidir antes de corrigir.",
           "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
         }
       ]
@@ -1095,7 +1109,7 @@
           "estado": "corrigido",
           "correcao": "49ffe66, 2179379",
           "verificado_na": null,
-          "nota": "Sem conferência da persona.",
+          "nota": "Leva 7 (15/12/2026): teste de varredura acentos_telas.test.ts (7b1b745) Antes: Sem conferência da persona.",
           "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
         }
       ]
@@ -1168,10 +1182,10 @@
           "rodada": 1,
           "sev": "P3",
           "titulo": "Abas \"Exceções\" e chip \"Entregue\" cortados no celular",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "e24b7dc",
           "verificado_na": null,
-          "nota": "sem conferência nem commit. O diário da r6 diz \"nada mais cortado\" sem citar os dois.",
+          "nota": "Leva 7 (15/12/2026): abas quebram linha no celular; menu com termos simples; teste termos_dona.test.tsx (e24b7dc) Antes: sem conferência nem commit. O diário da r6 diz \"nada mais cortado\" sem citar os dois.",
           "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
         },
         {
@@ -1179,10 +1193,10 @@
           "rodada": 1,
           "sev": "P3",
           "titulo": "Termos difíceis para a Cida: \"Atendente em silêncio\", \"Sugerir no atendimento\", \"Despacho\", \"Fiscal\", \"Fidelidade\"; menu \"Mais\" com 25 itens",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "e24b7dc",
           "verificado_na": null,
-          "nota": "Parcial por fora: Despacho virou Entregas (215a8d8) e o Mais agora vem em grupos (r2). Os outros termos seguem; sem conferência.",
+          "nota": "Leva 7 (15/12/2026): abas quebram linha no celular; menu com termos simples; teste termos_dona.test.tsx (e24b7dc) Antes: Parcial por fora: Despacho virou Entregas (215a8d8) e o Mais agora vem em grupos (r2). Os outros termos seguem; sem conferência.",
           "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
         },
         {

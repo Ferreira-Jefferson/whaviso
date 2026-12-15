@@ -18,11 +18,10 @@
       ],
       "verificado": [
         "Entrada pelo Google e tela \"Criar loja\" clara (r5, r6)",
-        "Menu enxuto antes da primeira loja (r2)"
+        "Menu enxuto antes da primeira loja (r2)",
+        "tela de entrada no celular e tratamento do token do Google (teste Entrar.test.tsx, 0cce03a); o login real do Google só a produção prova (leva 7)"
       ],
-      "nao_testado": [
-        "Entrar com o Google pelo celular"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "id": "kenji-r1-p3-01",
@@ -32,7 +31,7 @@
           "estado": "corrigido",
           "correcao": "215a8d8",
           "verificado_na": null,
-          "nota": "Commit 215a8d8 (janela Sair oculta). Nenhuma rodada conferiu.",
+          "nota": "Leva 7 (15/12/2026): teste de regressão conta_console.test.tsx (6b596e9) Antes: Commit 215a8d8 (janela Sair oculta). Nenhuma rodada conferiu.",
           "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
         },
         {
@@ -62,10 +61,10 @@
           "rodada": 6,
           "sev": "P3",
           "titulo": "Laboratório: botão \"Continuar com Google\" não clica por texto",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "0d4df05",
           "verificado_na": null,
-          "nota": "Achado da rodada 6, parece limite do navegador do laboratório (camada do GIS por cima).",
+          "nota": "Leva 7 (15/12/2026): navegador do laboratório clica o botão do Google e escolhe o select; conferido à mão no laboratório (0d4df05) Antes: Achado da rodada 6, parece limite do navegador do laboratório (camada do GIS por cima).",
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md"
         },
         {
@@ -73,10 +72,10 @@
           "rodada": 6,
           "sev": "P3",
           "titulo": "Laboratório: selecionar \"Loja\" ou \"Item do cardápio\" cai no botão com o mesmo rótulo",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "0d4df05",
           "verificado_na": null,
-          "nota": "Achado da rodada 6, parece limite do navegador do laboratório.",
+          "nota": "Leva 7 (15/12/2026): navegador do laboratório clica o botão do Google e escolhe o select; conferido à mão no laboratório (0d4df05) Antes: Achado da rodada 6, parece limite do navegador do laboratório.",
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md"
         }
       ]
@@ -102,10 +101,10 @@
           "rodada": 1,
           "sev": "P3",
           "titulo": "Rótulos dos campos incluem \"Sobre: ...\"",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "b17a1f2",
           "verificado_na": null,
-          "nota": "sem conferência nem commit",
+          "nota": "Leva 7 (15/12/2026): rótulo limpo, selo \"Você está vendo esta loja\", confirmação ao descartar; teste FormularioLoja.test.tsx (b17a1f2) Antes: sem conferência nem commit",
           "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
         },
         {
@@ -113,10 +112,10 @@
           "rodada": 1,
           "sev": "P3",
           "titulo": "\"Loja ativa\" no cartão se confunde com ativa ou inativa",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "b17a1f2",
           "verificado_na": null,
-          "nota": "sem conferência nem commit",
+          "nota": "Leva 7 (15/12/2026): rótulo limpo, selo \"Você está vendo esta loja\", confirmação ao descartar; teste FormularioLoja.test.tsx (b17a1f2) Antes: sem conferência nem commit",
           "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
         },
         {
@@ -124,10 +123,10 @@
           "rodada": 1,
           "sev": "P3",
           "titulo": "Esc descarta o formulário Nova loja sem aviso",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "b17a1f2",
           "verificado_na": null,
-          "nota": "sem conferência nem commit",
+          "nota": "Leva 7 (15/12/2026): rótulo limpo, selo \"Você está vendo esta loja\", confirmação ao descartar; teste FormularioLoja.test.tsx (b17a1f2) Antes: sem conferência nem commit",
           "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
         }
       ]
@@ -176,10 +175,10 @@
           "rodada": 6,
           "sev": "P3",
           "titulo": "Cardápio, Pagamentos, Relatórios, Dashboard e Motoboys sem o nome da loja no título",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "d28b81b",
           "verificado_na": null,
-          "nota": "O banner traz a loja.",
+          "nota": "Leva 7 (15/12/2026): o título diz a loja quando a conta tem 2 ou mais lojas; testes titulo_com_loja.test.tsx e Dashboard.test.tsx (d28b81b) Antes: O banner traz a loja.",
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md"
         }
       ]
@@ -227,10 +226,10 @@
           "rodada": 6,
           "sev": "P3",
           "titulo": "Rota /primeiros-passos dá 404",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "c11ed11",
           "verificado_na": null,
-          "nota": "O link do menu leva à tela certa.",
+          "nota": "Leva 7 (15/12/2026): /primeiros-passos leva à tela certa; teste acessos_redirect.test.tsx (c11ed11) Antes: O link do menu leva à tela certa.",
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md"
         }
       ]
@@ -290,10 +289,10 @@
           "rodada": 6,
           "sev": "P3",
           "titulo": "Aviso \"Esse horário se sobrepõe\" fica na tela da segunda mesmo com \"Salvo\"",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "27f254a",
           "verificado_na": null,
-          "nota": "",
+          "nota": "Leva 7 (15/12/2026): o aviso de sobreposição some ao corrigir; teste EditorHorarioAtendimento.test.tsx (27f254a)",
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md"
         }
       ]
@@ -311,11 +310,10 @@
       ],
       "verificado": [
         "Bairros do sushi e da Vó com taxa certa (r3, r5, r6)",
-        "Zona \"Raio 4 km\" salva e cobrada: total R$ 24,00 no simulador (r6)"
+        "Zona \"Raio 4 km\" salva e cobrada: total R$ 24,00 no simulador (r6)",
+        "raios concêntricos cobram por distância (teste zonas_area.test.ts, aab5e09); bairro cadastrado vence o raio: ver item kenji-l7-bairro-raio (leva 7)"
       ],
-      "nao_testado": [
-        "Distância dentro do mesmo bairro além do raio (a ficha pede cobrar diferente por distância)"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "id": "kenji-r1-003",
@@ -344,11 +342,19 @@
           "rodada": 6,
           "sev": "P3",
           "titulo": "Mapa da zona por raio sem centro legível em texto",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "809575c",
           "verificado_na": null,
-          "nota": "",
+          "nota": "Leva 7 (15/12/2026): o mapa por raio mostra o centro e o raio em texto; teste SeletorArea.test.tsx (809575c)",
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md"
+        },
+        {
+          "rodada": 7,
+          "id": "kenji-l7-bairro-raio",
+          "sev": "P3",
+          "titulo": "Bairro cadastrado vence o raio: dentro do bairro a distância não muda a taxa",
+          "estado": "aberto",
+          "nota": "Leva 7 (15/12/2026): achado da verificação V1. Mudar a precedência é decisão de produto."
         }
       ]
     },
@@ -516,10 +522,10 @@
           "rodada": 6,
           "sev": "P2",
           "titulo": "Grupo obrigatório sem opção bloqueia o item; Salão culpa \"dia ou horário\"",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "af92f8c",
           "verificado_na": null,
-          "nota": "",
+          "nota": "Leva 7 (15/12/2026): aviso de que grupo obrigatório sem opção tira o item da venda; testes GrupoDialog.test.tsx e LancarItemDialog.test.tsx (af92f8c)",
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/001-grupo-obrigatorio-sem-opcao-bloqueia-item.md"
         }
       ]
@@ -535,21 +541,20 @@
       ],
       "verificado": [
         "Pix do sushi salvo e mascarado (r5, r6)",
-        "Gerente não troca a chave Pix (r5)"
+        "Gerente não troca a chave Pix (r5)",
+        "cada loja usa e mostra só a própria chave Pix (teste pix_loja.test.ts, 2743179) (leva 7)"
       ],
-      "nao_testado": [
-        "Pix da Vó Lurdes cadastrado e distinto do sushi (r6 cadastrou só o sushi)"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "id": "kenji-r6-002",
           "rodada": 6,
           "sev": "P2",
           "titulo": "Pix é por loja e a tela não diz; título sem o nome da loja",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "ce44613",
           "verificado_na": null,
-          "nota": "",
+          "nota": "Leva 7 (15/12/2026): a tela do Pix diz que a chave é por loja e mostra a loja; teste PixConfig.test.tsx (ce44613)",
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/002-pix-por-loja-sem-nome-da-loja.md"
         }
       ]
@@ -699,11 +704,10 @@
       "verificado": [
         "WhatsApp: modal padrão só com \"Conectar com a Meta\" (r6)",
         "iFood: mensagem \"ainda não foi liberado\", nada guardado, loja citada (r6)",
-        "Gerente não conecta número (r5)"
+        "Gerente não conecta número (r5)",
+        "WhatsApp e iFood até a fronteira, com serviço falso (testes v5_conexao_meta.test.ts e v5_ifood_ponta_a_ponta.test.ts, de5742f, 40145b5); a conexão real só a produção prova (leva 7)"
       ],
-      "nao_testado": [
-        "Conexão real do WhatsApp e do iFood (limite do laboratório)"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "id": "kenji-r1-007",
@@ -754,10 +758,10 @@
           "rodada": 6,
           "sev": "P3",
           "titulo": "\"Conectar com a Meta\" no laboratório não mostra nada ao dono",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "ce63ba6",
           "verificado_na": null,
-          "nota": "Pode ser limite do laboratório, a decidir.",
+          "nota": "Leva 7 (15/12/2026): Conectar com a Meta não fica preso em Carregando (tempo limite e Cancelar); testes ConectarNumeroDialog.test.tsx e useEmbeddedSignup.test.ts (ce63ba6) Antes: Pode ser limite do laboratório, a decidir.",
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md"
         }
       ]
@@ -804,7 +808,16 @@
       "nao_testado": [
         "Pedido à mão nas duas lojas com troco e pagamento"
       ],
-      "itens": []
+      "itens": [
+        {
+          "rodada": 7,
+          "id": "kenji-l7-novo-pedido-bloqueado",
+          "sev": "P3",
+          "titulo": "Novo pedido esconde o item bloqueado sem dizer o motivo",
+          "estado": "aberto",
+          "nota": "Leva 7 (15/12/2026): achado da F5."
+        }
+      ]
     },
     {
       "id": "pedido_plataforma",
@@ -828,10 +841,10 @@
           "rodada": 6,
           "sev": "P2",
           "titulo": "Pedido de plataforma grava a zona do bairro e a origem",
-          "estado": "decisao",
-          "correcao": null,
+          "estado": "corrigido",
+          "correcao": "958ac4e",
           "verificado_na": null,
-          "nota": "Decisão de 15/12/2026: o pedido do iFood e de outras plataformas grava a zona do bairro quando for possível obter. A origem fica etiquetada, para filtros e relatórios mostrarem \"veio do iFood\".",
+          "nota": "Leva 7 (15/12/2026): pedido de plataforma grava a zona; origem \"Outra plataforma\" e filtro e relatório por origem (983e52d); testes canais.test.ts e relatorios.test.ts (958ac4e) Antes: Decisão de 15/12/2026: o pedido do iFood e de outras plataformas grava a zona do bairro quando for possível obter. A origem fica etiquetada, para filtros e relatórios mostrarem \"veio do iFood\".",
           "relatorio": null
         }
       ]
@@ -966,10 +979,10 @@
           "rodada": 6,
           "sev": "P3",
           "titulo": "Não há saída única com pedidos das duas lojas para o Bruno (são duas corridas)",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "caee331",
           "verificado_na": null,
-          "nota": "O acerto soma certo em Motoboys.",
+          "nota": "Leva 7 (15/12/2026): saída única com pedidos de 2 lojas; teste despacho_esteira.test.ts (caee331) Antes: O acerto soma certo em Motoboys.",
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md"
         },
         {
@@ -977,10 +990,10 @@
           "rodada": 6,
           "sev": "P2",
           "titulo": "Despacho por loja ou numa esteira única, e motoboy de várias unidades",
-          "estado": "decisao",
-          "correcao": null,
+          "estado": "corrigido",
+          "correcao": "caee331",
           "verificado_na": null,
-          "nota": "Decisão de 15/12/2026: o dono escolhe o modo do despacho: uma fila por loja ou uma esteira única com pedidos de várias lojas. O motoboy pode atender várias unidades (mesmo ponto com 2 marcas, ou unidades em lugares diferentes).",
+          "nota": "Leva 7 (15/12/2026): modo por loja ou esteira única, motoboy atende as lojas irmãs; teste despacho_esteira.test.ts (caee331) Antes: Decisão de 15/12/2026: o dono escolhe o modo do despacho: uma fila por loja ou uma esteira única com pedidos de várias lojas. O motoboy pode atender várias unidades (mesmo ponto com 2 marcas, ou unidades em lugares diferentes).",
           "relatorio": null
         }
       ]
@@ -1099,7 +1112,7 @@
           "estado": "corrigido",
           "correcao": "a3cdf61",
           "verificado_na": null,
-          "nota": "Nenhuma conferência do Kenji.",
+          "nota": "Leva 7 (15/12/2026): regressão coberta em MoneyInput.test.tsx (6790fb7) Antes: Nenhuma conferência do Kenji.",
           "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
         },
         {

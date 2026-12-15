@@ -19,11 +19,10 @@
       "verificado": [
         "Login e primeiro acesso sem 403 no console (r4)",
         "Janelas com nome certo, sem \"Sair da conta?\" (r2)",
-        "Selo Offline some antes da 1ª loja (r2)"
+        "Selo Offline some antes da 1ª loja (r2)",
+        "dono, gerente e atendente na mesma loja, cada um com os próprios acessos (teste gerente_visao.test.ts, e1af6a9); o login real do Google só a produção prova (leva 7)"
       ],
-      "nao_testado": [
-        "Entrar por um segundo perfil (botão Google sem resposta no laboratório)"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "id": "patricia-r1-p3-01",
@@ -55,7 +54,7 @@
           "estado": "corrigido",
           "correcao": "215a8d8",
           "verificado_na": null,
-          "nota": "Nenhuma conferência cita o banner depois; o commit tira o selo Offline antes da 1ª loja.",
+          "nota": "Leva 7 (15/12/2026): teste de regressão conta_console.test.tsx (6b596e9) Antes: Nenhuma conferência cita o banner depois; o commit tira o selo Offline antes da 1ª loja.",
           "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md"
         },
         {
@@ -126,7 +125,7 @@
           "estado": "corrigido",
           "correcao": "2442dee",
           "verificado_na": null,
-          "nota": "Etapa vira opcional (70f061b). Nenhuma conferência cita direto. Na r6 o passo do motoboy aponta para a tela Motoboys.",
+          "nota": "Leva 7 (15/12/2026): regressão coberta por teste existente (GrupoDialog.test.tsx, ChecklistOnboarding.test.tsx) Antes: Etapa vira opcional (70f061b). Nenhuma conferência cita direto. Na r6 o passo do motoboy aponta para a tela Motoboys.",
           "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md"
         },
         {
@@ -209,11 +208,10 @@
         "3 zonas (Moema R$ 7, Vila Olímpia R$ 10, Campo Belo R$ 10) criadas em todas as rodadas",
         "Criar zona não fecha mais a janela da loja (r2)",
         "Zona sem valor do motoboy mostra \"Motoboy recebe R$ 0,00\" (r5)",
-        "Pedido à mão em Campo Belo casa taxa R$ 10,00 pelo bairro (r6)"
+        "Pedido à mão em Campo Belo casa taxa R$ 10,00 pelo bairro (r6)",
+        "zona por raio e raios concêntricos por distância (teste zonas_area.test.ts, aab5e09) (leva 7)"
       ],
-      "nao_testado": [
-        "Zona por raio ou por distância"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "id": "patricia-r1-p3-05",
@@ -252,12 +250,11 @@
         "Cadastro de motoboy abre direto em /motoboys sem 403 (r4)",
         "Formulário mostra \"Loja do cadastro\" (r5)",
         "Desativar pede confirmação (r6)",
-        "Aviso de nome repetido e de falta de telefone (r6)"
+        "Aviso de nome repetido e de falta de telefone (r6)",
+        "unir motoboys preserva entregas e acerto (testes unir_historico.test.ts e MotoboysConta.unir.test.tsx, 58fac04) (leva 7)",
+        "semana só com entregador de aplicativo, sem motoboy (teste semana_sem_motoboy.test.ts, bd0d91c) (leva 7)"
       ],
-      "nao_testado": [
-        "Unir motoboys (só um cadastrado)",
-        "Fluxo com entregador de aplicativo como única forma de entrega fora da loja, em semana inteira"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "id": "patricia-r3-001",
@@ -291,6 +288,15 @@
           "verificado_na": 6,
           "nota": "",
           "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/_INDEX.md"
+        },
+        {
+          "rodada": 7,
+          "id": "patricia-l7-repasse0",
+          "sev": "P3",
+          "titulo": "Com repasse 0, a tela mostrava \"Motoboy recebe R$ 0,00\"",
+          "estado": "corrigido",
+          "correcao": "aca4c1d",
+          "nota": "Leva 7 (15/12/2026): achado e corrigido pela verificação V3; testes sem_motoboy.test.tsx e GestaoEntrega.sem_repasse.test.tsx."
         }
       ]
     },
@@ -311,11 +317,10 @@
         "Grupo \"Tamanho\" fixo em 1 escolha (r5)",
         "Apagar grupo pede confirmação (r4, r5)",
         "Grupo com mínimo 1 aparece obrigatório; aviso se nenhum item marcado (r6)",
-        "Aviso \"Confira: era R$ 120,00 e agora vale R$ 12.000,00\" (r5)"
+        "Aviso \"Confira: era R$ 120,00 e agora vale R$ 12.000,00\" (r5)",
+        "importação por foto com IA falsa e aviso sem chave (testes v5_importacao_por_foto.test.ts e aplicarLote.test.ts, 9d94190); a leitura real da foto só a produção prova (leva 7)"
       ],
-      "nao_testado": [
-        "Importar cardápio por foto (exige chave de IA, sem modelo no laboratório)"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "id": "patricia-002",
@@ -358,7 +363,7 @@
           "estado": "corrigido",
           "correcao": "0e3c915",
           "verificado_na": null,
-          "nota": "Escolha obrigatória preenche o mínimo 1 sozinha (0e3c915, 139ce2d). A conferência r6 vê \"Escolha 1 · obrigatório\" na lista, sem citar a redundância.",
+          "nota": "Leva 7 (15/12/2026): regressão coberta por teste existente (GrupoDialog.test.tsx, ChecklistOnboarding.test.tsx) Antes: Escolha obrigatória preenche o mínimo 1 sozinha (0e3c915, 139ce2d). A conferência r6 vê \"Escolha 1 · obrigatório\" na lista, sem citar a redundância.",
           "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md"
         },
         {
@@ -369,7 +374,7 @@
           "estado": "corrigido",
           "correcao": "86fefbc",
           "verificado_na": null,
-          "nota": "Também no P3 da r2 (\"Sobre: Preço\" não abriu texto). Nenhuma conferência cita depois.",
+          "nota": "Leva 7 (15/12/2026): teste de regressão (OpcaoDialog.test.tsx, TextoColadoCard.test.tsx) (c9dba1b) Antes: Também no P3 da r2 (\"Sobre: Preço\" não abriu texto). Nenhuma conferência cita depois.",
           "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md"
         },
         {
@@ -391,7 +396,7 @@
           "estado": "corrigido",
           "correcao": "6ce197c",
           "verificado_na": null,
-          "nota": "Sem conferência. A r3 diz só que o texto importou 6 itens.",
+          "nota": "Leva 7 (15/12/2026): teste de regressão (OpcaoDialog.test.tsx, TextoColadoCard.test.tsx) (c9dba1b) Antes: Sem conferência. A r3 diz só que o texto importou 6 itens.",
           "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md"
         },
         {
@@ -444,12 +449,21 @@
       "id": "pix",
       "nome": "Pix e pagamentos",
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "Cadastro da chave Pix da loja",
-        "Sinal de 50% pago por Pix de verdade (no laboratório o sinal vem do simulador)"
+      "verificado": [
+        "criar e trocar a chave Pix da loja (teste pix_loja.test.ts, 2743179) (leva 7)",
+        "encomenda paga por Pix simulado entra uma vez no caixa da loja (testes pix_sinal.test.ts e sinal_pix.test.ts, cd09a70); cobrar só 50%: ver item patricia-l7-sinal50 (leva 7)"
       ],
-      "itens": []
+      "nao_testado": [],
+      "itens": [
+        {
+          "rodada": 7,
+          "id": "patricia-l7-apagar-pix",
+          "sev": "P3",
+          "titulo": "Não há como apagar a chave Pix da loja",
+          "estado": "aberto",
+          "nota": "Leva 7 (15/12/2026): achado da verificação V2. Precisa de migration e decisão."
+        }
+      ]
     },
     {
       "id": "equipe",
@@ -462,12 +476,11 @@
         "Cancelar convite e convidar o mesmo e-mail de novo funciona (r6)",
         "Link do convite aparece uma vez e avisa isso (r6)",
         "Cargo Confeiteira existe; Júlia Prado cadastrada (r6)",
-        "Texto \"Não pode\" cita chaves da IA, do WhatsApp e do Pix (r6)"
+        "Texto \"Não pode\" cita chaves da IA, do WhatsApp e do Pix (r6)",
+        "a gerente faz só o que o cargo permite (testes gerente_visao.test.ts e menu_cargo.test.tsx, e1af6a9, 0d88fd4) (leva 7)",
+        "a gerente não troca a chave da IA (testes gerente_visao.test.ts e ConfiguracoesLlm.test.tsx, e1af6a9) (leva 7)"
       ],
-      "nao_testado": [
-        "Visão da gerente (segundo perfil não entra no laboratório)",
-        "Gerente sem o formulário da chave da IA"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "id": "patricia-r5-p3-05",
@@ -492,22 +505,21 @@
       "verificado": [
         "Conectar número no WhatsApp: 503 claro \"Este recurso ainda não foi ativado\" (r3)",
         "Diálogo do iFood diz em qual loja o canal fica (r6)",
-        "Diálogo do WhatsApp: \"Não precisa de QR code\", janela da Meta (r6)"
+        "Diálogo do WhatsApp: \"Não precisa de QR code\", janela da Meta (r6)",
+        "conexão com a Meta até a fronteira (teste v5_conexao_meta.test.ts, de5742f); a Meta real só a produção prova (leva 7)",
+        "iFood de ponta a ponta com o iFood falso, na loja certa, sem vazar credencial (teste v5_ifood_ponta_a_ponta.test.ts, 40145b5) (leva 7)"
       ],
-      "nao_testado": [
-        "Conexão real com a Meta (limite do laboratório)",
-        "Canal iFood de ponta a ponta"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "id": "patricia-r6-002",
           "rodada": 6,
           "sev": "P2",
           "titulo": "\"Conectar com a Meta\" fica em \"Carregando\" para sempre e o Cancelar fica desligado",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "ce63ba6",
           "verificado_na": null,
-          "nota": "",
+          "nota": "Leva 7 (15/12/2026): Conectar com a Meta não fica preso em Carregando (tempo limite e Cancelar); testes ConectarNumeroDialog.test.tsx e useEmbeddedSignup.test.ts (ce63ba6)",
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/patricia/002-conectar-meta-carregando-sem-saida.md"
         }
       ]
@@ -547,9 +559,9 @@
           "sev": "P3",
           "titulo": "Atendente ainda fala em \"chave do provedor\" e \"OpenRouter\"",
           "estado": "corrigido",
-          "correcao": "8d3eba6",
+          "correcao": "1c0fdd2",
           "verificado_na": null,
-          "nota": "Sem conferência. A r3 diz que o atendente tem textos em linguagem de dono.",
+          "nota": "Leva 7 (15/12/2026): sobravam 2 textos com \"provedor\", reescritos; teste ConfiguracoesLlm.test.tsx (1c0fdd2) Antes: Sem conferência. A r3 diz que o atendente tem textos em linguagem de dono.",
           "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md"
         }
       ]
@@ -664,6 +676,14 @@
           "verificado_na": null,
           "nota": "",
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/patricia/_INDEX.md"
+        },
+        {
+          "rodada": 7,
+          "id": "patricia-l7-sinal50",
+          "sev": "P2",
+          "titulo": "A cobrança Pix da encomenda cobra o total, não o sinal de 50%",
+          "estado": "aberto",
+          "nota": "Leva 7 (15/12/2026): achado da verificação V2 (sinal_percentual não vira valor cobrado)."
         }
       ]
     },
@@ -785,7 +805,7 @@
           "estado": "corrigido",
           "correcao": "c21df87",
           "verificado_na": null,
-          "nota": "Commit: retirada sem dados de entrega. Nenhuma conferência cita.",
+          "nota": "Leva 7 (15/12/2026): teste de regressão no despacho (despacho.test.ts, cartoes.test.tsx, Despacho.test.tsx, estados_pagamento.test.ts) (1166bcd) Antes: Commit: retirada sem dados de entrega. Nenhuma conferência cita.",
           "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md"
         },
         {
@@ -796,7 +816,7 @@
           "estado": "corrigido",
           "correcao": "4e1af05",
           "verificado_na": null,
-          "nota": "Nenhuma conferência cita.",
+          "nota": "Leva 7 (15/12/2026): teste de regressão no despacho (despacho.test.ts, cartoes.test.tsx, Despacho.test.tsx, estados_pagamento.test.ts) (1166bcd) Antes: Nenhuma conferência cita.",
           "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md"
         },
         {
@@ -807,7 +827,7 @@
           "estado": "corrigido",
           "correcao": "15d0016",
           "verificado_na": null,
-          "nota": "Nenhuma conferência cita; a r6 vê \"Entregas\" no título.",
+          "nota": "Leva 7 (15/12/2026): teste de regressão no despacho (despacho.test.ts, cartoes.test.tsx, Despacho.test.tsx, estados_pagamento.test.ts) (1166bcd) Antes: Nenhuma conferência cita; a r6 vê \"Entregas\" no título.",
           "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md"
         },
         {
@@ -1055,10 +1075,10 @@
           "rodada": 6,
           "sev": "P3",
           "titulo": "Campo de dinheiro com valor já preenchido: apagar tudo deixa \"0,00\" e o que digito gruda (\"0,0014,00\")",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "6790fb7",
           "verificado_na": null,
-          "nota": "Mesmo campo do P3 da r3. O app avisa \"Confira: era R$ 15,00 e agora vale R$ 1.514,00\".",
+          "nota": "Leva 7 (15/12/2026): campo de dinheiro único: o número é em reais, vazio não vira 0,00, mostra \"Vale R$ X\"; teste MoneyInput.test.tsx (6790fb7) Antes: Mesmo campo do P3 da r3. O app avisa \"Confira: era R$ 15,00 e agora vale R$ 1.514,00\".",
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/patricia/_INDEX.md"
         }
       ]
@@ -1087,10 +1107,10 @@
           "rodada": 6,
           "sev": "P2",
           "titulo": "O caixa aberto não se atualiza quando a atendente fecha uma comanda no salão",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "66e2667",
           "verificado_na": null,
-          "nota": "",
+          "nota": "Leva 7 (15/12/2026): fechar a comanda emite caixa.atualizado e o caixa aberto atualiza; testes estoque_caixa.test.ts e mapa.test.ts (66e2667)",
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/patricia/001-caixa-nao-atualiza-comanda-salao.md"
         }
       ]
@@ -1180,10 +1200,10 @@
           "rodada": 6,
           "sev": "P3",
           "titulo": "Conta fixa \"Repete todo mês\": depois de pagar o gás, a conta de 20/01 não aparece e a tela não diz quando entra",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "339251e",
           "verificado_na": null,
-          "nota": "No código a próxima só nasce 30 dias antes do vencimento.",
+          "nota": "Leva 7 (15/12/2026): conta fixa diz quando a próxima entra; parar de repetir pede confirmação; testes recorrentes.test.ts e PainelContas.test.tsx (339251e) Antes: No código a próxima só nasce 30 dias antes do vencimento.",
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/patricia/_INDEX.md"
         },
         {
@@ -1191,11 +1211,19 @@
           "rodada": 6,
           "sev": "P3",
           "titulo": "\"Parar de repetir\" cancela a repetição na hora, sem confirmação",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "339251e",
           "verificado_na": null,
-          "nota": "",
+          "nota": "Leva 7 (15/12/2026): conta fixa diz quando a próxima entra; parar de repetir pede confirmação; testes recorrentes.test.ts e PainelContas.test.tsx (339251e)",
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/patricia/_INDEX.md"
+        },
+        {
+          "rodada": 7,
+          "id": "patricia-l7-aviso-proxima",
+          "sev": "P3",
+          "titulo": "O aviso da próxima conta fixa só aparece nos filtros Pago e Todos",
+          "estado": "aberto",
+          "nota": "Leva 7 (15/12/2026): achado da F4."
         }
       ]
     },
@@ -1245,9 +1273,9 @@
           "sev": "P3",
           "titulo": "Salvar fiscal \"Itens\": jargão CSOSN, CST, NCM, CFOP",
           "estado": "corrigido",
-          "correcao": "8d3eba6",
+          "correcao": "7b1b745",
           "verificado_na": null,
-          "nota": "Sem conferência.",
+          "nota": "Leva 7 (15/12/2026): erros de NCM e CFOP em linguagem simples; teste ItensFiscais.test.tsx (7b1b745) Antes: Sem conferência.",
           "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md"
         }
       ]
