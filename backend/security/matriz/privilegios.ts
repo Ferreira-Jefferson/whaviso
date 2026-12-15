@@ -61,6 +61,8 @@ export const TABELAS_CONHECIDAS: Readonly<Record<string, { apiDelete: Esperado }
   convites: { apiDelete: 'negado' },
   corridas: { apiDelete: 'negado' },
   contas_pagar: { apiDelete: 'negado' },
+  // Repeticao mensal da conta a pagar (0132): api e dona, sem DELETE (para por ativo=false).
+  contas_pagar_recorrentes: { apiDelete: 'negado' },
   credenciais_llm: { apiDelete: 'negado' },
   // Pool de chaves de LLM da plataforma (0097): mesmo molde de credenciais_llm.
   credenciais_llm_pool: { apiDelete: 'negado' },
@@ -319,6 +321,9 @@ export const CASOS_ESPECIFICOS: readonly LinhaMatriz[] = [
   { role: 'whaviso_api', tabela: 'motoboys_conta', operacao: 'insert', esperado: 'permitido', sec: 'SEC-032', nota: 'api e dona do motoboy da conta' },
   { role: 'whaviso_api', tabela: 'motoboys_conta', operacao: 'update', esperado: 'permitido', sec: 'SEC-032', nota: 'desativa por estado' },
   { role: 'whaviso_zap', tabela: 'motoboys_conta', operacao: 'select', esperado: 'negado', sec: 'SEC-032', nota: 'zap nao toca o motoboy da conta' },
+  { role: 'whaviso_api', tabela: 'contas_pagar_recorrentes', operacao: 'insert', esperado: 'permitido', sec: 'SEC-032', nota: 'api cria a repeticao' },
+  { role: 'whaviso_api', tabela: 'contas_pagar_recorrentes', operacao: 'update', esperado: 'permitido', sec: 'SEC-032', nota: 'para a repeticao por estado' },
+  { role: 'whaviso_zap', tabela: 'contas_pagar_recorrentes', operacao: 'select', esperado: 'negado', sec: 'SEC-032', nota: 'zap nao toca contas a pagar' },
 
   // caixa (0028): api abre/fecha a sessao (UPDATE em caixas) e so faz append em movimentos_caixa
   // (append-only via ausencia de grant de UPDATE, igual a pagamentos; sem trigger).
