@@ -203,6 +203,10 @@ d('acessos: granularidade e riscos eliminados', () => {
     expect(await eu(atendente)).not.toContain('lojas:gerir')
     expect(await eu(dono)).toContain('lojas:gerir')
     expect((await api(undefined, 'GET', '/v1/acessos/minhas')).status).toBe(401)
+    // Primeiro acesso, sem nenhuma loja: lista vazia, nunca 403 "Sem acesso a nenhuma loja".
+    const semLoja = await api(await criarUsuario(cenario), 'GET', '/v1/acessos/minhas')
+    expect(semLoja.status).toBe(200)
+    expect(semLoja.corpo).toEqual({ por_loja: {} })
     const editar = (permitido: boolean) =>
       api(admin, 'PATCH', '/v1/acessos/grade', { escopo: 'loja', papel: 'convidado', permissao: 'lojas:gerir', permitido })
     expect((await editar(true)).status).toBe(200)

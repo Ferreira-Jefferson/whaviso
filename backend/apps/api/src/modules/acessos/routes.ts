@@ -38,10 +38,11 @@ export function criarAcessosRoutes(opcoes: OpcoesAcessos = {}): FastifyPluginAsy
     // que ele mesmo pode). Serve a UI para nao oferecer o que o servidor negaria.
     app.get('/minhas', {
       config: { acesso: 'conteudo_de_loja' as const },
-      preHandler: [app.autenticar, app.escopoLoja],
+      // Opcional: quem ainda nao tem loja (1o acesso, vai criar a 1a) recebe lista vazia, nao 403.
+      preHandler: [app.autenticar, app.escopoLojaOpcional],
       schema: { response: { 200: MinhasPermissoesSaida } },
     }, async (req) => {
-      if (!req.escopo) throw naoAutorizado()
+      if (!req.escopo) return { por_loja: {} }
       return svc.minhasPermissoes(req.escopo)
     })
 
