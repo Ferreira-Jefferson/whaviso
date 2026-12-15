@@ -135,8 +135,8 @@ export function ConectarNumeroDialog({
               <Info strokeWidth={1.75} className="mt-0.5 size-4 flex-none text-salvia" aria-hidden />
               <p>
                 {reconectar
-                  ? 'Toque em "Reconectar com a Meta". Uma janela do Facebook abre para você entrar e renovar a conexão. O número continua o mesmo.'
-                  : 'Toque em "Conectar com a Meta". Uma janela do Facebook abre. Entre com a sua conta e escolha o número do WhatsApp da loja. É rápido e só precisa ser feito uma vez.'}
+                  ? 'Toque em "Reconectar com a Meta". Uma janela da Meta, a empresa do WhatsApp, abre para você renovar a conexão. O número continua o mesmo.'
+                  : 'Toque em "Conectar com a Meta". Uma janela da Meta, a empresa do WhatsApp, abre. Escolha o número do WhatsApp da loja. É rápido e só precisa ser feito uma vez.'}
               </p>
             </div>
 
@@ -170,7 +170,7 @@ export function ConectarNumeroDialog({
             <Field
               label="Passo 1: código de autorização"
               erro={tentou ? erroCodigo : undefined}
-              dica="Texto longo que o Facebook (Meta) mostra no fim do cadastro do número. Basta copiar e colar. Vale uma vez e não fica guardado."
+              dica="Texto longo que a Meta mostra no fim do cadastro do número. Basta copiar e colar. Vale uma vez e não fica guardado."
             >
               <Input
                 value={form.codigo}
@@ -233,7 +233,7 @@ export function ConectarNumeroDialog({
                 disabled={bloqueado}
                 className={botaoLink}
               >
-                Voltar para a conexão pelo Facebook
+                Voltar para a conexão pela janela da Meta
               </button>
             )}
 

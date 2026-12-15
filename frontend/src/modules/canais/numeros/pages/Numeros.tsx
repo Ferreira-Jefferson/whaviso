@@ -158,7 +158,7 @@ export default function Numeros() {
           titulo="Nenhum número conectado"
           descricao={
             podeConectar
-              ? 'Ligue o WhatsApp da loja para enviar e receber mensagens pelo Whaviso. Você entra com a sua conta do Facebook e escolhe o número. Não precisa de QR code.'
+              ? 'Ligue o WhatsApp da loja para enviar e receber mensagens pelo Whaviso. Uma janela da Meta, a empresa do WhatsApp, abre para você escolher o número. Não precisa de QR code.'
               : 'O dono da conta precisa ligar o WhatsApp da loja. Peça a ele para conectar o número.'
           }
           acao={

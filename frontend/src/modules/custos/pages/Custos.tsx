@@ -50,8 +50,8 @@ export default function Custos() {
   return (
     <div className="animate-rise">
       <PageHeader
-        titulo="Custos"
-        descricao="Quanto os serviços externos custaram para a sua loja."
+        titulo="Custos do Whaviso"
+        descricao="Gasto de uso da plataforma: IA, WhatsApp e mapas. Aluguel, fornecedores e outras despesas fixas ficam em Contas a pagar."
         acoes={<SeletorPeriodo dias={dias} onChange={setDias} opcoes={OPCOES_PERIODO} />}
       />
 

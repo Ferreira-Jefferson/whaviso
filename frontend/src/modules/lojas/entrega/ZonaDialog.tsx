@@ -82,14 +82,13 @@ function Formulario({ zona, aoFechar }: { zona: Zona | null; aoFechar: () => voi
     if (nomeLimpo.length === 0) return setErro('Informe o nome da zona.')
     if (tipo === 'bairro' && bairro.trim().length === 0) return setErro('Informe o bairro.')
     if (taxa == null) return setErro('Informe a taxa cobrada do cliente (pode ser R$ 0,00).')
-    if (valorMotoboy == null) return setErro('Informe o valor pago ao motoboy (pode ser R$ 0,00).')
     const area = tipo === 'bairro' ? null : lerArea()
     if (area && 'erro' in area) return setErro(area.erro)
     setErro(null)
 
     const valores = {
       taxa_cliente_centavos: taxa,
-      valor_motoboy_centavos: valorMotoboy,
+      valor_motoboy_centavos: valorMotoboy ?? 0,
       pedido_minimo_centavos: minimo,
       frete_gratis_acima_centavos: freteGratis,
     }
@@ -192,7 +191,7 @@ function Formulario({ zona, aoFechar }: { zona: Zona | null; aoFechar: () => voi
             <Field label="Taxa cobrada do cliente" dica="Quanto o cliente paga de entrega nesta zona.">
               <MoneyInput value={taxa} onChange={setTaxa} />
             </Field>
-            <Field label="Valor pago ao motoboy" dica="Quanto o motoboy recebe por entrega nesta zona.">
+            <Field label="Valor pago ao motoboy" dica="Opcional. Quanto o motoboy recebe por entrega nesta zona. Vazio vale R$ 0,00.">
               <MoneyInput value={valorMotoboy} onChange={setValorMotoboy} />
             </Field>
           </div>
