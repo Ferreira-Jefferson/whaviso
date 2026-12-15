@@ -37,8 +37,11 @@ export const MembroPapelAtualizarEntrada = z
 
 export const ConviteCriarEntrada = z.strictObject({
   papel: papelMembro,
-  /** null/ausente = todas as lojas da conta. */
-  loja_id: uuid.nullable().optional(),
+  /**
+   * Loja do convite; null/ausente = todas as lojas da conta. O nome nao e `loja_id` porque o
+   * api_client do front recusa `loja_id` no corpo (a loja ativa vai no header x-loja-id).
+   */
+  loja_destino_id: uuid.nullable().optional(),
   /** E-mail de quem recebe o convite: libera o login e amarra o aceite a este e-mail. */
   email: z.string().trim().toLowerCase().email().max(254).optional(),
 })

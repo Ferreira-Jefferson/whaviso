@@ -50,7 +50,7 @@ export async function criarConvite(
   entrada: ConviteCriarEntradaT,
   appUrl: string,
 ): Promise<ConviteSaida> {
-  const lojaId = entrada.loja_id ?? null
+  const lojaId = entrada.loja_destino_id ?? null
   const email = entrada.email ?? null
   const papel = entrada.papel
   const token = gerarToken()

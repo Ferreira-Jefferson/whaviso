@@ -53,7 +53,7 @@ export default function MotoboysConta() {
                 todos={lista.data.itens}
                 lojasDaConta={lista.data.lojas}
                 ocupado={ocupado}
-                aoAtender={(lojaId) => atender.mutate({ id: m.id, loja_id: lojaId }, { onSuccess: ok('Loja marcada.'), onError: falha })}
+                aoAtender={(lojaId) => atender.mutate({ id: m.id, loja_destino_id: lojaId }, { onSuccess: ok('Loja marcada.'), onError: falha })}
                 aoSeparar={(lojaId) => separar.mutate({ id: m.id, lojaId }, { onSuccess: ok('Loja separada.'), onError: falha })}
                 aoUnir={(outroId) => unir.mutate({ id: m.id, outro_id: outroId }, { onSuccess: ok('Cadastros unidos.'), onError: falha })}
               />

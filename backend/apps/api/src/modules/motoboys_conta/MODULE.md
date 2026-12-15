@@ -9,7 +9,7 @@ mantém a sua linha em `motoboys` (histórico, acerto e regime por loja). A iden
 - `index.ts`: `motoboysContaRoutes` (registry em `src/routes.ts`, prefixo `motoboys-conta`).
 - Rotas finais (`/v1/motoboys-conta`, loja pelo header `x-loja-id`):
   - `GET /`: motoboys da conta e as lojas que o usuário enxerga (`pessoas:ver`).
-  - `POST /:id/lojas` `{ loja_id }`: marca mais uma loja (cria a linha na loja; reativa se existir).
+  - `POST /:id/lojas` `{ loja_destino_id }`: marca mais uma loja (cria a linha na loja; reativa se existir).
   - `POST /:id/unir` `{ outro_id }`: une dois cadastros que são a mesma pessoa.
   - `POST /:id/lojas/:lojaId/separar`: a pessoa deixa de ser o mesmo motoboy naquela loja.
   - As três escritas exigem `pessoas:gerir` na loja alvo e devolvem a lista nova.

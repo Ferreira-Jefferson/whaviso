@@ -95,7 +95,7 @@ d('modulo motoboys_conta', () => {
 
   it('atender em outra loja cria o cadastro la, com os mesmos dados e a mesma identidade', async () => {
     const m = await motoboy(l1, 'Maria Moto', H('a'))
-    const r = await chamar(donoA, l1, 'POST', `/${m.grupo}/lojas`, { loja_id: l2 })
+    const r = await chamar(donoA, l1, 'POST', `/${m.grupo}/lojas`, { loja_destino_id: l2 })
     expect(r.statusCode).toBe(200)
     const g = r.json().itens.find((i: { id: string }) => i.id === m.grupo)
     expect(g.lojas.map((l: { loja_id: string }) => l.loja_id).sort()).toEqual([l1, l2].sort())
@@ -105,13 +105,13 @@ d('modulo motoboys_conta', () => {
     expect(linha[0].pix_hash).toBe(H('a'))
     expect(linha[0].motoboy_conta_id).toBe(m.grupo)
     // Repetir: ja atende la.
-    const dup = await chamar(donoA, l1, 'POST', `/${m.grupo}/lojas`, { loja_id: l2 })
+    const dup = await chamar(donoA, l1, 'POST', `/${m.grupo}/lojas`, { loja_destino_id: l2 })
     expect(dup.statusCode).toBe(409)
   })
 
   it('separar uma loja devolve um motoboy proprio e permite vincular de novo', async () => {
     const m = await motoboy(l1, 'Sep Moto')
-    await chamar(donoA, l1, 'POST', `/${m.grupo}/lojas`, { loja_id: l3 })
+    await chamar(donoA, l1, 'POST', `/${m.grupo}/lojas`, { loja_destino_id: l3 })
     const r = await chamar(donoA, l1, 'POST', `/${m.grupo}/lojas/${l3}/separar`)
     expect(r.statusCode).toBe(200)
     const grupos = r.json().itens.filter((i: { nome: string }) => i.nome === 'Sep Moto')
@@ -141,9 +141,9 @@ d('modulo motoboys_conta', () => {
     expect(lista.itens.map((i: { id: string }) => i.id)).not.toContain(m.grupo)
     expect(JSON.stringify(lista)).not.toContain('Segredo A')
     // Vincular grupo da conta A usando loja da conta B.
-    expect((await chamar(donoB, lojaB, 'POST', `/${m.grupo}/lojas`, { loja_id: lojaB })).statusCode).toBe(404)
+    expect((await chamar(donoB, lojaB, 'POST', `/${m.grupo}/lojas`, { loja_destino_id: lojaB })).statusCode).toBe(404)
     // Vincular grupo da conta B a loja da conta A.
-    expect((await chamar(donoB, lojaB, 'POST', `/${mb.grupo}/lojas`, { loja_id: l1 })).statusCode).toBe(404)
+    expect((await chamar(donoB, lojaB, 'POST', `/${mb.grupo}/lojas`, { loja_destino_id: l1 })).statusCode).toBe(404)
     // Unir grupos de contas diferentes.
     expect((await chamar(donoA, l1, 'POST', `/${m.grupo}/unir`, { outro_id: mb.grupo })).statusCode).toBe(404)
     expect((await chamar(donoB, lojaB, 'POST', `/${mb.grupo}/unir`, { outro_id: m.grupo })).statusCode).toBe(404)
@@ -159,17 +159,17 @@ d('modulo motoboys_conta', () => {
 
   it('papeis: atendente nao gerencia; gerente de uma loja so enxerga e gerencia essa loja', async () => {
     const m = await motoboy(l1, 'Papel Moto')
-    expect((await chamar(atendenteL1, l1, 'POST', `/${m.grupo}/lojas`, { loja_id: l1 })).statusCode).toBe(403)
+    expect((await chamar(atendenteL1, l1, 'POST', `/${m.grupo}/lojas`, { loja_destino_id: l1 })).statusCode).toBe(403)
     const lista = (await chamar(gerenteL1, l1, 'GET', '/')).json()
     expect(lista.lojas.map((l: { id: string }) => l.id)).toEqual([l1])
     // Gerente da loja 1 nao pode marcar a loja 2.
-    const r = await chamar(gerenteL1, l1, 'POST', `/${m.grupo}/lojas`, { loja_id: l2 })
+    const r = await chamar(gerenteL1, l1, 'POST', `/${m.grupo}/lojas`, { loja_destino_id: l2 })
     expect(r.statusCode).toBe(404)
   })
 
   it('propaga Pix e veiculo entre as lojas do mesmo motoboy', async () => {
     const m = await motoboy(l1, 'Prop Moto', H('b'))
-    await chamar(donoA, l1, 'POST', `/${m.grupo}/lojas`, { loja_id: l2 })
+    await chamar(donoA, l1, 'POST', `/${m.grupo}/lojas`, { loja_destino_id: l2 })
     await poolSuper.query(`update public.motoboys set pix_hash = $2, veiculo = 'carro' where id = $1`, [m.id, H('c')])
     const irmao = (await poolSuper.query(
       'select pix_hash, veiculo from public.motoboys where loja_id = $1 and motoboy_conta_id = $2', [l2, m.grupo])).rows[0]

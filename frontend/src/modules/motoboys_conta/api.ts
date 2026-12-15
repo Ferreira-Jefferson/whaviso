@@ -1,7 +1,7 @@
 // Camada de dados do motoboy da conta: uma pessoa de entrega que atende várias lojas da mesma
 // conta. Raiz de cache ['motoboys-conta']. Este módulo NUNCA importa outro módulo.
 //   GET  /motoboys-conta                         lista { itens, lojas }
-//   POST /motoboys-conta/:id/lojas               marca mais uma loja ({ loja_id })
+//   POST /motoboys-conta/:id/lojas               marca mais uma loja ({ loja_destino_id })
 //   POST /motoboys-conta/:id/unir                une um cadastro duplicado ({ outro_id })
 //   POST /motoboys-conta/:id/lojas/:lojaId/separar  tira a pessoa de uma loja
 // Toda escrita devolve a lista nova. O acerto e o histórico continuam por loja.

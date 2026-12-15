@@ -41,7 +41,8 @@ export const MotoboyContaListaSaida = z.strictObject({
 export type MotoboyContaListaSaida = z.infer<typeof MotoboyContaListaSaida>
 
 /** Marca mais uma loja em que o motoboy atende. */
-export const MotoboyContaAtenderEntrada = z.strictObject({ loja_id: Uuid })
+/** `loja_destino_id`, nao `loja_id`: o api_client do front recusa `loja_id` no corpo. */
+export const MotoboyContaAtenderEntrada = z.strictObject({ loja_destino_id: Uuid })
 export type MotoboyContaAtenderEntrada = z.infer<typeof MotoboyContaAtenderEntrada>
 
 /** Une dois cadastros que sao a mesma pessoa: `outro_id` passa a fazer parte de `id` (da rota). */

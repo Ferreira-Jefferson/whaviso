@@ -94,7 +94,7 @@ d('equipe por loja: convite de gerente (integracao)', () => {
 
   it('o convite libera o e-mail no login; o aceite exige o e-mail certo', async () => {
     const g = await usuarioComEmail()
-    const r = await chamar(dono, 'POST', '/v1/conta/convites', { papel: 'gerente', loja_id: lojaA, email: g.email })
+    const r = await chamar(dono, 'POST', '/v1/conta/convites', { papel: 'gerente', loja_destino_id: lojaA, email: g.email })
     expect(r.statusCode, r.body).toBe(201)
     const conv = r.json()
     expect(conv.email).toBe(g.email)
@@ -123,7 +123,7 @@ d('equipe por loja: convite de gerente (integracao)', () => {
 
   it('gerente da loja A: 200 na loja A, 404 na loja B, 403 em rota de dono', async () => {
     const g = await usuarioComEmail()
-    const conv = (await chamar(dono, 'POST', '/v1/conta/convites', { papel: 'gerente', loja_id: lojaA, email: g.email })).json()
+    const conv = (await chamar(dono, 'POST', '/v1/conta/convites', { papel: 'gerente', loja_destino_id: lojaA, email: g.email })).json()
     expect((await chamar(g.id, 'POST', '/v1/conta/convites/aceitar', { token: tokenDe(conv.link) })).statusCode).toBe(200)
 
     // Loja liberada: relatorio (relatorios:ver) abre. Loja nao liberada: 404, sem vazar a existencia.
@@ -136,7 +136,7 @@ d('equipe por loja: convite de gerente (integracao)', () => {
     expect((await chamar(g.id, 'GET', '/v1/plataforma-cobranca/minha-fatura', undefined, lojaA)).statusCode).toBe(403)
 
     // Nao convida para a loja B nem para dono.
-    expect((await chamar(g.id, 'POST', '/v1/conta/convites', { papel: 'gerente', loja_id: lojaB })).statusCode).toBe(403)
+    expect((await chamar(g.id, 'POST', '/v1/conta/convites', { papel: 'gerente', loja_destino_id: lojaB })).statusCode).toBe(403)
     expect((await chamar(g.id, 'POST', '/v1/conta/convites', { papel: 'dono' })).statusCode).toBe(403)
   })
 
@@ -152,8 +152,8 @@ d('equipe por loja: convite de gerente (integracao)', () => {
 
   it('duas lojas = dois convites do mesmo e-mail; um aceite leva as duas', async () => {
     const g = await usuarioComEmail()
-    const a = (await chamar(dono, 'POST', '/v1/conta/convites', { papel: 'gerente', loja_id: lojaA, email: g.email })).json()
-    const b = await chamar(dono, 'POST', '/v1/conta/convites', { papel: 'gerente', loja_id: lojaB, email: g.email })
+    const a = (await chamar(dono, 'POST', '/v1/conta/convites', { papel: 'gerente', loja_destino_id: lojaA, email: g.email })).json()
+    const b = await chamar(dono, 'POST', '/v1/conta/convites', { papel: 'gerente', loja_destino_id: lojaB, email: g.email })
     expect(b.statusCode).toBe(201)
     const lista = (await chamar(dono, 'GET', '/v1/conta/convites')).json().convites
     expect(lista.filter((x: { email: string }) => x.email === g.email)).toHaveLength(2)
@@ -168,7 +168,7 @@ d('equipe por loja: convite de gerente (integracao)', () => {
 
   it('cancelar o convite tira a liberacao do login e invalida o link', async () => {
     const g = await usuarioComEmail()
-    const conv = (await chamar(dono, 'POST', '/v1/conta/convites', { papel: 'gerente', loja_id: lojaA, email: g.email })).json()
+    const conv = (await chamar(dono, 'POST', '/v1/conta/convites', { papel: 'gerente', loja_destino_id: lojaA, email: g.email })).json()
     expect((await chamar(dono, 'POST', `/v1/conta/convites/${conv.id}/revogar`)).statusCode).toBe(204)
     const lib = await poolSuper.query('select status from public.acessos_permitidos where lower(email) = lower($1)', [g.email])
     expect(lib.rows[0]?.status).toBe('revogado')
@@ -177,7 +177,7 @@ d('equipe por loja: convite de gerente (integracao)', () => {
 
   it('tirar o acesso: a gerente perde a loja e o e-mail deixa de entrar', async () => {
     const g = await usuarioComEmail()
-    const conv = (await chamar(dono, 'POST', '/v1/conta/convites', { papel: 'gerente', loja_id: lojaA, email: g.email })).json()
+    const conv = (await chamar(dono, 'POST', '/v1/conta/convites', { papel: 'gerente', loja_destino_id: lojaA, email: g.email })).json()
     await chamar(g.id, 'POST', '/v1/conta/convites/aceitar', { token: tokenDe(conv.link) })
     const membro = (await chamar(dono, 'GET', '/v1/conta/membros')).json().membros.find(
       (m: { user_id: string }) => m.user_id === g.id,
@@ -196,7 +196,7 @@ d('equipe por loja: convite de gerente (integracao)', () => {
       `insert into public.acessos_permitidos (email, status, origem, aprovado_em) values ($1, 'aprovado', 'pagamento', now())`,
       [g.email],
     )
-    const conv = (await chamar(dono, 'POST', '/v1/conta/convites', { papel: 'atendente', loja_id: lojaA, email: g.email })).json()
+    const conv = (await chamar(dono, 'POST', '/v1/conta/convites', { papel: 'atendente', loja_destino_id: lojaA, email: g.email })).json()
     await chamar(dono, 'POST', `/v1/conta/convites/${conv.id}/revogar`)
     const lib = await poolSuper.query('select status from public.acessos_permitidos where lower(email) = lower($1)', [g.email])
     expect(lib.rows[0]?.status).toBe('aprovado')
@@ -205,7 +205,7 @@ d('equipe por loja: convite de gerente (integracao)', () => {
     await poolSuper.query(
       `insert into public.acessos_permitidos (email, status, origem) values ($1, 'revogado', 'admin')`, [r.email],
     )
-    const bloq = await chamar(dono, 'POST', '/v1/conta/convites', { papel: 'gerente', loja_id: lojaA, email: r.email })
+    const bloq = await chamar(dono, 'POST', '/v1/conta/convites', { papel: 'gerente', loja_destino_id: lojaA, email: r.email })
     expect(bloq.statusCode).toBe(422)
     expect(bloq.json().error.code).toBe('acesso_revogado')
   })

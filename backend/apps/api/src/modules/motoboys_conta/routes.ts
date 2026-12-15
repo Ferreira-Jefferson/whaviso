@@ -29,7 +29,7 @@ export const motoboysContaRoutes: FastifyPluginAsync = async (instancia) => {
   app.post('/:id/lojas', {
     ...escrita, preHandler: gerir,
     schema: { params: IdParams, body: MotoboyContaAtenderEntrada, response: { 200: MotoboyContaListaSaida } },
-  }, async (req) => svc.atenderEm(ator(req), req.params.id, req.body.loja_id))
+  }, async (req) => svc.atenderEm(ator(req), req.params.id, req.body.loja_destino_id))
 
   app.post('/:id/unir', {
     ...escrita, preHandler: gerir,

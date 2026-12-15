@@ -51,7 +51,7 @@ export function useConvidar() {
       let link = ''
       for (const lojaId of lojaIds) {
         const c = await apiClient.post<Convite>('/conta/convites', {
-          body: { email, papel, loja_id: lojaId },
+          body: { email, papel, loja_destino_id: lojaId },
           schema: ConviteSaida,
         })
         if (!link && c.link) link = c.link
