@@ -1,0 +1,11 @@
+# Diário da cida, rodada 5
+
+- Fase 1, primeiro acesso: concluída. Google > "Criar loja". Formulário de endereço pede rua, número, bairro, cidade, UF e CEP e deixa em branco; não pediu CNPJ nem fuso. Faixa "Falta pouco" leva a "Primeiros passos", que explica cada etapa.
+- Fase 2, loja pronta: concluída. Horário seg a sáb 10:30 às 14:30 (cada dia salvo sozinho, "Salvo: ..."). 3 zonas de bairro; Casa Verde sem valor do motoboy aceitou (vale R$ 0,00). Diego cadastrado, desativar e reativar funcionam, formulário mostra "Loja do cadastro". Cardápio: categorias com Enter, 4 itens, grupo Mistura do dia (1 obrigatória, 3 opções), Adicionais com Ovo frito. Pix da loja salvo (chave guardada protegida). Aviso "0 de 5" não andou (cida-r5-004).
+- Fase 3, WhatsApp: parcial. Conectar pede 3 códigos; erro "Este recurso ainda não foi ativado na sua conta. Fale com o suporte do Whaviso" (claro, sem erro cru).
+- Fase 4, almoço de terça: concluída. 7 pedidos pelo simulador (1 com problema, 1 fora da área Santana, 1 retirada, 2 com troco R$ 50 e R$ 100). Aviso "Chegou um pedido novo de Marcos." apareceu. Mover, Entregas, Atribuir, Entregue (botão novo em "Na rua") e "Sair mesmo assim" no fora da área funcionaram. Cozinha mostra pedido novo sozinha. O 001 saiu com bairro "Vila" por erro meu no comando do simulador (aspas); virou o caso extra de fora da área.
+- Fase 5, cliente liga: concluída com problema. Novo pedido abre em Entrega, mostra endereço salvo, mistura obrigatória e aviso de troco ao digitar. Fiado lançado. Mas o pedido à mão fica sem zona e o Diego ganha R$ 0,00 (cida-r5-002) e "Na rua" diz "Pagamento não informado" para o fiado (cida-r5-001).
+- Fase 6, fechar o dia: concluída. Abri o caixa com R$ 50,00, "Incluir no caixa" puxou 5 pedidos (R$ 137,00), dinheiro R$ 87,00 e Pix R$ 50,00, fiado R$ 31,00 em "Quem deve", problema R$ 33,00 fora da conta. Fechei com R$ 137,00, diferença zero. Acerto do Diego: R$ 10,00 por 5 entregas (errado, cida-r5-002). Relatórios batem (faturamento R$ 146,00, 6 pedidos; pagamentos R$ 137,00).
+- Equipe: convite já vem com a loja marcada; "Gerar novo link" quebra (cida-r5-003). "Custos do Whaviso" existe.
+- Fase 7, isolamento: parcial (patricia sim, kenji não gravou). Nada vazou.
+- Fase 8, celular: o rótulo "MOTOBOYS" corta em Entregas; telas longas mas legíveis; botões altos.
