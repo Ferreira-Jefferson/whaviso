@@ -79,6 +79,8 @@ describe('granularidade: padroes reproduzem o guard antigo', () => {
       'promocoes:gerir',
       // Chave de feature nova (nao vem da granularizacao 0073): acesso assistido de suporte.
       'suporte_loja:gerir',
+      // Conectar número: só o dono por padrão (rodada 4, kenji-r3-007).
+      'numeros_whatsapp:conectar',
     ])
     const novas = CATALOGO.filter((d) => d.escopo === 'loja' && !antigas.has(d.chave)).map((d) => d.chave as string)
     expect(novas.sort()).toEqual(Object.keys(NOVA_DE_ANTIGO).sort())

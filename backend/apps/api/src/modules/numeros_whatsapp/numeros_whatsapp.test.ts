@@ -292,6 +292,33 @@ describe('POST /numeros (conectar via Embedded Signup)', () => {
     expect(res.statusCode).toBe(403)
   })
 
+  it('gerente NAO conecta nem reconecta (403 antes de olhar a configuracao da Meta)', async () => {
+    if (!disponivel) return
+    const f = registrar(await seedLojaComMembro('gerente'))
+    const app = await montarApp(stubOk())
+    const h = auth(f.userId, f.lojaId)
+    const conectar = await app.inject({
+      method: 'POST',
+      url: '/v1/numeros',
+      headers: h,
+      payload: { codigo: 'c', waba_id: 'W', phone_number_id: 'PN_GER' },
+    })
+    const reconectar = await app.inject({
+      method: 'POST',
+      url: '/v1/numeros/00000000-0000-4000-8000-000000000000/reconectar',
+      headers: h,
+      payload: { codigo: 'c' },
+    })
+    await app.close()
+    expect(conectar.statusCode).toBe(403)
+    expect(reconectar.statusCode).toBe(403)
+    const { rows } = await poolApi.query(
+      'select count(*)::int n from public.numeros_whatsapp where loja_id=$1',
+      [f.lojaId],
+    )
+    expect(rows[0].n).toBe(0)
+  })
+
   it('loja_id no corpo e rejeitado (SEC-002, strictObject)', async () => {
     if (!disponivel) return
     const f = registrar(await seedLojaComMembro('dono'))
@@ -326,7 +353,7 @@ describe('isolamento multi-tenant (SEC-001)', () => {
 describe('listar / detalhar / status / reconectar', () => {
   it('fluxo completo e detalhe isolado por loja', async () => {
     if (!disponivel) return
-    const f = registrar(await seedLojaComMembro('gerente'))
+    const f = registrar(await seedLojaComMembro('dono'))
     const app = await montarApp(stubOk())
     const h = auth(f.userId, f.lojaId)
     const criado = (

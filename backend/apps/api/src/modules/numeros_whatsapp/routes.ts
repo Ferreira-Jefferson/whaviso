@@ -33,12 +33,14 @@ function registrar(app: FastifyInstance, obterDeps: () => DepsNumeros): void {
   const r = app.withTypeProvider<ZodTypeProvider>()
   const loja = { config: { acesso: ACESSO_LOJA }, preHandler: guardaLoja(app) }
   const lojaGerir = { config: { acesso: ACESSO_LOJA }, preHandler: guardaGerir(app) }
+  // Conectar e reconectar trocam o canal de venda: só o dono. O guarda roda antes de olhar a
+  // configuração da Meta, então a gerente recebe 403 mesmo num servidor sem Meta (503).
   const lojaSensivel = {
     config: { acesso: ACESSO_LOJA, rateLimit: LIMITE_SENSIVEL },
-    preHandler: guardaGerir(app),
+    preHandler: guardaConectar(app),
   }
 
-  // POST /numeros: conclui o Embedded Signup (dono e gerente). SEC-101: rate limit.
+  // POST /numeros: conclui o Embedded Signup (só o dono). SEC-101: rate limit.
   r.post(
     '/',
     { ...lojaSensivel, schema: { body: numeroConectarEntrada, response: { 201: numeroSaida } } },
@@ -113,7 +115,12 @@ function guardaLoja(app: FastifyInstance) {
   return [app.autenticar, app.escopoLoja, app.exigirPermissao('numeros_whatsapp:ver')]
 }
 
-/** Escrita (conectar, status, reconectar): `numeros_whatsapp:gerir`. */
+/** Conectar e reconectar: `numeros_whatsapp:conectar` (padrão só o dono). */
+function guardaConectar(app: FastifyInstance) {
+  return [app.autenticar, app.escopoLoja, app.exigirPermissao('numeros_whatsapp:conectar')]
+}
+
+/** Pausar, reativar e remover: `numeros_whatsapp:gerir`. */
 function guardaGerir(app: FastifyInstance) {
   return [app.autenticar, app.escopoLoja, app.exigirPermissao('numeros_whatsapp:gerir')]
 }

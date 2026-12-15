@@ -113,6 +113,8 @@ const LOJA = [
   { chave: 'roteirizacao:operar', rotulo: 'Operar roteirizacao (sugerir, aceitar, reordenar)', padrao: ['atendente', 'gerente'] },
   { chave: 'roteirizacao:gerir', rotulo: 'Configurar despacho e geocodificar enderecos', padrao: ['gerente'] },
   { chave: 'suporte_loja:gerir', rotulo: 'Abrir chamado de suporte e conceder ou revogar acesso assistido', padrao: ['gerente'] },
+  // Conectar ou reconectar o número troca o canal de venda: padrão só do dono (como `canais:configurar`).
+  { chave: 'numeros_whatsapp:conectar', rotulo: 'Conectar e reconectar o número de WhatsApp da loja', padrao: [] },
 ] as const satisfies readonly Def<PapelMembro>[]
 
 export type PermissaoConsole = (typeof CONSOLE)[number]['chave']
