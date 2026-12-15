@@ -81,7 +81,7 @@ describe('AcertoDevido', () => {
   })
 
   it('sem entrega no período, avisa; trocar para o mês pede o mês', async () => {
-    const f = vi.fn(async (_url: string) => resposta([], 0))
+    const f = vi.fn<(url: string) => Promise<Response>>(async () => resposta([], 0))
     vi.stubGlobal('fetch', f)
     montar()
     expect(await screen.findByText('Nenhuma entrega feita hoje.')).toBeTruthy()
