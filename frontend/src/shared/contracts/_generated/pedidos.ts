@@ -28,6 +28,9 @@ export const PedidoCriarManualEntrada = z.strictObject({
   // servidor e no banco). O carimbo sai na comanda e no despacho para o motoboy.
   forma_pagamento: formaPagamento.optional(),
   troco_para_centavos: Centavos.optional(),
+  // Fiado: o cliente paga depois. O pedido nasce marcado como fiado (entra em "quem deve" no caixa)
+  // e fica sem forma de pagamento ate a baixa. Nao combina com forma nem troco.
+  fiado: z.boolean().optional(),
   itens: z.array(PedidoItemEntrada).min(1).max(60),
   // Encomenda: instante (ISO com offset) em que o cliente quer receber/retirar. A api confere a
   // antecedencia minima da loja (agendamento_config). Ausente = pedido imediato.
@@ -137,6 +140,8 @@ export const PedidoCard = z.strictObject({
   zona_id: UuidSchema.nullable(),
   forma_pagamento: formaPagamento.nullable(),
   troco_para_centavos: Centavos.nullable(),
+  /** Pedido marcado como fiado (o cliente paga depois). */
+  fiado: z.boolean().optional(),
   observacao: z.string().nullable(),
   /** Endereco de entrega em uma linha (logradouro, numero, bairro). Null na retirada. */
   endereco_resumo: z.string().nullable(),
@@ -223,6 +228,8 @@ export const PedidoDetalheSaida = z.strictObject({
   total_centavos: Centavos,
   forma_pagamento: formaPagamento.nullable(),
   troco_para_centavos: Centavos.nullable(),
+  /** Pedido marcado como fiado (o cliente paga depois). */
+  fiado: z.boolean().optional(),
   observacao: z.string().nullable(),
   problema_motivo: z.string().nullable(),
   entregue_em: DataHoraIso.nullable(),

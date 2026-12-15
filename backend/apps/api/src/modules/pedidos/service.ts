@@ -28,6 +28,7 @@ interface PedidoParaInserir {
   total: number
   formaPagamento: PedidoDetalheSaida['forma_pagamento']
   trocoPara: number | null
+  fiado: boolean
   observacao: string | null
   agendadoPara?: string | null
   sinalCentavos?: number
@@ -150,6 +151,9 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
     if (b.troco_para_centavos != null && b.forma_pagamento !== 'dinheiro') {
       throw regraNegocio('troco_so_dinheiro', 'Troco so se aplica a pagamento em dinheiro')
     }
+    if (b.fiado && (b.forma_pagamento || b.troco_para_centavos != null)) {
+      throw regraNegocio('fiado_sem_forma', 'Pedido fiado não tem forma de pagamento nem troco. A forma entra quando o cliente pagar.')
+    }
     // G7: recusa aceitar pedido novo com a loja pausada ou acima da capacidade da janela.
     // Pre-checagem amigavel; o guard que garante a corrida roda sob lock dentro de inserirPedidoComRetry.
     await exigirAceiteDaLoja(pool, a.lojaId)
@@ -166,7 +170,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
     const id = await inserirPedidoComRetry(a, {
       clienteId: b.cliente_id, enderecoId: b.endereco_id ?? null, modalidade: b.modalidade,
       subtotal: m.subtotal_centavos, taxa: m.taxa_entrega_centavos, total: m.total_centavos,
-      formaPagamento: b.forma_pagamento ?? null, trocoPara: b.troco_para_centavos ?? null,
+      formaPagamento: b.forma_pagamento ?? null, trocoPara: b.troco_para_centavos ?? null, fiado: b.fiado === true,
       observacao: b.observacao ?? null, linhas: m.linhas,
       agendadoPara: b.agendado_para ? new Date(b.agendado_para).toISOString() : null,
       sinalCentavos: b.sinal_centavos ?? 0,
@@ -202,7 +206,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
           const { id: pedidoId, criado } = await escrita.inserirPedido(tx, {
             lojaId: a.lojaId, clienteId: p.clienteId, enderecoId: p.enderecoId, modalidade: p.modalidade,
             codigo, subtotal: p.subtotal, taxa: p.taxa, total: p.total, formaPagamento: p.formaPagamento,
-            trocoPara: p.trocoPara, observacao: p.observacao, agendadoPara: p.agendadoPara ?? null,
+            trocoPara: p.trocoPara, fiado: p.fiado, observacao: p.observacao, agendadoPara: p.agendadoPara ?? null,
             sinalCentavos: p.sinalCentavos ?? 0, chaveIdempotencia: p.chaveIdempotencia,
           })
           // Corrida: outra tx com a mesma chave ganhou entre a checagem acima e o insert. Devolve o
@@ -302,7 +306,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
     if (total > TETO_TOTAL) throw regraNegocio('total_acima_do_teto', 'Total acima do limite')
 
     const id = await inserirPedidoComRetry(a, {
-      clienteId, enderecoId, modalidade, subtotal, taxa, total, formaPagamento, trocoPara, observacao,
+      clienteId, enderecoId, modalidade, subtotal, taxa, total, formaPagamento, trocoPara, fiado: false, observacao,
       linhas: montadas,
       evento: { user_id: a.userId, origem: 'manual', modalidade, total_centavos: total, repetido_de: anteriorId },
       chaveIdempotencia: b.chave_idempotencia ?? null,

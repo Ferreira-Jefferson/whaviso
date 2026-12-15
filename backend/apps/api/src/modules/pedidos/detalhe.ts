@@ -36,6 +36,7 @@ export async function carregarDetalhe(
     total_centavos: p.total_centavos,
     forma_pagamento: p.forma_pagamento,
     troco_para_centavos: p.troco_para_centavos,
+    fiado: p.fiado,
     observacao: p.observacao,
     problema_motivo: p.problema_motivo,
     entregue_em: p.entregue_em,
