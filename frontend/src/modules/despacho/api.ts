@@ -6,13 +6,15 @@
 // Mapa REAL do backend (backend/apps/api/src/modules/despacho, prefixo /v1/despacho):
 //   GET  /despacho                                painel { pedidos_prontos, corridas, motoboys }
 //   POST /despacho/pedidos/:id/motoboy            { motoboy_id }  atribui motoboy ao pedido
+//   POST /despacho/pedidos/:id/sair               pedido pronto COM motoboy sai para entrega (sem motoboy: 422)
+//   POST /despacho/pedidos/:id/retirado           retirada pronta: cliente retirou (entregue)
 //   POST /despacho/corridas                       { motoboy_id?, pedido_ids? }  -> CorridaSaida (201)
 //   POST /despacho/corridas/:id/pedidos           { pedido_ids }  adiciona pedidos
 //   POST /despacho/corridas/:id/pedidos/:pedidoId/remover
 //   PUT  /despacho/corridas/:id/ordem             { pedido_ids }  lista COMPLETA na nova ordem
 //   POST /despacho/corridas/:id/motoboy           { motoboy_id }
 //   POST /despacho/corridas/:id/despachar|concluir|cancelar
-// O status do pedido nunca muda aqui (e do modulo pedidos): so motoboy, corrida e ordem de parada.
+// Despachar a corrida, sair e retirado levam o pedido pronto adiante; o resto so mexe em motoboy, corrida e ordem.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiClient } from '@/shared/api_client'
 import {
@@ -53,6 +55,24 @@ export function useAtribuirMotoboy() {
   return useMutation<unknown, Error, { pedidoId: string; motoboyId: string }>({
     mutationFn: ({ pedidoId, motoboyId }) =>
       apiClient.post<unknown>(`/despacho/pedidos/${pedidoId}/motoboy`, { body: { motoboy_id: motoboyId } }),
+    onSuccess: invalidar,
+  })
+}
+
+/** POST /v1/despacho/pedidos/:id/sair: pedido pronto com motoboy atribuido sai para entrega. */
+export function useSairPedido() {
+  const invalidar = useInvalidar()
+  return useMutation<unknown, Error, { pedidoId: string }>({
+    mutationFn: ({ pedidoId }) => apiClient.post<unknown>(`/despacho/pedidos/${pedidoId}/sair`),
+    onSuccess: invalidar,
+  })
+}
+
+/** POST /v1/despacho/pedidos/:id/retirado: retirada pronta, o cliente buscou. */
+export function useMarcarRetirado() {
+  const invalidar = useInvalidar()
+  return useMutation<unknown, Error, { pedidoId: string }>({
+    mutationFn: ({ pedidoId }) => apiClient.post<unknown>(`/despacho/pedidos/${pedidoId}/retirado`),
     onSuccess: invalidar,
   })
 }

@@ -149,8 +149,8 @@ d('modulo despacho', () => {
   })
 
   it('ciclo da corrida: compor, reordenar, despachar (idempotente), concluir; valor do motoboy da zona', async () => {
-    const p1 = await pedido(lojaA, { zona: zonaA })
-    const p2 = await pedido(lojaA, { zona: zonaA })
+    const p1 = await pedido(lojaA, { zona: zonaA, status: 'pronto' })
+    const p2 = await pedido(lojaA, { zona: zonaA, status: 'pronto' })
     const p3 = await pedido(lojaA, { status: 'novo' })
     const c = await A('POST', '/corridas', { pedido_ids: [p1, p2] })
     expect(c.status, c.body).toBe(201)
@@ -184,8 +184,12 @@ d('modulo despacho', () => {
     // Pedido na corrida: atribuicao individual e 409.
     expect((await A('POST', `/pedidos/${p1}/motoboy`, { motoboy_id: motoboyA })).corpo.error.code).toBe('pedido_em_corrida')
 
-    // p3 entrou novo; ao preparar, pode ser despachado junto. p1/p2 ja estao em_preparo.
-    await q('update public.pedidos set status = $2::status_pedido where id = $1', [p3, 'em_preparo'])
+    // p3 entrou novo: enquanto estiver na cozinha, a corrida nao sai (422). Ao ficar pronto, sai junto.
+    const barrado = await A('POST', `/corridas/${id}/despachar`)
+    expect(barrado.status).toBe(422)
+    expect(barrado.corpo.error.code).toBe('pedido_nao_pronto')
+    expect((await estado(p1)).status).toBe('pronto')
+    await q('update public.pedidos set status = $2::status_pedido where id = $1', [p3, 'pronto'])
 
     const d1 = await A('POST', `/corridas/${id}/despachar`)
     expect(d1.status, d1.body).toBe(200)
@@ -198,7 +202,7 @@ d('modulo despacho', () => {
     for (const p of [p1, p2, p3]) expect((await estado(p)).status).toBe('saiu_entrega')
 
     // Composicao travada apos despachar.
-    const extra = await pedido(lojaA)
+    const extra = await pedido(lojaA, { status: 'pronto' })
     expect((await A('POST', `/corridas/${id}/pedidos`, { pedido_ids: [extra] })).corpo.error.code).toBe('corrida_imutavel')
     expect((await A('POST', `/corridas/${id}/cancelar`)).corpo.error.code).toBe('corrida_ja_despachada')
 
@@ -215,21 +219,71 @@ d('modulo despacho', () => {
     expect((await A('POST', `/corridas/${id}/concluir`)).status).toBe(200)
     const painel2 = await A('GET', '/')
     expect(painel2.corpo.corridas.some((x: { id: string }) => x.id === id)).toBe(false)
-  })
+}, 20000)
 
-  it('despachar move os pedidos preparados a saiu_entrega; novo nao preparado fica; idempotente', async () => {
-    const preparado = await pedido(lojaA, { status: 'em_preparo' })
-    const aindaNovo = await pedido(lojaA, { status: 'novo' })
-    const c = await A('POST', '/corridas', { motoboy_id: motoboyA, pedido_ids: [preparado, aindaNovo] })
+  it('despachar move os pedidos prontos a saiu_entrega; com pedido na cozinha recusa; idempotente', async () => {
+    const pronto = await pedido(lojaA, { status: 'pronto' })
+    const naCozinha = await pedido(lojaA, { status: 'em_preparo' })
+    const c = await A('POST', '/corridas', { motoboy_id: motoboyA, pedido_ids: [pronto, naCozinha] })
     const id = c.corpo.id
+    const barrado = await A('POST', `/corridas/${id}/despachar`)
+    expect(barrado.status).toBe(422)
+    expect(barrado.corpo.error.code).toBe('pedido_nao_pronto')
+    expect((await estado(pronto)).status).toBe('pronto')
+    await A('POST', `/corridas/${id}/pedidos/${naCozinha}/remover`)
     const d = await A('POST', `/corridas/${id}/despachar`)
     expect(d.status, d.body).toBe(200)
-    // Preparado sai para entrega; o que ainda estava novo (nao preparado) nao e arrastado.
-    expect((await estado(preparado)).status).toBe('saiu_entrega')
-    expect((await estado(aindaNovo)).status).toBe('novo')
-    // Re-despachar nao re-transiciona (idempotente): continua saiu_entrega, nada quebra.
+    expect((await estado(pronto)).status).toBe('saiu_entrega')
+    expect((await estado(naCozinha)).status).toBe('em_preparo')
     expect((await A('POST', `/corridas/${id}/despachar`)).status).toBe(200)
-    expect((await estado(preparado)).status).toBe('saiu_entrega')
+    expect((await estado(pronto)).status).toBe('saiu_entrega')
+  })
+
+  it('saida avulsa: pronto com motoboy sai; sem motoboy 422; fora de pronto 409; retirada nao sai', async () => {
+    const p = await pedido(lojaA, { status: 'pronto' })
+    const sem = await A('POST', `/pedidos/${p}/sair`)
+    expect(sem.status).toBe(422)
+    await A('POST', `/pedidos/${p}/motoboy`, { motoboy_id: motoboyA })
+    const ok = await A('POST', `/pedidos/${p}/sair`)
+    expect(ok.status, ok.body).toBe(200)
+    expect((await estado(p)).status).toBe('saiu_entrega')
+    expect((await A('POST', `/pedidos/${p}/sair`)).status).toBe(409)
+    const cozinha = await pedido(lojaA, { status: 'em_preparo' })
+    await A('POST', `/pedidos/${cozinha}/motoboy`, { motoboy_id: motoboyA })
+    const r = await A('POST', `/pedidos/${cozinha}/sair`)
+    expect(r.status).toBe(409)
+    expect(r.corpo.error.code).toBe('pedido_nao_pronto')
+    const ret = await pedido(lojaA, { status: 'pronto', modalidade: 'retirada' })
+    expect((await A('POST', `/pedidos/${ret}/sair`)).corpo.error.code).toBe('pedido_nao_entrega')
+  })
+
+  it('retirada pronta: cliente retirou leva a entregue; entrega nao usa; fora de pronto 409', async () => {
+    const ret = await pedido(lojaA, { status: 'pronto', modalidade: 'retirada' })
+    const ok = await A('POST', `/pedidos/${ret}/retirado`)
+    expect(ok.status, ok.body).toBe(200)
+    expect((await estado(ret)).status).toBe('entregue')
+    expect((await A('POST', `/pedidos/${ret}/retirado`)).status).toBe(409)
+    const ent = await pedido(lojaA, { status: 'pronto' })
+    expect((await A('POST', `/pedidos/${ent}/retirado`)).corpo.error.code).toBe('pedido_nao_retirada')
+    const cozinha = await pedido(lojaA, { status: 'em_preparo', modalidade: 'retirada' })
+    expect((await A('POST', `/pedidos/${cozinha}/retirado`)).corpo.error.code).toBe('pedido_nao_pronto')
+  })
+
+  it('painel: so pedido pronto aparece em prontos para sair; retirada pronta em retiradas_prontas; fora da area marcado', async () => {
+    const pr = await pedido(lojaA, { status: 'pronto' })
+    const coz = await pedido(lojaA, { status: 'em_preparo' })
+    const ret = await pedido(lojaA, { status: 'pronto', modalidade: 'retirada' })
+    const painel = await A('GET', '/')
+    const ids = painel.corpo.pedidos_prontos.map((x: { pedido_id: string }) => x.pedido_id)
+    expect(ids).toContain(pr)
+    expect(ids).not.toContain(coz)
+    expect(ids).not.toContain(ret)
+    expect(painel.corpo.retiradas_prontas.map((x: { pedido_id: string }) => x.pedido_id)).toContain(ret)
+    // Loja so com zonas de bairro: pedido sem zona e sem bairro conhecido fica fora da area.
+    expect(painel.corpo.pedidos_prontos.find((x: { pedido_id: string }) => x.pedido_id === pr).fora_da_area).toBe(true)
+    const dentro = await pedido(lojaA, { status: 'pronto', zona: zonaA })
+    const p2 = await A('GET', '/')
+    expect(p2.corpo.pedidos_prontos.find((x: { pedido_id: string }) => x.pedido_id === dentro).fora_da_area).toBe(false)
   })
 
   it('despachar corrida vazia: 422; concluir antes de despachar: 409', async () => {

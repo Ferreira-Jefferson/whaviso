@@ -15,7 +15,9 @@ import {
   Skeleton,
   useToast,
 } from '@/shared/ui'
-import { useAdicionarPedidos, useAtribuirMotoboy, useCriarCorrida, useDespachoPainel } from '../api'
+import {
+  useAdicionarPedidos, useAtribuirMotoboy, useCriarCorrida, useDespachoPainel, useMarcarRetirado, useSairPedido,
+} from '../api'
 import { CorridaCard } from '../components/CorridaCard'
 import { PedidoProntoCard } from '../components/PedidoProntoCard'
 import { ROTULO_VEICULO, estadoDaCorrida } from '../estados'
@@ -29,6 +31,8 @@ export default function Despacho() {
   const atribuir = useAtribuirMotoboy()
   const criar = useCriarCorrida()
   const adicionar = useAdicionarPedidos()
+  const sair = useSairPedido()
+  const retirado = useMarcarRetirado()
   const { mostrarToast } = useToast()
 
   const [selecionados, setSelecionados] = useState<ReadonlySet<string>>(new Set())
@@ -38,6 +42,8 @@ export default function Despacho() {
   const [atribuindoId, setAtribuindoId] = useState<string | null>(null)
 
   const prontos = useMemo(() => painel.data?.pedidos_prontos ?? [], [painel.data])
+  const retiradas = useMemo(() => painel.data?.retiradas_prontas ?? [], [painel.data])
+  const [saindoId, setSaindoId] = useState<string | null>(null)
   const corridas = useMemo(() => painel.data?.corridas ?? [], [painel.data])
   const motoboys = useMemo(() => painel.data?.motoboys ?? [], [painel.data])
   const corridasMontando = corridas.filter((c) => estadoDaCorrida(c) === 'montando')
@@ -64,6 +70,20 @@ export default function Despacho() {
         onSuccess: () => mostrarToast('Motoboy atribuído ao pedido.', { tom: 'sucesso' }),
         onError: (e) => setErro(mensagem(e, 'Não foi possível atribuir o motoboy.')),
         onSettled: () => setAtribuindoId(null),
+      },
+    )
+  }
+
+  function sairPedido(pedidoId: string, retirada: boolean) {
+    setErro(null)
+    setSaindoId(pedidoId)
+    const acao = retirada ? retirado : sair
+    acao.mutate(
+      { pedidoId },
+      {
+        onSuccess: () => mostrarToast(retirada ? 'Retirada registrada.' : 'Pedido saiu para entrega.', { tom: 'sucesso' }),
+        onError: (e) => setErro(mensagem(e, 'Não foi possível concluir. Tente de novo.')),
+        onSettled: () => setSaindoId(null),
       },
     )
   }
@@ -112,7 +132,7 @@ export default function Despacho() {
                 </span>
                 Ao vivo
               </span>
-              <span>Pedidos prontos para sair, corridas em montagem e em rota. Atualiza sozinho.</span>
+              <span>Pedidos prontos na cozinha, corridas em montagem e em rota. Atualiza sozinho.</span>
             </p>
           </div>
         </div>
@@ -196,7 +216,7 @@ export default function Despacho() {
               <EmptyState
                 icone={<PackageCheck className="size-7" aria-hidden />}
                 titulo="Nenhum pedido pronto para sair"
-                descricao="Pedidos de entrega sem motoboy aparecem aqui assim que entram em preparo."
+                descricao="Pedidos de entrega aparecem aqui quando a cozinha marca como pronto. Para sair, precisam de motoboy."
               />
             ) : (
               <ul className="grid grid-cols-1 gap-3 xl:grid-cols-2">
@@ -209,12 +229,40 @@ export default function Despacho() {
                       aoAlternar={() => alternar(p.pedido_id)}
                       aoAtribuir={(motoboyId) => atribuirMotoboy(p.pedido_id, motoboyId)}
                       atribuindo={atribuindoId === p.pedido_id}
+                      aoSair={() => sairPedido(p.pedido_id, false)}
+                      saindo={saindoId === p.pedido_id}
                     />
                   </li>
                 ))}
               </ul>
             )}
           </section>
+
+          {retiradas.length > 0 && (
+            <section aria-labelledby="titulo-retiradas" className="flex flex-col gap-3">
+              <h2 id="titulo-retiradas" className="flex items-baseline gap-2 text-xl text-salvia">
+                Retiradas prontas
+                <span className="text-sm font-normal tabular-nums text-tinta-2">{retiradas.length}</span>
+              </h2>
+              <ul className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+                {retiradas.map((p) => (
+                  <li key={p.pedido_id}>
+                    <PedidoProntoCard
+                      pedido={p}
+                      motoboys={motoboys}
+                      retirada
+                      selecionado={false}
+                      aoAlternar={() => undefined}
+                      aoAtribuir={() => undefined}
+                      atribuindo={false}
+                      aoSair={() => sairPedido(p.pedido_id, true)}
+                      saindo={saindoId === p.pedido_id}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <section aria-labelledby="titulo-corridas" className="flex flex-col gap-3">
             <h2 id="titulo-corridas" className="flex items-baseline gap-2 text-xl text-salvia">

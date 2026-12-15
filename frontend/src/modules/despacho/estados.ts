@@ -15,6 +15,7 @@ export const ROTULO_STATUS_PEDIDO: Record<StatusPedido, string> = {
   rascunho: 'Rascunho',
   novo: 'Novo',
   em_preparo: 'Em preparo',
+  pronto: 'Pronto',
   saiu_entrega: 'Saiu para entrega',
   entregue: 'Entregue',
   problema: 'Com problema',
