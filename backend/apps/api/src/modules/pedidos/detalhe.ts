@@ -1,7 +1,8 @@
 // Monta o DTO de detalhe do pedido a partir das linhas (snapshot). Telefone SEMPRE mascarado.
 import type { Executor } from '@whaviso/shared/db'
 import type { Cifra } from '@whaviso/shared/cifra'
-import { destinosValidos } from './estados'
+import { pedidoForaDaArea, zonasAtivasDaLoja } from '../../shared/area_entrega'
+import { destinosDoPedido } from './estados'
 import * as repo from './repo'
 import type { PedidoDetalheSaida } from './schemas'
 
@@ -23,6 +24,7 @@ export async function carregarDetalhe(
 ): Promise<PedidoDetalheSaida> {
   const { itens, opcoes } = await repo.itensDoPedido(exec, lojaId, p.id)
   const endereco = p.endereco_id ? await repo.obterEndereco(exec, lojaId, p.endereco_id) : null
+  const zonas = await zonasAtivasDaLoja(exec, lojaId)
   return {
     id: p.id,
     codigo: p.codigo,
@@ -41,6 +43,7 @@ export async function carregarDetalhe(
     atualizado_em: p.atualizado_em,
     conversa_id: p.conversa_id,
     zona_id: p.zona_id,
+    fora_da_area: pedidoForaDaArea(zonas, { modalidade: p.modalidade, zona_id: p.zona_id, bairro: endereco?.bairro ?? null }),
     corrida_id: p.corrida_id,
     ordem_parada: p.ordem_parada,
     motoboy_id: p.motoboy_id,
@@ -59,6 +62,6 @@ export async function carregarDetalhe(
         .filter((o) => o.item_pedido_id === i.id)
         .map(({ item_pedido_id: _ignorado, ...o }) => o),
     })),
-    destinos: destinosValidos(p.status, p.modalidade),
+    destinos: destinosDoPedido(p.status, p.modalidade, p.motoboy_id !== null),
   }
 }

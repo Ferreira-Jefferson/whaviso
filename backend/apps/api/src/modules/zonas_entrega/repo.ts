@@ -27,7 +27,7 @@ const COLUNAS = sql`
   z.pedido_minimo_centavos, z.frete_gratis_acima_centavos, z.ativo,
   (select count(*)::int from public.pedidos p
     where p.zona_id = z.id and p.loja_id = z.loja_id
-      and p.status in ('novo', 'em_preparo', 'saiu_entrega')) as pedidos_em_aberto,
+      and p.status in ('novo', 'em_preparo', 'pronto', 'saiu_entrega')) as pedidos_em_aberto,
   ${TS('z.criado_em')} as criado_em, ${TS('z.atualizado_em')} as atualizado_em`
 
 export function listar(ex: Executor, lojaId: string, incluirInativas: boolean) {

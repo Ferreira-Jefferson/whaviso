@@ -2,7 +2,7 @@ import { AlertCircle, ArrowLeftRight, Bike, Check, Clock, GripVertical, Shopping
 import type { PedidoCard } from '@/shared/contracts/_generated/pedidos'
 import { cn, Spinner } from '@/shared/ui'
 import { formatarCentavos } from '@/shared/format'
-import { acoesDoCard, destinosMover, minutosDesde, ROTULO_ORIGEM, rotuloTempo, tomDoTempo } from '../estados'
+import { acoesDoCard, aguardaMotoboy, destinosMover, minutosDesde, ROTULO_ORIGEM, rotuloTempo, tomDoTempo } from '../estados'
 
 interface Props {
   card: PedidoCard
@@ -78,6 +78,15 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
         <span>{itens}</span>
         <span>{ROTULO_ORIGEM[card.origem]}</span>
       </div>
+      {card.fora_da_area && (
+        <p className="mx-3.5 mb-3 flex gap-2 rounded-input bg-ambar-claro px-2.5 py-2 text-[13px] font-bold text-[#8a5d14]">
+          <AlertCircle className="mt-0.5 size-[15px] flex-none" aria-hidden />
+          <span>Fora da área de entrega</span>
+        </p>
+      )}
+      {aguardaMotoboy(card) && (
+        <p className="mx-3.5 mb-3 text-[13px] text-tinta-2">Pronto. Atribua um motoboy no despacho para sair.</p>
+      )}
       {card.status === 'problema' && card.problema_motivo && (
         <p className="mx-3.5 mb-3 flex gap-2 rounded-input bg-barro/10 px-2.5 py-2 text-[13px] text-[#7c3a29]">
           <AlertCircle className="mt-0.5 size-[15px] flex-none" aria-hidden />

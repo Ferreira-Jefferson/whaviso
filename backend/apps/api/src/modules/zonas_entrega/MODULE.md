@@ -19,7 +19,7 @@ Escrita exige `loja:gerir`; leitura e `resolver` so exigem escopo de loja (atend
 ## Tabelas
 - dono de: `zonas_entrega` (migrations 0007 e 0030). `whaviso_api` select/insert/update; **sem DELETE**
   ("excluir" = `ativo = false`). `whaviso_atendente` so SELECT (le direto, sem chamar a api).
-- le de: `pedidos` (so `count` de pedidos em aberto por `zona_id`: `novo`, `em_preparo`, `saiu_entrega`).
+- le de: `pedidos` (so `count` de pedidos em aberto por `zona_id`: `novo`, `em_preparo`, `pronto`, `saiu_entrega`).
 - escreve auditoria em `eventos` (`zona.criada|atualizada|ativada|desativada`; `detalhes` so com
   `user_id`, tipo e NOMES de campos, sem PII).
 

@@ -24,7 +24,7 @@ atendimento. Puro SELECT agregado no banco; nenhuma escrita, nenhum dado pessoal
 ## Definicoes (fonte unica em `metricas.ts`, `repo.ts`)
 - Periodo e por `pedidos.criado_em`; dia civil de `America/Sao_Paulo` (banco em UTC), intervalo
   semiaberto `[inicio, fim)`. `rascunho` nunca conta.
-- Faturamento realizado = soma de `total_centavos` de `entregue`; em andamento = `novo|em_preparo|
+- Faturamento realizado = soma de `total_centavos` de `entregue`; em andamento = `novo|em_preparo|pronto|
   saiu_entrega`; `problema` so aparece como contagem. Ticket medio = realizado / entregues (null se 0).
 - Tempo medio = media de `entregue_em - criado_em` (min, 1 casa) dos entregues.
 - Top itens: agrupa `nome_snapshot`; exclui pedidos `rascunho`/`problema` e linhas `cancelado`.

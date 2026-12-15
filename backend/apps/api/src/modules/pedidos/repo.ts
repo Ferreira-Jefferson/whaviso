@@ -135,6 +135,8 @@ export interface CardLinha {
   corrida_id: string | null
   ordem_parada: number | null
   zona_id: string | null
+  /** Bairro do endereco (so para calcular o aviso de fora da area; nao sai no DTO). */
+  bairro: string | null
   criado_em: string
   cursor_ts: string
 }
@@ -168,8 +170,9 @@ export async function listarColuna(exec: Executor, lojaId: string, f: FiltroColu
     sql`with pagina as (
           select p.id, p.codigo, p.status, p.origem, p.modalidade, p.total_centavos,
                  c.nome as cliente_nome, p.problema_motivo, p.motoboy_nome, p.corrida_id,
-                 p.ordem_parada::int as ordem_parada, p.zona_id, p.criado_em as criado_ts
+                 p.ordem_parada::int as ordem_parada, p.zona_id, e.bairro, p.criado_em as criado_ts
             from public.pedidos p left join public.clientes c on c.id = p.cliente_id
+            left join public.enderecos e on e.id = p.endereco_id and e.loja_id = p.loja_id
            where p.loja_id = ${lojaId} and p.status = ${f.status}::status_pedido${filtroMod}${filtroOri}${filtroData}${filtroCur}
            ${ordem}
            limit ${f.limite + 1}
@@ -183,7 +186,7 @@ export async function listarColuna(exec: Executor, lojaId: string, f: FiltroColu
         select pg.id, pg.codigo, pg.status, pg.origem, pg.modalidade, pg.total_centavos,
                coalesce(q.n, 0) as qtd_itens,
                pg.cliente_nome, pg.problema_motivo, pg.motoboy_nome, pg.corrida_id,
-               pg.ordem_parada, pg.zona_id, t.ts as criado_em, t.ts as cursor_ts
+               pg.ordem_parada, pg.zona_id, pg.bairro, t.ts as criado_em, t.ts as cursor_ts
           from pagina pg
           left join qtd q on q.pedido_id = pg.id
           cross join lateral (select ${TS('pg.criado_ts')} as ts) t

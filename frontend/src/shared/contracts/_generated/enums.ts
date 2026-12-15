@@ -22,10 +22,12 @@ export type TipoGrupo = z.infer<typeof tipoGrupo>
 
 // --- Pedido ---
 // `rascunho` é montado pelo atendente (IA) e fica fora do kanban até ser confirmado.
+// `pronto`: a cozinha terminou. Entrega sai só com motoboy (saiu_entrega); retirada vai a entregue.
 export const statusPedido = z.enum([
   'rascunho',
   'novo',
   'em_preparo',
+  'pronto',
   'saiu_entrega',
   'entregue',
   'problema',

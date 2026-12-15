@@ -12,7 +12,7 @@ export const LANES: readonly { chave: 'novo' | 'em_preparo'; titulo: string }[] 
 ]
 
 /** Ordem de preferencia do proximo passo "para frente" (igual a do painel). */
-const PREFERENCIA: readonly StatusPedido[] = ['em_preparo', 'saiu_entrega', 'entregue']
+const PREFERENCIA: readonly StatusPedido[] = ['em_preparo', 'pronto']
 
 export interface AcaoCozinha {
   status: StatusPedido
@@ -22,7 +22,7 @@ export interface AcaoCozinha {
 /**
  * Proxima acao da cozinha para o pedido, derivada de `card.destinos` (decisao do servidor):
  *  - `novo` -> iniciar o preparo (`em_preparo`);
- *  - `em_preparo` -> marcar pronto (`saiu_entrega` na entrega, `entregue` na retirada).
+ *  - `em_preparo` -> marcar pronto (`pronto`; a saida e a retirada acontecem no despacho).
  * `null` quando nao ha avanco disponivel (ex.: pedido em problema, que tem fluxo proprio no painel).
  */
 export function acaoPrincipal(card: PedidoCard): AcaoCozinha | null {

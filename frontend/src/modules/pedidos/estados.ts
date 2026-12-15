@@ -6,6 +6,7 @@ import type { StatusPedido } from '@/shared/contracts/_generated/enums'
 export const COLUNAS: readonly { chave: ColunaKanban; titulo: string; tituloCurto: string }[] = [
   { chave: 'novo', titulo: 'Novo', tituloCurto: 'Novo' },
   { chave: 'em_preparo', titulo: 'Em preparo', tituloCurto: 'Em preparo' },
+  { chave: 'pronto', titulo: 'Pronto', tituloCurto: 'Pronto' },
   { chave: 'saiu_entrega', titulo: 'Saiu para entrega', tituloCurto: 'Saiu' },
   { chave: 'entregue', titulo: 'Entregue', tituloCurto: 'Entregue' },
   { chave: 'problema', titulo: 'Problema', tituloCurto: 'Problema' },
@@ -13,18 +14,30 @@ export const COLUNAS: readonly { chave: ColunaKanban; titulo: string; tituloCurt
 
 export const ROTULO_ACAO: Partial<Record<StatusPedido, string>> = {
   em_preparo: 'Preparar',
+  pronto: 'Pronto',
   saiu_entrega: 'Saiu',
   entregue: 'Entregue',
 }
 
 /** Ordem de preferencia da acao principal: o proximo passo "para frente". */
-const PREFERENCIA: readonly StatusPedido[] = ['em_preparo', 'saiu_entrega', 'entregue']
+const PREFERENCIA: readonly StatusPedido[] = ['em_preparo', 'pronto', 'saiu_entrega', 'entregue']
 
 export interface AcoesCard {
   principal: StatusPedido | null
   /** Retomar (problema -> em preparo), quando o servidor permite. */
   retomar: boolean
   problema: boolean
+}
+
+/** Entrega pronta sem motoboy: so sai depois de atribuir o motoboy no despacho. */
+export function aguardaMotoboy(card: PedidoCard): boolean {
+  return card.status === 'pronto' && card.modalidade === 'entrega' && !card.destinos.includes('saiu_entrega')
+}
+
+/** Rotulo da acao principal: na retirada, o ultimo passo e o cliente buscar o pedido. */
+export function rotuloAcao(card: PedidoCard, status: StatusPedido): string {
+  if (status === 'entregue' && card.modalidade === 'retirada') return 'Cliente retirou'
+  return ROTULO_ACAO[status] ?? status
 }
 
 export function acoesDoCard(card: PedidoCard): AcoesCard {
@@ -38,7 +51,7 @@ export function acoesDoCard(card: PedidoCard): AcoesCard {
 }
 
 /** Ordem fisica das etapas (inclui rascunho): base para dizer se um destino avanca ou volta. */
-const ORDEM_STATUS: readonly StatusPedido[] = ['rascunho', 'novo', 'em_preparo', 'saiu_entrega', 'entregue', 'problema']
+const ORDEM_STATUS: readonly StatusPedido[] = ['rascunho', 'novo', 'em_preparo', 'pronto', 'saiu_entrega', 'entregue', 'problema']
 
 export interface DestinoMover {
   status: ColunaKanban
