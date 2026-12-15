@@ -144,6 +144,28 @@ d('convites (integracao)', () => {
     expect((await chamar(t.dono, 'POST', '/convites', { papel: 'atendente', conta_id: o.contaId })).statusCode).toBe(400)
   })
 
+  it('cancelar o convite e convidar o mesmo e-mail de novo funciona; revogado pelo operador continua recusado', async () => {
+    const t = await montar(c)
+    const email = `reconvite-${Date.now()}@teste.dev`
+    const conv = (await chamar(t.dono, 'POST', '/convites', { papel: 'gerente', email })).json()
+    expect((await chamar(t.dono, 'POST', `/convites/${conv.id}/revogar`)).statusCode).toBe(204)
+    const de_novo = await chamar(t.dono, 'POST', '/convites', { papel: 'gerente', email })
+    expect(de_novo.statusCode).toBe(201)
+    const { rows } = await poolSuper.query(
+      'select status from public.acessos_permitidos where lower(email) = lower($1)', [email],
+    )
+    expect(rows[0].status).toBe('aprovado')
+
+    // O operador revoga o acesso: o convite novo para este e-mail segue recusado.
+    await poolSuper.query(
+      "update public.acessos_permitidos set status = 'revogado', aprovado_em = null where lower(email) = lower($1)",
+      [email],
+    )
+    const recusado = await chamar(t.dono, 'POST', '/convites', { papel: 'gerente', email })
+    expect(recusado.statusCode).toBe(422)
+    expect(recusado.json().error.code).toBe('acesso_revogado')
+  })
+
   it('revogar convite de outra conta e 404', async () => {
     const a = await montar(c)
     const b = await montar(c)
