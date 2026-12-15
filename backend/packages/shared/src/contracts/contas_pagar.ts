@@ -25,6 +25,8 @@ export const ContaPagarEntrada = z.strictObject({
   vencimento: Dia.optional(),
   competencia: Dia.optional(),
   chave_idempotencia: ChaveIdempotencia.optional(),
+  /** 'mensal': repete todo mês no dia do vencimento (exige `vencimento`). Sem o campo, lança uma conta só. */
+  repetir: z.literal('mensal').optional(),
 })
 export type ContaPagarNovo = z.input<typeof ContaPagarEntrada>
 
@@ -59,6 +61,8 @@ export const ContaPagarSaida = z.strictObject({
   vencida: z.boolean(),
   pago_em: z.string().nullable(),
   criado_em: z.string().min(1),
+  /** true enquanto a conta fixa ainda repete todo mês (a repetição não foi parada). */
+  repete_mensal: z.boolean(),
 })
 export type ContaPagarDto = z.infer<typeof ContaPagarSaida>
 

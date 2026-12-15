@@ -69,6 +69,7 @@ export interface ContaNovaDb {
   competencia: string | null
   userId: string
   chaveIdempotencia: string | null
+  recorrenciaId?: string | null
 }
 
 /**
@@ -87,10 +88,10 @@ export async function inserirConta(
     exec,
     sql`insert into public.contas_pagar
           (loja_id, credor_tipo, fornecedor_id, pessoa_id, descricao, valor_centavos,
-           vencimento, competencia, criado_por_user_id, chave_idempotencia)
+           vencimento, competencia, criado_por_user_id, chave_idempotencia, recorrencia_id)
         values (${n.lojaId}, ${n.credorTipo}::credor_tipo, ${fornecedorId}, ${pessoaId},
                 ${n.descricao}, ${n.valorCentavos}, ${n.vencimento}::date, ${n.competencia}::date,
-                ${n.userId}, ${n.chaveIdempotencia})
+                ${n.userId}, ${n.chaveIdempotencia}, ${n.recorrenciaId ?? null})
         on conflict (loja_id, chave_idempotencia) where chave_idempotencia is not null do nothing
         returning id`,
   )
@@ -259,4 +260,72 @@ export async function registrarEvento(
         values (${e.lojaId}, ${e.tipo}, ${e.entidade}, ${e.entidadeId}, 'loja',
                 ${JSON.stringify(e.detalhes)}::jsonb)`,
   )
+}
+
+// --- conta fixa que repete todo mes ---
+
+/** Chave do mes de uma repeticao; garante uma unica conta por (repeticao, mes). */
+export const chaveRepeticao = (recorrenciaId: string, mes: string) => `rec:${recorrenciaId}:${mes.slice(0, 7)}`
+
+export async function inserirRecorrencia(
+  exec: Executor,
+  n: Omit<ContaNovaDb, 'chaveIdempotencia' | 'competencia' | 'recorrenciaId' | 'vencimento'> & { vencimento: string },
+): Promise<string> {
+  const r = await consultarUm<{ id: string }>(
+    exec,
+    sql`insert into public.contas_pagar_recorrentes
+          (loja_id, credor_tipo, fornecedor_id, pessoa_id, descricao, valor_centavos, dia_do_mes, inicio, criado_por_user_id)
+        values (${n.lojaId}, ${n.credorTipo}::credor_tipo,
+                ${n.credorTipo === 'fornecedor' ? n.credorId : null}, ${n.credorTipo === 'pessoa' ? n.credorId : null},
+                ${n.descricao}, ${n.valorCentavos}, extract(day from ${n.vencimento}::date)::int,
+                ${n.vencimento}::date, ${n.userId})
+        returning id`,
+  )
+  return r!.id
+}
+
+/**
+ * Cria as contas que faltam das repeticoes ativas: do mes de inicio (no maximo 12 meses atras) ate a
+ * ultima com vencimento nos proximos 30 dias. Dia 31 em mes curto vira o ultimo dia. Idempotente
+ * pela chave `rec:<id>:<aaaa-mm>`: chamar de novo nao duplica. A data de hoje e a de Sao Paulo.
+ */
+export async function materializarRecorrencias(exec: Executor, lojaId: string): Promise<number> {
+  const r = await consultar<{ id: string }>(
+    exec,
+    sql`with hoje as (select (now() at time zone ${TZ})::date as d),
+        meses as (
+          select r.*, m::date as mes
+            from public.contas_pagar_recorrentes r, hoje,
+                 generate_series(
+                   greatest(date_trunc('month', r.inicio), date_trunc('month', hoje.d) - interval '12 months'),
+                   date_trunc('month', hoje.d + 30), interval '1 month') as m
+           where r.loja_id = ${lojaId} and r.ativo
+        )
+        insert into public.contas_pagar
+          (loja_id, credor_tipo, fornecedor_id, pessoa_id, descricao, valor_centavos, vencimento,
+           criado_por_user_id, chave_idempotencia, recorrencia_id)
+        select m.loja_id, m.credor_tipo, m.fornecedor_id, m.pessoa_id, m.descricao, m.valor_centavos,
+               least(m.mes + (m.dia_do_mes - 1), (m.mes + interval '1 month - 1 day')::date),
+               m.criado_por_user_id, 'rec:' || m.id || ':' || to_char(m.mes, 'YYYY-MM'), m.id
+          from meses m, hoje
+         where least(m.mes + (m.dia_do_mes - 1), (m.mes + interval '1 month - 1 day')::date) >= m.inicio
+           and least(m.mes + (m.dia_do_mes - 1), (m.mes + interval '1 month - 1 day')::date) <= hoje.d + 30
+        on conflict (loja_id, chave_idempotencia) where chave_idempotencia is not null do nothing
+        returning id`,
+  )
+  return r.length
+}
+
+/** Para de repetir (estado, nao delete). Devolve false se a conta nao tem repeticao ativa. */
+export async function pararRecorrencia(exec: Executor, lojaId: string, contaId: string): Promise<boolean> {
+  const r = await consultar<{ id: string }>(
+    exec,
+    sql`update public.contas_pagar_recorrentes rec
+           set ativo = false, parou_em = now()
+          from public.contas_pagar c
+         where c.id = ${contaId} and c.loja_id = ${lojaId}
+           and rec.id = c.recorrencia_id and rec.loja_id = ${lojaId} and rec.ativo
+        returning rec.id`,
+  )
+  return r.length > 0
 }

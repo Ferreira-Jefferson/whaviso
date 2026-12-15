@@ -19,7 +19,7 @@ import {
   useToast,
 } from '@/shared/ui'
 import type { CredorTipo, StatusContaPagar } from '@/shared/contracts/_generated/enums'
-import { usePagarConta, useContas, type Conta } from '../api'
+import { usePagarConta, usePararRepeticao, useContas, type Conta } from '../api'
 import { dataBr, ROTULO_CREDOR } from '../estados'
 import { NovaContaDialog } from './NovaContaDialog'
 
@@ -38,6 +38,7 @@ export function PainelContas() {
     credorTipo: credor === 'todos' ? undefined : credor,
   })
   const pagar = usePagarConta()
+  const parar = usePararRepeticao()
   const { mostrarToast } = useToast()
   const itens = useMemo(() => contas.data?.itens ?? [], [contas.data])
   const vazio = contas.isSuccess && itens.length === 0
@@ -159,6 +160,16 @@ export function PainelContas() {
               <li key={c.id}>
                 <LinhaConta
                   conta={c}
+                  aoPararRepeticao={() =>
+                    parar.mutate(
+                      { id: c.id },
+                      {
+                        onSuccess: () => mostrarToast('Esta conta não repete mais. As próximas não serão criadas.', { tom: 'sucesso' }),
+                        onError: (e) => mostrarToast(e instanceof ApiError ? e.message : 'Não foi possível parar a repetição.', { tom: 'erro' }),
+                      },
+                    )
+                  }
+                  parando={parar.isPending}
                   aoPagar={() => {
                     setErroPagar(null)
                     setPagando(c)
@@ -198,7 +209,9 @@ export function PainelContas() {
   )
 }
 
-function LinhaConta({ conta, aoPagar }: { conta: Conta; aoPagar: () => void }) {
+function LinhaConta({
+  conta, aoPagar, aoPararRepeticao, parando,
+}: { conta: Conta; aoPagar: () => void; aoPararRepeticao: () => void; parando: boolean }) {
   const pago = conta.status === 'pago'
   const atrasada = conta.vencida
   return (
@@ -211,6 +224,7 @@ function LinhaConta({ conta, aoPagar }: { conta: Conta; aoPagar: () => void }) {
               {pago ? 'Pago' : atrasada ? 'Atrasada' : 'A pagar'}
             </Badge>
             <Badge tom="neutro">{ROTULO_CREDOR[conta.credor_tipo]}</Badge>
+            {conta.repete_mensal && <Badge tom="neutro">Repete todo mês</Badge>}
           </span>
           <span className="text-sm text-tinta-2">{conta.descricao}</span>
           <span className={cn('text-xs', atrasada ? 'font-medium text-barro' : 'text-tinta-2')}>
@@ -224,9 +238,14 @@ function LinhaConta({ conta, aoPagar }: { conta: Conta; aoPagar: () => void }) {
         </span>
       </div>
 
-      {!pago && (
+      {(!pago || conta.repete_mensal) && (
         <div className="flex flex-wrap gap-2">
-          <Button onClick={aoPagar}>Marcar como pago</Button>
+          {!pago && <Button onClick={aoPagar}>Marcar como pago</Button>}
+          {conta.repete_mensal && (
+            <Button variante="secondary" loading={parando} onClick={aoPararRepeticao}>
+              Parar de repetir
+            </Button>
+          )}
         </div>
       )}
     </Card>

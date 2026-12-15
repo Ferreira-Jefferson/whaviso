@@ -67,6 +67,7 @@ export interface ContaPagarLinha {
   vencida: boolean
   pago_em: string | null
   criado_em: string
+  repete_mensal: boolean
 }
 
 // credor_id/credor_nome vem da FK coerente (a constraint garante exatamente uma preenchida).
@@ -77,11 +78,13 @@ const COLS_CONTA = sql`c.id, c.credor_tipo,
   ${DIA('c.vencimento')} as vencimento, ${DIA('c.competencia')} as competencia,
   c.status,
   (c.status = 'a_pagar' and c.vencimento < (now() at time zone 'America/Sao_Paulo')::date) as vencida,
-  ${TS('c.pago_em')} as pago_em, ${TS('c.criado_em')} as criado_em`
+  ${TS('c.pago_em')} as pago_em, ${TS('c.criado_em')} as criado_em,
+  coalesce(rec.ativo, false) as repete_mensal`
 
 const JOIN_CREDOR = sql`from public.contas_pagar c
   left join public.fornecedores f on f.id = c.fornecedor_id
-  left join public.pessoas p on p.id = c.pessoa_id`
+  left join public.pessoas p on p.id = c.pessoa_id
+  left join public.contas_pagar_recorrentes rec on rec.id = c.recorrencia_id`
 
 export interface ContasFiltro {
   credorTipo?: 'fornecedor' | 'pessoa'
