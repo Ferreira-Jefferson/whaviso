@@ -23,7 +23,7 @@ import {
 export const RAIZ = 'fidelidade'
 
 export type Programa = z.infer<typeof ProgramaSaida>
-export type ProgramaForm = z.input<typeof ProgramaEntrada>
+export type ProgramaForm = z.infer<typeof ProgramaEntrada>
 export type Saldo = z.infer<typeof SaldoSaida>
 export type Movimento = z.infer<typeof MovimentosSaida>['itens'][number]
 export type ClienteBusca = z.infer<typeof ClienteListaSaida>['itens'][number]

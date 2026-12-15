@@ -3,7 +3,7 @@ import type { ZodTypeProvider } from 'fastify-type-provider-zod'
 import { HttpError } from '../../shared/http_errors'
 import { criarServicoCampanhas, type Ator } from './service'
 import {
-  CampanhaCancelarSaida, CampanhaDestinatariosSaida, CampanhaDetalheSaida, CampanhaDisparoSaida,
+  CampanhaCancelarSaida, CampanhaDestinatariosSaida, CampanhaDetalheSaida, CampanhaDisparoSaida, CampanhaDisparoEntrada,
   CampanhaEntrada, CampanhaItem, CampanhasSaida, IdParams,
 } from './schemas'
 
@@ -49,7 +49,12 @@ export const campanhasRoutes: FastifyPluginAsync = async (instancia) => {
   app.post('/:id/disparar', {
     ...loja({ rateLimit: { max: 10, timeWindow: '1 minute' } }), preHandler: gerir,
     schema: { params: IdParams, response: { 200: CampanhaDisparoSaida } },
-  }, async (req) => svc.disparar(ator(req), req.params.id))
+  }, async (req) => {
+    // Corpo opcional: validado a mão porque o disparo antigo não enviava corpo algum.
+    const corpo = CampanhaDisparoEntrada.safeParse(req.body ?? {})
+    if (!corpo.success) throw new HttpError(400, 'entrada_invalida', 'Número de origem inválido')
+    return svc.disparar(ator(req), req.params.id, corpo.data.numero_whatsapp_id)
+  })
 
   app.post('/:id/cancelar', {
     ...loja({ rateLimit: { max: 30, timeWindow: '1 minute' } }), preHandler: gerir,

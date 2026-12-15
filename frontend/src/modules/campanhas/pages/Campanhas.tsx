@@ -21,7 +21,7 @@ import { ROTULO_STATUS, rotuloPublico, TOM_STATUS } from '../estados'
 const COLUNAS: ReadonlyArray<ColunaTabela<Campanha>> = [
   { chave: 'nome', titulo: 'Campanha', principal: true, render: (c) => <span className="font-medium">{c.nome}</span> },
   { chave: 'status', titulo: 'Status', render: (c) => <Badge tom={TOM_STATUS[c.status]}>{ROTULO_STATUS[c.status]}</Badge> },
-  { chave: 'publico', titulo: 'Público', render: (c) => <span className="text-tinta-2">{rotuloPublico(c.filtro.segmento)}</span> },
+  { chave: 'publico', titulo: 'Público', render: (c) => <span className="text-tinta-2">{rotuloPublico(c.filtro)}</span> },
   {
     chave: 'dest',
     titulo: 'Destinatários',

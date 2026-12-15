@@ -12,6 +12,7 @@ export {
   CampanhaEntregaResumo,
   CampanhaDestinatariosSaida,
   CampanhaDisparoSaida,
+  CampanhaDisparoEntrada,
   CampanhaCancelarSaida,
   CampanhaFiltro,
   CampanhaVariaveis,

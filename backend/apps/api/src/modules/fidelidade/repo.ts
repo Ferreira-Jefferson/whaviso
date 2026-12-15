@@ -15,7 +15,7 @@ export async function obterPrograma(exec: Executor, lojaId: string) {
   return consultarUm<ProgramaLinha>(
     exec,
     sql`select ativo, modo, cashback_bps, pontos_por_real, valor_ponto_centavos, minimo_resgate,
-               max_resgate_bps, ${TS('atualizado_em')} as atualizado_em
+               max_resgate_bps, carimbo_compras, carimbo_brinde_centavos, ${TS('atualizado_em')} as atualizado_em
           from public.fidelidade_programas where loja_id = ${lojaId}`,
   )
 }
@@ -24,13 +24,17 @@ export async function salvarPrograma(exec: Executor, lojaId: string, p: Programa
   await consultar(
     exec,
     sql`insert into public.fidelidade_programas
-          (loja_id, ativo, modo, cashback_bps, pontos_por_real, valor_ponto_centavos, minimo_resgate, max_resgate_bps)
+          (loja_id, ativo, modo, cashback_bps, pontos_por_real, valor_ponto_centavos, minimo_resgate, max_resgate_bps,
+           carimbo_compras, carimbo_brinde_centavos)
         values (${lojaId}, ${p.ativo}, ${p.modo}, ${p.cashback_bps}, ${p.pontos_por_real},
-                ${p.valor_ponto_centavos}, ${p.minimo_resgate}, ${p.max_resgate_bps})
+                ${p.valor_ponto_centavos}, ${p.minimo_resgate}, ${p.max_resgate_bps},
+                ${p.carimbo_compras}, ${p.carimbo_brinde_centavos})
         on conflict (loja_id) do update set
           ativo = excluded.ativo, modo = excluded.modo, cashback_bps = excluded.cashback_bps,
           pontos_por_real = excluded.pontos_por_real, valor_ponto_centavos = excluded.valor_ponto_centavos,
-          minimo_resgate = excluded.minimo_resgate, max_resgate_bps = excluded.max_resgate_bps`,
+          minimo_resgate = excluded.minimo_resgate, max_resgate_bps = excluded.max_resgate_bps,
+          carimbo_compras = excluded.carimbo_compras,
+          carimbo_brinde_centavos = excluded.carimbo_brinde_centavos`,
   )
 }
 

@@ -14,6 +14,8 @@ type Chave = keyof Valores
 type Erros = Partial<Record<Chave, string>>
 
 const CAMPOS: ReadonlyArray<Chave> = [
+  'carimbo_compras',
+  'carimbo_brinde_centavos',
   'cashback_bps',
   'pontos_por_real',
   'valor_ponto_centavos',
@@ -34,6 +36,8 @@ function deConfig(p: Programa): Valores {
     valor_ponto_centavos: p.valor_ponto_centavos,
     minimo_resgate: p.minimo_resgate,
     max_resgate_bps: p.max_resgate_bps,
+    carimbo_compras: p.carimbo_compras,
+    carimbo_brinde_centavos: p.carimbo_brinde_centavos,
   }
 }
 
@@ -50,6 +54,7 @@ export function ProgramaForm({ programa }: { programa: Programa }) {
 
   const set = <K extends Chave>(k: K, valor: Valores[K]) => setV((x) => ({ ...x, [k]: valor }))
   const cashback = v.modo === 'cashback'
+  const carimbo = v.modo === 'carimbo'
 
   const enviar = () => {
     setErroGeral(null)
@@ -127,6 +132,7 @@ export function ProgramaForm({ programa }: { programa: Programa }) {
             options={[
               { value: 'cashback', label: 'Cashback' },
               { value: 'pontos', label: 'Pontos' },
+              { value: 'carimbo', label: 'Carimbo' },
             ]}
           />
           <p className="text-xs text-tinta-2">
@@ -134,7 +140,35 @@ export function ProgramaForm({ programa }: { programa: Programa }) {
           </p>
         </div>
 
-        {cashback ? (
+        {carimbo ? (
+          <>
+            <Field
+              label="Compras para ganhar o brinde"
+              erro={erros.carimbo_compras}
+              dica="Cada pedido entregue vale 1 carimbo. A cada essa quantidade de carimbos, o cliente ganha 1 brinde."
+            >
+              <Input
+                type="number"
+                inputMode="numeric"
+                min={2}
+                max={100}
+                value={v.carimbo_compras}
+                onChange={(e) => set('carimbo_compras', Math.trunc(Number(e.target.value)))}
+              />
+            </Field>
+            <Field
+              label="Valor do brinde"
+              erro={erros.carimbo_brinde_centavos}
+              dica="Desconto dado no pedido em que o cliente troca os carimbos (no máximo o valor do pedido)."
+            >
+              <MoneyInput value={v.carimbo_brinde_centavos} onChange={(c) => set('carimbo_brinde_centavos', c ?? 0)} />
+            </Field>
+            <p className="rounded-input border border-linha bg-papel-2 p-4 text-sm text-tinta">
+              A cada {v.carimbo_compras || 0} compras, 1 grátis: brinde de{' '}
+              <strong className="tabular">{brl(v.carimbo_brinde_centavos)}</strong>.
+            </p>
+          </>
+        ) : cashback ? (
           <Field label="Cashback sobre o subtotal pago" erro={erros.cashback_bps} dica="Percentual do subtotal (sem entrega) devolvido como crédito.">
             <PercentInput bps={v.cashback_bps} onChange={(b) => set('cashback_bps', b)} />
           </Field>
@@ -156,6 +190,8 @@ export function ProgramaForm({ programa }: { programa: Programa }) {
           </>
         )}
 
+        {!carimbo && (
+          <>
         <Field
           label={cashback ? 'Resgate mínimo' : 'Resgate mínimo (em pontos)'}
           erro={erros.minimo_resgate}
@@ -193,6 +229,8 @@ export function ProgramaForm({ programa }: { programa: Programa }) {
             <p className="mt-1 text-xs text-tinta-2">Valem {brl(ganho * v.valor_ponto_centavos)} no resgate.</p>
           )}
         </div>
+          </>
+        )}
       </Card>
 
       {erroGeral && (
@@ -220,6 +258,10 @@ function mensagem(k: Chave): string {
       return 'Informe de 1 a 1000 pontos por real.'
     case 'valor_ponto_centavos':
       return 'O ponto deve valer de R$ 0,01 a R$ 100,00.'
+    case 'carimbo_compras':
+      return 'Informe de 2 a 100 compras.'
+    case 'carimbo_brinde_centavos':
+      return 'Informe o valor do brinde.'
     case 'max_resgate_bps':
       return 'Informe um percentual de 0,01 a 100.'
     default:
