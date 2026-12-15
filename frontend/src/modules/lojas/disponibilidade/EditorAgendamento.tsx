@@ -160,7 +160,11 @@ export function EditorAgendamento({ agendamento }: { agendamento: Agendamento })
         </>
       )}
 
-      {modo !== 'desligado' && (
+      <fieldset className="flex min-w-0 flex-col gap-3 border-t border-linha pt-4">
+        <legend className="mb-1 text-sm font-medium text-tinta">Encomendas</legend>
+        <p className="text-xs text-tinta-2">
+          Valem para pedido com data marcada, mesmo com o agendamento desligado.
+        </p>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
           <Field label="Antecedência mínima da encomenda (horas)" dica="Ex.: 48. Deixe vazio para aceitar a qualquer hora.">
             <Input
@@ -185,7 +189,7 @@ export function EditorAgendamento({ agendamento }: { agendamento: Agendamento })
             />
           </Field>
         </div>
-      )}
+      </fieldset>
 
       {erro && <Banner tom="erro">{erro}</Banner>}
 
