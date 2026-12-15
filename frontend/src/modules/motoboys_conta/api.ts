@@ -64,6 +64,25 @@ export function useUnir() {
   )
 }
 
+/** Desativa o motoboy numa loja (não apaga): some do despacho, fica no histórico e no acerto. */
+export function useDesativar() {
+  return useEscrita<{ id: string; lojaId: string }>(({ id, lojaId }) =>
+    apiClient.post<MotoboyContaListaSaida>(`/motoboys-conta/${id}/lojas/${lojaId}/desativar`, {
+      body: {},
+      schema: MotoboyContaListaSaida,
+    }),
+  )
+}
+
+export function useReativar() {
+  return useEscrita<{ id: string; lojaId: string }>(({ id, lojaId }) =>
+    apiClient.post<MotoboyContaListaSaida>(`/motoboys-conta/${id}/lojas/${lojaId}/reativar`, {
+      body: {},
+      schema: MotoboyContaListaSaida,
+    }),
+  )
+}
+
 export function useSeparar() {
   return useEscrita<{ id: string; lojaId: string }>(({ id, lojaId }) =>
     apiClient.post<MotoboyContaListaSaida>(`/motoboys-conta/${id}/lojas/${lojaId}/separar`, {

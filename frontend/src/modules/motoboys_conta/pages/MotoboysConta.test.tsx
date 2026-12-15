@@ -101,9 +101,62 @@ describe('MotoboysConta: cadastro', () => {
     expect(mutar.mock.calls[0]![0]).toMatchObject({ lojaId: L1 })
   })
 
+  it('com uma loja, o formulário diz em qual loja o motoboy será cadastrado', async () => {
+    montar([{ id: L1, nome: 'Marmitaria da Cida' }], Promise.resolve())
+    await abrirCadastro()
+    expect(screen.getByText(/Loja do cadastro:/).textContent).toContain('Marmitaria da Cida')
+  })
+
+  it('com duas lojas, o formulário nomeia a loja do cadastro antes de salvar', async () => {
+    definirLojaAtiva(L2)
+    montar([{ id: L1, nome: 'Kenji Sushi Bar' }, { id: L2, nome: 'Vó Lurdes' }], Promise.resolve())
+    await abrirCadastro()
+    expect(screen.getByText(/será cadastrado em/).textContent).toContain('Vó Lurdes')
+  })
+
   it('a tela vazia fala em Entregas, o nome atual da tela de despacho', async () => {
     montar([{ id: L1, nome: 'Loja' }], Promise.resolve())
     const vazio = await screen.findByText('Nenhum motoboy ainda')
     expect(within(vazio.parentElement!).getByText(/atribuir entregas na tela Entregas/)).toBeTruthy()
+  })
+})
+
+describe('MotoboysConta: desativar', () => {
+  const GRUPO = '33333333-3333-4333-8333-333333333333'
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+  })
+
+  function lista(ativo: boolean) {
+    return {
+      itens: [{
+        id: GRUPO, nome: 'Rafa errado', veiculo: 'moto',
+        lojas: [{ loja_id: L1, loja_nome: 'Marmitaria', motoboy_id: '44444444-4444-4444-8444-444444444444', pessoa_id: '55555555-5555-4555-8555-555555555555', ativo, pode_gerir: true }],
+      }],
+      lojas: [{ id: L1, nome: 'Marmitaria', pode_gerir: true }],
+    }
+  }
+
+  it('Desativar muda o estado do motoboy e oferece Reativar, sem apagar a linha', async () => {
+    const chamadas: string[] = []
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      chamadas.push(`${init?.method ?? 'GET'} ${url.replace(/^.*\/v1/, '')}`)
+      if (url.endsWith('/desativar')) return json(lista(false))
+      if (url.includes('/v1/motoboys-conta')) return json(lista(true))
+      return json({ motoboys: [], total_centavos: 0 })
+    }))
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <ToastProvider>
+          <MemoryRouter><MotoboysConta /></MemoryRouter>
+        </ToastProvider>
+      </QueryClientProvider>,
+    )
+    fireEvent.click(await screen.findByRole('button', { name: 'Desativar' }))
+    expect(await screen.findByRole('button', { name: 'Reativar' })).toBeTruthy()
+    expect(screen.getByText('Inativo')).toBeTruthy()
+    expect(screen.getByText('Rafa errado')).toBeTruthy()
+    expect(chamadas).toContain(`POST /motoboys-conta/${GRUPO}/lojas/${L1}/desativar`)
   })
 })

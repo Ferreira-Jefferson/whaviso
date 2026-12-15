@@ -100,6 +100,16 @@ export async function reativar(ex: Executor, motoboyId: string) {
   )
 }
 
+/** Desativa a linha (e a pessoa) de uma loja. Não apaga nada: histórico e acerto seguem. */
+export async function desativar(ex: Executor, motoboyId: string) {
+  await consultar(ex, sql`update public.motoboys set ativo = false where id = ${motoboyId}`)
+  await consultar(
+    ex,
+    sql`update public.pessoas set ativo = false
+         where id = (select pessoa_id from public.motoboys where id = ${motoboyId})`,
+  )
+}
+
 /** Move todas as linhas do grupo `de` para o grupo `para` (une dois cadastros da mesma pessoa). */
 export function moverLinhas(ex: Executor, de: string, para: string) {
   return consultar(ex, sql`update public.motoboys set motoboy_conta_id = ${para} where motoboy_conta_id = ${de}`)

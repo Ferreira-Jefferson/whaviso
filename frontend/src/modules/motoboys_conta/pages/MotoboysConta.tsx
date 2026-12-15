@@ -6,7 +6,7 @@ import { ApiError } from '@/shared/api_client'
 import { Badge, Banner, Button, Card, EmptyState, ErrorState, PageHeader, Select, Skeleton, useToast } from '@/shared/ui'
 import { AcertoDevido } from '../components/AcertoDevido'
 import { MotoboyDialog } from '../components/MotoboyDialog'
-import { useAtenderEm, useMotoboysConta, useSeparar, useUnir, type MotoboyContaSaida } from '../api'
+import { useAtenderEm, useDesativar, useMotoboysConta, useReativar, useSeparar, useUnir, type MotoboyContaSaida } from '../api'
 
 const NENHUM = ''
 
@@ -19,13 +19,15 @@ export default function MotoboysConta() {
   const atender = useAtenderEm()
   const unir = useUnir()
   const separar = useSeparar()
+  const desativar = useDesativar()
+  const reativar = useReativar()
   const { mostrarToast } = useToast()
   const [erro, setErro] = useState<string | null>(null)
   // Diálogo de cadastro (editar = null) ou de edição de uma linha do motoboy numa loja.
   const [dialogo, setDialogo] = useState<{ editar: { pessoaId: string; lojaId: string; lojaNome: string } | null } | null>(null)
   const lojasGerenciaveis = (lista.data?.lojas ?? []).filter((l) => l.pode_gerir)
 
-  const ocupado = atender.isPending || unir.isPending || separar.isPending
+  const ocupado = atender.isPending || unir.isPending || separar.isPending || desativar.isPending || reativar.isPending
   const falha = (e: Error) => setErro(mensagem(e))
   const ok = (texto: string) => () => {
     setErro(null)
@@ -78,6 +80,12 @@ export default function MotoboysConta() {
                 aoEditar={(l) => l.pessoa_id && setDialogo({ editar: { pessoaId: l.pessoa_id, lojaId: l.loja_id, lojaNome: l.loja_nome } })}
                 aoAtender={(lojaId) => atender.mutate({ id: m.id, loja_destino_id: lojaId }, { onSuccess: ok('Loja marcada.'), onError: falha })}
                 aoSeparar={(lojaId) => separar.mutate({ id: m.id, lojaId }, { onSuccess: ok('Loja separada.'), onError: falha })}
+                aoMudarAtivo={(lojaId, ativo) =>
+                  (ativo ? reativar : desativar).mutate(
+                    { id: m.id, lojaId },
+                    { onSuccess: ok(ativo ? 'Motoboy reativado.' : 'Motoboy desativado.'), onError: falha },
+                  )
+                }
                 aoUnir={(outroId) => unir.mutate({ id: m.id, outro_id: outroId }, { onSuccess: ok('Cadastros unidos.'), onError: falha })}
               />
             </li>
@@ -103,10 +111,11 @@ interface CartaoProps {
   aoEditar: (l: MotoboyContaSaida['lojas'][number]) => void
   aoAtender: (lojaId: string) => void
   aoSeparar: (lojaId: string) => void
+  aoMudarAtivo: (lojaId: string, ativo: boolean) => void
   aoUnir: (outroId: string) => void
 }
 
-function CartaoMotoboy({ m, todos, lojasDaConta, ocupado, aoEditar, aoAtender, aoSeparar, aoUnir }: CartaoProps) {
+function CartaoMotoboy({ m, todos, lojasDaConta, ocupado, aoEditar, aoAtender, aoSeparar, aoMudarAtivo, aoUnir }: CartaoProps) {
   const [outro, setOutro] = useState(NENHUM)
   const idsAtendidas = new Set(m.lojas.map((l) => l.loja_id))
   const faltam = lojasDaConta.filter((l) => !idsAtendidas.has(l.id) && l.pode_gerir)
@@ -127,6 +136,11 @@ function CartaoMotoboy({ m, todos, lojasDaConta, ocupado, aoEditar, aoAtender, a
             {l.pode_gerir && l.pessoa_id && (
               <Button variante="ghost" disabled={ocupado} onClick={() => aoEditar(l)}>
                 Editar
+              </Button>
+            )}
+            {l.pode_gerir && (
+              <Button variante="ghost" disabled={ocupado} onClick={() => aoMudarAtivo(l.loja_id, !l.ativo)}>
+                {l.ativo ? 'Desativar' : 'Reativar'}
               </Button>
             )}
             {l.pode_gerir && m.lojas.length > 1 && (
