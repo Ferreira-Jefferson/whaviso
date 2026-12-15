@@ -180,22 +180,25 @@ export function useDesativarEscala() {
 
 // --- Motoboy que já existe na conta (outra loja) ---
 // Telefone é cifrado com IV aleatório, então o critério de "parecido" é o nome (sem acento nem
-// caixa) entre os motoboys da conta que ainda não atendem nesta loja. A lista vem de
+// caixa) entre os motoboys da conta, em qualquer loja (inclusive esta). A lista vem de
 // GET /v1/motoboys-conta (rota do módulo motoboys_conta, sem importar o módulo).
 const semAcento = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
 
+/** Motoboy da conta com o mesmo nome. `nestaLoja`: já atende na loja onde se cadastra. */
+export type MotoboyParecido = MotoboyContaSaida & { nestaLoja: boolean }
+
 export function useBuscarMotoboyParecido() {
   const qc = useQueryClient()
-  return async (nome: string, lojaId: string): Promise<MotoboyContaSaida[]> => {
+  return async (nome: string, lojaId: string): Promise<MotoboyParecido[]> => {
     const lista = await qc.fetchQuery({
       queryKey: ['motoboys-conta', 'lista-para-pessoas'],
       queryFn: ({ signal }) => apiClient.get<z.infer<typeof MotoboyContaListaSaida>>('/motoboys-conta', { schema: MotoboyContaListaSaida, signal }),
       staleTime: 0,
     })
     const alvo = semAcento(nome)
-    return lista.itens.filter(
-      (m) => semAcento(m.nome) === alvo && !m.lojas.some((l) => l.loja_id === lojaId && l.ativo),
-    )
+    return lista.itens
+      .filter((m) => semAcento(m.nome) === alvo)
+      .map((m) => ({ ...m, nestaLoja: m.lojas.some((l) => l.loja_id === lojaId && l.ativo) }))
   }
 }
 

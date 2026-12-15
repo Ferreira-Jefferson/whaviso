@@ -3,6 +3,7 @@
 // PII: o telefone atual aparece so MASCARADO; para trocar, digita-se um numero novo (nunca
 // reexibimos o numero em claro nesta tela). O backend normaliza/valida o telefone BR.
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router'
 import { Lock } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import {
@@ -20,7 +21,6 @@ import {
   useToast,
 } from '@/shared/ui'
 import { useLojaAtiva } from '@/shared/tenant'
-import type { MotoboyContaSaida } from '@/shared/contracts/_generated/motoboys_conta'
 import type { PessoaEntregaNova, PessoaPatch } from '@/shared/contracts/_generated/pessoas'
 import {
   useAtualizarPessoa,
@@ -31,6 +31,7 @@ import {
   useDefinirEntrega,
   usePessoaDetalhe,
   type Cargo,
+  type MotoboyParecido,
   type PessoaDetalhe,
 } from '../api'
 import { entregaInicial, type EntregaForm } from '../estados'
@@ -55,7 +56,7 @@ export function PessoaDialog({ aberto, pessoaId, aoFechar }: Props) {
       titulo={ehEdicao ? 'Editar pessoa' : 'Nova pessoa'}
       className="max-h-[calc(100dvh-2rem)] max-w-lg overflow-y-auto"
     >
-      {!ehEdicao && <Formulario key="novo" pessoa={null} aoFechar={aoFechar} />}
+      {aberto && !ehEdicao && <Formulario key="novo" pessoa={null} aoFechar={aoFechar} />}
       {ehEdicao && detalhe.isPending && <Esqueleto />}
       {ehEdicao && detalhe.isError && <ErrorState aoTentarDeNovo={() => void detalhe.refetch()} />}
       {ehEdicao && detalhe.data && (
@@ -88,7 +89,7 @@ function Formulario({ pessoa, aoFechar }: { pessoa: PessoaDetalhe | null; aoFech
   const usarExistente = useUsarMotoboyExistente()
   const lojaAtiva = useLojaAtiva()
   // Motoboys da conta com o mesmo nome em outra loja; o aviso só aparece uma vez por tentativa.
-  const [parecidos, setParecidos] = useState<MotoboyContaSaida[] | null>(null)
+  const [parecidos, setParecidos] = useState<MotoboyParecido[] | null>(null)
   const atualizar = useAtualizarPessoa()
   const definirEntrega = useDefinirEntrega()
   const { mostrarToast } = useToast()
@@ -313,28 +314,12 @@ function Formulario({ pessoa, aoFechar }: { pessoa: PessoaDetalhe | null; aoFech
           </>
         )}
 
-        {parecidos && parecidos.length > 0 && (
-          <Banner tom="atencao">
-            <div className="flex flex-col gap-2">
-              <span>
-                {parecidos.length === 1
-                  ? `Já existe na sua conta um motoboy chamado ${parecidos[0]!.nome}, que atende em ${parecidos[0]!.lojas.filter((l) => l.ativo).map((l) => l.loja_nome).join(', ') || 'outra loja'}.`
-                  : 'Já existem na sua conta motoboys com esse nome em outras lojas.'}{' '}
-                Use o cadastro existente para não duplicar o acerto e o histórico.
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {parecidos.map((m) => (
-                  <Button key={m.id} type="button" variante="secondary" loading={usarExistente.isPending} onClick={() => void usarCadastroExistente(m.id)}>
-                    Usar o cadastro existente{parecidos.length > 1 ? ` (${m.lojas.filter((l) => l.ativo).map((l) => l.loja_nome).join(', ')})` : ''}
-                  </Button>
-                ))}
-                <Button type="button" variante="ghost" onClick={() => { setParecidos(null); void salvar(true) }}>
-                  Cadastrar mesmo assim
-                </Button>
-              </div>
-            </div>
-          </Banner>
-        )}
+        {parecidos && parecidos.length > 0 && <AvisoParecidos
+          parecidos={parecidos}
+          carregando={usarExistente.isPending}
+          aoUsar={(id) => void usarCadastroExistente(id)}
+          aoCadastrarMesmoAssim={() => { setParecidos(null); void salvar(true) }}
+        />}
 
         {erro && (
           <p className="text-sm text-barro" role="alert">
@@ -395,5 +380,57 @@ function Esqueleto() {
       <Skeleton className="h-10 w-2/3" />
       <Skeleton className="h-20 w-full" />
     </div>
+  )
+}
+
+const lojasAtivas = (m: MotoboyParecido) => m.lojas.filter((l) => l.ativo).map((l) => l.loja_nome).join(', ')
+
+/**
+ * Aviso de motoboy repetido. Mesmo nome nesta loja: o cadastro novo NÃO é a ação principal, o dono
+ * precisa confirmar que é outra pessoa. Mesmo nome em outra loja: oferece usar o cadastro dele.
+ */
+function AvisoParecidos({ parecidos, carregando, aoUsar, aoCadastrarMesmoAssim }: {
+  parecidos: ReadonlyArray<MotoboyParecido>
+  carregando: boolean
+  aoUsar: (id: string) => void
+  aoCadastrarMesmoAssim: () => void
+}) {
+  const nesta = parecidos.filter((m) => m.nestaLoja)
+  const outras = parecidos.filter((m) => !m.nestaLoja)
+  return (
+    <Banner tom="atencao">
+      <div className="flex flex-col gap-3">
+        {nesta.length > 0 && (
+          <span>
+            Já existe {nesta.length === 1 ? `um motoboy chamado ${nesta[0]!.nome}` : 'mais de um motoboy com esse nome'} nesta
+            loja. Se é a mesma pessoa, não cadastre de novo: o acerto e o histórico dela ficariam divididos em dois cadastros.
+            Para ela atender mais de uma loja, abra Motoboys e use &quot;Atende também em&quot; no cadastro dela.
+          </span>
+        )}
+        {outras.length > 0 && (
+          <span>
+            {outras.length === 1
+              ? `Já existe na sua conta um motoboy chamado ${outras[0]!.nome}, que atende em ${lojasAtivas(outras[0]!) || 'outra loja'}.`
+              : 'Já existem na sua conta motoboys com esse nome em outras lojas.'}{' '}
+            Use o cadastro existente para não duplicar o acerto e o histórico.
+          </span>
+        )}
+        <div className="flex flex-wrap gap-2">
+          {outras.map((m) => (
+            <Button key={m.id} type="button" variante="secondary" loading={carregando} onClick={() => aoUsar(m.id)}>
+              Usar o cadastro existente{outras.length > 1 ? ` (${lojasAtivas(m)})` : ''}
+            </Button>
+          ))}
+          {nesta.length > 0 && (
+            <Link to="/motoboys" className="inline-flex min-h-11 items-center rounded-pill border border-linha px-4 text-sm font-medium text-tinta">
+              Ver os motoboys da conta
+            </Link>
+          )}
+          <Button type="button" variante="ghost" onClick={aoCadastrarMesmoAssim}>
+            {nesta.length > 0 ? 'É outra pessoa: cadastrar mesmo assim' : 'Cadastrar mesmo assim'}
+          </Button>
+        </div>
+      </div>
+    </Banner>
   )
 }
