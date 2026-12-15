@@ -10,6 +10,8 @@ export type EtapaOnboarding = z.infer<typeof etapaOnboarding>
 export const OnboardingEtapa = z.strictObject({
   chave: etapaOnboarding,
   concluida: z.boolean(),
+  /** Etapa opcional (ex.: motoboy, para quem usa entregador de aplicativo): fora do total e do percentual. */
+  opcional: z.boolean(),
   /** Quando a etapa foi cumprida (primeiro registro que a satisfaz); null se pendente ou sem marco. */
   concluida_em: DataHoraIso.nullable(),
 })

@@ -38,6 +38,18 @@ describe('montar (puro)', () => {
     expect(c({ zona_ok: true })).toEqual([false, false, true, false, false, false])
     expect(c({ motoboy_ok: true })).toEqual([false, false, false, true, false, false])
   })
+  it('motoboy e opcional: fica fora do total e nao impede o onboarding de completar', () => {
+    const r = montar({
+      ...vazio, horarios_ok: true, zona_ok: true, motoboy_ok: false,
+      numero_em: base, cardapio_em: base, primeiro_pedido_em: base,
+    })
+    expect(r.etapas.find((e) => e.chave === 'motoboy')).toMatchObject({ opcional: true, concluida: false })
+    expect(r.total).toBe(5)
+    expect(r.concluidas).toBe(5)
+    expect(r.percentual).toBe(100)
+    expect(r.completo).toBe(true)
+    expect(montar({ ...vazio, motoboy_ok: true }).concluidas).toBe(0)
+  })
   it('completo e tempo ate o 1o pedido em minutos', () => {
     const r = montar({
       ...vazio, horarios_ok: true, zona_ok: true, motoboy_ok: true,
@@ -148,7 +160,7 @@ d('onboarding (integracao)', () => {
     )
     let j = (await get(dono, lojaA)).json()
     expect(j.etapas.map((e: { concluida: boolean }) => e.concluida)).toEqual([true, true, true, true, true, false])
-    expect(j.percentual).toBe(83)
+    expect(j.percentual).toBe(80)
     expect(j.completo).toBe(false)
 
     await poolSuper.query(
