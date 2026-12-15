@@ -22,7 +22,7 @@ O botão "Saiu por aplicativo" funciona e o pedido vai para a seção "Na rua" (
 
 ## Evidência
 - `ver --completo` da seção: `region "Na rua 1"` com `listitem` de texto (pedido, "Com Entregador de aplicativo", "Pix") e nenhum `button`.
-- Foto: `.claude/personas-qa/estado/personas/patricia/fotos/4640413-na-rua.png`.
+- Foto: `.claude/personas-qa/estado/personas-rodada4/patricia/fotos/4640413-na-rua.png`.
 
 ## Por que isso pesa para mim
 Eu uso Entregas como a tela do "despacho". Se o pedido fica parado em "Na rua", acho que a entrega está aberta, e o caixa e os relatórios só contam pedido entregue. Esqueço de fechar e o dia não bate.

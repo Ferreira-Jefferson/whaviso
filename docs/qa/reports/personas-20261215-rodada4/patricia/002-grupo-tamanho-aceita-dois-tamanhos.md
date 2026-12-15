@@ -21,7 +21,7 @@ Criei o grupo com o tipo "Tamanho" e "Escolha obrigatória", deixando Mínimo e 
 
 ## Evidência
 - Lista do grupo: "Escolha 1 ou mais · obrigatório".
-- Foto: `.claude/personas-qa/estado/personas/patricia/fotos/5096993-salao-tam.png` (dois tamanhos marcados, "Total do item: R$ 220,00").
+- Foto: `.claude/personas-qa/estado/personas-rodada4/patricia/fotos/5096993-salao-tam.png` (dois tamanhos marcados, "Total do item: R$ 220,00").
 - Recheio com Máximo 1: "Escolha 1 · obrigatório" e `radio`.
 
 ## Por que isso pesa para mim

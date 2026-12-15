@@ -24,7 +24,7 @@ Ressalva: o aviso pode depender do canal real de tempo real. Nesta tela só apar
 3. Rodar foto e ver em seguida.
 
 ## Evidência
-- Foto logo após a chegada do pedido 003: .claude/personas-qa/estado/personas/cida/fotos/4023731-r4-toast.png (sem aviso).
+- Foto logo após a chegada do pedido 003: .claude/personas-qa/estado/personas-rodada4/cida/fotos/4023731-r4-toast.png (sem aviso).
 - ver: apenas "status: Ao vivo".
 
 ## Por que isso pesa para mim

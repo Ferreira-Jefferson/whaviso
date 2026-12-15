@@ -19,7 +19,7 @@ A gerente abre Pagamentos > Chave Pix. Ela vê o tipo da chave mascarado, o titu
 2. Abrir Pagamentos e marcar "Chave Pix".
 
 ## Evidência
-Foto: `.claude/personas-qa/estado/personas/kenji-gerente/fotos/5990239-gerente-pix.png`. Trecho do `ver`: "heading Trocar a chave", "combobox Tipo da chave Pix".
+Foto: `.claude/personas-qa/estado/personas-rodada4/kenji-gerente/fotos/5990239-gerente-pix.png`. Trecho do `ver`: "heading Trocar a chave", "combobox Tipo da chave Pix".
 
 ## Por que isso pesa para mim
 Se a gerente troca a chave, o Pix dos clientes vai para a conta dela. A tela devia nem oferecer isso.

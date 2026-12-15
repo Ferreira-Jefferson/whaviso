@@ -20,7 +20,7 @@ No relatório "Agrupar por Motoboy", o bloco "Salão (mesas)" lista "Mesa 2", "M
 3. Descer até "Salão (mesas)".
 
 ## Evidência
-Foto: `.claude/personas-qa/estado/personas/kenji/fotos/5524256-rel-motoboy.png` (Mesa 2 R$ 79,00, Mesa 1 R$ 60,00, Mesa 2 R$ 38,00, Mesa 1 R$ 34,00; soma R$ 211,00).
+Foto: `.claude/personas-qa/estado/personas-rodada4/kenji/fotos/5524256-rel-motoboy.png` (Mesa 2 R$ 79,00, Mesa 1 R$ 60,00, Mesa 2 R$ 38,00, Mesa 1 R$ 34,00; soma R$ 211,00).
 
 ## Por que isso pesa para mim
 Não sei qual Mesa 2 vendeu R$ 79,00. Para conferir o caixa de cada casa eu teria de abrir a loja uma a uma.

@@ -21,4 +21,4 @@ Conferência da rodada 3: [_conferencia-rodada3.md](_conferencia-rodada3.md).
 
 ## Isolamento
 
-Parcial. Gravei meus ids em `.claude/personas-qa/estado/compartilhado/cida.json`. Kenji e patricia não gravaram os seus em cerca de 15 min. Só testei ids inventados: loja, pedido e caixa dão 404 ou 403 "Loja ativa nao definida". Não vi dado alheio.
+Parcial. Gravei meus ids em `.claude/personas-qa/estado/personas-rodada4/_compartilhado/cida.json`. Kenji e patricia não gravaram os seus em cerca de 15 min. Só testei ids inventados: loja, pedido e caixa dão 404 ou 403 "Loja ativa nao definida". Não vi dado alheio.
