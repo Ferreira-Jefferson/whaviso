@@ -33,8 +33,8 @@ export default function ConfiguracoesLlm() {
         <section className="flex flex-col gap-4">
           <SecaoTitulo
             icone={<KeyRound className="size-5" strokeWidth={1.75} aria-hidden />}
-            titulo="A chave do provedor"
-            descricao="O atendente usa a chave do seu provedor para responder os clientes. O custo vai direto para a sua conta nele."
+            titulo="Senha de acesso ao serviço de IA"
+            descricao="O atendente responde seus clientes usando um serviço de inteligência artificial. Você cria uma conta nesse serviço, copia a senha de acesso (chamada de chave) e cola aqui. O gasto aparece na sua conta nele."
           />
           {credencial.isPending && <Esqueleto />}
           {credencial.isError && <ErrorState aoTentarDeNovo={() => void credencial.refetch()} />}
@@ -42,7 +42,7 @@ export default function ConfiguracoesLlm() {
             <>
               <CartaoCredencial estado={credencial.data} />
               <h3 className="font-display text-base font-semibold text-tinta">
-                {credencial.data.criado_em ? 'Trocar a chave' : 'Cadastrar a chave'}
+                {credencial.data.criado_em ? 'Trocar a senha de acesso' : 'Cadastrar a senha de acesso'}
               </h3>
               <FormularioChave configurada={Boolean(credencial.data.criado_em)} provedorAtual={credencial.data.provedor} />
             </>
@@ -58,7 +58,7 @@ export default function ConfiguracoesLlm() {
           <SecaoTitulo
             icone={<Gauge className="size-5" strokeWidth={1.75} aria-hidden />}
             titulo="Consumo do mês"
-            descricao="Quanto o atendente gastou, por dia, por origem e por modelo."
+            descricao="Quanto o atendente gastou no mês, por dia."
           />
           {uso.isPending && <Esqueleto />}
           {uso.isError && <ErrorState aoTentarDeNovo={() => void uso.refetch()} />}
@@ -70,7 +70,7 @@ export default function ConfiguracoesLlm() {
 
   return (
     <div>
-      <PageHeader titulo="Chave do atendente" descricao="Conecte o provedor que alimenta o atendente e acompanhe o gasto." />
+      <PageHeader titulo="Atendente" descricao="Ligue o serviço de IA que responde seus clientes e acompanhe o gasto." />
       <Tabs itens={itens} ativa={aba} aoMudar={(id) => setAba(id as Aba)} ariaLabel="Seções da chave do atendente" />
     </div>
   )

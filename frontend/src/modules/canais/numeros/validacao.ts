@@ -14,7 +14,7 @@ export function erroIdMeta(valor: string, nome: string): string | undefined {
 
 export function erroCodigoMeta(valor: string): string | undefined {
   const v = valor.trim()
-  if (v.length === 0) return 'Cole o código da Meta.'
+  if (v.length === 0) return 'Cole o código de autorização que o Facebook mostrou.'
   if (/\s/.test(v)) return 'O código não tem espaços. Copie de novo, sem as quebras de linha.'
   if (v.length < 10) return 'O código parece curto demais. Copie o código inteiro.'
   return undefined

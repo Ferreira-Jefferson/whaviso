@@ -168,14 +168,14 @@ export function ConectarNumeroDialog({
             <PassoAPasso reconectar={reconectar} />
 
             <Field
-              label="Passo 1: código da Meta"
+              label="Passo 1: código de autorização"
               erro={tentou ? erroCodigo : undefined}
-              dica="Texto longo que a Meta mostra no fim do cadastro. Vale uma vez e não fica guardado."
+              dica="Texto longo que o Facebook (Meta) mostra no fim do cadastro do número. Basta copiar e colar. Vale uma vez e não fica guardado."
             >
               <Input
                 value={form.codigo}
                 onChange={(e) => setForm((f) => ({ ...f, codigo: e.target.value }))}
-                placeholder="Cole o código aqui"
+                placeholder="Cole o texto longo aqui"
                 autoComplete="off"
                 autoCorrect="off"
                 spellCheck={false}
