@@ -32,10 +32,14 @@ export function Field({ label, erro, dica, children }: FieldProps) {
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="flex items-center gap-1.5 text-sm font-medium text-tinta">
-        {label}
+      {/* A dica fica fora do <label>: dentro dele o botão (?) entra no nome acessível do
+          campo ("Nome Sobre: Nome") e o leitor de tela e os testes leem o rótulo errado. */}
+      <div className="flex items-center gap-1.5">
+        <label htmlFor={id} className="text-sm font-medium text-tinta">
+          {label}
+        </label>
         {dica && <InfoHint texto={dica} rotulo={`Sobre: ${label}`} />}
-      </label>
+      </div>
       {controle}
       {erro && (
         <p id={erroId} className="text-xs text-barro" role="alert">

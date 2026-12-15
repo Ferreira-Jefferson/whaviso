@@ -8,7 +8,7 @@
 import { useEffect, useState } from 'react'
 import { ApiError } from '@/shared/api_client'
 import { useTenant } from '@/shared/tenant'
-import { Banner, Button, Dialog, Field, Input, Tabs, useToast, type TabItem } from '@/shared/ui'
+import { Banner, Button, ConfirmDialog, Dialog, Field, Input, Tabs, useToast, type TabItem } from '@/shared/ui'
 import {
   LojaAtualizarEntrada,
   LojaCriarEntrada,
@@ -57,6 +57,20 @@ export function FormularioLoja({ loja, onFechar }: { loja: Loja | null; onFechar
   const [nome, setNome] = useState(loja?.nome ?? '')
   const [endereco, setEndereco] = useState<EnderecoForm>(() => enderecoParaForm(loja?.endereco ?? null))
   const [erro, setErro] = useState<string | null>(null)
+  const [confirmandoDescarte, setConfirmandoDescarte] = useState(false)
+
+  // Há dado digitado que ainda não foi salvo? Compara com a loja já salva (ou com o formulário
+  // vazio, numa loja nova). Esc, clique fora e "Cancelar" só fecham direto quando não há nada a perder.
+  const base = enderecoParaForm(lojaAtual?.endereco ?? null)
+  const temAlteracao =
+    nome.trim() !== (lojaAtual?.nome ?? '') ||
+    (Object.keys(base) as Array<keyof EnderecoForm>).some((k) => (endereco[k] ?? '').trim() !== (base[k] ?? '').trim())
+
+  function pedirFechar() {
+    if (salvando) return
+    if (temAlteracao) setConfirmandoDescarte(true)
+    else onFechar()
+  }
 
   function aoEnviar(e: React.FormEvent) {
     e.preventDefault()
@@ -166,7 +180,7 @@ export function FormularioLoja({ loja, onFechar }: { loja: Loja | null; onFechar
       </section>
 
       <div className="flex flex-col-reverse gap-2 border-t border-linha pt-6 sm:flex-row sm:justify-end">
-        <Button type="button" variante="secondary" onClick={onFechar} disabled={salvando}>
+        <Button type="button" variante="secondary" onClick={pedirFechar} disabled={salvando}>
           {lojaAtual ? 'Fechar' : 'Cancelar'}
         </Button>
         <Button type="submit" loading={salvando}>
@@ -192,13 +206,28 @@ export function FormularioLoja({ loja, onFechar }: { loja: Loja | null; onFechar
   ]
 
   return (
-    <Dialog
-      aberto
-      onFechar={salvando ? () => undefined : onFechar}
-      titulo={lojaAtual ? 'Editar loja' : 'Nova loja'}
-      className="max-h-[88vh] max-w-3xl overflow-y-auto"
-    >
-      <Tabs itens={itens} ativa={aba} aoMudar={(id) => setAba(id as Aba)} ariaLabel="Seções da loja" />
-    </Dialog>
+    <>
+      <Dialog
+        aberto
+        onFechar={pedirFechar}
+        titulo={lojaAtual ? 'Editar loja' : 'Nova loja'}
+        className="max-h-[88vh] max-w-3xl overflow-y-auto"
+      >
+        <Tabs itens={itens} ativa={aba} aoMudar={(id) => setAba(id as Aba)} ariaLabel="Seções da loja" />
+      </Dialog>
+      <ConfirmDialog
+        aberto={confirmandoDescarte}
+        titulo="Descartar o que você digitou?"
+        textoConfirmar="Descartar"
+        textoCancelar="Continuar editando"
+        variante="destructive"
+        onConfirmar={onFechar}
+        onCancelar={() => setConfirmandoDescarte(false)}
+      >
+        {lojaAtual
+          ? 'Você mudou o perfil da loja e não salvou. Se fechar agora, a mudança se perde.'
+          : 'Você começou a preencher a nova loja e não criou. Se fechar agora, o que digitou se perde.'}
+      </ConfirmDialog>
+    </>
   )
 }
