@@ -140,6 +140,8 @@ d('modulo clientes (integracao)', () => {
     const r2 = await chamar(donoA, lojaA1, 'POST', '', { telefone: TEL, loja_id: lojaB })
     expect(r2.statusCode).toBe(400)
     expect(r2.json().error.code).toBe('entrada_invalida')
+    // A mensagem que o dono lê leva acento (patricia-r5).
+    expect(r2.json().error.message).toMatch(/^Entrada inválida: /)
   })
 
   it('PATCH altera so o nome; campos extras sao rejeitados', async () => {
