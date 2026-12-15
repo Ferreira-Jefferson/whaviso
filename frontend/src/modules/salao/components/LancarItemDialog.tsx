@@ -45,7 +45,7 @@ export function LancarItemDialog({ aberto, comandaId, onFechar }: Props) {
       { value: '', label: 'Selecione um item' },
       ...ordenadas.map((item) => ({
         value: item.id,
-        label: `${item.nome} (${formatarCentavos(item.preco_centavos)})${item.pedivel ? '' : ' - fora do dia ou horário'}`,
+        label: `${item.nome} (${formatarCentavos(item.preco_centavos)})${item.pedivel ? '' : ' - indisponível agora (fora do dia ou horário)'}`,
       })),
     ]
   }, [lista])
@@ -91,6 +91,8 @@ export function LancarItemDialog({ aberto, comandaId, onFechar }: Props) {
 
   const semItens = itens.isSuccess && lista.length === 0
   const podeSalvar = itens.isSuccess && lista.length > 0
+  // Item fora do dia ou horário: a api recusa; a tela já trava o botão antes do clique.
+  const indisponivel = item !== null && !item.pedivel
 
   return (
     <Dialog
@@ -100,7 +102,7 @@ export function LancarItemDialog({ aberto, comandaId, onFechar }: Props) {
       className="max-w-md"
       acoes={
         <>
-          <Button className="w-full" loading={lancar.isPending} disabled={!podeSalvar} onClick={() => void salvar()}>
+          <Button className="w-full" loading={lancar.isPending} disabled={!podeSalvar || indisponivel} onClick={() => void salvar()}>
             Lançar
           </Button>
           <Button variante="secondary" className="w-full" disabled={lancar.isPending} onClick={onFechar}>
@@ -140,8 +142,8 @@ export function LancarItemDialog({ aberto, comandaId, onFechar }: Props) {
               <Select ariaLabel="Item do cardápio" value={itemId} onChange={escolherItem} options={opcoes} />
             </Field>
 
-            {item && !item.pedivel && (
-              <Banner tom="info">{item.nome} não é vendido neste dia ou horário. Escolha outro item.</Banner>
+            {item && indisponivel && (
+              <Banner tom="atencao">{item.nome} não é vendido neste dia ou horário. Escolha outro item.</Banner>
             )}
 
             {item?.grupos.map((g) => {
