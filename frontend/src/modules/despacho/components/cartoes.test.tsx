@@ -55,6 +55,30 @@ describe('PedidoProntoCard', () => {
   })
 })
 
+// patricia-r2-p3-05: retirada pronta não mostra dados de entrega (endereço, zona, repasse do motoboy).
+describe('PedidoProntoCard: retirada', () => {
+  it('mostra "Cliente retirou" e nenhum dado de entrega', () => {
+    render(
+      <PedidoProntoCard
+        pedido={{ ...base, endereco: { resumo: null, bairro: null, lat: null, lng: null }, taxa_entrega_centavos: 0 }}
+        motoboys={[]}
+        retirada
+        selecionado={false}
+        aoAlternar={() => undefined}
+        aoAtribuir={() => undefined}
+        atribuindo={false}
+        aoSair={() => undefined}
+        saindo={false}
+      />,
+    )
+    expect(screen.getByRole('button', { name: 'Cliente retirou' })).toBeTruthy()
+    expect(screen.getByText('Retirada no balcão')).toBeTruthy()
+    expect(screen.queryByText(/Endereço não informado/)).toBeNull()
+    expect(screen.queryByText(/Zona:/)).toBeNull()
+    expect(screen.queryByText(/Motoboy recebe/)).toBeNull()
+  })
+})
+
 describe('PedidoNaRuaCard', () => {
   it('mostra com quem está, pagamento e troco a levar', () => {
     render(<PedidoNaRuaCard pedido={{ ...base, status: 'saiu_entrega', motoboy_id: 'x', motoboy_nome: 'Diego' }} aoEntregue={() => undefined} />)

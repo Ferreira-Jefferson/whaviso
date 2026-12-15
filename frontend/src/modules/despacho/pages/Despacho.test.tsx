@@ -99,4 +99,24 @@ describe('Despacho: Na rua', () => {
     expect(posts[0]?.corpo).toEqual({ para: 'entregue' })
     expect(await screen.findByText('Nenhum pedido na rua')).toBeTruthy()
   })
+
+  // patricia-r2-p3-07: o menu chama a tela de "Entregas" e o título da página diz o mesmo.
+  it('o título da página é Entregas, igual ao menu', async () => {
+    render(
+      <QueryClientProvider client={criarQueryClient()}>
+        <AuthProvider>
+          <ToastProvider>
+            <TenantProvider>
+              <MemoryRouter>
+                <Despacho />
+              </MemoryRouter>
+            </TenantProvider>
+          </ToastProvider>
+        </AuthProvider>
+      </QueryClientProvider>,
+    )
+    const titulo = await screen.findByRole('heading', { level: 1 })
+    expect(titulo.textContent).toMatch(/^Entregas/)
+    expect(titulo.textContent).not.toMatch(/Despacho/)
+  })
 })
