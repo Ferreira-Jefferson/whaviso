@@ -4,7 +4,7 @@
 import { useCallback, useState } from 'react'
 import { FileUp, Plus, UtensilsCrossed, SlidersHorizontal } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { useTenant } from '@/shared/tenant'
+import { useTenant, useTituloComLoja } from '@/shared/tenant'
 import { Button, EmptyState, ErrorState, SegmentedControl, Skeleton, useToast } from '@/shared/ui'
 import type {
   CategoriaResolvida,
@@ -51,6 +51,7 @@ export default function Cardapio() {
   const [importarAberto, setImportarAberto] = useState(false)
   const [dlgCopiar, setDlgCopiar] = useState<{ aberto: boolean; itemIds: string[]; rotulo: string }>({ aberto: false, itemIds: [], rotulo: '' })
   const { lojas } = useTenant()
+  const titulo = useTituloComLoja('Cardápio')
   const temOutraLoja = lojas.length > 1
 
   const categorias = arvore.data?.categorias ?? []
@@ -86,7 +87,7 @@ export default function Cardapio() {
     <div>
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-linha pb-4">
         <div>
-          <h1 className="text-2xl text-salvia md:text-3xl">Cardápio</h1>
+          <h1 className="text-2xl text-salvia md:text-3xl">{titulo}</h1>
           <p className="mt-1 text-sm text-tinta-2">Categorias, itens e grupos de opções. Ligue e desligue o que está disponível na hora.</p>
         </div>
         {aba === 'cardapio' ? (
