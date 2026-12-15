@@ -74,6 +74,14 @@ d('forma de pagamento, troco e guarda de aceite', () => {
       expect(r.corpo.forma_pagamento).toBeNull()
     })
 
+    it('fiado: a comanda impressa mostra "Fiado" no lugar do pagamento', async () => {
+      const r = await criar({ fiado: true })
+      const imp = await chamar(m, m.dono, m.A.loja, 'GET', `/${r.corpo.id}/impressao?formato=texto&largura=48`)
+      expect(imp.corpo.conteudo).toContain('Pagamento: Fiado (paga depois)')
+      const html = await chamar(m, m.dono, m.A.loja, 'GET', `/${r.corpo.id}/impressao?formato=html`)
+      expect(html.corpo.conteudo).toContain('Fiado (paga depois)')
+    })
+
     it('fiado com forma de pagamento ou troco e recusado (422 fiado_sem_forma)', async () => {
       const r = await criar({ fiado: true, forma_pagamento: 'pix' })
       expect(r.status).toBe(422)
