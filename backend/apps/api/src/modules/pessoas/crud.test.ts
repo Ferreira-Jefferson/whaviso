@@ -35,6 +35,16 @@ d('pessoas: crud', () => {
     expect(motoboy.loja_id).toBeNull()
   })
 
+  it('o catálogo traz cargos comuns de cozinha, como Confeiteira (migration 0131)', async () => {
+    const itens = (await chamar(m, m.dono, m.lojaA, 'GET', '/cargos')).corpo.itens as CargoItem[]
+    const confeiteira = itens.find((c) => c.chave === 'confeiteira')
+    expect(confeiteira?.nome).toBe('Confeiteira')
+    expect(confeiteira?.sistema).toBe(false)
+    for (const k of ['padeiro', 'pizzaiolo', 'churrasqueiro', 'sushiman', 'chapeiro', 'salgadeira', 'caixa']) {
+      expect(itens.map((c) => c.chave)).toContain(k)
+    }
+  })
+
   it('cria cargo proprio da loja (sistema=false, loja_id = loja) e edita/arquiva', async () => {
     const criado = await chamar(m, m.dono, m.lojaA, 'POST', '/cargos', { nome: 'Chapeiro' })
     expect(criado.status).toBe(201)

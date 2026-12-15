@@ -3,12 +3,13 @@
 import { useState } from 'react'
 import { Bike, Plus } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { Badge, Banner, Button, Card, EmptyState, ErrorState, PageHeader, Select, Skeleton, useToast } from '@/shared/ui'
+import { Badge, Banner, Button, Card, ConfirmDialog, EmptyState, ErrorState, PageHeader, Select, Skeleton, useToast } from '@/shared/ui'
 import { AcertoDevido } from '../components/AcertoDevido'
 import { MotoboyDialog } from '../components/MotoboyDialog'
 import { useAtenderEm, useDesativar, useMotoboysConta, useReativar, useSeparar, useUnir, type MotoboyContaSaida } from '../api'
 
 const NENHUM = ''
+const NOME_VEICULO: Record<string, string> = { moto: 'moto', bicicleta: 'bicicleta', carro: 'carro', a_pe: 'a pé' }
 
 function mensagem(e: unknown): string {
   return e instanceof ApiError ? e.message : 'Não foi possível salvar.'
@@ -25,6 +26,8 @@ export default function MotoboysConta() {
   const [erro, setErro] = useState<string | null>(null)
   // Diálogo de cadastro (editar = null) ou de edição de uma linha do motoboy numa loja.
   const [dialogo, setDialogo] = useState<{ editar: { pessoaId: string; lojaId: string; lojaNome: string } | null } | null>(null)
+  // Desativar tira o motoboy do despacho: pede confirmação antes.
+  const [paraDesativar, setParaDesativar] = useState<{ id: string; lojaId: string; nome: string; lojaNome: string } | null>(null)
   const lojasGerenciaveis = (lista.data?.lojas ?? []).filter((l) => l.pode_gerir)
 
   const ocupado = atender.isPending || unir.isPending || separar.isPending || desativar.isPending || reativar.isPending
@@ -80,18 +83,35 @@ export default function MotoboysConta() {
                 aoEditar={(l) => l.pessoa_id && setDialogo({ editar: { pessoaId: l.pessoa_id, lojaId: l.loja_id, lojaNome: l.loja_nome } })}
                 aoAtender={(lojaId) => atender.mutate({ id: m.id, loja_destino_id: lojaId }, { onSuccess: ok('Loja marcada.'), onError: falha })}
                 aoSeparar={(lojaId) => separar.mutate({ id: m.id, lojaId }, { onSuccess: ok('Loja separada.'), onError: falha })}
-                aoMudarAtivo={(lojaId, ativo) =>
-                  (ativo ? reativar : desativar).mutate(
-                    { id: m.id, lojaId },
-                    { onSuccess: ok(ativo ? 'Motoboy reativado.' : 'Motoboy desativado.'), onError: falha },
-                  )
-                }
+                aoMudarAtivo={(lojaId, ativo) => {
+                  if (!ativo) {
+                    const loja = m.lojas.find((l) => l.loja_id === lojaId)
+                    return setParaDesativar({ id: m.id, lojaId, nome: m.nome, lojaNome: loja?.loja_nome ?? '' })
+                  }
+                  reativar.mutate({ id: m.id, lojaId }, { onSuccess: ok('Motoboy reativado.'), onError: falha })
+                }}
                 aoUnir={(outroId) => unir.mutate({ id: m.id, outro_id: outroId }, { onSuccess: ok('Cadastros unidos.'), onError: falha })}
               />
             </li>
           ))}
         </ul>
       )}
+
+      <ConfirmDialog
+        aberto={paraDesativar != null}
+        titulo={`Desativar ${paraDesativar?.nome ?? 'motoboy'}?`}
+        textoConfirmar="Desativar"
+        variante="destructive"
+        carregando={desativar.isPending}
+        onCancelar={() => setParaDesativar(null)}
+        onConfirmar={() => {
+          if (!paraDesativar) return
+          const { id, lojaId } = paraDesativar
+          desativar.mutate({ id, lojaId }, { onSuccess: ok('Motoboy desativado.'), onError: falha, onSettled: () => setParaDesativar(null) })
+        }}
+      >
+        Ele deixa de aparecer na tela Entregas{paraDesativar?.lojaNome ? ` em ${paraDesativar.lojaNome}` : ''}. O histórico e o acerto continuam, e você pode reativar depois.
+      </ConfirmDialog>
 
       <MotoboyDialog
         aberto={dialogo != null}
@@ -120,6 +140,13 @@ function CartaoMotoboy({ m, todos, lojasDaConta, ocupado, aoEditar, aoAtender, a
   const idsAtendidas = new Set(m.lojas.map((l) => l.loja_id))
   const faltam = lojasDaConta.filter((l) => !idsAtendidas.has(l.id) && l.pode_gerir)
   const duplicados = todos.filter((x) => x.id !== m.id)
+  // Nomes repetidos ficam iguais no seletor: acrescenta as lojas e o veículo, e o número se ainda empatar.
+  const rotulo = (x: MotoboyContaSaida): string => {
+    const lojas = x.lojas.filter((l) => l.ativo).map((l) => l.loja_nome).join(', ') || 'sem loja ativa'
+    const base = `${x.nome} (${lojas}, ${NOME_VEICULO[x.veiculo] ?? x.veiculo})`
+    const iguais = duplicados.filter((d) => d.nome === x.nome && d.veiculo === x.veiculo && d.lojas.map((l) => l.loja_nome).join() === x.lojas.map((l) => l.loja_nome).join())
+    return iguais.length > 1 ? `${base} n.º ${iguais.indexOf(x) + 1}` : base
+  }
 
   return (
     <Card className="flex flex-col gap-3">
@@ -171,7 +198,7 @@ function CartaoMotoboy({ m, todos, lojasDaConta, ocupado, aoEditar, aoAtender, a
             className="w-full sm:w-64"
             options={[
               { value: NENHUM, label: 'Unir com outro cadastro...' },
-              ...duplicados.map((x) => ({ value: x.id, label: x.nome })),
+              ...duplicados.map((x) => ({ value: x.id, label: rotulo(x) })),
             ]}
           />
           <Button variante="secondary" disabled={ocupado || outro === NENHUM} onClick={() => aoUnir(outro)}>

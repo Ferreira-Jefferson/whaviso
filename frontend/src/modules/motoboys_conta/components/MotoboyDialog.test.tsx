@@ -12,6 +12,7 @@ let detalhe: { isPending: boolean; isError: boolean; data?: unknown; refetch: ()
 vi.mock('../api', () => ({
   useSalvarMotoboy: () => ({ mutate: mutar, isPending: false }),
   useDetalheMotoboy: () => detalhe,
+  useMotoboysConta: () => ({ data: { itens: [], lojas: [] } }),
 }))
 
 import { MotoboyDialog } from './MotoboyDialog'

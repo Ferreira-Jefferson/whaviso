@@ -30,8 +30,8 @@ export const INFO_ETAPA: Record<EtapaOnboarding, InfoEtapa> = {
   },
   motoboy: {
     titulo: 'Motoboy (opcional)',
-    descricao: 'Só se você tem motoboy próprio. Em Pessoas, crie uma pessoa com o cargo Motoboy. Se usa entregador de aplicativo, pule esta etapa.',
-    destino: '/pessoas',
+    descricao: 'Só se você tem motoboy próprio. Na tela Motoboys, toque em Novo motoboy e cadastre o nome e o telefone dele. Se usa entregador de aplicativo, pule esta etapa.',
+    destino: '/motoboys',
     acao: 'Cadastrar motoboy',
   },
   numero: {

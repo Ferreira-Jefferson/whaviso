@@ -12,4 +12,4 @@ Pagina `/onboarding`: checklist guiado de configuracao da loja (horario, cardapi
 
 ## Notas
 - Etapas, progresso e tempo vem do servidor; o cliente nunca calcula "etapa feita".
-- Os destinos das etapas (`/lojas`, `/cardapio`, `/pessoas`, `/canais`, `/pedidos`) sao rotas do registry, usadas por `Link` (nao import de modulo).
+- Os destinos das etapas (`/lojas`, `/cardapio`, `/motoboys`, `/canais`, `/pedidos`) sao rotas do registry, usadas por `Link` (nao import de modulo).

@@ -83,6 +83,9 @@ describe('menu e avisos por papel', () => {
     montar('dono')
     expect(await screen.findByText(/Falta pouco para abrir a sua loja/, {}, { timeout: 8000 })).toBeTruthy()
     expect(screen.getAllByText('Minha fatura').length).toBeGreaterThan(0)
+    // No celular a faixa é compacta: texto curto e botão "Ver passos" (o texto longo só aparece de sm para cima).
+    expect(screen.getByText('Ver passos').className).toContain('sm:hidden')
+    expect(screen.getByText(/Falta pouco para abrir a sua loja/).className).toContain('hidden')
   })
 
   it('gerente não vê Minha fatura nem o aviso de primeiros passos', async () => {

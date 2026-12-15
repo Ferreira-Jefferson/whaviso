@@ -4,9 +4,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { ApiError, lerLojaAtiva } from '@/shared/api_client'
-import { Button, Dialog, ErrorState, Field, Input, PhoneInput, Select, Skeleton, useToast } from '@/shared/ui'
+import { Banner, Button, Dialog, ErrorState, Field, Input, PhoneInput, Select, Skeleton, useToast } from '@/shared/ui'
 import type { TipoVeiculo } from '@/shared/contracts/_generated/enums'
-import { useDetalheMotoboy, useSalvarMotoboy } from '../api'
+import { useDetalheMotoboy, useMotoboysConta, useSalvarMotoboy } from '../api'
+
+const semAcento = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
 
 const VEICULOS: ReadonlyArray<{ value: TipoVeiculo; label: string }> = [
   { value: 'moto', label: 'Moto' },
@@ -67,13 +69,22 @@ function Formulario({
   const [veiculo, setVeiculo] = useState<TipoVeiculo>(atual?.entrega?.veiculo ?? 'moto')
   const [placa, setPlaca] = useState(atual?.entrega?.placa ?? '')
   const [erro, setErro] = useState<string | null>(null)
+  // O dono confirmou que o nome repetido é outra pessoa (só vale para o cadastro novo).
+  const [confirmouRepetido, setConfirmouRepetido] = useState(false)
   const salvar = useSalvarMotoboy()
+  const conta = useMotoboysConta()
+  const alvo = semAcento(nome)
+  const parecidos = editar || alvo === '' ? [] : (conta.data?.itens ?? []).filter((m) => semAcento(m.nome) === alvo)
+  const nestaLoja = parecidos.filter((m) => m.lojas.some((l) => l.loja_id === lojaId && l.ativo))
+  const emOutras = parecidos.filter((m) => !nestaLoja.includes(m))
+  const precisaConfirmar = nestaLoja.length > 0 && !confirmouRepetido
   const { mostrarToast } = useToast()
 
   function enviar() {
     const nomeLimpo = nome.trim()
     if (nomeLimpo === '') return setErro('Informe o nome do motoboy.')
     if (!lojaId) return setErro('Escolha a loja onde o motoboy atende.')
+    if (precisaConfirmar) return setErro(null)
     setErro(null)
     salvar.mutate(
       { lojaId, pessoaId: editar?.pessoaId ?? null, nome: nomeLimpo, telefone, veiculo, placa, atual },
@@ -96,7 +107,7 @@ function Formulario({
       }}
     >
       <Field label="Nome">
-        <Input value={nome} onChange={(e) => setNome(e.target.value)} maxLength={120} autoFocus placeholder="Nome do motoboy" />
+        <Input value={nome} onChange={(e) => { setNome(e.target.value); setConfirmouRepetido(false) }} maxLength={120} autoFocus placeholder="Nome do motoboy" />
       </Field>
       {!editar && lojas.length > 1 && (
         <div className="flex flex-col gap-2">
@@ -118,9 +129,36 @@ function Formulario({
           Loja do cadastro: <strong>{lojas[0]!.nome}</strong>
         </p>
       )}
+      {nestaLoja.length > 0 && (
+        <Banner tom="atencao">
+          <div className="flex flex-col gap-2">
+            <span>
+              Já existe {nestaLoja.length === 1 ? `um motoboy chamado ${nestaLoja[0]!.nome}` : 'mais de um motoboy com esse nome'} nesta
+              loja. Se é a mesma pessoa, não cadastre de novo: o acerto e o histórico dela ficariam divididos em dois cadastros.
+            </span>
+            {!confirmouRepetido && (
+              <Button type="button" variante="secondary" onClick={() => setConfirmouRepetido(true)}>
+                É outra pessoa: cadastrar mesmo assim
+              </Button>
+            )}
+          </div>
+        </Banner>
+      )}
+      {emOutras.length > 0 && (
+        <Banner tom="atencao">
+          Já existe na sua conta um motoboy com esse nome, que atende em{' '}
+          {emOutras.flatMap((m) => m.lojas.filter((l) => l.ativo).map((l) => l.loja_nome)).join(', ') || 'outra loja'}. Se é a mesma
+          pessoa, cancele e use &quot;Atende também em&quot; no cadastro dela.
+        </Banner>
+      )}
       <Field label="Telefone" dica={editar ? 'Deixe em branco para manter o telefone atual.' : undefined}>
         <PhoneInput value={telefone} onChange={setTelefone} />
       </Field>
+      {!editar && telefone == null && (
+        <p className="-mt-2 text-xs text-tinta-2">
+          Sem telefone, o motoboy não recebe os avisos de entrega pelo WhatsApp. Você pode cadastrar assim e completar depois.
+        </p>
+      )}
       {atual?.telefone_mascarado && <p className="-mt-2 text-xs text-tinta-2">Atual: {atual.telefone_mascarado}</p>}
       <Field label="Veículo">
         <Select ariaLabel="Veículo" value={veiculo} onChange={(v) => setVeiculo(v as TipoVeiculo)} options={VEICULOS.map((v) => ({ ...v }))} />
@@ -134,7 +172,7 @@ function Formulario({
       </p>
       {erro && <p role="alert" className="text-sm text-barro">{erro}</p>}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" loading={salvar.isPending}>{editar ? 'Salvar' : 'Cadastrar'}</Button>
+        <Button type="submit" loading={salvar.isPending} disabled={precisaConfirmar}>{editar ? 'Salvar' : 'Cadastrar'}</Button>
         <Button type="button" variante="secondary" disabled={salvar.isPending} onClick={aoFechar}>Cancelar</Button>
       </div>
     </form>
