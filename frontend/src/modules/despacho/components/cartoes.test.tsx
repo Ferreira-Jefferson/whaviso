@@ -69,6 +69,12 @@ describe('PedidoNaRuaCard', () => {
     expect(screen.getByText('Com Entregador de aplicativo')).toBeTruthy()
   })
 
+  it('com mais de uma loja, o código vem com o nome da loja (o código repete entre lojas)', () => {
+    render(<PedidoNaRuaCard pedido={{ ...base, status: 'saiu_entrega', por_aplicativo: true }} lojaNome="Doces da Patrícia" aoEntregue={() => undefined} />)
+    expect(screen.getByText('Doces da Patrícia · Mariana')).toBeTruthy()
+    expect(screen.getByText('WhatsApp')).toBeTruthy()
+  })
+
   it('tem o botão Entregue, que chama a ação do pedido (patricia-r4-001)', () => {
     const aoEntregue = vi.fn()
     render(<PedidoNaRuaCard pedido={{ ...base, status: 'saiu_entrega', por_aplicativo: true }} aoEntregue={aoEntregue} />)
