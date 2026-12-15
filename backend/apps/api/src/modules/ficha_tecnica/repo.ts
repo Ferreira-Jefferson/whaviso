@@ -70,6 +70,87 @@ export async function linhasComCusto(
   )
 }
 
+export interface TamanhoDoItem {
+  opcao_id: string
+  grupo_nome: string
+  nome: string
+  preco_opcao_centavos: number
+  multiplicador: number
+}
+
+/**
+ * Opcoes ativas de grupos de TAMANHO que o item oferece (grupo do item, ou herdado da categoria
+ * sem exclusao do item), com o multiplicador da ficha (1 quando nao cadastrado).
+ */
+export async function tamanhosDoItem(exec: Executor, lojaId: string, itemId: string): Promise<TamanhoDoItem[]> {
+  return consultar<TamanhoDoItem>(
+    exec,
+    sql`select o.id as opcao_id, g.nome as grupo_nome, o.nome, o.preco_centavos as preco_opcao_centavos,
+               coalesce(fm.multiplicador, 1)::float8 as multiplicador
+          from public.itens i
+          join public.grupos_opcoes g on g.loja_id = i.loja_id and g.tipo = 'tamanho' and g.ativo
+          join public.opcoes o on o.grupo_id = g.id and o.loja_id = i.loja_id and o.ativo
+          left join public.ficha_multiplicadores fm
+            on fm.item_id = i.id and fm.opcao_id = o.id and fm.ativo
+         where i.id = ${itemId} and i.loja_id = ${lojaId}
+           and (
+             exists (select 1 from public.item_grupos ig
+                      where ig.item_id = i.id and ig.grupo_id = g.id and ig.incluir)
+             or (
+               exists (select 1 from public.categoria_grupos cg
+                        where cg.categoria_id = i.categoria_id and cg.grupo_id = g.id)
+               and not exists (select 1 from public.item_grupos ig
+                                where ig.item_id = i.id and ig.grupo_id = g.id and not ig.incluir)
+             )
+           )
+         order by g.ordem, g.nome, o.ordem, o.nome`,
+  )
+}
+
+/** Quantas das opcoes informadas pertencem a esta loja. */
+export async function contarOpcoesDaLoja(exec: Executor, lojaId: string, ids: readonly string[]): Promise<number> {
+  if (ids.length === 0) return 0
+  const r = await consultarUm<{ n: number }>(
+    exec,
+    sql`select count(*)::int as n from public.opcoes
+         where loja_id = ${lojaId} and id = any(${ids as string[]}::uuid[])`,
+  )
+  return r?.n ?? 0
+}
+
+/** Upsert do multiplicador de uma opcao para o item (reativa a linha se existia). */
+export async function salvarMultiplicador(
+  exec: Executor,
+  lojaId: string,
+  itemId: string,
+  opcaoId: string,
+  multiplicador: number,
+): Promise<void> {
+  await consultar(
+    exec,
+    sql`insert into public.ficha_multiplicadores (loja_id, item_id, opcao_id, multiplicador, ativo)
+        values (${lojaId}, ${itemId}, ${opcaoId}, ${multiplicador}, true)
+        on conflict (item_id, opcao_id)
+        do update set multiplicador = excluded.multiplicador, ativo = true
+        where public.ficha_multiplicadores.loja_id = ${lojaId}`,
+  )
+}
+
+/** Desativa os multiplicadores do item cujas opcoes nao estao na lista mantida. */
+export async function desativarMultiplicadoresForaDe(
+  exec: Executor,
+  lojaId: string,
+  itemId: string,
+  manter: readonly string[],
+): Promise<void> {
+  await consultar(
+    exec,
+    sql`update public.ficha_multiplicadores set ativo = false
+         where loja_id = ${lojaId} and item_id = ${itemId} and ativo
+           and opcao_id <> all(${manter as string[]}::uuid[])`,
+  )
+}
+
 /** Preco de venda do item (centavos); null se o item nao e da loja. */
 export async function precoDoItem(exec: Executor, lojaId: string, itemId: string): Promise<number | null> {
   const r = await consultarUm<{ preco_centavos: number }>(
