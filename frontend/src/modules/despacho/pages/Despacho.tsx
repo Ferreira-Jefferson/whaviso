@@ -429,9 +429,9 @@ function inicialMotoboy(nome: string): string {
 
 function Contador({ icone, rotulo, valor }: { icone: React.ReactNode; rotulo: string; valor: number }) {
   return (
-    <div className="flex flex-1 flex-col gap-1.5 px-4 py-3 sm:px-5">
-      <dt className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.06em] text-tinta-2">
-        <span className="text-salvia">{icone}</span>
+    <div className="flex min-w-0 flex-1 flex-col gap-1.5 px-2 py-3 sm:px-5">
+      <dt className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.02em] text-tinta-2 sm:gap-1.5 sm:tracking-[0.06em]">
+        <span className="hidden text-salvia min-[400px]:inline">{icone}</span>
         {rotulo}
       </dt>
       <dd className="font-display text-[26px] font-semibold leading-none tabular-nums text-tinta">{valor}</dd>

@@ -17,6 +17,7 @@ const base: PedidoPronto = {
   taxa_entrega_centavos: 800,
   forma_pagamento: 'dinheiro',
   troco_para_centavos: 10000,
+  fiado: false,
   origem: 'whatsapp',
   cliente_nome: 'Mariana',
   motoboy_id: null,
@@ -62,6 +63,17 @@ describe('PedidoNaRuaCard', () => {
     expect(screen.getByText(/Dinheiro, troco para/)).toBeTruthy()
     expect(screen.getByText(/levar .*25,00 de troco/)).toBeTruthy()
     expect(screen.getByText('Rua A, 10 · Centro')).toBeTruthy()
+  })
+
+  it('fiado diz que não é para cobrar na porta (cida-r5-001)', () => {
+    render(<PedidoNaRuaCard pedido={{ ...base, status: 'saiu_entrega', forma_pagamento: null, troco_para_centavos: null, fiado: true }} aoEntregue={() => undefined} />)
+    expect(screen.getByText('Fiado (paga depois): não cobrar na porta')).toBeTruthy()
+    expect(screen.queryByText('Pagamento não informado')).toBeNull()
+  })
+
+  it('pedido fora da área mostra o aviso também na rua (patricia-r5)', () => {
+    render(<PedidoNaRuaCard pedido={{ ...base, status: 'saiu_entrega', fora_da_area: true, taxa_entrega_centavos: 0 }} aoEntregue={() => undefined} />)
+    expect(screen.getByText('Fora da área')).toBeTruthy()
   })
 
   it('entrega por aplicativo não cita motoboy', () => {

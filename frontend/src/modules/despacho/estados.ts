@@ -47,6 +47,7 @@ const ROTULO_PAGAMENTO: Record<FormaPagamento, string> = {
 }
 
 interface DadosPagamento {
+  fiado?: boolean
   forma_pagamento: FormaPagamento | null
   troco_para_centavos: number | null
   total_centavos: number
@@ -54,6 +55,7 @@ interface DadosPagamento {
 
 /** "Dinheiro, troco para R$ 100,00": o texto que o dono lê antes de passar a entrega ao motoboy. */
 export function textoPagamento(p: DadosPagamento, formatar: (c: number) => string): string {
+  if (p.fiado) return 'Fiado (paga depois): não cobrar na porta'
   if (!p.forma_pagamento) return 'Pagamento não informado'
   const base = ROTULO_PAGAMENTO[p.forma_pagamento]
   if (p.forma_pagamento === 'dinheiro' && p.troco_para_centavos != null) {

@@ -35,6 +35,7 @@ const NA_RUA = {
   taxa_entrega_centavos: 800,
   forma_pagamento: 'pix',
   troco_para_centavos: null,
+  fiado: false,
   origem: 'whatsapp',
   cliente_nome: 'Mariana',
   motoboy_id: null,

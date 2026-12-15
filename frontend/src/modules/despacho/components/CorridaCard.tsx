@@ -216,6 +216,9 @@ export function CorridaCard({ corrida, motoboys, lojaNome }: Props) {
           <Button loading={acao.isPending} disabled={ocupado} onClick={() => executar('concluir')}>
             Concluir corrida
           </Button>
+          <p className="basis-full text-xs text-tinta-2">
+            Ao concluir, os pedidos da corrida ficam como entregues e o motoboy fica livre.
+          </p>
         </div>
       )}
 

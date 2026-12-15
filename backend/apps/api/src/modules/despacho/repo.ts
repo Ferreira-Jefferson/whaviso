@@ -167,6 +167,16 @@ export function marcarPedidosSaiuEntrega(ex: Executor, lojaId: string, corridaId
   )
 }
 
+/** Concluir a corrida entrega os pedidos dela que ainda estao na rua (saiu_entrega -> entregue). */
+export function marcarPedidosEntregues(ex: Executor, lojaId: string, corridaId: string) {
+  return consultar<{ id: string; status: StatusPedidoLinha }>(
+    ex,
+    sql`update public.pedidos set status = 'entregue', entregue_em = now()
+         where loja_id = ${lojaId} and corrida_id = ${corridaId} and status = 'saiu_entrega'
+     returning id, status`,
+  )
+}
+
 /** Pedidos da corrida que ainda estao na cozinha (novo ou em preparo): nao podem sair. */
 export function pedidosDaCorridaNaCozinha(ex: Executor, lojaId: string, corridaId: string) {
   return consultar<{ codigo: string }>(
@@ -318,6 +328,7 @@ export interface ParadaLinha {
   taxa_entrega_centavos: number
   forma_pagamento: 'dinheiro' | 'credito' | 'debito' | 'pix' | 'outro' | null
   troco_para_centavos: number | null
+  fiado: boolean
   origem: 'whatsapp' | 'ifood' | 'manual'
   cliente_nome: string | null
   endereco_resumo: string | null
@@ -331,7 +342,7 @@ const COLUNAS_PARADA = sql`
   p.corrida_id, p.id as pedido_id, p.codigo, p.status, p.ordem_parada, p.total_centavos,
   p.zona_id, z.nome as zona_nome, coalesce(z.valor_motoboy_centavos, 0)::int as valor_motoboy_centavos,
   p.motoboy_id, p.motoboy_nome, p.entrega_por_aplicativo, p.modalidade,
-  p.taxa_entrega_centavos, p.forma_pagamento, p.troco_para_centavos, p.origem, cl.nome as cliente_nome,
+  p.taxa_entrega_centavos, p.forma_pagamento, p.troco_para_centavos, (p.fiado_em is not null) as fiado, p.origem, cl.nome as cliente_nome,
   nullif(concat_ws(', ', e.logradouro, e.numero), '') as endereco_resumo, e.bairro,
   e.lat::float8 as lat, e.lng::float8 as lng, ${TS('p.criado_em')} as criado_em`
 

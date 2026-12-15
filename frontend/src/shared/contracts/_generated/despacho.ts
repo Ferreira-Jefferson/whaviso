@@ -87,6 +87,8 @@ export const ParadaSaida = z.strictObject({
   /** Como o cliente paga e, em dinheiro, o valor da nota (o troco a levar sai de nota menos total). */
   forma_pagamento: formaPagamento.nullable(),
   troco_para_centavos: Centavos.nullable(),
+  /** Fiado: o cliente paga depois, o motoboy nao cobra na porta. */
+  fiado: z.boolean(),
   /** Canal de origem do pedido e nome do cliente (sem telefone), para o cartao dizer de quem e. */
   origem: origemPedido,
   cliente_nome: z.string().nullable(),
@@ -124,6 +126,8 @@ export const PedidoProntoSaida = z.strictObject({
   /** Como o cliente paga e, em dinheiro, o valor da nota (o troco a levar sai de nota menos total). */
   forma_pagamento: formaPagamento.nullable(),
   troco_para_centavos: Centavos.nullable(),
+  /** Fiado: o cliente paga depois, o motoboy nao cobra na porta. */
+  fiado: z.boolean(),
   /** Canal de origem do pedido e nome do cliente (sem telefone), para o cartao dizer de quem e. */
   origem: origemPedido,
   cliente_nome: z.string().nullable(),
