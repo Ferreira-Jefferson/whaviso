@@ -9,6 +9,7 @@ import {
   CategoriaAtualizar,
   CategoriaCriar,
   CategoriaSaida,
+  CopiarItensSaida,
   DisponibilidadeEntrada,
   DisponibilidadeSaida,
   GrupoAtualizar,
@@ -18,12 +19,15 @@ import {
   ItemAtualizar,
   ItemCriar,
   ItemMutacaoSaida,
+  ItemSaida,
   OpcaoAtualizar,
   OpcaoCriar,
   OpcaoMutacaoSaida,
   type CardapioResolvidoSaida as ArvoreCardapio,
   type CategoriaSaida as Categoria,
 } from '@/shared/contracts/_generated/cardapio'
+
+import type { ExcecaoGrupo } from './ligacoes'
 
 export const RAIZ = 'cardapio'
 
@@ -100,6 +104,25 @@ export function useAtualizarItem() {
   return useMutation<ItemMutacao, Error, { id: string; body: AtualizarItemBody }>({
     mutationFn: ({ id, body }) =>
       apiClient.patch<ItemMutacao>(`/cardapio/itens/${id}`, { body, schema: ItemMutacaoSaida }),
+    onSettled: invalidar,
+  })
+}
+
+/** PUT /v1/cardapio/itens/:id/grupos: troca as excecoes do item (liga ou tira grupos de opcoes). */
+export function useDefinirGruposDoItem() {
+  const invalidar = useInvalidarRaiz()
+  return useMutation<unknown, Error, { id: string; excecoes: ExcecaoGrupo[] }>({
+    mutationFn: ({ id, excecoes }) =>
+      apiClient.put(`/cardapio/itens/${id}/grupos`, { body: { excecoes }, schema: ItemSaida }),
+    onSettled: invalidar,
+  })
+}
+
+/** POST /v1/cardapio/itens/copiar: copia itens (com grupos) para outra loja da mesma conta. */
+export function useCopiarItens() {
+  const invalidar = useInvalidarRaiz()
+  return useMutation<CopiarItensSaida, Error, { loja_destino_id: string; item_ids: string[] }>({
+    mutationFn: (body) => apiClient.post<CopiarItensSaida>('/cardapio/itens/copiar', { body, schema: CopiarItensSaida }),
     onSettled: invalidar,
   })
 }

@@ -4,7 +4,15 @@ import { useEffect, useState } from 'react'
 import { ApiError } from '@/shared/api_client'
 import { Banner, Button, Dialog, Field, Input, MoneyInput, Select, Textarea } from '@/shared/ui'
 import type { ItemResolvido } from '@/shared/contracts/_generated/cardapio'
-import { useAtualizarItem, useCriarItem } from '../api'
+import { useAtualizarItem, useCriarItem, useDefinirGruposDoItem, useGrupos } from '../api'
+import {
+  DIAS_SEMANA,
+  calcularExcecoes,
+  diasDaProgramacao,
+  excecoesAtuais,
+  gruposDoItem,
+  programacaoDeDias,
+} from '../ligacoes'
 import { CampoCheck } from './CampoCheck'
 
 interface Props {
@@ -13,20 +21,35 @@ interface Props {
   item: ItemResolvido | null
   /** Categoria pre-selecionada ao criar (a que o botao "+" pertence). */
   categoriaIdInicial: string
-  categorias: ReadonlyArray<{ id: string; nome: string }>
+  /** `grupos`: ids dos grupos que a categoria ja da aos itens dela (heranca). */
+  categorias: ReadonlyArray<{ id: string; nome: string; grupos: readonly string[] }>
   onFechar: () => void
+}
+
+/** Os grupos marcados (entre os que a tela mostra) sao os mesmos que o item tem hoje? */
+function mesmosIds(atuais: readonly string[], marcados: ReadonlySet<string>, visiveis: ReadonlySet<string>): boolean {
+  const a = new Set(atuais.filter((id) => visiveis.has(id)))
+  const m = new Set([...marcados].filter((id) => visiveis.has(id)))
+  return a.size === m.size && [...a].every((id) => m.has(id))
 }
 
 export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFechar }: Props) {
   const criar = useCriarItem()
   const atualizar = useAtualizarItem()
+  const definirGrupos = useDefinirGruposDoItem()
+  const grupos = useGrupos()
   const [nome, setNome] = useState('')
   const [descricao, setDescricao] = useState('')
   const [preco, setPreco] = useState<number | null>(0)
   const [categoriaId, setCategoriaId] = useState('')
   const [sugerivel, setSugerivel] = useState(false)
+  const [gruposMarcados, setGruposMarcados] = useState<Set<string>>(new Set())
+  const [dias, setDias] = useState<number[]>([])
   const [erro, setErro] = useState<string | null>(null)
-  const salvando = criar.isPending || atualizar.isPending
+  const salvando = criar.isPending || atualizar.isPending || definirGrupos.isPending
+  // Horario especial (feito fora desta tela) fica como esta; so os dias inteiros sao editaveis aqui.
+  const horarioEspecial = item != null && diasDaProgramacao(item.programacao) === null
+  const gruposAtivos = (grupos.data ?? []).filter((g) => g.ativo)
 
   useEffect(() => {
     if (!aberto) return
@@ -35,6 +58,8 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
     setPreco(item?.preco_centavos ?? 0)
     setCategoriaId(item?.categoria_id ?? categoriaIdInicial)
     setSugerivel(item?.sugerivel ?? false)
+    setGruposMarcados(new Set(item ? gruposDoItem(item) : []))
+    setDias(item ? (diasDaProgramacao(item.programacao) ?? []) : [])
     setErro(null)
   }, [aberto, item, categoriaIdInicial])
 
@@ -51,15 +76,37 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
     setErro(null)
     const desc = descricao.trim() || null
     const preco_centavos = preco ?? 0
+    const programacao = horarioEspecial ? undefined : programacaoDeDias(dias)
     try {
+      let id: string
       if (item) {
         await atualizar.mutateAsync({
           id: item.id,
-          body: { nome: n, descricao: desc, preco_centavos, categoria_id: categoriaId, sugerivel },
+          body: { nome: n, descricao: desc, preco_centavos, categoria_id: categoriaId, sugerivel, programacao },
         })
+        id = item.id
       } else {
-        await criar.mutateAsync({ categoria_id: categoriaId, nome: n, descricao: desc, preco_centavos, sugerivel })
+        const criado = await criar.mutateAsync({
+          categoria_id: categoriaId,
+          nome: n,
+          descricao: desc,
+          preco_centavos,
+          sugerivel,
+          programacao: programacao ?? null,
+        })
+        id = criado.id
       }
+      // Trocar de categoria zera as excecoes no servidor; sem troca, mantem as que a tela nao mostra.
+      const herdados = new Set(categorias.find((c) => c.id === categoriaId)?.grupos ?? [])
+      const excecoes = calcularExcecoes({
+        herdados,
+        desejados: gruposMarcados,
+        considerados: gruposAtivos.map((g) => g.id),
+        existentes: item && item.categoria_id === categoriaId ? excecoesAtuais(item, [...herdados]) : [],
+      })
+      const atuais = item ? gruposDoItem(item) : []
+      const mudou = item ? !mesmosIds(atuais, gruposMarcados, new Set(gruposAtivos.map((g) => g.id))) : excecoes.length > 0
+      if (mudou || (item && item.categoria_id !== categoriaId)) await definirGrupos.mutateAsync({ id, excecoes })
       onFechar()
     } catch (e) {
       setErro(e instanceof ApiError ? e.message : 'Não foi possível salvar o item.')
@@ -71,7 +118,7 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
       aberto={aberto}
       onFechar={onFechar}
       titulo={item ? 'Editar item' : 'Novo item'}
-      className="max-w-md"
+      className="max-w-lg"
       acoes={
         <>
           <Button className="w-full" loading={salvando} onClick={() => void salvar()}>
@@ -105,6 +152,61 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
           </Field>
         </div>
         <CampoCheck checked={sugerivel} onChange={setSugerivel} titulo="Sugerir no atendimento" />
+        <Field
+          label="Escolhas do cliente"
+          dica="Marque os grupos de opções que o cliente deve responder neste item (tamanho, borda, adicionais)."
+        >
+          {gruposAtivos.length === 0 ? (
+            <p className="text-sm text-tinta-2">Nenhum grupo criado ainda. Crie na aba Grupos de opções.</p>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {gruposAtivos.map((g) => (
+                <CampoCheck
+                  key={g.id}
+                  checked={gruposMarcados.has(g.id)}
+                  onChange={(v) =>
+                    setGruposMarcados((atual) => {
+                      const novo = new Set(atual)
+                      if (v) novo.add(g.id)
+                      else novo.delete(g.id)
+                      return novo
+                    })
+                  }
+                  titulo={g.obrigatorio ? `${g.nome} (obrigatório)` : g.nome}
+                />
+              ))}
+            </div>
+          )}
+        </Field>
+        <Field
+          label="Dias da semana"
+          dica={
+            horarioEspecial
+              ? 'Este item tem um horário especial. Ele continua como está.'
+              : 'Sem nenhum dia marcado, o item vale todos os dias. Os dias seguem o horário de Brasília.'
+          }
+        >
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Dias da semana em que o item é vendido">
+            {DIAS_SEMANA.map((d) => {
+              const ligado = dias.includes(d.valor)
+              return (
+                <button
+                  key={d.valor}
+                  type="button"
+                  disabled={horarioEspecial}
+                  aria-pressed={ligado}
+                  onClick={() => setDias((a) => (ligado ? a.filter((x) => x !== d.valor) : [...a, d.valor]))}
+                  className={
+                    'min-h-11 min-w-12 rounded-input border px-3 text-sm font-medium transition-colors disabled:opacity-50 ' +
+                    (ligado ? 'border-salvia bg-salvia-claro/40 text-salvia' : 'border-linha text-tinta hover:bg-papel-2')
+                  }
+                >
+                  {d.curto}
+                </button>
+              )
+            })}
+          </div>
+        </Field>
       </div>
     </Dialog>
   )
