@@ -41,6 +41,7 @@ main{position:relative}
 #mapa{display:block;width:100%}
 #painel{position:fixed;right:16px;top:16px;bottom:16px;width:min(440px,calc(100% - 32px));background:var(--card);border-radius:24px;box-shadow:0 18px 50px rgba(0,0,0,.3);padding:22px;overflow:auto;transform:translateX(120%);transition:transform .25s;z-index:5}
 #painel.on{transform:none}
+#painel:not(.on){visibility:hidden}
 @media(max-width:700px){#painel{top:auto;left:8px;right:8px;width:auto;max-height:78vh;bottom:8px;transform:translateY(110%)}}
 @media(prefers-reduced-motion:reduce){#painel{transition:none}}
 #fechar{float:right;width:44px;height:44px;border-radius:50%;border:0;background:var(--line);color:var(--ink);font:700 22px Fredoka,sans-serif;cursor:pointer}
@@ -117,6 +118,16 @@ function resumo(p) {
   document.getElementById('rodape').textContent = `Atualizado em ${p.atualizado_em || ''}, depois da rodada ${p.rodada_atual || ''}. Fonte: docs/qa/personas/trilha/${p.persona}.json.`;
 }
 
+// Quebra o nome da etapa em linhas que cabem no espaço ao lado da bolinha.
+function quebrar(t, max) {
+  const ls = [];
+  for (const w of String(t).split(' ')) {
+    const u = ls[ls.length - 1];
+    if (u && (u + ' ' + w).length <= max) ls[ls.length - 1] = u + ' ' + w; else ls.push(w);
+  }
+  return ls;
+}
+
 function desenhar() {
   const p = ps.find(x => x.persona === atual);
   if (!p) { svg.innerHTML = ''; return; }
@@ -143,6 +154,7 @@ function desenhar() {
   const nos = p.estacoes.map((e, i) => {
     const [x, y] = pts[i], k = cor(e), esq = x > W / 2;
     const lx = esq ? x - 44 : x + 44, anc = esq ? 'end' : 'start';
+    const linhas = quebrar(e.nome, Math.max(8, Math.floor((esq ? lx : W - lx) - 10) / 8.6));
     const probl = (e.itens || []).filter(t => t.estado === 'aberto' || t.estado === 'parcial').length;
     return `<g class="no" tabindex="0" role="button" data-i="${i}" aria-label="${esc(e.nome)}: ${esc(NOME[k])}">
       <ellipse cx="${x}" cy="${y + 30}" rx="30" ry="8" fill="rgba(0,0,0,.18)"/>
@@ -150,7 +162,7 @@ function desenhar() {
       <circle cx="${x - 9}" cy="${y - 10}" r="9" fill="rgba(255,255,255,.45)"/>
       <text x="${x}" y="${y + 8}" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">${i + 1}</text>
       ${probl ? `<circle cx="${x + 24}" cy="${y - 24}" r="13" fill="#fff"/><text x="${x + 24}" y="${y - 19}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--bad)">${probl}</text>` : ''}
-      <text x="${lx}" y="${y + 6}" text-anchor="${anc}" font-size="17" font-weight="600" fill="var(--ink)" paint-order="stroke" stroke="var(--land)" stroke-width="5">${esc(e.nome)}</text>
+      <text x="${lx}" y="${y + 6 - (linhas.length - 1) * 10}" text-anchor="${anc}" font-size="17" font-weight="600" fill="var(--ink)" paint-order="stroke" stroke="var(--land)" stroke-width="5">${linhas.map((l, k) => `<tspan x="${lx}" dy="${k ? 20 : 0}">${esc(l)}</tspan>`).join('')}</text>
     </g>`;
   }).join('');
   let pino = '';
