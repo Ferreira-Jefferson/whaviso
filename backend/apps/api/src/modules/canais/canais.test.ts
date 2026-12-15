@@ -64,7 +64,10 @@ const d = (await bancoAcessivel()) ? describe : describe.skip
 d('modulo canais (integracao)', () => {
   const cen = novoCenario()
   const fake = new FakeClienteCanal()
-  const deps: DepsCanais = { cifra, clientes: { ifood: fake, outro: new StubClienteCanal() } }
+  const fakeOutro = new FakeClienteCanal()
+  const fakeZonas = new FakeClienteCanal()
+  const stubOutro = new StubClienteCanal()
+  const deps: DepsCanais = { cifra, clientes: { ifood: fake, outro: stubOutro } }
   let app: Awaited<ReturnType<typeof construirApp>>
   let dono = '', gerente = '', atend = '', donoB = ''
   let lojaA = '', lojaB = ''
@@ -173,6 +176,45 @@ d('modulo canais (integracao)', () => {
     expect(lista.json().pedidos.map((p: Reg) => p.id_externo).sort()).toEqual(['ext-1', 'ext-2'])
     // loja B nao enxerga os pedidos importados da A
     expect((await chamar(donoB, lojaB, 'GET', '/pedidos')).json().pedidos).toHaveLength(0)
+  })
+
+  it('pedido de plataforma grava a zona do bairro ou do raio e a origem etiquetada (iFood e outra plataforma)', async () => {
+    await conectar(donoB, lojaB, 'ifood')
+    await conectar(donoB, lojaB, 'outro')
+    const { rows: z } = await poolSuper.query(
+      `insert into public.zonas_entrega (loja_id, nome, tipo, bairro, taxa_cliente_centavos, valor_motoboy_centavos)
+       values ($1, 'Centro', 'bairro', 'Centro', 700, 400) returning id`, [lojaB])
+    const { rows: r } = await poolSuper.query(
+      `insert into public.zonas_entrega (loja_id, nome, tipo, area, taxa_cliente_centavos, valor_motoboy_centavos)
+       values ($1, 'Raio 2 km', 'raio', '{"centro":{"lat":-23.55,"lng":-46.63},"metros":2000}'::jsonb, 900, 500) returning id`, [lojaB])
+    fakeZonas.enfileirar(
+      pedido('z-bairro', { local_entrega: { bairro: ' centro ' } }),
+      pedido('z-raio', { local_entrega: { latitude: -23.551, longitude: -46.631 } }),
+      pedido('z-fora', { local_entrega: { bairro: 'Longe', latitude: -10, longitude: -40 } }),
+      pedido('z-sem'),
+      pedido('z-retirada', { modalidade: 'retirada', taxa_entrega_centavos: 0, total_centavos: 9800, local_entrega: { bairro: 'Centro' } }),
+    )
+    fakeOutro.enfileirar(pedido('o-bairro', { local_entrega: { bairro: 'Centro' } }))
+    deps.clientes.ifood = fakeZonas
+    deps.clientes.outro = fakeOutro
+    try {
+      expect((await chamar(donoB, lojaB, 'POST', '/ifood/sincronizar')).json()).toEqual({ importados: 5, duplicados: 0, rejeitados: 0 })
+      expect((await chamar(donoB, lojaB, 'POST', '/outro/sincronizar')).json()).toEqual({ importados: 1, duplicados: 0, rejeitados: 0 })
+    } finally {
+      deps.clientes.ifood = fake
+      deps.clientes.outro = stubOutro
+    }
+
+    const { rows } = await poolSuper.query(
+      `select cp.id_externo, p.origem::text as origem, p.zona_id
+         from public.canal_pedidos cp join public.pedidos p on p.id = cp.pedido_id where cp.loja_id = $1`, [lojaB])
+    const por = Object.fromEntries(rows.map((x: Reg) => [x.id_externo, x]))
+    expect(por['z-bairro']).toMatchObject({ origem: 'ifood', zona_id: z[0].id })
+    expect(por['z-raio']).toMatchObject({ origem: 'ifood', zona_id: r[0].id })
+    expect(por['z-fora'].zona_id).toBeNull()
+    expect(por['z-sem'].zona_id).toBeNull()
+    expect(por['z-retirada'].zona_id).toBeNull()
+    expect(por['o-bairro']).toMatchObject({ origem: 'outro', zona_id: z[0].id })
   })
 
   it('pedido invalido do provedor (total que nao confere, campo extra) e rejeitado sem derrubar o lote', async () => {

@@ -32,7 +32,7 @@ export const DashboardResumo = z.strictObject({
   por_status: z.strictObject({
     novo: Contagem, em_preparo: Contagem, pronto: Contagem, saiu_entrega: Contagem, entregue: Contagem, problema: Contagem,
   }),
-  por_origem: z.strictObject({ whatsapp: Contagem, ifood: Contagem, manual: Contagem }),
+  por_origem: z.strictObject({ whatsapp: Contagem, ifood: Contagem, manual: Contagem, outro: Contagem }),
   por_modalidade: z.strictObject({ entrega: Contagem, retirada: Contagem }),
   /** Produtos vendidos, sem taxa de entrega: pedidos entregues + comandas fechadas do salão. */
   faturamento_realizado_centavos: CentavosOuNulo,

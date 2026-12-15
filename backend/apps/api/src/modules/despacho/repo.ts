@@ -329,7 +329,7 @@ export interface ParadaLinha {
   forma_pagamento: 'dinheiro' | 'credito' | 'debito' | 'pix' | 'outro' | null
   troco_para_centavos: number | null
   fiado: boolean
-  origem: 'whatsapp' | 'ifood' | 'manual'
+  origem: 'whatsapp' | 'ifood' | 'manual' | 'outro'
   cliente_nome: string | null
   endereco_resumo: string | null
   bairro: string | null
