@@ -79,13 +79,29 @@ export function useCardapioPedivel(ativo: boolean) {
   })
 }
 
-/** POST /v1/zonas/resolver: taxa de entrega pelo bairro. */
-export function useTaxaDoBairro(bairro: string | null) {
+/** O que a tela sabe do local da entrega: endereco salvo, endereco digitado ou so o bairro. */
+export type LocalDaEntrega =
+  | { enderecoId: string }
+  | { endereco: { logradouro: string; numero?: string; bairro?: string } }
+  | { bairro: string }
+
+/**
+ * POST /v1/zonas/resolver: zona e taxa da entrega. O servidor decide: casa por bairro e, quando a loja
+ * tem zona por raio ou poligono, acha o ponto do endereco sozinho. `sem_coordenada` = nao achou o ponto.
+ */
+export function useTaxaDaEntrega(local: LocalDaEntrega | null) {
   return useQuery({
-    queryKey: [RAIZ, 'zona', bairro],
-    enabled: bairro !== null && bairro.trim() !== '',
-    queryFn: () =>
-      apiClient.post<z.infer<typeof ResolverZonaSaida>>('/zonas/resolver', { body: { bairro: bairro!.trim() }, schema: ResolverZonaSaida }),
+    queryKey: [RAIZ, 'zona', local],
+    enabled: local !== null,
+    queryFn: () => {
+      const body =
+        local && 'enderecoId' in local
+          ? { endereco_id: local.enderecoId }
+          : local && 'endereco' in local
+            ? { endereco: local.endereco }
+            : { bairro: (local as { bairro: string }).bairro }
+      return apiClient.post<z.infer<typeof ResolverZonaSaida>>('/zonas/resolver', { body, schema: ResolverZonaSaida })
+    },
   })
 }
 

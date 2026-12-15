@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { formatarCentavos } from '@/shared/format'
@@ -14,7 +14,8 @@ import {
   useEnderecosDoCliente,
   useLojaTemZonaDeEntrega,
   useRegrasEncomenda,
-  useTaxaDoBairro,
+  useTaxaDaEntrega,
+  type LocalDaEntrega,
 } from '../api_manual'
 import { ROTULO_PAGAMENTO, saldoDoPedido, trocoADevolver } from '../estados'
 
@@ -42,6 +43,16 @@ const OPCOES_MODALIDADE = [
 const CHAVE_MODALIDADE = 'whaviso:pedido-manual:modalidade'
 
 /** Última escolha da dona (neste aparelho). Storage bloqueado não pode quebrar o formulário. */
+/** Valor que só muda depois de `ms` sem mudança: evita uma consulta por tecla. */
+function useAtrasado<T>(valor: T, ms: number): T {
+  const [atual, setAtual] = useState(valor)
+  useEffect(() => {
+    const t = setTimeout(() => setAtual(valor), ms)
+    return () => clearTimeout(t)
+  }, [valor, ms])
+  return atual
+}
+
 function lerModalidadeLembrada(): 'entrega' | 'retirada' | null {
   try {
     const v = localStorage.getItem(CHAVE_MODALIDADE)
@@ -227,9 +238,28 @@ function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoLanc
   }, [cardapio.data])
 
   const enderecoSel = enderecos.data?.itens.find((e) => e.id === enderecoId)
-  const bairroTaxa = modalidade === 'entrega' ? (enderecoSel?.bairro ?? (enderecoId === '' ? novoEndereco.bairro : null)) : null
-  const zona = useTaxaDoBairro(bairroTaxa || null)
+  // Endereco salvo: o servidor resolve pelo id. Endereco digitado: espera a pessoa parar de digitar
+  // (a resolucao pode geocodificar) e manda o texto. So o bairro: resolve pelo bairro.
+  const digitado = useAtrasado(novoEndereco, 700)
+  const local: LocalDaEntrega | null =
+    modalidade !== 'entrega'
+      ? null
+      : enderecoId !== ''
+        ? { enderecoId }
+        : digitado.logradouro.trim().length >= 3
+          ? {
+              endereco: {
+                logradouro: digitado.logradouro.trim(),
+                ...(digitado.numero.trim() ? { numero: digitado.numero.trim() } : {}),
+                ...(digitado.bairro.trim() ? { bairro: digitado.bairro.trim() } : {}),
+              },
+            }
+          : digitado.bairro.trim()
+            ? { bairro: digitado.bairro.trim() }
+            : null
+  const zona = useTaxaDaEntrega(local)
   const taxaSugerida = zona.data && !zona.data.fora_da_area ? zona.data.taxa_cliente_centavos : null
+  const semCoordenada = zona.data?.fora_da_area === true && zona.data.sem_coordenada === true
   const taxaFinal = modalidade === 'entrega' ? (taxa ?? taxaSugerida ?? 0) : 0
 
   const subtotal = linhas.reduce((s, l) => {
@@ -368,8 +398,15 @@ function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoLanc
               </div>
             </div>
           )}
-          {zona.data?.fora_da_area === true && <Banner tom="atencao">Este bairro está fora da área de entrega.</Banner>}
-          <Field label="Taxa de entrega" dica="Vem da zona do bairro. Você pode corrigir o valor.">
+          {semCoordenada && (
+            <Banner tom="atencao">
+              Não consegui achar este endereço no mapa, então não sei a zona. Digite a taxa da entrega ou confira a rua e o bairro.
+            </Banner>
+          )}
+          {zona.data?.fora_da_area === true && !semCoordenada && (
+            <Banner tom="atencao">Este endereço está fora da área de entrega.</Banner>
+          )}
+          <Field label="Taxa de entrega" dica="Vem da zona do endereço. Você pode corrigir o valor.">
             <MoneyInput value={taxa ?? taxaSugerida} onChange={setTaxa} aria-label="Taxa de entrega" />
           </Field>
         </section>
