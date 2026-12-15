@@ -314,7 +314,11 @@ export default function Pedidos() {
         </>
       )}
 
-      <PedidoNovoDialog aberto={novoAberto} aoFechar={() => setNovoAberto(false)} aoLancar={() => { lancouEm.current = Date.now() }} />
+      <PedidoNovoDialog aberto={novoAberto} aoFechar={() => setNovoAberto(false)} aoLancar={() => {
+          lancouEm.current = Date.now()
+          // O pedido lançado à mão nasce em Novo: leva a tela para lá, mesmo com outra aba aberta.
+          escolherColuna('novo')
+        }} />
       <DetalhePedidoDialog pedidoId={detalheId} aoFechar={() => setDetalheId(null)} />
 
       <MoverPedidoDialog
