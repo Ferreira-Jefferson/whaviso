@@ -29,7 +29,7 @@ export const RESUMO_CARGOS: readonly ResumoCargo[] = [
     naoPode: [
       'Ver o faturamento ou os dados das outras lojas',
       'Mexer na conta, no plano ou na fatura',
-      'Ver ou trocar as chaves da IA e do WhatsApp',
+      'Cadastrar ou trocar as chaves da IA, do WhatsApp e do Pix',
       'Convidar alguém para outra loja ou como dono',
     ],
   },
