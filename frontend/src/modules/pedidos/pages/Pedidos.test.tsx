@@ -1,5 +1,5 @@
 // Cida r4-001: pedido novo chega pelo realtime e a tela avisa, em qualquer aba (inclusive "Novo").
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -37,6 +37,7 @@ describe('Pedidos: aviso de pedido novo', () => {
   let enviarSse: (t: string) => void = () => undefined
   let streamAberto = false
   let cards: Array<ReturnType<typeof card>> = []
+  let urlsPedidos: string[] = []
 
   beforeAll(() => {
     HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
@@ -50,6 +51,7 @@ describe('Pedidos: aviso de pedido novo', () => {
   beforeEach(() => {
     localStorage.clear()
     streamAberto = false
+    urlsPedidos = []
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string) => {
@@ -65,7 +67,12 @@ describe('Pedidos: aviso de pedido novo', () => {
         }
         if (url.endsWith('/v1/lojas')) return new Response(JSON.stringify(LOJAS), { status: 200 })
         if (url.includes('/v1/pedidos')) {
-          const col = (st: string) => ({ itens: cards.filter((c) => c.status === st), proximoCursor: null })
+          urlsPedidos.push(url)
+          const origemFiltro = new URL(url).searchParams.get('origem')
+          const col = (st: string) => ({
+            itens: cards.filter((c) => c.status === st && (origemFiltro == null || c.origem === origemFiltro)),
+            proximoCursor: null,
+          })
           return new Response(
             JSON.stringify({ colunas: { novo: col('novo'), em_preparo: col('em_preparo'), pronto: col('pronto'), saiu_entrega: col('saiu_entrega'), entregue: col('entregue'), problema: col('problema') } }),
             { status: 200 },
@@ -141,5 +148,20 @@ describe('Pedidos: aviso de pedido novo', () => {
     montar()
     expect(await screen.findAllByRole('button', { name: /Novo pedido/ })).toBeTruthy()
     fireEvent.click(screen.getAllByRole('button', { name: /Novo pedido/ })[0]!)
+  })
+
+  it('cartão mostra a origem e o filtro "iFood" pede só os pedidos do iFood', async () => {
+    cards = [card(1, 'novo', 'Ana', 'whatsapp'), card(2, 'novo', 'Beto', 'ifood'), card(3, 'novo', 'Caio', 'outro')]
+    montar()
+    await screen.findByText('261215-001')
+    expect(screen.getAllByText('iFood').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Outra plataforma').length).toBeGreaterThan(1)
+
+    const grupo = screen.getByRole('radiogroup', { name: 'Origem' })
+    fireEvent.click(within(grupo).getByRole('radio', { name: 'iFood' }))
+    await waitFor(() => expect(screen.queryByText('261215-001')).toBeNull())
+    expect(screen.getByText('261215-002')).toBeTruthy()
+    expect(screen.queryByText('261215-003')).toBeNull()
+    expect(urlsPedidos.some((u) => u.includes('origem=ifood'))).toBe(true)
   })
 })

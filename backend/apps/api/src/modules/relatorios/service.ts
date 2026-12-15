@@ -23,7 +23,7 @@ type DimensaoValor = DimensaoDisponivel['valores'] extends (infer T)[] | null ? 
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
 
 // Rotulos amigaveis para os valores de enum do pedido (a chave segue sendo o valor cru).
-const ROTULO_ORIGEM: Record<string, string> = { whatsapp: 'WhatsApp', ifood: 'iFood', manual: 'Manual' }
+const ROTULO_ORIGEM: Record<string, string> = { whatsapp: 'WhatsApp', ifood: 'iFood', manual: 'Manual', outro: 'Outra plataforma' }
 const ROTULO_MODALIDADE: Record<string, string> = { entrega: 'Entrega', retirada: 'Retirada' }
 
 function periodoDe(f: { de?: string | undefined; ate?: string | undefined }): Periodo {

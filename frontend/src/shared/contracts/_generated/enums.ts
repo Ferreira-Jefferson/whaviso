@@ -34,7 +34,7 @@ export const statusPedido = z.enum([
 ])
 export type StatusPedido = z.infer<typeof statusPedido>
 
-export const origemPedido = z.enum(['whatsapp', 'ifood', 'manual'])
+export const origemPedido = z.enum(['whatsapp', 'ifood', 'manual', 'outro'])
 export type OrigemPedido = z.infer<typeof origemPedido>
 
 export const modalidadePedido = z.enum(['entrega', 'retirada'])

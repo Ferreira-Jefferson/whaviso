@@ -136,7 +136,7 @@ export function rotuloTempo(minutos: number, entregue: boolean): string {
   return entregue ? `há ${h} h` : `${h} h ${minutos % 60} min`
 }
 
-export const ROTULO_ORIGEM = { whatsapp: 'WhatsApp', ifood: 'iFood', manual: 'Manual' } as const
+export const ROTULO_ORIGEM = { whatsapp: 'WhatsApp', ifood: 'iFood', manual: 'Manual', outro: 'Outra plataforma' } as const
 
 export const ROTULO_PAGAMENTO = {
   dinheiro: 'Dinheiro',

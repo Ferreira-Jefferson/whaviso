@@ -30,6 +30,7 @@ const OPCOES_ORIGEM = [
   { value: 'todas', label: 'Toda origem' },
   { value: 'whatsapp', label: 'WhatsApp' },
   { value: 'ifood', label: 'iFood' },
+  { value: 'outro', label: 'Outra plataforma' },
   { value: 'manual', label: 'Manual' },
 ] as const
 

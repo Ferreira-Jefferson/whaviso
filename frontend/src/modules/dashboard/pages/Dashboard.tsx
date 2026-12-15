@@ -29,7 +29,7 @@ const ROTULO_STATUS = {
   problema: 'Com problema',
 } as const
 
-const ROTULO_ORIGEM = { whatsapp: 'WhatsApp', ifood: 'iFood', manual: 'Balcão e manual' } as const
+const ROTULO_ORIGEM = { whatsapp: 'WhatsApp', ifood: 'iFood', manual: 'Balcão e manual', outro: 'Outra plataforma' } as const
 const ROTULO_MODALIDADE = { entrega: 'Entrega', retirada: 'Retirada' } as const
 
 const pct = (n: number) => `${Math.round(n * 100)}%`
