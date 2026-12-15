@@ -34,6 +34,13 @@ const pct = (n: number) => `${Math.round(n * 100)}%`
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`
 const dinheiro = (c: number | null | undefined) => (c == null ? null : formatarCentavos(c))
 
+/** Rótulo claro da regra: produtos vendidos, sem taxa de entrega; o salão entra, a taxa sai à parte. */
+function detalheFaturamento(r: { faturamento_salao_centavos: number | null; taxa_entrega_centavos: number | null } | undefined): string {
+  const partes = ['Pedidos entregues + salão, sem taxa de entrega']
+  if (r?.taxa_entrega_centavos) partes.push(`Taxas de entrega à parte: ${formatarCentavos(r.taxa_entrega_centavos)}`)
+  return partes.join('. ')
+}
+
 export default function Dashboard() {
   const [dias, setDias] = useState(7)
   const periodo = useMemo(() => periodoDosUltimosDias(dias), [dias])
@@ -96,7 +103,7 @@ export default function Dashboard() {
         <Secao titulo="Resumo" erro aoTentarDeNovo={() => void resumo.refetch()} />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Tile rotulo="Faturamento realizado" destaque carregando={carregando} valor={dinheiro(r?.faturamento_realizado_centavos)} tom="folha" icone={<Wallet className="size-4" aria-hidden />} detalhe="Pedidos entregues" />
+          <Tile rotulo="Faturamento realizado" destaque carregando={carregando} valor={dinheiro(r?.faturamento_realizado_centavos)} tom="folha" icone={<Wallet className="size-4" aria-hidden />} detalhe={detalheFaturamento(r)} />
           <Tile rotulo="Em andamento" carregando={carregando} valor={dinheiro(r?.faturamento_em_andamento_centavos)} tom="ambar" icone={<TrendingUp className="size-4" aria-hidden />} detalhe="Novos, em preparo e a caminho" />
           <Tile rotulo="Pedidos" carregando={carregando} valor={r ? String(r.total_pedidos) : null} icone={<ShoppingBag className="size-4" aria-hidden />} detalhe={r ? `${r.por_status.entregue} entregues` : undefined} />
           <Tile rotulo="Ticket médio" carregando={carregando} valor={dinheiro(r?.ticket_medio_centavos)} icone={<Receipt className="size-4" aria-hidden />} detalhe={r?.tempo_medio_entrega_minutos != null ? `Entrega em ${Math.round(r.tempo_medio_entrega_minutos)} min, em média` : undefined} />

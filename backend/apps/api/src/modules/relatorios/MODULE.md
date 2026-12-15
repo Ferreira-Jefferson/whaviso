@@ -21,7 +21,9 @@ duplica o dashboard (copia local de `periodo.ts`: modulo nunca importa modulo).
   (item sem vinculo cai em "Sem categoria"); `limite` = top N por faturamento.
 - Ticket medio = faturamento / pedidos (null em categoria/item). Participacao = fatia 0..1.
 - Formas de pagamento: `movimentos_caixa` tipo `venda` (por `criado_em`) + Pix online conciliado
-  (`pagamentos.pago`, por `pago_em`) de pedidos sem venda no caixa (sem dupla contagem).
+  (`pagamentos.pago`, por `pago_em`) de pedidos sem venda no caixa + pedidos entregues de delivery/retirada
+  pela forma do pedido (data da entrega; fiado fora) + fiado recebido (data da baixa). Sem dupla contagem.
+- Faturamento (mesma regra do dashboard): produtos vendidos, SEM taxa de entrega. O salao tem bloco proprio.
 - Cancelamentos: pedidos em `problema` (nao existe status `cancelado`) agrupados pelo motivo
   normalizado (trim + minusculas); taxa = problemas / pedidos nao rascunho.
 - Coortes: mes SP do primeiro pedido valido (nem rascunho nem problema) do cliente; retencao = clientes

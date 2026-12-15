@@ -33,7 +33,7 @@ export function MesaDialog({ aberto, mesa, onFechar }: Props) {
   async function salvar() {
     const n = nome.trim()
     if (!n) {
-      setErro('De um nome para a mesa.')
+      setErro('Dê um nome para a mesa.')
       return
     }
     // Capacidade: so digitos; vazio = sem capacidade (null).
@@ -52,7 +52,7 @@ export function MesaDialog({ aberto, mesa, onFechar }: Props) {
       }
       onFechar()
     } catch (e) {
-      setErro(e instanceof ApiError ? e.message : 'Nao foi possivel salvar a mesa.')
+      setErro(e instanceof ApiError ? e.message : 'Não foi possível salvar a mesa.')
     }
   }
 
@@ -94,7 +94,7 @@ export function MesaDialog({ aberto, mesa, onFechar }: Props) {
               onChange={(e) => setAtivo(e.target.checked)}
               className="size-4 rounded border-linha text-salvia focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
             />
-            Mesa ativa (desmarque para esconder do salao)
+            Mesa ativa (desmarque para esconder do salão)
           </label>
         )}
       </div>

@@ -33,7 +33,10 @@ export function criarServicoDashboard(pool: Pool) {
   return {
     async resumo(a: Ator, f: DashboardFiltro): Promise<DashboardResumo> {
       const p = periodoDe(f)
-      const r = await repo.resumo(pool, janela(a, p))
+      const [r, salao] = await Promise.all([repo.resumo(pool, janela(a, p)), repo.faturamentoSalao(pool, janela(a, p))])
+      // Regra unica de faturamento (igual a dos Relatorios): produtos vendidos, SEM taxa de entrega,
+      // somando pedidos entregues e comandas fechadas do salao. A taxa de entrega sai a parte.
+      // Ticket medio = so pedidos (comanda nao e pedido).
       const ticket = ticketMedio(r.fat_realizado, r.entregue)
       return {
         periodo: saidaPeriodo(p),
@@ -44,7 +47,9 @@ export function criarServicoDashboard(pool: Pool) {
         },
         por_origem: { whatsapp: r.whatsapp, ifood: r.ifood, manual: r.manual },
         por_modalidade: { entrega: r.entrega, retirada: r.retirada },
-        faturamento_realizado_centavos: fin(a, r.fat_realizado),
+        faturamento_realizado_centavos: fin(a, r.fat_realizado + salao),
+        faturamento_salao_centavos: fin(a, salao),
+        taxa_entrega_centavos: fin(a, r.taxa_entrega),
         faturamento_em_andamento_centavos: fin(a, r.fat_andamento),
         ticket_medio_centavos: a.verFinanceiro ? ticket : null,
         tempo_medio_entrega_minutos: minutos(r.minutos_medio),

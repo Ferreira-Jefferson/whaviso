@@ -32,7 +32,12 @@ export const DashboardResumo = z.strictObject({
   }),
   por_origem: z.strictObject({ whatsapp: Contagem, ifood: Contagem, manual: Contagem }),
   por_modalidade: z.strictObject({ entrega: Contagem, retirada: Contagem }),
+  /** Produtos vendidos, sem taxa de entrega: pedidos entregues + comandas fechadas do salão. */
   faturamento_realizado_centavos: CentavosOuNulo,
+  /** Parte do faturamento realizado que veio do salão (comandas fechadas). */
+  faturamento_salao_centavos: CentavosOuNulo,
+  /** Taxas de entrega dos pedidos entregues: fora do faturamento, mostradas à parte. */
+  taxa_entrega_centavos: CentavosOuNulo,
   faturamento_em_andamento_centavos: CentavosOuNulo,
   ticket_medio_centavos: CentavosOuNulo,
   tempo_medio_entrega_minutos: z.number().nonnegative().nullable(),

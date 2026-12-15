@@ -48,7 +48,7 @@ export function LancarItemDialog({ aberto, comandaId, onFechar }: Props) {
   async function salvar() {
     if (!comandaId) return
     if (!itemId) {
-      setErro('Escolha um item do cardapio.')
+      setErro('Escolha um item do cardápio.')
       return
     }
     setErro(null)
@@ -56,7 +56,7 @@ export function LancarItemDialog({ aberto, comandaId, onFechar }: Props) {
       await lancar.mutateAsync({ id: comandaId, body: { item_id: itemId, quantidade } })
       onFechar()
     } catch (e) {
-      setErro(e instanceof ApiError ? e.message : 'Nao foi possivel lancar o item.')
+      setErro(e instanceof ApiError ? e.message : 'Não foi possível lançar o item.')
     }
   }
 
@@ -67,12 +67,12 @@ export function LancarItemDialog({ aberto, comandaId, onFechar }: Props) {
     <Dialog
       aberto={aberto}
       onFechar={onFechar}
-      titulo="Lancar item"
+      titulo="Lançar item"
       className="max-w-md"
       acoes={
         <>
           <Button className="w-full" loading={lancar.isPending} disabled={!podeSalvar} onClick={() => void salvar()}>
-            Lancar
+            Lançar
           </Button>
           <Button variante="secondary" className="w-full" disabled={lancar.isPending} onClick={onFechar}>
             Cancelar
@@ -92,7 +92,7 @@ export function LancarItemDialog({ aberto, comandaId, onFechar }: Props) {
 
         {itens.isError && (
           <div className="flex flex-col gap-3">
-            <Banner tom="erro">Nao foi possivel carregar o cardapio.</Banner>
+            <Banner tom="erro">Não foi possível carregar o cardápio.</Banner>
             <Button variante="secondary" onClick={() => void itens.refetch()}>
               Tentar de novo
             </Button>
@@ -101,14 +101,14 @@ export function LancarItemDialog({ aberto, comandaId, onFechar }: Props) {
 
         {semItens && (
           <Banner tom="info">
-            Nenhum item disponivel no cardapio. Cadastre ou ative itens no Cardapio para lancar na comanda.
+            Nenhum item disponível no cardápio. Cadastre ou ative itens no Cardápio para lançar na comanda.
           </Banner>
         )}
 
         {podeSalvar && (
           <>
-            <Field label="Item do cardapio" dica="O preco e o nome vem do cardapio, calculados pelo servidor no lancamento.">
-              <Select ariaLabel="Item do cardapio" value={itemId} onChange={setItemId} options={opcoes} />
+            <Field label="Item do cardápio" dica="O preço e o nome vêm do cardápio, calculados pelo servidor no lançamento.">
+              <Select ariaLabel="Item do cardápio" value={itemId} onChange={setItemId} options={opcoes} />
             </Field>
 
             <Field label="Quantidade">
