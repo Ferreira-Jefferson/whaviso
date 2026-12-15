@@ -12,9 +12,7 @@ import { construirApp } from '../../app'
 import { envSchema } from '../../env'
 import { motoboysContaRoutes } from './routes'
 // Harness de teste: precisa do módulo de acerto para provar a leitura (única exceção à fronteira).
-// eslint-disable-next-line boundaries/element-types
 import { criarContasPagarRoutes } from '../contas_pagar/routes'
-// eslint-disable-next-line boundaries/element-types
 import { cifra, semearMotoboy, semearPedidoEntregue, semearZona } from '../contas_pagar/test/apoio'
 
 const online = await bancoAcessivel()
