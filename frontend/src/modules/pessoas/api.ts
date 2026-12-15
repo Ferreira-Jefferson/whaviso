@@ -21,6 +21,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { z } from 'zod'
 import { apiClient } from '@/shared/api_client'
 import {
+  MotoboyContaListaSaida,
+  type MotoboyContaSaida,
+} from '@/shared/contracts/_generated/motoboys_conta'
+import {
   CargoListaSaida,
   CargoSaida,
   EscalaSaida,
@@ -171,5 +175,43 @@ export function useDesativarEscala() {
     mutationFn: ({ id }) =>
       apiClient.post<Escala>(`/pessoas/escalas/${id}/desativar`, { schema: EscalaSaida }),
     onSettled: () => void qc.invalidateQueries({ queryKey: [RAIZ] }),
+  })
+}
+
+// --- Motoboy que já existe na conta (outra loja) ---
+// Telefone é cifrado com IV aleatório, então o critério de "parecido" é o nome (sem acento nem
+// caixa) entre os motoboys da conta que ainda não atendem nesta loja. A lista vem de
+// GET /v1/motoboys-conta (rota do módulo motoboys_conta, sem importar o módulo).
+const semAcento = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
+
+export function useBuscarMotoboyParecido() {
+  const qc = useQueryClient()
+  return async (nome: string, lojaId: string): Promise<MotoboyContaSaida[]> => {
+    const lista = await qc.fetchQuery({
+      queryKey: ['motoboys-conta', 'lista-para-pessoas'],
+      queryFn: ({ signal }) => apiClient.get<z.infer<typeof MotoboyContaListaSaida>>('/motoboys-conta', { schema: MotoboyContaListaSaida, signal }),
+      staleTime: 0,
+    })
+    const alvo = semAcento(nome)
+    return lista.itens.filter(
+      (m) => semAcento(m.nome) === alvo && !m.lojas.some((l) => l.loja_id === lojaId && l.ativo),
+    )
+  }
+}
+
+/** POST /v1/motoboys-conta/:id/lojas: usa o cadastro existente e marca esta loja. */
+export function useUsarMotoboyExistente() {
+  const qc = useQueryClient()
+  return useMutation<unknown, Error, { grupoId: string; lojaId: string }>({
+    mutationFn: ({ grupoId, lojaId }) =>
+      apiClient.post(`/motoboys-conta/${grupoId}/lojas`, {
+        body: { loja_destino_id: lojaId },
+        schema: MotoboyContaListaSaida,
+      }),
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: [RAIZ] })
+      void qc.invalidateQueries({ queryKey: ['motoboys-conta'] })
+      void qc.invalidateQueries({ queryKey: ['despacho'] })
+    },
   })
 }
