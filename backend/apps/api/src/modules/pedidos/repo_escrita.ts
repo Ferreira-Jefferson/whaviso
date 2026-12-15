@@ -26,20 +26,26 @@ export async function travarPedidos(exec: Executor, lojaId: string, ids: readonl
   )
 }
 
-/** Proximo codigo `AAMMDD-NNN` do dia (sequencia diaria por loja). Conflito = retry no chamador. */
+/**
+ * Proximo codigo `SIGLA-AAMMDD-NNN` do dia (sequencia diaria por loja). A sigla da loja e unica na
+ * conta, entao o codigo nao repete entre lojas da mesma conta. Pedido antigo (`AAMMDD-NNN`, sem
+ * sigla) nao entra na sequencia nova. Conflito = retry no chamador.
+ */
 export async function proximoCodigo(exec: Executor, lojaId: string, aammdd: string): Promise<string> {
+  const loja = await consultarUm<{ sigla: string }>(exec, sql`select sigla from public.lojas where id = ${lojaId}`)
+  const prefixo = `${loja?.sigla ?? 'LJ'}-${aammdd}`
   // LIKE de prefixo usa o indice pedidos_codigo_loja_prefixo (so varre os pedidos do dia). Ordena por
   // tamanho antes do texto para o "1000" vir depois do "999" (o padding e de 3 digitos, nao um teto).
   const r = await consultarUm<{ codigo: string }>(
     exec,
     sql`select codigo from public.pedidos
-         where loja_id = ${lojaId} and codigo like ${aammdd} || '-%'
+         where loja_id = ${lojaId} and codigo like ${prefixo} || '-%'
          order by length(codigo) desc, codigo desc
          limit 1`,
   )
-  const ultimo = r ? Number.parseInt(r.codigo.slice(aammdd.length + 1), 10) : 0
+  const ultimo = r ? Number.parseInt(r.codigo.slice(prefixo.length + 1), 10) : 0
   const n = (Number.isFinite(ultimo) ? ultimo : 0) + 1
-  return `${aammdd}-${String(n).padStart(3, '0')}`
+  return `${prefixo}-${String(n).padStart(3, '0')}`
 }
 
 export interface PedidoNovo {
