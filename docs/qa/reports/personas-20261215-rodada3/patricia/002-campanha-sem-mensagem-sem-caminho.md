@@ -21,7 +21,7 @@ O rascunho salva sem mensagem e sem número (a correção da rodada 2 funciona).
 4. Procurar no menu qualquer lugar para criar mensagem de divulgação.
 
 ## Evidência
-- Foto: `.claude/personas-qa/estado/personas/patricia/fotos/3488003-campanha.png`.
+- Foto: `.claude/personas-qa/estado/personas-rodada3/patricia/fotos/3488003-campanha.png`.
 - `ver`: `option "Nenhuma mensagem cadastrada" [selected]` e `button "Disparar campanha" [disabled]`.
 - O alerta do público também diz "Ninguém neste público pode receber a campanha", sem dizer se é por falta de clientes ou de consentimento.
 

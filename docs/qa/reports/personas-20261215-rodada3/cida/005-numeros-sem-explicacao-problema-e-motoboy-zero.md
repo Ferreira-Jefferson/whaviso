@@ -24,8 +24,8 @@ Fechar o dia com os números batendo com o caderno: 6 pedidos, quanto entrou, qu
 3. Abrir Motoboys e ver "Quanto você deve aos motoboys".
 
 ## Evidência
-- Foto: `.claude/personas-qa/estado/personas/cida/fotos/3314610-r3-caixa-fechado.png` (R$ 161,00, 5 pedidos pagos).
-- Foto: `.claude/personas-qa/estado/personas/cida/fotos/3259143-r3-acerto.png` (4 entregas R$ 15,00).
+- Foto: `.claude/personas-qa/estado/personas-rodada3/cida/fotos/3314610-r3-caixa-fechado.png` (R$ 161,00, 5 pedidos pagos).
+- Foto: `.claude/personas-qa/estado/personas-rodada3/cida/fotos/3259143-r3-acerto.png` (4 entregas R$ 15,00).
 
 ## Por que isso pesa para mim
 Pago o Diego no fim do dia com esse número. Se eu pago R$ 15 e ele fez 5 entregas, ele reclama. E não sei se o Pix de R$ 22 caiu.

@@ -20,7 +20,7 @@ Preenchi nome e telefone e cliquei em "Cadastrar". A tela respondeu "Escolha a l
 3. `clicar Cadastrar`.
 
 ## Evidência
-- Foto: `.claude/personas-qa/estado/personas/patricia/fotos/1687340-motoboy.png` (aviso vermelho sem campo de loja).
+- Foto: `.claude/personas-qa/estado/personas-rodada3/patricia/fotos/1687340-motoboy.png` (aviso vermelho sem campo de loja).
 - No `ver` ao carregar a página: `HTTP 403 GET /v1/motoboys-conta {"error":{"code":"proibido","message":"Loja ativa nao definida"}}`.
 - A mesma chamada com a loja informada (`sonda-api GET /motoboys-conta --loja <id>`) dá 200 e traz a minha loja com `pode_gerir: true`.
 - A mensagem da api também vem sem acento ("nao").

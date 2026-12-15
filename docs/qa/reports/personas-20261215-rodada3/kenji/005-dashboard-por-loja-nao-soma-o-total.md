@@ -16,7 +16,7 @@ status: novo
    1. Simulador: 5 pedidos entregues em cada loja e uma comanda de salão fechada em cada uma (sushi R$ 115,00, Vó R$ 48,00).
    2. Dashboard > "Todas as lojas" > 7 dias.
    3. Somar a coluna Faturamento da tabela "Por loja" e comparar com o cartão.
-4. **Evidência**: foto `.claude/personas-qa/estado/personas/kenji/fotos/4097260-dashboard-todas.png`. Conta: sushi 92+80+48+164+36 = 420 menos taxas 20 = 400; mais salão 115 = 515. Vó 48+81+34+38+42 = 243; mais salão 48 = 291. Total 806.
+4. **Evidência**: foto `.claude/personas-qa/estado/personas-rodada3/kenji/fotos/4097260-dashboard-todas.png`. Conta: sushi 92+80+48+164+36 = 420 menos taxas 20 = 400; mais salão 115 = 515. Vó 48+81+34+38+42 = 243; mais salão 48 = 291. Total 806.
 5. **Por que pesa**: o sócio da Vó Lurdes vai ver R$ 243,00 na tabela e R$ 291,00 no dashboard da loja dele. Não sei qual número é o certo para o fechamento do mês.
 6. **Sugestão**: usar a mesma regra nos dois lugares (com salão) e dizer o que entra na coluna, ou mostrar uma coluna "Salão" na tabela.
 7. **Hipótese técnica**: a consulta "por loja" soma só pedidos entregues, e o cartão soma pedidos mais comandas.

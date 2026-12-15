@@ -23,7 +23,7 @@ Ressalva: o aviso pode ser rápido e a captura pode ter perdido. Peço que o tim
 3. Olhar a tela por 3 s, 3 vezes (`ver`).
 
 ## Evidência
-- Foto do Caixa na hora da chegada: `.claude/personas-qa/estado/personas/cida/fotos/3230070-r3-toast.png` (sem aviso).
+- Foto do Caixa na hora da chegada: `.claude/personas-qa/estado/personas-rodada3/cida/fotos/3230070-r3-toast.png` (sem aviso).
 - `ver`: `status: Ao vivo` apenas; nenhum `alert` ou texto "novo pedido".
 
 ## Por que isso pesa para mim

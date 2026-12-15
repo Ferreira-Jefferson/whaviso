@@ -17,7 +17,7 @@ status: novo
    2. Nome "Bruno", cargo Motoboy, mesmo telefone do Bruno existente.
    3. Cadastrar.
    4. Abrir Pessoas e Motoboys.
-4. **Evidência**: foto `.claude/personas-qa/estado/personas/kenji/fotos/4041943-pessoas-duplicado.png` (duas linhas "Bruno" com o mesmo telefone).
+4. **Evidência**: foto `.claude/personas-qa/estado/personas-rodada3/kenji/fotos/4041943-pessoas-duplicado.png` (duas linhas "Bruno" com o mesmo telefone).
 5. **Por que pesa**: o acerto "quanto devo ao Bruno" fica dividido em dois cadastros. Eu pagaria menos ou mais ao Bruno sem perceber.
 6. **Sugestão**: ao cadastrar nome ou telefone que já existe na conta, perguntar "Já existe um Bruno com este telefone. Usar o cadastro dele nesta loja?".
 7. **Hipótese técnica**: o aviso de duplicado combinado para a rodada 3 pode ter sido feito só em outro caminho (ex.: janela de Novo motoboy). A tela Pessoas não o tem.

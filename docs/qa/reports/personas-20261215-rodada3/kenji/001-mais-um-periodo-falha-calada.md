@@ -17,7 +17,7 @@ status: novo
    2. Segunda-feira > "Abrir neste dia" (vem 09:00 às 18:00).
    3. Mudar para 11:00 às 15:00 (aparece "Salvo: 11:00 às 15:00").
    4. Clicar "Mais um período". Nada acontece.
-4. **Evidência**: foto `.claude/personas-qa/estado/personas/kenji/fotos/1539685-mais-periodo-erro.png` (sem mensagem de erro). Contorno que achei: deixar o primeiro período em 18:00 às 22:00, clicar "Mais um período" (entra 09:00 às 18:00, que não se sobrepõe) e então editar esse para 11:00 às 15:00.
+4. **Evidência**: foto `.claude/personas-qa/estado/personas-rodada3/kenji/fotos/1539685-mais-periodo-erro.png` (sem mensagem de erro). Contorno que achei: deixar o primeiro período em 18:00 às 22:00, clicar "Mais um período" (entra 09:00 às 18:00, que não se sobrepõe) e então editar esse para 11:00 às 15:00.
 5. **Por que pesa**: quase todo restaurante com almoço e jantar tem dois períodos. Sem erro na tela, acho que o botão quebrou. Seria preciso adivinhar o contorno.
 6. **Sugestão**: o novo período deve nascer sem sobrepor (por exemplo, começar depois do fim do último) ou, se falhar, mostrar "Esse horário se sobrepõe a outro período".
 7. **Hipótese técnica**: o front cria o novo período com o padrão 09:00 às 18:00 e a api recusa por sobreposição; o erro 422 não vira mensagem.

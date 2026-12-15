@@ -22,7 +22,7 @@ O subtítulo diz "Pedidos prontos na cozinha, corridas em montagem e em rota". M
 3. Olhar a tela Entregas.
 
 ## Evidência
-- Foto: `.claude/personas-qa/estado/personas/cida/fotos/2835666-r3-entregas-saiu.png`
+- Foto: `.claude/personas-qa/estado/personas-rodada3/cida/fotos/2835666-r3-entregas-saiu.png`
 - `ver`: `Diego Moto 0 corridas 5 pedidos` e `Nenhuma corrida aberta`.
 
 ## Por que isso pesa para mim

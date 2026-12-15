@@ -23,7 +23,7 @@ Em Motoboys, "Novo motoboy", preenchi Nome e Telefone e toquei em "Cadastrar". A
 4. Tocar em "Cadastrar".
 
 ## Evidência
-- Foto: `.claude/personas-qa/estado/personas/cida/fotos/2351974-r3-motoboy-apos.png`
+- Foto: `.claude/personas-qa/estado/personas-rodada3/cida/fotos/2351974-r3-motoboy-apos.png`
 - `ver`: `alert: Escolha a loja onde o motoboy atende.` logo antes do botão "Cadastrar".
 
 ## Por que isso pesa para mim
