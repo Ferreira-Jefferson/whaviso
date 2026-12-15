@@ -15,6 +15,11 @@ vi.mock('@/shared/tenant', () => ({
   useTenant: () => ({ lojaAtiva: { id: 'loja-1' } }),
   useLojaAtiva: () => ({ id: 'loja-1', nome: 'Loja 1' }),
 }))
+// O texto do estado vazio depende da janela da Meta (VITE_META_*). O teste fixa "sem janela"
+// para não depender do frontend/.env da máquina que roda a suíte.
+vi.mock('@/shared/meta_signup', () => ({
+  useEmbeddedSignup: () => ({ disponivel: false, carregando: false, lancar: vi.fn() }),
+}))
 
 import { ToastProvider } from '@/shared/ui'
 import { criarQueryClient } from '@/app/query_client'
