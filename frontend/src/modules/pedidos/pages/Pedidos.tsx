@@ -145,6 +145,23 @@ export default function Pedidos() {
   const total = COLUNAS.reduce((s, c) => s + (colunas?.[c.chave]?.itens.length ?? 0), 0)
   const abertos = (['novo', 'em_preparo', 'pronto', 'saiu_entrega'] as const).reduce((s, k) => s + (colunas?.[k]?.itens.length ?? 0), 0)
   const problemas = colunas?.problema?.itens.length ?? 0
+  // Pedido novo chegando com outra aba aberta (celular): avisa e marca a aba "Novo", senao a dona nao ve.
+  const novosAgora = colunas?.novo?.itens.length ?? null
+  const novosAntes = useRef<number | null>(null)
+  const [novoNaoVisto, setNovoNaoVisto] = useState(false)
+  useEffect(() => {
+    if (novosAgora === null) return
+    const antes = novosAntes.current
+    novosAntes.current = novosAgora
+    if (antes !== null && novosAgora > antes && colunaAtiva !== 'novo') {
+      setNovoNaoVisto(true)
+      mostrarToast('Chegou um pedido novo. Veja na aba Novo.')
+    }
+  }, [novosAgora, colunaAtiva, mostrarToast])
+  const escolherColuna = (chave: Coluna) => {
+    setColunaAtiva(chave)
+    if (chave === 'novo') setNovoNaoVisto(false)
+  }
   const ocupadoId = mudar.isPending ? (mudar.variables?.id ?? null) : null
 
   return (
@@ -205,11 +222,12 @@ export default function Pedidos() {
                   role="tab"
                   aria-selected={ativa}
                   aria-controls={`coluna-${c.chave}`}
-                  onClick={() => setColunaAtiva(c.chave)}
+                  onClick={() => escolherColuna(c.chave)}
                   className={cn(
                     'inline-flex min-h-11 flex-none items-center gap-1.5 rounded-pill border px-3.5 text-sm',
                     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia',
                     ativa ? 'border-salvia bg-salvia font-bold text-sobre-marca' : 'border-linha bg-cartao text-tinta-2',
+                    c.chave === 'novo' && novoNaoVisto && !ativa && 'border-folha bg-folha/10 font-bold text-folha',
                   )}
                 >
                   {c.tituloCurto}
