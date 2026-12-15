@@ -43,7 +43,7 @@ export function criarRegistry(): NodeRegistry {
   for (const node of NODES) {
     if (!node.tipo) throw new ErroRegistry('node sem tipo')
     if (node.usaLlm && !NODES_COM_LLM.has(node.tipo)) {
-      throw new ErroRegistry(`node ${node.tipo}: usaLlm so e admitido nos nodes de entendimento de texto livre`)
+      throw new ErroRegistry(`node ${node.tipo}: usaLlm só é admitido nos nodes de entendimento de texto livre`)
     }
     if (!node.usaLlm && NODES_COM_LLM.has(node.tipo)) {
       throw new ErroRegistry(`node ${node.tipo}: deveria declarar usaLlm (entendimento de texto livre)`)
@@ -55,7 +55,7 @@ export function criarRegistry(): NodeRegistry {
 
   const tiposGrafo = Object.keys(GRAFO.nodes)
   for (const tipo of tiposGrafo) {
-    if (!registry.has(tipo)) throw new ErroRegistry(`grafo referencia node sem implementacao: ${tipo}`)
+    if (!registry.has(tipo)) throw new ErroRegistry(`grafo referência node sem implementação: ${tipo}`)
   }
   for (const tipo of registry.keys()) {
     if (!tiposGrafo.includes(tipo)) throw new ErroRegistry(`node fora do grafo: ${tipo}`)
@@ -63,7 +63,7 @@ export function criarRegistry(): NodeRegistry {
   for (const [tipo, def] of Object.entries(GRAFO.nodes)) {
     for (const proximo of def.proximos) {
       if (proximo !== null && !registry.has(proximo)) {
-        throw new ErroRegistry(`transicao invalida ${tipo} -> ${proximo}`)
+        throw new ErroRegistry(`transição inválida ${tipo} -> ${proximo}`)
       }
     }
   }

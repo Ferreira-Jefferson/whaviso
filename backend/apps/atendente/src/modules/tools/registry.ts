@@ -48,7 +48,7 @@ function registrar<A, R>(tool: ToolContract<A, R>): ToolRegistrada {
   const parametros = z.toJSONSchema(tool.args) as Record<string, unknown>
   const proibidos = [...nomesDeCampo(parametros)].filter((n) => CAMPOS_PROIBIDOS_NO_ARGS.includes(n))
   if (proibidos.length > 0) {
-    throw new Error(`tool ${tool.name} declara campo de autorizacao no schema de argumentos (SEC-063): ${proibidos.join(',')}`)
+    throw new Error(`tool ${tool.name} declara campo de autorização no schema de argumentos (SEC-063): ${proibidos.join(',')}`)
   }
   return {
     name: tool.name,
@@ -61,14 +61,14 @@ function registrar<A, R>(tool: ToolContract<A, R>): ToolRegistrada {
         try {
           candidato = candidato.trim() === '' ? {} : JSON.parse(candidato)
         } catch {
-          return { ok: false, erro: { codigo: 'argumentos_invalidos', mensagem: 'Argumentos nao sao um JSON valido.' } }
+          return { ok: false, erro: { codigo: 'argumentos_invalidos', mensagem: 'Argumentos não são um JSON válido.' } }
         }
       }
       const args = tool.args.safeParse(candidato ?? {})
       if (!args.success) {
         // Mensagem enxuta e fixa: nao ecoa o valor recebido (pode ser injecao/PII).
         const campos = [...new Set(args.error.issues.map((i) => i.path.join('.') || '(raiz)'))].slice(0, 5)
-        return { ok: false, erro: { codigo: 'argumentos_invalidos', mensagem: `Argumentos invalidos nos campos: ${campos.join(', ')}.` } }
+        return { ok: false, erro: { codigo: 'argumentos_invalidos', mensagem: `Argumentos inválidos nos campos: ${campos.join(', ')}.` } }
       }
       try {
         const r = await tool.executar(ctx, args.data)

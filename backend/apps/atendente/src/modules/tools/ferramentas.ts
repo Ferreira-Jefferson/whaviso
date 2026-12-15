@@ -45,7 +45,7 @@ const BuscarArgs = z
   .object({
     consulta: Texto(80).optional().describe('Nome ou trecho do prato/bebida a procurar.'),
     categoria: Texto(60).optional().describe('Nome (ou parte) da categoria, ex.: Lanches.'),
-    limite: z.number().int().min(1).max(10).optional().describe('Maximo de itens (padrao 5).'),
+    limite: z.number().int().min(1).max(10).optional().describe('Máximo de itens (padrão 5).'),
   })
   .strict()
 const BuscarResultado = z
@@ -69,7 +69,7 @@ export function cardapioBuscar(d: DepsTools): ToolContract<z.infer<typeof Buscar
   return {
     name: 'cardapio_buscar',
     description:
-      'Busca itens do cardapio da loja por nome ou categoria, com preco e disponibilidade AO VIVO. Devolve so os itens relevantes, nao o cardapio inteiro. Use o item_id retornado para montar o pedido.',
+      'Busca itens do cardápio da loja por nome ou categoria, com preço e disponibilidade AO VIVO. Devolve só os itens relevantes, não o cardápio inteiro. Use o item_id retornado para montar o pedido.',
     efeito: 'leitura',
     args: BuscarArgs,
     result: BuscarResultado,
@@ -88,7 +88,7 @@ export function cardapioBuscar(d: DepsTools): ToolContract<z.infer<typeof Buscar
         disponivel: l.disponivel,
       }))
       return itens.length === 0
-        ? { itens, aviso: 'Nenhum item encontrado com esse termo; peca ao cliente para especificar.' }
+        ? { itens, aviso: 'Nenhum item encontrado com esse termo; peça ao cliente para especificar.' }
         : { itens }
     },
   }
@@ -100,7 +100,7 @@ const LinhaArgs = z
   .object({
     item_id: UuidSchema.describe('item_id retornado por cardapio_buscar.'),
     quantidade: z.number().int().min(1).max(50),
-    opcoes_ids: z.array(UuidSchema).max(10).optional().describe('ids das opcoes escolhidas (tamanho, adicionais).'),
+    opcoes_ids: z.array(UuidSchema).max(10).optional().describe('ids das opções escolhidas (tamanho, adicionais).'),
     observacao: Texto(200).optional(),
   })
   .strict()
@@ -127,7 +127,7 @@ export function montarRascunhoPedido(d: DepsTools): ToolContract<z.infer<typeof 
   return {
     name: 'montar_rascunho_pedido',
     description:
-      'Propoe o carrinho do cliente como rascunho de pedido. NAO confirma nem cobra: o sistema valida o cardapio e confirma com o cliente. Devolve uma previa de subtotal.',
+      'Propõe o carrinho do cliente como rascunho de pedido. NÃO confirma nem cobra: o sistema valida o cardápio e confirma com o cliente. Devolve uma prévia de subtotal.',
     efeito: 'proposta',
     args: RascunhoArgs,
     result: RascunhoResultado,
@@ -169,7 +169,7 @@ export function montarRascunhoPedido(d: DepsTools): ToolContract<z.infer<typeof 
         linhas,
         subtotal_previa_centavos: linhas.reduce((s, l) => s + l.total_centavos, 0),
         evento,
-        aviso: 'Previa sem taxa de entrega; o total final e calculado e confirmado pelo sistema.',
+        aviso: 'Prévia sem taxa de entrega; o total final e calculado e confirmado pelo sistema.',
       }
     },
   }
@@ -187,13 +187,13 @@ const ReconhecerResultado = z
 export function clienteReconhecer(d: DepsTools): ToolContract<z.infer<typeof Vazio>, z.infer<typeof ReconhecerResultado>> {
   return {
     name: 'cliente_reconhecer',
-    description: 'Traz o que ja esta cadastrado do cliente desta conversa: nome, ultimo endereco e pedidos recentes. Nao recebe argumentos.',
+    description: 'Traz o que já está cadastrado do cliente desta conversa: nome, último endereço e pedidos recentes. Não recebe argumentos.',
     efeito: 'leitura',
     args: Vazio,
     result: ReconhecerResultado,
     async executar(ctx) {
       const cli = await repo.lerClienteBasico(d.exec, ctx.loja_id, ctx.cliente_id)
-      if (!cli) throw new ErroTool('cliente_nao_encontrado', 'Cliente nao encontrado nesta conversa.')
+      if (!cli) throw new ErroTool('cliente_nao_encontrado', 'Cliente não encontrado nesta conversa.')
       const end = await repo.lerUltimoEnderecoAtivo(d.exec, ctx.loja_id, ctx.cliente_id)
       const peds = await repo.lerPedidosDoCliente(d.exec, ctx.loja_id, ctx.cliente_id, { limite: 3 })
       return {
@@ -209,7 +209,7 @@ export function clienteReconhecer(d: DepsTools): ToolContract<z.infer<typeof Vaz
 
 // ---------------------------------------------------------------------------------------------
 // status_pedido (leitura)
-const StatusArgs = z.object({ codigo: Texto(20).optional().describe('Codigo curto do pedido; sem ele, o mais recente.') }).strict()
+const StatusArgs = z.object({ codigo: Texto(20).optional().describe('Código curto do pedido; sem ele, o mais recente.') }).strict()
 const StatusResultado = z
   .object({
     pedidos: z.array(z.object({ codigo: z.string(), status: z.string(), total_centavos: Centavos }).strict()),
@@ -219,7 +219,7 @@ const StatusResultado = z
 export function statusPedido(d: DepsTools): ToolContract<z.infer<typeof StatusArgs>, z.infer<typeof StatusResultado>> {
   return {
     name: 'status_pedido',
-    description: 'Status real e ao vivo do pedido do cliente desta conversa (por codigo, ou o mais recente).',
+    description: 'Status real e ao vivo do pedido do cliente desta conversa (por código, ou o mais recente).',
     efeito: 'leitura',
     args: StatusArgs,
     result: StatusResultado,
@@ -241,7 +241,7 @@ const EscalarResultado = z.object({ evento: EventoSchema, aviso: z.string() }).s
 export function escalarHumano(): ToolContract<z.infer<typeof EscalarArgs>, z.infer<typeof EscalarResultado>> {
   return {
     name: 'escalar_humano',
-    description: 'Sinaliza que um atendente humano deve assumir a conversa (duvida fora do escopo, reclamacao, insistencia).',
+    description: 'Sinaliza que um atendente humano deve assumir a conversa (dúvida fora do escopo, reclamação, insistência).',
     efeito: 'sinal',
     args: EscalarArgs,
     result: EscalarResultado,
@@ -262,7 +262,7 @@ export function escalarHumano(): ToolContract<z.infer<typeof EscalarArgs>, z.inf
 // ---------------------------------------------------------------------------------------------
 // buscar_conhecimento (leitura): envolve o retriever do rag, escopado pela loja do ctx.
 const ConhecimentoArgs = z
-  .object({ consulta: Texto(300).describe('Pergunta sobre a loja (regras, politicas, descricoes, FAQ).') })
+  .object({ consulta: Texto(300).describe('Pergunta sobre a loja (regras, políticas, descrições, FAQ).') })
   .strict()
 const ConhecimentoResultado = z.object({ contexto: z.string(), trechos: z.number().int().min(0) }).strict()
 export function buscarConhecimentoTool(
@@ -271,7 +271,7 @@ export function buscarConhecimentoTool(
   return {
     name: 'buscar_conhecimento',
     description:
-      'Busca na base de conhecimento da loja (regras, politicas, descricoes, FAQ). So dado estavel: preco, disponibilidade e status vem das ferramentas estruturadas, que mandam sobre qualquer numero no texto.',
+      'Busca na base de conhecimento da loja (regras, políticas, descrições, FAQ). Só dado estável: preço, disponibilidade e status vem das ferramentas estruturadas, que mandam sobre qualquer número no texto.',
     efeito: 'leitura',
     args: ConhecimentoArgs,
     result: ConhecimentoResultado,
@@ -297,23 +297,23 @@ const EnderecoArgs = z
     cidade: Texto(80).optional(),
     uf: z.string().trim().length(2).optional().describe('Sigla do estado, 2 letras (ex.: SP).'),
     cep: Texto(9).optional(),
-    referencia: Texto(160).optional().describe('Ponto de referencia para achar o endereco.'),
-    apelido: Texto(40).optional().describe('Como o cliente chama este endereco (ex.: casa, trabalho).'),
+    referencia: Texto(160).optional().describe('Ponto de referência para achar o endereço.'),
+    apelido: Texto(40).optional().describe('Como o cliente chama este endereço (ex.: casa, trabalho).'),
   })
   .strict()
 const CadastrarArgs = z
   .object({
     nome: Texto(80).optional().describe('Nome do cliente, como ele informou.'),
-    endereco: EnderecoArgs.optional().describe('Endereco de entrega novo que o cliente informou.'),
+    endereco: EnderecoArgs.optional().describe('Endereço de entrega novo que o cliente informou.'),
   })
   .strict()
-  .refine((a) => a.nome !== undefined || a.endereco !== undefined, { message: 'informe nome e/ou endereco' })
+  .refine((a) => a.nome !== undefined || a.endereco !== undefined, { message: 'informe nome e/ou endereço' })
 const CadastrarResultado = z.object({ evento: EventoSchema, aviso: z.string() }).strict()
 export function clienteCadastrar(): ToolContract<z.infer<typeof CadastrarArgs>, z.infer<typeof CadastrarResultado>> {
   return {
     name: 'cliente_cadastrar',
     description:
-      'Propoe cadastrar dado novo que o cliente INFORMOU (nome e/ou endereco de entrega) para o cliente desta conversa. NAO confirma nem grava: o sistema valida e confirma antes de salvar. Use quando for um cliente novo, ou quando ele der um endereco que ainda nao esta cadastrado, para que o atendimento nao fique sem saida.',
+      'Propõe cadastrar dado novo que o cliente INFORMOU (nome e/ou endereço de entrega) para o cliente desta conversa. NÃO confirma nem grava: o sistema valida e confirma antes de salvar. Use quando for um cliente novo, ou quando ele der um endereço que ainda não está cadastrado, para que o atendimento não fique sem saída.',
     efeito: 'proposta',
     args: CadastrarArgs,
     result: CadastrarResultado,
@@ -364,7 +364,7 @@ export function tempoDeEntrega(d: DepsTools): ToolContract<z.infer<typeof Vazio>
   return {
     name: 'tempo_de_entrega',
     description:
-      'Estima o tempo de entrega AO VIVO da loja desta conversa, considerando a fila atual de pedidos. Devolve uma FAIXA em minutos (minimo e maximo), nunca uma promessa de horario. Nao recebe argumentos.',
+      'Estima o tempo de entrega AO VIVO da loja desta conversa, considerando a fila atual de pedidos. Devolve uma FAIXA em minutos (mínimo e máximo), nunca uma promessa de horário. Não recebe argumentos.',
     efeito: 'leitura',
     args: Vazio,
     result: TempoResultado,
@@ -375,7 +375,7 @@ export function tempoDeEntrega(d: DepsTools): ToolContract<z.infer<typeof Vazio>
         minutos_min: base,
         minutos_max: base + BANDA_MIN,
         pedidos_na_frente: fila,
-        aviso: 'Estimativa, nao um horario garantido; a loja confirma o prazo ao aceitar o pedido.',
+        aviso: 'Estimativa, não um horário garantido; a loja confirma o prazo ao aceitar o pedido.',
       }
     },
   }

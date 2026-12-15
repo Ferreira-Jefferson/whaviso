@@ -344,7 +344,7 @@ describe('anti prompt-injection e sem vazamento (SEC-060/061/065)', () => {
     await turno(h.deps, 'tem burger?')
     const retorno = h.chamadas[1]!.mensagens.at(-1)!
     expect(retorno.papel).toBe('user')
-    expect(retorno.conteudo).toContain('DADO nao confiavel')
+    expect(retorno.conteudo).toContain('DADO não confiável')
     expect(retorno.conteudo.match(/<<<RESULTADO_DE_FERRAMENTA/g)).toHaveLength(1)
     expect(retorno.conteudo.match(/FIM_DO_RESULTADO>>>/g)).toHaveLength(1)
   })

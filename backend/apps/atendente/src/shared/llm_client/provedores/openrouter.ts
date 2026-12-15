@@ -85,11 +85,11 @@ function classificar(status: number, codigoProvedor?: string): ErroProvedor {
   if (status === 402) return new LimiteProvedor()
   // 404 do OpenRouter com a politica no-train = nenhuma rota/provedor elegivel honra data_collection
   // deny / ZDR. Recusa nao retentavel (retry nao muda a elegibilidade do modelo).
-  if (status === 404) return new Permanente('nenhuma rota honra a politica no-train', { codigo: 'rota' })
-  if (status === 408 || status >= 500) return new Transitorio('provedor indisponivel', { codigo: 'transitorio' })
+  if (status === 404) return new Permanente('nenhuma rota honra a política no-train', { codigo: 'rota' })
+  if (status === 408 || status >= 500) return new Transitorio('provedor indisponível', { codigo: 'transitorio' })
   // 4xx restantes: moderacao/conteudo e o caso comum (400/413 com motivo de politica).
   if (codigoProvedor === 'moderation' || status === 451) return new ConteudoRecusado()
-  if (status === 400) return new ConteudoRecusado('requisicao recusada pelo provedor')
+  if (status === 400) return new ConteudoRecusado('requisição recusada pelo provedor')
   return new Transitorio('resposta inesperada do provedor', { codigo: 'transitorio' })
 }
 

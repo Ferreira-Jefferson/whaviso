@@ -82,7 +82,7 @@ export function criarEntendedor(deps: DepsEntendedor): Entendedor {
           idioma: 'pt',
         })
         if (!t.ok) {
-          deps.logger.warn({ escopo_tipo: e.escopo.tipo, escopo_id: e.escopo.id, codigo: t.erro.codigo }, 'stt indisponivel ou falhou')
+          deps.logger.warn({ escopo_tipo: e.escopo.tipo, escopo_id: e.escopo.id, codigo: t.erro.codigo }, 'stt indisponível ou falhou')
           // Provedor sem audio ou erro tecnico: degrada (o motor pede para escrever, segue por botoes).
           return { estado: 'sem_llm', motivo: motivoSemLlm(t.erro) }
         }
@@ -119,7 +119,7 @@ export function criarEntendedor(deps: DepsEntendedor): Entendedor {
         IntencaoModelo,
       )
       if (!r.ok) {
-        deps.logger.warn({ escopo_tipo: e.escopo.tipo, escopo_id: e.escopo.id, codigo: r.erro.codigo }, 'entendimento de intencao falhou')
+        deps.logger.warn({ escopo_tipo: e.escopo.tipo, escopo_id: e.escopo.id, codigo: r.erro.codigo }, 'entendimento de intenção falhou')
         // Saida invalida ou recusada: "nao entendi" (botoes), nunca uma acao.
         if (r.erro.codigo === CODIGO.saidaInvalida || r.erro.codigo === CODIGO.conteudo) return naoEntendi
         return { estado: 'sem_llm', motivo: motivoSemLlm(r.erro) }

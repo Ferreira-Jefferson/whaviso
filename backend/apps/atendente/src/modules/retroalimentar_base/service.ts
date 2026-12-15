@@ -103,7 +103,7 @@ export async function coletarSinais(deps: DepsRetro, agora: Date = new Date()): 
       resumo.correcoes++
     }
   } catch (erro) {
-    deps.logger.error({ err: erro }, 'coleta de correcoes humanas falhou')
+    deps.logger.error({ err: erro }, 'coleta de correções humanas falhou')
   }
 
   // 3) Recorrente: a mesma duvida em N conversas distintas, sem bater em documento aprovado.
@@ -219,7 +219,7 @@ export async function gerarRascunhos(deps: DepsRetro): Promise<ResumoGeracao> {
       }
     } catch (erro) {
       // Falha inesperada (rede/banco): so ids e nome do erro no log (sem conteudo, sem PII).
-      deps.logger.error({ loja_id: sinal.loja_id, feedback_id: sinal.id, erro: (erro as Error)?.name }, 'geracao de rascunho falhou')
+      deps.logger.error({ loja_id: sinal.loja_id, feedback_id: sinal.id, erro: (erro as Error)?.name }, 'geração de rascunho falhou')
       resumo.erros++
     }
   }
@@ -230,7 +230,7 @@ export async function gerarRascunhos(deps: DepsRetro): Promise<ResumoGeracao> {
       const pendentesLoja = await repo.contarPendentes(deps.exec, lojaId, ttl)
       await repo.emitirSugestoesPendentes(deps.exec, lojaId, { novos: 1, pendentes: pendentesLoja })
     } catch (erro) {
-      deps.logger.error({ loja_id: lojaId, err: erro }, 'evento de sugestoes pendentes falhou')
+      deps.logger.error({ loja_id: lojaId, err: erro }, 'evento de sugestões pendentes falhou')
     }
   }
 
@@ -313,7 +313,7 @@ export async function expirarRascunhos(deps: DepsRetro): Promise<number> {
       n++
     }
   } catch (erro) {
-    deps.logger.error({ err: erro }, 'expiracao de rascunhos falhou')
+    deps.logger.error({ err: erro }, 'expiração de rascunhos falhou')
   }
   return n
 }

@@ -24,7 +24,7 @@ export const CODIGO = {
 
 /** Sem credencial ativa, provedor sem adaptador ou decifra falhou: degrade para o fluxo sem LLM. */
 export class LlmIndisponivel extends Permanente {
-  constructor(mensagem = 'LLM indisponivel para a loja', op?: ErroProvedorOpcoes) {
+  constructor(mensagem = 'LLM indisponível para a loja', op?: ErroProvedorOpcoes) {
     super(mensagem, { ...op, codigo: CODIGO.indisponivel })
     this.name = 'LlmIndisponivel'
   }
@@ -32,7 +32,7 @@ export class LlmIndisponivel extends Permanente {
 
 /** Teto de gasto diario da loja estourado: degrade para o fluxo sem LLM (base do alerta SEC-100). */
 export class LimiteExcedido extends Permanente {
-  constructor(mensagem = 'teto de gasto diario da loja atingido', op?: ErroProvedorOpcoes) {
+  constructor(mensagem = 'teto de gasto diário da loja atingido', op?: ErroProvedorOpcoes) {
     super(mensagem, { ...op, codigo: CODIGO.limiteExcedido })
     this.name = 'LimiteExcedido'
   }
@@ -40,7 +40,7 @@ export class LimiteExcedido extends Permanente {
 
 /** A resposta estruturada nao bateu com o schema Zod do chamador (mesmo apos a retentativa de reparo). */
 export class SaidaInvalida extends Permanente {
-  constructor(mensagem = 'saida do modelo invalida para o schema', op?: ErroProvedorOpcoes) {
+  constructor(mensagem = 'saída do modelo inválida para o schema', op?: ErroProvedorOpcoes) {
     super(mensagem, { ...op, codigo: CODIGO.saidaInvalida })
     this.name = 'SaidaInvalida'
   }
@@ -64,7 +64,7 @@ export class LimiteProvedor extends Permanente {
 
 /** O provedor recusou por politica de conteudo. */
 export class ConteudoRecusado extends Permanente {
-  constructor(mensagem = 'conteudo recusado pelo provedor', op?: ErroProvedorOpcoes) {
+  constructor(mensagem = 'conteúdo recusado pelo provedor', op?: ErroProvedorOpcoes) {
     super(mensagem, { ...op, codigo: CODIGO.conteudo })
     this.name = 'ConteudoRecusado'
   }

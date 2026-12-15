@@ -97,7 +97,7 @@ interface Preparo {
 
 /** Mensagem de reparo (generica, sem segredo, sem ecoar dado sensivel) para a saida estruturada. */
 const PEDIDO_REPARO =
-  'Sua resposta anterior nao foi um JSON valido conforme o esperado. Responda SOMENTE com um JSON valido, sem nenhum texto fora do JSON.'
+  'Sua resposta anterior não foi um JSON válido conforme o esperado. Responda SOMENTE com um JSON válido, sem nenhum texto fora do JSON.'
 
 export function criarServicoLlm(deps: DepsServicoLlm): ServicoLlm {
   const teto = deps.tetoDiarioCentavos ?? TETO_DIARIO_CENTAVOS_PADRAO
@@ -233,7 +233,7 @@ function validarJson<T>(schema: z.ZodType<T>, texto: string): Resultado<T, ErroP
   try {
     bruto = JSON.parse(texto)
   } catch {
-    return falha(new SaidaInvalida('resposta nao e JSON'))
+    return falha(new SaidaInvalida('resposta não é JSON'))
   }
   const parsed = schema.safeParse(bruto)
   if (!parsed.success) return falha(new SaidaInvalida())

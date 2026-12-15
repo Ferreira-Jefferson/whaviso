@@ -57,9 +57,9 @@ function aammdd(agora: Date): string {
 export function mensagemPedidoRecebido(codigo: string, totalCentavos: number, modo: ModoAtendente): string {
   const base = `Pedido ${codigo} recebido! Total ${formatarPreco(totalCentavos)}.`
   if (modo === 'agendamento') {
-    return `${base} Seu pedido foi agendado: a entrega sai dentro do horario de atendimento. Avisamos por aqui assim que comecar o preparo.`
+    return `${base} Seu pedido foi agendado: a entrega sai dentro do horário de atendimento. Avisamos por aqui assim que começar o preparo.`
   }
-  return `${base} Avisamos por aqui quando comecar o preparo.`
+  return `${base} Avisamos por aqui quando começar o preparo.`
 }
 
 export async function aplicarEfeitos(
@@ -179,7 +179,7 @@ function degradarCarrinho(
   }
   const resumo = resumoCarrinho(deps.cardapio, carrinhoValido)
   mensagensExtra.push(
-    botoes(`Um item ficou indisponivel e foi retirado.\n${resumo.texto}\n\nPosso confirmar o restante?`, [
+    botoes(`Um item ficou indisponível e foi retirado.\n${resumo.texto}\n\nPosso confirmar o restante?`, [
       { id: BOTAO_CONFIRMAR, rotulo: 'Confirmar' },
       { id: BOTAO_MAIS, rotulo: 'Adicionar mais' },
       { id: BOTAO_CANCELAR, rotulo: 'Cancelar' },
@@ -228,5 +228,5 @@ async function inserirComCodigo(
       throw erro
     }
   }
-  throw new Error('nao foi possivel gerar codigo de pedido')
+  throw new Error('não foi possível gerar código de pedido')
 }

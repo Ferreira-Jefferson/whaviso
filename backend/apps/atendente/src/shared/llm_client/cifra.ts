@@ -31,7 +31,7 @@ export function criarDecifraLlm(masterKey: string): DecifraLlm {
   }
 }
 
-const llmSchema = z.object({ LLM_MASTER_KEY: z.string().min(32, 'minimo 32 caracteres') })
+const llmSchema = z.object({ LLM_MASTER_KEY: z.string().min(32, 'mínimo 32 caracteres') })
 
 // Default preguicoso: le a master key no primeiro uso real. O registro/boot do atendente nao
 // quebra por falta da var; so uma chamada que de fato precise decifrar falha (fechada).
@@ -43,7 +43,7 @@ export function decifraPadrao(): DecifraLlm {
     const parsed = llmSchema.safeParse(process.env)
     if (!parsed.success) {
       // Mensagem sem valor: so o nome da var (o valor seria a propria master key).
-      throw new ErroCifra('LLM_MASTER_KEY ausente ou invalida (minimo 32 caracteres)')
+      throw new ErroCifra('LLM_MASTER_KEY ausente ou inválida (mínimo 32 caracteres)')
     }
     cache = criarDecifraLlm(parsed.data.LLM_MASTER_KEY)
   }

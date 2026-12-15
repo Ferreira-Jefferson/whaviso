@@ -6,12 +6,12 @@ import { saida, texto } from '../acoes'
 import { ConfigVazia, type EntradaTurno } from '../tipos'
 
 const MENSAGEM: Record<string, string> = {
-  novo: 'Recebemos seu pedido e ele esta na fila de preparo.',
-  em_preparo: 'Seu pedido esta em preparo. Falta pouco.',
-  pronto: 'Seu pedido esta pronto.',
-  saiu_entrega: 'Seu pedido saiu para entrega e logo chega ate voce.',
+  novo: 'Recebemos seu pedido e ele está na fila de preparo.',
+  em_preparo: 'Seu pedido está em preparo. Falta pouco.',
+  pronto: 'Seu pedido está pronto.',
+  saiu_entrega: 'Seu pedido saiu para entrega e logo chega até você.',
   entregue: 'Seu pedido consta como entregue. Bom apetite!',
-  problema: 'Tivemos um imprevisto com seu pedido. Ja estamos resolvendo e falamos por aqui.',
+  problema: 'Tivemos um imprevisto com seu pedido. Já estamos resolvendo e falamos por aqui.',
 }
 
 export const acompanharNode: NodeContract<ConfigVazia, EntradaTurno> = {
@@ -26,9 +26,9 @@ export const acompanharNode: NodeContract<ConfigVazia, EntradaTurno> = {
     // para entrega) refletem a operacao de verdade e seguem como estao.
     const base = pedidoStatus
       ? pedidoStatus === 'novo' && loja.modo === 'agendamento'
-        ? 'Recebemos seu pedido agendado. Ele entra no preparo dentro do horario de atendimento.'
-        : (MENSAGEM[pedidoStatus] ?? 'Seu pedido esta em andamento.')
-      : 'Nao encontrei um pedido em andamento. Quando quiser pedir, e so chamar.'
+        ? 'Recebemos seu pedido agendado. Ele entra no preparo dentro do horário de atendimento.'
+        : (MENSAGEM[pedidoStatus] ?? 'Seu pedido está em andamento.')
+      : 'Não encontrei um pedido em andamento. Quando quiser pedir, é só chamar.'
     return saida('acompanhar', [texto(`${base}${pedidoStatus ? codigo : ''}`)], [])
   },
 }

@@ -87,7 +87,7 @@ export async function processarProximaMensagem(deps: DepsMotor): Promise<Desfech
 
 /** Falha inesperada no turno: avisa o cliente, passa para humano e marca a mensagem processada. */
 async function degradarFalha(tx: PoolClient, ctx: ContextoTurno, mensagemId: string): Promise<void> {
-  const corpo = 'Tivemos um problema tecnico ao processar seu pedido. Vou te passar para uma pessoa da loja.'
+  const corpo = 'Tivemos um problema técnico ao processar seu pedido. Vou te passar para uma pessoa da loja.'
   await escrita.inserirMensagemSaida(tx, { lojaId: ctx.lojaId, conversaId: ctx.conversaId, tipo: 'texto', conteudo: corpo })
   await escrita.enfileirarEnvio(tx, {
     lojaId: ctx.lojaId, numeroId: ctx.numeroId, clienteId: ctx.clienteId, destinatarioHash: ctx.destinatarioHash,

@@ -13,7 +13,7 @@ import { botaoIgual, escolherDaLista } from '../entrada'
 import { BOTAO_END_NOVO, BOTAO_END_ULTIMO } from '../ids'
 import { ConfigVazia, type EntradaTurno, type EstadoFluxo } from '../tipos'
 
-const FORA_DA_AREA = 'Infelizmente ainda nao entregamos nesse endereco.'
+const FORA_DA_AREA = 'Infelizmente ainda não entregamos nesse endereço.'
 
 export const enderecoNode: NodeContract<ConfigVazia, EntradaTurno> = {
   tipo: 'endereco',
@@ -34,7 +34,7 @@ function decidir(entrada: EntradaTurno): SaidaNode {
   if (botaoIgual(evento, BOTAO_END_ULTIMO) && ultimoEnderecoId) {
     if (foraDaArea(zonasBairros, ultimoEnderecoBairro)) {
       const inicio = iniciarEnderecoNovo(estado, zonasBairros)
-      return saida(inicio.proximo, [texto(`${FORA_DA_AREA} Vamos tentar outro endereco.`), ...inicio.mensagens], inicio.efeitos)
+      return saida(inicio.proximo, [texto(`${FORA_DA_AREA} Vamos tentar outro endereço.`), ...inicio.mensagens], inicio.efeitos)
     }
     const proximo: EstadoFluxo = { ...estado, etapa: 'pagamento', endereco_id: ultimoEnderecoId, aguardando: null, falhas: 0 }
     return saida('pagamento', [promptPagamento()], [efeitoEstado(proximo)])
@@ -42,7 +42,7 @@ function decidir(entrada: EntradaTurno): SaidaNode {
 
   if (botaoIgual(evento, BOTAO_END_NOVO)) return iniciarEnderecoNovo(estado, zonasBairros)
 
-  return reapresentar(estado, texto('Toque em "Ultimo endereco" ou "Informar outro" para seguir.'))
+  return reapresentar(estado, texto('Toque em "Último endereço" ou "Informar outro" para seguir.'))
 }
 
 /** Escolha do bairro (so bairros atendidos sao ofertados: isso ja garante que esta na area). */
@@ -54,7 +54,7 @@ function escolherBairro(entrada: EntradaTurno): SaidaNode {
     return reapresentar({ ...estado, apresentados: menu.ids }, texto(menu.texto))
   }
   const proximo: EstadoFluxo = { ...estado, aguardando: 'endereco_rua', bairro_rascunho: bairro, apresentados: [], falhas: 0 }
-  return saida('endereco', [texto(`Otimo, entregamos no ${bairro}. Agora informe a rua e o numero:`)], [efeitoEstado(proximo)])
+  return saida('endereco', [texto(`Ótimo, entregamos no ${bairro}. Agora informe a rua e o número:`)], [efeitoEstado(proximo)])
 }
 
 /** Recebe a rua/numero por texto e cria o endereco (com o bairro ja escolhido, se houve). */
@@ -62,7 +62,7 @@ function informarRua(entrada: EntradaTurno): SaidaNode {
   const { evento, estado } = entrada
   const rua = evento.texto
   if (!rua || rua.length < 4) {
-    return reapresentar(estado, texto('Nao entendi. Informe a rua e o numero:'))
+    return reapresentar(estado, texto('Não entendi. Informe a rua e o número:'))
   }
   const proximo: EstadoFluxo = { ...estado, etapa: 'pagamento', aguardando: null, apresentados: [], falhas: 0 }
   // criar_endereco seta estado.endereco_id no motor (merge sobre o estado acima).

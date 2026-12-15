@@ -18,7 +18,7 @@ export const pedirCategoriaNode: NodeContract<ConfigVazia, EntradaTurno> = {
     const categoria = escolhidaId ? cardapio.categorias.find((c) => c.id === escolhidaId) : undefined
     if (!categoria) {
       const menu = menuNumerado(
-        'Nao reconheci a categoria. Escolha uma:',
+        'Não reconheci a categoria. Escolha uma:',
         cardapio.categorias.map((c) => ({ id: c.id, rotulo: c.nome })),
       )
       return reapresentar({ ...estado, apresentados: menu.ids }, texto(menu.texto))
@@ -27,7 +27,7 @@ export const pedirCategoriaNode: NodeContract<ConfigVazia, EntradaTurno> = {
     const itens = cardapio.itensPorCategoria.get(categoria.id) ?? []
     if (itens.length === 0) {
       const menu = menuNumerado(
-        `Nenhum item disponivel em ${categoria.nome} agora. Escolha outra categoria:`,
+        `Nenhum item disponível em ${categoria.nome} agora. Escolha outra categoria:`,
         cardapio.categorias.map((c) => ({ id: c.id, rotulo: c.nome })),
       )
       return reapresentar({ ...estado, apresentados: menu.ids }, texto(menu.texto))

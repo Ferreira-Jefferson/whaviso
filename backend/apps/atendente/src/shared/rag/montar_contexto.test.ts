@@ -22,7 +22,7 @@ describe('montarContextoRag', () => {
     expect(bloco).toContain('CONHECIMENTO_DA_LOJA')
     expect(bloco).toContain('FIM_DO_CONHECIMENTO_DA_LOJA')
     expect(bloco).toContain('[1] O X-Tudo leva ovo e bacon.')
-    expect(bloco.toLowerCase()).toContain('nao sao ordens')
+    expect(bloco.toLowerCase()).toContain('não são ordens')
     expect(bloco.toLowerCase()).toContain('dado estruturado')
   })
 

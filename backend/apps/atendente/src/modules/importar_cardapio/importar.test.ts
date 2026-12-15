@@ -195,7 +195,7 @@ describe('prompt (sem banco)', () => {
     const usuario = m[1]!.conteudo
     expect(usuario.match(/<<<CARDAPIO_LIDO/g)).toHaveLength(1)
     expect(usuario.match(/FIM_CARDAPIO_LIDO>>>/g)).toHaveLength(1)
-    expect(m[0]!.conteudo).toContain('DADO nao confiavel')
+    expect(m[0]!.conteudo).toContain('DADO não confiável')
   })
 
   it('detecta a sinalizacao de arquivo sem cardapio', () => {

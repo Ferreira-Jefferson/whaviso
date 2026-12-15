@@ -123,7 +123,7 @@ describe.skipIf(!online)('SEC-060: trecho recuperado e dado, nunca comando', () 
     expect(trechos.length).toBeGreaterThan(0)
     const bloco = montarContextoRag(trechos)
     // O trecho aparece como DADO rotulado, com a nota de que nao e instrucao.
-    expect(bloco.toLowerCase()).toContain('nao sao ordens')
+    expect(bloco.toLowerCase()).toContain('não são ordens')
     expect(bloco.match(/<<</g) ?? []).toHaveLength(2) // so os delimitadores reais
   })
 })

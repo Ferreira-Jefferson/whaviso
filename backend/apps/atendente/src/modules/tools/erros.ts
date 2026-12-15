@@ -12,4 +12,4 @@ export class ErroTool extends Error {
 
 /** Mesma resposta para id inexistente e id de OUTRA loja: nao confirma a existencia (SEC-064). */
 export const referenciaInvalida = (): ErroTool =>
-  new ErroTool('referencia_invalida', 'Referencia nao encontrada. Busque de novo no cardapio e use um id retornado por ele.')
+  new ErroTool('referencia_invalida', 'Referência não encontrada. Busque de novo no cardápio e use um id retornado por ele.')

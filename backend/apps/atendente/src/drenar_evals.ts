@@ -169,7 +169,7 @@ export async function executarExecucao(deps: DepsEvals, ex: ExecucaoClaim): Prom
     try {
       await falhar(deps, ex.id, codigoDoErro(erro, 'erro_interno'))
     } catch (e2) {
-      logger.error({ execucao_id: ex.id, err: e2 }, 'nao foi possivel marcar a eval como falha')
+      logger.error({ execucao_id: ex.id, err: e2 }, 'não foi possível marcar a eval como falha')
     }
     return 'falha'
   }

@@ -21,7 +21,7 @@ export interface ItemMenu {
 /** Monta um menu numerado em texto e devolve a mensagem e os ids na ordem apresentada. */
 export function menuNumerado(titulo: string, itens: readonly ItemMenu[]): { texto: string; ids: string[] } {
   const linhas = itens.map((it, i) => `${i + 1}. ${it.rotulo}`)
-  const corpo = `${titulo}\n${linhas.join('\n')}\n\nResponda com o numero da opcao.`
+  const corpo = `${titulo}\n${linhas.join('\n')}\n\nResponda com o número da opção.`
   return { texto: corpo, ids: itens.map((it) => it.id) }
 }
 
@@ -57,21 +57,21 @@ export function iniciarEnderecoNovo(estado: EstadoFluxo, zonasBairros: readonly 
   const proximo: EstadoFluxo = {
     ...estado, etapa: 'endereco', aguardando: 'endereco_rua', bairro_rascunho: null, apresentados: [], falhas: 0,
   }
-  return saida('endereco', [texto('Informe o endereco de entrega (rua e numero):')], [efeitoEstado(proximo)])
+  return saida('endereco', [texto('Informe o endereço de entrega (rua e número):')], [efeitoEstado(proximo)])
 }
 
 /** Pergunta da forma de pagamento (botoes). Reusada ao chegar na etapa `pagamento`. */
 export function promptPagamento(): MensagemProposta {
-  return botoes('Como voce prefere pagar?', [
+  return botoes('Como você prefere pagar?', [
     { id: BOTAO_PAG_PIX, rotulo: 'Pix' },
     { id: BOTAO_PAG_DINHEIRO, rotulo: 'Dinheiro' },
-    { id: BOTAO_PAG_CARTAO, rotulo: 'Cartao na entrega' },
+    { id: BOTAO_PAG_CARTAO, rotulo: 'Cartão na entrega' },
   ])
 }
 
 /** Aviso de loja com pedidos pausados agora (G7). Linguagem neutra; nao aceita pedido novo. */
 export function mensagemPausada(nomeLoja: string): MensagemProposta {
-  return texto(`Ola! No momento a ${nomeLoja} esta com os pedidos pausados. Volte daqui a pouco, por favor.`)
+  return texto(`Olá! No momento a ${nomeLoja} está com os pedidos pausados. Volte daqui a pouco, por favor.`)
 }
 
 /** Limpa o scratch da etapa (selecao de item/opcoes e menu), preservando carrinho e rascunho. */
@@ -89,7 +89,7 @@ export function reapresentar(estado: EstadoFluxo, mensagem: MensagemProposta): S
   if (falhas >= MAX_FALHAS) {
     return saida(
       null,
-      [texto('Nao consegui entender. Vou te transferir para uma pessoa da loja, so um momento.')],
+      [texto('Não consegui entender. Vou te transferir para uma pessoa da loja, só um momento.')],
       [efeitoHandoff()],
     )
   }

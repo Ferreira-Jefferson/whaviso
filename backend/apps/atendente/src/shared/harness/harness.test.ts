@@ -28,6 +28,13 @@ describe('contador de insistencia (derivado)', () => {
     expect(pareceTemaDaLoja('Cadê meu PEDIDO?')).toBe(true)
     expect(pareceTemaDaLoja('Qual o horário?')).toBe(true)
     expect(pareceTemaDaLoja('me conta uma piada')).toBe(false)
+    expect(pareceTemaDaLoja('qual o horario')).toBe(true)
+    expect(pareceTemaDaLoja('quero o cardápio')).toBe(true)
+  })
+
+  it('recusas gravadas sem acento (antes da correção) ainda contam na insistência', () => {
+    const antigo = 'Aqui eu ajudo so com os pedidos e o cardapio da loja. Quer ver o cardapio ou fazer um pedido?'
+    expect(contarRecusasConsecutivas([antigo, TEXTO_REDIRECIONA])).toBe(2)
   })
 })
 

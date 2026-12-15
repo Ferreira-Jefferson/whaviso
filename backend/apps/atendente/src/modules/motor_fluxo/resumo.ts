@@ -30,6 +30,6 @@ export function resumoCarrinho(cardapio: CardapioCtx, carrinho: readonly LinhaCa
   }
   const corpo = linhas.length
     ? `Seu pedido:\n${linhas.join('\n')}\n\nSubtotal: ${formatarPreco(subtotal)}`
-    : 'Seu carrinho esta vazio.'
+    : 'Seu carrinho está vazio.'
   return { texto: corpo, subtotal_centavos: subtotal }
 }

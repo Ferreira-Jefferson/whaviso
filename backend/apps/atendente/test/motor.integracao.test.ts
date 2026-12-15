@@ -246,6 +246,6 @@ describe.skipIf(!online)('motor_fluxo (integracao)', () => {
     expect(ctx['etapa']).toBe('endereco')
     expect(ctx['aguardando']).toBe('endereco_bairro') // oferece informar outro endereco
     const envios = await lerEnvios(c.conversaId)
-    expect(JSON.stringify(envios.map((e) => e.payload))).toContain('nao entregamos')
+    expect(JSON.stringify(envios.map((e) => e.payload))).toContain('não entregamos')
   })
 })
