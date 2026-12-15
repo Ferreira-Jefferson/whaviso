@@ -237,7 +237,6 @@ function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoLanc
     return mapa
   }, [cardapio.data])
 
-  const enderecoSel = enderecos.data?.itens.find((e) => e.id === enderecoId)
   // Endereco salvo: o servidor resolve pelo id. Endereco digitado: espera a pessoa parar de digitar
   // (a resolucao pode geocodificar) e manda o texto. So o bairro: resolve pelo bairro.
   const digitado = useAtrasado(novoEndereco, 700)
