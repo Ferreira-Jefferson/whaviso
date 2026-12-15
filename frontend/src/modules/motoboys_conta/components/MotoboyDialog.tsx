@@ -3,7 +3,7 @@
 // O telefone atual aparece só mascarado; para trocar, digite um número novo.
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { ApiError } from '@/shared/api_client'
+import { ApiError, lerLojaAtiva } from '@/shared/api_client'
 import { Button, Dialog, ErrorState, Field, Input, PhoneInput, Select, Skeleton, useToast } from '@/shared/ui'
 import type { TipoVeiculo } from '@/shared/contracts/_generated/enums'
 import { useDetalheMotoboy, useSalvarMotoboy } from '../api'
@@ -38,7 +38,9 @@ export function MotoboyDialog({ aberto, aoFechar, lojas, editar }: Props) {
       titulo={editar ? `Editar motoboy (${editar.lojaNome})` : 'Novo motoboy'}
       className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto"
     >
-      {!editar && <Formulario key="novo" lojas={lojas} editar={null} atual={null} aoFechar={aoFechar} />}
+      {/* O <dialog> fica montado mesmo fechado: sem o `aberto`, o formulário nascia com a lista de
+          lojas ainda vazia (carga direta da página) e guardava a loja em branco. */}
+      {aberto && !editar && <Formulario key="novo" lojas={lojas} editar={null} atual={null} aoFechar={aoFechar} />}
       {editar && detalhe.isPending && <Skeleton className="h-40 w-full" />}
       {editar && detalhe.isError && <ErrorState aoTentarDeNovo={() => void detalhe.refetch()} />}
       {editar && detalhe.data && (
@@ -53,7 +55,12 @@ type DetalheAtual = NonNullable<ReturnType<typeof useDetalheMotoboy>['data']>
 function Formulario({
   lojas, editar, atual, aoFechar,
 }: { lojas: ReadonlyArray<LojaOpcao>; editar: Props['editar']; atual: DetalheAtual | null; aoFechar: () => void }) {
-  const [lojaId, setLojaId] = useState(editar?.lojaId ?? lojas[0]?.id ?? '')
+  // Só guarda a escolha explícita do dono. A loja valendo é derivada: a escolhida, senão a loja
+  // ativa do painel, senão a primeira. Assim o campo nunca mostra uma loja que o estado não tem.
+  const [escolhida, setEscolhida] = useState<string | null>(null)
+  const lojaId =
+    editar?.lojaId ??
+    (lojas.find((l) => l.id === escolhida)?.id ?? lojas.find((l) => l.id === lerLojaAtiva())?.id ?? lojas[0]?.id ?? '')
   const [nome, setNome] = useState(atual?.nome ?? '')
   const [telefone, setTelefone] = useState<string | null>(null)
   const [veiculo, setVeiculo] = useState<TipoVeiculo>(atual?.entrega?.veiculo ?? 'moto')
@@ -95,7 +102,7 @@ function Formulario({
           <Select
             ariaLabel="Loja"
             value={lojaId}
-            onChange={setLojaId}
+            onChange={setEscolhida}
             options={lojas.map((l) => ({ value: l.id, label: l.nome }))}
           />
         </Field>

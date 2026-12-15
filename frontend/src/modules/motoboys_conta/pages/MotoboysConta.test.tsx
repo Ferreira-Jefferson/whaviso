@@ -1,0 +1,109 @@
+// Tela Motoboys: cadastro com a lista de lojas chegando depois do primeiro render (carga direta
+// pelo endereço ou F5) e seletor de loja que diz a verdade.
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { MemoryRouter } from 'react-router'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { definirLojaAtiva } from '@/shared/api_client'
+import { ToastProvider } from '@/shared/ui'
+
+vi.mock('@/shared/supabase', () => ({
+  getSession: async () => ({ access_token: 'tok-1', user: { id: 'user-1' } }),
+  onAuthStateChange: () => () => undefined,
+  getAccessToken: async () => 'tok-1',
+  renovarSessao: async () => 'tok-2',
+  signOut: vi.fn(async () => undefined),
+}))
+
+const mutar = vi.fn()
+vi.mock('../api', async (original) => ({
+  ...(await original<typeof import('../api')>()),
+  useSalvarMotoboy: () => ({ mutate: mutar, isPending: false }),
+  useDetalheMotoboy: () => ({ isPending: false, isError: false, data: undefined }),
+}))
+
+import MotoboysConta from './MotoboysConta'
+
+const L1 = '11111111-1111-4111-8111-111111111111'
+const L2 = '22222222-2222-4222-8222-222222222222'
+const json = (o: unknown) => new Response(JSON.stringify(o), { status: 200 })
+
+function montar(lojas: Array<{ id: string; nome: string }>, atraso: Promise<void>) {
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+    if (url.includes('/v1/motoboys-conta')) {
+      await atraso
+      return json({ itens: [], lojas: lojas.map((l) => ({ ...l, pode_gerir: true })) })
+    }
+    return json({ motoboys: [], total_centavos: 0 })
+  }))
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  render(
+    <QueryClientProvider client={qc}>
+      <ToastProvider>
+        <MemoryRouter><MotoboysConta /></MemoryRouter>
+      </ToastProvider>
+    </QueryClientProvider>,
+  )
+}
+
+async function abrirCadastro() {
+  const botoes = await screen.findAllByRole('button', { name: /Novo motoboy/ })
+  fireEvent.click(botoes[0]!)
+  const nome = await screen.findByPlaceholderText('Nome do motoboy')
+  fireEvent.change(nome, { target: { value: 'Diego' } })
+  return screen.getByRole('button', { name: 'Cadastrar' })
+}
+
+describe('MotoboysConta: cadastro', () => {
+  beforeAll(() => {
+    // jsdom não implementa showModal/close.
+    HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute('open', '')
+    }
+    HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+      this.removeAttribute('open')
+    }
+  })
+  beforeEach(() => mutar.mockReset())
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+    definirLojaAtiva(null)
+  })
+
+  it('com uma loja só, cadastra nela mesmo quando a lista chega depois do primeiro render', async () => {
+    let liberar!: () => void
+    montar([{ id: L1, nome: 'Marmitaria da Cida' }], new Promise<void>((r) => { liberar = r }))
+    expect(screen.queryByRole('button', { name: /Novo motoboy/ })).toBeNull()
+    liberar()
+    fireEvent.click(await abrirCadastro())
+    expect(screen.queryByText('Escolha a loja onde o motoboy atende.')).toBeNull()
+    expect(mutar).toHaveBeenCalledTimes(1)
+    expect(mutar.mock.calls[0]![0]).toMatchObject({ lojaId: L1, nome: 'Diego' })
+  })
+
+  it('com duas lojas, o campo Loja mostra e envia a loja ativa sem precisar trocar', async () => {
+    definirLojaAtiva(L2)
+    montar([{ id: L1, nome: 'Kenji Sushi Bar' }, { id: L2, nome: 'Vó Lurdes' }], Promise.resolve())
+    fireEvent.click(await abrirCadastro())
+    const campo = screen.getByRole('combobox', { name: 'Loja' }) as HTMLSelectElement
+    expect(campo.value).toBe(L2)
+    expect(mutar.mock.calls[0]![0]).toMatchObject({ lojaId: L2 })
+  })
+
+  it('o dono pode trocar a loja e o cadastro vai para a loja escolhida', async () => {
+    definirLojaAtiva(L2)
+    montar([{ id: L1, nome: 'Kenji Sushi Bar' }, { id: L2, nome: 'Vó Lurdes' }], Promise.resolve())
+    const cadastrar = await abrirCadastro()
+    fireEvent.change(screen.getByRole('combobox', { name: 'Loja' }), { target: { value: L1 } })
+    fireEvent.click(cadastrar)
+    await waitFor(() => expect(mutar).toHaveBeenCalled())
+    expect(mutar.mock.calls[0]![0]).toMatchObject({ lojaId: L1 })
+  })
+
+  it('a tela vazia fala em Entregas, o nome atual da tela de despacho', async () => {
+    montar([{ id: L1, nome: 'Loja' }], Promise.resolve())
+    const vazio = await screen.findByText('Nenhum motoboy ainda')
+    expect(within(vazio.parentElement!).getByText(/atribuir entregas na tela Entregas/)).toBeTruthy()
+  })
+})
