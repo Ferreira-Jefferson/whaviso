@@ -23,6 +23,7 @@ import { EditorEndereco } from './EditorEndereco'
 function mensagemDeIssue(issue: { path: ReadonlyArray<PropertyKey>; message: string }): string {
   const campo = issue.path[0]
   if (campo === 'nome') return 'Informe um nome de 2 a 100 caracteres.'
+  if (campo === 'sigla') return 'A sigla leva de 2 a 5 letras ou números, sem espaço. Exemplo: KEN.'
   if (campo === 'endereco')
     return 'Revise o endereço: rua, número, bairro, cidade, UF (2 letras) e CEP (8 dígitos) são obrigatórios.'
   return 'Revise os campos destacados e tente de novo.'
@@ -55,6 +56,7 @@ export function FormularioLoja({ loja, onFechar }: { loja: Loja | null; onFechar
   const salvando = criar.isPending || criarConta.isPending || atualizar.isPending
 
   const [nome, setNome] = useState(loja?.nome ?? '')
+  const [sigla, setSigla] = useState(loja?.sigla ?? '')
   const [endereco, setEndereco] = useState<EnderecoForm>(() => enderecoParaForm(loja?.endereco ?? null))
   const [erro, setErro] = useState<string | null>(null)
 
@@ -71,7 +73,7 @@ export function FormularioLoja({ loja, onFechar }: { loja: Loja | null; onFechar
     }
 
     if (lojaAtual) {
-      const corpo = { nome: nomeLimpo, endereco: enderecoDto }
+      const corpo = { nome: nomeLimpo, sigla: sigla.trim(), endereco: enderecoDto }
       const r = LojaAtualizarEntrada.safeParse(corpo)
       if (!r.success) return setErro(mensagemDeIssue(r.error.issues[0]!))
       atualizar.mutate(
@@ -79,6 +81,7 @@ export function FormularioLoja({ loja, onFechar }: { loja: Loja | null; onFechar
         {
           onSuccess: (atualizada) => {
             setLojaAtual(atualizada)
+            setSigla(atualizada.sigla)
             mostrarToast('Perfil da loja salvo.', { tom: 'sucesso' })
           },
           onError: (e2) => setErro(e2 instanceof ApiError ? e2.message : 'Não foi possível salvar a loja.'),
@@ -100,6 +103,7 @@ export function FormularioLoja({ loja, onFechar }: { loja: Loja | null; onFechar
           // Criar-depois-configurar: passa para modo edicao, torna a nova loja ativa (quando a lista
           // do tenant a conhecer) e libera Entrega/Horarios no mesmo editor.
           setLojaAtual(nova)
+          setSigla(nova.sigla)
           setAlvoSelecao(nova.id)
           mostrarToast(
             lojas.length > 0
@@ -156,6 +160,21 @@ export function FormularioLoja({ loja, onFechar }: { loja: Loja | null; onFechar
           autoFocus
         />
       </Field>
+
+      {lojaAtual && (
+        <Field
+          label="Sigla do código do pedido"
+          dica={`Abre o código dos pedidos desta loja, por exemplo ${sigla.trim().toUpperCase() || 'KEN'}-261215-001. Não pode repetir em outra loja da sua conta.`}
+        >
+          <Input
+            value={sigla}
+            onChange={(e) => setSigla(e.target.value.toUpperCase())}
+            maxLength={5}
+            autoComplete="off"
+            className="max-w-32 uppercase"
+          />
+        </Field>
+      )}
 
       <section className="flex flex-col gap-3 border-t border-linha pt-6">
         <div>
