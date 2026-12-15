@@ -6,6 +6,8 @@ import { PedidoProntoCard } from './PedidoProntoCard'
 
 const pedido: PedidoPronto = {
   pedido_id: '11111111-1111-4111-8111-111111111111',
+  loja_id: '33333333-3333-4333-8333-333333333333',
+  loja_nome: 'Fornada Doceria',
   codigo: '261215-010',
   status: 'pronto',
   total_centavos: 12000,

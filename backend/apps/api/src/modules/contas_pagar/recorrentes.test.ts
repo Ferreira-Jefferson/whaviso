@@ -104,7 +104,7 @@ d('contas_pagar: conta fixa que repete', () => {
 
   it('só a última conta da fixa leva a "próxima": as que já têm sucessora na lista vêm sem', async () => {
     const itens = await lista('Aluguel')
-    const ordenadas = [...itens].sort((a, b) => a.vencimento.localeCompare(b.vencimento)) as Array<
+    const ordenadas = [...itens].sort((a, b) => a.vencimento.localeCompare(b.vencimento)) as unknown as Array<
       { vencimento: string; proxima_vencimento: string | null }
     >
     for (const c of ordenadas.slice(0, -1)) expect(c.proxima_vencimento).toBeNull()
