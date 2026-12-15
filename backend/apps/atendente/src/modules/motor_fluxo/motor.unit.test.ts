@@ -101,6 +101,22 @@ describe('montarCardapio (disponibilidade e programacao)', () => {
     expect(montarCardapio(ilimitado, HOJE).itensPorId.has('i1')).toBe(true)
   })
 
+  it('item por dia da semana: so aparece no dia certo (feijoada so no sabado)', () => {
+    const sabado = { janelas: [{ dias: [6], inicio: '00:00', fim: '24:00' }] }
+    const segunda = { janelas: [{ dias: [1], inicio: '00:00', fim: '24:00' }] }
+    const raw = rawBase()
+    raw.itens[0]!.programacao = sabado
+    // HOJE e segunda em Sao_Paulo: o item de sabado nao e oferecido, mas a categoria continua.
+    const fora = montarCardapio(raw, HOJE)
+    expect(fora.itensPorId.has('i1')).toBe(false)
+    expect(fora.categorias).toHaveLength(1)
+    raw.itens[0]!.programacao = segunda
+    expect(montarCardapio(raw, HOJE).itensPorId.has('i1')).toBe(true)
+    // 23:30 de sabado em Sao_Paulo (02:30Z de domingo) ainda e sabado: vale o fuso do negocio, nao o UTC.
+    raw.itens[0]!.programacao = sabado
+    expect(montarCardapio(raw, new Date('2026-06-14T02:30:00Z')).itensPorId.has('i1')).toBe(true)
+  })
+
   it('categoria fora do horario programado nao aparece', () => {
     const raw = rawBase()
     // Janela de madrugada (00:00-01:00) todos os dias; HOJE e 12:00 em Sao_Paulo: fora da janela.

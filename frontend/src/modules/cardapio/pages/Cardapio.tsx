@@ -4,6 +4,7 @@
 import { useCallback, useState } from 'react'
 import { FileUp, Plus, UtensilsCrossed, SlidersHorizontal } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
+import { useTenant } from '@/shared/tenant'
 import { Button, EmptyState, ErrorState, SegmentedControl, Skeleton, useToast } from '@/shared/ui'
 import type {
   CategoriaResolvida,
@@ -21,6 +22,7 @@ import { ImportarCardapioDialog } from '../components/ImportarCardapioDialog'
 import { CategoriaCard } from '../components/CategoriaCard'
 import { GrupoCard } from '../components/GrupoCard'
 import { CategoriaDialog } from '../components/CategoriaDialog'
+import { CopiarItensDialog } from '../components/CopiarItensDialog'
 import { ItemDialog } from '../components/ItemDialog'
 import { GrupoDialog } from '../components/GrupoDialog'
 import { OpcaoDialog } from '../components/OpcaoDialog'
@@ -47,9 +49,12 @@ export default function Cardapio() {
   const [dlgGrupo, setDlgGrupo] = useState<{ aberto: boolean; grupo: GrupoSaida | null }>({ aberto: false, grupo: null })
   const [dlgOpcao, setDlgOpcao] = useState<{ aberto: boolean; opcao: OpcaoSaida | null; grupoId: string }>({ aberto: false, opcao: null, grupoId: '' })
   const [importarAberto, setImportarAberto] = useState(false)
+  const [dlgCopiar, setDlgCopiar] = useState<{ aberto: boolean; itemIds: string[]; rotulo: string }>({ aberto: false, itemIds: [], rotulo: '' })
+  const { lojas } = useTenant()
+  const temOutraLoja = lojas.length > 1
 
   const categorias = arvore.data?.categorias ?? []
-  const listaCategorias = categorias.map((c) => ({ id: c.id, nome: c.nome }))
+  const listaCategorias = categorias.map((c) => ({ id: c.id, nome: c.nome, grupos: c.grupos.map((g) => g.grupo_id) }))
   const ocupadoItemId = dispItem.isPending ? (dispItem.variables?.id ?? null) : null
   const ocupadoOpcaoId = dispOpcao.isPending ? (dispOpcao.variables?.id ?? null) : null
 
@@ -131,6 +136,7 @@ export default function Cardapio() {
                   aoNovoItem={(categoriaId) => setDlgItem({ aberto: true, item: null, categoriaId })}
                   aoEditarItem={(item) => setDlgItem({ aberto: true, item, categoriaId: item.categoria_id })}
                   aoAlternarItem={aoAlternarItem}
+                  aoCopiar={temOutraLoja ? (itemIds, rotulo) => setDlgCopiar({ aberto: true, itemIds, rotulo }) : undefined}
                 />
               ))}
             </div>
@@ -182,6 +188,12 @@ export default function Cardapio() {
         categoriaIdInicial={dlgItem.categoriaId}
         categorias={listaCategorias}
         onFechar={() => setDlgItem((s) => ({ ...s, aberto: false }))}
+      />
+      <CopiarItensDialog
+        aberto={dlgCopiar.aberto}
+        itemIds={dlgCopiar.itemIds}
+        rotulo={dlgCopiar.rotulo}
+        onFechar={() => setDlgCopiar((s) => ({ ...s, aberto: false }))}
       />
       <GrupoDialog
         aberto={dlgGrupo.aberto}

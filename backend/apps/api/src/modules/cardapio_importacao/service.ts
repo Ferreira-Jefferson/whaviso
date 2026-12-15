@@ -25,7 +25,7 @@ const MAX_TENTATIVAS = 3
 /** Mensagens FIXAS por codigo de erro (nunca o texto cru do provedor). */
 const MENSAGENS_ERRO: Record<string, string> = {
   llm_sem_visao: 'O modelo configurado nao le imagens. Escolha um modelo com visao.',
-  llm_nao_configurada: 'A chave de IA da loja nao esta configurada ou foi desativada.',
+  llm_nao_configurada: 'A chave de IA da loja não está configurada ou foi desativada. Cole a lista de itens em texto ou CSV, ou configure a chave na tela "Chave do atendente".',
   tempo_esgotado: 'A leitura do cardapio demorou demais. Envie o arquivo novamente.',
   extracao_invalida: 'Nao foi possivel ler o cardapio deste arquivo. Tente uma foto mais nitida.',
 }
@@ -73,7 +73,7 @@ export function criarServicoImportacao(pool: Pool) {
       const tipo = detectarTipo(bytes)
       if (!tipo) throw naoSuportado()
       if (!(await repo.llmAtiva(pool, a.lojaId))) {
-        throw regraNegocio('llm_nao_configurada', 'Configure a chave de IA da loja para importar cardapio')
+        throw regraNegocio('llm_nao_configurada', 'A leitura de foto precisa da chave de IA da loja, que ainda não está ativada. Cole a lista de itens em texto ou CSV, ou configure a chave na tela "Chave do atendente".')
       }
       const hash = hashArquivo(bytes)
       const recente = await repo.recentePorHash(pool, a.lojaId, hash, JANELA_DUPLO_ENVIO_MIN)

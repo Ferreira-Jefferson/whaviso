@@ -69,7 +69,7 @@ export function montarArvore(
         return livres >= Math.max(g.min_escolhas, 1)
       })
       const base = itemSaida(i, doCat, doItem, agora)
-      return { ...base, pedivel: catDisponivel && base.disponivel && atendivel, grupos }
+      return { ...base, pedivel: catDisponivel && dentroDaProgramacao(i.programacao ?? null, agora) && base.disponivel && atendivel, grupos }
     })
 
     return {

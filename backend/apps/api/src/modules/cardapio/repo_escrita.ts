@@ -93,9 +93,9 @@ export async function inserirItem(
   const r = await consultarUm<{ id: string }>(
     exec,
     sql`insert into public.itens
-          (loja_id, categoria_id, nome, descricao, preco_centavos, imagem_url, sugerivel, ordem)
+          (loja_id, categoria_id, nome, descricao, preco_centavos, imagem_url, sugerivel, programacao, ordem)
         values (${lojaId}, ${i.categoria_id}, ${i.nome}, ${i.descricao}, ${i.preco_centavos}, ${i.imagem_url},
-          ${i.sugerivel},
+          ${i.sugerivel}, ${i.programacao ? JSON.stringify(i.programacao) : null}::jsonb,
           coalesce(${i.ordem ?? null}::int,
             (select coalesce(max(ordem), -1) + 1 from public.itens where loja_id = ${lojaId} and categoria_id = ${i.categoria_id})))
         returning id`,
@@ -108,6 +108,7 @@ export async function gravarItem(exec: Executor, lojaId: string, i: ItemRow): Pr
     exec,
     sql`update public.itens set categoria_id = ${i.categoria_id}, nome = ${i.nome}, descricao = ${i.descricao},
           preco_centavos = ${i.preco_centavos}, imagem_url = ${i.imagem_url}, sugerivel = ${i.sugerivel},
+          programacao = ${i.programacao ? JSON.stringify(i.programacao) : null}::jsonb,
           ativo = ${i.ativo}, esgotado_ate = ${i.esgotado_ate}, ordem = ${i.ordem}
         where loja_id = ${lojaId} and id = ${i.id}`,
   )

@@ -1,6 +1,6 @@
 // Cartao de uma categoria (estilo comanda): cabecalho com nome e estado, lista de itens e o botao
 // de adicionar item. As acoes borbulham para a pagina, que abre os dialogs e dispara as mutacoes.
-import { Pencil, Plus } from 'lucide-react'
+import { Copy, Pencil, Plus } from 'lucide-react'
 import { Badge, Button } from '@/shared/ui'
 import type { CategoriaResolvida, ItemResolvido } from '@/shared/contracts/_generated/cardapio'
 import { ItemLinha } from './ItemLinha'
@@ -12,6 +12,8 @@ interface Props {
   aoNovoItem: (categoriaId: string) => void
   aoEditarItem: (item: ItemResolvido) => void
   aoAlternarItem: (item: ItemResolvido, ligado: boolean) => void
+  /** Copia itens para outra loja; ausente se nao ha outra loja. */
+  aoCopiar?: (itemIds: string[], rotulo: string) => void
 }
 
 export function CategoriaCard({
@@ -21,6 +23,7 @@ export function CategoriaCard({
   aoNovoItem,
   aoEditarItem,
   aoAlternarItem,
+  aoCopiar,
 }: Props) {
   return (
     <section className="overflow-hidden rounded-card border border-linha bg-cartao">
@@ -33,6 +36,16 @@ export function CategoriaCard({
           </div>
           {categoria.descricao && <p className="mt-0.5 truncate text-xs text-tinta-2">{categoria.descricao}</p>}
         </div>
+        {aoCopiar && categoria.itens.length > 0 && (
+          <Button
+            variante="ghost"
+            aria-label={`Copiar categoria ${categoria.nome} para outra loja`}
+            onClick={() => aoCopiar(categoria.itens.map((i) => i.id), `a categoria ${categoria.nome}`)}
+            className="flex-none px-2.5"
+          >
+            <Copy strokeWidth={1.75} className="size-4" aria-hidden />
+          </Button>
+        )}
         <Button
           variante="ghost"
           aria-label={`Editar categoria ${categoria.nome}`}
@@ -52,6 +65,7 @@ export function CategoriaCard({
               ocupado={ocupadoItemId === item.id}
               aoAlternar={aoAlternarItem}
               aoEditar={aoEditarItem}
+              aoCopiar={aoCopiar ? (i) => aoCopiar([i.id], i.nome) : undefined}
             />
           ))}
         </div>

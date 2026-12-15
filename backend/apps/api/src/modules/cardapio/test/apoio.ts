@@ -26,6 +26,8 @@ export interface Mundo {
   app: Awaited<ReturnType<typeof construirApp>>
   cenario: Cenario
   lojaA: string
+  /** Segunda loja da MESMA conta de A (so o dono acessa). */
+  lojaA2: string
   lojaB: string
   dono: string
   gerente: string
@@ -50,6 +52,7 @@ export async function montarMundo(): Promise<Mundo> {
   const contaA = await criarConta(cenario, dono)
   const contaB = await criarConta(cenario, donoB)
   const lojaA = await criarLoja(contaA)
+  const lojaA2 = await criarLoja(contaA)
   const lojaB = await criarLoja(contaB)
   await criarMembro(contaA, dono, 'dono', null)
   await criarMembro(contaA, gerente, 'gerente', lojaA)
@@ -63,13 +66,13 @@ export async function montarMundo(): Promise<Mundo> {
     modulos: [{ prefixo: 'cardapio', plugin: cardapioRoutes }],
   })
   await app.ready()
-  return { app, cenario, lojaA, lojaB, dono, gerente, atendente, donoB }
+  return { app, cenario, lojaA, lojaA2, lojaB, dono, gerente, atendente, donoB }
 }
 
 export async function encerrar(m: Mundo): Promise<void> {
   await m.app.close()
   // eventos (auditoria) referencia lojas sem cascata: limpa antes de remover as contas.
-  await poolSuper.query('delete from public.eventos where loja_id = any($1)', [[m.lojaA, m.lojaB]])
+  await poolSuper.query('delete from public.eventos where loja_id = any($1)', [[m.lojaA, m.lojaA2, m.lojaB]])
   await limpar(m.cenario)
   await fecharPools()
 }

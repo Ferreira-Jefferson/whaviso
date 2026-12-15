@@ -23,7 +23,7 @@ import {
   neutralizarVinculoItem,
   upsertVinculoItem,
 } from './repo_escrita'
-import type { ExcecaoItem, ItemSaida } from './schemas'
+import type { ExcecaoItem, ItemSaida, Programacao } from './schemas'
 
 /** Hosts permitidos para `imagem_url` (sufixo com fronteira de ponto). Somente https. */
 export const HOSTS_IMAGEM_PERMITIDOS = ['supabase.co', 'supabase.in'] as const
@@ -74,6 +74,7 @@ export async function criarItem(
     preco_centavos: number
     imagem_url: string | null
     sugerivel: boolean
+    programacao?: Programacao | null | undefined
     ordem?: number | undefined
   },
 ): Promise<ItemMutacao> {
@@ -104,6 +105,7 @@ export async function atualizarItem(
       preco_centavos: p.preco_centavos ?? atual.preco_centavos,
       imagem_url: p.imagem_url === undefined ? atual.imagem_url : p.imagem_url,
       sugerivel: p.sugerivel ?? atual.sugerivel,
+      programacao: p.programacao === undefined ? (atual.programacao ?? null) : p.programacao,
       ativo: p.ativo ?? atual.ativo,
       ordem: p.ordem ?? atual.ordem,
     }
