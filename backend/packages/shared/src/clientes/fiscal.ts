@@ -47,7 +47,7 @@ export const ItemFiscal = z
   .strict()
 export type ItemFiscal = z.infer<typeof ItemFiscal>
 
-/** Entrada da emissao: tudo que o emissor precisa, sem dado pessoal do consumidor. */
+/** Entrada da emissao: tudo que o emissor precisa, so o documento do comprador quando a loja informa (nunca nome nem telefone). */
 export const EmitirFiscalEntrada = z
   .object({
     /** Identificador de idempotencia (id do documento): reenvio nao duplica a nota no emissor. */
@@ -69,6 +69,8 @@ export const EmitirFiscalEntrada = z
         itens: z.array(ItemFiscal).min(1).max(500),
       })
       .strict(),
+    /** CPF (11) ou CNPJ (14) do comprador, so digitos, ja validado pela api. Ausente = consumidor nao identificado. */
+    documentoComprador: z.string().regex(/^([0-9]{11}|[0-9]{14})$/).optional(),
   })
   .strict()
 export type EmitirFiscalEntrada = z.infer<typeof EmitirFiscalEntrada>

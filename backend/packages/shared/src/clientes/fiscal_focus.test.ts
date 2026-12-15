@@ -115,6 +115,22 @@ describe('fiscal_focus: emissao', () => {
     })
   })
 
+  it('envia o CPF do comprador como cpf_destinatario e o CNPJ como cnpj_destinatario; sem documento, nenhum dos dois', async () => {
+    const corpoDe = async (over: Partial<EmitirFiscalEntrada>) => {
+      const g = gravador(rotaFeliz)
+      await criarFiscalFocus({ ...BASE, fetchImpl: g.fetchImpl }).emitir(entrada(over))
+      return JSON.parse(g.chamadas.find((c) => c.metodo === 'POST')!.body!) as Record<string, unknown>
+    }
+    const cpf = await corpoDe({ documentoComprador: '52998224725' })
+    expect(cpf.cpf_destinatario).toBe('52998224725')
+    expect(cpf).not.toHaveProperty('cnpj_destinatario')
+    const cnpj = await corpoDe({ documentoComprador: '11222333000181' })
+    expect(cnpj.cnpj_destinatario).toBe('11222333000181')
+    const sem = await corpoDe({})
+    expect(sem).not.toHaveProperty('cpf_destinatario')
+    expect(sem).not.toHaveProperty('cnpj_destinatario')
+  })
+
   it('nunca envia a credencial no corpo nem a devolve na resposta', async () => {
     const g = gravador(rotaFeliz)
     const r = await criarFiscalFocus({ ...BASE, fetchImpl: g.fetchImpl }).emitir(entrada())

@@ -21,7 +21,39 @@ export const CredencialFiscal = z
   .max(2048, 'credencial longa demais')
   .refine((s) => !/\s/.test(s), { message: 'credencial nao pode conter espaco' })
 
-const Cnpj = z.string().regex(/^[0-9]{14}$/, 'CNPJ: 14 digitos, so numeros')
+/** Digito verificador do CPF (11 digitos) e do CNPJ (14): barra numero digitado errado antes do emissor. */
+export function cpfValido(d: string): boolean {
+  if (!/^[0-9]{11}$/.test(d) || /^(\d)\1{10}$/.test(d)) return false
+  const dv = (n: number) => {
+    let soma = 0
+    for (let i = 0; i < n; i++) soma += Number(d[i]) * (n + 1 - i)
+    const r = (soma * 10) % 11
+    return r === 10 ? 0 : r
+  }
+  return dv(9) === Number(d[9]) && dv(10) === Number(d[10])
+}
+export function cnpjValido(d: string): boolean {
+  if (!/^[0-9]{14}$/.test(d) || /^(\d)\1{13}$/.test(d)) return false
+  const dv = (n: number) => {
+    const pesos = n === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
+    let soma = 0
+    for (let i = 0; i < n; i++) soma += Number(d[i]) * pesos[i]!
+    const r = soma % 11
+    return r < 2 ? 0 : 11 - r
+  }
+  return dv(12) === Number(d[12]) && dv(13) === Number(d[13])
+}
+
+const Cnpj = z
+  .string()
+  .regex(/^[0-9]{14}$/, 'CNPJ: 14 digitos, so numeros')
+  .refine(cnpjValido, { message: 'CNPJ invalido: confira os numeros' })
+
+/** CPF ou CNPJ do comprador na nota: aceita mascara (pontos, traco, barra) e normaliza para digitos. */
+export const DocumentoComprador = z
+  .string()
+  .transform((v) => v.replace(/[.\-/\s]/g, ''))
+  .refine((d) => cpfValido(d) || cnpjValido(d), { message: 'CPF ou CNPJ invalido: confira os numeros' })
 const Serie = z.number().int().min(1).max(999)
 
 // ---- Configuracao fiscal da loja -------------------------------------------------------------
@@ -74,6 +106,8 @@ export type FiscalConfigEstado = z.infer<typeof FiscalConfigEstado>
 export const DocumentoFiscalEmitirEntrada = z.strictObject({
   pedido_id: UuidSchema,
   tipo: tipoDocumentoFiscal,
+  /** CPF ou CNPJ do comprador (opcional: sem ele a nota sai para consumidor nao identificado). Nao e guardado. */
+  documento_comprador: DocumentoComprador.optional(),
 })
 export type DocumentoFiscalEmitirEntrada = z.infer<typeof DocumentoFiscalEmitirEntrada>
 

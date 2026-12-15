@@ -48,3 +48,11 @@ quando `auto_emitir` ligado), `GET /pedidos-emissiveis` (pedidos `entregue` sem 
 (unique pedido+tipo), `itens_fiscais` (unique loja+item: NCM/CFOP/origem/unidade/CSOSN|CST; sem
 DELETE: desfazer e limpar na tela). Pedido e itens lidos por SQL (nao importa o modulo pedidos/
 cardapio). Sem DELETE em nenhuma.
+
+## CPF/CNPJ do comprador (opcional)
+`POST /documentos` aceita `documento_comprador` (CPF ou CNPJ, com ou sem máscara). A api valida os
+dígitos verificadores, normaliza para só números e repassa ao emissor (`cpf_destinatario` /
+`cnpj_destinatario` na Focus; `tomador` na NFS-e). O número não é gravado no banco nem logado. Sem o
+campo, a nota sai sem identificar o consumidor. O CNPJ da própria loja (`PUT /config`) também passa
+pela validação de dígitos. A autorização real na SEFAZ continua dependendo da conta no emissor e do
+dado fiscal por item (contador).
