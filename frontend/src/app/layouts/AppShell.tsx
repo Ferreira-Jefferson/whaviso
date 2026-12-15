@@ -27,7 +27,7 @@ function useGrupoAtivo(): GrupoNav | undefined {
  *  autoridade do acesso (nega com 403); isto so adapta o menu ao papel. */
 function usePermissoesLojaAtiva(): Set<string> | null {
   const { lojaAtiva } = useTenant()
-  const { data } = useMinhasPermissoes()
+  const { data } = useMinhasPermissoes(lojaAtiva != null)
   if (!data || !lojaAtiva) return null
   return new Set(data[lojaAtiva.id] ?? [])
 }

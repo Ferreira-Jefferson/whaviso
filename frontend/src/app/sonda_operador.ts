@@ -24,8 +24,9 @@ export function useEhOperador() {
     queryFn: async ({ signal }) => {
       if (chaveMemo && lembraNaoOperador(chaveMemo)) return false
       try {
-        await apiClient.get('/plataforma-painel/eu', { semLoja: true, signal })
-        return true
+        const eu = await apiClient.get<{ operador: boolean }>('/plataforma-painel/eu', { semLoja: true, signal })
+        if (!eu.operador && chaveMemo) lembrarNaoOperador(chaveMemo)
+        return eu.operador === true
       } catch (e) {
         if (e instanceof ApiError && (e.isForbidden || e.isUnauthorized || e.isNotFound)) {
           if (chaveMemo && e.isForbidden) lembrarNaoOperador(chaveMemo)
