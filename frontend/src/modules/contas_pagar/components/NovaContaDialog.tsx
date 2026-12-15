@@ -18,7 +18,7 @@ interface Props {
 
 export function NovaContaDialog({ aberto, aoFechar }: Props) {
   return (
-    <Dialog aberto={aberto} onFechar={aoFechar} titulo="Novo lancamento" className="max-w-lg">
+    <Dialog aberto={aberto} onFechar={aoFechar} titulo="Novo lançamento" className="max-w-lg">
       {aberto && <Formulario aoFechar={aoFechar} />}
     </Dialog>
   )
@@ -52,7 +52,7 @@ function Formulario({ aoFechar }: { aoFechar: () => void }) {
     const descLimpa = descricao.trim()
     setErro(null)
     if (!credorEfetivo) return setErro(`Escolha ${credorTipo === 'fornecedor' ? 'o fornecedor' : 'a pessoa'}.`)
-    if (!descLimpa) return setErro('Informe uma descricao.')
+    if (!descLimpa) return setErro('Informe uma descrição.')
     if (!valor || valor <= 0) return setErro('Informe um valor maior que zero.')
     // Uma chave por submit: um retry da MESMA submissao reusa a mesma chave (o React Query reenvia
     // as mesmas variaveis), entao duplo-clique/retry nao cria lancamento duplicado.
@@ -66,10 +66,10 @@ function Formulario({ aoFechar }: { aoFechar: () => void }) {
     }
     criar.mutate(corpo, {
       onSuccess: () => {
-        mostrarToast('Lancamento registrado.', { tom: 'sucesso' })
+        mostrarToast('Lançamento registrado.', { tom: 'sucesso' })
         aoFechar()
       },
-      onError: (e) => setErro(mensagem(e, 'Nao foi possivel registrar o lancamento.')),
+      onError: (e) => setErro(mensagem(e, 'Não foi possível registrar o lançamento.')),
     })
   }
 
@@ -125,7 +125,7 @@ function Formulario({ aoFechar }: { aoFechar: () => void }) {
         </Field>
       )}
 
-      <Field label="Descricao">
+      <Field label="Descrição">
         <Input value={descricao} onChange={(e) => setDescricao(e.target.value)} maxLength={200} placeholder="Ex.: compra de embalagens" />
       </Field>
 
@@ -142,7 +142,7 @@ function Formulario({ aoFechar }: { aoFechar: () => void }) {
 
       <div className="flex flex-wrap gap-2">
         <Button type="submit" loading={criar.isPending} disabled={semCredores}>
-          Lancar
+          Lançar
         </Button>
         <Button type="button" variante="secondary" disabled={criar.isPending} onClick={aoFechar}>
           Cancelar

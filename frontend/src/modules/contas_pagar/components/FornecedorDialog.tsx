@@ -63,7 +63,7 @@ function Formulario({ fornecedor, aoFechar }: { fornecedor: Fornecedor | null; a
     const obsLimpa = observacoes.trim()
     setErro(null)
     if (!nomeLimpo) return setErro('Informe o nome do fornecedor.')
-    const aoErro = (e: unknown) => setErro(mensagem(e, 'Nao foi possivel salvar o fornecedor.'))
+    const aoErro = (e: unknown) => setErro(mensagem(e, 'Não foi possível salvar o fornecedor.'))
 
     if (!ehEdicao) {
       const corpo: FornecedorNovo = {
@@ -113,7 +113,7 @@ function Formulario({ fornecedor, aoFechar }: { fornecedor: Fornecedor | null; a
         },
         onError: (e) => {
           setConfirmarArquivar(false)
-          setErro(mensagem(e, 'Nao foi possivel mudar a situacao do fornecedor.'))
+          setErro(mensagem(e, 'Não foi possível mudar a situação do fornecedor.'))
         },
       },
     )
@@ -124,7 +124,7 @@ function Formulario({ fornecedor, aoFechar }: { fornecedor: Fornecedor | null; a
     setErro(null)
     revelar.mutate(fornecedor.id, {
       onSuccess: (tel) => setTelefoneRevelado(tel),
-      onError: (e) => setErro(mensagem(e, 'Nao foi possivel revelar o telefone.')),
+      onError: (e) => setErro(mensagem(e, 'Não foi possível revelar o telefone.')),
     })
   }
 
@@ -137,7 +137,7 @@ function Formulario({ fornecedor, aoFechar }: { fornecedor: Fornecedor | null; a
       }}
     >
       <Field label="Nome">
-        <Input value={nome} onChange={(e) => setNome(e.target.value)} maxLength={120} placeholder="Distribuidora, acougue, grafica..." autoFocus />
+        <Input value={nome} onChange={(e) => setNome(e.target.value)} maxLength={120} placeholder="Distribuidora, açougue, gráfica..." autoFocus />
       </Field>
 
       <Field label="Documento" dica="CNPJ ou CPF (opcional).">
@@ -149,7 +149,7 @@ function Formulario({ fornecedor, aoFechar }: { fornecedor: Fornecedor | null; a
           <div className="flex flex-wrap items-center gap-2 text-xs text-tinta-2">
             <Lock className="size-3.5 flex-none" aria-hidden />
             {removerTelefone ? (
-              <span>O telefone sera removido ao salvar.</span>
+              <span>O telefone será removido ao salvar.</span>
             ) : telefoneRevelado ? (
               <span className="tabular text-tinta">Telefone: {telefoneRevelado}</span>
             ) : fornecedor.telefone_ultimos4 ? (
@@ -183,7 +183,7 @@ function Formulario({ fornecedor, aoFechar }: { fornecedor: Fornecedor | null; a
         )}
         <Field
           label={ehEdicao ? 'Novo telefone' : 'Telefone'}
-          dica={ehEdicao ? 'Deixe em branco para manter o telefone atual.' : 'Opcional. Guardado com seguranca.'}
+          dica={ehEdicao ? 'Deixe em branco para manter o telefone atual.' : 'Opcional. Guardado com segurança.'}
         >
           <Input
             value={telefone}
@@ -199,7 +199,7 @@ function Formulario({ fornecedor, aoFechar }: { fornecedor: Fornecedor | null; a
         </Field>
       </div>
 
-      <Field label="Observacoes" dica="Opcional. Ex.: dia de entrega, condicao de pagamento.">
+      <Field label="Observações" dica="Opcional. Ex.: dia de entrega, condição de pagamento.">
         <Textarea value={observacoes} onChange={(e) => setObservacoes(e.target.value)} maxLength={500} rows={3} />
       </Field>
 
@@ -235,7 +235,7 @@ function Formulario({ fornecedor, aoFechar }: { fornecedor: Fornecedor | null; a
           onConfirmar={alternarAtivo}
           onCancelar={() => setConfirmarArquivar(false)}
         >
-          O fornecedor deixa de aparecer para novos lancamentos, mas o historico de contas e mantido. Da para reativar depois.
+          O fornecedor deixa de aparecer para novos lançamentos, mas o histórico de contas é mantido. Dá para reativar depois.
         </ConfirmDialog>
       )}
     </form>

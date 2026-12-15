@@ -15,7 +15,7 @@ const LIMITE_HISTORICO = 100
 export function criarServicoEstoque(pool: Pool) {
   async function existente(a: Ator, id: string) {
     const item = await repo.obterItem(pool, a.lojaId, id)
-    if (!item) throw naoEncontrado('Item nao encontrado')
+    if (!item) throw naoEncontrado('Item não encontrado')
     return item
   }
 
@@ -45,7 +45,7 @@ export function criarServicoEstoque(pool: Pool) {
     async definirControle(a: Ator, id: string, entrada: EstoqueControle) {
       return comTransacao(pool, async (cli) => {
         const atual = await repo.travarContagem(cli, a.lojaId, id)
-        if (!atual) throw naoEncontrado('Item nao encontrado')
+        if (!atual) throw naoEncontrado('Item não encontrado')
 
         let quantidade: number | null
         if (!entrada.controla_estoque) {
@@ -60,7 +60,7 @@ export function criarServicoEstoque(pool: Pool) {
           controla_estoque: entrada.controla_estoque,
           quantidade_disponivel: quantidade,
         })
-        if (!item) throw naoEncontrado('Item nao encontrado')
+        if (!item) throw naoEncontrado('Item não encontrado')
 
         // Auditoria: toda contagem finita que muda vira um lancamento de ajuste.
         if (quantidade !== null && quantidade !== atual.quantidade_disponivel) {
@@ -85,7 +85,7 @@ export function criarServicoEstoque(pool: Pool) {
     async movimentar(a: Ator, id: string, entrada: EstoqueMovimentoNovo) {
       return comTransacao(pool, async (cli) => {
         const atual = await repo.travarContagem(cli, a.lojaId, id)
-        if (!atual) throw naoEncontrado('Item nao encontrado')
+        if (!atual) throw naoEncontrado('Item não encontrado')
         if (!atual.controla_estoque) {
           throw regraNegocio('estoque_sem_controle', 'Ligue o controle de estoque do item antes de lancar')
         }
@@ -105,7 +105,7 @@ export function criarServicoEstoque(pool: Pool) {
           } else {
             resultante = atual.quantidade_disponivel - entrada.quantidade
             if (resultante < 0) {
-              throw regraNegocio('estoque_insuficiente', 'Saida maior que a contagem disponivel')
+              throw regraNegocio('estoque_insuficiente', 'Saída maior que a contagem disponível')
             }
           }
         }

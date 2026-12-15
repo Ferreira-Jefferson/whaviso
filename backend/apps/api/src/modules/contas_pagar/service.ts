@@ -72,19 +72,19 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
     if (telefone === undefined) return undefined
     if (telefone === null) return null
     const e164 = cifra.normalizarTelefoneBR(telefone)
-    if (!e164) throw regraNegocio('telefone_invalido', 'Telefone invalido')
+    if (!e164) throw regraNegocio('telefone_invalido', 'Telefone inválido')
     return cifra.cifrar(Buffer.from(e164, 'utf8'))
   }
 
   async function fornecedorExistente(a: Ator, id: string): Promise<repo.FornecedorLinha> {
     const f = await repo.obterFornecedor(pool, a.lojaId, id)
-    if (!f) throw naoEncontrado('Fornecedor nao encontrado')
+    if (!f) throw naoEncontrado('Fornecedor não encontrado')
     return f
   }
 
   async function contaPorId(a: Ator, id: string): Promise<ContaPagarDto> {
     const c = await repo.obterConta(pool, a.lojaId, id)
-    if (!c) throw naoEncontrado('Conta nao encontrada')
+    if (!c) throw naoEncontrado('Conta não encontrada')
     return contaSaida(c)
   }
 
@@ -137,7 +137,7 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
   }
 
   async function motoboyExistente(exec: Executor, a: Ator, id: string): Promise<void> {
-    if (!(await repo.motoboyDaLoja(exec, a.lojaId, id))) throw naoEncontrado('Motoboy nao encontrado')
+    if (!(await repo.motoboyDaLoja(exec, a.lojaId, id))) throw naoEncontrado('Motoboy não encontrado')
   }
 
   return {
@@ -160,7 +160,7 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
           telefoneCifrado,
           observacoes: e.observacoes ?? null,
         })
-        if (!f) throw regraNegocio('fornecedor_nao_criado', 'Nao foi possivel criar o fornecedor')
+        if (!f) throw regraNegocio('fornecedor_nao_criado', 'Não foi possível criar o fornecedor')
         await evento(tx, a, 'fornecedor.criado', 'fornecedor', f.id)
         return f
       })
@@ -177,7 +177,7 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
           observacoes: p.observacoes,
           ativo: p.ativo,
         })
-        if (!f) throw naoEncontrado('Fornecedor nao encontrado')
+        if (!f) throw naoEncontrado('Fornecedor não encontrado')
         await evento(tx, a, 'fornecedor.atualizado', 'fornecedor', id)
         return f
       })
@@ -194,7 +194,7 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
       }
       const atualizado = await comTransacao(pool, async (tx) => {
         const r = await escrita.atualizarFornecedor(tx, a.lojaId, id, { ativo: ativar })
-        if (!r) throw naoEncontrado('Fornecedor nao encontrado')
+        if (!r) throw naoEncontrado('Fornecedor não encontrado')
         await evento(tx, a, ativar ? 'fornecedor.ativado' : 'fornecedor.desativado', 'fornecedor', id)
         return r
       })
@@ -204,7 +204,7 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
     /** Telefone decifrado do fornecedor (dono/gerente na rota). Auditado SEM o valor. */
     async revelarTelefone(a: Ator, id: string) {
       const f = await fornecedorExistente(a, id)
-      if (!f.telefone_cifrado) throw naoEncontrado('Telefone nao disponivel')
+      if (!f.telefone_cifrado) throw naoEncontrado('Telefone não disponível')
       const telefone = cifra.decifrar(f.telefone_cifrado).toString('utf8')
       await evento(pool, a, 'fornecedor.telefone_revelado', 'fornecedor', id)
       return { telefone }
@@ -220,11 +220,11 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
       // O credor precisa existir e ser da loja; o credor_tipo casa com a FK certa.
       if (e.credor_tipo === 'fornecedor') {
         const f = await repo.fornecedorDaLoja(pool, a.lojaId, e.credor_id)
-        if (!f) throw naoEncontrado('Fornecedor nao encontrado')
+        if (!f) throw naoEncontrado('Fornecedor não encontrado')
         if (!f.ativo) throw regraNegocio('fornecedor_inativo', 'Fornecedor arquivado; reative-o para lancar')
       } else {
         const p = await repo.pessoaDaLoja(pool, a.lojaId, e.credor_id)
-        if (!p) throw naoEncontrado('Pessoa nao encontrada')
+        if (!p) throw naoEncontrado('Pessoa não encontrada')
       }
       const id = await comTransacao(pool, async (tx) => {
         const { id, criado } = await escrita.inserirConta(tx, {
@@ -253,8 +253,8 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
     async atualizarConta(a: Ator, id: string, p: ContaPagarPatch): Promise<ContaPagarDto> {
       await comTransacao(pool, async (tx) => {
         const c = await escrita.travarConta(tx, a.lojaId, id)
-        if (!c) throw naoEncontrado('Conta nao encontrada')
-        if (c.status === 'pago') throw conflito('conta_ja_paga', 'Conta ja paga; nao e mais editavel')
+        if (!c) throw naoEncontrado('Conta não encontrada')
+        if (c.status === 'pago') throw conflito('conta_ja_paga', 'Conta já paga; não é mais editável')
         await escrita.atualizarConta(tx, a.lojaId, id, {
           descricao: p.descricao,
           valorCentavos: p.valor_centavos,
@@ -270,7 +270,7 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
     async pagarConta(a: Ator, id: string, valorVisto: number): Promise<ContaPagarDto> {
       await comTransacao(pool, async (tx) => {
         const c = await escrita.travarConta(tx, a.lojaId, id)
-        if (!c) throw naoEncontrado('Conta nao encontrada')
+        if (!c) throw naoEncontrado('Conta não encontrada')
         if (c.status === 'pago') return
         if (c.valor_centavos !== valorVisto) {
           throw conflito('total_divergente', 'O valor da conta mudou; revise antes de pagar')
@@ -286,7 +286,7 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
     /** Acerto de [de,ate]: materializa as entregas e devolve o breakdown por regime (total DERIVADO). */
     async acertoPeriodo(a: Ator, de: string, ate: string): Promise<AcertoPeriodoDto> {
       if (ate < de) {
-        throw regraNegocio('periodo_invalido', 'A data final nao pode ser anterior a inicial')
+        throw regraNegocio('periodo_invalido', 'A data final não pode ser anterior à inicial')
       }
       const dias = Math.round((Date.parse(`${ate}T00:00:00Z`) - Date.parse(`${de}T00:00:00Z`)) / 86_400_000) + 1
       if (dias > MAX_DIAS_ACERTO) {
@@ -307,11 +307,11 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
       await motoboyExistente(pool, a, e.motoboy_id)
       const hoje = hojeSp()
       const data = e.data ?? hoje
-      if (data > hoje) throw regraNegocio('data_futura', 'A data do lancamento nao pode ser futura')
+      if (data > hoje) throw regraNegocio('data_futura', 'A data do lançamento não pode ser futura')
       const lanc = await comTransacao(pool, async (tx) => {
         await escrita.travarAcertoMotoboy(tx, e.motoboy_id)
         if (await repo.acertoPagoCobre(tx, a.lojaId, e.motoboy_id, data)) {
-          throw conflito('periodo_ja_pago', 'Periodo ja pago: lance em um periodo aberto')
+          throw conflito('periodo_ja_pago', 'Período já pago: lance em um período aberto')
         }
         const { lancamento, criado } = await escrita.inserirAjuste(tx, {
           lojaId: a.lojaId, motoboyId: e.motoboy_id, data, valorCentavos: e.valor_centavos,
@@ -334,19 +334,19 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
     /** Paga [de,ate] de um motoboy: trava, recusa sobreposicao com pago, recomputa e congela o total. */
     async pagarAcerto(a: Ator, e: PagarAcertoNovo): Promise<AcertoPagoDto> {
       if (e.ate < e.de) {
-        throw regraNegocio('periodo_invalido', 'A data final nao pode ser anterior a inicial')
+        throw regraNegocio('periodo_invalido', 'A data final não pode ser anterior à inicial')
       }
       const acerto = await comTransacao(pool, async (tx) => {
         await escrita.travarAcertoMotoboy(tx, e.motoboy_id)
         await motoboyExistente(tx, a, e.motoboy_id)
         if (await repo.acertoPagoSobrepoe(tx, a.lojaId, e.motoboy_id, e.de, e.ate)) {
-          throw conflito('periodo_sobreposto', 'Ja existe acerto pago que sobrepoe este periodo')
+          throw conflito('periodo_sobreposto', 'Já existe acerto pago que sobrepõe este período')
         }
         await escrita.materializarEntregasPeriodo(tx, a.lojaId, e.de, e.ate)
         const g = await repo.acertoDoMotoboy(tx, a.lojaId, e.motoboy_id, e.de, e.ate)
         const total = g ? calcularAcerto(g, mesesNoPeriodo(e.de, e.ate)).total : 0
         if (total !== e.total_centavos) {
-          throw conflito('total_divergente', 'O total do periodo mudou; revise antes de pagar')
+          throw conflito('total_divergente', 'O total do período mudou; revise antes de pagar')
         }
         const pago = await escrita.inserirAcertoPago(tx, {
           lojaId: a.lojaId, motoboyId: e.motoboy_id, de: e.de, ate: e.ate, totalCentavos: total,

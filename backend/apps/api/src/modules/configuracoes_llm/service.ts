@@ -101,7 +101,7 @@ export async function definir(
 ): Promise<CredencialLlmEstado> {
   const resultado = await validarChave(deps, e.provedor, e.chave)
   if (resultado === 'invalida') {
-    throw regraNegocio('chave_invalida', 'A chave nao foi aceita pelo provedor')
+    throw regraNegocio('chave_invalida', 'A chave não foi aceita pelo provedor')
   }
   if (resultado === 'indisponivel') {
     throw new HttpError(
@@ -144,7 +144,7 @@ export async function ajustar(
     ativo: patch.ativo,
     modelo: patch.modelo_preferido,
   })
-  if (!estado) throw naoEncontrado('Credencial nao encontrada')
+  if (!estado) throw naoEncontrado('Credencial não encontrada')
   return paraEstado(estado)
 }
 
@@ -209,7 +209,7 @@ function paraPoolItem(m: PoolLlmMeta): PoolLlmItem {
 /** Violacao do indice unico de nome (case-insensitive) vira 409; qualquer outro erro segue. */
 function traduzirNomePoolDuplicado(e: unknown): unknown {
   if (e instanceof ErroBanco && e.tipo === 'unique') {
-    return conflito('pool_llm_nome_duplicado', 'Ja existe uma chave do pool com esse nome')
+    return conflito('pool_llm_nome_duplicado', 'Já existe uma chave do pool com esse nome')
   }
   return e
 }
@@ -243,7 +243,7 @@ export async function ajustarPool(exec: Executor, deps: DepsConfigLlm, id: strin
       campos.ultimos4 = extrairUltimos4(patch.chave)
     }
     const atualizada = await repo.ajustarPool(exec, id, campos)
-    if (!atualizada) throw naoEncontrado('Chave do pool nao encontrada')
+    if (!atualizada) throw naoEncontrado('Chave do pool não encontrada')
     return paraPoolItem(atualizada)
   } catch (e) {
     throw traduzirNomePoolDuplicado(e)
@@ -256,8 +256,8 @@ export async function ajustarPool(exec: Executor, deps: DepsConfigLlm, id: strin
  */
 export async function atribuirPool(exec: Executor, lojaId: string, poolChaveId: string): Promise<CredencialLlmEstado> {
   const chave = await repo.obterPool(exec, poolChaveId)
-  if (!chave) throw naoEncontrado('Chave do pool nao encontrada')
-  if (!chave.ativo) throw regraNegocio('pool_chave_inativa', 'Esta chave do pool esta inativa')
+  if (!chave) throw naoEncontrado('Chave do pool não encontrada')
+  if (!chave.ativo) throw regraNegocio('pool_chave_inativa', 'Esta chave do pool está inativa')
   const estado = await repo.atribuirPool(exec, lojaId, poolChaveId, chave.provedor)
   return paraEstado(estado)
 }
