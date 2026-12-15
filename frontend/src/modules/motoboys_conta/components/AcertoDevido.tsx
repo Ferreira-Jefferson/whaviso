@@ -1,0 +1,90 @@
+// "Quanto devo a cada motoboy": o acerto do período somado nas lojas da conta. Só leitura; para
+// pagar ou ajustar, o dono segue para Contas a pagar. Este módulo nunca importa outro módulo.
+import { useState } from 'react'
+import { Link } from 'react-router'
+import { ApiError } from '@/shared/api_client'
+import { formatarCentavos } from '@/shared/format'
+import { Badge, Card, SegmentedControl, Skeleton } from '@/shared/ui'
+import { useAcertoDevido } from '../api'
+
+type Periodo = 'hoje' | 'mes'
+
+/** 'YYYY-MM-DD' de hoje em America/Sao_Paulo (data de negócio). */
+function hojeSaoPaulo(): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(new Date())
+}
+
+export function AcertoDevido() {
+  const [periodo, setPeriodo] = useState<Periodo>('hoje')
+  const hoje = hojeSaoPaulo()
+  const de = periodo === 'hoje' ? hoje : `${hoje.slice(0, 7)}-01`
+  const acerto = useAcertoDevido(de, hoje)
+
+  // Sem permissão de contas a pagar: o bloco some, o resto da tela segue valendo.
+  if (acerto.error instanceof ApiError && acerto.error.status === 403) return null
+
+  return (
+    <section aria-labelledby="titulo-acerto" className="mb-6 flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="titulo-acerto" className="text-lg font-semibold text-tinta">Quanto você deve aos motoboys</h2>
+        <SegmentedControl<Periodo>
+          ariaLabel="Período do acerto"
+          value={periodo}
+          onChange={setPeriodo}
+          options={[
+            { value: 'hoje', label: 'Hoje' },
+            { value: 'mes', label: 'Este mês' },
+          ]}
+        />
+      </div>
+
+      {acerto.isPending && <Skeleton className="h-20 w-full" />}
+      {acerto.isError && (
+        <p className="text-sm text-tinta-2">Não foi possível calcular o acerto agora. Tente de novo em instantes.</p>
+      )}
+      {acerto.isSuccess && acerto.data.motoboys.length === 0 && (
+        <p className="text-sm text-tinta-2">
+          {periodo === 'hoje' ? 'Nenhuma entrega feita hoje.' : 'Nenhuma entrega feita neste mês.'}
+        </p>
+      )}
+      {acerto.isSuccess && acerto.data.motoboys.length > 0 && (
+        <Card className="flex flex-col gap-3">
+          <ul className="flex flex-col divide-y divide-linha">
+            {acerto.data.motoboys.map((m) => (
+              <li key={m.motoboy_conta_id} className="flex flex-col gap-1 py-2 first:pt-0 last:pb-0">
+                <div className="flex items-center gap-2">
+                  <span className="min-w-0 flex-1 truncate font-medium text-tinta">{m.motoboy_nome}</span>
+                  <span className="text-xs text-tinta-2">
+                    {m.qtd_entregas} {m.qtd_entregas === 1 ? 'entrega' : 'entregas'}
+                  </span>
+                  <span className="tabular font-semibold text-tinta">{formatarCentavos(m.total_centavos)}</span>
+                </div>
+                {m.lojas.length > 1 && (
+                  <ul className="flex flex-col gap-0.5 text-xs text-tinta-2">
+                    {m.lojas.map((l) => (
+                      <li key={l.motoboy_id} className="flex items-center gap-2">
+                        <span className="min-w-0 flex-1 truncate">{l.loja_nome}</span>
+                        {l.pago && <Badge tom="sucesso">Pago</Badge>}
+                        <span className="tabular">{formatarCentavos(l.total_centavos)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-linha pt-3">
+            <span className="text-sm text-tinta">
+              Total a pagar: <strong className="tabular">{formatarCentavos(acerto.data.total_centavos)}</strong>
+            </span>
+            <Link to="/contas-a-pagar" className="text-sm font-medium text-salvia underline underline-offset-2">
+              Pagar ou ajustar em Contas a pagar
+            </Link>
+          </div>
+        </Card>
+      )}
+    </section>
+  )
+}
