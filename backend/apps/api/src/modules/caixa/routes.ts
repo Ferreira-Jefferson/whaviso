@@ -64,6 +64,11 @@ export function criarCaixaRoutes(): FastifyPluginAsync {
       schema: { params: IdParams, body: CaixaFecharEntrada, response: { 200: CaixaSaida } },
     }, async (req) => svc.fechar(ator(req), req.params.id, req.body))
 
+    app.post('/:id/incluir-anteriores', {
+      ...loja(), preHandler: guarda,
+      schema: { params: IdParams, response: { 200: CaixaSaida } },
+    }, async (req) => svc.incluirAnteriores(ator(req), req.params.id))
+
     app.get('/:id/relatorio', {
       ...loja({ rateLimit: { max: 60, timeWindow: '1 minute' } }), preHandler: ver,
       schema: { params: IdParams, response: { 200: CaixaRelatorioSaida } },

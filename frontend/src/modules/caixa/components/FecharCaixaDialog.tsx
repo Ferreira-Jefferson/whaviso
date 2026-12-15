@@ -14,6 +14,8 @@ interface FecharCaixaDialogProps {
   erro: string | null
   /** Dinheiro esperado na gaveta (saldo_esperado_dinheiro_centavos do relatorio). */
   saldoEsperadoCentavos: number
+  /** Aviso de pedidos fora da conta (entregues antes da abertura). */
+  aviso?: string | null
   onConfirmar: (dados: { saldoInformadoCentavos: number; observacoes?: string }) => void
   onFechar: () => void
 }
@@ -36,6 +38,7 @@ export function FecharCaixaDialog({
   carregando,
   erro,
   saldoEsperadoCentavos,
+  aviso,
   onConfirmar,
   onFechar,
 }: FecharCaixaDialogProps) {
@@ -122,6 +125,7 @@ export function FecharCaixaDialog({
         </Field>
 
         {erro && <Banner tom="erro">{erro}</Banner>}
+        {aviso && <Banner tom="atencao">{aviso}</Banner>}
 
         <button type="submit" className="hidden" aria-hidden tabIndex={-1} />
       </form>

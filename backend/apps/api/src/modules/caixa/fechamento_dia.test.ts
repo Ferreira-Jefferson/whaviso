@@ -141,4 +141,37 @@ d('caixa: fechamento do dia com delivery, fiado e salao', () => {
     expect((await chamar('POST', '/fiado/00000000-0000-4000-8000-000000000000')).statusCode).toBe(404)
     await chamar('POST', `/${caixaId}/fechar`, { saldo_informado_centavos: 0 })
   })
+
+  it('pedidos entregues antes de abrir o caixa: aviso com o valor e opcao de incluir (cida-r2-004)', async () => {
+    // Entregues com o caixa fechado, depois do fechamento do teste anterior.
+    await pedido('A1', 6000, { forma: 'dinheiro' })
+    await pedido('A2', 9300, { forma: 'pix' })
+    await pedido('A3', 900, { status: 'problema', forma: 'pix' }) // nao conta
+    const abrir = await chamar('POST', '/abrir', { saldo_inicial_centavos: 10000 })
+    const caixaId = abrir.json().id as string
+
+    let rel = (await chamar('GET', `/${caixaId}/relatorio`)).json()
+    expect(rel.antes_da_abertura).toEqual({ qtd: 2, total_centavos: 15300, incluido: false })
+    expect(rel.qtd_pedidos).toBe(0)
+    expect(rel.saldo_esperado_dinheiro_centavos).toBe(10000)
+
+    expect((await chamar('POST', `/${caixaId}/incluir-anteriores`)).statusCode).toBe(200)
+    // Repetir nao muda nada.
+    expect((await chamar('POST', `/${caixaId}/incluir-anteriores`)).statusCode).toBe(200)
+    rel = (await chamar('GET', `/${caixaId}/relatorio`)).json()
+    expect(rel.antes_da_abertura).toEqual({ qtd: 0, total_centavos: 0, incluido: true })
+    expect(rel.qtd_pedidos).toBe(2)
+    expect(rel.por_origem.delivery).toBe(15300)
+    expect(rel.saldo_esperado_dinheiro_centavos).toBe(16000)
+
+    const f = await chamar('POST', `/${caixaId}/fechar`, { saldo_informado_centavos: 16000 })
+    expect(f.json().saldo_calculado_centavos).toBe(16000)
+    expect((await chamar('POST', `/${caixaId}/incluir-anteriores`)).json().error.code).toBe('caixa_fechado')
+
+    // Outro caixa no mesmo dia nao repete os pedidos que o anterior ja contou.
+    const outro = (await chamar('POST', '/abrir', { saldo_inicial_centavos: 0 })).json().id as string
+    rel = (await chamar('GET', `/${outro}/relatorio`)).json()
+    expect(rel.antes_da_abertura.qtd).toBe(0)
+    await chamar('POST', `/${outro}/fechar`, { saldo_informado_centavos: 0 })
+  })
 })

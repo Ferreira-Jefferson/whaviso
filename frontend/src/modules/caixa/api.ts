@@ -65,6 +65,18 @@ export function useRegistrarMovimento() {
   })
 }
 
+/** POST /v1/caixa/:id/incluir-anteriores: inclui no turno os pedidos entregues antes da abertura. */
+export function useIncluirAnteriores() {
+  const qc = useQueryClient()
+  return useMutation<CaixaSaida, Error, { caixaId: string }>({
+    mutationFn: ({ caixaId }) =>
+      apiClient.post<CaixaSaida>(`/caixa/${caixaId}/incluir-anteriores`, { body: {}, schema: CaixaSaida }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: [RAIZ] })
+    },
+  })
+}
+
 /** POST /v1/caixa/:id/fechar: confere o saldo informado e encerra a sessao. */
 export function useFecharCaixa() {
   const qc = useQueryClient()

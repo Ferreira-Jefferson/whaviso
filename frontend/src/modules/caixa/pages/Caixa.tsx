@@ -4,13 +4,14 @@
 // Estados loading/empty/error; mobile-first. Rota 'caixa' (grupo painel).
 import { useState } from 'react'
 import { Lock, Minus, Plus, TrendingUp, Wallet } from 'lucide-react'
-import { Button, EmptyState, ErrorState, PageHeader, Skeleton, useToast } from '@/shared/ui'
+import { Banner, Button, EmptyState, ErrorState, PageHeader, Skeleton, useToast } from '@/shared/ui'
 import { ApiError } from '@/shared/api_client'
 import { formatarCentavos } from '@/shared/format'
 import type { MovimentoEntrada } from '@/shared/contracts/_generated/caixa'
 import {
   useAbrirCaixa,
   useFecharCaixa,
+  useIncluirAnteriores,
   useRegistrarMovimento,
   useRelatorioCaixa,
   useSessaoAberta,
@@ -36,6 +37,7 @@ export default function Caixa() {
   const abrir = useAbrirCaixa()
   const registrar = useRegistrarMovimento()
   const fechar = useFecharCaixa()
+  const incluirAnteriores = useIncluirAnteriores()
   const { mostrarToast } = useToast()
 
   const [dialog, setDialog] = useState<DialogAtivo>(null)
@@ -106,6 +108,18 @@ export default function Caixa() {
     )
   }
 
+  function incluirPedidosAnteriores() {
+    if (!caixa) return
+    incluirAnteriores.mutate(
+      { caixaId: caixa.id },
+      {
+        onSuccess: () => mostrarToast('Pedidos de antes da abertura incluídos no caixa.'),
+        onError: (e) => mostrarToast(mensagemErro(e, 'Não foi possível incluir os pedidos.')),
+      },
+    )
+  }
+
+  const antes = relatorio.data?.antes_da_abertura
   const saldoEsperado = relatorio.data?.saldo_esperado_dinheiro_centavos ?? caixa?.saldo_inicial_centavos ?? 0
 
   return (
@@ -181,6 +195,19 @@ export default function Caixa() {
 
           {relatorio.isPending && <Skeleton className="h-64 w-full rounded-card" />}
           {relatorio.isError && <ErrorState aoTentarDeNovo={() => void relatorio.refetch()} />}
+          {antes && antes.qtd > 0 && !antes.incluido && (
+            <Banner tom="atencao">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span>
+                  Hoje, antes de abrir o caixa, {antes.qtd === 1 ? 'foi entregue 1 pedido' : `foram entregues ${antes.qtd} pedidos`}{' '}
+                  ({formatarCentavos(antes.total_centavos)}). Eles ainda não estão na conta do caixa.
+                </span>
+                <Button variante="secondary" loading={incluirAnteriores.isPending} onClick={incluirPedidosAnteriores}>
+                  Incluir no caixa
+                </Button>
+              </div>
+            </Banner>
+          )}
           {relatorio.isSuccess && <ResumoSessao relatorio={relatorio.data} />}
         </div>
       )}
@@ -219,6 +246,7 @@ export default function Caixa() {
         carregando={fechar.isPending}
         erro={erroDialog}
         saldoEsperadoCentavos={saldoEsperado}
+        aviso={antes && antes.qtd > 0 && !antes.incluido ? `Há ${antes.qtd} pedido${antes.qtd === 1 ? '' : 's'} entregue${antes.qtd === 1 ? '' : 's'} hoje antes da abertura (${formatarCentavos(antes.total_centavos)}), fora desta conta. Para contá-los, cancele e use o botão Incluir no caixa.` : null}
         onConfirmar={confirmarFechamento}
         onFechar={fecharDialog}
       />

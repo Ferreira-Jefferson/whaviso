@@ -11,6 +11,7 @@ export interface CaixaLinha {
   status: 'aberto' | 'fechado'
   aberto_por_user_id: string
   aberto_em: string
+  contar_desde: string | null
   saldo_inicial_centavos: number
   fechado_por_user_id: string | null
   fechado_em: string | null
@@ -51,7 +52,8 @@ const COLS_CAIXA = sqlBruto(
   `id, status, aberto_por_user_id, saldo_inicial_centavos, fechado_por_user_id,
    saldo_informado_centavos, saldo_calculado_centavos, diferenca_centavos, observacoes`,
 )
-const SAIDA_CAIXA = sql`${COLS_CAIXA}, ${TS('aberto_em')} as aberto_em, ${TS('fechado_em')} as fechado_em`
+const SAIDA_CAIXA = sql`${COLS_CAIXA}, ${TS('aberto_em')} as aberto_em, ${TS('contar_desde')} as contar_desde,
+  ${TS('fechado_em')} as fechado_em`
 
 export async function obterSessaoAberta(exec: Executor, lojaId: string) {
   return consultarUm<CaixaLinha>(
@@ -375,4 +377,33 @@ export async function baixarFiado(
   if (r) return { ok: true, ...r }
   const existe = await pedidoDaLoja(exec, lojaId, pedidoId)
   return { ok: false, motivo: existe ? 'sem_divida' : 'nao_encontrado' }
+}
+
+/**
+ * Início da janela "antes da abertura": o começo do dia em America/Sao_Paulo ou o fechamento do
+ * caixa anterior do mesmo dia, o que for mais tarde. Assim o pedido já contado por outro caixa
+ * não volta a aparecer.
+ */
+export async function limiteAntesDaAbertura(exec: Executor, lojaId: string, caixa: { id: string; aberto_em: string }) {
+  const r = await consultarUm<{ limite: Date }>(
+    exec,
+    sql`select greatest(
+               date_trunc('day', ${caixa.aberto_em}::timestamptz at time zone 'America/Sao_Paulo')
+                 at time zone 'America/Sao_Paulo',
+               coalesce((select max(c.fechado_em) from public.caixas c
+                          where c.loja_id = ${lojaId} and c.id <> ${caixa.id}
+                            and c.status = 'fechado' and c.fechado_em <= ${caixa.aberto_em}::timestamptz),
+                        '-infinity'::timestamptz)) as limite`,
+  )
+  return r!.limite
+}
+
+/** Define o início da contagem do turno (inclui os pedidos de antes da abertura). Só caixa aberto. */
+export async function definirContarDesde(exec: Executor, lojaId: string, id: string, desde: Date) {
+  return consultarUm<CaixaLinha>(
+    exec,
+    sql`update public.caixas set contar_desde = ${desde}
+         where id = ${id} and loja_id = ${lojaId} and status = 'aberto'
+         returning ${SAIDA_CAIXA}`,
+  )
 }
