@@ -124,7 +124,7 @@ describe('Equipe: convite pendente', () => {
     vi.unstubAllGlobals()
   })
 
-  it('o dono gera um novo link: revoga o antigo, cria outro e mostra o link para copiar', async () => {
+  it('o dono gera um novo link: cria outro (a api troca o antigo) e mostra o link para copiar', async () => {
     render(
       <QueryClientProvider client={criarQueryClient()}>
         <AuthProvider>
@@ -142,9 +142,8 @@ describe('Equipe: convite pendente', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Gerar novo link' }))
     await screen.findByText('Novo link do convite', {}, { timeout: 8000 })
     expect(screen.getByText(/O link antigo parou de funcionar/)).toBeTruthy()
-    const revogar = chamadas.findIndex((c) => c.startsWith('POST /conta/convites/88888888-8888-4888-8888-888888888888/revogar'))
-    const criar = chamadas.findIndex((c) => c === 'POST /conta/convites')
-    expect(revogar).toBeGreaterThanOrEqual(0)
-    expect(criar).toBeGreaterThan(revogar)
+    // Revogar antes tirava a liberacao de login do e-mail e a criacao dava acesso_revogado (cida-r5-003).
+    expect(chamadas.some((c) => c.endsWith('/revogar'))).toBe(false)
+    expect(chamadas).toContain('POST /conta/convites')
   })
 })

@@ -79,7 +79,9 @@ export function useGerarNovoLink() {
   const qc = useQueryClient()
   return useMutation<string, Error, Convite>({
     mutationFn: async (c) => {
-      await apiClient.post(`/conta/convites/${c.id}/revogar`)
+      // Com e-mail, a api troca sozinha o convite pendente do mesmo e-mail e loja. Revogar antes
+      // tiraria a liberacao de login do e-mail, e a criacao seguinte recusaria (acesso_revogado).
+      if (!c.email) await apiClient.post(`/conta/convites/${c.id}/revogar`)
       const novo = await apiClient.post<Convite>('/conta/convites', {
         body: { ...(c.email ? { email: c.email } : {}), papel: c.papel, loja_destino_id: c.loja_id },
         schema: ConviteSaida,
