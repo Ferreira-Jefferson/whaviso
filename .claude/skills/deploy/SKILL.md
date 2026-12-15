@@ -34,6 +34,9 @@ Quando o usuário pedir "faça o deploy", "deploy", "publicar", "subir pra produ
 ## Pré-requisitos (já configurados nesta máquina)
 
 - `backend/.env` com `SUPABASE_PASSWORD` (senha do banco cloud, pooler session).
+  **Se o arquivo faltar, ele existe no cofre:** `C:\Users\Lenovo\Documents\envs-vault`.
+  O `manifest.tsv` diz o destino de cada `env-NN.txt` (o do backend é o `env-27.txt`).
+  Copie para `backend/.env` e siga. Não pergunte ao usuário e não conclua que a senha não existe.
 - Deploy automático de pé: chave de CI no VPS + 3 secrets no GitHub
   (`DEPLOY_SSH_KEY`, `DEPLOY_HOST`, `SSH_KNOWN_HOSTS`). Detalhes em deploy/CICD.md.
 - `gh` (GitHub CLI) instalado e **autenticado** nesta máquina (`gh auth status` deve
