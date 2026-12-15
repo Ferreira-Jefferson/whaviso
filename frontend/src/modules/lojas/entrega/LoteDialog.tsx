@@ -33,13 +33,13 @@ function Formulario({ aoFechar }: { aoFechar: () => void }) {
   function enviar() {
     if (bairros.length === 0) return setErro('Informe ao menos um bairro.')
     if (bairros.length > 200) return setErro('No máximo 200 bairros por vez.')
-    if (taxa == null || valorMotoboy == null) return setErro('Informe a taxa do cliente e o valor do motoboy.')
+    if (taxa == null) return setErro('Informe a taxa do cliente (pode ser R$ 0,00).')
     setErro(null)
     lote.mutate(
       {
         bairros,
         taxa_cliente_centavos: taxa,
-        valor_motoboy_centavos: valorMotoboy,
+        valor_motoboy_centavos: valorMotoboy ?? 0,
         pedido_minimo_centavos: minimo,
         frete_gratis_acima_centavos: freteGratis,
       },
@@ -81,7 +81,7 @@ function Formulario({ aoFechar }: { aoFechar: () => void }) {
           <Field label="Taxa cobrada do cliente">
             <MoneyInput value={taxa} onChange={setTaxa} />
           </Field>
-          <Field label="Valor pago ao motoboy">
+          <Field label="Valor pago ao motoboy" dica="Opcional. Vazio vale R$ 0,00.">
             <MoneyInput value={valorMotoboy} onChange={setValorMotoboy} />
           </Field>
           <Field label="Pedido mínimo ">

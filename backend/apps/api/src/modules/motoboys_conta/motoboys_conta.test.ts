@@ -120,6 +120,30 @@ d('modulo motoboys_conta', () => {
     expect(sozinho.statusCode).toBe(409)
   })
 
+  it('desativar um motoboy criado errado: muda o estado, não apaga, e dá para reativar', async () => {
+    const m = await motoboy(l1, 'Criado Errado')
+    const r = await chamar(donoA, l1, 'POST', `/${m.grupo}/lojas/${l1}/desativar`)
+    expect(r.statusCode).toBe(200)
+    const linha = r.json().itens.find((i: { id: string }) => i.id === m.grupo).lojas[0]
+    expect(linha.ativo).toBe(false)
+    const banco = (await poolSuper.query(
+      'select m.ativo as m_ativo, p.ativo as p_ativo from public.motoboys m join public.pessoas p on p.id = m.pessoa_id where m.id = $1',
+      [m.id])).rows[0]
+    expect(banco).toEqual({ m_ativo: false, p_ativo: false })
+
+    const volta = await chamar(donoA, l1, 'POST', `/${m.grupo}/lojas/${l1}/reativar`)
+    expect(volta.statusCode).toBe(200)
+    expect(volta.json().itens.find((i: { id: string }) => i.id === m.grupo).lojas[0].ativo).toBe(true)
+  })
+
+  it('desativar: atendente 403, loja de fora 404, motoboy de outra conta 404', async () => {
+    const m = await motoboy(l1, 'Desativa Papel')
+    expect((await chamar(atendenteL1, l1, 'POST', `/${m.grupo}/lojas/${l1}/desativar`)).statusCode).toBe(403)
+    expect((await chamar(gerenteL1, l1, 'POST', `/${m.grupo}/lojas/${l2}/desativar`)).statusCode).toBe(404)
+    expect((await chamar(donoB, lojaB, 'POST', `/${m.grupo}/lojas/${lojaB}/desativar`)).statusCode).toBe(404)
+    expect((await chamar(gerenteL1, l1, 'POST', `/${m.grupo}/lojas/${l1}/desativar`)).statusCode).toBe(200)
+  })
+
   it('unir dois cadastros da mesma pessoa; conflito quando existem na mesma loja', async () => {
     const a = await motoboy(l1, 'Uniao A')
     const b = await motoboy(l2, 'Uniao B')

@@ -88,7 +88,7 @@ export const ROTAS: readonly RotaModulo[] = [
   { caminho: 'relatorios', rotulo: 'Relatórios', descricao: 'Vendas, pagamentos, problemas e retenção.', icone: FileBarChart, grupo: 'analise', permissao: 'relatorios:ver', pagina: lazy(() => import('@/modules/relatorios')) },
   // Financeiro (o dinheiro)
   { caminho: 'pagamentos', rotulo: 'Pagamentos', descricao: 'Pix dos pedidos e chave Pix.', icone: QrCode, grupo: 'financeiro', permissao: 'pagamentos:ver', pagina: lazy(() => import('@/modules/pagamentos')) },
-  { caminho: 'custos', rotulo: 'Custos', descricao: 'Quanto os serviços externos custaram.', icone: Receipt, grupo: 'financeiro', permissao: 'custos:ver', pagina: lazy(() => import('@/modules/custos')) },
+  { caminho: 'custos', rotulo: 'Custos do Whaviso', descricao: 'Quanto IA, WhatsApp e mapas custaram. Custo fixo fica em Contas a pagar.', icone: Receipt, grupo: 'financeiro', permissao: 'custos:ver', pagina: lazy(() => import('@/modules/custos')) },
   { caminho: 'contas-a-pagar', rotulo: 'Contas a pagar', descricao: 'O que você paga a fornecedores e pessoas.', icone: HandCoins, grupo: 'financeiro', permissao: 'contas_pagar:ver', pagina: lazy(() => import('@/modules/contas_pagar')) },
   { caminho: 'fiscal', rotulo: 'Fiscal', descricao: 'Notas fiscais e emissor.', icone: FileText, grupo: 'financeiro', permissao: 'fiscal:ver', pagina: lazy(() => import('@/modules/fiscal')) },
   // Minha fatura e a visao do dono sobre a propria assinatura Whaviso; so o dono ve (a api nega 403 ao resto).

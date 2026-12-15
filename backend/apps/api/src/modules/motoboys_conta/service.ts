@@ -112,6 +112,29 @@ export function criarServicoMotoboysConta(pool: Pool) {
       return this.listar(a)
     },
 
+    /**
+     * Desativa (ativo=false) ou reativa (ativo=true) o motoboy numa loja. Não apaga: o inativo some
+     * das escolhas de despacho e continua no histórico e no acerto.
+     */
+    async mudarAtivo(a: Ator, grupoId: string, lojaId: string, ativo: boolean): Promise<MotoboyContaListaDto> {
+      if (!a.lojaIds.includes(lojaId)) throw naoEncontrado('Loja não encontrada')
+      if (!podeGerir(a, lojaId)) throw proibido('Sem permissão para gerir a equipe desta loja')
+      await comTransacao(pool, async (tx) => {
+        const g = await repo.travarGrupo(tx, grupoId, a.contaId)
+        if (!g) throw naoEncontrado('Motoboy não encontrado')
+        const linhas = await repo.linhasDoGrupo(tx, grupoId, a.contaId)
+        const linha = linhas.find((l) => l.loja_id === lojaId)
+        if (!linha) throw naoEncontrado('Este motoboy não tem cadastro nesta loja')
+        if (ativo) await repo.reativar(tx, linha.motoboy_id)
+        else await repo.desativar(tx, linha.motoboy_id)
+        await repo.registrarEvento(tx, {
+          lojaId, tipo: ativo ? 'motoboy_conta.reativado' : 'motoboy_conta.desativado', entidadeId: grupoId,
+          detalhes: { user_id: a.userId },
+        })
+      })
+      return this.listar(a)
+    },
+
     /** Desfaz o vinculo de UMA loja: a linha dela vira um motoboy proprio de novo (historico fica). */
     async separar(a: Ator, grupoId: string, lojaId: string): Promise<MotoboyContaListaDto> {
       if (!a.lojaIds.includes(lojaId)) throw naoEncontrado('Loja não encontrada')

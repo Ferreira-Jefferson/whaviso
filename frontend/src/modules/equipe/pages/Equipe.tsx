@@ -12,13 +12,24 @@ import {
   Button,
   Card,
   ConfirmDialog,
+  CopyLinkButton,
+  Dialog,
   EmptyState,
   ErrorState,
   PageHeader,
   Skeleton,
   useToast,
 } from '@/shared/ui'
-import { useAlterarAcesso, useCancelarConvite, useConvidar, useConvites, useMembros, type Convite, type Membro } from '../api'
+import {
+  useAlterarAcesso,
+  useCancelarConvite,
+  useConvidar,
+  useConvites,
+  useGerarNovoLink,
+  useMembros,
+  type Convite,
+  type Membro,
+} from '../api'
 import { ConvidarDialog } from '../components/ConvidarDialog'
 import { ROTULO_CARGO } from '../rotulos'
 
@@ -30,7 +41,9 @@ export default function Equipe() {
   const convidar = useConvidar()
   const cancelar = useCancelarConvite()
   const alterar = useAlterarAcesso()
+  const novoLink = useGerarNovoLink()
   const { mostrarToast } = useToast()
+  const [linkNovo, setLinkNovo] = useState<{ email: string | null; link: string } | null>(null)
 
   const [abrirConvite, setAbrirConvite] = useState(false)
   const [erroConvite, setErroConvite] = useState<string | null>(null)
@@ -54,6 +67,14 @@ export default function Equipe() {
     convidar.mutate(dados, {
       onSuccess: (link) => setLinkCriado(link),
       onError: (e) => setErroConvite(e instanceof ApiError ? e.message : 'Não foi possível criar o convite.'),
+    })
+  }
+
+  function gerarNovoLink(c: Convite) {
+    novoLink.mutate(c, {
+      onSuccess: (link) => setLinkNovo({ email: c.email, link }),
+      onError: (e) =>
+        mostrarToast(e instanceof ApiError ? e.message : 'Não foi possível gerar o novo link.', { tom: 'erro' }),
     })
   }
 
@@ -123,9 +144,14 @@ export default function Equipe() {
                       {ROTULO_CARGO[c.papel]} em {rotuloLoja(c.loja_id)} · vale até {formatarData(c.expira_em)}
                     </p>
                   </div>
-                  <Button variante="secondary" onClick={() => setACancelar(c)}>
-                    Cancelar convite
-                  </Button>
+                  <div className="flex flex-wrap gap-2">
+                    <Button variante="secondary" loading={novoLink.isPending && novoLink.variables?.id === c.id} onClick={() => gerarNovoLink(c)}>
+                      Gerar novo link
+                    </Button>
+                    <Button variante="secondary" onClick={() => setACancelar(c)}>
+                      Cancelar convite
+                    </Button>
+                  </div>
                 </Card>
               </li>
             ))}
@@ -203,6 +229,26 @@ export default function Equipe() {
         onConfirmar={enviarConvite}
         onFechar={() => setAbrirConvite(false)}
       />
+
+      <Dialog
+        aberto={linkNovo != null}
+        onFechar={() => setLinkNovo(null)}
+        titulo="Novo link do convite"
+        acoes={
+          <Button variante="primary" onClick={() => setLinkNovo(null)}>
+            Concluir
+          </Button>
+        }
+      >
+        <div className="flex flex-col gap-4">
+          <p className="text-sm text-tinta">
+            O link antigo parou de funcionar. Envie este link{linkNovo?.email ? <> a <strong>{linkNovo.email}</strong></> : null}.
+            O convite vale por 7 dias.
+          </p>
+          {linkNovo && <CopyLinkButton link={linkNovo.link} />}
+          <Banner tom="atencao">Copie o link agora. Para ver outro, gere um novo link de novo.</Banner>
+        </div>
+      </Dialog>
 
       <ConfirmDialog
         aberto={aCancelar != null}

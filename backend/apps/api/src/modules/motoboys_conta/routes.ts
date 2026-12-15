@@ -36,6 +36,16 @@ export const motoboysContaRoutes: FastifyPluginAsync = async (instancia) => {
     schema: { params: IdParams, body: MotoboyContaUnirEntrada, response: { 200: MotoboyContaListaSaida } },
   }, async (req) => svc.unir(ator(req), req.params.id, req.body.outro_id))
 
+  app.post('/:id/lojas/:lojaId/desativar', {
+    ...escrita, preHandler: gerir,
+    schema: { params: LojaParams, response: { 200: MotoboyContaListaSaida } },
+  }, async (req) => svc.mudarAtivo(ator(req), req.params.id, req.params.lojaId, false))
+
+  app.post('/:id/lojas/:lojaId/reativar', {
+    ...escrita, preHandler: gerir,
+    schema: { params: LojaParams, response: { 200: MotoboyContaListaSaida } },
+  }, async (req) => svc.mudarAtivo(ator(req), req.params.id, req.params.lojaId, true))
+
   app.post('/:id/lojas/:lojaId/separar', {
     ...escrita, preHandler: gerir,
     schema: { params: LojaParams, response: { 200: MotoboyContaListaSaida } },

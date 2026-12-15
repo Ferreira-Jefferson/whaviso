@@ -115,6 +115,8 @@ const LOJA = [
   { chave: 'suporte_loja:gerir', rotulo: 'Abrir chamado de suporte e conceder ou revogar acesso assistido', padrao: ['gerente'] },
   // Conectar ou reconectar o número troca o canal de venda: padrão só do dono (como `canais:configurar`).
   { chave: 'numeros_whatsapp:conectar', rotulo: 'Conectar e reconectar o número de WhatsApp da loja', padrao: [] },
+  // Trocar a chave Pix desvia o dinheiro da loja: padrão só do dono (rodada 4, kenji-r4-002).
+  { chave: 'pagamentos:pix_trocar', rotulo: 'Cadastrar ou trocar a chave Pix da loja', padrao: [] },
 ] as const satisfies readonly Def<PapelMembro>[]
 
 export type PermissaoConsole = (typeof CONSOLE)[number]['chave']

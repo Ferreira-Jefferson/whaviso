@@ -56,6 +56,11 @@ function guardaGerir(app: FastifyInstance) {
   return [app.autenticar, app.escopoLoja, app.exigirPermissao('pagamentos:gerir')]
 }
 
+/** Cadastrar ou trocar a chave Pix: `pagamentos:pix_trocar` (padrão só o dono). */
+function guardaTrocarPix(app: FastifyInstance) {
+  return [app.autenticar, app.escopoLoja, app.exigirPermissao('pagamentos:pix_trocar')]
+}
+
 /** Monta as rotas com um resolvedor PREGUICOSO das dependências (cifra da chave Pix). */
 function registrar(app: FastifyInstance, obterDeps: () => DepsPagamentos): void {
   const r = app.withTypeProvider<ZodTypeProvider>()
@@ -77,6 +82,11 @@ function registrar(app: FastifyInstance, obterDeps: () => DepsPagamentos): void 
   const lojaSensivel = {
     config: { acesso: ACESSO_LOJA, rateLimit: LIMITE_SENSIVEL },
     preHandler: guardaGerir(app),
+  }
+
+  const pixTrocar = {
+    config: { acesso: ACESSO_LOJA, rateLimit: LIMITE_SENSIVEL },
+    preHandler: guardaTrocarPix(app),
   }
 
   // GET /pagamentos/config: modo do Pix e quem paga a taxa (default se a loja nao salvou ainda).
@@ -182,10 +192,10 @@ function registrar(app: FastifyInstance, obterDeps: () => DepsPagamentos): void 
     pix: await service.estadoPix(app.pool, lojaAtiva(req)),
   }))
 
-  // PUT /pagamentos/pix: cadastra/rotaciona a chave (dono/gerente). SEC-101: rate limit.
+  // PUT /pagamentos/pix: cadastra/rotaciona a chave (só o dono: `pagamentos:pix_trocar`). SEC-101: rate limit.
   r.put(
     '/pix',
-    { ...lojaSensivel, schema: { body: LojaPixEntrada, response: { 200: LojaPixEstadoResposta } } },
+    { ...pixTrocar, schema: { body: LojaPixEntrada, response: { 200: LojaPixEstadoResposta } } },
     async (req) => {
       const estado = await service.definirPix(app.pool, obterDeps(), lojaAtiva(req), req.body)
       // Log só com loja + tipo; NUNCA a chave, titular, cidade ou cifra (SEC-024).

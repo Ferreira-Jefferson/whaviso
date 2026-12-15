@@ -1,0 +1,78 @@
+// Trocar a chave Pix é do dono (kenji-r4-002): a gerente vê a chave mascarada e o aviso, sem o
+// formulário. O servidor continua sendo a autoridade (403); a tela não oferece o que a api nega.
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('@/shared/supabase', () => ({
+  getSession: async () => ({ access_token: 'tok-1', user: { id: 'user-1' } }),
+  onAuthStateChange: () => () => undefined,
+  getAccessToken: async () => 'tok-1',
+  renovarSessao: async () => 'tok-2',
+  signOut: vi.fn(async () => undefined),
+}))
+vi.mock('@/shared/tenant', () => ({
+  useTenant: () => ({ lojaAtiva: { id: 'loja-1' } }),
+  useLojaAtiva: () => ({ id: 'loja-1', nome: 'Loja 1' }),
+}))
+
+import { ToastProvider } from '@/shared/ui'
+import { criarQueryClient } from '@/app/query_client'
+import { PixConfig } from './PixConfig'
+
+const PIX = {
+  loja_id: '22222222-2222-4222-8222-222222222222',
+  tipo: 'aleatoria',
+  ultimos4: '0000',
+  titular: 'Loja do Kenji',
+  cidade: 'São Paulo',
+  atualizado_em: '2026-12-01T12:00:00.000Z',
+}
+
+function stubApi(permissoes: string[]) {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) => {
+      if (url.includes('/v1/acessos/minhas')) {
+        return new Response(JSON.stringify({ por_loja: { 'loja-1': permissoes } }), { status: 200 })
+      }
+      if (url.includes('/v1/pagamentos/pix')) return new Response(JSON.stringify({ pix: PIX }), { status: 200 })
+      return new Response('{}', { status: 404 })
+    }),
+  )
+}
+
+function renderizar() {
+  render(
+    <QueryClientProvider client={criarQueryClient()}>
+      <ToastProvider>
+        <PixConfig />
+      </ToastProvider>
+    </QueryClientProvider>,
+  )
+}
+
+describe('Chave Pix: trocar é do dono', () => {
+  beforeEach(() => localStorage.clear())
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+  })
+
+  it('gerente vê a chave e o aviso, sem o formulário "Trocar a chave"', async () => {
+    stubApi(['pagamentos:ver', 'pagamentos:gerir'])
+    renderizar()
+    await screen.findByText('Loja do Kenji')
+    await waitFor(() => expect(screen.getByText('Só o dono troca a chave')).toBeTruthy())
+    expect(screen.queryByText('Trocar a chave')).toBeNull()
+    expect(screen.queryByRole('button', { name: /Salvar chave/ })).toBeNull()
+  })
+
+  it('dono vê o formulário "Trocar a chave", sem o aviso', async () => {
+    stubApi(['pagamentos:ver', 'pagamentos:gerir', 'pagamentos:pix_trocar'])
+    renderizar()
+    await screen.findByText('Trocar a chave')
+    expect(screen.getByRole('button', { name: /Salvar chave/ })).toBeTruthy()
+    expect(screen.queryByText('Só o dono troca a chave')).toBeNull()
+  })
+})

@@ -61,6 +61,7 @@ function Formulario({
   const lojaId =
     editar?.lojaId ??
     (lojas.find((l) => l.id === escolhida)?.id ?? lojas.find((l) => l.id === lerLojaAtiva())?.id ?? lojas[0]?.id ?? '')
+  const nomeLoja = lojas.find((l) => l.id === lojaId)?.nome ?? ''
   const [nome, setNome] = useState(atual?.nome ?? '')
   const [telefone, setTelefone] = useState<string | null>(null)
   const [veiculo, setVeiculo] = useState<TipoVeiculo>(atual?.entrega?.veiculo ?? 'moto')
@@ -98,14 +99,24 @@ function Formulario({
         <Input value={nome} onChange={(e) => setNome(e.target.value)} maxLength={120} autoFocus placeholder="Nome do motoboy" />
       </Field>
       {!editar && lojas.length > 1 && (
-        <Field label="Loja" dica="Depois, marque as outras lojas em que ele também entrega.">
-          <Select
-            ariaLabel="Loja"
-            value={lojaId}
-            onChange={setEscolhida}
-            options={lojas.map((l) => ({ value: l.id, label: l.nome }))}
-          />
-        </Field>
+        <div className="flex flex-col gap-2">
+          <Field label="Loja" dica="Depois, marque as outras lojas em que ele também entrega.">
+            <Select
+              ariaLabel="Loja"
+              value={lojaId}
+              onChange={setEscolhida}
+              options={lojas.map((l) => ({ value: l.id, label: l.nome }))}
+            />
+          </Field>
+          <p className="rounded-input border border-linha bg-papel-2 px-3 py-2 text-sm text-tinta">
+            O motoboy será cadastrado em <strong>{nomeLoja}</strong>.
+          </p>
+        </div>
+      )}
+      {!editar && lojas.length === 1 && (
+        <p className="rounded-input border border-linha bg-papel-2 px-3 py-2 text-sm text-tinta">
+          Loja do cadastro: <strong>{lojas[0]!.nome}</strong>
+        </p>
       )}
       <Field label="Telefone" dica={editar ? 'Deixe em branco para manter o telefone atual.' : undefined}>
         <PhoneInput value={telefone} onChange={setTelefone} />
