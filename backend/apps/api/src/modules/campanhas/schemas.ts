@@ -13,6 +13,8 @@ export {
   CampanhaDestinatariosSaida,
   CampanhaDisparoSaida,
   CampanhaDisparoEntrada,
+  CampanhaTemplateItem,
+  CampanhaTemplatesSaida,
   CampanhaCancelarSaida,
   CampanhaFiltro,
   CampanhaVariaveis,

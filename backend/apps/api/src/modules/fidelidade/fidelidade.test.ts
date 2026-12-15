@@ -23,7 +23,7 @@ const env = envSchema.parse({
 describe('fidelidade (calculo puro)', () => {
   const base = {
     ativo: true, cashback_bps: 500, pontos_por_real: 2, valor_ponto_centavos: 5,
-    minimo_resgate: 0, max_resgate_bps: 5000, carimbo_compras: 5, carimbo_brinde_centavos: 1200,
+    minimo_resgate: 0, max_resgate_bps: 5000, carimbo_compras: 5, carimbo_brinde_centavos: 1200, carimbo_item_id: null,
   }
   it('cashback: percentual em bps com arredondamento para baixo', () => {
     expect(calcularAcumulo({ ...base, modo: 'cashback' }, 10000)).toBe(500)
@@ -36,6 +36,13 @@ describe('fidelidade (calculo puro)', () => {
     expect(valorEmCentavos({ ...base, modo: 'carimbo' }, 4)).toBe(0)
     expect(valorEmCentavos({ ...base, modo: 'carimbo' }, 5)).toBe(1200)
     expect(valorEmCentavos({ ...base, modo: 'carimbo' }, 11)).toBe(2400)
+  })
+  it('carimbo por item: vale as unidades do item; sem item, 1 por pedido', () => {
+    const porItem = { ...base, modo: 'carimbo' as const, carimbo_item_id: '00000000-0000-4000-8000-000000000001' }
+    expect(calcularAcumulo(porItem, 5000, 3)).toBe(3)
+    expect(calcularAcumulo(porItem, 5000, 0)).toBe(0)
+    expect(calcularAcumulo(porItem, 0, 3)).toBe(0)
+    expect(calcularAcumulo({ ...porItem, carimbo_item_id: null }, 5000, 3)).toBe(1)
   })
   it('pontos: pontos por real, e valor do resgate em centavos', () => {
     expect(calcularAcumulo({ ...base, modo: 'pontos' }, 10000)).toBe(200)
@@ -365,6 +372,76 @@ d('modulo fidelidade (integracao)', () => {
     const barato = await pedido(lojaC, cli, 'C10', 'novo', 900)
     const r2 = await chamar(donoC, lojaC, 'POST', '/resgatar', { pedido_id: barato, valor: 3 })
     expect(r2.json().desconto_centavos).toBe(900)
+  })
+
+  it('carimbo por item: so as unidades do item contam; item de outra loja recusado; troca travada com livro', async () => {
+    const donoD = await criarUsuario(cen)
+    const contaD = await criarConta(cen, donoD)
+    const lojaD = await criarLoja(contaD)
+    lojasCriadas.push(lojaD)
+    await criarMembro(contaD, donoD, 'dono', null)
+    const cli = await cliente(lojaD, 'd')
+    const cat = (await poolSuper.query<{ id: string }>(
+      `insert into public.categorias (loja_id, nome) values ($1, 'Bebidas') returning id`, [lojaD],
+    )).rows[0]!.id
+    const novoItem = async (loja: string, categoria: string, nome: string) => (await poolSuper.query<{ id: string }>(
+      `insert into public.itens (loja_id, categoria_id, nome, preco_centavos) values ($1,$2,$3,1000) returning id`,
+      [loja, categoria, nome],
+    )).rows[0]!.id
+    const cafe = await novoItem(lojaD, cat, 'Cappuccino')
+    const bolo = await novoItem(lojaD, cat, 'Fatia de bolo')
+    const catB = (await poolSuper.query<{ id: string }>(
+      `insert into public.categorias (loja_id, nome) values ($1, 'Outra') returning id`, [lojaB],
+    )).rows[0]!.id
+    const itemDeOutraLoja = await novoItem(lojaB, catB, 'Alheio')
+    const linha = (pedidoId: string, loja: string, item: string, nome: string, qtd: number, cancelado = false) =>
+      poolSuper.query(
+        `insert into public.itens_pedido (pedido_id, loja_id, item_id, nome_snapshot, preco_unitario_centavos, quantidade, total_centavos, cancelado)
+         values ($1,$2,$3,$4,1000,$5::int,$5::int * 1000,$6)`,
+        [pedidoId, loja, item, nome, qtd, cancelado],
+      )
+    const programa = (extra: object) => ({
+      ativo: true, modo: 'carimbo', cashback_bps: 500, pontos_por_real: 1, valor_ponto_centavos: 1,
+      minimo_resgate: 0, max_resgate_bps: 5000, carimbo_compras: 10, carimbo_brinde_centavos: 1400, ...extra,
+    })
+
+    const alheio = await chamar(donoD, lojaD, 'PUT', '/programa', programa({ carimbo_item_id: itemDeOutraLoja }))
+    expect(alheio.statusCode).toBe(422)
+    expect(alheio.json().error.code).toBe('item_invalido')
+
+    const put = await chamar(donoD, lojaD, 'PUT', '/programa', programa({ carimbo_item_id: cafe }))
+    expect(put.statusCode, put.body).toBe(200)
+    expect(put.json()).toMatchObject({ carimbo_item_id: cafe, carimbo_item_nome: 'Cappuccino' })
+    expect((await chamar(donoD, lojaD, 'GET', '/programa')).json().carimbo_item_nome).toBe('Cappuccino')
+
+    // pedido com 4 cafes (1 cancelado) e 2 bolos: so os 3 cafes ativos contam
+    const p1 = await pedido(lojaD, cli, 'E1', 'entregue', 5000)
+    await linha(p1, lojaD, cafe, 'Cappuccino', 3)
+    await linha(p1, lojaD, cafe, 'Cappuccino', 1, true)
+    await linha(p1, lojaD, bolo, 'Fatia de bolo', 2)
+    const a1 = await chamar(donoD, lojaD, 'POST', '/acumular', { pedido_id: p1 })
+    expect(a1.statusCode, a1.body).toBe(201)
+    expect(a1.json().movimento.valor).toBe(3)
+
+    // pedido so com bolo: nao gera carimbo
+    const p2 = await pedido(lojaD, cli, 'E2', 'entregue', 2000)
+    await linha(p2, lojaD, bolo, 'Fatia de bolo', 2)
+    const a2 = await chamar(donoD, lojaD, 'POST', '/acumular', { pedido_id: p2 })
+    expect(a2.statusCode).toBe(422)
+    expect(a2.json().error.code).toBe('sem_valor_a_acumular')
+
+    // 7 cafes completam 10 carimbos: 1 brinde de R$ 14,00
+    const p3 = await pedido(lojaD, cli, 'E3', 'entregue', 7000)
+    await linha(p3, lojaD, cafe, 'Cappuccino', 7)
+    await chamar(donoD, lojaD, 'POST', '/acumular', { pedido_id: p3 })
+    expect((await chamar(donoD, lojaD, 'GET', `/clientes/${cli}/saldo`)).json())
+      .toMatchObject({ modo: 'carimbo', saldo: 10, saldo_centavos: 1400 })
+
+    // com carimbos no livro, trocar o item e recusado; manter o mesmo item segue valendo
+    const troca = await chamar(donoD, lojaD, 'PUT', '/programa', programa({ carimbo_item_id: bolo }))
+    expect(troca.statusCode).toBe(422)
+    expect(troca.json().error.code).toBe('carimbo_item_travado')
+    expect((await chamar(donoD, lojaD, 'PUT', '/programa', programa({ carimbo_item_id: cafe, carimbo_compras: 12 }))).statusCode).toBe(200)
   })
 
   it('programa inativo bloqueia acumulo e resgate', async () => {

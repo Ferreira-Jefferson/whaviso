@@ -11,7 +11,7 @@ const TS = (col: string): Consulta =>
 export interface CampanhaLinha {
   id: string
   nome: string
-  template_chave: string
+  template_chave: string | null
   numero_whatsapp_id: string | null
   filtro: { segmento?: string; dias_sem_comprar?: number }
   variaveis: Record<string, string>
@@ -29,7 +29,7 @@ export async function criar(
   d: {
     lojaId: string
     nome: string
-    templateChave: string
+    templateChave: string | null
     numeroId: string | null
     segmento: string | null
     diasSemComprar: number | null
@@ -85,6 +85,31 @@ export async function numeroConectado(exec: Executor, lojaId: string, numeroId: 
          where id = ${numeroId} and loja_id = ${lojaId} and status = 'conectado'`,
   )
   return r != null
+}
+
+export interface TemplateEscolha {
+  chave: string
+  nome_meta: string
+  texto: string
+  variaveis: string[]
+  aprovado: boolean
+}
+
+/**
+ * Templates que a loja pode escolher numa campanha: ativos, da loja ou padrao da plataforma.
+ * Fora os transacionais (codigo de acesso, pedido, pagamento), que nao servem a divulgacao.
+ * Quando a loja tem override da mesma chave, vale o da loja.
+ */
+export async function templatesEscolha(exec: Executor, lojaId: string): Promise<TemplateEscolha[]> {
+  return consultar<TemplateEscolha>(
+    exec,
+    sql`select distinct on (chave) chave, nome_meta, coalesce(conteudo->>'texto', '') as texto,
+               variaveis, (status_meta = 'aprovado') as aprovado
+          from public.templates
+         where ativo and (loja_id = ${lojaId} or loja_id is null)
+           and chave !~ '^(auth|pedido|pagamento)[.]'
+         order by chave, loja_id nulls last`,
+  )
 }
 
 export interface TemplateLinha {
@@ -230,11 +255,12 @@ export async function marcarEnfileirada(
   id: string,
   total: number,
   numeroId: string,
+  templateChave: string,
 ): Promise<void> {
   await consultar(
     exec,
     sql`update public.campanhas
-           set status = 'enfileirada', numero_whatsapp_id = ${numeroId}, total_destinatarios = ${total}, enfileirado_em = now()
+           set status = 'enfileirada', numero_whatsapp_id = ${numeroId}, template_chave = ${templateChave}, total_destinatarios = ${total}, enfileirado_em = now()
          where loja_id = ${lojaId} and id = ${id}`,
   )
 }

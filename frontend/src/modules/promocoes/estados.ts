@@ -20,6 +20,7 @@ export const ROTULO_MOTIVO: Record<PromocaoMotivo, string> = {
   cupom_cliente_esgotado: 'Este cliente já usou o cupom o máximo de vezes.',
   pedido_abaixo_minimo: 'O pedido está abaixo do valor mínimo do cupom.',
   combo_incompleto: 'O pedido não tem todos os itens do combo.',
+  cupom_fora_do_dia: 'A promoção não vale neste dia da semana.',
 }
 
 export type Situacao = 'vigente' | 'agendada' | 'expirada' | 'esgotada' | 'desligada'
@@ -59,4 +60,31 @@ export function isoParaCampo(iso: string | null): string {
  */
 export function campoParaIso(valor: string): string | null {
   return valor ? `${valor}:00-03:00` : null
+}
+
+// ------------------------------------------------------------------ dias da semana
+// 0 = domingo ... 6 = sabado (horario de Brasilia). Copia local: modulo nao importa modulo.
+export const DIAS_SEMANA = [
+  { valor: 0, curto: 'Dom', longo: 'domingo' },
+  { valor: 1, curto: 'Seg', longo: 'segunda' },
+  { valor: 2, curto: 'Ter', longo: 'terça' },
+  { valor: 3, curto: 'Qua', longo: 'quarta' },
+  { valor: 4, curto: 'Qui', longo: 'quinta' },
+  { valor: 5, curto: 'Sex', longo: 'sexta' },
+  { valor: 6, curto: 'Sáb', longo: 'sábado' },
+] as const
+
+/** Nenhum dia marcado, ou os 7, significa "todos os dias" (o backend guarda null). */
+export function diasParaApi(dias: readonly number[]): number[] | null {
+  const unicos = [...new Set(dias)].sort((a, b) => a - b)
+  return unicos.length === 0 || unicos.length === 7 ? null : unicos
+}
+
+/** "Só terça", "Seg, qua e sex"; null quando vale todos os dias. */
+export function rotuloDias(dias: readonly number[] | null): string | null {
+  const d = dias ? diasParaApi(dias) : null
+  if (!d) return null
+  if (d.length === 1) return `Só ${DIAS_SEMANA[d[0]!]!.longo}`
+  const curtos = d.map((x) => DIAS_SEMANA[x]!.curto)
+  return `${curtos.slice(0, -1).join(', ')} e ${curtos[curtos.length - 1]}`
 }

@@ -13,6 +13,12 @@ export interface Ator {
   userId: string
 }
 
+/** "camp.promo_dia" vira "Camp promo dia": nome legivel quando o template nao traz um. */
+function nomeLegivel(chave: string): string {
+  const t = chave.replace(/[._-]+/g, ' ').trim()
+  return t.charAt(0).toUpperCase() + t.slice(1)
+}
+
 /** Le o segmento do filtro jsonb como enum fechado (a view so grava segmentos validos). */
 function segmentoDe(l: repo.CampanhaLinha): CampanhaSegmento | null {
   const r = CampanhaSegmento.safeParse(l.filtro.segmento)
@@ -39,7 +45,24 @@ function paraItem(l: repo.CampanhaLinha) {
 
 export function criarServicoCampanhas(pool: Pool) {
   return {
-    /** Cria uma campanha em rascunho. Valida que o numero de origem e da loja e esta conectado. */
+    /** Templates que a dona escolhe pelo nome (sem digitar codigo). A Meta e quem aprova o texto. */
+    async templates(a: Ator) {
+      const linhas = await repo.templatesEscolha(pool, a.lojaId)
+      return {
+        itens: linhas.map((t) => ({
+          chave: t.chave,
+          nome: nomeLegivel(t.chave),
+          texto: t.texto,
+          variaveis: t.variaveis,
+          aprovado: t.aprovado,
+        })),
+      }
+    },
+
+    /**
+     * Cria uma campanha em rascunho. O rascunho nao exige template nem numero: a dona salva e volta
+     * depois. O template e revalidado no disparo; o numero, se vier, precisa ser da loja e conectado.
+     */
     async criar(a: Ator, d: CampanhaNova) {
       // O numero e opcional no rascunho; se veio, precisa ser da loja e estar conectado.
       if (d.numero_whatsapp_id && !(await repo.numeroConectado(pool, a.lojaId, d.numero_whatsapp_id))) {
@@ -48,7 +71,7 @@ export function criarServicoCampanhas(pool: Pool) {
       const l = await repo.criar(pool, {
         lojaId: a.lojaId,
         nome: d.nome,
-        templateChave: d.template_chave,
+        templateChave: d.template_chave ?? null,
         numeroId: d.numero_whatsapp_id ?? null,
         segmento: d.filtro.segmento ?? null,
         diasSemComprar: d.filtro.dias_sem_comprar ?? null,
@@ -87,7 +110,7 @@ export function criarServicoCampanhas(pool: Pool) {
      * Dispara: valida template aprovado + variaveis completas + numero conectado, enfileira a outbox
      * e marca a campanha. Idempotente: so dispara campanha em `rascunho`. Tudo numa transacao.
      */
-    async disparar(a: Ator, id: string, numeroEscolhido?: string) {
+    async disparar(a: Ator, id: string, numeroEscolhido?: string, templateEscolhido?: string) {
       return transacao(pool, async (tx) => {
         const l = await repo.travar(tx, a.lojaId, id)
         if (!l) throw naoEncontrado('Campanha não encontrada')
@@ -95,7 +118,11 @@ export function criarServicoCampanhas(pool: Pool) {
           throw regraNegocio('campanha_nao_disparavel', 'A campanha já foi disparada ou cancelada')
         }
         // SEC-111: so sai por template APROVADO pela Meta e ativo (o unico caminho fora da janela).
-        const template = await repo.templateAtivo(tx, a.lojaId, l.template_chave)
+        const templateChave = l.template_chave ?? templateEscolhido ?? null
+        if (!templateChave) {
+          throw regraNegocio('template_obrigatorio', 'Escolha o template da mensagem antes de disparar')
+        }
+        const template = await repo.templateAtivo(tx, a.lojaId, templateChave)
         if (!template) {
           throw regraNegocio('template_indisponivel', 'Template inexistente ou inativo para a loja')
         }
@@ -119,12 +146,12 @@ export function criarServicoCampanhas(pool: Pool) {
           campanhaId: l.id,
           lojaId: a.lojaId,
           numeroId,
-          templateChave: l.template_chave,
+          templateChave,
           segmento: l.filtro.segmento ?? null,
           diasSemComprar: l.filtro.dias_sem_comprar ?? null,
           variaveis: l.variaveis,
         })
-        await repo.marcarEnfileirada(tx, a.lojaId, l.id, enfileirados, numeroId)
+        await repo.marcarEnfileirada(tx, a.lojaId, l.id, enfileirados, numeroId, templateChave)
         await repo.registrarEvento(tx, {
           lojaId: a.lojaId, tipo: 'campanha.disparada', campanhaId: l.id, userId: a.userId,
           detalhes: { total: enfileirados, suprimidos_frequencia: suprimidos },

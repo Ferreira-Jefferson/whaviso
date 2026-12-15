@@ -233,6 +233,35 @@ d('modulo promocoes (integracao)', () => {
     expect(inc.motivo).toBe('combo_incompleto')
   })
 
+  it('dia da semana: so vale nos dias marcados; edicao limpa para todos os dias; dias invalidos = 400', async () => {
+    const hoje = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(
+      new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', weekday: 'short' }).format(new Date()),
+    )
+    const outro = (hoje + 1) % 7
+    const r = await chamar(dono, lojaA, 'POST', '/', cupom({ codigo: 'SODIA1', dias_semana: [outro] }))
+    expect(r.statusCode).toBe(201)
+    expect(r.json().dias_semana).toEqual([outro])
+    const body = { codigo: 'SODIA1', subtotal_centavos: 5000 }
+    expect((await chamar(atend, lojaA, 'POST', '/validar', body)).json().motivo).toBe('cupom_fora_do_dia')
+    const ap = await chamar(atend, lojaA, 'POST', '/aplicar', body)
+    expect(ap.statusCode).toBe(422)
+    expect(ap.json().error.code).toBe('cupom_fora_do_dia')
+    // inclui hoje: passa a valer (dias chegam fora de ordem e voltam ordenados)
+    const ed = await chamar(dono, lojaA, 'PATCH', `/${r.json().id}`, { dias_semana: [hoje, outro].sort((a, b) => b - a) })
+    expect(ed.statusCode).toBe(200)
+    expect(ed.json().dias_semana).toEqual([hoje, outro].sort((a, b) => a - b))
+    expect((await chamar(atend, lojaA, 'POST', '/validar', body)).json().valido).toBe(true)
+    // null = todos os dias
+    const todos = await chamar(dono, lojaA, 'PATCH', `/${r.json().id}`, { dias_semana: null })
+    expect(todos.json().dias_semana).toBeNull()
+    expect((await chamar(dono, lojaA, 'POST', '/', cupom({ dias_semana: [7] }))).statusCode).toBe(400)
+    expect((await chamar(dono, lojaA, 'POST', '/', cupom({ dias_semana: [] }))).statusCode).toBe(400)
+    expect((await chamar(dono, lojaA, 'POST', '/', cupom({ dias_semana: [1, 1] }))).statusCode).toBe(400)
+    // promocao sem dias segue valendo sempre
+    const livre = (await chamar(dono, lojaA, 'POST', '/', cupom({ codigo: 'LIVRE1' }))).json()
+    expect(livre.dias_semana).toBeNull()
+  })
+
   it('multi-tenant: outra loja nao ve nem aplica cupom da loja A', async () => {
     const cr = (await chamar(dono, lojaA, 'POST', '/', cupom({ codigo: 'SOLOJAA' }))).json()
     expect((await chamar(donoB, lojaB, 'GET', `/${cr.id}`)).statusCode).toBe(404)

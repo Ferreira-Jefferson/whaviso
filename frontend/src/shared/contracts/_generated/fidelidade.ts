@@ -34,12 +34,19 @@ export const ProgramaEntrada = z.strictObject({
   carimbo_compras: Inteiro.min(2).max(100).default(10),
   /** Modo carimbo: valor do brinde em centavos, dado como desconto no pedido do resgate. */
   carimbo_brinde_centavos: Inteiro.min(1).max(10_000_000).default(1500),
+  /**
+   * Modo carimbo: item que conta carimbo ("a cada 10 cafes"). null = cada compra entregue vale 1
+   * carimbo. Com item, cada unidade dele no pedido entregue vale 1 carimbo.
+   */
+  carimbo_item_id: UuidSchema.nullable().default(null),
 })
 export type ProgramaNovo = z.infer<typeof ProgramaEntrada>
 
 export const ProgramaSaida = ProgramaEntrada.extend({
   /** false quando a loja ainda nao configurou (valores padrao, programa inativo). */
   configurado: z.boolean(),
+  /** Nome do item do carimbo (null quando o carimbo conta compras). */
+  carimbo_item_nome: z.string().nullable(),
   atualizado_em: DataHora.nullable(),
 })
 export type ProgramaDto = z.infer<typeof ProgramaSaida>

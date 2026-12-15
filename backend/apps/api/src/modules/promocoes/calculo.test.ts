@@ -4,7 +4,7 @@ import { aplicarDesconto, calcularPromocao, type ContextoPedido, type RegraPromo
 
 const AGORA = new Date('2026-10-27T15:00:00Z')
 const regra = (p: Partial<RegraPromocao> = {}): RegraPromocao => ({
-  tipo: 'cupom_percentual', valor: 10, ativo: true, inicio_em: null, fim_em: null,
+  tipo: 'cupom_percentual', valor: 10, ativo: true, inicio_em: null, fim_em: null, dias_semana: null,
   limite_total: null, limite_por_cliente: null, min_pedido_centavos: 0,
   desconto_maximo_centavos: null, itens: [], ...p,
 })
@@ -28,6 +28,15 @@ describe('calcularPromocao', () => {
     expect(ok(calcularPromocao(regra({ inicio_em: '2026-10-28T00:00:00Z' }), ctx()))).toBe('cupom_nao_iniciado')
     expect(ok(calcularPromocao(regra({ fim_em: '2026-10-27T15:00:00Z' }), ctx()))).toBe('cupom_expirado')
     expect(ok(calcularPromocao(regra({ fim_em: '2026-10-27T15:00:01Z' }), ctx()))).toBe(1_000)
+  })
+  it('dia da semana: vale so nos dias marcados, no horario de Sao Paulo', () => {
+    // 27/10/2026 15:00 UTC = terca-feira 12:00 em Sao Paulo
+    expect(ok(calcularPromocao(regra({ dias_semana: [2] }), ctx()))).toBe(1_000)
+    expect(ok(calcularPromocao(regra({ dias_semana: [1, 3] }), ctx()))).toBe('cupom_fora_do_dia')
+    // 28/10 02:00 UTC ainda e terca (23:00) em Sao Paulo
+    expect(ok(calcularPromocao(regra({ dias_semana: [2] }), ctx({ agora: new Date('2026-10-28T02:00:00Z') })))).toBe(1_000)
+    expect(ok(calcularPromocao(regra({ dias_semana: [3] }), ctx({ agora: new Date('2026-10-28T02:00:00Z') })))).toBe('cupom_fora_do_dia')
+    expect(ok(calcularPromocao(regra({ dias_semana: null }), ctx()))).toBe(1_000)
   })
   it('limites total e por cliente', () => {
     expect(ok(calcularPromocao(regra({ limite_total: 5 }), ctx({ usos_total: 5 })))).toBe('cupom_esgotado')

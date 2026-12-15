@@ -5,6 +5,7 @@
 // Mapa REAL do backend (backend/apps/api/src/modules/campanhas):
 //   POST /v1/campanhas                   cria rascunho
 //   GET  /v1/campanhas                   lista { itens }
+//   GET  /v1/campanhas/templates         mensagens (templates) que a dona pode escolher
 //   GET  /v1/campanhas/:id               detalhe (variaveis + resumo de entrega)
 //   GET  /v1/campanhas/:id/destinatarios estimativa do publico (ja sem opt-out)
 //   POST /v1/campanhas/:id/disparar      enfileira (so em rascunho)
@@ -21,6 +22,7 @@ import {
   CampanhaEntrada,
   CampanhaItem,
   CampanhasSaida,
+  CampanhaTemplatesSaida,
   type CampanhaSegmento,
   type CampanhaStatus,
 } from '@/shared/contracts/_generated/campanhas'
@@ -31,6 +33,7 @@ export const RAIZ = 'campanhas'
 export type Campanha = z.infer<typeof CampanhaItem>
 export type CampanhaDetalhe = z.infer<typeof CampanhaDetalheSaida>
 export type Destinatarios = z.infer<typeof CampanhaDestinatariosSaida>
+export type CampanhaTemplate = z.infer<typeof CampanhaTemplatesSaida>['itens'][number]
 export type CampanhaNovaEntrada = z.input<typeof CampanhaEntrada>
 export type { CampanhaSegmento, CampanhaStatus }
 
@@ -49,6 +52,20 @@ export function useCampanha(id: string | null) {
     queryFn: ({ signal }) =>
       apiClient.get<CampanhaDetalhe>(`/campanhas/${id}`, { schema: CampanhaDetalheSaida, signal }),
     refetchInterval: (q) => (q.state.data?.status === 'enfileirada' ? 15_000 : false),
+  })
+}
+
+/** Mensagens (templates) que a loja pode escolher, pelo nome. */
+export function useTemplates() {
+  return useQuery({
+    queryKey: [RAIZ, 'templates'],
+    queryFn: async ({ signal }) => {
+      const r = await apiClient.get<z.infer<typeof CampanhaTemplatesSaida>>('/campanhas/templates', {
+        schema: CampanhaTemplatesSaida,
+        signal,
+      })
+      return r.itens
+    },
   })
 }
 
@@ -89,10 +106,12 @@ export function useCriarCampanha() {
 
 export function useDispararCampanha() {
   const invalidar = useInvalidar()
-  return useMutation<z.infer<typeof CampanhaDisparoSaida>, Error, { id: string; numeroId?: string }>({
-    mutationFn: ({ id, numeroId }) =>
+  return useMutation<z.infer<typeof CampanhaDisparoSaida>, Error, { id: string; numeroId?: string; templateChave?: string }>({
+    mutationFn: ({ id, numeroId, templateChave }) =>
       apiClient.post<z.infer<typeof CampanhaDisparoSaida>>(`/campanhas/${id}/disparar`, {
-        body: numeroId ? { numero_whatsapp_id: numeroId } : undefined,
+        body: numeroId || templateChave
+          ? { ...(numeroId ? { numero_whatsapp_id: numeroId } : {}), ...(templateChave ? { template_chave: templateChave } : {}) }
+          : undefined,
         schema: CampanhaDisparoSaida,
       }),
     onSettled: invalidar,

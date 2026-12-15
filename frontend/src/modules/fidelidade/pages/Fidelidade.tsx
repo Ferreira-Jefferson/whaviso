@@ -22,7 +22,7 @@ export default function Fidelidade() {
 
   return (
     <div>
-      <PageHeader titulo="Fidelidade" descricao="Pontos, cashback ou carimbo (a cada N compras, 1 grátis) para quem volta a pedir." />
+      <PageHeader titulo="Fidelidade" descricao="Pontos, cashback ou carimbo (a cada N compras ou N itens, 1 grátis) para quem volta a pedir." />
       <Tabs
         ariaLabel="Fidelidade"
         ativa={aba}

@@ -21,6 +21,7 @@ const MENSAGENS: Record<MotivoRecusa, string> = {
   cupom_cliente_esgotado: 'Cupom ja utilizado o maximo de vezes por este cliente',
   pedido_abaixo_minimo: 'Pedido abaixo do valor minimo do cupom',
   combo_incompleto: 'Os itens do combo nao estao no pedido',
+  cupom_fora_do_dia: 'Promoção não vale neste dia da semana',
 }
 
 const CursorSchema = z.tuple([z.string().min(1).max(40), z.uuid()])
@@ -131,6 +132,7 @@ export function criarServicoPromocoes(pool: Pool, agora: () => Date = () => new 
           const novo = await repo.inserir(tx, a.lojaId, a.userId, {
             nome: e.nome, tipo: e.tipo, codigo: e.codigo ?? null, valor: e.valor,
             inicio_em: e.inicio_em ?? null, fim_em: e.fim_em ?? null,
+            dias_semana: e.dias_semana ? [...e.dias_semana].sort((x, y) => x - y) : null,
             limite_total: e.limite_total ?? null, limite_por_cliente: e.limite_por_cliente ?? null,
             min_pedido_centavos: e.min_pedido_centavos,
             desconto_maximo_centavos: e.desconto_maximo_centavos ?? null, ativo: e.ativo,
@@ -157,7 +159,9 @@ export function criarServicoPromocoes(pool: Pool, agora: () => Date = () => new 
       if (ini && fim && Date.parse(fim) <= Date.parse(ini)) {
         throw regraNegocio('janela_invalida', 'O fim deve ser depois do inicio')
       }
-      await repo.atualizar(pool, a.lojaId, id, p as Record<string, string | number | boolean | null>)
+      const campos = { ...p } as Record<string, string | number | boolean | number[] | null>
+      if (p.dias_semana) campos.dias_semana = [...p.dias_semana].sort((x, y) => x - y)
+      await repo.atualizar(pool, a.lojaId, id, campos)
       await evento(a, p.ativo === false ? 'promocao.desativada' : 'promocao.atualizada', id)
       return dto(a, id)
     },

@@ -36,7 +36,8 @@ export const CampanhaVariaveis = z.record(z.string().min(1), z.string().max(1024
 
 export const CampanhaEntrada = z.strictObject({
   nome: z.string().trim().min(1).max(120),
-  template_chave: z.string().trim().min(1).max(120),
+  /** Opcional no rascunho: a dona escolhe o template na lista antes de disparar. */
+  template_chave: z.string().trim().min(1).max(120).nullish(),
   /** Opcional no rascunho; o disparo exige um numero conectado (ver CampanhaDisparoEntrada). */
   numero_whatsapp_id: UuidSchema.nullish(),
   filtro: CampanhaFiltro.default({}),
@@ -60,7 +61,7 @@ export type CampanhaEntregaResumo = z.infer<typeof CampanhaEntregaResumo>
 export const CampanhaItem = z.strictObject({
   id: UuidSchema,
   nome: z.string(),
-  template_chave: z.string(),
+  template_chave: z.string().nullable(),
   numero_whatsapp_id: UuidSchema.nullable(),
   filtro: CampanhaFiltro,
   status: CampanhaStatus,
@@ -84,8 +85,24 @@ export const CampanhasSaida = z.strictObject({
 /** Corpo opcional do disparo: escolhe o numero de origem se o rascunho nasceu sem ele. */
 export const CampanhaDisparoEntrada = z.strictObject({
   numero_whatsapp_id: UuidSchema.optional(),
+  /** Escolhe o template se o rascunho nasceu sem ele. */
+  template_chave: z.string().trim().min(1).max(120).optional(),
 })
 export type CampanhaDisparoEntrada = z.infer<typeof CampanhaDisparoEntrada>
+
+/** Template que a dona pode escolher: nome legivel, texto de previa e se a Meta ja aprovou. */
+export const CampanhaTemplateItem = z.strictObject({
+  chave: z.string(),
+  nome: z.string(),
+  texto: z.string(),
+  variaveis: z.array(z.string()),
+  aprovado: z.boolean(),
+})
+export type CampanhaTemplateItem = z.infer<typeof CampanhaTemplateItem>
+
+export const CampanhaTemplatesSaida = z.strictObject({
+  itens: z.array(CampanhaTemplateItem),
+})
 
 export const CampanhaDestinatariosSaida = z.strictObject({
   total: z.number().int().nonnegative(),
