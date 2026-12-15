@@ -4,7 +4,7 @@
 // caminho de entrada (sem e-mail nem senha). A sessão e a loja ativa depois do token têm o teste da api
 // (backend/apps/api/test/gerente_visao.test.ts) e o AuthProvider.
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const signInWithGoogleIdToken = vi.fn()
 vi.mock('@/shared/supabase', () => ({
@@ -50,6 +50,11 @@ async function sha256Hex(texto: string): Promise<string> {
 }
 
 describe('Entrar (celular, login com o Google)', () => {
+  // A primeira importação da tela compila o módulo e passa do tempo padrão de 5 s numa máquina carregada.
+  beforeAll(async () => {
+    await import('./Entrar')
+  }, 60_000)
+
   beforeEach(() => {
     iniciados.length = 0
     botoes.length = 0

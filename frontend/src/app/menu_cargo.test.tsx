@@ -88,7 +88,7 @@ describe('menu por cargo', () => {
     montar('gerente', GRADE_GERENTE)
     await screen.findAllByText('Kenji Sushi Bar', {}, { timeout: 60000 })
     await waitFor(() => expect(noMenu('Acessos')).toBe(true), { timeout: 60000 })
-    for (const rotulo of ['Pedidos', 'Conversas', 'Cardápio', 'Relatórios', 'Pagamentos', 'Fiscal', 'Canais', 'Contas a pagar', 'Motoboys']) {
+    for (const rotulo of ['Pedidos', 'Conversas', 'Cardápio', 'Relatórios', 'Pagamentos', 'Notas fiscais', 'Canais', 'Contas a pagar', 'Motoboys']) {
       expect(noMenu(rotulo), rotulo).toBe(true)
     }
     expect(noMenu('Minha fatura')).toBe(false)
@@ -101,7 +101,7 @@ describe('menu por cargo', () => {
     await waitFor(() => expect(noMenu('Caixa')).toBe(true), { timeout: 60000 })
     for (const rotulo of ['Pedidos', 'Conversas', 'Cardápio']) expect(noMenu(rotulo), rotulo).toBe(true)
     for (const rotulo of [
-      'Relatórios', 'Pagamentos', 'Custos do Whaviso', 'Contas a pagar', 'Fiscal', 'Canais', 'Acessos',
+      'Relatórios', 'Pagamentos', 'Custos do Whaviso', 'Contas a pagar', 'Notas fiscais', 'Canais', 'Acessos',
       'Pessoas', 'Motoboys', 'Campanhas', 'Promoções', 'Minha fatura',
     ]) {
       expect(noMenu(rotulo), rotulo).toBe(false)
