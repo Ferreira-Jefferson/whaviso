@@ -44,8 +44,10 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(
     const [aviso, setAviso] = useState<string | null>(null)
 
     // O pai trocou o valor (ex.: dialog zerou o campo): descarta o texto em edição que não bate mais.
+    // Campo vazio e R$ 0,00 são o mesmo valor: o pai que guarda `c ?? 0` não pode reescrever o campo
+    // no meio da digitação (patricia-r6-p3-02: apagar tudo deixava "0,00" e o que se digitava grudava).
     useEffect(() => {
-      setEditando((atual) => (atual !== null && centavosDeTexto(atual) !== value ? null : atual))
+      setEditando((atual) => (atual !== null && (centavosDeTexto(atual) ?? 0) !== (value ?? 0) ? null : atual))
     }, [value])
 
     const texto = editando ?? (value === null ? '' : brl(value))
@@ -94,10 +96,20 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(
         )}
         {...rest}
       />
-      {aviso && (
+      {aviso ? (
         <p role="status" className="mt-1 text-xs font-medium text-ambar">
           {aviso}
         </p>
+      ) : (
+        // Eco do valor enquanto digita: quem digita "1800" vê "Vale R$ 1.800,00" na hora, antes de salvar
+        // (cida-r3-p3-preco1800). Um comportamento só: o número digitado é em reais.
+        editando !== null &&
+        value !== null &&
+        centavosDeTexto(editando) !== null && (
+          <p aria-live="polite" className="mt-1 text-xs text-tinta-2">
+            Vale {brl(value)}
+          </p>
+        )
       )}
       </>
     )
