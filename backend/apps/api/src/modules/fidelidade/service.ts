@@ -17,7 +17,7 @@ export interface Ator {
 const PADRAO: ProgramaNovo = {
   ativo: false, modo: 'cashback', cashback_bps: 500, pontos_por_real: 1,
   valor_ponto_centavos: 1, minimo_resgate: 0, max_resgate_bps: 5000,
-  carimbo_compras: 10, carimbo_brinde_centavos: 1500,
+  carimbo_compras: 10, carimbo_brinde_centavos: 1500, carimbo_item_id: null,
 }
 
 /** Pedido ainda aberto para receber desconto (resgate); entregue e problema ja encerraram. */
@@ -34,10 +34,14 @@ export function valorEmCentavos(
   return valor * p.valor_ponto_centavos
 }
 
-/** Acumulo sobre a base paga (subtotal sem entrega, ja abatido o desconto de resgate). */
-export function calcularAcumulo(p: ProgramaNovo, baseCentavos: number): number {
+/**
+ * Acumulo sobre a base paga (subtotal sem entrega, ja abatido o desconto de resgate).
+ * Carimbo: cada pedido entregue vale 1; com `carimbo_item_id`, vale uma por unidade desse item
+ * (`unidadesDoItem`, lidas do pedido).
+ */
+export function calcularAcumulo(p: ProgramaNovo, baseCentavos: number, unidadesDoItem = 0): number {
   if (baseCentavos <= 0) return 0
-  if (p.modo === 'carimbo') return 1 // cada pedido entregue (com valor) vale 1 carimbo
+  if (p.modo === 'carimbo') return p.carimbo_item_id ? unidadesDoItem : 1
   return p.modo === 'cashback'
     ? Math.floor((baseCentavos * p.cashback_bps) / 10000)
     : Math.floor((baseCentavos * p.pontos_por_real) / 100)
@@ -67,7 +71,7 @@ export function criarServicoFidelidade(pool: Pool) {
   return {
     async programa(a: Ator): Promise<ProgramaDto> {
       const p = await repo.obterPrograma(pool, a.lojaId)
-      if (!p) return { ...PADRAO, configurado: false, atualizado_em: null }
+      if (!p) return { ...PADRAO, configurado: false, carimbo_item_nome: null, atualizado_em: null }
       return { ...p, configurado: true }
     },
 
@@ -77,7 +81,17 @@ export function criarServicoFidelidade(pool: Pool) {
       if (atual && atual.modo !== entrada.modo && (await repo.lojaTemMovimentos(pool, a.lojaId))) {
         throw regraNegocio('modo_travado', 'O modo não pode mudar depois que há saldo ou movimentos')
       }
-      await repo.salvarPrograma(pool, a.lojaId, entrada)
+      // O item do carimbo e do cardapio da loja; so vale no modo carimbo.
+      const programa = { ...entrada, carimbo_item_id: entrada.modo === 'carimbo' ? entrada.carimbo_item_id : null }
+      if (programa.carimbo_item_id && !(await repo.itemExiste(pool, a.lojaId, programa.carimbo_item_id))) {
+        throw regraNegocio('item_invalido', 'O item do carimbo não existe no cardápio desta loja')
+      }
+      // Trocar o que conta carimbo depois que ha carimbos no livro misturaria duas regras.
+      if (atual && (atual.carimbo_item_id ?? null) !== programa.carimbo_item_id
+        && atual.modo === 'carimbo' && programa.modo === 'carimbo' && (await repo.lojaTemMovimentos(pool, a.lojaId))) {
+        throw regraNegocio('carimbo_item_travado', 'O item do carimbo não pode mudar depois que há carimbos juntados')
+      }
+      await repo.salvarPrograma(pool, a.lojaId, programa)
       await repo.registrarEvento(pool, {
         lojaId: a.lojaId, tipo: 'fidelidade.programa_atualizado', entidadeId: a.lojaId, userId: a.userId,
         detalhes: { ativo: entrada.ativo, modo: entrada.modo },
@@ -100,7 +114,10 @@ export function criarServicoFidelidade(pool: Pool) {
       return comTransacao(pool, async (tx) => {
         await repo.travarCliente(tx, clienteId)
         const desconto = await repo.descontoDoResgate(tx, a.lojaId, pedido.id)
-        const valor = calcularAcumulo(programa, pedido.subtotal_centavos - desconto)
+        const unidades = programa.modo === 'carimbo' && programa.carimbo_item_id
+          ? await repo.unidadesDoItem(tx, a.lojaId, pedido.id, programa.carimbo_item_id)
+          : 0
+        const valor = calcularAcumulo(programa, pedido.subtotal_centavos - desconto, unidades)
         if (valor <= 0) throw regraNegocio('sem_valor_a_acumular', 'Este pedido não gera acúmulo')
         const saldo = await repo.saldoDe(tx, a.lojaId, clienteId)
         const id = await repo.inserirMovimento(tx, {
