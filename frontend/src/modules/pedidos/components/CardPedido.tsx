@@ -3,7 +3,7 @@ import type { PedidoCard } from '@/shared/contracts/_generated/pedidos'
 import { useTenant } from '@/shared/tenant'
 import { cn, Spinner } from '@/shared/ui'
 import { formatarCentavos, formatarData, formatarHora } from '@/shared/format'
-import { acoesDoCard, aguardaMotoboy, destinosMover, minutosDesde, ROTULO_ORIGEM, rotuloEntregador, rotuloTempo, saldoDoPedido, textoPagamento, textoRetirada, tomDoTempo, trocoADevolver } from '../estados'
+import { acoesDoCard, aguardaMotoboy, destinosMover, minutosDesde, ROTULO_ORIGEM, rotuloEntregador, rotuloTempo, saldoDoPedido, textoPagamento, textoRetirada, tomDoTempo, trocoADevolver, trocoInsuficiente } from '../estados'
 
 interface Props {
   card: PedidoCard
@@ -132,6 +132,12 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
           {troco != null && <span className="font-normal text-tinta-2"> (levar {formatarCentavos(troco)} de troco)</span>}
         </span>
       </p>
+      {trocoInsuficiente(card) && (
+        <p className="mx-3.5 mb-2 flex gap-2 rounded-input bg-ambar-claro px-2.5 py-2 text-[13px] font-bold text-[#8a5d14]">
+          <AlertCircle className="mt-0.5 size-[15px] flex-none" aria-hidden />
+          <span>O troco é para menos que o total. Confirme o valor com o cliente.</span>
+        </p>
+      )}
       {card.agendado_para && card.sinal_centavos > 0 && (
         <p className="mx-3.5 mb-2 text-[13px] text-tinta-2">
           Sinal pago {formatarCentavos(card.sinal_centavos)} · saldo {formatarCentavos(saldoDoPedido(card.total_centavos, card.sinal_centavos))}

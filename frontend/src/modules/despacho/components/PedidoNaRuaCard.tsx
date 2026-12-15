@@ -5,7 +5,7 @@ import { Banknote, Bike, MapPin } from 'lucide-react'
 import { formatarCentavos } from '@/shared/format'
 import { Badge, Card } from '@/shared/ui'
 import type { PedidoPronto } from '../api'
-import { ROTULO_ORIGEM, textoPagamento, trocoALevar } from '../estados'
+import { ROTULO_ORIGEM, textoPagamento, trocoALevar, trocoInsuficiente } from '../estados'
 
 interface Props {
   pedido: PedidoPronto
@@ -48,6 +48,9 @@ export function PedidoNaRuaCard({ pedido, lojaNome }: Props) {
           {troco != null && <span className="font-bold text-ambar"> (levar {formatarCentavos(troco)} de troco)</span>}
         </span>
       </p>
+      {trocoInsuficiente(pedido) && (
+        <p className="text-sm font-bold text-ambar">O troco é para menos que o total. Confirme o valor com o cliente.</p>
+      )}
     </Card>
   )
 }

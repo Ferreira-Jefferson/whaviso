@@ -165,6 +165,11 @@ export function trocoADevolver(p: DadosPagamento): number | null {
   return t > 0 ? t : null
 }
 
+/** Dinheiro com "troco para" menor que o total: a nota não paga o pedido e o dono precisa checar com o cliente. */
+export function trocoInsuficiente(p: DadosPagamento): boolean {
+  return p.forma_pagamento === 'dinheiro' && p.troco_para_centavos != null && p.troco_para_centavos < p.total_centavos
+}
+
 /** Saldo a receber de uma encomenda com sinal. */
 export const saldoDoPedido = (total: number, sinal: number): number => Math.max(0, total - sinal)
 
