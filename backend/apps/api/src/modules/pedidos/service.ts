@@ -6,8 +6,9 @@ import { hojeSp } from '@whaviso/shared/datas'
 import type { StatusPedido } from '@whaviso/shared/contracts'
 import type { Cifra } from '@whaviso/shared/cifra'
 import { HttpError, conflito, naoEncontrado, regraNegocio } from '../../shared/http_errors'
+import { pedidoForaDaArea, zonasAtivasDaLoja } from '../../shared/area_entrega'
 import { carregarDetalhe } from './detalhe'
-import { destinosValidos, motivoObrigatorio, permiteCancelarLinha, podeTransicionar } from './estados'
+import { destinosDoPedido, exigeMotoboy, motivoObrigatorio, permiteCancelarLinha, podeTransicionar } from './estados'
 import { comandaEscpos, comandaHtml, comandaTexto } from './impressao'
 import { montarLinha, montarPedido, type LinhaEntrada, type LinhaMontada } from './montador'
 import * as repo from './repo'
@@ -40,7 +41,7 @@ export interface Ator {
   userId: string
 }
 
-const COLUNAS: readonly ColunaKanban[] = ['novo', 'em_preparo', 'saiu_entrega', 'entregue', 'problema']
+const COLUNAS: readonly ColunaKanban[] = ['novo', 'em_preparo', 'pronto', 'saiu_entrega', 'entregue', 'problema']
 const CursorSchema = z.tuple([z.string().min(1).max(40), z.uuid()])
 const TETO_TOTAL = 1_000_000_000
 
@@ -54,6 +55,12 @@ function decodificarCursor(c: string): { ts: string; id: string } {
     throw new HttpError(400, 'cursor_invalido', 'Cursor invalido')
   }
 }
+
+const semMotoboyErro = (codigos: string[]) =>
+  regraNegocio(
+    'motoboy_obrigatorio',
+    `Escolha o motoboy no Despacho antes de sair para entrega: ${codigos.join(', ')}`,
+  )
 
 export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
   /** Evento de realtime: so referencia (ids + status), sem PII. Dentro da transacao (sai no COMMIT). */
@@ -319,6 +326,10 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
       if (invalidos.length > 0) {
         throw conflito('transicao_invalida', `Transicao invalida para: ${invalidos.map((p) => p.codigo).join(', ')}`)
       }
+      if (exigeMotoboy(b.para)) {
+        const semMotoboy = pedidos.filter((p) => p.status !== b.para && p.motoboy_id === null)
+        if (semMotoboy.length > 0) throw semMotoboyErro(semMotoboy.map((p) => p.codigo))
+      }
       const out: PedidoTransicaoLoteSaida['resultados'] = []
       for (const p of pedidos) {
         if (p.status === b.para) {
@@ -344,6 +355,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
     const cursor = q.cursor ? decodificarCursor(q.cursor) : undefined
     if (cursor && !q.coluna) throw new HttpError(400, 'cursor_sem_coluna', 'Cursor exige a coluna')
     const colunas: PedidoKanbanSaida['colunas'] = {}
+    const zonas = await zonasAtivasDaLoja(pool, a.lojaId)
     for (const coluna of q.coluna ? [q.coluna] : COLUNAS) {
       const linhas = await repo.listarColuna(pool, a.lojaId, {
         status: coluna, modalidade: q.modalidade, origem: q.origem, data: q.data, cursor, limite: q.limite,
@@ -352,8 +364,11 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
       const ultima = pagina.at(-1)
       const itensPorPedido = await repo.itensResumo(pool, a.lojaId, pagina.map((c) => c.id))
       colunas[coluna] = {
-        itens: pagina.map(({ cursor_ts: _ts, ...c }) => ({
-          ...c, itens: itensPorPedido.get(c.id) ?? [], destinos: destinosValidos(c.status, c.modalidade),
+        itens: pagina.map(({ cursor_ts: _ts, bairro, ...c }) => ({
+          ...c,
+          itens: itensPorPedido.get(c.id) ?? [],
+          fora_da_area: pedidoForaDaArea(zonas, { modalidade: c.modalidade, zona_id: c.zona_id, bairro }),
+          destinos: destinosDoPedido(c.status, c.modalidade, c.motoboy_nome !== null),
         })),
         proximoCursor: linhas.length > q.limite && ultima ? codificarCursor(ultima.cursor_ts, ultima.id) : null,
       }
@@ -365,9 +380,13 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
     if (q.ate < q.de) throw regraNegocio('periodo_invalido', 'A data final vem antes da inicial')
     const linhas = await repo.listarEncomendas(pool, a.lojaId, q.de, q.ate)
     const itensPorPedido = await repo.itensResumo(pool, a.lojaId, linhas.map((c) => c.id))
+    const zonas = await zonasAtivasDaLoja(pool, a.lojaId)
     return {
-      itens: linhas.map(({ cursor_ts: _ts, ...c }) => ({
-        ...c, itens: itensPorPedido.get(c.id) ?? [], destinos: destinosValidos(c.status, c.modalidade),
+      itens: linhas.map(({ cursor_ts: _ts, bairro, ...c }) => ({
+        ...c,
+        itens: itensPorPedido.get(c.id) ?? [],
+        fora_da_area: pedidoForaDaArea(zonas, { modalidade: c.modalidade, zona_id: c.zona_id, bairro }),
+        destinos: destinosDoPedido(c.status, c.modalidade, c.motoboy_nome !== null),
       })),
     }
   }
@@ -396,6 +415,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
       throw conflito('transicao_invalida', 'Mudanca de status nao permitida')
     }
     if (motivoObrigatorio(b.para) && !b.motivo) throw regraNegocio('motivo_obrigatorio', 'Informe o motivo do problema')
+    if (exigeMotoboy(b.para) && p.motoboy_id === null) throw semMotoboyErro([p.codigo])
     await comTransacao(pool, async (tx) => {
       const r = await escrita.atualizarStatus(tx, a.lojaId, id, p.status, b.para, b.motivo ?? null)
       if (!r) throw conflito('status_alterado', 'O pedido mudou de status, atualize a tela')

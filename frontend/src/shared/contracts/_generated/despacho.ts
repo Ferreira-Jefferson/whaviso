@@ -68,6 +68,8 @@ export const ParadaSaida = z.strictObject({
   zona_id: Uuid.nullable(),
   zona_nome: z.string().nullable(),
   valor_motoboy_centavos: Centavos,
+  /** Entrega sem zona e fora das zonas de bairro cadastradas (o dono decide antes de sair). */
+  fora_da_area: z.boolean(),
   endereco: EnderecoParada,
 })
 export type ParadaSaida = z.infer<typeof ParadaSaida>
@@ -96,6 +98,10 @@ export const PedidoProntoSaida = z.strictObject({
   zona_id: Uuid.nullable(),
   zona_nome: z.string().nullable(),
   valor_motoboy_centavos: Centavos,
+  fora_da_area: z.boolean(),
+  /** Motoboy ja escolhido para este pedido (entrega avulsa); nulo enquanto nao atribuido. */
+  motoboy_id: Uuid.nullable(),
+  motoboy_nome: z.string().nullable(),
   endereco: EnderecoParada,
   criado_em: DataHora,
 })
@@ -112,6 +118,8 @@ export type MotoboyCargaSaida = z.infer<typeof MotoboyCargaSaida>
 
 export const DespachoPainelSaida = z.strictObject({
   pedidos_prontos: z.array(PedidoProntoSaida),
+  /** Retiradas prontas: o dono marca "Cliente retirou" quando o cliente busca. */
+  retiradas_prontas: z.array(PedidoProntoSaida),
   corridas: z.array(CorridaSaida),
   motoboys: z.array(MotoboyCargaSaida),
 })

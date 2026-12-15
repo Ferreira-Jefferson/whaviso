@@ -89,7 +89,7 @@ export const PedidoTransicaoLoteSaida = z.strictObject({
 })
 export type PedidoTransicaoLoteSaida = z.infer<typeof PedidoTransicaoLoteSaida>
 
-export const colunaKanban = z.enum(['novo', 'em_preparo', 'saiu_entrega', 'entregue', 'problema'])
+export const colunaKanban = z.enum(['novo', 'em_preparo', 'pronto', 'saiu_entrega', 'entregue', 'problema'])
 export type ColunaKanban = z.infer<typeof colunaKanban>
 
 export const KanbanQuery = z.strictObject({
@@ -144,6 +144,8 @@ export const PedidoCard = z.strictObject({
   agendado_para: DataHoraIso.nullable(),
   sinal_centavos: Centavos,
   itens: z.array(PedidoCardItem),
+  /** Entrega sem zona e fora das zonas de bairro cadastradas: o dono decide antes de despachar. */
+  fora_da_area: z.boolean(),
   criado_em: DataHoraIso,
   destinos,
 })
@@ -166,6 +168,7 @@ export const PedidoKanbanSaida = z.strictObject({
   colunas: z.strictObject({
     novo: KanbanColuna.optional(),
     em_preparo: KanbanColuna.optional(),
+    pronto: KanbanColuna.optional(),
     saiu_entrega: KanbanColuna.optional(),
     entregue: KanbanColuna.optional(),
     problema: KanbanColuna.optional(),
@@ -229,6 +232,7 @@ export const PedidoDetalheSaida = z.strictObject({
   atualizado_em: DataHoraIso,
   conversa_id: UuidSchema.nullable(),
   zona_id: UuidSchema.nullable(),
+  fora_da_area: z.boolean(),
   corrida_id: UuidSchema.nullable(),
   ordem_parada: z.number().int().nullable(),
   motoboy_id: UuidSchema.nullable(),

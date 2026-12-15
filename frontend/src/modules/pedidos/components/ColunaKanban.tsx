@@ -6,6 +6,7 @@ import { CardPedido } from './CardPedido'
 const FIO: Record<string, string> = {
   novo: 'bg-salvia',
   em_preparo: 'bg-ambar',
+  pronto: 'bg-salvia',
   saiu_entrega: 'bg-revisao',
   entregue: 'bg-folha',
   problema: 'bg-barro',

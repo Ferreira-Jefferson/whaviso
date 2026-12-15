@@ -15,6 +15,7 @@ export interface ResumoLinha {
   total: number
   novo: number
   em_preparo: number
+  pronto: number
   saiu_entrega: number
   entregue: number
   problema: number
@@ -35,6 +36,7 @@ export async function resumo(exec: Executor, j: Janela): Promise<ResumoLinha> {
     sql`select count(*)::int as total,
                (count(*) filter (where status = 'novo'))::int as novo,
                (count(*) filter (where status = 'em_preparo'))::int as em_preparo,
+               (count(*) filter (where status = 'pronto'))::int as pronto,
                (count(*) filter (where status = 'saiu_entrega'))::int as saiu_entrega,
                (count(*) filter (where status = 'entregue'))::int as entregue,
                (count(*) filter (where status = 'problema'))::int as problema,
@@ -44,7 +46,7 @@ export async function resumo(exec: Executor, j: Janela): Promise<ResumoLinha> {
                (count(*) filter (where modalidade = 'entrega'))::int as entrega,
                (count(*) filter (where modalidade = 'retirada'))::int as retirada,
                coalesce(sum(total_centavos) filter (where status = 'entregue'), 0)::float8 as fat_realizado,
-               coalesce(sum(total_centavos) filter (where status in ('novo', 'em_preparo', 'saiu_entrega')), 0)::float8
+               coalesce(sum(total_centavos) filter (where status in ('novo', 'em_preparo', 'pronto', 'saiu_entrega')), 0)::float8
                  as fat_andamento,
                (avg(extract(epoch from (entregue_em - criado_em)) / 60.0)
                   filter (where status = 'entregue' and entregue_em is not null))::float8 as minutos_medio

@@ -21,6 +21,7 @@ const OPCOES_PERIODO = [
 const ROTULO_STATUS = {
   novo: 'Novos',
   em_preparo: 'Em preparo',
+  pronto: 'Prontos',
   saiu_entrega: 'Saiu para entrega',
   entregue: 'Entregues',
   problema: 'Com problema',

@@ -8,6 +8,7 @@ import { ConfigVazia, type EntradaTurno } from '../tipos'
 const MENSAGEM: Record<string, string> = {
   novo: 'Recebemos seu pedido e ele esta na fila de preparo.',
   em_preparo: 'Seu pedido esta em preparo. Falta pouco.',
+  pronto: 'Seu pedido esta pronto.',
   saiu_entrega: 'Seu pedido saiu para entrega e logo chega ate voce.',
   entregue: 'Seu pedido consta como entregue. Bom apetite!',
   problema: 'Tivemos um imprevisto com seu pedido. Ja estamos resolvendo e falamos por aqui.',

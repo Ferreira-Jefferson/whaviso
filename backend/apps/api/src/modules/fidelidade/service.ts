@@ -20,7 +20,7 @@ const PADRAO: ProgramaNovo = {
 }
 
 /** Pedido ainda aberto para receber desconto (resgate); entregue e problema ja encerraram. */
-const STATUS_RESGATAVEL = new Set(['rascunho', 'novo', 'em_preparo', 'saiu_entrega'])
+const STATUS_RESGATAVEL = new Set(['rascunho', 'novo', 'em_preparo', 'pronto', 'saiu_entrega'])
 
 /** Quanto o valor (na unidade do programa) vale em centavos no resgate. */
 export function valorEmCentavos(p: Pick<ProgramaNovo, 'modo' | 'valor_ponto_centavos'>, valor: number): number {

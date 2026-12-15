@@ -2,7 +2,7 @@ import { AlertCircle, ArrowLeftRight, Banknote, Bike, CalendarClock, Check, Cloc
 import type { PedidoCard } from '@/shared/contracts/_generated/pedidos'
 import { cn, Spinner } from '@/shared/ui'
 import { formatarCentavos, formatarData, formatarHora } from '@/shared/format'
-import { acoesDoCard, destinosMover, minutosDesde, ROTULO_ORIGEM, rotuloTempo, saldoDoPedido, textoPagamento, tomDoTempo, trocoADevolver } from '../estados'
+import { acoesDoCard, aguardaMotoboy, destinosMover, minutosDesde, ROTULO_ORIGEM, rotuloTempo, saldoDoPedido, textoPagamento, tomDoTempo, trocoADevolver } from '../estados'
 
 interface Props {
   card: PedidoCard
@@ -129,6 +129,15 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
         <p className="mx-3.5 mb-3 rounded-input bg-papel-2 px-2.5 py-1.5 text-[13px] text-tinta">
           <b>Obs.:</b> {card.observacao}
         </p>
+      )}
+      {card.fora_da_area && (
+        <p className="mx-3.5 mb-3 flex gap-2 rounded-input bg-ambar-claro px-2.5 py-2 text-[13px] font-bold text-[#8a5d14]">
+          <AlertCircle className="mt-0.5 size-[15px] flex-none" aria-hidden />
+          <span>Fora da área de entrega</span>
+        </p>
+      )}
+      {aguardaMotoboy(card) && (
+        <p className="mx-3.5 mb-3 text-[13px] text-tinta-2">Pronto. Atribua um motoboy no despacho para sair.</p>
       )}
       </button>
       {card.status === 'problema' && card.problema_motivo && (

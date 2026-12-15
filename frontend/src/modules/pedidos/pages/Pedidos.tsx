@@ -143,7 +143,7 @@ export default function Pedidos() {
 
   const colunas = kanban.data?.colunas
   const total = COLUNAS.reduce((s, c) => s + (colunas?.[c.chave]?.itens.length ?? 0), 0)
-  const abertos = (['novo', 'em_preparo', 'saiu_entrega'] as const).reduce((s, k) => s + (colunas?.[k]?.itens.length ?? 0), 0)
+  const abertos = (['novo', 'em_preparo', 'pronto', 'saiu_entrega'] as const).reduce((s, k) => s + (colunas?.[k]?.itens.length ?? 0), 0)
   const problemas = colunas?.problema?.itens.length ?? 0
   const ocupadoId = mudar.isPending ? (mudar.variables?.id ?? null) : null
 

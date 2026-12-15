@@ -141,6 +141,8 @@ export interface CardLinha {
   endereco_resumo: string | null
   agendado_para: string | null
   sinal_centavos: number
+  /** Bairro do endereco (so para calcular o aviso de fora da area; nao sai no DTO). */
+  bairro: string | null
   criado_em: string
   cursor_ts: string
 }
@@ -208,10 +210,11 @@ export async function listarColuna(exec: Executor, lojaId: string, f: FiltroColu
     sql`with pagina as (
           select p.id, p.codigo, p.status, p.origem, p.modalidade, p.total_centavos,
                  c.nome as cliente_nome, p.problema_motivo, p.motoboy_nome, p.corrida_id,
-                 p.ordem_parada::int as ordem_parada, p.zona_id, p.criado_em as criado_ts,
+                 p.ordem_parada::int as ordem_parada, p.zona_id, e.bairro, p.criado_em as criado_ts,
                  p.forma_pagamento, p.troco_para_centavos, p.observacao, p.sinal_centavos,
                  ${RESUMO_ENDERECO} as endereco_resumo, ${TS('p.agendado_para')} as agendado_para
             from public.pedidos p left join public.clientes c on c.id = p.cliente_id
+            left join public.enderecos e on e.id = p.endereco_id and e.loja_id = p.loja_id
            where p.loja_id = ${lojaId} and p.status = ${f.status}::status_pedido${filtroMod}${filtroOri}${filtroData}${filtroCur}
            ${ordem}
            limit ${f.limite + 1}
@@ -225,7 +228,7 @@ export async function listarColuna(exec: Executor, lojaId: string, f: FiltroColu
         select pg.id, pg.codigo, pg.status, pg.origem, pg.modalidade, pg.total_centavos,
                coalesce(q.n, 0) as qtd_itens,
                pg.cliente_nome, pg.problema_motivo, pg.motoboy_nome, pg.corrida_id,
-               pg.ordem_parada, pg.zona_id, pg.forma_pagamento, pg.troco_para_centavos, pg.observacao,
+               pg.ordem_parada, pg.zona_id, pg.bairro, pg.forma_pagamento, pg.troco_para_centavos, pg.observacao,
                pg.sinal_centavos, pg.endereco_resumo, pg.agendado_para, t.ts as criado_em, t.ts as cursor_ts
           from pagina pg
           left join qtd q on q.pedido_id = pg.id
@@ -242,11 +245,12 @@ export async function listarEncomendas(exec: Executor, lojaId: string, de: strin
                (select count(*)::int from public.itens_pedido ip
                  where ip.pedido_id = p.id and ip.loja_id = ${lojaId} and not ip.cancelado) as qtd_itens,
                c.nome as cliente_nome, p.problema_motivo, p.motoboy_nome, p.corrida_id,
-               p.ordem_parada::int as ordem_parada, p.zona_id,
+               p.ordem_parada::int as ordem_parada, p.zona_id, e.bairro,
                p.forma_pagamento, p.troco_para_centavos, p.observacao, p.sinal_centavos,
                ${RESUMO_ENDERECO} as endereco_resumo, ${TS('p.agendado_para')} as agendado_para,
                ${TS('p.criado_em')} as criado_em, ${TS('p.criado_em')} as cursor_ts
           from public.pedidos p left join public.clientes c on c.id = p.cliente_id
+          left join public.enderecos e on e.id = p.endereco_id and e.loja_id = p.loja_id
          where p.loja_id = ${lojaId} and p.status <> 'rascunho' and p.agendado_para is not null
            and p.agendado_para >= (${de}::date)::timestamp at time zone ${TZ}
            and p.agendado_para < ((${ate}::date) + 1)::timestamp at time zone ${TZ}

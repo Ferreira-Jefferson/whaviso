@@ -37,6 +37,15 @@ export const despachoRoutes: FastifyPluginAsync = async (instancia) => {
     ...operar, schema: { params: IdParams, response: { 200: PedidoDespachoSaida } },
   }, async (req) => service.removerMotoboyPedido(app.pool, ator(req), req.params.id))
 
+  // Saida avulsa (pronto + motoboy -> saiu_entrega) e retirada (pronto -> entregue).
+  app.post('/pedidos/:id/sair', {
+    ...operar, schema: { params: IdParams, response: { 200: PedidoDespachoSaida } },
+  }, async (req) => service.sairPedido(app.pool, ator(req), req.params.id))
+
+  app.post('/pedidos/:id/retirado', {
+    ...operar, schema: { params: IdParams, response: { 200: PedidoDespachoSaida } },
+  }, async (req) => service.marcarRetirado(app.pool, ator(req), req.params.id))
+
   // --- Corridas ---
   app.post('/corridas', {
     ...operar, schema: { body: CorridaEntrada, response: { 201: CorridaSaida } },
