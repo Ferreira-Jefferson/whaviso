@@ -16,7 +16,7 @@ status: novo
    1. Dono: Acessos > Convidar > larissa@grupokenji.lab, Gerente da loja, só Kenji Sushi Bar > Criar convite (link copiado).
    2. Outro navegador: abrir o link, "Continuar com Google" como a Larissa.
    3. Esperar. Recarregar a página.
-4. **Evidência**: foto `.claude/personas-qa/estado/personas/kenji-gerente/fotos/4297809-convite.png` (só o texto "Entrando na equipe..."). Erro cru visível ao `ver` só no console: o 409 acima.
+4. **Evidência**: foto `.claude/personas-qa/estado/personas-rodada3/kenji-gerente/fotos/4297809-convite.png` (só o texto "Entrando na equipe..."). Erro cru visível ao `ver` só no console: o 409 acima.
 5. **Por que pesa**: a Larissa acha que o convite quebrou e me liga. Só saiu dali porque digitei outro endereço. Se ela clica no link de novo, vê o mesmo vazio.
 6. **Sugestão**: depois de aceitar, levar para o painel. Se o convite já foi usado e a pessoa já tem acesso, também levar para o painel; se não tem, mostrar "Este convite já foi usado. Peça um novo ao dono."
 7. **Hipótese técnica**: a página de convite não navega após o aceite (ou não trata o 409), e o estado de carregamento nunca termina.

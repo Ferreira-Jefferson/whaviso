@@ -16,7 +16,7 @@ status: novo
    1. Entrar como Larissa (convite aceito, gerente do sushi).
    2. Configuração > Canais > Conectar número.
    3. Preencher os 3 passos com valores falsos e Conectar.
-4. **Evidência**: foto `.claude/personas-qa/estado/personas/kenji-gerente/fotos/4435537-gerente-canais.png` e o 503 acima. Na mesma conta, "Minha fatura" mostra um 403 bem tratado ("Só o dono da conta vê as faturas"), então a regra de dono existe em outras rotas.
+4. **Evidência**: foto `.claude/personas-qa/estado/personas-rodada3/kenji-gerente/fotos/4435537-gerente-canais.png` e o 503 acima. Na mesma conta, "Minha fatura" mostra um 403 bem tratado ("Só o dono da conta vê as faturas"), então a regra de dono existe em outras rotas.
 5. **Por que pesa**: o número do WhatsApp da loja é o canal de venda. Uma gerente trocar o número sem querer derruba os pedidos.
 6. **Sugestão**: esconder "Conectar número" e "Desconectar" da gerente, ou mostrar "Só o dono liga o WhatsApp". A api deve recusar com 403 antes de olhar a configuração.
 7. **Hipótese técnica**: a rota `/v1/numeros` (POST) pode não exigir o papel de dono; confirmar no guarda da rota.
