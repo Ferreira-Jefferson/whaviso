@@ -68,7 +68,10 @@ const COLUNAS: ReadonlyArray<ColunaTabela<Zona>> = [
     chave: 'motoboy',
     titulo: 'Motoboy recebe',
     alinhar: 'direita',
-    render: (z) => <span className="tabular">{formatarCentavos(z.valor_motoboy_centavos)}</span>,
+    render: (z) =>
+      z.valor_motoboy_centavos > 0
+        ? <span className="tabular">{formatarCentavos(z.valor_motoboy_centavos)}</span>
+        : <span className="text-tinta-2">Sem repasse</span>,
   },
   {
     chave: 'minimo',
@@ -137,7 +140,7 @@ function Resumo({ itens, incluirInativas }: { itens: ReadonlyArray<Zona>; inclui
       />
       <ResumoZona
         rotulo="Motoboy recebe"
-        valor={faixaCentavos(itens.map((z) => z.valor_motoboy_centavos))}
+        valor={itens.every((z) => z.valor_motoboy_centavos === 0) ? 'Sem repasse' : faixaCentavos(itens.map((z) => z.valor_motoboy_centavos))}
         icone={<Bike className="size-4" aria-hidden />}
       />
     </div>
@@ -166,7 +169,7 @@ export function GestaoEntrega() {
         <div className="min-w-0">
           <h3 className="font-display text-lg font-semibold text-tinta">Zonas de entrega</h3>
           <p className="mt-0.5 text-sm text-tinta-2">
-            Defina onde a loja entrega, quanto o cliente paga e quanto o motoboy recebe.
+            Defina onde a loja entrega e quanto o cliente paga. Se tem motoboy próprio, defina também quanto ele recebe.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -206,7 +209,7 @@ export function GestaoEntrega() {
         <EmptyState
           icone={<MapPinned className="size-7" aria-hidden />}
           titulo={incluirInativas ? 'Nenhuma zona cadastrada' : 'Ainda sem zonas ativas'}
-          descricao="Cadastre as zonas de entrega para cobrar a taxa certa e pagar o motoboy."
+          descricao="Cadastre as zonas de entrega para cobrar a taxa certa. O valor do motoboy é opcional."
           acao={
             <Button onClick={() => setCriando(true)}>
               <Plus className="size-4" aria-hidden />
