@@ -100,12 +100,15 @@ describe('PedidoNovoDialog', () => {
         </AuthProvider>
       </QueryClientProvider>,
     )
-    fireEvent.change(await screen.findByPlaceholderText(/Ex\.: Maria/), { target: { value: 'Ana' } })
-    fireEvent.click(await screen.findByRole('button', { name: /Ana/ }))
-    await screen.findByRole('radiogroup', { name: 'Entrega ou retirada' })
+    fireEvent.change(await screen.findByPlaceholderText(/Ex\.: Maria/, {}, ESPERA), { target: { value: 'Ana' } })
+    fireEvent.click(await screen.findByRole('button', { name: /Ana/ }, ESPERA))
+    await screen.findByRole('radiogroup', { name: 'Entrega ou retirada' }, ESPERA)
   }
 
   const marcado = (nome: string) => screen.getByRole('radio', { name: nome }).getAttribute('aria-checked')
+
+  // Na suíte cheia, a busca do cliente (com atraso) e a primeira renderização passam de 1 s; o padrão do findBy é 1 s.
+  const ESPERA = { timeout: 10_000 }
 
   it('abre em Entrega quando a loja tem zona de entrega', async () => {
     await abrirNoFormulario()
