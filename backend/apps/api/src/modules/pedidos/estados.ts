@@ -3,37 +3,38 @@
 // (reuso pelo atendente) sem mudanca.
 import type { ModalidadePedido, StatusPedido } from '@whaviso/shared/contracts'
 
-const FLUXO: Record<StatusPedido, readonly StatusPedido[]> = {
-  rascunho: ['novo'],
-  novo: ['em_preparo', 'problema'],
-  em_preparo: ['pronto', 'problema'],
-  pronto: ['saiu_entrega', 'entregue', 'problema'],
-  saiu_entrega: ['entregue', 'problema'],
-  // Reclamação chega depois da entrega (marmita errada, item faltando): `problema` vale aqui também.
-  entregue: ['problema'],
-  problema: ['em_preparo', 'pronto', 'saiu_entrega', 'entregue'],
-}
+// Etapas do kanban. O dono leva o pedido para qualquer uma, nas duas direções (decisão de 15/12/2026).
+const ETAPAS: readonly StatusPedido[] = ['novo', 'em_preparo', 'pronto', 'saiu_entrega', 'entregue', 'problema']
 
 /**
- * true se `de -> para` e permitida para a modalidade. Todo pedido passa por `pronto` depois do
- * preparo. Retirada pula `saiu_entrega` (pronto -> entregue = "cliente retirou"); entrega nao pula
- * (pronto -> entregue e negado: tem que sair com motoboy). Sem retrocesso, exceto via `problema`
- * (retomada).
+ * true se `de -> para` e permitida para a modalidade. Mover e livre, como kanban: qualquer etapa para
+ * qualquer outra, para frente ou para tras. Excecoes: rascunho so vira `novo` (e ninguem volta a
+ * rascunho) e retirada nao tem `saiu_entrega`. Os efeitos de voltar (caixa, acerto do motoboy)
+ * ficam no servico, que pede confirmacao antes de desfazer uma entrega.
  */
 export function podeTransicionar(
   de: StatusPedido,
   para: StatusPedido,
   modalidade: ModalidadePedido,
 ): boolean {
-  if (!FLUXO[de].includes(para)) return false
+  if (de === para) return false
+  if (de === 'rascunho') return para === 'novo'
+  if (!ETAPAS.includes(para)) return false
   if (modalidade === 'retirada' && para === 'saiu_entrega') return false
-  if (modalidade === 'entrega' && de === 'pronto' && para === 'entregue') return false
   return true
+}
+
+/**
+ * Voltar de `entregue` para uma etapa do fluxo desfaz a entrega: sai do caixa do dia e do acerto do
+ * motoboy. `problema` fica de fora: reclamacao depois da entrega nao desfaz a entrega (o motoboy foi).
+ */
+export function desfazEntrega(de: StatusPedido, para: StatusPedido): boolean {
+  return de === 'entregue' && para !== 'entregue' && para !== 'problema'
 }
 
 /** Destinos validos a partir de `de` (para o painel desenhar os botoes). */
 export function destinosValidos(de: StatusPedido, modalidade: ModalidadePedido): StatusPedido[] {
-  return FLUXO[de].filter((p) => podeTransicionar(de, p, modalidade))
+  return ETAPAS.filter((p) => podeTransicionar(de, p, modalidade))
 }
 
 /**

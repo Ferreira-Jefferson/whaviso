@@ -9,7 +9,7 @@ import { HttpError, conflito, naoEncontrado, regraNegocio } from '../../shared/h
 import { pedidoForaDaArea, zonasAtivasDaLoja } from '../../shared/area_entrega'
 import { zonaDoEndereco } from '../../shared/area_entrega/casamento'
 import { carregarDetalhe } from './detalhe'
-import { destinosDoPedido, exigeMotoboy, motivoObrigatorio, permiteCancelarLinha, podeTransicionar } from './estados'
+import { desfazEntrega, destinosDoPedido, exigeMotoboy, motivoObrigatorio, permiteCancelarLinha, podeTransicionar } from './estados'
 import { comandaEscpos, comandaHtml, comandaTexto } from './impressao'
 import { montarLinha, montarPedido, type LinhaEntrada, type LinhaMontada } from './montador'
 import * as repo from './repo'
@@ -62,6 +62,12 @@ const semMotoboyErro = (codigos: string[]) =>
   regraNegocio(
     'motoboy_obrigatorio',
     `Escolha o motoboy no Despacho antes de sair para entrega: ${codigos.join(', ')}`,
+  )
+
+const voltarDeEntregueErro = (codigos: string[]) =>
+  regraNegocio(
+    'confirmar_voltar_entregue',
+    `O pedido ${codigos.join(', ')} já foi entregue. Voltar tira o pedido do caixa do dia e estorna o valor do acerto do motoboy. O estoque já baixado não volta. Confirme para continuar.`,
   )
 
 export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
@@ -342,6 +348,10 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
         const semMotoboy = pedidos.filter((p) => p.status !== b.para && p.motoboy_id === null)
         if (semMotoboy.length > 0) throw semMotoboyErro(semMotoboy.map((p) => p.codigo))
       }
+      if (!b.confirmar_voltar_entregue) {
+        const desfaz = pedidos.filter((p) => desfazEntrega(p.status, b.para))
+        if (desfaz.length > 0) throw voltarDeEntregueErro(desfaz.map((p) => p.codigo))
+      }
       const out: PedidoTransicaoLoteSaida['resultados'] = []
       for (const p of pedidos) {
         if (p.status === b.para) {
@@ -351,6 +361,9 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
         const r = await escrita.atualizarStatus(tx, a.lojaId, p.id, p.status, b.para, b.motivo ?? null)
         // Sob FOR UPDATE nenhuma outra transacao muda o status no meio; a guarda fecha o invariante.
         if (!r) throw conflito('status_alterado', 'Um pedido mudou de status, atualize a tela')
+        if (desfazEntrega(p.status, b.para) || b.para === 'entregue') {
+          await escrita.ajustarAcertoDoPedido(tx, { lojaId: a.lojaId, pedidoId: p.id, codigo: p.codigo, para: b.para, userId: a.userId })
+        }
         await escrita.registrarEvento(tx, {
           lojaId: a.lojaId, tipo: 'pedido.status_alterado', pedidoId: p.id,
           detalhes: { user_id: a.userId, de: p.status, para: b.para },
@@ -428,6 +441,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
     }
     if (motivoObrigatorio(b.para) && !b.motivo) throw regraNegocio('motivo_obrigatorio', 'Informe o motivo do problema')
     if (exigeMotoboy(b.para) && p.motoboy_id === null) throw semMotoboyErro([p.codigo])
+    if (desfazEntrega(p.status, b.para) && !b.confirmar_voltar_entregue) throw voltarDeEntregueErro([p.codigo])
     if (b.para === 'saiu_entrega' && !b.confirmar_fora_da_area) {
       // Mesma trava do despacho: entrega fora da área e sem taxa pede confirmação antes de sair.
       const endereco = p.endereco_id ? await repo.obterEndereco(pool, a.lojaId, p.endereco_id) : null
@@ -443,6 +457,9 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
     await comTransacao(pool, async (tx) => {
       const r = await escrita.atualizarStatus(tx, a.lojaId, id, p.status, b.para, b.motivo ?? null)
       if (!r) throw conflito('status_alterado', 'O pedido mudou de status, atualize a tela')
+      if (desfazEntrega(p.status, b.para) || b.para === 'entregue') {
+        await escrita.ajustarAcertoDoPedido(tx, { lojaId: a.lojaId, pedidoId: id, codigo: p.codigo, para: b.para, userId: a.userId })
+      }
       await escrita.registrarEvento(tx, {
         lojaId: a.lojaId, tipo: 'pedido.status_alterado', pedidoId: id,
         detalhes: { user_id: a.userId, de: p.status, para: b.para },

@@ -97,7 +97,7 @@ export interface DestinoMover {
 /**
  * Destinos de movimentacao do card, em ordem de coluna, com a direcao relativa ao status atual.
  * Exclui 'problema' (tem fluxo proprio, exige motivo). A validade vem do servidor (card.destinos),
- * entao pode incluir voltar uma etapa.
+ * entao inclui qualquer etapa, para frente ou para tras (Mover livre, como kanban).
  */
 export function destinosMover(card: PedidoCard): DestinoMover[] {
   const atual = ORDEM_STATUS.indexOf(card.status)
