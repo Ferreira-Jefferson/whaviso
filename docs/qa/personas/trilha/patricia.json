@@ -726,10 +726,10 @@
           "rodada": 3,
           "sev": "P3",
           "titulo": "Mover pedido promete \"voltar uma etapa\" mas só há o botão de avançar",
-          "estado": "verificado",
+          "estado": "decisao",
           "correcao": "",
           "verificado_na": 4,
-          "nota": "Reconferido na r5.",
+          "nota": "Decisão de 15/12/2026: o Mover funciona como kanban, para qualquer etapa e nas duas direções; o dono escolhe. Antes: Reconferido na r5.",
           "relatorio": "docs/qa/reports/personas-20261215-rodada3/patricia/_INDEX.md"
         }
       ]

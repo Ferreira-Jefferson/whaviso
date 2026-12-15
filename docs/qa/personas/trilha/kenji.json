@@ -784,10 +784,10 @@
           "rodada": 1,
           "sev": "P3",
           "titulo": "O botão Mover só tem \"Avançar\" (sem Aceitar nem Voltar)",
-          "estado": "corrigido",
+          "estado": "decisao",
           "correcao": "23f3adf",
           "verificado_na": null,
-          "nota": "Nenhuma conferência do Kenji.",
+          "nota": "Decisão de 15/12/2026: o Mover funciona como kanban, para qualquer etapa e nas duas direções; o dono escolhe. Antes: Nenhuma conferência do Kenji.",
           "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
         }
       ]
@@ -822,7 +822,19 @@
         "Pedido do iFood entrando por integração real (laboratório sem homologação)",
         "Fila única por loja com WhatsApp e iFood juntos"
       ],
-      "itens": []
+      "itens": [
+        {
+          "id": "kenji-dec-plataforma",
+          "rodada": 6,
+          "sev": "P2",
+          "titulo": "Pedido de plataforma grava a zona do bairro e a origem",
+          "estado": "decisao",
+          "correcao": null,
+          "verificado_na": null,
+          "nota": "Decisão de 15/12/2026: o pedido do iFood e de outras plataformas grava a zona do bairro quando for possível obter. A origem fica etiquetada, para filtros e relatórios mostrarem \"veio do iFood\".",
+          "relatorio": null
+        }
+      ]
     },
     {
       "id": "pedido_problema",
@@ -888,10 +900,10 @@
           "rodada": 1,
           "sev": "P2",
           "titulo": "Código do pedido repete entre lojas e a loja é pouco visível",
-          "estado": "parcial",
+          "estado": "decisao",
           "correcao": "",
           "verificado_na": null,
-          "nota": "Repetido em kenji-r2-005, r3, r4, r5 e r6 (P3). Título com loja ok em Pedidos, Cozinha, Entregas, Salão e Caixa (rodada 6). O código ainda repete (261215-001 nas duas lojas). Relatório do kenji-r2-005: docs/qa/reports/personas-20261214-rodada2/kenji/005-numero-do-pedido-repete-entre-lojas-no-despacho.md",
+          "nota": "Decisão de 15/12/2026: o código do pedido leva a loja, para não repetir entre lojas. Antes: Repetido em kenji-r2-005, r3, r4, r5 e r6 (P3). Título com loja ok em Pedidos, Cozinha, Entregas, Salão e Caixa (rodada 6). O código ainda repete (261215-001 nas duas lojas). Relatório do kenji-r2-005: docs/qa/reports/personas-20261214-rodada2/kenji/005-numero-do-pedido-repete-entre-lojas-no-despacho.md",
           "relatorio": "docs/qa/reports/personas-20261214/kenji/015-numero-do-pedido-repete-e-loja-pouco-visivel.md"
         }
       ]
@@ -959,6 +971,17 @@
           "verificado_na": null,
           "nota": "O acerto soma certo em Motoboys.",
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md"
+        },
+        {
+          "id": "kenji-dec-despacho",
+          "rodada": 6,
+          "sev": "P2",
+          "titulo": "Despacho por loja ou numa esteira única, e motoboy de várias unidades",
+          "estado": "decisao",
+          "correcao": null,
+          "verificado_na": null,
+          "nota": "Decisão de 15/12/2026: o dono escolhe o modo do despacho: uma fila por loja ou uma esteira única com pedidos de várias lojas. O motoboy pode atender várias unidades (mesmo ponto com 2 marcas, ou unidades em lugares diferentes).",
+          "relatorio": null
         }
       ]
     },

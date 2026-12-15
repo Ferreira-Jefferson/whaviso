@@ -650,10 +650,10 @@
           "rodada": 3,
           "sev": "P3",
           "titulo": "Mover só oferece \"Avançar\", embora o texto diga que dá para voltar uma etapa",
-          "estado": "parcial",
+          "estado": "decisao",
           "correcao": "23f3adf",
           "verificado_na": null,
-          "nota": "Repetido na r4 e na r6. A r6 viu \"Retomar\" no pedido com problema e entrega pronta levando a Entregas, mas Novo, Em preparo e Pronto (retirada) ainda só avançam.",
+          "nota": "Decisão de 15/12/2026: o Mover funciona como kanban, para qualquer etapa e nas duas direções; o dono escolhe. Antes: Repetido na r4 e na r6. A r6 viu \"Retomar\" no pedido com problema e entrega pronta levando a Entregas, mas Novo, Em preparo e Pronto (retirada) ainda só avançam.",
           "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
         },
         {
