@@ -68,9 +68,17 @@ export interface ContaPagarLinha {
   pago_em: string | null
   criado_em: string
   repete_mensal: boolean
+  proxima_vencimento: string | null
+  proxima_aparece_em: string | null
 }
 
 // credor_id/credor_nome vem da FK coerente (a constraint garante exatamente uma preenchida).
+// Próxima conta de uma fixa que ainda não nasceu: mesmo dia no mês seguinte (mês curto usa o último dia).
+// Só existe se nenhuma conta da mesma repetição vence depois desta. Entra na lista 30 dias antes.
+const PROX_VENC = `least((date_trunc('month', c.vencimento) + interval '1 month')::date + (rec.dia_do_mes - 1),
+  (date_trunc('month', c.vencimento) + interval '2 months - 1 day')::date)`
+const PROX_COND = `rec.ativo and c.vencimento is not null and not exists (
+  select 1 from public.contas_pagar n where n.recorrencia_id = c.recorrencia_id and n.vencimento > c.vencimento)`
 const COLS_CONTA = sql`c.id, c.credor_tipo,
   coalesce(c.fornecedor_id, c.pessoa_id) as credor_id,
   coalesce(f.nome, p.nome) as credor_nome,
@@ -79,7 +87,9 @@ const COLS_CONTA = sql`c.id, c.credor_tipo,
   c.status,
   (c.status = 'a_pagar' and c.vencimento < (now() at time zone 'America/Sao_Paulo')::date) as vencida,
   ${TS('c.pago_em')} as pago_em, ${TS('c.criado_em')} as criado_em,
-  coalesce(rec.ativo, false) as repete_mensal`
+  coalesce(rec.ativo, false) as repete_mensal,
+  ${sqlBruto(`case when ${PROX_COND} then to_char(${PROX_VENC}, 'YYYY-MM-DD') end`)} as proxima_vencimento,
+  ${sqlBruto(`case when ${PROX_COND} then to_char(${PROX_VENC} - 30, 'YYYY-MM-DD') end`)} as proxima_aparece_em`
 
 const JOIN_CREDOR = sql`from public.contas_pagar c
   left join public.fornecedores f on f.id = c.fornecedor_id
