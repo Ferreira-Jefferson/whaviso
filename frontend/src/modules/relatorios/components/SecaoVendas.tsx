@@ -105,7 +105,7 @@ function FiltroLinha({ dim, filtro, aoMudar, aoRemover }: {
 }
 
 export function SecaoVendas({ periodo }: { periodo: Periodo }) {
-  const dimsQ = useDimensoes()
+  const dimsQ = useDimensoes(periodo.lojas ?? 'ativa')
   const dims = useMemo(() => dimsQ.data?.dimensoes ?? [], [dimsQ.data])
   const porChave = useMemo(() => new Map(dims.map((d) => [d.chave, d])), [dims])
 

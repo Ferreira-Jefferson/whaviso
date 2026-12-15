@@ -1,17 +1,21 @@
 import type { FastifyPluginAsync, FastifyRequest } from 'fastify'
 import type { ZodTypeProvider } from 'fastify-type-provider-zod'
 import { HttpError } from '../../shared/http_errors'
+import { lojasComPermissao } from '../../shared/tenant'
 import { criarServicoRelatorios, type Ator } from './service'
 import {
-  CancelamentosFiltro, CancelamentosSaida, CoortesSaida, DimensoesSaida, FormasPagamentoSaida, RelatorioPeriodo,
-  SalaoSaida, VendasConsulta, VendasSaida,
+  CancelamentosFiltro, CancelamentosSaida, CoortesSaida, DimensoesQuery, DimensoesSaida, FormasPagamentoSaida,
+  RelatorioPeriodo, SalaoSaida, VendasConsulta, VendasSaida,
 } from './schemas'
 
 /** Loja efetiva = SO a do escopo resolvido (nunca corpo/query). */
-function ator(req: FastifyRequest): Ator {
+function ator(req: FastifyRequest, lojas: 'ativa' | 'todas' = 'ativa'): Ator {
   const e = req.escopo
   if (!e?.loja_ativa) throw new HttpError(422, 'loja_ativa_obrigatoria', 'Informe a loja (x-loja-id)')
-  return { lojaId: e.loja_ativa }
+  if (lojas === 'ativa') return { lojaIds: [e.loja_ativa], consolidado: false }
+  // "Todas as lojas": so lojas do escopo em que o papel ve relatorios (quem tem uma loja so, so ela).
+  const ids = lojasComPermissao(e, 'relatorios:ver')
+  return { lojaIds: ids.length > 0 ? ids : [e.loja_ativa], consolidado: true }
 }
 
 export function criarRelatoriosRoutes(): FastifyPluginAsync {
@@ -26,32 +30,32 @@ export function criarRelatoriosRoutes(): FastifyPluginAsync {
     app.post('/vendas', {
       ...cfg, preHandler: guarda,
       schema: { body: VendasConsulta, response: { 200: VendasSaida } },
-    }, async (req) => svc.vendas(ator(req), req.body))
+    }, async (req) => svc.vendas(ator(req, req.body.lojas), req.body))
 
     app.get('/dimensoes', {
       ...cfg, preHandler: guarda,
-      schema: { response: { 200: DimensoesSaida } },
-    }, async (req) => svc.dimensoes(ator(req)))
+      schema: { querystring: DimensoesQuery, response: { 200: DimensoesSaida } },
+    }, async (req) => svc.dimensoes(ator(req, req.query.lojas)))
 
     app.get('/salao', {
       ...cfg, preHandler: guarda,
       schema: { querystring: RelatorioPeriodo, response: { 200: SalaoSaida } },
-    }, async (req) => svc.salao(ator(req), req.query))
+    }, async (req) => svc.salao(ator(req, req.query.lojas), req.query))
 
     app.get('/formas-pagamento', {
       ...cfg, preHandler: guarda,
       schema: { querystring: RelatorioPeriodo, response: { 200: FormasPagamentoSaida } },
-    }, async (req) => svc.formasPagamento(ator(req), req.query))
+    }, async (req) => svc.formasPagamento(ator(req, req.query.lojas), req.query))
 
     app.get('/cancelamentos', {
       ...cfg, preHandler: guarda,
       schema: { querystring: CancelamentosFiltro, response: { 200: CancelamentosSaida } },
-    }, async (req) => svc.cancelamentos(ator(req), req.query))
+    }, async (req) => svc.cancelamentos(ator(req, req.query.lojas), req.query))
 
     app.get('/coortes', {
       ...cfg, preHandler: guarda,
       schema: { querystring: RelatorioPeriodo, response: { 200: CoortesSaida } },
-    }, async (req) => svc.coortes(ator(req), req.query))
+    }, async (req) => svc.coortes(ator(req, req.query.lojas), req.query))
   }
 }
 

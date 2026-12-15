@@ -6,7 +6,7 @@ import { consultar, consultarUm, sql, type Executor } from '@whaviso/shared/db'
 import { TZ } from '@whaviso/shared/datas'
 
 export interface Janela {
-  lojaId: string
+  lojaIds: string[]
   inicio: Date
   fim: Date
 }
@@ -49,7 +49,7 @@ export async function resumo(exec: Executor, j: Janela): Promise<ResumoLinha> {
                (avg(extract(epoch from (entregue_em - criado_em)) / 60.0)
                   filter (where status = 'entregue' and entregue_em is not null))::float8 as minutos_medio
           from public.pedidos
-         where loja_id = ${j.lojaId} and status <> 'rascunho'
+         where loja_id = any(${j.lojaIds}::uuid[]) and status <> 'rascunho'
            and criado_em >= ${j.inicio} and criado_em < ${j.fim}`,
   )
   return r!
@@ -77,7 +77,7 @@ export async function seriePorDia(exec: Executor, j: Janela, de: string, ate: st
                    count(*) filter (where status = 'entregue') as entregues,
                    sum(total_centavos) filter (where status = 'entregue') as faturamento
               from public.pedidos
-             where loja_id = ${j.lojaId} and status <> 'rascunho'
+             where loja_id = any(${j.lojaIds}::uuid[]) and status <> 'rascunho'
                and criado_em >= ${j.inicio} and criado_em < ${j.fim}
              group by 1
           ) a on a.dia = d.dia::date
@@ -104,7 +104,7 @@ export async function seriePorHora(exec: Executor, j: Janela): Promise<HoraLinha
                    count(*) as pedidos,
                    sum(total_centavos) filter (where status = 'entregue') as faturamento
               from public.pedidos
-             where loja_id = ${j.lojaId} and status <> 'rascunho'
+             where loja_id = any(${j.lojaIds}::uuid[]) and status <> 'rascunho'
                and criado_em >= ${j.inicio} and criado_em < ${j.fim}
              group by 1
           ) a on a.hora = h.hora
@@ -127,7 +127,7 @@ export async function topItens(exec: Executor, j: Janela, limite: number): Promi
                sum(i.total_centavos)::float8 as receita
           from public.itens_pedido i
           join public.pedidos p on p.id = i.pedido_id and p.loja_id = i.loja_id
-         where p.loja_id = ${j.lojaId} and p.status not in ('rascunho', 'problema')
+         where p.loja_id = any(${j.lojaIds}::uuid[]) and p.status not in ('rascunho', 'problema')
            and not i.cancelado
            and p.criado_em >= ${j.inicio} and p.criado_em < ${j.fim}
          group by i.nome_snapshot
@@ -155,10 +155,38 @@ export async function conversas(exec: Executor, j: Janela): Promise<ConversasLin
                (count(*) filter (where status = 'encerrada' and criado_em >= ${j.inicio} and criado_em < ${j.fim}))::int
                  as p_encerrada
           from public.conversas
-         where loja_id = ${j.lojaId}
+         where loja_id = any(${j.lojaIds}::uuid[])
            and (status <> 'encerrada' or (criado_em >= ${j.inicio} and criado_em < ${j.fim}))`,
   )
   return r!
+}
+
+export interface LojaLinha {
+  loja_id: string
+  loja_nome: string
+  total: number
+  entregues: number
+  fat_realizado: number
+  fat_andamento: number
+}
+
+/** Quebra por loja (visao "todas as lojas"): uma linha por loja pedida, mesmo sem pedido no periodo. */
+export function porLoja(exec: Executor, j: Janela) {
+  return consultar<LojaLinha>(
+    exec,
+    sql`select l.id as loja_id, l.nome as loja_nome,
+               (count(p.id))::int as total,
+               (count(p.id) filter (where p.status = 'entregue'))::int as entregues,
+               coalesce(sum(p.total_centavos) filter (where p.status = 'entregue'), 0)::float8 as fat_realizado,
+               coalesce(sum(p.total_centavos) filter (where p.status in ('novo', 'em_preparo', 'saiu_entrega')), 0)::float8
+                 as fat_andamento
+          from public.lojas l
+          left join public.pedidos p on p.loja_id = l.id and p.status <> 'rascunho'
+           and p.criado_em >= ${j.inicio} and p.criado_em < ${j.fim}
+         where l.id = any(${j.lojaIds}::uuid[])
+         group by l.id, l.nome
+         order by l.nome, l.id`,
+  )
 }
 
 export interface AutonomiaLinha {
@@ -174,7 +202,7 @@ export async function autonomia(exec: Executor, j: Janela): Promise<AutonomiaLin
                (count(*) filter (where c.humano_desde is null))::int as sem_humano
           from public.pedidos p
           join public.conversas c on c.id = p.conversa_id and c.loja_id = p.loja_id
-         where p.loja_id = ${j.lojaId} and p.status <> 'rascunho'
+         where p.loja_id = any(${j.lojaIds}::uuid[]) and p.status <> 'rascunho'
            and p.criado_em >= ${j.inicio} and p.criado_em < ${j.fim}`,
   )
   return r!
