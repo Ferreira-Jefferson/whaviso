@@ -20,6 +20,8 @@ import { ROTULO_PAGAMENTO, saldoDoPedido, trocoADevolver } from '../estados'
 interface Props {
   aberto: boolean
   aoFechar: () => void
+  /** Chamado ao enviar o lançamento: a página não avisa "chegou pedido novo" do que a própria dona lançou. */
+  aoLancar?: () => void
 }
 
 type Forma = keyof typeof ROTULO_PAGAMENTO | 'fiado'
@@ -47,16 +49,16 @@ const OPCOES_PAGAMENTO: ReadonlyArray<{ value: Forma; label: string }> = [
 const paraIsoSaoPaulo = (dia: string, hora: string): string => `${dia}T${hora}:00-03:00`
 
 /** Lancamento manual (telefone/balcao): cliente, itens com opcoes, entrega ou retirada, pagamento e encomenda. */
-export function PedidoNovoDialog({ aberto, aoFechar }: Props) {
+export function PedidoNovoDialog({ aberto, aoFechar, aoLancar }: Props) {
   // O estado vive no corpo: ele e desmontado ao fechar, entao cada abertura comeca limpa.
   return (
     <Dialog aberto={aberto} onFechar={aoFechar} titulo="Novo pedido" className="max-w-xl">
-      {aberto && <Formulario aoFechar={aoFechar} />}
+      {aberto && <Formulario aoFechar={aoFechar} aoLancar={aoLancar} />}
     </Dialog>
   )
 }
 
-function Formulario({ aoFechar }: { aoFechar: () => void }) {
+function Formulario({ aoFechar, aoLancar }: { aoFechar: () => void; aoLancar: (() => void) | undefined }) {
   const { mostrarToast } = useToast()
   const [clienteId, setClienteId] = useState<string | null>(null)
   const [clienteNome, setClienteNome] = useState('')
@@ -77,6 +79,7 @@ function Formulario({ aoFechar }: { aoFechar: () => void }) {
       clienteId={clienteId}
       clienteNome={clienteNome}
       aoTrocarCliente={() => setClienteId(null)}
+      aoLancar={aoLancar}
       aoCriado={(codigo) => {
         mostrarToast(`Pedido ${codigo} lançado.`)
         aoFechar()
@@ -164,10 +167,11 @@ interface EtapaProps {
   clienteNome: string
   aoTrocarCliente: () => void
   aoCriado: (codigo: string) => void
+  aoLancar: (() => void) | undefined
   aoFechar: () => void
 }
 
-function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoFechar }: EtapaProps) {
+function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoLancar, aoFechar }: EtapaProps) {
   const cardapio = useCardapioPedivel(true)
   const regras = useRegrasEncomenda(true)
   const enderecos = useEnderecosDoCliente(clienteId)
@@ -279,6 +283,7 @@ function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoFech
       ...(encomenda ? { agendado_para: paraIsoSaoPaulo(dia, hora), ...(sinal ? { sinal_centavos: sinal } : {}) } : {}),
       chave_idempotencia: chaveIdem,
     }
+    aoLancar?.()
     criar.mutate(corpo, {
       onSuccess: (p) => aoCriado(p.codigo),
       onError: (e) => setErro(e instanceof ApiError ? e.message : 'Não foi possível lançar o pedido.'),

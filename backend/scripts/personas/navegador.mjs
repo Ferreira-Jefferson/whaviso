@@ -183,7 +183,8 @@ async function daemon({ persona, email, nome, celular, visivel }) {
       try { corpo = (await r.text()).slice(0, 300) } catch { /* sem corpo */ }
       erros.push(`HTTP ${r.status()} ${r.request().method()} ${r.url().replace(/^https?:\/\/[^/]+/, '')} ${corpo}`)
     })
-    pg.on('requestfailed', (r) => erros.push(`falha de rede ${r.method()} ${r.url()} ${r.failure()?.errorText ?? ''}`))
+    // Recarregar ou abrir outra URL (goto) fecha a página e o navegador aborta o SSE aberto: não é falha do app.
+    pg.on('requestfailed', (r) => r.url().includes('/realtime/stream') && /ERR_ABORTED/.test(r.failure()?.errorText ?? '') ? undefined : erros.push(`falha de rede ${r.method()} ${r.url()} ${r.failure()?.errorText ?? ''}`))
     pg.on('dialog', async (d) => { dialogos.push(`${d.type()}: ${d.message()}`); erros.push(`dialog nativo ${d.type()}: ${d.message()}`); await d.accept() })
   }
   paginas.forEach(acompanhar)

@@ -165,6 +165,11 @@ async function main() {
     ? (await q('select id from public.numeros_whatsapp where loja_id = $1 limit 1', [loja.id]))[0]?.id ?? null : null
   await q('update public.pedidos set origem = $2, zona_id = coalesce($3, zona_id), numero_whatsapp_id = coalesce($4, numero_whatsapp_id) where id = $1',
     [pedidoId, origem, zonaId, numero])
+  // O UPDATE acima é silencioso: sem este aviso, a tela aberta continua com o cartão "Manual" até recarregar.
+  await q('select pg_notify($1, $2)', ['whaviso_eventos', JSON.stringify({
+    tipo: 'pedido.atualizado', loja_id: loja.id, ocorrido_em: new Date().toISOString(),
+    payload: { pedido_id: pedidoId, loja_id: loja.id, status: 'novo' },
+  })])
   const p = (await q('select codigo, total_centavos from public.pedidos where id = $1', [pedidoId]))[0]
   console.log(`pedido ${p.codigo} criado em "${loja.nome}" via ${origem} (${modalidade}), total ${brl(p.total_centavos)}`)
 }

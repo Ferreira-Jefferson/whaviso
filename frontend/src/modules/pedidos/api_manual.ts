@@ -12,7 +12,7 @@ import {
   EnderecoEntrada,
 } from '@/shared/contracts/_generated/clientes'
 import { AgendamentoGetSaida } from '@/shared/contracts/_generated/disponibilidade'
-import { ResolverZonaSaida } from '@/shared/contracts/_generated/zonas_entrega'
+import { ResolverZonaSaida, ZonaListaSaida } from '@/shared/contracts/_generated/zonas_entrega'
 
 const RAIZ = 'pedido_manual'
 
@@ -87,6 +87,16 @@ export function useTaxaDoBairro(bairro: string | null) {
     queryFn: () =>
       apiClient.post<z.infer<typeof ResolverZonaSaida>>('/zonas/resolver', { body: { bairro: bairro!.trim() }, schema: ResolverZonaSaida }),
   })
+}
+
+/** GET /v1/zonas: a loja entrega? (tem ao menos uma zona ativa). `null` enquanto carrega. */
+export function useLojaTemZonaDeEntrega(ativo: boolean): boolean | null {
+  const q = useQuery({
+    queryKey: [RAIZ, 'zonas_ativas'],
+    enabled: ativo,
+    queryFn: ({ signal }) => apiClient.get<z.infer<typeof ZonaListaSaida>>('/zonas', { schema: ZonaListaSaida, signal }),
+  })
+  return q.data ? q.data.itens.some((zn) => zn.ativo) : null
 }
 
 /** GET /v1/disponibilidade/agendamento: antecedencia minima e sinal da loja. */
