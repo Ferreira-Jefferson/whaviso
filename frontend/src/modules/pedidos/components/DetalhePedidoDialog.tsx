@@ -1,0 +1,192 @@
+import { useState } from 'react'
+import { ApiError } from '@/shared/api_client'
+import { formatarCentavos, formatarData, formatarHora } from '@/shared/format'
+import { useLojaAtiva } from '@/shared/tenant'
+import { Banner, Button, Dialog, ErrorState, MoneyInput, Skeleton, useToast } from '@/shared/ui'
+import type { PedidoDetalheSaida } from '@/shared/contracts/_generated/pedidos'
+import { usePedido, useRegistrarSinal } from '../api'
+import { ROTULO_ORIGEM, saldoDoPedido, textoPagamento, trocoADevolver } from '../estados'
+
+interface Props {
+  /** Id do pedido aberto; null = fechado. */
+  pedidoId: string | null
+  aoFechar: () => void
+}
+
+/** Ficha completa do pedido: o que a cozinha e o motoboy precisam ler sem adivinhar. */
+export function DetalhePedidoDialog({ pedidoId, aoFechar }: Props) {
+  const loja = useLojaAtiva()
+  const consulta = usePedido(pedidoId)
+  const p = consulta.data
+
+  return (
+    <Dialog
+      aberto={pedidoId !== null}
+      onFechar={aoFechar}
+      titulo={p ? `Pedido ${p.codigo}${loja ? ` · ${loja.nome}` : ''}` : 'Pedido'}
+      className="max-w-lg"
+    >
+      {pedidoId !== null && consulta.isPending && <Skeleton className="h-40 w-full" />}
+      {pedidoId !== null && consulta.isError && <ErrorState aoTentarDeNovo={() => void consulta.refetch()} />}
+      {p && <Ficha key={p.id} p={p} />}
+      <div className="mt-5">
+        <Button variante="secondary" className="w-full" onClick={aoFechar}>
+          Fechar
+        </Button>
+      </div>
+    </Dialog>
+  )
+}
+
+function Ficha({ p }: { p: PedidoDetalheSaida }) {
+  const troco = trocoADevolver(p)
+  const entrega = p.modalidade === 'entrega'
+  const ativos = p.itens.filter((i) => !i.cancelado)
+  return (
+    <div className="grid gap-4 text-[15px]">
+      <p className="text-sm text-tinta-2">
+        {ROTULO_ORIGEM[p.origem]} · {entrega ? 'Entrega' : 'Retirada'}
+        {p.motoboy_nome ? ` · Motoboy ${p.motoboy_nome}` : ''}
+      </p>
+
+      {p.agendado_para && (
+        <Banner tom="atencao">
+          Encomenda para <b>{formatarData(p.agendado_para)}</b> às <b>{formatarHora(p.agendado_para)}</b>
+        </Banner>
+      )}
+
+      <Secao titulo="Cliente">
+        <p className="font-bold">{p.cliente?.nome ?? 'Cliente sem nome'}</p>
+        {p.cliente?.telefone_mascarado && <p className="text-tinta-2">{p.cliente.telefone_mascarado}</p>}
+      </Secao>
+
+      {entrega && (
+        <Secao titulo="Endereço de entrega">
+          {p.endereco ? (
+            <>
+              <p>
+                {p.endereco.logradouro}
+                {p.endereco.numero ? `, ${p.endereco.numero}` : ''}
+                {p.endereco.complemento ? ` (${p.endereco.complemento})` : ''}
+              </p>
+              <p className="text-tinta-2">
+                {[p.endereco.bairro, p.endereco.cidade && p.endereco.uf ? `${p.endereco.cidade}/${p.endereco.uf}` : p.endereco.cidade]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </p>
+              {p.endereco.referencia && <p className="text-tinta-2">Referência: {p.endereco.referencia}</p>}
+            </>
+          ) : (
+            <p className="text-tinta-2">Sem endereço cadastrado.</p>
+          )}
+        </Secao>
+      )}
+
+      <Secao titulo="Itens">
+        <ul className="grid gap-2">
+          {ativos.map((it) => (
+            <li key={it.id}>
+              <div className="flex gap-2">
+                <span className="font-bold tabular-nums">{it.quantidade}x</span>
+                <span className="flex-1">{it.nome_snapshot}</span>
+                <span className="tabular-nums">{formatarCentavos(it.total_centavos)}</span>
+              </div>
+              {it.opcoes.length > 0 && (
+                <ul className="pl-7 text-sm text-tinta-2">
+                  {it.opcoes.map((o) => (
+                    <li key={o.id}>
+                      {o.grupo_nome_snapshot}: {o.nome_snapshot}
+                      {o.preco_centavos > 0 ? ` (+${formatarCentavos(o.preco_centavos)})` : ''}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {it.observacao && <p className="pl-7 text-sm text-tinta-2">Obs.: {it.observacao}</p>}
+            </li>
+          ))}
+        </ul>
+      </Secao>
+
+      {p.observacao && (
+        <Secao titulo="Observação do pedido">
+          <p>{p.observacao}</p>
+        </Secao>
+      )}
+
+      <Secao titulo="Pagamento">
+        <p className="font-bold">{textoPagamento(p, formatarCentavos)}</p>
+        {troco != null && <p>Levar {formatarCentavos(troco)} de troco.</p>}
+        <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-4 text-sm tabular-nums">
+          <dt className="text-tinta-2">Itens</dt>
+          <dd>{formatarCentavos(p.subtotal_centavos)}</dd>
+          {entrega && (
+            <>
+              <dt className="text-tinta-2">Taxa de entrega</dt>
+              <dd>{formatarCentavos(p.taxa_entrega_centavos)}</dd>
+            </>
+          )}
+          <dt className="font-bold">Total</dt>
+          <dd className="font-bold">{formatarCentavos(p.total_centavos)}</dd>
+        </dl>
+      </Secao>
+
+      {p.agendado_para && <SinalEncomenda p={p} />}
+
+      {p.status === 'problema' && p.problema_motivo && (
+        <Banner tom="erro">
+          <b>Motivo do problema:</b> {p.problema_motivo}
+        </Banner>
+      )}
+    </div>
+  )
+}
+
+function SinalEncomenda({ p }: { p: PedidoDetalheSaida }) {
+  const registrar = useRegistrarSinal()
+  const { mostrarToast } = useToast()
+  const [valor, setValor] = useState<number | null>(p.sinal_centavos > 0 ? p.sinal_centavos : null)
+  const [erro, setErro] = useState<string | null>(null)
+  const saldo = saldoDoPedido(p.total_centavos, p.sinal_centavos)
+
+  function salvar() {
+    setErro(null)
+    registrar.mutate(
+      { id: p.id, sinal_centavos: valor ?? 0 },
+      {
+        onSuccess: () => mostrarToast('Sinal registrado.', { tom: 'sucesso' }),
+        onError: (e) => setErro(e instanceof ApiError ? e.message : 'Não foi possível registrar o sinal.'),
+      },
+    )
+  }
+
+  return (
+    <Secao titulo="Sinal da encomenda">
+      <p>
+        Sinal pago: <b>{formatarCentavos(p.sinal_centavos)}</b> · Saldo a receber: <b>{formatarCentavos(saldo)}</b>
+      </p>
+      <div className="mt-2 flex items-end gap-2">
+        <label className="grid flex-1 gap-1 text-sm text-tinta-2">
+          Valor do sinal recebido
+          <MoneyInput value={valor} onChange={setValor} aria-label="Valor do sinal recebido" className="min-h-11" />
+        </label>
+        <Button variante="secondary" loading={registrar.isPending} onClick={salvar}>
+          Salvar sinal
+        </Button>
+      </div>
+      {erro && (
+        <p role="alert" className="mt-2 text-barro">
+          {erro}
+        </p>
+      )}
+    </Secao>
+  )
+}
+
+function Secao({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+  return (
+    <section>
+      <h3 className="mb-1 text-[11px] font-bold uppercase tracking-[0.06em] text-tinta-2">{titulo}</h3>
+      {children}
+    </section>
+  )
+}

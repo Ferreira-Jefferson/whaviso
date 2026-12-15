@@ -53,6 +53,8 @@ export interface PedidoNovo {
   formaPagamento: FormaPagamento | null
   trocoPara: number | null
   observacao: string | null
+  agendadoPara: string | null
+  sinalCentavos: number
   chaveIdempotencia: string | null
 }
 
@@ -81,10 +83,11 @@ export async function inserirPedido(
     sql`insert into public.pedidos
           (loja_id, cliente_id, endereco_id, codigo, status, origem, modalidade,
            subtotal_centavos, taxa_entrega_centavos, total_centavos,
-           forma_pagamento, troco_para_centavos, observacao, chave_idempotencia)
+           forma_pagamento, troco_para_centavos, observacao, agendado_para, sinal_centavos, chave_idempotencia)
         values (${p.lojaId}, ${p.clienteId}, ${p.enderecoId}, ${p.codigo}, 'novo', 'manual',
                 ${p.modalidade}::modalidade_pedido, ${p.subtotal}, ${p.taxa}, ${p.total},
-                ${p.formaPagamento}, ${p.trocoPara}, ${p.observacao}, ${p.chaveIdempotencia})
+                ${p.formaPagamento}, ${p.trocoPara}, ${p.observacao}, ${p.agendadoPara}::timestamptz,
+                ${p.sinalCentavos}, ${p.chaveIdempotencia})
         on conflict (loja_id, chave_idempotencia) where chave_idempotencia is not null do nothing
         returning id`,
   )
@@ -222,5 +225,14 @@ export async function travarPedido(exec: Executor, lojaId: string, id: string) {
   return consultarUm<{ status: StatusPedido }>(
     exec,
     sql`select status from public.pedidos where id = ${id} and loja_id = ${lojaId} for update`,
+  )
+}
+
+/** Grava o sinal recebido. null = pedido nao existe na loja. */
+export async function gravarSinal(exec: Executor, lojaId: string, id: string, sinal: number) {
+  return consultarUm<{ id: string }>(
+    exec,
+    sql`update public.pedidos set sinal_centavos = ${sinal}
+         where id = ${id} and loja_id = ${lojaId} returning id`,
   )
 }

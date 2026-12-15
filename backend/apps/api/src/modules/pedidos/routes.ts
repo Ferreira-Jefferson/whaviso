@@ -5,7 +5,7 @@ import { cifraPadrao } from '@whaviso/shared/cifra'
 import { HttpError } from '../../shared/http_errors'
 import { criarServicoPedidos, type Ator } from './service'
 import {
-  IdParams, ImpressaoQuery, ItemParams, KanbanQuery, PedidoCriarManualEntrada, PedidoDetalheSaida,
+  EncomendasQuery, IdParams, ImpressaoQuery, PedidoEncomendasSaida, PedidoSinalEntrada, ItemParams, KanbanQuery, PedidoCriarManualEntrada, PedidoDetalheSaida,
   PedidoImpressaoSaida, PedidoKanbanSaida, PedidoRepetirEntrada, PedidoStatusEntrada,
   PedidoTransicaoLoteEntrada, PedidoTransicaoLoteSaida,
 } from './schemas'
@@ -48,6 +48,17 @@ export function criarPedidosRoutes(cifra?: Cifra): FastifyPluginAsync {
       ...loja({ rateLimit: { max: 60, timeWindow: '1 minute' } }), preHandler: guarda,
       schema: { params: IdParams, body: PedidoRepetirEntrada, response: { 201: PedidoDetalheSaida } },
     }, async (req, reply) => reply.status(201).send(await svc.repetir(ator(req), req.params.id, req.body)))
+
+    // Encomendas por data de entrega (visao da semana). Rota estatica antes de /:id.
+    app.get('/encomendas', {
+      ...loja(), preHandler: ver,
+      schema: { querystring: EncomendasQuery, response: { 200: PedidoEncomendasSaida } },
+    }, async (req) => svc.encomendas(ator(req), req.query))
+
+    app.post('/:id/sinal', {
+      ...loja(), preHandler: guarda,
+      schema: { params: IdParams, body: PedidoSinalEntrada, response: { 200: PedidoDetalheSaida } },
+    }, async (req) => svc.registrarSinal(ator(req), req.params.id, req.body))
 
     app.get('/:id', {
       ...loja(), preHandler: ver,
