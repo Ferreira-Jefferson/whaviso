@@ -32,12 +32,23 @@ export const FichaTecnicaEntrada = z
   })
 export type FichaTecnicaEntrada = z.infer<typeof FichaTecnicaEntrada>
 
+// Custo em CENTAVOS (inteiro). `custo_unitario_centavos` e o custo do insumo por unidade dele
+// (null = o dono ainda nao informou); `custo_centavos` = quantidade da linha x custo unitario.
 export const FichaLinhaSaida = z.strictObject({
   insumo_id: UuidSchema,
   quantidade: z.number(),
+  custo_unitario_centavos: z.number().int().nullable(),
+  custo_centavos: z.number().int().nullable(),
 })
+// `custo_total_centavos` soma so as linhas com custo; `insumos_sem_custo` conta as que ficaram de
+// fora (custo parcial). `margem_*` e null quando a ficha esta vazia ou o preco de venda e zero.
 export const FichaTecnicaSaida = z.strictObject({
   item_id: UuidSchema,
   linhas: z.array(FichaLinhaSaida),
+  preco_centavos: z.number().int(),
+  custo_total_centavos: z.number().int(),
+  insumos_sem_custo: z.number().int(),
+  margem_centavos: z.number().int().nullable(),
+  margem_percentual: z.number().nullable(),
 })
 export type FichaTecnicaSaida = z.infer<typeof FichaTecnicaSaida>

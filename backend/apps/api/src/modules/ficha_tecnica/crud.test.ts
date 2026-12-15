@@ -4,7 +4,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { criarLogger } from '@whaviso/shared/logger'
 import {
-  bancoAcessivel, criarConta, criarLoja, criarMembro, criarUsuario, fecharPools, limpar, novoCenario, poolApi,
+  bancoAcessivel, criarConta, criarLoja, criarMembro, criarUsuario, fecharPools, limpar, novoCenario, poolApi, poolSuper,
 } from '../../../test/db'
 import { verificadorFake } from '../../../test/app'
 import { construirApp } from '../../app'
@@ -80,7 +80,7 @@ d('modulo ficha_tecnica: CRUD (integracao)', () => {
   it('ficha vazia quando nunca definida', async () => {
     const r = await chamar(dono, 'GET', `/itens/${itemId}`)
     expect(r.statusCode).toBe(200)
-    expect(r.json()).toEqual({ item_id: itemId, linhas: [] })
+    expect(r.json()).toMatchObject({ item_id: itemId, linhas: [], custo_total_centavos: 0, margem_centavos: null })
   })
 
   it('PUT define a ficha (upsert) e GET devolve as linhas', async () => {
@@ -118,7 +118,33 @@ d('modulo ficha_tecnica: CRUD (integracao)', () => {
       linhas: [{ insumo_id: insumoB, quantidade: 3 }],
     })
     expect(r.statusCode).toBe(200)
-    expect(r.json().linhas).toEqual([{ insumo_id: insumoB, quantidade: 3 }])
+    expect(r.json().linhas).toMatchObject([{ insumo_id: insumoB, quantidade: 3 }])
+  })
+
+  it('custo e margem: soma quantidade x custo unitario e conta insumo sem custo', async () => {
+    await poolSuper.query('update public.insumos set custo_unitario_centavos = 600 where id = $1', [insumoA])
+    await poolSuper.query('update public.insumos set custo_unitario_centavos = 250 where id = $1', [insumoB])
+    const r = await chamar(dono, 'PUT', `/itens/${itemId}`, {
+      linhas: [
+        { insumo_id: insumoA, quantidade: 0.5 },
+        { insumo_id: insumoB, quantidade: 2 },
+        { insumo_id: insumoC, quantidade: 1 },
+      ],
+    })
+    expect(r.statusCode).toBe(200)
+    const c = r.json()
+    // 0,5 x 600 + 2 x 250 = 800; o insumo C nao tem custo informado. Preco do item: 1000.
+    expect(c.custo_total_centavos).toBe(800)
+    expect(c.insumos_sem_custo).toBe(1)
+    expect(c.preco_centavos).toBe(1000)
+    expect(c.margem_centavos).toBe(200)
+    expect(c.margem_percentual).toBe(20)
+    const a = c.linhas.find((l: { insumo_id: string }) => l.insumo_id === insumoA)
+    expect(a).toMatchObject({ custo_unitario_centavos: 600, custo_centavos: 300 })
+    const ls = c.linhas.find((l: { insumo_id: string }) => l.insumo_id === insumoC)
+    expect(ls).toMatchObject({ custo_unitario_centavos: null, custo_centavos: null })
+    const g = await chamar(dono, 'GET', `/itens/${itemId}`)
+    expect(g.json().custo_total_centavos).toBe(800)
   })
 
   it('PUT vazio zera a ficha (desativa todas as linhas)', async () => {

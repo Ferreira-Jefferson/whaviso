@@ -17,7 +17,7 @@ export function criarServicoEstoque(pool: Pool) {
 
   async function existente(a: Ator, id: string) {
     const i = await repo.obter(pool, a.lojaId, id)
-    if (!i) throw naoEncontrado('Insumo nao encontrado')
+    if (!i) throw naoEncontrado('Insumo não encontrado')
     return i
   }
 
@@ -62,7 +62,7 @@ export function criarServicoEstoque(pool: Pool) {
 
     async atualizar(a: Ator, id: string, p: InsumoPatch) {
       const i = await repo.atualizar(pool, a.lojaId, id, p)
-      if (!i) throw naoEncontrado('Insumo nao encontrado')
+      if (!i) throw naoEncontrado('Insumo não encontrado')
       await evento(a, 'insumo.atualizado', id)
       return i
     },
@@ -97,7 +97,7 @@ export function criarServicoEstoque(pool: Pool) {
       })
 
       if ('erro' in resultado) {
-        if (resultado.erro === 'nao_encontrado') throw naoEncontrado('Insumo nao encontrado')
+        if (resultado.erro === 'nao_encontrado') throw naoEncontrado('Insumo não encontrado')
         throw regraNegocio('estoque_insuficiente', 'Saldo insuficiente para a saida')
       }
       await evento(a, 'insumo.movimentado', resultado.movimento.insumo_id)

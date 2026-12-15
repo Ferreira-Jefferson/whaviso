@@ -53,7 +53,7 @@ function Corpo({ cliente }: { cliente: ClienteDetalhe }) {
 
       <div className="flex items-center gap-2 rounded-input border border-linha bg-papel-2 px-3 py-2 text-sm">
         <Lock className="size-4 flex-none text-tinta-2" aria-hidden />
-        <span className="tabular-nums text-tinta">{cliente.telefone_mascarado ?? 'Telefone nao informado'}</span>
+        <span className="tabular-nums text-tinta">{cliente.telefone_mascarado ?? 'Telefone não informado'}</span>
         <Badge tom="neutro" className="ml-auto flex-none">
           Protegido
         </Badge>
@@ -64,7 +64,7 @@ function Corpo({ cliente }: { cliente: ClienteDetalhe }) {
         <Tile icone={<Wallet className="size-4" aria-hidden />} rotulo="Gasto" valor={<MoneyText centavos={total_gasto_centavos} />} />
         <Tile
           icone={<Package className="size-4" aria-hidden />}
-          rotulo="Ultimo pedido"
+          rotulo="Último pedido"
           valor={<span className="tabular-nums">{ultimo_pedido_em ? formatarData(ultimo_pedido_em) : 'Nenhum'}</span>}
         />
       </div>
@@ -78,7 +78,7 @@ function Corpo({ cliente }: { cliente: ClienteDetalhe }) {
           )}
         </h3>
         {cliente.enderecos.length === 0 ? (
-          <p className="text-sm text-tinta-2">Nenhum endereco cadastrado.</p>
+          <p className="text-sm text-tinta-2">Nenhum endereço cadastrado.</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {cliente.enderecos.map((e) => (
@@ -150,7 +150,7 @@ function EditarNome({ id, nome, criadoEm }: { id: string; nome: string | null; c
           setEditando(false)
           mostrarToast('Nome atualizado.', { tom: 'sucesso' })
         },
-        onError: (e) => setErro(e instanceof ApiError ? e.message : 'Nao foi possivel salvar o nome.'),
+        onError: (e) => setErro(e instanceof ApiError ? e.message : 'Não foi possível salvar o nome.'),
       },
     )
   }

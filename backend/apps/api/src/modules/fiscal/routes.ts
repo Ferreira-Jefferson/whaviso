@@ -32,7 +32,7 @@ const LIMITE_EMISSAO = { max: 30, timeWindow: '1 minute' }
 
 function escopo(req: FastifyRequest): { lojaId: string; userId: string } {
   const e = req.escopo
-  if (!e?.loja_ativa) throw proibido('Loja ativa nao definida')
+  if (!e?.loja_ativa) throw proibido('Loja ativa não definida')
   return { lojaId: e.loja_ativa, userId: e.user_id }
 }
 

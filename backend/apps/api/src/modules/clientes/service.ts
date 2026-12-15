@@ -37,12 +37,12 @@ export function criarServicoClientes(pool: Pool, cifra: Cifra) {
 
   async function existente(a: Ator, id: string) {
     const c = await repo.obter(pool, a.lojaId, id)
-    if (!c) throw naoEncontrado('Cliente nao encontrado')
+    if (!c) throw naoEncontrado('Cliente não encontrado')
     return c
   }
   async function enderecoDaLoja(a: Ator, id: string) {
     const e = await repo.obterEndereco(pool, a.lojaId, id)
-    if (!e) throw naoEncontrado('Endereco nao encontrado')
+    if (!e) throw naoEncontrado('Endereço não encontrado')
     return e
   }
 
@@ -114,7 +114,7 @@ export function criarServicoClientes(pool: Pool, cifra: Cifra) {
     /** `{ criado: false, id }` quando o telefone ja existe na loja (vira 409 na rota). */
     async criar(a: Ator, entrada: { telefone: string; nome?: string }) {
       const e164 = cifra.normalizarTelefoneBR(entrada.telefone)
-      if (!e164) throw regraNegocio('telefone_invalido', 'Telefone invalido')
+      if (!e164) throw regraNegocio('telefone_invalido', 'Telefone inválido')
       const hash = cifra.hashTelefone(e164)
       const novo = await repo.inserirCliente(pool, a.lojaId, {
         hash,
@@ -139,7 +139,7 @@ export function criarServicoClientes(pool: Pool, cifra: Cifra) {
 
     async atualizar(a: Ator, id: string, nome: string) {
       const c = await repo.atualizarNome(pool, a.lojaId, id, nome)
-      if (!c) throw naoEncontrado('Cliente nao encontrado')
+      if (!c) throw naoEncontrado('Cliente não encontrado')
       await evento(a, 'cliente.atualizado', 'cliente', id)
       return {
         id: c.id,
@@ -151,7 +151,7 @@ export function criarServicoClientes(pool: Pool, cifra: Cifra) {
 
     async revelarTelefone(a: Ator, id: string) {
       const c = await existente(a, id)
-      if (!c.telefone_cifrado) throw naoEncontrado('Telefone nao disponivel')
+      if (!c.telefone_cifrado) throw naoEncontrado('Telefone não disponível')
       const telefone = cifra.decifrar(c.telefone_cifrado).toString('utf8')
       await evento(a, 'cliente.telefone_revelado', 'cliente', id)
       return { telefone }
@@ -172,7 +172,7 @@ export function criarServicoClientes(pool: Pool, cifra: Cifra) {
     async atualizarEndereco(a: Ator, id: string, p: EnderecoPatch) {
       await enderecoDaLoja(a, id)
       const end = await repo.atualizarEndereco(pool, a.lojaId, id, p)
-      if (!end) throw regraNegocio('endereco_inativo', 'Endereco desativado nao pode ser editado')
+      if (!end) throw regraNegocio('endereco_inativo', 'Endereço desativado não pode ser editado')
       await evento(a, 'endereco.alterado', 'endereco', id)
       return end
     },

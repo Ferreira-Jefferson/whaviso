@@ -4,8 +4,10 @@ import { useState } from 'react'
 import { Send, UsersRound } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { formatarDataHora } from '@/shared/format'
-import { Badge, Banner, Button, cn, ConfirmDialog, Dialog, ErrorState, Skeleton, useToast } from '@/shared/ui'
-import { useCampanha, useCancelarCampanha, useDestinatarios, useDispararCampanha, type CampanhaDetalhe } from '../api'
+import { Badge, Banner, Button, cn, ConfirmDialog, Dialog, ErrorState, Field, Select, Skeleton, useToast } from '@/shared/ui'
+import {
+  useCampanha, useCancelarCampanha, useDestinatarios, useDispararCampanha, useNumerosOrigem, type CampanhaDetalhe,
+} from '../api'
 import { ROTULO_STATUS, rotuloPublico, TOM_STATUS } from '../estados'
 
 interface Props {
@@ -15,6 +17,7 @@ interface Props {
 
 const ERROS_DISPARO: Record<string, string> = {
   campanha_nao_disparavel: 'Esta campanha já foi disparada ou cancelada.',
+  numero_obrigatorio: 'Escolha o número de origem antes de disparar.',
 }
 
 // As seis contagens de entrega são estados mutuamente exclusivos de cada envio (somam o total de
@@ -55,6 +58,12 @@ function Corpo({ campanha }: { campanha: CampanhaDetalhe }) {
   const { mostrarToast } = useToast()
   const [confirmaDisparo, setConfirmaDisparo] = useState(false)
   const [confirmaCancelar, setConfirmaCancelar] = useState(false)
+  const numeros = useNumerosOrigem()
+  const [numeroId, setNumeroId] = useState('')
+  const lista = numeros.data ?? []
+  const semNumero = campanha.numero_whatsapp_id == null
+  const numeroEfetivo = numeroId || (lista.length === 1 ? (lista[0]?.id ?? '') : '')
+  const faltaNumero = rascunho && semNumero && !numeroEfetivo
 
   const erro = (e: Error, padrao: string) => {
     const msg = e instanceof ApiError ? (ERROS_DISPARO[e.code] ?? e.message) : padrao
@@ -79,7 +88,7 @@ function Corpo({ campanha }: { campanha: CampanhaDetalhe }) {
           </div>
           <div>
             <dt className="text-xs text-tinta-2">Público</dt>
-            <dd className="text-tinta">{rotuloPublico(campanha.filtro.segmento)}</dd>
+            <dd className="text-tinta">{rotuloPublico(campanha.filtro)}</dd>
           </div>
         </dl>
       </div>
@@ -121,8 +130,24 @@ function Corpo({ campanha }: { campanha: CampanhaDetalhe }) {
               Ninguém neste público pode receber a campanha. Ajuste o segmento antes de disparar.
             </Banner>
           )}
+          {semNumero && (
+            <div className="mt-3">
+              <Field label="Número de origem" dica="Escolha de qual WhatsApp a campanha sai.">
+                <Select
+                  ariaLabel="Número de origem"
+                  value={numeroEfetivo}
+                  onChange={setNumeroId}
+                  disabled={numeros.isPending}
+                  options={[
+                    { value: '', label: numeros.isPending ? 'Carregando...' : lista.length === 0 ? 'Nenhum número conectado' : 'Escolha um número' },
+                    ...lista.map((n) => ({ value: n.id, label: `WhatsApp ${n.phone_number_id}` })),
+                  ]}
+                />
+              </Field>
+            </div>
+          )}
           <div className="mt-3">
-            <Button disabled={!previa.isSuccess || total === 0} onClick={() => setConfirmaDisparo(true)}>
+            <Button disabled={!previa.isSuccess || total === 0 || faltaNumero} onClick={() => setConfirmaDisparo(true)}>
               <Send className="size-4" aria-hidden />
               Disparar campanha
             </Button>
@@ -140,7 +165,7 @@ function Corpo({ campanha }: { campanha: CampanhaDetalhe }) {
         onCancelar={() => setConfirmaDisparo(false)}
         onConfirmar={() =>
           disparar.mutate(
-            { id: campanha.id },
+            { id: campanha.id, numeroId: semNumero ? numeroEfetivo : undefined },
             {
               onSuccess: (r) => {
                 setConfirmaDisparo(false)

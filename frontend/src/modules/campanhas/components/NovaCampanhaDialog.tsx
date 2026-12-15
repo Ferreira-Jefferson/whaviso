@@ -20,7 +20,7 @@ interface Variavel {
   valor: string
 }
 
-type Erros = Partial<Record<'nome' | 'template' | 'numero' | 'variaveis', string>>
+type Erros = Partial<Record<'nome' | 'template' | 'numero' | 'dias' | 'variaveis', string>>
 
 export function NovaCampanhaDialog({ aberto, aoFechar, aoCriar }: Props) {
   return (
@@ -39,11 +39,13 @@ function Formulario({ aoFechar, aoCriar }: Pick<Props, 'aoFechar' | 'aoCriar'>) 
   const [template, setTemplate] = useState('')
   const [numeroId, setNumeroId] = useState('')
   const [segmento, setSegmento] = useState<CampanhaSegmento | ''>('')
+  const [diasTexto, setDiasTexto] = useState('')
   const [variaveis, setVariaveis] = useState<Variavel[]>([])
   const [erros, setErros] = useState<Erros>({})
   const [erroGeral, setErroGeral] = useState<string | null>(null)
 
   const lista = numeros.data ?? []
+  const diasSemComprar = diasTexto ? Math.trunc(Number(diasTexto)) : 0
   const numeroEfetivo = numeroId || (lista.length === 1 ? (lista[0]?.id ?? '') : '')
 
   const atualizarVar = (i: number, parte: Partial<Variavel>) =>
@@ -53,7 +55,7 @@ function Formulario({ aoFechar, aoCriar }: Pick<Props, 'aoFechar' | 'aoCriar'>) 
     const e: Erros = {}
     if (!nome.trim()) e.nome = 'Dê um nome para a campanha.'
     if (!template.trim()) e.template = 'Informe o template aprovado.'
-    if (!numeroEfetivo) e.numero = 'Escolha o número de origem.'
+    if (diasTexto && !(diasSemComprar >= 1 && diasSemComprar <= 730)) e.dias = 'Informe de 1 a 730 dias.'
     const chaves = variaveis.map((v) => v.chave.trim())
     if (variaveis.some((v) => !v.chave.trim() || !v.valor.trim())) e.variaveis = 'Preencha nome e valor de cada variável.'
     else if (new Set(chaves).size !== chaves.length) e.variaveis = 'Há variáveis com o mesmo nome.'
@@ -65,8 +67,11 @@ function Formulario({ aoFechar, aoCriar }: Pick<Props, 'aoFechar' | 'aoCriar'>) 
       {
         nome: nome.trim(),
         template_chave: template.trim(),
-        numero_whatsapp_id: numeroEfetivo,
-        filtro: segmento ? { segmento } : {},
+        numero_whatsapp_id: numeroEfetivo || null,
+        filtro: {
+          ...(segmento ? { segmento } : {}),
+          ...(diasSemComprar ? { dias_sem_comprar: diasSemComprar } : {}),
+        },
         variaveis: Object.fromEntries(variaveis.map((v) => [v.chave.trim(), v.valor.trim()])),
       },
       {
@@ -100,7 +105,7 @@ function Formulario({ aoFechar, aoCriar }: Pick<Props, 'aoFechar' | 'aoCriar'>) 
         <Input value={template} onChange={(e) => setTemplate(e.target.value)} maxLength={120} placeholder="chave_do_template" />
       </Field>
 
-      <Field label="Número de origem" erro={erros.numero}>
+      <Field label="Número de origem" erro={erros.numero} dica="Opcional agora: você pode escolher na hora de disparar.">
         <Select
           ariaLabel="Número de origem"
           value={numeroEfetivo}
@@ -123,6 +128,21 @@ function Formulario({ aoFechar, aoCriar }: Pick<Props, 'aoFechar' | 'aoCriar'>) 
             { value: '', label: 'Todos que podem receber' },
             ...SEGMENTOS.map((s) => ({ value: s, label: ROTULO_SEGMENTO[s] })),
           ]}
+        />
+      </Field>
+      <Field
+        label="Sem comprar há (dias)"
+        erro={erros.dias}
+        dica="Opcional. Só clientes cuja última compra foi há pelo menos esse número de dias. Quem nunca comprou fica de fora."
+      >
+        <Input
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={730}
+          value={diasTexto}
+          onChange={(e) => setDiasTexto(e.target.value)}
+          placeholder="Ex.: 30"
         />
       </Field>
       <Banner tom="info">Quem pediu para não receber marketing nunca entra no disparo.</Banner>

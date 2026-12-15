@@ -34,7 +34,7 @@ const LIMITE_SENSIVEL = { max: 5, timeWindow: '1 minute' }
 /** Loja ativa garantida: `escopoLoja` + a guarda ja rodaram no preHandler. */
 function lojaAtiva(req: FastifyRequest): string {
   const loja = req.escopo?.loja_ativa
-  if (!loja) throw proibido('Loja ativa nao definida')
+  if (!loja) throw proibido('Loja ativa não definida')
   return loja
 }
 

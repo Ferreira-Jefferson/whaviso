@@ -89,9 +89,12 @@ export function useCriarCampanha() {
 
 export function useDispararCampanha() {
   const invalidar = useInvalidar()
-  return useMutation<z.infer<typeof CampanhaDisparoSaida>, Error, { id: string }>({
-    mutationFn: ({ id }) =>
-      apiClient.post<z.infer<typeof CampanhaDisparoSaida>>(`/campanhas/${id}/disparar`, { schema: CampanhaDisparoSaida }),
+  return useMutation<z.infer<typeof CampanhaDisparoSaida>, Error, { id: string; numeroId?: string }>({
+    mutationFn: ({ id, numeroId }) =>
+      apiClient.post<z.infer<typeof CampanhaDisparoSaida>>(`/campanhas/${id}/disparar`, {
+        body: numeroId ? { numero_whatsapp_id: numeroId } : undefined,
+        schema: CampanhaDisparoSaida,
+      }),
     onSettled: invalidar,
   })
 }

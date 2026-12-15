@@ -16,11 +16,13 @@ import {
   ErrorState,
   Field,
   Input,
+  MoneyText,
   Select,
   Skeleton,
   useToast,
 } from '@/shared/ui'
 import type { InsumoDto } from '@/shared/contracts/_generated/estoque_insumos'
+import type { FichaTecnicaSaida } from '@/shared/contracts/_generated/ficha_tecnica'
 import { useDefinirFichaTecnica, useFichaTecnica, useItensCardapio } from '../api'
 import { parseQuantidade } from '../estados'
 
@@ -37,6 +39,41 @@ interface Props {
 
 let contador = 0
 const novaKey = () => `l${(contador += 1)}`
+
+// Custo e margem de 1 unidade, calculados pela api sobre a ficha SALVA (insumo x custo unitario).
+function ResumoCusto({ ficha }: { ficha: FichaTecnicaSaida }) {
+  const margem = ficha.margem_centavos
+  return (
+    <div className="grid gap-2 rounded-input border border-linha bg-papel-2/40 p-3 text-sm" aria-label="Custo e margem do item">
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-tinta-2">Custo dos insumos (1 unidade)</span>
+        <MoneyText centavos={ficha.custo_total_centavos} className="font-medium text-tinta" />
+      </div>
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-tinta-2">Preço de venda</span>
+        <MoneyText centavos={ficha.preco_centavos} className="font-medium text-tinta" />
+      </div>
+      {margem !== null && (
+        <div className="flex items-center justify-between gap-3 border-t border-linha pt-2">
+          <span className="text-tinta-2">Sobra por unidade (margem)</span>
+          <span className={margem < 0 ? 'font-semibold text-barro' : 'font-semibold text-tinta'}>
+            <MoneyText centavos={margem} />
+            {ficha.margem_percentual !== null && ` (${String(ficha.margem_percentual).replace('.', ',')}%)`}
+          </span>
+        </div>
+      )}
+      {ficha.insumos_sem_custo > 0 && (
+        <p className="text-xs text-tinta-2">
+          {ficha.insumos_sem_custo === 1
+            ? '1 insumo está sem custo cadastrado, então o custo real é maior.'
+            : `${ficha.insumos_sem_custo} insumos estão sem custo cadastrado, então o custo real é maior.`}{' '}
+          Informe o custo por unidade na aba Insumos.
+        </p>
+      )}
+      <p className="text-xs text-tinta-2">Mostra a ficha salva. Salve a ficha para atualizar os valores.</p>
+    </div>
+  )
+}
 
 export function FichaTecnicaEditor({ insumos }: Props) {
   const { mostrarToast } = useToast()
@@ -218,6 +255,8 @@ export function FichaTecnicaEditor({ insumos }: Props) {
                   </div>
                 )
               })}
+
+              <ResumoCusto ficha={ficha.data} />
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-linha pt-3">
                 <Button variante="secondary" onClick={adicionarLinha}>

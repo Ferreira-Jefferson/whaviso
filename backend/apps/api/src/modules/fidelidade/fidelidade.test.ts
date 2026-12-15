@@ -23,12 +23,19 @@ const env = envSchema.parse({
 describe('fidelidade (calculo puro)', () => {
   const base = {
     ativo: true, cashback_bps: 500, pontos_por_real: 2, valor_ponto_centavos: 5,
-    minimo_resgate: 0, max_resgate_bps: 5000,
+    minimo_resgate: 0, max_resgate_bps: 5000, carimbo_compras: 5, carimbo_brinde_centavos: 1200,
   }
   it('cashback: percentual em bps com arredondamento para baixo', () => {
     expect(calcularAcumulo({ ...base, modo: 'cashback' }, 10000)).toBe(500)
     expect(calcularAcumulo({ ...base, modo: 'cashback' }, 1999)).toBe(99)
     expect(calcularAcumulo({ ...base, modo: 'cashback' }, 0)).toBe(0)
+  })
+  it('carimbo: cada pedido vale 1 carimbo; o brinde so sai em multiplos de N', () => {
+    expect(calcularAcumulo({ ...base, modo: 'carimbo' }, 3000)).toBe(1)
+    expect(calcularAcumulo({ ...base, modo: 'carimbo' }, 0)).toBe(0)
+    expect(valorEmCentavos({ ...base, modo: 'carimbo' }, 4)).toBe(0)
+    expect(valorEmCentavos({ ...base, modo: 'carimbo' }, 5)).toBe(1200)
+    expect(valorEmCentavos({ ...base, modo: 'carimbo' }, 11)).toBe(2400)
   })
   it('pontos: pontos por real, e valor do resgate em centavos', () => {
     expect(calcularAcumulo({ ...base, modo: 'pontos' }, 10000)).toBe(200)
@@ -315,6 +322,49 @@ d('modulo fidelidade (integracao)', () => {
     const r = (await chamar(donoB, lojaB, 'POST', '/resgatar', { pedido_id: ped.b2, valor: 100 })).json()
     expect(r.desconto_centavos).toBe(500)
     expect(r.saldo).toBe(100)
+  })
+
+  it('carimbo: a cada N compras entregues, 1 brinde como desconto no pedido', async () => {
+    const donoC = await criarUsuario(cen)
+    const contaC = await criarConta(cen, donoC)
+    const lojaC = await criarLoja(contaC)
+    lojasCriadas.push(lojaC)
+    await criarMembro(contaC, donoC, 'dono', null)
+    const cli = await cliente(lojaC, 'c')
+    const put = await chamar(donoC, lojaC, 'PUT', '/programa', {
+      ativo: true, modo: 'carimbo', cashback_bps: 500, pontos_por_real: 1, valor_ponto_centavos: 1,
+      minimo_resgate: 0, max_resgate_bps: 5000, carimbo_compras: 3, carimbo_brinde_centavos: 1500,
+    })
+    expect(put.statusCode, put.body).toBe(200)
+    expect(put.json()).toMatchObject({ modo: 'carimbo', carimbo_compras: 3, carimbo_brinde_centavos: 1500 })
+    // 2 compras: ainda nao da brinde
+    for (const cod of ['C1', 'C2']) {
+      const id = await pedido(lojaC, cli, cod, 'entregue', 4000)
+      const a = await chamar(donoC, lojaC, 'POST', '/acumular', { pedido_id: id })
+      expect(a.statusCode, a.body).toBe(201)
+      expect(a.json().movimento.valor).toBe(1)
+    }
+    const aberto = await pedido(lojaC, cli, 'C9', 'novo', 8000)
+    const cedo = await chamar(donoC, lojaC, 'POST', '/resgatar', { pedido_id: aberto, valor: 3 })
+    expect(cedo.json().error.code).toBe('saldo_insuficiente')
+    // 3a compra: saldo 3 carimbos = 1 brinde
+    const c3 = await pedido(lojaC, cli, 'C3', 'entregue', 4000)
+    await chamar(donoC, lojaC, 'POST', '/acumular', { pedido_id: c3 })
+    const s = (await chamar(donoC, lojaC, 'GET', `/clientes/${cli}/saldo`)).json()
+    expect(s).toMatchObject({ modo: 'carimbo', saldo: 3, saldo_centavos: 1500 })
+    // so o brinde inteiro: 2 carimbos recusado
+    const parcial = await chamar(donoC, lojaC, 'POST', '/resgatar', { pedido_id: aberto, valor: 2 })
+    expect(parcial.json().error.code).toBe('resgate_carimbo_invalido')
+    const r = await chamar(donoC, lojaC, 'POST', '/resgatar', { pedido_id: aberto, valor: 3 })
+    expect(r.statusCode, r.body).toBe(201)
+    expect(r.json()).toMatchObject({ desconto_centavos: 1500, saldo: 0 })
+    // brinde maior que o pedido: desconto limitado ao subtotal
+    for (const cod of ['D1', 'D2', 'D3']) {
+      await chamar(donoC, lojaC, 'POST', '/acumular', { pedido_id: await pedido(lojaC, cli, cod, 'entregue', 4000) })
+    }
+    const barato = await pedido(lojaC, cli, 'C10', 'novo', 900)
+    const r2 = await chamar(donoC, lojaC, 'POST', '/resgatar', { pedido_id: barato, valor: 3 })
+    expect(r2.json().desconto_centavos).toBe(900)
   })
 
   it('programa inativo bloqueia acumulo e resgate', async () => {

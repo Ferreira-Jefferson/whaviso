@@ -12,8 +12,8 @@ export interface CampanhaLinha {
   id: string
   nome: string
   template_chave: string
-  numero_whatsapp_id: string
-  filtro: { segmento?: string }
+  numero_whatsapp_id: string | null
+  filtro: { segmento?: string; dias_sem_comprar?: number }
   variaveis: Record<string, string>
   status: 'rascunho' | 'enfileirada' | 'cancelada'
   total_destinatarios: number
@@ -30,13 +30,17 @@ export async function criar(
     lojaId: string
     nome: string
     templateChave: string
-    numeroId: string
+    numeroId: string | null
     segmento: string | null
+    diasSemComprar: number | null
     variaveis: Record<string, string>
     userId: string
   },
 ): Promise<CampanhaLinha> {
-  const filtro = d.segmento ? JSON.stringify({ segmento: d.segmento }) : '{}'
+  const filtro = JSON.stringify({
+    ...(d.segmento ? { segmento: d.segmento } : {}),
+    ...(d.diasSemComprar ? { dias_sem_comprar: d.diasSemComprar } : {}),
+  })
   const r = await consultarUm<CampanhaLinha>(
     exec,
     sql`insert into public.campanhas
@@ -107,8 +111,16 @@ export async function templateAtivo(
 }
 
 /** Fragmento do filtro de segmento (o opt-out e sempre excluido fora daqui). */
-function filtroSegmento(segmento: string | null): Consulta {
-  return segmento ? sql` and m.segmento = ${segmento}` : sqlBruto('')
+export interface FiltroPublico {
+  segmento: string | null
+  diasSemComprar: number | null
+}
+
+/** `recencia_dias` e nulo para quem nunca comprou: esse nao e "inativo", fica fora do filtro. */
+function filtroSegmento(f: FiltroPublico): Consulta {
+  const seg = f.segmento ? sql` and m.segmento = ${f.segmento}` : sqlBruto('')
+  const dias = f.diasSemComprar ? sql` and m.recencia_dias >= ${f.diasSemComprar}` : sqlBruto('')
+  return sql`${seg}${dias}`
 }
 
 /**
@@ -118,13 +130,13 @@ function filtroSegmento(segmento: string | null): Consulta {
 export async function contarDestinatarios(
   exec: Executor,
   lojaId: string,
-  segmento: string | null,
+  filtro: FiltroPublico,
 ): Promise<number> {
   const r = await consultarUm<{ n: number }>(
     exec,
     sql`select count(*)::int as n
           from public.clientes_metricas m
-         where m.loja_id = ${lojaId} and m.opt_out_marketing = false${filtroSegmento(segmento)}`,
+         where m.loja_id = ${lojaId} and m.opt_out_marketing = false${filtroSegmento(filtro)}`,
   )
   return r?.n ?? 0
 }
@@ -151,6 +163,7 @@ export async function enfileirar(
     numeroId: string
     templateChave: string
     segmento: string | null
+    diasSemComprar: number | null
     variaveis: Record<string, string>
   },
 ): Promise<{ enfileirados: number; suprimidos: number }> {
@@ -177,7 +190,7 @@ export async function enfileirar(
                   and e2.status not in ('cancelado', 'falhou')
                   and ce2.criado_em >= now() - make_interval(days => cfg.janela_dias)
              ) p on true
-            where m.loja_id = ${d.lojaId} and m.opt_out_marketing = false${filtroSegmento(d.segmento)}
+            where m.loja_id = ${d.lojaId} and m.opt_out_marketing = false${filtroSegmento({ segmento: d.segmento, diasSemComprar: d.diasSemComprar })}
          ),
          ins_envio as (
            insert into public.envios
@@ -216,11 +229,12 @@ export async function marcarEnfileirada(
   lojaId: string,
   id: string,
   total: number,
+  numeroId: string,
 ): Promise<void> {
   await consultar(
     exec,
     sql`update public.campanhas
-           set status = 'enfileirada', total_destinatarios = ${total}, enfileirado_em = now()
+           set status = 'enfileirada', numero_whatsapp_id = ${numeroId}, total_destinatarios = ${total}, enfileirado_em = now()
          where loja_id = ${lojaId} and id = ${id}`,
   )
 }

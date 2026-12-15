@@ -26,7 +26,10 @@ function paraItem(l: repo.CampanhaLinha) {
     nome: l.nome,
     template_chave: l.template_chave,
     numero_whatsapp_id: l.numero_whatsapp_id,
-    filtro: segmento ? { segmento } : {},
+    filtro: {
+      ...(segmento ? { segmento } : {}),
+      ...(l.filtro.dias_sem_comprar ? { dias_sem_comprar: l.filtro.dias_sem_comprar } : {}),
+    },
     status: l.status,
     total_destinatarios: l.total_destinatarios,
     enfileirado_em: l.enfileirado_em,
@@ -38,15 +41,17 @@ export function criarServicoCampanhas(pool: Pool) {
   return {
     /** Cria uma campanha em rascunho. Valida que o numero de origem e da loja e esta conectado. */
     async criar(a: Ator, d: CampanhaNova) {
-      if (!(await repo.numeroConectado(pool, a.lojaId, d.numero_whatsapp_id))) {
-        throw regraNegocio('numero_indisponivel', 'Numero de WhatsApp invalido ou nao conectado')
+      // O numero e opcional no rascunho; se veio, precisa ser da loja e estar conectado.
+      if (d.numero_whatsapp_id && !(await repo.numeroConectado(pool, a.lojaId, d.numero_whatsapp_id))) {
+        throw regraNegocio('numero_indisponivel', 'Número de WhatsApp inválido ou não conectado')
       }
       const l = await repo.criar(pool, {
         lojaId: a.lojaId,
         nome: d.nome,
         templateChave: d.template_chave,
-        numeroId: d.numero_whatsapp_id,
+        numeroId: d.numero_whatsapp_id ?? null,
         segmento: d.filtro.segmento ?? null,
+        diasSemComprar: d.filtro.dias_sem_comprar ?? null,
         variaveis: d.variaveis,
         userId: a.userId,
       })
@@ -63,7 +68,7 @@ export function criarServicoCampanhas(pool: Pool) {
 
     async detalhe(a: Ator, id: string) {
       const l = await repo.obter(pool, a.lojaId, id)
-      if (!l) throw naoEncontrado('Campanha nao encontrada')
+      if (!l) throw naoEncontrado('Campanha não encontrada')
       const entrega = await repo.entregaResumo(pool, a.lojaId, id)
       return { ...paraItem(l), variaveis: l.variaveis, entrega }
     },
@@ -71,22 +76,23 @@ export function criarServicoCampanhas(pool: Pool) {
     /** Estimativa do publico-alvo (quantos recebem, ja excluido o opt-out) antes de disparar. */
     async destinatarios(a: Ator, id: string) {
       const l = await repo.obter(pool, a.lojaId, id)
-      if (!l) throw naoEncontrado('Campanha nao encontrada')
+      if (!l) throw naoEncontrado('Campanha não encontrada')
       const segmento = segmentoDe(l)
-      const total = await repo.contarDestinatarios(pool, a.lojaId, segmento)
-      return { total, segmento }
+      const dias = l.filtro.dias_sem_comprar ?? null
+      const total = await repo.contarDestinatarios(pool, a.lojaId, { segmento, diasSemComprar: dias })
+      return { total, segmento, dias_sem_comprar: dias }
     },
 
     /**
      * Dispara: valida template aprovado + variaveis completas + numero conectado, enfileira a outbox
      * e marca a campanha. Idempotente: so dispara campanha em `rascunho`. Tudo numa transacao.
      */
-    async disparar(a: Ator, id: string) {
+    async disparar(a: Ator, id: string, numeroEscolhido?: string) {
       return transacao(pool, async (tx) => {
         const l = await repo.travar(tx, a.lojaId, id)
-        if (!l) throw naoEncontrado('Campanha nao encontrada')
+        if (!l) throw naoEncontrado('Campanha não encontrada')
         if (l.status !== 'rascunho') {
-          throw regraNegocio('campanha_nao_disparavel', 'A campanha ja foi disparada ou cancelada')
+          throw regraNegocio('campanha_nao_disparavel', 'A campanha já foi disparada ou cancelada')
         }
         // SEC-111: so sai por template APROVADO pela Meta e ativo (o unico caminho fora da janela).
         const template = await repo.templateAtivo(tx, a.lojaId, l.template_chave)
@@ -94,7 +100,7 @@ export function criarServicoCampanhas(pool: Pool) {
           throw regraNegocio('template_indisponivel', 'Template inexistente ou inativo para a loja')
         }
         if (template.status_meta !== 'aprovado') {
-          throw regraNegocio('template_nao_aprovado', 'O template ainda nao foi aprovado pela Meta')
+          throw regraNegocio('template_nao_aprovado', 'O template ainda não foi aprovado pela Meta')
         }
         // Todas as variaveis declaradas no template precisam ter valor fixo na campanha.
         const faltando = template.variaveis.filter((nome) => !(nome in l.variaveis))
@@ -102,18 +108,23 @@ export function criarServicoCampanhas(pool: Pool) {
           throw regraNegocio('variaveis_incompletas', 'Preencha todas as variaveis do template')
         }
         // SEC-110: numero da propria loja e conectado (revalida no disparo).
-        if (!(await repo.numeroConectado(tx, a.lojaId, l.numero_whatsapp_id))) {
-          throw regraNegocio('numero_indisponivel', 'Numero de WhatsApp nao conectado')
+        const numeroId = l.numero_whatsapp_id ?? numeroEscolhido ?? null
+        if (!numeroId) {
+          throw regraNegocio('numero_obrigatorio', 'Escolha o número de origem antes de disparar')
+        }
+        if (!(await repo.numeroConectado(tx, a.lojaId, numeroId))) {
+          throw regraNegocio('numero_indisponivel', 'Número de WhatsApp não conectado')
         }
         const { enfileirados, suprimidos } = await repo.enfileirar(tx, {
           campanhaId: l.id,
           lojaId: a.lojaId,
-          numeroId: l.numero_whatsapp_id,
+          numeroId,
           templateChave: l.template_chave,
           segmento: l.filtro.segmento ?? null,
+          diasSemComprar: l.filtro.dias_sem_comprar ?? null,
           variaveis: l.variaveis,
         })
-        await repo.marcarEnfileirada(tx, a.lojaId, l.id, enfileirados)
+        await repo.marcarEnfileirada(tx, a.lojaId, l.id, enfileirados, numeroId)
         await repo.registrarEvento(tx, {
           lojaId: a.lojaId, tipo: 'campanha.disparada', campanhaId: l.id, userId: a.userId,
           detalhes: { total: enfileirados, suprimidos_frequencia: suprimidos },
@@ -126,9 +137,9 @@ export function criarServicoCampanhas(pool: Pool) {
     async cancelar(a: Ator, id: string) {
       return transacao(pool, async (tx) => {
         const l = await repo.travar(tx, a.lojaId, id)
-        if (!l) throw naoEncontrado('Campanha nao encontrada')
+        if (!l) throw naoEncontrado('Campanha não encontrada')
         if (l.status === 'cancelada') {
-          throw regraNegocio('campanha_ja_cancelada', 'A campanha ja esta cancelada')
+          throw regraNegocio('campanha_ja_cancelada', 'A campanha já está cancelada')
         }
         const cancelados = await repo.cancelar(tx, a.lojaId, l.id)
         await repo.registrarEvento(tx, {

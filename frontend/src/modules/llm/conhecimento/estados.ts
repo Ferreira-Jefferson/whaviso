@@ -72,7 +72,11 @@ export const TOM_FEEDBACK: Record<RagFeedbackStatus, 'atencao' | 'marca' | 'suce
 export function mensagemErro(e: unknown, padrao: string): string {
   if (!(e instanceof ApiError)) return padrao
   if (e.code === 'conteudo_nao_estavel') {
-    return 'Este texto parece ter preço, disponibilidade, telefone, Pix ou segredo. A base guarda só conteúdo estável: remova esses dados.'
+    // A api já diz qual trecho mudar e por quê; o texto fixo só entra se a mensagem vier vazia.
+    return (
+      e.message ||
+      'Este texto tem preço, disponibilidade, telefone, chave Pix ou senha. Reescreva sem esses dados.'
+    )
   }
   if (e.code === 'versao_pendente') return 'Já existe uma nova versão em rascunho deste documento. Edite ou aprove essa.'
   if (e.code === 'documento_invalido') return 'Algum documento esperado não pertence à sua loja.'

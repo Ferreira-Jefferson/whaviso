@@ -47,6 +47,32 @@ function isoParaPartes(iso: string | undefined): { ano: number; mes: number; dia
   return { ano: a, mes: m, dia: d }
 }
 
+// Texto digitado -> ISO. Aceita só dd/mm/aaaa completo e existente (31/02 não passa).
+export function textoParaIso(texto: string): string | null {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(texto)
+  if (!m) return null
+  const dia = Number(m[1])
+  const mes = Number(m[2])
+  const ano = Number(m[3])
+  const dt = new Date(ano, mes - 1, dia)
+  if (dt.getFullYear() !== ano || dt.getMonth() !== mes - 1 || dt.getDate() !== dia) return null
+  return paraIso(ano, mes, dia)
+}
+
+// ISO -> dd/mm/aaaa ('' se vazio ou inválido).
+export function isoParaTexto(iso: string | undefined): string {
+  const p = isoParaPartes(iso)
+  return p ? `${pad(p.dia)}/${pad(p.mes)}/${p.ano}` : ''
+}
+
+// Máscara enquanto digita: só dígitos, barras nas posições 2 e 5, no máximo 8 dígitos.
+export function mascararData(bruto: string): string {
+  const d = bruto.replace(/\D/g, '').slice(0, 8)
+  if (d.length <= 2) return d
+  if (d.length <= 4) return `${d.slice(0, 2)}/${d.slice(2)}`
+  return `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}`
+}
+
 // Hoje LOCAL como 'YYYY-MM-DD'. Só para destacar "hoje" e definir o mês inicial; a
 // regra de fuso de negócio é do backend (o `min` de "a partir de hoje" vem do pai).
 function hojeLocalIso(): string {
@@ -120,6 +146,14 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
     const min0 = typeof min === 'string' && min ? min : undefined
     const hoje = useMemo(() => hojeLocalIso(), [])
 
+    // Texto do campo digitável. Segue o valor (calendário ou pai) e também o alimenta
+    // quando o dono digita uma data completa e válida.
+    const [texto, setTexto] = useState(() => isoParaTexto(valorAtual))
+    useEffect(() => {
+      if ((textoParaIso(texto) ?? '') !== valorAtual) setTexto(isoParaTexto(valorAtual))
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- só reage a mudança do valor
+    }, [valorAtual])
+
     const [aberto, setAberto] = useState(false)
     const [mesVisivel, setMesVisivel] = useState(() => {
       const p = isoParaPartes(isoInicial(valorAtual, min0, hoje))!
@@ -157,6 +191,19 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
       },
       [controlado, onChange],
     )
+
+    function aoDigitar(bruto: string) {
+      const novo = mascararData(bruto)
+      setTexto(novo)
+      const iso = textoParaIso(novo)
+      if (iso !== null) {
+        if (min0 && iso < min0) return
+        if (iso !== valorAtual) emitir(iso)
+      } else if (valorAtual !== '') {
+        // Texto incompleto ou inválido: o valor antigo não pode ficar valendo.
+        emitir('')
+      }
+    }
 
     function abrir() {
       if (disabled) return
@@ -257,11 +304,6 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
       }
     }, [aberto])
 
-    const partesValor = isoParaPartes(valorAtual)
-    const rotuloValor = partesValor
-      ? `${pad(partesValor.dia)}/${pad(partesValor.mes)}/${partesValor.ano}`
-      : null
-
     return (
       <>
         {/* Valor de verdade: escondido, mas no DOM (ref/name/onChange do register). */}
@@ -282,29 +324,42 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
           {...rest}
         />
 
-        {/* Gatilho: parece o Input antigo; abre o calendário do design system. */}
-        <button
-          ref={gatilhoRef}
-          type="button"
-          disabled={disabled}
-          onClick={() => (aberto ? fechar(false) : abrir())}
-          aria-haspopup="dialog"
-          aria-expanded={aberto}
-          aria-invalid={invalido || undefined}
-          aria-label={(rest['aria-label'] as string) ?? undefined}
+        {/* Campo digitável (dd/mm/aaaa) + botão que abre o calendário do design system. */}
+        <div
           className={cn(
-            'flex w-full items-center justify-between gap-2 rounded-input border bg-cartao px-3 py-2.5 text-sm',
-            'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia',
-            'disabled:cursor-not-allowed disabled:opacity-60',
+            'flex w-full items-center gap-2 rounded-input border bg-cartao px-3 text-sm',
+            'focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-salvia',
+            disabled && 'cursor-not-allowed opacity-60',
             invalido ? 'border-barro' : 'border-linha',
             className,
           )}
         >
-          <span className={rotuloValor ? 'text-tinta' : 'text-tinta-2'}>
-            {rotuloValor ?? 'dd/mm/aaaa'}
-          </span>
-          <CalendarDays strokeWidth={1.75} aria-hidden className="size-4 shrink-0 text-tinta-2" />
-        </button>
+          <input
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            placeholder="dd/mm/aaaa"
+            maxLength={10}
+            value={texto}
+            disabled={disabled}
+            onChange={(e) => aoDigitar(e.target.value)}
+            aria-invalid={invalido || undefined}
+            aria-label={(rest['aria-label'] as string) ?? 'Data (dd/mm/aaaa)'}
+            className="min-w-0 flex-1 bg-transparent py-2.5 text-tinta outline-none placeholder:text-tinta-2 disabled:cursor-not-allowed"
+          />
+          <button
+            ref={gatilhoRef}
+            type="button"
+            disabled={disabled}
+            onClick={() => (aberto ? fechar(false) : abrir())}
+            aria-haspopup="dialog"
+            aria-expanded={aberto}
+            aria-label="Abrir calendário"
+            className="rounded-input p-1 text-tinta-2 hover:text-tinta focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
+          >
+            <CalendarDays strokeWidth={1.75} aria-hidden className="size-4 shrink-0" />
+          </button>
+        </div>
 
         {aberto &&
           coords &&
@@ -314,7 +369,7 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
               role="dialog"
               aria-label="Escolher data"
               style={{ top: coords.top, left: coords.left, width: 288 }}
-              className="fixed z-50 rounded-card border border-linha bg-cartao p-3 text-tinta shadow-[0_12px_40px_rgba(32,50,42,0.18)]"
+              className="fixed z-[60] rounded-card border border-linha bg-cartao p-3 text-tinta shadow-[0_12px_40px_rgba(32,50,42,0.18)]"
             >
               {/* Cabeçalho: mês/ano + navegação. */}
               <div className="mb-2 flex items-center justify-between">

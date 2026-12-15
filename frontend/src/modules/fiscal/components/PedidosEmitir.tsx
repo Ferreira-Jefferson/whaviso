@@ -1,9 +1,10 @@
 // Emissao sob demanda: pedidos concluidos (entregues) que ainda nao tem NFC-e. A loja emite um a
 // um ("Emitir NFC-e") ou, com a emissao automatica ligada, todos de uma vez ("Emitir pendentes").
 // Se faltar dado fiscal em algum item, a api barra e explica (mensagem ja saneada).
+import { useState } from 'react'
 import { FileCheck2, Zap } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { Button, Card, MoneyText, Skeleton, useToast } from '@/shared/ui'
+import { Button, Card, Input, MoneyText, Skeleton, useToast } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
 import type { PedidoEmissivelDto } from '@/shared/contracts/_generated/fiscal'
 import { useEmitirAuto, useEmitirDocumento, useFiscalConfig, usePedidosEmissiveis } from '../api'
@@ -14,6 +15,8 @@ export function PedidosEmitir() {
   const emitir = useEmitirDocumento()
   const auto = useEmitirAuto()
   const { mostrarToast } = useToast()
+  // CPF/CNPJ do comprador por pedido (opcional): sem ele a nota sai sem identificar o consumidor.
+  const [docs, setDocs] = useState<Record<string, string>>({})
 
   const cfg = config.data
   // Sem emissor ativo nao ha o que emitir: a secao fica fora do caminho.
@@ -23,7 +26,12 @@ export function PedidosEmitir() {
 
   async function emitirUm(p: PedidoEmissivelDto) {
     try {
-      const doc = await emitir.mutateAsync({ pedido_id: p.pedido_id, tipo: 'nfce' })
+      const digitado = (docs[p.pedido_id] ?? '').trim()
+      const doc = await emitir.mutateAsync({
+        pedido_id: p.pedido_id,
+        tipo: 'nfce',
+        ...(digitado ? { documento_comprador: digitado } : {}),
+      })
       mostrarToast(
         doc.status === 'erro' ? `Pedido ${p.codigo}: ${doc.erro ?? 'não emitido'}` : `NFC-e do pedido ${p.codigo} solicitada.`,
         { tom: doc.status === 'erro' ? 'erro' : 'sucesso' },
@@ -69,7 +77,15 @@ export function PedidosEmitir() {
               <span className="font-medium text-tinta">{p.codigo}</span>
               <span className="ml-2 text-xs text-tinta-2">{formatarDataHora(p.criado_em)}</span>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <Input
+                className="w-44"
+                inputMode="numeric"
+                placeholder="CPF/CNPJ (opcional)"
+                aria-label={`CPF ou CNPJ do comprador do pedido ${p.codigo}`}
+                value={docs[p.pedido_id] ?? ''}
+                onChange={(e) => setDocs((d) => ({ ...d, [p.pedido_id]: e.target.value }))}
+              />
               <MoneyText centavos={p.total_centavos} />
               <Button loading={emitir.isPending} onClick={() => void emitirUm(p)}>
                 Emitir NFC-e

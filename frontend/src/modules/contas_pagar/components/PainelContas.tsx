@@ -64,7 +64,7 @@ export function PainelContas() {
         },
         onError: (e) => {
           // 409 total_divergente: o valor mudou desde que o usuario viu; a lista recarrega com o novo.
-          setErroPagar(e instanceof ApiError ? e.message : 'Nao foi possivel registrar o pagamento.')
+          setErroPagar(e instanceof ApiError ? e.message : 'Não foi possível registrar o pagamento.')
           void contas.refetch()
         },
       },
@@ -98,7 +98,7 @@ export function PainelContas() {
         </div>
         <Button onClick={() => setCriando(true)} className="max-sm:w-full">
           <Plus className="size-4" aria-hidden />
-          Novo lancamento
+          Novo lançamento
         </Button>
       </div>
 
@@ -119,7 +119,7 @@ export function PainelContas() {
           acao={
             <Button onClick={() => setCriando(true)}>
               <Plus className="size-4" aria-hidden />
-              Novo lancamento
+              Novo lançamento
             </Button>
           }
         />
@@ -173,7 +173,7 @@ export function PainelContas() {
           <span className="flex flex-col gap-2">
             <span>
               {pagando.credor_nome} recebe <strong className="tabular">{formatarCentavos(pagando.valor_centavos)}</strong> por{' '}
-              {pagando.descricao}. Depois de pago, o lancamento nao aceita mais edicao.
+              {pagando.descricao}. Depois de pago, o lançamento não aceita mais edição.
             </span>
             {erroPagar && (
               <span role="alert" className="text-barro">

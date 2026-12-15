@@ -17,19 +17,27 @@ export interface Ator {
 const PADRAO: ProgramaNovo = {
   ativo: false, modo: 'cashback', cashback_bps: 500, pontos_por_real: 1,
   valor_ponto_centavos: 1, minimo_resgate: 0, max_resgate_bps: 5000,
+  carimbo_compras: 10, carimbo_brinde_centavos: 1500,
 }
 
 /** Pedido ainda aberto para receber desconto (resgate); entregue e problema ja encerraram. */
 const STATUS_RESGATAVEL = new Set(['rascunho', 'novo', 'em_preparo', 'pronto', 'saiu_entrega'])
 
 /** Quanto o valor (na unidade do programa) vale em centavos no resgate. */
-export function valorEmCentavos(p: Pick<ProgramaNovo, 'modo' | 'valor_ponto_centavos'>, valor: number): number {
-  return p.modo === 'cashback' ? valor : valor * p.valor_ponto_centavos
+export function valorEmCentavos(
+  p: Pick<ProgramaNovo, 'modo' | 'valor_ponto_centavos'> & Partial<Pick<ProgramaNovo, 'carimbo_compras' | 'carimbo_brinde_centavos'>>,
+  valor: number,
+): number {
+  if (p.modo === 'cashback') return valor
+  // Carimbo: so vale em brindes inteiros (a cada `carimbo_compras` carimbos, 1 brinde).
+  if (p.modo === 'carimbo') return Math.floor(valor / (p.carimbo_compras ?? 1)) * (p.carimbo_brinde_centavos ?? 0)
+  return valor * p.valor_ponto_centavos
 }
 
 /** Acumulo sobre a base paga (subtotal sem entrega, ja abatido o desconto de resgate). */
 export function calcularAcumulo(p: ProgramaNovo, baseCentavos: number): number {
   if (baseCentavos <= 0) return 0
+  if (p.modo === 'carimbo') return 1 // cada pedido entregue (com valor) vale 1 carimbo
   return p.modo === 'cashback'
     ? Math.floor((baseCentavos * p.cashback_bps) / 10000)
     : Math.floor((baseCentavos * p.pontos_por_real) / 100)
@@ -50,8 +58,8 @@ function decodificarCursor(c: string): number {
 
 async function programaAtivo(pool: Pool, lojaId: string) {
   const p = await repo.obterPrograma(pool, lojaId)
-  if (!p) throw regraNegocio('programa_nao_configurado', 'A loja ainda nao configurou o programa de fidelidade')
-  if (!p.ativo) throw regraNegocio('programa_inativo', 'O programa de fidelidade esta desativado')
+  if (!p) throw regraNegocio('programa_nao_configurado', 'A loja ainda não configurou o programa de fidelidade')
+  if (!p.ativo) throw regraNegocio('programa_inativo', 'O programa de fidelidade está desativado')
   return p
 }
 
@@ -67,7 +75,7 @@ export function criarServicoFidelidade(pool: Pool) {
       const atual = await repo.obterPrograma(pool, a.lojaId)
       // A unidade do saldo muda com o modo: com livro existente o modo fica travado.
       if (atual && atual.modo !== entrada.modo && (await repo.lojaTemMovimentos(pool, a.lojaId))) {
-        throw regraNegocio('modo_travado', 'O modo nao pode mudar depois que ha saldo ou movimentos')
+        throw regraNegocio('modo_travado', 'O modo não pode mudar depois que há saldo ou movimentos')
       }
       await repo.salvarPrograma(pool, a.lojaId, entrada)
       await repo.registrarEvento(pool, {
@@ -81,25 +89,25 @@ export function criarServicoFidelidade(pool: Pool) {
     async acumular(a: Ator, entrada: AcumularNovo) {
       const programa = await programaAtivo(pool, a.lojaId)
       const pedido = await repo.obterPedido(pool, a.lojaId, entrada.pedido_id)
-      if (!pedido) throw naoEncontrado('Pedido nao encontrado')
+      if (!pedido) throw naoEncontrado('Pedido não encontrado')
       if (pedido.status !== 'entregue') {
-        throw regraNegocio('pedido_nao_entregue', 'So pedido entregue acumula fidelidade')
+        throw regraNegocio('pedido_nao_entregue', 'Só pedido entregue acumula fidelidade')
       }
       if (!pedido.cliente_id) {
-        throw regraNegocio('pedido_sem_cliente', 'Pedido sem cliente nao acumula fidelidade')
+        throw regraNegocio('pedido_sem_cliente', 'Pedido sem cliente não acumula fidelidade')
       }
       const clienteId = pedido.cliente_id
       return comTransacao(pool, async (tx) => {
         await repo.travarCliente(tx, clienteId)
         const desconto = await repo.descontoDoResgate(tx, a.lojaId, pedido.id)
         const valor = calcularAcumulo(programa, pedido.subtotal_centavos - desconto)
-        if (valor <= 0) throw regraNegocio('sem_valor_a_acumular', 'Este pedido nao gera acumulo')
+        if (valor <= 0) throw regraNegocio('sem_valor_a_acumular', 'Este pedido não gera acúmulo')
         const saldo = await repo.saldoDe(tx, a.lojaId, clienteId)
         const id = await repo.inserirMovimento(tx, {
           lojaId: a.lojaId, clienteId, pedidoId: pedido.id, tipo: 'acumulo', valor,
           descontoCentavos: null, saldoApos: saldo + valor, userId: a.userId,
         })
-        if (!id) throw regraNegocio('acumulo_ja_registrado', 'Este pedido ja acumulou fidelidade')
+        if (!id) throw regraNegocio('acumulo_ja_registrado', 'Este pedido já acumulou fidelidade')
         await repo.registrarEvento(tx, {
           lojaId: a.lojaId, tipo: 'fidelidade.acumulo', entidadeId: id, userId: a.userId,
           detalhes: { valor, modo: programa.modo },
@@ -112,25 +120,33 @@ export function criarServicoFidelidade(pool: Pool) {
     async resgatar(a: Ator, entrada: ResgatarNovo) {
       const programa = await programaAtivo(pool, a.lojaId)
       const pedido = await repo.obterPedido(pool, a.lojaId, entrada.pedido_id)
-      if (!pedido) throw naoEncontrado('Pedido nao encontrado')
+      if (!pedido) throw naoEncontrado('Pedido não encontrado')
       if (!pedido.cliente_id) {
-        throw regraNegocio('pedido_sem_cliente', 'Pedido sem cliente nao resgata fidelidade')
+        throw regraNegocio('pedido_sem_cliente', 'Pedido sem cliente não resgata fidelidade')
       }
       if (!STATUS_RESGATAVEL.has(pedido.status)) {
-        throw regraNegocio('pedido_encerrado', 'So pedido em andamento recebe resgate')
+        throw regraNegocio('pedido_encerrado', 'Só pedido em andamento recebe resgate')
       }
-      if (entrada.valor < programa.minimo_resgate) {
-        throw regraNegocio('resgate_abaixo_do_minimo', 'Valor abaixo do resgate minimo do programa')
+      const carimbo = programa.modo === 'carimbo'
+      if (carimbo) {
+        // O resgate consome exatamente os carimbos de 1 brinde.
+        if (entrada.valor !== programa.carimbo_compras) {
+          throw regraNegocio('resgate_carimbo_invalido', `O brinde custa ${programa.carimbo_compras} carimbos`)
+        }
+      } else if (entrada.valor < programa.minimo_resgate) {
+        throw regraNegocio('resgate_abaixo_do_minimo', 'Valor abaixo do resgate mínimo do programa')
       }
-      const desconto = valorEmCentavos(programa, entrada.valor)
+      let desconto = valorEmCentavos(programa, entrada.valor)
       const clienteId = pedido.cliente_id
       return comTransacao(pool, async (tx) => {
         await repo.travarCliente(tx, clienteId)
         // Teto conferido dentro da transacao com o subtotal fresco (pedido travado FOR UPDATE):
         // se as linhas cairem em paralelo (cancelar linha), o teto acompanha e nao vaza desconto.
         const subtotalAtual = await repo.travarSubtotalPedido(tx, a.lojaId, pedido.id)
-        if (subtotalAtual === null) throw naoEncontrado('Pedido nao encontrado')
-        const teto = Math.floor((subtotalAtual * programa.max_resgate_bps) / 10000)
+        if (subtotalAtual === null) throw naoEncontrado('Pedido não encontrado')
+        // Brinde de carimbo vale o item inteiro: o desconto fica so limitado ao subtotal.
+        if (carimbo) desconto = Math.min(desconto, subtotalAtual)
+        const teto = carimbo ? subtotalAtual : Math.floor((subtotalAtual * programa.max_resgate_bps) / 10000)
         if (desconto > teto) {
           throw regraNegocio('resgate_acima_do_limite', 'Resgate acima do limite do programa para este pedido')
         }
@@ -140,7 +156,7 @@ export function criarServicoFidelidade(pool: Pool) {
           lojaId: a.lojaId, clienteId, pedidoId: pedido.id, tipo: 'resgate', valor: entrada.valor,
           descontoCentavos: desconto, saldoApos: saldo - entrada.valor, userId: a.userId,
         })
-        if (!id) throw regraNegocio('resgate_ja_registrado', 'Este pedido ja recebeu um resgate')
+        if (!id) throw regraNegocio('resgate_ja_registrado', 'Este pedido já recebeu um resgate')
         await repo.registrarEvento(tx, {
           lojaId: a.lojaId, tipo: 'fidelidade.resgate', entidadeId: id, userId: a.userId,
           detalhes: { valor: entrada.valor, desconto_centavos: desconto, modo: programa.modo },
@@ -154,14 +170,14 @@ export function criarServicoFidelidade(pool: Pool) {
     },
 
     async saldo(a: Ator, clienteId: string) {
-      if (!(await repo.clienteExiste(pool, a.lojaId, clienteId))) throw naoEncontrado('Cliente nao encontrado')
+      if (!(await repo.clienteExiste(pool, a.lojaId, clienteId))) throw naoEncontrado('Cliente não encontrado')
       const p = (await repo.obterPrograma(pool, a.lojaId)) ?? PADRAO
       const saldo = await repo.saldoDe(pool, a.lojaId, clienteId)
       return { cliente_id: clienteId, modo: p.modo, saldo, saldo_centavos: valorEmCentavos(p, saldo) }
     },
 
     async movimentos(a: Ator, clienteId: string, q: MovimentosBusca) {
-      if (!(await repo.clienteExiste(pool, a.lojaId, clienteId))) throw naoEncontrado('Cliente nao encontrado')
+      if (!(await repo.clienteExiste(pool, a.lojaId, clienteId))) throw naoEncontrado('Cliente não encontrado')
       const linhas = await repo.listarMovimentos(pool, a.lojaId, clienteId, {
         cursor: q.cursor ? decodificarCursor(q.cursor) : undefined,
         limite: q.limite,

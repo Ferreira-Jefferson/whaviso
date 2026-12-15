@@ -91,17 +91,31 @@ export function TableResponsive<L>({
       {/* Mobile: cards */}
       <ul className="flex flex-col gap-3 md:hidden">
         {linhas.map((linha) => {
+          // Card clicavel: o botao fica SO na coluna principal e se estica sobre o card (after:inset-0).
+          // Assim nao existe <button> dentro de <button>: controles das outras colunas (ex.: Switch)
+          // ficam acima da camada (relative) e funcionam sem abrir a linha.
           const conteudo = (
             <Fragment>
               {colunas.map((c) =>
                 c.principal ? (
-                  <div key={c.chave} className="text-base text-tinta">
-                    {c.render(linha)}
-                  </div>
+                  onRowClick ? (
+                    <button
+                      key={c.chave}
+                      type="button"
+                      onClick={() => onRowClick(linha)}
+                      className="block w-full rounded-card text-left text-base text-tinta after:absolute after:inset-0 after:rounded-card after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-salvia"
+                    >
+                      {c.render(linha)}
+                    </button>
+                  ) : (
+                    <div key={c.chave} className="text-base text-tinta">
+                      {c.render(linha)}
+                    </div>
+                  )
                 ) : (
                   <div
                     key={c.chave}
-                    className="flex items-center justify-between gap-3 text-sm"
+                    className="relative flex items-center justify-between gap-3 text-sm"
                   >
                     {!c.ocultarRotuloMobile && (
                       <span className="text-tinta-2">{c.titulo}</span>
@@ -122,13 +136,9 @@ export function TableResponsive<L>({
           return (
             <li key={chaveLinha(linha)}>
               {onRowClick ? (
-                <button
-                  type="button"
-                  onClick={() => onRowClick(linha)}
-                  className="flex w-full flex-col gap-2 rounded-card border border-linha bg-cartao p-4 text-left transition-colors hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia"
-                >
+                <div className="relative flex w-full flex-col gap-2 rounded-card border border-linha bg-cartao p-4 text-left transition-colors hover:bg-papel-2">
                   {conteudo}
-                </button>
+                </div>
               ) : (
                 <div className="flex flex-col gap-2 rounded-card border border-linha bg-cartao p-4">
                   {conteudo}

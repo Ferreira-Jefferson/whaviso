@@ -203,6 +203,33 @@ describe('documentos fiscais', () => {
     await app.close()
   })
 
+  it('CPF/CNPJ do comprador: aceita com mascara, repassa so digitos ao emissor, rejeita digito errado', async () => {
+    if (!disponivel) return
+    const emissor = new FakeClienteFiscal()
+    const { f, app } = await comConfig(emissor)
+    const pid = await pedido(f.lojaId)
+    const ruim = await app.inject({ method: 'POST', url: '/v1/fiscal/documentos', headers: hdr(f), payload: { pedido_id: pid, tipo: 'nfce', documento_comprador: '529.982.247-26' } })
+    expect(ruim.statusCode).toBe(400)
+    const ruimCnpj = await app.inject({ method: 'POST', url: '/v1/fiscal/documentos', headers: hdr(f), payload: { pedido_id: pid, tipo: 'nfce', documento_comprador: '11222333000182' } })
+    expect(ruimCnpj.statusCode).toBe(400)
+    expect(emissor.chamadas).toHaveLength(0)
+    const ok = await app.inject({ method: 'POST', url: '/v1/fiscal/documentos', headers: hdr(f), payload: { pedido_id: pid, tipo: 'nfce', documento_comprador: '529.982.247-25' } })
+    expect(ok.statusCode).toBe(201)
+    expect(emissor.chamadas[0]!.documentoComprador).toBe('52998224725')
+    await app.close()
+  })
+
+  it('sem CPF/CNPJ o emissor recebe a nota sem comprador identificado', async () => {
+    if (!disponivel) return
+    const emissor = new FakeClienteFiscal()
+    const { f, app } = await comConfig(emissor)
+    const pid = await pedido(f.lojaId)
+    const r = await app.inject({ method: 'POST', url: '/v1/fiscal/documentos', headers: hdr(f), payload: { pedido_id: pid, tipo: 'nfce' } })
+    expect(r.statusCode).toBe(201)
+    expect(emissor.chamadas[0]!.documentoComprador).toBeUndefined()
+    await app.close()
+  })
+
   it('e idempotente: segunda emissao do mesmo pedido+tipo da 409 e nao chama o emissor', async () => {
     if (!disponivel) return
     const emissor = new FakeClienteFiscal()
