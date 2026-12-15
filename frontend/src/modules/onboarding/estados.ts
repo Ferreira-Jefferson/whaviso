@@ -29,8 +29,8 @@ export const INFO_ETAPA: Record<EtapaOnboarding, InfoEtapa> = {
     acao: 'Cadastrar bairros',
   },
   motoboy: {
-    titulo: 'Motoboy',
-    descricao: 'Cadastre quem entrega. Em Pessoas, crie uma pessoa com o cargo Motoboy. O valor que ele recebe fica em cada bairro de entrega.',
+    titulo: 'Motoboy (opcional)',
+    descricao: 'Só se você tem motoboy próprio. Em Pessoas, crie uma pessoa com o cargo Motoboy. Se usa entregador de aplicativo, pule esta etapa.',
     destino: '/pessoas',
     acao: 'Cadastrar motoboy',
   },

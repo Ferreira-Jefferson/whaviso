@@ -8,7 +8,8 @@ import { INFO_ETAPA } from '../estados'
 
 export function ChecklistOnboarding({ dados }: { dados: OnboardingSaida }) {
   // A primeira etapa pendente e o "proximo passo": recebe destaque e o botao primario.
-  const proxima = dados.etapas.find((e) => !e.concluida)?.chave
+  // Etapa opcional nunca vira "proximo passo".
+  const proxima = dados.etapas.find((e) => !e.concluida && !e.opcional)?.chave
   const restantes = dados.total - dados.concluidas
 
   const titulo = dados.completo ? 'Tudo pronto' : 'Configure sua loja'
