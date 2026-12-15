@@ -154,6 +154,11 @@ export const CaixaRelatorioSaida = z.strictObject({
    * e o dono pode incluir. `incluido` verdadeiro: já entram nos totais (e em `qtd_pedidos`).
    */
   antes_da_abertura: z.strictObject({ qtd: z.number().int(), total_centavos: Centavos, incluido: z.boolean() }),
+  /**
+   * Pedidos marcados com problema no turno. Ficam FORA de `total_recebido_centavos` e de `qtd_pedidos`.
+   * `pago_online_centavos`: parte que já tinha Pix/cartão online confirmado (o dinheiro entrou; pode precisar de devolução).
+   */
+  pedidos_com_problema: z.strictObject({ qtd: z.number().int(), total_centavos: Centavos, pago_online_centavos: Centavos }),
   /** Fiado marcado no turno (ainda a receber) e fiado total em aberto da loja. */
   fiado_marcado_centavos: Centavos,
   fiado_em_aberto_centavos: Centavos,

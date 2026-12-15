@@ -43,6 +43,9 @@ centavos; multi-tenant por `loja_id`.
   pedidos de delivery/retirada pagos no turno e ainda nao lancados no caixa (pago = entregue ou Pix online
   confirmado; forma = a do pedido), por forma; mais o fiado recebido no turno. O dinheiro desses dois grupos
   entra no esperado da gaveta. Pedido ligado a um movimento (`pedido_id`) nao conta duas vezes.
+- **Pedido com problema:** fica FORA do total recebido e de `qtd_pedidos` (o dinheiro não é contado como venda).
+  O relatório traz `pedidos_com_problema` (`qtd`, `total_centavos`, `pago_online_centavos`) e a tela mostra a linha
+  "Pedidos com problema fora da conta". `pago_online_centavos` é o que já tinha pagamento online confirmado.
 - **Fiado:** carimbo no pedido (`fiado_em`, `fiado_baixa_em`, `fiado_baixa_forma`, migration 0103). Pedido fiado
   nao conta como recebido na entrega; conta na baixa, na forma escolhida. Nao marca pedido ja pago no caixa
   ou online (409 `pedido_ja_pago`), nem rascunho/problema.

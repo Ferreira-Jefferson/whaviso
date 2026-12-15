@@ -257,6 +257,29 @@ export async function pedidosPagosNoTurno(exec: Executor, lojaId: string, inicio
   return { porForma, qtd }
 }
 
+/**
+ * Pedidos marcados como `problema` no turno: ficam FORA do total recebido (o dinheiro não é contado
+ * como venda). Aparecem à parte para o dono saber que o pedido existe. `pago_online` é a parte que já
+ * tinha pagamento online confirmado (Pix pago): esse dinheiro entrou de verdade e pode precisar de devolução.
+ * Mesma janela de data dos pedidos pagos (pagamento, entrega ou última atualização).
+ */
+export async function problemasNoTurno(exec: Executor, lojaId: string, inicio: Date, fim: Date) {
+  const r = await consultarUm<{ qtd: number; total: number; pago_online: number }>(
+    exec,
+    sql`select count(*)::int as qtd,
+               coalesce(sum(p.total_centavos), 0)::float8 as total,
+               coalesce(sum(p.total_centavos) filter (where g.pago_em is not null), 0)::float8 as pago_online
+          from public.pedidos p
+          left join lateral (
+            select max(x.pago_em) as pago_em from public.pagamentos x
+             where x.loja_id = p.loja_id and x.pedido_id = p.id and x.status = 'pago') g on true
+         where p.loja_id = ${lojaId} and p.status = 'problema' and p.fiado_em is null
+           and coalesce(g.pago_em, p.entregue_em, p.atualizado_em) >= ${inicio}
+           and coalesce(g.pago_em, p.entregue_em, p.atualizado_em) < ${fim}`,
+  )
+  return { qtd: r!.qtd, total: r!.total, pagoOnline: r!.pago_online }
+}
+
 /** Fiado recebido (baixa) no turno, por forma de pagamento escolhida na baixa. */
 export async function fiadoRecebidoNoTurno(exec: Executor, lojaId: string, inicio: Date, fim: Date) {
   const linhas = await consultar<{ forma: FormaPagamento; valor: number }>(

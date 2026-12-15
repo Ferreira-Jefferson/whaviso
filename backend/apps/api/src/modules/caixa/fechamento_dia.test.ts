@@ -68,6 +68,7 @@ d('caixa: fechamento do dia com delivery, fiado e salao', () => {
     for (const l of lojas) {
       await poolSuper.query('delete from public.movimentos_caixa where loja_id = $1', [l]).catch(() => {})
       await poolSuper.query('delete from public.caixas where loja_id = $1', [l]).catch(() => {})
+      await poolSuper.query('delete from public.pagamentos where loja_id = $1', [l]).catch(() => {})
       await poolSuper.query('delete from public.pedidos where loja_id = $1', [l]).catch(() => {})
       await poolSuper.query('delete from public.eventos where loja_id = $1', [l]).catch(() => {})
     }
@@ -140,6 +141,23 @@ d('caixa: fechamento do dia com delivery, fiado e salao', () => {
     expect((await chamar('POST', `/fiado/${p}`)).json().error.code).toBe('pedido_ja_pago')
     expect((await chamar('POST', '/fiado/00000000-0000-4000-8000-000000000000')).statusCode).toBe(404)
     await chamar('POST', `/${caixaId}/fechar`, { saldo_informado_centavos: 0 })
+  })
+
+  it('pedido com problema fica fora do total recebido e aparece à parte (cida-r3-005)', async () => {
+    const abrir = await chamar('POST', '/abrir', { saldo_inicial_centavos: 0 })
+    const caixaId = abrir.json().id as string
+    await pedido('R1', 16100, { forma: 'dinheiro' })
+    await pedido('R2', 2200, { forma: 'pix', status: 'problema' })
+    const pagoOnline = await pedido('R3', 1000, { forma: 'pix', status: 'problema' })
+    await poolSuper.query(
+      `insert into public.pagamentos (loja_id, pedido_id, status, valor_centavos, pago_em) values ($1, $2, 'pago', 1000, now())`,
+      [loja, pagoOnline],
+    )
+    const rel = (await chamar('GET', `/${caixaId}/relatorio`)).json()
+    expect(rel.total_recebido_centavos).toBe(16100)
+    expect(rel.qtd_pedidos).toBe(1)
+    expect(rel.pedidos_com_problema).toEqual({ qtd: 2, total_centavos: 3200, pago_online_centavos: 1000 })
+    await chamar('POST', `/${caixaId}/fechar`, { saldo_informado_centavos: 16100 })
   })
 
   it('pedidos entregues antes de abrir o caixa: aviso com o valor e opcao de incluir (cida-r2-004)', async () => {
