@@ -19,7 +19,7 @@ const online = await bancoAcessivel()
 const d = online ? describe : describe.skip
 if (!online) console.warn('[F5] whaviso_dev inacessivel: testes de realtime PULADOS.')
 
-const URL_DB = `postgresql://whaviso_api:whaviso_api_dev@${process.env.PGHOST ?? '127.0.0.1'}:5432/${process.env.PGDATABASE ?? 'whaviso_dev'}`
+const URL_DB = `postgresql://whaviso_api:whaviso_api_dev@${process.env.PGHOST ?? '127.0.0.1'}:${process.env.PGPORT ?? '5432'}/${process.env.PGDATABASE ?? 'whaviso_dev'}`
 
 /** Token fake com forma de JWT: o verificador de teste le sub/exp do payload. */
 function token(sub: string, expEmSeg = 3600): string {
