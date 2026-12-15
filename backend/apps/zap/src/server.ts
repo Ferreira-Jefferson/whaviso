@@ -25,7 +25,7 @@ const pool = criarPool({ connectionString: env.DATABASE_URL, max: 3 })
 // compartilhados por todos os numeros (loja e oficial), entao continuam em env (nao mudam em
 // runtime). Sem eles o webhook nao valida nada, entao falha o boot com mensagem clara.
 if (!env.META_APP_SECRET || !env.META_VERIFY_TOKEN) {
-  logger.error('META_APP_SECRET/META_VERIFY_TOKEN ausentes: o webhook do WhatsApp nao valida sem eles')
+  logger.error('META_APP_SECRET/META_VERIFY_TOKEN ausentes: o webhook do WhatsApp não valida sem eles')
   process.exit(1)
 }
 
@@ -43,7 +43,7 @@ const whats = criarClienteWhatsMeta({
 // persiste mensagem de entrada (so recibos); avisa claro em vez de falhar silencioso.
 const cifra = env.MASTER_KEY ? criarCifra(env.MASTER_KEY) : undefined
 if (!cifra) {
-  logger.error('MASTER_KEY ausente: o dreno de envios fica inativo e o inbound nao persiste mensagens')
+  logger.error('MASTER_KEY ausente: o dreno de envios fica inativo e o inbound não persiste mensagens')
 }
 
 const app = await criarApp({ env, pool, logger, whats, cifra })

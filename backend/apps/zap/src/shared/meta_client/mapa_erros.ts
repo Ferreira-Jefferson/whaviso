@@ -64,13 +64,13 @@ export function mapearErroMeta(
   if (code !== undefined && CODIGOS_TEMPLATE.has(code)) return new TemplateNaoAprovado(undefined, { codigo })
   if (code !== undefined && CODIGOS_RATE.has(code)) return new RateLimit(undefined, retryAposMs, { codigo })
   if (code !== undefined && CODIGOS_CREDENCIAL.has(code)) {
-    return new Permanente('credencial invalida', { codigo: 'credencial_invalida' })
+    return new Permanente('credencial inválida', { codigo: 'credencial_invalida' })
   }
 
   // Sem codigo mapeado: decide pelo status HTTP.
   if (httpStatus === 429) return new RateLimit(undefined, retryAposMs, { codigo })
   if (httpStatus === 401 || httpStatus === 403) {
-    return new Permanente('credencial invalida', { codigo: 'credencial_invalida' })
+    return new Permanente('credencial inválida', { codigo: 'credencial_invalida' })
   }
   if (httpStatus >= 500) return new Transitorio(undefined, { codigo })
   if (httpStatus >= 400) return new Permanente(undefined, { codigo })

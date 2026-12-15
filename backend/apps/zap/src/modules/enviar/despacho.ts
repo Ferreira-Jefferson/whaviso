@@ -48,7 +48,7 @@ export function despachar(whats: ClienteWhats, d: Despacho): ResultadoWhats<Envi
     case 'template': {
       if (!d.template) {
         return Promise.resolve(
-          falha(new Permanente('template indisponivel', { codigo: 'template_indisponivel' })),
+          falha(new Permanente('template indisponível', { codigo: 'template_indisponivel' })),
         )
       }
       return whats.enviarTemplate({
