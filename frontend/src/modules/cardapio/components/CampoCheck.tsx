@@ -6,7 +6,7 @@ import { cn } from '@/shared/ui'
 interface Props {
   checked: boolean
   onChange: (valor: boolean) => void
-  /** Texto do controle (ex.: "Sugerir no atendimento"). */
+  /** Texto do controle (ex.: "O atendente pode sugerir este item"). */
   titulo: string
 }
 

@@ -19,9 +19,9 @@ export default function Fiscal() {
 
   return (
     <div className="animate-rise">
-      <PageHeader titulo="Fiscal" descricao="Notas fiscais dos pedidos, emitidas pelo serviço emissor da sua loja." />
+      <PageHeader titulo="Notas fiscais" descricao="As notas dos pedidos, emitidas pelo serviço emissor da sua loja." />
       <div className="mb-4">
-        <SegmentedControl ariaLabel="Seção fiscal" value={aba} onChange={setAba} options={ABAS} />
+        <SegmentedControl ariaLabel="Seção das notas fiscais" value={aba} onChange={setAba} options={ABAS} />
       </div>
       {aba === 'documentos' && (
         <>

@@ -80,7 +80,7 @@ export const ROTAS: readonly RotaModulo[] = [
   // Clientes absorve o CRM (segmentos, ticket, frequência): mesma entidade cliente.
   { caminho: 'campanhas', rotulo: 'Campanhas', descricao: 'Mensagens de WhatsApp para quem já pediu.', icone: Megaphone, grupo: 'clientes', permissao: 'campanhas:ver', pagina: lazy(() => import('@/modules/campanhas')) },
   { caminho: 'promocoes', rotulo: 'Promoções', descricao: 'Cupons e combos para vender mais.', icone: TicketPercent, grupo: 'clientes', permissao: 'promocoes:ver', pagina: lazy(() => import('@/modules/promocoes')) },
-  { caminho: 'fidelidade', rotulo: 'Fidelidade', descricao: 'Pontos ou cashback para quem volta.', icone: Gift, grupo: 'clientes', permissao: 'fidelidade:ver', pagina: lazy(() => import('@/modules/fidelidade')) },
+  { caminho: 'fidelidade', rotulo: 'Clientes fiéis', descricao: 'Pontos ou cashback para quem volta.', icone: Gift, grupo: 'clientes', permissao: 'fidelidade:ver', pagina: lazy(() => import('@/modules/fidelidade')) },
   // Avaliacoes nao tem chave ':ver' propria (guarda por pedidos); sem gate.
   { caminho: 'avaliacoes', rotulo: 'Avaliações', descricao: 'O que os clientes acharam dos pedidos.', icone: Star, grupo: 'clientes', pagina: lazy(() => import('@/modules/avaliacoes')) },
   // Análise (os números). Dashboard nao tem chave ':ver' inequivoca (guarda por pedidos); sem gate.
@@ -90,7 +90,7 @@ export const ROTAS: readonly RotaModulo[] = [
   { caminho: 'pagamentos', rotulo: 'Pagamentos', descricao: 'Pix dos pedidos e chave Pix.', icone: QrCode, grupo: 'financeiro', permissao: 'pagamentos:ver', pagina: lazy(() => import('@/modules/pagamentos')) },
   { caminho: 'custos', rotulo: 'Custos do Whaviso', descricao: 'Quanto IA, WhatsApp e mapas custaram. Custo fixo fica em Contas a pagar.', icone: Receipt, grupo: 'financeiro', permissao: 'custos:ver', pagina: lazy(() => import('@/modules/custos')) },
   { caminho: 'contas-a-pagar', rotulo: 'Contas a pagar', descricao: 'O que você paga a fornecedores e pessoas.', icone: HandCoins, grupo: 'financeiro', permissao: 'contas_pagar:ver', pagina: lazy(() => import('@/modules/contas_pagar')) },
-  { caminho: 'fiscal', rotulo: 'Fiscal', descricao: 'Notas fiscais e emissor.', icone: FileText, grupo: 'financeiro', permissao: 'fiscal:ver', pagina: lazy(() => import('@/modules/fiscal')) },
+  { caminho: 'fiscal', rotulo: 'Notas fiscais', descricao: 'Notas fiscais e emissor.', icone: FileText, grupo: 'financeiro', permissao: 'fiscal:ver', pagina: lazy(() => import('@/modules/fiscal')) },
   // Minha fatura e a visao do dono sobre a propria assinatura Whaviso; so o dono ve (a api nega 403 ao resto).
   { caminho: 'fatura', rotulo: 'Minha fatura', descricao: 'Sua assinatura e faturas do Whaviso.', icone: ReceiptText, grupo: 'financeiro', permissao: PERMISSAO_DONO, pagina: lazy(() => import('@/modules/plataforma_cobranca').then((m) => ({ default: m.MinhaFaturaPage }))) },
   // Configuração (ajustes da loja e do atendente). Canais absorve os números de WhatsApp;
