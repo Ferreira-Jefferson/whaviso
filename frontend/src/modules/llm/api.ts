@@ -3,7 +3,9 @@
 // Depois de cada mutacao com chave, o cache de mutacao e limpo (`reset`) para a chave nao ficar em
 // `mutation.variables` na memoria do TanStack Query. Raiz de cache ['llm'].
 import { useMutation, useQuery, useQueryClient, type UseMutationResult } from '@tanstack/react-query'
+import { z } from 'zod'
 import { apiClient } from '@/shared/api_client'
+import { useTenant } from '@/shared/tenant'
 import {
   CredencialLlmEstado,
   CredencialLlmTesteSaida,
@@ -70,4 +72,23 @@ export function useTestarChave() {
     onSettled: () => queueMicrotask(() => m.reset()),
   })
   return m
+}
+
+const MinhasPermissoesSaida = z.object({ por_loja: z.record(z.string(), z.array(z.string())) })
+
+/**
+ * A loja ativa libera esta permissão para o usuário? Lê a grade viva (GET /acessos/minhas).
+ * Enquanto a grade não chega, devolve `undefined`: a tela não libera nada nem avisa antes de saber.
+ */
+export function usePodeNaLojaAtiva(permissao: string): boolean | undefined {
+  const { lojaAtiva } = useTenant()
+  const { data } = useQuery({
+    queryKey: [RAIZ, 'minhas-permissoes'],
+    staleTime: 30_000,
+    queryFn: ({ signal }) =>
+      apiClient.get<z.infer<typeof MinhasPermissoesSaida>>('/acessos/minhas', { schema: MinhasPermissoesSaida, signal }),
+    select: (d) => d.por_loja,
+  })
+  if (!data || !lojaAtiva) return undefined
+  return (data[lojaAtiva.id] ?? []).includes(permissao)
 }

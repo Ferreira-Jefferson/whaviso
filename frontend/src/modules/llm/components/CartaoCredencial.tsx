@@ -8,7 +8,7 @@ import { formatarDataHora } from '@/shared/format'
 import { useAjustarCredencial, type Estado } from '../api'
 import { ROTULO_PROVEDOR } from '../estados'
 
-export function CartaoCredencial({ estado }: { estado: Estado }) {
+export function CartaoCredencial({ estado, podeAlterar = true }: { estado: Estado; podeAlterar?: boolean }) {
   const { mostrarToast } = useToast()
   const ajustar = useAjustarCredencial()
   const [modelo, setModelo] = useState(estado.modelo_preferido ?? '')
@@ -42,7 +42,9 @@ export function CartaoCredencial({ estado }: { estado: Estado }) {
         <div className="min-w-0">
           <h3 className="font-display text-lg font-semibold text-tinta">Nenhuma chave cadastrada</h3>
           <p className="mt-1 text-sm text-tinta-2">
-            Sem a senha de acesso ao serviço de IA, o atendente não responde. Cole a senha no formulário abaixo.
+            {podeAlterar
+              ? 'Sem a senha de acesso ao serviço de IA, o atendente não responde. Cole a senha no formulário abaixo.'
+              : 'Sem a senha de acesso ao serviço de IA, o atendente não responde. Peça ao dono para cadastrar a senha.'}
           </p>
         </div>
       </div>
@@ -85,6 +87,7 @@ export function CartaoCredencial({ estado }: { estado: Estado }) {
         </div>
       </dl>
 
+      {podeAlterar ? (
       <button
         type="button"
         role="switch"
@@ -110,7 +113,14 @@ export function CartaoCredencial({ estado }: { estado: Estado }) {
           <span className={cn('size-5 rounded-full bg-cartao shadow-sm transition-transform', estado.ativo && 'translate-x-5')} />
         </span>
       </button>
+      ) : (
+        <p className="rounded-input border border-linha bg-papel-2 px-3 py-2.5 text-sm text-tinta-2">
+          <span className="font-medium text-tinta">{estado.ativo ? 'Atendente ligado' : 'Atendente pausado'}</span>
+          {estado.ativo ? ': usa a senha de acesso para responder.' : ': a senha fica guardada, mas não é usada.'}
+        </p>
+      )}
 
+      {podeAlterar && (
       <div className="flex flex-col gap-3 border-t border-linha pt-5 sm:flex-row sm:items-end">
         <div className="flex-1">
           <Field label="Modelo de IA (opcional)" dica="Opcional. Deixe vazio: o serviço escolhe o melhor modelo para você.">
@@ -127,12 +137,15 @@ export function CartaoCredencial({ estado }: { estado: Estado }) {
           Salvar modelo
         </Button>
       </div>
+      )}
 
       {erro && <Banner tom="erro">{erro}</Banner>}
 
       <p className="flex items-start gap-2 border-t border-linha pt-4 text-xs text-tinta-2">
         <ShieldCheck className="mt-0.5 size-4 flex-none text-salvia" strokeWidth={1.75} aria-hidden />
-        Por segurança, a chave guardada nunca é exibida de novo, nem para você. Para alterar, cadastre uma nova.
+        {podeAlterar
+          ? 'Por segurança, a chave guardada nunca é exibida de novo, nem para você. Para alterar, cadastre uma nova.'
+          : 'Por segurança, a chave guardada nunca é exibida por inteiro.'}
       </p>
     </div>
   )

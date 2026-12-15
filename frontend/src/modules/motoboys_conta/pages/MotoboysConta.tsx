@@ -7,6 +7,7 @@ import { Badge, Banner, Button, Card, ConfirmDialog, EmptyState, ErrorState, Pag
 import { AcertoDevido } from '../components/AcertoDevido'
 import { MotoboyDialog } from '../components/MotoboyDialog'
 import { useAtenderEm, useDesativar, useMotoboysConta, useReativar, useSeparar, useUnir, type MotoboyContaSaida } from '../api'
+import { rotuloQuantasLojas } from '../rotulos'
 
 const NENHUM = ''
 const NOME_VEICULO: Record<string, string> = { moto: 'moto', bicicleta: 'bicicleta', carro: 'carro', a_pe: 'a pé' }
@@ -152,7 +153,7 @@ function CartaoMotoboy({ m, todos, lojasDaConta, ocupado, aoEditar, aoAtender, a
     <Card className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
         <span className="text-base font-medium text-tinta">{m.nome}</span>
-        <span className="text-xs text-tinta-2">{m.lojas.length === 1 ? '1 loja' : `${m.lojas.length} lojas`}</span>
+        <span className="text-xs text-tinta-2">{rotuloQuantasLojas(m.lojas)}</span>
       </div>
 
       <ul className="flex flex-col gap-1 text-sm">

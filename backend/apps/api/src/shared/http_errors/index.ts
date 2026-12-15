@@ -114,7 +114,7 @@ export function tratadorDeErros(
   // Validacao Zod na borda (SEC-081): so caminhos dos campos, sem schema interno nem valores.
   if (hasZodFastifySchemaValidationErrors(erro)) {
     const campos = [...new Set(erro.validation.map((v) => v.instancePath.replace(/^\//, '').replaceAll('/', '.') || '(corpo)'))]
-    enviar(reply, 400, 'entrada_invalida', `Entrada invalida: ${campos.join(', ')}`)
+    enviar(reply, 400, 'entrada_invalida', `Entrada inválida: ${campos.join(', ')}`)
     return
   }
 

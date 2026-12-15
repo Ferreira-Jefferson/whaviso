@@ -365,6 +365,12 @@ export async function contarPendentesDoEmail(exec: Executor, contaId: string, em
 
 /** Marca de linha criada por convite: permite desfazer so o que o convite fez. */
 const marcaConvite = (contaId: string): string => `convite:${contaId}`
+/**
+ * Marca da retirada feita pelo convite (cancelar convite, desativar membro). Fica em `observacao`
+ * com status 'revogado'. So esta marca pode ser reaberta por um convite novo: a revogacao do
+ * operador da Whaviso nunca leva esta marca e nunca reabre.
+ */
+const marcaConviteRetirado = (contaId: string): string => `convite_retirado:${contaId}`
 
 /**
  * Libera o e-mail convidado na allowlist (senao o login o barra antes do aceite). Cria a linha
@@ -372,11 +378,23 @@ const marcaConvite = (contaId: string): string => `convite:${contaId}`
  * Sem boas-vindas: o convite e o aviso.
  */
 export async function liberarEmailConvidado(exec: Executor, email: string, contaId: string): Promise<boolean> {
-  const atual = await consultarUm<{ status: string }>(
+  const atual = await consultarUm<{ status: string; observacao: string | null }>(
     exec,
-    sql`select status from public.acessos_permitidos where lower(email) = lower(${email})`,
+    sql`select status, observacao from public.acessos_permitidos where lower(email) = lower(${email})`,
   )
-  if (atual?.status === 'revogado') return false
+  if (atual?.status === 'revogado') {
+    // So reabre a retirada feita por convite. Revogado pelo operador continua recusado.
+    if (!atual.observacao?.startsWith('convite_retirado:')) return false
+    await consultar(
+      exec,
+      sql`update public.acessos_permitidos
+             set status = 'aprovado', aprovado_em = now(), observacao = ${marcaConvite(contaId)},
+                 boas_vindas_enviado_em = coalesce(boas_vindas_enviado_em, now())
+           where lower(email) = lower(${email}) and status = 'revogado'
+             and observacao = ${atual.observacao}`,
+    )
+    return true
+  }
   if (!atual) {
     await consultar(
       exec,
@@ -400,7 +418,7 @@ export async function liberarEmailConvidado(exec: Executor, email: string, conta
 export async function retirarLiberacaoDeConvite(exec: Executor, email: string, contaId: string): Promise<void> {
   await consultar(
     exec,
-    sql`update public.acessos_permitidos set status = 'revogado', aprovado_em = null
+    sql`update public.acessos_permitidos set status = 'revogado', aprovado_em = null, observacao = ${marcaConviteRetirado(contaId)}
          where lower(email) = lower(${email}) and status = 'aprovado'
            and observacao = ${marcaConvite(contaId)}`,
   )
