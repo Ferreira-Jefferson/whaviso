@@ -154,9 +154,76 @@ describe('MotoboysConta: desativar', () => {
       </QueryClientProvider>,
     )
     fireEvent.click(await screen.findByRole('button', { name: 'Desativar' }))
+    // Pede confirmação: nada foi desativado ainda.
+    expect(chamadas.some((c) => c.endsWith('/desativar'))).toBe(false)
+    const confirmar = (await screen.findAllByRole('button', { name: 'Desativar' })).at(-1)!
+    fireEvent.click(confirmar)
     expect(await screen.findByRole('button', { name: 'Reativar' })).toBeTruthy()
     expect(screen.getByText('Inativo')).toBeTruthy()
     expect(screen.getByText('Rafa errado')).toBeTruthy()
     expect(chamadas).toContain(`POST /motoboys-conta/${GRUPO}/lojas/${L1}/desativar`)
+  })
+})
+
+describe('MotoboysConta: nome repetido', () => {
+  const G1 = '33333333-3333-4333-8333-333333333333'
+  const G2 = '66666666-6666-4666-8666-666666666666'
+  const linha = (g: string, lojaId: string, lojaNome: string) => ({
+    id: g, nome: 'Bruno', veiculo: 'moto',
+    lojas: [{ loja_id: lojaId, loja_nome: lojaNome, motoboy_id: g.replace(/^3|^6/, '7'), pessoa_id: g.replace(/^3|^6/, '8'), ativo: true, pode_gerir: true }],
+  })
+  beforeAll(() => {
+    HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) { this.setAttribute('open', '') }
+    HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) { this.removeAttribute('open') }
+  })
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+    definirLojaAtiva(null)
+  })
+
+  function montarComBruno() {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      if (url.includes('/v1/motoboys-conta')) {
+        return json({
+          itens: [linha(G1, L1, 'Vó Lurdes'), linha(G2, L2, 'Kenji Sushi Bar')],
+          lojas: [{ id: L1, nome: 'Vó Lurdes', pode_gerir: true }, { id: L2, nome: 'Kenji Sushi Bar', pode_gerir: true }],
+        })
+      }
+      return json({})
+    }))
+    definirLojaAtiva(L1)
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <ToastProvider><MemoryRouter><MotoboysConta /></MemoryRouter></ToastProvider>
+      </QueryClientProvider>,
+    )
+  }
+
+  it('avisa do nome repetido na loja e só cadastra depois de confirmar que é outra pessoa', async () => {
+    mutar.mockReset()
+    montarComBruno()
+    await screen.findAllByText('Bruno')
+    fireEvent.click((await screen.findAllByRole('button', { name: /Novo motoboy/ }))[0]!)
+    fireEvent.change(await screen.findByPlaceholderText('Nome do motoboy'), { target: { value: 'bruno' } })
+    expect(await screen.findByText(/Já existe um motoboy chamado Bruno nesta/)).toBeTruthy()
+    const cadastrar = screen.getByRole('button', { name: 'Cadastrar' }) as HTMLButtonElement
+    expect(cadastrar.disabled).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: /É outra pessoa/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cadastrar' }))
+    await waitFor(() => expect(mutar).toHaveBeenCalledTimes(1))
+  })
+
+  it('o seletor Unir diferencia os cadastros com o nome da loja', async () => {
+    montarComBruno()
+    const seletor = (await screen.findAllByRole('combobox', { name: 'Unir outro cadastro a Bruno' }))[0]!
+    const rotulos = Array.from((seletor as HTMLSelectElement).options).map((o) => o.textContent)
+    expect(rotulos).toContain('Bruno (Kenji Sushi Bar, moto)')
+  })
+
+  it('o formulário avisa que sem telefone o motoboy não recebe avisos', async () => {
+    montar([{ id: L1, nome: 'Marmitaria' }], Promise.resolve())
+    await abrirCadastro()
+    expect(screen.getByText(/Sem telefone, o motoboy não recebe os avisos/)).toBeTruthy()
   })
 })
