@@ -90,6 +90,8 @@ export const TABELAS_CONHECIDAS: Readonly<Record<string, { apiDelete: Esperado }
   excecoes_disponibilidade: { apiDelete: 'negado' },
   faturas: { apiDelete: 'negado' },
   fechamentos: { apiDelete: 'negado' },
+  // Multiplicador da ficha por tamanho (0114): api e dona; atendente so le para dar baixa na venda.
+  ficha_multiplicadores: { apiDelete: 'negado' },
   fichas_tecnicas: { apiDelete: 'negado' },
   fidelidade_movimentos: { apiDelete: 'negado' },
   fidelidade_programas: { apiDelete: 'negado' },
@@ -115,6 +117,8 @@ export const TABELAS_CONHECIDAS: Readonly<Record<string, { apiDelete: Esperado }
   mesas: { apiDelete: 'negado' },
   motoboy_lancamentos: { apiDelete: 'negado' },
   motoboys: { apiDelete: 'negado' },
+  // Motoboy da conta, compartilhado entre lojas (0104): api e dona, sem DELETE (desativa por estado).
+  motoboys_conta: { apiDelete: 'negado' },
   movimentos_caixa: { apiDelete: 'negado' },
   movimentos_insumo: { apiDelete: 'negado' },
   movimentos_item_estoque: { apiDelete: 'negado' },
@@ -309,6 +313,12 @@ export const CASOS_ESPECIFICOS: readonly LinhaMatriz[] = [
   { role: 'whaviso_atendente', tabela: 'fichas_tecnicas', operacao: 'select', esperado: 'permitido', sec: 'SEC-032', nota: 'le a ficha p/ baixa na venda' },
   { role: 'whaviso_atendente', tabela: 'fichas_tecnicas', operacao: 'insert', esperado: 'negado', sec: 'SEC-032', nota: 'atendente so le' },
   { role: 'whaviso_atendente', tabela: 'fichas_tecnicas', operacao: 'update', esperado: 'negado', sec: 'SEC-032' },
+  { role: 'whaviso_api', tabela: 'ficha_multiplicadores', operacao: 'insert', esperado: 'permitido', sec: 'SEC-030', nota: 'api e dona da ficha' },
+  { role: 'whaviso_atendente', tabela: 'ficha_multiplicadores', operacao: 'select', esperado: 'permitido', sec: 'SEC-032', nota: 'le o multiplicador p/ baixa na venda' },
+  { role: 'whaviso_atendente', tabela: 'ficha_multiplicadores', operacao: 'insert', esperado: 'negado', sec: 'SEC-032', nota: 'atendente so le' },
+  { role: 'whaviso_api', tabela: 'motoboys_conta', operacao: 'insert', esperado: 'permitido', sec: 'SEC-032', nota: 'api e dona do motoboy da conta' },
+  { role: 'whaviso_api', tabela: 'motoboys_conta', operacao: 'update', esperado: 'permitido', sec: 'SEC-032', nota: 'desativa por estado' },
+  { role: 'whaviso_zap', tabela: 'motoboys_conta', operacao: 'select', esperado: 'negado', sec: 'SEC-032', nota: 'zap nao toca o motoboy da conta' },
 
   // caixa (0028): api abre/fecha a sessao (UPDATE em caixas) e so faz append em movimentos_caixa
   // (append-only via ausencia de grant de UPDATE, igual a pagamentos; sem trigger).
