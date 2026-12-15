@@ -5,6 +5,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { LayoutGrid, Plus } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
+import { useLojaAtiva } from '@/shared/tenant'
 import { Button, EmptyState, ErrorState, Skeleton, cn, useToast } from '@/shared/ui'
 import type { MesaSaida } from '@/shared/contracts/_generated/salao'
 import { useAbrirComanda, useMesas } from '../api'
@@ -16,6 +17,8 @@ import { LancarItemDialog } from '../components/LancarItemDialog'
 
 export default function Salao() {
   const { mostrarToast } = useToast()
+  // O título diz de qual loja é a tela (igual a Pedidos).
+  const lojaNome = useLojaAtiva()?.nome
   const mesas = useMesas()
   const abrir = useAbrirComanda()
 
@@ -59,7 +62,7 @@ export default function Salao() {
     <div>
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-linha pb-4">
         <div>
-          <h1 className="text-2xl text-salvia md:text-3xl">Salão</h1>
+          <h1 className="text-2xl text-salvia md:text-3xl">Salão{lojaNome ? ` · ${lojaNome}` : ''}</h1>
           <p className="mt-1 text-sm text-tinta-2">Mesas e comandas. Abra uma comanda numa mesa livre e lance os itens do atendimento.</p>
         </div>
         <dl className="flex w-full justify-between gap-4 md:w-auto md:gap-6" aria-label="Resumo do salão">

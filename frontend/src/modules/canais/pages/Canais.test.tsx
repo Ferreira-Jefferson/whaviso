@@ -11,7 +11,10 @@ vi.mock('@/shared/supabase', () => ({
   renovarSessao: async () => 'tok-2',
   signOut: vi.fn(async () => undefined),
 }))
-vi.mock('@/shared/tenant', () => ({ useTenant: () => ({ lojaAtiva: { id: 'loja-1' } }) }))
+vi.mock('@/shared/tenant', () => ({
+  useTenant: () => ({ lojaAtiva: { id: 'loja-1' } }),
+  useLojaAtiva: () => ({ id: 'loja-1', nome: 'Loja Centro' }),
+}))
 
 import { ToastProvider } from '@/shared/ui'
 import { criarQueryClient } from '@/app/query_client'
@@ -89,5 +92,15 @@ describe('Canais: aviso honesto e conectar só para o dono', () => {
     fireEvent.change(credencial, { target: { value: 'token-falso-1234567890' } })
     fireEvent.click(screen.getAllByRole('button', { name: /^Conectar$/ }).at(-1)!)
     await screen.findByText(/ainda não foi liberado para a sua conta, então nada foi guardado/)
+  })
+
+  it('o diálogo de conectar diz em qual loja o canal vai ficar (kenji-r5)', async () => {
+    stubApi(['canais:ver', 'canais:gerir', 'canais:configurar'])
+    renderizar()
+    const botoes = await screen.findAllByRole('button', { name: /^Conectar$/ })
+    fireEvent.click(botoes[0]!)
+    await screen.findByText(/Credencial de acesso/)
+    expect(screen.getByText(/Este canal vai ficar na loja/)).toBeTruthy()
+    expect(screen.getByText('Loja Centro')).toBeTruthy()
   })
 })

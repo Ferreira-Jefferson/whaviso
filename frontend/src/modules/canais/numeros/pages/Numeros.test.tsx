@@ -68,6 +68,14 @@ describe('Números: conectar é do dono', () => {
     expect(screen.queryByRole('button', { name: /Conectar número/ })).toBeNull()
   })
 
+  it('dono sem números e sem a janela da Meta lê que vai colar código e IDs (kenji-r5)', async () => {
+    stubApi(['numeros_whatsapp:ver', 'numeros_whatsapp:gerir', 'numeros_whatsapp:conectar'], [])
+    renderizar()
+    await screen.findByText('Nenhum número conectado')
+    expect(screen.getByText(/colar três dados da Meta/)).toBeTruthy()
+    expect(screen.queryByText(/Uma janela da Meta/)).toBeNull()
+  })
+
   it('gerente com número: pausa continua, reconectar some', async () => {
     stubApi(['numeros_whatsapp:ver', 'numeros_whatsapp:gerir'], [NUMERO])
     renderizar()

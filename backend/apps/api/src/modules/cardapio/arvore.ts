@@ -53,7 +53,8 @@ export function montarArvore(
           id: e.grupo.id,
           nome: e.grupo.nome,
           tipo: e.grupo.tipo,
-          obrigatorio: e.grupo.obrigatorio,
+          // Mínimo 1 ou mais já obriga a escolha (a api impõe): a tela mostra "obrigatório" nos dois casos.
+          obrigatorio: e.grupo.obrigatorio || e.grupo.min_escolhas >= 1,
           min_escolhas: e.grupo.min_escolhas,
           max_escolhas: e.grupo.max_escolhas,
           aplica_a_opcao_id: e.grupo.aplica_a_opcao_id,

@@ -32,6 +32,20 @@ d('modulo salao (crud)', () => {
     expect(r.corpo.error.code).toBe('mesa_nome_em_uso')
   })
 
+  it('cria várias mesas de uma vez, numeradas depois da maior existente', async () => {
+    const r = await comoDono('POST', '/mesas/lote', { quantidade: 3, capacidade: 2 })
+    expect(r.status, JSON.stringify(r.corpo)).toBe(201)
+    expect(r.corpo.itens.map((x: { nome: string }) => x.nome)).toEqual(['Mesa 2', 'Mesa 3', 'Mesa 4'])
+    expect(r.corpo.itens[0].capacidade).toBe(2)
+    const outra = await comoDono('POST', '/mesas/lote', { prefixo: 'Varanda', quantidade: 2 })
+    expect(outra.corpo.itens.map((x: { nome: string }) => x.nome)).toEqual(['Varanda 1', 'Varanda 2'])
+  })
+
+  it('lote acima de 50 mesas é recusado', async () => {
+    const r = await comoDono('POST', '/mesas/lote', { quantidade: 51 })
+    expect(r.status).toBe(400)
+  })
+
   it('abre comanda numa mesa livre; mesa passa a mostrar a comanda aberta', async () => {
     const r = await comoDono('POST', '/comandas', { mesa_id: mesaId })
     expect(r.status, JSON.stringify(r.corpo)).toBe(201)

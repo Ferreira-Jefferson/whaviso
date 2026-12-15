@@ -14,6 +14,7 @@ import {
   MesaAtualizarEntrada,
   MesaCriarEntrada,
   MesaListaSaida,
+  MesaLoteEntrada,
   MesaSaida,
   type ComandaSaida as Comanda,
   type MesaSaida as Mesa,
@@ -24,6 +25,7 @@ export const RAIZ = 'salao'
 
 // Corpos das mutacoes: inferidos da entrada dos schemas (defaults/optionals preservados).
 type CriarMesaBody = z.input<typeof MesaCriarEntrada>
+type CriarMesasLoteBody = z.input<typeof MesaLoteEntrada>
 type AtualizarMesaBody = z.input<typeof MesaAtualizarEntrada>
 type AbrirComandaBody = z.input<typeof ComandaAbrirEntrada>
 type LancarItemBody = z.input<typeof ComandaItemEntrada>
@@ -103,6 +105,15 @@ export function useCriarMesa() {
   const invalidar = useInvalidarRaiz()
   return useMutation<Mesa, Error, CriarMesaBody>({
     mutationFn: (body) => apiClient.post<Mesa>('/salao/mesas', { body, schema: MesaSaida }),
+    onSettled: invalidar,
+  })
+}
+
+/** POST /v1/salao/mesas/lote: cria várias mesas numeradas ("Mesa 1" a "Mesa 10") de uma vez. */
+export function useCriarMesasEmLote() {
+  const invalidar = useInvalidarRaiz()
+  return useMutation<ListaMesas, Error, CriarMesasLoteBody>({
+    mutationFn: (body) => apiClient.post<ListaMesas>('/salao/mesas/lote', { body, schema: MesaListaSaida }),
     onSettled: invalidar,
   })
 }

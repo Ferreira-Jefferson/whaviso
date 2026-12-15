@@ -4,7 +4,7 @@ import { HttpError } from '../../shared/http_errors'
 import { criarServicoSalao, type Ator } from './service'
 import {
   ComandaAbrirEntrada, ComandaFecharEntrada, ComandaItemEntrada, ComandaSaida, IdParams,
-  MesaAtualizarEntrada, MesaCriarEntrada, MesaListaSaida, MesaSaida,
+  MesaAtualizarEntrada, MesaCriarEntrada, MesaListaSaida, MesaLoteEntrada, MesaSaida,
 } from './schemas'
 
 /** Loja efetiva = SO a do escopo resolvido (nunca corpo/query). */
@@ -34,6 +34,11 @@ export function criarSalaoRoutes(): FastifyPluginAsync {
       ...loja({ rateLimit: { max: 60, timeWindow: '1 minute' } }), preHandler: gerirLoja,
       schema: { body: MesaCriarEntrada, response: { 201: MesaSaida } },
     }, async (req, reply) => reply.status(201).send(await svc.criarMesa(ator(req), req.body)))
+
+    app.post('/mesas/lote', {
+      ...loja({ rateLimit: { max: 20, timeWindow: '1 minute' } }), preHandler: gerirLoja,
+      schema: { body: MesaLoteEntrada, response: { 201: MesaListaSaida } },
+    }, async (req, reply) => reply.status(201).send(await svc.criarMesasEmLote(ator(req), req.body)))
 
     app.patch('/mesas/:id', {
       ...loja(), preHandler: gerirLoja,

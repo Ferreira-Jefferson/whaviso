@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { ApiError, mensagemDeErro } from '@/shared/api_client'
 import { Banner, Button, Dialog, Field, Input, useToast } from '@/shared/ui'
 import { CredencialCanal, type CanalEstado } from '@/shared/contracts/_generated/canais'
+import { useLojaAtiva } from '@/shared/tenant'
 import { useConectarCanal } from '../api'
 import type { CANAIS } from '../estados'
 
@@ -17,6 +18,7 @@ interface Props {
 export function ConectarCanalDialog({ canal, atual, onFechar }: Props) {
   const conectar = useConectarCanal()
   const { mostrarToast } = useToast()
+  const loja = useLojaAtiva()
   const [credencial, setCredencial] = useState('')
   const [merchant, setMerchant] = useState('')
   const [rotulo, setRotulo] = useState('')
@@ -92,6 +94,13 @@ export function ConectarCanalDialog({ canal, atual, onFechar }: Props) {
         }}
         noValidate
       >
+        {loja && (
+          <p className="rounded-input border border-linha bg-papel-2 px-3.5 py-2.5 text-sm text-tinta">
+            {atual ? 'Este canal continua na loja ' : 'Este canal vai ficar na loja '}
+            <strong>{loja.nome}</strong>.
+            {!atual && ' Para ligar em outra loja, feche esta janela e troque a loja no topo da tela.'}
+          </p>
+        )}
         {erro && <Banner tom="erro">{erro}</Banner>}
         <Field
           label="Credencial de acesso"

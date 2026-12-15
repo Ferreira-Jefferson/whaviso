@@ -157,7 +157,7 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
           dica="Marque os grupos de opções que o cliente deve responder neste item (tamanho, borda, adicionais)."
         >
           {gruposAtivos.length === 0 ? (
-            <p className="text-sm text-tinta-2">Nenhum grupo criado ainda. Crie na aba Grupos de opções.</p>
+            <p className="text-sm text-tinta-2">Nenhum grupo criado ainda. Salve o item agora e crie o grupo na aba Grupos de opções: lá você marca este item no grupo.</p>
           ) : (
             <div className="flex flex-col gap-2">
               {gruposAtivos.map((g) => (

@@ -84,7 +84,9 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
     }
     setErro(null)
     const valeParaCategoria = !!grupo && categorias.some((c) => c.grupos.some((g) => g.grupo_id === grupo.id))
-    if (itensMarcados.size === 0 && !valeParaCategoria && !avisoSemItem) {
+    // Cardápio sem nenhum item ainda: não há o que marcar, então salva direto (liga aos itens depois).
+    const existeItem = categorias.some((c) => c.itens.length > 0)
+    if (existeItem && itensMarcados.size === 0 && !valeParaCategoria && !avisoSemItem) {
       setAvisoSemItem(true)
       return
     }
@@ -159,7 +161,16 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
         </Field>
         <div className="grid grid-cols-2 gap-4">
           <Field label="Mínimo" dica="Quantas opções o cliente precisa escolher no mínimo.">
-            <Input value={min} onChange={(e) => setMin(e.target.value)} inputMode="numeric" placeholder="0" />
+            <Input
+              value={min}
+              onChange={(e) => {
+                setMin(e.target.value)
+                // Mínimo 1 ou mais torna a escolha obrigatória; mínimo 0 deixa de ser.
+                setObrigatorio((numero(e.target.value) ?? 0) >= 1)
+              }}
+              inputMode="numeric"
+              placeholder="0"
+            />
           </Field>
           {tipo === 'tamanho' ? (
             <Field label="Máximo" dica="Tamanho é uma escolha só: o cliente escolhe 1 tamanho.">
@@ -176,12 +187,23 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
           onChange={(v) => {
             setObrigatorio(v)
             if (v && (numero(min) ?? 0) < 1) setMin('1')
+            // Obrigatório quase sempre é "escolha 1": sugere o máximo 1 (o dono pode mudar).
+            if (v && max.trim() === '' && tipo !== 'tamanho') setMax('1')
+            if (!v && (numero(min) ?? 0) >= 1) setMin('0')
           }}
           titulo="Escolha obrigatória"
         />
         <Field label="Vale para estes itens" dica="O cliente responde este grupo ao pedir os itens marcados.">
+          {itensMarcados.size === 0 && categorias.some((c) => c.itens.length > 0) && (
+            <p className="mb-2 text-sm text-tinta-2">
+              Marque os itens que vão pedir este grupo: sem item marcado, o cliente não vê o grupo.
+            </p>
+          )}
           {categorias.every((c) => c.itens.length === 0) ? (
-            <p className="text-sm text-tinta-2">Nenhum item cadastrado ainda.</p>
+            <p className="text-sm text-tinta-2">
+              Nenhum item cadastrado ainda. Salve o grupo agora: depois de criar os itens, ligue este grupo a eles pelo
+              item ou voltando aqui.
+            </p>
           ) : (
             <div className="flex max-h-56 flex-col gap-3 overflow-y-auto pr-1">
               {categorias

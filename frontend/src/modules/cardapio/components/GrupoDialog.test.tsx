@@ -6,6 +6,7 @@ import type { GrupoSaida } from '@/shared/contracts/_generated/cardapio'
 import { GrupoDialog } from './GrupoDialog'
 
 const criar = vi.fn(async (body?: unknown) => ({ id: body ? 'g1' : 'g1' }))
+let semItens = false
 const apagar = vi.fn(async (arg: { id: string }) => ({ ok: !!arg.id }))
 vi.mock('../api', () => ({
   useCriarGrupo: () => ({ mutateAsync: criar, isPending: false }),
@@ -13,7 +14,11 @@ vi.mock('../api', () => ({
   useAtualizarGrupo: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useDefinirGruposDoItem: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useCardapio: () => ({
-    data: { categorias: [{ id: 'c1', nome: 'Marmitas', grupos: [], itens: [{ id: 'i1', nome: 'Marmita P', grupos: [] }] }] },
+    data: {
+      categorias: [
+        { id: 'c1', nome: 'Marmitas', grupos: [], itens: semItens ? [] : [{ id: 'i1', nome: 'Marmita P', grupos: [] }] },
+      ],
+    },
   }),
 }))
 
@@ -29,6 +34,7 @@ describe('GrupoDialog sem item', () => {
   })
   afterEach(cleanup)
   beforeEach(() => {
+    semItens = false
     criar.mockClear()
     apagar.mockClear()
   })
@@ -96,5 +102,30 @@ describe('GrupoDialog sem item', () => {
     expect(cancelar.getAttribute('type')).toBe('button')
     fireEvent.click(cancelar)
     expect(fechar).toHaveBeenCalledTimes(1)
+  })
+
+  it('mínimo 1 marca a escolha obrigatória; obrigatório sugere máximo 1 (cida-r5, kenji-r5)', async () => {
+    render(<GrupoDialog aberto grupo={null} onFechar={() => {}} />)
+    const caixa = screen.getByLabelText('Escolha obrigatória') as HTMLInputElement
+    fireEvent.change(screen.getByPlaceholderText('0'), { target: { value: '1' } })
+    expect(caixa.checked).toBe(true)
+    fireEvent.change(screen.getByPlaceholderText('0'), { target: { value: '0' } })
+    expect(caixa.checked).toBe(false)
+    fireEvent.click(caixa)
+    expect((screen.getByPlaceholderText('Sem limite') as HTMLInputElement).value).toBe('1')
+    expect((screen.getByPlaceholderText('0') as HTMLInputElement).value).toBe('1')
+  })
+
+  it('avisa na própria tela que sem item marcado o cliente não vê o grupo', () => {
+    render(<GrupoDialog aberto grupo={null} onFechar={() => {}} />)
+    expect(screen.getByText(/sem item marcado, o cliente não vê o grupo/)).toBeTruthy()
+  })
+
+  it('cardápio sem item nenhum salva o grupo direto, sem exigir item antes', async () => {
+    semItens = true
+    render(<GrupoDialog aberto grupo={null} onFechar={() => {}} />)
+    fireEvent.change(screen.getByPlaceholderText(/Tamanho, Adicionais/), { target: { value: 'Mistura' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+    await waitFor(() => expect(criar).toHaveBeenCalledTimes(1))
   })
 })

@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { Lock, Minus, Plus, TrendingUp, Wallet } from 'lucide-react'
 import { Banner, Button, EmptyState, ErrorState, PageHeader, Skeleton, useToast } from '@/shared/ui'
 import { ApiError } from '@/shared/api_client'
+import { useLojaAtiva } from '@/shared/tenant'
 import { formatarCentavos } from '@/shared/format'
 import type { MovimentoEntrada } from '@/shared/contracts/_generated/caixa'
 import {
@@ -30,6 +31,7 @@ function mensagemErro(e: unknown, fallback: string): string {
 }
 
 export default function Caixa() {
+  const lojaNome = useLojaAtiva()?.nome
   const sessao = useSessaoAberta()
   const caixa = sessao.data?.caixa ?? null
   const relatorio = useRelatorioCaixa(caixa?.id)
@@ -125,7 +127,7 @@ export default function Caixa() {
   return (
     <div className="animate-rise">
       <PageHeader
-        titulo="Caixa"
+        titulo={lojaNome ? `Caixa · ${lojaNome}` : 'Caixa'}
         descricao={
           caixa
             ? 'Registre vendas, sangrias e suprimentos e feche conferindo a gaveta.'
