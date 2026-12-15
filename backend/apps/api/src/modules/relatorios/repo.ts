@@ -79,6 +79,22 @@ const JOINS_CUSTO = sqlBruto(`left join lateral (
        where io.item_pedido_id = i.id) fmx on true`)
 const CUSTO_CONHECIDO = 'i.item_id is not null and coalesce(fc.linhas, 0) > 0 and fc.sem_custo = 0'
 const CUSTO_LINHA = '(round(fc.custo * fmx.mult) * i.quantidade)'
+// Mesmo custo para a linha da comanda do salao: o multiplicador vem do jsonb comanda_itens.opcoes (0112).
+const JOINS_CUSTO_COMANDA = sqlBruto(`left join lateral (
+      select count(*)::int as linhas,
+             (count(*) filter (where ins.custo_unitario_centavos is null))::int as sem_custo,
+             coalesce(sum(round(ft.quantidade * coalesce(ins.custo_unitario_centavos, 0))), 0) as custo
+        from public.fichas_tecnicas ft
+        join public.insumos ins on ins.id = ft.insumo_id and ins.loja_id = ft.loja_id
+       where ft.loja_id = ci.loja_id and ft.item_id = ci.item_id and ft.ativo) fc on true
+    left join lateral (
+      select coalesce(exp(sum(ln(fm.multiplicador))), 1) as mult
+        from jsonb_array_elements(ci.opcoes) e
+        join public.ficha_multiplicadores fm
+          on fm.loja_id = ci.loja_id and fm.item_id = ci.item_id
+         and fm.opcao_id::text = e->>'opcao_id' and fm.ativo) fmx on true`)
+const CUSTO_CONHECIDO_COMANDA = 'coalesce(fc.linhas, 0) > 0 and fc.sem_custo = 0'
+const CUSTO_LINHA_COMANDA = '(round(fc.custo * fmx.mult) * ci.quantidade)'
 const COLUNAS_CUSTO = sqlBruto(`sum(case when ${CUSTO_CONHECIDO} then ${CUSTO_LINHA} end)::float8 as custo,
              coalesce(sum(i.total_centavos) filter (where ${CUSTO_CONHECIDO}), 0)::float8 as fat_com_custo,
              coalesce(sum(i.quantidade) filter (where not (${CUSTO_CONHECIDO})), 0)::int as qtd_sem_custo`)
@@ -193,23 +209,45 @@ export async function totalVendasFiltrado(
 }
 
 // --- Salao (mesa): fonte propria, nao se liga a pedidos, fica fora do montador ----
-/** Vendas do salao por mesa: comandas FECHADAS, periodo pela data de fechamento. */
+/**
+ * Vendas do salao por mesa: comandas FECHADAS, periodo pela data de fechamento. Com mais de uma loja
+ * na visao, o rotulo leva o nome da loja ("Mesa 1 (Loja X)"): sem isso as mesas homonimas se confundem.
+ * Custo: mesma regra do delivery (ficha tecnica ativa x multiplicador das opcoes em comanda_itens.opcoes).
+ */
 export async function vendasPorMesa(exec: Executor, j: Janela): Promise<GrupoLinha[]> {
+  const comLoja = j.consolidado || j.lojaIds.length > 1
+  const rotulo = sqlBruto(comLoja ? `me.nome || ' (' || lj.nome || ')'` : 'me.nome')
   return consultar<GrupoLinha>(
     exec,
     sql`with g as (
-        select me.id::text as chave, me.nome as rotulo,
+        select me.id::text as chave, ${rotulo} as rotulo,
                count(*)::int as pedidos,
                null::int as quantidade,
                sum(c.total_centavos)::float8 as faturamento
           from public.comandas c
           join public.mesas me on me.id = c.mesa_id and me.loja_id = c.loja_id
+          join public.lojas lj on lj.id = c.loja_id
          where c.loja_id = any(${j.lojaIds}::uuid[]) and c.status = 'fechada'
            and c.fechada_em >= ${j.inicio} and c.fechada_em < ${j.fim}
-         group by 1, 2)
-      select chave, rotulo, pedidos, quantidade, faturamento,
-             (sum(faturamento) over ())::float8 as total_grupo
-        from g order by faturamento desc, rotulo`,
+         group by 1, 2),
+      cu as (
+        select c.mesa_id::text as chave,
+               sum(case when ${sqlBruto(CUSTO_CONHECIDO_COMANDA)} then ${sqlBruto(CUSTO_LINHA_COMANDA)} end)::float8 as custo,
+               coalesce(sum(ci.quantidade * ci.preco_unitario_centavos)
+                        filter (where ${sqlBruto(CUSTO_CONHECIDO_COMANDA)}), 0)::float8 as fat_com_custo,
+               coalesce(sum(ci.quantidade) filter (where not (${sqlBruto(CUSTO_CONHECIDO_COMANDA)})), 0)::int as qtd_sem_custo
+          from public.comanda_itens ci
+          join public.comandas c on c.id = ci.comanda_id and c.loja_id = ci.loja_id
+          ${JOINS_CUSTO_COMANDA}
+         where c.loja_id = any(${j.lojaIds}::uuid[]) and c.status = 'fechada'
+           and c.fechada_em >= ${j.inicio} and c.fechada_em < ${j.fim}
+         group by 1)
+      select g.chave, g.rotulo, g.pedidos, g.quantidade, g.faturamento,
+             cu.custo, coalesce(cu.fat_com_custo, 0)::float8 as fat_com_custo,
+             coalesce(cu.qtd_sem_custo, 0)::int as qtd_sem_custo,
+             (sum(g.faturamento) over ())::float8 as total_grupo
+        from g left join cu on cu.chave = g.chave
+       order by g.faturamento desc, g.rotulo`,
   )
 }
 
