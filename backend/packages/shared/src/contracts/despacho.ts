@@ -4,7 +4,8 @@
 // Dinheiro em centavos. O valor do motoboy por parada vem da zona do pedido (zonas_entrega).
 // A roteirizacao automatica (`sugerida = true`) e de outra onda: aqui `sugerida` e sempre false.
 import { z } from 'zod'
-import { statusCorrida, statusPedido, tipoVeiculo } from './enums'
+import { formaPagamento } from './caixa'
+import { origemPedido, statusCorrida, statusPedido, tipoVeiculo } from './enums'
 import { Centavos, UuidSchema } from './primitivos'
 
 const Uuid = UuidSchema
@@ -24,6 +25,13 @@ export const AtribuirMotoboyEntrada = z.strictObject({ motoboy_id: Uuid })
 export type AtribuirMotoboyEntrada = z.infer<typeof AtribuirMotoboyEntrada>
 
 /** Corrida nasce em `montando`, opcionalmente ja com motoboy e lista de pedidos (ordem = parada). */
+/**
+ * Saida de entrega fora da area (sem zona e sem taxa): o servidor recusa ate o dono confirmar.
+ * Vale para "Saiu para entrega" avulso e para despachar a corrida.
+ */
+export const SaidaEntrada = z.strictObject({ confirmar_fora_da_area: z.boolean().optional() })
+export type SaidaEntrada = z.infer<typeof SaidaEntrada>
+
 export const CorridaEntrada = z.strictObject({
   motoboy_id: Uuid.optional(),
   pedido_ids: ListaPedidos.optional(),
@@ -67,6 +75,14 @@ export const ParadaSaida = z.strictObject({
   valor_motoboy_centavos: Centavos,
   /** Entrega sem zona e fora das zonas de bairro cadastradas (o dono decide antes de sair). */
   fora_da_area: z.boolean(),
+  /** Taxa de entrega cobrada no pedido (zero em pedido fora da area sem taxa definida). */
+  taxa_entrega_centavos: Centavos,
+  /** Como o cliente paga e, em dinheiro, o valor da nota (o troco a levar sai de nota menos total). */
+  forma_pagamento: formaPagamento.nullable(),
+  troco_para_centavos: Centavos.nullable(),
+  /** Canal de origem do pedido e nome do cliente (sem telefone), para o cartao dizer de quem e. */
+  origem: origemPedido,
+  cliente_nome: z.string().nullable(),
   endereco: EnderecoParada,
 })
 export type ParadaSaida = z.infer<typeof ParadaSaida>
@@ -96,6 +112,14 @@ export const PedidoProntoSaida = z.strictObject({
   zona_nome: z.string().nullable(),
   valor_motoboy_centavos: Centavos,
   fora_da_area: z.boolean(),
+  /** Taxa de entrega cobrada no pedido (zero em pedido fora da area sem taxa definida). */
+  taxa_entrega_centavos: Centavos,
+  /** Como o cliente paga e, em dinheiro, o valor da nota (o troco a levar sai de nota menos total). */
+  forma_pagamento: formaPagamento.nullable(),
+  troco_para_centavos: Centavos.nullable(),
+  /** Canal de origem do pedido e nome do cliente (sem telefone), para o cartao dizer de quem e. */
+  origem: origemPedido,
+  cliente_nome: z.string().nullable(),
   /** Motoboy ja escolhido para este pedido (entrega avulsa); nulo enquanto nao atribuido. */
   motoboy_id: Uuid.nullable(),
   motoboy_nome: z.string().nullable(),

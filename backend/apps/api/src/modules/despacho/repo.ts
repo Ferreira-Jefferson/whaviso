@@ -311,6 +311,11 @@ export interface ParadaLinha {
   motoboy_id: string | null
   motoboy_nome: string | null
   modalidade: 'entrega' | 'retirada'
+  taxa_entrega_centavos: number
+  forma_pagamento: 'dinheiro' | 'credito' | 'debito' | 'pix' | 'outro' | null
+  troco_para_centavos: number | null
+  origem: 'whatsapp' | 'ifood' | 'manual'
+  cliente_nome: string | null
   endereco_resumo: string | null
   bairro: string | null
   lat: number | null
@@ -322,12 +327,14 @@ const COLUNAS_PARADA = sql`
   p.corrida_id, p.id as pedido_id, p.codigo, p.status, p.ordem_parada, p.total_centavos,
   p.zona_id, z.nome as zona_nome, coalesce(z.valor_motoboy_centavos, 0)::int as valor_motoboy_centavos,
   p.motoboy_id, p.motoboy_nome, p.modalidade,
+  p.taxa_entrega_centavos, p.forma_pagamento, p.troco_para_centavos, p.origem, cl.nome as cliente_nome,
   nullif(concat_ws(', ', e.logradouro, e.numero), '') as endereco_resumo, e.bairro,
   e.lat::float8 as lat, e.lng::float8 as lng, ${TS('p.criado_em')} as criado_em`
 
 const JUNTAS_PARADA = sql`
   left join public.zonas_entrega z on z.id = p.zona_id and z.loja_id = p.loja_id
-  left join public.enderecos e on e.id = p.endereco_id and e.loja_id = p.loja_id`
+  left join public.enderecos e on e.id = p.endereco_id and e.loja_id = p.loja_id
+  left join public.clientes cl on cl.id = p.cliente_id and cl.loja_id = p.loja_id`
 
 /** Paradas de varias corridas numa query (sem N+1), ja ordenadas por parada. */
 export function paradasDasCorridas(ex: Executor, lojaId: string, corridaIds: string[]) {
@@ -336,6 +343,15 @@ export function paradasDasCorridas(ex: Executor, lojaId: string, corridaIds: str
     sql`select ${COLUNAS_PARADA} from public.pedidos p ${JUNTAS_PARADA}
          where p.loja_id = ${lojaId} and p.corrida_id = any(${corridaIds}::uuid[])
          order by p.corrida_id, p.ordem_parada, p.id`,
+  )
+}
+
+/** Uma parada (pedido) da loja, com zona e endereco: base para checar fora da area antes de sair. */
+export function paradaDoPedido(ex: Executor, lojaId: string, pedidoId: string) {
+  return consultarUm<ParadaLinha>(
+    ex,
+    sql`select ${COLUNAS_PARADA} from public.pedidos p ${JUNTAS_PARADA}
+         where p.loja_id = ${lojaId} and p.id = ${pedidoId}`,
   )
 }
 

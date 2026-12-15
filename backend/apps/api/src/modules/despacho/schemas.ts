@@ -6,6 +6,7 @@ import { UuidSchema } from '@whaviso/shared/contracts'
 export {
   AtribuirMotoboyEntrada,
   CorridaEntrada,
+  SaidaEntrada,
   AdicionarPedidosEntrada,
   ReordenarParadasEntrada,
   PedidoDespachoSaida,

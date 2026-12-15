@@ -44,12 +44,18 @@ d('modulo despacho', () => {
   }
 
   async function pedido(
-    loja: string, o: { status?: string; modalidade?: string; zona?: string | null } = {},
+    loja: string,
+    o: { status?: string; modalidade?: string; zona?: string | null; taxa?: number; pagamento?: string; troco?: number } = {},
   ): Promise<string> {
+    // Por padrao o pedido cai numa zona da loja (dentro da area); `zona: null` deixa fora da area.
+    const zona = o.zona === undefined ? (loja === lojaA ? zonaA : null) : o.zona
+    const taxa = o.taxa ?? 0
     return (await q(
-      `insert into public.pedidos (loja_id, codigo, status, modalidade, subtotal_centavos, total_centavos, zona_id)
-       values ($1,$2,$3::status_pedido,$4::modalidade_pedido,2000,2000,$5) returning id`,
-      [loja, `D${randomUUID().slice(0, 8)}`, o.status ?? 'em_preparo', o.modalidade ?? 'entrega', o.zona ?? null],
+      `insert into public.pedidos (loja_id, codigo, status, modalidade, subtotal_centavos, taxa_entrega_centavos, total_centavos,
+                                   zona_id, forma_pagamento, troco_para_centavos)
+       values ($1,$2,$3::status_pedido,$4::modalidade_pedido,2000,$6,2000+$6,$5,$7,$8) returning id`,
+      [loja, `D${randomUUID().slice(0, 8)}`, o.status ?? 'em_preparo', o.modalidade ?? 'entrega', zona, taxa,
+        o.pagamento ?? null, o.troco ?? null],
     )).id
   }
 
@@ -270,7 +276,7 @@ d('modulo despacho', () => {
   })
 
   it('painel: so pedido pronto aparece em prontos para sair; retirada pronta em retiradas_prontas; fora da area marcado', async () => {
-    const pr = await pedido(lojaA, { status: 'pronto' })
+    const pr = await pedido(lojaA, { status: 'pronto', zona: null })
     const coz = await pedido(lojaA, { status: 'em_preparo' })
     const ret = await pedido(lojaA, { status: 'pronto', modalidade: 'retirada' })
     const painel = await A('GET', '/')
@@ -284,6 +290,46 @@ d('modulo despacho', () => {
     const dentro = await pedido(lojaA, { status: 'pronto', zona: zonaA })
     const p2 = await A('GET', '/')
     expect(p2.corpo.pedidos_prontos.find((x: { pedido_id: string }) => x.pedido_id === dentro).fora_da_area).toBe(false)
+  })
+
+  it('painel e corrida trazem pagamento, troco, canal, cliente e taxa de cada pedido', async () => {
+    const cli = (await q("insert into public.clientes (loja_id, nome, telefone_hash) values ($1,'Dona Maria', encode(sha256(random()::text::bytea),'hex')) returning id", [lojaA])).id
+    const p = await pedido(lojaA, { status: 'pronto', pagamento: 'dinheiro', troco: 10000, taxa: 500 })
+    await poolSuper.query("update public.pedidos set cliente_id = $2, origem = 'ifood' where id = $1", [p, cli])
+    const painel = await A('GET', '/')
+    const card = painel.corpo.pedidos_prontos.find((x: { pedido_id: string }) => x.pedido_id === p)
+    expect(card).toMatchObject({
+      forma_pagamento: 'dinheiro', troco_para_centavos: 10000, taxa_entrega_centavos: 500, origem: 'ifood', cliente_nome: 'Dona Maria',
+    })
+    const c = await A('POST', '/corridas', { motoboy_id: motoboyA, pedido_ids: [p] })
+    expect(c.corpo.paradas[0]).toMatchObject({ forma_pagamento: 'dinheiro', troco_para_centavos: 10000, origem: 'ifood' })
+  })
+
+  it('fora da area sem taxa: sair e despachar recusam ate confirmar; com taxa ou confirmado, sai', async () => {
+    const p = await pedido(lojaA, { status: 'pronto', zona: null })
+    await A('POST', `/pedidos/${p}/motoboy`, { motoboy_id: motoboyA })
+    const barrado = await A('POST', `/pedidos/${p}/sair`)
+    expect(barrado.status).toBe(422)
+    expect(barrado.corpo.error.code).toBe('fora_da_area_sem_taxa')
+    expect((await estado(p)).status).toBe('pronto')
+    expect((await A('POST', `/pedidos/${p}/sair`, { confirmar_fora_da_area: false })).status).toBe(422)
+    const ok = await A('POST', `/pedidos/${p}/sair`, { confirmar_fora_da_area: true })
+    expect(ok.status, ok.body).toBe(200)
+    expect((await estado(p)).status).toBe('saiu_entrega')
+
+    const comTaxa = await pedido(lojaA, { status: 'pronto', zona: null, taxa: 800 })
+    await A('POST', `/pedidos/${comTaxa}/motoboy`, { motoboy_id: motoboyA })
+    expect((await A('POST', `/pedidos/${comTaxa}/sair`)).status).toBe(200)
+
+    const f = await pedido(lojaA, { status: 'pronto', zona: null })
+    const c = await A('POST', '/corridas', { motoboy_id: motoboyA, pedido_ids: [f] })
+    const d1 = await A('POST', `/corridas/${c.corpo.id}/despachar`)
+    expect(d1.status).toBe(422)
+    expect(d1.corpo.error.code).toBe('fora_da_area_sem_taxa')
+    expect((await estado(f)).status).toBe('pronto')
+    const d2 = await A('POST', `/corridas/${c.corpo.id}/despachar`, { confirmar_fora_da_area: true })
+    expect(d2.status, d2.body).toBe(200)
+    expect((await estado(f)).status).toBe('saiu_entrega')
   })
 
   it('despachar corrida vazia: 422; concluir antes de despachar: 409', async () => {
