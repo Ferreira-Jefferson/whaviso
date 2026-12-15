@@ -1,0 +1,1220 @@
+{
+  "persona": "cida",
+  "nome": "Dona Cida",
+  "resumo": "Marmitaria só WhatsApp, 1 loja, 1 motoboy",
+  "atualizado_em": "2026-12-15",
+  "rodada_atual": 6,
+  "estacoes": [
+    {
+      "id": "conta",
+      "nome": "Criar a conta (entrar com o Google)",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Entrou com o Google e caiu em \"Criar loja\" sem pedir CNPJ nem fuso (r6)",
+        "Sem 403 no console no primeiro acesso (r4)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-r1-p3-google",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "Botão \"Continuar com Google\" não recebe toque (pointer-events-none)",
+          "estado": "laboratorio",
+          "correcao": "",
+          "verificado_na": null,
+          "nota": "Só o texto \"Fazer login com o Google\" abre o seletor. A r6 diz que pode ser efeito do seletor falso do laboratório. Visto de novo nas r2, r3, r4 e r6.",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r1-p3-offline",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "Faixa \"Offline\" no topo enquanto a conta não tem loja",
+          "estado": "corrigido",
+          "correcao": "215a8d8",
+          "verificado_na": null,
+          "nota": "Sem conferência da persona; o diário da r3 e da r4 não cita a faixa.",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r1-p3-sair",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "Todo diálogo se chama \"Sair da conta?\" na árvore de acessibilidade",
+          "estado": "corrigido",
+          "correcao": "215a8d8",
+          "verificado_na": null,
+          "nota": "Sem conferência da persona.",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r1-p3-403painel",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "GET /v1/plataforma-painel/eu com 403 no console para quem não é operador",
+          "estado": "corrigido",
+          "correcao": "c89a7cd",
+          "verificado_na": null,
+          "nota": "Sem conferência da persona.",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r3-p3-403minhas",
+          "rodada": 3,
+          "sev": "P3",
+          "titulo": "GET /v1/acessos/minhas com 403 ao abrir Criar loja no primeiro acesso",
+          "estado": "corrigido",
+          "correcao": "c89a7cd, 0bc7101",
+          "verificado_na": null,
+          "nota": "A r4 não viu o 403 no console (\"corrigido ou não ocorreu\"); nenhuma rodada o reconferiu com intenção.",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "loja",
+      "nome": "Criar a loja",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Formulário só pede nome e endereço, sem CNPJ, fuso ou slug (r1 a r6)",
+        "Mostrar lojas inativas some quando não há loja inativa (r3)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-r2-p3-inativas",
+          "rodada": 2,
+          "sev": "P3",
+          "titulo": "\"Mostrar lojas inativas\" aparece marcado com 0 lojas inativas",
+          "estado": "verificado",
+          "correcao": "ea6c53e",
+          "verificado_na": 3,
+          "nota": "A r3 não viu mais o controle com 1 loja.",
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "primeiros_passos",
+      "nome": "Primeiros passos",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Faixa de primeiros passos atualiza sozinha: 2 de 5, 3 de 5, 4 de 5 (r6)",
+        "Faixa de uma linha no celular, com \"Ver passos\" (r6)",
+        "5 etapas obrigatórias e motoboy opcional, contagem bate com a lista (r4)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-002",
+          "rodada": 1,
+          "sev": "P2",
+          "titulo": "Sem guia de primeiros passos",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/002-sem-primeiros-passos.md"
+        },
+        {
+          "id": "cida-r3-p3-5passos",
+          "rodada": 3,
+          "sev": "P3",
+          "titulo": "Onboarding diz \"5 passos\" e \"0 de 5\" mas lista 6 etapas",
+          "estado": "verificado",
+          "correcao": "70f061b",
+          "verificado_na": 4,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r5-004",
+          "rodada": 5,
+          "sev": "P2",
+          "titulo": "Aviso \"0 de 5 passos\" não atualiza até recarregar",
+          "estado": "verificado",
+          "correcao": "8f02316",
+          "verificado_na": 6,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/004-aviso-primeiros-passos-nao-atualiza.md"
+        },
+        {
+          "id": "cida-r5-p3-faixa",
+          "rodada": 5,
+          "sev": "P3",
+          "titulo": "A faixa \"Falta pouco para abrir a sua loja\" ocupa um quarto da tela do celular",
+          "estado": "verificado",
+          "correcao": "2735b75",
+          "verificado_na": 6,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r6-p3-pix-passos",
+          "rodada": 6,
+          "sev": "P3",
+          "titulo": "O Pix da loja só aparece em Financeiro, Pagamentos, Chave Pix; os 5 primeiros passos não falam dele",
+          "estado": "aberto",
+          "correcao": "",
+          "verificado_na": null,
+          "nota": "Sem commit de correção.",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/cida/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "horarios",
+      "nome": "Horários",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Segunda a sábado 10:30 às 14:30, salva por dia com \"Salvo: ...\" e persiste ao recarregar (r6)",
+        "\"Abrir neste dia\" em cada dia (r2)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-001",
+          "rodada": 1,
+          "sev": "P1",
+          "titulo": "Sem botão para abrir um dia no horário de atendimento",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/001-sem-botao-para-abrir-dia.md"
+        },
+        {
+          "id": "cida-r2-p3-salvo",
+          "rodada": 2,
+          "sev": "P3",
+          "titulo": "Horário salva ao sair do campo, sem aviso de \"salvo\"",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 3,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "zonas",
+      "nome": "Zonas de entrega",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "3 bairros com taxa e R$ 5,00 do motoboy cadastrados sem dificuldade (r6)",
+        "Zona Limão casa o endereço e preenche a taxa R$ 6,00 sozinha no pedido à mão (r6)",
+        "Pedido de Santana mostra \"Fora da área de entrega\" e pede \"Sair mesmo assim\" (r6)"
+      ],
+      "nao_testado": [
+        "zona por raio",
+        "zona por polígono"
+      ],
+      "itens": [
+        {
+          "id": "cida-009",
+          "rodada": 1,
+          "sev": "P1",
+          "titulo": "Bairro fora da área passa sem aviso, taxa zero",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/009-bairro-fora-da-area-passa-sem-aviso.md"
+        },
+        {
+          "id": "cida-r1-p3-zona-fecha",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "Criar zona fecha também o diálogo \"Editar loja\"",
+          "estado": "aberto",
+          "correcao": "",
+          "verificado_na": null,
+          "nota": "sem conferência nem commit",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r6-p3-fora-area-taxa0",
+          "rodada": 6,
+          "sev": "P3",
+          "titulo": "Pedido de bairro fora da área entra como entrega com taxa R$ 0,00 e o Diego ganha R$ 0,00; o total fica sem frete",
+          "estado": "aberto",
+          "correcao": "",
+          "verificado_na": null,
+          "nota": "O aviso existe. Sem commit de correção.",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/cida/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "motoboys",
+      "nome": "Motoboys",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Novo motoboy cadastrado pela tela Motoboys, \"Diego 1 loja\" (r4)",
+        "Avisa falta de telefone, nome repetido e confirma \"Desativar\" (r6)",
+        "Motoboys vazio aponta para a tela Entregas (r4)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-006",
+          "rodada": 1,
+          "sev": "P2",
+          "titulo": "Motoboy escondido em Pessoas",
+          "estado": "verificado",
+          "correcao": "4376234",
+          "verificado_na": 4,
+          "nota": "Parcial na r2 e na r3; corrigido junto com cida-r3-001.",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/006-motoboy-escondido-em-pessoas.md"
+        },
+        {
+          "id": "cida-r3-001",
+          "rodada": 3,
+          "sev": "P1",
+          "titulo": "Novo motoboy pede \"Escolha a loja\" sem campo de loja",
+          "estado": "verificado",
+          "correcao": "4376234",
+          "verificado_na": 4,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/001-novo-motoboy-pede-loja-sem-campo.md"
+        },
+        {
+          "id": "cida-r3-p3-motoboys-vazio",
+          "rodada": 3,
+          "sev": "P3",
+          "titulo": "Motoboys vazio diz \"atribuir entregas no Despacho\", mas a tela se chama Entregas",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 4,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r5-p3-motoboy-telefone",
+          "rodada": 5,
+          "sev": "P3",
+          "titulo": "Motoboy novo é criado sem telefone e o Diego só recebe aviso com telefone",
+          "estado": "verificado",
+          "correcao": "3c29653",
+          "verificado_na": 6,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "cardapio",
+      "nome": "Cardápio e produtos",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Grupo \"Mistura do dia\" obrigatória, máximo 1, ligado às marmitas, salvou sem item (r6)",
+        "\"Adicionais\" com Ovo frito R$ 3,00 e 4 itens (r6)",
+        "Enter no Nome da categoria salva (r5)",
+        "Importar cardápio por texto fecha o diálogo e o item entra (r3)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-003",
+          "rodada": 1,
+          "sev": "P1",
+          "titulo": "Grupo de opções não liga ao item",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/003-grupo-de-opcoes-sem-ligar-ao-item.md"
+        },
+        {
+          "id": "cida-r3-003",
+          "rodada": 3,
+          "sev": "P2",
+          "titulo": "Grupo de opções novo salva sem nenhum item marcado, sem aviso",
+          "estado": "verificado",
+          "correcao": "bd2ac6d",
+          "verificado_na": 4,
+          "nota": "Na r5 o grupo novo passou a exigir item antes (P3 da r5, corrigido na r6).",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/003-grupo-de-opcoes-novo-nao-vale-para-nenhum-item.md"
+        },
+        {
+          "id": "cida-r3-p3-preco1800",
+          "rodada": 3,
+          "sev": "P3",
+          "titulo": "Preço \"1800\" vira R$ 1.800,00 (campo em reais, sem centavos automáticos)",
+          "estado": "aberto",
+          "correcao": "",
+          "verificado_na": null,
+          "nota": "A tela seleciona tudo ao focar e avisa \"Confira: era R$ 6,00 e agora vale R$ 61.800,00\", mas não impede. Visto de novo na r4 e na r5; continua na r6 (conferência r6).",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r2-p3-importar",
+          "rodada": 2,
+          "sev": "P3",
+          "titulo": "Importar cardápio: o diálogo continua aberto depois de \"Adicionar ao cardápio\"",
+          "estado": "verificado",
+          "correcao": "6ce197c",
+          "verificado_na": 3,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r4-p3-enter",
+          "rodada": 4,
+          "sev": "P3",
+          "titulo": "Enter no campo \"Nome\" de Nova categoria não salva",
+          "estado": "verificado",
+          "correcao": "bae7f48",
+          "verificado_na": 5,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r5-p3-grupo-sem-item",
+          "rodada": 5,
+          "sev": "P3",
+          "titulo": "Cardápio: criar grupo exige item antes, e item pede grupo antes",
+          "estado": "verificado",
+          "correcao": "139ce2d",
+          "verificado_na": 6,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r5-p3-escolha-livre",
+          "rodada": 5,
+          "sev": "P3",
+          "titulo": "Grupo \"Mistura do dia\" novo vem \"Escolha livre\"; obrigatória é manual",
+          "estado": "verificado",
+          "correcao": "139ce2d",
+          "verificado_na": 6,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "pix",
+      "nome": "Pix e pagamentos",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Pix da loja salvo e a chave fica escondida (r6)",
+        "Tela de recebimento diz que o Pix cai direto na chave, sem taxa ao Whaviso (r2)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-007",
+          "rodada": 1,
+          "sev": "P2",
+          "titulo": "Recebimento Pix fala em taxa de intermediação",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/007-recebimento-pix-fala-em-taxa-de-intermediacao.md"
+        }
+      ]
+    },
+    {
+      "id": "equipe",
+      "nome": "Equipe, convites e troca de conta",
+      "rodadas": [
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Convite, \"Gerar novo link\", cancelar e convidar o mesmo e-mail funcionam; Lu entrou como gerente (r6)",
+        "Cargos de cozinha existem no catálogo (r6)",
+        "Tela do Atendente diz \"Só o dono troca a senha\" (r6)",
+        "Loja única já vem marcada no convite (r5)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-r5-003",
+          "rodada": 5,
+          "sev": "P1",
+          "titulo": "\"Gerar novo link\" apaga o convite e o e-mail fica \"revogado pela Whaviso\"",
+          "estado": "verificado",
+          "correcao": "fe44cc6, 46f6ab2",
+          "verificado_na": 6,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/003-gerar-novo-link-apaga-convite-e-bloqueia-email.md"
+        },
+        {
+          "id": "cida-r3-p3-faixa-gerente",
+          "rodada": 3,
+          "sev": "P3",
+          "titulo": "Convite de Atendente mostra a faixa \"A gerente entra só nas lojas...\"",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 4,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r4-p3-convite-desmarcado",
+          "rodada": 4,
+          "sev": "P3",
+          "titulo": "Convite de Atendente com 1 loja: a caixa da loja vem desmarcada",
+          "estado": "verificado",
+          "correcao": "846a1b2",
+          "verificado_na": 5,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r4-p3-link-some",
+          "rodada": 4,
+          "sev": "P3",
+          "titulo": "Convite criado: o link some depois de Concluir",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 6,
+          "nota": "A r5 viu que o aviso mandava para \"Gerar novo link\", que falhava (cida-r5-003). A r6 confirmou que funciona.",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r6-p3-convite-pendente",
+          "rodada": 6,
+          "sev": "P3",
+          "titulo": "Convite pendente continua na tela da dona depois que a gerente aceita, até recarregar",
+          "estado": "aberto",
+          "correcao": "",
+          "verificado_na": null,
+          "nota": "Sem commit de correção.",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/cida/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "canais",
+      "nome": "Canais (WhatsApp e plataformas)",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Mensagem final clara, sem erro cru: \"Este recurso ainda não foi ativado na sua conta. Fale com o suporte do Whaviso\" (r2 a r5)",
+        "Tela valida o tamanho do código (\"O código parece curto demais\") (r3)",
+        "iFood diz \"Este canal vai ficar na loja Marmitaria da Cida\" (r6)"
+      ],
+      "nao_testado": [
+        "conectar o número de ponta a ponta: o laboratório não tem a Meta real"
+      ],
+      "itens": [
+        {
+          "id": "cida-004",
+          "rodada": 1,
+          "sev": "P1",
+          "titulo": "Conectar número pede código da Meta e IDs",
+          "estado": "parcial",
+          "correcao": "",
+          "verificado_na": null,
+          "nota": "Há passo a passo e (?) em cada campo, mas ainda pede 3 códigos. Na r6 o texto do diálogo e o de Números concordam (\"janela da Meta\"), mas a janela trava (cida-r6-001). Repetido na r3 (P3 \"continua pedindo código Meta e 2 IDs\").",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/004-conectar-whatsapp-pede-codigo-da-meta.md"
+        },
+        {
+          "id": "cida-005",
+          "rodada": 1,
+          "sev": "P2",
+          "titulo": "\"Erro interno\" (HTTP 500) ao conectar número",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/005-conectar-numero-erro-interno.md"
+        },
+        {
+          "id": "cida-r6-001",
+          "rodada": 6,
+          "sev": "P2",
+          "titulo": "\"Conectar com a Meta\" fica em \"Carregando\" com todos os botões desativados",
+          "estado": "aberto",
+          "correcao": "",
+          "verificado_na": null,
+          "nota": "Achado da r6. Pode depender da Meta ausente no laboratório; o relatório trata como defeito de tela.",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/cida/001-conectar-meta-fica-carregando-sem-saida.md"
+        }
+      ]
+    },
+    {
+      "id": "pedido_whatsapp",
+      "nome": "Pedido pelo WhatsApp",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "6 pedidos pelo simulador tratados na tela, com troco \"levar R$ 20,00\" e \"levar R$ 68,00\" (r6)",
+        "Aviso \"Chegou um pedido novo de Marcos.\" sobre a aba Novo (r5)",
+        "Cartão da simulação mostra \"WhatsApp\" direto, sem recarregar (r5)",
+        "Retirada: \"Cliente retirou\" (r6)"
+      ],
+      "nao_testado": [
+        "comanda impressa mostra \"Fiado\" (sem botão de imprimir na tela do dono)",
+        "pedido real vindo da Meta (o laboratório usa o simulador)"
+      ],
+      "itens": [
+        {
+          "id": "cida-008",
+          "rodada": 1,
+          "sev": "P1",
+          "titulo": "Pedido sem detalhe: troco, pagamento, endereço",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/008-pedido-sem-detalhe-troco-pagamento-endereco.md"
+        },
+        {
+          "id": "cida-r3-004",
+          "rodada": 3,
+          "sev": "P2",
+          "titulo": "Aviso de pedido novo não apareceu; aba fica em \"Entregue\"",
+          "estado": "verificado",
+          "correcao": "11eb725, 734fa37",
+          "verificado_na": 6,
+          "nota": "Repetido em cida-r4-001 (aviso, verificado na r5) e no P3 da r1 (Pedidos abre em Novo vazia) e da r2 (lembra a última aba). Aba ao lançar à mão: parcial na r4 e na r5, corrigido na r6.",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/004-aviso-de-pedido-novo-nao-apareceu-e-aba-fica-em-entregue.md"
+        },
+        {
+          "id": "cida-r3-p3-mover",
+          "rodada": 3,
+          "sev": "P3",
+          "titulo": "Mover só oferece \"Avançar\", embora o texto diga que dá para voltar uma etapa",
+          "estado": "parcial",
+          "correcao": "23f3adf",
+          "verificado_na": null,
+          "nota": "Repetido na r4 e na r6. A r6 viu \"Retomar\" no pedido com problema e entrega pronta levando a Entregas, mas Novo, Em preparo e Pronto (retirada) ainda só avançam.",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r4-p3-manual",
+          "rodada": 4,
+          "sev": "P3",
+          "titulo": "Cartão do pedido da simulação mostra \"Manual\" até recarregar",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 5,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/cida/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "pedido_mao",
+      "nome": "Pedido lançado à mão",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Dona Lourdes no fiado: zona Limão casou, taxa R$ 6,00, total R$ 38,00, aviso de mistura obrigatória (r6)",
+        "Novo pedido abre em \"Entrega\" quando há zona (r5)",
+        "Aviso de troco menor ao digitar (r5)",
+        "\"Adicionar item\" cria uma linha por toque (r6)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-011",
+          "rodada": 1,
+          "sev": "P1",
+          "titulo": "Sem tela para lançar pedido por telefone",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/011-sem-tela-para-lancar-pedido-por-telefone.md"
+        },
+        {
+          "id": "cida-r2-001",
+          "rodada": 2,
+          "sev": "P2",
+          "titulo": "Novo pedido não tem \"Fiado\" como forma de pagamento",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 3,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/001-fiado-nao-aparece-no-novo-pedido.md"
+        },
+        {
+          "id": "cida-r5-002",
+          "rodada": 5,
+          "sev": "P1",
+          "titulo": "Pedido lançado à mão fica \"sem zona\" e o Diego ganha R$ 0,00",
+          "estado": "verificado",
+          "correcao": "ce3ef36",
+          "verificado_na": 6,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/002-pedido-a-mao-sem-zona-motoboy-ganha-zero.md"
+        },
+        {
+          "id": "cida-r3-p3-abre-retirada",
+          "rodada": 3,
+          "sev": "P3",
+          "titulo": "Novo pedido à mão abre em \"Retirada\"",
+          "estado": "verificado",
+          "correcao": "c5e0917",
+          "verificado_na": 5,
+          "nota": "Repetido na r4.",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r3-p3-troco-menor",
+          "rodada": 3,
+          "sev": "P3",
+          "titulo": "Pedido com troco menor que o total é aceito sem aviso",
+          "estado": "verificado",
+          "correcao": "73833d4, c5e0917",
+          "verificado_na": 5,
+          "nota": "A r4 barrou ao lançar; a r5 avisa ao digitar. Repetido no P3 da r4.",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r5-p3-adicionar-item",
+          "rodada": 5,
+          "sev": "P3",
+          "titulo": "Ao tocar em \"Adicionar item\" nasce uma segunda linha de item vazia",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 6,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "pedido_problema",
+      "nome": "Pedido com problema e cancelamento",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "\"Marcar como problema\" em pedido entregue leva à coluna Problema com motivo (r2)",
+        "\"Retomar\" no pedido com problema (r6)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-010",
+          "rodada": 1,
+          "sev": "P2",
+          "titulo": "Pedido entregue não aceita \"problema\"",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/010-pedido-entregue-nao-aceita-problema.md"
+        }
+      ]
+    },
+    {
+      "id": "cozinha",
+      "nome": "Cozinha",
+      "rodadas": [
+        1,
+        5
+      ],
+      "verificado": [
+        "Cozinha mostra o pedido novo sozinha (r5)",
+        "Cozinha funciona no almoço de terça (r1)"
+      ],
+      "nao_testado": [],
+      "itens": []
+    },
+    {
+      "id": "despacho",
+      "nome": "Despacho e entrega",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Entregas mostra \"Na rua\" com cliente, endereço, \"Com Diego\", pagamento e troco (r4)",
+        "Fiado diz \"não cobrar na porta\" em Prontos e em Na rua (r6)",
+        "Corrida com 2 paradas: concluir marca os dois entregues e libera o Diego (r6)",
+        "\"Sair mesmo assim\" em entrega fora da área e sem taxa (r6)",
+        "Título \"Entregas · Marmitaria da Cida\" (r4)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-r2-002",
+          "rodada": 2,
+          "sev": "P2",
+          "titulo": "Despacho não mostra pagamento nem troco",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 3,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/002-despacho-sem-pagamento-e-troco.md"
+        },
+        {
+          "id": "cida-r3-002",
+          "rodada": 3,
+          "sev": "P2",
+          "titulo": "Entregas esconde os pedidos que já saíram com o Diego",
+          "estado": "verificado",
+          "correcao": "3c0a1db",
+          "verificado_na": 4,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/002-entregas-nao-mostra-pedido-em-rota.md"
+        },
+        {
+          "id": "cida-r5-001",
+          "rodada": 5,
+          "sev": "P2",
+          "titulo": "Fiado em \"Na rua\" diz \"Pagamento não informado\"",
+          "estado": "verificado",
+          "correcao": "6dc4ec8",
+          "verificado_na": 6,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/001-fiado-na-rua-diz-pagamento-nao-informado.md"
+        },
+        {
+          "id": "cida-r1-p3-prontos",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "Despacho chama de \"Prontos para sair\" pedidos que só entraram em preparo",
+          "estado": "corrigido",
+          "correcao": "29c8e33",
+          "verificado_na": null,
+          "nota": "Sem conferência da persona.",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r1-p3-retirada",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "Retirada vai direto para \"Entregue\", sem \"Cliente retirou\"",
+          "estado": "verificado",
+          "correcao": "29c8e33",
+          "verificado_na": 3,
+          "nota": "Repetido na r2 e na r3 (cartão sem quem retirou, verificado na r4: \"Marcos retirou às 08:29\").",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r3-p3-titulo-entregas",
+          "rodada": 3,
+          "sev": "P3",
+          "titulo": "Título \"Entregas\" não mostra a loja",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 4,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r3-p3-quadro-fora-area",
+          "rodada": 3,
+          "sev": "P3",
+          "titulo": "Quadro de Pedidos não pede confirmação para sair fora da área",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 6,
+          "nota": "Mover de entrega pronta leva a Entregas, onde pede \"Sair mesmo assim\".",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "clientes_fiado",
+      "nome": "Clientes e fiado",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Fiado aparece em \"Quem deve\" no Caixa com \"Dar baixa\" (r3)",
+        "Baixa do fiado diz \"Escolha a forma de pagamento.\" (r6)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-r4-p3-baixa-fiado",
+          "rodada": 4,
+          "sev": "P3",
+          "titulo": "Dar baixa no fiado pergunta \"Como ele pagou?\" para Dona Lourdes",
+          "estado": "verificado",
+          "correcao": "1e01c5b",
+          "verificado_na": 6,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r1-p3-telefone",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "Telefone do cliente e do Diego aparece mascarado para a dona",
+          "estado": "aberto",
+          "correcao": "",
+          "verificado_na": null,
+          "nota": "sem conferência nem commit. Visto de novo na r2 e na r3 (\"continua\"). Pode ser proteção de dado de propósito: decidir antes de corrigir.",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "caixa",
+      "nome": "Caixa e fechamento",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Caixa avisa das vendas entregues antes de abrir e \"Incluir no caixa\" soma (r6)",
+        "Esperado em dinheiro atualiza de R$ 130,00 para R$ 154,00 sem recarregar (r6)",
+        "Fechou com R$ 154,00, diferença 0 (r6)",
+        "Problema fica fora do total e aparece à parte (r4)"
+      ],
+      "nao_testado": [
+        "aviso do pedido com problema no caso de Pix pago online ou sinal (o laboratório não montou)"
+      ],
+      "itens": [
+        {
+          "id": "cida-012",
+          "rodada": 1,
+          "sev": "P1",
+          "titulo": "Fechar o dia não mostra Pix, dinheiro nem fiado",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/012-fechar-o-dia-nao-mostra-pix-dinheiro-nem-fiado.md"
+        },
+        {
+          "id": "cida-r2-004",
+          "rodada": 2,
+          "sev": "P2",
+          "titulo": "Caixa ignora pedidos entregues antes de abrir, sem aviso",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 3,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/004-caixa-ignora-pedidos-antes-de-abrir.md"
+        },
+        {
+          "id": "cida-r1-p3-caixa-fecha",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "Ao fechar o caixa, a tela volta a \"Nenhum caixa aberto\" sem mostrar a diferença contada",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "A conferência da r2 viu Dinheiro, Pix, fiado e Conferência (esperado 118, contado 115, diferença -3) no caixa fechado.",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r4-p3-aviso-problema",
+          "rodada": 4,
+          "sev": "P3",
+          "titulo": "Caixa: o aviso do pedido com problema não diz se o valor foi pago online",
+          "estado": "verificado",
+          "correcao": "fd19261",
+          "verificado_na": 5,
+          "nota": "Só o caso de zero pago foi visto.",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/cida/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "acerto_motoboy",
+      "nome": "Acerto do motoboy",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Acerto do Diego R$ 20,00: 5 entregas, uma sem taxa vale 0 (r6)",
+        "Acerto explica entrega sem taxa e pedido com problema, \"Regra da conta\" (r4)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-r2-003",
+          "rodada": 2,
+          "sev": "P2",
+          "titulo": "Não vejo quanto devo ao Diego",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 3,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/003-nao-vejo-quanto-devo-ao-diego.md"
+        },
+        {
+          "id": "cida-r3-005",
+          "rodada": 3,
+          "sev": "P2",
+          "titulo": "Pedido com problema some do caixa e do acerto; entrega fora da área paga R$ 0,00 ao motoboy, sem explicar",
+          "estado": "verificado",
+          "correcao": "35f97e4, 5f92ff3",
+          "verificado_na": 4,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/005-numeros-sem-explicacao-problema-e-motoboy-zero.md"
+        }
+      ]
+    },
+    {
+      "id": "relatorios",
+      "nome": "Relatórios e dashboard",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Dashboard e Relatórios batem: R$ 196,00 e 8 pedidos entregues, com o problema fora (r6)",
+        "Relatórios mostra \"Mês\" com acento (r4)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-r1-p3-fatura",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "Dashboard \"Faturamento realizado\" e Relatórios \"Faturamento\" diferem pela taxa de entrega e confundem",
+          "estado": "verificado",
+          "correcao": "92f417a",
+          "verificado_na": 6,
+          "nota": "Prova só pelo diário da r6 (os dois batem); nenhuma conferência cita o item.",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r1-p3-mes",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "\"Mes\" sem acento em Relatórios, \"Agrupar vendas por\"",
+          "estado": "verificado",
+          "correcao": "a8654c5",
+          "verificado_na": 4,
+          "nota": "Repetido na r2 e na r3.",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r1-p3-acentos",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "Textos sem acento: \"Enderecos\", \"Ultimo pedido\", \"salao\", \"comecar\", \"Secoes de contas a pagar\", \"Novo lancamento\"",
+          "estado": "corrigido",
+          "correcao": "49ffe66, 2179379",
+          "verificado_na": null,
+          "nota": "Sem conferência da persona.",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "isolamento",
+      "nome": "Isolamento entre lojas e contas",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Com a loja ativa da Fornada e do Kenji Sushi Bar, pedidos, clientes e zonas dão 404 \"Recurso não encontrado\" (r6)",
+        "Pedido e cliente alheios pelo id, com a minha loja: 404 (r6)",
+        "`/pedidos/<id>` de outra loja não mostra dado nenhum (r6)",
+        "Nenhum vazamento em nenhuma rodada (r2 a r6)"
+      ],
+      "nao_testado": [
+        "rotas /motoboys, /caixa, /relatorios/vendas e /pessoas com id alheio: dão 404 até com a própria loja, então não provam nada",
+        "ids reais gravados pelo kenji e pela patricia (na r6 os ids vieram do banco do laboratório)"
+      ],
+      "itens": []
+    },
+    {
+      "id": "celular",
+      "nome": "Uso no celular",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Telas cabem em 360 px e os botões são altos (r1 a r6)",
+        "Rótulo \"MOTOBOYS\" cabe inteiro em Entregas (r6)",
+        "Menu Mais abre com todos os grupos fechados (r6)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-r5-p3-motoboys-cortado",
+          "rodada": 5,
+          "sev": "P3",
+          "titulo": "Entregas no celular: o rótulo \"MOTOBOYS\" do quadro de números fica cortado",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 6,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r5-p3-mais",
+          "rodada": 5,
+          "sev": "P3",
+          "titulo": "Menu Mais: o grupo abre sozinho conforme a tela e o toque seguinte fecha",
+          "estado": "verificado",
+          "correcao": "ac76618",
+          "verificado_na": 6,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r1-p3-cortados",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "Abas \"Exceções\" e chip \"Entregue\" cortados no celular",
+          "estado": "aberto",
+          "correcao": "",
+          "verificado_na": null,
+          "nota": "sem conferência nem commit. O diário da r6 diz \"nada mais cortado\" sem citar os dois.",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r1-p3-termos",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "Termos difíceis para a Cida: \"Atendente em silêncio\", \"Sugerir no atendimento\", \"Despacho\", \"Fiscal\", \"Fidelidade\"; menu \"Mais\" com 25 itens",
+          "estado": "aberto",
+          "correcao": "",
+          "verificado_na": null,
+          "nota": "Parcial por fora: Despacho virou Entregas (215a8d8) e o Mais agora vem em grupos (r2). Os outros termos seguem; sem conferência.",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r2-p3-lancar-rolagem",
+          "rodada": 2,
+          "sev": "P3",
+          "titulo": "\"Lançar pedido\" fica escondido no fim da rolagem no celular",
+          "estado": "aberto",
+          "correcao": "",
+          "verificado_na": null,
+          "nota": "A r3 não conseguiu confirmar. A r6 viu de novo: Cancelar e Lançar pedido só no fim da rolagem, e dá para não ver que há mais.",
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "fim",
+      "nome": "Fim do expediente: ciclo completo de ponta a ponta",
+      "rodadas": [
+        6
+      ],
+      "verificado": [
+        "As 8 fases da ficha rodaram na r6, só a fase 3 parou na janela da Meta"
+      ],
+      "nao_testado": [
+        "ciclo completo com o WhatsApp conectado: pedido entra pelo número da loja e o aviso sai pelo zap",
+        "zona por raio e por polígono",
+        "comanda impressa com \"Fiado\"",
+        "isolamento com as rotas /motoboys, /caixa, /relatorios/vendas e /pessoas sem 404 trivial",
+        "reverificar na tela os itens \"corrigido\" e \"verificado\" (regressão)"
+      ],
+      "itens": []
+    }
+  ]
+}
