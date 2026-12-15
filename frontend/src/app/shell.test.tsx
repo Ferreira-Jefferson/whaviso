@@ -3,7 +3,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createMemoryRouter, RouterProvider } from 'react-router'
+import { createMemoryRouter, MemoryRouter, Route, RouterProvider, Routes, useNavigate } from 'react-router'
 
 vi.mock('@/shared/supabase', () => ({
   getSession: async () => ({ access_token: 'tok-1', user: { id: 'user-1' } }),
@@ -32,6 +32,17 @@ const LOJAS = [
 function Pedidos() {
   const q = useQuery({ queryKey: ['pedidos'], queryFn: () => apiClient.get<{ n: number }>('/pedidos') })
   return <p data-testid="pedidos">{q.data ? `n=${q.data.n}` : 'carregando'}</p>
+}
+
+function Navegador() {
+  const ir = useNavigate()
+  return (
+    <>
+      {['/outra', '/pedidos'].map((r) => (
+        <button key={r} onClick={() => void ir(r)}>{`ir:${r}`}</button>
+      ))}
+    </>
+  )
 }
 
 interface Chamada {
@@ -149,5 +160,35 @@ describe('fluxo do shell', () => {
     )
     await screen.findByText('Cantina do Ze')
     vi.restoreAllMocks()
+  })
+
+  it('trocar de página não recria nem aborta a conexão realtime (uma só, no shell)', async () => {
+    // MemoryRouter (sem data router): o jsdom não combina o AbortSignal com o Request do router de dados.
+    render(
+      <QueryClientProvider client={criarQueryClient()}>
+        <AuthProvider>
+          <TenantProvider>
+            <RealtimeProvider urlBase="http://api.test">
+              <MemoryRouter initialEntries={['/pedidos']}>
+                <Routes>
+                  <Route element={<AppShell />}>
+                    <Route path="pedidos" element={<Pedidos />} />
+                    <Route path="outra" element={<p>outra tela</p>} />
+                  </Route>
+                </Routes>
+                <Navegador />
+              </MemoryRouter>
+            </RealtimeProvider>
+          </TenantProvider>
+        </AuthProvider>
+      </QueryClientProvider>,
+    )
+    const streams = () => chamadas.filter((c) => c.url.endsWith('/realtime/stream')).length
+    await waitFor(() => expect(streams()).toBe(1))
+    for (const rota of ['/outra', '/pedidos', '/outra']) {
+      fireEvent.click(screen.getByRole('button', { name: `ir:${rota}` }))
+      await act(async () => undefined)
+    }
+    expect(streams()).toBe(1)
   })
 })

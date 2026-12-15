@@ -1,0 +1,84 @@
+// Conectar e reconectar número são do dono (kenji-r3-007): a tela não oferece a ação à gerente
+// e diz quem pode. O servidor continua sendo a autoridade (403); aqui a tela não promete o que nega.
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('@/shared/supabase', () => ({
+  getSession: async () => ({ access_token: 'tok-1', user: { id: 'user-1' } }),
+  onAuthStateChange: () => () => undefined,
+  getAccessToken: async () => 'tok-1',
+  renovarSessao: async () => 'tok-2',
+  signOut: vi.fn(async () => undefined),
+}))
+vi.mock('@/shared/tenant', () => ({ useTenant: () => ({ lojaAtiva: { id: 'loja-1' } }) }))
+
+import { ToastProvider } from '@/shared/ui'
+import { criarQueryClient } from '@/app/query_client'
+import Numeros from './Numeros'
+
+const NUMERO = {
+  id: '11111111-1111-4111-8111-111111111111',
+  loja_id: '22222222-2222-4222-8222-222222222222',
+  phone_number_id: 'PN1',
+  waba_id: 'W1',
+  status: 'conectado',
+  verificado: true,
+  criado_em: '2026-12-01T12:00:00.000Z',
+}
+
+function stubApi(permissoes: string[], numeros: unknown[]) {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) => {
+      if (url.includes('/v1/acessos/minhas')) {
+        return new Response(JSON.stringify({ por_loja: { 'loja-1': permissoes } }), { status: 200 })
+      }
+      if (url.includes('/v1/numeros')) return new Response(JSON.stringify({ numeros }), { status: 200 })
+      return new Response('{}', { status: 404 })
+    }),
+  )
+}
+
+function renderizar() {
+  render(
+    <QueryClientProvider client={criarQueryClient()}>
+      <ToastProvider>
+        <Numeros />
+      </ToastProvider>
+    </QueryClientProvider>,
+  )
+}
+
+describe('Números: conectar é do dono', () => {
+  beforeEach(() => localStorage.clear())
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+  })
+
+  it('gerente sem números: não vê "Conectar número" e lê quem pode', async () => {
+    stubApi(['numeros_whatsapp:ver', 'numeros_whatsapp:gerir'], [])
+    renderizar()
+    await screen.findByText('Nenhum número conectado')
+    await screen.findByText(/Só o dono da conta conecta ou reconecta/)
+    expect(screen.queryByRole('button', { name: /Conectar número/ })).toBeNull()
+  })
+
+  it('gerente com número: pausa continua, reconectar some', async () => {
+    stubApi(['numeros_whatsapp:ver', 'numeros_whatsapp:gerir'], [NUMERO])
+    renderizar()
+    await screen.findByRole('button', { name: /Pausar/ })
+    await waitFor(() => expect(screen.getByText(/Só o dono da conta conecta ou reconecta/)).toBeTruthy())
+    expect(screen.queryByRole('button', { name: /Reconectar/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Conectar número/ })).toBeNull()
+  })
+
+  it('dono vê Conectar número e Reconectar, sem o aviso', async () => {
+    stubApi(['numeros_whatsapp:ver', 'numeros_whatsapp:gerir', 'numeros_whatsapp:conectar'], [NUMERO])
+    renderizar()
+    await screen.findByRole('button', { name: /Reconectar/ })
+    expect(screen.getByRole('button', { name: /Conectar número/ })).toBeTruthy()
+    expect(screen.queryByText(/Só o dono da conta conecta ou reconecta/)).toBeNull()
+  })
+})

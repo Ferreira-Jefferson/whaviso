@@ -15,7 +15,8 @@ interface CardNumeroProps {
   ocupado: boolean
   onPausar: () => void
   onReativar: () => void
-  onReconectar: () => void
+  /** Ausente quando o usuário não é o dono: reconectar é só dele. */
+  onReconectar?: () => void
   onRemover: () => void
 }
 
@@ -81,10 +82,12 @@ export function CardNumero({ numero, ocupado, onPausar, onReativar, onReconectar
               Reativar
             </Button>
           )}
-          <Button variante="ghost" className="w-full sm:w-auto" disabled={ocupado} onClick={onReconectar}>
-            <RotateCw strokeWidth={1.75} className="size-4" aria-hidden />
-            Reconectar
-          </Button>
+          {onReconectar && (
+            <Button variante="ghost" className="w-full sm:w-auto" disabled={ocupado} onClick={onReconectar}>
+              <RotateCw strokeWidth={1.75} className="size-4" aria-hidden />
+              Reconectar
+            </Button>
+          )}
           <Button
             variante="ghost"
             className="w-full text-barro hover:bg-barro/10 sm:ml-auto sm:w-auto"

@@ -199,6 +199,8 @@ d('modulo campanhas (integracao)', () => {
     expect(prev.statusCode).toBe(200)
     // c1, c2, campeao -> 3 contactaveis; optout fora
     expect(prev.json().total).toBe(3)
+    // o cliente que recusou marketing aparece à parte, para a tela dizer por que ficou de fora
+    expect(prev.json().sem_consentimento).toBeGreaterThanOrEqual(1)
   })
 
   it('dispara so por template APROVADO; opt-out nunca entra; enfileira como TEMPLATE na outbox', async () => {

@@ -3,7 +3,7 @@
 // por credenciais, sem QR). Estados loading/empty/error; mobile-first. Rota 'numeros' (config).
 import { useState } from 'react'
 import { Plus, Smartphone } from 'lucide-react'
-import { Button, ConfirmDialog, EmptyState, ErrorState, PageHeader, Skeleton, useToast } from '@/shared/ui'
+import { Banner, Button, ConfirmDialog, EmptyState, ErrorState, PageHeader, Skeleton, useToast } from '@/shared/ui'
 import { mensagemDeErro } from '@/shared/api_client'
 import {
   useConectarNumero,
@@ -12,11 +12,15 @@ import {
   useReconectarNumero,
   type NumeroSaida,
 } from '../api'
+import { usePodeNaLojaAtiva } from '../../api'
 import { CardNumero } from '../components/CardNumero'
 import { ConectarNumeroDialog, type ModoConexao } from '../components/ConectarNumeroDialog'
 
 export default function Numeros() {
   const lista = useNumeros()
+  // Conectar e reconectar são só do dono (a api devolve 403 para a gerente): a tela nem oferece.
+  const permissaoConectar = usePodeNaLojaAtiva('numeros_whatsapp:conectar')
+  const podeConectar = permissaoConectar === true
   const conectar = useConectarNumero()
   const reconectar = useReconectarNumero()
   const mudarStatus = useMudarStatusNumero()
@@ -112,7 +116,7 @@ export default function Numeros() {
         titulo="Números"
         descricao="Números de WhatsApp conectados à sua loja."
         acoes={
-          numeros.length > 0 ? (
+          numeros.length > 0 && podeConectar ? (
             <Button variante="primary" onClick={abrirConectar}>
               <Plus strokeWidth={1.75} className="size-4" aria-hidden />
               Conectar número
@@ -120,6 +124,13 @@ export default function Numeros() {
           ) : undefined
         }
       />
+
+      {permissaoConectar === false && (
+        <Banner tom="info" className="mb-5">
+          Só o dono da conta conecta ou reconecta o número de WhatsApp. Pausar e reativar continuam com você. Peça ao dono
+          para conectar o número.
+        </Banner>
+      )}
 
       {lista.isPending && (
         <div className="grid gap-4 md:grid-cols-2" aria-busy="true" aria-label="Carregando números">
@@ -145,12 +156,18 @@ export default function Numeros() {
         <EmptyState
           icone={<Smartphone className="size-7" aria-hidden />}
           titulo="Nenhum número conectado"
-          descricao="Ligue o WhatsApp da loja para enviar e receber mensagens pelo Whaviso. Você entra com a sua conta do Facebook e escolhe o número. Não precisa de QR code."
+          descricao={
+            podeConectar
+              ? 'Ligue o WhatsApp da loja para enviar e receber mensagens pelo Whaviso. Você entra com a sua conta do Facebook e escolhe o número. Não precisa de QR code.'
+              : 'O dono da conta precisa ligar o WhatsApp da loja. Peça a ele para conectar o número.'
+          }
           acao={
-            <Button variante="primary" onClick={abrirConectar}>
-              <Plus strokeWidth={1.75} className="size-4" aria-hidden />
-              Conectar número
-            </Button>
+            podeConectar ? (
+              <Button variante="primary" onClick={abrirConectar}>
+                <Plus strokeWidth={1.75} className="size-4" aria-hidden />
+                Conectar número
+              </Button>
+            ) : undefined
           }
         />
       )}
@@ -164,7 +181,7 @@ export default function Numeros() {
               ocupado={idOcupado === numero.id}
               onPausar={() => alterarStatus(numero, 'pausar', 'Número pausado.')}
               onReativar={() => alterarStatus(numero, 'reativar', 'Número reativado.')}
-              onReconectar={() => abrirReconectar(numero)}
+              onReconectar={podeConectar ? () => abrirReconectar(numero) : undefined}
               onRemover={() => setARemover(numero)}
             />
           ))}

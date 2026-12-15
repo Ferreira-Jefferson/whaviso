@@ -8,7 +8,7 @@ import { Badge, Banner, Button, cn, ConfirmDialog, Dialog, ErrorState, Field, Se
 import {
   useCampanha, useCancelarCampanha, useDestinatarios, useDispararCampanha, useNumerosOrigem, useTemplates, type CampanhaDetalhe,
 } from '../api'
-import { ROTULO_STATUS, rotuloPublico, TOM_STATUS } from '../estados'
+import { mensagemPublicoVazio, ROTULO_STATUS, rotuloPublico, TOM_STATUS } from '../estados'
 import { EscolhaTemplate } from './EscolhaTemplate'
 
 interface Props {
@@ -145,7 +145,7 @@ function Corpo({ campanha }: { campanha: CampanhaDetalhe }) {
           )}
           {total === 0 && (
             <Banner tom="erro" className="mt-3">
-              Ninguém neste público pode receber a campanha. Ajuste o segmento antes de disparar.
+              {mensagemPublicoVazio(previa.data?.sem_consentimento ?? 0)}
             </Banner>
           )}
           {semTemplate && (
