@@ -121,9 +121,11 @@ export function CorridaCard({ corrida, motoboys, lojaNome }: Props) {
             {corrida.despachada_em ? ` · saiu às ${formatarHora(corrida.despachada_em)}` : ''}
           </span>
         </div>
-        <span className="tabular text-sm text-tinta-2">
-          Motoboy recebe <strong className="text-tinta">{formatarCentavos(corrida.valor_motoboy_total_centavos)}</strong>
-        </span>
+        {corrida.valor_motoboy_total_centavos > 0 && (
+          <span className="tabular text-sm text-tinta-2">
+            Motoboy recebe <strong className="text-tinta">{formatarCentavos(corrida.valor_motoboy_total_centavos)}</strong>
+          </span>
+        )}
       </div>
 
       {editavel && (

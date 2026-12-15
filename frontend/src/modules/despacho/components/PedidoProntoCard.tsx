@@ -80,7 +80,7 @@ export function PedidoProntoCard({ pedido, motoboys, selecionado, aoAlternar, ao
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-tinta-2">
         {!retirada && <span>Zona: {pedido.zona_nome ?? 'sem zona'}</span>}
         {!retirada && <span className="tabular">Taxa de entrega: {formatarCentavos(pedido.taxa_entrega_centavos)}</span>}
-        {!retirada && <span className="tabular">Motoboy recebe: {formatarCentavos(pedido.valor_motoboy_centavos)}</span>}
+        {!retirada && pedido.valor_motoboy_centavos > 0 && <span className="tabular">Motoboy recebe: {formatarCentavos(pedido.valor_motoboy_centavos)}</span>}
         <span>Pedido às {formatarHora(pedido.criado_em)}</span>
       </p>
 
