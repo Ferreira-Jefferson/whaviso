@@ -1,8 +1,9 @@
 import { AlertCircle, ArrowLeftRight, Banknote, Bike, CalendarClock, Check, Clock, GripVertical, MapPin, ShoppingBag } from 'lucide-react'
 import type { PedidoCard } from '@/shared/contracts/_generated/pedidos'
+import { useTenant } from '@/shared/tenant'
 import { cn, Spinner } from '@/shared/ui'
 import { formatarCentavos, formatarData, formatarHora } from '@/shared/format'
-import { acoesDoCard, aguardaMotoboy, destinosMover, minutosDesde, ROTULO_ORIGEM, rotuloTempo, saldoDoPedido, textoPagamento, tomDoTempo, trocoADevolver } from '../estados'
+import { acoesDoCard, aguardaMotoboy, destinosMover, minutosDesde, ROTULO_ORIGEM, rotuloEntregador, rotuloTempo, saldoDoPedido, textoPagamento, textoRetirada, tomDoTempo, trocoADevolver } from '../estados'
 
 interface Props {
   card: PedidoCard
@@ -27,6 +28,10 @@ const BTN =
 
 /** Comanda: codigo, cliente, modalidade, total e como mover (arrastar no desktop, botao Mover em qualquer lugar). */
 export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, aoAbrirMover, aoAbrirDetalhe, aoArrastarInicio, aoArrastarFim }: Props) {
+  const tenant = useTenant()
+  // Os códigos (261215-001) repetem entre lojas: com mais de uma loja, o card diz de qual é.
+  const lojaNome = tenant.lojas.length > 1 ? tenant.lojaAtiva?.nome : undefined
+  const retiradaTexto = textoRetirada(card, formatarHora)
   const acoes = acoesDoCard(card)
   const minutos = minutosDesde(card.criado_em, agora)
   const entregue = card.status === 'entregue'
@@ -70,6 +75,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
       >
       <div className="flex items-baseline gap-2 px-3.5 pt-3">
         <span className="font-display text-[19px] font-bold tabular-nums">{card.codigo}</span>
+        {lojaNome && <span className="truncate text-xs font-bold text-tinta-2">{lojaNome}</span>}
         <span className={cn('ml-auto inline-flex items-center gap-1.5 text-[13px] font-bold tabular-nums', TOM_TEMPO[tom])}>
           {entregue ? <Check className="size-[15px]" aria-hidden /> : <Clock className="size-[15px]" aria-hidden />}
           {rotuloTempo(minutos, entregue)}
@@ -84,11 +90,17 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
           )}
         >
           {entrega ? <Bike className="size-[15px]" aria-hidden /> : <ShoppingBag className="size-[15px]" aria-hidden />}
-          {entrega ? (card.motoboy_nome ?? 'Entrega') : 'Retirada'}
+          {entrega ? rotuloEntregador(card) : 'Retirada'}
         </span>
         <span>{itens}</span>
         <span>{ROTULO_ORIGEM[card.origem]}</span>
       </div>
+      {retiradaTexto && (
+        <p className="mx-3.5 mb-2 flex items-center gap-1.5 text-[13px] font-bold text-tinta">
+          <Check className="size-[15px] flex-none text-folha" aria-hidden />
+          {retiradaTexto}
+        </p>
+      )}
       {card.agendado_para && (
         <p className="mx-3.5 mb-2 flex items-center gap-1.5 rounded-input bg-ambar-claro px-2.5 py-1.5 text-[13px] font-bold text-[#8a5d14]">
           <CalendarClock className="size-[15px] flex-none" aria-hidden />
@@ -137,7 +149,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
         </p>
       )}
       {aguardaMotoboy(card) && (
-        <p className="mx-3.5 mb-3 text-[13px] text-tinta-2">Pronto. Atribua um motoboy no despacho para sair.</p>
+        <p className="mx-3.5 mb-3 text-[13px] text-tinta-2">Pronto. Atribua um motoboy ou marque entrega por aplicativo na tela Entregas para sair.</p>
       )}
       </button>
       {card.status === 'problema' && card.problema_motivo && (

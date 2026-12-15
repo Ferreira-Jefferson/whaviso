@@ -29,6 +29,35 @@ export interface AcoesCard {
   problema: boolean
 }
 
+/** Etapas em que o dono costuma ter trabalho, na ordem do fluxo. 'Problema' fica de fora. */
+const ETAPAS_DE_TRABALHO = ['novo', 'em_preparo', 'pronto', 'saiu_entrega', 'entregue'] as const
+
+/** Aba inicial: a primeira etapa com pedido. Sem nenhum pedido, fica em "Novo". */
+export function primeiraColunaComPedido(contagem: Partial<Record<ColunaKanban, number>>): ColunaKanban {
+  return ETAPAS_DE_TRABALHO.find((k) => (contagem[k] ?? 0) > 0) ?? 'novo'
+}
+
+/** Há algum pedido em "Novo" que a tela ainda não tinha visto? Compara ids, não a contagem. */
+export function chegouPedidoNovo(antes: ReadonlySet<string>, agora: readonly string[]): boolean {
+  return agora.some((id) => !antes.has(id))
+}
+
+/** Quem leva ou levou a entrega, para o card: motoboy, aplicativo ou só "Entrega". */
+export function rotuloEntregador(card: Pick<PedidoCard, 'motoboy_nome' | 'entrega_por_aplicativo'>): string {
+  if (card.entrega_por_aplicativo) return 'Aplicativo'
+  return card.motoboy_nome ?? 'Entrega'
+}
+
+/** Linha do card de retirada concluída: quem buscou e a que horas. Null fora desse caso. */
+export function textoRetirada(
+  card: Pick<PedidoCard, 'status' | 'modalidade' | 'cliente_nome' | 'entregue_em'>,
+  formatarHora: (iso: string) => string,
+): string | null {
+  if (card.status !== 'entregue' || card.modalidade !== 'retirada') return null
+  const quem = card.cliente_nome ?? 'O cliente'
+  return card.entregue_em ? `${quem} retirou às ${formatarHora(card.entregue_em)}` : `${quem} retirou`
+}
+
 /** Entrega pronta sem motoboy: so sai depois de atribuir o motoboy no despacho. */
 export function aguardaMotoboy(card: PedidoCard): boolean {
   return card.status === 'pronto' && card.modalidade === 'entrega' && !card.destinos.includes('saiu_entrega')
