@@ -3,11 +3,14 @@
 import { comTransacao, type Executor, type Pool } from '@whaviso/shared/db'
 import { ZonaAreaPoligono, ZonaAreaRaio } from '@whaviso/shared/contracts'
 import { conflito, naoEncontrado, regraNegocio } from '../../shared/http_errors'
+import type { ClienteMapas } from '@whaviso/shared/clientes'
 import { escolherZona } from '../../shared/area_entrega/casamento'
+import { coordenadaDaZona, type EnderecoGeo } from '../../shared/area_entrega/coordenadas'
 import { normalizarBairro } from './geo'
 import * as repo from './repo'
 import type {
   ResolverZonaDto,
+  ResolverZonaEntradaDto,
   ZonaAreaPoligonoDto,
   ZonaAreaRaioDto,
   ZonaDto,
@@ -202,11 +205,22 @@ export async function alterarAtivo(pool: Pool, a: Ator, id: string, ativar: bool
 export async function resolver(
   pool: Pool,
   a: Ator,
-  e: { bairro?: string | undefined; lat?: number | undefined; lng?: number | undefined },
+  e: ResolverZonaEntradaDto,
+  mapas: ClienteMapas,
 ): Promise<ResolverZonaDto> {
   const ativas = await repo.listarAtivas(pool, a.lojaId) // ja vem da mais antiga para a mais nova
-  const z = escolherZona(ativas, { bairro: e.bairro ?? null, lat: e.lat ?? null, lng: e.lng ?? null })
-  if (!z) return { fora_da_area: true }
+  let local: EnderecoGeo = { bairro: e.bairro ?? null, lat: e.lat ?? null, lng: e.lng ?? null }
+  if (e.endereco_id) {
+    const salvo = await repo.enderecoParaResolver(pool, a.lojaId, e.endereco_id)
+    if (!salvo) throw naoEncontrado('Endereço não encontrado')
+    local = salvo
+  } else if (e.endereco) {
+    local = { ...e.endereco, lat: e.lat ?? null, lng: e.lng ?? null }
+  }
+  // Sem lat/lng, o servidor acha o ponto do endereco quando a loja tem zona por raio ou poligono.
+  const c = await coordenadaDaZona(pool, mapas, a.lojaId, local)
+  const z = escolherZona(ativas, { bairro: local.bairro ?? null, lat: c.lat, lng: c.lng })
+  if (!z) return c.semCoordenada ? { fora_da_area: true, sem_coordenada: true } : { fora_da_area: true }
   return {
     fora_da_area: false,
     zona_id: z.id,

@@ -64,9 +64,13 @@ export interface PedidoNovo {
 
 /** Bairro e coordenadas do endereco, para casar a zona de entrega do pedido. */
 export async function localDoEndereco(exec: Executor, lojaId: string, enderecoId: string) {
-  return consultarUm<{ bairro: string | null; lat: number | null; lng: number | null }>(
+  return consultarUm<{
+    bairro: string | null; lat: number | null; lng: number | null
+    logradouro: string; numero: string | null; cidade: string | null; uf: string | null; cep: string | null
+  }>(
     exec,
-    sql`select bairro, lat::float8 as lat, lng::float8 as lng from public.enderecos
+    sql`select bairro, lat::float8 as lat, lng::float8 as lng, logradouro, numero, cidade, uf, cep
+          from public.enderecos
          where id = ${enderecoId} and loja_id = ${lojaId}`,
   )
 }
