@@ -65,6 +65,22 @@ d('modulo pedidos (integracao)', () => {
       expect(c.destinos).toEqual(['em_preparo', 'problema'])
     })
 
+    it('pedido de entrega casa a zona pelo bairro do endereço (cida-r5-002)', async () => {
+      const zona = (await poolSuper.query(
+        `insert into public.zonas_entrega (loja_id, nome, tipo, bairro, taxa_cliente_centavos, valor_motoboy_centavos)
+         values ($1,'Centro','bairro','centro',500,700) returning id`, [m.A.loja],
+      )).rows[0].id
+      try {
+        const p = await criar()
+        const linha = (await poolSuper.query('select zona_id from public.pedidos where id = $1', [p.id])).rows[0]
+        expect(linha.zona_id).toBe(zona)
+        const retirada = await chamar(m, m.dono, m.A.loja, 'POST', '/', corpoPadrao(m.A, { modalidade: 'retirada', endereco_id: undefined, taxa_entrega_centavos: 0 }))
+        expect(retirada.status, JSON.stringify(retirada.corpo)).toBe(201)
+        expect((await poolSuper.query('select zona_id from public.pedidos where id = $1', [retirada.corpo.id])).rows[0].zona_id).toBeNull()
+      } finally {
+        await poolSuper.query('update public.zonas_entrega set ativo = false where id = $1', [zona])
+      }
+    })
     it('codigos do dia sao sequenciais e unicos', async () => {
       const a = await criar()
       const b = await criar()

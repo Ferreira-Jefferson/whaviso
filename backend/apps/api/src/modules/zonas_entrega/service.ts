@@ -3,7 +3,8 @@
 import { comTransacao, type Executor, type Pool } from '@whaviso/shared/db'
 import { ZonaAreaPoligono, ZonaAreaRaio } from '@whaviso/shared/contracts'
 import { conflito, naoEncontrado, regraNegocio } from '../../shared/http_errors'
-import { normalizarBairro, pontoNoPoligono, pontoNoRaio, type Ponto } from './geo'
+import { escolherZona } from '../../shared/area_entrega/casamento'
+import { normalizarBairro } from './geo'
 import * as repo from './repo'
 import type {
   ResolverZonaDto,
@@ -193,18 +194,6 @@ export async function alterarAtivo(pool: Pool, a: Ator, id: string, ativar: bool
   return obter(pool, a, id)
 }
 
-/** Casamento da zona com o endereco, ja na ordem de precedencia (1 bairro, 2 poligono, 3 raio). */
-function casaCom(z: repo.ZonaLinha, bairroNorm: string | null, ponto: Ponto | null): 1 | 2 | 3 | null {
-  if (z.tipo === 'bairro') {
-    return bairroNorm !== null && z.bairro !== null && normalizarBairro(z.bairro) === bairroNorm ? 1 : null
-  }
-  if (ponto === null) return null
-  const area = lerArea(z.tipo, z.area)
-  if (!area) return null
-  if ('type' in area) return pontoNoPoligono(ponto, area.coordinates[0]!) ? 2 : null
-  return pontoNoRaio(ponto, area.centro, area.metros) ? 3 : null
-}
-
 /**
  * Resolve o endereco para uma zona ativa. Desempate fixo: (1) bairro exato, (2) poligono contendo
  * o ponto, (3) raio contendo o ponto; entre iguais, menor taxa do cliente e depois a mais antiga.
@@ -215,23 +204,9 @@ export async function resolver(
   a: Ator,
   e: { bairro?: string | undefined; lat?: number | undefined; lng?: number | undefined },
 ): Promise<ResolverZonaDto> {
-  const bairroNorm = e.bairro !== undefined ? normalizarBairro(e.bairro) : null
-  const ponto: Ponto | null = e.lat !== undefined && e.lng !== undefined ? { lat: e.lat, lng: e.lng } : null
   const ativas = await repo.listarAtivas(pool, a.lojaId) // ja vem da mais antiga para a mais nova
-  let melhor: { z: repo.ZonaLinha; nivel: number } | null = null
-  for (const z of ativas) {
-    const nivel = casaCom(z, bairroNorm, ponto)
-    if (nivel === null) continue
-    if (
-      melhor === null ||
-      nivel < melhor.nivel ||
-      (nivel === melhor.nivel && z.taxa_cliente_centavos < melhor.z.taxa_cliente_centavos)
-    ) {
-      melhor = { z, nivel }
-    }
-  }
-  if (!melhor) return { fora_da_area: true }
-  const z = melhor.z
+  const z = escolherZona(ativas, { bairro: e.bairro ?? null, lat: e.lat ?? null, lng: e.lng ?? null })
+  if (!z) return { fora_da_area: true }
   return {
     fora_da_area: false,
     zona_id: z.id,
