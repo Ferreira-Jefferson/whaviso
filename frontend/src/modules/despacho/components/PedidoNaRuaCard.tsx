@@ -29,6 +29,7 @@ export function PedidoNaRuaCard({ pedido, lojaNome, aoEntregue, entregando = fal
             Pedido {pedido.codigo}
             <Badge tom="marca">Na rua</Badge>
             <Badge tom="neutro">{ROTULO_ORIGEM[pedido.origem]}</Badge>
+            {pedido.fora_da_area && <Badge tom="atencao">Fora da área</Badge>}
           </span>
           {(lojaNome || pedido.cliente_nome) && (
             <span className="text-sm text-tinta-2">{[lojaNome, pedido.cliente_nome].filter(Boolean).join(' · ')}</span>

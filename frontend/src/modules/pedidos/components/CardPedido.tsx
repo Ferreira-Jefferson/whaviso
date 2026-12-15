@@ -3,7 +3,7 @@ import type { PedidoCard } from '@/shared/contracts/_generated/pedidos'
 import { useTenant } from '@/shared/tenant'
 import { cn, Spinner } from '@/shared/ui'
 import { formatarCentavos, formatarData, formatarHora } from '@/shared/format'
-import { acoesDoCard, aguardaMotoboy, destinosMover, minutosDesde, ROTULO_ORIGEM, rotuloEntregador, rotuloTempo, saldoDoPedido, textoPagamento, textoRetirada, tomDoTempo, trocoADevolver, trocoInsuficiente } from '../estados'
+import { acoesDoCard, aguardaMotoboy, destinosMover, minutosDesde, ROTULO_ORIGEM, rotuloEntregador, rotuloTempo, saldoDoPedido, textoPagamento, temMover, textoRetirada, tomDoTempo, trocoADevolver, trocoInsuficiente } from '../estados'
 
 interface Props {
   card: PedidoCard
@@ -38,7 +38,8 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
   const tom = tomDoTempo(card.status, minutos)
   const entrega = card.modalidade === 'entrega'
   const itens = `${card.qtd_itens} ${card.qtd_itens === 1 ? 'item' : 'itens'}`
-  const podeMover = destinosMover(card).length > 0
+  const podeMover = temMover(card)
+  const arrastavel = destinosMover(card).length > 0
   const pagamento = textoPagamento(card, formatarCentavos)
   const troco = trocoADevolver(card)
   const maisItens = Math.max(0, card.itens.length - 4)
@@ -46,7 +47,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
   return (
     <article
       aria-label={`Pedido ${card.codigo}`}
-      draggable={podeMover}
+      draggable={arrastavel}
       onDragStart={(e) => {
         e.dataTransfer.effectAllowed = 'move'
         e.dataTransfer.setData('text/plain', card.id)
@@ -55,13 +56,13 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
       onDragEnd={aoArrastarFim}
       className={cn(
         'group relative rounded-card border bg-cartao transition-shadow',
-        podeMover && 'md:cursor-grab md:active:cursor-grabbing',
+        arrastavel && 'md:cursor-grab md:active:cursor-grabbing',
         destacado
           ? 'border-salvia shadow-[0_0_0_2px_var(--cor-primaria),0_8px_20px_-6px_rgba(32,50,42,0.18)]'
           : 'border-linha shadow-[0_1px_2px_rgba(32,50,42,0.05)]',
       )}
     >
-      {podeMover && (
+      {arrastavel && (
         <GripVertical
           aria-hidden
           className="pointer-events-none absolute right-1 top-3 hidden size-4 text-tinta-2 opacity-0 transition-opacity group-hover:opacity-70 md:block"

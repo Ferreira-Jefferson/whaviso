@@ -289,6 +289,7 @@ export interface ParadaLinha {
   taxa_entrega_centavos: number
   forma_pagamento: string | null
   troco_para_centavos: number | null
+  fiado: boolean
   origem: string
   cliente_nome: string | null
 }
@@ -300,7 +301,7 @@ export function paradasDaCorrida(ex: Executor, lojaId: string, corridaId: string
                z.nome as zona_nome, coalesce(z.valor_motoboy_centavos, 0)::int as valor_motoboy_centavos,
                nullif(concat_ws(', ', e.logradouro, e.numero), '') as endereco_resumo, e.bairro,
                e.lat::float8 as lat, e.lng::float8 as lng,
-               p.taxa_entrega_centavos, p.forma_pagamento, p.troco_para_centavos, p.origem, cl.nome as cliente_nome
+               p.taxa_entrega_centavos, p.forma_pagamento, p.troco_para_centavos, (p.fiado_em is not null) as fiado, p.origem, cl.nome as cliente_nome
           from public.pedidos p
           left join public.zonas_entrega z on z.id = p.zona_id and z.loja_id = p.loja_id
           left join public.enderecos e on e.id = p.endereco_id and e.loja_id = p.loja_id

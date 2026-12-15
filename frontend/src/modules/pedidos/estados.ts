@@ -63,6 +63,11 @@ export function aguardaMotoboy(card: PedidoCard): boolean {
   return card.status === 'pronto' && card.modalidade === 'entrega' && !card.destinos.includes('saiu_entrega')
 }
 
+/** O Mover tem o que mostrar: algum destino, ou o aviso de que a entrega pronta sai pelo despacho. */
+export function temMover(card: PedidoCard): boolean {
+  return destinosMover(card).length > 0 || aguardaMotoboy(card)
+}
+
 /** Rotulo da acao principal: na retirada, o ultimo passo e o cliente buscar o pedido. */
 export function rotuloAcao(card: PedidoCard, status: StatusPedido): string {
   if (status === 'entregue' && card.modalidade === 'retirada') return 'Cliente retirou'
@@ -85,7 +90,8 @@ const ORDEM_STATUS: readonly StatusPedido[] = ['rascunho', 'novo', 'em_preparo',
 export interface DestinoMover {
   status: ColunaKanban
   titulo: string
-  direcao: 'frente' | 'tras'
+  /** 'retomar': pedido com problema volta ao fluxo (nao e "voltar" nem "avancar"). */
+  direcao: 'frente' | 'tras' | 'retomar'
 }
 
 /**
@@ -99,7 +105,7 @@ export function destinosMover(card: PedidoCard): DestinoMover[] {
     status: c.chave,
     // Na retirada o último passo é o cliente buscar: "Entregue" não faz sentido para o dono.
     titulo: c.chave === 'entregue' && card.modalidade === 'retirada' ? 'Cliente retirou' : c.titulo,
-    direcao: ORDEM_STATUS.indexOf(c.chave) < atual ? 'tras' : 'frente',
+    direcao: card.status === 'problema' ? 'retomar' : ORDEM_STATUS.indexOf(c.chave) < atual ? 'tras' : 'frente',
   }))
 }
 

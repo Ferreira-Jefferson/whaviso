@@ -131,4 +131,15 @@ describe('PedidoNovoDialog', () => {
     fireEvent.change(troco, { target: { value: '50' } })
     await waitFor(() => expect(screen.queryByText(/O troco é para menos que o total/)).toBeNull())
   })
+
+  it('Adicionar item não cria segunda linha vazia (cida-r5)', async () => {
+    zonas = []
+    await abrirNoFormulario()
+    await screen.findByRole('option', { name: /Marmita/ })
+    fireEvent.click(screen.getByRole('button', { name: /Adicionar item/ }))
+    expect(screen.getAllByRole('combobox', { name: 'Item' })).toHaveLength(1)
+    fireEvent.change(screen.getByRole('combobox', { name: 'Item' }), { target: { value: U(2) } })
+    fireEvent.click(screen.getByRole('button', { name: /Adicionar item/ }))
+    expect(screen.getAllByRole('combobox', { name: 'Item' })).toHaveLength(2)
+  })
 })

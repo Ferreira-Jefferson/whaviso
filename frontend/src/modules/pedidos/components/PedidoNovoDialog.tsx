@@ -442,7 +442,7 @@ function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoLanc
         })}
         <Button
           variante="secondary"
-          onClick={() => setLinhas((ls) => [...ls, { chave: Date.now(), itemId: '', quantidade: 1, opcoes: new Set(), observacao: '' }])}
+          onClick={() => setLinhas((ls) => (ls[ls.length - 1]?.itemId === '' ? ls : [...ls, { chave: Date.now(), itemId: '', quantidade: 1, opcoes: new Set(), observacao: '' }]))}
         >
           <Plus className="size-4" aria-hidden /> Adicionar item
         </Button>

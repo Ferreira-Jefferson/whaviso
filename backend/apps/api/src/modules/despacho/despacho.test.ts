@@ -225,7 +225,23 @@ d('modulo despacho', () => {
     expect((await A('POST', `/corridas/${id}/concluir`)).status).toBe(200)
     const painel2 = await A('GET', '/')
     expect(painel2.corpo.corridas.some((x: { id: string }) => x.id === id)).toBe(false)
+    // Concluir entrega os pedidos da corrida e libera o motoboy (kenji-r5-001).
+    for (const p of [p1, p2, p3]) expect((await estado(p)).status).toBe('entregue')
+    expect(painel2.corpo.pedidos_na_rua.some((x: { pedido_id: string }) => [p1, p2, p3].includes(x.pedido_id))).toBe(false)
+    expect(painel2.corpo.motoboys.find((m: { id: string }) => m.id === motoboyA)).toMatchObject({
+      corridas_abertas: 0,
+    })
 }, 20000)
+
+  it('pedido fiado na rua chega ao painel com fiado=true (cida-r5-001)', async () => {
+    const f = await pedido(lojaA, { status: 'saiu_entrega' })
+    const n = await pedido(lojaA, { status: 'saiu_entrega', pagamento: 'pix' })
+    await q('update public.pedidos set fiado_em = now(), motoboy_id = $2 where id = $1', [f, motoboyA])
+    await q('update public.pedidos set motoboy_id = $2 where id = $1', [n, motoboyA])
+    const naRua = (await A('GET', '/')).corpo.pedidos_na_rua as Array<{ pedido_id: string; fiado: boolean }>
+    expect(naRua.find((x) => x.pedido_id === f)?.fiado).toBe(true)
+    expect(naRua.find((x) => x.pedido_id === n)?.fiado).toBe(false)
+  })
 
   it('despachar move os pedidos prontos a saiu_entrega; com pedido na cozinha recusa; idempotente', async () => {
     const pronto = await pedido(lojaA, { status: 'pronto' })

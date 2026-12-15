@@ -46,6 +46,8 @@ export interface PedidoNovo {
   lojaId: string
   clienteId: string
   enderecoId: string | null
+  /** Zona de entrega casada pelo endereco (bairro, poligono ou raio); null = fora da area ou retirada. */
+  zonaId?: string | null
   modalidade: ModalidadePedido
   codigo: string
   subtotal: number
@@ -58,6 +60,15 @@ export interface PedidoNovo {
   agendadoPara: string | null
   sinalCentavos: number
   chaveIdempotencia: string | null
+}
+
+/** Bairro e coordenadas do endereco, para casar a zona de entrega do pedido. */
+export async function localDoEndereco(exec: Executor, lojaId: string, enderecoId: string) {
+  return consultarUm<{ bairro: string | null; lat: number | null; lng: number | null }>(
+    exec,
+    sql`select bairro, lat::float8 as lat, lng::float8 as lng from public.enderecos
+         where id = ${enderecoId} and loja_id = ${lojaId}`,
+  )
 }
 
 /** Pedido ja criado com esta chave de idempotencia (ou null). So a loja ativa. */
@@ -85,11 +96,12 @@ export async function inserirPedido(
     sql`insert into public.pedidos
           (loja_id, cliente_id, endereco_id, codigo, status, origem, modalidade,
            subtotal_centavos, taxa_entrega_centavos, total_centavos,
-           forma_pagamento, troco_para_centavos, observacao, agendado_para, sinal_centavos, chave_idempotencia, fiado_em)
+           forma_pagamento, troco_para_centavos, observacao, agendado_para, sinal_centavos, chave_idempotencia, fiado_em, zona_id)
         values (${p.lojaId}, ${p.clienteId}, ${p.enderecoId}, ${p.codigo}, 'novo', 'manual',
                 ${p.modalidade}::modalidade_pedido, ${p.subtotal}, ${p.taxa}, ${p.total},
                 ${p.formaPagamento}, ${p.trocoPara}, ${p.observacao}, ${p.agendadoPara}::timestamptz,
-                ${p.sinalCentavos}, ${p.chaveIdempotencia}, case when ${p.fiado}::boolean then now() end)
+                ${p.sinalCentavos}, ${p.chaveIdempotencia}, case when ${p.fiado}::boolean then now() end,
+                ${p.zonaId ?? null})
         on conflict (loja_id, chave_idempotencia) where chave_idempotencia is not null do nothing
         returning id`,
   )

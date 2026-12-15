@@ -256,6 +256,7 @@ export function criarServicoRoteirizacao(pool: Pool, mapas: ClienteMapas, op: Op
         taxa_entrega_centavos: p.taxa_entrega_centavos,
         forma_pagamento: p.forma_pagamento as FormaPagamento | null,
         troco_para_centavos: p.troco_para_centavos,
+        fiado: p.fiado,
         origem: p.origem as OrigemPedido,
         cliente_nome: p.cliente_nome,
         endereco: { resumo: p.endereco_resumo, bairro: p.bairro, lat: p.lat, lng: p.lng },

@@ -7,6 +7,7 @@ import type { StatusPedido } from '@whaviso/shared/contracts'
 import type { Cifra } from '@whaviso/shared/cifra'
 import { HttpError, conflito, naoEncontrado, regraNegocio } from '../../shared/http_errors'
 import { pedidoForaDaArea, zonasAtivasDaLoja } from '../../shared/area_entrega'
+import { zonaDoEndereco } from '../../shared/area_entrega/casamento'
 import { carregarDetalhe } from './detalhe'
 import { destinosDoPedido, exigeMotoboy, motivoObrigatorio, permiteCancelarLinha, podeTransicionar } from './estados'
 import { comandaEscpos, comandaHtml, comandaTexto } from './impressao'
@@ -203,8 +204,15 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
           await repo.travarAceiteLoja(tx, a.lojaId)
           await exigirAceiteDaLoja(tx, a.lojaId)
           const codigo = await escrita.proximoCodigo(tx, a.lojaId, dia)
+          // Pedido de entrega casa a zona pelo endereco, como o pedido que chega pelo WhatsApp:
+          // e a zona que paga o motoboy (valor_motoboy) e tira o pedido de "sem zona" na tela.
+          const local = p.modalidade === 'entrega' && p.enderecoId
+            ? await escrita.localDoEndereco(tx, a.lojaId, p.enderecoId)
+            : null
+          const zona = local ? await zonaDoEndereco(tx, a.lojaId, local) : null
           const { id: pedidoId, criado } = await escrita.inserirPedido(tx, {
-            lojaId: a.lojaId, clienteId: p.clienteId, enderecoId: p.enderecoId, modalidade: p.modalidade,
+            lojaId: a.lojaId, clienteId: p.clienteId, enderecoId: p.enderecoId, zonaId: zona?.id ?? null,
+            modalidade: p.modalidade,
             codigo, subtotal: p.subtotal, taxa: p.taxa, total: p.total, formaPagamento: p.formaPagamento,
             trocoPara: p.trocoPara, fiado: p.fiado, observacao: p.observacao, agendadoPara: p.agendadoPara ?? null,
             sinalCentavos: p.sinalCentavos ?? 0, chaveIdempotencia: p.chaveIdempotencia,

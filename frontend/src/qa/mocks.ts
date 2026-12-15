@@ -33,6 +33,7 @@ function card(n: number, over: Record<string, unknown>) {
     zona_id: null,
     forma_pagamento: null,
     troco_para_centavos: null,
+    fiado: false,
     observacao: null,
     endereco_resumo: null,
     agendado_para: null,

@@ -11,14 +11,14 @@
 //   node scripts/personas/clientes_simulados.mjs cardapio --loja "<nome da loja>"
 //   node scripts/personas/clientes_simulados.mjs pedido --loja "<nome da loja>" --origem whatsapp|ifood \
 //        --cliente "Nome" --telefone "+5511988887777" --modalidade entrega|retirada \
-//        [--rua "Rua X" --numero 10 --bairro "Pinheiros"] \
+//        [--rua "Rua X" --numero 10 --bairro "Pinheiros" [--lat -23.55 --lng -46.63]] \
 //        --itens "Temaki de salmão x2 [Grande]; Coca lata" [--pagamento pix|dinheiro|credito|debito] \
 //        [--troco 10000] [--obs "sem cebola"] \
 //        [--data 18/12/2026 --hora 10:00 [--sinal 7500]]
 // Encomenda: --data (dd/mm/aaaa ou aaaa-mm-dd) e --hora (hh:mm, padrão 12:00) agendam o pedido
 // no horário de Brasília; --sinal informa o sinal já recebido, em centavos. Sem --data o pedido é imediato.
 // Itens: "Nome do item xN [opção, opção]". Grupo obrigatório sem opção informada usa a opção
-// padrão (ou a primeira). A taxa de entrega vem da zona da loja cujo bairro bate.
+// padrão (ou a primeira). A taxa de entrega vem da zona da loja que cobre o endereço: bairro, ou raio/polígono com --lat e --lng.
 import pg from 'pg'
 import { randomUUID } from 'node:crypto'
 
@@ -127,9 +127,14 @@ async function main() {
     })
     if (r.status >= 300) throw new Error(`criar endereço falhou ${r.status}: ${JSON.stringify(r.corpo)}`)
     enderecoId = r.corpo.id ?? r.corpo.endereco?.id
-    const z = await q(`select id, taxa_cliente_centavos from public.zonas_entrega
-                        where loja_id = $1 and ativo is not false and bairro ilike $2 limit 1`, [loja.id, bairro]).catch(() => [])
-    if (z[0]) { taxa = z[0].taxa_cliente_centavos; zonaId = z[0].id } else console.log(`aviso: bairro "${bairro}" não tem zona cadastrada nesta loja (taxa 0; fora da área?)`)
+    // A zona vem do resolver da própria api (bairro, polígono ou raio), a mesma regra do pedido à mão.
+    // Raio e polígono precisam de coordenadas: passe --lat e --lng.
+    const lat = opt('lat'); const lng = opt('lng')
+    const rz = await api(tk, loja.id, 'POST', '/zonas/resolver', {
+      bairro, ...(lat && lng ? { lat: Number(lat), lng: Number(lng) } : {}),
+    })
+    if (rz.status < 300 && rz.corpo && rz.corpo.fora_da_area === false) { taxa = rz.corpo.taxa_cliente_centavos; zonaId = rz.corpo.zona_id }
+    else console.log(`aviso: bairro "${bairro}" não tem zona cadastrada nesta loja (taxa 0; fora da área?)`)
   }
 
   const itens = []

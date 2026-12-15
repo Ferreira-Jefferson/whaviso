@@ -67,6 +67,7 @@ const camposPagamento = (p: repo.ParadaLinha) => ({
   taxa_entrega_centavos: p.taxa_entrega_centavos,
   forma_pagamento: p.forma_pagamento,
   troco_para_centavos: p.troco_para_centavos,
+  fiado: p.fiado,
   origem: p.origem,
   cliente_nome: p.cliente_nome,
 })
@@ -329,7 +330,7 @@ export async function despachar(
   return obterCorrida(pool, a, corridaId)
 }
 
-/** Concluir: so corrida despachada; idempotente. Corrida em `montando` ainda nao saiu (409). */
+/** Concluir: so corrida despachada; idempotente. Entrega os pedidos que estavam na rua. Corrida em `montando` ainda nao saiu (409). */
 export async function concluir(pool: Pool, a: Ator, corridaId: string): Promise<CorridaDto> {
   await comTransacao(pool, async (tx) => {
     const c = await repo.travarCorrida(tx, a.lojaId, corridaId)
@@ -337,7 +338,11 @@ export async function concluir(pool: Pool, a: Ator, corridaId: string): Promise<
     if (c.status === 'concluida') return
     if (c.status === 'montando') throw conflito('corrida_nao_despachada', 'Corrida ainda não foi despachada')
     await repo.marcarConcluida(tx, a.lojaId, corridaId)
-    await evento(tx, a, 'corrida.concluida', 'corrida', corridaId)
+    // Corrida concluida = o motoboy voltou: os pedidos dela que estavam na rua ficam entregues,
+    // senao seguem em "Saiu para entrega" e o motoboy continua contado como ocupado.
+    const entregues = await repo.marcarPedidosEntregues(tx, a.lojaId, corridaId)
+    await evento(tx, a, 'corrida.concluida', 'corrida', corridaId, { entregues: entregues.length })
+    for (const p of entregues) await emitir(tx, a.lojaId, p.id, p.status)
   })
   return obterCorrida(pool, a, corridaId)
 }
