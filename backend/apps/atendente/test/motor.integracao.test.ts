@@ -66,7 +66,7 @@ describe.skipIf(!online)('motor_fluxo (integracao)', () => {
     expect(pedido.taxa_entrega_centavos).toBe(700) // zona Centro
     expect(pedido.zona_nome).toBe('Zona Centro') // o motoboy recebe o valor da zona (cida-r5-002)
     expect(pedido.total_centavos).toBe(3200)
-    expect(pedido.codigo).toMatch(/^\d{6}-\d{3}$/)
+    expect(pedido.codigo).toMatch(/^[A-Z0-9]{2,5}-\d{6}-\d{3}$/)
 
     const itens = await lerItens(pedido.id)
     expect(itens).toHaveLength(1)
