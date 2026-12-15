@@ -1,12 +1,15 @@
 // Cartões do despacho: entrega por aplicativo sem motoboy (patricia-r3-003) e pedidos na rua (cida-r3-002).
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { PedidoPronto } from '../api'
+import { AjustarEntregaDialog } from './AjustarEntregaDialog'
 import { PedidoNaRuaCard } from './PedidoNaRuaCard'
 import { PedidoProntoCard } from './PedidoProntoCard'
 
 const base: PedidoPronto = {
   pedido_id: '11111111-1111-4111-8111-111111111111',
+  loja_id: '22222222-2222-4222-8222-222222222222',
+  loja_nome: 'Loja Centro',
   codigo: '261215-004',
   status: 'pronto',
   total_centavos: 7500,
@@ -28,6 +31,16 @@ const base: PedidoPronto = {
 }
 
 afterEach(cleanup)
+
+beforeAll(() => {
+  // jsdom não implementa <dialog>.showModal.
+  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+    this.setAttribute('open', '')
+  }
+  HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+    this.removeAttribute('open')
+  }
+})
 
 describe('PedidoProntoCard', () => {
   it('sem motoboy, "Saiu para entrega" fica desligado e "Saiu por aplicativo" sai sem escolher motoboy', () => {
@@ -52,6 +65,30 @@ describe('PedidoProntoCard', () => {
     fireEvent.click(app)
     expect(aoSairPorAplicativo).toHaveBeenCalledTimes(1)
     expect(aoSair).not.toHaveBeenCalled()
+  })
+})
+
+// patricia-r2-p3-05: retirada pronta não mostra dados de entrega (endereço, zona, repasse do motoboy).
+describe('PedidoProntoCard: retirada', () => {
+  it('mostra "Cliente retirou" e nenhum dado de entrega', () => {
+    render(
+      <PedidoProntoCard
+        pedido={{ ...base, endereco: { resumo: null, bairro: null, lat: null, lng: null }, taxa_entrega_centavos: 0 }}
+        motoboys={[]}
+        retirada
+        selecionado={false}
+        aoAlternar={() => undefined}
+        aoAtribuir={() => undefined}
+        atribuindo={false}
+        aoSair={() => undefined}
+        saindo={false}
+      />,
+    )
+    expect(screen.getByRole('button', { name: 'Cliente retirou' })).toBeTruthy()
+    expect(screen.getByText('Retirada no balcão')).toBeTruthy()
+    expect(screen.queryByText(/Endereço não informado/)).toBeNull()
+    expect(screen.queryByText(/Zona:/)).toBeNull()
+    expect(screen.queryByText(/Motoboy recebe/)).toBeNull()
   })
 })
 
@@ -92,5 +129,32 @@ describe('PedidoNaRuaCard', () => {
     render(<PedidoNaRuaCard pedido={{ ...base, status: 'saiu_entrega', por_aplicativo: true }} aoEntregue={aoEntregue} />)
     fireEvent.click(screen.getByRole('button', { name: /Entregue/ }))
     expect(aoEntregue).toHaveBeenCalledTimes(1)
+  })
+})
+
+// cida-r6-p3-fora-area-taxa0: fora da área chega com taxa e repasse zerados; o dono define os dois.
+describe('entrega fora da área', () => {
+  const fora: PedidoPronto = { ...base, fora_da_area: true, taxa_entrega_centavos: 0, valor_motoboy_centavos: 0, total_centavos: 6700 }
+
+  it('o cartão avisa e oferece "Definir taxa e valor do motoboy"', () => {
+    const aoAjustarEntrega = vi.fn()
+    render(
+      <PedidoProntoCard
+        pedido={fora} motoboys={[]} selecionado={false} aoAlternar={() => undefined} aoAtribuir={() => undefined}
+        atribuindo={false} aoSair={() => undefined} saindo={false} aoAjustarEntrega={aoAjustarEntrega}
+      />,
+    )
+    expect(screen.getByText(/Fora da área de entrega e sem taxa/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Definir taxa e valor do motoboy' }))
+    expect(aoAjustarEntrega).toHaveBeenCalledTimes(1)
+  })
+
+  it('o diálogo envia taxa e valor do motoboy em centavos', () => {
+    const aoSalvar = vi.fn()
+    render(<AjustarEntregaDialog pedido={fora} salvando={false} aoSalvar={aoSalvar} aoFechar={() => undefined} />)
+    fireEvent.change(screen.getByLabelText('Taxa de entrega'), { target: { value: '8' } })
+    fireEvent.change(screen.getByLabelText('Valor do motoboy'), { target: { value: '5' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+    expect(aoSalvar).toHaveBeenCalledWith(800, 500)
   })
 })

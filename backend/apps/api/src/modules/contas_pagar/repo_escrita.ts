@@ -167,7 +167,7 @@ export async function materializarEntregasPeriodo(
     exec,
     sql`insert into public.motoboy_lancamentos (loja_id, motoboy_id, data, tipo, pedido_id, valor_centavos)
         select p.loja_id, p.motoboy_id, (p.entregue_em at time zone ${TZ})::date, 'entrega', p.id,
-               coalesce(z.valor_motoboy_centavos, 0)
+               coalesce(p.valor_motoboy_centavos, z.valor_motoboy_centavos, 0)
           from public.pedidos p
           join public.motoboys m on m.id = p.motoboy_id and m.loja_id = p.loja_id
           left join public.zonas_entrega z on z.id = p.zona_id and z.loja_id = p.loja_id
