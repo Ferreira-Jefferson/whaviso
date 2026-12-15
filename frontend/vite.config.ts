@@ -25,6 +25,7 @@ export default defineConfig(({ mode }) => {
   test: {
     globals: true,
     environment: 'jsdom',
+    setupFiles: ['./src/test-setup.ts'],
     // Placeholders publicos so para os testes (nenhum segredo): o client supabase exige as vars.
     env: {
       VITE_API_URL: 'http://api.test',
