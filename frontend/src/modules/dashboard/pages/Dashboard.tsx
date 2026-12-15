@@ -9,6 +9,7 @@ import { SeletorAlcance, type Alcance } from '@/shared/tenant'
 import { useDashboardGeral } from '../api'
 import { BarrasVerticais, type Coluna } from '../components/BarrasVerticais'
 import { Secao } from '../components/Secao'
+import { TabelaPorLoja } from '../components/TabelaPorLoja'
 import { SeletorPeriodo } from '../components/SeletorPeriodo'
 import { Tile } from '../components/Tile'
 import { diaMes, diasDoPeriodo, periodoDosUltimosDias } from '../periodo'
@@ -119,32 +120,7 @@ export default function Dashboard() {
 
       {g?.por_loja && g.por_loja.length > 0 && (
         <div className="mt-4">
-          <Secao titulo="Por loja" descricao="O total acima soma as lojas abaixo.">
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-left text-xs text-tinta-2">
-                    <th className="py-1 pr-3 font-normal">Loja</th>
-                    <th className="px-3 py-1 text-right font-normal">Pedidos</th>
-                    <th className="px-3 py-1 text-right font-normal">Entregues</th>
-                    <th className="px-3 py-1 text-right font-normal">Faturamento</th>
-                    <th className="py-1 pl-3 text-right font-normal">Ticket médio</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {g.por_loja.map((l) => (
-                    <tr key={l.loja_id} className="border-t border-papel-2">
-                      <td className="py-2 pr-3 text-tinta">{l.loja_nome}</td>
-                      <td className="tabular px-3 py-2 text-right">{l.total_pedidos}</td>
-                      <td className="tabular px-3 py-2 text-right">{l.entregues}</td>
-                      <td className="tabular px-3 py-2 text-right">{dinheiro(l.faturamento_realizado_centavos) ?? '-'}</td>
-                      <td className="tabular py-2 pl-3 text-right">{dinheiro(l.ticket_medio_centavos) ?? '-'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Secao>
+          <TabelaPorLoja linhas={g.por_loja} />
         </div>
       )}
 

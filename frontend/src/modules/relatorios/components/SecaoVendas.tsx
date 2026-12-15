@@ -8,11 +8,19 @@ import { formatarCentavos } from '@/shared/format'
 import type { DimensoesSaida, VendasSaida } from '@/shared/contracts/_generated/relatorios'
 import { useDimensoes, useSalao, useVendas, type ConsultaVendas, type FiltroVendas } from '../api'
 import type { Periodo } from '../periodo'
+import { avisoParcial, textoCusto, textoLucro, SEM_CUSTO } from '../custo'
 import { ErroRelatorio } from './ErroRelatorio'
 import { Tile } from './Tile'
 
 type Dimensao = DimensoesSaida['dimensoes'][number]
 type Linha = VendasSaida['linhas'][number]
+
+function detalheLucro(d: VendasSaida): string {
+  if (d.total_lucro_centavos === null) return 'Cadastre a ficha técnica dos itens para ver o custo e o lucro.'
+  const n = d.total_quantidade_sem_custo
+  if (n === 0) return `Custo ${formatarCentavos(d.total_custo_centavos ?? 0)}, pelo custo dos insumos.`
+  return `Só das unidades com custo. ${n} ${n === 1 ? 'unidade' : 'unidades'} sem custo cadastrado ficaram de fora.`
+}
 
 const pct = (n: number | null) => (n === null ? '-' : `${Math.round(n * 100)}%`)
 
@@ -21,9 +29,11 @@ const csvCampo = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`
 const reais = (cent: number) => (cent / 100).toFixed(2).replace('.', ',')
 
 function baixarCsv(nomeDim: string, d: VendasSaida, periodo: Periodo) {
-  const cabec = [nomeDim, 'Pedidos', 'Unidades', 'Faturamento', 'Participação %']
+  const cabec = [nomeDim, 'Pedidos', 'Unidades', 'Faturamento', 'Custo', 'Lucro', 'Participação %']
   const linhas = d.linhas.map((l) => [
     l.rotulo, l.pedidos, l.quantidade, reais(l.faturamento_centavos),
+    l.custo_centavos === null ? SEM_CUSTO : reais(l.custo_centavos),
+    l.lucro_centavos === null ? SEM_CUSTO : reais(l.lucro_centavos),
     l.participacao === null ? '' : Math.round(l.participacao * 100),
   ])
   const corpo = [cabec, ...linhas].map((cols) => cols.map(csvCampo).join(';')).join('\r\n')
@@ -142,6 +152,27 @@ export function SecaoVendas({ periodo }: { periodo: Periodo }) {
     { chave: 'faturamento', titulo: 'Faturamento', alinhar: 'direita', render: (l) => <span className="tabular">{formatarCentavos(l.faturamento_centavos)}</span> },
     { chave: 'ticket', titulo: 'Ticket médio', alinhar: 'direita', render: (l) => <span className="tabular">{l.ticket_medio_centavos === null ? '-' : formatarCentavos(l.ticket_medio_centavos)}</span> },
     {
+      chave: 'custo',
+      titulo: 'Custo (ficha técnica)',
+      alinhar: 'direita',
+      render: (l) => (
+        <span className={l.custo_centavos === null ? 'text-xs text-tinta-2' : 'tabular'} title={avisoParcial(l) ?? undefined}>
+          {textoCusto(l)}
+          {avisoParcial(l) && <span className="ml-1 text-xs text-tinta-2">(parcial)</span>}
+        </span>
+      ),
+    },
+    {
+      chave: 'lucro',
+      titulo: 'Lucro',
+      alinhar: 'direita',
+      render: (l) => (
+        <span className={l.lucro_centavos === null ? 'text-xs text-tinta-2' : 'tabular'} title={avisoParcial(l) ?? undefined}>
+          {textoLucro(l)}
+        </span>
+      ),
+    },
+    {
       chave: 'participacao',
       titulo: 'Participação',
       alinhar: 'direita',
@@ -211,10 +242,16 @@ export function SecaoVendas({ periodo }: { periodo: Periodo }) {
         <ErroRelatorio erro={q.error} aoTentarDeNovo={() => void q.refetch()} />
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-4">
             <Tile rotulo="Faturamento" carregando={q.isPending} valor={d ? formatarCentavos(d.total_faturamento_centavos) : null} tom="folha" icone={<Wallet className="size-4" aria-hidden />} detalhe="Produtos vendidos, sem taxa de entrega. O salão tem bloco próprio." />
             <Tile rotulo="Pedidos" carregando={q.isPending} valor={d ? String(d.total_pedidos) : null} icone={<ShoppingBag className="size-4" aria-hidden />} />
             <Tile rotulo="Ticket médio" carregando={q.isPending} valor={d ? (d.total_pedidos > 0 ? formatarCentavos(Math.round(d.total_faturamento_centavos / d.total_pedidos)) : '-') : null} icone={<Receipt className="size-4" aria-hidden />} />
+            <Tile
+              rotulo="Lucro (pela ficha técnica)"
+              carregando={q.isPending}
+              valor={d ? (d.total_lucro_centavos === null ? SEM_CUSTO : formatarCentavos(d.total_lucro_centavos)) : null}
+              detalhe={d ? detalheLucro(d) : undefined}
+            />
           </div>
           <div className="grid gap-3">
             <SectionHeader

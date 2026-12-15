@@ -20,7 +20,7 @@ export interface Ator {
 type DimensaoDisponivel = DimensoesSaida['dimensoes'][number]
 type DimensaoValor = DimensaoDisponivel['valores'] extends (infer T)[] | null ? T : never
 
-const DIAS = ['Domingo', 'Segunda', 'Terca', 'Quarta', 'Quinta', 'Sexta', 'Sabado']
+const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
 
 // Rotulos amigaveis para os valores de enum do pedido (a chave segue sendo o valor cru).
 const ROTULO_ORIGEM: Record<string, string> = { whatsapp: 'WhatsApp', ifood: 'iFood', manual: 'Manual' }
@@ -39,6 +39,15 @@ const janela = (a: Ator, p: Periodo): repo.Janela => ({
   lojaIds: a.lojaIds, consolidado: a.consolidado, inicio: p.inicio, fim: p.fim,
 })
 const saidaPeriodo = (p: Periodo) => ({ de: p.de, ate: p.ate })
+/** Custo e lucro do grupo, so das unidades com custo conhecido (ficha completa). Sem nenhuma: null, nunca lucro falso. */
+function custoLucro(l: { custo?: number | null; fat_com_custo?: number; qtd_sem_custo?: number }) {
+  const custo = l.custo ?? null
+  return {
+    custo_centavos: custo,
+    lucro_centavos: custo === null ? null : (l.fat_com_custo ?? 0) - custo,
+    quantidade_sem_custo: l.qtd_sem_custo ?? 0,
+  }
+}
 const razao = (parte: number, total: number): number | null => (total > 0 ? parte / total : null)
 
 function rotulo(dim: Dimensao, chave: string): string {
@@ -77,9 +86,13 @@ export function criarServicoRelatorios(pool: Pool) {
           faturamento_centavos: l.faturamento,
           ticket_medio_centavos: l.pedidos > 0 ? Math.round(l.faturamento / l.pedidos) : null,
           participacao: razao(l.faturamento, l.total_grupo),
+          ...custoLucro(l),
         })),
         total_pedidos: tot.pedidos,
         total_faturamento_centavos: tot.faturamento,
+        total_custo_centavos: custoLucro(tot).custo_centavos,
+        total_lucro_centavos: custoLucro(tot).lucro_centavos,
+        total_quantidade_sem_custo: custoLucro(tot).quantidade_sem_custo,
       }
     },
 
@@ -102,7 +115,7 @@ export function criarServicoRelatorios(pool: Pool) {
       const dimensoes: DimensaoDisponivel[] = [
         { chave: 'dia', rotulo: 'Dia', grupo: 'tempo', filtravel: false, valores: null },
         { chave: 'semana', rotulo: 'Semana', grupo: 'tempo', filtravel: false, valores: null },
-        { chave: 'mes', rotulo: 'Mes', grupo: 'tempo', filtravel: false, valores: null },
+        { chave: 'mes', rotulo: 'Mês', grupo: 'tempo', filtravel: false, valores: null },
         { chave: 'hora', rotulo: 'Hora do dia', grupo: 'tempo', filtravel: false, valores: null },
         { chave: 'dia_semana', rotulo: 'Dia da semana', grupo: 'tempo', filtravel: false, valores: null },
         {
@@ -158,6 +171,9 @@ export function criarServicoRelatorios(pool: Pool) {
           faturamento_centavos: l.faturamento,
           ticket_medio_centavos: l.pedidos > 0 ? Math.round(l.faturamento / l.pedidos) : null,
           participacao: razao(l.faturamento, l.total_grupo),
+          custo_centavos: null,
+          lucro_centavos: null,
+          quantidade_sem_custo: 0,
         })),
         total_pedidos: tot.pedidos,
         total_faturamento_centavos: tot.faturamento,

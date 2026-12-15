@@ -102,7 +102,10 @@ export const DashboardLoja = z.strictObject({
   loja_nome: z.string(),
   total_pedidos: Contagem,
   entregues: Contagem,
+  /** Pedidos entregues + salao (a soma das lojas fecha com o cartao de resumo). */
   faturamento_realizado_centavos: CentavosOuNulo,
+  /** Parte do faturamento que veio das comandas do salao. */
+  faturamento_salao_centavos: CentavosOuNulo,
   faturamento_em_andamento_centavos: CentavosOuNulo,
   ticket_medio_centavos: CentavosOuNulo,
 })

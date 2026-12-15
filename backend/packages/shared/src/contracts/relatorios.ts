@@ -72,6 +72,15 @@ export const VendasLinha = z.strictObject({
   ticket_medio_centavos: Centavos.nullable(),
   /** Fatia 0..1 do faturamento do grupo no total do periodo (null se total 0). */
   participacao: z.number().min(0).max(1).nullable(),
+  /**
+   * Custo da ficha tecnica (com o multiplicador por tamanho) das unidades com custo conhecido. null quando
+   * nenhuma unidade do grupo tem ficha completa: a tela mostra "sem custo cadastrado".
+   */
+  custo_centavos: Centavos.nullable(),
+  /** Receita menos custo, so das unidades com custo conhecido. null junto com `custo_centavos`. */
+  lucro_centavos: z.number().int().nullable(),
+  /** Unidades vendidas sem ficha (ou com insumo sem custo): ficam fora de custo e lucro. */
+  quantidade_sem_custo: Contagem,
 })
 
 /** Resultado do montador: linhas agrupadas pela dimensao, no grao de item (pedidos `entregue`). */
@@ -81,6 +90,10 @@ export const VendasSaida = z.strictObject({
   linhas: z.array(VendasLinha),
   total_pedidos: Contagem,
   total_faturamento_centavos: Centavos,
+  /** Custo e lucro do universo filtrado (so unidades com custo conhecido); null se nenhuma tem. */
+  total_custo_centavos: Centavos.nullable(),
+  total_lucro_centavos: z.number().int().nullable(),
+  total_quantidade_sem_custo: Contagem,
 })
 export type VendasSaida = z.infer<typeof VendasSaida>
 

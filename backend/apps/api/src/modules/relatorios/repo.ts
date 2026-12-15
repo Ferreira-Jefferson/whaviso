@@ -23,6 +23,12 @@ export interface GrupoLinha {
   quantidade: number | null
   faturamento: number
   total_grupo: number
+  /** Custo (ficha tecnica) das unidades com custo conhecido; null se nenhuma unidade do grupo tem. */
+  custo?: number | null
+  /** Receita das unidades com custo conhecido (base honesta do lucro). */
+  fat_com_custo?: number
+  /** Unidades vendidas sem ficha ou com insumo sem custo: ficam fora de custo e lucro. */
+  qtd_sem_custo?: number
 }
 
 // --- Montador flexivel (grao de item) ----------------------------------------
@@ -54,6 +60,28 @@ const JOINS_BASE = sqlBruto(`from public.itens_pedido i
     join public.lojas lj on lj.id = p.loja_id
     left join public.motoboys m on m.id = p.motoboy_id and m.loja_id = p.loja_id
     left join public.motoboys_conta mc on mc.id = m.motoboy_conta_id`)
+
+// Custo por linha de item: ficha tecnica ativa do item (soma de quantidade x custo do insumo, por linha
+// arredondada ao centavo, igual a ficha em Estoque) vezes o multiplicador das opcoes escolhidas (migration 0114;
+// sem multiplicador vale 1). Custo so e "conhecido" com ficha e todos os insumos com custo: nunca lucro falso.
+const JOINS_CUSTO = sqlBruto(`left join lateral (
+      select count(*)::int as linhas,
+             (count(*) filter (where ins.custo_unitario_centavos is null))::int as sem_custo,
+             coalesce(sum(round(ft.quantidade * coalesce(ins.custo_unitario_centavos, 0))), 0) as custo
+        from public.fichas_tecnicas ft
+        join public.insumos ins on ins.id = ft.insumo_id and ins.loja_id = ft.loja_id
+       where ft.loja_id = i.loja_id and ft.item_id = i.item_id and ft.ativo) fc on true
+    left join lateral (
+      select coalesce(exp(sum(ln(fm.multiplicador))), 1) as mult
+        from public.itens_pedido_opcoes io
+        join public.ficha_multiplicadores fm
+          on fm.loja_id = i.loja_id and fm.item_id = i.item_id and fm.opcao_id = io.opcao_id and fm.ativo
+       where io.item_pedido_id = i.id) fmx on true`)
+const CUSTO_CONHECIDO = 'i.item_id is not null and coalesce(fc.linhas, 0) > 0 and fc.sem_custo = 0'
+const CUSTO_LINHA = '(round(fc.custo * fmx.mult) * i.quantidade)'
+const COLUNAS_CUSTO = sqlBruto(`sum(case when ${CUSTO_CONHECIDO} then ${CUSTO_LINHA} end)::float8 as custo,
+             coalesce(sum(i.total_centavos) filter (where ${CUSTO_CONHECIDO}), 0)::float8 as fat_com_custo,
+             coalesce(sum(i.quantidade) filter (where not (${CUSTO_CONHECIDO})), 0)::int as qtd_sem_custo`)
 
 function grupoIdDaDimensao(dim: Dimensao): string | null {
   return RE_DIMENSAO_OPCAO.test(dim) ? dim.slice('opcao:'.length) : null
@@ -127,12 +155,14 @@ export async function vendasFlexivel(
       select ${chave} as chave, ${rotulo} as rotulo,
              count(distinct p.id)::int as pedidos,
              sum(i.quantidade)::int as quantidade,
-             sum(i.total_centavos)::float8 as faturamento
+             sum(i.total_centavos)::float8 as faturamento,
+             ${COLUNAS_CUSTO}
         ${JOINS_BASE}
+        ${JOINS_CUSTO}
         ${joinExtra}
        where ${whereBase(j, filtros)}
        group by 1, 2)
-    select chave, rotulo, pedidos, quantidade, faturamento,
+    select chave, rotulo, pedidos, quantidade, faturamento, custo, fat_com_custo, qtd_sem_custo,
            (sum(faturamento) over ())::float8 as total_grupo
       from g order by ${ordem} limit ${limite}`
   return consultar<GrupoLinha>(exec, consulta)
@@ -141,6 +171,9 @@ export async function vendasFlexivel(
 export interface TotalVendas {
   pedidos: number
   faturamento: number
+  custo?: number | null
+  fat_com_custo?: number
+  qtd_sem_custo?: number
 }
 
 /** Universo honesto do relatorio (mesmos filtros, sem agrupar nem multiplicar por opcao). */
@@ -150,8 +183,10 @@ export async function totalVendasFiltrado(
   const r = await consultarUm<TotalVendas>(
     exec,
     sql`select count(distinct p.id)::int as pedidos,
-               coalesce(sum(i.total_centavos), 0)::float8 as faturamento
+               coalesce(sum(i.total_centavos), 0)::float8 as faturamento,
+               ${COLUNAS_CUSTO}
           ${JOINS_BASE}
+          ${JOINS_CUSTO}
          where ${whereBase(j, filtros)}`,
   )
   return r!

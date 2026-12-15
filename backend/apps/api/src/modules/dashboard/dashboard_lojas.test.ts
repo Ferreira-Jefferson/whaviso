@@ -60,6 +60,15 @@ d('dashboard: todas as lojas', () => {
     await pedido(l1, 1000, 'novo')
     await pedido(l2, 3000)
     await pedido(lojaB, 777777)
+    // Salão: comandas fechadas em l1 (R$ 11,50) e l2 (R$ 4,80), no mesmo dia.
+    for (const [loja, total] of [[l1, 1150], [l2, 480]] as const) {
+      const mesa = (await poolSuper.query(
+        `insert into public.mesas (loja_id, nome) values ($1, 'M1') returning id`, [loja])).rows[0].id as string
+      await poolSuper.query(
+        `insert into public.comandas (loja_id, mesa_id, status, aberta_por_user_id, aberta_em, fechada_em, total_centavos)
+         values ($1, $2, 'fechada', $3, '2026-03-10T16:00:00Z', '2026-03-10T17:00:00Z', $4)`,
+        [loja, mesa, dono, total])
+    }
     app = await construirApp({
       env: { ...env, RATE_LIMIT_DESLIGADO: true },
       pool: poolApi,
@@ -72,7 +81,10 @@ d('dashboard: todas as lojas', () => {
 
   afterAll(async () => {
     await app?.close()
-    for (const l of [l1, l2, lojaB]) await poolSuper.query('delete from public.pedidos where loja_id = $1', [l]).catch(() => {})
+    for (const l of [l1, l2, lojaB]) {
+      await poolSuper.query('delete from public.comandas where loja_id = $1', [l]).catch(() => {})
+      await poolSuper.query('delete from public.pedidos where loja_id = $1', [l]).catch(() => {})
+    }
     await limpar(cen)
     await fecharPools()
   })
@@ -80,12 +92,16 @@ d('dashboard: todas as lojas', () => {
   it('dono em "todas": soma as lojas da conta e quebra por loja; nunca a de outra conta', async () => {
     const j = (await geral(dono, l1, 'todas')).json()
     expect(j.resumo.total_pedidos).toBe(3)
-    expect(j.resumo.faturamento_realizado_centavos).toBe(8000)
+    expect(j.resumo.faturamento_realizado_centavos).toBe(8000 + 1150 + 480)
     expect(j.por_loja).toHaveLength(2)
     const por = Object.fromEntries(j.por_loja.map((l: { loja_id: string }) => [l.loja_id, l]))
     expect(por[l1].total_pedidos).toBe(2)
-    expect(por[l1].faturamento_realizado_centavos).toBe(5000)
-    expect(por[l2].faturamento_realizado_centavos).toBe(3000)
+    expect(por[l1].faturamento_realizado_centavos).toBe(5000 + 1150)
+    expect(por[l1].faturamento_salao_centavos).toBe(1150)
+    expect(por[l2].faturamento_realizado_centavos).toBe(3000 + 480)
+    // A soma da coluna "Por loja" fecha com o cartão de resumo (inclui o salão).
+    const soma = j.por_loja.reduce((t: number, l: { faturamento_realizado_centavos: number }) => t + l.faturamento_realizado_centavos, 0)
+    expect(soma).toBe(j.resumo.faturamento_realizado_centavos)
     expect(por[lojaB]).toBeUndefined()
     expect(JSON.stringify(j)).not.toContain('777777')
   })
