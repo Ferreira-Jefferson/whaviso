@@ -20,7 +20,7 @@ A Larissa abre Atendente e vê o formulário completo "Cadastrar a senha de aces
 3. Preencher o campo da senha com qualquer texto e clicar "Salvar senha".
 
 ## Evidência
-Foto: `.claude/personas-qa/estado/personas/kenji-gerente/fotos/1890942-gerente-atendente-form.png`. Erro: `HTTP 403 PUT /v1/llm/credencial {"error":{"code":"proibido",...}}`. Mensagem na tela: "Só o dono da loja pode cadastrar ou trocar a chave.".
+Foto: `.claude/personas-qa/estado/personas-rodada5/kenji-gerente/fotos/1890942-gerente-atendente-form.png`. Erro: `HTTP 403 PUT /v1/llm/credencial {"error":{"code":"proibido",...}}`. Mensagem na tela: "Só o dono da loja pode cadastrar ou trocar a chave.".
 
 ## Por que isso pesa para mim
 A chave da IA gera gasto na minha conta. A api barra, mas a gerente vê um botão que não pode usar e eu fico sem saber se ela consegue ver a chave guardada. A tela de Pagamentos e a de Canais já tratam isso melhor.

@@ -24,7 +24,7 @@ Toquei em "Gerar novo link". O convite pendente sumiu da lista ("Nenhum convite 
 ## Evidência
 - `HTTP 422 POST /v1/conta/convites {"error":{"code":"acesso_revogado","message":"O acesso deste e-mail foi revogado pela Whaviso"}}`
 - Lista depois do passo 2: `Convites pendentes ... Nenhum convite pendente.`
-- Fotos: .claude/personas-qa/estado/personas/cida/fotos/1370046-gerarnovo.png e 1387306-convite-erro.png.
+- Fotos: .claude/personas-qa/estado/personas-rodada5/cida/fotos/1370046-gerarnovo.png e 1387306-convite-erro.png.
 
 ## Por que isso pesa para mim
 O botão novo da rodada passou a ser armadilha. A mensagem culpa a Whaviso ("revogado"), e eu não fiz nada de errado. Eu não consigo trazer o atendente para a equipe.

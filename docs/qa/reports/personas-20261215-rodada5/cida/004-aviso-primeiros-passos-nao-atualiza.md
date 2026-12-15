@@ -23,7 +23,7 @@ Criei a loja e fiz horário, 3 zonas, motoboy e cardápio. O aviso do topo conti
 
 ## Evidência
 - ver em /cardapio antes de recarregar: `0 de 5 passos obrigatórios feitos`; depois de `recarregar`: `3 de 5 passos obrigatórios feitos`.
-- Foto: .claude/personas-qa/estado/personas/cida/fotos/0761478-aviso.png (aviso ainda em "3 de 5" com o pedido já na tela).
+- Foto: .claude/personas-qa/estado/personas-rodada5/cida/fotos/0761478-aviso.png (aviso ainda em "3 de 5" com o pedido já na tela).
 
 ## Por que isso pesa para mim
 Acho que errei algum passo e repito o que já fiz. Perde a graça do guia.

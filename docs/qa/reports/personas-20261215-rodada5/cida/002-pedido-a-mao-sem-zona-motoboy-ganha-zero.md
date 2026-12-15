@@ -26,7 +26,7 @@ Em Motoboys, "Quanto você deve aos motoboys" mostrou Diego com 5 entregas e R$ 
 ## Evidência
 - Entregas: `Pedido 261215-009 Pronto Manual Dona Lourdes ... Zona: sem zona Taxa de entrega: R$ 4,00 Motoboy recebe: R$ 0,00`.
 - Motoboys: `Diego 5 entregas concluídas R$ 10,00 / 3 dessas entregas não têm taxa`.
-- Foto: .claude/personas-qa/estado/personas/cida/fotos/1195444-acerto.png
+- Foto: .claude/personas-qa/estado/personas-rodada5/cida/fotos/1195444-acerto.png
 
 ## Por que isso pesa para mim
 Eu pagaria menos ao meu sobrinho sem saber. Todo pedido que eu lanço por telefone (muitos, são as clientes antigas) sai com repasse zero.

@@ -22,4 +22,4 @@ Conferência da rodada 4: [_conferencia-rodada4.md](_conferencia-rodada4.md). Di
 
 ## Isolamento
 
-Concluído com a patricia, parcial sem o kenji (ele não gravou ids em 5 min de espera). Gravei os meus ids em `.claude/personas-qa/estado/compartilhado/cida.json`. Com a loja da patricia ativa: lista de pedidos, clientes e outras rotas dão 404 "Recurso não encontrado". Pedido, cliente, pessoa e zona da patricia pelo id, com a minha loja: 404 "não encontrado". Pela tela, `/pedidos/<id>` da patricia mostra "Não encontramos esta página". Nenhum dado alheio apareceu.
+Concluído com a patricia, parcial sem o kenji (ele não gravou ids em 5 min de espera). Gravei os meus ids em `.claude/personas-qa/estado/personas-rodada5/_compartilhado/cida.json`. Com a loja da patricia ativa: lista de pedidos, clientes e outras rotas dão 404 "Recurso não encontrado". Pedido, cliente, pessoa e zona da patricia pelo id, com a minha loja: 404 "não encontrado". Pela tela, `/pedidos/<id>` da patricia mostra "Não encontramos esta página". Nenhum dado alheio apareceu.

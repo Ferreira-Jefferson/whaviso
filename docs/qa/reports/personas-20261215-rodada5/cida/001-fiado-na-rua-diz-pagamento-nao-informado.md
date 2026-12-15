@@ -23,7 +23,7 @@ Lancei o pedido à mão com "Fiado (paga depois)". Em Entregas, na seção "Na r
 
 ## Evidência
 - ver: `Pedido 261215-008 Na rua Manual Dona Lourdes ... R$ 31,00 / Com Diego / Pagamento não informado`.
-- Foto: .claude/personas-qa/estado/personas/cida/fotos/1105261-fiadonarua.png
+- Foto: .claude/personas-qa/estado/personas-rodada5/cida/fotos/1105261-fiadonarua.png
 
 ## Por que isso pesa para mim
 O Diego pode achar que tem de cobrar o cliente na porta. "Não informado" parece erro meu.

@@ -20,7 +20,7 @@ O formulário "Novo motoboy" aceitou "Bruno" na Tempero da Vó Lurdes duas vezes
 3. Ver a lista e abrir o seletor "Unir outro cadastro a Bruno".
 
 ## Evidência
-Foto: `.claude/personas-qa/estado/personas/kenji/fotos/2143400-bruno-dup.png`. `ver`: "Bruno 1 loja" (Vó), "Bruno 2 lojas", "Bruno 1 loja" (Vó); options "Bruno", "Bruno", "Rafa", "Thiago".
+Foto: `.claude/personas-qa/estado/personas-rodada5/kenji/fotos/2143400-bruno-dup.png`. `ver`: "Bruno 1 loja" (Vó), "Bruno 2 lojas", "Bruno 1 loja" (Vó); options "Bruno", "Bruno", "Rafa", "Thiago".
 
 ## Por que isso pesa para mim
 O acerto do Bruno fica dividido em dois cadastros e eu pago a menos. A lista de despacho também mostra três "Bruno".

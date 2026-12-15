@@ -20,7 +20,7 @@ Cliquei "Despachar" e depois "Concluir corrida" ("Corrida concluída."). A corri
 3. Abrir Entregas da Vó Lurdes: "Bruno ... Ocupado em outra loja: Kenji Sushi Bar".
 
 ## Evidência
-Foto: `.claude/personas-qa/estado/personas/kenji/fotos/1062388-saiu-apos-concluir.png` e `.../1041442-bruno-ocupado.png`. Trecho do `ver` em Entregas: "Nenhum pedido na rua", motoboys "Bruno Moto 0 corridas 2 pedidos". O pedido 261215-004 (saída sem corrida) tem o botão "Entregue" e fechou normal.
+Foto: `.claude/personas-qa/estado/personas-rodada5/kenji/fotos/1062388-saiu-apos-concluir.png` e `.../1041442-bruno-ocupado.png`. Trecho do `ver` em Entregas: "Nenhum pedido na rua", motoboys "Bruno Moto 0 corridas 2 pedidos". O pedido 261215-004 (saída sem corrida) tem o botão "Entregue" e fechou normal.
 
 ## Por que isso pesa para mim
 Pedido entregue que aparece como "na rua" bagunça o caixa, o relatório de entrega e o que devo ao motoboy. O botão de concluir parece que fecha tudo, mas deixa o pedido aberto. O aviso de "Ocupado em outra loja" para um motoboy que já voltou me faz achar que não posso usar o Bruno.
