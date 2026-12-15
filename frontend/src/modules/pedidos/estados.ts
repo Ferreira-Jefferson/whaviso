@@ -6,6 +6,7 @@ import type { StatusPedido } from '@/shared/contracts/_generated/enums'
 export const COLUNAS: readonly { chave: ColunaKanban; titulo: string; tituloCurto: string }[] = [
   { chave: 'novo', titulo: 'Novo', tituloCurto: 'Novo' },
   { chave: 'em_preparo', titulo: 'Em preparo', tituloCurto: 'Em preparo' },
+  { chave: 'pronto', titulo: 'Pronto', tituloCurto: 'Pronto' },
   { chave: 'saiu_entrega', titulo: 'Saiu para entrega', tituloCurto: 'Saiu' },
   { chave: 'entregue', titulo: 'Entregue', tituloCurto: 'Entregue' },
   { chave: 'problema', titulo: 'Problema', tituloCurto: 'Problema' },
@@ -13,18 +14,30 @@ export const COLUNAS: readonly { chave: ColunaKanban; titulo: string; tituloCurt
 
 export const ROTULO_ACAO: Partial<Record<StatusPedido, string>> = {
   em_preparo: 'Preparar',
+  pronto: 'Pronto',
   saiu_entrega: 'Saiu',
   entregue: 'Entregue',
 }
 
 /** Ordem de preferencia da acao principal: o proximo passo "para frente". */
-const PREFERENCIA: readonly StatusPedido[] = ['em_preparo', 'saiu_entrega', 'entregue']
+const PREFERENCIA: readonly StatusPedido[] = ['em_preparo', 'pronto', 'saiu_entrega', 'entregue']
 
 export interface AcoesCard {
   principal: StatusPedido | null
   /** Retomar (problema -> em preparo), quando o servidor permite. */
   retomar: boolean
   problema: boolean
+}
+
+/** Entrega pronta sem motoboy: so sai depois de atribuir o motoboy no despacho. */
+export function aguardaMotoboy(card: PedidoCard): boolean {
+  return card.status === 'pronto' && card.modalidade === 'entrega' && !card.destinos.includes('saiu_entrega')
+}
+
+/** Rotulo da acao principal: na retirada, o ultimo passo e o cliente buscar o pedido. */
+export function rotuloAcao(card: PedidoCard, status: StatusPedido): string {
+  if (status === 'entregue' && card.modalidade === 'retirada') return 'Cliente retirou'
+  return ROTULO_ACAO[status] ?? status
 }
 
 export function acoesDoCard(card: PedidoCard): AcoesCard {
@@ -38,7 +51,7 @@ export function acoesDoCard(card: PedidoCard): AcoesCard {
 }
 
 /** Ordem fisica das etapas (inclui rascunho): base para dizer se um destino avanca ou volta. */
-const ORDEM_STATUS: readonly StatusPedido[] = ['rascunho', 'novo', 'em_preparo', 'saiu_entrega', 'entregue', 'problema']
+const ORDEM_STATUS: readonly StatusPedido[] = ['rascunho', 'novo', 'em_preparo', 'pronto', 'saiu_entrega', 'entregue', 'problema']
 
 export interface DestinoMover {
   status: ColunaKanban
@@ -55,7 +68,8 @@ export function destinosMover(card: PedidoCard): DestinoMover[] {
   const atual = ORDEM_STATUS.indexOf(card.status)
   return COLUNAS.filter((c) => c.chave !== 'problema' && card.destinos.includes(c.chave)).map((c) => ({
     status: c.chave,
-    titulo: c.titulo,
+    // Na retirada o último passo é o cliente buscar: "Entregue" não faz sentido para o dono.
+    titulo: c.chave === 'entregue' && card.modalidade === 'retirada' ? 'Cliente retirou' : c.titulo,
     direcao: ORDEM_STATUS.indexOf(c.chave) < atual ? 'tras' : 'frente',
   }))
 }
@@ -88,3 +102,50 @@ export function rotuloTempo(minutos: number, entregue: boolean): string {
 }
 
 export const ROTULO_ORIGEM = { whatsapp: 'WhatsApp', ifood: 'iFood', manual: 'Manual' } as const
+
+export const ROTULO_PAGAMENTO = {
+  dinheiro: 'Dinheiro',
+  credito: 'Cartão de crédito',
+  debito: 'Cartão de débito',
+  pix: 'Pix',
+  outro: 'Outra forma',
+} as const
+
+interface DadosPagamento {
+  forma_pagamento: keyof typeof ROTULO_PAGAMENTO | null
+  troco_para_centavos: number | null
+  fiado?: boolean
+  total_centavos: number
+}
+
+/** "Dinheiro, troco para R$ 50,00": o texto que o dono e o motoboy leem para levar o troco certo. */
+export function textoPagamento(p: DadosPagamento, formatar: (c: number) => string): string {
+  if (p.fiado) return 'Fiado (paga depois)'
+  if (!p.forma_pagamento) return 'Pagamento não informado'
+  const base = ROTULO_PAGAMENTO[p.forma_pagamento]
+  if (p.forma_pagamento === 'dinheiro' && p.troco_para_centavos != null) {
+    return `${base}, troco para ${formatar(p.troco_para_centavos)}`
+  }
+  return base
+}
+
+/** Troco a devolver ao cliente. Null quando nao ha troco ou o valor nao cobre o total. */
+export function trocoADevolver(p: DadosPagamento): number | null {
+  if (p.forma_pagamento !== 'dinheiro' || p.troco_para_centavos == null) return null
+  const t = p.troco_para_centavos - p.total_centavos
+  return t > 0 ? t : null
+}
+
+/** Saldo a receber de uma encomenda com sinal. */
+export const saldoDoPedido = (total: number, sinal: number): number => Math.max(0, total - sinal)
+
+export function somarDias(dia: string, n: number): string {
+  return new Date(new Date(`${dia}T12:00:00Z`).getTime() + n * 86_400_000).toISOString().slice(0, 10)
+}
+
+/** Segunda a domingo (AAAA-MM-DD) da semana que contem `dia`, em dias de negocio. */
+export function semanaDe(dia: string): { de: string; ate: string } {
+  const dow = (new Date(`${dia}T12:00:00Z`).getUTCDay() + 6) % 7 // segunda = 0
+  const de = somarDias(dia, -dow)
+  return { de, ate: somarDias(de, 6) }
+}

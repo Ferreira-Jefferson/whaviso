@@ -20,7 +20,7 @@ export const ROTULO_UNIDADE: Record<Unidade, string> = {
   un: 'Unidade (un)',
   cx: 'Caixa (cx)',
   pct: 'Pacote (pct)',
-  dz: 'Duzia (dz)',
+  dz: 'Dúzia (dz)',
 }
 
 export const OPCOES_UNIDADE = UNIDADES_INSUMO.map((value) => ({

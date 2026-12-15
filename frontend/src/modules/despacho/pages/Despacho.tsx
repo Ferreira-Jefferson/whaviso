@@ -3,22 +3,27 @@
 // atualiza sozinho. Todas as regras (pedido em corrida, corrida imutavel etc.) sao da api.
 import { useMemo, useState } from 'react'
 import { Bike, PackageCheck, Route } from 'lucide-react'
+import { Link } from 'react-router'
 import { ApiError } from '@/shared/api_client'
+import { useTenant } from '@/shared/tenant'
 import {
   Badge,
   Banner,
   Button,
   Card,
   EmptyState,
+  ConfirmDialog,
   ErrorState,
   Select,
   Skeleton,
   useToast,
 } from '@/shared/ui'
-import { useAdicionarPedidos, useAtribuirMotoboy, useCriarCorrida, useDespachoPainel } from '../api'
+import {
+  useAdicionarPedidos, useAtribuirMotoboy, useCriarCorrida, useDespachoPainel, useMarcarRetirado, useSairPedido,
+} from '../api'
 import { CorridaCard } from '../components/CorridaCard'
 import { PedidoProntoCard } from '../components/PedidoProntoCard'
-import { ROTULO_VEICULO, estadoDaCorrida } from '../estados'
+import { ROTULO_VEICULO, estadoDaCorrida, exigeConfirmarForaDaArea } from '../estados'
 
 function mensagem(e: unknown, padrao: string): string {
   return e instanceof ApiError ? e.message : padrao
@@ -29,7 +34,13 @@ export default function Despacho() {
   const atribuir = useAtribuirMotoboy()
   const criar = useCriarCorrida()
   const adicionar = useAdicionarPedidos()
+  const sair = useSairPedido()
+  const retirado = useMarcarRetirado()
   const { mostrarToast } = useToast()
+  const tenant = useTenant()
+  // Com mais de uma loja os códigos repetem: o título e os cartões dizem de qual loja é a tela.
+  const lojaNome = tenant.lojas.length > 1 ? tenant.lojaAtiva?.nome : undefined
+  const [foraDaAreaId, setForaDaAreaId] = useState<string | null>(null)
 
   const [selecionados, setSelecionados] = useState<ReadonlySet<string>>(new Set())
   const [motoboyNova, setMotoboyNova] = useState('')
@@ -38,6 +49,8 @@ export default function Despacho() {
   const [atribuindoId, setAtribuindoId] = useState<string | null>(null)
 
   const prontos = useMemo(() => painel.data?.pedidos_prontos ?? [], [painel.data])
+  const retiradas = useMemo(() => painel.data?.retiradas_prontas ?? [], [painel.data])
+  const [saindoId, setSaindoId] = useState<string | null>(null)
   const corridas = useMemo(() => painel.data?.corridas ?? [], [painel.data])
   const motoboys = useMemo(() => painel.data?.motoboys ?? [], [painel.data])
   const corridasMontando = corridas.filter((c) => estadoDaCorrida(c) === 'montando')
@@ -66,6 +79,27 @@ export default function Despacho() {
         onSettled: () => setAtribuindoId(null),
       },
     )
+  }
+
+  function sairPedido(pedidoId: string, retirada: boolean, confirmarForaDaArea = false) {
+    setErro(null)
+    setSaindoId(pedidoId)
+    const opcoes = {
+      onSuccess: () => mostrarToast(retirada ? 'Retirada registrada.' : 'Pedido saiu para entrega.', { tom: 'sucesso' }),
+      onError: (e: Error) => setErro(mensagem(e, 'Não foi possível concluir. Tente de novo.')),
+      onSettled: () => {
+        setSaindoId(null)
+        setForaDaAreaId(null)
+      },
+    }
+    if (retirada) retirado.mutate({ pedidoId }, opcoes)
+    else sair.mutate({ pedidoId, confirmarForaDaArea }, opcoes)
+  }
+
+  /** Entrega fora da área e sem taxa pede confirmação antes de sair; as demais saem direto. */
+  function pedirSaida(pedido: (typeof prontos)[number]) {
+    if (exigeConfirmarForaDaArea(pedido)) setForaDaAreaId(pedido.pedido_id)
+    else sairPedido(pedido.pedido_id, false)
   }
 
   function novaCorrida() {
@@ -103,7 +137,7 @@ export default function Despacho() {
       <header className="mb-6 border-b border-linha pb-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl text-salvia sm:text-3xl">Despacho</h1>
+            <h1 className="text-2xl text-salvia sm:text-3xl">Entregas{lojaNome ? ` · ${lojaNome}` : ''}</h1>
             <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-tinta-2">
               <span className="inline-flex items-center gap-1.5 rounded-pill bg-folha/10 px-2 py-0.5 text-xs font-bold text-folha">
                 <span className="relative flex size-1.5" aria-hidden>
@@ -112,7 +146,7 @@ export default function Despacho() {
                 </span>
                 Ao vivo
               </span>
-              <span>Pedidos prontos para sair, corridas em montagem e em rota. Atualiza sozinho.</span>
+              <span>Pedidos prontos na cozinha, corridas em montagem e em rota. Atualiza sozinho.</span>
             </p>
           </div>
         </div>
@@ -196,7 +230,7 @@ export default function Despacho() {
               <EmptyState
                 icone={<PackageCheck className="size-7" aria-hidden />}
                 titulo="Nenhum pedido pronto para sair"
-                descricao="Pedidos de entrega sem motoboy aparecem aqui assim que entram em preparo."
+                descricao="Pedidos de entrega aparecem aqui quando a cozinha marca como pronto. Para sair, precisam de motoboy."
               />
             ) : (
               <ul className="grid grid-cols-1 gap-3 xl:grid-cols-2">
@@ -209,12 +243,42 @@ export default function Despacho() {
                       aoAlternar={() => alternar(p.pedido_id)}
                       aoAtribuir={(motoboyId) => atribuirMotoboy(p.pedido_id, motoboyId)}
                       atribuindo={atribuindoId === p.pedido_id}
+                      aoSair={() => pedirSaida(p)}
+                      lojaNome={lojaNome}
+                      saindo={saindoId === p.pedido_id}
                     />
                   </li>
                 ))}
               </ul>
             )}
           </section>
+
+          {retiradas.length > 0 && (
+            <section aria-labelledby="titulo-retiradas" className="flex flex-col gap-3">
+              <h2 id="titulo-retiradas" className="flex items-baseline gap-2 text-xl text-salvia">
+                Retiradas prontas
+                <span className="text-sm font-normal tabular-nums text-tinta-2">{retiradas.length}</span>
+              </h2>
+              <ul className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+                {retiradas.map((p) => (
+                  <li key={p.pedido_id}>
+                    <PedidoProntoCard
+                      pedido={p}
+                      motoboys={motoboys}
+                      retirada
+                      lojaNome={lojaNome}
+                      selecionado={false}
+                      aoAlternar={() => undefined}
+                      aoAtribuir={() => undefined}
+                      atribuindo={false}
+                      aoSair={() => sairPedido(p.pedido_id, true)}
+                      saindo={saindoId === p.pedido_id}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <section aria-labelledby="titulo-corridas" className="flex flex-col gap-3">
             <h2 id="titulo-corridas" className="flex items-baseline gap-2 text-xl text-salvia">
@@ -231,7 +295,7 @@ export default function Despacho() {
               <ul className="grid grid-cols-1 gap-3 xl:grid-cols-2">
                 {corridas.map((c) => (
                   <li key={c.id}>
-                    <CorridaCard corrida={c} motoboys={motoboys} />
+                    <CorridaCard corrida={c} motoboys={motoboys} lojaNome={lojaNome} />
                   </li>
                 ))}
               </ul>
@@ -247,12 +311,18 @@ export default function Despacho() {
               <EmptyState
                 icone={<Bike className="size-7" aria-hidden />}
                 titulo="Nenhum motoboy ativo"
-                descricao="Cadastre motoboys para atribuir entregas."
+                descricao="Cadastre um motoboy para atribuir entregas."
+                acao={
+                  <Link to="/motoboys" className="font-medium text-salvia underline underline-offset-2">
+                    Cadastrar motoboy
+                  </Link>
+                }
               />
             ) : (
               <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {motoboys.map((m) => {
-                  const livre = m.corridas_abertas === 0 && m.pedidos_em_aberto === 0
+                  const ocupadoFora = m.corridas_abertas_outras_lojas > 0 || m.pedidos_em_aberto_outras_lojas > 0
+                  const livre = m.corridas_abertas === 0 && m.pedidos_em_aberto === 0 && !ocupadoFora
                   return (
                     <li key={m.id}>
                       <Card className="flex items-center gap-3 p-4">
@@ -265,6 +335,11 @@ export default function Despacho() {
                         <span className="flex min-w-0 flex-1 flex-col">
                           <span className="truncate text-sm font-medium text-tinta">{m.nome}</span>
                           <span className="text-xs text-tinta-2">{ROTULO_VEICULO[m.veiculo]}</span>
+                          {ocupadoFora && (
+                            <span className="text-xs text-ambar">
+                              Ocupado em outra loja{m.ocupado_em_lojas.length > 0 ? `: ${m.ocupado_em_lojas.join(', ')}` : ''}
+                            </span>
+                          )}
                         </span>
                         {livre ? (
                           <Badge tom="sucesso">Livre</Badge>
@@ -287,6 +362,19 @@ export default function Despacho() {
           </section>
         </div>
       )}
+
+      <ConfirmDialog
+        aberto={foraDaAreaId !== null}
+        titulo="Entrega fora da área e sem taxa"
+        textoConfirmar="Sair mesmo assim"
+        textoCancelar="Voltar"
+        carregando={saindoId !== null}
+        onConfirmar={() => foraDaAreaId && sairPedido(foraDaAreaId, false, true)}
+        onCancelar={() => setForaDaAreaId(null)}
+      >
+        Este pedido está fora da área de entrega e com taxa de R$ 0,00. Combine a taxa com o cliente antes de sair, ou
+        confirme para sair sem cobrar.
+      </ConfirmDialog>
     </div>
   )
 }

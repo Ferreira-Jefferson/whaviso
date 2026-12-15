@@ -6,7 +6,7 @@ import { consultar, consultarUm, sql, type Executor } from '@whaviso/shared/db'
 import { TZ } from '@whaviso/shared/datas'
 
 export interface Janela {
-  lojaId: string
+  lojaIds: string[]
   inicio: Date
   fim: Date
 }
@@ -15,6 +15,7 @@ export interface ResumoLinha {
   total: number
   novo: number
   em_preparo: number
+  pronto: number
   saiu_entrega: number
   entregue: number
   problema: number
@@ -23,8 +24,10 @@ export interface ResumoLinha {
   manual: number
   entrega: number
   retirada: number
+  /** Produtos dos pedidos entregues (subtotal, sem taxa de entrega). */
   fat_realizado: number
   fat_andamento: number
+  taxa_entrega: number
   minutos_medio: number | null
 }
 
@@ -35,6 +38,7 @@ export async function resumo(exec: Executor, j: Janela): Promise<ResumoLinha> {
     sql`select count(*)::int as total,
                (count(*) filter (where status = 'novo'))::int as novo,
                (count(*) filter (where status = 'em_preparo'))::int as em_preparo,
+               (count(*) filter (where status = 'pronto'))::int as pronto,
                (count(*) filter (where status = 'saiu_entrega'))::int as saiu_entrega,
                (count(*) filter (where status = 'entregue'))::int as entregue,
                (count(*) filter (where status = 'problema'))::int as problema,
@@ -43,16 +47,32 @@ export async function resumo(exec: Executor, j: Janela): Promise<ResumoLinha> {
                (count(*) filter (where origem = 'manual'))::int as manual,
                (count(*) filter (where modalidade = 'entrega'))::int as entrega,
                (count(*) filter (where modalidade = 'retirada'))::int as retirada,
-               coalesce(sum(total_centavos) filter (where status = 'entregue'), 0)::float8 as fat_realizado,
-               coalesce(sum(total_centavos) filter (where status in ('novo', 'em_preparo', 'saiu_entrega')), 0)::float8
+               coalesce(sum(subtotal_centavos) filter (where status = 'entregue'), 0)::float8 as fat_realizado,
+               coalesce(sum(subtotal_centavos) filter (where status in ('novo', 'em_preparo', 'pronto', 'saiu_entrega')), 0)::float8
                  as fat_andamento,
+               coalesce(sum(taxa_entrega_centavos) filter (where status = 'entregue'), 0)::float8 as taxa_entrega,
                (avg(extract(epoch from (entregue_em - criado_em)) / 60.0)
                   filter (where status = 'entregue' and entregue_em is not null))::float8 as minutos_medio
           from public.pedidos
-         where loja_id = ${j.lojaId} and status <> 'rascunho'
+         where loja_id = any(${j.lojaIds}::uuid[]) and status <> 'rascunho'
            and criado_em >= ${j.inicio} and criado_em < ${j.fim}`,
   )
   return r!
+}
+
+/**
+ * Faturamento do salao no periodo: comandas FECHADAS, pela data de fechamento (dia civil de SP).
+ * Mesma regra de relatorios.salao. Comanda nao e pedido: entra so no faturamento, nunca nas contagens.
+ */
+export async function faturamentoSalao(exec: Executor, j: Janela): Promise<number> {
+  const r = await consultarUm<{ total: number }>(
+    exec,
+    sql`select coalesce(sum(total_centavos), 0)::float8 as total
+          from public.comandas
+         where loja_id = any(${j.lojaIds}::uuid[]) and status = 'fechada'
+           and fechada_em >= ${j.inicio} and fechada_em < ${j.fim}`,
+  )
+  return r!.total
 }
 
 export interface DiaLinha {
@@ -69,18 +89,25 @@ export async function seriePorDia(exec: Executor, j: Janela, de: string, ate: st
     sql`select to_char(d.dia, 'YYYY-MM-DD') as data,
                coalesce(a.pedidos, 0)::int as pedidos,
                coalesce(a.entregues, 0)::int as entregues,
-               coalesce(a.faturamento, 0)::float8 as faturamento
+               (coalesce(a.faturamento, 0) + coalesce(s.faturamento, 0))::float8 as faturamento
           from generate_series(${de}::date, ${ate}::date, interval '1 day') as d(dia)
           left join (
             select (criado_em at time zone ${TZ})::date as dia,
                    count(*) as pedidos,
                    count(*) filter (where status = 'entregue') as entregues,
-                   sum(total_centavos) filter (where status = 'entregue') as faturamento
+                   sum(subtotal_centavos) filter (where status = 'entregue') as faturamento
               from public.pedidos
-             where loja_id = ${j.lojaId} and status <> 'rascunho'
+             where loja_id = any(${j.lojaIds}::uuid[]) and status <> 'rascunho'
                and criado_em >= ${j.inicio} and criado_em < ${j.fim}
              group by 1
           ) a on a.dia = d.dia::date
+          left join (
+            select (fechada_em at time zone ${TZ})::date as dia, sum(total_centavos) as faturamento
+              from public.comandas
+             where loja_id = any(${j.lojaIds}::uuid[]) and status = 'fechada'
+               and fechada_em >= ${j.inicio} and fechada_em < ${j.fim}
+             group by 1
+          ) s on s.dia = d.dia::date
          order by d.dia`,
   )
 }
@@ -97,17 +124,24 @@ export async function seriePorHora(exec: Executor, j: Janela): Promise<HoraLinha
     exec,
     sql`select h.hora::int as hora,
                coalesce(a.pedidos, 0)::int as pedidos,
-               coalesce(a.faturamento, 0)::float8 as faturamento
+               (coalesce(a.faturamento, 0) + coalesce(s.faturamento, 0))::float8 as faturamento
           from generate_series(0, 23) as h(hora)
           left join (
             select extract(hour from criado_em at time zone ${TZ})::int as hora,
                    count(*) as pedidos,
-                   sum(total_centavos) filter (where status = 'entregue') as faturamento
+                   sum(subtotal_centavos) filter (where status = 'entregue') as faturamento
               from public.pedidos
-             where loja_id = ${j.lojaId} and status <> 'rascunho'
+             where loja_id = any(${j.lojaIds}::uuid[]) and status <> 'rascunho'
                and criado_em >= ${j.inicio} and criado_em < ${j.fim}
              group by 1
           ) a on a.hora = h.hora
+          left join (
+            select extract(hour from fechada_em at time zone ${TZ})::int as hora, sum(total_centavos) as faturamento
+              from public.comandas
+             where loja_id = any(${j.lojaIds}::uuid[]) and status = 'fechada'
+               and fechada_em >= ${j.inicio} and fechada_em < ${j.fim}
+             group by 1
+          ) s on s.hora = h.hora
          order by h.hora`,
   )
 }
@@ -127,7 +161,7 @@ export async function topItens(exec: Executor, j: Janela, limite: number): Promi
                sum(i.total_centavos)::float8 as receita
           from public.itens_pedido i
           join public.pedidos p on p.id = i.pedido_id and p.loja_id = i.loja_id
-         where p.loja_id = ${j.lojaId} and p.status not in ('rascunho', 'problema')
+         where p.loja_id = any(${j.lojaIds}::uuid[]) and p.status not in ('rascunho', 'problema')
            and not i.cancelado
            and p.criado_em >= ${j.inicio} and p.criado_em < ${j.fim}
          group by i.nome_snapshot
@@ -155,10 +189,38 @@ export async function conversas(exec: Executor, j: Janela): Promise<ConversasLin
                (count(*) filter (where status = 'encerrada' and criado_em >= ${j.inicio} and criado_em < ${j.fim}))::int
                  as p_encerrada
           from public.conversas
-         where loja_id = ${j.lojaId}
+         where loja_id = any(${j.lojaIds}::uuid[])
            and (status <> 'encerrada' or (criado_em >= ${j.inicio} and criado_em < ${j.fim}))`,
   )
   return r!
+}
+
+export interface LojaLinha {
+  loja_id: string
+  loja_nome: string
+  total: number
+  entregues: number
+  fat_realizado: number
+  fat_andamento: number
+}
+
+/** Quebra por loja (visao "todas as lojas"): uma linha por loja pedida, mesmo sem pedido no periodo. */
+export function porLoja(exec: Executor, j: Janela) {
+  return consultar<LojaLinha>(
+    exec,
+    sql`select l.id as loja_id, l.nome as loja_nome,
+               (count(p.id))::int as total,
+               (count(p.id) filter (where p.status = 'entregue'))::int as entregues,
+               coalesce(sum(p.subtotal_centavos) filter (where p.status = 'entregue'), 0)::float8 as fat_realizado,
+               coalesce(sum(p.subtotal_centavos) filter (where p.status in ('novo', 'em_preparo', 'pronto', 'saiu_entrega')), 0)::float8
+                 as fat_andamento
+          from public.lojas l
+          left join public.pedidos p on p.loja_id = l.id and p.status <> 'rascunho'
+           and p.criado_em >= ${j.inicio} and p.criado_em < ${j.fim}
+         where l.id = any(${j.lojaIds}::uuid[])
+         group by l.id, l.nome
+         order by l.nome, l.id`,
+  )
 }
 
 export interface AutonomiaLinha {
@@ -174,7 +236,7 @@ export async function autonomia(exec: Executor, j: Janela): Promise<AutonomiaLin
                (count(*) filter (where c.humano_desde is null))::int as sem_humano
           from public.pedidos p
           join public.conversas c on c.id = p.conversa_id and c.loja_id = p.loja_id
-         where p.loja_id = ${j.lojaId} and p.status <> 'rascunho'
+         where p.loja_id = any(${j.lojaIds}::uuid[]) and p.status <> 'rascunho'
            and p.criado_em >= ${j.inicio} and p.criado_em < ${j.fim}`,
   )
   return r!

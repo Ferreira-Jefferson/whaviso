@@ -31,14 +31,14 @@ const COLUNAS: ReadonlyArray<ColunaTabela<Fornecedor>> = [
   {
     chave: 'documento',
     titulo: 'Documento',
-    render: (f) => <span className={cn('tabular', f.documento ? 'text-tinta-2' : 'text-tinta-2/60')}>{f.documento ?? 'Nao informado'}</span>,
+    render: (f) => <span className={cn('tabular', f.documento ? 'text-tinta-2' : 'text-tinta-2/60')}>{f.documento ?? 'Não informado'}</span>,
   },
   {
     chave: 'telefone',
     titulo: 'Telefone',
     render: (f) => (
       <span className={cn('tabular', f.telefone_ultimos4 ? 'text-tinta-2' : 'text-tinta-2/60')}>
-        {f.telefone_ultimos4 ? `final ${f.telefone_ultimos4}` : 'Nao informado'}
+        {f.telefone_ultimos4 ? `final ${f.telefone_ultimos4}` : 'Não informado'}
       </span>
     ),
   },
@@ -62,7 +62,7 @@ export function PainelFornecedores() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SegmentedControl
-          ariaLabel="Filtrar por situacao"
+          ariaLabel="Filtrar por situação"
           value={incluirInativos ? 'todos' : 'ativos'}
           onChange={(v) => setIncluirInativos(v === 'todos')}
           options={[
@@ -95,7 +95,7 @@ export function PainelFornecedores() {
         <EmptyState
           icone={<Store className="size-7" aria-hidden />}
           titulo={incluirInativos ? 'Nenhum fornecedor cadastrado' : 'Ainda sem fornecedores ativos'}
-          descricao="Cadastre quem a loja paga para lancar as contas a pagar."
+          descricao="Cadastre quem a loja paga para lançar as contas a pagar."
           acao={
             <Button onClick={() => setCriando(true)}>
               <Plus className="size-4" aria-hidden />

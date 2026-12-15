@@ -67,6 +67,19 @@ d('forma de pagamento, troco e guarda de aceite', () => {
       expect(r.corpo.error.code).toBe('troco_so_dinheiro')
     })
 
+    it('fiado: o pedido nasce fiado, sem forma, e entra em "quem deve" no caixa', async () => {
+      const r = await criar({ fiado: true })
+      expect(r.status).toBe(201)
+      expect(r.corpo.fiado).toBe(true)
+      expect(r.corpo.forma_pagamento).toBeNull()
+    })
+
+    it('fiado com forma de pagamento ou troco e recusado (422 fiado_sem_forma)', async () => {
+      const r = await criar({ fiado: true, forma_pagamento: 'pix' })
+      expect(r.status).toBe(422)
+      expect(r.corpo.error.code).toBe('fiado_sem_forma')
+    })
+
     it('sem forma de pagamento: pedido valido, sem secao de pagamento na comanda', async () => {
       const r = await criar({})
       expect(r.status).toBe(201)

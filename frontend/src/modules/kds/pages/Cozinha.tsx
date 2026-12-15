@@ -4,6 +4,7 @@ import type { PedidoCard } from '@/shared/contracts/_generated/pedidos'
 import { ApiError } from '@/shared/api_client'
 import { diaSaoPaulo } from '@/shared/format'
 import { useEstadoRealtime, useRealtime } from '@/shared/realtime'
+import { useTenant } from '@/shared/tenant'
 import { cn, EmptyState, ErrorState, Skeleton, useToast } from '@/shared/ui'
 import { useAvancarPedido, useDetalhesPedidos, useQuadroCozinha } from '../api'
 import { CartaoCozinha } from '../components/CartaoCozinha'
@@ -25,6 +26,9 @@ export default function Cozinha() {
   const agora = useAgora()
   const { mostrarToast } = useToast()
   const estadoVivo = useEstadoRealtime()
+  const tenant = useTenant()
+  // Com mais de uma loja os códigos repetem: o título e os tickets dizem de qual loja é a tela.
+  const lojaNome = tenant.lojas.length > 1 ? tenant.lojaAtiva?.nome : undefined
 
   // O dia de negocio e fixado na montagem; a virada do dia pede recarregar a tela.
   const [hoje] = useState(() => diaSaoPaulo(new Date().toISOString()))
@@ -83,7 +87,7 @@ export default function Cozinha() {
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-linha pb-4">
         <div>
           <h1 className="flex items-center gap-2 text-2xl text-salvia md:text-3xl">
-            <ChefHat className="size-7" aria-hidden /> Cozinha
+            <ChefHat className="size-7" aria-hidden /> Cozinha{lojaNome ? ` · ${lojaNome}` : ''}
           </h1>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-tinta-2">
             <span
@@ -140,6 +144,7 @@ export default function Cozinha() {
                         ocupado={ocupadoId === card.id}
                         destacado={destacados.has(card.id)}
                         aoAvancar={aoAvancar}
+                        lojaNome={lojaNome}
                       />
                     ))}
                   </div>

@@ -4,9 +4,12 @@ import { useState } from 'react'
 import { Send, UsersRound } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { formatarDataHora } from '@/shared/format'
-import { Badge, Banner, Button, cn, ConfirmDialog, Dialog, ErrorState, Skeleton, useToast } from '@/shared/ui'
-import { useCampanha, useCancelarCampanha, useDestinatarios, useDispararCampanha, type CampanhaDetalhe } from '../api'
+import { Badge, Banner, Button, cn, ConfirmDialog, Dialog, ErrorState, Field, Select, Skeleton, useToast } from '@/shared/ui'
+import {
+  useCampanha, useCancelarCampanha, useDestinatarios, useDispararCampanha, useNumerosOrigem, useTemplates, type CampanhaDetalhe,
+} from '../api'
 import { ROTULO_STATUS, rotuloPublico, TOM_STATUS } from '../estados'
+import { EscolhaTemplate } from './EscolhaTemplate'
 
 interface Props {
   id: string | null
@@ -15,6 +18,11 @@ interface Props {
 
 const ERROS_DISPARO: Record<string, string> = {
   campanha_nao_disparavel: 'Esta campanha já foi disparada ou cancelada.',
+  numero_obrigatorio: 'Escolha o número de origem antes de disparar.',
+  template_obrigatorio: 'Escolha a mensagem da campanha antes de disparar.',
+  template_nao_aprovado: 'A Meta ainda não aprovou esta mensagem.',
+  template_indisponivel: 'Esta mensagem não está mais disponível. Escolha outra.',
+  variaveis_incompletas: 'Faltam valores para os campos da mensagem.',
 }
 
 // As seis contagens de entrega são estados mutuamente exclusivos de cada envio (somam o total de
@@ -55,6 +63,21 @@ function Corpo({ campanha }: { campanha: CampanhaDetalhe }) {
   const { mostrarToast } = useToast()
   const [confirmaDisparo, setConfirmaDisparo] = useState(false)
   const [confirmaCancelar, setConfirmaCancelar] = useState(false)
+  const numeros = useNumerosOrigem()
+  const [numeroId, setNumeroId] = useState('')
+  const lista = numeros.data ?? []
+  const semNumero = campanha.numero_whatsapp_id == null
+  const numeroEfetivo = numeroId || (lista.length === 1 ? (lista[0]?.id ?? '') : '')
+  const faltaNumero = rascunho && semNumero && !numeroEfetivo
+  const templates = useTemplates()
+  const [templateId, setTemplateId] = useState('')
+  const semTemplate = campanha.template_chave == null
+  const templateEfetivo = campanha.template_chave ?? templateId
+  const faltaTemplate = rascunho && !templateEfetivo
+  const modelo = (templates.data ?? []).find((t) => t.chave === templateEfetivo)
+  const aprovado = modelo?.aprovado ?? true
+  // O rascunho guarda os valores dos campos; se a mensagem pede campo que ele nao tem, o disparo falharia.
+  const camposFaltando = modelo ? modelo.variaveis.filter((v) => !(v in campanha.variaveis)) : []
 
   const erro = (e: Error, padrao: string) => {
     const msg = e instanceof ApiError ? (ERROS_DISPARO[e.code] ?? e.message) : padrao
@@ -75,11 +98,15 @@ function Corpo({ campanha }: { campanha: CampanhaDetalhe }) {
         <dl className="mt-3 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
           <div>
             <dt className="text-xs text-tinta-2">Template</dt>
-            <dd className="break-all text-tinta">{campanha.template_chave}</dd>
+            <dd className="break-words text-tinta">
+              {campanha.template_chave
+                ? ((templates.data ?? []).find((t) => t.chave === campanha.template_chave)?.nome ?? campanha.template_chave)
+                : 'Ainda não escolhido'}
+            </dd>
           </div>
           <div>
             <dt className="text-xs text-tinta-2">Público</dt>
-            <dd className="text-tinta">{rotuloPublico(campanha.filtro.segmento)}</dd>
+            <dd className="text-tinta">{rotuloPublico(campanha.filtro)}</dd>
           </div>
         </dl>
       </div>
@@ -121,8 +148,34 @@ function Corpo({ campanha }: { campanha: CampanhaDetalhe }) {
               Ninguém neste público pode receber a campanha. Ajuste o segmento antes de disparar.
             </Banner>
           )}
+          {semTemplate && (
+            <div className="mt-3">
+              <EscolhaTemplate value={templateId} onChange={setTemplateId} />
+              {camposFaltando.length > 0 && (
+                <Banner tom="erro" className="mt-2">
+                  Esta mensagem pede os campos {camposFaltando.join(', ')}, que este rascunho não tem. Crie uma nova campanha com esta mensagem.
+                </Banner>
+              )}
+            </div>
+          )}
+          {semNumero && (
+            <div className="mt-3">
+              <Field label="Número de origem" dica="Escolha de qual WhatsApp a campanha sai.">
+                <Select
+                  ariaLabel="Número de origem"
+                  value={numeroEfetivo}
+                  onChange={setNumeroId}
+                  disabled={numeros.isPending}
+                  options={[
+                    { value: '', label: numeros.isPending ? 'Carregando...' : lista.length === 0 ? 'Nenhum número conectado' : 'Escolha um número' },
+                    ...lista.map((n) => ({ value: n.id, label: `WhatsApp ${n.phone_number_id}` })),
+                  ]}
+                />
+              </Field>
+            </div>
+          )}
           <div className="mt-3">
-            <Button disabled={!previa.isSuccess || total === 0} onClick={() => setConfirmaDisparo(true)}>
+            <Button disabled={!previa.isSuccess || total === 0 || faltaNumero || faltaTemplate || !aprovado || camposFaltando.length > 0} onClick={() => setConfirmaDisparo(true)}>
               <Send className="size-4" aria-hidden />
               Disparar campanha
             </Button>
@@ -140,7 +193,11 @@ function Corpo({ campanha }: { campanha: CampanhaDetalhe }) {
         onCancelar={() => setConfirmaDisparo(false)}
         onConfirmar={() =>
           disparar.mutate(
-            { id: campanha.id },
+            {
+              id: campanha.id,
+              numeroId: semNumero ? numeroEfetivo : undefined,
+              templateChave: semTemplate ? templateId : undefined,
+            },
             {
               onSuccess: (r) => {
                 setConfirmaDisparo(false)

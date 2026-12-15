@@ -5,15 +5,18 @@ import { useEffect, useState } from 'react'
 import { ArrowRight, Gift } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { brl, formatarDataHora } from '@/shared/format'
-import { Badge, Banner, Button, Card, Field, Input, MoneyInput, SegmentedControl, Switch, cn, useToast } from '@/shared/ui'
+import { Badge, Banner, Button, Card, Field, Input, MoneyInput, Select, SegmentedControl, Switch, cn, useToast } from '@/shared/ui'
 import { ProgramaEntrada } from '@/shared/contracts/_generated/fidelidade'
-import { useSalvarPrograma, type ModoFidelidadeTipo, type Programa, type ProgramaForm as Valores } from '../api'
+import { useItensCardapio, useSalvarPrograma, type ModoFidelidadeTipo, type Programa, type ProgramaForm as Valores } from '../api'
 import { PercentInput } from './PercentInput'
 
 type Chave = keyof Valores
 type Erros = Partial<Record<Chave, string>>
 
 const CAMPOS: ReadonlyArray<Chave> = [
+  'carimbo_compras',
+  'carimbo_brinde_centavos',
+  'carimbo_item_id',
   'cashback_bps',
   'pontos_por_real',
   'valor_ponto_centavos',
@@ -23,6 +26,7 @@ const CAMPOS: ReadonlyArray<Chave> = [
 
 const MENSAGENS_ERRO: Record<string, string> = {
   modo_travado: 'O modo não pode mais ser trocado: já existem movimentos de saldo nesta loja.',
+  carimbo_item_travado: 'O item do carimbo não pode mais ser trocado: já existem carimbos juntados.',
 }
 
 function deConfig(p: Programa): Valores {
@@ -34,6 +38,9 @@ function deConfig(p: Programa): Valores {
     valor_ponto_centavos: p.valor_ponto_centavos,
     minimo_resgate: p.minimo_resgate,
     max_resgate_bps: p.max_resgate_bps,
+    carimbo_compras: p.carimbo_compras,
+    carimbo_brinde_centavos: p.carimbo_brinde_centavos,
+    carimbo_item_id: p.carimbo_item_id,
   }
 }
 
@@ -42,6 +49,7 @@ export function ProgramaForm({ programa }: { programa: Programa }) {
   const [erros, setErros] = useState<Erros>({})
   const [erroGeral, setErroGeral] = useState<string | null>(null)
   const salvar = useSalvarPrograma()
+  const itens = useItensCardapio()
   const { mostrarToast } = useToast()
 
   useEffect(() => {
@@ -50,6 +58,10 @@ export function ProgramaForm({ programa }: { programa: Programa }) {
 
   const set = <K extends Chave>(k: K, valor: Valores[K]) => setV((x) => ({ ...x, [k]: valor }))
   const cashback = v.modo === 'cashback'
+  const carimbo = v.modo === 'carimbo'
+  const catalogo = itens.data ?? []
+  // Item que sumiu do cardapio continua na lista, com o nome que a api devolveu.
+  const nomeDoItem = catalogo.find((i) => i.id === v.carimbo_item_id)?.nome ?? programa.carimbo_item_nome ?? 'o item escolhido'
 
   const enviar = () => {
     setErroGeral(null)
@@ -127,6 +139,7 @@ export function ProgramaForm({ programa }: { programa: Programa }) {
             options={[
               { value: 'cashback', label: 'Cashback' },
               { value: 'pontos', label: 'Pontos' },
+              { value: 'carimbo', label: 'Carimbo' },
             ]}
           />
           <p className="text-xs text-tinta-2">
@@ -134,7 +147,58 @@ export function ProgramaForm({ programa }: { programa: Programa }) {
           </p>
         </div>
 
-        {cashback ? (
+        {carimbo ? (
+          <>
+            <Field
+              label="O que conta carimbo"
+              erro={erros.carimbo_item_id}
+              dica="Escolha um item (ex.: Cappuccino) para contar só ele: cada unidade vale 1 carimbo. Sem item, cada pedido entregue vale 1 carimbo."
+            >
+              <Select
+                ariaLabel="O que conta carimbo"
+                value={v.carimbo_item_id ?? ''}
+                onChange={(id) => set('carimbo_item_id', id || null)}
+                disabled={itens.isPending}
+                options={[
+                  { value: '', label: 'Cada compra (pedido entregue)' },
+                  ...(v.carimbo_item_id && !catalogo.some((i) => i.id === v.carimbo_item_id)
+                    ? [{ value: v.carimbo_item_id, label: nomeDoItem }]
+                    : []),
+                  ...catalogo.map((i) => ({ value: i.id, label: `Cada ${i.nome}` })),
+                ]}
+              />
+            </Field>
+            <Field
+              label={v.carimbo_item_id ? 'Quantidade para ganhar o brinde' : 'Compras para ganhar o brinde'}
+              erro={erros.carimbo_compras}
+              dica={
+                v.carimbo_item_id
+                  ? `Cada unidade de ${nomeDoItem} num pedido entregue vale 1 carimbo. A cada essa quantidade de carimbos, o cliente ganha 1 brinde.`
+                  : 'Cada pedido entregue vale 1 carimbo. A cada essa quantidade de carimbos, o cliente ganha 1 brinde.'
+              }
+            >
+              <Input
+                type="number"
+                inputMode="numeric"
+                min={2}
+                max={100}
+                value={v.carimbo_compras}
+                onChange={(e) => set('carimbo_compras', Math.trunc(Number(e.target.value)))}
+              />
+            </Field>
+            <Field
+              label="Valor do brinde"
+              erro={erros.carimbo_brinde_centavos}
+              dica="Desconto dado no pedido em que o cliente troca os carimbos (no máximo o valor do pedido)."
+            >
+              <MoneyInput value={v.carimbo_brinde_centavos} onChange={(c) => set('carimbo_brinde_centavos', c ?? 0)} />
+            </Field>
+            <p className="rounded-input border border-linha bg-papel-2 p-4 text-sm text-tinta">
+              A cada {v.carimbo_compras || 0} {v.carimbo_item_id ? nomeDoItem : 'compras'}, 1 grátis: brinde de{' '}
+              <strong className="tabular">{brl(v.carimbo_brinde_centavos)}</strong>.
+            </p>
+          </>
+        ) : cashback ? (
           <Field label="Cashback sobre o subtotal pago" erro={erros.cashback_bps} dica="Percentual do subtotal (sem entrega) devolvido como crédito.">
             <PercentInput bps={v.cashback_bps} onChange={(b) => set('cashback_bps', b)} />
           </Field>
@@ -156,6 +220,8 @@ export function ProgramaForm({ programa }: { programa: Programa }) {
           </>
         )}
 
+        {!carimbo && (
+          <>
         <Field
           label={cashback ? 'Resgate mínimo' : 'Resgate mínimo (em pontos)'}
           erro={erros.minimo_resgate}
@@ -193,6 +259,8 @@ export function ProgramaForm({ programa }: { programa: Programa }) {
             <p className="mt-1 text-xs text-tinta-2">Valem {brl(ganho * v.valor_ponto_centavos)} no resgate.</p>
           )}
         </div>
+          </>
+        )}
       </Card>
 
       {erroGeral && (
@@ -220,6 +288,12 @@ function mensagem(k: Chave): string {
       return 'Informe de 1 a 1000 pontos por real.'
     case 'valor_ponto_centavos':
       return 'O ponto deve valer de R$ 0,01 a R$ 100,00.'
+    case 'carimbo_compras':
+      return 'Informe de 2 a 100 compras.'
+    case 'carimbo_item_id':
+      return 'Escolha um item da lista.'
+    case 'carimbo_brinde_centavos':
+      return 'Informe o valor do brinde.'
     case 'max_resgate_bps':
       return 'Informe um percentual de 0,01 a 100.'
     default:

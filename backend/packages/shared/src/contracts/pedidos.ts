@@ -25,13 +25,25 @@ export const PedidoCriarManualEntrada = z.strictObject({
   // servidor e no banco). O carimbo sai na comanda e no despacho para o motoboy.
   forma_pagamento: formaPagamento.optional(),
   troco_para_centavos: Centavos.optional(),
+  // Fiado: o cliente paga depois. O pedido nasce marcado como fiado (entra em "quem deve" no caixa)
+  // e fica sem forma de pagamento ate a baixa. Nao combina com forma nem troco.
+  fiado: z.boolean().optional(),
   itens: z.array(PedidoItemEntrada).min(1).max(60),
+  // Encomenda: instante (ISO com offset) em que o cliente quer receber/retirar. A api confere a
+  // antecedencia minima da loja (agendamento_config). Ausente = pedido imediato.
+  agendado_para: z.iso.datetime({ offset: true }).optional(),
+  // Sinal ja recebido, em centavos (nunca maior que o total). Ausente = 0.
+  sinal_centavos: Centavos.optional(),
   // Idempotencia: UUID gerado pelo cliente por submit (reusado no retry). Opcional (compat): quando
   // presente, reenviar a mesma chave devolve o pedido original em vez de criar outro (sem duplicar
   // estoque/faturamento). Ver migration 0079.
   chave_idempotencia: UuidSchema.optional(),
 })
 export type PedidoCriarManualEntrada = z.infer<typeof PedidoCriarManualEntrada>
+
+// Registrar (ou corrigir) o sinal recebido de um pedido ja criado.
+export const PedidoSinalEntrada = z.strictObject({ sinal_centavos: Centavos })
+export type PedidoSinalEntrada = z.infer<typeof PedidoSinalEntrada>
 
 export const PedidoStatusEntrada = z.strictObject({
   para: statusPedido,
@@ -77,7 +89,7 @@ export const PedidoTransicaoLoteSaida = z.strictObject({
 })
 export type PedidoTransicaoLoteSaida = z.infer<typeof PedidoTransicaoLoteSaida>
 
-export const colunaKanban = z.enum(['novo', 'em_preparo', 'saiu_entrega', 'entregue', 'problema'])
+export const colunaKanban = z.enum(['novo', 'em_preparo', 'pronto', 'saiu_entrega', 'entregue', 'problema'])
 export type ColunaKanban = z.infer<typeof colunaKanban>
 
 export const KanbanQuery = z.strictObject({
@@ -100,6 +112,15 @@ export const ImpressaoQuery = z.strictObject({
 
 const destinos = z.array(statusPedido)
 
+// Resumo dos itens no card: o que a cozinha e o motoboy precisam ler sem abrir o pedido.
+export const PedidoCardItem = z.strictObject({
+  quantidade: z.number().int(),
+  nome: z.string(),
+  /** Opcoes escolhidas (ex.: "Recheio: Ninho"), na ordem em que foram gravadas. */
+  opcoes: z.array(z.string()),
+  observacao: z.string().nullable(),
+})
+
 export const PedidoCard = z.strictObject({
   id: UuidSchema,
   codigo: z.string(),
@@ -114,6 +135,19 @@ export const PedidoCard = z.strictObject({
   corrida_id: UuidSchema.nullable(),
   ordem_parada: z.number().int().nullable(),
   zona_id: UuidSchema.nullable(),
+  forma_pagamento: formaPagamento.nullable(),
+  troco_para_centavos: Centavos.nullable(),
+  /** Pedido marcado como fiado (o cliente paga depois). */
+  fiado: z.boolean().optional(),
+  observacao: z.string().nullable(),
+  /** Endereco de entrega em uma linha (logradouro, numero, bairro). Null na retirada. */
+  endereco_resumo: z.string().nullable(),
+  /** Encomenda: quando o cliente quer receber/retirar. Null = pedido imediato. */
+  agendado_para: DataHoraIso.nullable(),
+  sinal_centavos: Centavos,
+  itens: z.array(PedidoCardItem),
+  /** Entrega sem zona e fora das zonas de bairro cadastradas: o dono decide antes de despachar. */
+  fora_da_area: z.boolean(),
   criado_em: DataHoraIso,
   destinos,
 })
@@ -123,10 +157,20 @@ export const KanbanColuna = z.strictObject({
   itens: z.array(PedidoCard),
   proximoCursor: z.string().nullable(),
 })
+// Encomendas por data de entrega (visao da semana). `de` e `ate` sao dias de negocio (America/Sao_Paulo).
+export const EncomendasQuery = z.strictObject({
+  de: z.iso.date(),
+  ate: z.iso.date(),
+})
+export type EncomendasQuery = z.infer<typeof EncomendasQuery>
+export const PedidoEncomendasSaida = z.strictObject({ itens: z.array(PedidoCard) })
+export type PedidoEncomendasSaida = z.infer<typeof PedidoEncomendasSaida>
+
 export const PedidoKanbanSaida = z.strictObject({
   colunas: z.strictObject({
     novo: KanbanColuna.optional(),
     em_preparo: KanbanColuna.optional(),
+    pronto: KanbanColuna.optional(),
     saiu_entrega: KanbanColuna.optional(),
     entregue: KanbanColuna.optional(),
     problema: KanbanColuna.optional(),
@@ -181,13 +225,18 @@ export const PedidoDetalheSaida = z.strictObject({
   total_centavos: Centavos,
   forma_pagamento: formaPagamento.nullable(),
   troco_para_centavos: Centavos.nullable(),
+  /** Pedido marcado como fiado (o cliente paga depois). */
+  fiado: z.boolean().optional(),
   observacao: z.string().nullable(),
   problema_motivo: z.string().nullable(),
   entregue_em: DataHoraIso.nullable(),
+  agendado_para: DataHoraIso.nullable(),
+  sinal_centavos: Centavos,
   criado_em: DataHoraIso,
   atualizado_em: DataHoraIso,
   conversa_id: UuidSchema.nullable(),
   zona_id: UuidSchema.nullable(),
+  fora_da_area: z.boolean(),
   corrida_id: UuidSchema.nullable(),
   ordem_parada: z.number().int().nullable(),
   motoboy_id: UuidSchema.nullable(),

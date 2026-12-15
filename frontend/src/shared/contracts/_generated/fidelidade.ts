@@ -4,7 +4,7 @@
 // Contratos de borda do modulo fidelidade (fonte unica; o codegen reemite para o front).
 // Schemas Zod estritos. Dinheiro em centavos (int). Datas em ISO UTC. Nenhum telefone trafega
 // aqui (a ficha do cliente fica em clientes). `valor` esta na unidade do programa: centavos de
-// credito no modo cashback, pontos inteiros no modo pontos.
+// credito no modo cashback, pontos inteiros no modo pontos, carimbos no modo carimbo.
 import { z } from 'zod'
 import { Cursor, UuidSchema } from './primitivos'
 
@@ -12,7 +12,7 @@ const Uuid = UuidSchema
 const DataHora = z.string().min(1)
 const Inteiro = z.number().int()
 
-export const ModoFidelidade = z.enum(['pontos', 'cashback'])
+export const ModoFidelidade = z.enum(['pontos', 'cashback', 'carimbo'])
 export type ModoFidelidadeTipo = z.infer<typeof ModoFidelidade>
 
 // ---------------------------------------------------------------- programa
@@ -30,12 +30,23 @@ export const ProgramaEntrada = z.strictObject({
   minimo_resgate: Inteiro.min(0).max(100_000_000),
   /** Teto do resgate como % do subtotal do pedido (5000 = 50%). */
   max_resgate_bps: Inteiro.min(1).max(10000),
+  /** Modo carimbo: quantas compras entregues juntam 1 brinde ("a cada N compras, 1 grátis"). */
+  carimbo_compras: Inteiro.min(2).max(100).default(10),
+  /** Modo carimbo: valor do brinde em centavos, dado como desconto no pedido do resgate. */
+  carimbo_brinde_centavos: Inteiro.min(1).max(10_000_000).default(1500),
+  /**
+   * Modo carimbo: item que conta carimbo ("a cada 10 cafes"). null = cada compra entregue vale 1
+   * carimbo. Com item, cada unidade dele no pedido entregue vale 1 carimbo.
+   */
+  carimbo_item_id: UuidSchema.nullable().default(null),
 })
 export type ProgramaNovo = z.infer<typeof ProgramaEntrada>
 
 export const ProgramaSaida = ProgramaEntrada.extend({
   /** false quando a loja ainda nao configurou (valores padrao, programa inativo). */
   configurado: z.boolean(),
+  /** Nome do item do carimbo (null quando o carimbo conta compras). */
+  carimbo_item_nome: z.string().nullable(),
   atualizado_em: DataHora.nullable(),
 })
 export type ProgramaDto = z.infer<typeof ProgramaSaida>

@@ -111,6 +111,7 @@ export async function movimentosConsumo(pedidoId: string, insumoId: string) {
 
 export async function limparFichaEstoque(lojaId: string): Promise<void> {
   await poolSuper.query('delete from public.movimentos_insumo where loja_id = $1', [lojaId]).catch(() => {})
+  await poolSuper.query('delete from public.ficha_multiplicadores where loja_id = $1', [lojaId]).catch(() => {})
   await poolSuper.query('delete from public.fichas_tecnicas where loja_id = $1', [lojaId]).catch(() => {})
   await poolSuper.query('delete from public.insumos where loja_id = $1', [lojaId]).catch(() => {})
   await poolSuper.query('delete from public.eventos where loja_id = $1', [lojaId]).catch(() => {})

@@ -90,14 +90,81 @@ export const TotaisPorForma = z.strictObject({
   outro: Centavos,
 })
 
+/** De onde veio o dinheiro do turno: balcão (venda manual), salão (comanda) e delivery (pedido pago). */
+export const TotaisPorOrigem = z.strictObject({
+  balcao: Centavos,
+  salao: Centavos,
+  delivery: Centavos,
+  fiado_recebido: Centavos,
+})
+
+/** Um pedido que alguém ainda deve (fiado sem baixa). `cliente_nome` pode faltar (pedido de balcão). */
+export const FiadoItem = z.strictObject({
+  pedido_id: UuidSchema,
+  codigo: z.string(),
+  cliente_id: UuidSchema.nullable(),
+  cliente_nome: z.string().nullable(),
+  total_centavos: Centavos,
+  fiado_em: DataHoraIso,
+})
+export type FiadoItem = z.infer<typeof FiadoItem>
+
+export const FiadoListaSaida = z.strictObject({
+  itens: z.array(FiadoItem),
+  total_centavos: Centavos,
+})
+export type FiadoListaSaida = z.infer<typeof FiadoListaSaida>
+
+export const FiadoBaixaEntrada = z.strictObject({ forma_pagamento: formaPagamento })
+export type FiadoBaixaEntrada = z.infer<typeof FiadoBaixaEntrada>
+
+/** Pedido recente que ainda pode virar fiado (não pago no caixa, não fiado). */
+export const FiadoCandidato = z.strictObject({
+  pedido_id: UuidSchema,
+  codigo: z.string(),
+  cliente_nome: z.string().nullable(),
+  total_centavos: Centavos,
+  criado_em: DataHoraIso,
+})
+export const FiadoCandidatosSaida = z.strictObject({ itens: z.array(FiadoCandidato) })
+export type FiadoCandidatosSaida = z.infer<typeof FiadoCandidatosSaida>
+
+export const FiadoMarcadoSaida = z.strictObject({
+  pedido_id: UuidSchema,
+  fiado_em: DataHoraIso,
+  fiado_baixa_em: DataHoraIso.nullable(),
+})
+export type FiadoMarcadoSaida = z.infer<typeof FiadoMarcadoSaida>
+
 export const CaixaRelatorioSaida = z.strictObject({
   caixa: CaixaSaida,
+  /** Vendas lançadas no caixa (balcão e salão), por forma. */
   totais_por_forma: TotaisPorForma,
+  /** Pedidos de delivery/retirada pagos no turno e ainda não lançados no caixa, por forma. */
+  pedidos_por_forma: TotaisPorForma,
+  qtd_pedidos: z.number().int(),
+  /** Fiado recebido (baixa) no turno, por forma. */
+  fiado_recebido_por_forma: TotaisPorForma,
+  /** Tudo que entrou no turno por forma: caixa + pedidos + fiado recebido. */
+  total_por_forma: TotaisPorForma,
+  total_recebido_centavos: Centavos,
+  por_origem: TotaisPorOrigem,
+  /**
+   * Pedidos entregues no mesmo dia antes de abrir o caixa. `incluido` falso: ficam fora da conta
+   * e o dono pode incluir. `incluido` verdadeiro: já entram nos totais (e em `qtd_pedidos`).
+   */
+  antes_da_abertura: z.strictObject({ qtd: z.number().int(), total_centavos: Centavos, incluido: z.boolean() }),
+  /** Fiado marcado no turno (ainda a receber) e fiado total em aberto da loja. */
+  fiado_marcado_centavos: Centavos,
+  fiado_em_aberto_centavos: Centavos,
   total_vendas_centavos: Centavos,
   total_suprimentos_centavos: Centavos,
   total_sangrias_centavos: Centavos,
   total_ajustes_centavos: z.number().int(),
-  /** Dinheiro esperado na gaveta: saldo_inicial + suprimentos + vendas_em_dinheiro - sangrias. */
+  /**
+   * Dinheiro esperado na gaveta: saldo_inicial + suprimentos + dinheiro de vendas do caixa
+   * + dinheiro de pedidos + fiado recebido em dinheiro - sangrias.
+   */
   saldo_esperado_dinheiro_centavos: Centavos,
   qtd_movimentos: z.number().int(),
   movimentos: z.array(MovimentoSaida),

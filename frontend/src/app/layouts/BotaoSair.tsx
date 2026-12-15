@@ -31,6 +31,9 @@ export function BotaoSair({ className, aoAbrir }: { className?: string; aoAbrir?
         <LogOut className="size-5" strokeWidth={1.75} aria-hidden />
         Sair
       </button>
+      {/* So existe no DOM com o modal aberto: fechado, o titulo "Sair da conta?" nao deve aparecer
+          como janela na arvore de acessibilidade das demais telas. */}
+      {aberto && (
       <ConfirmDialog
         aberto={aberto}
         titulo="Sair da conta?"
@@ -46,6 +49,7 @@ export function BotaoSair({ className, aoAbrir }: { className?: string; aoAbrir?
       >
         Você vai precisar entrar de novo para voltar.
       </ConfirmDialog>
+      )}
     </>
   )
 }

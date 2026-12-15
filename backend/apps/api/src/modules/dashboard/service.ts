@@ -11,7 +11,8 @@ import type {
 } from './schemas'
 
 export interface Ator {
-  lojaId: string
+  /** Lojas somadas: so a loja ativa ou, no modo "todas", as lojas do escopo onde o papel gere pedidos. */
+  lojaIds: string[]
   /** true se o papel tem `relatorios:ver` (dono/gerente): libera faturamento e ticket. */
   verFinanceiro: boolean
 }
@@ -25,7 +26,7 @@ function periodoDe(f: DashboardFiltro): Periodo {
   }
 }
 
-const janela = (a: Ator, p: Periodo): repo.Janela => ({ lojaId: a.lojaId, inicio: p.inicio, fim: p.fim })
+const janela = (a: Ator, p: Periodo): repo.Janela => ({ lojaIds: a.lojaIds, inicio: p.inicio, fim: p.fim })
 const saidaPeriodo = (p: Periodo) => ({ de: p.de, ate: p.ate })
 const fin = (a: Ator, v: number): number | null => (a.verFinanceiro ? v : null)
 
@@ -33,18 +34,23 @@ export function criarServicoDashboard(pool: Pool) {
   return {
     async resumo(a: Ator, f: DashboardFiltro): Promise<DashboardResumo> {
       const p = periodoDe(f)
-      const r = await repo.resumo(pool, janela(a, p))
+      const [r, salao] = await Promise.all([repo.resumo(pool, janela(a, p)), repo.faturamentoSalao(pool, janela(a, p))])
+      // Regra unica de faturamento (igual a dos Relatorios): produtos vendidos, SEM taxa de entrega,
+      // somando pedidos entregues e comandas fechadas do salao. A taxa de entrega sai a parte.
+      // Ticket medio = so pedidos (comanda nao e pedido).
       const ticket = ticketMedio(r.fat_realizado, r.entregue)
       return {
         periodo: saidaPeriodo(p),
         total_pedidos: r.total,
         por_status: {
-          novo: r.novo, em_preparo: r.em_preparo, saiu_entrega: r.saiu_entrega, entregue: r.entregue,
+          novo: r.novo, em_preparo: r.em_preparo, pronto: r.pronto, saiu_entrega: r.saiu_entrega, entregue: r.entregue,
           problema: r.problema,
         },
         por_origem: { whatsapp: r.whatsapp, ifood: r.ifood, manual: r.manual },
         por_modalidade: { entrega: r.entrega, retirada: r.retirada },
-        faturamento_realizado_centavos: fin(a, r.fat_realizado),
+        faturamento_realizado_centavos: fin(a, r.fat_realizado + salao),
+        faturamento_salao_centavos: fin(a, salao),
+        taxa_entrega_centavos: fin(a, r.taxa_entrega),
         faturamento_em_andamento_centavos: fin(a, r.fat_andamento),
         ticket_medio_centavos: a.verFinanceiro ? ticket : null,
         tempo_medio_entrega_minutos: minutos(r.minutos_medio),
@@ -102,7 +108,19 @@ export function criarServicoDashboard(pool: Pool) {
       const [resumo, serie_diaria, por_hora, top_itens, atendimento] = await Promise.all([
         this.resumo(a, f), this.serieDiaria(a, f), this.porHora(a, f), this.topItens(a, f), this.atendimento(a, f),
       ])
-      return { resumo, serie_diaria, por_hora, top_itens, atendimento }
+      const por_loja = f.lojas === 'todas' ? await this.porLoja(a, f) : null
+      return { resumo, serie_diaria, por_hora, top_itens, atendimento, por_loja }
+    },
+
+    /** Quebra por loja da visao "todas as lojas": uma linha por loja do conjunto. */
+    async porLoja(a: Ator, f: DashboardFiltro): Promise<NonNullable<DashboardGeral['por_loja']>> {
+      const linhas = await repo.porLoja(pool, janela(a, periodoDe(f)))
+      return linhas.map((l) => ({
+        loja_id: l.loja_id, loja_nome: l.loja_nome, total_pedidos: l.total, entregues: l.entregues,
+        faturamento_realizado_centavos: fin(a, l.fat_realizado),
+        faturamento_em_andamento_centavos: fin(a, l.fat_andamento),
+        ticket_medio_centavos: a.verFinanceiro ? ticketMedio(l.fat_realizado, l.entregues) : null,
+      }))
     },
   }
 }

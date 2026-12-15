@@ -49,7 +49,7 @@ d('modulo campanhas (integracao)', () => {
   const cen = novoCenario()
   let app: Awaited<ReturnType<typeof construirApp>>
   let dono = '', atend = '', donoB = '', donoC = ''
-  let lojaA = '', lojaB = '', lojaC = '', numeroC = ''
+  let lojaA = '', lojaB = '', lojaC = '', numeroC = '', lojaD = ''
   let numeroA = '', numeroPausadoA = '', numeroB = ''
   // clientes de A
   let c1 = '', c2 = '', optout = '', campeaoA = ''
@@ -162,7 +162,7 @@ d('modulo campanhas (integracao)', () => {
 
   afterAll(async () => {
     await app?.close()
-    for (const l of [lojaA, lojaB, lojaC]) {
+    for (const l of [lojaA, lojaB, lojaC, lojaD].filter(Boolean)) {
       await poolSuper.query('delete from public.eventos where loja_id = $1', [l]).catch(() => {})
     }
     await limpar(cen)
@@ -256,18 +256,75 @@ d('modulo campanhas (integracao)', () => {
     const id = r.json().id
     const prev = await chamar(dono, lojaA, 'GET', `/${id}/destinatarios`)
     expect(prev.json()).toMatchObject({ total: 1, segmento: 'campeao' })
-    const disp = await chamar(dono, lojaA, 'POST', `/${id}/disparar`)
-    expect(disp.json().enfileirados).toBe(1)
+    const disp = await dispararC(lojaA, dono, id)
+    expect(disp.enfileirados).toBe(1)
     const env = await poolSuper.query(
       'select cliente_id from public.campanha_envios where campanha_id = $1', [id],
     )
     expect(env.rows.map((x: Reg) => x.cliente_id)).toEqual([campeaoA])
   })
 
+  it('rascunho sem numero de origem; o disparo exige escolher um numero conectado', async () => {
+    const r = await criarCamp(lojaA, { numero_whatsapp_id: null, nome: 'Sem numero' })
+    expect(r.statusCode, r.body).toBe(201)
+    expect(r.json().numero_whatsapp_id).toBeNull()
+    const id = r.json().id
+    const sem = await chamar(dono, lojaA, 'POST', `/${id}/disparar`)
+    expect(sem.statusCode).toBe(422)
+    expect(sem.json().error.code).toBe('numero_obrigatorio')
+    // numero de outra loja continua recusado
+    const alheio = await chamar(dono, lojaA, 'POST', `/${id}/disparar`, { numero_whatsapp_id: numeroB })
+    expect(alheio.json().error.code).toBe('numero_indisponivel')
+    const ok = await chamar(dono, lojaA, 'POST', `/${id}/disparar`, { numero_whatsapp_id: numeroA })
+    expect(ok.statusCode, ok.body).toBe(200)
+    const det = await chamar(dono, lojaA, 'GET', `/${id}`)
+    expect(det.json().numero_whatsapp_id).toBe(numeroA)
+  })
+
+  it('filtro de inativos: so quem comprou ha pelo menos N dias, sem opt-out e sem quem nunca comprou', async () => {
+    const donoD = await criarUsuario(cen)
+    const contaD = await criarConta(cen, donoD)
+    lojaD = await criarLoja(contaD)
+    await criarMembro(contaD, donoD, 'dono', null)
+    const numD = await numero(lojaD)
+    await template(lojaD, 'camp.promo', ['cupom'], 'aprovado', true)
+    const antigo = await cliente(lojaD, 'Sumido')
+    const recente = await cliente(lojaD, 'Recente')
+    const nunca = await cliente(lojaD, 'Nunca comprou')
+    const sumidoOptOut = await cliente(lojaD, 'Sumido sem marketing')
+    await optOut(sumidoOptOut, lojaD)
+    for (const [cli, dias] of [[antigo, 40], [recente, 2], [sumidoOptOut, 60]] as const) {
+      await poolSuper.query(
+        `insert into public.pedidos (id, loja_id, cliente_id, codigo, status, subtotal_centavos, total_centavos,
+                                     modalidade, criado_em, entregue_em)
+         values ($1,$2,$3,$4,'entregue',5000,5000,'retirada', now() - make_interval(days => $5), now() - make_interval(days => $5))`,
+        [randomUUID(), lojaD, cli, `D${++seq}`, dias],
+      )
+    }
+    void nunca
+    const r = await chamar(donoD, lojaD, 'POST', '/', {
+      nome: 'Volta', template_chave: 'camp.promo', numero_whatsapp_id: numD,
+      filtro: { dias_sem_comprar: 30 }, variaveis: { cupom: 'X' },
+    })
+    expect(r.statusCode, r.body).toBe(201)
+    expect(r.json().filtro).toEqual({ dias_sem_comprar: 30 })
+    const id = r.json().id
+    const prev = await chamar(donoD, lojaD, 'GET', `/${id}/destinatarios`)
+    expect(prev.json()).toMatchObject({ total: 1, dias_sem_comprar: 30 })
+    const disp = await dispararC(lojaD, donoD, id)
+    expect(disp.enfileirados).toBe(1)
+    const alvos = await poolSuper.query('select cliente_id from public.campanha_envios where campanha_id = $1', [id])
+    expect(alvos.rows.map((x: Reg) => x.cliente_id)).toEqual([antigo])
+    const invalido = await chamar(donoD, lojaD, 'POST', '/', {
+      nome: 'x', template_chave: 'camp.promo', filtro: { dias_sem_comprar: 0 },
+    })
+    expect(invalido.statusCode).toBe(400)
+  })
+
   it('cancela: aborta os envios ainda nao enviados na outbox', async () => {
     const r = await criarCamp(lojaA, { nome: 'Para cancelar' })
     const id = r.json().id
-    await chamar(dono, lojaA, 'POST', `/${id}/disparar`)
+    await dispararC(lojaA, dono, id)
     const canc = await chamar(dono, lojaA, 'POST', `/${id}/cancelar`)
     expect(canc.statusCode, canc.body).toBe(200)
     expect(canc.json()).toMatchObject({ status: 'cancelada', cancelados: 3 })
@@ -382,6 +439,58 @@ d('modulo campanhas (integracao)', () => {
     const i4 = await mk()
     await dispararC(lojaC, donoC, i4)
     expect(await estado(i4)).toBe('enfileirado')
+  })
+
+  it('lista de templates: so ativos da loja ou do padrao, sem transacionais, sem vazar outra loja', async () => {
+    await template(lojaA, 'camp.so_da_a', ['cupom'], 'aprovado', true)
+    // Template transacional do padrao: removido logo depois para nao sobrar no banco do worker.
+    await poolSuper.query("delete from public.templates where chave = 'pedido.camp_teste'")
+    await template(null, 'pedido.camp_teste', [], 'aprovado', true)
+    const r = await chamar(dono, lojaA, 'GET', '/templates')
+    await poolSuper.query("delete from public.templates where chave = 'pedido.camp_teste'")
+    expect(r.statusCode, r.body).toBe(200)
+    const chaves = r.json().itens.map((i: Reg) => i.chave)
+    expect(chaves).toEqual(expect.arrayContaining(['camp.promo', 'camp.pendente', 'camp.so_da_a']))
+    expect(chaves).not.toContain('camp.inativo')
+    expect(chaves).not.toContain('pedido.camp_teste')
+    expect(chaves.some((c: string) => c.startsWith('auth.'))).toBe(false)
+    const promo = r.json().itens.find((i: Reg) => i.chave === 'camp.promo')
+    expect(promo).toMatchObject({ nome: 'Camp promo', texto: 'Ola! Aproveite {{1}}', variaveis: ['cupom'], aprovado: true })
+    expect(r.json().itens.find((i: Reg) => i.chave === 'camp.pendente').aprovado).toBe(false)
+    // loja B nao ve o template exclusivo da A
+    const b = await chamar(donoB, lojaB, 'GET', '/templates')
+    expect(b.json().itens.map((i: Reg) => i.chave)).not.toContain('camp.so_da_a')
+    // atendente nao tem campanhas:ver
+    expect((await chamar(atend, lojaA, 'GET', '/templates')).statusCode).toBe(403)
+  })
+
+  it('rascunho sem template e sem numero; disparo recusa sem template e aceita o escolhido na hora', async () => {
+    const r = await chamar(dono, lojaA, 'POST', '/', { nome: 'Rascunho solto' })
+    expect(r.statusCode, r.body).toBe(201)
+    expect(r.json()).toMatchObject({ status: 'rascunho', template_chave: null, numero_whatsapp_id: null })
+    const id = r.json().id
+    expect((await chamar(dono, lojaA, 'GET', `/${id}`)).json().template_chave).toBeNull()
+
+    // Disparo direto no servico: a rota tem rate limit de 10/min e os outros testes ja o consomem.
+    const svc = criarServicoCampanhas(poolApi)
+    const a = { lojaId: lojaA, userId: dono }
+    const codigo = (p: Promise<unknown>) => p.then(() => 'ok', (e: { code?: string }) => e.code)
+    expect(await codigo(svc.disparar(a, id, numeroA))).toBe('template_obrigatorio')
+    // template ainda nao aprovado segue barrado
+    expect(await codigo(svc.disparar(a, id, numeroA, 'camp.pendente'))).toBe('template_nao_aprovado')
+    // variaveis faltando: o template pede "cupom" e o rascunho nao trouxe
+    expect(await codigo(svc.disparar(a, id, numeroA, 'camp.promo'))).toBe('variaveis_incompletas')
+    // template da loja A nao existe para a loja B
+    const outra = await chamar(donoB, lojaB, 'POST', '/', { nome: 'B solta', variaveis: { cupom: 'X' } })
+    expect(await codigo(svc.disparar({ lojaId: lojaB, userId: donoB }, outra.json().id, numeroB, 'camp.so_da_a')))
+      .toBe('template_indisponivel')
+
+    // com variaveis e template escolhido no disparo: enfileira e grava o template na campanha
+    const ok = await chamar(dono, lojaA, 'POST', '/', { nome: 'Escolhe depois', variaveis: { cupom: 'X' } })
+    const id2 = ok.json().id
+    const disp = await svc.disparar(a, id2, numeroA, 'camp.promo')
+    expect(disp.status).toBe('enfileirada')
+    expect((await chamar(dono, lojaA, 'GET', `/${id2}`)).json()).toMatchObject({ template_chave: 'camp.promo', status: 'enfileirada' })
   })
 
   it('RBAC: atendente nao gere campanhas (403); sem x-loja-id recusado', async () => {

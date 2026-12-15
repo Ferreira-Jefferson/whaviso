@@ -1,0 +1,12 @@
+# Diário da Patrícia, rodada 3 (15/12/2026)
+
+- Fase 1 (conta, loja, horários e área): concluída. Entrei, criei a loja, 3 zonas (Moema R$ 7, Vila Olímpia R$ 10, Campo Belo R$ 10), horários 09:00 às 18:00 nos 7 dias e "Encomendas" 48 h e 50%, tudo visível sem caçar. Entrar com Google: o botão grande "Continuar com Google" não clica no laboratório, o clique vai no rótulo "Fazer login com o Google" (limite do laboratório, não do app).
+- Fase 2 (cardápio, opções, motoboys): concluída com um tropeço. Importei o texto (6 itens, 4 categorias). Criei Tamanho (1 kg, 2 kg +R$ 100) e Recheio (+R$ 15 ninho). Cadastrar motoboy abrindo /motoboys direto: erro "Escolha a loja onde o motoboy atende" sem campo de loja (patricia-r3-001). Pelo menu funcionou.
+- Insumos, ficha técnica: ok. Custo R$ 17,35 (1 kg) e R$ 34,70 (2 kg com "gasta 2 vezes"). Baixa do estoque seguiu o tamanho.
+- Fase 3 (pedidos, cozinha, entregas, caixa): concluída. Simulador: bolo 2 kg ninho para 18/12 (R$ 242,00, sinal R$ 121,00), kit festa para 19/12, fatia e cappuccino agora. Encomenda para amanhã recusada por 48 h. Cozinha mostra a data. "Saiu para entrega" só com motoboy (patricia-r3-003). Caixa: "Incluir no caixa" do entregue antes da abertura funcionou.
+- Salão: 4 mesas, comanda da Mesa 1 com 2 cappuccinos e 1 brownie (R$ 40,00), fechou em dinheiro, caixa fechado com R$ 140,00 conferido, sem diferença.
+- Fase 4 (gestão, equipe, isolamento): atendente com textos em linguagem de dono; 3 perguntas ensinadas; conectar número: 503 "Este recurso ainda não foi ativado na sua conta. Fale com o suporte" (claro). Fidelidade carimbo por item ligada. Combo de terça e cupom por dia ok. Campanha: rascunho sem mensagem, sem caminho para ter mensagem (patricia-r3-002). 3 contas a pagar, aluguel vencido em destaque. Fiscal: 503 claro; CNPJ no cadastro do cliente ok. Relatórios: tem "Opção: Tamanho", sem custo/lucro. Dashboard bate com os pedidos (R$ 275,00 realizado).
+- Isolamento: com a loja da Cida, pedidos, clientes, caixa, motoboys, zonas e cardápio respondem 404; pedido dela com minha loja ativa dá 404. Sem vazamento. Com as 2 lojas do Kenji: tudo 404 também; pedidos e cliente dele com minha loja ativa: 404. Nenhum GET mostrou dado alheio.
+- Fase 5 (conferir rodada 2): concluída. 11 corrigidos, 1 parcial (acentos), 0 continuam. Ver `_conferencia-rodada2.md`.
+- Sobrou um grupo de opções "Teste" que criei para testar o Mínimo vazio. Não achei como apagar.
+- Fase 6 (relatórios e índice): concluída.

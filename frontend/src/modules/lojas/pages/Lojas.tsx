@@ -36,15 +36,18 @@ export default function Lojas() {
 
   const { lojaAtiva, selecionarLoja } = useTenant()
   const { mostrarToast } = useToast()
-  const consulta = useLojas(incluirInativas)
+  // Busca sempre com as inativas e filtra aqui: assim sabemos se existe alguma antes de oferecer o filtro.
+  const consulta = useLojas(true)
   const alterar = useAlterarAtivo()
   const minhas = useMinhasPermissoes()
 
-  const lojas = useMemo(() => consulta.data ?? [], [consulta.data])
+  const todas = useMemo(() => consulta.data ?? [], [consulta.data])
+  const temInativas = todas.some((l) => !l.ativo)
+  const lojas = useMemo(() => (incluirInativas ? todas : todas.filter((l) => l.ativo)), [todas, incluirInativas])
   // 403 raro (ex.: escopo de conta ambiguo). Sem loja NAO e 403: a api devolve lista vazia e o
   // usuario cai no mesmo estado vazio, de onde cria a 1a loja.
   const semConta = consulta.error instanceof ApiError && consulta.error.status === 403
-  const algumDono =lojas.some((l) => l.papel === 'dono')
+  const algumDono = todas.some((l) => l.papel === 'dono')
   const total = lojas.length
   const abertas = lojas.filter((l) => l.aberta_agora === true).length
   const conectados = lojas.reduce((s, l) => s + l.numeros_whatsapp.conectados, 0)
@@ -91,7 +94,7 @@ export default function Lojas() {
       </header>
 
       <div className="mb-4 mt-3.5 flex flex-wrap items-center justify-between gap-3">
-        {algumDono ? (
+        {algumDono && (temInativas || incluirInativas) ? (
           <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-tinta-2">
             <input
               type="checkbox"

@@ -25,6 +25,13 @@ export const PromocaoComboItem = z.strictObject({
   quantidade: z.number().int().min(1).max(99).default(1),
 })
 
+/** Dias em que a promocao vale: 0 = domingo ... 6 = sabado (horario de Sao Paulo). Vazio/null = todos. */
+export const PromocaoDias = z
+  .array(z.number().int().min(0).max(6))
+  .min(1)
+  .max(7)
+  .refine((d) => new Set(d).size === d.length, 'dias repetidos')
+
 const Limites = {
   limite_total: z.number().int().min(1).max(1_000_000).nullable().optional(),
   limite_por_cliente: z.number().int().min(1).max(1000).nullable().optional(),
@@ -44,6 +51,8 @@ export const PromocaoCriarEntrada = z
     valor: z.number().int().min(0).max(1_000_000_000),
     inicio_em: DataHoraEntrada.nullable().optional(),
     fim_em: DataHoraEntrada.nullable().optional(),
+    /** Dias da semana em que vale (null/ausente = todos os dias). */
+    dias_semana: PromocaoDias.nullable().optional(),
     ...Limites,
     itens: z.array(PromocaoComboItem).max(20).optional(),
     ativo: z.boolean().default(true),
@@ -71,6 +80,7 @@ export const PromocaoAtualizarEntrada = z
     valor: z.number().int().min(0).max(1_000_000_000),
     inicio_em: DataHoraEntrada.nullable(),
     fim_em: DataHoraEntrada.nullable(),
+    dias_semana: PromocaoDias.nullable(),
     limite_total: z.number().int().min(1).max(1_000_000).nullable(),
     limite_por_cliente: z.number().int().min(1).max(1000).nullable(),
     min_pedido_centavos: Centavos,
@@ -96,6 +106,8 @@ export const PromocaoSaida = z.strictObject({
   valor: z.number().int(),
   inicio_em: DataHora.nullable(),
   fim_em: DataHora.nullable(),
+  /** null = vale todos os dias. */
+  dias_semana: z.array(z.number().int().min(0).max(6)).nullable(),
   limite_total: z.number().int().nullable(),
   limite_por_cliente: z.number().int().nullable(),
   min_pedido_centavos: z.number().int(),
@@ -130,7 +142,7 @@ export type PromocaoValidar = z.infer<typeof PromocaoValidarEntrada>
 /** Motivos de recusa (viram `error.code` 422 em /aplicar e `motivo` em /validar). */
 export const promocaoMotivos = [
   'cupom_inexistente', 'cupom_inativo', 'cupom_nao_iniciado', 'cupom_expirado', 'cupom_esgotado',
-  'cupom_cliente_esgotado', 'pedido_abaixo_minimo', 'combo_incompleto',
+  'cupom_cliente_esgotado', 'pedido_abaixo_minimo', 'combo_incompleto', 'cupom_fora_do_dia',
 ] as const
 export const PromocaoMotivo = z.enum(promocaoMotivos)
 export type PromocaoMotivo = z.infer<typeof PromocaoMotivo>

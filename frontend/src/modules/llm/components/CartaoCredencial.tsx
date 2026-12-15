@@ -25,7 +25,7 @@ export function CartaoCredencial({ estado }: { estado: Estado }) {
       setErro(
         e instanceof ApiError
           ? e.isForbidden
-            ? 'Só o dono da loja pode alterar a chave.'
+            ? 'Só o dono da loja pode alterar a senha de acesso.'
             : e.message
           : 'Não foi possível salvar. Tente de novo.',
       )
@@ -42,7 +42,7 @@ export function CartaoCredencial({ estado }: { estado: Estado }) {
         <div className="min-w-0">
           <h3 className="font-display text-lg font-semibold text-tinta">Nenhuma chave cadastrada</h3>
           <p className="mt-1 text-sm text-tinta-2">
-            Sem a chave do provedor, o atendente não responde. Cadastre a chave no formulário abaixo.
+            Sem a senha de acesso ao serviço de IA, o atendente não responde. Cole a senha no formulário abaixo.
           </p>
         </div>
       </div>
@@ -59,7 +59,7 @@ export function CartaoCredencial({ estado }: { estado: Estado }) {
             <KeyRound className="size-5" strokeWidth={1.75} aria-hidden />
           </span>
           <span className="font-display text-lg font-semibold text-tinta">
-            {estado.provedor ? ROTULO_PROVEDOR[estado.provedor] : 'Provedor'}
+            {estado.provedor ? ROTULO_PROVEDOR[estado.provedor] : 'Serviço de IA'}
           </span>
         </div>
         <Badge tom={estado.configurada ? 'sucesso' : 'neutro'}>
@@ -98,7 +98,7 @@ export function CartaoCredencial({ estado }: { estado: Estado }) {
         <span className="min-w-0">
           <span className="block font-medium text-tinta">Atendente ligado</span>
           <span className="block text-sm text-tinta-2">
-            {estado.ativo ? 'Usa a chave para responder.' : 'Pausado: a chave fica guardada, mas não é usada.'}
+            {estado.ativo ? 'Usa a senha de acesso para responder.' : 'Pausado: a senha fica guardada, mas não é usada.'}
           </span>
         </span>
         <span
@@ -113,7 +113,7 @@ export function CartaoCredencial({ estado }: { estado: Estado }) {
 
       <div className="flex flex-col gap-3 border-t border-linha pt-5 sm:flex-row sm:items-end">
         <div className="flex-1">
-          <Field label="Modelo preferido" dica="Opcional. Deixe vazio para usar o padrão do provedor.">
+          <Field label="Modelo de IA (opcional)" dica="Opcional. Deixe vazio: o serviço escolhe o melhor modelo para você.">
             <Input value={modelo} maxLength={120} onChange={(e) => setModelo(e.target.value)} />
           </Field>
         </div>

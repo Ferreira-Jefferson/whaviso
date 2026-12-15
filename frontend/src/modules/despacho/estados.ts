@@ -1,7 +1,8 @@
 // Apresentacao do despacho: rotulos de veiculo e de status do pedido/corrida, e o estado de
 // exibicao da corrida. Nada de regra de negocio: o que pode ou nao acontecer e decidido pela api
 // (409/422 voltam como mensagem); aqui so se escolhe quais botoes mostrar.
-import type { StatusPedido, TipoVeiculo } from '@/shared/contracts/_generated/enums'
+import type { OrigemPedido, StatusPedido, TipoVeiculo } from '@/shared/contracts/_generated/enums'
+import type { FormaPagamento } from '@/shared/contracts/_generated/caixa'
 import type { CorridaSaida } from '@/shared/contracts/_generated/despacho'
 
 export const ROTULO_VEICULO: Record<TipoVeiculo, string> = {
@@ -15,6 +16,7 @@ export const ROTULO_STATUS_PEDIDO: Record<StatusPedido, string> = {
   rascunho: 'Rascunho',
   novo: 'Novo',
   em_preparo: 'Em preparo',
+  pronto: 'Pronto',
   saiu_entrega: 'Saiu para entrega',
   entregue: 'Entregue',
   problema: 'Com problema',
@@ -33,3 +35,40 @@ export const ROTULO_ESTADO_CORRIDA: Record<EstadoCorrida, string> = {
   concluida: 'Concluída',
   cancelada: 'Cancelada',
 }
+
+export const ROTULO_ORIGEM: Record<OrigemPedido, string> = { whatsapp: 'WhatsApp', ifood: 'iFood', manual: 'Manual' }
+
+const ROTULO_PAGAMENTO: Record<FormaPagamento, string> = {
+  dinheiro: 'Dinheiro',
+  credito: 'Cartão de crédito',
+  debito: 'Cartão de débito',
+  pix: 'Pix',
+  outro: 'Outra forma',
+}
+
+interface DadosPagamento {
+  forma_pagamento: FormaPagamento | null
+  troco_para_centavos: number | null
+  total_centavos: number
+}
+
+/** "Dinheiro, troco para R$ 100,00": o texto que o dono lê antes de passar a entrega ao motoboy. */
+export function textoPagamento(p: DadosPagamento, formatar: (c: number) => string): string {
+  if (!p.forma_pagamento) return 'Pagamento não informado'
+  const base = ROTULO_PAGAMENTO[p.forma_pagamento]
+  if (p.forma_pagamento === 'dinheiro' && p.troco_para_centavos != null) {
+    return `${base}, troco para ${formatar(p.troco_para_centavos)}`
+  }
+  return base
+}
+
+/** Troco que o motoboy leva. Null sem troco ou quando a nota não cobre o total. */
+export function trocoALevar(p: DadosPagamento): number | null {
+  if (p.forma_pagamento !== 'dinheiro' || p.troco_para_centavos == null) return null
+  const t = p.troco_para_centavos - p.total_centavos
+  return t > 0 ? t : null
+}
+
+/** Entrega fora da área e sem taxa: o dono confirma antes de sair. */
+export const exigeConfirmarForaDaArea = (p: { fora_da_area: boolean; taxa_entrega_centavos: number }): boolean =>
+  p.fora_da_area && p.taxa_entrega_centavos === 0

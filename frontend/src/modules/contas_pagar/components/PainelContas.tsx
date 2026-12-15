@@ -2,7 +2,7 @@
 // lancamento e acao "marcar como pago". O valor enviado ao pagar e o que o usuario viu; o servidor
 // recusa (409 total_divergente) se mudou desde entao. Dinheiro em centavos.
 import { useMemo, useState } from 'react'
-import { CheckCircle2, Clock, HandCoins, Plus } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Clock, HandCoins, Plus } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { formatarCentavos } from '@/shared/format'
 import {
@@ -47,6 +47,8 @@ export function PainelContas() {
     return {
       aPagarCentavos: aPagar.reduce((s, c) => s + c.valor_centavos, 0),
       aPagarQtd: aPagar.length,
+      vencidoCentavos: aPagar.filter((c) => c.vencida).reduce((s, c) => s + c.valor_centavos, 0),
+      vencidoQtd: aPagar.filter((c) => c.vencida).length,
       pagoCentavos: itens.filter((c) => c.status === 'pago').reduce((s, c) => s + c.valor_centavos, 0),
       pagoQtd: itens.length - aPagar.length,
     }
@@ -64,7 +66,7 @@ export function PainelContas() {
         },
         onError: (e) => {
           // 409 total_divergente: o valor mudou desde que o usuario viu; a lista recarrega com o novo.
-          setErroPagar(e instanceof ApiError ? e.message : 'Nao foi possivel registrar o pagamento.')
+          setErroPagar(e instanceof ApiError ? e.message : 'Não foi possível registrar o pagamento.')
           void contas.refetch()
         },
       },
@@ -98,7 +100,7 @@ export function PainelContas() {
         </div>
         <Button onClick={() => setCriando(true)} className="max-sm:w-full">
           <Plus className="size-4" aria-hidden />
-          Novo lancamento
+          Novo lançamento
         </Button>
       </div>
 
@@ -119,7 +121,7 @@ export function PainelContas() {
           acao={
             <Button onClick={() => setCriando(true)}>
               <Plus className="size-4" aria-hidden />
-              Novo lancamento
+              Novo lançamento
             </Button>
           }
         />
@@ -127,7 +129,7 @@ export function PainelContas() {
 
       {contas.isSuccess && itens.length > 0 && (
         <>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <StatCard
               rotulo="A pagar"
               centavos={resumo.aPagarCentavos}
@@ -135,6 +137,15 @@ export function PainelContas() {
               icone={<Clock className="size-4" aria-hidden />}
               tom="ambar"
             />
+            {resumo.vencidoQtd > 0 && (
+              <StatCard
+                rotulo="Vencido"
+                centavos={resumo.vencidoCentavos}
+                detalhe={`${resumo.vencidoQtd} ${resumo.vencidoQtd === 1 ? 'conta atrasada' : 'contas atrasadas'}`}
+                icone={<AlertTriangle className="size-4" aria-hidden />}
+                tom="ambar"
+              />
+            )}
             <StatCard
               rotulo="Pago"
               centavos={resumo.pagoCentavos}
@@ -173,7 +184,7 @@ export function PainelContas() {
           <span className="flex flex-col gap-2">
             <span>
               {pagando.credor_nome} recebe <strong className="tabular">{formatarCentavos(pagando.valor_centavos)}</strong> por{' '}
-              {pagando.descricao}. Depois de pago, o lancamento nao aceita mais edicao.
+              {pagando.descricao}. Depois de pago, o lançamento não aceita mais edição.
             </span>
             {erroPagar && (
               <span role="alert" className="text-barro">
@@ -189,18 +200,23 @@ export function PainelContas() {
 
 function LinhaConta({ conta, aoPagar }: { conta: Conta; aoPagar: () => void }) {
   const pago = conta.status === 'pago'
+  const atrasada = conta.vencida
   return (
-    <Card className={cn('flex flex-col gap-3', pago && 'bg-papel-2')}>
+    <Card className={cn('flex flex-col gap-3', pago && 'bg-papel-2', atrasada && 'border-barro/40')}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           <span className="flex flex-wrap items-center gap-2 text-base font-medium text-tinta">
             <span className="truncate">{conta.credor_nome}</span>
-            <Badge tom={pago ? 'sucesso' : 'atencao'}>{pago ? 'Pago' : 'A pagar'}</Badge>
+            <Badge tom={pago ? 'sucesso' : atrasada ? 'erro' : 'atencao'}>
+              {pago ? 'Pago' : atrasada ? 'Atrasada' : 'A pagar'}
+            </Badge>
             <Badge tom="neutro">{ROTULO_CREDOR[conta.credor_tipo]}</Badge>
           </span>
           <span className="text-sm text-tinta-2">{conta.descricao}</span>
-          <span className="text-xs text-tinta-2">
-            {conta.vencimento ? `Vence em ${dataBr(conta.vencimento)}` : 'Sem vencimento'}
+          <span className={cn('text-xs', atrasada ? 'font-medium text-barro' : 'text-tinta-2')}>
+            {conta.vencimento
+              ? `${atrasada ? 'Venceu em' : 'Vence em'} ${dataBr(conta.vencimento)}`
+              : 'Sem vencimento'}
           </span>
         </div>
         <span className={cn('tabular text-2xl', pago ? 'text-tinta-2' : 'text-salvia')}>

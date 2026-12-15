@@ -30,6 +30,7 @@ export interface ConviteLinha {
   id: string
   conta_id: string
   loja_id: string | null
+  email: string | null
   papel: PapelMembro
   expira_em: string
   criado_em: string
@@ -259,6 +260,7 @@ export async function inserirConvite(
   c: {
     contaId: string
     lojaId: string | null
+    email: string | null
     papel: PapelMembro
     tokenHash: string
     criadoPor: string
@@ -268,10 +270,10 @@ export async function inserirConvite(
   const r = await consultarUm<Bruto<ConviteLinha>>(
     exec,
     sql`insert into public.convites
-          (conta_id, loja_id, papel, token_hash, criado_por_membro_id, expira_em)
-        values (${c.contaId}, ${c.lojaId}, ${c.papel}, ${c.tokenHash}, ${c.criadoPor},
+          (conta_id, loja_id, email, papel, token_hash, criado_por_membro_id, expira_em)
+        values (${c.contaId}, ${c.lojaId}, ${c.email}, ${c.papel}, ${c.tokenHash}, ${c.criadoPor},
                 now() + make_interval(days => ${c.dias}::int))
-        returning id, conta_id, loja_id, papel, expira_em, criado_em, aceito_em, revogado_em`,
+        returning id, conta_id, loja_id, email, papel, expira_em, criado_em, aceito_em, revogado_em`,
   )
   return mapConvite(r!)
 }
@@ -279,7 +281,7 @@ export async function inserirConvite(
 export async function listarConvitesPendentes(exec: Executor, contaId: string): Promise<ConviteLinha[]> {
   const rs = await consultar<Bruto<ConviteLinha>>(
     exec,
-    sql`select id, conta_id, loja_id, papel, expira_em, criado_em, aceito_em, revogado_em
+    sql`select id, conta_id, loja_id, email, papel, expira_em, criado_em, aceito_em, revogado_em
           from public.convites
          where conta_id = ${contaId} and aceito_em is null and revogado_em is null
            and expira_em > now()
@@ -295,7 +297,7 @@ export async function buscarConvite(
 ): Promise<ConviteLinha | null> {
   const r = await consultarUm<Bruto<ConviteLinha>>(
     exec,
-    sql`select id, conta_id, loja_id, papel, expira_em, criado_em, aceito_em, revogado_em
+    sql`select id, conta_id, loja_id, email, papel, expira_em, criado_em, aceito_em, revogado_em
           from public.convites where id = ${id} and conta_id = ${contaId}`,
   )
   return r ? mapConvite(r) : null
@@ -307,11 +309,111 @@ export async function buscarConvitePorHash(
 ): Promise<(ConviteLinha & { expirado: boolean }) | null> {
   const r = await consultarUm<Bruto<ConviteLinha> & { expirado: boolean }>(
     exec,
-    sql`select id, conta_id, loja_id, papel, expira_em, criado_em, aceito_em, revogado_em,
+    sql`select id, conta_id, loja_id, email, papel, expira_em, criado_em, aceito_em, revogado_em,
                (expira_em <= now()) as expirado
           from public.convites where token_hash = ${tokenHash}`,
   )
   return r ? { ...mapConvite(r), expirado: r.expirado } : null
+}
+
+/** Convites pendentes e validos do mesmo e-mail na conta, exceto um (aceitos juntos com ele). */
+export async function convitesIrmaos(
+  exec: Executor,
+  contaId: string,
+  email: string,
+  excetoId: string,
+): Promise<ConviteLinha[]> {
+  const rs = await consultar<Bruto<ConviteLinha>>(
+    exec,
+    sql`select id, conta_id, loja_id, email, papel, expira_em, criado_em, aceito_em, revogado_em
+          from public.convites
+         where conta_id = ${contaId} and lower(email) = lower(${email}) and id <> ${excetoId}
+           and aceito_em is null and revogado_em is null and expira_em > now()
+         order by criado_em, id`,
+  )
+  return rs.map(mapConvite)
+}
+
+/** Substitui o convite pendente anterior do mesmo e-mail e da mesma loja (reenvio). */
+export async function revogarPendentesDoAlvo(
+  exec: Executor,
+  contaId: string,
+  email: string,
+  lojaId: string | null,
+): Promise<void> {
+  await consultar(
+    exec,
+    sql`update public.convites set revogado_em = now()
+         where conta_id = ${contaId} and lower(email) = lower(${email})
+           and loja_id is not distinct from ${lojaId}::uuid
+           and aceito_em is null and revogado_em is null`,
+  )
+}
+
+/** Quantos convites pendentes (validos) o e-mail ainda tem na conta. */
+export async function contarPendentesDoEmail(exec: Executor, contaId: string, email: string): Promise<number> {
+  const r = await consultarUm<{ n: number }>(
+    exec,
+    sql`select count(*)::int as n from public.convites
+         where conta_id = ${contaId} and lower(email) = lower(${email})
+           and aceito_em is null and revogado_em is null and expira_em > now()`,
+  )
+  return r?.n ?? 0
+}
+
+// ---------- allowlist de login para convidados (migration 0082) ----------
+
+/** Marca de linha criada por convite: permite desfazer so o que o convite fez. */
+const marcaConvite = (contaId: string): string => `convite:${contaId}`
+
+/**
+ * Libera o e-mail convidado na allowlist (senao o login o barra antes do aceite). Cria a linha
+ * aprovada, ou aprova uma pendente; nao reabre acesso REVOGADO pelo operador (devolve false).
+ * Sem boas-vindas: o convite e o aviso.
+ */
+export async function liberarEmailConvidado(exec: Executor, email: string, contaId: string): Promise<boolean> {
+  const atual = await consultarUm<{ status: string }>(
+    exec,
+    sql`select status from public.acessos_permitidos where lower(email) = lower(${email})`,
+  )
+  if (atual?.status === 'revogado') return false
+  if (!atual) {
+    await consultar(
+      exec,
+      sql`insert into public.acessos_permitidos
+            (email, status, origem, observacao, aprovado_em, boas_vindas_enviado_em)
+          values (${email}, 'aprovado', 'admin', ${marcaConvite(contaId)}, now(), now())
+          on conflict (lower(email)) do nothing`,
+    )
+  } else if (atual.status === 'pendente') {
+    await consultar(
+      exec,
+      sql`update public.acessos_permitidos
+             set status = 'aprovado', aprovado_em = now(), boas_vindas_enviado_em = coalesce(boas_vindas_enviado_em, now())
+           where lower(email) = lower(${email}) and status = 'pendente'`,
+    )
+  }
+  return true
+}
+
+/** Desfaz a liberacao feita por convite desta conta (so a linha marcada por ela). */
+export async function retirarLiberacaoDeConvite(exec: Executor, email: string, contaId: string): Promise<void> {
+  await consultar(
+    exec,
+    sql`update public.acessos_permitidos set status = 'revogado', aprovado_em = null
+         where lower(email) = lower(${email}) and status = 'aprovado'
+           and observacao = ${marcaConvite(contaId)}`,
+  )
+}
+
+/** E-mails dos usuarios (Auth) por id. */
+export async function emailsDosUsuarios(exec: Executor, ids: string[]): Promise<Map<string, string | null>> {
+  if (ids.length === 0) return new Map()
+  const rs = await consultar<{ user_id: string; email: string | null }>(
+    exec,
+    sql`select user_id, email from public.plataforma_auth_info(${ids}::uuid[])`,
+  )
+  return new Map(rs.map((r) => [r.user_id, r.email]))
 }
 
 /** Revoga um convite pendente. false se ja estava aceito/revogado. */

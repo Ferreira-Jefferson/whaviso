@@ -33,7 +33,7 @@ const COLUNAS: ReadonlyArray<ColunaTabela<ClienteItem>> = [
     chave: 'telefone',
     titulo: 'Telefone',
     render: (c) => (
-      <span className="tabular-nums text-tinta-2">{c.telefone_mascarado ?? 'Nao informado'}</span>
+      <span className="tabular-nums text-tinta-2">{c.telefone_mascarado ?? 'Não informado'}</span>
     ),
   },
   {
@@ -44,7 +44,7 @@ const COLUNAS: ReadonlyArray<ColunaTabela<ClienteItem>> = [
   },
   {
     chave: 'atividade',
-    titulo: 'Ultima atividade',
+    titulo: 'Última atividade',
     alinhar: 'direita',
     render: (c) => <span className="tabular-nums text-tinta-2">{formatarData(c.ultima_atividade)}</span>,
   },
@@ -85,7 +85,7 @@ export default function Clientes() {
           descricao={
             buscando
               ? 'Tente outro nome ou parte do telefone.'
-              : 'Quando alguem fizer um pedido pelo WhatsApp, o cliente aparece aqui.'
+              : 'Quando alguém fizer um pedido pelo WhatsApp, o cliente aparece aqui.'
           }
         />
       )}

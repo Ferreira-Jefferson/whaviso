@@ -1,10 +1,11 @@
 import type { FastifyPluginAsync, FastifyRequest } from 'fastify'
 import type { ZodTypeProvider } from 'fastify-type-provider-zod'
 import { HttpError } from '../../shared/http_errors'
+import { lojasComPermissao } from '../../shared/tenant'
 import { cifraPadrao, type Cifra } from './cripto'
 import { criarServicoContasPagar, type Ator } from './service'
 import {
-  AcertoAjusteEntrada, AcertoLancamento, AcertoPagoSaida, AcertoPeriodoQuery, AcertoPeriodoSaida,
+  AcertoAjusteEntrada, AcertoContaSaida, AcertoLancamento, AcertoPagoSaida, AcertoPeriodoQuery, AcertoPeriodoSaida,
   ContaPagarAtualizarEntrada, ContaPagarEntrada, ContaPagarListaQuery, ContaPagarListaSaida,
   ContaPagarSaida, FornecedorAtualizarEntrada, FornecedorEntrada, FornecedorListaQuery,
   FornecedorListaSaida, FornecedorSaida, FornecedorTelefoneSaida, IdParams, PagarAcertoEntrada,
@@ -70,6 +71,16 @@ export function criarContasPagarRoutes(cifra?: Cifra): FastifyPluginAsync {
       ...loja(), preHandler: ver,
       schema: { querystring: AcertoPeriodoQuery, response: { 200: AcertoPeriodoSaida } },
     }, async (req) => svc.acertoPeriodo(ator(req), req.query.de, req.query.ate))
+
+    // Acerto somado das lojas da conta (so leitura). So as lojas do escopo em que o papel ve contas a pagar.
+    app.get('/acertos/conta', {
+      ...loja(), preHandler: ver,
+      schema: { querystring: AcertoPeriodoQuery, response: { 200: AcertoContaSaida } },
+    }, async (req) => {
+      const e = req.escopo!
+      const ids = lojasComPermissao(e, 'contas_pagar:ver')
+      return svc.acertoConta(ids.length > 0 ? ids : [ator(req).lojaId], req.query.de, req.query.ate)
+    })
 
     app.post('/acertos/ajuste', {
       ...loja({ rateLimit: { max: 60, timeWindow: '1 minute' } }), preHandler: gerir,

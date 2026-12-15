@@ -1,8 +1,8 @@
-import { AlertCircle, ArrowLeftRight, Bike, Check, Clock, GripVertical, ShoppingBag } from 'lucide-react'
+import { AlertCircle, ArrowLeftRight, Banknote, Bike, CalendarClock, Check, Clock, GripVertical, MapPin, ShoppingBag } from 'lucide-react'
 import type { PedidoCard } from '@/shared/contracts/_generated/pedidos'
 import { cn, Spinner } from '@/shared/ui'
-import { formatarCentavos } from '@/shared/format'
-import { acoesDoCard, destinosMover, minutosDesde, ROTULO_ORIGEM, rotuloTempo, tomDoTempo } from '../estados'
+import { formatarCentavos, formatarData, formatarHora } from '@/shared/format'
+import { acoesDoCard, aguardaMotoboy, destinosMover, minutosDesde, ROTULO_ORIGEM, rotuloTempo, saldoDoPedido, textoPagamento, tomDoTempo, trocoADevolver } from '../estados'
 
 interface Props {
   card: PedidoCard
@@ -13,6 +13,8 @@ interface Props {
   aoMarcarProblema: (card: PedidoCard) => void
   /** Abre o seletor de destino (avancar ou voltar). Caminho do mobile e alternativa ao arrastar. */
   aoAbrirMover: (card: PedidoCard) => void
+  /** Abre a ficha completa do pedido (cliente, endereco, itens com opcoes, pagamento e troco). */
+  aoAbrirDetalhe: (card: PedidoCard) => void
   aoArrastarInicio: (card: PedidoCard) => void
   aoArrastarFim: () => void
 }
@@ -24,7 +26,7 @@ const BTN =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia disabled:cursor-not-allowed disabled:opacity-60'
 
 /** Comanda: codigo, cliente, modalidade, total e como mover (arrastar no desktop, botao Mover em qualquer lugar). */
-export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, aoAbrirMover, aoArrastarInicio, aoArrastarFim }: Props) {
+export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, aoAbrirMover, aoAbrirDetalhe, aoArrastarInicio, aoArrastarFim }: Props) {
   const acoes = acoesDoCard(card)
   const minutos = minutosDesde(card.criado_em, agora)
   const entregue = card.status === 'entregue'
@@ -32,6 +34,9 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
   const entrega = card.modalidade === 'entrega'
   const itens = `${card.qtd_itens} ${card.qtd_itens === 1 ? 'item' : 'itens'}`
   const podeMover = destinosMover(card).length > 0
+  const pagamento = textoPagamento(card, formatarCentavos)
+  const troco = trocoADevolver(card)
+  const maisItens = Math.max(0, card.itens.length - 4)
 
   return (
     <article
@@ -57,6 +62,12 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
           className="pointer-events-none absolute right-1 top-3 hidden size-4 text-tinta-2 opacity-0 transition-opacity group-hover:opacity-70 md:block"
         />
       )}
+      <button
+        type="button"
+        onClick={() => aoAbrirDetalhe(card)}
+        aria-label={`Ver detalhes do pedido ${card.codigo}`}
+        className="block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-salvia"
+      >
       <div className="flex items-baseline gap-2 px-3.5 pt-3">
         <span className="font-display text-[19px] font-bold tabular-nums">{card.codigo}</span>
         <span className={cn('ml-auto inline-flex items-center gap-1.5 text-[13px] font-bold tabular-nums', TOM_TEMPO[tom])}>
@@ -78,6 +89,57 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
         <span>{itens}</span>
         <span>{ROTULO_ORIGEM[card.origem]}</span>
       </div>
+      {card.agendado_para && (
+        <p className="mx-3.5 mb-2 flex items-center gap-1.5 rounded-input bg-ambar-claro px-2.5 py-1.5 text-[13px] font-bold text-[#8a5d14]">
+          <CalendarClock className="size-[15px] flex-none" aria-hidden />
+          Encomenda para {formatarData(card.agendado_para)} às {formatarHora(card.agendado_para)}
+        </p>
+      )}
+      {card.itens.length > 0 && (
+        <ul className="mx-3.5 mb-2 grid gap-1 text-[13px] text-tinta">
+          {card.itens.slice(0, 4).map((it, i) => (
+            <li key={i}>
+              <b className="tabular-nums">{it.quantidade}x</b> {it.nome}
+              {it.opcoes.length > 0 && <span className="block pl-5 text-tinta-2">{it.opcoes.join(' · ')}</span>}
+              {it.observacao && <span className="block pl-5 text-tinta-2">Obs.: {it.observacao}</span>}
+            </li>
+          ))}
+          {maisItens > 0 && <li className="text-tinta-2">e mais {maisItens} {maisItens === 1 ? 'item' : 'itens'}</li>}
+        </ul>
+      )}
+      {entrega && card.endereco_resumo && (
+        <p className="mx-3.5 mb-2 flex gap-1.5 text-[13px] text-tinta-2">
+          <MapPin className="mt-0.5 size-[15px] flex-none" aria-hidden />
+          <span>{card.endereco_resumo}</span>
+        </p>
+      )}
+      <p className="mx-3.5 mb-2 flex gap-1.5 text-[13px] font-bold text-tinta">
+        <Banknote className="mt-0.5 size-[15px] flex-none text-tinta-2" aria-hidden />
+        <span>
+          {pagamento}
+          {troco != null && <span className="font-normal text-tinta-2"> (levar {formatarCentavos(troco)} de troco)</span>}
+        </span>
+      </p>
+      {card.agendado_para && card.sinal_centavos > 0 && (
+        <p className="mx-3.5 mb-2 text-[13px] text-tinta-2">
+          Sinal pago {formatarCentavos(card.sinal_centavos)} · saldo {formatarCentavos(saldoDoPedido(card.total_centavos, card.sinal_centavos))}
+        </p>
+      )}
+      {card.observacao && (
+        <p className="mx-3.5 mb-3 rounded-input bg-papel-2 px-2.5 py-1.5 text-[13px] text-tinta">
+          <b>Obs.:</b> {card.observacao}
+        </p>
+      )}
+      {card.fora_da_area && (
+        <p className="mx-3.5 mb-3 flex gap-2 rounded-input bg-ambar-claro px-2.5 py-2 text-[13px] font-bold text-[#8a5d14]">
+          <AlertCircle className="mt-0.5 size-[15px] flex-none" aria-hidden />
+          <span>Fora da área de entrega</span>
+        </p>
+      )}
+      {aguardaMotoboy(card) && (
+        <p className="mx-3.5 mb-3 text-[13px] text-tinta-2">Pronto. Atribua um motoboy no despacho para sair.</p>
+      )}
+      </button>
       {card.status === 'problema' && card.problema_motivo && (
         <p className="mx-3.5 mb-3 flex gap-2 rounded-input bg-barro/10 px-2.5 py-2 text-[13px] text-[#7c3a29]">
           <AlertCircle className="mt-0.5 size-[15px] flex-none" aria-hidden />

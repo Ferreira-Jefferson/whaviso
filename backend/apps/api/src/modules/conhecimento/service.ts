@@ -15,22 +15,28 @@ export interface Ator {
 type TipoDoc = repo.TipoDoc
 
 const ROTULO: Record<string, string> = {
-  preco: 'preco',
-  temporal: 'referencia de tempo (hoje, agora)',
-  disponibilidade: 'disponibilidade/estoque',
+  preco: 'preço',
+  temporal: 'informação do dia (hoje, agora)',
+  disponibilidade: 'disponibilidade ou estoque',
   status_pedido: 'status de pedido',
   telefone: 'telefone',
-  pix: 'dado de Pix',
-  segredo: 'segredo/chave',
+  pix: 'chave ou código Pix',
+  documento: 'CPF',
+  segredo: 'senha ou chave de acesso',
 }
 
 function exigirEstavel(...textos: string[]): void {
   const v = validarDocumento(...textos)
   if (!v.ok) {
-    const lista = v.motivos.map((m) => ROTULO[m] ?? m).join(', ')
+    // Dado vivo mostra o trecho (o dono sabe o que trocar). Telefone, Pix e segredo so dizem o tipo.
+    const partes = v.motivos.map((m) => {
+      const t = v.trechos.find((x) => x.motivo === m)
+      return t ? `"${t.trecho}" (${ROTULO[m] ?? m})` : (ROTULO[m] ?? m)
+    })
     throw regraNegocio(
       'conteudo_nao_estavel',
-      `O conhecimento guarda so informacao estavel. Remova: ${lista}. Preco e disponibilidade ficam no cardapio.`,
+      `O conhecimento guarda só informação que não muda. Reescreva sem: ${partes.join('; ')}. ` +
+        'Preço e disponibilidade ficam no cardápio. Regras e porcentagens (como "sinal de 50%") podem ficar.',
     )
   }
 }
@@ -39,13 +45,13 @@ function exigirSemSensivel(...textos: string[]): void {
   const v = validarPergunta(...textos)
   if (!v.ok) {
     const lista = v.motivos.map((m) => ROTULO[m] ?? m).join(', ')
-    throw regraNegocio('conteudo_sensivel', `Remova dado sensivel do texto: ${lista}.`)
+    throw regraNegocio('conteudo_sensivel', `Remova dado sensível do texto: ${lista}.`)
   }
 }
 
 async function docOuErro(exec: Pick<Pool, 'query'>, lojaId: string, id: string, travar = false) {
   const d = await repo.obterDocumento(exec, lojaId, id, travar)
-  if (!d) throw naoEncontrado('Documento nao encontrado')
+  if (!d) throw naoEncontrado('Documento não encontrado')
   return d
 }
 
@@ -86,7 +92,7 @@ export function criarServico(pool: Pool) {
       return comTransacao(pool, async (tx) => {
         const atual = await docOuErro(tx, a.lojaId, id, true)
         if (atual.status === 'arquivado') {
-          throw regraNegocio('documento_arquivado', 'Documento arquivado nao pode ser editado')
+          throw regraNegocio('documento_arquivado', 'Documento arquivado não pode ser editado')
         }
         const novo = {
           tipo: p.tipo ?? atual.tipo,
@@ -102,7 +108,7 @@ export function criarServico(pool: Pool) {
           return docOuErro(tx, a.lojaId, id)
         }
         if (await repo.sucessorPendente(tx, a.lojaId, id)) {
-          throw conflito('versao_pendente', 'Ja existe uma nova versao em rascunho deste documento')
+          throw conflito('versao_pendente', 'Já existe uma nova versão em rascunho deste documento')
         }
         const novoId = await repo.inserirDocumento(tx, a.lojaId, {
           ...novo,
@@ -127,9 +133,9 @@ export function criarServico(pool: Pool) {
     async aprovar(a: Ator, id: string) {
       return comTransacao(pool, async (tx) => {
         const d = await docOuErro(tx, a.lojaId, id, true)
-        if (d.status === 'aprovado') throw conflito('documento_ja_aprovado', 'Este documento ja foi aprovado')
+        if (d.status === 'aprovado') throw conflito('documento_ja_aprovado', 'Este documento já foi aprovado')
         if (d.status !== 'rascunho') {
-          throw regraNegocio('documento_nao_aprovavel', 'So e possivel aprovar um rascunho')
+          throw regraNegocio('documento_nao_aprovavel', 'Só é possível aprovar um rascunho')
         }
         exigirEstavel(d.titulo, d.conteudo)
         if (d.substitui_id) {
@@ -150,7 +156,7 @@ export function criarServico(pool: Pool) {
     async arquivar(a: Ator, id: string) {
       return comTransacao(pool, async (tx) => {
         const d = await docOuErro(tx, a.lojaId, id, true)
-        if (d.status === 'arquivado') throw conflito('documento_ja_arquivado', 'Este documento ja esta arquivado')
+        if (d.status === 'arquivado') throw conflito('documento_ja_arquivado', 'Este documento já está arquivado')
         await repo.marcarArquivado(tx, a.lojaId, id)
         await repo.auditar(tx, a.lojaId, 'conhecimento.documento_arquivado', 'documento', id, {
           user_id: a.userId,
@@ -205,7 +211,7 @@ export function criarServico(pool: Pool) {
     ) {
       return comTransacao(pool, async (tx) => {
         const atual = await repo.obterAvaliacao(tx, a.lojaId, id)
-        if (!atual) throw naoEncontrado('Caso de avaliacao nao encontrado')
+        if (!atual) throw naoEncontrado('Caso de avaliação não encontrado')
         const novo: repo.AvaliacaoRow = {
           ...atual,
           pergunta: p.pergunta ?? atual.pergunta,
@@ -243,9 +249,9 @@ export function criarServico(pool: Pool) {
       exigirEstavel(e.titulo, e.conteudo)
       return comTransacao(pool, async (tx) => {
         const f = await repo.obterFeedback(tx, a.lojaId, id, true)
-        if (!f) throw naoEncontrado('Sugestao nao encontrada')
+        if (!f) throw naoEncontrado('Sugestão não encontrada')
         if (f.status !== 'triado') {
-          throw regraNegocio('feedback_nao_triado', 'Tria a sugestao antes de promover')
+          throw regraNegocio('feedback_nao_triado', 'Faça a triagem da sugestão antes de promover')
         }
         const docId = await repo.inserirDocumento(tx, a.lojaId, {
           ...e,
@@ -272,7 +278,7 @@ async function exigirDocsDaLoja(exec: Pick<Pool, 'query'>, lojaId: string, ids: 
   const unicos = [...new Set(ids)]
   const da = await repo.idsDaLoja(exec, lojaId, unicos)
   if (unicos.some((i) => !da.has(i))) {
-    throw regraNegocio('documento_invalido', 'Algum documento esperado nao existe nesta loja')
+    throw regraNegocio('documento_invalido', 'Algum documento esperado não existe nesta loja')
   }
 }
 
@@ -285,7 +291,7 @@ async function transicionar(
 ) {
   return comTransacao(pool, async (tx) => {
     const f = await repo.obterFeedback(tx, a.lojaId, id, true)
-    if (!f) throw naoEncontrado('Sugestao nao encontrada')
+    if (!f) throw naoEncontrado('Sugestão não encontrada')
     if (!de.includes(f.status)) {
       throw regraNegocio('transicao_invalida', `Sugestao em "${f.status}" nao pode ir para "${para}"`)
     }

@@ -19,7 +19,7 @@ export default function ContasPagar() {
   return (
     <div>
       <PageHeader titulo="Contas a pagar" descricao="O que a sua loja paga para fornecedores e pessoas." />
-      <Tabs itens={abas} ativa={aba} aoMudar={setAba} ariaLabel="Secoes de contas a pagar" />
+      <Tabs itens={abas} ativa={aba} aoMudar={setAba} ariaLabel="Seções de contas a pagar" />
     </div>
   )
 }

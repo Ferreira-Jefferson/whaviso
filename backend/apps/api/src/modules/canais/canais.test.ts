@@ -16,7 +16,7 @@ import { envSchema } from '../../env'
 import { FakeClienteCanal } from '@whaviso/shared/clientes'
 import { StubClienteCanal } from '@whaviso/shared/clientes'
 import { Transitorio } from '@whaviso/shared/clientes'
-import { criarRotasCanais } from './routes'
+import { canaisRoutes, criarRotasCanais } from './routes'
 import type { DepsCanais } from './config'
 
 const env = envSchema.parse({
@@ -214,5 +214,33 @@ d('modulo canais (integracao)', () => {
 
   it('a credencial em claro nunca aparece em log', () => {
     expect(logs.join('\n')).not.toContain(SENTINELA)
+  })
+
+  it('sem CANAIS_MASTER_KEY: 503 configuracao_ausente com mensagem clara, nunca 500', async () => {
+    const guardada = process.env.CANAIS_MASTER_KEY
+    delete process.env.CANAIS_MASTER_KEY
+    const semChave = await construirApp({
+      env: { ...env, RATE_LIMIT_DESLIGADO: true },
+      pool: poolApi,
+      logger: false,
+      verificador: verificadorFake,
+      modulos: [{ prefixo: 'canais', plugin: canaisRoutes }],
+    })
+    try {
+      const r = await semChave.inject({
+        method: 'PUT',
+        url: '/v1/canais/',
+        headers: { authorization: `Bearer ${dono}`, 'x-loja-id': lojaA },
+        payload: { canal: 'ifood', credencial: SENTINELA, config: { merchant_id: 'm-1' } },
+      })
+      expect(r.statusCode).toBe(503)
+      expect(r.json().error.code).toBe('configuracao_ausente')
+      expect(r.json().error.message).toContain('suporte')
+      expect(r.body).not.toContain('CANAIS_MASTER_KEY')
+      expect(r.body).not.toContain(SENTINELA)
+    } finally {
+      await semChave.close()
+      if (guardada !== undefined) process.env.CANAIS_MASTER_KEY = guardada
+    }
   })
 })

@@ -3,9 +3,10 @@
 import { comTransacao, ErroBanco, type Pool } from '@whaviso/shared/db'
 import { conflito, naoEncontrado, regraNegocio } from '../../shared/http_errors'
 import * as repo from './repo'
-import type { CaixaLinha, MovimentoLinha, TotaisLinha } from './repo'
+import type { CaixaLinha, MovimentoLinha, TotaisFormas, TotaisLinha } from './repo'
 import type {
-  CaixaAbrirEntrada, CaixaFecharEntrada, CaixaRelatorioSaida, CaixaSaida, MovimentoEntrada, MovimentoSaida,
+  CaixaAbrirEntrada, CaixaFecharEntrada, CaixaRelatorioSaida, CaixaSaida, FiadoCandidatosSaida,
+  FiadoListaSaida, FiadoMarcadoSaida, FormaPagamento, MovimentoEntrada, MovimentoSaida,
 } from './schemas'
 
 export interface Ator {
@@ -43,10 +44,22 @@ function paraMovimento(m: MovimentoLinha): MovimentoSaida {
   }
 }
 
-/** Dinheiro esperado na gaveta: saldo_inicial + suprimentos + vendas_em_dinheiro - sangrias. */
-function saldoEsperadoDinheiro(saldoInicial: number, t: TotaisLinha): number {
-  return saldoInicial + t.total_suprimentos + t.venda_dinheiro - t.total_sangrias
+/**
+ * Dinheiro esperado na gaveta: saldo_inicial + suprimentos + vendas em dinheiro do caixa
+ * + pedidos pagos em dinheiro + fiado recebido em dinheiro - sangrias.
+ * O dinheiro do delivery e do fiado entra na gaveta quando o motoboy ou o cliente paga.
+ */
+function saldoEsperadoDinheiro(saldoInicial: number, t: TotaisLinha, extraDinheiro = 0): number {
+  return saldoInicial + t.total_suprimentos + t.venda_dinheiro + extraDinheiro - t.total_sangrias
 }
+
+const FORMAS = ['dinheiro', 'credito', 'debito', 'pix', 'outro'] as const
+const somaFormas = (...v: TotaisFormas[]): TotaisFormas => {
+  const r = { dinheiro: 0, credito: 0, debito: 0, pix: 0, outro: 0 }
+  for (const x of v) for (const f of FORMAS) r[f] += x[f]
+  return r
+}
+const totalFormas = (t: TotaisFormas): number => FORMAS.reduce((a, f) => a + t[f], 0)
 
 export function criarServicoCaixa(pool: Pool) {
   async function sessaoAbertaOuNula(a: Ator): Promise<{ caixa: CaixaSaida | null }> {
@@ -58,6 +71,17 @@ export function criarServicoCaixa(pool: Pool) {
     const c = await repo.obterCaixa(pool, a.lojaId, id)
     if (!c) throw naoEncontrado('Caixa nao encontrado')
     return c
+  }
+
+  /** Tudo que entrou no turno fora do lançamento manual: pedidos pagos e fiado recebido. */
+  async function turno(a: Ator, caixa: CaixaLinha, fim: Date) {
+    const inicio = new Date(caixa.contar_desde ?? caixa.aberto_em)
+    const [pedidos, fiadoRecebido, fiado] = await Promise.all([
+      repo.pedidosPagosNoTurno(pool, a.lojaId, inicio, fim),
+      repo.fiadoRecebidoNoTurno(pool, a.lojaId, inicio, fim),
+      repo.fiadoResumo(pool, a.lojaId, inicio, fim),
+    ])
+    return { pedidos, fiadoRecebido, fiado }
   }
 
   async function abrir(a: Ator, b: CaixaAbrirEntrada): Promise<CaixaSaida> {
@@ -146,7 +170,10 @@ export function criarServicoCaixa(pool: Pool) {
     const caixa = await caixaDaLoja(a, caixaId)
     if (caixa.status !== 'aberto') throw conflito('caixa_fechado', 'Este caixa ja foi fechado')
     const t = await repo.totais(pool, a.lojaId, caixaId)
-    const calculado = saldoEsperadoDinheiro(caixa.saldo_inicial_centavos, t)
+    const tr = await turno(a, caixa, new Date())
+    const calculado = saldoEsperadoDinheiro(
+      caixa.saldo_inicial_centavos, t, tr.pedidos.porForma.dinheiro + tr.fiadoRecebido.dinheiro,
+    )
     const diferenca = b.saldo_informado_centavos - calculado
 
     const fechado = await comTransacao(pool, async (tx) => {
@@ -167,32 +194,127 @@ export function criarServicoCaixa(pool: Pool) {
     return paraCaixa(fechado)
   }
 
+  /** Inclui no turno os pedidos entregues antes da abertura (mesmo dia, sem repetir o caixa anterior). */
+  async function incluirAnteriores(a: Ator, caixaId: string): Promise<CaixaSaida> {
+    const caixa = await caixaDaLoja(a, caixaId)
+    if (caixa.status !== 'aberto') throw conflito('caixa_fechado', 'Este caixa já foi fechado')
+    if (caixa.contar_desde) return paraCaixa(caixa)
+    const desde = await repo.limiteAntesDaAbertura(pool, a.lojaId, caixa)
+    const r = await comTransacao(pool, async (tx) => {
+      const c = await repo.definirContarDesde(tx, a.lojaId, caixaId, desde)
+      if (!c) throw conflito('caixa_fechado', 'O caixa mudou de status, atualize a tela')
+      await repo.registrarEvento(tx, {
+        lojaId: a.lojaId, tipo: 'caixa.incluiu_anteriores', entidade: 'caixa', entidadeId: caixaId,
+        detalhes: { user_id: a.userId },
+      })
+      return c
+    })
+    return paraCaixa(r)
+  }
+
   async function relatorio(a: Ator, caixaId: string): Promise<CaixaRelatorioSaida> {
     const caixa = await caixaDaLoja(a, caixaId)
-    const [t, movimentos] = await Promise.all([
+    const fim = caixa.fechado_em ? new Date(caixa.fechado_em) : new Date()
+    const [t, movimentos, tr] = await Promise.all([
       repo.totais(pool, a.lojaId, caixaId),
       repo.listarMovimentos(pool, a.lojaId, caixaId),
+      turno(a, caixa, fim),
     ])
+    const doCaixa: TotaisFormas = {
+      dinheiro: t.venda_dinheiro, credito: t.venda_credito, debito: t.venda_debito, pix: t.venda_pix, outro: t.venda_outro,
+    }
+    // Pedidos entregues hoje antes da abertura: avisa o valor e deixa o dono incluir.
+    const incluido = caixa.contar_desde !== null
+    const antes = incluido
+      ? { qtd: 0, porForma: { dinheiro: 0, credito: 0, debito: 0, pix: 0, outro: 0 } }
+      : await repo.pedidosPagosNoTurno(
+          pool, a.lojaId, await repo.limiteAntesDaAbertura(pool, a.lojaId, caixa), new Date(caixa.aberto_em),
+        )
+    const total = somaFormas(doCaixa, tr.pedidos.porForma, tr.fiadoRecebido)
+    const totalPedidos = totalFormas(tr.pedidos.porForma)
+    const totalFiadoRecebido = totalFormas(tr.fiadoRecebido)
     return {
       caixa: paraCaixa(caixa),
-      totais_por_forma: {
-        dinheiro: t.venda_dinheiro,
-        credito: t.venda_credito,
-        debito: t.venda_debito,
-        pix: t.venda_pix,
-        outro: t.venda_outro,
+      totais_por_forma: doCaixa,
+      pedidos_por_forma: tr.pedidos.porForma,
+      qtd_pedidos: tr.pedidos.qtd,
+      fiado_recebido_por_forma: tr.fiadoRecebido,
+      total_por_forma: total,
+      total_recebido_centavos: totalFormas(total),
+      antes_da_abertura: {
+        qtd: antes.qtd, total_centavos: totalFormas(antes.porForma), incluido,
       },
+      por_origem: {
+        balcao: t.total_vendas - t.venda_salao,
+        salao: t.venda_salao,
+        delivery: totalPedidos,
+        fiado_recebido: totalFiadoRecebido,
+      },
+      fiado_marcado_centavos: tr.fiado.marcado,
+      fiado_em_aberto_centavos: tr.fiado.em_aberto,
       total_vendas_centavos: t.total_vendas,
       total_suprimentos_centavos: t.total_suprimentos,
       total_sangrias_centavos: t.total_sangrias,
       total_ajustes_centavos: t.total_ajustes,
-      saldo_esperado_dinheiro_centavos: saldoEsperadoDinheiro(caixa.saldo_inicial_centavos, t),
+      saldo_esperado_dinheiro_centavos: saldoEsperadoDinheiro(
+        caixa.saldo_inicial_centavos, t, tr.pedidos.porForma.dinheiro + tr.fiadoRecebido.dinheiro,
+      ),
       qtd_movimentos: t.qtd,
       movimentos: movimentos.map(paraMovimento),
     }
   }
 
-  return { sessaoAberta: sessaoAbertaOuNula, abrir, registrar, fechar, relatorio }
+  // ---- Fiado: cliente que paga depois ------------------------------------------------------
+
+  async function fiadoLista(a: Ator): Promise<FiadoListaSaida> {
+    const itens = await repo.listarFiado(pool, a.lojaId)
+    return { itens, total_centavos: itens.reduce((s, i) => s + i.total_centavos, 0) }
+  }
+
+  async function fiadoCandidatos(a: Ator): Promise<FiadoCandidatosSaida> {
+    return { itens: await repo.listarCandidatosFiado(pool, a.lojaId) }
+  }
+
+  async function fiadoMarcar(a: Ator, pedidoId: string): Promise<FiadoMarcadoSaida> {
+    const r = await comTransacao(pool, async (tx) => {
+      const m = await repo.marcarFiado(tx, a.lojaId, pedidoId)
+      if (m.ok) {
+        await repo.registrarEvento(tx, {
+          lojaId: a.lojaId, tipo: 'caixa.fiado_marcado', entidade: 'pedido', entidadeId: pedidoId,
+          detalhes: { user_id: a.userId },
+        })
+      }
+      return m
+    })
+    if (r.ok) return { pedido_id: pedidoId, fiado_em: r.fiado_em, fiado_baixa_em: null }
+    if (r.motivo === 'nao_encontrado') throw naoEncontrado('Pedido nao encontrado')
+    if (r.motivo === 'ja_fiado') throw conflito('fiado_ja_marcado', 'Este pedido já está marcado como fiado')
+    if (r.motivo === 'ja_pago') {
+      throw conflito('pedido_ja_pago', 'Este pedido já foi pago no caixa ou online, não dá para marcar como fiado')
+    }
+    throw regraNegocio('pedido_status_invalido', 'Este pedido não pode virar fiado (rascunho ou com problema)')
+  }
+
+  async function fiadoBaixa(a: Ator, pedidoId: string, forma: FormaPagamento): Promise<FiadoMarcadoSaida> {
+    const r = await comTransacao(pool, async (tx) => {
+      const b = await repo.baixarFiado(tx, a.lojaId, pedidoId, forma)
+      if (b.ok) {
+        await repo.registrarEvento(tx, {
+          lojaId: a.lojaId, tipo: 'caixa.fiado_baixa', entidade: 'pedido', entidadeId: pedidoId,
+          detalhes: { user_id: a.userId, forma_pagamento: forma },
+        })
+      }
+      return b
+    })
+    if (r.ok) return { pedido_id: pedidoId, fiado_em: r.fiado_em, fiado_baixa_em: r.fiado_baixa_em }
+    if (r.motivo === 'nao_encontrado') throw naoEncontrado('Pedido nao encontrado')
+    throw conflito('fiado_sem_divida', 'Este pedido não está como fiado em aberto')
+  }
+
+  return {
+    sessaoAberta: sessaoAbertaOuNula, abrir, registrar, fechar, relatorio, incluirAnteriores,
+    fiadoLista, fiadoCandidatos, fiadoMarcar, fiadoBaixa,
+  }
 }
 
 export type ServicoCaixa = ReturnType<typeof criarServicoCaixa>

@@ -1,0 +1,80 @@
+// Loja nova (sem nenhum horario): todo dia fechado precisa do botao "Abrir neste dia".
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+const criarMutate = vi.fn()
+const atualizarAsync = vi.fn(async () => ({}))
+vi.mock('./api', () => ({
+  useCriarHorario: () => ({ mutate: criarMutate, isPending: false, variables: undefined }),
+  useAtualizarHorario: () => ({ mutate: vi.fn(), mutateAsync: atualizarAsync, isPending: false, variables: undefined }),
+  useDesativarHorario: () => ({ mutate: vi.fn(), isPending: false, variables: undefined }),
+}))
+
+import { ToastProvider } from '@/shared/ui'
+import { EditorHorarioAtendimento } from './EditorHorarioAtendimento'
+import type { Horario } from './api'
+
+const faixa = {
+  id: '11111111-1111-4111-8111-111111111111',
+  dia_semana: 6,
+  abre: '09:00',
+  fecha: '23:30',
+  ativo: true,
+  criado_em: '2026-01-01T00:00:00.000Z',
+} as Horario
+
+function montar() {
+  return render(
+    <ToastProvider>
+      <EditorHorarioAtendimento itens={[faixa]} />
+    </ToastProvider>,
+  )
+}
+
+afterEach(() => {
+  cleanup()
+  criarMutate.mockClear()
+  atualizarAsync.mockClear()
+})
+
+describe('EditorHorarioAtendimento', () => {
+  it('loja nova: os 7 dias mostram "Abrir neste dia" e o botão cria a faixa do dia', () => {
+    render(
+      <ToastProvider>
+        <EditorHorarioAtendimento itens={[]} />
+      </ToastProvider>,
+    )
+    const botoes = screen.getAllByRole('button', { name: 'Abrir neste dia' })
+    expect(botoes).toHaveLength(7)
+    fireEvent.click(botoes[0]!)
+    expect(criarMutate).toHaveBeenCalledTimes(1)
+    expect(criarMutate.mock.calls[0]![0]).toMatchObject({ dia_semana: expect.any(Number), abre: '09:00', fecha: '18:00' })
+  })
+
+  it('salva sozinho sem perder o foco, avisa "Salvo" e atualiza o rótulo de remover', async () => {
+    montar()
+    fireEvent.change(screen.getByLabelText('Sábado: abre'), { target: { value: '18:00' } })
+    expect(screen.getByLabelText(/Remover período 18:00 às 23:30/)).toBeTruthy()
+    await waitFor(
+      () => expect(atualizarAsync).toHaveBeenCalledWith({ id: faixa.id, body: { abre: '18:00', fecha: '23:30' } }),
+      { timeout: 3000 },
+    )
+    await waitFor(() => expect(screen.getByText(/^Salvo:/)).toBeTruthy())
+  })
+
+  it('grava o que ficou pendente ao fechar a tela', () => {
+    const { unmount } = montar()
+    fireEvent.change(screen.getByLabelText('Sábado: fecha'), { target: { value: '22:00' } })
+    unmount()
+    expect(atualizarAsync).toHaveBeenCalledWith({ id: faixa.id, body: { abre: '09:00', fecha: '22:00' } })
+  })
+
+  it('hora igual não salva e avisa, sem descartar o que foi digitado', () => {
+    montar()
+    fireEvent.change(screen.getByLabelText('Sábado: abre'), { target: { value: '23:30' } })
+    fireEvent.blur(screen.getByLabelText('Sábado: abre'))
+    expect(screen.getByText(/não podem ser iguais/)).toBeTruthy()
+    expect((screen.getByLabelText('Sábado: abre') as HTMLInputElement).value).toBe('23:30')
+    expect(atualizarAsync).not.toHaveBeenCalled()
+  })
+})

@@ -13,6 +13,7 @@ import { pedidosRoutes } from './modules/pedidos'
 import { estoqueItensRoutes } from './modules/estoque_itens'
 import { disponibilidadeRoutes } from './modules/disponibilidade'
 import { pessoasRoutes } from './modules/pessoas'
+import { motoboysContaRoutes } from './modules/motoboys_conta'
 import { estoqueInsumosRoutes } from './modules/estoque_insumos'
 import { fichaTecnicaRoutes } from './modules/ficha_tecnica'
 import { caixaRoutes } from './modules/caixa'
@@ -69,6 +70,7 @@ export const MODULOS: ModuloRota[] = [
   { prefixo: 'estoque-itens', plugin: estoqueItensRoutes },
   { prefixo: 'disponibilidade', plugin: disponibilidadeRoutes },
   { prefixo: 'pessoas', plugin: pessoasRoutes },
+  { prefixo: 'motoboys-conta', plugin: motoboysContaRoutes },
   { prefixo: 'estoque-insumos', plugin: estoqueInsumosRoutes },
   { prefixo: 'ficha-tecnica', plugin: fichaTecnicaRoutes },
   { prefixo: 'caixa', plugin: caixaRoutes },

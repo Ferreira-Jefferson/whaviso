@@ -55,6 +55,8 @@ export const ContaPagarSaida = z.strictObject({
   vencimento: Dia.nullable(),
   competencia: Dia.nullable(),
   status: statusContaPagar,
+  /** Conta a pagar cujo vencimento já passou (dia de negócio em America/Sao_Paulo). */
+  vencida: z.boolean(),
   pago_em: z.string().nullable(),
   criado_em: z.string().min(1),
 })
@@ -109,6 +111,44 @@ export const AcertoPeriodoSaida = z.strictObject({
   total_centavos: z.number().int(),
   linhas: z.array(AcertoMotoboyLinha),
 })
+
+// Acerto do motoboy da CONTA: soma as lojas em que a mesma pessoa roda (so as lojas que o usuario
+// enxerga). Somente leitura: o pagamento e o ajuste seguem por loja (cada loja paga a sua parte).
+export const AcertoContaLoja = z.strictObject({
+  loja_id: UuidSchema,
+  loja_nome: z.string(),
+  motoboy_id: UuidSchema,
+  regime_pagamento: regimePagamento,
+  qtd_entregas: z.number().int(),
+  entregas_centavos: z.number().int(),
+  fixo_centavos: z.number().int(),
+  ajustes_centavos: z.number().int(),
+  total_centavos: z.number().int(),
+  pago: z.boolean(),
+})
+
+/** Uma entrega ou ajuste do periodo, com a loja de origem. */
+export const AcertoContaLancamento = AcertoLancamento.extend({
+  loja_id: UuidSchema,
+  loja_nome: z.string(),
+})
+
+export const AcertoContaMotoboy = z.strictObject({
+  motoboy_conta_id: UuidSchema,
+  motoboy_nome: z.string(),
+  qtd_entregas: z.number().int(),
+  total_centavos: z.number().int(),
+  lojas: z.array(AcertoContaLoja),
+  lancamentos: z.array(AcertoContaLancamento),
+})
+
+export const AcertoContaSaida = z.strictObject({
+  de: Dia,
+  ate: Dia,
+  total_centavos: z.number().int(),
+  motoboys: z.array(AcertoContaMotoboy),
+})
+export type AcertoContaDto = z.infer<typeof AcertoContaSaida>
 
 /** Ajuste manual no acerto (valor com sinal). data default hoje (SP); dia em acerto pago = 409. */
 export const AcertoAjusteEntrada = z.strictObject({

@@ -72,14 +72,15 @@ export async function inserirItem(
     nomeItem: string
     quantidade: number
     precoUnitarioCentavos: number
+    opcoes: { opcao_id: string; grupo: string; nome: string; preco_centavos: number }[]
   },
 ): Promise<{ id: string }> {
   const r = await consultarUm<{ id: string }>(
     exec,
     sql`insert into public.comanda_itens
-          (loja_id, comanda_id, item_id, nome_item, quantidade, preco_unitario_centavos)
+          (loja_id, comanda_id, item_id, nome_item, quantidade, preco_unitario_centavos, opcoes)
         values (${d.lojaId}, ${d.comandaId}, ${d.itemId}, ${d.nomeItem}, ${d.quantidade},
-                ${d.precoUnitarioCentavos})
+                ${d.precoUnitarioCentavos}, ${JSON.stringify(d.opcoes)}::jsonb)
         returning id`,
   )
   if (!r) throw new Error('insert de comanda_item sem retorno')

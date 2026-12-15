@@ -20,8 +20,30 @@ describe('validador de conteudo estavel', () => {
     expect(validarDocumento('Item esgotado').motivos).toContain('disponibilidade')
     expect(validarDocumento('Seu pedido #123 saiu para entrega').ok).toBe(false)
     expect(validarDocumento('Ligue (11) 98888-7777').motivos).toContain('telefone')
-    expect(validarDocumento('Chave Pix da loja').motivos).toContain('pix')
+    expect(validarDocumento('Chave Pix: 11999998888 e contato@loja.com').motivos).toContain('pix')
+    expect(validarDocumento('Pague no Pix para a chave joao@exemplo.com').motivos).toContain('pix')
     expect(validarDocumento('api_key = abc').motivos).toContain('segredo')
+  })
+  it('aceita regra legitima de confeitaria: prazo, sinal em porcentagem e Pix sem dado', () => {
+    // Texto que a dona da doceria tentou salvar e foi barrado sem explicacao (patricia-010).
+    const legitimos = [
+      'Encomendas para hoje nao sao aceitas: peca com 48 horas de antecedencia.',
+      'Para confirmar a encomenda cobramos sinal de 50% no Pix.',
+      'No momento da retirada, apresente o numero do pedido.',
+      'Aceitamos Pix, cartao e dinheiro. O Pix e confirmado na hora.',
+      'O bolo de 2 kg serve 20 fatias e dura 3 dias na geladeira.',
+    ]
+    for (const t of legitimos) expect(validarDocumento(t).ok, t).toBe(true)
+  })
+  it('segue barrando o que a trava protege e devolve o trecho so de dado vivo', () => {
+    const vivo = validarDocumento('Hoje temos bolo de cenoura')
+    expect(vivo.motivos).toContain('temporal')
+    expect(vivo.trechos).toEqual([{ motivo: 'temporal', trecho: 'Hoje temos' }])
+    expect(validarDocumento('No momento estamos sem chocolate').motivos).toContain('temporal')
+    expect(validarDocumento('Chave Pix: contato@loja.com').trechos).toEqual([])
+    expect(validarDocumento('CPF do dono 123.456.789-09').motivos).toContain('documento')
+    expect(validarDocumento('chave 123e4567-e89b-12d3-a456-426614174000').motivos).toContain('pix')
+    expect(validarDocumento('Ligue (11) 98888-7777').trechos).toEqual([])
   })
   it('aceita texto estavel e deixa preco na pergunta do golden set', () => {
     expect(validarDocumento('A massa e fermentada por 48 horas e leva queijo mucarela.').ok).toBe(true)
@@ -111,7 +133,15 @@ describe.skipIf(!online)('conhecimento (integracao)', () => {
       expect(r.statusCode).toBe(422)
       expect(r.json().error.code).toBe('conteudo_nao_estavel')
       expect(r.body).not.toContain('98888')
+      expect(r.json().error.message).toContain('Reescreva sem')
     }
+    const hoje = await chamar(dono, lojaA, 'POST', '/documentos', { tipo: 'regra', titulo: 'Hoje temos', conteudo: 'Bolo de cenoura pronto' })
+    expect(hoje.statusCode).toBe(422)
+    expect(hoje.json().error.message).toContain('"Hoje temos"')
+    const sinal = await chamar(dono, lojaA, 'POST', '/documentos', {
+      tipo: 'regra', titulo: 'Encomenda para hoje', conteudo: 'Cobramos sinal de 50% no Pix para confirmar a encomenda do bolo.',
+    })
+    expect(sinal.statusCode).toBe(201)
     const d = await novoDoc()
     const r = await chamar(dono, lojaA, 'PATCH', `/documentos/${d.id}`, { conteudo: 'Hoje temos promocao' })
     expect(r.statusCode).toBe(422)

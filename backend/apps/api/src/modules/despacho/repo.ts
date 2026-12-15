@@ -8,7 +8,7 @@ import { consultar, consultarUm, sql, sqlBruto, type Consulta, type Executor } f
 const TS = (col: string): Consulta =>
   sqlBruto(`to_char(${col} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`)
 
-type StatusPedidoLinha = 'rascunho' | 'novo' | 'em_preparo' | 'saiu_entrega' | 'entregue' | 'problema'
+type StatusPedidoLinha = 'rascunho' | 'novo' | 'em_preparo' | 'pronto' | 'saiu_entrega' | 'entregue' | 'problema'
 
 // ------------------------------------------------------------------------------- motoboys
 
@@ -153,17 +153,41 @@ export function propagarMotoboy(
 }
 
 /**
- * Ao despachar: move os pedidos da corrida de `em_preparo` para `saiu_entrega` (G2 do despacho). O
- * guarda `status = 'em_preparo'` espelha a UNICA origem que a maquina de estados do pedido admite para
- * `saiu_entrega` (sem retrocesso; novo ainda nao preparado nao sai para entrega). Idempotente: num
- * novo despacho nenhuma linha casa (ja estao em `saiu_entrega`). Devolve os pedidos movidos (realtime).
+ * Ao despachar: move os pedidos da corrida de `pronto` para `saiu_entrega` (G2 do despacho). O
+ * guarda `status = 'pronto'` espelha a UNICA origem que a maquina de estados do pedido admite para
+ * `saiu_entrega` (sem retrocesso; pedido na cozinha nao sai). Idempotente: num novo despacho nenhuma
+ * linha casa (ja estao em `saiu_entrega`). Devolve os pedidos movidos (realtime).
  */
 export function marcarPedidosSaiuEntrega(ex: Executor, lojaId: string, corridaId: string) {
   return consultar<{ id: string; status: StatusPedidoLinha }>(
     ex,
     sql`update public.pedidos set status = 'saiu_entrega'
-         where loja_id = ${lojaId} and corrida_id = ${corridaId} and status = 'em_preparo'
+         where loja_id = ${lojaId} and corrida_id = ${corridaId} and status = 'pronto'
      returning id, status`,
+  )
+}
+
+/** Pedidos da corrida que ainda estao na cozinha (novo ou em preparo): nao podem sair. */
+export function pedidosDaCorridaNaCozinha(ex: Executor, lojaId: string, corridaId: string) {
+  return consultar<{ codigo: string }>(
+    ex,
+    sql`select codigo from public.pedidos
+         where loja_id = ${lojaId} and corrida_id = ${corridaId} and status in ('novo', 'em_preparo')
+         order by ordem_parada, id`,
+  )
+}
+
+/** Troca o status de UM pedido pronto (saida avulsa ou retirada). Guarda de origem na propria query. */
+export function moverPedidoPronto(
+  ex: Executor, lojaId: string, pedidoId: string, para: 'saiu_entrega' | 'entregue',
+) {
+  return consultarUm<{ status: StatusPedidoLinha }>(
+    ex,
+    sql`update public.pedidos
+           set status = ${para}::status_pedido,
+               entregue_em = case when ${para}::status_pedido = 'entregue' then now() else entregue_em end
+         where id = ${pedidoId} and loja_id = ${lojaId} and status = 'pronto'
+     returning status`,
   )
 }
 
@@ -284,6 +308,14 @@ export interface ParadaLinha {
   zona_id: string | null
   zona_nome: string | null
   valor_motoboy_centavos: number
+  motoboy_id: string | null
+  motoboy_nome: string | null
+  modalidade: 'entrega' | 'retirada'
+  taxa_entrega_centavos: number
+  forma_pagamento: 'dinheiro' | 'credito' | 'debito' | 'pix' | 'outro' | null
+  troco_para_centavos: number | null
+  origem: 'whatsapp' | 'ifood' | 'manual'
+  cliente_nome: string | null
   endereco_resumo: string | null
   bairro: string | null
   lat: number | null
@@ -294,12 +326,15 @@ export interface ParadaLinha {
 const COLUNAS_PARADA = sql`
   p.corrida_id, p.id as pedido_id, p.codigo, p.status, p.ordem_parada, p.total_centavos,
   p.zona_id, z.nome as zona_nome, coalesce(z.valor_motoboy_centavos, 0)::int as valor_motoboy_centavos,
+  p.motoboy_id, p.motoboy_nome, p.modalidade,
+  p.taxa_entrega_centavos, p.forma_pagamento, p.troco_para_centavos, p.origem, cl.nome as cliente_nome,
   nullif(concat_ws(', ', e.logradouro, e.numero), '') as endereco_resumo, e.bairro,
   e.lat::float8 as lat, e.lng::float8 as lng, ${TS('p.criado_em')} as criado_em`
 
 const JUNTAS_PARADA = sql`
   left join public.zonas_entrega z on z.id = p.zona_id and z.loja_id = p.loja_id
-  left join public.enderecos e on e.id = p.endereco_id and e.loja_id = p.loja_id`
+  left join public.enderecos e on e.id = p.endereco_id and e.loja_id = p.loja_id
+  left join public.clientes cl on cl.id = p.cliente_id and cl.loja_id = p.loja_id`
 
 /** Paradas de varias corridas numa query (sem N+1), ja ordenadas por parada. */
 export function paradasDasCorridas(ex: Executor, lojaId: string, corridaIds: string[]) {
@@ -311,16 +346,35 @@ export function paradasDasCorridas(ex: Executor, lojaId: string, corridaIds: str
   )
 }
 
+/** Uma parada (pedido) da loja, com zona e endereco: base para checar fora da area antes de sair. */
+export function paradaDoPedido(ex: Executor, lojaId: string, pedidoId: string) {
+  return consultarUm<ParadaLinha>(
+    ex,
+    sql`select ${COLUNAS_PARADA} from public.pedidos p ${JUNTAS_PARADA}
+         where p.loja_id = ${lojaId} and p.id = ${pedidoId}`,
+  )
+}
+
 export const LIMITE_PRONTOS = 200
 
-/** Pedidos de entrega prontos para despachar: sem corrida e sem motoboy. */
+/** Pedidos de entrega PRONTOS (cozinha terminou) que ainda nao estao numa corrida. Com ou sem motoboy. */
 export function pedidosProntos(ex: Executor, lojaId: string) {
   return consultar<ParadaLinha>(
     ex,
     sql`select ${COLUNAS_PARADA} from public.pedidos p ${JUNTAS_PARADA}
          where p.loja_id = ${lojaId} and p.modalidade = 'entrega'
-           and p.status in ('novo', 'em_preparo')
-           and p.corrida_id is null and p.motoboy_id is null
+           and p.status = 'pronto' and p.corrida_id is null
+         order by p.criado_em, p.id
+         limit ${LIMITE_PRONTOS}`,
+  )
+}
+
+/** Retiradas prontas, esperando o cliente buscar. */
+export function retiradasProntas(ex: Executor, lojaId: string) {
+  return consultar<ParadaLinha>(
+    ex,
+    sql`select ${COLUNAS_PARADA} from public.pedidos p ${JUNTAS_PARADA}
+         where p.loja_id = ${lojaId} and p.modalidade = 'retirada' and p.status = 'pronto'
          order by p.criado_em, p.id
          limit ${LIMITE_PRONTOS}`,
   )
@@ -332,10 +386,18 @@ export interface CargaLinha {
   veiculo: 'moto' | 'bicicleta' | 'carro' | 'a_pe'
   corridas_abertas: number
   pedidos_em_aberto: number
+  corridas_abertas_outras_lojas: number
+  pedidos_em_aberto_outras_lojas: number
+  ocupado_em_lojas: string[]
 }
 
-/** Motoboys ativos com a carga atual (agregado, uma query). */
-export function motoboysComCarga(ex: Executor, lojaId: string) {
+/**
+ * Motoboys ativos com a carga atual (agregado, uma query). O motoboy da conta atende varias lojas:
+ * a carga nas OUTRAS lojas (mesmo `motoboy_conta_id`) vem separada, para o despacho mostrar que ele
+ * ja esta ocupado la. Os nomes das outras lojas so saem para as lojas em `lojasVisiveis` (quem tem
+ * acesso a uma loja so nao ve o nome da outra); as contagens nao identificam loja.
+ */
+export function motoboysComCarga(ex: Executor, lojaId: string, lojasVisiveis: string[]) {
   return consultar<CargaLinha>(
     ex,
     sql`select m.id, coalesce(pe.nome, m.nome) as nome, m.veiculo,
@@ -344,8 +406,31 @@ export function motoboysComCarga(ex: Executor, lojaId: string) {
                    and c.status in ('montando', 'despachada')) as corridas_abertas,
                (select count(*)::int from public.pedidos p
                  where p.loja_id = m.loja_id and p.motoboy_id = m.id
-                   and p.status in ('novo', 'em_preparo', 'saiu_entrega')) as pedidos_em_aberto
+                   and p.status in ('novo', 'em_preparo', 'pronto', 'saiu_entrega')) as pedidos_em_aberto,
+               coalesce(o.corridas, 0)::int as corridas_abertas_outras_lojas,
+               coalesce(o.pedidos, 0)::int as pedidos_em_aberto_outras_lojas,
+               coalesce(o.lojas, '{}'::text[]) as ocupado_em_lojas
           from public.motoboys m left join public.pessoas pe on pe.id = m.pessoa_id
+          left join lateral (
+            select sum((select count(*) from public.corridas c
+                         where c.loja_id = x.loja_id and c.motoboy_id = x.id
+                           and c.status in ('montando', 'despachada'))) as corridas,
+                   sum((select count(*) from public.pedidos p
+                         where p.loja_id = x.loja_id and p.motoboy_id = x.id
+                           and p.status in ('novo', 'em_preparo', 'pronto', 'saiu_entrega'))) as pedidos,
+                   array_agg(l.nome order by l.nome) filter (
+                     where l.id = any(${lojasVisiveis}::uuid[])
+                       and (exists (select 1 from public.corridas c
+                                     where c.loja_id = x.loja_id and c.motoboy_id = x.id
+                                       and c.status in ('montando', 'despachada'))
+                            or exists (select 1 from public.pedidos p
+                                        where p.loja_id = x.loja_id and p.motoboy_id = x.id
+                                          and p.status in ('novo', 'em_preparo', 'pronto', 'saiu_entrega')))
+                   ) as lojas
+              from public.motoboys x
+              join public.lojas l on l.id = x.loja_id
+             where x.motoboy_conta_id = m.motoboy_conta_id and x.id <> m.id
+          ) o on true
          where m.loja_id = ${lojaId} and m.ativo
          order by nome, m.id`,
   )

@@ -3,8 +3,9 @@ import type { ZodTypeProvider } from 'fastify-type-provider-zod'
 import { HttpError } from '../../shared/http_errors'
 import { criarServicoCaixa, type Ator } from './service'
 import {
-  CaixaAbrirEntrada, CaixaFecharEntrada, CaixaRelatorioSaida, CaixaSaida, IdParams, MovimentoEntrada,
-  MovimentoSaida, SessaoAbertaSaida,
+  CaixaAbrirEntrada, CaixaFecharEntrada, CaixaRelatorioSaida, CaixaSaida, FiadoBaixaEntrada,
+  FiadoCandidatosSaida, FiadoListaSaida, FiadoMarcadoSaida, IdParams, MovimentoEntrada, MovimentoSaida,
+  PedidoIdParams, SessaoAbertaSaida,
 } from './schemas'
 
 /** Loja efetiva = SO a do escopo resolvido (nunca corpo/query). */
@@ -32,6 +33,27 @@ export function criarCaixaRoutes(): FastifyPluginAsync {
       schema: { response: { 200: SessaoAbertaSaida } },
     }, async (req) => svc.sessaoAberta(ator(req)))
 
+    // Fiado (cliente que paga depois). Rotas fixas antes das de :id.
+    app.get('/fiado', {
+      ...loja(), preHandler: ver,
+      schema: { response: { 200: FiadoListaSaida } },
+    }, async (req) => svc.fiadoLista(ator(req)))
+
+    app.get('/fiado/candidatos', {
+      ...loja(), preHandler: ver,
+      schema: { response: { 200: FiadoCandidatosSaida } },
+    }, async (req) => svc.fiadoCandidatos(ator(req)))
+
+    app.post('/fiado/:pedidoId', {
+      ...loja(), preHandler: guarda,
+      schema: { params: PedidoIdParams, response: { 201: FiadoMarcadoSaida } },
+    }, async (req, reply) => reply.status(201).send(await svc.fiadoMarcar(ator(req), req.params.pedidoId)))
+
+    app.post('/fiado/:pedidoId/baixa', {
+      ...loja(), preHandler: guarda,
+      schema: { params: PedidoIdParams, body: FiadoBaixaEntrada, response: { 200: FiadoMarcadoSaida } },
+    }, async (req) => svc.fiadoBaixa(ator(req), req.params.pedidoId, req.body.forma_pagamento))
+
     app.post('/:id/movimentos', {
       ...loja({ rateLimit: { max: 120, timeWindow: '1 minute' } }), preHandler: guarda,
       schema: { params: IdParams, body: MovimentoEntrada, response: { 201: MovimentoSaida } },
@@ -41,6 +63,11 @@ export function criarCaixaRoutes(): FastifyPluginAsync {
       ...loja(), preHandler: guarda,
       schema: { params: IdParams, body: CaixaFecharEntrada, response: { 200: CaixaSaida } },
     }, async (req) => svc.fechar(ator(req), req.params.id, req.body))
+
+    app.post('/:id/incluir-anteriores', {
+      ...loja(), preHandler: guarda,
+      schema: { params: IdParams, response: { 200: CaixaSaida } },
+    }, async (req) => svc.incluirAnteriores(ator(req), req.params.id))
 
     app.get('/:id/relatorio', {
       ...loja({ rateLimit: { max: 60, timeWindow: '1 minute' } }), preHandler: ver,

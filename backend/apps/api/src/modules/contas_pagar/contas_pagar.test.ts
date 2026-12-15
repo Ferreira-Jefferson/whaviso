@@ -95,6 +95,27 @@ d('contas_pagar: lancamentos', () => {
     expect(soAPagar.every((c) => c.status === 'a_pagar')).toBe(true)
   })
 
+  it('ordena a pagar por vencimento (mais proximo primeiro) e marca a vencida; pagas vao depois', async () => {
+    const f = await novoFornecedor('Fornecedor Ordem')
+    const lanca = async (descricao: string, vencimento: string) =>
+      (await chamar(m, m.dono, m.A.loja, 'POST', '/contas', {
+        credor_tipo: 'fornecedor', credor_id: f, descricao, valor_centavos: 1_000, vencimento,
+      })).corpo
+    await lanca('Longe', '2099-01-05')
+    await lanca('Perto', '2098-12-20')
+    const velha = await lanca('Vencida', '2000-12-10')
+    const paga = await lanca('JaPaga', '2000-01-01')
+    await chamar(m, m.dono, m.A.loja, 'POST', `/contas/${paga.id}/pagar`, { valor_centavos: 1_000 })
+
+    const itens = (await chamar(m, m.dono, m.A.loja, 'GET', `/contas?credor_tipo=fornecedor`)).corpo.itens as
+      { id: string; descricao: string; status: string; vencida: boolean }[]
+    const minhas = itens.filter((c) => ['Longe', 'Perto', 'Vencida', 'JaPaga'].includes(c.descricao))
+    expect(minhas.map((c) => c.descricao)).toEqual(['Vencida', 'Perto', 'Longe', 'JaPaga'])
+    expect(minhas.find((c) => c.id === velha.id)!.vencida).toBe(true)
+    expect(minhas.filter((c) => c.vencida)).toHaveLength(1)
+    expect(minhas.find((c) => c.descricao === 'JaPaga')!.vencida).toBe(false)
+  })
+
   it('PATCH edita enquanto a_pagar; depois de paga, 409 conta_ja_paga', async () => {
     const conta = (await chamar(m, m.dono, m.A.loja, 'POST', '/contas', {
       credor_tipo: 'fornecedor', credor_id: fornecedorId, descricao: 'Edita', valor_centavos: 5_000,

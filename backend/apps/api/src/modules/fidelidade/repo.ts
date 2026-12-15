@@ -8,15 +8,19 @@ const TS = (col: string): Consulta =>
   sqlBruto(`to_char(${col} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`)
 
 export interface ProgramaLinha extends ProgramaNovo {
+  carimbo_item_nome: string | null
   atualizado_em: string
 }
 
 export async function obterPrograma(exec: Executor, lojaId: string) {
   return consultarUm<ProgramaLinha>(
     exec,
-    sql`select ativo, modo, cashback_bps, pontos_por_real, valor_ponto_centavos, minimo_resgate,
-               max_resgate_bps, ${TS('atualizado_em')} as atualizado_em
-          from public.fidelidade_programas where loja_id = ${lojaId}`,
+    sql`select f.ativo, f.modo, f.cashback_bps, f.pontos_por_real, f.valor_ponto_centavos, f.minimo_resgate,
+               f.max_resgate_bps, f.carimbo_compras, f.carimbo_brinde_centavos, f.carimbo_item_id,
+               i.nome as carimbo_item_nome, ${TS('f.atualizado_em')} as atualizado_em
+          from public.fidelidade_programas f
+          left join public.itens i on i.id = f.carimbo_item_id and i.loja_id = f.loja_id
+         where f.loja_id = ${lojaId}`,
   )
 }
 
@@ -24,14 +28,35 @@ export async function salvarPrograma(exec: Executor, lojaId: string, p: Programa
   await consultar(
     exec,
     sql`insert into public.fidelidade_programas
-          (loja_id, ativo, modo, cashback_bps, pontos_por_real, valor_ponto_centavos, minimo_resgate, max_resgate_bps)
+          (loja_id, ativo, modo, cashback_bps, pontos_por_real, valor_ponto_centavos, minimo_resgate, max_resgate_bps,
+           carimbo_compras, carimbo_brinde_centavos, carimbo_item_id)
         values (${lojaId}, ${p.ativo}, ${p.modo}, ${p.cashback_bps}, ${p.pontos_por_real},
-                ${p.valor_ponto_centavos}, ${p.minimo_resgate}, ${p.max_resgate_bps})
+                ${p.valor_ponto_centavos}, ${p.minimo_resgate}, ${p.max_resgate_bps},
+                ${p.carimbo_compras}, ${p.carimbo_brinde_centavos}, ${p.carimbo_item_id})
         on conflict (loja_id) do update set
           ativo = excluded.ativo, modo = excluded.modo, cashback_bps = excluded.cashback_bps,
           pontos_por_real = excluded.pontos_por_real, valor_ponto_centavos = excluded.valor_ponto_centavos,
-          minimo_resgate = excluded.minimo_resgate, max_resgate_bps = excluded.max_resgate_bps`,
+          minimo_resgate = excluded.minimo_resgate, max_resgate_bps = excluded.max_resgate_bps,
+          carimbo_compras = excluded.carimbo_compras,
+          carimbo_brinde_centavos = excluded.carimbo_brinde_centavos,
+          carimbo_item_id = excluded.carimbo_item_id`,
   )
+}
+
+/** O item existe no cardapio da loja? (leitura por SQL, sem importar o modulo cardapio). */
+export async function itemExiste(exec: Executor, lojaId: string, itemId: string) {
+  const r = await consultarUm<{ id: string }>(exec, sql`select id from public.itens where id = ${itemId} and loja_id = ${lojaId}`)
+  return r !== null
+}
+
+/** Unidades do item nas linhas ativas do pedido (cada unidade vale 1 carimbo no modo por item). */
+export async function unidadesDoItem(exec: Executor, lojaId: string, pedidoId: string, itemId: string) {
+  const r = await consultarUm<{ n: number }>(
+    exec,
+    sql`select coalesce(sum(quantidade), 0)::int as n from public.itens_pedido
+         where loja_id = ${lojaId} and pedido_id = ${pedidoId} and item_id = ${itemId} and cancelado = false`,
+  )
+  return r?.n ?? 0
 }
 
 export async function lojaTemMovimentos(exec: Executor, lojaId: string) {

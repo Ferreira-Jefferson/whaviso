@@ -24,6 +24,8 @@ export type CampanhaSegmento = z.infer<typeof CampanhaSegmento>
 /** Filtro do publico-alvo. O opt-out e SEMPRE excluido (nao e opcao); so refina por segmento. */
 export const CampanhaFiltro = z.strictObject({
   segmento: CampanhaSegmento.optional(),
+  /** Clientes que compraram, mas a ultima compra foi ha pelo menos N dias (inativos). */
+  dias_sem_comprar: z.number().int().min(1).max(730).optional(),
 })
 export type CampanhaFiltro = z.infer<typeof CampanhaFiltro>
 
@@ -34,8 +36,10 @@ export const CampanhaVariaveis = z.record(z.string().min(1), z.string().max(1024
 
 export const CampanhaEntrada = z.strictObject({
   nome: z.string().trim().min(1).max(120),
-  template_chave: z.string().trim().min(1).max(120),
-  numero_whatsapp_id: UuidSchema,
+  /** Opcional no rascunho: a dona escolhe o template na lista antes de disparar. */
+  template_chave: z.string().trim().min(1).max(120).nullish(),
+  /** Opcional no rascunho; o disparo exige um numero conectado (ver CampanhaDisparoEntrada). */
+  numero_whatsapp_id: UuidSchema.nullish(),
   filtro: CampanhaFiltro.default({}),
   variaveis: CampanhaVariaveis.default({}),
 })
@@ -57,8 +61,8 @@ export type CampanhaEntregaResumo = z.infer<typeof CampanhaEntregaResumo>
 export const CampanhaItem = z.strictObject({
   id: UuidSchema,
   nome: z.string(),
-  template_chave: z.string(),
-  numero_whatsapp_id: UuidSchema,
+  template_chave: z.string().nullable(),
+  numero_whatsapp_id: UuidSchema.nullable(),
   filtro: CampanhaFiltro,
   status: CampanhaStatus,
   total_destinatarios: z.number().int().nonnegative(),
@@ -78,9 +82,32 @@ export const CampanhasSaida = z.strictObject({
 })
 
 /** Estimativa do publico-alvo ANTES de disparar (quantos recebem, excluido opt-out). */
+/** Corpo opcional do disparo: escolhe o numero de origem se o rascunho nasceu sem ele. */
+export const CampanhaDisparoEntrada = z.strictObject({
+  numero_whatsapp_id: UuidSchema.optional(),
+  /** Escolhe o template se o rascunho nasceu sem ele. */
+  template_chave: z.string().trim().min(1).max(120).optional(),
+})
+export type CampanhaDisparoEntrada = z.infer<typeof CampanhaDisparoEntrada>
+
+/** Template que a dona pode escolher: nome legivel, texto de previa e se a Meta ja aprovou. */
+export const CampanhaTemplateItem = z.strictObject({
+  chave: z.string(),
+  nome: z.string(),
+  texto: z.string(),
+  variaveis: z.array(z.string()),
+  aprovado: z.boolean(),
+})
+export type CampanhaTemplateItem = z.infer<typeof CampanhaTemplateItem>
+
+export const CampanhaTemplatesSaida = z.strictObject({
+  itens: z.array(CampanhaTemplateItem),
+})
+
 export const CampanhaDestinatariosSaida = z.strictObject({
   total: z.number().int().nonnegative(),
   segmento: CampanhaSegmento.nullable(),
+  dias_sem_comprar: z.number().int().nullable(),
 })
 
 /** Resultado do disparo: quantos foram efetivamente enfileirados na outbox. */

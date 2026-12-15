@@ -21,6 +21,7 @@ const MENSAGENS: Record<MotivoRecusa, string> = {
   cupom_cliente_esgotado: 'Cupom ja utilizado o maximo de vezes por este cliente',
   pedido_abaixo_minimo: 'Pedido abaixo do valor minimo do cupom',
   combo_incompleto: 'Os itens do combo nao estao no pedido',
+  cupom_fora_do_dia: 'Promoção não vale neste dia da semana',
 }
 
 const CursorSchema = z.tuple([z.string().min(1).max(40), z.uuid()])
@@ -52,7 +53,7 @@ export function criarServicoPromocoes(pool: Pool, agora: () => Date = () => new 
 
   async function dto(a: Ator, id: string) {
     const l = await repo.obter(pool, a.lojaId, id)
-    if (!l) throw naoEncontrado('Promocao nao encontrada')
+    if (!l) throw naoEncontrado('Promoção não encontrada')
     return (await montarDtos(a, [l]))[0]!
   }
 
@@ -64,7 +65,7 @@ export function criarServicoPromocoes(pool: Pool, agora: () => Date = () => new 
   /** Avalia o codigo: devolve a promocao e o resultado (sem lancar para recusa de negocio). */
   async function avaliar(a: Ator, e: PromocaoValidar) {
     if (e.cliente_id && !(await repo.clienteExiste(pool, a.lojaId, e.cliente_id))) {
-      throw naoEncontrado('Cliente nao encontrado')
+      throw naoEncontrado('Cliente não encontrado')
     }
     const l = await repo.obterPorCodigo(pool, a.lojaId, e.codigo)
     if (!l) return { promocao: null, resultado: { valido: false as const, motivo: 'cupom_inexistente' as const } }
@@ -123,7 +124,7 @@ export function criarServicoPromocoes(pool: Pool, agora: () => Date = () => new 
       if (e.tipo === 'combo') {
         const ids = e.itens!.map((i) => i.item_id)
         if ((await repo.contarItensDaLoja(pool, a.lojaId, ids)) !== ids.length) {
-          throw regraNegocio('item_invalido', 'Item do combo nao pertence a esta loja')
+          throw regraNegocio('item_invalido', 'Item do combo não pertence a esta loja')
         }
       }
       try {
@@ -131,6 +132,7 @@ export function criarServicoPromocoes(pool: Pool, agora: () => Date = () => new 
           const novo = await repo.inserir(tx, a.lojaId, a.userId, {
             nome: e.nome, tipo: e.tipo, codigo: e.codigo ?? null, valor: e.valor,
             inicio_em: e.inicio_em ?? null, fim_em: e.fim_em ?? null,
+            dias_semana: e.dias_semana ? [...e.dias_semana].sort((x, y) => x - y) : null,
             limite_total: e.limite_total ?? null, limite_por_cliente: e.limite_por_cliente ?? null,
             min_pedido_centavos: e.min_pedido_centavos,
             desconto_maximo_centavos: e.desconto_maximo_centavos ?? null, ativo: e.ativo,
@@ -142,7 +144,7 @@ export function criarServicoPromocoes(pool: Pool, agora: () => Date = () => new 
         return await dto(a, id)
       } catch (erro) {
         if (erro instanceof ErroBanco && erro.tipo === 'unique') {
-          throw conflito('codigo_ja_existe', 'Ja existe promocao com este codigo na loja')
+          throw conflito('codigo_ja_existe', 'Já existe promoção com este código na loja')
         }
         throw erro
       }
@@ -150,14 +152,16 @@ export function criarServicoPromocoes(pool: Pool, agora: () => Date = () => new 
 
     async atualizar(a: Ator, id: string, p: PromocaoAtualizar) {
       const atual = await repo.obter(pool, a.lojaId, id)
-      if (!atual) throw naoEncontrado('Promocao nao encontrada')
+      if (!atual) throw naoEncontrado('Promoção não encontrada')
       if (p.valor !== undefined) validarValor(atual.tipo, p.valor)
       const ini = p.inicio_em !== undefined ? p.inicio_em : atual.inicio_em
       const fim = p.fim_em !== undefined ? p.fim_em : atual.fim_em
       if (ini && fim && Date.parse(fim) <= Date.parse(ini)) {
         throw regraNegocio('janela_invalida', 'O fim deve ser depois do inicio')
       }
-      await repo.atualizar(pool, a.lojaId, id, p as Record<string, string | number | boolean | null>)
+      const campos = { ...p } as Record<string, string | number | boolean | number[] | null>
+      if (p.dias_semana) campos.dias_semana = [...p.dias_semana].sort((x, y) => x - y)
+      await repo.atualizar(pool, a.lojaId, id, campos)
       await evento(a, p.ativo === false ? 'promocao.desativada' : 'promocao.atualizada', id)
       return dto(a, id)
     },
@@ -185,13 +189,13 @@ export function criarServicoPromocoes(pool: Pool, agora: () => Date = () => new 
       e: { promocao_id: string; pedido_id: string; cliente_id?: string },
     ) {
       const pedido = await repo.obterPedido(pool, a.lojaId, e.pedido_id)
-      if (!pedido) throw naoEncontrado('Pedido nao encontrado')
+      if (!pedido) throw naoEncontrado('Pedido não encontrado')
       if (e.cliente_id && !(await repo.clienteExiste(pool, a.lojaId, e.cliente_id))) {
-        throw naoEncontrado('Cliente nao encontrado')
+        throw naoEncontrado('Cliente não encontrado')
       }
       return comTransacao(pool, async (tx) => {
         const p = await repo.obter(tx, a.lojaId, e.promocao_id, true)
-        if (!p) throw naoEncontrado('Promocao nao encontrada')
+        if (!p) throw naoEncontrado('Promoção não encontrada')
         const ja = await repo.usoExistente(tx, a.lojaId, p.id, e.pedido_id)
         if (ja) {
           return { id: ja.id, promocao_id: p.id, pedido_id: e.pedido_id, desconto_centavos: ja.desconto_centavos, criado: false }

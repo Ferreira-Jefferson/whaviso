@@ -1,7 +1,7 @@
 // Conecta um canal ou troca a credencial. A credencial e WRITE-ONLY: campo de senha, sem
 // autocompletar, e limpo assim que o envio termina (com sucesso ou nao). Nunca e exibida de volta.
 import { useEffect, useState } from 'react'
-import { ApiError } from '@/shared/api_client'
+import { ApiError, mensagemDeErro } from '@/shared/api_client'
 import { Banner, Button, Dialog, Field, Input, useToast } from '@/shared/ui'
 import { CredencialCanal, type CanalEstado } from '@/shared/contracts/_generated/canais'
 import { useConectarCanal } from '../api'
@@ -54,14 +54,13 @@ export function ConectarCanalDialog({ canal, atual, onFechar }: Props) {
       mostrarToast(atual ? 'Credencial atualizada.' : `${canal.nome} conectado.`, { tom: 'sucesso' })
       onFechar()
     } catch (e) {
+      // 403 e 503 têm texto próprio: só o dono conecta, e sem a integração liberada nada é guardado.
       setErro(
-        e instanceof ApiError
-          ? e.isForbidden
-            ? 'Só o dono da conta pode conectar ou trocar a credencial.'
-            : e.status === 503
-              ? 'Este canal ainda não foi liberado para a sua conta, então nada foi guardado. Fale com o suporte do Whaviso para liberar.'
-              : e.message
-          : 'Não foi possível conectar o canal.',
+        e instanceof ApiError && e.isForbidden
+          ? 'Só o dono da conta pode conectar ou trocar a credencial.'
+          : e instanceof ApiError && e.status === 503
+            ? 'Este canal ainda não foi liberado para a sua conta, então nada foi guardado. Fale com o suporte do Whaviso para liberar.'
+            : mensagemDeErro(e, atual ? 'trocar a credencial' : `conectar o ${canal.nome}`),
       )
     } finally {
       setCredencial('')

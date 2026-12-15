@@ -11,6 +11,7 @@ export interface CaixaLinha {
   status: 'aberto' | 'fechado'
   aberto_por_user_id: string
   aberto_em: string
+  contar_desde: string | null
   saldo_inicial_centavos: number
   fechado_por_user_id: string | null
   fechado_em: string | null
@@ -42,6 +43,8 @@ export interface TotaisLinha {
   venda_debito: number
   venda_pix: number
   venda_outro: number
+  /** Vendas lançadas pelo fechamento de comanda do salão (chave `comanda:<id>`). */
+  venda_salao: number
   qtd: number
 }
 
@@ -49,7 +52,8 @@ const COLS_CAIXA = sqlBruto(
   `id, status, aberto_por_user_id, saldo_inicial_centavos, fechado_por_user_id,
    saldo_informado_centavos, saldo_calculado_centavos, diferenca_centavos, observacoes`,
 )
-const SAIDA_CAIXA = sql`${COLS_CAIXA}, ${TS('aberto_em')} as aberto_em, ${TS('fechado_em')} as fechado_em`
+const SAIDA_CAIXA = sql`${COLS_CAIXA}, ${TS('aberto_em')} as aberto_em, ${TS('contar_desde')} as contar_desde,
+  ${TS('fechado_em')} as fechado_em`
 
 export async function obterSessaoAberta(exec: Executor, lojaId: string) {
   return consultarUm<CaixaLinha>(
@@ -171,6 +175,7 @@ export async function totais(exec: Executor, lojaId: string, caixaId: string) {
           coalesce(sum(valor_centavos) filter (where tipo = 'venda' and forma_pagamento = 'debito'), 0)::int as venda_debito,
           coalesce(sum(valor_centavos) filter (where tipo = 'venda' and forma_pagamento = 'pix'), 0)::int as venda_pix,
           coalesce(sum(valor_centavos) filter (where tipo = 'venda' and forma_pagamento = 'outro'), 0)::int as venda_outro,
+          coalesce(sum(valor_centavos) filter (where tipo = 'venda' and chave_idempotencia like 'comanda:%'), 0)::int as venda_salao,
           count(*)::int as qtd
         from public.movimentos_caixa
        where caixa_id = ${caixaId} and loja_id = ${lojaId}`,
@@ -212,5 +217,193 @@ export async function registrarEvento(
     sql`insert into public.eventos (loja_id, tipo, entidade, entidade_id, ator, detalhes)
         values (${e.lojaId}, ${e.tipo}, ${e.entidade}, ${e.entidadeId}, 'loja',
                 ${JSON.stringify(e.detalhes)}::jsonb)`,
+  )
+}
+
+export type TotaisFormas = Record<FormaPagamento, number>
+
+const FORMAS_ZERO = (): TotaisFormas => ({ dinheiro: 0, credito: 0, debito: 0, pix: 0, outro: 0 })
+
+/**
+ * Pedidos de delivery/retirada pagos dentro do turno e ainda NAO lancados no caixa (sem dupla
+ * contagem com movimentos_caixa.pedido_id). Pago = entregue (data da entrega) ou pagamento online
+ * confirmado (data do pagamento). Pedido fiado fica de fora: entra pela baixa. Forma ausente =
+ * 'pix' se pagou online, senao 'outro'.
+ */
+export async function pedidosPagosNoTurno(exec: Executor, lojaId: string, inicio: Date, fim: Date) {
+  const linhas = await consultar<{ forma: FormaPagamento; valor: number; qtd: number }>(
+    exec,
+    sql`select coalesce(p.forma_pagamento, case when g.pago_em is not null then 'pix' else 'outro' end) as forma,
+               sum(p.total_centavos)::float8 as valor, count(*)::int as qtd
+          from public.pedidos p
+          left join lateral (
+            select max(x.pago_em) as pago_em from public.pagamentos x
+             where x.loja_id = p.loja_id and x.pedido_id = p.id and x.status = 'pago') g on true
+         where p.loja_id = ${lojaId} and p.status not in ('rascunho', 'problema')
+           and p.fiado_em is null
+           and (p.status = 'entregue' or g.pago_em is not null)
+           and coalesce(g.pago_em, p.entregue_em, p.atualizado_em) >= ${inicio}
+           and coalesce(g.pago_em, p.entregue_em, p.atualizado_em) < ${fim}
+           and not exists (select 1 from public.movimentos_caixa m
+                            where m.loja_id = p.loja_id and m.pedido_id = p.id and m.tipo = 'venda')
+         group by 1`,
+  )
+  const porForma = FORMAS_ZERO()
+  let qtd = 0
+  for (const l of linhas) {
+    porForma[l.forma] += l.valor
+    qtd += l.qtd
+  }
+  return { porForma, qtd }
+}
+
+/** Fiado recebido (baixa) no turno, por forma de pagamento escolhida na baixa. */
+export async function fiadoRecebidoNoTurno(exec: Executor, lojaId: string, inicio: Date, fim: Date) {
+  const linhas = await consultar<{ forma: FormaPagamento; valor: number }>(
+    exec,
+    sql`select fiado_baixa_forma as forma, sum(total_centavos)::float8 as valor
+          from public.pedidos
+         where loja_id = ${lojaId} and fiado_baixa_em >= ${inicio} and fiado_baixa_em < ${fim}
+         group by 1`,
+  )
+  const porForma = FORMAS_ZERO()
+  for (const l of linhas) porForma[l.forma] += l.valor
+  return porForma
+}
+
+/** Fiado marcado no turno e fiado total em aberto (quem ainda deve). */
+export async function fiadoResumo(exec: Executor, lojaId: string, inicio: Date, fim: Date) {
+  const r = await consultarUm<{ marcado: number; em_aberto: number }>(
+    exec,
+    sql`select coalesce(sum(total_centavos) filter (where fiado_em >= ${inicio} and fiado_em < ${fim}), 0)::float8 as marcado,
+               coalesce(sum(total_centavos) filter (where fiado_baixa_em is null), 0)::float8 as em_aberto
+          from public.pedidos
+         where loja_id = ${lojaId} and fiado_em is not null`,
+  )
+  return r!
+}
+
+export interface FiadoLinha {
+  pedido_id: string
+  codigo: string
+  cliente_id: string | null
+  cliente_nome: string | null
+  total_centavos: number
+  fiado_em: string
+}
+
+/** Quem deve: pedidos fiado sem baixa, do mais antigo ao mais novo. Nome do cliente so para exibir. */
+export async function listarFiado(exec: Executor, lojaId: string) {
+  return consultar<FiadoLinha>(
+    exec,
+    sql`select p.id as pedido_id, p.codigo, p.cliente_id, c.nome as cliente_nome, p.total_centavos,
+               ${TS('p.fiado_em')} as fiado_em
+          from public.pedidos p
+          left join public.clientes c on c.id = p.cliente_id and c.loja_id = p.loja_id
+         where p.loja_id = ${lojaId} and p.fiado_em is not null and p.fiado_baixa_em is null
+         order by p.fiado_em, p.id
+         limit 500`,
+  )
+}
+
+export interface FiadoCandidatoLinha {
+  pedido_id: string
+  codigo: string
+  cliente_nome: string | null
+  total_centavos: number
+  criado_em: string
+}
+
+/** Pedidos dos ultimos 14 dias que ainda podem virar fiado (nao pagos online, nao lancados, nao fiado). */
+export async function listarCandidatosFiado(exec: Executor, lojaId: string) {
+  return consultar<FiadoCandidatoLinha>(
+    exec,
+    sql`select p.id as pedido_id, p.codigo, c.nome as cliente_nome, p.total_centavos,
+               ${TS('p.criado_em')} as criado_em
+          from public.pedidos p
+          left join public.clientes c on c.id = p.cliente_id and c.loja_id = p.loja_id
+         where p.loja_id = ${lojaId} and p.status not in ('rascunho', 'problema')
+           and p.fiado_em is null and p.criado_em >= now() - interval '14 days'
+           and not exists (select 1 from public.movimentos_caixa m
+                            where m.loja_id = p.loja_id and m.pedido_id = p.id and m.tipo = 'venda')
+           and not exists (select 1 from public.pagamentos x
+                            where x.loja_id = p.loja_id and x.pedido_id = p.id and x.status = 'pago')
+         order by p.criado_em desc
+         limit 50`,
+  )
+}
+
+export type MarcarFiado =
+  | { ok: true; fiado_em: string }
+  | { ok: false; motivo: 'nao_encontrado' | 'ja_fiado' | 'ja_pago' | 'status_invalido' }
+
+/** Marca o pedido como fiado. Confere o estado e grava na mesma instrucao (barra corrida). */
+export async function marcarFiado(exec: Executor, lojaId: string, pedidoId: string): Promise<MarcarFiado> {
+  const atual = await consultarUm<{ status: string; fiado_em: string | null; pago: boolean }>(
+    exec,
+    sql`select p.status::text as status, p.fiado_em::text as fiado_em,
+               (exists (select 1 from public.movimentos_caixa m
+                         where m.loja_id = p.loja_id and m.pedido_id = p.id and m.tipo = 'venda')
+                or exists (select 1 from public.pagamentos x
+                            where x.loja_id = p.loja_id and x.pedido_id = p.id and x.status = 'pago')) as pago
+          from public.pedidos p where p.id = ${pedidoId} and p.loja_id = ${lojaId} for update`,
+  )
+  if (!atual) return { ok: false, motivo: 'nao_encontrado' }
+  if (atual.fiado_em) return { ok: false, motivo: 'ja_fiado' }
+  if (atual.status === 'rascunho' || atual.status === 'problema') return { ok: false, motivo: 'status_invalido' }
+  if (atual.pago) return { ok: false, motivo: 'ja_pago' }
+  const r = await consultarUm<{ fiado_em: string }>(
+    exec,
+    sql`update public.pedidos set fiado_em = now() where id = ${pedidoId} and loja_id = ${lojaId}
+        returning ${TS('fiado_em')} as fiado_em`,
+  )
+  return { ok: true, fiado_em: r!.fiado_em }
+}
+
+export type BaixaFiado =
+  | { ok: true; fiado_em: string; fiado_baixa_em: string }
+  | { ok: false; motivo: 'nao_encontrado' | 'sem_divida' }
+
+/** Da baixa no fiado: so se o pedido e fiado e ainda sem baixa. */
+export async function baixarFiado(
+  exec: Executor, lojaId: string, pedidoId: string, forma: FormaPagamento,
+): Promise<BaixaFiado> {
+  const r = await consultarUm<{ fiado_em: string; fiado_baixa_em: string }>(
+    exec,
+    sql`update public.pedidos set fiado_baixa_em = now(), fiado_baixa_forma = ${forma}
+         where id = ${pedidoId} and loja_id = ${lojaId} and fiado_em is not null and fiado_baixa_em is null
+        returning ${TS('fiado_em')} as fiado_em, ${TS('fiado_baixa_em')} as fiado_baixa_em`,
+  )
+  if (r) return { ok: true, ...r }
+  const existe = await pedidoDaLoja(exec, lojaId, pedidoId)
+  return { ok: false, motivo: existe ? 'sem_divida' : 'nao_encontrado' }
+}
+
+/**
+ * Início da janela "antes da abertura": o começo do dia em America/Sao_Paulo ou o fechamento do
+ * caixa anterior do mesmo dia, o que for mais tarde. Assim o pedido já contado por outro caixa
+ * não volta a aparecer.
+ */
+export async function limiteAntesDaAbertura(exec: Executor, lojaId: string, caixa: { id: string; aberto_em: string }) {
+  const r = await consultarUm<{ limite: Date }>(
+    exec,
+    sql`select greatest(
+               date_trunc('day', ${caixa.aberto_em}::timestamptz at time zone 'America/Sao_Paulo')
+                 at time zone 'America/Sao_Paulo',
+               coalesce((select max(c.fechado_em) from public.caixas c
+                          where c.loja_id = ${lojaId} and c.id <> ${caixa.id}
+                            and c.status = 'fechado' and c.fechado_em <= ${caixa.aberto_em}::timestamptz),
+                        '-infinity'::timestamptz)) as limite`,
+  )
+  return r!.limite
+}
+
+/** Define o início da contagem do turno (inclui os pedidos de antes da abertura). Só caixa aberto. */
+export async function definirContarDesde(exec: Executor, lojaId: string, id: string, desde: Date) {
+  return consultarUm<CaixaLinha>(
+    exec,
+    sql`update public.caixas set contar_desde = ${desde}
+         where id = ${id} and loja_id = ${lojaId} and status = 'aberto'
+         returning ${SAIDA_CAIXA}`,
   )
 }

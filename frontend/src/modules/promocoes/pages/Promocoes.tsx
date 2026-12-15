@@ -22,7 +22,7 @@ import {
 import { useAtualizarPromocao, usePromocoes, type Promocao, type PromocaoTipo } from '../api'
 import { PromocaoDialog } from '../components/PromocaoDialog'
 import { TestarCupomDialog } from '../components/TestarCupomDialog'
-import { ROTULO_SITUACAO, ROTULO_TIPO, situacaoDe, TIPOS, TOM_SITUACAO } from '../estados'
+import { ROTULO_SITUACAO, ROTULO_TIPO, rotuloDias, situacaoDe, TIPOS, TOM_SITUACAO } from '../estados'
 
 type Estado = 'todas' | 'ativas' | 'desligadas'
 
@@ -54,11 +54,17 @@ function descontoTexto(p: Promocao): string {
   return `${brl(p.valor)} (preço do combo)`
 }
 
-function validadeTexto(p: Promocao): string {
+function prazoTexto(p: Promocao): string {
   if (!p.inicio_em && !p.fim_em) return 'Sem prazo'
   if (p.inicio_em && p.fim_em) return `${formatarDataHora(p.inicio_em)} a ${formatarDataHora(p.fim_em)}`
   if (p.fim_em) return `Até ${formatarDataHora(p.fim_em)}`
   return `A partir de ${formatarDataHora(p.inicio_em as string)}`
+}
+
+function validadeTexto(p: Promocao): string {
+  const dias = rotuloDias(p.dias_semana)
+  if (!dias) return prazoTexto(p)
+  return p.inicio_em || p.fim_em ? `${dias} · ${prazoTexto(p)}` : dias
 }
 
 export default function Promocoes() {

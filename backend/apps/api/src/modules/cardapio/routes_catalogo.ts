@@ -8,6 +8,8 @@ import {
   CategoriaCriar,
   CategoriaGruposEntrada,
   CategoriaSaida,
+  CopiarItensEntrada,
+  CopiarItensSaida,
   ItemAtualizar,
   ItemCriar,
   ItemGruposEntrada,
@@ -22,6 +24,7 @@ import {
   definirGruposDaCategoria,
   reordenarCategorias,
 } from './service_categorias'
+import { copiarItensParaLoja } from './service_copia'
 import { atualizarItem, criarItem, definirExcecoesDoItem } from './service_itens'
 
 const Ok = z.strictObject({ ok: z.literal(true) })
@@ -63,6 +66,13 @@ export async function rotasCatalogo(instancia: FastifyInstance): Promise<void> {
     '/itens/:id',
     { ...editar, schema: { params: ParamId, body: ItemAtualizar, response: { 200: ItemMutacaoSaida } } },
     async (req) => atualizarItem(app.pool, lojaDoEscopo(req), req.params.id, req.body),
+  )
+  // Copia itens (com os grupos de opcoes) para OUTRA loja da mesma conta. Origem = loja ativa.
+  app.post(
+    '/itens/copiar',
+    { ...editar, schema: { body: CopiarItensEntrada, response: { 200: CopiarItensSaida } } },
+    async (req) =>
+      copiarItensParaLoja(app.pool, req.escopo!, lojaDoEscopo(req), req.body.loja_destino_id, req.body.item_ids),
   )
   app.put(
     '/itens/:id/grupos',

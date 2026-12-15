@@ -1,9 +1,11 @@
 // Regras do despacho basico (manual). Sem Fastify aqui: recebe pool e dados ja validados na borda.
 // Erros de dominio via shared/http_errors. Nenhum dado pessoal vai a log, evento ou auditoria.
-// O `status` do pedido NUNCA e alterado aqui (maquina de estados e do modulo pedidos).
+// O `status` do pedido so muda aqui na saida: pronto -> saiu_entrega (despachar a corrida ou sair
+// avulso, sempre com motoboy) e pronto -> entregue (retirada: cliente retirou). O resto e do modulo pedidos.
 import { comTransacao, notificar, type Executor, type Pool } from '@whaviso/shared/db'
 import type { StatusPedido } from '@whaviso/shared/contracts'
 import { conflito, naoEncontrado, regraNegocio } from '../../shared/http_errors'
+import { pedidoForaDaArea, zonasAtivasDaLoja, type ZonaAtiva } from '../../shared/area_entrega'
 import * as repo from './repo'
 import type {
   CorridaDto, DespachoPainelDto, MotoboyCargaDto, MotoboySeletorListaDto, ParadaDto, PedidoDespachoDto,
@@ -13,12 +15,14 @@ import type {
 export interface Ator {
   lojaId: string
   userId: string
+  /** Lojas que o usuario enxerga (escopo). So estas tem o nome mostrado em "ocupado em outra loja". */
+  lojasVisiveis?: string[]
 }
 
 /** Atribuicao individual vale ate a saida; entregue/problema/rascunho nao entram no despacho. */
-const ATRIBUIVEIS: ReadonlySet<string> = new Set(['novo', 'em_preparo', 'saiu_entrega'])
+const ATRIBUIVEIS: ReadonlySet<string> = new Set(['novo', 'em_preparo', 'pronto', 'saiu_entrega'])
 /** Compor corrida: so pedido que ainda nao saiu. */
-const COMPONIVEIS: ReadonlySet<string> = new Set(['novo', 'em_preparo'])
+const COMPONIVEIS: ReadonlySet<string> = new Set(['novo', 'em_preparo', 'pronto'])
 
 /** Evento de realtime: so referencia (ids + status), sem PII. Dentro da transacao (sai no COMMIT). */
 const emitir = (ex: Executor, lojaId: string, pedidoId: string, status: string) =>
@@ -41,7 +45,33 @@ async function motoboyAtivo(ex: Executor, lojaId: string, id: string) {
   return { id: m.id, nome: m.nome }
 }
 
-function paraParada(p: repo.ParadaLinha): ParadaDto {
+function foraDaArea(zonas: readonly ZonaAtiva[], p: repo.ParadaLinha): boolean {
+  return pedidoForaDaArea(zonas, { modalidade: p.modalidade, zona_id: p.zona_id, bairro: p.bairro })
+}
+
+/**
+ * Entrega fora da area e sem taxa: o dono escolhe antes de sair (cobrar a taxa ou confirmar).
+ * Com taxa maior que zero, o dono ja decidiu e a saida segue sem pergunta.
+ */
+function exigirConfirmacaoForaDaArea(zonas: readonly ZonaAtiva[], paradas: readonly repo.ParadaLinha[], confirmou: boolean) {
+  if (confirmou) return
+  const sem = paradas.filter((p) => foraDaArea(zonas, p) && p.taxa_entrega_centavos === 0)
+  if (sem.length === 0) return
+  throw regraNegocio(
+    'fora_da_area_sem_taxa',
+    `Fora da area de entrega e sem taxa: ${sem.map((p) => p.codigo).join(', ')}. Defina a taxa no pedido ou confirme a saida.`,
+  )
+}
+
+const camposPagamento = (p: repo.ParadaLinha) => ({
+  taxa_entrega_centavos: p.taxa_entrega_centavos,
+  forma_pagamento: p.forma_pagamento,
+  troco_para_centavos: p.troco_para_centavos,
+  origem: p.origem,
+  cliente_nome: p.cliente_nome,
+})
+
+function paraParada(p: repo.ParadaLinha, zonas: readonly ZonaAtiva[]): ParadaDto {
   return {
     pedido_id: p.pedido_id,
     codigo: p.codigo,
@@ -51,11 +81,13 @@ function paraParada(p: repo.ParadaLinha): ParadaDto {
     zona_id: p.zona_id,
     zona_nome: p.zona_nome,
     valor_motoboy_centavos: p.valor_motoboy_centavos,
+    fora_da_area: foraDaArea(zonas, p),
+    ...camposPagamento(p),
     endereco: { resumo: p.endereco_resumo, bairro: p.bairro, lat: p.lat, lng: p.lng },
   }
 }
 
-function paraCorrida(c: repo.CorridaLinha, paradas: repo.ParadaLinha[]): CorridaDto {
+function paraCorrida(c: repo.CorridaLinha, paradas: repo.ParadaLinha[], zonas: readonly ZonaAtiva[]): CorridaDto {
   return {
     id: c.id,
     status: c.status,
@@ -67,14 +99,15 @@ function paraCorrida(c: repo.CorridaLinha, paradas: repo.ParadaLinha[]): Corrida
     concluida_em: c.concluida_em,
     criado_em: c.criado_em,
     valor_motoboy_total_centavos: paradas.reduce((s, p) => s + p.valor_motoboy_centavos, 0),
-    paradas: paradas.map(paraParada),
+    paradas: paradas.map((p) => paraParada(p, zonas)),
   }
 }
 
 export async function obterCorrida(ex: Executor, a: Ator, id: string): Promise<CorridaDto> {
   const c = await repo.buscarCorrida(ex, a.lojaId, id)
   if (!c) throw naoEncontrado('Corrida nao encontrada')
-  return paraCorrida(c, await repo.paradasDasCorridas(ex, a.lojaId, [id]))
+  const [paradas, zonas] = await Promise.all([repo.paradasDasCorridas(ex, a.lojaId, [id]), zonasAtivasDaLoja(ex, a.lojaId)])
+  return paraCorrida(c, paradas, zonas)
 }
 
 // ----------------------------------------------------------------------------- pedido
@@ -114,6 +147,46 @@ export const atribuirMotoboyPedido = (pool: Pool, a: Ator, pedidoId: string, mot
 
 export const removerMotoboyPedido = (pool: Pool, a: Ator, pedidoId: string) =>
   mudarMotoboyPedido(pool, a, pedidoId, null)
+
+/**
+ * Saida avulsa: pedido PRONTO, de entrega, fora de corrida e com motoboy atribuido vai a
+ * `saiu_entrega`. Sem motoboy o pedido nao sai (422): e a regra do despacho.
+ */
+export async function sairPedido(
+  pool: Pool, a: Ator, pedidoId: string, confirmouForaDaArea = false,
+): Promise<PedidoDespachoDto> {
+  return comTransacao(pool, async (tx) => {
+    const [p] = await repo.travarPedidos(tx, a.lojaId, [pedidoId])
+    if (!p) throw naoEncontrado('Pedido nao encontrado')
+    if (p.modalidade !== 'entrega') throw regraNegocio('pedido_nao_entrega', 'Pedido de retirada nao sai com motoboy')
+    if (p.status !== 'pronto') throw conflito('pedido_nao_pronto', 'So pedido pronto pode sair para entrega')
+    if (p.corrida_id) throw conflito('pedido_em_corrida', 'Pedido esta numa corrida: despache a corrida')
+    if (!p.motoboy_id) throw regraNegocio('motoboy_obrigatorio', 'Escolha o motoboy antes de sair para entrega')
+    const m = await motoboyAtivo(tx, a.lojaId, p.motoboy_id)
+    const parada = await repo.paradaDoPedido(tx, a.lojaId, pedidoId)
+    if (parada) exigirConfirmacaoForaDaArea(await zonasAtivasDaLoja(tx, a.lojaId), [parada], confirmouForaDaArea)
+    const linha = await repo.moverPedidoPronto(tx, a.lojaId, pedidoId, 'saiu_entrega')
+    if (!linha) throw conflito('status_alterado', 'O pedido mudou de status, atualize a tela')
+    await evento(tx, a, 'pedido.saiu_entrega', 'pedido', pedidoId, { motoboy_id: m.id })
+    await emitir(tx, a.lojaId, pedidoId, linha.status)
+    return { pedido_id: pedidoId, motoboy_id: m.id, motoboy_nome: m.nome, corrida_id: null }
+  })
+}
+
+/** Retirada pronta: o cliente buscou. Leva a `entregue`. */
+export async function marcarRetirado(pool: Pool, a: Ator, pedidoId: string): Promise<PedidoDespachoDto> {
+  return comTransacao(pool, async (tx) => {
+    const [p] = await repo.travarPedidos(tx, a.lojaId, [pedidoId])
+    if (!p) throw naoEncontrado('Pedido nao encontrado')
+    if (p.modalidade !== 'retirada') throw regraNegocio('pedido_nao_retirada', 'Pedido de entrega sai com motoboy')
+    if (p.status !== 'pronto') throw conflito('pedido_nao_pronto', 'So pedido pronto pode ser retirado')
+    const linha = await repo.moverPedidoPronto(tx, a.lojaId, pedidoId, 'entregue')
+    if (!linha) throw conflito('status_alterado', 'O pedido mudou de status, atualize a tela')
+    await evento(tx, a, 'pedido.retirado', 'pedido', pedidoId)
+    await emitir(tx, a.lojaId, pedidoId, linha.status)
+    return { pedido_id: pedidoId, motoboy_id: null, motoboy_nome: null, corrida_id: null }
+  })
+}
 
 // ----------------------------------------------------------------------------- corrida
 
@@ -216,7 +289,9 @@ export async function atribuirMotoboyCorrida(
 }
 
 /** Despachar: exige motoboy e >= 1 pedido; idempotente (ja despachada devolve como esta). */
-export async function despachar(pool: Pool, a: Ator, corridaId: string): Promise<CorridaDto> {
+export async function despachar(
+  pool: Pool, a: Ator, corridaId: string, confirmouForaDaArea = false,
+): Promise<CorridaDto> {
   await comTransacao(pool, async (tx) => {
     const c = await repo.travarCorrida(tx, a.lojaId, corridaId)
     if (!c) throw naoEncontrado('Corrida nao encontrada')
@@ -225,6 +300,15 @@ export async function despachar(pool: Pool, a: Ator, corridaId: string): Promise
     if (!c.motoboy_id) throw regraNegocio('corrida_sem_motoboy', 'Atribua um motoboy antes de despachar')
     const ids = await repo.idsDaCorrida(tx, a.lojaId, corridaId)
     if (ids.length === 0) throw regraNegocio('corrida_vazia', 'Adicione ao menos um pedido antes de despachar')
+    const naCozinha = await repo.pedidosDaCorridaNaCozinha(tx, a.lojaId, corridaId)
+    if (naCozinha.length > 0) {
+      throw regraNegocio(
+        'pedido_nao_pronto',
+        `Ainda na cozinha, nao pode sair: ${naCozinha.map((p) => p.codigo).join(', ')}. Espere ficar pronto ou tire da corrida.`,
+      )
+    }
+    const paradas = await repo.paradasDasCorridas(tx, a.lojaId, [corridaId])
+    exigirConfirmacaoForaDaArea(await zonasAtivasDaLoja(tx, a.lojaId), paradas, confirmouForaDaArea)
     const m = await motoboyAtivo(tx, a.lojaId, c.motoboy_id)
     const afetados = await repo.propagarMotoboy(tx, a.lojaId, corridaId, m)
     await repo.marcarDespachada(tx, a.lojaId, corridaId)
@@ -276,7 +360,7 @@ export async function cancelar(pool: Pool, a: Ator, corridaId: string): Promise<
 
 // ----------------------------------------------------------------------------- painel
 
-function paraPronto(p: repo.ParadaLinha): PedidoProntoDto {
+function paraPronto(p: repo.ParadaLinha, zonas: readonly ZonaAtiva[]): PedidoProntoDto {
   return {
     pedido_id: p.pedido_id,
     codigo: p.codigo,
@@ -285,6 +369,10 @@ function paraPronto(p: repo.ParadaLinha): PedidoProntoDto {
     zona_id: p.zona_id,
     zona_nome: p.zona_nome,
     valor_motoboy_centavos: p.valor_motoboy_centavos,
+    fora_da_area: foraDaArea(zonas, p),
+    ...camposPagamento(p),
+    motoboy_id: p.motoboy_id,
+    motoboy_nome: p.motoboy_nome,
     endereco: { resumo: p.endereco_resumo, bairro: p.bairro, lat: p.lat, lng: p.lng },
     criado_em: p.criado_em,
   }
@@ -297,10 +385,12 @@ export async function seletorMotoboys(pool: Pool, a: Ator): Promise<MotoboySelet
 
 /** Read-model do painel: 4 queries agregadas, sem N+1. */
 export async function painel(pool: Pool, a: Ator): Promise<DespachoPainelDto> {
-  const [prontos, corridas, motoboys] = await Promise.all([
+  const [prontos, retiradas, corridas, motoboys, zonas] = await Promise.all([
     repo.pedidosProntos(pool, a.lojaId),
+    repo.retiradasProntas(pool, a.lojaId),
     repo.listarCorridasAbertas(pool, a.lojaId),
-    repo.motoboysComCarga(pool, a.lojaId),
+    repo.motoboysComCarga(pool, a.lojaId, a.lojasVisiveis ?? [a.lojaId]),
+    zonasAtivasDaLoja(pool, a.lojaId),
   ])
   const paradas = corridas.length ? await repo.paradasDasCorridas(pool, a.lojaId, corridas.map((c) => c.id)) : []
   const porCorrida = new Map<string, repo.ParadaLinha[]>()
@@ -310,8 +400,9 @@ export async function painel(pool: Pool, a: Ator): Promise<DespachoPainelDto> {
     porCorrida.set(p.corrida_id!, l)
   }
   return {
-    pedidos_prontos: prontos.map(paraPronto),
-    corridas: corridas.map((c) => paraCorrida(c, porCorrida.get(c.id) ?? [])),
+    pedidos_prontos: prontos.map((p) => paraPronto(p, zonas)),
+    retiradas_prontas: retiradas.map((p) => paraPronto(p, zonas)),
+    corridas: corridas.map((c) => paraCorrida(c, porCorrida.get(c.id) ?? [], zonas)),
     motoboys: motoboys as MotoboyCargaDto[],
   }
 }

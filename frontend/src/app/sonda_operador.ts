@@ -12,20 +12,44 @@ import { ApiError, apiClient } from '@/shared/api_client'
  * propaga para o guard tratar.
  */
 export function useEhOperador() {
-  const { status } = useSessao()
+  const { status, userId } = useSessao()
+  // Quem nao e operador recebe 403 aqui (ruido no console e na rede). A resposta "nao" fica
+  // lembrada na aba (sessionStorage, por usuario) e evita repetir a chamada a cada recarga.
+  const chaveMemo = userId ? `whaviso:nao-operador:${userId}` : null
   return useQuery({
-    queryKey: ['operador', 'eu'],
-    enabled: status === 'logado',
+    queryKey: ['operador', 'eu', userId],
+    enabled: status === 'logado' && userId != null,
     staleTime: 5 * 60_000,
     retry: false,
     queryFn: async ({ signal }) => {
+      if (chaveMemo && lembraNaoOperador(chaveMemo)) return false
       try {
-        await apiClient.get('/plataforma-painel/eu', { semLoja: true, signal })
-        return true
+        const eu = await apiClient.get<{ operador: boolean }>('/plataforma-painel/eu', { semLoja: true, signal })
+        if (!eu.operador && chaveMemo) lembrarNaoOperador(chaveMemo)
+        return eu.operador === true
       } catch (e) {
-        if (e instanceof ApiError && (e.isForbidden || e.isUnauthorized || e.isNotFound)) return false
+        if (e instanceof ApiError && (e.isForbidden || e.isUnauthorized || e.isNotFound)) {
+          if (chaveMemo && e.isForbidden) lembrarNaoOperador(chaveMemo)
+          return false
+        }
         throw e
       }
     },
   })
+}
+
+function lembraNaoOperador(chave: string): boolean {
+  try {
+    return sessionStorage.getItem(chave) === '1'
+  } catch {
+    return false
+  }
+}
+
+function lembrarNaoOperador(chave: string): void {
+  try {
+    sessionStorage.setItem(chave, '1')
+  } catch {
+    // storage indisponivel: so repete a chamada.
+  }
 }

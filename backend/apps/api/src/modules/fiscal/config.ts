@@ -10,6 +10,8 @@
 // responde erro Permanente (`emissor_nao_configurado`): o documento fica `erro` e nada e emitido.
 import { z } from 'zod'
 import { criarFiscalFocusDoAmbiente, falha, Permanente, type ClienteFiscal } from '@whaviso/shared/clientes'
+import { ConfiguracaoAusente } from '../../shared/http_errors'
+import { cifraPadrao } from '@whaviso/shared/cifra'
 import { criarCifraFiscal } from './cifra'
 import type { DepsFiscal } from './service'
 
@@ -23,8 +25,16 @@ export const emissorNaoConfigurado: ClienteFiscal = {
 export function depsDeProducao(): DepsFiscal {
   const parsed = schema.safeParse(process.env)
   // Mensagem sem valor: so o nome da var (o valor seria o proprio segredo).
-  if (!parsed.success) throw new Error('FISCAL_MASTER_KEY ausente ou invalida (minimo 32 caracteres)')
+  if (!parsed.success) throw new ConfiguracaoAusente(
+      'FISCAL_MASTER_KEY ausente ou invalida (minimo 32 caracteres)',
+      'A emissão de nota fiscal ainda não foi ativada no servidor. Fale com o suporte do Whaviso para liberar.',
+    )
   // Emissor real (Focus NFe) quando ativado por ambiente; senao, o stub nao configurado.
   const emissor = criarFiscalFocusDoAmbiente() ?? emissorNaoConfigurado
-  return { cifra: criarCifraFiscal(parsed.data.FISCAL_MASTER_KEY), emissor }
+  return {
+    cifra: criarCifraFiscal(parsed.data.FISCAL_MASTER_KEY),
+    emissor,
+    // MASTER_KEY geral, resolvida só quando há documento de cliente a ler (o boot não depende dela).
+    cifraPii: { decifrar: (c) => cifraPadrao().decifrar(c) },
+  }
 }

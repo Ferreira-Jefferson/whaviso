@@ -13,3 +13,11 @@ Conta (tenant), membros e papéis, convite e aceite.
   Aceite atômico (`UPDATE ... WHERE aceito_em IS NULL`); sem DELETE (revogar = `revogado_em`).
 - **Auditoria** (`eventos`, sem PII): `conta.criada`, `membro.convidado`, `membro.aceito`, `membro.papel_alterado`, `membro.removido`.
 - **Testes:** `conta.test.ts` e `convites.test.ts` (banco real, role `whaviso_api`).
+
+## Convite por e-mail (equipe por loja)
+
+- `POST /v1/conta/convites` aceita `email`. O convite libera esse e-mail na allowlist `acessos_permitidos` (aprovado, `observacao = 'convite:<conta>'`). Se o operador revogou o e-mail, a api responde 422 `acesso_revogado`.
+- Várias lojas = um convite por loja com o mesmo e-mail. Um aceite leva todos os convites pendentes do e-mail.
+- O aceite exige o mesmo e-mail do convite (403 `convite_de_outro_email`).
+- Cancelar o convite, ou tirar o último vínculo do membro, retira a liberação só se ela nasceu do convite.
+- Não há envio de e-mail: o link aparece uma vez na tela.

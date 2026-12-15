@@ -8,7 +8,9 @@ import type { Dimensao, VendasFiltro } from './schemas'
 import { RE_DIMENSAO_OPCAO } from './schemas'
 
 export interface Janela {
-  lojaId: string
+  lojaIds: string[]
+  /** Visao "todas as lojas": motoboy agrupa pela identidade da conta (a mesma pessoa em varias lojas). */
+  consolidado: boolean
   inicio: Date
   fim: Date
 }
@@ -42,20 +44,23 @@ const EXPR_FIXA: Record<string, string> = {
   modalidade: 'p.modalidade::text',
   categoria: `coalesce(c.nome, 'Sem categoria')`,
   item: 'i.nome_snapshot',
+  loja: 'p.loja_id::text',
 }
 
 const JOINS_BASE = sqlBruto(`from public.itens_pedido i
     join public.pedidos p on p.id = i.pedido_id and p.loja_id = i.loja_id
     left join public.itens it on it.id = i.item_id and it.loja_id = i.loja_id
     left join public.categorias c on c.id = it.categoria_id and c.loja_id = i.loja_id
-    left join public.motoboys m on m.id = p.motoboy_id and m.loja_id = p.loja_id`)
+    join public.lojas lj on lj.id = p.loja_id
+    left join public.motoboys m on m.id = p.motoboy_id and m.loja_id = p.loja_id
+    left join public.motoboys_conta mc on mc.id = m.motoboy_conta_id`)
 
 function grupoIdDaDimensao(dim: Dimensao): string | null {
   return RE_DIMENSAO_OPCAO.test(dim) ? dim.slice('opcao:'.length) : null
 }
 
 /** Uma condicao de filtro (dimensao + valores). Valores sempre como parametro; nunca concatenados. */
-function condicaoFiltro(f: VendasFiltro): Consulta {
+function condicaoFiltro(f: VendasFiltro, consolidado: boolean): Consulta {
   const g = grupoIdDaDimensao(f.dimensao)
   if (g !== null) {
     // Mantem a linha cujo item tem, nesse grupo de opcao, alguma das opcoes escolhidas.
@@ -67,8 +72,10 @@ function condicaoFiltro(f: VendasFiltro): Consulta {
   if (f.dimensao === 'motoboy') {
     const sem = f.valores.includes('sem')
     const ids = f.valores.filter((v) => v !== 'sem')
-    if (ids.length && sem) return sql`(p.motoboy_id::text = any(${ids}) or p.motoboy_id is null)`
-    if (ids.length) return sql`p.motoboy_id::text = any(${ids})`
+    // Consolidado: o valor e a identidade da conta (cobre as linhas da pessoa em todas as lojas).
+    const col = sqlBruto(consolidado ? 'm.motoboy_conta_id::text' : 'p.motoboy_id::text')
+    if (ids.length && sem) return sql`(${col} = any(${ids}) or p.motoboy_id is null)`
+    if (ids.length) return sql`${col} = any(${ids})`
     return sqlBruto('p.motoboy_id is null')
   }
   return sql`${sqlBruto(EXPR_FIXA[f.dimensao]!)} = any(${f.valores})`
@@ -76,9 +83,9 @@ function condicaoFiltro(f: VendasFiltro): Consulta {
 
 /** WHERE comum: loja, entregue, nao cancelado, periodo e os filtros combinados (E entre eles). */
 function whereBase(j: Janela, filtros: readonly VendasFiltro[]): Consulta {
-  let w = sql`p.loja_id = ${j.lojaId} and p.status = 'entregue' and not i.cancelado
+  let w = sql`p.loja_id = any(${j.lojaIds}::uuid[]) and p.status = 'entregue' and not i.cancelado
       and p.criado_em >= ${j.inicio} and p.criado_em < ${j.fim}`
-  for (const f of filtros) w = sql`${w} and (${condicaoFiltro(f)})`
+  for (const f of filtros) w = sql`${w} and (${condicaoFiltro(f, j.consolidado)})`
   return w
 }
 
@@ -100,8 +107,17 @@ export async function vendasFlexivel(
     chave = sqlBruto(`coalesce(optd.nome, '(sem opção)')`)
     rotulo = sqlBruto('null')
   } else if (dim === 'motoboy') {
-    chave = sqlBruto(`coalesce(m.id::text, 'sem')`)
-    rotulo = sqlBruto(`coalesce(m.nome, 'Sem motoboy')`)
+    // Em "todas as lojas" o mesmo motoboy aparece uma vez por loja, com o nome da loja no rótulo
+    // (antes somava as lojas numa linha só, sem dizer de onde vinha o valor).
+    chave = sqlBruto(j.consolidado
+      ? `coalesce(m.motoboy_conta_id::text || ':' || p.loja_id::text, 'sem')`
+      : `coalesce(m.id::text, 'sem')`)
+    rotulo = sqlBruto(j.consolidado
+      ? `coalesce(mc.nome || ' (' || lj.nome || ')', 'Sem motoboy')`
+      : `coalesce(m.nome, 'Sem motoboy')`)
+  } else if (dim === 'loja') {
+    chave = sqlBruto('p.loja_id::text')
+    rotulo = sqlBruto('lj.nome')
   } else {
     chave = sqlBruto(EXPR_FIXA[dim]!)
     rotulo = sqlBruto('null')
@@ -153,7 +169,7 @@ export async function vendasPorMesa(exec: Executor, j: Janela): Promise<GrupoLin
                sum(c.total_centavos)::float8 as faturamento
           from public.comandas c
           join public.mesas me on me.id = c.mesa_id and me.loja_id = c.loja_id
-         where c.loja_id = ${j.lojaId} and c.status = 'fechada'
+         where c.loja_id = any(${j.lojaIds}::uuid[]) and c.status = 'fechada'
            and c.fechada_em >= ${j.inicio} and c.fechada_em < ${j.fim}
          group by 1, 2)
       select chave, rotulo, pedidos, quantidade, faturamento,
@@ -168,7 +184,7 @@ export async function totalComandas(exec: Executor, j: Janela): Promise<TotalVen
     exec,
     sql`select count(*)::int as pedidos, coalesce(sum(total_centavos), 0)::float8 as faturamento
           from public.comandas
-         where loja_id = ${j.lojaId} and status = 'fechada'
+         where loja_id = any(${j.lojaIds}::uuid[]) and status = 'fechada'
            and fechada_em >= ${j.inicio} and fechada_em < ${j.fim}`,
   )
   return r!
@@ -178,37 +194,56 @@ export async function totalComandas(exec: Executor, j: Janela): Promise<TotalVen
 export interface Rotulado { id: string; nome: string }
 
 /** Grupos de opcao da loja (viram dimensoes 'opcao:<id>': Tamanho, Sabor, Adicional...). */
-export async function gruposOpcaoDaLoja(exec: Executor, lojaId: string): Promise<Rotulado[]> {
+export async function gruposOpcaoDaLoja(exec: Executor, lojaIds: string[]): Promise<Rotulado[]> {
   return consultar<Rotulado>(
     exec,
     sql`select id, nome from public.grupos_opcoes
-         where loja_id = ${lojaId} and ativo order by ordem, nome`,
+         where loja_id = any(${lojaIds}::uuid[]) and ativo order by ordem, nome`,
   )
 }
 
 export interface OpcaoDoGrupo { grupo_id: string; nome: string }
 /** Opcoes ativas por grupo (valores dos filtros de opcao). */
-export async function opcoesPorGrupo(exec: Executor, lojaId: string): Promise<OpcaoDoGrupo[]> {
+export async function opcoesPorGrupo(exec: Executor, lojaIds: string[]): Promise<OpcaoDoGrupo[]> {
   return consultar<OpcaoDoGrupo>(
     exec,
     sql`select grupo_id, nome from public.opcoes
-         where loja_id = ${lojaId} and ativo order by grupo_id, ordem, nome`,
+         where loja_id = any(${lojaIds}::uuid[]) and ativo order by grupo_id, ordem, nome`,
   )
 }
 
 /** Motoboys ativos da loja (valores do filtro de motoboy). */
-export async function motoboysDaLoja(exec: Executor, lojaId: string): Promise<Rotulado[]> {
+export async function motoboysDaLoja(exec: Executor, lojaIds: string[]): Promise<Rotulado[]> {
   return consultar<Rotulado>(
     exec,
-    sql`select id, nome from public.motoboys where loja_id = ${lojaId} and ativo order by nome`,
+    sql`select id, nome from public.motoboys where loja_id = any(${lojaIds}::uuid[]) and ativo order by nome`,
+  )
+}
+
+/** Motoboys da conta (uma entrada por pessoa, mesmo atendendo varias lojas) nas lojas pedidas. */
+export async function motoboysDaConta(exec: Executor, lojaIds: string[]): Promise<Rotulado[]> {
+  return consultar<Rotulado>(
+    exec,
+    sql`select mc.id, mc.nome from public.motoboys_conta mc
+         where exists (select 1 from public.motoboys m
+                        where m.motoboy_conta_id = mc.id and m.loja_id = any(${lojaIds}::uuid[]) and m.ativo)
+         order by mc.nome, mc.id`,
+  )
+}
+
+/** Lojas pedidas (valores da dimensao "Loja" no modo consolidado). */
+export async function lojasPorIds(exec: Executor, lojaIds: string[]): Promise<Rotulado[]> {
+  return consultar<Rotulado>(
+    exec,
+    sql`select id, nome from public.lojas where id = any(${lojaIds}::uuid[]) order by nome, id`,
   )
 }
 
 /** Categorias da loja (valores do filtro de categoria). */
-export async function categoriasDaLoja(exec: Executor, lojaId: string): Promise<{ nome: string }[]> {
+export async function categoriasDaLoja(exec: Executor, lojaIds: string[]): Promise<{ nome: string }[]> {
   return consultar<{ nome: string }>(
     exec,
-    sql`select nome from public.categorias where loja_id = ${lojaId} order by nome`,
+    sql`select nome from public.categorias where loja_id = any(${lojaIds}::uuid[]) order by nome`,
   )
 }
 
@@ -220,7 +255,8 @@ export interface FormaLinha {
 
 /**
  * Formas de pagamento: vendas lancadas no caixa (forma informada) + Pix online conciliado
- * (`pagamentos.pago`) de pedidos que NAO tiveram venda no caixa (evita contar duas vezes).
+ * (`pagamentos.pago`) de pedidos que NAO tiveram venda no caixa (evita contar duas vezes)
+ * + pedidos entregues pela forma do pedido + fiado recebido (pela baixa).
  */
 export async function formasPagamento(exec: Executor, j: Janela): Promise<FormaLinha[]> {
   return consultar<FormaLinha>(
@@ -229,16 +265,34 @@ export async function formasPagamento(exec: Executor, j: Janela): Promise<FormaL
           from (
             select m.forma_pagamento as forma, m.valor_centavos as valor
               from public.movimentos_caixa m
-             where m.loja_id = ${j.lojaId} and m.tipo = 'venda'
+             where m.loja_id = any(${j.lojaIds}::uuid[]) and m.tipo = 'venda'
                and m.criado_em >= ${j.inicio} and m.criado_em < ${j.fim}
             union all
             select 'pix', g.valor_centavos
               from public.pagamentos g
-             where g.loja_id = ${j.lojaId} and g.status = 'pago'
+             where g.loja_id = any(${j.lojaIds}::uuid[]) and g.status = 'pago'
                and g.pago_em >= ${j.inicio} and g.pago_em < ${j.fim}
                and not exists (
                  select 1 from public.movimentos_caixa m2
                   where m2.loja_id = g.loja_id and m2.pedido_id = g.pedido_id and m2.tipo = 'venda')
+            union all
+            -- Delivery/retirada entregue, pela forma escolhida no pedido (data da entrega). Fica de
+            -- fora: fiado (entra pela baixa), pedido ja lancado no caixa e pedido com Pix online
+            -- (cobertos pelos ramos de cima).
+            select coalesce(p.forma_pagamento, 'outro'), p.total_centavos
+              from public.pedidos p
+             where p.loja_id = any(${j.lojaIds}::uuid[]) and p.status = 'entregue' and p.fiado_em is null
+               and coalesce(p.entregue_em, p.atualizado_em) >= ${j.inicio}
+               and coalesce(p.entregue_em, p.atualizado_em) < ${j.fim}
+               and not exists (select 1 from public.movimentos_caixa m3
+                                where m3.loja_id = p.loja_id and m3.pedido_id = p.id and m3.tipo = 'venda')
+               and not exists (select 1 from public.pagamentos g3
+                                where g3.loja_id = p.loja_id and g3.pedido_id = p.id and g3.status = 'pago')
+            union all
+            -- Fiado recebido: pela data da baixa, na forma escolhida na baixa.
+            select f.fiado_baixa_forma, f.total_centavos
+              from public.pedidos f
+             where f.loja_id = any(${j.lojaIds}::uuid[]) and f.fiado_baixa_em >= ${j.inicio} and f.fiado_baixa_em < ${j.fim}
           ) t
          group by forma
          order by valor desc, forma`,
@@ -258,7 +312,7 @@ export async function cancelamentoTotais(exec: Executor, j: Janela): Promise<Can
                (count(*) filter (where status = 'problema'))::int as problemas,
                coalesce(sum(total_centavos) filter (where status = 'problema'), 0)::float8 as valor_perdido
           from public.pedidos
-         where loja_id = ${j.lojaId} and status <> 'rascunho'
+         where loja_id = any(${j.lojaIds}::uuid[]) and status <> 'rascunho'
            and criado_em >= ${j.inicio} and criado_em < ${j.fim}`,
   )
   return r!
@@ -278,7 +332,7 @@ export async function motivosProblema(exec: Executor, j: Janela, limite: number)
                count(*)::int as pedidos,
                sum(total_centavos)::float8 as valor
           from public.pedidos
-         where loja_id = ${j.lojaId} and status = 'problema'
+         where loja_id = any(${j.lojaIds}::uuid[]) and status = 'problema'
            and criado_em >= ${j.inicio} and criado_em < ${j.fim}
          group by 1
          order by pedidos desc, valor desc, motivo
@@ -297,14 +351,14 @@ export interface CoorteLinha {
  * com clientes ativos em cada mes seguinte (offset 0..12). Pedido valido = nem rascunho nem
  * problema. Retorna so contagens (sem id de cliente).
  */
-export async function coortes(exec: Executor, lojaId: string, de: string, ate: string): Promise<CoorteLinha[]> {
+export async function coortes(exec: Executor, lojaIds: string[], de: string, ate: string): Promise<CoorteLinha[]> {
   return consultar<CoorteLinha>(
     exec,
     sql`with atividade as (
           select cliente_id,
                  date_trunc('month', criado_em at time zone ${TZ})::date as mes
             from public.pedidos
-           where loja_id = ${lojaId} and cliente_id is not null
+           where loja_id = any(${lojaIds}::uuid[]) and cliente_id is not null
              and status not in ('rascunho', 'problema')
            group by 1, 2
         ), estreia as (

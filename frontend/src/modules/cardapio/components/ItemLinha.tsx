@@ -1,19 +1,23 @@
 // Uma linha de item dentro da categoria: nome, preco, estado e acoes (ligar/desligar, editar).
-import { Pencil } from 'lucide-react'
+import { Copy, Pencil } from 'lucide-react'
 import { formatarCentavos } from '@/shared/format'
 import { Badge, Button, Switch, cn } from '@/shared/ui'
 import type { ItemResolvido } from '@/shared/contracts/_generated/cardapio'
+import { rotuloProgramacao } from '../ligacoes'
 
 interface Props {
   item: ItemResolvido
   ocupado: boolean
   aoAlternar: (item: ItemResolvido, ligado: boolean) => void
   aoEditar: (item: ItemResolvido) => void
+  /** Ausente quando a conta tem uma loja so (nao ha para onde copiar). */
+  aoCopiar?: (item: ItemResolvido) => void
 }
 
-export function ItemLinha({ item, ocupado, aoAlternar, aoEditar }: Props) {
+export function ItemLinha({ item, ocupado, aoAlternar, aoEditar, aoCopiar }: Props) {
   const esgotado = item.ativo && !item.disponivel
   const apagado = !item.disponivel
+  const dias = rotuloProgramacao(item.programacao)
   return (
     <div className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-papel-2/50">
       <div className={cn('min-w-0 flex-1', apagado && 'opacity-60')}>
@@ -22,8 +26,14 @@ export function ItemLinha({ item, ocupado, aoAlternar, aoEditar }: Props) {
           {!item.ativo && <Badge tom="neutro" className="shrink-0">Desligado</Badge>}
           {esgotado && <Badge tom="atencao" className="shrink-0">Esgotado</Badge>}
           {item.sugerivel && <Badge tom="marca" className="shrink-0">Sugerido</Badge>}
+          {dias && <Badge tom="atencao" className="shrink-0">{dias}</Badge>}
         </div>
         {item.descricao && <p className="mt-0.5 truncate text-xs text-tinta-2">{item.descricao}</p>}
+        {item.grupos.length > 0 && (
+          <p className="mt-0.5 truncate text-xs text-tinta-2">
+            Escolhas: {item.grupos.map((g) => g.nome).join(', ')}
+          </p>
+        )}
       </div>
       <span className="flex-none tabular-nums text-sm font-semibold text-tinta">{formatarCentavos(item.preco_centavos)}</span>
       <Switch
@@ -32,6 +42,11 @@ export function ItemLinha({ item, ocupado, aoAlternar, aoEditar }: Props) {
         onMudar={(ligado) => aoAlternar(item, ligado)}
         rotulo={`${item.ativo ? 'Desligar' : 'Ligar'} ${item.nome}`}
       />
+      {aoCopiar && (
+        <Button variante="ghost" aria-label={`Copiar ${item.nome} para outra loja`} onClick={() => aoCopiar(item)} className="flex-none px-2.5">
+          <Copy strokeWidth={1.75} className="size-4" aria-hidden />
+        </Button>
+      )}
       <Button variante="ghost" aria-label={`Editar ${item.nome}`} onClick={() => aoEditar(item)} className="flex-none px-2.5">
         <Pencil strokeWidth={1.75} className="size-4" aria-hidden />
       </Button>

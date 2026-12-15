@@ -2,6 +2,7 @@
 // coortes). Cada aba so busca quando aberta. Exige `relatorios:ver` (dono/gerente).
 import { useMemo, useState } from 'react'
 import { PageHeader, SegmentedControl } from '@/shared/ui'
+import { SeletorAlcance, type Alcance } from '@/shared/tenant'
 import { SecaoCancelamentos } from '../components/SecaoCancelamentos'
 import { SecaoCoortes } from '../components/SecaoCoortes'
 import { SecaoPagamentos } from '../components/SecaoPagamentos'
@@ -28,14 +29,20 @@ const OPCOES_PERIODO = [
 export default function Relatorios() {
   const [aba, setAba] = useState<Aba>('vendas')
   const [dias, setDias] = useState(30)
-  const periodo = useMemo(() => periodoDosUltimosDias(dias), [dias])
+  const [alcance, setAlcance] = useState<Alcance>('ativa')
+  const periodo = useMemo(() => ({ ...periodoDosUltimosDias(dias), lojas: alcance }), [dias, alcance])
 
   return (
     <div className="animate-rise">
       <PageHeader
         titulo="Relatórios"
         descricao="Vendas, pagamentos, problemas e retenção de clientes."
-        acoes={<SeletorPeriodo dias={dias} onChange={setDias} opcoes={OPCOES_PERIODO} />}
+        acoes={
+          <div className="flex flex-wrap items-center gap-2">
+            <SeletorAlcance value={alcance} onChange={setAlcance} />
+            <SeletorPeriodo dias={dias} onChange={setDias} opcoes={OPCOES_PERIODO} />
+          </div>
+        }
       />
       <div className="mb-4 sm:max-w-xl">
         <SegmentedControl ariaLabel="Relatório" value={aba} onChange={setAba} options={ABAS} preencher />

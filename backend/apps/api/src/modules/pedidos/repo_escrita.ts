@@ -9,6 +9,7 @@ export interface PedidoTravado {
   codigo: string
   status: StatusPedido
   modalidade: ModalidadePedido
+  motoboy_id: string | null
 }
 
 /**
@@ -19,7 +20,7 @@ export interface PedidoTravado {
 export async function travarPedidos(exec: Executor, lojaId: string, ids: readonly string[]) {
   return consultar<PedidoTravado>(
     exec,
-    sql`select id, codigo, status, modalidade from public.pedidos
+    sql`select id, codigo, status, modalidade, motoboy_id from public.pedidos
          where loja_id = ${lojaId} and id = any(${[...ids]}::uuid[])
          order by id for update`,
   )
@@ -52,7 +53,10 @@ export interface PedidoNovo {
   total: number
   formaPagamento: FormaPagamento | null
   trocoPara: number | null
+  fiado: boolean
   observacao: string | null
+  agendadoPara: string | null
+  sinalCentavos: number
   chaveIdempotencia: string | null
 }
 
@@ -81,10 +85,11 @@ export async function inserirPedido(
     sql`insert into public.pedidos
           (loja_id, cliente_id, endereco_id, codigo, status, origem, modalidade,
            subtotal_centavos, taxa_entrega_centavos, total_centavos,
-           forma_pagamento, troco_para_centavos, observacao, chave_idempotencia)
+           forma_pagamento, troco_para_centavos, observacao, agendado_para, sinal_centavos, chave_idempotencia, fiado_em)
         values (${p.lojaId}, ${p.clienteId}, ${p.enderecoId}, ${p.codigo}, 'novo', 'manual',
                 ${p.modalidade}::modalidade_pedido, ${p.subtotal}, ${p.taxa}, ${p.total},
-                ${p.formaPagamento}, ${p.trocoPara}, ${p.observacao}, ${p.chaveIdempotencia})
+                ${p.formaPagamento}, ${p.trocoPara}, ${p.observacao}, ${p.agendadoPara}::timestamptz,
+                ${p.sinalCentavos}, ${p.chaveIdempotencia}, case when ${p.fiado}::boolean then now() end)
         on conflict (loja_id, chave_idempotencia) where chave_idempotencia is not null do nothing
         returning id`,
   )
@@ -222,5 +227,14 @@ export async function travarPedido(exec: Executor, lojaId: string, id: string) {
   return consultarUm<{ status: StatusPedido }>(
     exec,
     sql`select status from public.pedidos where id = ${id} and loja_id = ${lojaId} for update`,
+  )
+}
+
+/** Grava o sinal recebido. null = pedido nao existe na loja. */
+export async function gravarSinal(exec: Executor, lojaId: string, id: string, sinal: number) {
+  return consultarUm<{ id: string }>(
+    exec,
+    sql`update public.pedidos set sinal_centavos = ${sinal}
+         where id = ${id} and loja_id = ${lojaId} returning id`,
   )
 }

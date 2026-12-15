@@ -13,7 +13,9 @@ centavos; multi-tenant por `loja_id`.
   `GET /aberto` -> sessao aberta ou `{ caixa: null }`,
   `POST /:id/movimentos` (`{ tipo, forma_pagamento?, valor_centavos, pedido_id?, motivo? }`) -> 201 movimento,
   `POST /:id/fechar` (`{ saldo_informado_centavos, observacoes? }`) -> sessao fechada com calculo,
-  `GET /:id/relatorio` -> totais por forma + saldo esperado + movimentos.
+  `GET /:id/relatorio` -> totais por forma + saldo esperado + movimentos + pedidos pagos + fiado,
+  `GET /fiado` (quem deve), `GET /fiado/candidatos`, `POST /fiado/:pedidoId` (marca fiado),
+  `POST /fiado/:pedidoId/baixa` (`{ forma_pagamento }`).
 
 ## Especialistas consumidos
 - `@whaviso/shared/db` (sql, comTransacao, ErroBanco), `@whaviso/shared/contracts`,
@@ -37,6 +39,13 @@ centavos; multi-tenant por `loja_id`.
 - **Fechamento:** `saldo_calculado = saldo_inicial + suprimentos + vendas_em_dinheiro - sangrias`;
   `diferenca = saldo_informado - saldo_calculado` (pode ser negativa). UPDATE condicionado a
   `status='aberto'` (barra duplo fechamento). Sessao fechada e imutavel.
+- **Fechamento do dia (turno = aberto_em ate fechado_em/agora):** alem dos movimentos, o relatorio soma os
+  pedidos de delivery/retirada pagos no turno e ainda nao lancados no caixa (pago = entregue ou Pix online
+  confirmado; forma = a do pedido), por forma; mais o fiado recebido no turno. O dinheiro desses dois grupos
+  entra no esperado da gaveta. Pedido ligado a um movimento (`pedido_id`) nao conta duas vezes.
+- **Fiado:** carimbo no pedido (`fiado_em`, `fiado_baixa_em`, `fiado_baixa_forma`, migration 0103). Pedido fiado
+  nao conta como recebido na entrega; conta na baixa, na forma escolhida. Nao marca pedido ja pago no caixa
+  ou online (409 `pedido_ja_pago`), nem rascunho/problema.
 - **Relatorio:** totais por forma de pagamento (vendas), total de vendas/suprimentos/sangrias/ajustes,
   dinheiro esperado na gaveta, contagem e lista de movimentos da sessao.
 
@@ -46,3 +55,7 @@ centavos; multi-tenant por `loja_id`.
 
 ## Fora de escopo
 Conciliacao com `pagamentos`/Pix, relatorio consolidado multi-sessao/periodo, folha e fiscal.
+
+## Pedidos de antes da abertura (migration 0109)
+- O relatório traz `antes_da_abertura {qtd, total_centavos, incluido}`: pedidos entregues ou pagos no mesmo dia (America/Sao_Paulo), antes de `aberto_em`, sem repetir o que um caixa anterior do dia já fechou.
+- `POST /v1/caixa/:id/incluir-anteriores` grava `caixas.contar_desde`. A janela do turno passa a começar nesse instante, então os pedidos entram no total, no esperado em dinheiro e no fechamento.

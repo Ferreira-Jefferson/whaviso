@@ -5,6 +5,8 @@ import { hojeIso } from '@/shared/format'
 export interface Periodo {
   de: string
   ate: string
+  /** "todas" soma as lojas da conta que o usuario enxerga; ausente = so a loja ativa. */
+  lojas?: 'ativa' | 'todas'
 }
 
 /** Soma `n` dias (pode ser negativo) a uma data de negocio 'YYYY-MM-DD'. */

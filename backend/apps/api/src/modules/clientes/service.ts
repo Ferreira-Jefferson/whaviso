@@ -28,7 +28,17 @@ function decodificarCursor(c: string): { ts: string; id: string } {
   }
 }
 
+/** "CPF final 4725" / "CNPJ final 0182": o suficiente para a tela, sem expor o número. */
+export function resumoDocumento(digitos: string): string {
+  return `${digitos.length === 11 ? 'CPF' : 'CNPJ'} final ${digitos.slice(-4)}`
+}
+
 export function criarServicoClientes(pool: Pool, cifra: Cifra) {
+  const documentoParaGravar = (digitos: string) => ({
+    cifrado: cifra.cifrar(Buffer.from(digitos, 'utf8')),
+    resumo: resumoDocumento(digitos),
+  })
+
   const mascarar = (cifrado: Buffer | null): string | null =>
     cifrado ? cifra.mascararTelefone(cifra.decifrar(cifrado).toString('utf8')) : null
 
@@ -37,12 +47,12 @@ export function criarServicoClientes(pool: Pool, cifra: Cifra) {
 
   async function existente(a: Ator, id: string) {
     const c = await repo.obter(pool, a.lojaId, id)
-    if (!c) throw naoEncontrado('Cliente nao encontrado')
+    if (!c) throw naoEncontrado('Cliente não encontrado')
     return c
   }
   async function enderecoDaLoja(a: Ator, id: string) {
     const e = await repo.obterEndereco(pool, a.lojaId, id)
-    if (!e) throw naoEncontrado('Endereco nao encontrado')
+    if (!e) throw naoEncontrado('Endereço não encontrado')
     return e
   }
 
@@ -105,6 +115,7 @@ export function criarServicoClientes(pool: Pool, cifra: Cifra) {
         id: c.id,
         nome: c.nome,
         telefone_mascarado: mascarar(c.telefone_cifrado),
+        documento_resumo: c.documento_resumo,
         criado_em: c.criado_em,
         enderecos,
         resumo_pedidos,
@@ -112,14 +123,15 @@ export function criarServicoClientes(pool: Pool, cifra: Cifra) {
     },
 
     /** `{ criado: false, id }` quando o telefone ja existe na loja (vira 409 na rota). */
-    async criar(a: Ator, entrada: { telefone: string; nome?: string }) {
+    async criar(a: Ator, entrada: { telefone: string; nome?: string; documento?: string }) {
       const e164 = cifra.normalizarTelefoneBR(entrada.telefone)
-      if (!e164) throw regraNegocio('telefone_invalido', 'Telefone invalido')
+      if (!e164) throw regraNegocio('telefone_invalido', 'Telefone inválido')
       const hash = cifra.hashTelefone(e164)
       const novo = await repo.inserirCliente(pool, a.lojaId, {
         hash,
         cifrado: cifra.cifrar(Buffer.from(e164, 'utf8')),
         nome: entrada.nome ?? null,
+        ...(entrada.documento ? { documento: documentoParaGravar(entrada.documento) } : {}),
       })
       if (!novo) {
         const ja = await repo.achaPorHash(pool, a.lojaId, hash)
@@ -132,26 +144,34 @@ export function criarServicoClientes(pool: Pool, cifra: Cifra) {
           id: novo.id,
           nome: novo.nome,
           telefone_mascarado: cifra.mascararTelefone(e164),
+          documento_resumo: novo.documento_resumo,
           criado_em: novo.criado_em,
         },
       }
     },
 
-    async atualizar(a: Ator, id: string, nome: string) {
-      const c = await repo.atualizarNome(pool, a.lojaId, id, nome)
-      if (!c) throw naoEncontrado('Cliente nao encontrado')
+    /** PATCH parcial: nome e/ou documento (null apaga o documento). */
+    async atualizar(a: Ator, id: string, p: { nome?: string; documento?: string | null }) {
+      const c = await repo.atualizarCliente(pool, a.lojaId, id, {
+        ...(p.nome !== undefined ? { nome: p.nome } : {}),
+        ...(p.documento !== undefined
+          ? { documento: p.documento === null ? null : documentoParaGravar(p.documento) }
+          : {}),
+      })
+      if (!c) throw naoEncontrado('Cliente não encontrado')
       await evento(a, 'cliente.atualizado', 'cliente', id)
       return {
         id: c.id,
         nome: c.nome,
         telefone_mascarado: mascarar(c.telefone_cifrado),
+        documento_resumo: c.documento_resumo,
         criado_em: c.criado_em,
       }
     },
 
     async revelarTelefone(a: Ator, id: string) {
       const c = await existente(a, id)
-      if (!c.telefone_cifrado) throw naoEncontrado('Telefone nao disponivel')
+      if (!c.telefone_cifrado) throw naoEncontrado('Telefone não disponível')
       const telefone = cifra.decifrar(c.telefone_cifrado).toString('utf8')
       await evento(a, 'cliente.telefone_revelado', 'cliente', id)
       return { telefone }
@@ -172,7 +192,7 @@ export function criarServicoClientes(pool: Pool, cifra: Cifra) {
     async atualizarEndereco(a: Ator, id: string, p: EnderecoPatch) {
       await enderecoDaLoja(a, id)
       const end = await repo.atualizarEndereco(pool, a.lojaId, id, p)
-      if (!end) throw regraNegocio('endereco_inativo', 'Endereco desativado nao pode ser editado')
+      if (!end) throw regraNegocio('endereco_inativo', 'Endereço desativado não pode ser editado')
       await evento(a, 'endereco.alterado', 'endereco', id)
       return end
     },

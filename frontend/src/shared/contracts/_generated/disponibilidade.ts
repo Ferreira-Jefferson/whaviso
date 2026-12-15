@@ -49,6 +49,9 @@ export const AgendamentoEntrada = z
     inicio: Hhmm.nullable().optional(),
     fim: Hhmm.nullable().optional(),
     dias: z.array(DiaSemana).max(7).optional(),
+    // Regras da encomenda. Ausente = mantem o valor salvo; null = sem regra.
+    antecedencia_min_horas: z.number().int().min(0).max(720).nullable().optional(),
+    sinal_percentual: z.number().int().min(0).max(100).nullable().optional(),
   })
   .refine(
     (a) => a.modo !== 'faixa' || (!!a.inicio && !!a.fim && a.inicio !== a.fim && !!a.dias && a.dias.length >= 1),
@@ -63,6 +66,10 @@ export const AgendamentoConfigSaida = z.strictObject({
   inicio: Hhmm.nullable(),
   fim: Hhmm.nullable(),
   dias: z.array(DiaSemana), // [] quando nao e faixa
+  /** Horas de antecedencia minima de uma encomenda. Null = sem minimo. */
+  antecedencia_min_horas: z.number().int().nullable(),
+  /** Percentual do total cobrado como sinal. Null ou 0 = sem sinal. */
+  sinal_percentual: z.number().int().nullable(),
   atualizado_em: DataHoraIso,
 })
 export type AgendamentoConfigSaida = z.infer<typeof AgendamentoConfigSaida>

@@ -33,6 +33,9 @@ export const ROTULO_SEGMENTO: Record<CampanhaSegmento, string> = {
   sem_pedido: 'Sem pedido',
 }
 
-export function rotuloPublico(segmento: CampanhaSegmento | null | undefined): string {
-  return segmento ? ROTULO_SEGMENTO[segmento] : 'Todos que podem receber'
+export function rotuloPublico(filtro: { segmento?: CampanhaSegmento; dias_sem_comprar?: number }): string {
+  const partes: string[] = []
+  if (filtro.segmento) partes.push(ROTULO_SEGMENTO[filtro.segmento])
+  if (filtro.dias_sem_comprar) partes.push(`sem comprar há ${filtro.dias_sem_comprar} dias ou mais`)
+  return partes.length > 0 ? partes.join(', ') : 'Todos que podem receber'
 }

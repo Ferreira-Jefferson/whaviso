@@ -7,10 +7,12 @@
 //   GET     /v1/fidelidade/clientes/:id/saldo        saldo derivado do livro
 //   GET     /v1/fidelidade/clientes/:id/movimentos   extrato por cursor
 //   POST    /v1/fidelidade/acumular|resgatar         NAO usados aqui: sao do fluxo de pedidos
+//   GET     /v1/cardapio                             itens para escolher o que conta carimbo
 //   GET     /v1/clientes?q=                          busca de cliente (contrato clientes; telefone so mascarado)
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { z } from 'zod'
 import { apiClient } from '@/shared/api_client'
+import { CardapioResolvidoSaida } from '@/shared/contracts/_generated/cardapio'
 import { ClienteListaSaida } from '@/shared/contracts/_generated/clientes'
 import {
   MovimentosSaida,
@@ -23,7 +25,7 @@ import {
 export const RAIZ = 'fidelidade'
 
 export type Programa = z.infer<typeof ProgramaSaida>
-export type ProgramaForm = z.input<typeof ProgramaEntrada>
+export type ProgramaForm = z.infer<typeof ProgramaEntrada>
 export type Saldo = z.infer<typeof SaldoSaida>
 export type Movimento = z.infer<typeof MovimentosSaida>['itens'][number]
 export type ClienteBusca = z.infer<typeof ClienteListaSaida>['itens'][number]
@@ -84,5 +86,24 @@ export function useBuscaCliente(termo: string) {
         schema: ClienteListaSaida,
         signal,
       }),
+  })
+}
+
+export interface ItemCarimbo {
+  id: string
+  nome: string
+}
+
+/** Itens do cardapio (achatados) para escolher o que conta carimbo. So leitura, pelo endpoint do cardapio. */
+export function useItensCardapio() {
+  return useQuery({
+    queryKey: [RAIZ, 'itens-cardapio'],
+    queryFn: async ({ signal }): Promise<ItemCarimbo[]> => {
+      const r = await apiClient.get<z.infer<typeof CardapioResolvidoSaida>>('/cardapio', {
+        schema: CardapioResolvidoSaida,
+        signal,
+      })
+      return r.categorias.flatMap((c) => c.itens.map((i) => ({ id: i.id, nome: i.nome })))
+    },
   })
 }

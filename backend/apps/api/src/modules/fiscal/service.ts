@@ -21,6 +21,8 @@ import type {
 export interface DepsFiscal {
   cifra: CifraFiscal
   emissor: ClienteFiscal
+  /** Decifra o CPF/CNPJ guardado no cliente (MASTER_KEY geral, não a do emissor). Lazy em produção. */
+  cifraPii: { decifrar(cifrado: Buffer): Buffer }
 }
 
 const ESTADO_VAZIO: FiscalConfigEstado = {
@@ -143,7 +145,7 @@ export async function definirConfig(
 
 export async function ajustarConfig(pool: Pool, lojaId: string, p: FiscalConfigPatch): Promise<FiscalConfigEstado> {
   const m = await repo.ajustarConfig(pool, lojaId, p)
-  if (!m) throw naoEncontrado('Configuracao fiscal nao encontrada')
+  if (!m) throw naoEncontrado('Configuração fiscal não encontrada')
   return paraEstado(m)
 }
 
@@ -157,19 +159,19 @@ export async function emitir(
   deps: DepsFiscal,
   lojaId: string,
   userId: string,
-  entrada: { pedido_id: string; tipo: TipoDocumentoFiscal },
+  entrada: { pedido_id: string; tipo: TipoDocumentoFiscal; documento_comprador?: string },
 ): Promise<DocumentoFiscalDto> {
   const cfg = await repo.obterConfigComCredencial(pool, lojaId)
   if (!cfg || !cfg.ativo) {
     throw regraNegocio('fiscal_nao_configurado', 'Configure o emissor fiscal da loja antes de emitir')
   }
   const pedido = await repo.obterPedido(pool, lojaId, entrada.pedido_id)
-  if (!pedido) throw naoEncontrado('Pedido nao encontrado')
+  if (!pedido) throw naoEncontrado('Pedido não encontrado')
   if (pedido.status === 'rascunho') {
-    throw regraNegocio('pedido_nao_emissivel', 'Pedido em rascunho nao pode gerar documento fiscal')
+    throw regraNegocio('pedido_nao_emissivel', 'Pedido em rascunho não pode gerar documento fiscal')
   }
   const itens = await repo.itensDoPedidoComFiscal(pool, lojaId, pedido.id)
-  if (itens.length === 0) throw regraNegocio('pedido_sem_itens', 'Pedido sem itens nao pode gerar documento fiscal')
+  if (itens.length === 0) throw regraNegocio('pedido_sem_itens', 'Pedido sem itens não pode gerar documento fiscal')
 
   // Dado fiscal por item (NFC-e): barra ANTES de reservar/chamar o emissor, listando os pendentes.
   const { itens: itensEmissao, faltando } = montarItens(entrada.tipo, cfg.regime, itens)
@@ -182,10 +184,23 @@ export async function emitir(
     )
   }
 
+  // Documento do comprador: o digitado na emissão vence; senão, o guardado no cliente do pedido.
+  let documentoComprador = entrada.documento_comprador
+  if (!documentoComprador && pedido.documento_cifrado) {
+    try {
+      documentoComprador = deps.cifraPii.decifrar(pedido.documento_cifrado).toString('utf8')
+    } catch {
+      throw regraNegocio(
+        'documento_cliente_ilegivel',
+        'Não foi possível ler o CPF/CNPJ guardado no cliente. Digite o documento do comprador e tente de novo.',
+      )
+    }
+  }
+
   const id = await repo.reservar(pool, {
     lojaId, pedidoId: pedido.id, tipo: entrada.tipo, valorTotalCentavos: pedido.total_centavos,
   })
-  if (!id) throw conflito('documento_ja_existe', 'Este pedido ja tem documento fiscal emitido ou em emissao')
+  if (!id) throw conflito('documento_ja_existe', 'Este pedido já tem documento fiscal emitido ou em emissão')
 
   let resultado: { status: 'pendente' | 'emitido' | 'erro'; chave: string | null; link: string | null; erro: string | null }
   try {
@@ -200,6 +215,7 @@ export async function emitir(
       referencia: id,
       tipo: entrada.tipo,
       emitente,
+      ...(documentoComprador ? { documentoComprador } : {}),
       pedido: {
         codigo: pedido.codigo,
         totalCentavos: pedido.total_centavos,
@@ -242,7 +258,7 @@ export async function listar(exec: Executor, lojaId: string, q: DocumentosFiscai
 
 export async function detalhe(exec: Executor, lojaId: string, id: string) {
   const d = await repo.obterDocumento(exec, lojaId, id)
-  if (!d) throw naoEncontrado('Documento fiscal nao encontrado')
+  if (!d) throw naoEncontrado('Documento fiscal não encontrado')
   return d
 }
 
@@ -288,7 +304,7 @@ export async function definirItemFiscal(
 ) {
   const linha = await comTransacao(pool, async (tx) => {
     if (!(await repo.itemPertenceALoja(tx, lojaId, itemId))) {
-      throw naoEncontrado('Item do catalogo nao encontrado')
+      throw naoEncontrado('Item do catálogo não encontrado')
     }
     const atualizada = await repo.upsertItemFiscal(tx, lojaId, itemId, {
       ncm: e.ncm,
@@ -307,7 +323,7 @@ export async function definirItemFiscal(
   return linhaFiscalDto(linha, cfg?.regime ?? null)
 }
 
-// ---- Pedidos elegiveis + emissao automatica ----------------------------------------------------
+// ---- Pedidos elegiveis + emissão automática ----------------------------------------------------
 
 export async function pedidosEmissiveis(exec: Executor, lojaId: string, limite: number) {
   const itens = await repo.pedidosEmissiveis(exec, lojaId, limite)
@@ -332,7 +348,7 @@ export async function emitirAuto(
     throw regraNegocio('fiscal_nao_configurado', 'Configure o emissor fiscal da loja antes de emitir')
   }
   if (!cfg.auto_emitir) {
-    throw regraNegocio('auto_emissao_desligada', 'Ative a emissao automatica na configuracao para usar este recurso')
+    throw regraNegocio('auto_emissao_desligada', 'Ative a emissão automática na configuração para usar este recurso')
   }
   const pedidos = await repo.pedidosEmissiveis(pool, lojaId, limite)
   let emitidos = 0

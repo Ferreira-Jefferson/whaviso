@@ -65,7 +65,7 @@ export function ItensFiscais() {
     if (!/^\d{4}$/.test(cfop)) novos.cfop = 'O CFOP tem 4 dígitos.'
     const sit = situacao.trim()
     if (comCsosn ? !/^\d{3}$/.test(sit) : !/^\d{2,3}$/.test(sit)) {
-      novos.situacao = comCsosn ? 'O CSOSN tem 3 dígitos.' : 'O CST tem 2 ou 3 dígitos.'
+      novos.situacao = comCsosn ? 'O código do imposto do Simples tem 3 dígitos.' : 'O código do imposto tem 2 ou 3 dígitos.'
     }
     setErros(novos)
     if (Object.keys(novos).length > 0) return
@@ -112,7 +112,7 @@ export function ItensFiscais() {
     },
     {
       chave: 'ncm',
-      titulo: 'NCM · CFOP',
+      titulo: 'Código do produto · tipo de venda',
       render: (i) =>
         i.ncm ? (
           <span className="tabular text-xs">
@@ -139,13 +139,13 @@ export function ItensFiscais() {
     <div className="animate-rise">
       {!config.data?.configurada && (
         <Banner tom="info" className="mb-4">
-          Configure o emissor (aba Emissor) para definir o regime: ele decide se o item usa CSOSN (Simples/MEI) ou CST.
+          Configure o emissor (aba Emissor) primeiro. Ele informa o regime da sua empresa (Simples Nacional, MEI ou normal), e o regime muda o último campo de cada item.
         </Banner>
       )}
       {itens.isSuccess && lista.length > 0 && pendentes > 0 && (
         <Banner tom="atencao" className="mb-4">
-          {pendentes === 1 ? '1 item ainda não tem' : `${pendentes} itens ainda não têm`} dados fiscais completos e não
-          podem gerar NFC-e.
+          {pendentes === 1 ? '1 item ainda não tem' : `${pendentes} itens ainda não têm`} os dados da nota completos e
+          não podem sair na nota fiscal.
         </Banner>
       )}
 
@@ -171,15 +171,15 @@ export function ItensFiscais() {
       <Dialog
         aberto={emEdicao !== null}
         onFechar={() => setEmEdicao(null)}
-        titulo={emEdicao ? `Dados fiscais: ${emEdicao.nome}` : 'Dados fiscais'}
+        titulo={emEdicao ? `Dados da nota: ${emEdicao.nome}` : 'Dados da nota'}
       >
         <form onSubmit={(e) => void salvar(e)} className="flex flex-col gap-4" noValidate>
           {erroGeral && <Banner tom="erro">{erroGeral}</Banner>}
-          <Field label="NCM" erro={erros.ncm} dica="Classificação fiscal da mercadoria (8 dígitos).">
+          <Field label="Código do produto (NCM)" erro={erros.ncm} dica="Número de 8 dígitos que a lei dá a cada tipo de produto. Seu contador sabe qual usar. Ex.: pizza costuma ser 19059090.">
             <Input inputMode="numeric" value={ncm} maxLength={8} placeholder="00000000" onChange={(e) => setNcm(e.target.value)} />
           </Field>
           <div className="grid grid-cols-2 gap-4">
-            <Field label="CFOP" erro={erros.cfop} dica="Natureza da operação.">
+            <Field label="Tipo de venda (CFOP)" erro={erros.cfop} dica="Número de 4 dígitos que diz o tipo de venda. Para vender comida feita na loja ao consumidor, use 5102 (já vem preenchido).">
               <Input inputMode="numeric" value={cfop} maxLength={4} onChange={(e) => setCfop(e.target.value)} />
             </Field>
             <Field label="Unidade">
@@ -190,9 +190,9 @@ export function ItensFiscais() {
             <Select ariaLabel="Origem da mercadoria" value={origem} onChange={setOrigem} options={OPCOES_ORIGEM} />
           </Field>
           <Field
-            label={comCsosn ? 'CSOSN (Simples Nacional/MEI)' : 'CST (regime normal)'}
+            label={comCsosn ? 'Imposto do Simples ou MEI (CSOSN)' : 'Imposto do regime normal (CST)'}
             erro={erros.situacao}
-            dica={comCsosn ? 'Ex.: 102 (tributada sem permissão de crédito).' : 'Ex.: 00 (tributada integralmente).'}
+            dica={comCsosn ? 'Código de 3 dígitos. Para a maioria das lanchonetes e pizzarias do Simples ou MEI, vale 102 (já vem preenchido). Confirme com seu contador.' : 'Código de 2 dígitos. Para venda normal com imposto, vale 00. Confirme com seu contador.'}
           >
             <Input inputMode="numeric" value={situacao} maxLength={3} onChange={(e) => setSituacao(e.target.value)} />
           </Field>
@@ -201,7 +201,7 @@ export function ItensFiscais() {
               Cancelar
             </Button>
             <Button type="submit" loading={definir.isPending}>
-              Salvar dados fiscais
+              Salvar dados da nota
             </Button>
           </div>
         </form>

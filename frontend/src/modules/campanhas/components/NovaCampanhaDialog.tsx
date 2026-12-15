@@ -1,4 +1,5 @@
-// Cria uma campanha (rascunho): nome, template aprovado, numero de origem, segmento e variaveis.
+// Cria uma campanha (rascunho): nome, mensagem (template, escolhida numa lista), numero de origem,
+// segmento e variaveis. So o nome e obrigatorio: o rascunho sai sem mensagem e sem numero.
 // O opt-out NAO e opcao: quem recusou marketing e sempre excluido pelo backend (aviso fixo na tela).
 // A previa de quantos recebem aparece no detalhe do rascunho, antes de disparar.
 import { useState } from 'react'
@@ -7,6 +8,7 @@ import { ApiError } from '@/shared/api_client'
 import { Banner, Button, Dialog, Field, Input, Select, useToast } from '@/shared/ui'
 import { useCriarCampanha, useNumerosOrigem, type CampanhaSegmento } from '../api'
 import { ROTULO_SEGMENTO, SEGMENTOS } from '../estados'
+import { EscolhaTemplate } from './EscolhaTemplate'
 
 interface Props {
   aberto: boolean
@@ -20,7 +22,7 @@ interface Variavel {
   valor: string
 }
 
-type Erros = Partial<Record<'nome' | 'template' | 'numero' | 'variaveis', string>>
+type Erros = Partial<Record<'nome' | 'numero' | 'dias' | 'variaveis', string>>
 
 export function NovaCampanhaDialog({ aberto, aoFechar, aoCriar }: Props) {
   return (
@@ -39,11 +41,13 @@ function Formulario({ aoFechar, aoCriar }: Pick<Props, 'aoFechar' | 'aoCriar'>) 
   const [template, setTemplate] = useState('')
   const [numeroId, setNumeroId] = useState('')
   const [segmento, setSegmento] = useState<CampanhaSegmento | ''>('')
+  const [diasTexto, setDiasTexto] = useState('')
   const [variaveis, setVariaveis] = useState<Variavel[]>([])
   const [erros, setErros] = useState<Erros>({})
   const [erroGeral, setErroGeral] = useState<string | null>(null)
 
   const lista = numeros.data ?? []
+  const diasSemComprar = diasTexto ? Math.trunc(Number(diasTexto)) : 0
   const numeroEfetivo = numeroId || (lista.length === 1 ? (lista[0]?.id ?? '') : '')
 
   const atualizarVar = (i: number, parte: Partial<Variavel>) =>
@@ -52,8 +56,7 @@ function Formulario({ aoFechar, aoCriar }: Pick<Props, 'aoFechar' | 'aoCriar'>) 
   const enviar = () => {
     const e: Erros = {}
     if (!nome.trim()) e.nome = 'Dê um nome para a campanha.'
-    if (!template.trim()) e.template = 'Informe o template aprovado.'
-    if (!numeroEfetivo) e.numero = 'Escolha o número de origem.'
+    if (diasTexto && !(diasSemComprar >= 1 && diasSemComprar <= 730)) e.dias = 'Informe de 1 a 730 dias.'
     const chaves = variaveis.map((v) => v.chave.trim())
     if (variaveis.some((v) => !v.chave.trim() || !v.valor.trim())) e.variaveis = 'Preencha nome e valor de cada variável.'
     else if (new Set(chaves).size !== chaves.length) e.variaveis = 'Há variáveis com o mesmo nome.'
@@ -64,9 +67,12 @@ function Formulario({ aoFechar, aoCriar }: Pick<Props, 'aoFechar' | 'aoCriar'>) 
     criar.mutate(
       {
         nome: nome.trim(),
-        template_chave: template.trim(),
-        numero_whatsapp_id: numeroEfetivo,
-        filtro: segmento ? { segmento } : {},
+        template_chave: template || null,
+        numero_whatsapp_id: numeroEfetivo || null,
+        filtro: {
+          ...(segmento ? { segmento } : {}),
+          ...(diasSemComprar ? { dias_sem_comprar: diasSemComprar } : {}),
+        },
         variaveis: Object.fromEntries(variaveis.map((v) => [v.chave.trim(), v.valor.trim()])),
       },
       {
@@ -92,15 +98,16 @@ function Formulario({ aoFechar, aoCriar }: Pick<Props, 'aoFechar' | 'aoCriar'>) 
         <Input value={nome} onChange={(e) => setNome(e.target.value)} maxLength={120} placeholder="Ex.: Volta dos clientes sumidos" autoFocus />
       </Field>
 
-      <Field
-        label="Template aprovado"
-        erro={erros.template}
-        dica="Campanha só é enviada por template aprovado pela Meta e ativo. Informe a chave do template (a mesma do cadastro de mensagens)."
-      >
-        <Input value={template} onChange={(e) => setTemplate(e.target.value)} maxLength={120} placeholder="chave_do_template" />
-      </Field>
+      <EscolhaTemplate
+        value={template}
+        onChange={setTemplate}
+        aoEscolher={(t) =>
+          // Pre-preenche os nomes das variaveis do template; a dona so digita o valor.
+          setVariaveis(t ? t.variaveis.map((chave) => ({ chave, valor: '' })) : [])
+        }
+      />
 
-      <Field label="Número de origem" erro={erros.numero}>
+      <Field label="Número de origem" erro={erros.numero} dica="Opcional agora: você pode escolher na hora de disparar.">
         <Select
           ariaLabel="Número de origem"
           value={numeroEfetivo}
@@ -125,6 +132,21 @@ function Formulario({ aoFechar, aoCriar }: Pick<Props, 'aoFechar' | 'aoCriar'>) 
           ]}
         />
       </Field>
+      <Field
+        label="Sem comprar há (dias)"
+        erro={erros.dias}
+        dica="Opcional. Só clientes cuja última compra foi há pelo menos esse número de dias. Quem nunca comprou fica de fora."
+      >
+        <Input
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={730}
+          value={diasTexto}
+          onChange={(e) => setDiasTexto(e.target.value)}
+          placeholder="Ex.: 30"
+        />
+      </Field>
       <Banner tom="info">Quem pediu para não receber marketing nunca entra no disparo.</Banner>
 
       <fieldset className="flex flex-col gap-2">
@@ -132,7 +154,7 @@ function Formulario({ aoFechar, aoCriar }: Pick<Props, 'aoFechar' | 'aoCriar'>) 
         <p className="text-xs text-tinta-2">Valores fixos, iguais para todos os destinatários.</p>
         {variaveis.length === 0 && (
           <p className="rounded-input border border-dashed border-linha px-3 py-2.5 text-xs text-tinta-2">
-            Nenhuma variável. Adicione se o template tiver campos a preencher.
+            Nenhuma variável. Elas aparecem aqui quando a mensagem escolhida tiver campos a preencher.
           </p>
         )}
         {variaveis.map((v, i) => (

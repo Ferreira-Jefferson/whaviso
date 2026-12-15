@@ -48,7 +48,7 @@ export default function Estoque() {
       </header>
 
       <div className="mb-4 mt-3.5 flex flex-wrap items-center gap-3">
-        <SegmentedControl ariaLabel="Secao do estoque" value={aba} onChange={setAba} options={ABAS} />
+        <SegmentedControl ariaLabel="Seção do estoque" value={aba} onChange={setAba} options={ABAS} />
         {aba === 'insumos' && baixo > 0 && (
           <Badge tom="atencao">
             {baixo === 1 ? '1 insumo com estoque baixo' : `${baixo} insumos com estoque baixo`}

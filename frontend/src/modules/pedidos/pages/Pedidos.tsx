@@ -4,10 +4,14 @@ import type { ModalidadePedido, OrigemPedido, StatusPedido } from '@/shared/cont
 import { ApiError } from '@/shared/api_client'
 import { diaSaoPaulo, formatarData } from '@/shared/format'
 import { useRealtime } from '@/shared/realtime'
-import { cn, EmptyState, ErrorState, SegmentedControl, Skeleton, useToast } from '@/shared/ui'
-import { ClipboardList } from 'lucide-react'
+import { useLojaAtiva } from '@/shared/tenant'
+import { Button, cn, EmptyState, ErrorState, SegmentedControl, Skeleton, useToast } from '@/shared/ui'
+import { ClipboardList, Plus } from 'lucide-react'
 import { useKanban, useMudarStatus } from '../api'
 import { ColunaKanban } from '../components/ColunaKanban'
+import { DetalhePedidoDialog } from '../components/DetalhePedidoDialog'
+import { EncomendasSemana } from '../components/EncomendasSemana'
+import { PedidoNovoDialog } from '../components/PedidoNovoDialog'
 import { MotivoProblemaDialog } from '../components/MotivoProblemaDialog'
 import { MoverPedidoDialog } from '../components/MoverPedidoDialog'
 import { COLUNAS } from '../estados'
@@ -29,6 +33,11 @@ const OPCOES_ORIGEM = [
   { value: 'manual', label: 'Manual' },
 ] as const
 
+const OPCOES_VISAO = [
+  { value: 'quadro', label: 'Quadro do dia' },
+  { value: 'encomendas', label: 'Encomendas da semana' },
+] as const
+
 const DESTAQUE_MS = 6000
 
 /** Relogio de apresentacao (tempo decorrido nos cards). Nao decide etapa nem agendamento. */
@@ -46,10 +55,14 @@ export default function Pedidos() {
   const [origem, setOrigem] = useState<FiltroOrigem>('todas')
   const [colunaAtiva, setColunaAtiva] = useState<Coluna>('novo')
   const [paraProblema, setParaProblema] = useState<PedidoCard | null>(null)
+  const [visao, setVisao] = useState<'quadro' | 'encomendas'>('quadro')
+  const [novoAberto, setNovoAberto] = useState(false)
+  const [detalheId, setDetalheId] = useState<string | null>(null)
   const [paraMover, setParaMover] = useState<PedidoCard | null>(null)
   const [arrastando, setArrastando] = useState<PedidoCard | null>(null)
   const [erroProblema, setErroProblema] = useState<string | null>(null)
   const [destacados, setDestacados] = useState<ReadonlySet<string>>(new Set())
+  const loja = useLojaAtiva()
   const agora = useAgora()
   const { mostrarToast } = useToast()
 
@@ -130,15 +143,32 @@ export default function Pedidos() {
 
   const colunas = kanban.data?.colunas
   const total = COLUNAS.reduce((s, c) => s + (colunas?.[c.chave]?.itens.length ?? 0), 0)
-  const abertos = (['novo', 'em_preparo', 'saiu_entrega'] as const).reduce((s, k) => s + (colunas?.[k]?.itens.length ?? 0), 0)
+  const abertos = (['novo', 'em_preparo', 'pronto', 'saiu_entrega'] as const).reduce((s, k) => s + (colunas?.[k]?.itens.length ?? 0), 0)
   const problemas = colunas?.problema?.itens.length ?? 0
+  // Pedido novo chegando com outra aba aberta (celular): avisa e marca a aba "Novo", senao a dona nao ve.
+  const novosAgora = colunas?.novo?.itens.length ?? null
+  const novosAntes = useRef<number | null>(null)
+  const [novoNaoVisto, setNovoNaoVisto] = useState(false)
+  useEffect(() => {
+    if (novosAgora === null) return
+    const antes = novosAntes.current
+    novosAntes.current = novosAgora
+    if (antes !== null && novosAgora > antes && colunaAtiva !== 'novo') {
+      setNovoNaoVisto(true)
+      mostrarToast('Chegou um pedido novo. Veja na aba Novo.')
+    }
+  }, [novosAgora, colunaAtiva, mostrarToast])
+  const escolherColuna = (chave: Coluna) => {
+    setColunaAtiva(chave)
+    if (chave === 'novo') setNovoNaoVisto(false)
+  }
   const ocupadoId = mudar.isPending ? (mudar.variables?.id ?? null) : null
 
   return (
     <div>
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-linha pb-4">
         <div>
-          <h1 className="text-2xl text-salvia md:text-3xl">Pedidos</h1>
+          <h1 className="text-2xl text-salvia md:text-3xl">Pedidos{loja ? ` · ${loja.nome}` : ''}</h1>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-tinta-2">
             <span className="inline-flex items-center gap-1.5 rounded-pill bg-folha/10 px-2 py-0.5 text-xs font-bold text-folha">
               <span className="relative flex size-1.5" aria-hidden>
@@ -150,6 +180,9 @@ export default function Pedidos() {
             <span>Hoje, {formatarData(new Date(agora).toISOString())}. Atualiza sozinho quando um pedido muda.</span>
           </p>
         </div>
+        <Button onClick={() => setNovoAberto(true)}>
+          <Plus className="size-4" aria-hidden /> Novo pedido
+        </Button>
         <dl className="flex w-full items-stretch divide-x divide-linha overflow-hidden rounded-card border border-linha bg-cartao md:w-auto" aria-label="Resumo do dia">
           <Numero valor={total} rotulo="Pedidos" />
           <Numero valor={abertos} rotulo="Abertos" />
@@ -157,15 +190,18 @@ export default function Pedidos() {
         </dl>
       </header>
 
-      <div className="-mx-4 mb-1 mt-3 flex gap-2.5 overflow-x-auto px-4 md:mx-0 md:mb-4 md:mt-3.5 md:flex-wrap md:overflow-visible md:px-0 [&>*]:flex-none">
+      <SegmentedControl ariaLabel="Visão dos pedidos" value={visao} onChange={setVisao} options={OPCOES_VISAO} className="mt-3" />
+      {visao === 'encomendas' && <EncomendasSemana aoAbrirDetalhe={(c) => setDetalheId(c.id)} />}
+
+      <div hidden={visao !== 'quadro'} className="-mx-4 mb-1 mt-3 flex gap-2.5 overflow-x-auto px-4 md:mx-0 md:mb-4 md:mt-3.5 md:flex-wrap md:overflow-visible md:px-0 [&>*]:flex-none">
         <SegmentedControl ariaLabel="Modalidade" value={modalidade} onChange={setModalidade} options={OPCOES_MODALIDADE} className="flex-nowrap" />
         <SegmentedControl ariaLabel="Origem" value={origem} onChange={setOrigem} options={OPCOES_ORIGEM} className="flex-nowrap" />
       </div>
 
-      {kanban.isPending && <EsqueletoQuadro />}
-      {kanban.isError && <ErrorState aoTentarDeNovo={() => void kanban.refetch()} className="mt-4" />}
+      {visao === 'quadro' && kanban.isPending && <EsqueletoQuadro />}
+      {visao === 'quadro' && kanban.isError && <ErrorState aoTentarDeNovo={() => void kanban.refetch()} className="mt-4" />}
 
-      {kanban.isSuccess && total === 0 && modalidade === 'todas' && origem === 'todas' && (
+      {visao === 'quadro' && kanban.isSuccess && total === 0 && modalidade === 'todas' && origem === 'todas' && (
         <EmptyState
           className="mt-4"
           icone={<ClipboardList className="size-7" aria-hidden />}
@@ -174,7 +210,7 @@ export default function Pedidos() {
         />
       )}
 
-      {kanban.isSuccess && (total > 0 || modalidade !== 'todas' || origem !== 'todas') && (
+      {visao === 'quadro' && kanban.isSuccess && (total > 0 || modalidade !== 'todas' || origem !== 'todas') && (
         <>
           <div role="tablist" aria-label="Colunas do quadro" className="sticky top-[60px] z-[4] -mx-4 flex gap-1.5 overflow-x-auto bg-papel px-4 pb-2.5 pt-2 md:hidden">
             {COLUNAS.map((c) => {
@@ -186,11 +222,12 @@ export default function Pedidos() {
                   role="tab"
                   aria-selected={ativa}
                   aria-controls={`coluna-${c.chave}`}
-                  onClick={() => setColunaAtiva(c.chave)}
+                  onClick={() => escolherColuna(c.chave)}
                   className={cn(
                     'inline-flex min-h-11 flex-none items-center gap-1.5 rounded-pill border px-3.5 text-sm',
                     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia',
                     ativa ? 'border-salvia bg-salvia font-bold text-sobre-marca' : 'border-linha bg-cartao text-tinta-2',
+                    c.chave === 'novo' && novoNaoVisto && !ativa && 'border-folha bg-folha/10 font-bold text-folha',
                   )}
                 >
                   {c.tituloCurto}
@@ -224,6 +261,7 @@ export default function Pedidos() {
                   arrastando={arrastando}
                   aoSoltar={aoSoltar}
                   aoAbrirMover={setParaMover}
+                  aoAbrirDetalhe={(card) => setDetalheId(card.id)}
                   aoArrastarInicio={setArrastando}
                   aoArrastarFim={() => setArrastando(null)}
                   aoMarcarProblema={(card) => {
@@ -236,6 +274,9 @@ export default function Pedidos() {
           </div>
         </>
       )}
+
+      <PedidoNovoDialog aberto={novoAberto} aoFechar={() => setNovoAberto(false)} />
+      <DetalhePedidoDialog pedidoId={detalheId} aoFechar={() => setDetalheId(null)} />
 
       <MoverPedidoDialog
         card={paraMover}

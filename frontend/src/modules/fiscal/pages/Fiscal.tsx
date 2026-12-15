@@ -25,7 +25,7 @@ export default function Fiscal() {
       </div>
       {aba === 'documentos' && (
         <>
-          <PedidosEmitir />
+          <PedidosEmitir aoConfigurar={() => setAba('config')} />
           <ListaDocumentos />
         </>
       )}

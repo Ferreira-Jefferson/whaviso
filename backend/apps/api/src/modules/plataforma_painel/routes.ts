@@ -1,6 +1,7 @@
 import type { FastifyPluginAsync } from 'fastify'
 import type { ZodTypeProvider } from 'fastify-type-provider-zod'
 import { criarServicoPainel, type OpcoesPainel } from './service'
+import { criarLeitorEscopoSql } from '../../shared/tenant'
 import { OperadorEu, PainelResumo, PainelSerie, PainelSerieQuery } from './schemas'
 
 export function criarPlataformaPainelRoutes(opcoes: OpcoesPainel = {}): FastifyPluginAsync {
@@ -14,14 +15,20 @@ export function criarPlataformaPainelRoutes(opcoes: OpcoesPainel = {}): FastifyP
       preHandler: [app.autenticar, app.escopoOperador, app.exigirPermissao('painel:ver')],
     })
 
-    // Identidade do operador: gate SO por `escopoOperador` (vinculo ativo em `operadores`), sem
-    // `exigirPermissao`. Ser operador e fato, nao permissao editavel: desligar `painel:ver` na grade
-    // nao expulsa ninguem do console (so esconde o CONTEUDO do painel). Usada pela sonda do front.
+    // Identidade do operador: fato (vinculo ativo em `operadores`), nao permissao editavel. Responde 200
+    // para qualquer autenticado, com `operador: false` para quem nao e: a sonda do front roda no 1o
+    // acesso de todo dono, e um 403 aqui sujava o console de quem nunca viu o console da plataforma.
+    // Nao vaza nada alem do proprio estado do caller.
+    const leitor = criarLeitorEscopoSql(app.pool)
     app.get('/eu', {
       config: { acesso: 'plataforma' as const },
-      preHandler: [app.autenticar, app.escopoOperador],
+      preHandler: [app.autenticar],
       schema: { response: { 200: OperadorEu } },
-    }, async (req) => ({ operador: true as const, papel: req.operador?.papel ?? '' }))
+    }, async (req) => {
+      const userId = req.usuario?.user_id
+      const op = userId ? await leitor.operadorDoUsuario(userId).catch(() => null) : null
+      return op ? { operador: true, papel: op.papel } : { operador: false, papel: '' }
+    })
 
     app.get('/resumo', {
       ...plataforma(),

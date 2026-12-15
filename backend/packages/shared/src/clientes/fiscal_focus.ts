@@ -120,6 +120,11 @@ function corpoNfce(entrada: EmitirFiscalEntrada): unknown {
     modalidade_frete: 9,
     local_destino: 1,
     serie: emitente.serie,
+    ...(entrada.documentoComprador
+      ? entrada.documentoComprador.length === 11
+        ? { cpf_destinatario: entrada.documentoComprador }
+        : { cnpj_destinatario: entrada.documentoComprador }
+      : {}),
     items: pedido.itens.map((it, i) => {
       const unidade = it.unidade ?? 'UN'
       return {
@@ -149,6 +154,9 @@ function corpoNfse(entrada: EmitirFiscalEntrada): unknown {
   return {
     data_emissao: new Date().toISOString(),
     prestador: { cnpj: emitente.cnpj },
+    ...(entrada.documentoComprador
+      ? { tomador: entrada.documentoComprador.length === 11 ? { cpf: entrada.documentoComprador } : { cnpj: entrada.documentoComprador } }
+      : {}),
     servico: {
       discriminacao: pedido.itens.map((i) => `${i.quantidade}x ${i.descricao}`).join('; ').slice(0, 1000),
       valor_servicos: reais(pedido.totalCentavos),

@@ -1,7 +1,7 @@
 // Detalhe de um cliente num modal: nome (editavel), telefone MASCARADO (PII, nunca
 // em claro nesta tela), resumo de consumo (pedidos, gasto, ultimo pedido) e enderecos.
 import { useEffect, useState, type ReactNode } from 'react'
-import { Lock, MapPin, Package, Wallet } from 'lucide-react'
+import { FileText, Lock, MapPin, Package, Wallet } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { formatarData } from '@/shared/format'
 import {
@@ -53,18 +53,20 @@ function Corpo({ cliente }: { cliente: ClienteDetalhe }) {
 
       <div className="flex items-center gap-2 rounded-input border border-linha bg-papel-2 px-3 py-2 text-sm">
         <Lock className="size-4 flex-none text-tinta-2" aria-hidden />
-        <span className="tabular-nums text-tinta">{cliente.telefone_mascarado ?? 'Telefone nao informado'}</span>
+        <span className="tabular-nums text-tinta">{cliente.telefone_mascarado ?? 'Telefone não informado'}</span>
         <Badge tom="neutro" className="ml-auto flex-none">
           Protegido
         </Badge>
       </div>
+
+      <EditarDocumento id={cliente.id} resumo={cliente.documento_resumo} />
 
       <div className="grid grid-cols-3 gap-2.5">
         <Tile icone={<Package className="size-4" aria-hidden />} rotulo="Pedidos" valor={<span className="tabular-nums">{total}</span>} />
         <Tile icone={<Wallet className="size-4" aria-hidden />} rotulo="Gasto" valor={<MoneyText centavos={total_gasto_centavos} />} />
         <Tile
           icone={<Package className="size-4" aria-hidden />}
-          rotulo="Ultimo pedido"
+          rotulo="Último pedido"
           valor={<span className="tabular-nums">{ultimo_pedido_em ? formatarData(ultimo_pedido_em) : 'Nenhum'}</span>}
         />
       </div>
@@ -78,7 +80,7 @@ function Corpo({ cliente }: { cliente: ClienteDetalhe }) {
           )}
         </h3>
         {cliente.enderecos.length === 0 ? (
-          <p className="text-sm text-tinta-2">Nenhum endereco cadastrado.</p>
+          <p className="text-sm text-tinta-2">Nenhum endereço cadastrado.</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {cliente.enderecos.map((e) => (
@@ -150,7 +152,7 @@ function EditarNome({ id, nome, criadoEm }: { id: string; nome: string | null; c
           setEditando(false)
           mostrarToast('Nome atualizado.', { tom: 'sucesso' })
         },
-        onError: (e) => setErro(e instanceof ApiError ? e.message : 'Nao foi possivel salvar o nome.'),
+        onError: (e) => setErro(e instanceof ApiError ? e.message : 'Não foi possível salvar o nome.'),
       },
     )
   }
@@ -177,6 +179,98 @@ function EditarNome({ id, nome, criadoEm }: { id: string; nome: string | null; c
           onClick={() => {
             setEditando(false)
             setValor(nome ?? '')
+            setErro(null)
+          }}
+        >
+          Cancelar
+        </Button>
+      </div>
+    </form>
+  )
+}
+
+/** CPF/CNPJ para a nota fiscal: o número inteiro nunca volta da api, só o resumo ("CPF final 4725"). */
+function EditarDocumento({ id, resumo }: { id: string; resumo: string | null }) {
+  const [editando, setEditando] = useState(false)
+  const [valor, setValor] = useState('')
+  const [erro, setErro] = useState<string | null>(null)
+  const atualizar = useAtualizarCliente()
+  const { mostrarToast } = useToast()
+
+  useEffect(() => {
+    setValor('')
+    setEditando(false)
+    setErro(null)
+  }, [id])
+
+  const salvar = (documento: string | null) => {
+    if (documento !== null && documento.trim().length === 0) {
+      setErro('Digite o CPF ou o CNPJ.')
+      return
+    }
+    setErro(null)
+    atualizar.mutate(
+      { id, documento },
+      {
+        onSuccess: () => {
+          setEditando(false)
+          setValor('')
+          mostrarToast(documento === null ? 'CPF/CNPJ removido.' : 'CPF/CNPJ guardado.', { tom: 'sucesso' })
+        },
+        onError: (e) => setErro(e instanceof ApiError ? e.message : 'Não foi possível salvar o CPF/CNPJ.'),
+      },
+    )
+  }
+
+  if (!editando) {
+    return (
+      <div className="flex items-center gap-2 rounded-input border border-linha px-3 py-2 text-sm">
+        <FileText className="size-4 flex-none text-tinta-2" aria-hidden />
+        <div className="min-w-0 flex-1">
+          <p className="text-tinta">{resumo ?? 'CPF ou CNPJ não informado'}</p>
+          <p className="text-xs text-tinta-2">Usado para pôr o comprador na nota fiscal (empresa ou pessoa).</p>
+        </div>
+        <Button variante="ghost" onClick={() => setEditando(true)} className="flex-none">
+          {resumo ? 'Trocar' : 'Informar'}
+        </Button>
+        {resumo && (
+          <Button variante="ghost" loading={atualizar.isPending} onClick={() => salvar(null)} className="flex-none">
+            Remover
+          </Button>
+        )}
+      </div>
+    )
+  }
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        salvar(valor)
+      }}
+      className="flex flex-col gap-3 rounded-input border border-linha p-3"
+    >
+      <Field label="CPF ou CNPJ do cliente" erro={erro ?? undefined} dica="Pode digitar com pontos e traço. Só serve para a nota fiscal.">
+        <Input
+          value={valor}
+          onChange={(e) => setValor(e.target.value)}
+          inputMode="numeric"
+          maxLength={18}
+          autoFocus
+          placeholder="000.000.000-00 ou 00.000.000/0000-00"
+        />
+      </Field>
+      <div className="flex gap-2">
+        <Button type="submit" loading={atualizar.isPending}>
+          Salvar
+        </Button>
+        <Button
+          type="button"
+          variante="secondary"
+          disabled={atualizar.isPending}
+          onClick={() => {
+            setEditando(false)
+            setValor('')
             setErro(null)
           }}
         >

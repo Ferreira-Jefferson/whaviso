@@ -22,9 +22,12 @@ import {
 } from '@/shared/ui'
 import { useAcertoPeriodo, usePagarAcerto, type AcertoLinha } from '../api'
 import { dataBr, hojeSaoPaulo, primeiroDiaDoMesSaoPaulo, rotuloRegime } from '../estados'
+import { SeletorAlcance, type Alcance } from '@/shared/tenant'
+import { AcertoSomado } from './AcertoSomado'
 import { AjusteAcertoDialog } from './AjusteAcertoDialog'
 
 export function PainelAcerto() {
+  const [alcance, setAlcance] = useState<Alcance>('ativa')
   const [de, setDe] = useState(primeiroDiaDoMesSaoPaulo)
   const [ate, setAte] = useState(hojeSaoPaulo)
   const [ajustando, setAjustando] = useState<AcertoLinha | null>(null)
@@ -71,19 +74,22 @@ export function PainelAcerto() {
           </label>
           <DateInput id="acerto-ate" value={ate} min={de} onChange={(e) => e.target.value && setAte(e.target.value)} />
         </div>
+        <SeletorAlcance value={alcance} onChange={setAlcance} />
       </div>
 
       {periodoInvalido && <Banner tom="atencao">A data inicial não pode ser depois da final.</Banner>}
 
-      {acerto.isPending && (
+      {alcance === 'todas' && !periodoInvalido && <AcertoSomado de={de} ate={ate} />}
+
+      {alcance === 'ativa' && acerto.isPending && (
         <div aria-busy="true" aria-label="Carregando acerto" className="flex flex-col gap-3">
           <Skeleton className="h-24 w-full" />
           <Skeleton className="h-24 w-full" />
         </div>
       )}
-      {acerto.isError && <ErrorState aoTentarDeNovo={() => void acerto.refetch()} />}
+      {alcance === 'ativa' && acerto.isError && <ErrorState aoTentarDeNovo={() => void acerto.refetch()} />}
 
-      {acerto.isSuccess && linhas.length === 0 && (
+      {alcance === 'ativa' && acerto.isSuccess && linhas.length === 0 && (
         <EmptyState
           icone={<Bike className="size-7" aria-hidden />}
           titulo="Nada a acertar neste período"
@@ -91,7 +97,7 @@ export function PainelAcerto() {
         />
       )}
 
-      {acerto.isSuccess && linhas.length > 0 && (
+      {alcance === 'ativa' && acerto.isSuccess && linhas.length > 0 && (
         <>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <StatCard

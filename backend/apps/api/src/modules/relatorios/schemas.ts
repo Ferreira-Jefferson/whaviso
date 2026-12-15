@@ -3,6 +3,7 @@
 // trocar por '@whaviso/shared/contracts'.
 export {
   RelatorioPeriodo,
+  DimensoesQuery,
   DimensaoFixa,
   RE_DIMENSAO_OPCAO,
   VendasFiltro,

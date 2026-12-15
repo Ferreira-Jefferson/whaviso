@@ -14,6 +14,8 @@ export const DataNegocio = z.iso.date()
 export const DashboardFiltro = z.strictObject({
   de: DataNegocio.optional(),
   ate: DataNegocio.optional(),
+  /** 'todas' soma as lojas da conta que o usuario enxerga (com quebra por loja); 'ativa' = so a loja ativa. */
+  lojas: z.enum(['ativa', 'todas']).default('ativa'),
 })
 export type DashboardFiltro = z.infer<typeof DashboardFiltro>
 
@@ -31,11 +33,16 @@ export const DashboardResumo = z.strictObject({
   periodo: PeriodoSaida,
   total_pedidos: Contagem,
   por_status: z.strictObject({
-    novo: Contagem, em_preparo: Contagem, saiu_entrega: Contagem, entregue: Contagem, problema: Contagem,
+    novo: Contagem, em_preparo: Contagem, pronto: Contagem, saiu_entrega: Contagem, entregue: Contagem, problema: Contagem,
   }),
   por_origem: z.strictObject({ whatsapp: Contagem, ifood: Contagem, manual: Contagem }),
   por_modalidade: z.strictObject({ entrega: Contagem, retirada: Contagem }),
+  /** Produtos vendidos, sem taxa de entrega: pedidos entregues + comandas fechadas do salão. */
   faturamento_realizado_centavos: CentavosOuNulo,
+  /** Parte do faturamento realizado que veio do salão (comandas fechadas). */
+  faturamento_salao_centavos: CentavosOuNulo,
+  /** Taxas de entrega dos pedidos entregues: fora do faturamento, mostradas à parte. */
+  taxa_entrega_centavos: CentavosOuNulo,
   faturamento_em_andamento_centavos: CentavosOuNulo,
   ticket_medio_centavos: CentavosOuNulo,
   tempo_medio_entrega_minutos: z.number().nonnegative().nullable(),
@@ -93,7 +100,20 @@ export type AtendimentoSaude = z.infer<typeof AtendimentoSaude>
 /** Resposta agregada de todo o dashboard numa chamada so (GET /dashboard/geral). O servidor
  * resolve os cinco read-models em paralelo, de modo que a pagina paga uma ida ao banco em vez de
  * cinco. Cada campo e identico ao retorno da rota individual correspondente. */
+export const DashboardLoja = z.strictObject({
+  loja_id: z.uuid(),
+  loja_nome: z.string(),
+  total_pedidos: Contagem,
+  entregues: Contagem,
+  faturamento_realizado_centavos: CentavosOuNulo,
+  faturamento_em_andamento_centavos: CentavosOuNulo,
+  ticket_medio_centavos: CentavosOuNulo,
+})
+export type DashboardLoja = z.infer<typeof DashboardLoja>
+
 export const DashboardGeral = z.strictObject({
+  /** Presente so em `lojas=todas`: a quebra por loja (o total esta em `resumo`). */
+  por_loja: z.array(DashboardLoja).nullable().default(null),
   resumo: DashboardResumo,
   serie_diaria: SeriePorDia,
   por_hora: SeriePorHora,

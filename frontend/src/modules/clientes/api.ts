@@ -5,7 +5,7 @@
 // Mapa REAL do backend (backend/apps/api/src/modules/clientes/routes.ts):
 //   GET   /v1/clientes            ✔ lista paginada por cursor { itens, proximoCursor } (query: q, cursor, limite)
 //   GET   /v1/clientes/:id        ✔ detalhe { nome, telefone_mascarado, enderecos, resumo_pedidos }
-//   PATCH /v1/clientes/:id        ✔ edita { nome } -> ClienteSaida
+//   PATCH /v1/clientes/:id        ✔ edita { nome?, documento? } -> ClienteSaida (documento null apaga)
 // PII: o telefone so sai MASCARADO do backend (telefone_mascarado). A revelacao em
 // claro (POST /:id/telefone/revelar, so dono/gerente) NAO e usada nesta tela por decisao
 // de privacidade: a operacao de atendimento se faz com o telefone mascarado.
@@ -54,12 +54,12 @@ export function useClienteDetalhe(id: string | null) {
   })
 }
 
-/** PATCH /v1/clientes/:id: edita o nome. Invalida lista e detalhe. */
+/** PATCH /v1/clientes/:id: edita o nome e/ou o CPF/CNPJ da nota (null apaga). Invalida lista e detalhe. */
 export function useAtualizarCliente() {
   const qc = useQueryClient()
-  return useMutation<Cliente, Error, { id: string; nome: string }>({
-    mutationFn: ({ id, nome }) =>
-      apiClient.patch<Cliente>(`/clientes/${id}`, { body: { nome }, schema: ClienteSaida }),
+  return useMutation<Cliente, Error, { id: string; nome?: string; documento?: string | null }>({
+    mutationFn: ({ id, ...corpo }) =>
+      apiClient.patch<Cliente>(`/clientes/${id}`, { body: corpo, schema: ClienteSaida }),
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: [RAIZ] })
     },

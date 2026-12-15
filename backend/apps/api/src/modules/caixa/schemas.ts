@@ -10,6 +10,11 @@ export {
   SessaoAbertaSaida,
   MovimentoSaida,
   CaixaRelatorioSaida,
+  FiadoBaixaEntrada,
+  FiadoCandidatosSaida,
+  FiadoListaSaida,
+  FiadoMarcadoSaida,
+  type FiadoItem,
   tipoMovimentoCaixa,
   formaPagamento,
   statusCaixa,
@@ -19,3 +24,4 @@ export {
 } from '@whaviso/shared/contracts'
 
 export const IdParams = z.strictObject({ id: z.uuid() })
+export const PedidoIdParams = z.strictObject({ pedidoId: z.uuid() })

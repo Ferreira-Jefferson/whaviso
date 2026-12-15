@@ -7,6 +7,7 @@ import { comTransacao, notificar, type Executor, type Pool } from '@whaviso/shar
 import type {
   DespachoConfigEntrada, GeocodificarEnderecoEntrada, GeocodificarPendentesEntrada, RoteirizacaoAceitarEntrada,
   RoteirizacaoReordenarEntrada, RoteirizacaoSugerirEntrada, StatusPedido,
+  FormaPagamento, OrigemPedido,
 } from '@whaviso/shared/contracts'
 import { conflito, naoEncontrado, regraNegocio } from '../../shared/http_errors'
 import { agrupar, type Candidato } from './agrupar'
@@ -16,6 +17,7 @@ import {
 import { centroide, type Matrizes, type PontoGeo } from './geo'
 import { obterMatrizes } from './matriz'
 import { custoCaminho, ordenarParadas } from './ordenar'
+import { pedidoForaDaArea, zonasAtivasDaLoja } from '../../shared/area_entrega'
 import { prontoPrevistoEm } from './preparo'
 import * as repo from './repo'
 import type {
@@ -37,7 +39,7 @@ export interface OpcoesServico {
 }
 
 /** Compor corrida: so pedido que ainda nao saiu. */
-const COMPONIVEIS: ReadonlySet<string> = new Set(['novo', 'em_preparo'])
+const COMPONIVEIS: ReadonlySet<string> = new Set(['novo', 'em_preparo', 'pronto'])
 
 const paraConfigDto = (c: repo.ConfigLinha): DespachoConfigDto => ({ ...c })
 
@@ -231,7 +233,10 @@ export function criarServicoRoteirizacao(pool: Pool, mapas: ClienteMapas, op: Op
   async function obterCorrida(a: Ator, id: string): Promise<CorridaDto> {
     const c = await repo.buscarCorrida(pool, a.lojaId, id)
     if (!c) throw naoEncontrado('Corrida nao encontrada')
-    const paradas = await repo.paradasDaCorrida(pool, a.lojaId, id)
+    const [paradas, zonas] = await Promise.all([
+      repo.paradasDaCorrida(pool, a.lojaId, id),
+      zonasAtivasDaLoja(pool, a.lojaId),
+    ])
     return {
       id: c.id,
       status: c.status,
@@ -247,6 +252,12 @@ export function criarServicoRoteirizacao(pool: Pool, mapas: ClienteMapas, op: Op
         pedido_id: p.pedido_id, codigo: p.codigo, status: p.status as StatusPedido, ordem_parada: p.ordem_parada,
         total_centavos: p.total_centavos, zona_id: p.zona_id, zona_nome: p.zona_nome,
         valor_motoboy_centavos: p.valor_motoboy_centavos,
+        fora_da_area: pedidoForaDaArea(zonas, { modalidade: 'entrega', zona_id: p.zona_id, bairro: p.bairro }),
+        taxa_entrega_centavos: p.taxa_entrega_centavos,
+        forma_pagamento: p.forma_pagamento as FormaPagamento | null,
+        troco_para_centavos: p.troco_para_centavos,
+        origem: p.origem as OrigemPedido,
+        cliente_nome: p.cliente_nome,
         endereco: { resumo: p.endereco_resumo, bairro: p.bairro, lat: p.lat, lng: p.lng },
       })),
     }

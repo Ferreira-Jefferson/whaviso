@@ -15,11 +15,20 @@ import {
   type Corrida,
   type MotoboyCarga,
 } from '../api'
-import { ROTULO_ESTADO_CORRIDA, estadoDaCorrida } from '../estados'
+import {
+  ROTULO_ESTADO_CORRIDA,
+  ROTULO_ORIGEM,
+  estadoDaCorrida,
+  exigeConfirmarForaDaArea,
+  textoPagamento,
+  trocoALevar,
+} from '../estados'
 
 interface Props {
   corrida: Corrida
   motoboys: ReadonlyArray<MotoboyCarga>
+  /** Nome da loja, só quando a conta tem mais de uma. */
+  lojaNome?: string
 }
 
 const TOM = { montando: 'atencao', despachada: 'marca', concluida: 'sucesso', cancelada: 'neutro' } as const
@@ -34,13 +43,15 @@ function mensagem(e: unknown, padrao: string): string {
   return e instanceof ApiError ? e.message : padrao
 }
 
-export function CorridaCard({ corrida, motoboys }: Props) {
+export function CorridaCard({ corrida, motoboys, lojaNome }: Props) {
   const estado = estadoDaCorrida(corrida)
   const editavel = estado === 'montando'
   const paradas = [...corrida.paradas].sort((a, b) => (a.ordem_parada ?? 0) - (b.ordem_parada ?? 0))
 
   const [erro, setErro] = useState<string | null>(null)
   const [confirmarCancelar, setConfirmarCancelar] = useState(false)
+  const [confirmarForaDaArea, setConfirmarForaDaArea] = useState(false)
+  const paradasSemTaxa = paradas.filter(exigeConfirmarForaDaArea)
   const acao = useAcaoCorrida()
   const reordenar = useReordenarParadas()
   const remover = useRemoverPedidoDaCorrida()
@@ -48,17 +59,19 @@ export function CorridaCard({ corrida, motoboys }: Props) {
   const { mostrarToast } = useToast()
   const ocupado = acao.isPending || reordenar.isPending || remover.isPending || trocarMotoboy.isPending
 
-  function executar(a: AcaoCorrida) {
+  function executar(a: AcaoCorrida, confirmarForaDaArea = false) {
     setErro(null)
     acao.mutate(
-      { corridaId: corrida.id, acao: a },
+      { corridaId: corrida.id, acao: a, confirmarForaDaArea },
       {
         onSuccess: () => {
           setConfirmarCancelar(false)
+          setConfirmarForaDaArea(false)
           mostrarToast(TEXTO_SUCESSO[a], { tom: 'sucesso' })
         },
         onError: (e) => {
           setConfirmarCancelar(false)
+          setConfirmarForaDaArea(false)
           setErro(mensagem(e, 'Não foi possível concluir a ação.'))
         },
       },
@@ -138,9 +151,23 @@ export function CorridaCard({ corrida, motoboys }: Props) {
                 {i + 1}
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="text-sm font-medium text-tinta">Pedido {p.codigo}</span>
+                <span className="flex flex-wrap items-center gap-2 text-sm font-medium text-tinta">
+                  Pedido {p.codigo}
+                  <Badge tom="neutro">{ROTULO_ORIGEM[p.origem]}</Badge>
+                  {p.fora_da_area && <Badge tom="atencao">Fora da área</Badge>}
+                </span>
+                {(lojaNome || p.cliente_nome) && (
+                  <span className="truncate text-xs text-tinta-2">{[lojaNome, p.cliente_nome].filter(Boolean).join(' · ')}</span>
+                )}
                 <span className="truncate text-xs text-tinta-2">
                   {[p.endereco.resumo, p.endereco.bairro].filter(Boolean).join(' · ') || 'Endereço não informado'}
+                </span>
+                <span className="text-xs font-medium text-tinta">
+                  {textoPagamento(p, formatarCentavos)}
+                  {trocoALevar(p) != null && (
+                    <span className="font-bold text-ambar"> (levar {formatarCentavos(trocoALevar(p)!)} de troco)</span>
+                  )}
+                  <span className="font-normal text-tinta-2"> · Total {formatarCentavos(p.total_centavos)}</span>
                 </span>
               </span>
               <span className="tabular hidden flex-none text-xs text-tinta-2 sm:block">
@@ -175,7 +202,7 @@ export function CorridaCard({ corrida, motoboys }: Props) {
           <Button
             loading={acao.isPending && acao.variables?.acao === 'despachar'}
             disabled={ocupado || paradas.length === 0 || corrida.motoboy_id == null}
-            onClick={() => executar('despachar')}
+            onClick={() => (paradasSemTaxa.length > 0 ? setConfirmarForaDaArea(true) : executar('despachar'))}
           >
             Despachar
           </Button>
@@ -191,6 +218,20 @@ export function CorridaCard({ corrida, motoboys }: Props) {
           </Button>
         </div>
       )}
+
+      <ConfirmDialog
+        aberto={confirmarForaDaArea}
+        titulo="Entrega fora da área e sem taxa"
+        textoConfirmar="Despachar mesmo assim"
+        textoCancelar="Voltar"
+        carregando={acao.isPending}
+        onConfirmar={() => executar('despachar', true)}
+        onCancelar={() => setConfirmarForaDaArea(false)}
+      >
+        {paradasSemTaxa.length === 1 ? 'O pedido' : 'Os pedidos'} {paradasSemTaxa.map((p) => p.codigo).join(', ')}{' '}
+        {paradasSemTaxa.length === 1 ? 'está' : 'estão'} fora da área de entrega e com taxa de R$ 0,00. Combine a taxa
+        com o cliente antes de sair, ou despache mesmo assim.
+      </ConfirmDialog>
 
       <ConfirmDialog
         aberto={confirmarCancelar}

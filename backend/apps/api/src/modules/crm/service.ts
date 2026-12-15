@@ -99,7 +99,7 @@ export function criarServicoCrm(pool: Pool) {
     /** Ficha de CRM: RFM, consentimento, itens favoritos e ultimos pedidos. */
     async detalhe(a: Ator, clienteId: string) {
       const m = await repo.metricasDoCliente(pool, a.lojaId, clienteId)
-      if (!m) throw naoEncontrado('Cliente nao encontrado')
+      if (!m) throw naoEncontrado('Cliente não encontrado')
       const [consent, favoritos, pedidos] = await Promise.all([
         repo.obterConsentimento(pool, a.lojaId, clienteId),
         repo.itensFavoritos(pool, a.lojaId, clienteId, 5),
@@ -126,7 +126,7 @@ export function criarServicoCrm(pool: Pool) {
     /** Registra ou reverte o opt-out de marketing (idempotente). Audita sem PII. */
     async definirConsentimento(a: Ator, clienteId: string, e: CrmConsentimentoNovo) {
       if (!(await repo.clienteExiste(pool, a.lojaId, clienteId))) {
-        throw naoEncontrado('Cliente nao encontrado')
+        throw naoEncontrado('Cliente não encontrado')
       }
       const c = await repo.definirConsentimento(pool, a.lojaId, clienteId, {
         optOut: e.opt_out_marketing,

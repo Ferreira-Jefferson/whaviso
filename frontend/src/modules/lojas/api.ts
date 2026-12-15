@@ -82,9 +82,11 @@ const MinhasPermissoesSaida = z.object({ por_loja: z.record(z.string(), z.array(
  * GET /v1/acessos/minhas: o que o usuario logado pode em cada loja (grade viva do servidor).
  * Serve so para a UI nao mentir; o servidor decide cada acao. Enquanto carrega, nada e liberado.
  */
-export function useMinhasPermissoes() {
+export function useMinhasPermissoes(habilitada = true) {
   return useQuery({
     queryKey: [RAIZ, 'minhas-permissoes'],
+    // Sem loja ativa a api responde 403 ("Loja ativa nao definida"): quem chama espera a loja.
+    enabled: habilitada,
     staleTime: 30_000,
     queryFn: ({ signal }) =>
       apiClient.get<z.infer<typeof MinhasPermissoesSaida>>('/acessos/minhas', { schema: MinhasPermissoesSaida, signal }),

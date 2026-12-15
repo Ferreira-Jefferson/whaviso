@@ -1,7 +1,7 @@
 // Dialog de conectar/reconectar um numero de WhatsApp (Meta Cloud API, Embedded Signup).
 // Caminho PRINCIPAL: popup oficial da Meta (SDK do Facebook), que devolve code + ids
-// automaticamente. Fallback recolhivel: cadastro manual (colar code + ids), para quando o popup
-// nao estiver disponivel ou falhar.
+// automaticamente. Quando o popup nao esta disponivel (ou o dono escolhe), mostra um passo a
+// passo numerado para colar o codigo e os dois IDs, com validacao do formato antes de enviar.
 //   - modo 'conectar':   code do Embedded Signup + phone_number_id + waba_id (POST /numeros).
 //   - modo 'reconectar':  so um novo code para rotacionar o token (POST /numeros/:id/reconectar).
 // Segredo: o `codigo` e sensivel (SEC-020) -> autoComplete off, nunca persistido nem exibido
@@ -10,6 +10,8 @@ import { useEffect, useState } from 'react'
 import { Info, PencilLine, ShieldCheck } from 'lucide-react'
 import { Banner, Button, Dialog, Field, Input } from '@/shared/ui'
 import { useEmbeddedSignup } from '@/shared/meta_signup'
+import { useLojaAtiva } from '@/shared/tenant'
+import { erroCodigoMeta, erroIdMeta } from '../validacao'
 
 export type ModoConexao = 'conectar' | 'reconectar'
 
@@ -24,6 +26,9 @@ interface ConectarNumeroDialogProps {
 
 const VAZIO = { codigo: '', phone_number_id: '', waba_id: '' }
 
+const botaoLink =
+  'inline-flex items-center gap-1.5 self-start text-sm font-medium text-salvia transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia disabled:cursor-not-allowed disabled:opacity-50'
+
 export function ConectarNumeroDialog({
   aberto,
   modo,
@@ -33,10 +38,13 @@ export function ConectarNumeroDialog({
   onFechar,
 }: ConectarNumeroDialogProps) {
   const { disponivel, carregando: lancandoPopup, lancar } = useEmbeddedSignup()
+  const loja = useLojaAtiva()
   const [form, setForm] = useState(VAZIO)
   // Sem o popup disponivel, ja comeca no modo manual; com ele, o manual e opcional (recolhido).
   const [manual, setManual] = useState(!disponivel)
   const [erroPopup, setErroPopup] = useState<string | null>(null)
+  // Mostra os erros de formato so depois da primeira tentativa de enviar.
+  const [tentou, setTentou] = useState(false)
 
   // Limpa estado sempre que o dialog abre (nao guarda credencial entre usos).
   useEffect(() => {
@@ -44,6 +52,7 @@ export function ConectarNumeroDialog({
       setForm(VAZIO)
       setManual(!disponivel)
       setErroPopup(null)
+      setTentou(false)
     }
   }, [aberto, modo, disponivel])
 
@@ -52,12 +61,15 @@ export function ConectarNumeroDialog({
   // Caminho da Meta ativo quando ha popup disponivel e o usuario nao optou pelo manual.
   const viaMeta = disponivel && !manual
 
-  const codigoOk = form.codigo.trim().length > 0
-  const idsOk = reconectar || (form.phone_number_id.trim().length > 0 && form.waba_id.trim().length > 0)
-  const podeEnviarManual = codigoOk && idsOk && !bloqueado
+  const erroCodigo = erroCodigoMeta(form.codigo)
+  const erroPhone = reconectar ? undefined : erroIdMeta(form.phone_number_id, 'ID do número')
+  const erroWaba = reconectar ? undefined : erroIdMeta(form.waba_id, 'ID da conta')
+  const formularioOk = !erroCodigo && !erroPhone && !erroWaba
 
   function enviarManual() {
-    if (!podeEnviarManual) return
+    if (bloqueado) return
+    setTentou(true)
+    if (!formularioOk) return
     onConfirmar({
       codigo: form.codigo.trim(),
       phone_number_id: form.phone_number_id.trim(),
@@ -73,37 +85,32 @@ export function ConectarNumeroDialog({
       // A pagina dispara a mutation (useConectarNumero/useReconectarNumero) via onConfirmar.
       onConfirmar(resultado)
     } catch (e) {
-      setErroPopup(e instanceof Error ? e.message : 'Nao foi possivel concluir a conexao pela Meta.')
+      setErroPopup(
+        e instanceof Error && e.message
+          ? e.message
+          : 'Não deu para concluir pela Meta. Feche a janela da Meta e tente de novo, ou use o passo a passo manual.',
+      )
     }
   }
 
   const rotuloMeta = reconectar ? 'Reconectar com a Meta' : 'Conectar com a Meta'
   const rotuloManual = reconectar ? 'Reconectar' : 'Conectar'
+  const nomeLoja = loja?.nome
 
   return (
     <Dialog
       aberto={aberto}
       onFechar={bloqueado ? () => {} : onFechar}
-      titulo={reconectar ? 'Reconectar número' : 'Conectar número'}
+      titulo={`${reconectar ? 'Reconectar' : 'Conectar'} número do WhatsApp`}
+      className="max-w-lg"
       acoes={
         <>
           {viaMeta ? (
-            <Button
-              variante="primary"
-              className="w-full"
-              loading={bloqueado}
-              onClick={() => void conectarComMeta()}
-            >
+            <Button variante="primary" className="w-full" loading={bloqueado} onClick={() => void conectarComMeta()}>
               {rotuloMeta}
             </Button>
           ) : (
-            <Button
-              variante="primary"
-              className="w-full"
-              loading={bloqueado}
-              onClick={enviarManual}
-              disabled={!podeEnviarManual}
-            >
+            <Button variante="primary" className="w-full" loading={bloqueado} onClick={enviarManual}>
               {rotuloManual}
             </Button>
           )}
@@ -114,51 +121,61 @@ export function ConectarNumeroDialog({
       }
     >
       <div className="flex flex-col gap-4 text-left">
-        <div className="flex items-start gap-2.5 rounded-input border border-linha bg-papel-2 px-3.5 py-3 text-sm text-tinta-2">
-          <Info strokeWidth={1.75} className="mt-0.5 size-4 flex-none text-salvia" aria-hidden />
-          <p>
-            {viaMeta
-              ? reconectar
-                ? 'Toque em "Reconectar com a Meta". Uma janela da Meta abre para você entrar e renovar a conexão deste número. O número e os identificadores continuam os mesmos.'
-                : 'Toque em "Conectar com a Meta". Uma janela da Meta abre para você entrar e cadastrar o número. É rápido e só precisa ser feito uma vez.'
-              : reconectar
-                ? 'Cole o novo código do cadastro da Meta para renovar a conexão deste número. O número e os identificadores continuam os mesmos.'
-                : 'A conexão é pela Meta (WhatsApp Cloud API), por credenciais e sem QR. Conclua o cadastro no painel da Meta e cole aqui o código e os identificadores.'}
+        {nomeLoja && (
+          <p className="rounded-input border border-linha bg-papel-2 px-3.5 py-2.5 text-sm text-tinta">
+            {reconectar ? 'Este número continua na loja ' : 'Este número vai ficar na loja '}
+            <strong>{nomeLoja}</strong>.
+            {!reconectar && ' Para ligar em outra loja, feche esta janela e troque a loja no topo da tela.'}
           </p>
-        </div>
+        )}
 
         {viaMeta ? (
           <>
-            {erroPopup && <Banner tom="erro">{erroPopup}</Banner>}
+            <div className="flex items-start gap-2.5 rounded-input border border-linha bg-papel-2 px-3.5 py-3 text-sm text-tinta-2">
+              <Info strokeWidth={1.75} className="mt-0.5 size-4 flex-none text-salvia" aria-hidden />
+              <p>
+                {reconectar
+                  ? 'Toque em "Reconectar com a Meta". Uma janela do Facebook abre para você entrar e renovar a conexão. O número continua o mesmo.'
+                  : 'Toque em "Conectar com a Meta". Uma janela do Facebook abre. Entre com a sua conta e escolha o número do WhatsApp da loja. É rápido e só precisa ser feito uma vez.'}
+              </p>
+            </div>
 
-            {disponivel && (
-              <button
-                type="button"
-                onClick={() => {
-                  setErroPopup(null)
-                  setManual(true)
-                }}
-                disabled={bloqueado}
-                className="inline-flex items-center gap-1.5 self-start text-sm font-medium text-salvia transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <PencilLine strokeWidth={1.75} className="size-4" aria-hidden />
-                Inserir manualmente
-              </button>
-            )}
+            {erroPopup && <Banner tom="erro">{erroPopup}</Banner>}
+            {erro && <Banner tom="erro">{erro}</Banner>}
+
+            <button
+              type="button"
+              onClick={() => {
+                setErroPopup(null)
+                setManual(true)
+              }}
+              disabled={bloqueado}
+              className={botaoLink}
+            >
+              <PencilLine strokeWidth={1.75} className="size-4" aria-hidden />
+              Prefiro o passo a passo manual
+            </button>
           </>
         ) : (
           <form
             className="flex flex-col gap-4"
+            noValidate
             onSubmit={(e) => {
               e.preventDefault()
               enviarManual()
             }}
           >
-            <Field label="Código da Meta" dica="Código gerado ao concluir o cadastro no painel da Meta. É usado uma vez e nunca fica guardado.">
+            <PassoAPasso reconectar={reconectar} />
+
+            <Field
+              label="Passo 1: código de autorização"
+              erro={tentou ? erroCodigo : undefined}
+              dica="Texto longo que o Facebook (Meta) mostra no fim do cadastro do número. Basta copiar e colar. Vale uma vez e não fica guardado."
+            >
               <Input
                 value={form.codigo}
                 onChange={(e) => setForm((f) => ({ ...f, codigo: e.target.value }))}
-                placeholder="Cole o código aqui"
+                placeholder="Cole o texto longo aqui"
                 autoComplete="off"
                 autoCorrect="off"
                 spellCheck={false}
@@ -168,11 +185,15 @@ export function ConectarNumeroDialog({
 
             {!reconectar && (
               <>
-                <Field label="ID do número (phone number ID)" dica="Identificador do número na Meta. Não é o telefone em si.">
+                <Field
+                  label="Passo 2: ID do número"
+                  erro={tentou ? erroPhone : undefined}
+                  dica="Fica em Gerenciador do WhatsApp, Telefones, ao lado do número. É um número comprido, não é o telefone."
+                >
                   <Input
                     value={form.phone_number_id}
                     onChange={(e) => setForm((f) => ({ ...f, phone_number_id: e.target.value }))}
-                    placeholder="Ex.: 1098xxxxxxxxxxx"
+                    placeholder="Ex.: 109876543210987"
                     autoComplete="off"
                     autoCorrect="off"
                     spellCheck={false}
@@ -181,11 +202,15 @@ export function ConectarNumeroDialog({
                   />
                 </Field>
 
-                <Field label="ID da conta (WABA ID)" dica="Identificador da sua conta de WhatsApp Business na Meta.">
+                <Field
+                  label="Passo 3: ID da conta do WhatsApp Business"
+                  erro={tentou ? erroWaba : undefined}
+                  dica="Fica no topo do Gerenciador do WhatsApp, perto do nome da sua conta. Também é um número comprido."
+                >
                   <Input
                     value={form.waba_id}
                     onChange={(e) => setForm((f) => ({ ...f, waba_id: e.target.value }))}
-                    placeholder="Ex.: 1023xxxxxxxxxxx"
+                    placeholder="Ex.: 102345678901234"
                     autoComplete="off"
                     autoCorrect="off"
                     spellCheck={false}
@@ -206,9 +231,9 @@ export function ConectarNumeroDialog({
                   setManual(false)
                 }}
                 disabled={bloqueado}
-                className="inline-flex items-center gap-1.5 self-start text-sm font-medium text-salvia transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia disabled:cursor-not-allowed disabled:opacity-50"
+                className={botaoLink}
               >
-                Usar a conexão pela Meta
+                Voltar para a conexão pelo Facebook
               </button>
             )}
 
@@ -223,5 +248,31 @@ export function ConectarNumeroDialog({
         </p>
       </div>
     </Dialog>
+  )
+}
+
+/** Onde achar cada dado na Meta, em linguagem de dono (sem jargão). */
+function PassoAPasso({ reconectar }: { reconectar: boolean }) {
+  return (
+    <div className="flex flex-col gap-2 rounded-input border border-linha bg-papel-2 px-3.5 py-3 text-sm text-tinta-2">
+      <p className="font-medium text-tinta">Como achar cada dado</p>
+      <ol className="flex list-decimal flex-col gap-1.5 pl-5">
+        <li>
+          Abra o <strong>Gerenciador do WhatsApp</strong> da Meta (business.facebook.com) e entre com a conta
+          do Facebook que cuida do WhatsApp da loja.
+        </li>
+        <li>Conclua o cadastro do número. No fim, a Meta mostra um código longo. Copie esse código.</li>
+        {!reconectar && (
+          <li>
+            Na lista de telefones, copie o <strong>ID do número</strong>. Depois copie o{' '}
+            <strong>ID da conta</strong>, que aparece no topo da página.
+          </li>
+        )}
+        <li>Cole cada dado no campo certo abaixo e toque em {reconectar ? '"Reconectar"' : '"Conectar"'}.</li>
+      </ol>
+      <p className="text-xs">
+        Está difícil? Toque no (?) ao lado de cada campo, ou peça ajuda ao suporte do Whaviso.
+      </p>
+    </div>
   )
 }

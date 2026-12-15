@@ -16,7 +16,7 @@ const base = new Date('2026-03-04T12:00:00Z')
 
 describe('montar (puro)', () => {
   const vazio = {
-    loja_id: randomUUID(), criado_em: base, endereco_ok: false, horarios_ok: false,
+    loja_id: randomUUID(), criado_em: base, horarios_ok: false, zona_ok: false, motoboy_ok: false,
     numero_em: null, cardapio_em: null, primeiro_pedido_em: null,
   }
   it('loja nova: nada feito, sem metrica', () => {
@@ -27,13 +27,32 @@ describe('montar (puro)', () => {
     expect(r.tempo_ate_primeiro_pedido_min).toBeNull()
     expect(OnboardingSaida.safeParse(r).success).toBe(true)
   })
-  it('perfil exige endereco E horario aberto', () => {
-    expect(montar({ ...vazio, endereco_ok: true }).etapas[0]!.concluida).toBe(false)
-    expect(montar({ ...vazio, endereco_ok: true, horarios_ok: true }).etapas[0]!.concluida).toBe(true)
+  it('etapas na ordem de uso: horario, cardapio, zona, motoboy, numero, primeiro pedido', () => {
+    expect(montar(vazio).etapas.map((e) => e.chave)).toEqual([
+      'horario', 'cardapio', 'zona', 'motoboy', 'numero', 'primeiro_pedido',
+    ])
+  })
+  it('horario, zona e motoboy refletem cada sinal', () => {
+    const c = (s: Partial<typeof vazio>) => montar({ ...vazio, ...s }).etapas.map((e) => e.concluida)
+    expect(c({ horarios_ok: true })).toEqual([true, false, false, false, false, false])
+    expect(c({ zona_ok: true })).toEqual([false, false, true, false, false, false])
+    expect(c({ motoboy_ok: true })).toEqual([false, false, false, true, false, false])
+  })
+  it('motoboy e opcional: fica fora do total e nao impede o onboarding de completar', () => {
+    const r = montar({
+      ...vazio, horarios_ok: true, zona_ok: true, motoboy_ok: false,
+      numero_em: base, cardapio_em: base, primeiro_pedido_em: base,
+    })
+    expect(r.etapas.find((e) => e.chave === 'motoboy')).toMatchObject({ opcional: true, concluida: false })
+    expect(r.total).toBe(5)
+    expect(r.concluidas).toBe(5)
+    expect(r.percentual).toBe(100)
+    expect(r.completo).toBe(true)
+    expect(montar({ ...vazio, motoboy_ok: true }).concluidas).toBe(0)
   })
   it('completo e tempo ate o 1o pedido em minutos', () => {
     const r = montar({
-      ...vazio, endereco_ok: true, horarios_ok: true,
+      ...vazio, horarios_ok: true, zona_ok: true, motoboy_ok: true,
       numero_em: base, cardapio_em: base, primeiro_pedido_em: new Date(base.getTime() + 90 * 60_000),
     })
     expect(r.completo).toBe(true)
@@ -109,10 +128,6 @@ d('onboarding (integracao)', () => {
   })
 
   it('etapas refletem os dados reais; rascunho nao conta como pedido', async () => {
-    await poolSuper.query('update public.lojas set endereco = $2::jsonb where id = $1', [
-      lojaA,
-      JSON.stringify({ rua: 'Rua A', numero: '1', bairro: 'Centro', cidade: 'SP', uf: 'SP', cep: '01000000' }),
-    ])
     // horarios_ok deriva de uma faixa ativa em horarios_funcionamento (fonte unica, migration 0061).
     await poolSuper.query(
       `insert into public.horarios_funcionamento (loja_id, dia_semana, abre, fecha)
@@ -122,6 +137,15 @@ d('onboarding (integracao)', () => {
     await poolSuper.query(
       `insert into public.numeros_whatsapp (loja_id, phone_number_id, waba_id) values ($1, $2, 'waba')`,
       [lojaA, `pn-${randomUUID()}`],
+    )
+    await poolSuper.query(
+      `insert into public.zonas_entrega (loja_id, nome, tipo, bairro) values ($1, 'Centro', 'bairro', 'Centro')`,
+      [lojaA],
+    )
+    await poolSuper.query(
+      `insert into public.pessoas (loja_id, nome, cargo_id)
+       select $1, 'Diego', id from public.cargos where chave = 'motoboy' and loja_id is null`,
+      [lojaA],
     )
     const cat = randomUUID()
     await poolSuper.query(`insert into public.categorias (id, loja_id, nome) values ($1, $2, 'Pizzas')`, [cat, lojaA])
@@ -135,8 +159,8 @@ d('onboarding (integracao)', () => {
       [lojaA],
     )
     let j = (await get(dono, lojaA)).json()
-    expect(j.etapas.map((e: { concluida: boolean }) => e.concluida)).toEqual([true, true, true, false])
-    expect(j.percentual).toBe(75)
+    expect(j.etapas.map((e: { concluida: boolean }) => e.concluida)).toEqual([true, true, true, true, true, false])
+    expect(j.percentual).toBe(80)
     expect(j.completo).toBe(false)
 
     await poolSuper.query(

@@ -28,7 +28,8 @@ Gerência do cardápio da loja ativa. Duas seções numa só tela (`/cardapio`):
 - Dinheiro em centavos: `MoneyInput` emite centavos, `formatarCentavos` exibe. Nunca `parseFloat`.
 - Disponibilidade é decidida pelo servidor (a UI só envia `{ ativo }`); as flags da árvore mandam no visual.
 - Reordenação (endpoints `PUT .../ordem`) ainda não tem UI aqui; a ordem vem do servidor.
-- Vínculos de grupo por categoria/item (herança/exceção) ainda não têm UI aqui.
+- Grupo ligado ao item: pelo item ("Escolhas do cliente") ou pelo grupo ("Vale para estes itens"), via PUT de exceções. Ligar o grupo a uma categoria inteira ainda não tem UI.
+- Dias da semana do item (programação de dia inteiro), cópia de item ou categoria para outra loja da conta e importação por texto ou CSV (sem IA) ficam neste módulo.
 - Usa os primitivos compartilhados `Switch` e `Textarea` de `@/shared/ui` (antes eram copias locais, ja consolidadas).
 - Importação (`importacao/api.ts`, raiz de cache `['cardapio_importacao']`): `POST/GET /v1/cardapio-importacao`,
   `GET/PATCH /:id`, `POST /:id/aprovar`, `POST /:id/descartar`; contrato `_generated/cardapio_importacao`.

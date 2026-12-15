@@ -150,6 +150,35 @@ d('modulo clientes (integracao)', () => {
     expect(ruim.statusCode).toBe(400)
   })
 
+  it('documento (CPF/CNPJ): guarda cifrado, mostra só o resumo, troca e apaga com null', async () => {
+    const ruim = await chamar(donoA, lojaA1, 'PATCH', `/${clienteId}`, { documento: '529.982.247-26' })
+    expect(ruim.statusCode).toBe(400)
+
+    const r = await chamar(donoA, lojaA1, 'PATCH', `/${clienteId}`, { documento: '529.982.247-25' })
+    expect(r.statusCode, r.body).toBe(200)
+    expect(r.json().documento_resumo).toBe('CPF final 4725')
+    expect(r.body).not.toContain('52998224725')
+
+    const { rows } = await poolSuper.query<{ documento_cifrado: Buffer }>(
+      'select documento_cifrado from public.clientes where id = $1', [clienteId],
+    )
+    expect(rows[0]!.documento_cifrado.toString('utf8')).not.toContain('52998224725')
+    expect(cifra.decifrar(rows[0]!.documento_cifrado).toString('utf8')).toBe('52998224725')
+
+    const ficha = await chamar(donoA, lojaA1, 'GET', `/${clienteId}`)
+    expect(ficha.json().documento_resumo).toBe('CPF final 4725')
+    expect(ficha.body).not.toContain('52998224725')
+
+    // Trocar só o nome mantém o documento.
+    const soNome = await chamar(donoA, lojaA1, 'PATCH', `/${clienteId}`, { nome: 'Maria S. Souza' })
+    expect(soNome.json().documento_resumo).toBe('CPF final 4725')
+
+    const apagado = await chamar(donoA, lojaA1, 'PATCH', `/${clienteId}`, { documento: null })
+    expect(apagado.json().documento_resumo).toBeNull()
+    const vazio = await chamar(donoA, lojaA1, 'PATCH', `/${clienteId}`, {})
+    expect(vazio.statusCode).toBe(400)
+  })
+
   it('ficha: endereços ativos e agregados de pedidos (sem rascunho)', async () => {
     await poolSuper.query(
       `insert into public.pedidos (loja_id, cliente_id, codigo, status, subtotal_centavos, total_centavos)

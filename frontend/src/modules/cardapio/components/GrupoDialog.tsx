@@ -5,7 +5,8 @@ import { ApiError } from '@/shared/api_client'
 import { Banner, Button, Dialog, Field, Input, Select } from '@/shared/ui'
 import type { TipoGrupo } from '@/shared/contracts/_generated/enums'
 import type { GrupoSaida } from '@/shared/contracts/_generated/cardapio'
-import { useAtualizarGrupo, useCriarGrupo } from '../api'
+import { useAtualizarGrupo, useCardapio, useCriarGrupo, useDefinirGruposDoItem } from '../api'
+import { calcularExcecoes, excecoesAtuais } from '../ligacoes'
 import { CampoCheck } from './CampoCheck'
 import { OPCOES_TIPO_GRUPO } from '../estados'
 
@@ -27,13 +28,17 @@ function numero(v: string): number | null {
 export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
   const criar = useCriarGrupo()
   const atualizar = useAtualizarGrupo()
+  const definirGrupos = useDefinirGruposDoItem()
+  const arvore = useCardapio()
+  const [itensMarcados, setItensMarcados] = useState<Set<string>>(new Set())
+  const categorias = arvore.data?.categorias ?? []
   const [nome, setNome] = useState('')
   const [tipo, setTipo] = useState<TipoGrupo>('customizado')
   const [obrigatorio, setObrigatorio] = useState(false)
   const [min, setMin] = useState('')
   const [max, setMax] = useState('')
   const [erro, setErro] = useState<string | null>(null)
-  const salvando = criar.isPending || atualizar.isPending
+  const salvando = criar.isPending || atualizar.isPending || definirGrupos.isPending
 
   useEffect(() => {
     if (!aberto) return
@@ -42,7 +47,17 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
     setObrigatorio(grupo?.obrigatorio ?? false)
     setMin(grupo ? String(grupo.min_escolhas) : '')
     setMax(grupo?.max_escolhas != null ? String(grupo.max_escolhas) : '')
+    setItensMarcados(
+      new Set(
+        grupo
+          ? (arvore.data?.categorias ?? []).flatMap((c) =>
+              c.itens.filter((i) => i.grupos.some((x) => x.id === grupo.id)).map((i) => i.id),
+            )
+          : [],
+      ),
+    )
     setErro(null)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aberto, grupo])
 
   async function salvar() {
@@ -51,7 +66,8 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
       setErro('Dê um nome para o grupo.')
       return
     }
-    const minEscolhas = numero(min) ?? 0
+    // Obrigatório sem mínimo é erro na api: o mínimo vira 1 sozinho.
+    const minEscolhas = obrigatorio ? Math.max(1, numero(min) ?? 0) : (numero(min) ?? 0)
     const maxEscolhas = numero(max)
     if (maxEscolhas !== null && minEscolhas > maxEscolhas) {
       setErro('O mínimo não pode ser maior que o máximo.')
@@ -60,8 +76,24 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
     setErro(null)
     const body = { nome: n, tipo, obrigatorio, min_escolhas: minEscolhas, max_escolhas: maxEscolhas }
     try {
+      const grupoId = grupo ? grupo.id : (await criar.mutateAsync(body)).id
       if (grupo) await atualizar.mutateAsync({ id: grupo.id, body })
-      else await criar.mutateAsync(body)
+      // Liga ou desliga o grupo so nos itens cuja marcacao mudou (um PUT por item).
+      for (const c of categorias) {
+        const herdados = c.grupos.map((g) => g.grupo_id)
+        for (const i of c.itens) {
+          const tinha = i.grupos.some((x) => x.id === grupoId)
+          const quer = itensMarcados.has(i.id)
+          if (tinha === quer) continue
+          const excecoes = calcularExcecoes({
+            herdados: new Set(herdados),
+            desejados: new Set(quer ? [grupoId] : []),
+            considerados: [grupoId],
+            existentes: excecoesAtuais(i, herdados),
+          })
+          await definirGrupos.mutateAsync({ id: i.id, excecoes })
+        }
+      }
       onFechar()
     } catch (e) {
       setErro(e instanceof ApiError ? e.message : 'Não foi possível salvar o grupo.')
@@ -73,7 +105,7 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
       aberto={aberto}
       onFechar={onFechar}
       titulo={grupo ? 'Editar grupo' : 'Novo grupo de opções'}
-      className="max-w-md"
+      className="max-w-lg"
       acoes={
         <>
           <Button className="w-full" loading={salvando} onClick={() => void salvar()}>
@@ -101,7 +133,44 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
             <Input value={max} onChange={(e) => setMax(e.target.value)} inputMode="numeric" placeholder="Sem limite" />
           </Field>
         </div>
-        <CampoCheck checked={obrigatorio} onChange={setObrigatorio} titulo="Escolha obrigatória" />
+        <CampoCheck
+          checked={obrigatorio}
+          onChange={(v) => {
+            setObrigatorio(v)
+            if (v && (numero(min) ?? 0) < 1) setMin('1')
+          }}
+          titulo="Escolha obrigatória"
+        />
+        <Field label="Vale para estes itens" dica="O cliente responde este grupo ao pedir os itens marcados.">
+          {categorias.every((c) => c.itens.length === 0) ? (
+            <p className="text-sm text-tinta-2">Nenhum item cadastrado ainda.</p>
+          ) : (
+            <div className="flex max-h-56 flex-col gap-3 overflow-y-auto pr-1">
+              {categorias
+                .filter((c) => c.itens.length > 0)
+                .map((c) => (
+                  <fieldset key={c.id} className="flex flex-col gap-1.5">
+                    <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-tinta-2">{c.nome}</legend>
+                    {c.itens.map((i) => (
+                      <CampoCheck
+                        key={i.id}
+                        checked={itensMarcados.has(i.id)}
+                        onChange={(v) =>
+                          setItensMarcados((atual) => {
+                            const novo = new Set(atual)
+                            if (v) novo.add(i.id)
+                            else novo.delete(i.id)
+                            return novo
+                          })
+                        }
+                        titulo={i.nome}
+                      />
+                    ))}
+                  </fieldset>
+                ))}
+            </div>
+          )}
+        </Field>
       </div>
     </Dialog>
   )

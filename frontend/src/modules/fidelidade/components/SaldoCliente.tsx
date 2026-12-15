@@ -15,7 +15,11 @@ function useDebounce(valor: string, ms = 300): string {
   return adiado
 }
 
-const unidade = (modo: Saldo['modo'], valor: number) => (modo === 'cashback' ? brl(valor) : `${valor} ${valor === 1 ? 'ponto' : 'pontos'}`)
+const unidade = (modo: Saldo['modo'], valor: number) => {
+  if (modo === 'cashback') return brl(valor)
+  const nome = modo === 'carimbo' ? ['carimbo', 'carimbos'] : ['ponto', 'pontos']
+  return `${valor} ${valor === 1 ? nome[0] : nome[1]}`
+}
 
 export function SaldoCliente() {
   const [busca, setBusca] = useState('')
@@ -120,7 +124,7 @@ function PainelSaldo({ cliente, aoTrocar }: { cliente: ClienteBusca; aoTrocar: (
             <p className="font-display text-3xl font-semibold tabular-nums text-salvia">
               {unidade(saldo.data.modo, saldo.data.saldo)}
             </p>
-            {saldo.data.modo === 'pontos' && (
+            {saldo.data.modo !== 'cashback' && (
               <p className="text-xs text-tinta-2">Vale {brl(saldo.data.saldo_centavos)} no resgate.</p>
             )}
           </div>

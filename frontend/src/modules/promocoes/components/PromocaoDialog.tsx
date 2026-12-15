@@ -14,7 +14,7 @@ import {
   type Promocao,
   type PromocaoTipo,
 } from '../api'
-import { campoParaIso, isoParaCampo, ROTULO_TIPO, TIPOS } from '../estados'
+import { campoParaIso, DIAS_SEMANA, diasParaApi, isoParaCampo, ROTULO_TIPO, TIPOS } from '../estados'
 
 interface Props {
   aberto: boolean
@@ -23,7 +23,7 @@ interface Props {
   aoFechar: () => void
 }
 
-type Chave = 'nome' | 'codigo' | 'valor' | 'inicio_em' | 'fim_em' | 'limite_total' | 'limite_por_cliente' | 'min_pedido_centavos' | 'desconto_maximo_centavos' | 'itens'
+type Chave = 'nome' | 'codigo' | 'valor' | 'inicio_em' | 'fim_em' | 'dias_semana' | 'limite_total' | 'limite_por_cliente' | 'min_pedido_centavos' | 'desconto_maximo_centavos' | 'itens'
 type Erros = Partial<Record<Chave, string>>
 
 interface LinhaCombo {
@@ -37,6 +37,7 @@ const MENSAGENS: Record<Chave, string> = {
   valor: 'Valor inválido para este tipo.',
   inicio_em: 'Data de início inválida.',
   fim_em: 'O fim deve ser depois do início.',
+  dias_semana: 'Escolha dias da semana diferentes.',
   limite_total: 'Informe um número inteiro maior que zero.',
   limite_por_cliente: 'Informe um número inteiro maior que zero.',
   min_pedido_centavos: 'Valor mínimo inválido.',
@@ -70,6 +71,7 @@ function Formulario({ promocao, aoFechar }: Pick<Props, 'promocao' | 'aoFechar'>
   const [valor, setValor] = useState<number | null>(promocao?.valor ?? null)
   const [inicio, setInicio] = useState(isoParaCampo(promocao?.inicio_em ?? null))
   const [fim, setFim] = useState(isoParaCampo(promocao?.fim_em ?? null))
+  const [dias, setDias] = useState<number[]>(promocao?.dias_semana ?? [])
   const [limiteTotal, setLimiteTotal] = useState(promocao?.limite_total?.toString() ?? '')
   const [limiteCliente, setLimiteCliente] = useState(promocao?.limite_por_cliente?.toString() ?? '')
   const [minimo, setMinimo] = useState<number | null>(promocao?.min_pedido_centavos ?? 0)
@@ -109,6 +111,7 @@ function Formulario({ promocao, aoFechar }: Pick<Props, 'promocao' | 'aoFechar'>
       valor: valor ?? 0,
       inicio_em: campoParaIso(inicio),
       fim_em: campoParaIso(fim),
+      dias_semana: diasParaApi(dias),
       limite_total: numOuNull(limiteTotal),
       limite_por_cliente: numOuNull(limiteCliente),
       min_pedido_centavos: minimo ?? 0,
@@ -273,6 +276,33 @@ function Formulario({ promocao, aoFechar }: Pick<Props, 'promocao' | 'aoFechar'>
         <Field label="Termina em" erro={erros.fim_em} dica="Horário de Brasília. Vazio não expira.">
           <Input type="datetime-local" value={fim} onChange={(e) => setFim(e.target.value)} />
         </Field>
+        <div className="sm:col-span-2">
+          <Field
+            label="Dias da semana"
+            erro={erros.dias_semana}
+            dica="Sem nenhum dia marcado, a promoção vale todos os dias. Os dias seguem o horário de Brasília."
+          >
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Dias da semana em que a promoção vale">
+              {DIAS_SEMANA.map((d) => {
+                const ligado = dias.includes(d.valor)
+                return (
+                  <button
+                    key={d.valor}
+                    type="button"
+                    aria-pressed={ligado}
+                    onClick={() => setDias((a) => (ligado ? a.filter((x) => x !== d.valor) : [...a, d.valor]))}
+                    className={
+                      'min-h-11 min-w-12 rounded-input border px-3 text-sm font-medium transition-colors ' +
+                      (ligado ? 'border-salvia bg-salvia-claro/40 text-salvia' : 'border-linha text-tinta hover:bg-papel-2')
+                    }
+                  >
+                    {d.curto}
+                  </button>
+                )
+              })}
+            </div>
+          </Field>
+        </div>
         <Field label="Limite total de usos" erro={erros.limite_total} dica="Vazio = sem limite.">
           <Input type="number" inputMode="numeric" min={1} value={limiteTotal} onChange={(e) => setLimiteTotal(e.target.value)} placeholder="Sem limite" />
         </Field>

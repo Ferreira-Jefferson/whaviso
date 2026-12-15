@@ -3,8 +3,8 @@ import type { ZodTypeProvider } from 'fastify-type-provider-zod'
 import { HttpError } from '../../shared/http_errors'
 import { criarServicoCampanhas, type Ator } from './service'
 import {
-  CampanhaCancelarSaida, CampanhaDestinatariosSaida, CampanhaDetalheSaida, CampanhaDisparoSaida,
-  CampanhaEntrada, CampanhaItem, CampanhasSaida, IdParams,
+  CampanhaCancelarSaida, CampanhaDestinatariosSaida, CampanhaDetalheSaida, CampanhaDisparoSaida, CampanhaDisparoEntrada,
+  CampanhaEntrada, CampanhaItem, CampanhasSaida, CampanhaTemplatesSaida, IdParams,
 } from './schemas'
 
 /** Loja efetiva = SO a do escopo resolvido (nunca corpo/query); SEC-110. */
@@ -26,6 +26,12 @@ export const campanhasRoutes: FastifyPluginAsync = async (instancia) => {
     ...loja(), preHandler: ver,
     schema: { response: { 200: CampanhasSaida } },
   }, async (req) => svc.listar(ator(req)))
+
+  // Rota estatica antes de /:id.
+  app.get('/templates', {
+    ...loja(), preHandler: ver,
+    schema: { response: { 200: CampanhaTemplatesSaida } },
+  }, async (req) => svc.templates(ator(req)))
 
   app.post('/', {
     ...loja({ rateLimit: { max: 30, timeWindow: '1 minute' } }), preHandler: gerir,
@@ -49,7 +55,12 @@ export const campanhasRoutes: FastifyPluginAsync = async (instancia) => {
   app.post('/:id/disparar', {
     ...loja({ rateLimit: { max: 10, timeWindow: '1 minute' } }), preHandler: gerir,
     schema: { params: IdParams, response: { 200: CampanhaDisparoSaida } },
-  }, async (req) => svc.disparar(ator(req), req.params.id))
+  }, async (req) => {
+    // Corpo opcional: validado a mão porque o disparo antigo não enviava corpo algum.
+    const corpo = CampanhaDisparoEntrada.safeParse(req.body ?? {})
+    if (!corpo.success) throw new HttpError(400, 'entrada_invalida', 'Número de origem ou template inválido')
+    return svc.disparar(ator(req), req.params.id, corpo.data.numero_whatsapp_id, corpo.data.template_chave)
+  })
 
   app.post('/:id/cancelar', {
     ...loja({ rateLimit: { max: 30, timeWindow: '1 minute' } }), preHandler: gerir,

@@ -6,14 +6,15 @@ import { hojeSp } from '@whaviso/shared/datas'
 import type { StatusPedido } from '@whaviso/shared/contracts'
 import type { Cifra } from '@whaviso/shared/cifra'
 import { HttpError, conflito, naoEncontrado, regraNegocio } from '../../shared/http_errors'
+import { pedidoForaDaArea, zonasAtivasDaLoja } from '../../shared/area_entrega'
 import { carregarDetalhe } from './detalhe'
-import { destinosValidos, motivoObrigatorio, permiteCancelarLinha, podeTransicionar } from './estados'
+import { destinosDoPedido, exigeMotoboy, motivoObrigatorio, permiteCancelarLinha, podeTransicionar } from './estados'
 import { comandaEscpos, comandaHtml, comandaTexto } from './impressao'
 import { montarLinha, montarPedido, type LinhaEntrada, type LinhaMontada } from './montador'
 import * as repo from './repo'
 import * as escrita from './repo_escrita'
 import type {
-  ColunaKanban, KanbanQuery, PedidoCriarManualEntrada, PedidoDetalheSaida, PedidoImpressaoSaida,
+  ColunaKanban, EncomendasQuery, KanbanQuery, PedidoCriarManualEntrada, PedidoEncomendasSaida, PedidoSinalEntrada, PedidoDetalheSaida, PedidoImpressaoSaida,
   PedidoKanbanSaida, PedidoRepetirEntrada, PedidoStatusEntrada, PedidoTransicaoLoteEntrada,
   PedidoTransicaoLoteSaida,
 } from './schemas'
@@ -27,7 +28,10 @@ interface PedidoParaInserir {
   total: number
   formaPagamento: PedidoDetalheSaida['forma_pagamento']
   trocoPara: number | null
+  fiado: boolean
   observacao: string | null
+  agendadoPara?: string | null
+  sinalCentavos?: number
   linhas: LinhaMontada[]
   evento: Record<string, unknown>
   chaveIdempotencia: string | null
@@ -38,7 +42,7 @@ export interface Ator {
   userId: string
 }
 
-const COLUNAS: readonly ColunaKanban[] = ['novo', 'em_preparo', 'saiu_entrega', 'entregue', 'problema']
+const COLUNAS: readonly ColunaKanban[] = ['novo', 'em_preparo', 'pronto', 'saiu_entrega', 'entregue', 'problema']
 const CursorSchema = z.tuple([z.string().min(1).max(40), z.uuid()])
 const TETO_TOTAL = 1_000_000_000
 
@@ -52,6 +56,12 @@ function decodificarCursor(c: string): { ts: string; id: string } {
     throw new HttpError(400, 'cursor_invalido', 'Cursor invalido')
   }
 }
+
+const semMotoboyErro = (codigos: string[]) =>
+  regraNegocio(
+    'motoboy_obrigatorio',
+    `Escolha o motoboy no Despacho antes de sair para entrega: ${codigos.join(', ')}`,
+  )
 
 export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
   /** Evento de realtime: so referencia (ids + status), sem PII. Dentro da transacao (sai no COMMIT). */
@@ -98,6 +108,32 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
     }
   }
 
+  /**
+   * Encomenda: o horario precisa ser futuro, ate 30 dias e respeitar a antecedencia minima da loja.
+   * O sinal nunca passa do total.
+   */
+  async function validarEncomenda(a: Ator, agendadoPara: string | undefined, sinal: number, total: number) {
+    if (sinal > total) throw regraNegocio('sinal_maior_que_total', 'O sinal não pode ser maior que o total do pedido')
+    if (!agendadoPara) {
+      if (sinal > 0) throw regraNegocio('sinal_sem_encomenda', 'Sinal só vale para encomenda com data de entrega')
+      return
+    }
+    const quando = new Date(agendadoPara).getTime()
+    const agora = Date.now()
+    if (quando <= agora) throw regraNegocio('agendamento_no_passado', 'A data da encomenda precisa ser futura')
+    if (quando > agora + 30 * 86_400_000) {
+      throw regraNegocio('agendamento_muito_distante', 'Encomenda em até 30 dias')
+    }
+    const regras = await repo.regrasEncomenda(pool, a.lojaId)
+    const horas = regras.antecedencia_min_horas
+    if (horas != null && quando < agora + horas * 3_600_000) {
+      throw regraNegocio(
+        'antecedencia_minima',
+        `Esta loja só aceita encomenda com ${horas} horas de antecedência. Escolha uma data mais distante.`,
+      )
+    }
+  }
+
   async function detalhe(a: Ator, id: string): Promise<PedidoDetalheSaida> {
     const p = await repo.obterPedido(pool, a.lojaId, id)
     if (!p) throw naoEncontrado('Pedido nao encontrado')
@@ -115,6 +151,9 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
     if (b.troco_para_centavos != null && b.forma_pagamento !== 'dinheiro') {
       throw regraNegocio('troco_so_dinheiro', 'Troco so se aplica a pagamento em dinheiro')
     }
+    if (b.fiado && (b.forma_pagamento || b.troco_para_centavos != null)) {
+      throw regraNegocio('fiado_sem_forma', 'Pedido fiado não tem forma de pagamento nem troco. A forma entra quando o cliente pagar.')
+    }
     // G7: recusa aceitar pedido novo com a loja pausada ou acima da capacidade da janela.
     // Pre-checagem amigavel; o guard que garante a corrida roda sob lock dentro de inserirPedidoComRetry.
     await exigirAceiteDaLoja(pool, a.lojaId)
@@ -127,11 +166,14 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
     const m = montarPedido(cardapio, b.itens, b.taxa_entrega_centavos, new Date())
     if (m.total_centavos > TETO_TOTAL) throw regraNegocio('total_acima_do_teto', 'Total acima do limite')
 
+    await validarEncomenda(a, b.agendado_para, b.sinal_centavos ?? 0, m.total_centavos)
     const id = await inserirPedidoComRetry(a, {
       clienteId: b.cliente_id, enderecoId: b.endereco_id ?? null, modalidade: b.modalidade,
       subtotal: m.subtotal_centavos, taxa: m.taxa_entrega_centavos, total: m.total_centavos,
-      formaPagamento: b.forma_pagamento ?? null, trocoPara: b.troco_para_centavos ?? null,
+      formaPagamento: b.forma_pagamento ?? null, trocoPara: b.troco_para_centavos ?? null, fiado: b.fiado === true,
       observacao: b.observacao ?? null, linhas: m.linhas,
+      agendadoPara: b.agendado_para ? new Date(b.agendado_para).toISOString() : null,
+      sinalCentavos: b.sinal_centavos ?? 0,
       evento: { user_id: a.userId, origem: 'manual', modalidade: b.modalidade, total_centavos: m.total_centavos },
       chaveIdempotencia: b.chave_idempotencia ?? null,
     })
@@ -164,7 +206,8 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
           const { id: pedidoId, criado } = await escrita.inserirPedido(tx, {
             lojaId: a.lojaId, clienteId: p.clienteId, enderecoId: p.enderecoId, modalidade: p.modalidade,
             codigo, subtotal: p.subtotal, taxa: p.taxa, total: p.total, formaPagamento: p.formaPagamento,
-            trocoPara: p.trocoPara, observacao: p.observacao, chaveIdempotencia: p.chaveIdempotencia,
+            trocoPara: p.trocoPara, fiado: p.fiado, observacao: p.observacao, agendadoPara: p.agendadoPara ?? null,
+            sinalCentavos: p.sinalCentavos ?? 0, chaveIdempotencia: p.chaveIdempotencia,
           })
           // Corrida: outra tx com a mesma chave ganhou entre a checagem acima e o insert. Devolve o
           // pedido dela sem reprocessar (nao insere itens/evento, nao dispara a baixa duas vezes).
@@ -263,7 +306,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
     if (total > TETO_TOTAL) throw regraNegocio('total_acima_do_teto', 'Total acima do limite')
 
     const id = await inserirPedidoComRetry(a, {
-      clienteId, enderecoId, modalidade, subtotal, taxa, total, formaPagamento, trocoPara, observacao,
+      clienteId, enderecoId, modalidade, subtotal, taxa, total, formaPagamento, trocoPara, fiado: false, observacao,
       linhas: montadas,
       evento: { user_id: a.userId, origem: 'manual', modalidade, total_centavos: total, repetido_de: anteriorId },
       chaveIdempotencia: b.chave_idempotencia ?? null,
@@ -286,6 +329,10 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
       const invalidos = pedidos.filter((p) => p.status !== b.para && !podeTransicionar(p.status, b.para, p.modalidade))
       if (invalidos.length > 0) {
         throw conflito('transicao_invalida', `Transicao invalida para: ${invalidos.map((p) => p.codigo).join(', ')}`)
+      }
+      if (exigeMotoboy(b.para)) {
+        const semMotoboy = pedidos.filter((p) => p.status !== b.para && p.motoboy_id === null)
+        if (semMotoboy.length > 0) throw semMotoboyErro(semMotoboy.map((p) => p.codigo))
       }
       const out: PedidoTransicaoLoteSaida['resultados'] = []
       for (const p of pedidos) {
@@ -312,18 +359,57 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
     const cursor = q.cursor ? decodificarCursor(q.cursor) : undefined
     if (cursor && !q.coluna) throw new HttpError(400, 'cursor_sem_coluna', 'Cursor exige a coluna')
     const colunas: PedidoKanbanSaida['colunas'] = {}
+    const zonas = await zonasAtivasDaLoja(pool, a.lojaId)
     for (const coluna of q.coluna ? [q.coluna] : COLUNAS) {
       const linhas = await repo.listarColuna(pool, a.lojaId, {
         status: coluna, modalidade: q.modalidade, origem: q.origem, data: q.data, cursor, limite: q.limite,
       })
       const pagina = linhas.slice(0, q.limite)
       const ultima = pagina.at(-1)
+      const itensPorPedido = await repo.itensResumo(pool, a.lojaId, pagina.map((c) => c.id))
       colunas[coluna] = {
-        itens: pagina.map(({ cursor_ts: _ts, ...c }) => ({ ...c, destinos: destinosValidos(c.status, c.modalidade) })),
+        itens: pagina.map(({ cursor_ts: _ts, bairro, ...c }) => ({
+          ...c,
+          itens: itensPorPedido.get(c.id) ?? [],
+          fora_da_area: pedidoForaDaArea(zonas, { modalidade: c.modalidade, zona_id: c.zona_id, bairro }),
+          destinos: destinosDoPedido(c.status, c.modalidade, c.motoboy_nome !== null),
+        })),
         proximoCursor: linhas.length > q.limite && ultima ? codificarCursor(ultima.cursor_ts, ultima.id) : null,
       }
     }
     return { colunas }
+  }
+
+  async function encomendas(a: Ator, q: EncomendasQuery): Promise<PedidoEncomendasSaida> {
+    if (q.ate < q.de) throw regraNegocio('periodo_invalido', 'A data final vem antes da inicial')
+    const linhas = await repo.listarEncomendas(pool, a.lojaId, q.de, q.ate)
+    const itensPorPedido = await repo.itensResumo(pool, a.lojaId, linhas.map((c) => c.id))
+    const zonas = await zonasAtivasDaLoja(pool, a.lojaId)
+    return {
+      itens: linhas.map(({ cursor_ts: _ts, bairro, ...c }) => ({
+        ...c,
+        itens: itensPorPedido.get(c.id) ?? [],
+        fora_da_area: pedidoForaDaArea(zonas, { modalidade: c.modalidade, zona_id: c.zona_id, bairro }),
+        destinos: destinosDoPedido(c.status, c.modalidade, c.motoboy_nome !== null),
+      })),
+    }
+  }
+
+  async function registrarSinal(a: Ator, id: string, b: PedidoSinalEntrada): Promise<PedidoDetalheSaida> {
+    const p = await repo.obterPedido(pool, a.lojaId, id)
+    if (!p) throw naoEncontrado('Pedido nao encontrado')
+    if (b.sinal_centavos > p.total_centavos) {
+      throw regraNegocio('sinal_maior_que_total', 'O sinal não pode ser maior que o total do pedido')
+    }
+    await comTransacao(pool, async (tx) => {
+      await escrita.gravarSinal(tx, a.lojaId, id, b.sinal_centavos)
+      await escrita.registrarEvento(tx, {
+        lojaId: a.lojaId, tipo: 'pedido.sinal_registrado', pedidoId: id,
+        detalhes: { user_id: a.userId, sinal_centavos: b.sinal_centavos },
+      })
+      await emitir(tx, a.lojaId, id, p.status)
+    })
+    return detalhe(a, id)
   }
 
   async function mudarStatus(a: Ator, id: string, b: PedidoStatusEntrada): Promise<PedidoDetalheSaida> {
@@ -333,6 +419,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
       throw conflito('transicao_invalida', 'Mudanca de status nao permitida')
     }
     if (motivoObrigatorio(b.para) && !b.motivo) throw regraNegocio('motivo_obrigatorio', 'Informe o motivo do problema')
+    if (exigeMotoboy(b.para) && p.motoboy_id === null) throw semMotoboyErro([p.codigo])
     await comTransacao(pool, async (tx) => {
       const r = await escrita.atualizarStatus(tx, a.lojaId, id, p.status, b.para, b.motivo ?? null)
       if (!r) throw conflito('status_alterado', 'O pedido mudou de status, atualize a tela')
@@ -381,5 +468,5 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
     return { formato, conteudo }
   }
 
-  return { criarManual, repetir, kanban, detalhe, mudarStatus, transicaoLote, cancelarLinha, imprimir }
+  return { criarManual, repetir, encomendas, registrarSinal, kanban, detalhe, mudarStatus, transicaoLote, cancelarLinha, imprimir }
 }
