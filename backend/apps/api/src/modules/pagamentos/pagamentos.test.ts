@@ -235,6 +235,20 @@ describe('PUT/GET /pagamentos/pix (chave da loja)', () => {
     expect(res.statusCode).toBe(400)
   })
 
+  it('gerente NÃO troca a chave (403, só o dono), mas lê a chave mascarada (kenji-r4-002)', async () => {
+    if (!disponivel) return
+    const f = registrar(await seedLojaComMembro('gerente'))
+    const app = await montarApp()
+    const h = auth(f.userId, f.lojaId)
+    const put = await app.inject({ method: 'PUT', url: '/v1/pagamentos/pix', headers: h, payload: pixEntrada })
+    expect(put.statusCode).toBe(403)
+    const { rows } = await poolApi.query('select 1 from public.loja_pix where loja_id=$1', [f.lojaId])
+    expect(rows).toHaveLength(0)
+    const get = await app.inject({ method: 'GET', url: '/v1/pagamentos/pix', headers: h })
+    await app.close()
+    expect(get.statusCode).toBe(200)
+  })
+
   it('atendente NÃO cadastra a chave (403, loja:gerir)', async () => {
     if (!disponivel) return
     const f = registrar(await seedLojaComMembro('atendente'))
@@ -349,7 +363,9 @@ describe('POST /pagamentos/pedidos/:pedidoId (criar cobrança)', () => {
 
 describe('conciliação / cancelamento / expiração', () => {
   async function criarCobranca(app: Awaited<ReturnType<typeof montarApp>>, h: Record<string, string>, lojaId: string, total = 2500) {
-    await definirPix(app, h)
+    if (!(await poolSuper.query('select 1 from public.loja_pix where loja_id=$1', [lojaId])).rows.length) {
+      await definirPix(app, h)
+    }
     const pedidoId = await criarPedido(lojaId, total)
     const r = await app.inject({ method: 'POST', url: `/v1/pagamentos/pedidos/${pedidoId}`, headers: h, payload: {} })
     expect(r.statusCode).toBe(201)
@@ -408,8 +424,13 @@ describe('conciliação / cancelamento / expiração', () => {
     const f = registrar(await seedLojaComMembro('gerente'))
     const app = await montarApp()
     const h = auth(f.userId, f.lojaId)
+    // A chave Pix é cadastrada pelo dono (a gerente não troca a chave); a gerente cancela.
+    const dono = await criarUsuario(f.cenario)
+    const { rows: conta } = await poolSuper.query('select conta_id from public.lojas where id=$1', [f.lojaId])
+    await criarMembro(conta[0].conta_id, dono, 'dono', f.lojaId)
+    await definirPix(app, auth(dono, f.lojaId))
     const pag = await criarCobranca(app, h, f.lojaId)
-    const x1 = await app.inject({ method: 'POST', url: `/v1/pagamentos/${pag.id}/cancelar`, headers: h })
+    const x1 =await app.inject({ method: 'POST', url: `/v1/pagamentos/${pag.id}/cancelar`, headers: h })
     expect(x1.json()).toMatchObject({ status: 'cancelado' })
     const x2 = await app.inject({ method: 'POST', url: `/v1/pagamentos/${pag.id}/cancelar`, headers: h })
     await app.close()

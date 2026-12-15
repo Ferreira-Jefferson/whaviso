@@ -8,7 +8,7 @@ import { Badge, Banner, Button, Card, ChavePixInput, ErrorState, Field, Input, S
 import { ROTULO_TIPO_CHAVE, formatarDataHora } from '@/shared/format'
 import { LojaPixEntrada } from '@/shared/contracts/_generated/pagamentos'
 import type { TipoChavePix } from '@/shared/contracts/_generated/enums'
-import { useDefinirPix, usePixEstado } from '../api'
+import { useDefinirPix, usePixEstado, usePodeNaLojaAtiva } from '../api'
 
 type Erros = Partial<Record<'tipo' | 'chave' | 'titular' | 'cidade', string>>
 
@@ -16,6 +16,8 @@ export function PixConfig() {
   const estado = usePixEstado()
   const definir = useDefinirPix()
   const { mostrarToast } = useToast()
+  // Trocar a chave é só do dono (a api devolve 403 para a gerente): a tela nem oferece o formulário.
+  const podeTrocar = usePodeNaLojaAtiva('pagamentos:pix_trocar')
 
   const [tipo, setTipo] = useState<TipoChavePix | ''>('')
   const [chave, setChave] = useState('')
@@ -107,10 +109,23 @@ export function PixConfig() {
         )}
         <p className="flex items-start gap-2 border-t border-linha pt-3 text-xs text-tinta-2">
           <ShieldCheck strokeWidth={1.75} className="mt-0.5 size-4 flex-none" aria-hidden />
-          Por segurança, a chave guardada nunca é exibida de novo. Para alterar, cadastre uma nova.
+          {podeTrocar === false
+            ? 'Por segurança, a chave guardada nunca é exibida por inteiro.'
+            : 'Por segurança, a chave guardada nunca é exibida de novo. Para alterar, cadastre uma nova.'}
         </p>
       </Card>
 
+      {podeTrocar === false && (
+        <Card className="flex flex-col gap-2">
+          <h2 className="text-lg text-salvia">Só o dono troca a chave</h2>
+          <p className="text-sm text-tinta-2">
+            A chave Pix é o destino do dinheiro dos pedidos. Só o dono da conta cadastra ou troca a chave. Se ela
+            precisa mudar, peça ao dono.
+          </p>
+        </Card>
+      )}
+
+      {podeTrocar === true && (
       <Card>
         <form onSubmit={(e) => void salvar(e)} className="flex flex-col gap-4" noValidate>
           <h2 className="text-lg text-salvia">{pix ? 'Trocar a chave' : 'Cadastrar a chave'}</h2>
@@ -139,6 +154,7 @@ export function PixConfig() {
           </p>
         </form>
       </Card>
+      )}
     </div>
   )
 }
