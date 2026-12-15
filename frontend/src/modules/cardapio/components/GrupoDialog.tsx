@@ -66,7 +66,8 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
       setErro('Dê um nome para o grupo.')
       return
     }
-    const minEscolhas = numero(min) ?? 0
+    // Obrigatório sem mínimo é erro na api: o mínimo vira 1 sozinho.
+    const minEscolhas = obrigatorio ? Math.max(1, numero(min) ?? 0) : (numero(min) ?? 0)
     const maxEscolhas = numero(max)
     if (maxEscolhas !== null && minEscolhas > maxEscolhas) {
       setErro('O mínimo não pode ser maior que o máximo.')
@@ -132,7 +133,14 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
             <Input value={max} onChange={(e) => setMax(e.target.value)} inputMode="numeric" placeholder="Sem limite" />
           </Field>
         </div>
-        <CampoCheck checked={obrigatorio} onChange={setObrigatorio} titulo="Escolha obrigatória" />
+        <CampoCheck
+          checked={obrigatorio}
+          onChange={(v) => {
+            setObrigatorio(v)
+            if (v && (numero(min) ?? 0) < 1) setMin('1')
+          }}
+          titulo="Escolha obrigatória"
+        />
         <Field label="Vale para estes itens" dica="O cliente responde este grupo ao pedir os itens marcados.">
           {categorias.every((c) => c.itens.length === 0) ? (
             <p className="text-sm text-tinta-2">Nenhum item cadastrado ainda.</p>
