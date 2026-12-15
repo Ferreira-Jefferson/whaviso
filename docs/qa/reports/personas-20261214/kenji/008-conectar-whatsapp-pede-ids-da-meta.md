@@ -22,7 +22,7 @@ A janela "Conectar número" pede "Código da Meta", "ID do número (phone number
 
 ## Evidência
 
-- Foto: `.claude/personas-qa/estado/personas/kenji/fotos/7363458-conectar-num.png`. No laboratório não existe Meta: não consegui completar, como previsto.
+- Foto: `.claude/personas-qa/estado/personas-rodada1/kenji/fotos/7363458-conectar-num.png`. No laboratório não existe Meta: não consegui completar, como previsto.
 
 ## Por que isso pesa para mim
 

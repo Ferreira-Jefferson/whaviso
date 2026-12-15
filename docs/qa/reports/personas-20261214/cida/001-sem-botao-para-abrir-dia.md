@@ -24,7 +24,7 @@ Loja recém-criada: os 7 dias mostram "Fechado" e "Sem horário cadastrado.". Ne
 
 ## Evidência
 
-- Foto: `.claude/personas-qa/estado/personas/cida/fotos/4086800-horarios-fim.png`
+- Foto: `.claude/personas-qa/estado/personas-rodada1/cida/fotos/4086800-horarios-fim.png`
 - `ver`: cada dia só mostra `text: Segunda-feira Fechado` e `paragraph: Sem horário cadastrado.`
 
 ## Por que isso pesa para mim

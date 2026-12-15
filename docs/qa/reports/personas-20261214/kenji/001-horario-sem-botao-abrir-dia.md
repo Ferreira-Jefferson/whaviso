@@ -25,7 +25,7 @@ Na aba Horários, cada dia mostra "Fechado" e "Sem horário cadastrado.". Não e
 
 ## Evidência
 
-- Foto: `.claude/personas-qa/estado/personas/kenji/fotos/4503352-hor4.png`.
+- Foto: `.claude/personas-qa/estado/personas-rodada1/kenji/fotos/4503352-hor4.png`.
 - Árvore de acessibilidade: cada dia só tem texto, sem botão.
 - Na página Agenda (`/agendamento`) também não há horário de loja: ela só trata pedido agendado.
 

@@ -26,7 +26,7 @@ status: novo
 
 ## Evidência
 
-- `ver` de Editar item (sem dia da semana). Foto do Importar: `.claude/personas-qa/estado/personas/kenji/fotos/5438539-importar.png`.
+- `ver` de Editar item (sem dia da semana). Foto do Importar: `.claude/personas-qa/estado/personas-rodada1/kenji/fotos/5438539-importar.png`.
 
 ## Por que isso pesa para mim
 

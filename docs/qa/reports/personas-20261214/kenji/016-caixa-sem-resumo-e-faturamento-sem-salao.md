@@ -26,7 +26,7 @@ Fechar o caixa do sushi e ver o resumo do turno.
 
 ## Evidência
 
-Fotos: .claude/personas-qa/estado/personas/kenji/fotos/3640206-caixa-pos-comanda.png e 3677901-caixa-fechado.png.
+Fotos: .claude/personas-qa/estado/personas-rodada1/kenji/fotos/3640206-caixa-pos-comanda.png e 3677901-caixa-fechado.png.
 
 ## Por que isso pesa para mim
 

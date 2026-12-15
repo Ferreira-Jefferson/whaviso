@@ -23,7 +23,7 @@ Dashboard e Relatórios mostram só a loja ativa ("Números do dia e do período
 
 ## Evidência
 
-Foto: .claude/personas-qa/estado/personas/kenji/fotos/3735609-dash-vo.png e 3753084-rel-vo.png.
+Foto: .claude/personas-qa/estado/personas-rodada1/kenji/fotos/3735609-dash-vo.png e 3753084-rel-vo.png.
 
 ## Por que isso pesa para mim
 

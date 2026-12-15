@@ -19,7 +19,7 @@ O formulário tem "Sem comprar há (dias)" (isso melhorou). Mas o campo "Templat
 2. Nome "Sumidos 30 dias", "Sem comprar há" 30, "Criar rascunho".
 
 ## Evidência
-- Foto: `.claude/personas-qa/estado/personas/patricia/fotos/0290880-campanha-ajuda.png`.
+- Foto: `.claude/personas-qa/estado/personas-rodada2/patricia/fotos/0290880-campanha-ajuda.png`.
 - `alert: Informe o template aprovado.`
 
 ## Por que isso pesa para mim

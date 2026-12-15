@@ -23,7 +23,7 @@ Os pedidos 261214-001 a 006 existem nas duas lojas, com o mesmo código. A fila 
 
 ## Evidência
 
-Foto: .claude/personas-qa/estado/personas/kenji/fotos/7902264-fila-sushi.png.
+Foto: .claude/personas-qa/estado/personas-rodada1/kenji/fotos/7902264-fila-sushi.png.
 
 ## Por que isso pesa para mim
 

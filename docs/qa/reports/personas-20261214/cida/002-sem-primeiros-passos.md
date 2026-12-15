@@ -24,8 +24,8 @@ Nenhuma tela mostra um guia ou lista de "primeiros passos". Depois de criar a lo
 
 ## Evidência
 
-- `.claude/personas-qa/estado/personas/cida/fotos/4429110-mais.png` (menu Mais)
-- `.claude/personas-qa/estado/personas/cida/fotos/4449955-pedidos-vazio.png` (Pedidos vazio)
+- `.claude/personas-qa/estado/personas-rodada1/cida/fotos/4429110-mais.png` (menu Mais)
+- `.claude/personas-qa/estado/personas-rodada1/cida/fotos/4449955-pedidos-vazio.png` (Pedidos vazio)
 - Lista "Pedidos": "Nenhum pedido por enquanto" sem nenhuma pendência de configuração.
 
 ## Por que isso pesa para mim

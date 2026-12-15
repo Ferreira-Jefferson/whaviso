@@ -17,7 +17,7 @@ status: novo
    2. Abrir "Forma de pagamento".
    3. Lançar o pedido, levar até "Entregue".
    4. Caixa, "Marcar pedido como fiado", "Marcar" no pedido 261214-007.
-4. **Evidência:** `ver` do diálogo "Novo pedido": `combobox "Forma de pagamento"` com 5 opções, nenhuma de fiado. Foto: `.claude/personas-qa/estado/personas/cida/fotos/0167644-novo2.png`. A marcação no Caixa funcionou (Fiado: quem deve, R$ 30,00).
+4. **Evidência:** `ver` do diálogo "Novo pedido": `combobox "Forma de pagamento"` com 5 opções, nenhuma de fiado. Foto: `.claude/personas-qa/estado/personas-rodada2/cida/fotos/0167644-novo2.png`. A marcação no Caixa funcionou (Fiado: quem deve, R$ 30,00).
 5. **Por que pesa:** fiado é o jeito de vender para 3 clientes dela. Ela precisa lembrar de ir no Caixa depois, e o pedido fica com a forma "Outra forma" até lá.
 6. **Sugestão:** opção "Fiado" no pagamento do pedido, que já entra na lista de quem deve.
 7. **Hipótese técnica:** o fiado é um estado do caixa (`/v1/caixa/fiado`), separado de `forma_pagamento`.

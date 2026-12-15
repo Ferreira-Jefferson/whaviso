@@ -25,7 +25,7 @@ Criei o grupo "Acompanhamento" (mínimo 1, máximo 1, obrigatório) com as opç�
 ## Evidência
 
 - `ver` da janela "Editar item": campos Nome, Descrição, Preço, Categoria, Sugerir no atendimento.
-- Foto do cardápio: `.claude/personas-qa/estado/personas/kenji/fotos/6316267-cardapio-cheio.png`.
+- Foto do cardápio: `.claude/personas-qa/estado/personas-rodada1/kenji/fotos/6316267-cardapio-cheio.png`.
 - O código só liga grupo a item na importação por foto (`frontend/src/modules/cardapio/importacao/aplicarLote.ts`).
 
 ## Por que isso pesa para mim

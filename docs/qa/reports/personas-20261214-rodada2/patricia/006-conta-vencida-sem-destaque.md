@@ -20,7 +20,7 @@ Lancei Aluguel (vence 05/01/2027), Boleto chocolate (20/12/2026) e Gás (10/12/2
 3. Olhar a lista "A pagar".
 
 ## Evidência
-- Foto: `.claude/personas-qa/estado/personas/patricia/fotos/0497552-contas.png`.
+- Foto: `.claude/personas-qa/estado/personas-rodada2/patricia/fotos/0497552-contas.png`.
 - `ver`: ordem Imobiliária (05/01/2027), Chocolates (20/12/2026), Comgás (10/12/2026).
 
 ## Por que isso pesa para mim

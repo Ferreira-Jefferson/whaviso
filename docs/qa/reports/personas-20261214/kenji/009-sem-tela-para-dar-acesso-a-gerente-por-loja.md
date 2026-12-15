@@ -25,7 +25,7 @@ Não achei nenhum caminho. A tela Pessoas cadastra quem trabalha na loja (nome, 
 
 ## Evidência
 
-- `ver` da aba Cargos (7 cargos, sem gerente). Foto da janela Nova pessoa: `.claude/personas-qa/estado/personas/kenji/fotos/6711201-nova-pessoa.png`.
+- `ver` da aba Cargos (7 cargos, sem gerente). Foto da janela Nova pessoa: `.claude/personas-qa/estado/personas-rodada1/kenji/fotos/6711201-nova-pessoa.png`.
 
 ## Por que isso pesa para mim
 

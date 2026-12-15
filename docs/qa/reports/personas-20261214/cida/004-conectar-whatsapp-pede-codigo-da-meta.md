@@ -24,8 +24,8 @@ A tela pede "Código da Meta", "ID do número (phone number ID)" e "ID da conta 
 
 ## Evidência
 
-- `.claude/personas-qa/estado/personas/cida/fotos/5475986-conectar.png`
-- `.claude/personas-qa/estado/personas/cida/fotos/5452962-numeros.png`
+- `.claude/personas-qa/estado/personas-rodada1/cida/fotos/5475986-conectar.png`
+- `.claude/personas-qa/estado/personas-rodada1/cida/fotos/5452962-numeros.png`
 - Texto: "A conexão é pela Meta (WhatsApp Cloud API), por credenciais e sem QR."
 
 ## Por que isso pesa para mim

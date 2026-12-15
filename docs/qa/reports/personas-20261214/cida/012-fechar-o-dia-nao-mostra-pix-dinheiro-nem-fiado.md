@@ -30,7 +30,7 @@ No fim da terça eu queria saber: quanto vendi, quanto entrou em Pix, quanto em 
 
 ## Evidência
 
-- Caixa aberto: `Total de vendas R$ 0,00 0 movimentos ... Esperado em dinheiro R$ 100,00` (`.claude/personas-qa/estado/personas/cida/fotos/7371766-caixa-aberto.png`).
+- Caixa aberto: `Total de vendas R$ 0,00 0 movimentos ... Esperado em dinheiro R$ 100,00` (`.claude/personas-qa/estado/personas-rodada1/cida/fotos/7371766-caixa-aberto.png`).
 - Relatórios > Pagamentos: `Total recebido R$ 0,00 Transações 0`.
 - Dashboard: `Faturamento realizado R$ 243,00`.
 - Acerto de motoboys: `Diego Por entrega R$ 20,00 Entregas 4` (`.../7651338-acerto.png`).

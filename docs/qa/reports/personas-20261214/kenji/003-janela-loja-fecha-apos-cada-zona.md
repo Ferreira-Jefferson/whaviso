@@ -24,7 +24,7 @@ Cada vez que clico em "Criar zona", aparece "Zona criada." e a janela inteira de
 
 ## Evidência
 
-- Foto logo após criar: `.claude/personas-qa/estado/personas/kenji/fotos/4306157-zona3.png` (janela fechada, só o toast).
+- Foto logo após criar: `.claude/personas-qa/estado/personas-rodada1/kenji/fotos/4306157-zona3.png` (janela fechada, só o toast).
 
 ## Por que isso pesa para mim
 

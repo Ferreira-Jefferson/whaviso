@@ -29,8 +29,8 @@ Trabalhar a fila do sushi: aceitar, cozinha faz, marcar Pronto, despachar o moto
 
 ## Evidência
 
-- Foto do painel após o Pronto: `.claude/personas-qa/estado/personas/kenji/fotos/7902264-fila-sushi.png`.
-- Foto do Despacho vazio: `.claude/personas-qa/estado/personas/kenji/fotos/7818518-despacho-sushi.png`.
+- Foto do painel após o Pronto: `.claude/personas-qa/estado/personas-rodada1/kenji/fotos/7902264-fila-sushi.png`.
+- Foto do Despacho vazio: `.claude/personas-qa/estado/personas-rodada1/kenji/fotos/7818518-despacho-sushi.png`.
 - O mesmo aconteceu na Vó Lurdes.
 
 ## Por que isso pesa para mim

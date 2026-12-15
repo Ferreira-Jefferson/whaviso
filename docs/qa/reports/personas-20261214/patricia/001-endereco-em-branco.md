@@ -22,7 +22,7 @@ O texto do formulário diz "Onde a loja fica. Deixe em branco se não quiser inf
 3. Clicar em "Criar loja" dentro do formulário.
 
 ## Evidência
-Alerta citado acima. Foto: `.claude/personas-qa/estado/personas/patricia/fotos/3853842-form-loja.png`.
+Alerta citado acima. Foto: `.claude/personas-qa/estado/personas-rodada1/patricia/fotos/3853842-form-loja.png`.
 
 ## Por que isso pesa para mim
 Perco tempo e fico em dúvida se errei. No primeiro acesso, qualquer atrito pesa.

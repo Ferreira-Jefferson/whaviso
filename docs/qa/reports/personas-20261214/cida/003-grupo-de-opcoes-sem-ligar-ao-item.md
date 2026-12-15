@@ -25,7 +25,7 @@ Criei o grupo "Mistura do dia" (escolha obrigatória, mínimo 1, máximo 1) com 
 
 ## Evidência
 
-- `.claude/personas-qa/estado/personas/cida/fotos/4881544-editar-item.png` (Editar item sem campo de grupo)
+- `.claude/personas-qa/estado/personas-rodada1/cida/fotos/4881544-editar-item.png` (Editar item sem campo de grupo)
 - `ver` de "Editar grupo": só Nome, Tipo, Mínimo, Máximo e "Escolha obrigatória".
 
 ## Por que isso pesa para mim

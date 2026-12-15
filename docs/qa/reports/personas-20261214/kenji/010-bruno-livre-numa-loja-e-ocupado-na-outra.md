@@ -24,7 +24,7 @@ Atribuí o Bruno ao pedido 261214-006 do sushi. O Despacho do sushi passou a mos
 
 ## Evidência
 
-- Foto do sushi após atribuir: `.claude/personas-qa/estado/personas/kenji/fotos/8072613-atribuido.png`. Foto da Vó com o Bruno "Livre": `.claude/personas-qa/estado/personas/kenji/fotos/8119696-bruno-livre-vo.png`.
+- Foto do sushi após atribuir: `.claude/personas-qa/estado/personas-rodada1/kenji/fotos/8072613-atribuido.png`. Foto da Vó com o Bruno "Livre": `.claude/personas-qa/estado/personas-rodada1/kenji/fotos/8119696-bruno-livre-vo.png`.
 - Bruno aparece nas duas lojas porque eu o cadastrei duas vezes (achado kenji-006).
 
 ## Por que isso pesa para mim

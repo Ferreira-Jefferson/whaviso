@@ -23,8 +23,8 @@ A chave Pix salvou bem ("Chave ativa", mostra só os 4 últimos dígitos). Mas a
 
 ## Evidência
 
-- `.claude/personas-qa/estado/personas/cida/fotos/5227980-recebimento.png`
-- `.claude/personas-qa/estado/personas/cida/fotos/5366788-pix.png`
+- `.claude/personas-qa/estado/personas-rodada1/cida/fotos/5227980-recebimento.png`
+- `.claude/personas-qa/estado/personas-rodada1/cida/fotos/5366788-pix.png`
 
 ## Por que isso pesa para mim
 

@@ -21,7 +21,7 @@ A ficha técnica é por item do cardápio e não muda com a opção escolhida. N
 
 ## Evidência
 - `ver`: `Custo dos insumos (1 unidade) R$ 17,35 Preço de venda R$ 120,00 Sobra por unidade (margem) R$ 102,65 (85,5%)`.
-- Foto: `.claude/personas-qa/estado/personas/patricia/fotos/9458098-ficha.png`.
+- Foto: `.claude/personas-qa/estado/personas-rodada2/patricia/fotos/9458098-ficha.png`.
 - Os relatórios (Vendas) mostram faturamento, sem custo nem lucro.
 
 ## Por que isso pesa para mim

@@ -24,7 +24,7 @@ A primeira tentativa, com credencial curta, deu uma mensagem boa: "Credencial in
 
 ## Evidência
 
-- Foto: `.claude/personas-qa/estado/personas/kenji/fotos/7329360-ifood4.png`.
+- Foto: `.claude/personas-qa/estado/personas-rodada1/kenji/fotos/7329360-ifood4.png`.
 - Log da api do laboratório: `CANAIS_MASTER_KEY ausente ou invalida`. Esse é um ajuste do laboratório, mas o dono real veria o mesmo texto cru se a chave faltasse em produção.
 
 ## Por que isso pesa para mim

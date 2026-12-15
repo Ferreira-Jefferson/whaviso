@@ -24,8 +24,8 @@ Em "Despacho" a tela diz "Nenhum motoboy ativo. Cadastre motoboys para atribuir 
 
 ## Evidência
 
-- `.claude/personas-qa/estado/personas/cida/fotos/5005343-despacho.png`
-- `.claude/personas-qa/estado/personas/cida/fotos/5088771-nova-pessoa.png`
+- `.claude/personas-qa/estado/personas-rodada1/cida/fotos/5005343-despacho.png`
+- `.claude/personas-qa/estado/personas-rodada1/cida/fotos/5088771-nova-pessoa.png`
 
 ## Por que isso pesa para mim
 

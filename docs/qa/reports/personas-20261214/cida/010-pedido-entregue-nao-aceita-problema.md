@@ -24,7 +24,7 @@ Só os cartões que ainda estão abertos (Novo, Em preparo, Saiu) têm o botão 
 ## Evidência
 
 - `ver` da coluna Entregue: o cartão só tem `261214-006 há 10 min`, `Cleide`, `Diego 1 item WhatsApp R$ 28,00`. Nenhum botão.
-- `.claude/personas-qa/estado/personas/cida/fotos/7193937-entregues.png`
+- `.claude/personas-qa/estado/personas-rodada1/cida/fotos/7193937-entregues.png`
 
 ## Por que isso pesa para mim
 

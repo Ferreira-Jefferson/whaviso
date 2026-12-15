@@ -25,7 +25,7 @@ Não achei nenhum botão para criar pedido. Procurei em "Pedidos" (a tela só te
 ## Evidência
 
 - `ver` de Pedidos: só `radiogroup "Modalidade"`, `radiogroup "Origem"` e as colunas.
-- `.claude/personas-qa/estado/personas/cida/fotos/7309321-cliente.png`
+- `.claude/personas-qa/estado/personas-rodada1/cida/fotos/7309321-cliente.png`
 - `grep` no front por "Novo pedido", "Lançar pedido", "Criar pedido": nenhum resultado.
 
 ## Por que isso pesa para mim

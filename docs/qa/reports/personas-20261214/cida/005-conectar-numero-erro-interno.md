@@ -25,7 +25,7 @@ A tela mostrou só "Erro interno" em vermelho. A api respondeu HTTP 500 em `POST
 ## Evidência
 
 - `HTTP 500 POST /v1/numeros {"error":{"code":"erro_interno","message":"Erro interno"}}`
-- `.claude/personas-qa/estado/personas/cida/fotos/5672237-conectar-erro.png`
+- `.claude/personas-qa/estado/personas-rodada1/cida/fotos/5672237-conectar-erro.png`
 
 ## Por que isso pesa para mim
 

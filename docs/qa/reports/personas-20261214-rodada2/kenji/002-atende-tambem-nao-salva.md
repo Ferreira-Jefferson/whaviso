@@ -21,7 +21,7 @@ O caminho que funcionou: cadastrar o Bruno de novo em Pessoas na outra loja (a t
 3. Veja o aviso "Não foi possível salvar.".
 
 ## Evidência
-Texto do `ver`: `status: Não foi possível salvar.` (nenhum HTTP >= 400 listado). Foto: .claude/personas-qa/estado/personas/kenji/fotos/9790743-motoboys.png
+Texto do `ver`: `status: Não foi possível salvar.` (nenhum HTTP >= 400 listado). Foto: .claude/personas-qa/estado/personas-rodada2/kenji/fotos/9790743-motoboys.png
 
 ## Por que isso pesa para mim
 É o caminho que a própria tela me indica para ter o Bruno nas duas lojas, e ele falha sem dizer o motivo. Sem o "Unir" eu teria dois Brunos.

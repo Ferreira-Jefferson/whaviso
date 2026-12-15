@@ -28,7 +28,7 @@ Deixar uma aba no sushi e outra na Vó Lurdes o dia todo, como faço hoje com o 
 ## Evidência
 
 - `ver` da aba 1 antes do F5: `button "Kenji Sushi Bar Trocar de loja"`. Depois: `button "Tempero da Vó Lurdes Trocar de loja"`.
-- Foto da aba 1 no caixa, com o título sem a loja: `.claude/personas-qa/estado/personas/kenji/fotos/4942510-aba1-caixa.png`.
+- Foto da aba 1 no caixa, com o título sem a loja: `.claude/personas-qa/estado/personas-rodada1/kenji/fotos/4942510-aba1-caixa.png`.
 
 ## Por que isso pesa para mim
 

@@ -16,7 +16,7 @@ status: novo
    1. Entregar pedidos 001 a 006 com o caixa fechado.
    2. Caixa, "Abrir caixa", saldo "100".
    3. Ver "De onde veio".
-4. **Evidência:** `ver` em /caixa: "Delivery e retirada R$ 0,00 · 0 pedidos pagos". Depois dos 2 novos: "Delivery e retirada R$ 50,00 · 2 pedidos pagos". Foto do fechado: `.claude/personas-qa/estado/personas/cida/fotos/0734895-fechado.png`.
+4. **Evidência:** `ver` em /caixa: "Delivery e retirada R$ 0,00 · 0 pedidos pagos". Depois dos 2 novos: "Delivery e retirada R$ 50,00 · 2 pedidos pagos". Foto do fechado: `.claude/personas-qa/estado/personas-rodada2/cida/fotos/0734895-fechado.png`.
 5. **Por que pesa:** se ela esquece de abrir o caixa de manhã, o total do dia some. Ela confia no número.
 6. **Sugestão:** ao abrir, avisar "Há 5 pedidos entregues hoje antes da abertura. Incluir?". Ou contar o dia inteiro.
 7. **Hipótese técnica:** o total soma por sessão de caixa (janela de abertura a fechamento).

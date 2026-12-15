@@ -26,7 +26,7 @@ As taxas de Vila Madalena saíram certas nas duas lojas: sushi R$ 8,00 (total R$
 ## Evidência
 
 - O simulador avisou no terminal: `bairro "Sumaré" não tem zona cadastrada nesta loja (taxa 0; fora da área?)`. A tela não avisou.
-- Foto: `.claude/personas-qa/estado/personas/kenji/fotos/8034654-despacho-fora.png`.
+- Foto: `.claude/personas-qa/estado/personas-rodada1/kenji/fotos/8034654-despacho-fora.png`.
 - Nota: o pedido veio pela api de pedido manual, o canal que o simulador usa. O WhatsApp real com a IA pode ter outro comportamento, não testável aqui.
 
 ## Por que isso pesa para mim

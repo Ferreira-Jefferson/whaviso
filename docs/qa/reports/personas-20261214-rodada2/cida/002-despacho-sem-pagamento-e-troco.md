@@ -15,6 +15,6 @@ status: novo
 3. **Passos:**
    1. Levar o pedido 261214-002 (dinheiro, troco para R$ 100,00) até "Pronto".
    2. Abrir Despacho.
-4. **Evidência:** `ver` em /despacho: "Pedido 261214-002 Pronto Rua B, 20 · Limão R$ 33,00" e "Zona: Limão Motoboy recebe: R$ 5,00". Foto: `.claude/personas-qa/estado/personas/cida/fotos/0024704-despacho2.png`.
+4. **Evidência:** `ver` em /despacho: "Pedido 261214-002 Pronto Rua B, 20 · Limão R$ 33,00" e "Zona: Limão Motoboy recebe: R$ 5,00". Foto: `.claude/personas-qa/estado/personas-rodada2/cida/fotos/0024704-despacho2.png`.
 5. **Por que pesa:** a dor dela é esquecer quem pediu troco. Quem monta a corrida é o despacho, e lá a informação some.
 6. **Sugestão:** repetir no cartão do despacho a linha de pagamento e "levar R$ X de troco".

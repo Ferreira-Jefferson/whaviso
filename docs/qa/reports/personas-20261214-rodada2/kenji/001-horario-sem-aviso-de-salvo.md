@@ -21,7 +21,7 @@ O rótulo do botão de remover fica com a hora antiga ("Remover período 09:00 �
 3. Repita, mas clique no título "Disponibilidade" em vez de Tab: grava e sobrevive ao F5.
 
 ## Evidência
-Passo 2: `textbox "Sábado: abre": 09:00`, `textbox "Sábado: fecha": 23:30`. Foto: .claude/personas-qa/estado/personas/kenji/fotos/8984338-h4.png
+Passo 2: `textbox "Sábado: abre": 09:00`, `textbox "Sábado: fecha": 23:30`. Foto: .claude/personas-qa/estado/personas-rodada2/kenji/fotos/8984338-h4.png
 
 ## Por que isso pesa para mim
 Eu acho que salvei o horário e a loja continua com o horário errado. Pedido entra fora do meu horário e o atendente responde sem eu saber.

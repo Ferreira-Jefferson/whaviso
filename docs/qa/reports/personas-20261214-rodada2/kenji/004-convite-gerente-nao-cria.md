@@ -21,7 +21,7 @@ Outro ponto: as duas lojas começam desmarcadas. Se eu clico "Criar convite" ass
 3. Criar convite.
 
 ## Evidência
-`alert: Não foi possível criar o convite.` e depois do F5 `Nenhum convite pendente`. A mensagem genérica vem de `frontend/src/modules/equipe/pages/Equipe.tsx:54` (erro que não é ApiError). Foto: .claude/personas-qa/estado/personas/kenji/fotos/1382366-convite-erro.png
+`alert: Não foi possível criar o convite.` e depois do F5 `Nenhum convite pendente`. A mensagem genérica vem de `frontend/src/modules/equipe/pages/Equipe.tsx:54` (erro que não é ApiError). Foto: .claude/personas-qa/estado/personas-rodada2/kenji/fotos/1382366-convite-erro.png
 `GET /v1/conta/convites` pela sonda devolve 200 com lista vazia.
 
 ## Por que isso pesa para mim

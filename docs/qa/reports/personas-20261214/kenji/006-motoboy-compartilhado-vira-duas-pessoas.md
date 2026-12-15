@@ -23,7 +23,7 @@ Cada loja tem a sua equipe. Cadastrei o Bruno no sushi e de novo na Vó Lurdes, 
 
 ## Evidência
 
-- Duas linhas "Bruno Motoboy +55 ** *****-0003", uma em cada loja. Foto: `.claude/personas-qa/estado/personas/kenji/fotos/6832973-bruno2.png`.
+- Duas linhas "Bruno Motoboy +55 ** *****-0003", uma em cada loja. Foto: `.claude/personas-qa/estado/personas-rodada1/kenji/fotos/6832973-bruno2.png`.
 
 ## Por que isso pesa para mim
 

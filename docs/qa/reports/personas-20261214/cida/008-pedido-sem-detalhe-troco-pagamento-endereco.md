@@ -24,7 +24,7 @@ Nenhuma tela mostra o troco. O cartão do pedido em "Pedidos" só mostra número
 
 ## Evidência
 
-- `.claude/personas-qa/estado/personas/cida/fotos/5966960-p1.png` (cartão sem pagamento nem troco)
+- `.claude/personas-qa/estado/personas-rodada1/cida/fotos/5966960-p1.png` (cartão sem pagamento nem troco)
 - `ver` do Despacho: `Pedido 261214-002 Em preparo Rua Dois, 20 · Limão R$ 39,00` e `Zona: Limão Motoboy recebe: R$ 5,00`.
 
 ## Por que isso pesa para mim

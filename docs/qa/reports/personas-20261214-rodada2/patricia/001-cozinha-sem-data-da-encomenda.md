@@ -20,7 +20,7 @@ Criei a encomenda 261214-003 (Kit festa) com data 18/12/2026 às 10:00 e sinal d
 
 ## Evidência
 - `ver` em /cozinha: `article: #261214-003 Retirada / Carla Dias / 1 min / 1x Kit festa 100 docinhos / Pedido: Docinhos de brigadeiro e beijinho / Iniciar preparo`.
-- Foto: `.claude/personas-qa/estado/personas/patricia/fotos/9720755-cozinha.png`.
+- Foto: `.claude/personas-qa/estado/personas-rodada2/patricia/fotos/9720755-cozinha.png`.
 - Mesmo pedido em /pedidos: `Encomenda para 18/12/2026 às 10:00` e `Sinal pago R$ 75,00 · saldo R$ 75,00`.
 
 ## Por que isso pesa para mim

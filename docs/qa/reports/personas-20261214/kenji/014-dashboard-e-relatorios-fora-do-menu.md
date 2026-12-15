@@ -23,7 +23,7 @@ O menu tem Operação, Cardápio e estoque, Clientes e marketing, Financeiro e C
 
 ## Evidência
 
-Foto do menu: .claude/personas-qa/estado/personas/kenji/fotos/3735609-dash-vo.png.
+Foto do menu: .claude/personas-qa/estado/personas-rodada1/kenji/fotos/3735609-dash-vo.png.
 
 ## Por que isso pesa para mim
 
