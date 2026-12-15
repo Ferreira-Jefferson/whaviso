@@ -114,6 +114,8 @@ export interface PedidoNovo {
   conversaId: string
   numeroId: string
   enderecoId: string | null
+  /** Zona do bairro do endereço: o motoboy recebe o valor dela. Null sem zona (ou sem endereço). */
+  zonaId: string | null
   codigo: string
   subtotal: number
   taxa: number
@@ -123,9 +125,9 @@ export async function inserirPedido(tx: Executor, p: PedidoNovo): Promise<string
   const r = await consultarUm<{ id: string }>(
     tx,
     sql`insert into public.pedidos
-          (loja_id, cliente_id, conversa_id, numero_whatsapp_id, endereco_id, codigo, status, origem,
+          (loja_id, cliente_id, conversa_id, numero_whatsapp_id, endereco_id, zona_id, codigo, status, origem,
            modalidade, subtotal_centavos, taxa_entrega_centavos, total_centavos)
-        values (${p.lojaId}, ${p.clienteId}, ${p.conversaId}, ${p.numeroId}, ${p.enderecoId}, ${p.codigo},
+        values (${p.lojaId}, ${p.clienteId}, ${p.conversaId}, ${p.numeroId}, ${p.enderecoId}, ${p.zonaId}, ${p.codigo},
                 'novo', 'whatsapp', 'entrega', ${p.subtotal}, ${p.taxa}, ${p.total})
         returning id`,
   )

@@ -141,13 +141,14 @@ export async function lerBairroEndereco(tx: Executor, lojaId: string, enderecoId
 }
 
 export interface ZonaRow {
+  id: string
   bairro: string | null
   taxa_cliente_centavos: number
 }
 export async function lerZonas(tx: Executor, lojaId: string): Promise<ZonaRow[]> {
   return consultar<ZonaRow>(
     tx,
-    sql`select bairro, taxa_cliente_centavos from public.zonas_entrega
+    sql`select id, bairro, taxa_cliente_centavos from public.zonas_entrega
          where loja_id = ${lojaId} and ativo and tipo = 'bairro'`,
   )
 }

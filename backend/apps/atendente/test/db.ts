@@ -198,9 +198,11 @@ export async function lerEnvios(conversaId: string): Promise<Array<{ payload: un
   return rows as Array<{ payload: unknown; dedupe_chave: string | null }>
 }
 
-export async function lerPedidos(lojaId: string): Promise<Array<{ id: string; status: string; subtotal_centavos: number; taxa_entrega_centavos: number; total_centavos: number; codigo: string }>> {
+export async function lerPedidos(lojaId: string): Promise<Array<{ id: string; status: string; subtotal_centavos: number; taxa_entrega_centavos: number; total_centavos: number; codigo: string; zona_nome: string | null }>> {
   const { rows } = await poolSuper.query(
-    'select id, status, subtotal_centavos, taxa_entrega_centavos, total_centavos, codigo from public.pedidos where loja_id = $1 order by criado_em',
+    `select p.id, p.status, p.subtotal_centavos, p.taxa_entrega_centavos, p.total_centavos, p.codigo, z.nome as zona_nome
+       from public.pedidos p left join public.zonas_entrega z on z.id = p.zona_id
+      where p.loja_id = $1 order by p.criado_em`,
     [lojaId],
   )
   return rows

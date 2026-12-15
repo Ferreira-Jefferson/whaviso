@@ -146,9 +146,9 @@ async function criarPedido(deps: DepsEfeito, estado: EstadoFluxo, mensagensExtra
     return degradarCarrinho(deps, estado, carrinhoValido, mensagensExtra)
   }
 
-  const taxa = await resolverTaxa(deps, estado.endereco_id)
+  const { taxa, zonaId } = await resolverZona(deps, estado.endereco_id)
   const total = subtotal + taxa
-  const { pedidoId, codigo } = await inserirComCodigo(deps, estado, subtotal, taxa, total, linhas)
+  const { pedidoId, codigo } = await inserirComCodigo(deps, estado, { subtotal, taxa, total, zonaId }, linhas)
   if (estado.endereco_id) await escrita.marcarUsoEndereco(deps.tx, deps.lojaId, estado.endereco_id)
 
   await notificar(deps.tx, {
@@ -188,13 +188,20 @@ function degradarCarrinho(
   return { ...estado, etapa: 'confirmar', carrinho: carrinhoValido, apresentados: [], falhas: 0 }
 }
 
-async function resolverTaxa(deps: DepsEfeito, enderecoId: string | null): Promise<number> {
-  if (!enderecoId) return 0
+/**
+ * Zona do bairro do endereço: a taxa do cliente e o id. O id vai no pedido para o motoboy receber o
+ * valor da zona, como no pedido lançado à mão. Sem endereço, bairro ou zona: taxa 0 e sem zona.
+ */
+async function resolverZona(
+  deps: DepsEfeito,
+  enderecoId: string | null,
+): Promise<{ taxa: number; zonaId: string | null }> {
+  if (!enderecoId) return { taxa: 0, zonaId: null }
   const bairro = await lerBairroEndereco(deps.tx, deps.lojaId, enderecoId)
-  if (!bairro) return 0
+  if (!bairro) return { taxa: 0, zonaId: null }
   const zonas = await lerZonas(deps.tx, deps.lojaId)
   const zona = zonas.find((z) => z.bairro === bairro)
-  return zona?.taxa_cliente_centavos ?? 0
+  return { taxa: zona?.taxa_cliente_centavos ?? 0, zonaId: zona?.id ?? null }
 }
 
 /**
@@ -205,9 +212,7 @@ async function resolverTaxa(deps: DepsEfeito, enderecoId: string | null): Promis
 async function inserirComCodigo(
   deps: DepsEfeito,
   estado: EstadoFluxo,
-  subtotal: number,
-  taxa: number,
-  total: number,
+  valores: { subtotal: number; taxa: number; total: number; zonaId: string | null },
   linhas: LinhaSnapshot[],
 ): Promise<{ pedidoId: string; codigo: string }> {
   const dia = aammdd(deps.agora)
@@ -217,7 +222,7 @@ async function inserirComCodigo(
       const codigo = await escrita.proximoCodigo(deps.tx, deps.lojaId, dia)
       const pedidoId = await escrita.inserirPedido(deps.tx, {
         lojaId: deps.lojaId, clienteId: deps.clienteId, conversaId: deps.conversaId, numeroId: deps.numeroId,
-        enderecoId: estado.endereco_id, codigo, subtotal, taxa, total,
+        enderecoId: estado.endereco_id, codigo, ...valores,
       })
       for (const l of linhas) await escrita.inserirLinha(deps.tx, deps.lojaId, pedidoId, l)
       await deps.tx.query('release savepoint sp_pedido')
