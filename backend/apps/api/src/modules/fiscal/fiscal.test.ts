@@ -7,6 +7,7 @@ import { criarPool, criarPoolSuper, bancoDoWorker, HOST } from '../../../../../t
 import { construirApp } from '../../app'
 import { envSchema } from '../../env'
 import { verificadorFake } from '../../../test/app'
+import { criarCifra } from '@whaviso/shared/cifra'
 import { criarCifraFiscal } from './cifra'
 import { criarRotasFiscal, fiscalRoutes } from './routes'
 import type { DepsFiscal } from './service'
@@ -28,6 +29,7 @@ async function bancoAcessivel(): Promise<boolean> {
 const SEGREDO = 'tok-SENTINELA-EMISSOR-FISCAL-NAO-VAZA-0123456789'
 const MASTER_KEY = 'fiscal-master-key-de-teste-0123456789-abcdef'
 const cifra = criarCifraFiscal(MASTER_KEY)
+const cifraPii = criarCifra('master-key-geral-de-teste-0123456789-abcdef')
 
 const env = envSchema.parse({
   DATABASE_URL: `postgresql://whaviso_api:whaviso_api_dev@${HOST}:5432/${bancoDoWorker()}`,
@@ -125,7 +127,7 @@ describe('config fiscal', () => {
   it('sem config: configurada=false; PUT grava cifrado e nao devolve a credencial', async () => {
     if (!disponivel) return
     const f = await seed('dono')
-    const app = await montarApp({ cifra, emissor: new FakeClienteFiscal() })
+    const app = await montarApp({ cifra, cifraPii, emissor: new FakeClienteFiscal() })
     const vazio = await app.inject({ method: 'GET', url: '/v1/fiscal/config', headers: hdr(f) })
     expect(vazio.statusCode).toBe(200)
     expect(vazio.json().configurada).toBe(false)
@@ -145,7 +147,7 @@ describe('config fiscal', () => {
     if (!disponivel) return
     const g = await seed('gerente')
     const a = await seed('atendente')
-    const app = await montarApp({ cifra, emissor: new FakeClienteFiscal() })
+    const app = await montarApp({ cifra, cifraPii, emissor: new FakeClienteFiscal() })
     expect((await app.inject({ method: 'PUT', url: '/v1/fiscal/config', headers: hdr(g), payload: CONFIG })).statusCode).toBe(403)
     expect((await app.inject({ method: 'GET', url: '/v1/fiscal/config', headers: hdr(g) })).statusCode).toBe(200)
     expect((await app.inject({ method: 'GET', url: '/v1/fiscal/config', headers: hdr(a) })).statusCode).toBe(403)
@@ -160,7 +162,7 @@ describe('config fiscal', () => {
   it('PATCH ajusta sem reenviar a credencial e desativa', async () => {
     if (!disponivel) return
     const f = await seed('dono')
-    const app = await montarApp({ cifra, emissor: new FakeClienteFiscal() })
+    const app = await montarApp({ cifra, cifraPii, emissor: new FakeClienteFiscal() })
     await app.inject({ method: 'PUT', url: '/v1/fiscal/config', headers: hdr(f), payload: CONFIG })
     const p = await app.inject({ method: 'PATCH', url: '/v1/fiscal/config', headers: hdr(f), payload: { ambiente: 'producao', ativo: false } })
     expect(p.json()).toMatchObject({ ambiente: 'producao', ativo: false, configurada: false })
@@ -171,7 +173,7 @@ describe('config fiscal', () => {
 describe('documentos fiscais', () => {
   async function comConfig(emissor: FakeClienteFiscal, papel: 'dono' | 'gerente' = 'dono') {
     const f = await seed(papel)
-    const app = await montarApp({ cifra, emissor })
+    const app = await montarApp({ cifra, cifraPii, emissor })
     await poolSuper.query(
       `insert into public.fiscal_config (loja_id, credencial_cifrada, ultimos4, cnpj, regime)
        values ($1,$2,'6789','12345678000195','simples_nacional')`,
@@ -216,6 +218,28 @@ describe('documentos fiscais', () => {
     const ok = await app.inject({ method: 'POST', url: '/v1/fiscal/documentos', headers: hdr(f), payload: { pedido_id: pid, tipo: 'nfce', documento_comprador: '529.982.247-25' } })
     expect(ok.statusCode).toBe(201)
     expect(emissor.chamadas[0]!.documentoComprador).toBe('52998224725')
+    await app.close()
+  })
+
+  it('sem CPF/CNPJ digitado, usa o documento guardado no cliente do pedido; o digitado vence', async () => {
+    if (!disponivel) return
+    const emissor = new FakeClienteFiscal()
+    const { f, app } = await comConfig(emissor)
+    const { rows } = await poolSuper.query<{ id: string }>(
+      `insert into public.clientes (loja_id, telefone_hash, nome, documento_cifrado, documento_resumo)
+       values ($1, $2, 'Escritório Alfa', $3, 'CNPJ final 0181') returning id`,
+      [f.lojaId, 'a'.repeat(64), cifraPii.cifrar(Buffer.from('11222333000181', 'utf8'))],
+    )
+    const pid = await pedido(f.lojaId, 'entregue')
+    await poolSuper.query('update public.pedidos set cliente_id = $1 where id = $2', [rows[0]!.id, pid])
+
+    const lista = await app.inject({ method: 'GET', url: '/v1/fiscal/pedidos-emissiveis', headers: hdr(f) })
+    expect(lista.json().itens[0]).toMatchObject({ cliente_nome: 'Escritório Alfa', documento_resumo: 'CNPJ final 0181' })
+    expect(lista.body).not.toContain('11222333000181')
+
+    const r = await app.inject({ method: 'POST', url: '/v1/fiscal/documentos', headers: hdr(f), payload: { pedido_id: pid, tipo: 'nfce' } })
+    expect(r.statusCode).toBe(201)
+    expect(emissor.chamadas[0]!.documentoComprador).toBe('11222333000181')
     await app.close()
   })
 
@@ -284,7 +308,7 @@ describe('documentos fiscais', () => {
   it('regras: sem config 422; rascunho 422; sem itens 422; pedido de outra loja 404', async () => {
     if (!disponivel) return
     const semCfg = await seed('dono')
-    const appA = await montarApp({ cifra, emissor: new FakeClienteFiscal() })
+    const appA = await montarApp({ cifra, cifraPii, emissor: new FakeClienteFiscal() })
     const p0 = await pedido(semCfg.lojaId)
     const r0 = await appA.inject({ method: 'POST', url: '/v1/fiscal/documentos', headers: hdr(semCfg), payload: { pedido_id: p0, tipo: 'nfce' } })
     expect(r0.statusCode).toBe(422)
@@ -317,7 +341,7 @@ describe('documentos fiscais', () => {
 describe('dado fiscal por item', () => {
   async function comConfig(emissor: FakeClienteFiscal) {
     const f = await seed('dono')
-    const app = await montarApp({ cifra, emissor })
+    const app = await montarApp({ cifra, cifraPii, emissor })
     await poolSuper.query(
       `insert into public.fiscal_config (loja_id, credencial_cifrada, ultimos4, cnpj, regime)
        values ($1,$2,'6789','12345678000195','simples_nacional')`,
@@ -394,7 +418,7 @@ describe('dado fiscal por item', () => {
     const { f, app } = await comConfig(new FakeClienteFiscal())
     await itemCatalogo(f.lojaId, true)
     const outro = await seed('dono')
-    const appOutro = await montarApp({ cifra, emissor: new FakeClienteFiscal() })
+    const appOutro = await montarApp({ cifra, cifraPii, emissor: new FakeClienteFiscal() })
     const lista = await appOutro.inject({ method: 'GET', url: '/v1/fiscal/itens', headers: hdr(outro) })
     expect(lista.json().itens).toHaveLength(0)
     await app.close()
@@ -405,7 +429,7 @@ describe('dado fiscal por item', () => {
 describe('pedidos elegiveis e emissao automatica', () => {
   async function comConfig(emissor: FakeClienteFiscal, auto: boolean) {
     const f = await seed('dono')
-    const app = await montarApp({ cifra, emissor })
+    const app = await montarApp({ cifra, cifraPii, emissor })
     await poolSuper.query(
       `insert into public.fiscal_config (loja_id, credencial_cifrada, ultimos4, cnpj, regime, auto_emitir)
        values ($1,$2,'6789','12345678000195','simples_nacional',$3)`,

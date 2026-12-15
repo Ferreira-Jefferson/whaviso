@@ -28,7 +28,17 @@ function decodificarCursor(c: string): { ts: string; id: string } {
   }
 }
 
+/** "CPF final 4725" / "CNPJ final 0182": o suficiente para a tela, sem expor o número. */
+export function resumoDocumento(digitos: string): string {
+  return `${digitos.length === 11 ? 'CPF' : 'CNPJ'} final ${digitos.slice(-4)}`
+}
+
 export function criarServicoClientes(pool: Pool, cifra: Cifra) {
+  const documentoParaGravar = (digitos: string) => ({
+    cifrado: cifra.cifrar(Buffer.from(digitos, 'utf8')),
+    resumo: resumoDocumento(digitos),
+  })
+
   const mascarar = (cifrado: Buffer | null): string | null =>
     cifrado ? cifra.mascararTelefone(cifra.decifrar(cifrado).toString('utf8')) : null
 
@@ -105,6 +115,7 @@ export function criarServicoClientes(pool: Pool, cifra: Cifra) {
         id: c.id,
         nome: c.nome,
         telefone_mascarado: mascarar(c.telefone_cifrado),
+        documento_resumo: c.documento_resumo,
         criado_em: c.criado_em,
         enderecos,
         resumo_pedidos,
@@ -112,7 +123,7 @@ export function criarServicoClientes(pool: Pool, cifra: Cifra) {
     },
 
     /** `{ criado: false, id }` quando o telefone ja existe na loja (vira 409 na rota). */
-    async criar(a: Ator, entrada: { telefone: string; nome?: string }) {
+    async criar(a: Ator, entrada: { telefone: string; nome?: string; documento?: string }) {
       const e164 = cifra.normalizarTelefoneBR(entrada.telefone)
       if (!e164) throw regraNegocio('telefone_invalido', 'Telefone inválido')
       const hash = cifra.hashTelefone(e164)
@@ -120,6 +131,7 @@ export function criarServicoClientes(pool: Pool, cifra: Cifra) {
         hash,
         cifrado: cifra.cifrar(Buffer.from(e164, 'utf8')),
         nome: entrada.nome ?? null,
+        ...(entrada.documento ? { documento: documentoParaGravar(entrada.documento) } : {}),
       })
       if (!novo) {
         const ja = await repo.achaPorHash(pool, a.lojaId, hash)
@@ -132,19 +144,27 @@ export function criarServicoClientes(pool: Pool, cifra: Cifra) {
           id: novo.id,
           nome: novo.nome,
           telefone_mascarado: cifra.mascararTelefone(e164),
+          documento_resumo: novo.documento_resumo,
           criado_em: novo.criado_em,
         },
       }
     },
 
-    async atualizar(a: Ator, id: string, nome: string) {
-      const c = await repo.atualizarNome(pool, a.lojaId, id, nome)
+    /** PATCH parcial: nome e/ou documento (null apaga o documento). */
+    async atualizar(a: Ator, id: string, p: { nome?: string; documento?: string | null }) {
+      const c = await repo.atualizarCliente(pool, a.lojaId, id, {
+        ...(p.nome !== undefined ? { nome: p.nome } : {}),
+        ...(p.documento !== undefined
+          ? { documento: p.documento === null ? null : documentoParaGravar(p.documento) }
+          : {}),
+      })
       if (!c) throw naoEncontrado('Cliente não encontrado')
       await evento(a, 'cliente.atualizado', 'cliente', id)
       return {
         id: c.id,
         nome: c.nome,
         telefone_mascarado: mascarar(c.telefone_cifrado),
+        documento_resumo: c.documento_resumo,
         criado_em: c.criado_em,
       }
     },

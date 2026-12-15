@@ -10,6 +10,7 @@ export interface ClienteLinha {
   id: string
   nome: string | null
   telefone_cifrado: Buffer | null
+  documento_resumo: string | null
   criado_em: string
 }
 export interface ClienteListaLinha extends ClienteLinha {
@@ -54,7 +55,7 @@ export async function listar(exec: Executor, lojaId: string, f: FiltroLista) {
 export async function obter(exec: Executor, lojaId: string, id: string) {
   return consultarUm<ClienteLinha>(
     exec,
-    sql`select id, nome, telefone_cifrado, ${TS('criado_em')} as criado_em
+    sql`select id, nome, telefone_cifrado, documento_resumo, ${TS('criado_em')} as criado_em
           from public.clientes where id = ${id} and loja_id = ${lojaId}`,
   )
 }
@@ -69,22 +70,33 @@ export async function achaPorHash(exec: Executor, lojaId: string, hash: string) 
 export async function inserirCliente(
   exec: Executor,
   lojaId: string,
-  d: { hash: string; cifrado: Buffer; nome: string | null },
+  d: { hash: string; cifrado: Buffer; nome: string | null; documento?: { cifrado: Buffer; resumo: string } },
 ) {
   return consultarUm<ClienteLinha>(
     exec,
-    sql`insert into public.clientes (loja_id, telefone_hash, telefone_cifrado, nome)
-        values (${lojaId}, ${d.hash}, ${d.cifrado}, ${d.nome})
+    sql`insert into public.clientes (loja_id, telefone_hash, telefone_cifrado, nome, documento_cifrado, documento_resumo)
+        values (${lojaId}, ${d.hash}, ${d.cifrado}, ${d.nome}, ${d.documento?.cifrado ?? null}, ${d.documento?.resumo ?? null})
         on conflict (loja_id, telefone_hash) do nothing
-        returning id, nome, telefone_cifrado, ${TS('criado_em')} as criado_em`,
+        returning id, nome, telefone_cifrado, documento_resumo, ${TS('criado_em')} as criado_em`,
   )
 }
 
-export async function atualizarNome(exec: Executor, lojaId: string, id: string, nome: string) {
+/** `documento`: undefined mantém, null apaga, objeto troca (cifrado + resumo). `nome` undefined mantém. */
+export async function atualizarCliente(
+  exec: Executor,
+  lojaId: string,
+  id: string,
+  d: { nome?: string; documento?: { cifrado: Buffer; resumo: string } | null },
+) {
+  const trocaDoc = d.documento !== undefined
   return consultarUm<ClienteLinha>(
     exec,
-    sql`update public.clientes set nome = ${nome} where id = ${id} and loja_id = ${lojaId}
-        returning id, nome, telefone_cifrado, ${TS('criado_em')} as criado_em`,
+    sql`update public.clientes set
+          nome = coalesce(${d.nome ?? null}::text, nome),
+          documento_cifrado = case when ${trocaDoc} then ${d.documento?.cifrado ?? null}::bytea else documento_cifrado end,
+          documento_resumo = case when ${trocaDoc} then ${d.documento?.resumo ?? null}::text else documento_resumo end
+        where id = ${id} and loja_id = ${lojaId}
+        returning id, nome, telefone_cifrado, documento_resumo, ${TS('criado_em')} as criado_em`,
   )
 }
 

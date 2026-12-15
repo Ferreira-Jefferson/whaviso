@@ -102,12 +102,16 @@ export interface PedidoFiscal {
   codigo: string
   status: string
   total_centavos: number
+  /** CPF/CNPJ guardado no cliente do pedido (cifrado com a MASTER_KEY); null = cliente sem documento. */
+  documento_cifrado: Buffer | null
 }
 export async function obterPedido(exec: Executor, lojaId: string, pedidoId: string) {
   return consultarUm<PedidoFiscal>(
     exec,
-    sql`select id, codigo, status::text as status, total_centavos
-          from public.pedidos where id = ${pedidoId} and loja_id = ${lojaId}`,
+    sql`select p.id, p.codigo, p.status::text as status, p.total_centavos, c.documento_cifrado
+          from public.pedidos p
+          left join public.clientes c on c.id = p.cliente_id and c.loja_id = p.loja_id
+         where p.id = ${pedidoId} and p.loja_id = ${lojaId}`,
   )
 }
 
@@ -225,6 +229,8 @@ export interface PedidoEmissivel {
   status: string
   total_centavos: number
   criado_em: string
+  cliente_nome: string | null
+  documento_resumo: string | null
 }
 
 /**
@@ -235,8 +241,9 @@ export async function pedidosEmissiveis(exec: Executor, lojaId: string, limite: 
   return consultar<PedidoEmissivel>(
     exec,
     sql`select p.id as pedido_id, p.codigo, p.status::text as status, p.total_centavos,
-               ${TS('p.criado_em')} as criado_em
+               ${TS('p.criado_em')} as criado_em, c.nome as cliente_nome, c.documento_resumo
           from public.pedidos p
+          left join public.clientes c on c.id = p.cliente_id and c.loja_id = p.loja_id
          where p.loja_id = ${lojaId}
            and p.status = 'entregue'
            and not exists (

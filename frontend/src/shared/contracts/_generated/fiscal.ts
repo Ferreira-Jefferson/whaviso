@@ -109,7 +109,7 @@ export type FiscalConfigEstado = z.infer<typeof FiscalConfigEstado>
 export const DocumentoFiscalEmitirEntrada = z.strictObject({
   pedido_id: UuidSchema,
   tipo: tipoDocumentoFiscal,
-  /** CPF ou CNPJ do comprador (opcional: sem ele a nota sai para consumidor nao identificado). Nao e guardado. */
+  /** CPF ou CNPJ do comprador. Sem ele, usa o documento guardado no cliente do pedido; sem os dois, a nota sai para consumidor nao identificado. Nao e guardado aqui. */
   documento_comprador: DocumentoComprador.optional(),
 })
 export type DocumentoFiscalEmitirEntrada = z.infer<typeof DocumentoFiscalEmitirEntrada>
@@ -201,6 +201,9 @@ export const PedidoEmissivelSaida = z.strictObject({
   status: z.string(),
   total_centavos: Centavos,
   criado_em: DataHoraIso,
+  cliente_nome: z.string().nullable(),
+  /** "CPF final 4725" quando o cliente do pedido tem documento guardado; a nota usa esse número. */
+  documento_resumo: z.string().nullable(),
 })
 export type PedidoEmissivelDto = z.infer<typeof PedidoEmissivelSaida>
 

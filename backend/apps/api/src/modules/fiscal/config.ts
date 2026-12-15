@@ -11,6 +11,7 @@
 import { z } from 'zod'
 import { criarFiscalFocusDoAmbiente, falha, Permanente, type ClienteFiscal } from '@whaviso/shared/clientes'
 import { ConfiguracaoAusente } from '../../shared/http_errors'
+import { cifraPadrao } from '@whaviso/shared/cifra'
 import { criarCifraFiscal } from './cifra'
 import type { DepsFiscal } from './service'
 
@@ -30,5 +31,10 @@ export function depsDeProducao(): DepsFiscal {
     )
   // Emissor real (Focus NFe) quando ativado por ambiente; senao, o stub nao configurado.
   const emissor = criarFiscalFocusDoAmbiente() ?? emissorNaoConfigurado
-  return { cifra: criarCifraFiscal(parsed.data.FISCAL_MASTER_KEY), emissor }
+  return {
+    cifra: criarCifraFiscal(parsed.data.FISCAL_MASTER_KEY),
+    emissor,
+    // MASTER_KEY geral, resolvida só quando há documento de cliente a ler (o boot não depende dela).
+    cifraPii: { decifrar: (c) => cifraPadrao().decifrar(c) },
+  }
 }
