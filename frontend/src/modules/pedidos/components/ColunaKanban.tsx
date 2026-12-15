@@ -25,6 +25,7 @@ interface Props {
   arrastando: PedidoCard | null
   aoSoltar: (chave: Coluna) => void
   aoAbrirMover: (card: PedidoCard) => void
+  aoAbrirDetalhe: (card: PedidoCard) => void
   aoArrastarInicio: (card: PedidoCard) => void
   aoArrastarFim: () => void
   aoMarcarProblema: (card: PedidoCard) => void
@@ -42,6 +43,7 @@ export function ColunaKanban({
   arrastando,
   aoSoltar,
   aoAbrirMover,
+  aoAbrirDetalhe,
   aoArrastarInicio,
   aoArrastarFim,
   aoMarcarProblema,
@@ -105,6 +107,7 @@ export function ColunaKanban({
             ocupado={ocupadoId === c.id}
             aoMarcarProblema={aoMarcarProblema}
             aoAbrirMover={aoAbrirMover}
+            aoAbrirDetalhe={aoAbrirDetalhe}
             aoArrastarInicio={aoArrastarInicio}
             aoArrastarFim={aoArrastarFim}
           />

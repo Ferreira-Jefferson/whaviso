@@ -1,0 +1,100 @@
+// Dados auxiliares do pedido manual (telefone/balcao): cliente, enderecos, cardapio pedivel, taxa da zona
+// e regras da encomenda. Tudo pela api REST; o modulo nao importa outro modulo (contratos de _generated).
+import type { z } from 'zod'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { apiClient } from '@/shared/api_client'
+import { CardapioResolvidoSaida } from '@/shared/contracts/_generated/cardapio'
+import {
+  ClienteListaSaida,
+  ClienteSaida,
+  EnderecoListaSaida,
+  EnderecoSaida,
+  EnderecoEntrada,
+} from '@/shared/contracts/_generated/clientes'
+import { AgendamentoGetSaida } from '@/shared/contracts/_generated/disponibilidade'
+import { ResolverZonaSaida } from '@/shared/contracts/_generated/zonas_entrega'
+
+const RAIZ = 'pedido_manual'
+
+
+/** GET /v1/clientes?q=: busca por nome ou telefone (so com 2+ caracteres). */
+export function useBuscarClientes(q: string) {
+  const termo = q.trim()
+  return useQuery({
+    queryKey: [RAIZ, 'clientes', termo],
+    enabled: termo.length >= 2,
+    queryFn: ({ signal }) =>
+      apiClient.get<z.infer<typeof ClienteListaSaida>>('/clientes', { query: { q: termo, limite: 6 }, schema: ClienteListaSaida, signal }),
+  })
+}
+
+/** POST /v1/clientes/buscar: acha cliente pelo telefone completo (E.164). */
+export function useCriarOuAcharCliente() {
+  const qc = useQueryClient()
+  return useMutation<{ id: string }, Error, { telefone: string; nome: string }>({
+    mutationFn: async ({ telefone, nome }) => {
+      const achados = await apiClient.post<z.infer<typeof ClienteListaSaida>>('/clientes/buscar', {
+        body: { telefone, limite: 1 },
+        schema: ClienteListaSaida,
+      })
+      const existente = achados.itens[0]
+      if (existente) return { id: existente.id }
+      return apiClient.post<z.infer<typeof ClienteSaida>>('/clientes', { body: { telefone, nome }, schema: ClienteSaida })
+    },
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: [RAIZ] })
+    },
+  })
+}
+
+/** GET /v1/clientes/:id/enderecos */
+export function useEnderecosDoCliente(clienteId: string | null) {
+  return useQuery({
+    queryKey: [RAIZ, 'enderecos', clienteId],
+    enabled: clienteId !== null,
+    queryFn: ({ signal }) =>
+      apiClient.get<z.infer<typeof EnderecoListaSaida>>(`/clientes/${clienteId}/enderecos`, { schema: EnderecoListaSaida, signal }),
+  })
+}
+
+/** POST /v1/clientes/:id/enderecos */
+export function useCriarEndereco() {
+  const qc = useQueryClient()
+  return useMutation<z.infer<typeof EnderecoSaida>, Error, { clienteId: string; body: z.infer<typeof EnderecoEntrada> }>({
+    mutationFn: ({ clienteId, body }) =>
+      apiClient.post<z.infer<typeof EnderecoSaida>>(`/clientes/${clienteId}/enderecos`, { body, schema: EnderecoSaida }),
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: [RAIZ, 'enderecos'] })
+    },
+  })
+}
+
+/** GET /v1/cardapio/publico-resolvido: so o que e pedivel agora. */
+export function useCardapioPedivel(ativo: boolean) {
+  return useQuery({
+    queryKey: [RAIZ, 'cardapio'],
+    enabled: ativo,
+    queryFn: ({ signal }) =>
+      apiClient.get<z.infer<typeof CardapioResolvidoSaida>>('/cardapio/publico-resolvido', { schema: CardapioResolvidoSaida, signal }),
+  })
+}
+
+/** POST /v1/zonas/resolver: taxa de entrega pelo bairro. */
+export function useTaxaDoBairro(bairro: string | null) {
+  return useQuery({
+    queryKey: [RAIZ, 'zona', bairro],
+    enabled: bairro !== null && bairro.trim() !== '',
+    queryFn: () =>
+      apiClient.post<z.infer<typeof ResolverZonaSaida>>('/zonas/resolver', { body: { bairro: bairro!.trim() }, schema: ResolverZonaSaida }),
+  })
+}
+
+/** GET /v1/disponibilidade/agendamento: antecedencia minima e sinal da loja. */
+export function useRegrasEncomenda(ativo: boolean) {
+  return useQuery({
+    queryKey: [RAIZ, 'regras'],
+    enabled: ativo,
+    queryFn: ({ signal }) =>
+      apiClient.get<z.infer<typeof AgendamentoGetSaida>>('/disponibilidade/agendamento', { schema: AgendamentoGetSaida, signal }),
+  })
+}

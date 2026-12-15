@@ -88,3 +88,48 @@ export function rotuloTempo(minutos: number, entregue: boolean): string {
 }
 
 export const ROTULO_ORIGEM = { whatsapp: 'WhatsApp', ifood: 'iFood', manual: 'Manual' } as const
+
+export const ROTULO_PAGAMENTO = {
+  dinheiro: 'Dinheiro',
+  credito: 'Cartão de crédito',
+  debito: 'Cartão de débito',
+  pix: 'Pix',
+  outro: 'Outra forma',
+} as const
+
+interface DadosPagamento {
+  forma_pagamento: keyof typeof ROTULO_PAGAMENTO | null
+  troco_para_centavos: number | null
+  total_centavos: number
+}
+
+/** "Dinheiro, troco para R$ 50,00": o texto que o dono e o motoboy leem para levar o troco certo. */
+export function textoPagamento(p: DadosPagamento, formatar: (c: number) => string): string {
+  if (!p.forma_pagamento) return 'Pagamento não informado'
+  const base = ROTULO_PAGAMENTO[p.forma_pagamento]
+  if (p.forma_pagamento === 'dinheiro' && p.troco_para_centavos != null) {
+    return `${base}, troco para ${formatar(p.troco_para_centavos)}`
+  }
+  return base
+}
+
+/** Troco a devolver ao cliente. Null quando nao ha troco ou o valor nao cobre o total. */
+export function trocoADevolver(p: DadosPagamento): number | null {
+  if (p.forma_pagamento !== 'dinheiro' || p.troco_para_centavos == null) return null
+  const t = p.troco_para_centavos - p.total_centavos
+  return t > 0 ? t : null
+}
+
+/** Saldo a receber de uma encomenda com sinal. */
+export const saldoDoPedido = (total: number, sinal: number): number => Math.max(0, total - sinal)
+
+export function somarDias(dia: string, n: number): string {
+  return new Date(new Date(`${dia}T12:00:00Z`).getTime() + n * 86_400_000).toISOString().slice(0, 10)
+}
+
+/** Segunda a domingo (AAAA-MM-DD) da semana que contem `dia`, em dias de negocio. */
+export function semanaDe(dia: string): { de: string; ate: string } {
+  const dow = (new Date(`${dia}T12:00:00Z`).getUTCDay() + 6) % 7 // segunda = 0
+  const de = somarDias(dia, -dow)
+  return { de, ate: somarDias(de, 6) }
+}

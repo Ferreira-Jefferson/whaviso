@@ -3,7 +3,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiClient } from '@/shared/api_client'
 import {
   PedidoDetalheSaida,
+  PedidoEncomendasSaida,
   PedidoKanbanSaida,
+  type PedidoCriarManualEntrada,
   type ColunaKanban,
   type PedidoStatusEntrada,
 } from '@/shared/contracts/_generated/pedidos'
@@ -40,6 +42,55 @@ export function useMudarStatus() {
         body: motivo ? { para, motivo } : { para },
         schema: PedidoDetalheSaida,
       }),
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: [RAIZ] })
+    },
+  })
+}
+
+/** GET /v1/pedidos/:id: ficha completa (itens com opcoes, pagamento, troco, endereco). */
+export function usePedido(id: string | null) {
+  return useQuery({
+    queryKey: [RAIZ, 'detalhe', id],
+    enabled: id !== null,
+    queryFn: ({ signal }) =>
+      apiClient.get<PedidoDetalheSaida>(`/pedidos/${id}`, { schema: PedidoDetalheSaida, signal }),
+  })
+}
+
+/** GET /v1/pedidos/encomendas: pedidos com data de entrega entre dois dias (AAAA-MM-DD). */
+export function useEncomendas(de: string, ate: string) {
+  return useQuery({
+    queryKey: [RAIZ, 'encomendas', de, ate],
+    queryFn: ({ signal }) =>
+      apiClient.get<PedidoEncomendasSaida>('/pedidos/encomendas', {
+        query: { de, ate },
+        schema: PedidoEncomendasSaida,
+        signal,
+      }),
+  })
+}
+
+/** POST /v1/pedidos/:id/sinal: registra o sinal ja recebido. */
+export function useRegistrarSinal() {
+  const qc = useQueryClient()
+  return useMutation<PedidoDetalheSaida, Error, { id: string; sinal_centavos: number }>({
+    mutationFn: ({ id, sinal_centavos }) =>
+      apiClient.post<PedidoDetalheSaida>(`/pedidos/${id}/sinal`, {
+        body: { sinal_centavos },
+        schema: PedidoDetalheSaida,
+      }),
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: [RAIZ] })
+    },
+  })
+}
+
+/** POST /v1/pedidos: pedido manual (telefone ou balcao). */
+export function useCriarPedido() {
+  const qc = useQueryClient()
+  return useMutation<PedidoDetalheSaida, Error, PedidoCriarManualEntrada>({
+    mutationFn: (body) => apiClient.post<PedidoDetalheSaida>('/pedidos', { body, schema: PedidoDetalheSaida }),
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: [RAIZ] })
     },

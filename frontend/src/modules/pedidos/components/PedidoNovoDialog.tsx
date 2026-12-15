@@ -1,0 +1,478 @@
+import { useMemo, useState } from 'react'
+import { Plus, Trash2 } from 'lucide-react'
+import { ApiError } from '@/shared/api_client'
+import { formatarCentavos } from '@/shared/format'
+import { Banner, Button, Dialog, Field, Input, MoneyInput, PhoneInput, SegmentedControl, Select, Textarea, useToast } from '@/shared/ui'
+import type { ItemResolvido } from '@/shared/contracts/_generated/cardapio'
+import type { PedidoCriarManualEntrada } from '@/shared/contracts/_generated/pedidos'
+import { useCriarPedido } from '../api'
+import {
+  useBuscarClientes,
+  useCardapioPedivel,
+  useCriarEndereco,
+  useCriarOuAcharCliente,
+  useEnderecosDoCliente,
+  useRegrasEncomenda,
+  useTaxaDoBairro,
+} from '../api_manual'
+import { ROTULO_PAGAMENTO, saldoDoPedido, trocoADevolver } from '../estados'
+
+interface Props {
+  aberto: boolean
+  aoFechar: () => void
+}
+
+type Forma = keyof typeof ROTULO_PAGAMENTO
+interface Linha {
+  chave: number
+  itemId: string
+  quantidade: number
+  opcoes: ReadonlySet<string>
+  observacao: string
+}
+
+const OPCOES_MODALIDADE = [
+  { value: 'entrega', label: 'Entrega' },
+  { value: 'retirada', label: 'Retirada' },
+] as const
+
+const OPCOES_PAGAMENTO: ReadonlyArray<{ value: Forma; label: string }> = (
+  Object.keys(ROTULO_PAGAMENTO) as Forma[]
+).map((k) => ({ value: k, label: ROTULO_PAGAMENTO[k] }))
+
+/** Sao Paulo nao tem horario de verao desde 2019: o offset fixo -03:00 vale para a data de negocio. */
+const paraIsoSaoPaulo = (dia: string, hora: string): string => `${dia}T${hora}:00-03:00`
+
+/** Lancamento manual (telefone/balcao): cliente, itens com opcoes, entrega ou retirada, pagamento e encomenda. */
+export function PedidoNovoDialog({ aberto, aoFechar }: Props) {
+  // O estado vive no corpo: ele e desmontado ao fechar, entao cada abertura comeca limpa.
+  return (
+    <Dialog aberto={aberto} onFechar={aoFechar} titulo="Novo pedido" className="max-w-xl">
+      {aberto && <Formulario aoFechar={aoFechar} />}
+    </Dialog>
+  )
+}
+
+function Formulario({ aoFechar }: { aoFechar: () => void }) {
+  const { mostrarToast } = useToast()
+  const [clienteId, setClienteId] = useState<string | null>(null)
+  const [clienteNome, setClienteNome] = useState('')
+
+  if (clienteId === null) {
+    return (
+      <EtapaCliente
+        aoEscolher={(id, nome) => {
+          setClienteId(id)
+          setClienteNome(nome)
+        }}
+        aoFechar={aoFechar}
+      />
+    )
+  }
+  return (
+    <EtapaPedido
+      clienteId={clienteId}
+      clienteNome={clienteNome}
+      aoTrocarCliente={() => setClienteId(null)}
+      aoCriado={(codigo) => {
+        mostrarToast(`Pedido ${codigo} lançado.`)
+        aoFechar()
+      }}
+      aoFechar={aoFechar}
+    />
+  )
+}
+
+function EtapaCliente({ aoEscolher, aoFechar }: { aoEscolher: (id: string, nome: string) => void; aoFechar: () => void }) {
+  const [busca, setBusca] = useState('')
+  const [telefone, setTelefone] = useState<string | null>(null)
+  const [nome, setNome] = useState('')
+  const [erro, setErro] = useState<string | null>(null)
+  const achados = useBuscarClientes(busca)
+  const criar = useCriarOuAcharCliente()
+
+  function cadastrar() {
+    setErro(null)
+    if (!telefone) return setErro('Informe o telefone completo do cliente.')
+    if (!nome.trim()) return setErro('Informe o nome do cliente.')
+    criar.mutate(
+      { telefone, nome: nome.trim() },
+      {
+        onSuccess: (c) => aoEscolher(c.id, nome.trim()),
+        onError: (e) => setErro(e instanceof ApiError ? e.message : 'Não foi possível cadastrar o cliente.'),
+      },
+    )
+  }
+
+  return (
+    <div className="grid gap-5">
+      <section className="grid gap-2">
+        <h3 className="text-sm font-bold text-tinta">1. Quem está pedindo?</h3>
+        <Field label="Buscar cliente por nome ou telefone">
+          <Input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Ex.: Maria ou 11 99999" />
+        </Field>
+        {achados.data && achados.data.itens.length === 0 && busca.trim().length >= 2 && (
+          <p className="text-sm text-tinta-2">Nenhum cliente encontrado. Cadastre abaixo.</p>
+        )}
+        <ul className="grid gap-1.5">
+          {achados.data?.itens.map((c) => (
+            <li key={c.id}>
+              <button
+                type="button"
+                onClick={() => aoEscolher(c.id, c.nome ?? 'Cliente sem nome')}
+                className="flex min-h-11 w-full items-center justify-between rounded-input border border-linha bg-cartao px-3 text-left text-sm hover:border-salvia focus-visible:outline-2 focus-visible:outline-salvia"
+              >
+                <b>{c.nome ?? 'Cliente sem nome'}</b>
+                <span className="text-tinta-2">{c.telefone_mascarado}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="grid gap-2 border-t border-linha pt-4">
+        <h3 className="text-sm font-bold text-tinta">Cliente novo</h3>
+        <Field label="Nome">
+          <Input value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="off" />
+        </Field>
+        <Field label="Telefone (WhatsApp)">
+          <PhoneInput value={telefone} onChange={setTelefone} />
+        </Field>
+        {erro && (
+          <p role="alert" className="text-sm text-barro">
+            {erro}
+          </p>
+        )}
+        <div className="flex gap-2">
+          <Button variante="secondary" onClick={aoFechar}>
+            Cancelar
+          </Button>
+          <Button className="flex-1" loading={criar.isPending} onClick={cadastrar}>
+            Cadastrar e continuar
+          </Button>
+        </div>
+      </section>
+    </div>
+  )
+}
+
+interface EtapaProps {
+  clienteId: string
+  clienteNome: string
+  aoTrocarCliente: () => void
+  aoCriado: (codigo: string) => void
+  aoFechar: () => void
+}
+
+function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoFechar }: EtapaProps) {
+  const cardapio = useCardapioPedivel(true)
+  const regras = useRegrasEncomenda(true)
+  const enderecos = useEnderecosDoCliente(clienteId)
+  const criarEndereco = useCriarEndereco()
+  const criar = useCriarPedido()
+
+  const [modalidade, setModalidade] = useState<'entrega' | 'retirada'>('retirada')
+  const [enderecoId, setEnderecoId] = useState('')
+  const [novoEndereco, setNovoEndereco] = useState({ logradouro: '', numero: '', bairro: '' })
+  const [taxa, setTaxa] = useState<number | null>(null)
+  const [linhas, setLinhas] = useState<Linha[]>([{ chave: 1, itemId: '', quantidade: 1, opcoes: new Set(), observacao: '' }])
+  const [forma, setForma] = useState<Forma>('dinheiro')
+  const [trocoPara, setTrocoPara] = useState<number | null>(null)
+  const [observacao, setObservacao] = useState('')
+  const [encomenda, setEncomenda] = useState(false)
+  const [dia, setDia] = useState('')
+  const [hora, setHora] = useState('')
+  const [sinal, setSinal] = useState<number | null>(null)
+  const [erro, setErro] = useState<string | null>(null)
+  const [chaveIdem] = useState(() => crypto.randomUUID())
+
+  const itens = useMemo(() => {
+    const mapa = new Map<string, ItemResolvido>()
+    for (const c of cardapio.data?.categorias ?? []) for (const i of c.itens) if (i.pedivel) mapa.set(i.id, i)
+    return mapa
+  }, [cardapio.data])
+
+  const enderecoSel = enderecos.data?.itens.find((e) => e.id === enderecoId)
+  const bairroTaxa = modalidade === 'entrega' ? (enderecoSel?.bairro ?? (enderecoId === '' ? novoEndereco.bairro : null)) : null
+  const zona = useTaxaDoBairro(bairroTaxa || null)
+  const taxaSugerida = zona.data && !zona.data.fora_da_area ? zona.data.taxa_cliente_centavos : null
+  const taxaFinal = modalidade === 'entrega' ? (taxa ?? taxaSugerida ?? 0) : 0
+
+  const subtotal = linhas.reduce((s, l) => {
+    const it = itens.get(l.itemId)
+    if (!it) return s
+    let unit = it.preco_centavos
+    for (const g of it.grupos) for (const o of g.opcoes) if (l.opcoes.has(o.id)) unit += o.preco_centavos
+    return s + unit * l.quantidade
+  }, 0)
+  const total = subtotal + taxaFinal
+  const antecedencia = regras.data?.agendamento.antecedencia_min_horas ?? null
+  const pct = regras.data?.agendamento.sinal_percentual ?? null
+  const sinalSugerido = pct ? Math.round((total * pct) / 100) : null
+  const troco = trocoADevolver({ forma_pagamento: forma, troco_para_centavos: trocoPara, total_centavos: total })
+
+  const atualizar = (chave: number, p: Partial<Linha>) =>
+    setLinhas((ls) => ls.map((l) => (l.chave === chave ? { ...l, ...p } : l)))
+
+  function alternarOpcao(l: Linha, grupoOpcoes: string[], id: string, unica: boolean) {
+    const prox = new Set(l.opcoes)
+    if (prox.has(id)) prox.delete(id)
+    else {
+      if (unica) grupoOpcoes.forEach((o) => prox.delete(o))
+      prox.add(id)
+    }
+    atualizar(l.chave, { opcoes: prox })
+  }
+
+  async function enviar() {
+    setErro(null)
+    const validas = linhas.filter((l) => l.itemId)
+    if (validas.length === 0) return setErro('Adicione ao menos um item.')
+    for (const l of validas) {
+      const it = itens.get(l.itemId)
+      if (!it) continue
+      for (const g of it.grupos) {
+        const n = g.opcoes.filter((o) => l.opcoes.has(o.id)).length
+        if (n < g.min_escolhas || (g.obrigatorio && n === 0)) return setErro(`Escolha as opções de "${g.nome}" em ${it.nome}.`)
+        if (g.max_escolhas != null && n > g.max_escolhas) return setErro(`"${g.nome}" aceita até ${g.max_escolhas} opções em ${it.nome}.`)
+      }
+    }
+    if (encomenda && (!dia || !hora)) return setErro('Informe o dia e a hora da encomenda.')
+    if (forma === 'dinheiro' && trocoPara != null && trocoPara < total) return setErro('O troco precisa ser maior ou igual ao total.')
+
+    let endId: string | undefined = enderecoId || undefined
+    if (modalidade === 'entrega' && !endId) {
+      if (!novoEndereco.logradouro.trim()) return setErro('Informe o endereço da entrega.')
+      try {
+        const e = await criarEndereco.mutateAsync({
+          clienteId,
+          body: {
+            logradouro: novoEndereco.logradouro.trim(),
+            ...(novoEndereco.numero.trim() ? { numero: novoEndereco.numero.trim() } : {}),
+            ...(novoEndereco.bairro.trim() ? { bairro: novoEndereco.bairro.trim() } : {}),
+          },
+        })
+        endId = e.id
+      } catch (e) {
+        return setErro(e instanceof ApiError ? e.message : 'Não foi possível salvar o endereço.')
+      }
+    }
+
+    const corpo: PedidoCriarManualEntrada = {
+      cliente_id: clienteId,
+      modalidade,
+      taxa_entrega_centavos: taxaFinal,
+      forma_pagamento: forma,
+      ...(forma === 'dinheiro' && trocoPara != null ? { troco_para_centavos: trocoPara } : {}),
+      ...(endId ? { endereco_id: endId } : {}),
+      ...(observacao.trim() ? { observacao: observacao.trim() } : {}),
+      itens: validas.map((l) => ({
+        item_id: l.itemId,
+        quantidade: l.quantidade,
+        opcoes_ids: [...l.opcoes],
+        ...(l.observacao.trim() ? { observacao: l.observacao.trim() } : {}),
+      })),
+      ...(encomenda ? { agendado_para: paraIsoSaoPaulo(dia, hora), ...(sinal ? { sinal_centavos: sinal } : {}) } : {}),
+      chave_idempotencia: chaveIdem,
+    }
+    criar.mutate(corpo, {
+      onSuccess: (p) => aoCriado(p.codigo),
+      onError: (e) => setErro(e instanceof ApiError ? e.message : 'Não foi possível lançar o pedido.'),
+    })
+  }
+
+  const opcoesItem = [
+    { value: '', label: 'Escolha o item' },
+    ...[...itens.values()].map((i) => ({ value: i.id, label: `${i.nome} (${formatarCentavos(i.preco_centavos)})` })),
+  ]
+
+  return (
+    <div className="grid gap-4 text-sm">
+      <div className="flex items-center justify-between gap-2">
+        <p>
+          Cliente: <b>{clienteNome}</b>
+        </p>
+        <Button variante="secondary" onClick={aoTrocarCliente}>
+          Trocar
+        </Button>
+      </div>
+
+      <SegmentedControl ariaLabel="Entrega ou retirada" value={modalidade} onChange={setModalidade} options={OPCOES_MODALIDADE} />
+
+      {modalidade === 'entrega' && (
+        <section className="grid gap-2">
+          {(enderecos.data?.itens.length ?? 0) > 0 && (
+            <Field label="Endereço do cliente">
+              <Select
+                ariaLabel="Endereço do cliente"
+                value={enderecoId}
+                onChange={setEnderecoId}
+                options={[
+                  { value: '', label: 'Informar outro endereço' },
+                  ...(enderecos.data?.itens.map((e) => ({
+                    value: e.id,
+                    label: `${e.logradouro}${e.numero ? `, ${e.numero}` : ''}${e.bairro ? ` - ${e.bairro}` : ''}`,
+                  })) ?? []),
+                ]}
+              />
+            </Field>
+          )}
+          {enderecoId === '' && (
+            <div className="grid grid-cols-[1fr_88px] gap-2">
+              <Field label="Rua">
+                <Input value={novoEndereco.logradouro} onChange={(e) => setNovoEndereco((v) => ({ ...v, logradouro: e.target.value }))} />
+              </Field>
+              <Field label="Número">
+                <Input value={novoEndereco.numero} onChange={(e) => setNovoEndereco((v) => ({ ...v, numero: e.target.value }))} />
+              </Field>
+              <div className="col-span-2">
+                <Field label="Bairro">
+                  <Input value={novoEndereco.bairro} onChange={(e) => setNovoEndereco((v) => ({ ...v, bairro: e.target.value }))} />
+                </Field>
+              </div>
+            </div>
+          )}
+          {zona.data?.fora_da_area === true && <Banner tom="atencao">Este bairro está fora da área de entrega.</Banner>}
+          <Field label="Taxa de entrega" dica="Vem da zona do bairro. Você pode corrigir o valor.">
+            <MoneyInput value={taxa ?? taxaSugerida} onChange={setTaxa} aria-label="Taxa de entrega" />
+          </Field>
+        </section>
+      )}
+
+      <section className="grid gap-3">
+        <h3 className="text-sm font-bold text-tinta">Itens</h3>
+        {linhas.map((l) => {
+          const it = itens.get(l.itemId)
+          return (
+            <div key={l.chave} className="grid gap-2 rounded-input border border-linha p-2.5">
+              <div className="flex gap-2">
+                <div className="flex-1">
+                  <Select ariaLabel="Item" value={l.itemId} onChange={(v) => atualizar(l.chave, { itemId: v, opcoes: new Set() })} options={opcoesItem} />
+                </div>
+                <Input
+                  aria-label="Quantidade"
+                  type="number"
+                  min={1}
+                  max={99}
+                  value={l.quantidade}
+                  onChange={(e) => atualizar(l.chave, { quantidade: Math.min(99, Math.max(1, Number(e.target.value) || 1)) })}
+                  className="w-16"
+                />
+                {linhas.length > 1 && (
+                  <button
+                    type="button"
+                    aria-label="Remover item"
+                    onClick={() => setLinhas((ls) => ls.filter((x) => x.chave !== l.chave))}
+                    className="min-h-11 min-w-11 text-barro"
+                  >
+                    <Trash2 className="mx-auto size-4" aria-hidden />
+                  </button>
+                )}
+              </div>
+              {it?.grupos.map((g) => {
+                const unica = g.max_escolhas === 1
+                const ids = g.opcoes.map((o) => o.id)
+                return (
+                  <fieldset key={g.id} className="grid gap-1">
+                    <legend className="text-xs font-bold text-tinta-2">
+                      {g.nome}
+                      {g.obrigatorio ? ' (obrigatório)' : ''}
+                    </legend>
+                    {g.opcoes.filter((o) => o.disponivel).map((o) => (
+                      <label key={o.id} className="flex min-h-9 items-center gap-2">
+                        <input
+                          type={unica ? 'radio' : 'checkbox'}
+                          name={`g-${l.chave}-${g.id}`}
+                          checked={l.opcoes.has(o.id)}
+                          onChange={() => alternarOpcao(l, ids, o.id, unica)}
+                        />
+                        <span className="flex-1">{o.nome}</span>
+                        {o.preco_centavos > 0 && <span className="text-tinta-2">+{formatarCentavos(o.preco_centavos)}</span>}
+                      </label>
+                    ))}
+                  </fieldset>
+                )
+              })}
+              {it && (
+                <Input
+                  aria-label="Observação do item"
+                  placeholder="Observação do item (ex.: sem cebola)"
+                  value={l.observacao}
+                  onChange={(e) => atualizar(l.chave, { observacao: e.target.value })}
+                />
+              )}
+            </div>
+          )
+        })}
+        <Button
+          variante="secondary"
+          onClick={() => setLinhas((ls) => [...ls, { chave: Date.now(), itemId: '', quantidade: 1, opcoes: new Set(), observacao: '' }])}
+        >
+          <Plus className="size-4" aria-hidden /> Adicionar item
+        </Button>
+      </section>
+
+      <section className="grid gap-2">
+        <Field label="Forma de pagamento">
+          <Select ariaLabel="Forma de pagamento" value={forma} onChange={setForma} options={OPCOES_PAGAMENTO} />
+        </Field>
+        {forma === 'dinheiro' && (
+          <Field label="Troco para quanto? (deixe vazio se não precisa)">
+            <MoneyInput value={trocoPara} onChange={setTrocoPara} aria-label="Troco para" />
+          </Field>
+        )}
+        {troco != null && <p className="text-tinta-2">Levar {formatarCentavos(troco)} de troco.</p>}
+        <Field label="Observação do pedido">
+          <Textarea rows={2} value={observacao} onChange={(e) => setObservacao(e.target.value)} />
+        </Field>
+      </section>
+
+      <section className="grid gap-2">
+        <label className="flex min-h-11 items-center gap-2 font-bold">
+          <input type="checkbox" checked={encomenda} onChange={(e) => setEncomenda(e.target.checked)} />
+          É uma encomenda (entrega em outra data)
+        </label>
+        {encomenda && (
+          <>
+            {antecedencia != null && antecedencia > 0 && (
+              <p className="text-tinta-2">Esta loja pede {antecedencia} horas de antecedência.</p>
+            )}
+            <div className="grid grid-cols-2 gap-2">
+              <Field label="Dia">
+                <Input type="date" value={dia} onChange={(e) => setDia(e.target.value)} />
+              </Field>
+              <Field label="Hora">
+                <Input type="time" value={hora} onChange={(e) => setHora(e.target.value)} />
+              </Field>
+            </div>
+            <Field
+              label="Sinal recebido"
+              dica={sinalSugerido ? `A loja cobra ${pct}% de sinal: ${formatarCentavos(sinalSugerido)}.` : undefined}
+            >
+              <MoneyInput value={sinal} onChange={setSinal} aria-label="Sinal recebido" />
+            </Field>
+            {sinal != null && sinal > 0 && <p className="text-tinta-2">Saldo na entrega: {formatarCentavos(saldoDoPedido(total, sinal))}.</p>}
+          </>
+        )}
+      </section>
+
+      <p className="text-base font-bold tabular-nums">
+        Total: {formatarCentavos(total)}
+        {taxaFinal > 0 && <span className="text-sm font-normal text-tinta-2"> (com entrega de {formatarCentavos(taxaFinal)})</span>}
+      </p>
+      {erro && (
+        <p role="alert" className="text-barro">
+          {erro}
+        </p>
+      )}
+      <div className="flex gap-2">
+        <Button variante="secondary" onClick={aoFechar}>
+          Cancelar
+        </Button>
+        <Button className="flex-1" loading={criar.isPending || criarEndereco.isPending} onClick={() => void enviar()}>
+          Lançar pedido
+        </Button>
+      </div>
+    </div>
+  )
+}
