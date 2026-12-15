@@ -277,3 +277,18 @@ export function lancamentosDoPeriodo(exec: Executor, lojaId: string, de: string,
          order by l.motoboy_id, l.id`,
   )
 }
+
+/**
+ * Pedidos com problema que tinham motoboy, por motoboy, no periodo (dia de negocio em Sao Paulo, pela
+ * ultima atualizacao). Nao entram na conta (so entrega concluida paga); o acerto da conta os mostra.
+ */
+export function problemasDasLojas(exec: Executor, lojaIds: string[], de: string, ate: string) {
+  return consultar<{ motoboy_id: string; qtd: number }>(
+    exec,
+    sql`select p.motoboy_id, count(*)::int as qtd
+          from public.pedidos p
+         where p.loja_id = any(${lojaIds}::uuid[]) and p.status = 'problema' and p.motoboy_id is not null
+           and (p.atualizado_em at time zone 'America/Sao_Paulo')::date between ${de}::date and ${ate}::date
+         group by p.motoboy_id`,
+  )
+}

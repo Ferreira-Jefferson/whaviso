@@ -55,7 +55,7 @@ export default function MotoboysConta() {
         <EmptyState
           icone={<Bike className="size-7" aria-hidden />}
           titulo="Nenhum motoboy ainda"
-          descricao="Cadastre o primeiro motoboy para atribuir entregas no Despacho."
+          descricao="Cadastre o primeiro motoboy para atribuir entregas na tela Entregas."
           acao={
             lojasGerenciaveis.length > 0 ? (
               <Button variante="primary" onClick={() => setDialogo({ editar: null })}>

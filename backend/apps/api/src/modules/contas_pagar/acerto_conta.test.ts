@@ -1,6 +1,7 @@
 // Acerto somado da conta: o mesmo motoboy em duas lojas vira um motoboy so, com a loja de cada
 // entrega. So leitura. Isolamento: so lojas do escopo (e da conta) entram na soma.
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
+import { hojeSp } from '@whaviso/shared/datas'
 import { criarLoja, criarMembro, criarUsuario, poolSuper } from '../../../test/db'
 import {
   chamar, encerrar, montarMundo, online, semearMotoboy, semearPedidoEntregue, semearZona, type Mundo,
@@ -58,6 +59,39 @@ d('contas a pagar: acerto somado da conta', () => {
     const porLoja = new Set(kenji.lancamentos.map((l: { loja_id: string }) => l.loja_id))
     expect(porLoja).toEqual(new Set([m.A.loja, lojaA2]))
     expect(r.corpo.total_centavos).toBe(2300)
+  })
+
+  it('explica o que não entrou: entrega sem taxa (fora da área) e pedido com problema', async () => {
+    // O gatilho de atualizado_em usa now(): o cenário vive no dia de hoje (Sao Paulo, 12h a 14h UTC-3 cabe em UTC).
+    const dia = hojeSp()
+    const hojeUtc = (h: number) => `${dia}T${String(h).padStart(2, '0')}:00:00Z`
+    const lojaC = await criarLoja((await poolSuper.query<{ conta_id: string }>('select conta_id from public.lojas where id = $1', [m.A.loja])).rows[0]!.conta_id)
+    try {
+      const zona = await semearZona(lojaC, 800)
+      const diego = await semearMotoboy(lojaC, 'Diego', { regime: 'por_entrega' })
+      await semearPedidoEntregue(lojaC, { motoboyId: diego, zonaId: zona, entregueEmUtc: hojeUtc(15) })
+      // Fora da área: sem zona, o motoboy recebe R$ 0,00 mas a entrega conta.
+      await semearPedidoEntregue(lojaC, { motoboyId: diego, zonaId: null, entregueEmUtc: hojeUtc(16) })
+      const problema = await semearPedidoEntregue(lojaC, { motoboyId: diego, zonaId: zona, entregueEmUtc: hojeUtc(17) })
+      await poolSuper.query(
+        "update public.pedidos set status = 'problema', problema_motivo = 'cliente ausente', atualizado_em = now() where id = $1",
+        [problema],
+      )
+      const r = await chamar(m, m.dono, lojaC, 'GET', `/acertos/conta?de=${dia}&ate=${dia}`)
+      expect(r.status, r.body).toBe(200)
+      const d = r.corpo.motoboys.find((x: { motoboy_nome: string }) => x.motoboy_nome === 'Diego')
+      expect(d.qtd_entregas).toBe(2)
+      expect(d.entregas_sem_taxa).toBe(1)
+      expect(d.pedidos_com_problema).toBe(1)
+      expect(d.total_centavos).toBe(800)
+      // Outro periodo: o pedido com problema nao aparece.
+      const outro = await chamar(m, m.dono, lojaC, 'GET', '/acertos/conta?de=2020-01-01&ate=2020-01-02')
+      expect(outro.corpo.motoboys).toHaveLength(0)
+    } finally {
+      await poolSuper.query('delete from public.pedidos where loja_id = $1', [lojaC]).catch(() => {})
+      await poolSuper.query('delete from public.motoboy_lancamentos where loja_id = $1', [lojaC]).catch(() => {})
+      await poolSuper.query('delete from public.motoboys where loja_id = $1', [lojaC]).catch(() => {})
+    }
   })
 
   it('gerente de uma loja so: ve so a loja dele, sem a parte da outra', async () => {

@@ -140,6 +140,10 @@ export const AcertoContaMotoboy = z.strictObject({
   motoboy_conta_id: UuidSchema,
   motoboy_nome: z.string(),
   qtd_entregas: z.number().int(),
+  /** Entregas feitas que valem R$ 0,00 ao motoboy (fora da área ou zona sem taxa). Já contam em qtd_entregas. */
+  entregas_sem_taxa: z.number().int(),
+  /** Pedidos do motoboy marcados com problema no período: ficam fora da conta (nao sao entrega concluida). */
+  pedidos_com_problema: z.number().int(),
   total_centavos: z.number().int(),
   lojas: z.array(AcertoContaLoja),
   lancamentos: z.array(AcertoContaLancamento),
