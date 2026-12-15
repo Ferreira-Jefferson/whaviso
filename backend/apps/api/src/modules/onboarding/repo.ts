@@ -8,6 +8,7 @@ export interface SinaisLinha {
   horarios_ok: boolean
   zona_ok: boolean
   motoboy_ok: boolean
+  pix_ok: boolean
   numero_em: Date | null
   cardapio_em: Date | null
   primeiro_pedido_em: Date | null
@@ -31,6 +32,9 @@ export function sinais(ex: Executor, lojaId: string) {
                    join public.cargos c on c.id = pe.cargo_id
                   where pe.loja_id = l.id and pe.ativo and c.chave = 'motoboy'
                ) as motoboy_ok,
+               exists (
+                 select 1 from public.loja_pix lp where lp.loja_id = l.id
+               ) as pix_ok,
                (select min(w.criado_em) from public.numeros_whatsapp w
                  where w.loja_id = l.id and w.status = 'conectado') as numero_em,
                (select min(i.criado_em) from public.itens i

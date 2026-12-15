@@ -7,7 +7,7 @@
 //   - o `code` chega no callback do FB.login (response.authResponse.code);
 //   - o waba_id e o phone_number_id chegam por postMessage (evento WA_EMBEDDED_SIGNUP/FINISH),
 //     com checagem ESTRITA de origem (apenas www/web.facebook.com).
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 
 // Identificadores PUBLICOS do app Whaviso na Meta (nao sao segredo; o segredo e so no backend).
 // A versao do Graph deve bater com a META_API_VERSION do backend (ver frontend/.env.example).
@@ -21,6 +21,22 @@ export const META_CONFIGURADO = Boolean(APP_ID && CONFIG_ID && GRAPH_VERSION)
 const SCRIPT_ID = 'facebook-jssdk'
 const SDK_SRC = 'https://connect.facebook.net/pt_BR/sdk.js'
 const ORIGENS_META = ['https://www.facebook.com', 'https://web.facebook.com']
+
+// Sem resposta, o dono nunca pode ficar preso em "Carregando": o SDK que não carrega (bloqueador,
+// sem internet, página em http) e a janela que fecha sem avisar acabam em mensagem clara.
+const LIMITE_SDK_MS = 15_000
+const LIMITE_LOGIN_MS = 180_000
+export const MSG_SDK_FALHOU =
+  'Não deu para abrir a janela da Meta. Confira a internet, desligue bloqueadores de anúncio e tente de novo, ou use o passo a passo manual.'
+export const MSG_LOGIN_DEMOROU =
+  'A janela da Meta não respondeu. Feche a janela da Meta e tente de novo, ou use o passo a passo manual.'
+/** Erro lançado quando o dono cancela de propósito: a tela não mostra mensagem. */
+export class ConexaoCanceladaError extends Error {
+  constructor() {
+    super('Conexão cancelada.')
+    this.name = 'ConexaoCanceladaError'
+  }
+}
 
 export interface ResultadoSignup {
   codigo: string
@@ -123,15 +139,45 @@ function carregarSdk(): Promise<FbSdk> {
  */
 export function useEmbeddedSignup() {
   const [carregando, setCarregando] = useState(false)
+  // Interrompe a tentativa em andamento (Cancelar, fechar a janela, voltar ao manual).
+  const interromper = useRef<(() => void) | null>(null)
+
+  const cancelar = useCallback(() => {
+    interromper.current?.()
+  }, [])
 
   const lancar = useCallback(async (): Promise<ResultadoSignup> => {
     if (!META_CONFIGURADO) {
-      throw new Error('A conexão pela Meta não está configurada.')
+      throw new Error('A conexão pela Meta não está configurada. Use o passo a passo manual.')
+    }
+    // O login da Meta só funciona em https (ou localhost): em http a janela nunca responde.
+    if (
+      typeof window !== 'undefined' &&
+      window.location.protocol !== 'https:' &&
+      !['localhost', '127.0.0.1'].includes(window.location.hostname)
+    ) {
+      throw new Error('A Meta só abre a janela em endereço seguro (https). Use o passo a passo manual.')
     }
     setCarregando(true)
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const aborto = new Promise<never>((_, reject) => {
+      interromper.current = () => reject(new ConexaoCanceladaError())
+    })
+    // Evita "unhandled rejection" quando a tentativa termina antes do cancelamento.
+    aborto.catch(() => {})
     try {
-      const fb = await carregarSdk()
-      return await new Promise<ResultadoSignup>((resolve, reject) => {
+      const fb = await Promise.race([
+        carregarSdk(),
+        aborto,
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => {
+            sdkPromise = null
+            reject(new Error(MSG_SDK_FALHOU))
+          }, LIMITE_SDK_MS)
+        }),
+      ])
+      clearTimeout(timer)
+      const login = new Promise<ResultadoSignup>((resolve, reject) => {
         // waba_id e phone_number_id chegam por postMessage, nao no retorno do FB.login.
         const infoSessao: { waba_id: string | null; phone_number_id: string | null } = {
           waba_id: null,
@@ -200,10 +246,19 @@ export function useEmbeddedSignup() {
           },
         )
       })
+      return await Promise.race([
+        login,
+        aborto,
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new Error(MSG_LOGIN_DEMOROU)), LIMITE_LOGIN_MS)
+        }),
+      ])
     } finally {
+      clearTimeout(timer)
+      interromper.current = null
       setCarregando(false)
     }
   }, [])
 
-  return { disponivel: META_CONFIGURADO, carregando, lancar }
+  return { disponivel: META_CONFIGURADO, carregando, lancar, cancelar }
 }

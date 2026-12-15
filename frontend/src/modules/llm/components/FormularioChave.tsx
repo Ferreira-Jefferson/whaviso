@@ -88,7 +88,7 @@ export function FormularioChave({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Serviço de IA" dica="Onde você criou a conta. O OpenRouter junta vários modelos em uma conta só e é o mais simples para começar.">
+        <Field label="Serviço de IA" dica="Onde você criou a conta. Sem preferência, deixe o primeiro da lista: ele junta vários modelos em uma conta só e é o mais simples para começar.">
           <Select value={provedor} onChange={setProvedor} options={OPCOES_PROVEDOR} ariaLabel="Serviço de IA" disabled={ocupado} />
         </Field>
         <Field label="Modelo de IA (opcional)" dica="Deixe vazio para o serviço escolher.">
@@ -138,9 +138,9 @@ export function FormularioChave({
 
 function mensagemErro(e: unknown): string {
   if (e instanceof ApiError) {
-    if (e.isForbidden) return 'Só o dono da loja pode cadastrar ou trocar a chave.'
-    if (e.status === 422) return 'O provedor recusou a chave. Nada foi salvo.'
-    if (e.status === 502) return 'O provedor não respondeu. Nada foi salvo; tente de novo em instantes.'
+    if (e.isForbidden) return 'Só o dono da loja pode cadastrar ou trocar a senha de acesso.'
+    if (e.status === 422) return 'O serviço de IA recusou a senha de acesso. Nada foi salvo.'
+    if (e.status === 502) return 'O serviço de IA não respondeu. Nada foi salvo; tente de novo em instantes.'
     if (e.status === 429) return 'Muitas tentativas. Aguarde um pouco e tente de novo.'
     return e.message
   }

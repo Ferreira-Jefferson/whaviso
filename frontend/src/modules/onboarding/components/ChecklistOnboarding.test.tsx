@@ -60,4 +60,20 @@ describe('ChecklistOnboarding', () => {
     expect(screen.queryByText(/Em Pessoas, crie/)).toBeNull()
     expect(screen.getByRole('link', { name: /Cadastrar motoboy/ }).getAttribute('href')).toBe('/motoboys')
   })
+
+  it('a etapa opcional do Pix fala da chave por loja e leva para Pagamentos (cida-r6-p3-pix-passos)', () => {
+    const comPix = {
+      ...dados,
+      etapas: [...dados.etapas.slice(0, 4), etapa('pix', false, true), ...dados.etapas.slice(4)],
+    }
+    render(
+      <MemoryRouter>
+        <ChecklistOnboarding dados={comPix} />
+      </MemoryRouter>,
+    )
+    expect(screen.getByText(/Chave Pix \(opcional\)/)).toBeTruthy()
+    expect(screen.getByText(/Cada loja tem a sua chave/)).toBeTruthy()
+    expect(screen.getByRole('link', { name: /Cadastrar chave Pix/ }).getAttribute('href')).toBe('/pagamentos')
+    expect(screen.getByText(/4 de 5 etapas obrigatórias concluídas/)).toBeTruthy()
+  })
 })
