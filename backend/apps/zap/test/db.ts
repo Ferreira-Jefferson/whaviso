@@ -2,25 +2,18 @@
 //   - poolSuper (postgres): semeia conta/loja/numero/cliente/conversa/envios (FK exige super).
 //   - poolZap (whaviso_zap): roda o dreno sob o role de menor privilegio real (SEC-031).
 // Roda no Postgres LOCAL (PGDATABASE; default whaviso_dev). Sem banco, os testes se pulam.
-import pg from 'pg'
 import { createHash, randomUUID } from 'node:crypto'
 import { criarCifra, type Cifra } from '@whaviso/shared/cifra'
+import { criarPool, criarPoolSuper } from '../../../test-support/banco'
 
-const SENHA = process.env.POSTGRES_PASSWORD ?? 'postgres'
-const HOST = process.env.PGHOST ?? '127.0.0.1'
-const DB = process.env.PGDATABASE ?? 'whaviso_dev'
 
 export const MASTER_KEY = 'chave-mestra-de-teste-com-32-caracteres-ok'
 export const cifra: Cifra = criarCifra(MASTER_KEY)
 
-export const poolSuper = new pg.Pool({
-  connectionString: `postgresql://postgres:${SENHA}@${HOST}:5432/${DB}`,
-  max: 4,
-})
-export const poolZap = new pg.Pool({
-  connectionString: `postgresql://whaviso_zap:whaviso_zap_dev@${HOST}:5432/${DB}`,
-  max: 4,
-})
+// Host, porta, senha e banco vêm do test-support, como no atendente e na api: a porta fixa
+// 5432 pulava a integração em silêncio quando o Postgres de teste usa outra porta.
+export const poolSuper = criarPoolSuper(4)
+export const poolZap = criarPool('whaviso_zap', 'whaviso_zap_dev', 4)
 
 export async function bancoAcessivel(): Promise<boolean> {
   try {
