@@ -36,7 +36,16 @@ ordem de parada definida a mao). Roteirizacao automatica e de outra onda (`suger
 - `concluir`: so despachada (409 `corrida_nao_despachada`); idempotente.
 - `cancelar`: so em `montando`; libera pedidos (e o motoboy que veio da corrida) e encerra a corrida como `concluida`
   sem `despachada_em`, exposta como `cancelada: true` (sem DELETE e sem novo valor de enum; evita migration).
-- Valor do motoboy por parada = `zonas_entrega.valor_motoboy_centavos` da zona do pedido (leitura viva, centavos).
+- Valor do motoboy por parada = `pedidos.valor_motoboy_centavos` (ajuste do dono) ou, sem ajuste, `zonas_entrega.valor_motoboy_centavos`
+  da zona do pedido (leitura viva, centavos).
+
+## Modo do despacho (`contas.despacho_modo`)
+- `por_loja` (padrao): tudo escopado pela loja ativa. `esteira_unica`: o painel e as operacoes alcancam as lojas da conta
+  que o usuario enxerga; cada cartao traz `loja_id`/`loja_nome`.
+- `GET/PUT /despacho/modo` (PUT exige `lojas:gerir`). Voltar a `por_loja` com corrida aberta de varias lojas: 409 `corrida_mista_aberta`.
+- Corrida mista: a corrida tem loja ancora (loja ativa na criacao); cada pedido leva a linha do motoboy NA LOJA DO PEDIDO
+  (`motoboys_conta`), entao o acerto continua por loja. Motoboy sem linha ativa na loja do pedido: 422 `motoboy_nao_atende_loja`.
+- Entrega fora da area: `PUT /despacho/pedidos/:id/entrega` define taxa e valor do motoboy (antes de sair).
 
 ## Realtime
 Reusa o canal existente `pedido.atualizado` (ids + status, sem PII) a cada pedido afetado. Eventos proprios

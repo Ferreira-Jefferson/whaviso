@@ -249,7 +249,7 @@ export function criarServicoRoteirizacao(pool: Pool, mapas: ClienteMapas, op: Op
       criado_em: c.criado_em,
       valor_motoboy_total_centavos: paradas.reduce((s, p) => s + p.valor_motoboy_centavos, 0),
       paradas: paradas.map((p) => ({
-        pedido_id: p.pedido_id, codigo: p.codigo, status: p.status as StatusPedido, ordem_parada: p.ordem_parada,
+        pedido_id: p.pedido_id, loja_id: p.loja_id, loja_nome: p.loja_nome, codigo: p.codigo, status: p.status as StatusPedido, ordem_parada: p.ordem_parada,
         total_centavos: p.total_centavos, zona_id: p.zona_id, zona_nome: p.zona_nome,
         valor_motoboy_centavos: p.valor_motoboy_centavos,
         fora_da_area: pedidoForaDaArea(zonas, { modalidade: 'entrega', zona_id: p.zona_id, bairro: p.bairro }),

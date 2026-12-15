@@ -25,6 +25,8 @@ const LOJAS = [{ id: L1, nome: 'Doces da Patrícia', logo_url: null, cores: { pr
 
 const NA_RUA = {
   pedido_id: PEDIDO,
+  loja_id: L1,
+  loja_nome: 'Doces da Patrícia',
   codigo: '261215-001',
   status: 'saiu_entrega',
   total_centavos: 7500,

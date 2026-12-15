@@ -23,9 +23,11 @@ interface Props {
   retirada?: boolean
   /** Nome da loja, mostrado só quando a conta tem mais de uma (os códigos repetem entre lojas). */
   lojaNome?: string
+  /** Abre o ajuste de taxa e valor do motoboy (só para entrega fora da área). */
+  aoAjustarEntrega?: () => void
 }
 
-export function PedidoProntoCard({ pedido, motoboys, selecionado, aoAlternar, aoAtribuir, atribuindo, aoSair, aoSairPorAplicativo, saindo, retirada = false, lojaNome }: Props) {
+export function PedidoProntoCard({ pedido, motoboys, selecionado, aoAlternar, aoAtribuir, atribuindo, aoSair, aoSairPorAplicativo, saindo, retirada = false, lojaNome, aoAjustarEntrega }: Props) {
   const [motoboyId, setMotoboyId] = useState('')
   const temMotoboy = pedido.motoboy_id !== null
   const destino = [pedido.endereco.resumo, pedido.endereco.bairro].filter(Boolean).join(' · ')
@@ -90,6 +92,11 @@ export function PedidoProntoCard({ pedido, motoboys, selecionado, aoAlternar, ao
             ? 'Fora da área de entrega e sem taxa. Combine a taxa com o cliente ou confirme ao sair.'
             : 'Fora da área de entrega, com taxa definida.'}
         </p>
+      )}
+      {!retirada && pedido.fora_da_area && aoAjustarEntrega && (
+        <div className="flex">
+          <Button variante="secondary" onClick={aoAjustarEntrega}>Definir taxa e valor do motoboy</Button>
+        </div>
       )}
 
       {retirada ? (
