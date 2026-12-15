@@ -788,10 +788,10 @@
           "rodada": 1,
           "sev": "P3",
           "titulo": "O botão Mover só tem \"Avançar\" (sem Aceitar nem Voltar)",
-          "estado": "decisao",
-          "correcao": "23f3adf",
+          "estado": "corrigido",
+          "correcao": "b083b7f",
           "verificado_na": null,
-          "nota": "Decisão de 15/12/2026: o Mover funciona como kanban, para qualquer etapa e nas duas direções; o dono escolhe. Antes: Nenhuma conferência do Kenji.",
+          "nota": "Leva 7 (15/12/2026): Mover livre como kanban, nas duas direções; testes estados.test.ts, pedidos.test.ts e MoverPedidoDialog.test.tsx (b083b7f) Antes: Decisão de 15/12/2026: o Mover funciona como kanban, para qualquer etapa e nas duas direções; o dono escolhe. Antes: Nenhuma conferência do Kenji.",
           "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
         }
       ]
@@ -913,10 +913,10 @@
           "rodada": 1,
           "sev": "P2",
           "titulo": "Código do pedido repete entre lojas e a loja é pouco visível",
-          "estado": "decisao",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "ea82127",
           "verificado_na": null,
-          "nota": "Decisão de 15/12/2026: o código do pedido leva a loja, para não repetir entre lojas. Antes: Repetido em kenji-r2-005, r3, r4, r5 e r6 (P3). Título com loja ok em Pedidos, Cozinha, Entregas, Salão e Caixa (rodada 6). O código ainda repete (261215-001 nas duas lojas). Relatório do kenji-r2-005: docs/qa/reports/personas-20261214-rodada2/kenji/005-numero-do-pedido-repete-entre-lojas-no-despacho.md",
+          "nota": "Leva 7 (15/12/2026): o código leva a sigla da loja (KEN-261215-001), editável e única na conta, migration 0133; testes lojas.test.ts e pedidos.test.ts (c2bb402) (ea82127) Antes: Decisão de 15/12/2026: o código do pedido leva a loja, para não repetir entre lojas. Antes: Repetido em kenji-r2-005, r3, r4, r5 e r6 (P3). Título com loja ok em Pedidos, Cozinha, Entregas, Salão e Caixa (rodada 6). O código ainda repete (261215-001 nas duas lojas). Relatório do kenji-r2-005: docs/qa/reports/personas-20261214-rodada2/kenji/005-numero-do-pedido-repete-entre-lojas-no-despacho.md",
           "relatorio": "docs/qa/reports/personas-20261214/kenji/015-numero-do-pedido-repete-e-loja-pouco-visivel.md"
         }
       ]
@@ -1054,10 +1054,10 @@
           "rodada": 6,
           "sev": "P3",
           "titulo": "Mesas ordenadas como texto: \"Mesa 10\" vem antes de \"Mesa 2\"",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "fc9ae31",
           "verificado_na": null,
-          "nota": "",
+          "nota": "Leva 7 (15/12/2026): mesas em ordem natural; teste ordenar_mesas.test.ts (fc9ae31)",
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md"
         }
       ]

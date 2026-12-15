@@ -671,10 +671,10 @@
           "rodada": 6,
           "sev": "P3",
           "titulo": "Encomenda recusada por falta de 48 horas deixa um cliente novo com 0 pedidos em Clientes",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "baa113f",
           "verificado_na": null,
-          "nota": "",
+          "nota": "Leva 7 (15/12/2026): o cliente sem pedido mostra \"Sem pedido\" em vez de 0; o cadastro no passo 1 é legítimo; teste CelulaPedidos.test.tsx (baa113f)",
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/patricia/_INDEX.md"
         },
         {
@@ -746,10 +746,10 @@
           "rodada": 3,
           "sev": "P3",
           "titulo": "Mover pedido promete \"voltar uma etapa\" mas só há o botão de avançar",
-          "estado": "decisao",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "b083b7f",
           "verificado_na": 4,
-          "nota": "Decisão de 15/12/2026: o Mover funciona como kanban, para qualquer etapa e nas duas direções; o dono escolhe. Antes: Reconferido na r5.",
+          "nota": "Leva 7 (15/12/2026): Mover livre como kanban, nas duas direções; testes estados.test.ts, pedidos.test.ts e MoverPedidoDialog.test.tsx (b083b7f) Antes: Decisão de 15/12/2026: o Mover funciona como kanban, para qualquer etapa e nas duas direções; o dono escolhe. Antes: Reconferido na r5.",
           "relatorio": "docs/qa/reports/personas-20261215-rodada3/patricia/_INDEX.md"
         }
       ]

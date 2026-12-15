@@ -656,10 +656,10 @@
           "rodada": 3,
           "sev": "P3",
           "titulo": "Mover só oferece \"Avançar\", embora o texto diga que dá para voltar uma etapa",
-          "estado": "decisao",
-          "correcao": "23f3adf",
+          "estado": "corrigido",
+          "correcao": "b083b7f",
           "verificado_na": null,
-          "nota": "Decisão de 15/12/2026: o Mover funciona como kanban, para qualquer etapa e nas duas direções; o dono escolhe. Antes: Repetido na r4 e na r6. A r6 viu \"Retomar\" no pedido com problema e entrega pronta levando a Entregas, mas Novo, Em preparo e Pronto (retirada) ainda só avançam.",
+          "nota": "Leva 7 (15/12/2026): Mover livre como kanban, nas duas direções; voltar de Entregue pede confirmação e explica o efeito no caixa, no estoque e no acerto; testes estados.test.ts, pedidos.test.ts, MoverPedidoDialog.test.tsx e Pedidos.test.tsx (b083b7f) Antes: Decisão de 15/12/2026: o Mover funciona como kanban, para qualquer etapa e nas duas direções; o dono escolhe. Antes: Repetido na r4 e na r6. A r6 viu \"Retomar\" no pedido com problema e entrega pronta levando a Entregas, mas Novo, Em preparo e Pronto (retirada) ainda só avançam.",
           "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
         },
         {
@@ -1204,10 +1204,10 @@
           "rodada": 2,
           "sev": "P3",
           "titulo": "\"Lançar pedido\" fica escondido no fim da rolagem no celular",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "b623e7a",
           "verificado_na": null,
-          "nota": "A r3 não conseguiu confirmar. A r6 viu de novo: Cancelar e Lançar pedido só no fim da rolagem, e dá para não ver que há mais.",
+          "nota": "Leva 7 (15/12/2026): total e botão Lançar pedido num rodapé fixo no celular; teste PedidoNovoDialog.test.tsx; a rolagem real só a persona confere (b623e7a) Antes: A r3 não conseguiu confirmar. A r6 viu de novo: Cancelar e Lançar pedido só no fim da rolagem, e dá para não ver que há mais.",
           "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/_INDEX.md"
         }
       ]
