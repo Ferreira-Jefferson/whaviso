@@ -53,6 +53,8 @@ export const rotas: RouteObject[] = [
       },
       // Quem digita /acessos (o nome do menu) cai em /equipe, onde a tela vive.
       { path: '/acessos', element: <Navigate to="/equipe" replace /> },
+      // O menu chama a tela de "Primeiros passos": quem digita esse nome cai em /onboarding.
+      { path: '/primeiros-passos', element: <Navigate to="/onboarding" replace /> },
       { path: '/convite/:token', element: <AceitarConvite /> },
       {
         element: <LegalLayout />,

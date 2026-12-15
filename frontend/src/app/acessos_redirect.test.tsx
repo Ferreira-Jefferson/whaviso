@@ -29,3 +29,19 @@ describe('rota /acessos', () => {
     expect(await screen.findByText('Tela de equipe')).toBeTruthy()
   })
 })
+
+describe('rota /primeiros-passos (kenji-r6-p3-08)', () => {
+  it('redireciona para /onboarding em vez de dar 404', async () => {
+    const rota = achar(rotas, '/primeiros-passos')
+    expect(rota).toBeDefined()
+    render(
+      <MemoryRouter initialEntries={['/primeiros-passos']}>
+        <Routes>
+          <Route path="/primeiros-passos" element={rota?.element} />
+          <Route path="/onboarding" element={<p>Tela de primeiros passos</p>} />
+        </Routes>
+      </MemoryRouter>,
+    )
+    expect(await screen.findByText('Tela de primeiros passos')).toBeTruthy()
+  })
+})
