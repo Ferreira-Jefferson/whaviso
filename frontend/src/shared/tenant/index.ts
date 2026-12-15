@@ -1,5 +1,5 @@
 export { TenantProvider, CHAVE_LOJAS } from './TenantProvider'
-export { useTenant, useLojaAtiva, type TenantState } from './context'
+export { useTenant, useLojaAtiva, useTituloComLoja, type TenantState } from './context'
 export { SeletorLoja, AvatarLoja } from './SeletorLoja'
 export { iniciais } from './iniciais'
 export { calcularBranding, aplicarBranding, primariaDe, type BrandingLoja } from './branding'

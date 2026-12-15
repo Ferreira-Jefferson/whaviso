@@ -18,6 +18,7 @@ import {
   PessoaDetalheSaida,
   PessoaEntregaSaida,
   PessoaSaida,
+  PessoaTelefoneSaida,
   
 } from '@/shared/contracts/_generated/pessoas'
 import type { TipoVeiculo } from '@/shared/contracts/_generated/enums'
@@ -125,6 +126,15 @@ export function useDetalheMotoboy(pessoaId: string | null, lojaId: string | null
         signal,
       }),
   })
+}
+
+/** POST /pessoas/:id/telefone/revelar na loja informada: telefone em claro (dono/gerente). Fora do cache. */
+export async function revelarTelefoneMotoboy(pessoaId: string, lojaId: string): Promise<string> {
+  const r = await apiClient.post<z.infer<typeof PessoaTelefoneSaida>>(`/pessoas/${pessoaId}/telefone/revelar`, {
+    schema: PessoaTelefoneSaida,
+    lojaId,
+  })
+  return r.telefone
 }
 
 export type PessoaDetalheDto = z.infer<typeof PessoaDetalheSaida>

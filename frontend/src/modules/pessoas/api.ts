@@ -14,9 +14,9 @@
 //   POST  /pessoas/:id/escalas            cria linha de escala -> EscalaSaida (201)
 //   PATCH /pessoas/escalas/:id            edita escala -> EscalaSaida
 //   POST  /pessoas/escalas/:id/desativar  desativa escala -> EscalaSaida
-// PII: o telefone da pessoa so sai MASCARADO (telefone_mascarado). A revelacao em claro
-// (POST /:id/telefone/revelar, so dono/gerente) NAO e usada nesta tela por decisao de
-// privacidade: o cadastro se faz sem reexibir o numero em claro.
+// PII: o telefone da pessoa sai MASCARADO (telefone_mascarado). Dono/gerente tocam em "Mostrar
+// número" para ligar: a tela chama POST /:id/telefone/revelar (auditado, no-store) e o número
+// fica só no componente, nunca no cache.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { z } from 'zod'
 import { apiClient } from '@/shared/api_client'
@@ -32,6 +32,7 @@ import {
   PessoaEntregaSaida,
   PessoaListaSaida,
   PessoaSaida,
+  PessoaTelefoneSaida,
   type CargoNovo,
   type CargoPatch,
   type EscalaNova,
@@ -57,6 +58,14 @@ type CargoLista = z.infer<typeof CargoListaSaida>
 // ---------------------------------------------------------------------------------------------
 
 /** GET /v1/pessoas: equipe da loja ativa. `incluirInativos` traz tambem as arquivadas. */
+/** POST /v1/pessoas/:id/telefone/revelar: telefone em claro (dono/gerente). Fora do cache. */
+export async function revelarTelefonePessoa(id: string): Promise<string> {
+  const r = await apiClient.post<z.infer<typeof PessoaTelefoneSaida>>(`/pessoas/${id}/telefone/revelar`, {
+    schema: PessoaTelefoneSaida,
+  })
+  return r.telefone
+}
+
 export function usePessoas(incluirInativos: boolean) {
   return useQuery({
     queryKey: [RAIZ, 'lista', incluirInativos],

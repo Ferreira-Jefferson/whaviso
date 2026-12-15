@@ -1,12 +1,12 @@
 // Cadastro e edição do motoboy na própria tela Motoboys. Pede o essencial: nome, telefone,
 // veículo e placa. Pix, regime de pagamento e escala ficam na tela Pessoas (o aviso diz onde).
-// O telefone atual aparece só mascarado; para trocar, digite um número novo.
+// O telefone atual aparece mascarado (dono/gerente tocam em "Mostrar número"); para trocar, digite um número novo.
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { ApiError, lerLojaAtiva } from '@/shared/api_client'
-import { Banner, Button, Dialog, ErrorState, Field, Input, PhoneInput, Select, Skeleton, useToast } from '@/shared/ui'
+import { Banner, Button, Dialog, ErrorState, Field, Input, PhoneInput, Select, Skeleton, TelefoneRevelavel, useToast } from '@/shared/ui'
 import type { TipoVeiculo } from '@/shared/contracts/_generated/enums'
-import { useDetalheMotoboy, useMotoboysConta, useSalvarMotoboy } from '../api'
+import { revelarTelefoneMotoboy, useDetalheMotoboy, useMotoboysConta, useSalvarMotoboy } from '../api'
 
 const semAcento = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
 
@@ -159,7 +159,15 @@ function Formulario({
           Sem telefone, o motoboy não recebe os avisos de entrega pelo WhatsApp. Você pode cadastrar assim e completar depois.
         </p>
       )}
-      {atual?.telefone_mascarado && <p className="-mt-2 text-xs text-tinta-2">Atual: {atual.telefone_mascarado}</p>}
+      {atual?.telefone_mascarado && editar && (
+        <p className="-mt-2 flex flex-wrap items-center gap-1 text-xs text-tinta-2">
+          Atual:{' '}
+          <TelefoneRevelavel
+            mascarado={atual.telefone_mascarado}
+            aoRevelar={() => revelarTelefoneMotoboy(editar.pessoaId, editar.lojaId)}
+          />
+        </p>
+      )}
       <Field label="Veículo">
         <Select ariaLabel="Veículo" value={veiculo} onChange={(v) => setVeiculo(v as TipoVeiculo)} options={VEICULOS.map((v) => ({ ...v }))} />
       </Field>

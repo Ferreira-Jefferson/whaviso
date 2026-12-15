@@ -96,7 +96,8 @@ describe('MotoboyDialog', () => {
       editar: { pessoaId: P1, lojaId: L2, lojaNome: 'Vó Lurdes' },
     })
     expect(screen.getByText('Editar motoboy (Vó Lurdes)')).toBeTruthy()
-    expect(screen.getByText('Atual: (11) *****-0003')).toBeTruthy()
+    expect(screen.getByText('(11) *****-0003')).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Mostrar número/ })).toBeTruthy()
     expect(screen.queryByRole('combobox', { name: 'Loja' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
     expect(mutar.mock.calls[0]![0]).toMatchObject({ lojaId: L2, pessoaId: P1, nome: 'Rafa' })
