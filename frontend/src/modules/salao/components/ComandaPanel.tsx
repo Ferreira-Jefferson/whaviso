@@ -109,6 +109,9 @@ export function ComandaPanel({ comandaId, aoLancarItem, aoFechada, aoVoltar }: P
                   <span className="min-w-0 flex-1">
                     <span className="font-medium tabular-nums text-tinta">{item.quantidade}x</span>{' '}
                     <span className="text-tinta">{item.nome_item}</span>
+                    {item.opcoes.length > 0 && (
+                      <span className="block text-xs text-tinta-2">{item.opcoes.map((o) => o.nome).join(', ')}</span>
+                    )}
                     <span className="block text-xs text-tinta-2">{formatarCentavos(item.preco_unitario_centavos)} cada</span>
                   </span>
                   <span className="flex-none font-semibold tabular-nums text-tinta">{formatarCentavos(item.total_centavos)}</span>

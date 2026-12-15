@@ -2,6 +2,7 @@
 // Nenhum dado pessoal vai para log/evento. Dinheiro em centavos; preco vem SO do cardapio.
 import { comTransacao, ErroBanco, type Executor, type Pool } from '@whaviso/shared/db'
 import { conflito, naoEncontrado, regraNegocio } from '../../shared/http_errors'
+import { lerCardapio, montarLinha } from '../../shared/cardapio_montador'
 import * as repo from './repo'
 import * as escrita from './repo_escrita'
 import type {
@@ -56,6 +57,7 @@ export function criarServicoSalao(pool: Pool) {
         id: i.id,
         item_id: i.item_id,
         nome_item: i.nome_item,
+        opcoes: i.opcoes,
         quantidade: i.quantidade,
         preco_unitario_centavos: i.preco_unitario_centavos,
         total_centavos: i.total_centavos,
@@ -146,13 +148,21 @@ export function criarServicoSalao(pool: Pool) {
       if (esgotadoPorHorario || esgotadoPorSaldo) {
         throw regraNegocio('item_esgotado', 'Item esgotado nao pode ser lancado')
       }
+      // Mesmas regras do pedido de delivery: dia/horário do item e da categoria, grupos de opções
+      // obrigatórios, máximo por grupo. O preço das opções entra no preço unitário da linha.
+      const cardapio = await lerCardapio(pool, a.lojaId, [item.id])
+      const linha = montarLinha(cardapio, { item_id: item.id, quantidade: b.quantidade, opcoes_ids: b.opcoes_ids }, agora)
+      const opcoes = linha.opcoes.map((o) => ({
+        opcao_id: o.opcao_id, grupo: o.grupo_nome_snapshot, nome: o.nome_snapshot, preco_centavos: o.preco_centavos,
+      }))
+      const unitario = item.preco_centavos + opcoes.reduce((s, o) => s + o.preco_centavos, 0)
       await comTransacao(pool, async (tx) => {
         const atual = await escrita.travarComanda(tx, a.lojaId, comandaId)
         if (!atual) throw naoEncontrado('Comanda nao encontrada')
         if (atual.status !== 'aberta') throw conflito('comanda_fechada', 'Comanda ja fechada')
         const { id } = await escrita.inserirItem(tx, {
           lojaId: a.lojaId, comandaId, itemId: item.id, nomeItem: item.nome,
-          quantidade: b.quantidade, precoUnitarioCentavos: item.preco_centavos,
+          quantidade: b.quantidade, precoUnitarioCentavos: unitario, opcoes,
         })
         await escrita.recalcularTotal(tx, a.lojaId, comandaId)
         await evento(tx, a, 'salao.item_lancado', 'comanda', comandaId, {

@@ -31,6 +31,7 @@ export interface ComandaItemLinha {
   id: string
   item_id: string
   nome_item: string
+  opcoes: { opcao_id: string; grupo: string; nome: string; preco_centavos: number }[]
   quantidade: number
   preco_unitario_centavos: number
   total_centavos: number
@@ -104,7 +105,7 @@ export async function obterComanda(exec: Executor, lojaId: string, id: string): 
 export async function itensDaComanda(exec: Executor, lojaId: string, comandaId: string): Promise<ComandaItemLinha[]> {
   return consultar<ComandaItemLinha>(
     exec,
-    sql`select id, item_id, nome_item, quantidade, preco_unitario_centavos,
+    sql`select id, item_id, nome_item, opcoes, quantidade, preco_unitario_centavos,
                (quantidade * preco_unitario_centavos)::int as total_centavos,
                ${TS('criado_em')} as criado_em
           from public.comanda_itens

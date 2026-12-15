@@ -3,68 +3,11 @@
 import { consultar, consultarUm, sql, sqlBruto, type Consulta, type Executor } from '@whaviso/shared/db'
 import { TZ } from '@whaviso/shared/datas'
 import type { FormaPagamento, ModalidadePedido, OrigemPedido, StatusPedido } from '@whaviso/shared/contracts'
-import type {
-  CategoriaRow, GrupoRow, ItemRow, OpcaoRow, VinculoItemRow, VinculoRow,
-} from './cardapio_leitura'
-import type { CardapioLido } from './montador'
 
 export const TS = (col: string): Consulta =>
   sqlBruto(`to_char(${col} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`)
 
-function agrupar<T>(linhas: readonly T[], chave: (l: T) => string): Map<string, T[]> {
-  const m = new Map<string, T[]>()
-  for (const l of linhas) {
-    const k = chave(l)
-    const a = m.get(k)
-    if (a) a.push(l)
-    else m.set(k, [l])
-  }
-  return m
-}
-
-// ------------------------------------------------------------ cardapio (read-model)
-export async function lerCardapio(exec: Executor, lojaId: string, itemIds: string[]): Promise<CardapioLido> {
-  const itens = await consultar<ItemRow>(
-    exec,
-    sql`select id, categoria_id, nome, preco_centavos, ativo, esgotado_ate, programacao,
-               controla_estoque, quantidade_disponivel
-          from public.itens where loja_id = ${lojaId} and id = any(${itemIds}::uuid[])`,
-  )
-  const catIds = [...new Set(itens.map((i) => i.categoria_id))]
-  const categorias = await consultar<CategoriaRow & { id: string }>(
-    exec,
-    sql`select id, ativo, programacao from public.categorias
-         where loja_id = ${lojaId} and id = any(${catIds}::uuid[])`,
-  )
-  const vincCat = await consultar<VinculoRow & { categoria_id: string }>(
-    exec,
-    sql`select categoria_id, grupo_id, ordem from public.categoria_grupos
-         where loja_id = ${lojaId} and categoria_id = any(${catIds}::uuid[])`,
-  )
-  const vincItem = await consultar<VinculoItemRow>(
-    exec,
-    sql`select item_id, grupo_id, incluir, ordem from public.item_grupos
-         where loja_id = ${lojaId} and item_id = any(${itemIds}::uuid[])`,
-  )
-  const grupos = await consultar<GrupoRow>(
-    exec,
-    sql`select id, nome, obrigatorio, min_escolhas::int as min_escolhas, max_escolhas::int as max_escolhas,
-               aplica_a_opcao_id, ativo, ordem from public.grupos_opcoes where loja_id = ${lojaId}`,
-  )
-  const opcoes = await consultar<OpcaoRow>(
-    exec,
-    sql`select id, grupo_id, nome, preco_centavos, ativo, esgotado_ate
-          from public.opcoes where loja_id = ${lojaId}`,
-  )
-  return {
-    itens: new Map(itens.map((i) => [i.id, i])),
-    categorias: new Map(categorias.map((c) => [c.id, c])),
-    grupos: new Map(grupos.map((g) => [g.id, g])),
-    opcoes: new Map(opcoes.map((o) => [o.id, o])),
-    vinculosCategoria: agrupar(vincCat, (v) => v.categoria_id),
-    vinculosItem: agrupar(vincItem, (v) => v.item_id),
-  }
-}
+export { lerCardapio } from '../../shared/cardapio_montador'
 
 // ------------------------------------------------------------ clientes / enderecos (read-model)
 export async function clienteDaLoja(exec: Executor, lojaId: string, id: string) {

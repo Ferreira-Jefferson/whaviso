@@ -18,7 +18,7 @@ import {
   type ComandaSaida as Comanda,
   type MesaSaida as Mesa,
 } from '@/shared/contracts/_generated/salao'
-import { CardapioResolvidoSaida } from '@/shared/contracts/_generated/cardapio'
+import { CardapioResolvidoSaida, type GrupoResolvido } from '@/shared/contracts/_generated/cardapio'
 
 export const RAIZ = 'salao'
 
@@ -63,6 +63,10 @@ export interface ItemCardapioResumo {
   nome: string
   preco_centavos: number
   categoria: string
+  /** Vendável agora (dia/horário da categoria e do item). Item ativo e fora do dia vem false. */
+  pedivel: boolean
+  /** Grupos de opções do item (ex.: Arroz do Temaki), já com a herança da categoria. */
+  grupos: GrupoResolvido[]
 }
 
 /**
@@ -87,6 +91,8 @@ export function useItensCardapio() {
             nome: item.nome,
             preco_centavos: item.preco_centavos,
             categoria: cat.nome,
+            pedivel: item.pedivel,
+            grupos: item.grupos,
           })),
       ),
   })
