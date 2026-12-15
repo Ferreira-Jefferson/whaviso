@@ -48,6 +48,8 @@ export type ComandaAbrirEntrada = z.infer<typeof ComandaAbrirEntrada>
 export const ComandaItemEntrada = z.strictObject({
   item_id: UuidSchema,
   quantidade: z.number().int().min(1).max(99),
+  /** Opções escolhidas (ex.: Arroz). O servidor exige os grupos obrigatórios e soma o preço. */
+  opcoes_ids: z.array(UuidSchema).max(50).default([]),
 })
 export type ComandaItemEntrada = z.infer<typeof ComandaItemEntrada>
 
@@ -60,10 +62,19 @@ export const ComandaFecharEntrada = z.strictObject({
 })
 export type ComandaFecharEntrada = z.infer<typeof ComandaFecharEntrada>
 
+export const ComandaItemOpcaoSaida = z.strictObject({
+  opcao_id: UuidSchema,
+  grupo: z.string(),
+  nome: z.string(),
+  preco_centavos: Centavos,
+})
+
 export const ComandaItemSaida = z.strictObject({
   id: UuidSchema,
   item_id: UuidSchema,
   nome_item: z.string(),
+  /** Opções escolhidas, já somadas em `preco_unitario_centavos`. */
+  opcoes: z.array(ComandaItemOpcaoSaida),
   quantidade: z.number().int(),
   preco_unitario_centavos: Centavos,
   total_centavos: Centavos,
