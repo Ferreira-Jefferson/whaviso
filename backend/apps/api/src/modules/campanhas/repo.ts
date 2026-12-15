@@ -166,6 +166,21 @@ export async function contarDestinatarios(
   return r?.n ?? 0
 }
 
+/** Clientes do mesmo público que recusaram marketing: a tela separa "ninguém no público" de "ninguém aceitou". */
+export async function contarSemConsentimento(
+  exec: Executor,
+  lojaId: string,
+  filtro: FiltroPublico,
+): Promise<number> {
+  const r = await consultarUm<{ n: number }>(
+    exec,
+    sql`select count(*)::int as n
+          from public.clientes_metricas m
+         where m.loja_id = ${lojaId} and m.opt_out_marketing = true${filtroSegmento(filtro)}`,
+  )
+  return r?.n ?? 0
+}
+
 /**
  * Enfileira a campanha na outbox `envios` (sempre TEMPLATE; caminho sancionado fora da janela de
  * 24h, SEC-111) e registra o par (campanha, cliente) em `campanha_envios`, num unico passo:

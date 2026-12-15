@@ -102,8 +102,10 @@ export function criarServicoCampanhas(pool: Pool) {
       if (!l) throw naoEncontrado('Campanha não encontrada')
       const segmento = segmentoDe(l)
       const dias = l.filtro.dias_sem_comprar ?? null
-      const total = await repo.contarDestinatarios(pool, a.lojaId, { segmento, diasSemComprar: dias })
-      return { total, segmento, dias_sem_comprar: dias }
+      const filtro = { segmento, diasSemComprar: dias }
+      const total = await repo.contarDestinatarios(pool, a.lojaId, filtro)
+      const sem_consentimento = await repo.contarSemConsentimento(pool, a.lojaId, filtro)
+      return { total, sem_consentimento, segmento, dias_sem_comprar: dias }
     },
 
     /**

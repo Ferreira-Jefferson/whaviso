@@ -106,6 +106,8 @@ export const CampanhaTemplatesSaida = z.strictObject({
 
 export const CampanhaDestinatariosSaida = z.strictObject({
   total: z.number().int().nonnegative(),
+  /** Clientes do mesmo público que pediram para não receber marketing (ficam fora do total). */
+  sem_consentimento: z.number().int().nonnegative(),
   segmento: CampanhaSegmento.nullable(),
   dias_sem_comprar: z.number().int().nullable(),
 })

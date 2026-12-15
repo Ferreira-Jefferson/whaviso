@@ -39,3 +39,14 @@ export function rotuloPublico(filtro: { segmento?: CampanhaSegmento; dias_sem_co
   if (filtro.dias_sem_comprar) partes.push(`sem comprar há ${filtro.dias_sem_comprar} dias ou mais`)
   return partes.length > 0 ? partes.join(', ') : 'Todos que podem receber'
 }
+
+/** Por que ninguém recebe: o público não tem cliente, ou todos recusaram marketing. */
+export function mensagemPublicoVazio(semConsentimento: number): string {
+  if (semConsentimento === 1) {
+    return 'O único cliente deste público pediu para não receber marketing. Ajuste o segmento antes de disparar.'
+  }
+  if (semConsentimento > 1) {
+    return `Os ${semConsentimento} clientes deste público pediram para não receber marketing. Ajuste o segmento antes de disparar.`
+  }
+  return 'Nenhum cliente da loja se encaixa neste público ainda. Ajuste o segmento ou os dias sem comprar antes de disparar.'
+}
