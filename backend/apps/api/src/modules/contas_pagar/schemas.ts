@@ -27,6 +27,8 @@ export {
   AcertoAjusteEntrada,
   PagarAcertoEntrada,
   AcertoPagoSaida,
+  AcertoContaSaida,
+  type AcertoContaDto,
   type FornecedorNovo,
   type FornecedorPatch,
   type FornecedorDto,

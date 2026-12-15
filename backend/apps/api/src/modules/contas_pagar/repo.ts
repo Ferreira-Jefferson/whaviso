@@ -155,6 +155,10 @@ export async function acertoPagoSobrepoe(
 export interface AcertoAgregadoDb {
   motoboy_id: string
   motoboy_nome: string
+  /** Identidade da conta (mesma pessoa em varias lojas) e a loja desta linha. */
+  motoboy_conta_id: string
+  loja_id: string
+  loja_nome: string
   regime_pagamento: 'por_entrega' | 'fixo' | 'fixo_mais_entrega'
   periodicidade_fixo: 'dia' | 'mes'
   valor_fixo_centavos: number
@@ -170,6 +174,7 @@ export interface AcertoAgregadoDb {
 // `total_lanc` conta qualquer lancamento no periodo (entrega + ajuste) para o criterio de inclusao.
 const acertoAgregadoBase = (de: string, ate: string): Consulta => sql`
   select m.id as motoboy_id, coalesce(p.nome, m.nome) as motoboy_nome,
+         m.motoboy_conta_id, m.loja_id, lj.nome as loja_nome,
          m.regime_pagamento, m.periodicidade_fixo, m.valor_fixo_centavos,
          coalesce(a.qtd, 0)::int as qtd_entregas,
          coalesce(a.dias, 0)::int as dias_trabalhados,
@@ -182,6 +187,7 @@ const acertoAgregadoBase = (de: string, ate: string): Consulta => sql`
               and not (ac.periodo_fim < ${de}::date or ac.periodo_inicio > ${ate}::date)
          ) as pago
     from public.motoboys m
+    join public.lojas lj on lj.id = m.loja_id
     left join public.pessoas p on p.id = m.pessoa_id and p.loja_id = m.loja_id
     left join lateral (
       select count(*) filter (where l.tipo = 'entrega') as qtd,
@@ -205,6 +211,17 @@ export function acertosDoPeriodo(exec: Executor, lojaId: string, de: string, ate
   )
 }
 
+/** Agregados de todas as lojas pedidas (acerto da conta: leitura somada, so lojas do escopo). */
+export function acertosDasLojas(exec: Executor, lojaIds: string[], de: string, ate: string) {
+  return consultar<AcertoAgregadoDb>(
+    exec,
+    sql`${acertoAgregadoBase(de, ate)}
+         where m.loja_id = any(${lojaIds}::uuid[])
+           and (a.total_lanc > 0 or (m.ativo and m.regime_pagamento <> 'por_entrega'))
+         order by motoboy_nome, m.motoboy_conta_id, lj.nome, m.id`,
+  )
+}
+
 /** Agregado de UM motoboy no periodo (usado ao pagar, para recomputar o total dentro da transacao). */
 export function acertoDoMotoboy(exec: Executor, lojaId: string, motoboyId: string, de: string, ate: string) {
   return consultarUm<AcertoAgregadoDb>(
@@ -223,6 +240,25 @@ export interface AcertoLancamentoDb {
   valor_centavos: number
   descricao: string | null
   criado_em: string
+}
+
+export interface AcertoLancamentoLojaDb extends AcertoLancamentoDb {
+  loja_id: string
+  loja_nome: string
+}
+
+/** Lancamentos de todas as lojas pedidas no periodo, com a loja de cada um. */
+export function lancamentosDasLojas(exec: Executor, lojaIds: string[], de: string, ate: string) {
+  return consultar<AcertoLancamentoLojaDb>(
+    exec,
+    sql`select l.id::text as id, l.motoboy_id, ${DIA('l.data')} as data, l.tipo, l.pedido_id,
+               l.valor_centavos, l.descricao, ${TS('l.criado_em')} as criado_em,
+               l.loja_id, lj.nome as loja_nome
+          from public.motoboy_lancamentos l
+          join public.lojas lj on lj.id = l.loja_id
+         where l.loja_id = any(${lojaIds}::uuid[]) and l.data between ${de}::date and ${ate}::date
+         order by l.data, l.id`,
+  )
 }
 
 /** Lancamentos (entrega + ajuste) de todos os motoboys da loja no periodo, para anexar por motoboy. */
