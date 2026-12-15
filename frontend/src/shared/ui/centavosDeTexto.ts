@@ -1,4 +1,5 @@
-// Conversão do texto digitado em reais para centavos (int). Usada só pelo MoneyInput.
+// Conversão do texto digitado em reais para centavos (int) e aviso de valor suspeito. Usado só pelo MoneyInput.
+import { brl } from '../format'
 
 /** Reais inteiros aceitos: até 7 dígitos (R$ 9.999.999). O teto do contrato é R$ 10 milhões. */
 const MAX_DIGITOS_REAIS = 7
@@ -27,4 +28,23 @@ export function centavosDeTexto(texto: string): number | null {
   inteiro = inteiro.replace(/^0+(?=\d)/, '').slice(0, MAX_DIGITOS_REAIS)
   const centavos = Number((frac + '00').slice(0, 2))
   return Number(inteiro || '0') * 100 + centavos
+}
+
+/** Valor a partir do qual um campo antes vazio ganha o aviso "confira". R$ 1.000,00. */
+const LIMITE_AVISO_CENTAVOS = 100_000
+/** Salto que dispara o aviso: pelo menos 10 vezes o valor anterior e R$ 50,00 a mais. */
+const FATOR_SALTO = 10
+const SALTO_MINIMO_CENTAVOS = 5_000
+
+/** Texto do aviso, ou null quando o valor digitado parece normal. */
+export function avisoDeValor(anterior: number | null, novo: number | null): string | null {
+  if (novo === null) return null
+  if (anterior !== null && anterior > 0) {
+    if (novo >= anterior * FATOR_SALTO && novo - anterior >= SALTO_MINIMO_CENTAVOS) {
+      return `Confira: era ${brl(anterior)} e agora vale ${brl(novo)}.`
+    }
+    return null
+  }
+  if (novo >= LIMITE_AVISO_CENTAVOS) return `Confira: este campo vale ${brl(novo)}.`
+  return null
 }
