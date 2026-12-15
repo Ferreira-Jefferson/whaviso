@@ -29,7 +29,11 @@ export type AtribuirMotoboyEntrada = z.infer<typeof AtribuirMotoboyEntrada>
  * Saida de entrega fora da area (sem zona e sem taxa): o servidor recusa ate o dono confirmar.
  * Vale para "Saiu para entrega" avulso e para despachar a corrida.
  */
-export const SaidaEntrada = z.strictObject({ confirmar_fora_da_area: z.boolean().optional() })
+export const SaidaEntrada = z.strictObject({
+  confirmar_fora_da_area: z.boolean().optional(),
+  /** Saída por entregador de aplicativo: dispensa o motoboy e não gera repasse. */
+  por_aplicativo: z.boolean().optional(),
+})
 export type SaidaEntrada = z.infer<typeof SaidaEntrada>
 
 export const CorridaEntrada = z.strictObject({
@@ -123,6 +127,8 @@ export const PedidoProntoSaida = z.strictObject({
   /** Motoboy ja escolhido para este pedido (entrega avulsa); nulo enquanto nao atribuido. */
   motoboy_id: Uuid.nullable(),
   motoboy_nome: z.string().nullable(),
+  /** Saiu por entregador de aplicativo (sem motoboy da loja). */
+  por_aplicativo: z.boolean(),
   endereco: EnderecoParada,
   criado_em: DataHora,
 })
@@ -146,6 +152,8 @@ export const DespachoPainelSaida = z.strictObject({
   pedidos_prontos: z.array(PedidoProntoSaida),
   /** Retiradas prontas: o dono marca "Cliente retirou" quando o cliente busca. */
   retiradas_prontas: z.array(PedidoProntoSaida),
+  /** Pedidos que já saíram sem corrida (saída avulsa), com motoboy ou por aplicativo. O dono vê quem está na rua. */
+  pedidos_na_rua: z.array(PedidoProntoSaida),
   corridas: z.array(CorridaSaida),
   motoboys: z.array(MotoboyCargaSaida),
 })

@@ -332,6 +332,55 @@ d('modulo despacho', () => {
     expect((await estado(f)).status).toBe('saiu_entrega')
   })
 
+  it('zona de raio ativa não esconde o fora da área: sair exige confirmação (Kenji, rodada 3)', async () => {
+    const raio = (await q(
+      `insert into public.zonas_entrega (loja_id, nome, tipo, area, taxa_cliente_centavos, valor_motoboy_centavos)
+       values ($1,'Raio 4 km','raio','{"centro":{"lat":-23.55,"lng":-46.63},"metros":4000}'::jsonb,1100,700) returning id`,
+      [lojaA],
+    )).id
+    try {
+      const p = await pedido(lojaA, { status: 'pronto', zona: null })
+      expect((await A('GET', '/')).corpo.pedidos_prontos.find((x: { pedido_id: string }) => x.pedido_id === p).fora_da_area).toBe(true)
+      await A('POST', `/pedidos/${p}/motoboy`, { motoboy_id: motoboyA })
+      const barrado = await A('POST', `/pedidos/${p}/sair`)
+      expect(barrado.status).toBe(422)
+      expect(barrado.corpo.error.code).toBe('fora_da_area_sem_taxa')
+    } finally {
+      await poolSuper.query('update public.zonas_entrega set ativo = false where id = $1', [raio])
+    }
+  })
+
+  it('entrega por aplicativo: sai sem motoboy, sem repasse, e aparece na rua', async () => {
+    const p = await pedido(lojaA, { status: 'pronto', taxa: 800 })
+    // Sem motoboy e sem marcar aplicativo, continua barrado.
+    expect((await A('POST', `/pedidos/${p}/sair`)).corpo.error.code).toBe('motoboy_obrigatorio')
+    const r = await A('POST', `/pedidos/${p}/sair`, { por_aplicativo: true })
+    expect(r.status, r.body).toBe(200)
+    expect(r.corpo).toMatchObject({ motoboy_id: null, motoboy_nome: null })
+    expect(await estado(p)).toMatchObject({ status: 'saiu_entrega', motoboy_id: null })
+    const naRua = (await A('GET', '/')).corpo.pedidos_na_rua.find((x: { pedido_id: string }) => x.pedido_id === p)
+    expect(naRua).toMatchObject({ por_aplicativo: true, motoboy_id: null, status: 'saiu_entrega', taxa_entrega_centavos: 800 })
+  })
+
+  it('painel lista na rua o pedido avulso que saiu com motoboy, com pagamento e troco', async () => {
+    const p = await pedido(lojaA, { status: 'pronto', pagamento: 'dinheiro', troco: 10000, taxa: 500 })
+    await A('POST', `/pedidos/${p}/motoboy`, { motoboy_id: motoboyA })
+    await A('POST', `/pedidos/${p}/sair`)
+    const painel = await A('GET', '/')
+    expect(painel.corpo.pedidos_prontos.map((x: { pedido_id: string }) => x.pedido_id)).not.toContain(p)
+    const card = painel.corpo.pedidos_na_rua.find((x: { pedido_id: string }) => x.pedido_id === p)
+    expect(card).toMatchObject({
+      motoboy_id: motoboyA, motoboy_nome: 'Joao Entregador', por_aplicativo: false,
+      forma_pagamento: 'dinheiro', troco_para_centavos: 10000,
+    })
+    // Pedido em corrida despachada não duplica na lista avulsa.
+    const q2 = await pedido(lojaA, { status: 'pronto' })
+    const c = await A('POST', '/corridas', { motoboy_id: motoboyA, pedido_ids: [q2] })
+    await A('POST', `/corridas/${c.corpo.id}/despachar`)
+    const depois = await A('GET', '/')
+    expect(depois.corpo.pedidos_na_rua.map((x: { pedido_id: string }) => x.pedido_id)).not.toContain(q2)
+  })
+
   it('despachar corrida vazia: 422; concluir antes de despachar: 409', async () => {
     const c = await A('POST', '/corridas', { motoboy_id: motoboyA })
     expect((await A('POST', `/corridas/${c.corpo.id}/despachar`)).corpo.error.code).toBe('corrida_vazia')

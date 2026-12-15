@@ -8,12 +8,13 @@ import {
 import * as service from './service'
 
 /** O corpo é opcional (as chamadas antigas não enviam nada), por isso a validação é manual. */
-function confirmouForaDaArea(corpo: unknown): boolean {
-  if (corpo === undefined || corpo === null) return false
+function lerSaida(corpo: unknown): { confirmou: boolean; porAplicativo: boolean } {
+  if (corpo === undefined || corpo === null) return { confirmou: false, porAplicativo: false }
   const r = SaidaEntrada.safeParse(corpo)
   if (!r.success) throw new HttpError(400, 'entrada_invalida', 'Entrada invalida: (corpo)')
-  return r.data.confirmar_fora_da_area === true
+  return { confirmou: r.data.confirmar_fora_da_area === true, porAplicativo: r.data.por_aplicativo === true }
 }
+const confirmouForaDaArea = (corpo: unknown) => lerSaida(corpo).confirmou
 import type { Ator } from './service'
 
 /** Loja efetiva = SO a do escopo resolvido (nunca corpo/query). */
@@ -48,7 +49,10 @@ export const despachoRoutes: FastifyPluginAsync = async (instancia) => {
   // Saida avulsa (pronto + motoboy -> saiu_entrega) e retirada (pronto -> entregue).
   app.post('/pedidos/:id/sair', {
     ...operar, schema: { params: IdParams, response: { 200: PedidoDespachoSaida } },
-  }, async (req) => service.sairPedido(app.pool, ator(req), req.params.id, confirmouForaDaArea(req.body)))
+  }, async (req) => {
+    const s = lerSaida(req.body)
+    return service.sairPedido(app.pool, ator(req), req.params.id, s.confirmou, s.porAplicativo)
+  })
 
   app.post('/pedidos/:id/retirado', {
     ...operar, schema: { params: IdParams, response: { 200: PedidoDespachoSaida } },
