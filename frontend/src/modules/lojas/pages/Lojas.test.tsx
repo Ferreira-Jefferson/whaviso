@@ -84,3 +84,36 @@ describe('Lojas: Editar reflete a permissao real (lojas:gerir)', () => {
     expect(card('Loja Atendente').textContent).not.toContain('Editar')
   })
 })
+
+describe('Lojas: primeiro acesso, sem nenhuma loja', () => {
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+  })
+
+  it('não chama /acessos/minhas (a api daria 403 sem loja)', async () => {
+    localStorage.clear()
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.includes('incluir_inativas')) return new Response(JSON.stringify({ itens: [] }), { status: 200 })
+      if (url.endsWith('/v1/lojas')) return new Response('[]', { status: 200 })
+      return new Response('{}', { status: 404 })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    render(
+      <QueryClientProvider client={criarQueryClient()}>
+        <AuthProvider>
+          <TenantProvider>
+            <ToastProvider>
+              <MemoryRouter>
+                <Lojas />
+              </MemoryRouter>
+            </ToastProvider>
+          </TenantProvider>
+        </AuthProvider>
+      </QueryClientProvider>,
+    )
+    await waitFor(() => expect(fetchMock.mock.calls.some(([u]) => String(u).includes('incluir_inativas'))).toBe(true))
+    await new Promise((r) => setTimeout(r, 300))
+    expect(fetchMock.mock.calls.some(([u]) => String(u).includes('/acessos/minhas'))).toBe(false)
+  })
+})

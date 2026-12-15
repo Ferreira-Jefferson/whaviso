@@ -306,14 +306,14 @@ export async function buscarConvite(
 export async function buscarConvitePorHash(
   exec: Executor,
   tokenHash: string,
-): Promise<(ConviteLinha & { expirado: boolean }) | null> {
-  const r = await consultarUm<Bruto<ConviteLinha> & { expirado: boolean }>(
+): Promise<(ConviteLinha & { expirado: boolean; aceito_por_user_id: string | null }) | null> {
+  const r = await consultarUm<Bruto<ConviteLinha> & { expirado: boolean; aceito_por_user_id: string | null }>(
     exec,
     sql`select id, conta_id, loja_id, email, papel, expira_em, criado_em, aceito_em, revogado_em,
-               (expira_em <= now()) as expirado
+               aceito_por_user_id, (expira_em <= now()) as expirado
           from public.convites where token_hash = ${tokenHash}`,
   )
-  return r ? { ...mapConvite(r), expirado: r.expirado } : null
+  return r ? { ...mapConvite(r), expirado: r.expirado, aceito_por_user_id: r.aceito_por_user_id } : null
 }
 
 /** Convites pendentes e validos do mesmo e-mail na conta, exceto um (aceitos juntos com ele). */

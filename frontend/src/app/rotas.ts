@@ -57,6 +57,9 @@ export interface RotaModulo {
   pagina?: LazyExoticComponent<ComponentType>
 }
 
+/** Chave sintética de permissão: só o dono da conta tem (o menu a monta a partir do papel nas lojas). */
+export const PERMISSAO_DONO = 'conta:dono'
+
 export const ROTAS: readonly RotaModulo[] = [
   // Operação (o dia a dia ao vivo)
   { caminho: 'pedidos', rotulo: 'Pedidos', descricao: 'Acompanhe os pedidos ao vivo.', icone: ClipboardList, grupo: 'operacao', fixoNoMobile: true, permissao: 'pedidos:ver', pagina: lazy(() => import('@/modules/pedidos')) },
@@ -88,8 +91,8 @@ export const ROTAS: readonly RotaModulo[] = [
   { caminho: 'custos', rotulo: 'Custos', descricao: 'Quanto os serviços externos custaram.', icone: Receipt, grupo: 'financeiro', permissao: 'custos:ver', pagina: lazy(() => import('@/modules/custos')) },
   { caminho: 'contas-a-pagar', rotulo: 'Contas a pagar', descricao: 'O que você paga a fornecedores e pessoas.', icone: HandCoins, grupo: 'financeiro', permissao: 'contas_pagar:ver', pagina: lazy(() => import('@/modules/contas_pagar')) },
   { caminho: 'fiscal', rotulo: 'Fiscal', descricao: 'Notas fiscais e emissor.', icone: FileText, grupo: 'financeiro', permissao: 'fiscal:ver', pagina: lazy(() => import('@/modules/fiscal')) },
-  // Minha fatura e a visao do dono sobre a propria assinatura Whaviso; sem gate (todo membro ve a sua).
-  { caminho: 'fatura', rotulo: 'Minha fatura', descricao: 'Sua assinatura e faturas do Whaviso.', icone: ReceiptText, grupo: 'financeiro', pagina: lazy(() => import('@/modules/plataforma_cobranca').then((m) => ({ default: m.MinhaFaturaPage }))) },
+  // Minha fatura e a visao do dono sobre a propria assinatura Whaviso; so o dono ve (a api nega 403 ao resto).
+  { caminho: 'fatura', rotulo: 'Minha fatura', descricao: 'Sua assinatura e faturas do Whaviso.', icone: ReceiptText, grupo: 'financeiro', permissao: PERMISSAO_DONO, pagina: lazy(() => import('@/modules/plataforma_cobranca').then((m) => ({ default: m.MinhaFaturaPage }))) },
   // Configuração (ajustes da loja e do atendente). Canais absorve os números de WhatsApp;
   // o Atendente reúne chave/consumo, conhecimento e fluxo (tudo que configura a IA).
   // Lojas e Agenda nao tem chave ':ver' propria (config da loja); sem gate.

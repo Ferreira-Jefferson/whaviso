@@ -140,7 +140,16 @@ export async function aceitar(pool: Pool, userId: string, token: string): Promis
     const convite = await buscarConvitePorHash(tx, sha256Hex(token))
     if (!convite) throw new NaoEncontrado('Convite invalido', 'convite_invalido')
     if (convite.revogado_em) throw new HttpError(410, 'convite_revogado', 'Convite revogado')
-    if (convite.aceito_em) throw new Conflito('Convite ja utilizado', 'convite_ja_aceito')
+    if (convite.aceito_em) {
+      // Mesma pessoa abrindo o link de novo (recarregou a tela, clicou duas vezes): idempotente.
+      if (convite.aceito_por_user_id === userId) {
+        const ja = await membroExato(tx, userId, convite.conta_id, convite.loja_id)
+        if (ja && ja.ativo) {
+          return { membro_id: ja.id, conta_id: ja.conta_id, loja_id: ja.loja_id, papel: ja.papel }
+        }
+      }
+      throw new Conflito('Convite ja utilizado', 'convite_ja_aceito')
+    }
     if (convite.expirado) throw new HttpError(410, 'convite_expirado', 'Convite expirado')
 
     // Convite por e-mail: so a pessoa convidada aceita (o link vazado nao serve a outra conta).

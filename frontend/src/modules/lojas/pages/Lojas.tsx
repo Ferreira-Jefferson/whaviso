@@ -39,7 +39,8 @@ export default function Lojas() {
   // Busca sempre com as inativas e filtra aqui: assim sabemos se existe alguma antes de oferecer o filtro.
   const consulta = useLojas(true)
   const alterar = useAlterarAtivo()
-  const minhas = useMinhasPermissoes()
+  // So pergunta as permissoes quando ja ha loja (no 1o acesso nao ha nada a descrever).
+  const minhas = useMinhasPermissoes((consulta.data?.length ?? 0) > 0)
 
   const todas = useMemo(() => consulta.data ?? [], [consulta.data])
   const temInativas = todas.some((l) => !l.ativo)

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router'
 import { ApiError } from '@/shared/api_client'
 import { useSessao } from '@/shared/auth'
+import { salvarLoja } from '@/shared/tenant'
 import { Banner, Button, Spinner } from '@/shared/ui'
 import { useAceitarConvite } from '../api'
 import { guardarConvitePendente, limparConvitePendente } from '@/shared/convite'
@@ -12,7 +13,7 @@ const MENSAGENS: Record<string, string> = {
   convite_invalido: 'Este convite não existe. Peça um novo link a quem convidou.',
   convite_revogado: 'Este convite foi cancelado. Peça um novo link a quem convidou.',
   convite_expirado: 'Este convite expirou. Peça um novo link a quem convidou.',
-  convite_ja_aceito: 'Este convite já foi usado.',
+  convite_ja_aceito: 'Este convite já foi usado. Peça um novo ao dono.',
   convite_de_outro_email: 'Este convite é para outro e-mail. Saia e entre com o e-mail que recebeu o convite.',
   membro_de_outra_conta: 'Este e-mail já faz parte de outra conta.',
   ja_membro: 'Você já tem acesso a esta loja.',
@@ -20,7 +21,7 @@ const MENSAGENS: Record<string, string> = {
 
 export default function AceitarConvite() {
   const { token = '' } = useParams()
-  const { status, signOut } = useSessao()
+  const { status, userId, signOut } = useSessao()
   const aceitar = useAceitarConvite()
   const navegar = useNavigate()
   const disparou = useRef(false)
@@ -29,19 +30,27 @@ export default function AceitarConvite() {
   useEffect(() => {
     if (status !== 'logado' || disparou.current || !token) return
     disparou.current = true
-    aceitar.mutate(token, {
-      onSuccess: () => {
+    // mutateAsync (e não as opções do mutate): o retorno chega mesmo se o React remontar a tela.
+    aceitar.mutateAsync(token).then(
+      (r) => {
         limparConvitePendente()
+        // A loja do convite já nasce ativa; sem isso o app abriria numa loja qualquer.
+        if (userId && r.loja_id) salvarLoja(userId, r.loja_id)
         // Recarrega o app: lojas, escopo e cache nascem de novo com o acesso novo.
         window.location.replace('/')
       },
-      onError: (e) => {
+      (e: unknown) => {
         limparConvitePendente()
         const codigo = e instanceof ApiError ? e.code : ''
+        // Já tem o acesso (convite de outra loja da mesma pessoa, por exemplo): vai ao painel.
+        if (codigo === 'ja_membro') {
+          window.location.replace('/')
+          return
+        }
         setErro(MENSAGENS[codigo] ?? 'Não foi possível aceitar o convite.')
       },
-    })
-  }, [status, token, aceitar])
+    )
+  }, [status, token, userId, aceitar])
 
   if (status === 'carregando') return <Tela><Spinner className="size-6" /></Tela>
   if (status === 'deslogado') {

@@ -1,0 +1,95 @@
+// O menu e o aviso de primeiros passos seguem o papel: Minha fatura e "Falta pouco para abrir a sua
+// loja" são do dono; a gerente não vê nenhum dos dois.
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+
+vi.mock('@/shared/supabase', () => ({
+  getSession: async () => ({ access_token: 'tok-1', user: { id: 'user-1' } }),
+  onAuthStateChange: () => () => undefined,
+  getAccessToken: async () => 'tok-1',
+  renovarSessao: async () => 'tok-2',
+  signOut: vi.fn(async () => undefined),
+}))
+
+import { AuthProvider } from '@/shared/auth'
+import { RealtimeProvider } from '@/shared/realtime'
+import { TenantProvider } from '@/shared/tenant'
+import { AppShell } from './layouts/AppShell'
+import { criarQueryClient } from './query_client'
+
+const L1 = '11111111-1111-4111-8111-111111111111'
+const ONBOARDING = {
+  loja_id: L1,
+  etapas: [{ chave: 'horario', concluida: false, opcional: false, concluida_em: null }],
+  concluidas: 0,
+  total: 5,
+  percentual: 0,
+  completo: false,
+  iniciado_em: '2026-01-01T00:00:00.000Z',
+  primeiro_pedido_em: null,
+  tempo_ate_primeiro_pedido_min: null,
+}
+
+function montar(papel: 'dono' | 'gerente') {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) => {
+      if (url.endsWith('/realtime/stream')) return new Response(new ReadableStream<Uint8Array>(), { status: 200 })
+      if (url.endsWith('/v1/lojas')) {
+        return new Response(JSON.stringify([{ id: L1, nome: 'Kenji Sushi Bar', logo_url: null, cores: null, papel }]), { status: 200 })
+      }
+      if (url.includes('/v1/acessos/minhas')) {
+        return new Response(
+          JSON.stringify({ por_loja: { [L1]: ['pedidos:ver', 'loja:gerir', 'pessoas:gerir'] } }),
+          { status: 200 },
+        )
+      }
+      if (url.endsWith('/v1/onboarding')) return new Response(JSON.stringify(ONBOARDING), { status: 200 })
+      return new Response('{}', { status: 404 })
+    }),
+  )
+  const router = createMemoryRouter(
+    [{ element: <AppShell />, children: [{ path: 'pedidos', element: <p>Pedidos</p> }] }],
+    { initialEntries: ['/pedidos'] },
+  )
+  render(
+    <QueryClientProvider client={criarQueryClient()}>
+      <AuthProvider>
+        <TenantProvider>
+          <RealtimeProvider urlBase="http://api.test">
+            <RouterProvider router={router} />
+          </RealtimeProvider>
+        </TenantProvider>
+      </AuthProvider>
+    </QueryClientProvider>,
+  )
+}
+
+describe('menu e avisos por papel', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    sessionStorage.clear()
+    // Seções do menu abertas, para conferir todos os itens.
+    localStorage.setItem('whaviso:nav-grupos', JSON.stringify({ financeiro: true, config: true }))
+  })
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+  })
+
+  it('dono vê Minha fatura e o aviso de primeiros passos', async () => {
+    montar('dono')
+    expect(await screen.findByText(/Falta pouco para abrir a sua loja/, {}, { timeout: 8000 })).toBeTruthy()
+    expect(screen.getAllByText('Minha fatura').length).toBeGreaterThan(0)
+  })
+
+  it('gerente não vê Minha fatura nem o aviso de primeiros passos', async () => {
+    montar('gerente')
+    await screen.findByText('Kenji Sushi Bar')
+    await waitFor(() => expect(screen.getAllByText('Acessos').length).toBeGreaterThan(0))
+    expect(screen.queryByText('Minha fatura')).toBeNull()
+    expect(screen.queryByText(/Falta pouco para abrir a sua loja/)).toBeNull()
+  })
+})

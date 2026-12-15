@@ -73,6 +73,10 @@ d('convites (integracao)', () => {
     const reuso = await chamar(await criarUsuario(c), 'POST', '/convites/aceitar', { token: t1 })
     expect(reuso.statusCode).toBe(409)
     expect(reuso.json().error.code).toBe('convite_ja_aceito')
+    // A mesma pessoa que aceitou abre o link de novo: 200 com o mesmo acesso, sem erro.
+    const denovo = await chamar(u, 'POST', '/convites/aceitar', { token: t1 })
+    expect(denovo.statusCode).toBe(200)
+    expect(denovo.json()).toMatchObject({ conta_id: t.contaId, papel: 'gerente' })
 
     const c2 = await novo()
     expect((await chamar(t.dono, 'POST', `/convites/${c2.id}/revogar`)).statusCode).toBe(204)
