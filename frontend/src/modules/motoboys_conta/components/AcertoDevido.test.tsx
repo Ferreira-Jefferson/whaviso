@@ -1,0 +1,100 @@
+// "Quanto você deve aos motoboys": totais, explicação do que ficou de fora e bloco escondido sem permissão.
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { MemoryRouter } from 'react-router'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('@/shared/supabase', () => ({
+  getSession: async () => ({ access_token: 'tok-1', user: { id: 'user-1' } }),
+  onAuthStateChange: () => () => undefined,
+  getAccessToken: async () => 'tok-1',
+  renovarSessao: async () => 'tok-2',
+  signOut: vi.fn(async () => undefined),
+}))
+
+import { AcertoDevido } from './AcertoDevido'
+
+const L1 = '11111111-1111-4111-8111-111111111111'
+const M1 = '22222222-2222-4222-8222-222222222222'
+const G1 = '33333333-3333-4333-8333-333333333333'
+
+function motoboy(extra: Partial<{ entregas_sem_taxa: number; pedidos_com_problema: number; qtd_entregas: number }> = {}) {
+  return {
+    motoboy_conta_id: G1,
+    motoboy_nome: 'Diego',
+    qtd_entregas: 4,
+    entregas_sem_taxa: 0,
+    pedidos_com_problema: 0,
+    total_centavos: 1500,
+    lojas: [{
+      loja_id: L1, loja_nome: 'Marmitaria', motoboy_id: M1, regime_pagamento: 'por_entrega', qtd_entregas: 4,
+      entregas_centavos: 1500, fixo_centavos: 0, ajustes_centavos: 0, total_centavos: 1500, pago: false,
+    }],
+    lancamentos: [],
+    ...extra,
+  }
+}
+
+function resposta(motoboys: unknown[], total = 1500) {
+  return new Response(JSON.stringify({ de: '2026-12-15', ate: '2026-12-15', total_centavos: total, motoboys }), { status: 200 })
+}
+
+function montar() {
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter><AcertoDevido /></MemoryRouter>
+    </QueryClientProvider>,
+  )
+}
+
+describe('AcertoDevido', () => {
+  beforeEach(() => vi.unstubAllGlobals())
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+  })
+
+  it('mostra entregas concluídas, total e a regra da conta', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => resposta([motoboy()])))
+    montar()
+    expect(await screen.findByText('4 entregas concluídas')).toBeTruthy()
+    expect(screen.getAllByText(/R\$\s*15,00/).length).toBeGreaterThan(0)
+    expect(screen.getByText(/Regra da conta: o motoboy recebe pela taxa da zona/)).toBeTruthy()
+    expect(screen.queryByText(/não tem taxa/)).toBeNull()
+    expect(screen.queryByText(/ficou fora da conta|ficaram fora da conta/)).toBeNull()
+  })
+
+  it('explica a entrega sem taxa (fora da área) e o pedido com problema', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => resposta([motoboy({ entregas_sem_taxa: 1, pedidos_com_problema: 1 })])))
+    montar()
+    expect(await screen.findByText(/1 dessas entregas não tem taxa/)).toBeTruthy()
+    expect(screen.getByText(/vale R\$ 0,00\. Para pagar, cadastre a taxa da zona ou lance um ajuste/)).toBeTruthy()
+    expect(screen.getByText(/1 pedido com problema ficou fora da conta/)).toBeTruthy()
+    expect(screen.getByText(/só recebe por entrega concluída/)).toBeTruthy()
+  })
+
+  it('usa o plural quando há mais de uma', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => resposta([motoboy({ entregas_sem_taxa: 2, pedidos_com_problema: 3 })])))
+    montar()
+    expect(await screen.findByText(/2 dessas entregas não têm taxa/)).toBeTruthy()
+    expect(screen.getByText(/3 pedidos com problema ficaram fora da conta/)).toBeTruthy()
+  })
+
+  it('sem entrega no período, avisa; trocar para o mês pede o mês', async () => {
+    const f = vi.fn(async (_url: string) => resposta([], 0))
+    vi.stubGlobal('fetch', f)
+    montar()
+    expect(await screen.findByText('Nenhuma entrega feita hoje.')).toBeTruthy()
+    fireEvent.click(screen.getByRole('radio', { name: 'Este mês' }))
+    expect(await screen.findByText('Nenhuma entrega feita neste mês.')).toBeTruthy()
+    expect(f.mock.calls.at(-1)![0]).toContain('de=2026-12-01')
+  })
+
+  it('sem permissão (403), o bloco some', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(
+      JSON.stringify({ error: { code: 'proibido', message: 'Sem permissão' } }), { status: 403 },
+    )))
+    montar()
+    await vi.waitFor(() => expect(screen.queryByText('Quanto você deve aos motoboys')).toBeNull())
+  })
+})

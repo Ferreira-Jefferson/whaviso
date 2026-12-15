@@ -315,19 +315,23 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
     async acertoConta(lojaIds: string[], de: string, ate: string): Promise<AcertoContaDto> {
       validarPeriodoAcerto(de, ate)
       for (const lojaId of lojaIds) await comTransacao(pool, (tx) => escrita.materializarEntregasPeriodo(tx, lojaId, de, ate))
-      const [agregados, lancs] = await Promise.all([
+      const [agregados, lancs, problemas] = await Promise.all([
         repo.acertosDasLojas(pool, lojaIds, de, ate),
         repo.lancamentosDasLojas(pool, lojaIds, de, ate),
+        repo.problemasDasLojas(pool, lojaIds, de, ate),
       ])
+      const qtdProblemas = new Map(problemas.map((x) => [x.motoboy_id, x.qtd]))
       const meses = mesesNoPeriodo(de, ate)
       const grupos = new Map<string, AcertoContaDto['motoboys'][number]>()
       for (const g of agregados) {
         const { fixo, total } = calcularAcerto(g, meses)
         const m = grupos.get(g.motoboy_conta_id) ?? {
-          motoboy_conta_id: g.motoboy_conta_id, motoboy_nome: g.motoboy_nome, qtd_entregas: 0, total_centavos: 0,
-          lojas: [], lancamentos: [],
+          motoboy_conta_id: g.motoboy_conta_id, motoboy_nome: g.motoboy_nome, qtd_entregas: 0, entregas_sem_taxa: 0,
+          pedidos_com_problema: 0, total_centavos: 0, lojas: [], lancamentos: [],
         }
         m.qtd_entregas += g.qtd_entregas
+        m.entregas_sem_taxa += lancs.filter((x) => x.motoboy_id === g.motoboy_id && x.tipo === 'entrega' && x.valor_centavos === 0).length
+        m.pedidos_com_problema += qtdProblemas.get(g.motoboy_id) ?? 0
         m.total_centavos += total
         m.lojas.push({
           loja_id: g.loja_id, loja_nome: g.loja_nome, motoboy_id: g.motoboy_id, regime_pagamento: g.regime_pagamento,

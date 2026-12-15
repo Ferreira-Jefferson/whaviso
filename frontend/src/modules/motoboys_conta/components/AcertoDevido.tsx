@@ -57,10 +57,28 @@ export function AcertoDevido() {
                 <div className="flex items-center gap-2">
                   <span className="min-w-0 flex-1 truncate font-medium text-tinta">{m.motoboy_nome}</span>
                   <span className="text-xs text-tinta-2">
-                    {m.qtd_entregas} {m.qtd_entregas === 1 ? 'entrega' : 'entregas'}
+                    {m.qtd_entregas} {m.qtd_entregas === 1 ? 'entrega concluída' : 'entregas concluídas'}
                   </span>
                   <span className="tabular font-semibold text-tinta">{formatarCentavos(m.total_centavos)}</span>
                 </div>
+                {m.entregas_sem_taxa > 0 && (
+                  <p className="text-xs text-tinta-2">
+                    {m.entregas_sem_taxa === 1
+                      ? '1 dessas entregas não tem taxa'
+                      : `${m.entregas_sem_taxa} dessas entregas não têm taxa`}
+                    : foi fora da área ou a zona está sem valor para o motoboy, então vale R$ 0,00. Para pagar,
+                    cadastre a taxa da zona ou lance um ajuste em Contas a pagar.
+                  </p>
+                )}
+                {m.pedidos_com_problema > 0 && (
+                  <p className="text-xs text-tinta-2">
+                    {m.pedidos_com_problema === 1
+                      ? '1 pedido com problema ficou fora da conta'
+                      : `${m.pedidos_com_problema} pedidos com problema ficaram fora da conta`}
+                    : o motoboy só recebe por entrega concluída. Se ele foi até o cliente, lance um ajuste em
+                    Contas a pagar.
+                  </p>
+                )}
                 {m.lojas.length > 1 && (
                   <ul className="flex flex-col gap-0.5 text-xs text-tinta-2">
                     {m.lojas.map((l) => (
@@ -75,6 +93,10 @@ export function AcertoDevido() {
               </li>
             ))}
           </ul>
+          <p className="text-xs text-tinta-2">
+            Regra da conta: o motoboy recebe pela taxa da zona de cada entrega concluída. Pedido com problema não
+            conta, e entrega fora da área vale R$ 0,00.
+          </p>
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-linha pt-3">
             <span className="text-sm text-tinta">
               Total a pagar: <strong className="tabular">{formatarCentavos(acerto.data.total_centavos)}</strong>
