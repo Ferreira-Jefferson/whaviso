@@ -129,7 +129,7 @@ export function EditorHorarioAtendimento({ itens }: { itens: Horario[] }) {
     }
   }, [salvarFaixa])
 
-  // Erro de "Mais um período" por dia, fixo na tela: o toast some e o dono ficava sem o motivo.
+  // Erro de adicionar, remover ou reativar período, por dia, fixo na tela: o toast some e o dono ficava sem o motivo.
   const [erroDia, setErroDia] = useState<Record<number, string>>({})
 
   function adicionar(dia: number) {
@@ -142,27 +142,26 @@ export function EditorHorarioAtendimento({ itens }: { itens: Horario[] }) {
     })
     criar.mutate(
       { dia_semana: dia, ...sugerirProximaFaixa(ativas) },
-      {
-        onError: (e) => {
-          const texto = msgErro(e, 'Não foi possível adicionar o período.')
-          setErroDia((m) => ({ ...m, [dia]: texto }))
-          mostrarToast(texto, { tom: 'erro' })
-        },
-      },
+      { onError: (e) => avisarDia(dia, msgErro(e, 'Não foi possível adicionar o período.')) },
     )
+  }
+
+  function avisarDia(dia: number, texto: string) {
+    setErroDia((m) => ({ ...m, [dia]: texto }))
+    mostrarToast(texto, { tom: 'erro' })
   }
 
   function remover(h: Horario) {
     desativar.mutate(
       { id: h.id },
-      { onError: (e) => mostrarToast(msgErro(e, 'Não foi possível remover o período.'), { tom: 'erro' }) },
+      { onError: (e) => avisarDia(h.dia_semana, msgErro(e, 'Não foi possível remover o período.')) },
     )
   }
 
   function reativar(h: Horario) {
     atualizar.mutate(
       { id: h.id, body: { ativo: true } },
-      { onError: (e) => mostrarToast(msgErro(e, 'Não foi possível reativar o período.'), { tom: 'erro' }) },
+      { onError: (e) => avisarDia(h.dia_semana, msgErro(e, 'Não foi possível reativar o período.')) },
     )
   }
 
