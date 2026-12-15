@@ -5,6 +5,8 @@
 //   POST /motoboys-conta/:id/unir                une um cadastro duplicado ({ outro_id })
 //   POST /motoboys-conta/:id/lojas/:lojaId/separar  tira a pessoa de uma loja
 // Toda escrita devolve a lista nova. O acerto e o histórico continuam por loja.
+import type { z } from 'zod'
+import type { PessoaDto } from '@/shared/contracts/_generated/pessoas'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiClient } from '@/shared/api_client'
 import {
@@ -16,7 +18,7 @@ import {
   PessoaDetalheSaida,
   PessoaEntregaSaida,
   PessoaSaida,
-  type PessoaDetalheDto,
+  
 } from '@/shared/contracts/_generated/pessoas'
 import type { TipoVeiculo } from '@/shared/contracts/_generated/enums'
 import {
@@ -106,6 +108,8 @@ export function useDetalheMotoboy(pessoaId: string | null, lojaId: string | null
   })
 }
 
+export type PessoaDetalheDto = z.infer<typeof PessoaDetalheSaida>
+
 export interface MotoboyForm {
   lojaId: string
   /** null = cadastro novo. */
@@ -123,10 +127,10 @@ async function salvarMotoboy(f: MotoboyForm): Promise<void> {
   const loja = { lojaId: f.lojaId }
   let pessoaId = f.pessoaId
   if (pessoaId == null) {
-    const cargos = await apiClient.get<CargoListaSaida>('/pessoas/cargos', { schema: CargoListaSaida, ...loja })
+    const cargos = await apiClient.get<z.infer<typeof CargoListaSaida>>('/pessoas/cargos', { schema: CargoListaSaida, ...loja })
     const cargo = cargos.itens.find((c) => c.chave === 'motoboy')
     if (!cargo) throw new Error('O cargo Motoboy não foi encontrado nesta loja.')
-    const nova = await apiClient.post<PessoaSaida>('/pessoas', {
+    const nova = await apiClient.post<PessoaDto>('/pessoas', {
       body: { nome: f.nome, cargo_id: cargo.id, ...(f.telefone ? { telefone: f.telefone } : {}) },
       schema: PessoaSaida,
       ...loja,
@@ -137,7 +141,7 @@ async function salvarMotoboy(f: MotoboyForm): Promise<void> {
     if (f.atual && f.nome !== f.atual.nome) patch.nome = f.nome
     if (f.telefone) patch.telefone = f.telefone
     if (Object.keys(patch).length > 0) {
-      await apiClient.patch<PessoaSaida>(`/pessoas/${pessoaId}`, { body: patch, schema: PessoaSaida, ...loja })
+      await apiClient.patch<PessoaDto>(`/pessoas/${pessoaId}`, { body: patch, schema: PessoaSaida, ...loja })
     }
   }
   const entrega = f.atual?.entrega ?? null
