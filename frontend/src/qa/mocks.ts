@@ -74,7 +74,7 @@ const pedidosKanban = {
     },
     problema: {
       itens: [
-        card(7, { codigo: '#1029', status: 'problema', cliente_nome: 'Sem nome', problema_motivo: 'Endereco nao encontrado', total_centavos: 4500, qtd_itens: 2, criado_em: iso(90), destinos: ['em_preparo'] }),
+        card(7, { codigo: '#1029', status: 'problema', cliente_nome: 'Sem nome', problema_motivo: 'Endereço não encontrado', total_centavos: 4500, qtd_itens: 2, criado_em: iso(90), destinos: ['em_preparo'] }),
       ],
       proximoCursor: null,
     },
@@ -88,7 +88,7 @@ function conversa(n: number, over: Record<string, unknown>) {
     status: 'ia',
     cliente: { id: u(2500 + n), nome: 'Cliente', rotulo: 'Cliente' },
     ultima_mensagem: {
-      previa: 'Ola, gostaria de fazer um pedido',
+      previa: 'Olá, gostaria de fazer um pedido',
       direcao: 'entrada',
       tipo: 'texto',
       criado_em: iso(5),
@@ -132,7 +132,7 @@ function conversaDetalhe(id: string) {
 function conversaMensagens(conversaId: string) {
   return {
     itens: [
-      { id: u(3001), conversa_id: conversaId, direcao: 'entrada', autor: 'cliente', tipo: 'texto', conteudo: 'Ola, queria uma pizza grande', transcricao: null, midia_ref: null, criado_em: iso(30) },
+      { id: u(3001), conversa_id: conversaId, direcao: 'entrada', autor: 'cliente', tipo: 'texto', conteudo: 'Olá, queria uma pizza grande', transcricao: null, midia_ref: null, criado_em: iso(30) },
       { id: u(3002), conversa_id: conversaId, direcao: 'saida', autor: 'ia', tipo: 'texto', conteudo: 'Claro! Qual sabor?', transcricao: null, midia_ref: null, criado_em: iso(28) },
       { id: u(3003), conversa_id: conversaId, direcao: 'entrada', autor: 'cliente', tipo: 'texto', conteudo: 'Calabresa, pode ser meia-noite?', transcricao: null, midia_ref: null, criado_em: iso(2) },
     ],
@@ -161,7 +161,7 @@ function item(n: number, categoriaId: string, over: Record<string, unknown>) {
     id: u(4500 + n),
     categoria_id: categoriaId,
     nome: 'Item',
-    descricao: 'Descricao do item',
+    descricao: 'Descrição do item',
     preco_centavos: 3990,
     imagem_url: null,
     sugerivel: false,
@@ -268,7 +268,7 @@ function clienteDetalhe(id: string) {
     telefone_mascarado: '+55 ** *****-1234',
     criado_em: iso(43200),
     enderecos: [
-      { id: u(5101), cliente_id: id, apelido: 'Casa', logradouro: 'Rua das Flores', numero: '123', complemento: 'Apto 4', bairro: 'Centro', cidade: 'Sao Paulo', uf: 'SP', cep: '01010010', referencia: 'Proximo a praca', ultimo_uso_em: iso(60), ativo: true, criado_em: iso(43200) },
+      { id: u(5101), cliente_id: id, apelido: 'Casa', logradouro: 'Rua das Flores', numero: '123', complemento: 'Apto 4', bairro: 'Centro', cidade: 'São Paulo', uf: 'SP', cep: '01010010', referencia: 'Próximo à praça', ultimo_uso_em: iso(60), ativo: true, criado_em: iso(43200) },
     ],
     resumo_pedidos: { total: 12, ultimo_pedido_em: iso(60), total_gasto_centavos: 58900 },
   }
@@ -281,7 +281,7 @@ function loja(n: number, over: Record<string, unknown>) {
     nome: 'Loja',
     logo_url: null,
     cores: { primaria: '#3e7c5b' },
-    endereco: { logradouro: 'Av. Paulista', numero: '1000', bairro: 'Bela Vista', cidade: 'Sao Paulo', uf: 'SP', cep: '01310100' },
+    endereco: { logradouro: 'Av. Paulista', numero: '1000', bairro: 'Bela Vista', cidade: 'São Paulo', uf: 'SP', cep: '01310100' },
     horarios: null,
     ativo: true,
     papel: 'dono',
