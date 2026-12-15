@@ -144,7 +144,7 @@ describe('Pedidos: aviso de pedido novo', () => {
   })
 
   it('voltar um pedido entregue: o servidor pede confirmação e a tela explica o efeito', async () => {
-    const entregue = { ...card(1, 'entregue', 'Ana'), destinos: ['novo', 'em_preparo', 'pronto', 'problema'] as never[] }
+    const entregue = { ...card(1, 'entregue', 'Ana'), destinos: ['novo', 'em_preparo', 'pronto', 'problema'] } as unknown as ReturnType<typeof card>
     cards = [entregue]
     const posts: unknown[] = []
     const base = globalThis.fetch as unknown as (url: string, init?: RequestInit) => Promise<Response>
