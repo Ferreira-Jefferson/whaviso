@@ -27,10 +27,10 @@ export function contratoClienteLLM(nome: string, fabrica: () => FabricaLlm): voi
       } else expect(r.erro).toBeInstanceOf(ErroProvedor)
     })
 
-    it('SEC-026: credencial so no header de auth, nunca no body nem nas mensagens', async () => {
+    it('SEC-026: credencial só no header de auth, nunca no body nem nas mensagens', async () => {
       const { cliente, requisicoes } = fabrica()
       const mensagens = [
-        { papel: 'system' as const, conteudo: 'voce atende pedidos' },
+        { papel: 'system' as const, conteudo: 'você atende pedidos' },
         { papel: 'user' as const, conteudo: 'oi' },
       ]
       await cliente.completar({
@@ -48,7 +48,7 @@ export function contratoClienteLLM(nome: string, fabrica: () => FabricaLlm): voi
       }
     })
 
-    it('embutir devolve um vetor por texto, de mesma dimensao', async () => {
+    it('embutir devolve um vetor por texto, de mesma dimensão', async () => {
       const { cliente } = fabrica()
       const r = await cliente.embutir({ credencial: new CredencialResolvida(SEGREDO), textos: ['a', 'bb'] })
       if (r.ok) {

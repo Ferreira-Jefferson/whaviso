@@ -33,7 +33,7 @@ if (papel?.super) {
     logger.fatal({ papel: papel.papel }, 'api conectada como superusuario: recusando subir')
     process.exit(1)
   }
-  logger.warn({ papel: papel.papel }, 'api conectada como superusuario (so aceitavel fora de producao)')
+  logger.warn({ papel: papel.papel }, 'api conectada como superusuario (só aceitável fora de produção)')
 }
 
 const app = await construirApp({ env, pool, logger })

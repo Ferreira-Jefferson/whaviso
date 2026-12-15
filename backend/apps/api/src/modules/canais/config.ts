@@ -25,7 +25,7 @@ const schema = z.object({ CANAIS_MASTER_KEY: z.string().min(32, 'minimo 32 carac
 
 export function depsDeProducao(): DepsCanais {
   const parsed = schema.safeParse(process.env)
-  if (!parsed.success) throw new ConfiguracaoAusente('CANAIS_MASTER_KEY ausente ou invalida (minimo 32 caracteres)')
+  if (!parsed.success) throw new ConfiguracaoAusente('CANAIS_MASTER_KEY ausente ou inválida (mínimo 32 caracteres)')
   const stub = new StubClienteCanal()
   // iFood real quando ativado por credencial de app; senao, stub. 'outro' nunca tem provedor.
   const ifood = criarCanalIfoodDoAmbiente() ?? stub

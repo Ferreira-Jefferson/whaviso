@@ -22,7 +22,7 @@ export const CredencialFiscal = z
   .trim()
   .min(8, 'credencial curta demais')
   .max(2048, 'credencial longa demais')
-  .refine((s) => !/\s/.test(s), { message: 'credencial nao pode conter espaco' })
+  .refine((s) => !/\s/.test(s), { message: 'credencial não pode conter espaço' })
 
 /** Digito verificador do CPF (11 digitos) e do CNPJ (14): barra numero digitado errado antes do emissor. */
 export function cpfValido(d: string): boolean {
@@ -49,14 +49,14 @@ export function cnpjValido(d: string): boolean {
 
 const Cnpj = z
   .string()
-  .regex(/^[0-9]{14}$/, 'CNPJ: 14 digitos, so numeros')
-  .refine(cnpjValido, { message: 'CNPJ invalido: confira os numeros' })
+  .regex(/^[0-9]{14}$/, 'CNPJ: 14 dígitos, só números')
+  .refine(cnpjValido, { message: 'CNPJ inválido: confira os números' })
 
 /** CPF ou CNPJ do comprador na nota: aceita mascara (pontos, traco, barra) e normaliza para digitos. */
 export const DocumentoComprador = z
   .string()
   .transform((v) => v.replace(/[.\-/\s]/g, ''))
-  .refine((d) => cpfValido(d) || cnpjValido(d), { message: 'CPF ou CNPJ invalido: confira os numeros' })
+  .refine((d) => cpfValido(d) || cnpjValido(d), { message: 'CPF ou CNPJ inválido: confira os números' })
 const Serie = z.number().int().min(1).max(999)
 
 // ---- Configuracao fiscal da loja -------------------------------------------------------------
@@ -167,7 +167,7 @@ export const ItemFiscalDadoEntrada = z
     cst: Cst.nullish(),
   })
   .refine((v) => v.csosn != null || v.cst != null, {
-    message: 'informe a situacao tributaria (CSOSN para Simples/MEI ou CST para regime normal)',
+    message: 'informe a situação tributária (CSOSN para Simples/MEI ou CST para regime normal)',
   })
 export type ItemFiscalDadoEntrada = z.infer<typeof ItemFiscalDadoEntrada>
 

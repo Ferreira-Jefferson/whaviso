@@ -69,7 +69,7 @@ export function criarServicoCaixa(pool: Pool) {
 
   async function caixaDaLoja(a: Ator, id: string): Promise<CaixaLinha> {
     const c = await repo.obterCaixa(pool, a.lojaId, id)
-    if (!c) throw naoEncontrado('Caixa nao encontrado')
+    if (!c) throw naoEncontrado('Caixa não encontrado')
     return c
   }
 
@@ -88,7 +88,7 @@ export function criarServicoCaixa(pool: Pool) {
   async function abrir(a: Ator, b: CaixaAbrirEntrada): Promise<CaixaSaida> {
     // Pre-checagem amigavel; o indice parcial unico garante a corrida (so UMA sessao aberta).
     if (await repo.obterSessaoAberta(pool, a.lojaId)) {
-      throw conflito('caixa_ja_aberto', 'Ja existe um caixa aberto nesta loja; feche-o antes de abrir outro')
+      throw conflito('caixa_ja_aberto', 'Já existe um caixa aberto nesta loja; feche-o antes de abrir outro')
     }
     try {
       const c = await comTransacao(pool, async (tx) => {
@@ -102,7 +102,7 @@ export function criarServicoCaixa(pool: Pool) {
       return paraCaixa(c)
     } catch (e) {
       if (e instanceof ErroBanco && e.tipo === 'unique') {
-        throw conflito('caixa_ja_aberto', 'Ja existe um caixa aberto nesta loja; feche-o antes de abrir outro')
+        throw conflito('caixa_ja_aberto', 'Já existe um caixa aberto nesta loja; feche-o antes de abrir outro')
       }
       throw e
     }
@@ -110,21 +110,21 @@ export function criarServicoCaixa(pool: Pool) {
 
   async function registrar(a: Ator, caixaId: string, b: MovimentoEntrada): Promise<MovimentoSaida> {
     const caixa = await caixaDaLoja(a, caixaId)
-    if (caixa.status !== 'aberto') throw conflito('caixa_fechado', 'O caixa esta fechado; abra um novo para lancar')
+    if (caixa.status !== 'aberto') throw conflito('caixa_fechado', 'O caixa está fechado; abra um novo para lançar')
 
     const positivo = b.tipo === 'venda' || b.tipo === 'sangria' || b.tipo === 'suprimento'
     if (positivo && b.valor_centavos <= 0) {
       throw regraNegocio('valor_invalido', 'Valor deve ser maior que zero')
     }
     if (b.tipo === 'ajuste' && b.valor_centavos === 0) {
-      throw regraNegocio('valor_invalido', 'Ajuste nao pode ser zero')
+      throw regraNegocio('valor_invalido', 'Ajuste não pode ser zero')
     }
     // forma_pagamento so faz sentido na venda (o check do banco tambem obriga).
     if (b.tipo === 'venda' && !b.forma_pagamento) {
       throw regraNegocio('forma_obrigatoria', 'Venda exige a forma de pagamento')
     }
     if (b.tipo !== 'venda' && b.forma_pagamento) {
-      throw regraNegocio('forma_nao_aplicavel', 'Forma de pagamento so se aplica a venda')
+      throw regraNegocio('forma_nao_aplicavel', 'Forma de pagamento só se aplica a venda')
     }
     if (b.tipo === 'ajuste' && !b.motivo) {
       throw regraNegocio('motivo_obrigatorio', 'Ajuste exige um motivo')
@@ -136,7 +136,7 @@ export function criarServicoCaixa(pool: Pool) {
     // total do pedido quebraria esses fluxos. Nao mudar sem rever a regra de negocio do PDV.
     const pedidoId = b.tipo === 'venda' ? (b.pedido_id ?? null) : null
     if (pedidoId && !(await repo.pedidoDaLoja(pool, a.lojaId, pedidoId))) {
-      throw naoEncontrado('Pedido nao encontrado')
+      throw naoEncontrado('Pedido não encontrado')
     }
 
     const m = await comTransacao(pool, async (tx) => {
@@ -144,7 +144,7 @@ export function criarServicoCaixa(pool: Pool) {
       // ter sido fechado em concorrencia. Serializa com `fechar` pelo row lock do caixa.
       const travado = await repo.travarCaixa(tx, a.lojaId, caixaId)
       if (!travado || travado.status !== 'aberto') {
-        throw conflito('caixa_fechado', 'O caixa esta fechado; abra um novo para lancar')
+        throw conflito('caixa_fechado', 'O caixa está fechado; abra um novo para lançar')
       }
       const { movimento, criado } = await repo.inserirMovimento(tx, a.lojaId, caixaId, {
         tipo: b.tipo,
@@ -169,7 +169,7 @@ export function criarServicoCaixa(pool: Pool) {
 
   async function fechar(a: Ator, caixaId: string, b: CaixaFecharEntrada): Promise<CaixaSaida> {
     const caixa = await caixaDaLoja(a, caixaId)
-    if (caixa.status !== 'aberto') throw conflito('caixa_fechado', 'Este caixa ja foi fechado')
+    if (caixa.status !== 'aberto') throw conflito('caixa_fechado', 'Este caixa já foi fechado')
     const t = await repo.totais(pool, a.lojaId, caixaId)
     const tr = await turno(a, caixa, new Date())
     const calculado = saldoEsperadoDinheiro(
@@ -291,7 +291,7 @@ export function criarServicoCaixa(pool: Pool) {
       return m
     })
     if (r.ok) return { pedido_id: pedidoId, fiado_em: r.fiado_em, fiado_baixa_em: null }
-    if (r.motivo === 'nao_encontrado') throw naoEncontrado('Pedido nao encontrado')
+    if (r.motivo === 'nao_encontrado') throw naoEncontrado('Pedido não encontrado')
     if (r.motivo === 'ja_fiado') throw conflito('fiado_ja_marcado', 'Este pedido já está marcado como fiado')
     if (r.motivo === 'ja_pago') {
       throw conflito('pedido_ja_pago', 'Este pedido já foi pago no caixa ou online, não dá para marcar como fiado')
@@ -311,7 +311,7 @@ export function criarServicoCaixa(pool: Pool) {
       return b
     })
     if (r.ok) return { pedido_id: pedidoId, fiado_em: r.fiado_em, fiado_baixa_em: r.fiado_baixa_em }
-    if (r.motivo === 'nao_encontrado') throw naoEncontrado('Pedido nao encontrado')
+    if (r.motivo === 'nao_encontrado') throw naoEncontrado('Pedido não encontrado')
     throw conflito('fiado_sem_divida', 'Este pedido não está como fiado em aberto')
   }
 

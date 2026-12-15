@@ -79,7 +79,7 @@ export async function reordenarCategorias(pool: Pool, lojaId: string, ids: reado
   await comTransacao(pool, async (tx) => {
     if (new Set(ids).size !== ids.length) throw regraNegocio('ids_duplicados', 'Ids repetidos na ordem')
     const n = await reordenar(tx, lojaId, 'categorias', ids)
-    if (n !== ids.length) throw regraNegocio('referencia_invalida', 'Alguma categoria nao pertence a loja')
+    if (n !== ids.length) throw regraNegocio('referencia_invalida', 'Alguma categoria não pertence a loja')
   })
 }
 
@@ -96,14 +96,14 @@ export async function definirGruposDaCategoria(
     if (new Set(ids).size !== ids.length) throw regraNegocio('ids_duplicados', 'Grupo repetido na lista')
     // Integridade cruzada de loja: o banco so tem FK simples, a api valida os dois lados.
     if ((await contarGruposDaLoja(tx, lojaId, ids)) !== ids.length) {
-      throw regraNegocio('referencia_invalida', 'Algum grupo nao pertence a loja')
+      throw regraNegocio('referencia_invalida', 'Algum grupo não pertence a loja')
     }
     const existentes = await vinculosDaCategoria(tx, lojaId, categoriaId)
     const desejados = new Set(ids)
     if (existentes.some((v) => !desejados.has(v.grupo_id))) {
       throw regraNegocio(
         'remocao_vinculo_nao_suportada',
-        'Nao e possivel remover o vinculo de um grupo da categoria; desative o grupo ou use excecao no item',
+        'Não é possível remover o vínculo de um grupo da categoria; desative o grupo ou use exceção no item',
       )
     }
     const jaVinculados = new Set(existentes.map((v) => v.grupo_id))

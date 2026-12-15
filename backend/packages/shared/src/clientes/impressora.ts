@@ -124,7 +124,7 @@ const conectarTcp: Conectar = (host, porta, timeoutMs) =>
     })
     socket.once('timeout', () => {
       socket.destroy()
-      reject(new Error('tempo de conexao esgotado'))
+      reject(new Error('tempo de conexão esgotado'))
     })
     socket.once('error', reject)
   })

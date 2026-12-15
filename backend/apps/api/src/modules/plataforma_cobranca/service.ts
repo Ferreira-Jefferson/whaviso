@@ -105,7 +105,7 @@ const VALOR_PADRAO_CENTAVOS = 70000
 /** Violacao do indice unico de nome (23505) vira 409; qualquer outro erro segue. */
 function traduzirNomeDuplicado(e: unknown): unknown {
   if ((e as { code?: string } | null)?.code === '23505') {
-    return conflito('plano_nome_duplicado', 'Ja existe um plano com esse nome')
+    return conflito('plano_nome_duplicado', 'Já existe um plano com esse nome')
   }
   return e
 }
@@ -114,19 +114,19 @@ export function criarServicoCobranca(pool: Pool, carenciaDias: number = CARENCIA
   /** Plano precisa existir e estar ativo para ser escolhido numa assinatura. */
   async function planoUsavel(id: string): Promise<PlanoLinha> {
     const p = await repo.obterPlano(pool, id)
-    if (!p) throw naoEncontrado('Plano nao encontrado')
-    if (!p.ativo) throw regraNegocio('plano_inativo', 'O plano escolhido esta inativo')
+    if (!p) throw naoEncontrado('Plano não encontrado')
+    if (!p.ativo) throw regraNegocio('plano_inativo', 'O plano escolhido está inativo')
     return p
   }
 
   async function criar(_a: Ator, b: AssinaturaCriar): Promise<AssinaturaDTO> {
     const lojaId = b.loja_id ?? null
     if (!(await repo.contaExiste(pool, b.conta_id))) {
-      throw naoEncontrado('Conta nao encontrada')
+      throw naoEncontrado('Conta não encontrada')
     }
     if (lojaId && !(await repo.lojaDaConta(pool, b.conta_id, lojaId))) {
       // 422 (regra): a loja existe noutra conta ou nao existe; nao confirmamos qual.
-      throw regraNegocio('loja_fora_da_conta', 'A loja informada nao pertence a esta conta')
+      throw regraNegocio('loja_fora_da_conta', 'A loja informada não pertence a esta conta')
     }
     // Plano escolhido: o valor do plano e COPIADO (congelado) na assinatura, salvo valor manual.
     const plano = b.plano_id ? await planoUsavel(b.plano_id) : null
@@ -185,7 +185,7 @@ export function criarServicoCobranca(pool: Pool, carenciaDias: number = CARENCIA
         nome: b.nome ?? null, valor: b.valor_centavos ?? null, inclui: b.inclui ?? null, ativo: b.ativo ?? null,
         taxaInformada, taxa: b.taxa_intermediacao_centavos ?? null,
       })
-      if (!p) throw naoEncontrado('Plano nao encontrado')
+      if (!p) throw naoEncontrado('Plano não encontrado')
       if (taxaInformada) invalidarCacheTaxas()
       return paraPlano(p)
     } catch (e) {
@@ -197,14 +197,14 @@ export function criarServicoCobranca(pool: Pool, carenciaDias: number = CARENCIA
   async function obterConfigTaxa(_a: Ator): Promise<ConfigTaxaDTO> {
     const c = await repo.obterConfigTaxa(pool)
     // A linha unica nasce na migration; ausencia so ocorreria se a migration nao rodou.
-    if (!c) throw naoEncontrado('Config da plataforma nao encontrada')
+    if (!c) throw naoEncontrado('Config da plataforma não encontrada')
     return paraConfigTaxa(c)
   }
 
   async function alterarConfigTaxa(_a: Ator, b: ConfigTaxaPatch): Promise<ConfigTaxaDTO> {
     const atualizada = await comTransacao(pool, async (tx) => {
       const c = await repo.atualizarConfigTaxa(tx, b.taxa_intermediacao_padrao_centavos)
-      if (!c) throw naoEncontrado('Config da plataforma nao encontrada')
+      if (!c) throw naoEncontrado('Config da plataforma não encontrada')
       await repo.registrarEvento(tx, {
         tipo: 'taxa.padrao_alterada', entidade: 'config_plataforma', entidadeId: null, ator: 'operador',
         detalhes: { taxa_intermediacao_padrao_centavos: c.taxa_intermediacao_padrao_centavos },
@@ -224,12 +224,12 @@ export function criarServicoCobranca(pool: Pool, carenciaDias: number = CARENCIA
 
   async function alterar(_a: Ator, id: string, b: AssinaturaPatch): Promise<AssinaturaDTO> {
     const atual = await repo.obterAssinatura(pool, id)
-    if (!atual) throw naoEncontrado('Assinatura nao encontrada')
+    if (!atual) throw naoEncontrado('Assinatura não encontrada')
 
     const novoStatus = b.status ?? null
     if (novoStatus && !transicaoValida(atual.status, novoStatus)) {
       // SEC: transicao invalida (inclui mexer em assinatura 'cancelada', terminal) -> 409.
-      throw conflito('transicao_invalida', `Transicao ${atual.status} -> ${novoStatus} nao e permitida`)
+      throw conflito('transicao_invalida', `Transição ${atual.status} -> ${novoStatus} não é permitida`)
     }
 
     const plano = b.plano_id ? await planoUsavel(b.plano_id) : null
@@ -325,8 +325,8 @@ export function criarServicoCobranca(pool: Pool, carenciaDias: number = CARENCIA
       const linha = await repo.marcarFaturaPaga(tx, faturaId)
       if (!linha) {
         const existe = await repo.obterFatura(tx, faturaId)
-        if (!existe) throw naoEncontrado('Fatura nao encontrada')
-        throw conflito('fatura_estado_invalido', 'So e possivel pagar fatura aberta ou atrasada')
+        if (!existe) throw naoEncontrado('Fatura não encontrada')
+        throw conflito('fatura_estado_invalido', 'Só é possível pagar fatura aberta ou atrasada')
       }
       await repo.registrarEvento(tx, {
         tipo: 'fatura.paga', entidade: 'fatura', entidadeId: linha.id, ator: 'operador',
@@ -365,8 +365,8 @@ export function criarServicoCobranca(pool: Pool, carenciaDias: number = CARENCIA
       const linha = await repo.cancelarFatura(tx, faturaId)
       if (!linha) {
         const existe = await repo.obterFatura(tx, faturaId)
-        if (!existe) throw naoEncontrado('Fatura nao encontrada')
-        throw conflito('fatura_estado_invalido', 'So e possivel cancelar fatura aberta ou atrasada')
+        if (!existe) throw naoEncontrado('Fatura não encontrada')
+        throw conflito('fatura_estado_invalido', 'Só é possível cancelar fatura aberta ou atrasada')
       }
       await repo.registrarEvento(tx, {
         tipo: 'fatura.cancelada', entidade: 'fatura', entidadeId: linha.id, ator: 'operador',

@@ -22,7 +22,7 @@ export function depsDeProducao(): DepsConfigLlm {
   const parsed = llmSchema.safeParse(process.env)
   if (!parsed.success) {
     // Mensagem sem valor: so o nome da var (o valor seria o proprio segredo).
-    throw new Error('LLM_MASTER_KEY ausente ou invalida (minimo 32 caracteres)')
+    throw new Error('LLM_MASTER_KEY ausente ou inválida (mínimo 32 caracteres)')
   }
   return {
     cifra: criarCifraLlm(parsed.data.LLM_MASTER_KEY),

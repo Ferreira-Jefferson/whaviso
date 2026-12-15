@@ -97,7 +97,7 @@ async function saidaDeUma(
 export async function contaDoDono(pool: Pool, userId: string): Promise<string> {
   const contas = await repo.contasDoDono(pool, userId)
   if (contas.length === 0) throw new Proibido('Apenas o dono da conta pode fazer isto')
-  if (contas.length > 1) throw new Conflito('Escopo de conta ambiguo', 'conta_ambigua')
+  if (contas.length > 1) throw new Conflito('Escopo de conta ambíguo', 'conta_ambigua')
   return contas[0]!
 }
 
@@ -241,7 +241,7 @@ export function branding(
 ) {
   exigirGestor(escopo, id)
   if (e.logo_url && !logoPermitido(e.logo_url, hostsLogo)) {
-    throw regraNegocio('logo_host_nao_permitido', 'Host do logo nao permitido')
+    throw regraNegocio('logo_host_nao_permitido', 'Host do logo não permitido')
   }
   return aplicar(pool, escopo, id, { cores: e.cores, logo_url: e.logo_url })
 }
@@ -259,9 +259,9 @@ export async function alterarAtivo(
     const l = await repo.buscar(tx, id, contaId)
     if (!l) throw new NaoEncontrado()
     if (ativar) {
-      if (l.ativo) throw new Conflito('Loja ja esta ativa', 'loja_ja_ativa')
+      if (l.ativo) throw new Conflito('Loja já está ativa', 'loja_ja_ativa')
     } else {
-      if (!l.ativo) throw new Conflito('Loja ja esta inativa', 'loja_ja_inativa')
+      if (!l.ativo) throw new Conflito('Loja já está inativa', 'loja_ja_inativa')
       if (ativas.length <= 1) {
         throw regraNegocio('ultima_loja_ativa', 'A conta precisa de ao menos uma loja ativa')
       }

@@ -50,22 +50,22 @@ export function criarServicoMotoboysConta(pool: Pool) {
 
     /** Marca mais uma loja em que o motoboy atende (cria o cadastro la, copiando os dados). */
     async atenderEm(a: Ator, grupoId: string, lojaId: string): Promise<MotoboyContaListaDto> {
-      if (!a.lojaIds.includes(lojaId)) throw naoEncontrado('Loja nao encontrada')
-      if (!podeGerir(a, lojaId)) throw proibido('Sem permissao para gerir a equipe desta loja')
+      if (!a.lojaIds.includes(lojaId)) throw naoEncontrado('Loja não encontrada')
+      if (!podeGerir(a, lojaId)) throw proibido('Sem permissão para gerir a equipe desta loja')
       await comTransacao(pool, async (tx) => {
         const g = await repo.travarGrupo(tx, grupoId, a.contaId)
-        if (!g) throw naoEncontrado('Motoboy nao encontrado')
+        if (!g) throw naoEncontrado('Motoboy não encontrado')
         const linhas = await repo.linhasDoGrupo(tx, grupoId, a.contaId)
         const jaNaLoja = linhas.find((l) => l.loja_id === lojaId)
-        if (jaNaLoja?.ativo) throw conflito('motoboy_ja_na_loja', 'Este motoboy ja atende nesta loja')
+        if (jaNaLoja?.ativo) throw conflito('motoboy_ja_na_loja', 'Este motoboy já atende nesta loja')
         if (jaNaLoja) {
           await repo.reativar(tx, jaNaLoja.motoboy_id)
         } else {
           // Origem dos dados: uma loja do grupo que o usuario enxerga (prefere a loja ativa).
           const origem = linhas.find((l) => l.loja_id === a.lojaAtiva) ?? linhas.find((l) => a.lojaIds.includes(l.loja_id))
-          if (!origem) throw naoEncontrado('Motoboy nao encontrado')
+          if (!origem) throw naoEncontrado('Motoboy não encontrado')
           const cargo = await repo.cargoMotoboyId(tx)
-          if (!cargo) throw regraNegocio('cargo_motoboy_ausente', 'Cargo motoboy nao encontrado')
+          if (!cargo) throw regraNegocio('cargo_motoboy_ausente', 'Cargo motoboy não encontrado')
           const pessoa = await repo.copiarPessoa(tx, origem.pessoa_id, g.nome, lojaId, cargo.id)
           await repo.copiarMotoboy(tx, origem.motoboy_id, lojaId, pessoa!.id, grupoId)
         }
@@ -88,19 +88,19 @@ export function criarServicoMotoboysConta(pool: Pool) {
         const [primeiro, segundo] = [grupoId, outroId].sort()
         const g1 = await repo.travarGrupo(tx, primeiro!, a.contaId)
         const g2 = await repo.travarGrupo(tx, segundo!, a.contaId)
-        if (!g1 || !g2) throw naoEncontrado('Motoboy nao encontrado')
+        if (!g1 || !g2) throw naoEncontrado('Motoboy não encontrado')
         const [l1, l2] = await Promise.all([
           repo.linhasDoGrupo(tx, grupoId, a.contaId), repo.linhasDoGrupo(tx, outroId, a.contaId),
         ])
         for (const l of [...l1, ...l2]) {
-          if (!a.lojaIds.includes(l.loja_id)) throw naoEncontrado('Motoboy nao encontrado')
-          if (!podeGerir(a, l.loja_id)) throw proibido('Sem permissao para gerir a equipe de uma das lojas')
+          if (!a.lojaIds.includes(l.loja_id)) throw naoEncontrado('Motoboy não encontrado')
+          if (!podeGerir(a, l.loja_id)) throw proibido('Sem permissão para gerir a equipe de uma das lojas')
         }
         const lojasUm = new Set(l1.map((l) => l.loja_id))
         if (l2.some((l) => lojasUm.has(l.loja_id))) {
           throw conflito(
             'lojas_em_comum',
-            'Os dois cadastros ja existem na mesma loja. Desative um deles na equipe da loja antes de unir.',
+            'Os dois cadastros já existem na mesma loja. Desative um deles na equipe da loja antes de unir.',
           )
         }
         await repo.moverLinhas(tx, outroId, grupoId)
@@ -114,15 +114,15 @@ export function criarServicoMotoboysConta(pool: Pool) {
 
     /** Desfaz o vinculo de UMA loja: a linha dela vira um motoboy proprio de novo (historico fica). */
     async separar(a: Ator, grupoId: string, lojaId: string): Promise<MotoboyContaListaDto> {
-      if (!a.lojaIds.includes(lojaId)) throw naoEncontrado('Loja nao encontrada')
-      if (!podeGerir(a, lojaId)) throw proibido('Sem permissao para gerir a equipe desta loja')
+      if (!a.lojaIds.includes(lojaId)) throw naoEncontrado('Loja não encontrada')
+      if (!podeGerir(a, lojaId)) throw proibido('Sem permissão para gerir a equipe desta loja')
       await comTransacao(pool, async (tx) => {
         const g = await repo.travarGrupo(tx, grupoId, a.contaId)
-        if (!g) throw naoEncontrado('Motoboy nao encontrado')
+        if (!g) throw naoEncontrado('Motoboy não encontrado')
         const linhas = await repo.linhasDoGrupo(tx, grupoId, a.contaId)
         const linha = linhas.find((l) => l.loja_id === lojaId)
-        if (!linha) throw naoEncontrado('Este motoboy nao tem cadastro nesta loja')
-        if (linhas.length < 2) throw conflito('motoboy_so_numa_loja', 'Este motoboy atende so nesta loja')
+        if (!linha) throw naoEncontrado('Este motoboy não tem cadastro nesta loja')
+        if (linhas.length < 2) throw conflito('motoboy_so_numa_loja', 'Este motoboy atende só nesta loja')
         await repo.separarLinha(tx, linha.motoboy_id, a.contaId, g.nome)
         await repo.registrarEvento(tx, {
           lojaId, tipo: 'motoboy_conta.separado', entidadeId: grupoId, detalhes: { user_id: a.userId },

@@ -40,7 +40,7 @@ const DIMENSOES_FIXAS = new Set<string>(DimensaoFixa.options)
 /** 'opcao:<uuid>': agrupar/filtrar pela opcao escolhida dentro desse grupo de opcao da loja. */
 export const RE_DIMENSAO_OPCAO = /^opcao:[0-9a-fA-F-]{36}$/
 export const Dimensao = z.string().refine(
-  (v) => DIMENSOES_FIXAS.has(v) || RE_DIMENSAO_OPCAO.test(v), 'dimensao desconhecida')
+  (v) => DIMENSOES_FIXAS.has(v) || RE_DIMENSAO_OPCAO.test(v), 'dimensão desconhecida')
 export type Dimensao = z.infer<typeof Dimensao>
 
 /** Um filtro: mantem as linhas cuja `dimensao` casa com algum dos `valores` (OU interno). */

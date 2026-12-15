@@ -92,9 +92,9 @@ function codigoErro(n: NotaFocus): string {
 /** Mapeia status HTTP != 2xx (e != 4xx de negocio) para erro tipado. */
 function erroHttp(status: number): ErroProvedor {
   if (status === 429) return new RateLimit('limite de taxa do emissor', undefined, { codigo: 'http_429' })
-  if (status >= 500) return new Transitorio('emissor indisponivel', { codigo: `http_${status}` })
+  if (status >= 500) return new Transitorio('emissor indisponível', { codigo: `http_${status}` })
   if (status === 401 || status === 403) return new Permanente('credencial recusada pelo emissor', { codigo: 'credencial' })
-  return new Permanente('emissor rejeitou a requisicao', { codigo: `http_${status}` })
+  return new Permanente('emissor rejeitou a requisição', { codigo: `http_${status}` })
 }
 
 function erroTransporte(e: unknown): ErroProvedor {

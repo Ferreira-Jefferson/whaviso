@@ -13,14 +13,14 @@ export interface Ator {
 }
 
 const MENSAGENS: Record<MotivoRecusa, string> = {
-  cupom_inexistente: 'Cupom nao encontrado',
+  cupom_inexistente: 'Cupom não encontrado',
   cupom_inativo: 'Cupom desativado',
-  cupom_nao_iniciado: 'Cupom ainda nao esta valido',
+  cupom_nao_iniciado: 'Cupom ainda não está válido',
   cupom_expirado: 'Cupom expirado',
   cupom_esgotado: 'Cupom esgotado',
-  cupom_cliente_esgotado: 'Cupom ja utilizado o maximo de vezes por este cliente',
-  pedido_abaixo_minimo: 'Pedido abaixo do valor minimo do cupom',
-  combo_incompleto: 'Os itens do combo nao estao no pedido',
+  cupom_cliente_esgotado: 'Cupom já utilizado o máximo de vezes por este cliente',
+  pedido_abaixo_minimo: 'Pedido abaixo do valor mínimo do cupom',
+  combo_incompleto: 'Os itens do combo não estão no pedido',
   cupom_fora_do_dia: 'Promoção não vale neste dia da semana',
 }
 
@@ -33,7 +33,7 @@ function decodificarCursor(c: string): { ts: string; id: string } {
     if (Number.isNaN(Date.parse(ts))) throw new Error('ts')
     return { ts, id }
   } catch {
-    throw new HttpError(400, 'cursor_invalido', 'Cursor invalido')
+    throw new HttpError(400, 'cursor_invalido', 'Cursor inválido')
   }
 }
 
@@ -157,7 +157,7 @@ export function criarServicoPromocoes(pool: Pool, agora: () => Date = () => new 
       const ini = p.inicio_em !== undefined ? p.inicio_em : atual.inicio_em
       const fim = p.fim_em !== undefined ? p.fim_em : atual.fim_em
       if (ini && fim && Date.parse(fim) <= Date.parse(ini)) {
-        throw regraNegocio('janela_invalida', 'O fim deve ser depois do inicio')
+        throw regraNegocio('janela_invalida', 'O fim deve ser depois do início')
       }
       const campos = { ...p } as Record<string, string | number | boolean | number[] | null>
       if (p.dias_semana) campos.dias_semana = [...p.dias_semana].sort((x, y) => x - y)

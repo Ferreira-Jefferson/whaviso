@@ -25,7 +25,7 @@ export async function resolverAtor(exec: Executor, userId: string): Promise<Ator
   const vinculos = await vinculosAtivos(exec, userId)
   if (vinculos.length === 0) throw new Proibido('Sem conta', 'sem_conta')
   const contas = new Set(vinculos.map((v) => v.conta_id))
-  if (contas.size > 1) throw new Proibido('Escopo de conta ambiguo', 'conta_ambigua')
+  if (contas.size > 1) throw new Proibido('Escopo de conta ambíguo', 'conta_ambigua')
 
   const ehDono = vinculos.some((v) => v.papel === 'dono')
   const gestores = vinculos.filter((v) => v.papel === 'dono' || v.papel === 'gerente')

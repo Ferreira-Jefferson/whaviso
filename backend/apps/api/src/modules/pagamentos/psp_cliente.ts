@@ -60,7 +60,7 @@ export interface ClientePagamento {
 
 /** Erro quando o caminho intermediado e acionado sem PSP integrado (sem as chaves do Asaas ainda). */
 export function erroPspNaoIntegrado(): HttpError {
-  return new HttpError(501, 'psp_nao_integrado', 'Pagamento intermediado ainda nao esta disponivel')
+  return new HttpError(501, 'psp_nao_integrado', 'Pagamento intermediado ainda não está disponível')
 }
 
 const BASE_URL = {
@@ -98,7 +98,7 @@ export interface InjecaoPsp {
 function erroAsaas(status: number): HttpError {
   // 5xx mascarado como 502 (falha do upstream); demais como 422 (requisicao rejeitada pelo PSP).
   const code = status >= 500 ? 'psp_indisponivel' : 'psp_rejeitou'
-  return new HttpError(status >= 500 ? 502 : 422, code, 'O provedor de pagamento recusou a operacao')
+  return new HttpError(status >= 500 ? 502 : 422, code, 'O provedor de pagamento recusou a operação')
 }
 
 /** Implementacao real do Asaas (modelo B). Construida so quando `ASAAS_AMBIENTE` esta configurado. */
@@ -132,7 +132,7 @@ class ClienteAsaas implements ClientePagamento {
       })
     } catch {
       // Falha de transporte/SSRF/timeout: upstream indisponivel (nunca vaza detalhe nem a chave).
-      throw new HttpError(502, 'psp_indisponivel', 'O provedor de pagamento esta indisponivel')
+      throw new HttpError(502, 'psp_indisponivel', 'O provedor de pagamento está indisponível')
     }
     if (!resp.ok) throw erroAsaas(resp.status)
     return (await resp.json()) as T

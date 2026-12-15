@@ -39,7 +39,7 @@ export function criarServicoSuporte(pool: Pool) {
 
     async fichaLoja(lojaId: string, chamadoId: string): Promise<ChamadoFicha> {
       const chamado = await repo.buscarPorIdNaLoja(pool, chamadoId, lojaId)
-      if (!chamado) throw naoEncontrado('Chamado nao encontrado')
+      if (!chamado) throw naoEncontrado('Chamado não encontrado')
       return { chamado, mensagens: await repo.mensagensDoChamado(pool, chamadoId) }
     },
 
@@ -48,7 +48,7 @@ export function criarServicoSuporte(pool: Pool) {
     ): Promise<ChamadoMensagem> {
       return comTransacao(pool, async (tx) => {
         const chamado = await repo.buscarPorIdNaLoja(tx, chamadoId, lojaId)
-        if (!chamado) throw naoEncontrado('Chamado nao encontrado')
+        if (!chamado) throw naoEncontrado('Chamado não encontrado')
         const msg = await repo.inserirMensagem(tx, {
           chamadoId, autorTipo: 'loja', autorUserId: userId, texto,
         })
@@ -60,7 +60,7 @@ export function criarServicoSuporte(pool: Pool) {
 
     async resolverLoja(lojaId: string, chamadoId: string): Promise<ChamadoResumo> {
       const atualizado = await repo.atualizarStatus(pool, chamadoId, 'resolvido', lojaId)
-      if (!atualizado) throw naoEncontrado('Chamado nao encontrado')
+      if (!atualizado) throw naoEncontrado('Chamado não encontrado')
       return atualizado
     },
 
@@ -73,7 +73,7 @@ export function criarServicoSuporte(pool: Pool) {
       // chamado_id, se informado, tem que ser um chamado DESTA loja (consentimento ancorado nela).
       if (d.chamado_id) {
         const chamado = await repo.buscarPorIdNaLoja(pool, d.chamado_id, lojaId)
-        if (!chamado) throw naoEncontrado('Chamado nao encontrado')
+        if (!chamado) throw naoEncontrado('Chamado não encontrado')
       }
       const expiraEm =
         d.duracao_horas !== undefined
@@ -105,7 +105,7 @@ export function criarServicoSuporte(pool: Pool) {
 
     async fichaConsole(chamadoId: string): Promise<ChamadoFicha> {
       const chamado = await repo.buscarPorId(pool, chamadoId)
-      if (!chamado) throw naoEncontrado('Chamado nao encontrado')
+      if (!chamado) throw naoEncontrado('Chamado não encontrado')
       return { chamado, mensagens: await repo.mensagensDoChamado(pool, chamadoId) }
     },
 
@@ -114,7 +114,7 @@ export function criarServicoSuporte(pool: Pool) {
     ): Promise<ChamadoMensagem> {
       return comTransacao(pool, async (tx) => {
         const chamado = await repo.buscarPorId(tx, chamadoId)
-        if (!chamado) throw naoEncontrado('Chamado nao encontrado')
+        if (!chamado) throw naoEncontrado('Chamado não encontrado')
         const msg = await repo.inserirMensagem(tx, {
           chamadoId, autorTipo: 'operador', autorUserId: userId, texto,
         })

@@ -84,11 +84,11 @@ export async function criarCobranca(
 ): Promise<PagamentoSaida> {
   return comTransacao(pool, async (client) => {
     const pedido = await repo.buscarPedido(client, pedidoId, lojaId, true)
-    if (!pedido) throw new NaoEncontrado('Pedido nao encontrado')
+    if (!pedido) throw new NaoEncontrado('Pedido não encontrado')
     // Nao faz sentido cobrar pedido que ainda nao entrou no fluxo (rascunho) ou que saiu dele
     // por problema/cancelamento (problema). Barra a geracao de um Pix para esses estados.
     if (pedido.status === 'rascunho' || pedido.status === 'problema') {
-      throw regraNegocio('pedido_status_invalido', 'Pedido neste status nao pode ser cobrado')
+      throw regraNegocio('pedido_status_invalido', 'Pedido neste status não pode ser cobrado')
     }
     if (pedido.total_centavos <= 0) {
       throw regraNegocio('pedido_sem_total', 'Pedido sem valor a cobrar')
@@ -99,7 +99,7 @@ export async function criarCobranca(
     if (pendente) return pendente
 
     const chave = await repo.lerChaveParaBrCode(client, lojaId)
-    if (!chave) throw regraNegocio('pix_nao_configurado', 'A loja ainda nao cadastrou a chave Pix')
+    if (!chave) throw regraNegocio('pix_nao_configurado', 'A loja ainda não cadastrou a chave Pix')
 
     const chaveClara = deps.cripto.decifrar(chave.chaveCifrada)
     const expiraEm = new Date(Date.now() + entrada.expira_em_minutos * 60_000).toISOString()
@@ -130,7 +130,7 @@ export async function criarCobranca(
         throw err
       }
     }
-    throw new Conflito('Nao foi possivel gerar um txid unico para a cobranca', 'txid_esgotado')
+    throw new Conflito('Não foi possível gerar um txid único para a cobrança', 'txid_esgotado')
   })
 }
 
@@ -142,7 +142,7 @@ export async function detalhar(
 ): Promise<PagamentoSaida> {
   await repo.expirarVencidas(pool, lojaId)
   const pag = await repo.buscarPagamento(pool, id, lojaId)
-  if (!pag) throw new NaoEncontrado('Cobranca nao encontrada')
+  if (!pag) throw new NaoEncontrado('Cobrança não encontrada')
   return pag
 }
 
@@ -169,23 +169,23 @@ export async function conciliar(
 ): Promise<PagamentoSaida> {
   await repo.expirarVencidas(pool, lojaId)
   const atual = await repo.buscarPagamento(pool, id, lojaId)
-  if (!atual) throw new NaoEncontrado('Cobranca nao encontrada')
+  if (!atual) throw new NaoEncontrado('Cobrança não encontrada')
   if (atual.status === 'pago') return atual // idempotente
   if (atual.status !== 'pendente') {
-    throw new Conflito(`Cobranca ${atual.status} nao pode ser conciliada`, 'transicao_invalida')
+    throw new Conflito(`Cobrança ${atual.status} não pode ser conciliada`, 'transicao_invalida')
   }
   const pagoEm = entrada.pago_em ?? new Date().toISOString()
   // `pago_em` e um instante absoluto (ISO com offset): comparar com agora independe do fuso.
   // Um carimbo no futuro nao faz sentido para "quando foi pago".
   if (new Date(pagoEm).getTime() > Date.now()) {
-    throw regraNegocio('pago_em_futuro', 'A data do pagamento nao pode estar no futuro')
+    throw regraNegocio('pago_em_futuro', 'A data do pagamento não pode estar no futuro')
   }
   const pago = await repo.marcarPago(pool, id, lojaId, pagoEm)
   if (!pago) {
     // Corrida rara: outra requisição mudou o estado entre a leitura e o update.
     const depois = await repo.buscarPagamento(pool, id, lojaId)
     if (depois?.status === 'pago') return depois
-    throw new Conflito('Cobranca mudou de estado; tente de novo', 'transicao_invalida')
+    throw new Conflito('Cobrança mudou de estado; tente de novo', 'transicao_invalida')
   }
   return pago
 }
@@ -197,16 +197,16 @@ export async function conciliar(
 export async function cancelar(pool: Pool, lojaId: string, id: string): Promise<PagamentoSaida> {
   await repo.expirarVencidas(pool, lojaId)
   const atual = await repo.buscarPagamento(pool, id, lojaId)
-  if (!atual) throw new NaoEncontrado('Cobranca nao encontrada')
+  if (!atual) throw new NaoEncontrado('Cobrança não encontrada')
   if (atual.status === 'cancelado') return atual // idempotente
   if (atual.status !== 'pendente') {
-    throw new Conflito(`Cobranca ${atual.status} nao pode ser cancelada`, 'transicao_invalida')
+    throw new Conflito(`Cobrança ${atual.status} não pode ser cancelada`, 'transicao_invalida')
   }
   const cancelada = await repo.cancelar(pool, id, lojaId)
   if (!cancelada) {
     const depois = await repo.buscarPagamento(pool, id, lojaId)
     if (depois?.status === 'cancelado') return depois
-    throw new Conflito('Cobranca mudou de estado; tente de novo', 'transicao_invalida')
+    throw new Conflito('Cobrança mudou de estado; tente de novo', 'transicao_invalida')
   }
   return cancelada
 }
@@ -320,10 +320,10 @@ export async function criarCobrancaIntermediada(
   const cartaoHabilitado = cfg?.cartao_habilitado ?? false
 
   if (meio === 'pix' && pixModo !== 'intermediado') {
-    throw regraNegocio('pix_nao_intermediado', 'A loja nao esta em Pix intermediado')
+    throw regraNegocio('pix_nao_intermediado', 'A loja não está em Pix intermediado')
   }
   if (meio === 'cartao' && !cartaoHabilitado) {
-    throw regraNegocio('cartao_desabilitado', 'Cartao nao esta habilitado para esta loja')
+    throw regraNegocio('cartao_desabilitado', 'Cartão não está habilitado para esta loja')
   }
 
   // Sem PSP integrado (sem as chaves do Asaas), o caminho intermediado nao esta disponivel (501).
@@ -333,10 +333,10 @@ export async function criarCobrancaIntermediada(
   // (cifrada) e do cliente ('Consumidor final') que o Asaas exige como pagador.
   const subconta = await repo.lerSubcontaParaCobranca(pool, lojaId, PROVIDER_PSP)
   if (!subconta || subconta.statusKyc !== 'aprovada') {
-    throw regraNegocio('subconta_nao_aprovada', 'A subconta de recebimento da loja ainda nao esta aprovada')
+    throw regraNegocio('subconta_nao_aprovada', 'A subconta de recebimento da loja ainda não está aprovada')
   }
   if (!subconta.customerRef) {
-    throw regraNegocio('subconta_sem_cliente', 'A subconta da loja nao tem cliente de cobranca configurado')
+    throw regraNegocio('subconta_sem_cliente', 'A subconta da loja não tem cliente de cobrança configurado')
   }
   // Captura em locais ANTES da transacao: o narrowing do guard nao atravessa o closure async abaixo.
   const customerRef = subconta.customerRef
@@ -344,9 +344,9 @@ export async function criarCobrancaIntermediada(
 
   return comTransacao(pool, async (client) => {
     const pedido = await repo.buscarPedido(client, pedidoId, lojaId, true)
-    if (!pedido) throw new NaoEncontrado('Pedido nao encontrado')
+    if (!pedido) throw new NaoEncontrado('Pedido não encontrado')
     if (pedido.status === 'rascunho' || pedido.status === 'problema') {
-      throw regraNegocio('pedido_status_invalido', 'Pedido neste status nao pode ser cobrado')
+      throw regraNegocio('pedido_status_invalido', 'Pedido neste status não pode ser cobrado')
     }
     if (pedido.total_centavos <= 0) throw regraNegocio('pedido_sem_total', 'Pedido sem valor a cobrar')
 
@@ -356,7 +356,7 @@ export async function criarCobrancaIntermediada(
     const taxa = await resolverTaxaIntermediacao(client, contaId)
     // Em 'absorve' a taxa sai do repasse do restaurante: barra taxa >= total (repasse nunca <= 0).
     if (encargoModo === 'absorve' && taxa >= pedido.total_centavos) {
-      throw regraNegocio('taxa_excede_total', 'A taxa de intermediacao e maior ou igual ao total do pedido')
+      throw regraNegocio('taxa_excede_total', 'A taxa de intermediação é maior ou igual ao total do pedido')
     }
     const comp = comporCobranca(pedido.total_centavos, taxa, encargoModo)
 
@@ -408,7 +408,7 @@ export async function processarWebhookPsp(
   if (!deps.clientePsp) throw erroPspNaoIntegrado()
 
   const evento = deps.clientePsp.interpretarWebhook(tokenRecebido, corpoBruto)
-  if (!evento) throw naoAutorizado('Token de webhook invalido')
+  if (!evento) throw naoAutorizado('Token de webhook inválido')
 
   if (evento.pago && evento.chargeRef) {
     // Idempotente: so afeta linha pendente; repeticao do mesmo evento e no-op.

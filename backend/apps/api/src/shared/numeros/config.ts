@@ -30,7 +30,7 @@ const FORMATO_PIN = /^\d{6}$/
 /** Monta as deps de producao a partir da env da api (lanca se faltar config). */
 export function depsDeProducao(env: EnvApi): DepsNumeros {
   if (!env.MASTER_KEY) {
-    throw new ConfiguracaoAusente('MASTER_KEY ausente: cifra do token indisponivel')
+    throw new ConfiguracaoAusente('MASTER_KEY ausente: cifra do token indisponível')
   }
   const meta = metaSchema.safeParse(process.env)
   if (!meta.success) {

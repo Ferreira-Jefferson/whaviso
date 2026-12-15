@@ -36,7 +36,7 @@ describe('fetchSeguro: validacao basica (SEC-070)', () => {
   it('rejeita host da allowlist que resolve para rede privada', async () => {
     await expect(
       fetchSeguro(`https://${HOST}/`, { ...base, resolverDns: async () => ['10.0.0.5'], fetchImpl: naoChama }),
-    ).rejects.toThrow(/nao publica/)
+    ).rejects.toThrow(/não pública/)
   })
   it('rejeita credenciais na URL', async () => {
     await expect(fetchSeguro(`https://u:p@${HOST}/`, { ...base, fetchImpl: naoChama })).rejects.toBeInstanceOf(ErroSsrf)

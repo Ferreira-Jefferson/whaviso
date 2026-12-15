@@ -49,14 +49,14 @@ const plugin: FastifyPluginAsync<OpcoesAutenticar> = async (app, opcoes) => {
       // Chave de API: credencial alternativa, so para rotas de loja. NUNCA em rota de plataforma
       // (o dono da conta pode ser operador; a chave nao pode escalar para o console).
       const config = req.routeOptions.config as { acesso?: string }
-      if (config.acesso === 'plataforma') throw proibido('Chave de API nao acessa a plataforma')
+      if (config.acesso === 'plataforma') throw proibido('Chave de API não acessa a plataforma')
       let chave: ChaveApiResolvida | null
       try {
         chave = await resolverChaveApi((app as unknown as { pool: Pool }).pool, credencial)
       } catch {
-        throw naoAutorizado('Chave de API invalida')
+        throw naoAutorizado('Chave de API inválida')
       }
-      if (!chave) throw naoAutorizado('Chave de API invalida, revogada ou expirada')
+      if (!chave) throw naoAutorizado('Chave de API inválida, revogada ou expirada')
       req.chaveApi = chave
       req.usuario = { user_id: chave.dono_user_id }
       reply.header('cache-control', 'no-store')
@@ -67,7 +67,7 @@ const plugin: FastifyPluginAsync<OpcoesAutenticar> = async (app, opcoes) => {
       ;({ sub } = await opcoes.verificador.verificar(credencial))
     } catch {
       // Nao logamos o token nem o erro bruto; a verificacao ja neutralizou o detalhe.
-      throw naoAutorizado('Token invalido ou expirado')
+      throw naoAutorizado('Token inválido ou expirado')
     }
     req.usuario = { user_id: sub }
     // Resposta autenticada carrega dado de conta: nunca cachear (proxy/browser).

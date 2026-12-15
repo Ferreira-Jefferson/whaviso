@@ -103,13 +103,13 @@ export const AtividadeCriar = z
       ctx.addIssue({ code: 'custom', path: ['agendada_para'], message: 'follow-up exige agendada_para' })
     }
     if (o.tipo !== 'follow_up' && o.agendada_para) {
-      ctx.addIssue({ code: 'custom', path: ['agendada_para'], message: 'so follow-up tem agendamento' })
+      ctx.addIssue({ code: 'custom', path: ['agendada_para'], message: 'só follow-up tem agendamento' })
     }
     if (o.conclui_atividade_id !== undefined && o.tipo === 'follow_up') {
-      ctx.addIssue({ code: 'custom', path: ['tipo'], message: 'conclusao nao pode ser um novo follow-up' })
+      ctx.addIssue({ code: 'custom', path: ['tipo'], message: 'conclusão não pode ser um novo follow-up' })
     }
     if (o.tipo === 'nota' && !o.descricao) {
-      ctx.addIssue({ code: 'custom', path: ['descricao'], message: 'nota exige descricao' })
+      ctx.addIssue({ code: 'custom', path: ['descricao'], message: 'nota exige descrição' })
     }
   })
 

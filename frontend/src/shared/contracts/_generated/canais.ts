@@ -19,7 +19,7 @@ export const CredencialCanal = z
   .trim()
   .min(16, 'credencial curta demais')
   .max(4096, 'credencial longa demais')
-  .refine((s) => !/\s/.test(s), { message: 'credencial nao pode conter espaco' })
+  .refine((s) => !/\s/.test(s), { message: 'credencial não pode conter espaço' })
 
 /** Configuracao NAO secreta do canal (ex.: id do restaurante no provedor). */
 export const CanalConfig = z.strictObject({

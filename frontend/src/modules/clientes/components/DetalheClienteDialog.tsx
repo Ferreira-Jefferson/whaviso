@@ -74,7 +74,7 @@ function Corpo({ cliente }: { cliente: ClienteDetalhe }) {
       <section>
         <h3 className="mb-2 flex items-center gap-1.5 text-sm font-medium text-tinta">
           <MapPin className="size-4 text-tinta-2" aria-hidden />
-          Enderecos
+          Endereços
           {cliente.enderecos.length > 0 && (
             <span className="text-tinta-2">({cliente.enderecos.length})</span>
           )}

@@ -56,7 +56,7 @@ const ULTIMA_ASSINATURA = sql`
      where s.conta_id = c.id order by s.criado_em desc, s.id desc limit 1
   ) a on true`
 
-/** Pagina de contas (criado_em desc, id desc). Devolve ate `limite + 1` linhas (sentinela).
+/** Página de contas (criado_em desc, id desc). Devolve até `limite + 1` linhas (sentinela).
  * Primeiro pagina (CTE `pag`) usando o indice de contas + o lateral leve da assinatura (para o
  * filtro de situacao); so entao computa as subconsultas pesadas (contagem de lojas, saude do
  * WhatsApp) para as linhas da pagina. Antes, essas subconsultas rodavam por TODA conta antes do
@@ -109,7 +109,7 @@ export interface LojaLinha {
   numero_criado_em: string | null
 }
 
-/** Lojas da conta com o numero mais recente nao removido (so status/verificado/criado_em). */
+/** Lojas da conta com o número mais recente não removido (só status/verificado/criado_em). */
 export async function lojasDaConta(exec: Executor, contaId: string): Promise<LojaLinha[]> {
   return consultar<LojaLinha>(
     exec,
@@ -128,7 +128,7 @@ export async function lojasDaConta(exec: Executor, contaId: string): Promise<Loj
   )
 }
 
-/** Resolve a loja pelo codigo publico (cadastro de usuario vinculado a loja ja existente). */
+/** Resolve a loja pelo código público (cadastro de usuário vinculado a loja já existente). */
 export async function lojaPorCodigoPublico(
   exec: Executor,
   codigoPublico: string,
@@ -140,7 +140,7 @@ export async function lojaPorCodigoPublico(
   return r ? { id: r.id, contaId: r.conta_id } : null
 }
 
-/** Plano do catalogo (so os campos usados para gerar a assinatura inicial da conta nova). */
+/** Plano do catálogo (só os campos usados para gerar a assinatura inicial da conta nova). */
 export async function obterPlano(
   exec: Executor,
   planoId: string,
@@ -208,7 +208,7 @@ export interface AuthInfo {
   provedores: string[]
 }
 
-/** E-mail e provedores de login (auth.identities) de uma lista de usuarios, via funcao SECURITY DEFINER. */
+/** E-mail e provedores de login (auth.identities) de uma lista de usuários, via função SECURITY DEFINER. */
 export async function authInfoDeUsuarios(exec: Executor, userIds: string[]): Promise<Map<string, AuthInfo>> {
   if (userIds.length === 0) return new Map()
   const linhas = await consultar<AuthInfo>(
@@ -236,7 +236,7 @@ export async function listarOperadores(exec: Executor): Promise<OperadorLinha[]>
   )
 }
 
-/** Usuario ja e dono de conta ou membro ativo de alguma? (guarda do provisionamento de cliente) */
+/** Usuário já é dono de conta ou membro ativo de alguma? (guarda do provisionamento de cliente) */
 export async function usuarioTemVinculo(exec: Executor, userId: string): Promise<boolean> {
   const r = await consultarUm<{ existe: boolean }>(
     exec,

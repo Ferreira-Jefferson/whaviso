@@ -20,7 +20,7 @@ export const ChaveLlm = z
   .trim()
   .min(16, 'chave curta demais')
   .max(512, 'chave longa demais')
-  .refine((s) => !/\s/.test(s), { message: 'chave nao pode conter espaco' })
+  .refine((s) => !/\s/.test(s), { message: 'chave não pode conter espaço' })
 
 /** Modelo preferido (ex.: "anthropic/claude-sonnet-4"): texto curto, opcional. */
 export const ModeloPreferido = z.string().trim().min(1).max(120)

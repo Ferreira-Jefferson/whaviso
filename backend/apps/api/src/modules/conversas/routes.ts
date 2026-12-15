@@ -43,7 +43,7 @@ function lojaDaRequisicao(req: FastifyRequest): string {
 
 function usuarioDaRequisicao(req: FastifyRequest): string {
   const u = req.escopo?.user_id
-  if (!u) throw new HttpError(401, 'nao_autorizado', 'Autenticacao necessaria')
+  if (!u) throw new HttpError(401, 'nao_autorizado', 'Autenticação necessária')
   return u
 }
 
@@ -154,7 +154,7 @@ export function criarConversasRoutes(opcoes: OpcoesConversas = {}): FastifyPlugi
       },
       async (req) => {
         const corpo = ConversaEncerrarEntrada.safeParse(req.body ?? {})
-        if (!corpo.success) throw new HttpError(400, 'entrada_invalida', 'Entrada invalida: (corpo)')
+        if (!corpo.success) throw new HttpError(400, 'entrada_invalida', 'Entrada inválida: (corpo)')
         return encerrar(app.pool, lojaDaRequisicao(req), req.params.id, corpo.data.motivo)
       },
     )

@@ -186,20 +186,20 @@ export function criarServicoRoteirizacao(pool: Pool, mapas: ClienteMapas, op: Op
 
   async function motoboyAtivo(ex: Executor, lojaId: string, id: string) {
     const m = await repo.buscarMotoboy(ex, lojaId, id)
-    if (!m) throw naoEncontrado('Motoboy nao encontrado')
-    if (!m.ativo) throw regraNegocio('motoboy_inativo', 'Motoboy inativo nao pode receber entregas')
+    if (!m) throw naoEncontrado('Motoboy não encontrado')
+    if (!m.ativo) throw regraNegocio('motoboy_inativo', 'Motoboy inativo não pode receber entregas')
     return { id: m.id, nome: m.nome }
   }
 
   /** Aceitar uma corrida sugerida: tudo ou nada, com os pedidos travados (FOR UPDATE). */
   async function aceitar(a: Ator, e: RoteirizacaoAceitarEntrada): Promise<CorridaDto> {
     if (new Set(e.pedido_ids).size !== e.pedido_ids.length) {
-      throw regraNegocio('pedidos_repetidos', 'Informe cada pedido uma unica vez')
+      throw regraNegocio('pedidos_repetidos', 'Informe cada pedido uma única vez')
     }
     const corridaId = await comTransacao(pool, async (tx) => {
       const pedidos = await repo.travarPedidos(tx, a.lojaId, e.pedido_ids)
       // De outra loja ou inexistente: 404 (nao confirma existencia).
-      if (pedidos.length !== e.pedido_ids.length) throw naoEncontrado('Pedido nao encontrado')
+      if (pedidos.length !== e.pedido_ids.length) throw naoEncontrado('Pedido não encontrado')
       const indisponiveis = pedidos.filter(
         (p) => p.modalidade !== 'entrega' || !COMPONIVEIS.has(p.status) || p.corrida_id !== null || p.motoboy_id !== null,
       )
@@ -215,7 +215,7 @@ export function criarServicoRoteirizacao(pool: Pool, mapas: ClienteMapas, op: Op
       for (const pedidoId of e.pedido_ids) {
         const linha = await repo.entrarNaCorrida(tx, a.lojaId, pedidoId, id, ordem++, motoboy)
         // Guarda de concorrencia: o UPDATE so pega pedido ainda sem corrida e sem motoboy.
-        if (!linha) throw conflito('pedidos_indisponiveis', 'Algum pedido ja esta numa corrida')
+        if (!linha) throw conflito('pedidos_indisponiveis', 'Algum pedido já está numa corrida')
         await notificar(tx, {
           tipo: 'pedido.atualizado', loja_id: a.lojaId,
           payload: { pedido_id: pedidoId, loja_id: a.lojaId, status: linha.status as StatusPedido },
@@ -232,7 +232,7 @@ export function criarServicoRoteirizacao(pool: Pool, mapas: ClienteMapas, op: Op
 
   async function obterCorrida(a: Ator, id: string): Promise<CorridaDto> {
     const c = await repo.buscarCorrida(pool, a.lojaId, id)
-    if (!c) throw naoEncontrado('Corrida nao encontrada')
+    if (!c) throw naoEncontrado('Corrida não encontrada')
     const [paradas, zonas] = await Promise.all([
       repo.paradasDaCorrida(pool, a.lojaId, id),
       zonasAtivasDaLoja(pool, a.lojaId),
@@ -268,13 +268,13 @@ export function criarServicoRoteirizacao(pool: Pool, mapas: ClienteMapas, op: Op
   /** Recalcula so a ORDEM de uma lista manual de pedidos (nao persiste: o despacho persiste a ordem). */
   async function reordenar(a: Ator, e: RoteirizacaoReordenarEntrada): Promise<ReordenarDto> {
     if (new Set(e.pedido_ids).size !== e.pedido_ids.length) {
-      throw regraNegocio('pedidos_repetidos', 'Informe cada pedido uma unica vez')
+      throw regraNegocio('pedidos_repetidos', 'Informe cada pedido uma única vez')
     }
     const cfg = await config(pool, a.lojaId)
     const pontos = await repo.coordenadasDosPedidos(pool, a.lojaId, e.pedido_ids)
-    if (pontos.length !== e.pedido_ids.length) throw naoEncontrado('Pedido nao encontrado')
+    if (pontos.length !== e.pedido_ids.length) throw naoEncontrado('Pedido não encontrado')
     if (pontos.some((p) => p.lat === null || p.lng === null)) {
-      throw regraNegocio('pedidos_sem_localizacao', 'Ha pedidos sem endereco geocodificado: geocodifique antes de reordenar')
+      throw regraNegocio('pedidos_sem_localizacao', 'Há pedidos sem endereço geocodificado: geocodifique antes de reordenar')
     }
     const porId = new Map(pontos.map((p) => [p.pedido_id, { lat: p.lat!, lng: p.lng! }]))
     const lista = e.pedido_ids.map((id) => ({ id, ponto: porId.get(id)! }))

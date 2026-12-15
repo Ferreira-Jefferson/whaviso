@@ -21,17 +21,17 @@ const invalido = (msg: string) => new HttpError(400, 'entrada_invalida', msg)
 function validarPayload(tipo: EvalTipo, entrada: Obj, esperado: Obj): { entrada: Obj; esperado: Obj } {
   const s = evalPayloadPorTipo[tipo]
   const e = (s.entrada as z.ZodType<Obj>).safeParse(entrada)
-  if (!e.success) throw invalido(`entrada invalida para suite ${tipo}`)
+  if (!e.success) throw invalido(`entrada inválida para suite ${tipo}`)
   const x = (s.esperado as z.ZodType<Obj>).safeParse(esperado)
-  if (!x.success) throw invalido(`esperado invalido para suite ${tipo}`)
+  if (!x.success) throw invalido(`esperado inválido para suite ${tipo}`)
   return { entrada: e.data, esperado: x.data }
 }
 
 export function criarServicoEvals(pool: Pool) {
   const suiteOu404 = async (id: string) =>
-    (await repo.buscarSuite(pool, id)) ?? (() => { throw new NaoEncontrado('Suite nao encontrada') })()
+    (await repo.buscarSuite(pool, id)) ?? (() => { throw new NaoEncontrado('Suite não encontrada') })()
   const execOu404 = async (id: string) =>
-    (await repo.buscarExecucao(pool, id)) ?? (() => { throw new NaoEncontrado('Execucao nao encontrada') })()
+    (await repo.buscarExecucao(pool, id)) ?? (() => { throw new NaoEncontrado('Execução não encontrada') })()
 
   return {
     listarSuites: (ativo?: boolean) => repo.listarSuites(pool, ativo),
@@ -39,7 +39,7 @@ export function criarServicoEvals(pool: Pool) {
       repo.criarSuite(pool, { nome: d.nome, tipo: d.tipo, familia: d.familia ?? 'capability', descricao: d.descricao ?? null }),
     async atualizarSuite(id: string, d: EvalSuiteAtualizar) {
       const r = await repo.atualizarSuite(pool, id, d)
-      if (!r) throw new NaoEncontrado('Suite nao encontrada')
+      if (!r) throw new NaoEncontrado('Suite não encontrada')
       return r
     },
 
@@ -57,7 +57,7 @@ export function criarServicoEvals(pool: Pool) {
     },
     async atualizarCaso(id: string, d: EvalCasoAtualizar) {
       const atual = await repo.buscarCaso(pool, id)
-      if (!atual) throw new NaoEncontrado('Caso nao encontrado')
+      if (!atual) throw new NaoEncontrado('Caso não encontrado')
       let { entrada, esperado } = d
       if (entrada !== undefined || esperado !== undefined) {
         const suite = await suiteOu404(atual.suite_id)
@@ -66,7 +66,7 @@ export function criarServicoEvals(pool: Pool) {
         esperado = esperado === undefined ? undefined : p.esperado
       }
       const r = await repo.atualizarCaso(pool, id, { ...d, entrada, esperado })
-      if (!r) throw new NaoEncontrado('Caso nao encontrado')
+      if (!r) throw new NaoEncontrado('Caso não encontrado')
       return r
     },
 
@@ -74,7 +74,7 @@ export function criarServicoEvals(pool: Pool) {
 
     async enfileirar(d: EvalExecucaoCriar, operadorUserId: string) {
       await suiteOu404(d.suiteId)
-      if (!(await repo.lojaExiste(pool, d.lojaAlvoId))) throw new NaoEncontrado('Loja alvo nao encontrada')
+      if (!(await repo.lojaExiste(pool, d.lojaAlvoId))) throw new NaoEncontrado('Loja alvo não encontrada')
       return repo.enfileirarExecucao(pool, {
         suiteId: d.suiteId, lojaAlvoId: d.lojaAlvoId, modelo: d.modelo ?? null,
         provedor: d.provedor ?? null, config: d.config ?? {}, disparadaPor: operadorUserId,
@@ -99,18 +99,18 @@ export function criarServicoEvals(pool: Pool) {
     },
 
     async definirBaseline(d: EvalBaselineDefinir) {
-      if (d.execucaoId === d.baselineId) throw invalido('Uma execucao nao pode ser baseline de si mesma')
+      if (d.execucaoId === d.baselineId) throw invalido('Uma execução não pode ser baseline de si mesma')
       const [exec, base] = await Promise.all([execOu404(d.execucaoId), execOu404(d.baselineId)])
       if (exec.suite_id !== base.suite_id) throw invalido('Baseline deve ser da mesma suite')
       const r = await repo.definirBaseline(pool, d.execucaoId, d.baselineId)
-      return r ?? (() => { throw new NaoEncontrado('Execucao nao encontrada') })()
+      return r ?? (() => { throw new NaoEncontrado('Execução não encontrada') })()
     },
 
     async cancelar(id: string) {
       const r = await repo.cancelarSeFila(pool, id)
       if (r) return r
       await execOu404(id)
-      throw new Conflito('So e possivel cancelar execucao na fila')
+      throw new Conflito('Só é possível cancelar execução na fila')
     },
   }
 }

@@ -11,7 +11,7 @@ import * as service from './service'
 function lerSaida(corpo: unknown): { confirmou: boolean; porAplicativo: boolean } {
   if (corpo === undefined || corpo === null) return { confirmou: false, porAplicativo: false }
   const r = SaidaEntrada.safeParse(corpo)
-  if (!r.success) throw new HttpError(400, 'entrada_invalida', 'Entrada invalida: (corpo)')
+  if (!r.success) throw new HttpError(400, 'entrada_invalida', 'Entrada inválida: (corpo)')
   return { confirmou: r.data.confirmar_fora_da_area === true, porAplicativo: r.data.por_aplicativo === true }
 }
 const confirmouForaDaArea = (corpo: unknown) => lerSaida(corpo).confirmou

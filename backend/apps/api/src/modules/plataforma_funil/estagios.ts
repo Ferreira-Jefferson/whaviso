@@ -23,14 +23,14 @@ export function validarTransicaoManual(de: EstagioProspecto, para: EstagioProspe
     return {
       ok: false,
       code: 'estagio_ativo_via_vinculo',
-      message: 'O estagio ativo so e alcancado ao vincular a conta do restaurante',
+      message: 'O estagio ativo só e alcançado ao vincular a conta do restaurante',
     }
   }
   if (de === 'ativo') {
-    return { ok: false, code: 'estagio_terminal', message: 'Prospecto ativo nao muda de estagio' }
+    return { ok: false, code: 'estagio_terminal', message: 'Prospecto ativo não muda de estagio' }
   }
   if (!TRANSICOES[de].includes(para)) {
-    return { ok: false, code: 'transicao_invalida', message: `Transicao ${de} -> ${para} nao permitida` }
+    return { ok: false, code: 'transicao_invalida', message: `Transição ${de} -> ${para} não permitida` }
   }
   return { ok: true }
 }
@@ -38,7 +38,7 @@ export function validarTransicaoManual(de: EstagioProspecto, para: EstagioProspe
 /** Valida se o prospecto pode ser vinculado a uma conta (e virar `ativo`). */
 export function validarVinculo(de: EstagioProspecto): ResultadoTransicao {
   if (de === 'ativo') {
-    return { ok: false, code: 'prospecto_ja_vinculado', message: 'Prospecto ja esta ativo' }
+    return { ok: false, code: 'prospecto_ja_vinculado', message: 'Prospecto já está ativo' }
   }
   if (!ESTAGIOS_VINCULAVEIS.includes(de)) {
     return { ok: false, code: 'estagio_nao_vinculavel', message: 'Reabra o prospecto antes de vincular a conta' }

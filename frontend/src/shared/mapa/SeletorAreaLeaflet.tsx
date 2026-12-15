@@ -151,7 +151,7 @@ export default function SeletorAreaLeaflet(props: Props) {
       icon: iconeLoja(),
       draggable: editavelRef.current,
       keyboard: false,
-      title: 'Centro da area (arraste para mover)',
+      title: 'Centro da área (arraste para mover)',
     }).addTo(map)
     centroMkRef.current = centroMk
 
@@ -382,7 +382,7 @@ export default function SeletorAreaLeaflet(props: Props) {
           ? 'Mapa para definir o raio de entrega'
           : modo === 'ponto'
             ? 'Mapa para marcar a origem das corridas'
-            : 'Mapa para desenhar a area de entrega'
+            : 'Mapa para desenhar a área de entrega'
       }
     />
   )

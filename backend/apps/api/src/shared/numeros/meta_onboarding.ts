@@ -54,7 +54,7 @@ export interface MetaOnboarding {
 
 /** Erro do provedor; mensagem generica, nunca inclui token nem codigo. */
 export class ErroMeta extends Error {
-  constructor(message = 'falha na integracao com a Meta') {
+  constructor(message = 'falha na integração com a Meta') {
     super(message)
     this.name = 'ErroMeta'
   }
@@ -80,7 +80,7 @@ export interface OpcoesMetaHttp {
 /** Monta uma URL garantidamente no host fixo da Meta; rejeita qualquer outro host. */
 function urlMeta(versao: string, caminho: string, params?: Record<string, string>): URL {
   const url = new URL(`https://${HOST_META}/${versao}/${caminho}`)
-  if (url.host !== HOST_META) throw new ErroMeta('host nao permitido')
+  if (url.host !== HOST_META) throw new ErroMeta('host não permitido')
   for (const [k, v] of Object.entries(params ?? {})) url.searchParams.set(k, v)
   return url
 }
@@ -92,7 +92,7 @@ async function pedir(
   timeoutMs: number,
 ): Promise<unknown> {
   // Reconfere o host imediatamente antes de sair (defesa em profundidade, SEC-070).
-  if (url.host !== HOST_META) throw new ErroMeta('host nao permitido')
+  if (url.host !== HOST_META) throw new ErroMeta('host não permitido')
   const ctrl = new AbortController()
   const t = setTimeout(() => ctrl.abort(), timeoutMs)
   let res: Response
@@ -113,7 +113,7 @@ async function pedir(
   try {
     return (await res.json()) as unknown
   } catch {
-    throw new ErroMeta('resposta invalida da Meta')
+    throw new ErroMeta('resposta inválida da Meta')
   }
 }
 
@@ -126,7 +126,7 @@ async function postar(
   corpoJson?: unknown,
 ): Promise<void> {
   // Reconfere o host imediatamente antes de sair (defesa em profundidade, SEC-070).
-  if (url.host !== HOST_META) throw new ErroMeta('host nao permitido')
+  if (url.host !== HOST_META) throw new ErroMeta('host não permitido')
   const ctrl = new AbortController()
   const t = setTimeout(() => ctrl.abort(), timeoutMs)
   const headers: Record<string, string> = { authorization: `Bearer ${token}` }
@@ -158,10 +158,10 @@ export function criarMetaOnboardingHttp(opcoes: OpcoesMetaHttp): MetaOnboarding 
   const timeoutMs = opcoes.timeoutMs ?? TIMEOUT_PADRAO_MS
   const versao = opcoes.versao ?? VERSAO_GRAPH_PADRAO
   // Valida a versao antes de qualquer uso: ela entra no PATH da URL, nunca pode ser arbitraria.
-  if (!FORMATO_VERSAO.test(versao)) throw new ErroMeta('versao do Graph invalida')
+  if (!FORMATO_VERSAO.test(versao)) throw new ErroMeta('versão do Graph inválida')
   // PIN opcional: se vier, tem que ser 6 digitos; invalido e rejeitado (nao vira register silencioso).
   const pin = opcoes.registerPin
-  if (pin !== undefined && !FORMATO_PIN.test(pin)) throw new ErroMeta('PIN de registro invalido')
+  if (pin !== undefined && !FORMATO_PIN.test(pin)) throw new ErroMeta('PIN de registro inválido')
 
   const porta: MetaOnboarding = {
     async trocarCodigo(codigo) {

@@ -83,7 +83,7 @@ function carregarSdk(): Promise<FbSdk> {
   if (sdkPromise) return sdkPromise
   sdkPromise = new Promise<FbSdk>((resolve, reject) => {
     if (typeof window === 'undefined' || typeof document === 'undefined') {
-      reject(new Error('A conexao pela Meta nao esta disponivel neste ambiente.'))
+      reject(new Error('A conexão pela Meta não está disponível neste ambiente.'))
       return
     }
     if (window.FB) {
@@ -92,7 +92,7 @@ function carregarSdk(): Promise<FbSdk> {
     }
     window.fbAsyncInit = () => {
       if (!window.FB) {
-        reject(new Error('Nao foi possivel iniciar o SDK da Meta.'))
+        reject(new Error('Não foi possível iniciar o SDK da Meta.'))
         return
       }
       resolve(iniciar(window.FB))
@@ -105,7 +105,7 @@ function carregarSdk(): Promise<FbSdk> {
     js.async = true
     js.defer = true
     js.crossOrigin = 'anonymous'
-    js.onerror = () => reject(new Error('Nao foi possivel carregar o SDK da Meta.'))
+    js.onerror = () => reject(new Error('Não foi possível carregar o SDK da Meta.'))
     document.head.appendChild(js)
   }).catch((erro: unknown) => {
     sdkPromise = null
@@ -126,7 +126,7 @@ export function useEmbeddedSignup() {
 
   const lancar = useCallback(async (): Promise<ResultadoSignup> => {
     if (!META_CONFIGURADO) {
-      throw new Error('A conexao pela Meta nao esta configurada.')
+      throw new Error('A conexão pela Meta não está configurada.')
     }
     setCarregando(true)
     try {
@@ -159,10 +159,10 @@ export function useEmbeddedSignup() {
             infoSessao.phone_number_id = payload.data?.phone_number_id ?? null
           } else if (payload.event === 'CANCEL') {
             limpar()
-            reject(new Error('Conexao cancelada antes de concluir.'))
+            reject(new Error('Conexão cancelada antes de concluir.'))
           } else if (payload.event === 'ERROR') {
             limpar()
-            reject(new Error('A Meta retornou um erro durante a conexao. Tente de novo.'))
+            reject(new Error('A Meta retornou um erro durante a conexão. Tente de novo.'))
           }
         }
 
@@ -173,14 +173,14 @@ export function useEmbeddedSignup() {
             const codigo = response?.authResponse?.code
             if (!codigo) {
               limpar()
-              reject(new Error('Nao foi possivel concluir o login com a Meta.'))
+              reject(new Error('Não foi possível concluir o login com a Meta.'))
               return
             }
             if (!infoSessao.phone_number_id || !infoSessao.waba_id) {
               limpar()
               reject(
                 new Error(
-                  'A Meta nao retornou os identificadores do numero. Tente de novo ou use o cadastro manual.',
+                  'A Meta não retornou os identificadores do número. Tente de novo ou use o cadastro manual.',
                 ),
               )
               return

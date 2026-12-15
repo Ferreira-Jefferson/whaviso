@@ -13,8 +13,8 @@ const ativos = (p: PedidoDetalheSaida) => p.itens.filter((i) => !i.cancelado)
 
 const ROTULO_PAGAMENTO: Record<NonNullable<PedidoDetalheSaida['forma_pagamento']>, string> = {
   dinheiro: 'Dinheiro',
-  credito: 'Cartao credito',
-  debito: 'Cartao debito',
+  credito: 'Cartão crédito',
+  debito: 'Cartão débito',
   pix: 'Pix',
   outro: 'Outro',
 }

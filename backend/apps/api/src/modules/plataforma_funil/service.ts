@@ -69,7 +69,7 @@ function lerCursor(cursor: string | undefined, formatoId: RegExp): { t: string; 
   const t = o?.['t']
   const id = o?.['id']
   if (typeof t !== 'string' || typeof id !== 'string' || !RE_ISO.test(t) || !formatoId.test(id)) {
-    throw regraNegocio('cursor_invalido', 'Cursor invalido')
+    throw regraNegocio('cursor_invalido', 'Cursor inválido')
   }
   return { t, id }
 }
@@ -123,19 +123,19 @@ export function criarServicoFunil(pool: Pool, cifra: Cifra) {
   /** Telefone -> {hash, cifra} sobre o E.164 normalizado. Invalido vira 422. */
   function prepararTelefone(telefone: string): { hash: string; cifrado: Buffer } {
     const e164 = cifra.normalizarTelefoneBR(telefone)
-    if (!e164) throw regraNegocio('telefone_invalido', 'Telefone invalido')
+    if (!e164) throw regraNegocio('telefone_invalido', 'Telefone inválido')
     return { hash: cifra.hashTelefone(e164), cifrado: cifra.cifrar(Buffer.from(e164, 'utf8')) }
   }
 
   async function exigirResponsavel(id: string) {
     if (!(await operadorAtivoPorId(pool, id))) {
-      throw regraNegocio('responsavel_invalido', 'Responsavel inexistente ou inativo')
+      throw regraNegocio('responsavel_invalido', 'Responsável inexistente ou inativo')
     }
   }
 
   async function existente(id: string) {
     const p = await obterProspecto(pool, id)
-    if (!p) throw naoEncontrado('Prospecto nao encontrado')
+    if (!p) throw naoEncontrado('Prospecto não encontrado')
     return p
   }
 
@@ -192,7 +192,7 @@ export function criarServicoFunil(pool: Pool, cifra: Cifra) {
         if (tel) {
           await travarHash(tx, tel.hash)
           const dup = await prospectoPorHash(tx, tel.hash)
-          if (dup) throw conflito('prospecto_duplicado', `Prospecto ja cadastrado (id ${dup})`)
+          if (dup) throw conflito('prospecto_duplicado', `Prospecto já cadastrado (id ${dup})`)
         }
         const novo = await inserirProspecto(tx, {
           nome: e.nome_restaurante,
@@ -205,7 +205,7 @@ export function criarServicoFunil(pool: Pool, cifra: Cifra) {
           observacoes: e.observacoes ?? null,
           responsavelId: e.responsavel_operador_id ?? a.operadorId,
         })
-        if (!novo) throw regraNegocio('prospecto_nao_criado', 'Nao foi possivel criar o prospecto')
+        if (!novo) throw regraNegocio('prospecto_nao_criado', 'Não foi possível criar o prospecto')
         await registrarEvento(tx, {
           tipo: 'prospecto.criado',
           prospectoId: novo.id,
@@ -226,7 +226,7 @@ export function criarServicoFunil(pool: Pool, cifra: Cifra) {
         if (telefone) {
           await travarHash(tx, telefone.hash)
           const dup = await prospectoPorHash(tx, telefone.hash, id)
-          if (dup) throw conflito('prospecto_duplicado', `Prospecto ja cadastrado (id ${dup})`)
+          if (dup) throw conflito('prospecto_duplicado', `Prospecto já cadastrado (id ${dup})`)
         }
         const ok = await atualizarProspecto(tx, id, {
           nome: p.nome_restaurante,
@@ -238,7 +238,7 @@ export function criarServicoFunil(pool: Pool, cifra: Cifra) {
           observacoes: p.observacoes,
           responsavelId: p.responsavel_operador_id,
         })
-        if (!ok) throw naoEncontrado('Prospecto nao encontrado')
+        if (!ok) throw naoEncontrado('Prospecto não encontrado')
       })
       return detalhe(id)
     },
@@ -246,7 +246,7 @@ export function criarServicoFunil(pool: Pool, cifra: Cifra) {
     async mudarEstagio(a: Ator, id: string, para: EstagioProspecto, motivo?: string) {
       await comTransacao(pool, async (tx) => {
         const atual = await travarProspecto(tx, id)
-        if (!atual) throw naoEncontrado('Prospecto nao encontrado')
+        if (!atual) throw naoEncontrado('Prospecto não encontrado')
         const v = validarTransicaoManual(atual.estagio, para)
         if (!v.ok) throw regraNegocio(v.code, v.message)
         await atualizarEstagio(tx, id, para)
@@ -273,11 +273,11 @@ export function criarServicoFunil(pool: Pool, cifra: Cifra) {
       await comTransacao(pool, async (tx) => {
         await travarConta(tx, contaId)
         const atual = await travarProspecto(tx, id)
-        if (!atual) throw naoEncontrado('Prospecto nao encontrado')
+        if (!atual) throw naoEncontrado('Prospecto não encontrado')
         const v = validarVinculo(atual.estagio)
         if (!v.ok) throw regraNegocio(v.code, v.message)
         const outro = await prospectoDaConta(tx, contaId)
-        if (outro) throw conflito('conta_ja_vinculada', 'Conta ja vinculada a outro prospecto')
+        if (outro) throw conflito('conta_ja_vinculada', 'Conta já vinculada a outro prospecto')
         await vincularConta(tx, id, contaId)
         await inserirAtividade(tx, {
           prospectoId: id,
@@ -305,17 +305,17 @@ export function criarServicoFunil(pool: Pool, cifra: Cifra) {
     async criarAtividade(a: Ator, id: string, e: AtividadeNova) {
       let descricao: string | null = e.descricao ?? null
       if (e.conclui_atividade_id === undefined && descricao && imitaConclusao(descricao)) {
-        throw regraNegocio('descricao_invalida', 'Descricao invalida')
+        throw regraNegocio('descricao_invalida', 'Descrição inválida')
       }
       const novoId = await comTransacao(pool, async (tx) => {
-        if (!(await travarProspecto(tx, id))) throw naoEncontrado('Prospecto nao encontrado')
+        if (!(await travarProspecto(tx, id))) throw naoEncontrado('Prospecto não encontrado')
         if (e.conclui_atividade_id !== undefined) {
           const alvo = await obterAtividade(tx, id, e.conclui_atividade_id)
           if (!alvo || alvo.tipo !== 'follow_up' || !alvo.agendada_para) {
             throw regraNegocio('followup_invalido', 'Follow-up inexistente neste prospecto')
           }
           if (await followUpConcluido(tx, id, e.conclui_atividade_id)) {
-            throw regraNegocio('followup_ja_concluido', 'Follow-up ja concluido')
+            throw regraNegocio('followup_ja_concluido', 'Follow-up já concluido')
           }
           descricao = descricaoDeConclusao(e.conclui_atividade_id, e.descricao)
         }
@@ -326,13 +326,13 @@ export function criarServicoFunil(pool: Pool, cifra: Cifra) {
           descricao,
           agendadaPara: e.agendada_para ?? null,
         })
-        if (!nova) throw regraNegocio('atividade_nao_criada', 'Nao foi possivel registrar a atividade')
+        if (!nova) throw regraNegocio('atividade_nao_criada', 'Não foi possível registrar a atividade')
         return nova.id
       })
       // Recompoe com o join do operador (uma linha, a mais recente).
       const pagina = await atividadesDoProspecto(pool, id, undefined, 50)
       const criada = pagina.find((l) => l.id === novoId)
-      if (!criada) throw naoEncontrado('Atividade nao encontrada')
+      if (!criada) throw naoEncontrado('Atividade não encontrada')
       return dtoAtividade(criada)
     },
 

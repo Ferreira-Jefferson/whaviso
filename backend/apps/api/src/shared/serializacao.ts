@@ -20,7 +20,7 @@ export function serializerCompilerRapido(entrada: Entrada): Serializador {
       maybe instanceof z.ZodType
         ? maybe
         : ((maybe as { properties?: unknown } | null)?.properties as unknown)
-    if (!(schema instanceof z.ZodType)) throw new Error('schema nao e zod')
+    if (!(schema instanceof z.ZodType)) throw new Error('schema não é zod')
     let stringify = cache.get(schema)
     if (!stringify) {
       const jsonSchema = z.toJSONSchema(schema, {

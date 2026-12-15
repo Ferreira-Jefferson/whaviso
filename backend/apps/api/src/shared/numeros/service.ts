@@ -43,9 +43,9 @@ async function registrarBestEffort(
   if (!deps.onboarding.registrarNumero) return
   try {
     await deps.onboarding.registrarNumero(token, phoneNumberId)
-    log.info({ loja_id: lojaId, passo: 'register' }, 'numero registrado na Meta')
+    log.info({ loja_id: lojaId, passo: 'register' }, 'número registrado na Meta')
   } catch {
-    log.warn({ loja_id: lojaId, passo: 'register' }, 'register best-effort falhou; conexao segue')
+    log.warn({ loja_id: lojaId, passo: 'register' }, 'register best-effort falhou; conexão segue')
   }
 }
 
@@ -153,7 +153,7 @@ export async function detalhar(
   id: string,
 ): Promise<NumeroSaida> {
   const numero = await repo.buscarPorId(exec, id, lojaId)
-  if (!numero) throw new NaoEncontrado('Numero nao encontrado')
+  if (!numero) throw new NaoEncontrado('Número não encontrado')
   return numero
 }
 
@@ -172,7 +172,7 @@ export async function mudarStatus(
 ): Promise<NumeroSaida> {
   const status = STATUS_POR_ACAO[acao]
   const atualizado = await repo.atualizarStatus(exec, id, lojaId, status, acao === 'remover')
-  if (!atualizado) throw new NaoEncontrado('Numero nao encontrado')
+  if (!atualizado) throw new NaoEncontrado('Número não encontrado')
   return atualizado
 }
 
@@ -185,7 +185,7 @@ export async function reconectar(
   codigo: string,
 ): Promise<NumeroSaida> {
   const atual = await repo.buscarPorId(exec, id, lojaId)
-  if (!atual) throw new NaoEncontrado('Numero nao encontrado')
+  if (!atual) throw new NaoEncontrado('Número não encontrado')
 
   let tokenCifrado: Buffer
   let numeroHash: string
@@ -205,7 +205,7 @@ export async function reconectar(
   }
 
   const trocado = await repo.trocarToken(exec, id, lojaId, tokenCifrado, numeroHash, verificado)
-  if (!trocado) throw new NaoEncontrado('Numero nao encontrado')
+  if (!trocado) throw new NaoEncontrado('Número não encontrado')
   return trocado
 }
 
@@ -215,11 +215,11 @@ export async function reconectar(
  */
 export async function resolverLoja(exec: Executor, id: string): Promise<string> {
   const lojaId = await repo.lojaDoNumero(exec, id)
-  if (!lojaId) throw new NaoEncontrado('Numero nao encontrado')
+  if (!lojaId) throw new NaoEncontrado('Número não encontrado')
   return lojaId
 }
 
 /** Garante que a loja alvo existe (uso do CONSOLE); 404 caso contrario. */
 export async function garantirLoja(exec: Executor, lojaId: string): Promise<void> {
-  if (!(await repo.lojaExiste(exec, lojaId))) throw new NaoEncontrado('Loja nao encontrada')
+  if (!(await repo.lojaExiste(exec, lojaId))) throw new NaoEncontrado('Loja não encontrada')
 }

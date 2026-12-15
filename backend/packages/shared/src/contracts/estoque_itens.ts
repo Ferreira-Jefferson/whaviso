@@ -40,7 +40,7 @@ export const EstoqueMovimentoEntrada = z
     motivo: z.string().trim().min(1).max(200).optional(),
   })
   .refine((m) => m.tipo === 'ajuste' || m.quantidade >= 1, {
-    message: 'entrada e saida exigem quantidade maior que zero',
+    message: 'entrada e saída exigem quantidade maior que zero',
     path: ['quantidade'],
   })
 

@@ -70,7 +70,7 @@ export function criarServicoEstoque(pool: Pool) {
             tipo: 'ajuste',
             quantidade,
             quantidadeResultante: quantidade,
-            motivo: 'definicao de controle',
+            motivo: 'definição de controle',
             userId: a.userId,
           })
         }
@@ -87,7 +87,7 @@ export function criarServicoEstoque(pool: Pool) {
         const atual = await repo.travarContagem(cli, a.lojaId, id)
         if (!atual) throw naoEncontrado('Item não encontrado')
         if (!atual.controla_estoque) {
-          throw regraNegocio('estoque_sem_controle', 'Ligue o controle de estoque do item antes de lancar')
+          throw regraNegocio('estoque_sem_controle', 'Ligue o controle de estoque do item antes de lançar')
         }
 
         let resultante: number

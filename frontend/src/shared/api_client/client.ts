@@ -115,7 +115,7 @@ export function criarApiClient(deps: DepsApiClient) {
 
   async function requisitar<T>(metodo: Metodo, path: string, op: OpcoesRequisicao = {}): Promise<T> {
     if (op.body !== undefined && !corpoSemLojaId(op.body)) {
-      throw new Error('api_client: loja_id nao pode ir no corpo (use o header x-loja-id).')
+      throw new Error('api_client: loja_id não pode ir no corpo (use o header x-loja-id).')
     }
 
     let token: string | null = null

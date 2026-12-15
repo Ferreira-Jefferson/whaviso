@@ -64,14 +64,14 @@ export const PromocaoCriarEntrada = z
     const erro = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message })
     if (v.tipo === 'cupom_percentual' && (v.valor < 1 || v.valor > 100)) erro('valor', 'percentual de 1 a 100')
     if (v.tipo === 'cupom_fixo' && v.valor < 1) erro('valor', 'desconto fixo deve ser maior que zero')
-    if (v.tipo !== 'combo' && !v.codigo) erro('codigo', 'cupom exige codigo')
-    if (v.tipo !== 'combo' && v.itens?.length) erro('itens', 'itens so existem em combo')
+    if (v.tipo !== 'combo' && !v.codigo) erro('codigo', 'cupom exige código')
+    if (v.tipo !== 'combo' && v.itens?.length) erro('itens', 'itens só existem em combo')
     if (v.tipo === 'combo' && !v.itens?.length) erro('itens', 'combo exige ao menos um item')
     if (v.tipo === 'combo' && v.itens && new Set(v.itens.map((i) => i.item_id)).size !== v.itens.length) {
       erro('itens', 'item repetido no combo')
     }
     if (v.inicio_em && v.fim_em && Date.parse(v.fim_em) <= Date.parse(v.inicio_em)) {
-      erro('fim_em', 'fim deve ser depois do inicio')
+      erro('fim_em', 'fim deve ser depois do início')
     }
   })
 export type PromocaoCriar = z.infer<typeof PromocaoCriarEntrada>

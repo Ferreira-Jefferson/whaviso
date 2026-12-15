@@ -80,7 +80,7 @@ function derivarChaveHash(masterKey: string): Buffer {
  */
 export function criarCifra(masterKey: string): Cifra {
   if (typeof masterKey !== 'string' || masterKey.length < MIN_MASTER_KEY) {
-    throw new ErroCifra('MASTER_KEY invalida (minimo 32 caracteres)')
+    throw new ErroCifra('MASTER_KEY inválida (mínimo 32 caracteres)')
   }
   const chaveCifra = derivarChaveCifra(masterKey)
   const chaveHash = derivarChaveHash(masterKey)
@@ -99,7 +99,7 @@ export function criarCifra(masterKey: string): Cifra {
       if (!Buffer.isBuffer(cifrado) || cifrado.length < 1 + TAM_NONCE + TAM_TAG) {
         throw new ErroCifra('cifrado malformado')
       }
-      if (cifrado[0] !== VERSAO_V1) throw new ErroCifra('versao de cifra desconhecida')
+      if (cifrado[0] !== VERSAO_V1) throw new ErroCifra('versão de cifra desconhecida')
       const nonce = cifrado.subarray(1, 1 + TAM_NONCE)
       const tag = cifrado.subarray(1 + TAM_NONCE, 1 + TAM_NONCE + TAM_TAG)
       const ct = cifrado.subarray(1 + TAM_NONCE + TAM_TAG)
@@ -109,13 +109,13 @@ export function criarCifra(masterKey: string): Cifra {
         return Buffer.concat([decifra.update(ct), decifra.final()])
       } catch {
         // Tag invalida (adulteracao) ou chave errada: falha fechada, sem detalhe.
-        throw new ErroCifra('autenticacao da cifra falhou')
+        throw new ErroCifra('autenticação da cifra falhou')
       }
     },
 
     hashTelefone(telefoneE164: string): string {
       const norm = normalizarTelefoneBR(telefoneE164)
-      if (!norm) throw new ErroCifra('telefone invalido para hash')
+      if (!norm) throw new ErroCifra('telefone inválido para hash')
       return createHmac('sha256', chaveHash).update(norm).digest('hex')
     },
 
@@ -134,7 +134,7 @@ export function cifraPadrao(): Cifra {
   if (!cifraPadraoCache) {
     const mk = process.env['MASTER_KEY']
     if (!mk || mk.length < MIN_MASTER_KEY) {
-      throw new ErroCifra('MASTER_KEY ausente ou invalida (minimo 32 caracteres)')
+      throw new ErroCifra('MASTER_KEY ausente ou inválida (mínimo 32 caracteres)')
     }
     cifraPadraoCache = criarCifra(mk)
   }

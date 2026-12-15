@@ -118,8 +118,8 @@ const PREFIXO_VALIDO = /^[a-z][a-z0-9_-]*$/
 export function validarRegistry(modulos: readonly ModuloRota[]): void {
   const vistos = new Set<string>()
   for (const m of modulos) {
-    if (!PREFIXO_VALIDO.test(m.prefixo)) throw new Error(`prefixo de modulo invalido: "${m.prefixo}"`)
-    if (vistos.has(m.prefixo)) throw new Error(`prefixo de modulo duplicado: "${m.prefixo}"`)
+    if (!PREFIXO_VALIDO.test(m.prefixo)) throw new Error(`prefixo de módulo inválido: "${m.prefixo}"`)
+    if (vistos.has(m.prefixo)) throw new Error(`prefixo de módulo duplicado: "${m.prefixo}"`)
     vistos.add(m.prefixo)
   }
 }

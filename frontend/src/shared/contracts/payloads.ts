@@ -515,7 +515,7 @@ export const atualizarChavePixBody = z
       b.banco !== undefined ||
       b.padrao !== undefined ||
       b.arquivada !== undefined,
-    { message: 'informe rotulo, titular, banco, padrao e/ou arquivada' },
+    { message: 'informe rótulo, titular, banco, padrão e/ou arquivada' },
   )
 export type AtualizarChavePixBody = z.infer<typeof atualizarChavePixBody>
 

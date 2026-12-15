@@ -16,7 +16,7 @@ const ACESSO = 'conteudo_de_loja' as const
 
 function lojaAtiva(req: FastifyRequest): string {
   const loja = req.escopo?.loja_ativa
-  if (!loja) throw proibido('Loja ativa nao definida')
+  if (!loja) throw proibido('Loja ativa não definida')
   return loja
 }
 

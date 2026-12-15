@@ -7,7 +7,7 @@ import { PedidoExterno } from '../../contracts/canais'
 export function contratoClienteCanal(nome: string, fabrica: () => ClienteCanal): void {
   const cred = new CredencialResolvida('credencial-de-teste-0123456789')
   describe(`contrato ClienteCanal: ${nome}`, () => {
-    it('buscarPedidos devolve pedidos canonicos validos ou erro tipado', async () => {
+    it('buscarPedidos devolve pedidos canônicos válidos ou erro tipado', async () => {
       const r = await fabrica().buscarPedidos(cred, {})
       if (r.ok) for (const p of r.valor) expect(PedidoExterno.safeParse(p).success).toBe(true)
       else expect(r.erro).toBeInstanceOf(ErroProvedor)

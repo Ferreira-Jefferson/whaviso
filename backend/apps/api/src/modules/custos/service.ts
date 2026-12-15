@@ -21,7 +21,7 @@ function decodificarCursor(c: string): { ts: string; id: string } {
     if (Number.isNaN(Date.parse(ts))) throw new Error('ts')
     return { ts, id }
   } catch {
-    throw new HttpError(400, 'cursor_invalido', 'Cursor invalido')
+    throw new HttpError(400, 'cursor_invalido', 'Cursor inválido')
   }
 }
 

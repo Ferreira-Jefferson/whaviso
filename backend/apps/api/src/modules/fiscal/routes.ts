@@ -77,7 +77,7 @@ function registrar(app: FastifyInstance, obterDeps: () => DepsFiscal): void {
   }, async (req) => {
     const { lojaId, userId } = escopo(req)
     const resumo = await service.emitirAuto(app.pool, obterDeps(), lojaId, userId)
-    req.log.info({ loja_id: lojaId, ...resumo, acao: 'emitir_auto' }, 'emissao fiscal automatica')
+    req.log.info({ loja_id: lojaId, ...resumo, acao: 'emitir_auto' }, 'emissão fiscal automática')
     return resumo
   })
 

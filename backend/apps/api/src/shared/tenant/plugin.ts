@@ -150,7 +150,7 @@ const plugin: FastifyPluginAsync<OpcoesEscopoLoja> = async (app, opcoes) => {
       vinculos = await opcoes.leitor.lojasDoUsuario(userId)
     } catch {
       // Falha fechada: sem escopo confiavel, nega (nunca "passa na duvida").
-      throw new HttpError(503, 'escopo_indisponivel', 'Nao foi possivel resolver o escopo')
+      throw new HttpError(503, 'escopo_indisponivel', 'Não foi possível resolver o escopo')
     }
 
     let escopo: EscopoLoja | null
@@ -159,7 +159,7 @@ const plugin: FastifyPluginAsync<OpcoesEscopoLoja> = async (app, opcoes) => {
     } catch (erro) {
       if (erro instanceof ErroEscopoAmbiguo) {
         await auditarNegacao(opcoes, userId, 'conta_ambigua')
-        throw proibido('Escopo de conta ambiguo')
+        throw proibido('Escopo de conta ambíguo')
       }
       throw erro
     }
@@ -203,7 +203,7 @@ const plugin: FastifyPluginAsync<OpcoesEscopoLoja> = async (app, opcoes) => {
   app.decorate('exigirPapel', (...papeis: PapelMembro[]) => {
     return async (req: FastifyRequest) => {
       const escopo = req.escopo
-      if (!escopo || !escopo.loja_ativa) throw proibido('Loja ativa nao definida')
+      if (!escopo || !escopo.loja_ativa) throw proibido('Loja ativa não definida')
       if (!escopoTemPapel(escopo, papeis)) throw proibido()
     }
   })
@@ -213,7 +213,7 @@ const plugin: FastifyPluginAsync<OpcoesEscopoLoja> = async (app, opcoes) => {
   // membro na loja ativa. Sempre le a grade (cache por processo, TTL + invalidacao ao salvar).
   app.decorate('exigirPermissao', (permissao: Permissao, opcoesGuarda?: OpcoesGuardaPermissao) => {
     const def = definicaoDe(permissao)
-    if (!def) throw new Error(`permissao desconhecida: ${permissao}`) // erro de programacao, falha no boot
+    if (!def) throw new Error(`permissão desconhecida: ${permissao}`) // erro de programacao, falha no boot
     return async (req: FastifyRequest) => {
       await garantirGradeFresca()
       if (def.escopo === 'console') {
@@ -227,7 +227,7 @@ const plugin: FastifyPluginAsync<OpcoesEscopoLoja> = async (app, opcoes) => {
         if (opcoesGuarda?.lojaAusente === 'obrigatoria') {
           throw regraNegocio('loja_ativa_obrigatoria', 'Informe a loja ativa no header x-loja-id')
         }
-        throw proibido('Loja ativa nao definida')
+        throw proibido('Loja ativa não definida')
       }
       // Sessao assistida (operador com consentimento): SOMENTE leitura. Passa apenas em GET e em
       // permissao de visualizacao (`:ver`); qualquer escrita (`:gerir`/`:operar`/...) e negada, e

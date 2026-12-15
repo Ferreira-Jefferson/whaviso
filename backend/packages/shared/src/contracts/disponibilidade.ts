@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { DataHoraIso } from './primitivos'
 
 /** Horario do dia "HH:mm" (00:00 a 23:59). */
-export const Hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'horario deve ser HH:mm')
+export const Hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'horário deve ser HH:mm')
 /** Dia da semana: 0 = domingo ... 6 = sabado. */
 export const DiaSemana = z.number().int().min(0).max(6)
 /** Data de negocio "YYYY-MM-DD" (sem fuso; interpretada em America/Sao_Paulo no servidor). */
@@ -14,7 +14,7 @@ const Motivo = z.string().trim().min(1).max(200)
 // --- Horarios de funcionamento (varias faixas por dia) ---
 export const HorarioEntrada = z
   .strictObject({ dia_semana: DiaSemana, abre: Hhmm, fecha: Hhmm, ativo: z.boolean().optional() })
-  .refine((h) => h.abre !== h.fecha, { message: 'abre e fecha nao podem ser iguais' })
+  .refine((h) => h.abre !== h.fecha, { message: 'abre e fecha não podem ser iguais' })
 export type HorarioEntrada = z.infer<typeof HorarioEntrada>
 
 export const HorarioPatch = z
@@ -52,7 +52,7 @@ export const AgendamentoEntrada = z
   })
   .refine(
     (a) => a.modo !== 'faixa' || (!!a.inicio && !!a.fim && a.inicio !== a.fim && !!a.dias && a.dias.length >= 1),
-    { message: 'modo faixa exige inicio, fim distintos e ao menos um dia' },
+    { message: 'modo faixa exige início, fim distintos e ao menos um dia' },
   )
 export type AgendamentoEntrada = z.infer<typeof AgendamentoEntrada>
 
@@ -83,7 +83,7 @@ export const ExcecaoEntrada = z
     motivo: Motivo.optional(),
   })
   .refine((e) => e.fechado || (!!e.abre && !!e.fecha && e.abre !== e.fecha), {
-    message: 'excecao aberta exige abre e fecha distintos',
+    message: 'exceção aberta exige abre e fecha distintos',
   })
 export type ExcecaoEntrada = z.infer<typeof ExcecaoEntrada>
 

@@ -53,7 +53,7 @@ function decodificarCursor(c: string): { ts: string; id: string } {
     if (Number.isNaN(Date.parse(ts))) throw new Error('ts')
     return { ts, id }
   } catch {
-    throw new HttpError(400, 'cursor_invalido', 'Cursor invalido')
+    throw new HttpError(400, 'cursor_invalido', 'Cursor inválido')
   }
 }
 
@@ -77,7 +77,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
     const estado = await repo.estadoAceiteLoja(exec, lojaId)
     if (!estado) return // loja fora do escopo ja e tratada pelos demais guards
     if (estado.pausada_agora) {
-      throw conflito('loja_pausada', 'A loja esta pausada e nao aceita novos pedidos agora')
+      throw conflito('loja_pausada', 'A loja está pausada e não aceita novos pedidos agora')
     }
     if (estado.capacidade_por_janela !== null && estado.pedidos_na_janela >= estado.capacidade_por_janela) {
       throw conflito('capacidade_excedida', 'Capacidade de pedidos da janela atingida, tente mais tarde')
@@ -136,20 +136,20 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
 
   async function detalhe(a: Ator, id: string): Promise<PedidoDetalheSaida> {
     const p = await repo.obterPedido(pool, a.lojaId, id)
-    if (!p) throw naoEncontrado('Pedido nao encontrado')
+    if (!p) throw naoEncontrado('Pedido não encontrado')
     return carregarDetalhe(pool, cifra, a.lojaId, p)
   }
 
   async function criarManual(a: Ator, b: PedidoCriarManualEntrada): Promise<PedidoDetalheSaida> {
     if (b.modalidade === 'entrega' && !b.endereco_id) {
-      throw regraNegocio('endereco_obrigatorio', 'Pedido de entrega exige endereco')
+      throw regraNegocio('endereco_obrigatorio', 'Pedido de entrega exige endereço')
     }
     if (b.modalidade === 'retirada' && (b.endereco_id || b.taxa_entrega_centavos > 0)) {
-      throw regraNegocio('retirada_sem_entrega', 'Retirada nao tem endereco nem taxa de entrega')
+      throw regraNegocio('retirada_sem_entrega', 'Retirada não tem endereço nem taxa de entrega')
     }
     // Troco so acompanha pagamento em dinheiro (o banco tambem barra via check).
     if (b.troco_para_centavos != null && b.forma_pagamento !== 'dinheiro') {
-      throw regraNegocio('troco_so_dinheiro', 'Troco so se aplica a pagamento em dinheiro')
+      throw regraNegocio('troco_so_dinheiro', 'Troco só se aplica a pagamento em dinheiro')
     }
     if (b.fiado && (b.forma_pagamento || b.troco_para_centavos != null)) {
       throw regraNegocio('fiado_sem_forma', 'Pedido fiado não tem forma de pagamento nem troco. A forma entra quando o cliente pagar.')
@@ -157,9 +157,9 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
     // G7: recusa aceitar pedido novo com a loja pausada ou acima da capacidade da janela.
     // Pre-checagem amigavel; o guard que garante a corrida roda sob lock dentro de inserirPedidoComRetry.
     await exigirAceiteDaLoja(pool, a.lojaId)
-    if (!(await repo.clienteDaLoja(pool, a.lojaId, b.cliente_id))) throw naoEncontrado('Cliente nao encontrado')
+    if (!(await repo.clienteDaLoja(pool, a.lojaId, b.cliente_id))) throw naoEncontrado('Cliente não encontrado')
     if (b.endereco_id && !(await repo.enderecoAtivoDoCliente(pool, a.lojaId, b.cliente_id, b.endereco_id))) {
-      throw naoEncontrado('Endereco nao encontrado')
+      throw naoEncontrado('Endereço não encontrado')
     }
     const cardapio = await repo.lerCardapio(pool, a.lojaId, [...new Set(b.itens.map((i) => i.item_id))])
     // Preco e nome vem SO do cardapio lido agora (snapshot); o corpo nao tem preco.
@@ -232,7 +232,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
         throw e
       }
     }
-    throw conflito('codigo_indisponivel', 'Nao foi possivel gerar o codigo do pedido, tente de novo')
+    throw conflito('codigo_indisponivel', 'Não foi possível gerar o código do pedido, tente de novo')
   }
 
   /**
@@ -244,7 +244,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
    */
   async function repetir(a: Ator, anteriorId: string, b: PedidoRepetirEntrada): Promise<PedidoDetalheSaida> {
     const anterior = await repo.obterPedido(pool, a.lojaId, anteriorId)
-    if (!anterior) throw naoEncontrado('Pedido nao encontrado')
+    if (!anterior) throw naoEncontrado('Pedido não encontrado')
     if (!anterior.cliente_id) throw regraNegocio('pedido_sem_cliente', 'Pedido anterior sem cliente para repetir')
     const clienteId = anterior.cliente_id
     const modalidade = anterior.modalidade
@@ -256,24 +256,24 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
 
     // Mesmas regras de borda do criar manual.
     if (modalidade === 'entrega' && !enderecoId) {
-      throw regraNegocio('endereco_obrigatorio', 'Pedido de entrega exige endereco')
+      throw regraNegocio('endereco_obrigatorio', 'Pedido de entrega exige endereço')
     }
     if (modalidade === 'retirada' && (enderecoId || taxa > 0)) {
-      throw regraNegocio('retirada_sem_entrega', 'Retirada nao tem endereco nem taxa de entrega')
+      throw regraNegocio('retirada_sem_entrega', 'Retirada não tem endereço nem taxa de entrega')
     }
     if (trocoPara != null && formaPagamento !== 'dinheiro') {
-      throw regraNegocio('troco_so_dinheiro', 'Troco so se aplica a pagamento em dinheiro')
+      throw regraNegocio('troco_so_dinheiro', 'Troco só se aplica a pagamento em dinheiro')
     }
     await exigirAceiteDaLoja(pool, a.lojaId)
-    if (!(await repo.clienteDaLoja(pool, a.lojaId, clienteId))) throw naoEncontrado('Cliente nao encontrado')
+    if (!(await repo.clienteDaLoja(pool, a.lojaId, clienteId))) throw naoEncontrado('Cliente não encontrado')
     if (enderecoId && !(await repo.enderecoAtivoDoCliente(pool, a.lojaId, clienteId, enderecoId))) {
-      throw naoEncontrado('Endereco nao encontrado')
+      throw naoEncontrado('Endereço não encontrado')
     }
 
     // Reconstroi as linhas do snapshot anterior (so itens ativos) e reresolve contra o cardapio agora.
     const { itens, opcoes } = await repo.itensDoPedido(pool, a.lojaId, anteriorId)
     const ativos = itens.filter((i) => !i.cancelado)
-    if (ativos.length === 0) throw regraNegocio('pedido_sem_itens', 'Pedido anterior nao tem itens para repetir')
+    if (ativos.length === 0) throw regraNegocio('pedido_sem_itens', 'Pedido anterior não tem itens para repetir')
     const itemIds = [...new Set(ativos.map((i) => i.item_id).filter((x): x is string => x !== null))]
     const cardapio = await repo.lerCardapio(pool, a.lojaId, itemIds)
     const agora = new Date()
@@ -299,7 +299,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
     }
     if (indisponiveis.length > 0) {
       const lista = [...new Set(indisponiveis)].join(', ')
-      throw regraNegocio('itens_indisponiveis', `Itens fora do cardapio agora, nao da para repetir: ${lista}`)
+      throw regraNegocio('itens_indisponiveis', `Itens fora do cardápio agora, não da para repetir: ${lista}`)
     }
     const subtotal = montadas.reduce((s, l) => s + l.total_centavos, 0)
     const total = subtotal + taxa
@@ -325,7 +325,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
     if (motivoObrigatorio(b.para) && !b.motivo) throw regraNegocio('motivo_obrigatorio', 'Informe o motivo do problema')
     const resultados = await comTransacao(pool, async (tx) => {
       const pedidos = await escrita.travarPedidos(tx, a.lojaId, ids)
-      if (pedidos.length !== ids.length) throw naoEncontrado('Pedido nao encontrado')
+      if (pedidos.length !== ids.length) throw naoEncontrado('Pedido não encontrado')
       const invalidos = pedidos.filter((p) => p.status !== b.para && !podeTransicionar(p.status, b.para, p.modalidade))
       if (invalidos.length > 0) {
         throw conflito('transicao_invalida', `Transicao invalida para: ${invalidos.map((p) => p.codigo).join(', ')}`)
@@ -397,7 +397,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
 
   async function registrarSinal(a: Ator, id: string, b: PedidoSinalEntrada): Promise<PedidoDetalheSaida> {
     const p = await repo.obterPedido(pool, a.lojaId, id)
-    if (!p) throw naoEncontrado('Pedido nao encontrado')
+    if (!p) throw naoEncontrado('Pedido não encontrado')
     if (b.sinal_centavos > p.total_centavos) {
       throw regraNegocio('sinal_maior_que_total', 'O sinal não pode ser maior que o total do pedido')
     }
@@ -414,9 +414,9 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
 
   async function mudarStatus(a: Ator, id: string, b: PedidoStatusEntrada): Promise<PedidoDetalheSaida> {
     const p = await repo.obterPedido(pool, a.lojaId, id)
-    if (!p) throw naoEncontrado('Pedido nao encontrado')
+    if (!p) throw naoEncontrado('Pedido não encontrado')
     if (!podeTransicionar(p.status, b.para, p.modalidade)) {
-      throw conflito('transicao_invalida', 'Mudanca de status nao permitida')
+      throw conflito('transicao_invalida', 'Mudança de status não permitida')
     }
     if (motivoObrigatorio(b.para) && !b.motivo) throw regraNegocio('motivo_obrigatorio', 'Informe o motivo do problema')
     if (exigeMotoboy(b.para) && p.motoboy_id === null) throw semMotoboyErro([p.codigo])
@@ -428,7 +428,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
       if (fora && p.taxa_entrega_centavos === 0) {
         throw regraNegocio(
           'fora_da_area_sem_taxa',
-          `Fora da area de entrega e sem taxa: ${p.codigo}. Defina a taxa no pedido ou confirme a saida.`,
+          `Fora da área de entrega e sem taxa: ${p.codigo}. Defina a taxa no pedido ou confirme a saída.`,
         )
       }
     }
@@ -447,11 +447,11 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
   async function cancelarLinha(a: Ator, pedidoId: string, itemId: string): Promise<PedidoDetalheSaida> {
     await comTransacao(pool, async (tx) => {
       const atual = await escrita.travarPedido(tx, a.lojaId, pedidoId)
-      if (!atual) throw naoEncontrado('Pedido nao encontrado')
+      if (!atual) throw naoEncontrado('Pedido não encontrado')
       if (!permiteCancelarLinha(atual.status)) {
-        throw conflito('pedido_nao_editavel', 'Item so pode ser cancelado em novo ou em preparo')
+        throw conflito('pedido_nao_editavel', 'Item só pode ser cancelado em novo ou em preparo')
       }
-      if (!(await escrita.cancelarLinha(tx, a.lojaId, pedidoId, itemId))) throw naoEncontrado('Item nao encontrado')
+      if (!(await escrita.cancelarLinha(tx, a.lojaId, pedidoId, itemId))) throw naoEncontrado('Item não encontrado')
       if ((await escrita.contarLinhasAtivas(tx, a.lojaId, pedidoId)) === 0) {
         throw regraNegocio('ultima_linha', 'Pedido precisa de ao menos um item; cancele o pedido como problema')
       }

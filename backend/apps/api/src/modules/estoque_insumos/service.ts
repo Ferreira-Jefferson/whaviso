@@ -98,7 +98,7 @@ export function criarServicoEstoque(pool: Pool) {
 
       if ('erro' in resultado) {
         if (resultado.erro === 'nao_encontrado') throw naoEncontrado('Insumo não encontrado')
-        throw regraNegocio('estoque_insuficiente', 'Saldo insuficiente para a saida')
+        throw regraNegocio('estoque_insuficiente', 'Saldo insuficiente para a saída')
       }
       await evento(a, 'insumo.movimentado', resultado.movimento.insumo_id)
       return resultado

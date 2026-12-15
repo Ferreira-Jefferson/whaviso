@@ -5,7 +5,7 @@ import { z } from 'zod'
 export const ContaParams = z.strictObject({ contaId: z.uuid() })
 export const ChaveParams = z.strictObject({ contaId: z.uuid(), id: z.uuid() })
 
-const DataHoraIso = z.string().refine((s) => !Number.isNaN(Date.parse(s)), 'data invalida')
+const DataHoraIso = z.string().refine((s) => !Number.isNaN(Date.parse(s)), 'data inválida')
 
 export const NovaChave = z.strictObject({
   nome: z.string().trim().min(1).max(80),

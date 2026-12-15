@@ -180,7 +180,7 @@ export async function emitir(
     const resto = faltando.length > 10 ? ` (+${faltando.length - 10})` : ''
     throw regraNegocio(
       'itens_sem_dado_fiscal',
-      `Cadastre os dados fiscais (NCM, CFOP, origem, unidade e situacao tributaria) destes itens antes de emitir: ${lista}${resto}`,
+      `Cadastre os dados fiscais (NCM, CFOP, origem, unidade e situação tributária) destes itens antes de emitir: ${lista}${resto}`,
     )
   }
 

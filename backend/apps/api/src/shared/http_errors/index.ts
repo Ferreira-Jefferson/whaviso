@@ -15,17 +15,17 @@ export class HttpError extends Error {
 }
 
 export class NaoEncontrado extends HttpError {
-  constructor(message = 'Recurso nao encontrado', code = 'nao_encontrado') {
+  constructor(message = 'Recurso não encontrado', code = 'nao_encontrado') {
     super(404, code, message)
   }
 }
 export class Proibido extends HttpError {
-  constructor(message = 'Sem permissao para esta acao', code = 'proibido') {
+  constructor(message = 'Sem permissão para esta ação', code = 'proibido') {
     super(403, code, message)
   }
 }
 export class Invalido extends HttpError {
-  constructor(message = 'Entrada invalida', code = 'entrada_invalida') {
+  constructor(message = 'Entrada inválida', code = 'entrada_invalida') {
     super(422, code, message)
   }
 }
@@ -72,22 +72,22 @@ function enviar(reply: FastifyReply, status: number, code: string, message: stri
 function doBanco(reply: FastifyReply, erro: ErroBanco): void {
   switch (erro.tipo) {
     case 'unique':
-      return enviar(reply, 409, 'conflito', 'Registro ja existe')
+      return enviar(reply, 409, 'conflito', 'Registro já existe')
     case 'fk':
-      return enviar(reply, 409, 'referencia_invalida', 'Referencia inexistente ou em uso')
+      return enviar(reply, 409, 'referencia_invalida', 'Referência inexistente ou em uso')
     case 'check':
     case 'nao_nulo':
       return enviar(reply, 422, 'entrada_invalida', 'Dado fora das regras permitidas')
     case 'serializacao':
-      return enviar(reply, 409, 'conflito_concorrencia', 'Conflito de concorrencia; tente de novo')
+      return enviar(reply, 409, 'conflito_concorrencia', 'Conflito de concorrência; tente de novo')
     default:
-      return enviar(reply, 503, 'indisponivel', 'Servico temporariamente indisponivel')
+      return enviar(reply, 503, 'indisponivel', 'Serviço temporariamente indisponível')
   }
 }
 
 /** 404 de rota inexistente no envelope padrao. */
 export function tratadorNaoEncontrado(_req: FastifyRequest, reply: FastifyReply): void {
-  enviar(reply, 404, 'nao_encontrado', 'Recurso nao encontrado')
+  enviar(reply, 404, 'nao_encontrado', 'Recurso não encontrado')
 }
 
 export function tratadorDeErros(
@@ -96,7 +96,7 @@ export function tratadorDeErros(
   reply: FastifyReply,
 ): void {
   if (erro instanceof ConfiguracaoAusente) {
-    req.log.error({ detalhe: erro.detalhe, acao: 'configuracao_ausente' }, 'configuracao ausente no servidor')
+    req.log.error({ detalhe: erro.detalhe, acao: 'configuracao_ausente' }, 'configuração ausente no servidor')
     enviar(reply, erro.statusCode, erro.code, erro.message)
     return
   }
@@ -119,16 +119,16 @@ export function tratadorDeErros(
   }
 
   if (erro.statusCode === 429) {
-    enviar(reply, 429, 'limite_excedido', 'Muitas requisicoes; tente em instantes')
+    enviar(reply, 429, 'limite_excedido', 'Muitas requisições; tente em instantes')
     return
   }
   if (erro.statusCode === 413) {
-    enviar(reply, 413, 'payload_grande', 'Corpo da requisicao grande demais')
+    enviar(reply, 413, 'payload_grande', 'Corpo da requisição grande demais')
     return
   }
   // Outros 4xx do Fastify (JSON malformado, content-type invalido...): generico, sem eco.
   if (erro.statusCode && erro.statusCode >= 400 && erro.statusCode < 500) {
-    enviar(reply, erro.statusCode, 'requisicao_invalida', 'Requisicao invalida')
+    enviar(reply, erro.statusCode, 'requisicao_invalida', 'Requisição inválida')
     return
   }
 
@@ -136,7 +136,7 @@ export function tratadorDeErros(
   // (detail, where...) que podem ecoar dado sensivel. A resposta ao cliente segue generica.
   req.log.error(
     { err_message: erro.message, err_code: erro.code, err_name: erro.name },
-    'erro nao tratado',
+    'erro não tratado',
   )
   enviar(reply, 500, 'erro_interno', 'Erro interno')
 }

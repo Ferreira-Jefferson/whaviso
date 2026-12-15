@@ -52,7 +52,7 @@ const plugin: FastifyPluginAsync<OpcoesEscopoOperador> = async (app, opcoes) => 
     // coisa (conteudo_de_loja ou rota sem marca) e negada ao operador.
     const config = req.routeOptions.config as FastifyContextConfig
     if (config.acesso !== 'plataforma') {
-      throw proibido('Operador nao acessa conteudo de loja')
+      throw proibido('Operador não acessa conteúdo de loja')
     }
 
     const userId = req.usuario?.user_id
@@ -63,7 +63,7 @@ const plugin: FastifyPluginAsync<OpcoesEscopoOperador> = async (app, opcoes) => 
       operador = await opcoes.leitor.operadorDoUsuario(userId)
     } catch {
       // Falha fechada: sem confirmar o vinculo de operador, nega.
-      throw proibido('Nao foi possivel resolver o escopo de operador')
+      throw proibido('Não foi possível resolver o escopo de operador')
     }
     if (!operador) throw proibido('Acesso restrito a operadores da plataforma')
 

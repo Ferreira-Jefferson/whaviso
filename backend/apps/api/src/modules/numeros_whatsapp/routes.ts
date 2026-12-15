@@ -24,7 +24,7 @@ const LIMITE_SENSIVEL = { max: 5, timeWindow: '1 minute' }
 /** Loja ativa garantida: `escopoLoja` + `exigirPermissao` ja rodaram no preHandler. */
 function lojaAtiva(req: FastifyRequest): string {
   const loja = req.escopo?.loja_ativa
-  if (!loja) throw proibido('Loja ativa nao definida')
+  if (!loja) throw proibido('Loja ativa não definida')
   return loja
 }
 
@@ -53,7 +53,7 @@ function registrar(app: FastifyInstance, obterDeps: () => DepsNumeros): void {
         phoneNumberId: b.phone_number_id,
       })
       // Log so com ids/estado; nunca o token nem o numero (SEC-024).
-      req.log.info({ numero_id: saida.id, loja_id: saida.loja_id, acao: 'conectado' }, 'numero conectado')
+      req.log.info({ numero_id: saida.id, loja_id: saida.loja_id, acao: 'conectado' }, 'número conectado')
       void reply.code(201)
       return saida
     },
@@ -80,7 +80,7 @@ function registrar(app: FastifyInstance, obterDeps: () => DepsNumeros): void {
     },
     async (req) => {
       const saida = await service.mudarStatus(app.pool, lojaAtiva(req), req.params.id, req.body.acao)
-      req.log.info({ numero_id: saida.id, loja_id: saida.loja_id, acao: req.body.acao }, 'numero status')
+      req.log.info({ numero_id: saida.id, loja_id: saida.loja_id, acao: req.body.acao }, 'número status')
       return saida
     },
   )
@@ -104,7 +104,7 @@ function registrar(app: FastifyInstance, obterDeps: () => DepsNumeros): void {
         req.params.id,
         req.body.codigo,
       )
-      req.log.info({ numero_id: saida.id, loja_id: saida.loja_id, acao: 'reconectado' }, 'numero reconectado')
+      req.log.info({ numero_id: saida.id, loja_id: saida.loja_id, acao: 'reconectado' }, 'número reconectado')
       return saida
     },
   )

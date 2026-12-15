@@ -9,7 +9,7 @@ const NOME_GUC = /^[a-z_]+(\.[a-z_]+)+$/
 export function gancharGucs(gucs: Record<string, string>) {
   return async (client: PoolClient): Promise<void> => {
     for (const [nome, valor] of Object.entries(gucs)) {
-      if (!NOME_GUC.test(nome)) throw new Error('nome de GUC invalido')
+      if (!NOME_GUC.test(nome)) throw new Error('nome de GUC inválido')
       await consultar(client, sql`select set_config(${nome}, ${valor}, true)`)
     }
   }

@@ -22,7 +22,7 @@ function decodificarCursor(c: string): { ts: string; id: string } {
     if (Number.isNaN(Date.parse(ts))) throw new Error('ts')
     return { ts, id }
   } catch {
-    throw new HttpError(400, 'cursor_invalido', 'Cursor invalido')
+    throw new HttpError(400, 'cursor_invalido', 'Cursor inválido')
   }
 }
 
@@ -34,12 +34,12 @@ export function criarServicoAvaliacoes(pool: Pool) {
      */
     async registrar(a: Ator, entrada: AvaliacaoNova) {
       const pedido = await repo.obterPedido(pool, a.lojaId, entrada.pedido_id)
-      if (!pedido) throw naoEncontrado('Pedido nao encontrado')
+      if (!pedido) throw naoEncontrado('Pedido não encontrado')
       if (pedido.status !== 'entregue') {
-        throw regraNegocio('pedido_nao_entregue', 'So pedido entregue pode ser avaliado')
+        throw regraNegocio('pedido_nao_entregue', 'Só pedido entregue pode ser avaliado')
       }
       if (!pedido.cliente_id) {
-        throw regraNegocio('pedido_sem_cliente', 'Pedido sem cliente nao pode ser avaliado')
+        throw regraNegocio('pedido_sem_cliente', 'Pedido sem cliente não pode ser avaliado')
       }
       const id = await repo.inserir(pool, {
         lojaId: a.lojaId,
@@ -48,7 +48,7 @@ export function criarServicoAvaliacoes(pool: Pool) {
         nota: entrada.nota,
         comentario: entrada.comentario ?? null,
       })
-      if (!id) throw regraNegocio('avaliacao_ja_registrada', 'Este pedido ja foi avaliado')
+      if (!id) throw regraNegocio('avaliacao_ja_registrada', 'Este pedido já foi avaliado')
       await repo.registrarEvento(pool, { lojaId: a.lojaId, entidadeId: id, userId: a.userId, nota: entrada.nota })
       const dto = await repo.obter(pool, a.lojaId, id)
       return dto!
@@ -74,7 +74,7 @@ export function criarServicoAvaliacoes(pool: Pool) {
 
     async detalhe(a: Ator, id: string) {
       const dto = await repo.obter(pool, a.lojaId, id)
-      if (!dto) throw naoEncontrado('Avaliacao nao encontrada')
+      if (!dto) throw naoEncontrado('Avaliação não encontrada')
       return dto
     },
   }

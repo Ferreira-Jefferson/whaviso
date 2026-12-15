@@ -25,11 +25,11 @@ export interface EntradaConceder {
  */
 export async function conceder(exec: Executor, e: EntradaConceder): Promise<AcessoSuporte> {
   const expira = Date.parse(e.expiraEm)
-  if (Number.isNaN(expira)) throw regraNegocio('acesso_expira_invalido', 'Data de expiracao invalida')
+  if (Number.isNaN(expira)) throw regraNegocio('acesso_expira_invalido', 'Data de expiração inválida')
   const agora = Date.now()
-  if (expira <= agora) throw regraNegocio('acesso_expira_passado', 'A expiracao tem que ser no futuro')
+  if (expira <= agora) throw regraNegocio('acesso_expira_passado', 'A expiração tem que ser no futuro')
   if (expira - agora > MAX_MS) {
-    throw regraNegocio('acesso_duracao_excedida', 'O acesso assistido dura no maximo 7 dias')
+    throw regraNegocio('acesso_duracao_excedida', 'O acesso assistido dura no máximo 7 dias')
   }
   return repo.inserir(exec, {
     lojaId: e.lojaId,
@@ -49,7 +49,7 @@ export interface EntradaRevogar {
 /** Revoga um grant da loja (idempotente). 404 se o grant nao pertence a loja. */
 export async function revogar(exec: Executor, e: EntradaRevogar): Promise<AcessoSuporte> {
   const atual = await repo.revogar(exec, e.id, e.lojaId, e.revogadoPor)
-  if (!atual) throw naoEncontrado('Acesso assistido nao encontrado')
+  if (!atual) throw naoEncontrado('Acesso assistido não encontrado')
   return atual
 }
 

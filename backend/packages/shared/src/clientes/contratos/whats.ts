@@ -14,7 +14,7 @@ const para = '+5511999998888'
 /** Suite de contrato: stub, fake e a implementacao real (ZAP-meta) devem passar. */
 export function contratoClienteWhats(nome: string, fabrica: () => FabricaWhats): void {
   describe(`contrato ClienteWhats: ${nome}`, () => {
-    it('operacoes de envio devolvem wamid ou erro tipado', async () => {
+    it('operações de envio devolvem wamid ou erro tipado', async () => {
       const { cliente } = fabrica()
       const resultados = [
         await cliente.enviarTexto({ numero: numero(), para, texto: 'oi' }),
@@ -33,7 +33,7 @@ export function contratoClienteWhats(nome: string, fabrica: () => FabricaWhats):
       }
     })
 
-    it('wamids sao distintos entre envios', async () => {
+    it('wamids são distintos entre envios', async () => {
       const { cliente } = fabrica()
       const a = await cliente.enviarTexto({ numero: numero(), para, texto: 'a' })
       const b = await cliente.enviarTexto({ numero: numero(), para, texto: 'b' })
@@ -58,7 +58,7 @@ export function contratoClienteWhats(nome: string, fabrica: () => FabricaWhats):
       expect(cliente.verificarAssinatura('{}', `sha256=${'0'.repeat(64)}`)).toBe(false)
     })
 
-    it('verificarAssinatura aceita a assinatura valida e rejeita corpo adulterado', () => {
+    it('verificarAssinatura aceita a assinatura válida e rejeita corpo adulterado', () => {
       const { cliente, assinar } = fabrica()
       if (!assinar) return
       const corpo = '{"entry":[]}'

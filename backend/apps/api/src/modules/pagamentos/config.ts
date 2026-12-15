@@ -11,7 +11,7 @@ import type { DepsPagamentos } from './service'
 /** Monta as deps de produção a partir da env da api (lança se faltar config). */
 export function depsDeProducao(env: EnvApi): DepsPagamentos {
   if (!env.MASTER_KEY) {
-    throw new Error('MASTER_KEY ausente: cifra da chave Pix indisponivel')
+    throw new Error('MASTER_KEY ausente: cifra da chave Pix indisponível')
   }
   // `criarAsaasDoAmbiente(env)` retorna null sem `ASAAS_AMBIENTE` (caminho intermediado responde 501
   // ate as chaves do Asaas); com o ambiente configurado, devolve o cliente real (modelo B).
