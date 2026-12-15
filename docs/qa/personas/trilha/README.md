@@ -15,6 +15,20 @@ e cada achado já visto, com o estado atual. O mapa visual lê estes arquivos.
 4. O item que passa vira `verificado`, com a rodada. O que falha volta a `aberto`, com nota.
 5. A persona termina quando todas as etapas dela ficam verdes.
 
+## Fases
+
+O ciclo fecha por fases, em ordem. A fase seguinte só começa quando a anterior está toda verde nas 3 personas.
+Cada rodada reverifica as fases já fechadas, para pegar a correção que quebrou outra coisa.
+
+| Fase | Etapas |
+| --- | --- |
+| 1, configuração | conta, loja, loja2, primeiros_passos, horarios, zonas, motoboys, cardapio, pix, equipe, canais |
+| 2, operação do dia | atendente, pedido_whatsapp, pedido_mao, pedido_plataforma, encomenda, pedido_problema, cozinha, despacho, salao, estoque, clientes_fiado, promocoes |
+| 3, fechamento | caixa, acerto_motoboy, contas_pagar, fiscal, relatorios, multiloja, isolamento, celular, fim |
+
+- Um ponto de `nao_testado` pode virar `verificado` por teste automático no repo. A nota do item cita o teste.
+- O ponto que depende de serviço externo (Meta, iFood real, IA paga) vira `laboratorio` depois do teste até a fronteira.
+
 ## Estados de um item
 
 | Estado | Sentido |
