@@ -57,6 +57,7 @@ main{position:relative}
 .meta{font-size:14px;color:var(--soft);margin-top:4px;overflow-wrap:anywhere}
 footer{padding:18px max(5vw,16px) 28px;background:var(--land2);color:var(--soft);font-size:14px}
 svg text{font-family:Fredoka,Nunito,sans-serif}
+svg path,svg ellipse{pointer-events:none}
 .no{cursor:pointer}
 .no:hover circle.bola{filter:brightness(1.08)}
 </style>
@@ -218,6 +219,10 @@ document.getElementById('tabs').addEventListener('click', ev => {
 svg.addEventListener('click', ev => { const g = ev.target.closest('.no'); if (g) detalhe(+g.dataset.i); });
 svg.addEventListener('keydown', ev => { const g = ev.target.closest('.no'); if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); detalhe(+g.dataset.i); } });
 document.getElementById('fechar').addEventListener('click', () => painel.classList.remove('on'));
+// Clicar fora do painel fecha o painel, como o X. O clique numa bolinha abre outra etapa.
+document.addEventListener('click', ev => {
+  if (painel.classList.contains('on') && !painel.contains(ev.target) && !ev.target.closest('.no')) painel.classList.remove('on');
+});
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape') painel.classList.remove('on'); });
 window.addEventListener('hashchange', () => trocar(location.hash.slice(1)));
 const obs = new ResizeObserver(() => desenhar());
