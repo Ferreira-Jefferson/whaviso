@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { Plus, Smartphone } from 'lucide-react'
 import { Banner, Button, ConfirmDialog, EmptyState, ErrorState, PageHeader, Skeleton, useToast } from '@/shared/ui'
 import { mensagemDeErro } from '@/shared/api_client'
+import { useEmbeddedSignup } from '@/shared/meta_signup'
 import {
   useConectarNumero,
   useMudarStatusNumero,
@@ -24,6 +25,8 @@ export default function Numeros() {
   const conectar = useConectarNumero()
   const reconectar = useReconectarNumero()
   const mudarStatus = useMudarStatusNumero()
+  // Sem a janela da Meta (VITE_META_* faltando) o dono cola código e IDs: o texto tem que dizer isso.
+  const { disponivel: janelaMeta } = useEmbeddedSignup()
   const { mostrarToast } = useToast()
 
   // Dialog de conectar/reconectar: modo + id alvo (reconectar) + erro inline.
@@ -158,7 +161,9 @@ export default function Numeros() {
           titulo="Nenhum número conectado"
           descricao={
             podeConectar
-              ? 'Ligue o WhatsApp da loja para enviar e receber mensagens pelo Whaviso. Uma janela da Meta, a empresa do WhatsApp, abre para você escolher o número. Não precisa de QR code.'
+              ? janelaMeta
+                ? 'Ligue o WhatsApp da loja para enviar e receber mensagens pelo Whaviso. Uma janela da Meta, a empresa do WhatsApp, abre para você escolher o número. Não precisa de QR code.'
+                : 'Ligue o WhatsApp da loja para enviar e receber mensagens pelo Whaviso. Você vai colar três dados da Meta, a empresa do WhatsApp: um código e dois IDs. A próxima tela mostra onde achar cada um. Não precisa de QR code.'
               : 'O dono da conta precisa ligar o WhatsApp da loja. Peça a ele para conectar o número.'
           }
           acao={

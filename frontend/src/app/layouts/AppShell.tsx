@@ -342,7 +342,8 @@ function BarraInferior() {
   const resto = visiveis.filter((r) => !fixas.includes(r))
   const restoAtivo = resto.some((r) => pathname.startsWith(`/${r.caminho}`))
   const painel = useRef<HTMLDivElement>(null)
-  // Folha "Mais": uma secao por tema, recolhida; so a da rota atual abre sozinha.
+  // Folha "Mais": uma secao por tema, sempre recolhida ao abrir. Nada abre sozinho: o toque no tema
+  // abre, o toque seguinte fecha. O tema da tela atual só ganha destaque na cor (kenji/cida-r5).
   const [secaoAberta, setSecaoAberta] = useState<GrupoNav | null>(null)
 
   useEffect(() => {
@@ -369,14 +370,15 @@ function BarraInferior() {
             {GRUPOS_NAV.map((g) => {
               const itens = resto.filter((r) => r.grupo === g.id)
               if (itens.length === 0) return null
-              const expandido = secaoAberta === g.id || itens.some((r) => pathname.startsWith(`/${r.caminho}`))
+              const expandido = secaoAberta === g.id
+              const temaAtual = itens.some((r) => pathname.startsWith(`/${r.caminho}`))
               return (
                 <nav key={g.id} aria-label={g.rotulo} className="mb-1 flex flex-col gap-0.5">
                   <button
                     type="button"
                     aria-expanded={expandido}
                     onClick={() => setSecaoAberta(secaoAberta === g.id ? null : g.id)}
-                    className={cn('flex min-h-11 items-center gap-1.5 px-3 text-xs font-bold uppercase tracking-wider text-tinta-2', FOCO)}
+                    className={cn('flex min-h-11 items-center gap-1.5 px-3 text-xs font-bold uppercase tracking-wider', temaAtual ? 'text-salvia' : 'text-tinta-2', FOCO)}
                   >
                     <ChevronRight className={cn('size-3.5 flex-none transition-transform', expandido && 'rotate-90')} strokeWidth={2.5} aria-hidden />
                     {g.rotulo}
@@ -412,7 +414,7 @@ function BarraInferior() {
           type="button"
           aria-haspopup="dialog"
           aria-expanded={aberto}
-          onClick={() => setAberto(true)}
+          onClick={() => { setSecaoAberta(null); setAberto(true) }}
           className={cn(itemBase, restoAtivo ? 'font-bold text-salvia' : 'text-tinta-2')}
         >
           <MoreHorizontal className="size-5" strokeWidth={1.75} aria-hidden />

@@ -1,6 +1,6 @@
 // O menu e o aviso de primeiros passos seguem o papel: Minha fatura e "Falta pouco para abrir a sua
 // loja" são do dono; a gerente não vê nenhum dos dois.
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryRouter, RouterProvider } from 'react-router'
@@ -32,7 +32,7 @@ const ONBOARDING = {
   tempo_ate_primeiro_pedido_min: null,
 }
 
-function montar(papel: 'dono' | 'gerente') {
+function montar(papel: 'dono' | 'gerente', rota = 'pedidos') {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
@@ -51,8 +51,8 @@ function montar(papel: 'dono' | 'gerente') {
     }),
   )
   const router = createMemoryRouter(
-    [{ element: <AppShell />, children: [{ path: 'pedidos', element: <p>Pedidos</p> }] }],
-    { initialEntries: ['/pedidos'] },
+    [{ element: <AppShell />, children: [{ path: rota, element: <p>Tela</p> }] }],
+    { initialEntries: [`/${rota}`] },
   )
   render(
     <QueryClientProvider client={criarQueryClient()}>
@@ -91,5 +91,18 @@ describe('menu e avisos por papel', () => {
     await waitFor(() => expect(screen.getAllByText('Acessos').length).toBeGreaterThan(0))
     expect(screen.queryByText('Minha fatura')).toBeNull()
     expect(screen.queryByText(/Falta pouco para abrir a sua loja/)).toBeNull()
+  })
+
+  it('menu Mais do celular: o tema da tela atual não abre sozinho e o toque abre e fecha (cida-r5)', async () => {
+    montar('dono', 'equipe')
+    await screen.findByText('Kenji Sushi Bar')
+    fireEvent.click(await screen.findByRole('button', { name: /^Mais$/ }))
+    const folha = await screen.findByRole('dialog', { name: 'Mais áreas' })
+    const tema = () => folha.querySelector('nav[aria-label="Configuração"] button') as HTMLButtonElement
+    expect(tema().getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(tema())
+    expect(tema().getAttribute('aria-expanded')).toBe('true')
+    fireEvent.click(tema())
+    expect(tema().getAttribute('aria-expanded')).toBe('false')
   })
 })
