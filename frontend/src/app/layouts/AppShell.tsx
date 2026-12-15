@@ -433,17 +433,20 @@ function AvisoPrimeirosPassos() {
   if (!data || data.completo || pathname.startsWith('/onboarding')) return null
   const proxima = data.etapas.find((e) => !e.concluida)
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-3 rounded-card border border-linha bg-salvia-claro/60 p-3.5">
+    // No celular a faixa cabe numa linha só (antes ocupava um quarto da tela em todas as telas).
+    <div className="mb-3 flex items-center gap-2 rounded-card border border-linha bg-salvia-claro/60 p-2 sm:mb-4 sm:flex-wrap sm:gap-3 sm:p-3.5">
       <Rocket className="size-5 flex-none text-salvia" strokeWidth={1.75} aria-hidden />
       <p className="min-w-0 flex-1 text-sm text-tinta">
-        <span className="font-semibold">Falta pouco para abrir a sua loja.</span>{' '}
-        {data.concluidas} de {data.total} passos obrigatórios feitos{proxima ? '.' : ''}
+        <span className="hidden font-semibold sm:inline">Falta pouco para abrir a sua loja.{' '}</span>
+        <span className="font-semibold sm:font-normal">{data.concluidas} de {data.total} passos</span>
+        <span className="hidden sm:inline"> obrigatórios feitos{proxima ? '.' : ''}</span>
       </p>
       <Link
         to="/onboarding"
-        className={cn('inline-flex min-h-11 items-center gap-1.5 rounded-pill bg-salvia px-4 text-sm font-medium text-papel hover:bg-tinta', FOCO)}
+        className={cn('inline-flex min-h-11 flex-none items-center gap-1.5 rounded-pill bg-salvia px-3 text-sm font-medium text-papel hover:bg-tinta sm:px-4', FOCO)}
       >
-        Ver primeiros passos
+        <span className="sm:hidden">Ver passos</span>
+        <span className="hidden sm:inline">Ver primeiros passos</span>
         <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden />
       </Link>
     </div>
