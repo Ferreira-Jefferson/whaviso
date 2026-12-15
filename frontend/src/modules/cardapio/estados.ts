@@ -20,7 +20,7 @@ export function regraEscolhas(g: Pick<GrupoSaida, 'obrigatorio' | 'min_escolhas'
   const max = g.max_escolhas
   if (max === null) return min > 0 ? `Escolha ${min} ou mais` : 'Escolha livre'
   if (max === min && max > 0) return `Escolha ${max}`
-  if (min <= 0) return `Ate ${max}`
+  if (min <= 0) return `Até ${max}`
   return `De ${min} a ${max}`
 }
 

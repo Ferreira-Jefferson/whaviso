@@ -4,7 +4,7 @@ export const FUSO_NEGOCIO = 'America/Sao_Paulo'
 
 function partes(iso: string, opcoes: Intl.DateTimeFormatOptions): Record<string, string> {
   const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) throw new RangeError('data ISO invalida')
+  if (Number.isNaN(d.getTime())) throw new RangeError('data ISO inválida')
   const fmt = new Intl.DateTimeFormat('pt-BR', { timeZone: FUSO_NEGOCIO, hourCycle: 'h23', ...opcoes })
   const out: Record<string, string> = {}
   for (const p of fmt.formatToParts(d)) out[p.type] = p.value

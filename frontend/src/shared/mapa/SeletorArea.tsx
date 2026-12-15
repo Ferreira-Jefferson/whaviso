@@ -159,13 +159,13 @@ function SeletorRaio({
   return (
     <div className="flex flex-col gap-3">
       <div className="max-w-40">
-        <Field label="Raio (km)" dica={`Entre 0 e ${raioKmMax} km. Arraste a borda do circulo ou digite aqui.`}>
+        <Field label="Raio (km)" dica={`Entre 0 e ${raioKmMax} km. Arraste a borda do círculo ou digite aqui.`}>
           <Input
             type="text"
             inputMode="decimal"
             value={kmTexto}
             onChange={(e) => aoDigitarKm(e.target.value)}
-            aria-label="Raio da area de entrega em quilometros"
+            aria-label="Raio da área de entrega em quilômetros"
           />
         </Field>
       </div>
@@ -184,7 +184,7 @@ function SeletorRaio({
         <div className="flex flex-col gap-2 rounded-input border border-linha bg-papel-2 p-3">
           <p className="text-xs text-tinta-2">
             Arraste o ponto da loja ou clique no mapa para mover o centro. A entrega passa a valer a
-            partir deste ponto, nao do endereco da loja.
+            partir deste ponto, não do endereço da loja.
           </p>
           <div className="flex items-end gap-2">
             <div className="flex-1">
@@ -231,8 +231,8 @@ function SeletorRaio({
       </div>
       <p className="text-sm text-tinta-2">
         {ajustarCentro
-          ? 'Arraste a borda do circulo para ajustar o raio; arraste o ponto da loja para mover o centro.'
-          : 'Arraste a borda do circulo para ajustar o raio. Para mover o centro, marque a opcao acima.'}
+          ? 'Arraste a borda do círculo para ajustar o raio; arraste o ponto da loja para mover o centro.'
+          : 'Arraste a borda do círculo para ajustar o raio. Para mover o centro, marque a opção acima.'}
       </p>
     </div>
   )
@@ -334,7 +334,7 @@ function SeletorPoligono({
           disabled={vertices.length === 0}
           onClick={() => aplicar(vertices.slice(0, -1))}
         >
-          Desfazer ultimo ponto
+          Desfazer último ponto
         </Button>
         <Button
           type="button"
@@ -345,7 +345,7 @@ function SeletorPoligono({
           Limpar
         </Button>
         <p className="text-sm text-tinta-2">
-          Clique no mapa para desenhar a area; arraste os pontos para ajustar e clique em um ponto para
+          Clique no mapa para desenhar a área; arraste os pontos para ajustar e clique em um ponto para
           remover.
         </p>
       </div>
