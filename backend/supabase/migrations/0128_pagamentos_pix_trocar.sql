@@ -6,7 +6,7 @@
 -- Paridade com apps/api/src/shared/tenant/catalogo.ts conferida por teste.
 
 insert into public.permissoes (chave, escopo, rotulo, ordem) values
-  ('pagamentos:pix_trocar', 'loja', 'Cadastrar ou trocar a chave Pix da loja', 555)
+  ('pagamentos:pix_trocar', 'loja', 'Cadastrar ou trocar a chave Pix da loja', 600)
 on conflict (chave) do nothing;
 
 insert into public.papel_permissoes (escopo, papel, permissao_chave, permitido)
