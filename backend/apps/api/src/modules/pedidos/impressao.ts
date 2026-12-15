@@ -21,6 +21,8 @@ const ROTULO_PAGAMENTO: Record<NonNullable<PedidoDetalheSaida['forma_pagamento']
 
 /** Linhas de carimbo do pagamento para o motoboy: forma e, no dinheiro, o troco a levar. */
 function pagamentoLinhas(p: PedidoDetalheSaida): { rotulo: string; trocoPara?: string; troco?: string } | null {
+  // Fiado: o cliente paga depois, então não há forma nem troco a levar. Sem isto a comanda saía sem linha de pagamento.
+  if (p.fiado) return { rotulo: 'Fiado (paga depois)' }
   if (!p.forma_pagamento) return null
   const base = { rotulo: ROTULO_PAGAMENTO[p.forma_pagamento] }
   if (p.forma_pagamento !== 'dinheiro' || p.troco_para_centavos == null) return base

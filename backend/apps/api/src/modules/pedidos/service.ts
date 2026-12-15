@@ -420,6 +420,18 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
     }
     if (motivoObrigatorio(b.para) && !b.motivo) throw regraNegocio('motivo_obrigatorio', 'Informe o motivo do problema')
     if (exigeMotoboy(b.para) && p.motoboy_id === null) throw semMotoboyErro([p.codigo])
+    if (b.para === 'saiu_entrega' && !b.confirmar_fora_da_area) {
+      // Mesma trava do despacho: entrega fora da área e sem taxa pede confirmação antes de sair.
+      const endereco = p.endereco_id ? await repo.obterEndereco(pool, a.lojaId, p.endereco_id) : null
+      const zonas = await zonasAtivasDaLoja(pool, a.lojaId)
+      const fora = pedidoForaDaArea(zonas, { modalidade: p.modalidade, zona_id: p.zona_id, bairro: endereco?.bairro ?? null })
+      if (fora && p.taxa_entrega_centavos === 0) {
+        throw regraNegocio(
+          'fora_da_area_sem_taxa',
+          `Fora da area de entrega e sem taxa: ${p.codigo}. Defina a taxa no pedido ou confirme a saida.`,
+        )
+      }
+    }
     await comTransacao(pool, async (tx) => {
       const r = await escrita.atualizarStatus(tx, a.lojaId, id, p.status, b.para, b.motivo ?? null)
       if (!r) throw conflito('status_alterado', 'O pedido mudou de status, atualize a tela')

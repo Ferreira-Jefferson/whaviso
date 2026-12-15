@@ -21,7 +21,7 @@ export function MoverPedidoDialog({ card, ocupado, aoEscolher, aoCancelar }: Pro
     <Dialog aberto={card !== null} onFechar={aoCancelar} titulo={card ? `Mover ${card.codigo}` : 'Mover'}>
       {card && (
         <div className="grid gap-2">
-          <p>Para onde vai o pedido? Dá para voltar uma etapa também.</p>
+          <p>{destinos.some((d) => d.direcao === 'tras') ? 'Para onde vai o pedido? Dá para voltar uma etapa também.' : 'Para onde vai o pedido?'}</p>
           {destinos.map((d) => {
             const frente = d.direcao === 'frente'
             return (

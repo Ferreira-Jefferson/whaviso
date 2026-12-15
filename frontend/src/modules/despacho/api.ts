@@ -4,9 +4,9 @@
 // A loja vem do header x-loja-id, nunca do corpo. Dinheiro em centavos.
 //
 // Mapa REAL do backend (backend/apps/api/src/modules/despacho, prefixo /v1/despacho):
-//   GET  /despacho                                painel { pedidos_prontos, corridas, motoboys }
+//   GET  /despacho                                painel { pedidos_prontos, retiradas_prontas, pedidos_na_rua, corridas, motoboys }
 //   POST /despacho/pedidos/:id/motoboy            { motoboy_id }  atribui motoboy ao pedido
-//   POST /despacho/pedidos/:id/sair               pedido pronto COM motoboy sai para entrega (sem motoboy: 422)
+//   POST /despacho/pedidos/:id/sair               pedido pronto COM motoboy (ou { por_aplicativo: true }) sai para entrega
 //   POST /despacho/pedidos/:id/retirado           retirada pronta: cliente retirou (entregue)
 //   POST /despacho/corridas                       { motoboy_id?, pedido_ids? }  -> CorridaSaida (201)
 //   POST /despacho/corridas/:id/pedidos           { pedido_ids }  adiciona pedidos
@@ -62,12 +62,17 @@ export function useAtribuirMotoboy() {
 /** POST /v1/despacho/pedidos/:id/sair: pedido pronto com motoboy atribuido sai para entrega. */
 export function useSairPedido() {
   const invalidar = useInvalidar()
-  return useMutation<unknown, Error, { pedidoId: string; confirmarForaDaArea?: boolean }>({
-    mutationFn: ({ pedidoId, confirmarForaDaArea }) =>
-      apiClient.post<unknown>(
+  return useMutation<unknown, Error, { pedidoId: string; confirmarForaDaArea?: boolean; porAplicativo?: boolean }>({
+    mutationFn: ({ pedidoId, confirmarForaDaArea, porAplicativo }) => {
+      const body = {
+        ...(confirmarForaDaArea ? { confirmar_fora_da_area: true } : {}),
+        ...(porAplicativo ? { por_aplicativo: true } : {}),
+      }
+      return apiClient.post<unknown>(
         `/despacho/pedidos/${pedidoId}/sair`,
-        confirmarForaDaArea ? { body: { confirmar_fora_da_area: true } } : undefined,
-      ),
+        Object.keys(body).length > 0 ? { body } : undefined,
+      )
+    },
     onSuccess: invalidar,
   })
 }

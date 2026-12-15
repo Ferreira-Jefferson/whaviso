@@ -5,7 +5,7 @@ import { ApiError } from '@/shared/api_client'
 import { diaSaoPaulo, formatarData } from '@/shared/format'
 import { useRealtime } from '@/shared/realtime'
 import { useLojaAtiva } from '@/shared/tenant'
-import { Button, cn, EmptyState, ErrorState, SegmentedControl, Skeleton, useToast } from '@/shared/ui'
+import { Button, cn, ConfirmDialog, EmptyState, ErrorState, SegmentedControl, Skeleton, useToast } from '@/shared/ui'
 import { ClipboardList, Plus } from 'lucide-react'
 import { useKanban, useMudarStatus } from '../api'
 import { ColunaKanban } from '../components/ColunaKanban'
@@ -14,7 +14,7 @@ import { EncomendasSemana } from '../components/EncomendasSemana'
 import { PedidoNovoDialog } from '../components/PedidoNovoDialog'
 import { MotivoProblemaDialog } from '../components/MotivoProblemaDialog'
 import { MoverPedidoDialog } from '../components/MoverPedidoDialog'
-import { COLUNAS } from '../estados'
+import { chegouPedidoNovo, COLUNAS, primeiraColunaComPedido } from '../estados'
 import type { ColunaKanban as Coluna } from '@/shared/contracts/_generated/pedidos'
 
 type FiltroModalidade = 'todas' | ModalidadePedido
@@ -103,11 +103,23 @@ export default function Pedidos() {
     }, []),
   )
 
+  // Saída fora da área e sem taxa: o servidor recusa até o dono confirmar (igual à tela Entregas).
+  const [foraDaArea, setForaDaArea] = useState<{ card: PedidoCard; para: StatusPedido } | null>(null)
   const aoMudar = useCallback(
-    (card: PedidoCard, para: StatusPedido) => {
+    (card: PedidoCard, para: StatusPedido, confirmarForaDaArea = false) => {
       mudar.mutate(
-        { id: card.id, para },
-        { onError: (e) => mostrarToast(e instanceof ApiError ? e.message : 'Não foi possível mudar o pedido.', { tom: 'erro' }) },
+        { id: card.id, para, ...(confirmarForaDaArea ? { confirmar_fora_da_area: true } : {}) },
+        {
+          onSuccess: () => setForaDaArea(null),
+          onError: (e) => {
+            if (e instanceof ApiError && e.code === 'fora_da_area_sem_taxa' && !confirmarForaDaArea) {
+              setForaDaArea({ card, para })
+              return
+            }
+            setForaDaArea(null)
+            mostrarToast(e instanceof ApiError ? e.message : 'Não foi possível mudar o pedido.', { tom: 'erro' })
+          },
+        },
       )
     },
     [mudar, mostrarToast],
@@ -146,18 +158,31 @@ export default function Pedidos() {
   const abertos = (['novo', 'em_preparo', 'pronto', 'saiu_entrega'] as const).reduce((s, k) => s + (colunas?.[k]?.itens.length ?? 0), 0)
   const problemas = colunas?.problema?.itens.length ?? 0
   // Pedido novo chegando com outra aba aberta (celular): avisa e marca a aba "Novo", senao a dona nao ve.
-  const novosAgora = colunas?.novo?.itens.length ?? null
-  const novosAntes = useRef<number | null>(null)
+  // Compara os ids (e nao a contagem): um pedido novo que chega junto com outro que sai de "Novo" tambem avisa.
+  const idsNovos = colunas?.novo ? colunas.novo.itens.map((c) => c.id).join(',') : null
+  const novosVistos = useRef<ReadonlySet<string> | null>(null)
   const [novoNaoVisto, setNovoNaoVisto] = useState(false)
   useEffect(() => {
-    if (novosAgora === null) return
-    const antes = novosAntes.current
-    novosAntes.current = novosAgora
-    if (antes !== null && novosAgora > antes && colunaAtiva !== 'novo') {
+    if (idsNovos === null) return
+    const agoraIds = new Set(idsNovos ? idsNovos.split(',') : [])
+    const antes = novosVistos.current
+    novosVistos.current = agoraIds
+    if (antes === null) return
+    if (chegouPedidoNovo(antes, [...agoraIds]) && colunaAtiva !== 'novo') {
       setNovoNaoVisto(true)
-      mostrarToast('Chegou um pedido novo. Veja na aba Novo.')
+      // Fica mais tempo na tela que o aviso comum: quem está na cozinha olha de relance.
+      mostrarToast('Chegou um pedido novo. Veja na aba Novo.', { duracaoMs: 12000 })
     }
-  }, [novosAgora, colunaAtiva, mostrarToast])
+  }, [idsNovos, colunaAtiva, mostrarToast])
+  // Primeira carga: abre na primeira etapa que tem pedido (antes ficava em "Novo", vazio, e o dono achava que não havia nada).
+  const abriuNaPrimeira = useRef(false)
+  useEffect(() => {
+    if (abriuNaPrimeira.current || !colunas) return
+    abriuNaPrimeira.current = true
+    const contagem: Partial<Record<Coluna, number>> = {}
+    for (const c of COLUNAS) contagem[c.chave] = colunas[c.chave]?.itens.length ?? 0
+    setColunaAtiva(primeiraColunaComPedido(contagem))
+  }, [colunas])
   const escolherColuna = (chave: Coluna) => {
     setColunaAtiva(chave)
     if (chave === 'novo') setNovoNaoVisto(false)
@@ -230,7 +255,7 @@ export default function Pedidos() {
                     c.chave === 'novo' && novoNaoVisto && !ativa && 'border-folha bg-folha/10 font-bold text-folha',
                   )}
                 >
-                  {c.tituloCurto}
+                  {c.chave === 'entregue' ? 'Concluído' : c.tituloCurto}
                   <span
                     className={cn(
                       'rounded-pill px-1.5 text-xs font-bold tabular-nums',
@@ -251,7 +276,7 @@ export default function Pedidos() {
                 <ColunaKanban
                   key={c.chave}
                   chave={c.chave}
-                  titulo={c.titulo}
+                  titulo={c.chave === 'entregue' ? 'Entregue ou retirado' : c.titulo}
                   itens={col?.itens ?? []}
                   temMais={col?.proximoCursor != null}
                   ativaNoMobile={colunaAtiva === c.chave}
@@ -288,6 +313,19 @@ export default function Pedidos() {
         }}
         aoCancelar={() => setParaMover(null)}
       />
+
+      <ConfirmDialog
+        aberto={foraDaArea !== null}
+        titulo="Entrega fora da área e sem taxa"
+        textoConfirmar="Sair mesmo assim"
+        textoCancelar="Voltar"
+        carregando={mudar.isPending}
+        onConfirmar={() => foraDaArea && aoMudar(foraDaArea.card, foraDaArea.para, true)}
+        onCancelar={() => setForaDaArea(null)}
+      >
+        O pedido {foraDaArea?.card.codigo} está fora da área de entrega e com taxa de R$ 0,00. Combine a taxa com o
+        cliente antes de sair, ou confirme para sair sem cobrar.
+      </ConfirmDialog>
 
       <MotivoProblemaDialog
         codigo={paraProblema?.codigo ?? null}

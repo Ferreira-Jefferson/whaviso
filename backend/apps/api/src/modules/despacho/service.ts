@@ -153,7 +153,7 @@ export const removerMotoboyPedido = (pool: Pool, a: Ator, pedidoId: string) =>
  * `saiu_entrega`. Sem motoboy o pedido nao sai (422): e a regra do despacho.
  */
 export async function sairPedido(
-  pool: Pool, a: Ator, pedidoId: string, confirmouForaDaArea = false,
+  pool: Pool, a: Ator, pedidoId: string, confirmouForaDaArea = false, porAplicativo = false,
 ): Promise<PedidoDespachoDto> {
   return comTransacao(pool, async (tx) => {
     const [p] = await repo.travarPedidos(tx, a.lojaId, [pedidoId])
@@ -161,15 +161,17 @@ export async function sairPedido(
     if (p.modalidade !== 'entrega') throw regraNegocio('pedido_nao_entrega', 'Pedido de retirada nao sai com motoboy')
     if (p.status !== 'pronto') throw conflito('pedido_nao_pronto', 'So pedido pronto pode sair para entrega')
     if (p.corrida_id) throw conflito('pedido_em_corrida', 'Pedido esta numa corrida: despache a corrida')
-    if (!p.motoboy_id) throw regraNegocio('motoboy_obrigatorio', 'Escolha o motoboy antes de sair para entrega')
-    const m = await motoboyAtivo(tx, a.lojaId, p.motoboy_id)
+    if (!porAplicativo && !p.motoboy_id) {
+      throw regraNegocio('motoboy_obrigatorio', 'Escolha o motoboy ou marque a entrega por aplicativo antes de sair')
+    }
+    const m = porAplicativo || !p.motoboy_id ? null : await motoboyAtivo(tx, a.lojaId, p.motoboy_id)
     const parada = await repo.paradaDoPedido(tx, a.lojaId, pedidoId)
     if (parada) exigirConfirmacaoForaDaArea(await zonasAtivasDaLoja(tx, a.lojaId), [parada], confirmouForaDaArea)
-    const linha = await repo.moverPedidoPronto(tx, a.lojaId, pedidoId, 'saiu_entrega')
+    const linha = await repo.moverPedidoPronto(tx, a.lojaId, pedidoId, 'saiu_entrega', porAplicativo)
     if (!linha) throw conflito('status_alterado', 'O pedido mudou de status, atualize a tela')
-    await evento(tx, a, 'pedido.saiu_entrega', 'pedido', pedidoId, { motoboy_id: m.id })
+    await evento(tx, a, 'pedido.saiu_entrega', 'pedido', pedidoId, { motoboy_id: m?.id ?? null, por_aplicativo: porAplicativo })
     await emitir(tx, a.lojaId, pedidoId, linha.status)
-    return { pedido_id: pedidoId, motoboy_id: m.id, motoboy_nome: m.nome, corrida_id: null }
+    return { pedido_id: pedidoId, motoboy_id: m?.id ?? null, motoboy_nome: m?.nome ?? null, corrida_id: null }
   })
 }
 
@@ -373,6 +375,7 @@ function paraPronto(p: repo.ParadaLinha, zonas: readonly ZonaAtiva[]): PedidoPro
     ...camposPagamento(p),
     motoboy_id: p.motoboy_id,
     motoboy_nome: p.motoboy_nome,
+    por_aplicativo: p.entrega_por_aplicativo,
     endereco: { resumo: p.endereco_resumo, bairro: p.bairro, lat: p.lat, lng: p.lng },
     criado_em: p.criado_em,
   }
@@ -385,9 +388,10 @@ export async function seletorMotoboys(pool: Pool, a: Ator): Promise<MotoboySelet
 
 /** Read-model do painel: 4 queries agregadas, sem N+1. */
 export async function painel(pool: Pool, a: Ator): Promise<DespachoPainelDto> {
-  const [prontos, retiradas, corridas, motoboys, zonas] = await Promise.all([
+  const [prontos, retiradas, naRua, corridas, motoboys, zonas] = await Promise.all([
     repo.pedidosProntos(pool, a.lojaId),
     repo.retiradasProntas(pool, a.lojaId),
+    repo.pedidosNaRua(pool, a.lojaId),
     repo.listarCorridasAbertas(pool, a.lojaId),
     repo.motoboysComCarga(pool, a.lojaId, a.lojasVisiveis ?? [a.lojaId]),
     zonasAtivasDaLoja(pool, a.lojaId),
@@ -402,6 +406,7 @@ export async function painel(pool: Pool, a: Ator): Promise<DespachoPainelDto> {
   return {
     pedidos_prontos: prontos.map((p) => paraPronto(p, zonas)),
     retiradas_prontas: retiradas.map((p) => paraPronto(p, zonas)),
+    pedidos_na_rua: naRua.map((p) => paraPronto(p, zonas)),
     corridas: corridas.map((c) => paraCorrida(c, porCorrida.get(c.id) ?? [], zonas)),
     motoboys: motoboys as MotoboyCargaDto[],
   }

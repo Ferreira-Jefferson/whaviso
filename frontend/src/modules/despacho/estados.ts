@@ -62,6 +62,11 @@ export function textoPagamento(p: DadosPagamento, formatar: (c: number) => strin
   return base
 }
 
+/** Dinheiro com "troco para" menor que o total: a nota não paga o pedido e o dono precisa checar com o cliente. */
+export function trocoInsuficiente(p: DadosPagamento): boolean {
+  return p.forma_pagamento === 'dinheiro' && p.troco_para_centavos != null && p.troco_para_centavos < p.total_centavos
+}
+
 /** Troco que o motoboy leva. Null sem troco ou quando a nota não cobre o total. */
 export function trocoALevar(p: DadosPagamento): number | null {
   if (p.forma_pagamento !== 'dinheiro' || p.troco_para_centavos == null) return null

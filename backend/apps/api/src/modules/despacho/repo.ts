@@ -179,12 +179,15 @@ export function pedidosDaCorridaNaCozinha(ex: Executor, lojaId: string, corridaI
 
 /** Troca o status de UM pedido pronto (saida avulsa ou retirada). Guarda de origem na propria query. */
 export function moverPedidoPronto(
-  ex: Executor, lojaId: string, pedidoId: string, para: 'saiu_entrega' | 'entregue',
+  ex: Executor, lojaId: string, pedidoId: string, para: 'saiu_entrega' | 'entregue', porAplicativo = false,
 ) {
   return consultarUm<{ status: StatusPedidoLinha }>(
     ex,
     sql`update public.pedidos
            set status = ${para}::status_pedido,
+               entrega_por_aplicativo = ${porAplicativo},
+               motoboy_id = case when ${porAplicativo} then null else motoboy_id end,
+               motoboy_nome = case when ${porAplicativo} then null else motoboy_nome end,
                entregue_em = case when ${para}::status_pedido = 'entregue' then now() else entregue_em end
          where id = ${pedidoId} and loja_id = ${lojaId} and status = 'pronto'
      returning status`,
@@ -310,6 +313,7 @@ export interface ParadaLinha {
   valor_motoboy_centavos: number
   motoboy_id: string | null
   motoboy_nome: string | null
+  entrega_por_aplicativo: boolean
   modalidade: 'entrega' | 'retirada'
   taxa_entrega_centavos: number
   forma_pagamento: 'dinheiro' | 'credito' | 'debito' | 'pix' | 'outro' | null
@@ -326,7 +330,7 @@ export interface ParadaLinha {
 const COLUNAS_PARADA = sql`
   p.corrida_id, p.id as pedido_id, p.codigo, p.status, p.ordem_parada, p.total_centavos,
   p.zona_id, z.nome as zona_nome, coalesce(z.valor_motoboy_centavos, 0)::int as valor_motoboy_centavos,
-  p.motoboy_id, p.motoboy_nome, p.modalidade,
+  p.motoboy_id, p.motoboy_nome, p.entrega_por_aplicativo, p.modalidade,
   p.taxa_entrega_centavos, p.forma_pagamento, p.troco_para_centavos, p.origem, cl.nome as cliente_nome,
   nullif(concat_ws(', ', e.logradouro, e.numero), '') as endereco_resumo, e.bairro,
   e.lat::float8 as lat, e.lng::float8 as lng, ${TS('p.criado_em')} as criado_em`
@@ -376,6 +380,18 @@ export function retiradasProntas(ex: Executor, lojaId: string) {
     sql`select ${COLUNAS_PARADA} from public.pedidos p ${JUNTAS_PARADA}
          where p.loja_id = ${lojaId} and p.modalidade = 'retirada' and p.status = 'pronto'
          order by p.criado_em, p.id
+         limit ${LIMITE_PRONTOS}`,
+  )
+}
+
+/** Entregas avulsas que já saíram (sem corrida): o dono vê quem está na rua, com troco e pagamento. */
+export function pedidosNaRua(ex: Executor, lojaId: string) {
+  return consultar<ParadaLinha>(
+    ex,
+    sql`select ${COLUNAS_PARADA} from public.pedidos p ${JUNTAS_PARADA}
+         where p.loja_id = ${lojaId} and p.modalidade = 'entrega'
+           and p.status = 'saiu_entrega' and p.corrida_id is null
+         order by p.atualizado_em, p.id
          limit ${LIMITE_PRONTOS}`,
   )
 }

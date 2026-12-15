@@ -37,9 +37,13 @@ export function useKanban(filtros: FiltrosKanban) {
 export function useMudarStatus() {
   const qc = useQueryClient()
   return useMutation<PedidoDetalheSaida, Error, { id: string } & PedidoStatusEntrada>({
-    mutationFn: ({ id, para, motivo }) =>
+    mutationFn: ({ id, para, motivo, confirmar_fora_da_area }) =>
       apiClient.post<PedidoDetalheSaida>(`/pedidos/${id}/status`, {
-        body: motivo ? { para, motivo } : { para },
+        body: {
+          para,
+          ...(motivo ? { motivo } : {}),
+          ...(confirmar_fora_da_area ? { confirmar_fora_da_area: true } : {}),
+        },
         schema: PedidoDetalheSaida,
       }),
     onSettled: () => {

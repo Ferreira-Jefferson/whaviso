@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { exigeConfirmarForaDaArea, textoPagamento, trocoALevar } from './estados'
+import { exigeConfirmarForaDaArea, textoPagamento, trocoALevar, trocoInsuficiente } from './estados'
 
 const brl = (c: number) => `R$ ${(c / 100).toFixed(2).replace('.', ',')}`
 
@@ -19,6 +19,15 @@ describe('pagamento no despacho', () => {
   it('sem troco ou com nota que não cobre o total não há troco a levar', () => {
     expect(trocoALevar({ forma_pagamento: 'pix', troco_para_centavos: null, total_centavos: 5000 })).toBeNull()
     expect(trocoALevar({ forma_pagamento: 'dinheiro', troco_para_centavos: 5000, total_centavos: 5000 })).toBeNull()
+  })
+})
+
+describe('troco menor que o total', () => {
+  it('avisa só quando é dinheiro e a nota não cobre o pedido', () => {
+    expect(trocoInsuficiente({ forma_pagamento: 'dinheiro', troco_para_centavos: 5000, total_centavos: 7500 })).toBe(true)
+    expect(trocoInsuficiente({ forma_pagamento: 'dinheiro', troco_para_centavos: 7500, total_centavos: 7500 })).toBe(false)
+    expect(trocoInsuficiente({ forma_pagamento: 'dinheiro', troco_para_centavos: null, total_centavos: 7500 })).toBe(false)
+    expect(trocoInsuficiente({ forma_pagamento: 'pix', troco_para_centavos: 100, total_centavos: 7500 })).toBe(false)
   })
 })
 
