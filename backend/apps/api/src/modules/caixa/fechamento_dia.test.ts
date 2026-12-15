@@ -156,7 +156,17 @@ d('caixa: fechamento do dia com delivery, fiado e salao', () => {
     const rel = (await chamar('GET', `/${caixaId}/relatorio`)).json()
     expect(rel.total_recebido_centavos).toBe(16100)
     expect(rel.qtd_pedidos).toBe(1)
-    expect(rel.pedidos_com_problema).toEqual({ qtd: 2, total_centavos: 3200, pago_online_centavos: 1000 })
+    expect(rel.pedidos_com_problema).toEqual({ qtd: 2, total_centavos: 3200, pago_online_centavos: 1000, sinal_pago_centavos: 0 })
+    await chamar('POST', `/${caixaId}/fechar`, { saldo_informado_centavos: 16100 })
+  })
+
+  it('encomenda com problema e sinal já recebido: o sinal aparece à parte (patricia-r4)', async () => {
+    const abrir = await chamar('POST', '/abrir', { saldo_inicial_centavos: 0 })
+    const caixaId = abrir.json().id as string
+    const enc = await pedido('R4', 15000, { forma: 'pix', status: 'problema' })
+    await poolSuper.query('update public.pedidos set sinal_centavos = 7500 where id = $1', [enc])
+    const rel = (await chamar('GET', `/${caixaId}/relatorio`)).json()
+    expect(rel.pedidos_com_problema).toEqual({ qtd: 1, total_centavos: 15000, pago_online_centavos: 0, sinal_pago_centavos: 7500 })
     await chamar('POST', `/${caixaId}/fechar`, { saldo_informado_centavos: 16100 })
   })
 

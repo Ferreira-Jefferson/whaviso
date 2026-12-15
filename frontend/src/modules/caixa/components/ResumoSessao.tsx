@@ -179,6 +179,15 @@ export function ResumoSessao({ relatorio }: ResumoSessaoProps) {
 }
 
 /** Pedidos com problema não entram no total recebido; a linha diz quantos são e quanto valem. */
+/** Diz quanto já foi pago (online e sinal) nos pedidos com problema, ou que nada foi pago. */
+function textoJaPago(p: CaixaRelatorioSaida['pedidos_com_problema']): string {
+  const partes: string[] = []
+  if (p.pago_online_centavos > 0) partes.push(`${formatarCentavos(p.pago_online_centavos)} pagos online`)
+  if (p.sinal_pago_centavos > 0) partes.push(`${formatarCentavos(p.sinal_pago_centavos)} de sinal`)
+  if (partes.length === 0) return 'Nada foi pago online nem como sinal.'
+  return `Já pago: ${partes.join(' e ')}. Esse valor precisa ser devolvido ao cliente.`
+}
+
 export function AvisoProblemas({ problemas }: { problemas: CaixaRelatorioSaida['pedidos_com_problema'] }) {
   if (problemas.qtd === 0) return null
   const um = problemas.qtd === 1
@@ -192,11 +201,7 @@ export function AvisoProblemas({ problemas }: { problemas: CaixaRelatorioSaida['
         total recebido nem nos pedidos pagos. Se o cliente pagou antes, o dinheiro precisa ser devolvido ou o pedido
         voltar a entregue.
       </p>
-      {problemas.pago_online_centavos > 0 && (
-        <p className="text-sm font-medium text-tinta">
-          Já pago online: {formatarCentavos(problemas.pago_online_centavos)}. Confira se precisa devolver.
-        </p>
-      )}
+      <p className="text-sm font-medium text-tinta">{textoJaPago(problemas)}</p>
     </Card>
   )
 }

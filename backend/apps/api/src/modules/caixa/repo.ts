@@ -264,11 +264,14 @@ export async function pedidosPagosNoTurno(exec: Executor, lojaId: string, inicio
  * Mesma janela de data dos pedidos pagos (pagamento, entrega ou última atualização).
  */
 export async function problemasNoTurno(exec: Executor, lojaId: string, inicio: Date, fim: Date) {
-  const r = await consultarUm<{ qtd: number; total: number; pago_online: number }>(
+  const r = await consultarUm<{ qtd: number; total: number; pago_online: number; sinal: number }>(
     exec,
     sql`select count(*)::int as qtd,
                coalesce(sum(p.total_centavos), 0)::float8 as total,
-               coalesce(sum(p.total_centavos) filter (where g.pago_em is not null), 0)::float8 as pago_online
+               coalesce(sum(p.total_centavos) filter (where g.pago_em is not null), 0)::float8 as pago_online,
+               -- Sinal da encomenda mora em pedidos.sinal_centavos (nao vira linha em pagamentos). Quando o
+               -- pedido todo ja foi pago online, o sinal esta dentro desse valor: nao soma duas vezes.
+               coalesce(sum(p.sinal_centavos) filter (where g.pago_em is null), 0)::float8 as sinal
           from public.pedidos p
           left join lateral (
             select max(x.pago_em) as pago_em from public.pagamentos x
@@ -277,7 +280,7 @@ export async function problemasNoTurno(exec: Executor, lojaId: string, inicio: D
            and coalesce(g.pago_em, p.entregue_em, p.atualizado_em) >= ${inicio}
            and coalesce(g.pago_em, p.entregue_em, p.atualizado_em) < ${fim}`,
   )
-  return { qtd: r!.qtd, total: r!.total, pagoOnline: r!.pago_online }
+  return { qtd: r!.qtd, total: r!.total, pagoOnline: r!.pago_online, sinal: r!.sinal }
 }
 
 /** Fiado recebido (baixa) no turno, por forma de pagamento escolhida na baixa. */

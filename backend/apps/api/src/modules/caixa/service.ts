@@ -253,6 +253,7 @@ export function criarServicoCaixa(pool: Pool) {
       },
       pedidos_com_problema: {
         qtd: tr.problemas.qtd, total_centavos: tr.problemas.total, pago_online_centavos: tr.problemas.pagoOnline,
+        sinal_pago_centavos: tr.problemas.sinal,
       },
       fiado_marcado_centavos: tr.fiado.marcado,
       fiado_em_aberto_centavos: tr.fiado.em_aberto,
