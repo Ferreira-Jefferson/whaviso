@@ -67,12 +67,12 @@ describe('GrupoDialog sem item', () => {
     await waitFor(() => expect(fechar).toHaveBeenCalled())
   })
 
-  it('mostra a orientação da api quando o grupo já foi usado', async () => {
-    apagar.mockRejectedValueOnce(new ApiError('grupo_ja_usado', 'Este grupo já foi usado em pedidos. Desligue o grupo.', 422))
+  it('mostra a mensagem da api quando não dá para apagar o grupo', async () => {
+    apagar.mockRejectedValueOnce(new ApiError('grupo_tamanho_referenciado', 'Há grupos de adicional que dependem deste grupo.', 422))
     render(<GrupoDialog aberto grupo={existente} onFechar={() => {}} />)
     fireEvent.click(screen.getByRole('button', { name: 'Apagar grupo' }))
     const botoes = screen.getAllByRole('button', { name: 'Apagar grupo' })
     fireEvent.click(botoes[botoes.length - 1]!)
-    await waitFor(() => expect(screen.getByText(/já foi usado em pedidos/)).toBeTruthy())
+    await waitFor(() => expect(screen.getByText(/dependem deste grupo/)).toBeTruthy())
   })
 })

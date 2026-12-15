@@ -155,11 +155,11 @@ export function useAtualizarGrupo() {
   })
 }
 
-/** DELETE /v1/cardapio/grupos/:id: só grupo nunca usado; a api recusa o resto com mensagem. */
+/** POST /v1/cardapio/grupos/:id/arquivar: o grupo some das listas; o histórico de pedidos segue lendo. */
 export function useApagarGrupo() {
   const invalidar = useInvalidarRaiz()
   return useMutation<unknown, Error, { id: string }>({
-    mutationFn: ({ id }) => apiClient.delete(`/cardapio/grupos/${id}`),
+    mutationFn: ({ id }) => apiClient.post(`/cardapio/grupos/${id}/arquivar`),
     onSettled: invalidar,
   })
 }

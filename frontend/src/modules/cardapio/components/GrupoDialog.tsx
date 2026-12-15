@@ -221,8 +221,8 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
         onConfirmar={() => void apagarGrupo()}
         onCancelar={() => setConfirmaApagar(false)}
       >
-        O grupo &quot;{grupo?.nome}&quot; e as opções dele saem do cardápio. Se ele já foi usado em pedido, não dá para
-        apagar: desligue o grupo.
+        O grupo &quot;{grupo?.nome}&quot; e as opções dele saem do cardápio e das listas. Os pedidos antigos continuam
+        mostrando o que o cliente escolheu.
       </ConfirmDialog>
     </Dialog>
   )

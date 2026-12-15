@@ -1,5 +1,5 @@
 // Escrita do cardapio (dono unico das 6 tabelas). Toda query parametrizada e filtrada por loja_id
-// do escopo. Sem DELETE (exceto grupo de opcoes nunca usado, migration 0121): remocao e `ativo = false`. Atualizacoes sao
+// do escopo. Sem DELETE (grant inexistente): remocao e `ativo = false`; grupo de opcoes tem tambem `arquivado_em` (0121). Atualizacoes sao
 // "le, funde, grava tudo" para manter o SQL fixo.
 import { consultar, consultarUm, sql, type Executor } from '@whaviso/shared/db'
 import type { CategoriaRow, GrupoRow, ItemRow, OpcaoRow } from './repo'

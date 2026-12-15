@@ -1,11 +1,10 @@
--- Duas mudanças desta migration: (1) apagar grupo de opções nunca usado; (2) baixa do salão por tamanho.
--- Exceção deliberada à regra "sem DELETE em tabela de negócio", só para o catálogo de opções:
--- a api recusa apagar grupo ou opção que já apareceu em pedido, comanda ou ficha técnica
--- (nesse caso o dono desliga o grupo). Os vínculos com categoria e item saem em cascata.
--- Só concede privilégio: compatível com o código antigo.
-grant delete on
-  public.grupos_opcoes, public.opcoes, public.categoria_grupos, public.item_grupos
-  to whaviso_api;
+-- Duas mudanças desta migration: (1) arquivar grupo de opções; (2) baixa do salão por tamanho.
+--
+-- (1) "Apagar" grupo de opções vira arquivar (sem DELETE em tabela de negócio): coluna arquivado_em.
+-- A api desliga o grupo (ativo = false) e carimba arquivado_em; o grupo sai das listas e não liga a
+-- item nem a categoria, mas pedidos, comandas e ficha técnica antigos continuam lendo a linha.
+-- Só acrescenta coluna nula: compatível com o código antigo.
+alter table public.grupos_opcoes add column if not exists arquivado_em timestamptz;
 
 -- Baixa de estoque do salão por tamanho: igual a 0080 (comanda_baixar_estoque), mas o consumo de
 -- insumo de cada linha da comanda vale quantidade x multiplicador das opções escolhidas

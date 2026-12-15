@@ -77,7 +77,7 @@ const COLS_ITEM = sql`id, categoria_id, nome, descricao, preco_centavos, imagem_
 export async function listarGrupos(exec: Executor, lojaId: string): Promise<GrupoRow[]> {
   return consultar<GrupoRow>(
     exec,
-    sql`select ${COLS_GRUPO} from public.grupos_opcoes where loja_id = ${lojaId} order by ordem, id`,
+    sql`select ${COLS_GRUPO} from public.grupos_opcoes where loja_id = ${lojaId} and arquivado_em is null order by ordem, id`,
   )
 }
 export async function listarOpcoes(exec: Executor, lojaId: string): Promise<OpcaoRow[]> {
@@ -160,7 +160,7 @@ export async function vinculosDoItem(exec: Executor, lojaId: string, itemId: str
   )
 }
 
-/** Quantos dos ids existem na loja (guarda de pertencimento em todo vinculo, SEC-002). */
+/** Quantos dos ids existem na loja e não estão arquivados (guarda de pertencimento em todo vinculo, SEC-002). */
 export async function contarGruposDaLoja(
   exec: Executor,
   lojaId: string,
@@ -168,7 +168,7 @@ export async function contarGruposDaLoja(
 ): Promise<number> {
   const r = await consultarUm<{ n: number }>(
     exec,
-    sql`select count(*)::int as n from public.grupos_opcoes where loja_id = ${lojaId} and id = any(${ids as string[]}::uuid[])`,
+    sql`select count(*)::int as n from public.grupos_opcoes where loja_id = ${lojaId} and arquivado_em is null and id = any(${ids as string[]}::uuid[])`,
   )
   return r?.n ?? 0
 }
