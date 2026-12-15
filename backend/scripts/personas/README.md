@@ -26,6 +26,9 @@ Rode de dentro de `backend/`, no Git Bash.
 1. Suba tudo: `bash scripts/personas/subir.sh`.
    - Para começar do zero: `bash scripts/personas/subir.sh --recriar-banco`.
      Atenção: isso apaga todos os dados do laboratório (personas, lojas, pedidos).
+   - O script recria o banco sozinho quando uma migration, o seed ou a semente mudam
+     desde a última subida. Assim, a rodada sempre testa com as correções da leva.
+     A saída diz a última migration aplicada: confira antes de soltar as personas.
 2. Abra o navegador de uma persona:
    `node scripts/personas/navegador.mjs abrir kenji --email kenji@grupokenji.lab --nome "Kenji Moreira"`.
    - Use `--celular` para a tela de celular e `--visivel` para ver a janela.

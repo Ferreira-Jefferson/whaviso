@@ -6,6 +6,9 @@
 #   4. front (Vite, :5173) apontando para a api e o auth locais.
 # Não cria .env: passa tudo por variável de ambiente. Logs e estado em .claude/personas-qa/estado/.
 #
+# O banco é recriado sozinho quando uma migration, o seed ou a semente mudam desde a última subida.
+# Assim, a rodada sempre roda com as correções da leva. --recriar-banco força a recriação.
+#
 # Uso (de qualquer pasta):  bash backend/scripts/personas/subir.sh [--recriar-banco]
 # Parar:                    bash backend/scripts/personas/descer.sh
 set -euo pipefail
@@ -34,7 +37,14 @@ docker start "$CONTAINER" >/dev/null
 until docker exec "$CONTAINER" pg_isready -U postgres >/dev/null 2>&1; do :; done
 
 existe=$(P -d postgres -tAc "select 1 from pg_database where datname='$DB'" || true)
-if [[ "${1:-}" == "--recriar-banco" || "$existe" != "1" ]]; then
+# Impressão digital do schema: migrations + seed + semente. Mudou? O banco fica velho e é recriado.
+impressao=$(cat "$BACKEND"/supabase/migrations/0*.sql "$BACKEND/supabase/seed.sql" "$AQUI/semente_laboratorio.sql" | sha256sum | cut -c1-64)
+anterior=$(cat "$ESTADO/banco.sha256" 2>/dev/null || true)
+ultima=$(ls "$BACKEND"/supabase/migrations/0*.sql | tail -1 | xargs basename)
+if [[ "$existe" == "1" && "$impressao" != "$anterior" && "${1:-}" != "--recriar-banco" ]]; then
+  echo ">> migrations mudaram desde a última subida: o banco será recriado"
+fi
+if [[ "${1:-}" == "--recriar-banco" || "$existe" != "1" || "$impressao" != "$anterior" ]]; then
   echo ">> recriando banco $DB (shim auth + migrations + seed)"
   P -d postgres -c "drop database if exists $DB with (force);" >/dev/null
   P -d postgres -c "create database $DB;" >/dev/null
@@ -43,7 +53,10 @@ if [[ "${1:-}" == "--recriar-banco" || "$existe" != "1" ]]; then
   cat "$BACKEND"/supabase/migrations/0*.sql "$BACKEND/supabase/seed.sql" | P -d "$DB" >/dev/null 2>"$LOGS/migrations.log"
   P -d "$DB" < "$AQUI/semente_laboratorio.sql" >/dev/null
   echo '{}' > "$ESTADO/auth_refresh.json"   # zera os refresh tokens do banco anterior
-  echo "   banco pronto"
+  echo "$impressao" > "$ESTADO/banco.sha256"
+  echo "   banco pronto, com as migrations até $ultima"
+else
+  echo ">> banco em dia, com as migrations até $ultima"
 fi
 
 # Libera a porta só se quem escuta nela for um node (sobra de uma subida anterior).
