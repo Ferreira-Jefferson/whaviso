@@ -36,7 +36,7 @@ export const ZonaAreaPoligono = z.strictObject({
         const u = a[a.length - 1]!
         return p[0] === u[0] && p[1] === u[1]
       },
-      { message: 'poligono deve ser fechado (primeiro ponto igual ao ultimo)' },
+      { message: 'polígono deve ser fechado (primeiro ponto igual ao último)' },
     ),
 })
 

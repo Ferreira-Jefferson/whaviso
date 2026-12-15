@@ -5,7 +5,7 @@ export * from './schemas'
 /** Erro de configuracao: lista so NOMES de variaveis e a regra violada, nunca valores. */
 export class ErroConfig extends Error {
   constructor(public readonly problemas: string[]) {
-    super(`Variaveis de ambiente invalidas:\n${problemas.map((p) => `  - ${p}`).join('\n')}`)
+    super(`Variáveis de ambiente inválidas:\n${problemas.map((p) => `  - ${p}`).join('\n')}`)
     this.name = 'ErroConfig'
   }
 }

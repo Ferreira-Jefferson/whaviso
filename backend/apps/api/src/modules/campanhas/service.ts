@@ -134,7 +134,7 @@ export function criarServicoCampanhas(pool: Pool) {
         // Todas as variaveis declaradas no template precisam ter valor fixo na campanha.
         const faltando = template.variaveis.filter((nome) => !(nome in l.variaveis))
         if (faltando.length > 0) {
-          throw regraNegocio('variaveis_incompletas', 'Preencha todas as variaveis do template')
+          throw regraNegocio('variaveis_incompletas', 'Preencha todas as variáveis do template')
         }
         // SEC-110: numero da propria loja e conectado (revalida no disparo).
         const numeroId = l.numero_whatsapp_id ?? numeroEscolhido ?? null

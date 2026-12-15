@@ -143,7 +143,7 @@ export const EscalaCriarEntrada = z
     entrada: Hora,
     saida: Hora,
   })
-  .refine((o) => o.entrada !== o.saida, { message: 'entrada e saida nao podem ser iguais' })
+  .refine((o) => o.entrada !== o.saida, { message: 'entrada e saída não podem ser iguais' })
 
 export const EscalaAtualizarEntrada = z
   .strictObject({

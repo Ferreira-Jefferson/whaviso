@@ -43,7 +43,7 @@ export function criarServicoAcessosLogin(pool: Pool) {
       return paraDTO(linha!)
     } catch (e) {
       if ((e as { code?: string } | null)?.code === '23505') {
-        throw conflito('email_duplicado', 'Este e-mail ja esta na lista de acessos')
+        throw conflito('email_duplicado', 'Este e-mail já está na lista de acessos')
       }
       throw e
     }
@@ -52,7 +52,7 @@ export function criarServicoAcessosLogin(pool: Pool) {
   async function aprovar(a: Ator, id: string): Promise<AcessoDTO> {
     const atualizado = await comTransacao(pool, async (tx) => {
       const linha = await repo.aprovar(tx, id, a.userId)
-      if (!linha) throw naoEncontrado('Acesso nao encontrado')
+      if (!linha) throw naoEncontrado('Acesso não encontrado')
       // Enfileira o boas-vindas uma unica vez: so quando ainda nao foi tratado. O dedupe no banco
       // (indice unico parcial em emails_outbox.dedupe_chave) e a rede de seguranca contra corrida.
       if (!linha.boas_vindas_enviado_em) {
@@ -67,7 +67,7 @@ export function criarServicoAcessosLogin(pool: Pool) {
 
   async function revogar(_a: Ator, id: string): Promise<AcessoDTO> {
     const linha = await repo.revogar(pool, id)
-    if (!linha) throw naoEncontrado('Acesso nao encontrado')
+    if (!linha) throw naoEncontrado('Acesso não encontrado')
     return paraDTO(linha)
   }
 

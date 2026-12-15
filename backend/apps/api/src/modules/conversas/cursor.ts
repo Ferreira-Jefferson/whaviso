@@ -17,6 +17,6 @@ export function decodificarCursor(bruto: string): PosicaoCursor {
     const r = Corpo.parse(JSON.parse(Buffer.from(bruto, 'base64url').toString('utf8')))
     return { instante: r.t, id: r.i }
   } catch {
-    throw new Invalido('Cursor invalido', 'cursor_invalido')
+    throw new Invalido('Cursor inválido', 'cursor_invalido')
   }
 }

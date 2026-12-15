@@ -13,7 +13,7 @@ export type MensagemHub =
 
 export class LimiteExcedido extends Error {
   constructor(public readonly por: 'usuario' | 'loja') {
-    super(`limite de conexoes por ${por}`)
+    super(`limite de conexões por ${por}`)
     this.name = 'LimiteExcedido'
   }
 }
@@ -76,7 +76,7 @@ export class HubRealtime {
 
   assinar(a: Assinatura): Handle {
     // SEC-003: so escopo de loja assina; operador (ou qualquer outro tipo) nunca.
-    if (a.escopo.tipo !== 'loja') throw new Error('escopo nao-loja nao assina realtime')
+    if (a.escopo.tipo !== 'loja') throw new Error('escopo nao-loja não assina realtime')
     if ((this.porUsuario.get(a.user_id) ?? 0) >= this.limiteUsuario) throw new LimiteExcedido('usuario')
     for (const loja of a.escopo.loja_ids) {
       if ((this.porLoja.get(loja)?.size ?? 0) >= this.limiteLoja) throw new LimiteExcedido('loja')

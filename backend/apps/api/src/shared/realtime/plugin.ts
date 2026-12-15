@@ -50,7 +50,7 @@ const plugin: FastifyPluginAsync<OpcoesRealtime> = async (app, opcoes) => {
         app.log.warn('realtime: LISTEN reconectado, enviando resync')
         hub.ressincronizar()
       },
-      aoFalha: (motivo) => app.log.warn({ motivo }, 'realtime: conexao LISTEN caiu'),
+      aoFalha: (motivo) => app.log.warn({ motivo }, 'realtime: conexão LISTEN caiu'),
     })
     escuta.iniciar()
   }
@@ -63,7 +63,7 @@ const plugin: FastifyPluginAsync<OpcoesRealtime> = async (app, opcoes) => {
       const userId = req.usuario?.user_id
       if (!escopo || !userId) throw naoAutorizado()
       const exp = lerExpDoBearer(req.headers.authorization)
-      if (exp === null || exp * 1000 <= Date.now()) throw naoAutorizado('Token invalido ou expirado')
+      if (exp === null || exp * 1000 <= Date.now()) throw naoAutorizado('Token inválido ou expirado')
 
       // So a loja ativa validada pelo F3 (ou o conjunto do usuario); nunca query/header cru.
       const lojas = escopo.loja_ativa ? [escopo.loja_ativa] : escopo.loja_ids
@@ -101,7 +101,7 @@ const plugin: FastifyPluginAsync<OpcoesRealtime> = async (app, opcoes) => {
       } catch (erro) {
         if (erro instanceof LimiteExcedido) {
           void reply.header('retry-after', '5')
-          throw new HttpError(429, 'limite_conexoes', 'Muitas conexoes de realtime abertas')
+          throw new HttpError(429, 'limite_conexoes', 'Muitas conexões de realtime abertas')
         }
         throw erro
       }

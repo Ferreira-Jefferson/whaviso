@@ -19,14 +19,14 @@ const schema = z.object({ FISCAL_MASTER_KEY: z.string().min(32, 'minimo 32 carac
 
 export const emissorNaoConfigurado: ClienteFiscal = {
   emitir: async () =>
-    falha(new Permanente('provedor de emissor fiscal nao configurado', { codigo: 'emissor_nao_configurado' })),
+    falha(new Permanente('provedor de emissor fiscal não configurado', { codigo: 'emissor_nao_configurado' })),
 }
 
 export function depsDeProducao(): DepsFiscal {
   const parsed = schema.safeParse(process.env)
   // Mensagem sem valor: so o nome da var (o valor seria o proprio segredo).
   if (!parsed.success) throw new ConfiguracaoAusente(
-      'FISCAL_MASTER_KEY ausente ou invalida (minimo 32 caracteres)',
+      'FISCAL_MASTER_KEY ausente ou inválida (mínimo 32 caracteres)',
       'A emissão de nota fiscal ainda não foi ativada no servidor. Fale com o suporte do Whaviso para liberar.',
     )
   // Emissor real (Focus NFe) quando ativado por ambiente; senao, o stub nao configurado.

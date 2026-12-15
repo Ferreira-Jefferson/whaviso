@@ -109,9 +109,9 @@ const PedidoIfood = z.object({
 
 function erroHttp(status: number): ErroProvedor {
   if (status === 429) return new RateLimit('limite de taxa do canal', undefined, { codigo: 'http_429' })
-  if (status >= 500) return new Transitorio('canal indisponivel', { codigo: `http_${status}` })
+  if (status >= 500) return new Transitorio('canal indisponível', { codigo: `http_${status}` })
   if (status === 401 || status === 403) return new Permanente('credencial recusada pelo canal', { codigo: 'credencial' })
-  return new Permanente('canal rejeitou a requisicao', { codigo: `http_${status}` })
+  return new Permanente('canal rejeitou a requisição', { codigo: `http_${status}` })
 }
 
 function erroTransporte(e: unknown): ErroProvedor {
@@ -137,7 +137,7 @@ class ClienteCanalIfood implements ClienteCanal {
   #token: { valor: string; expiraEm: number } | null = null
 
   constructor(cfg: ConfigCanalIfood) {
-    if (!cfg.clientId.trim() || !cfg.clientSecret.trim()) throw new Error('canais_ifood: clientId e clientSecret obrigatorios')
+    if (!cfg.clientId.trim() || !cfg.clientSecret.trim()) throw new Error('canais_ifood: clientId e clientSecret obrigatórios')
     this.#base = semBarra(cfg.baseUrl ?? PADRAO.baseUrl)
     this.#host = hostDe(this.#base)
     this.#clientId = cfg.clientId.trim()

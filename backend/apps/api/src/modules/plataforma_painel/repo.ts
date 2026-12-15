@@ -56,7 +56,7 @@ export async function agregarAssinaturas(exec: Executor): Promise<AssinaturasAgg
         from lim left join public.assinaturas a on true
         group by lim.ini, lim.fim, lim.mes`,
   )
-  if (!r) throw new Error('agregacao de assinaturas sem linha')
+  if (!r) throw new Error('agregação de assinaturas sem linha')
   return r
 }
 

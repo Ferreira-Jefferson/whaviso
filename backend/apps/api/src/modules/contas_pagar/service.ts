@@ -200,7 +200,7 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
       if (f.ativo === ativar) {
         throw conflito(
           ativar ? 'fornecedor_ja_ativo' : 'fornecedor_ja_inativo',
-          ativar ? 'Fornecedor ja esta ativo' : 'Fornecedor ja esta arquivado',
+          ativar ? 'Fornecedor já está ativo' : 'Fornecedor já está arquivado',
         )
       }
       const atualizado = await comTransacao(pool, async (tx) => {
@@ -232,7 +232,7 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
       if (e.credor_tipo === 'fornecedor') {
         const f = await repo.fornecedorDaLoja(pool, a.lojaId, e.credor_id)
         if (!f) throw naoEncontrado('Fornecedor não encontrado')
-        if (!f.ativo) throw regraNegocio('fornecedor_inativo', 'Fornecedor arquivado; reative-o para lancar')
+        if (!f.ativo) throw regraNegocio('fornecedor_inativo', 'Fornecedor arquivado; reative-o para lançar')
       } else {
         const p = await repo.pessoaDaLoja(pool, a.lojaId, e.credor_id)
         if (!p) throw naoEncontrado('Pessoa não encontrada')

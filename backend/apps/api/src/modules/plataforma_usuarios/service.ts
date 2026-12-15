@@ -66,7 +66,7 @@ export function criarServicoPlataformaUsuarios(pool: Pool) {
 
     async fichaConta(id: string): Promise<ContaFicha> {
       const conta = await repo.obterConta(pool, id)
-      if (!conta) throw naoEncontrado('Conta nao encontrada')
+      if (!conta) throw naoEncontrado('Conta não encontrada')
       const [lojas, membros, assinatura] = await Promise.all([
         repo.lojasDaConta(pool, id),
         repo.membrosDaConta(pool, id),
@@ -125,11 +125,11 @@ export function criarServicoPlataformaUsuarios(pool: Pool) {
         // Trava os admins ativos: duas desativacoes concorrentes nao zeram a equipe admin.
         const admins = await escrita.travarAdminsAtivos(tx)
         const alvo = await escrita.obterOperadorPorId(tx, id)
-        if (!alvo) throw naoEncontrado('Operador nao encontrado')
+        if (!alvo) throw naoEncontrado('Operador não encontrado')
 
         // Defesa em profundidade (SEC-041): ninguem se autopromove a admin.
         if (alvo.user_id === ator.userId && p.papel === 'admin' && alvo.papel !== 'admin') {
-          throw proibido('Operador nao altera o proprio papel para admin')
+          throw proibido('Operador não altera o próprio papel para admin')
         }
         const eraAdminAtivo = alvo.papel === 'admin' && alvo.ativo
         const seraAdminAtivo = (p.papel ?? alvo.papel) === 'admin' && (p.ativo ?? alvo.ativo)
@@ -138,7 +138,7 @@ export function criarServicoPlataformaUsuarios(pool: Pool) {
         }
 
         const novo = await escrita.atualizarOperador(tx, id, p)
-        if (!novo) throw naoEncontrado('Operador nao encontrado')
+        if (!novo) throw naoEncontrado('Operador não encontrado')
         await escrita.registrarEvento(tx, {
           tipo: 'plataforma.operador_alterado',
           entidadeId: id,
@@ -176,7 +176,7 @@ export function criarServicoPlataformaUsuarios(pool: Pool) {
         return comTransacao(pool, async (tx) => {
           await escrita.travarUsuario(tx, userId)
           const loja = await repo.lojaPorCodigoPublico(tx, codigoPublico)
-          if (!loja) throw naoEncontrado('Loja nao encontrada para este codigo')
+          if (!loja) throw naoEncontrado('Loja não encontrada para este código')
           if (await repo.usuarioTemVinculo(tx, userId)) {
             throw conflito('ja_possui_conta', 'Esta pessoa já pertence a uma conta no Whaviso.')
           }
@@ -197,7 +197,7 @@ export function criarServicoPlataformaUsuarios(pool: Pool) {
       let valorPlanoCentavos: number | null = null
       if (d.plano_id) {
         const plano = await repo.obterPlano(pool, d.plano_id)
-        if (!plano) throw naoEncontrado('Plano nao encontrado ou inativo')
+        if (!plano) throw naoEncontrado('Plano não encontrado ou inativo')
         valorPlanoCentavos = plano.valor_centavos
       }
       const donoId = await repo.userIdPorEmail(pool, d.email)

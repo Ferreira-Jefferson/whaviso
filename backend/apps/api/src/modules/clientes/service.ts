@@ -24,7 +24,7 @@ function decodificarCursor(c: string): { ts: string; id: string } {
     if (Number.isNaN(Date.parse(ts))) throw new Error('ts')
     return { ts, id }
   } catch {
-    throw new HttpError(400, 'cursor_invalido', 'Cursor invalido')
+    throw new HttpError(400, 'cursor_invalido', 'Cursor inválido')
   }
 }
 
@@ -87,7 +87,7 @@ export function criarServicoClientes(pool: Pool, cifra: Cifra) {
       if (q.q && PARECE_TELEFONE.test(q.q)) {
         throw regraNegocio(
           'busca_telefone_use_post',
-          'Busca por telefone usa POST /clientes/buscar (o numero nao pode ir na URL)',
+          'Busca por telefone usa POST /clientes/buscar (o número não pode ir na URL)',
         )
       }
       return pagina(a, { nome: q.q, cursor: q.cursor, limite: q.limite })
@@ -99,7 +99,7 @@ export function criarServicoClientes(pool: Pool, cifra: Cifra) {
       if (!e164) {
         throw regraNegocio(
           'telefone_invalido',
-          'Busca por telefone exige o numero completo; busca parcial so por nome',
+          'Busca por telefone exige o número completo; busca parcial só por nome',
         )
       }
       return pagina(a, { hash: cifra.hashTelefone(e164), cursor: b.cursor, limite: b.limite })

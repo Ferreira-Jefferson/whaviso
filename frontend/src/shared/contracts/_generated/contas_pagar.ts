@@ -165,7 +165,7 @@ export const AcertoAjusteEntrada = z.strictObject({
     .int()
     .min(-1_000_000_000)
     .max(1_000_000_000)
-    .refine((v) => v !== 0, { message: 'valor nao pode ser zero' }),
+    .refine((v) => v !== 0, { message: 'valor não pode ser zero' }),
   descricao: z.string().min(1).max(200),
   data: Dia.optional(),
   chave_idempotencia: ChaveIdempotencia.optional(),

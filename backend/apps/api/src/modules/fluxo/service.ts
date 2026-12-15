@@ -28,7 +28,7 @@ function motivo(v: FluxoValidacao): string {
 export function criarServicoFluxo(pool: Pool) {
   async function fluxoOuErro(exec: Parameters<typeof repo.obterFluxo>[0], a: Ator, id: string) {
     const f = await repo.obterFluxo(exec, a.lojaId, id)
-    if (!f) throw naoEncontrado('Fluxo nao encontrado')
+    if (!f) throw naoEncontrado('Fluxo não encontrado')
     return f
   }
 
@@ -76,7 +76,7 @@ export function criarServicoFluxo(pool: Pool) {
     /** Salva o grafo no rascunho (so a forma e exigida; a regra e checada em validar/publicar). */
     async salvarRascunho(a: Ator, id: string, entrada: FluxoRascunhoEntrada) {
       await transacao(pool, async (tx) => {
-        if (!(await repo.travarFluxo(tx, a.lojaId, id))) throw naoEncontrado('Fluxo nao encontrado')
+        if (!(await repo.travarFluxo(tx, a.lojaId, id))) throw naoEncontrado('Fluxo não encontrado')
         const ras = await repo.versaoPorStatus(tx, a.lojaId, id, 'rascunho')
         if (!ras) {
           await repo.inserirRascunho(tx, a.lojaId, id, entrada.grafo, a.userId)
@@ -84,7 +84,7 @@ export function criarServicoFluxo(pool: Pool) {
           return
         }
         if (entrada.atualizado_em_base && entrada.atualizado_em_base !== ras.atualizado_em) {
-          throw conflito('conflito_edicao', 'O rascunho foi alterado por outra edicao; recarregue')
+          throw conflito('conflito_edicao', 'O rascunho foi alterado por outra edição; recarregue')
         }
         await repo.atualizarRascunho(tx, a.lojaId, ras.id, entrada.grafo)
       })
@@ -94,16 +94,16 @@ export function criarServicoFluxo(pool: Pool) {
     async validarRascunho(a: Ator, id: string): Promise<FluxoValidacao> {
       await fluxoOuErro(pool, a, id)
       const ras = await repo.versaoPorStatus(pool, a.lojaId, id, 'rascunho')
-      if (!ras) throw regraNegocio('sem_rascunho', 'Nao ha rascunho para validar')
+      if (!ras) throw regraNegocio('sem_rascunho', 'Não há rascunho para validar')
       return validarGrafo(ras.grafo)
     },
 
     /** Publica atomicamente: revalida no servidor, arquiva a anterior e torna o rascunho imutavel. */
     async publicar(a: Ator, id: string) {
       await transacao(pool, async (tx) => {
-        if (!(await repo.travarFluxo(tx, a.lojaId, id))) throw naoEncontrado('Fluxo nao encontrado')
+        if (!(await repo.travarFluxo(tx, a.lojaId, id))) throw naoEncontrado('Fluxo não encontrado')
         const ras = await repo.versaoPorStatus(tx, a.lojaId, id, 'rascunho')
-        if (!ras) throw regraNegocio('sem_rascunho', 'Nao ha rascunho para publicar')
+        if (!ras) throw regraNegocio('sem_rascunho', 'Não há rascunho para publicar')
         const v = validarGrafo(ras.grafo)
         if (!v.valido) throw regraNegocio('grafo_invalido', motivo(v))
         await repo.publicarRascunho(tx, a.lojaId, id, ras.id)
@@ -122,18 +122,18 @@ export function criarServicoFluxo(pool: Pool) {
     async obterVersao(a: Ator, id: string, numero: number) {
       await fluxoOuErro(pool, a, id)
       const v = await repo.versaoPorNumero(pool, a.lojaId, id, numero)
-      if (!v) throw naoEncontrado('Versao nao encontrada')
+      if (!v) throw naoEncontrado('Versão não encontrada')
       return repo.paraDto(v)
     },
 
     /** Cria rascunho novo a partir de uma versao anterior (nunca reescreve a publicada). */
     async restaurar(a: Ator, id: string, numero: number) {
       await transacao(pool, async (tx) => {
-        if (!(await repo.travarFluxo(tx, a.lojaId, id))) throw naoEncontrado('Fluxo nao encontrado')
+        if (!(await repo.travarFluxo(tx, a.lojaId, id))) throw naoEncontrado('Fluxo não encontrado')
         const origem = await repo.versaoPorNumero(tx, a.lojaId, id, numero)
-        if (!origem) throw naoEncontrado('Versao nao encontrada')
+        if (!origem) throw naoEncontrado('Versão não encontrada')
         if (await repo.versaoPorStatus(tx, a.lojaId, id, 'rascunho')) {
-          throw conflito('rascunho_existente', 'Ja existe um rascunho; publique-o ou edite-o antes de restaurar')
+          throw conflito('rascunho_existente', 'Já existe um rascunho; publique-o ou edite-o antes de restaurar')
         }
         const nova = await repo.inserirRascunho(tx, a.lojaId, id, origem.grafo, a.userId)
         await repo.registrarEvento(tx, {
@@ -146,9 +146,9 @@ export function criarServicoFluxo(pool: Pool) {
     /** Ativa (so com versao publicada) ou desativa; no maximo um fluxo ativo por loja. */
     async definirAtivo(a: Ator, id: string, ativo: boolean) {
       await transacao(pool, async (tx) => {
-        if (!(await repo.travarFluxo(tx, a.lojaId, id))) throw naoEncontrado('Fluxo nao encontrado')
+        if (!(await repo.travarFluxo(tx, a.lojaId, id))) throw naoEncontrado('Fluxo não encontrado')
         if (ativo && !(await repo.versaoPorStatus(tx, a.lojaId, id, 'publicada'))) {
-          throw regraNegocio('sem_versao_publicada', 'Publique uma versao antes de ativar o fluxo')
+          throw regraNegocio('sem_versao_publicada', 'Publique uma versão antes de ativar o fluxo')
         }
         await repo.definirAtivo(tx, a.lojaId, id, ativo)
         await repo.registrarEvento(tx, {

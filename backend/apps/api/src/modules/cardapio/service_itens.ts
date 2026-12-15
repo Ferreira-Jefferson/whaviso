@@ -34,7 +34,7 @@ export function validarImagemUrl(url: string | null): void {
   try {
     u = new URL(url)
   } catch {
-    throw regraNegocio('imagem_url_invalida', 'URL de imagem invalida')
+    throw regraNegocio('imagem_url_invalida', 'URL de imagem inválida')
   }
   const host = u.hostname.toLowerCase()
   const ok =
@@ -50,7 +50,7 @@ export type ItemMutacao = ItemSaida & { excecoes_resetadas: boolean }
 
 async function categoriaAtivaOu422(exec: Executor, lojaId: string, categoriaId: string): Promise<void> {
   const c = await obterCategoria(exec, lojaId, categoriaId)
-  if (!c) throw regraNegocio('referencia_invalida', 'Categoria nao pertence a loja')
+  if (!c) throw regraNegocio('referencia_invalida', 'Categoria não pertence a loja')
   if (!c.ativo) throw regraNegocio('categoria_inativa', 'O item precisa de uma categoria ativa')
 }
 
@@ -150,7 +150,7 @@ export async function definirExcecoesDoItem(
     const ids = excecoes.map((x) => x.grupo_id)
     if (new Set(ids).size !== ids.length) throw regraNegocio('ids_duplicados', 'Grupo repetido na lista')
     if ((await contarGruposDaLoja(tx, lojaId, ids)) !== ids.length) {
-      throw regraNegocio('referencia_invalida', 'Algum grupo nao pertence a loja')
+      throw regraNegocio('referencia_invalida', 'Algum grupo não pertence a loja')
     }
     const doCat = await vinculosDaCategoria(tx, lojaId, item.categoria_id)
     const herdados = new Set(doCat.map((v) => v.grupo_id))
@@ -159,8 +159,8 @@ export async function definirExcecoesDoItem(
         throw regraNegocio(
           'excecao_redundante',
           x.incluir
-            ? 'O grupo ja e herdado da categoria: nao ha o que acrescentar'
-            : 'O grupo nao e herdado da categoria: nao ha o que remover',
+            ? 'O grupo já é herdado da categoria: não há o que acrescentar'
+            : 'O grupo não é herdado da categoria: não há o que remover',
         )
       }
     }

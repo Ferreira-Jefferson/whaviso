@@ -9,8 +9,8 @@ const C: Ponto = { lat: -23.6, lng: -46.7 }
 /** Suite de contrato: stub, fake e a implementacao real (API-roteiriza) devem passar. */
 export function contratoClienteMapas(nome: string, fabrica: () => ClienteMapas): void {
   describe(`contrato ClienteMapas: ${nome}`, () => {
-    it('geocodificar devolve ponto valido e precisao, ou erro tipado', async () => {
-      const r = await fabrica().geocodificar('Rua Exemplo 100, Sao Paulo')
+    it('geocodificar devolve ponto válido e precisão, ou erro tipado', async () => {
+      const r = await fabrica().geocodificar('Rua Exemplo 100, São Paulo')
       if (r.ok) {
         expect(Math.abs(r.valor.lat)).toBeLessThanOrEqual(90)
         expect(Math.abs(r.valor.lng)).toBeLessThanOrEqual(180)
@@ -18,7 +18,7 @@ export function contratoClienteMapas(nome: string, fabrica: () => ClienteMapas):
       } else expect(r.erro).toBeInstanceOf(ErroProvedor)
     })
 
-    it('matriz tem dimensao origens x destinos e diagonal zero quando os pontos coincidem', async () => {
+    it('matriz tem dimensão origens x destinos e diagonal zero quando os pontos coincidem', async () => {
       const r = await fabrica().matriz([A, B], [A, C, B])
       if (!r.ok) return
       expect(r.valor.distanciasM).toHaveLength(2)
@@ -28,7 +28,7 @@ export function contratoClienteMapas(nome: string, fabrica: () => ClienteMapas):
       expect(r.valor.distanciasM[0]![1]!).toBeGreaterThan(0)
     })
 
-    it('rota visita todas as paradas uma vez, comecando pela origem', async () => {
+    it('rota visita todas as paradas uma vez, começando pela origem', async () => {
       const r = await fabrica().rota([A, C, B])
       if (!r.ok) return
       expect(r.valor.ordem[0]).toBe(0)

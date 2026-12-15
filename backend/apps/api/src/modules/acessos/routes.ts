@@ -25,7 +25,7 @@ export function criarAcessosRoutes(opcoes: OpcoesAcessos = {}): FastifyPluginAsy
     if (opcoes.urlEscuta) {
       const escuta = iniciarEscutaGrade({
         connectionString: opcoes.urlEscuta,
-        aoFalha: (motivo) => app.log.warn({ motivo }, 'acessos: conexao LISTEN da grade caiu'),
+        aoFalha: (motivo) => app.log.warn({ motivo }, 'acessos: conexão LISTEN da grade caiu'),
       })
       app.addHook('onClose', async () => escuta.parar())
     }

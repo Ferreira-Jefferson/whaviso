@@ -25,7 +25,7 @@ export const Janela = z
     inicio: hhmm,
     fim: hhmmFim,
   })
-  .refine((j) => j.inicio !== j.fim, { message: 'inicio e fim nao podem ser iguais', path: ['fim'] })
+  .refine((j) => j.inicio !== j.fim, { message: 'início e fim não podem ser iguais', path: ['fim'] })
   .refine((j) => new Set(j.dias).size === j.dias.length, { message: 'dias repetidos', path: ['dias'] })
 export type Janela = z.infer<typeof Janela>
 

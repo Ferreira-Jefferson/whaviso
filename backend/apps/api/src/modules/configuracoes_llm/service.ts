@@ -75,7 +75,7 @@ async function validarChave(
     // `outro` (ou provedor sem host allowlisted): nao da para validar sem arriscar SSRF.
     throw regraNegocio(
       'provedor_nao_validavel',
-      'Este provedor nao tem validacao automatica; use um provedor suportado',
+      'Este provedor não tem validação automática; use um provedor suportado',
     )
   }
   if (!validador.formatoPlausivel(chave)) return 'invalida'
@@ -107,7 +107,7 @@ export async function definir(
     throw new HttpError(
       502,
       'provedor_indisponivel',
-      'Nao foi possivel validar a chave agora; tente de novo em instantes',
+      'Não foi possível validar a chave agora; tente de novo em instantes',
     )
   }
 

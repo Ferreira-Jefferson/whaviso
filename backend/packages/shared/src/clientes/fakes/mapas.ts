@@ -68,7 +68,7 @@ export class FakeClienteMapas implements ClienteMapas {
     const p = this.#enderecos.get(chaveEndereco(endereco))
     if (p) return ok<Geocodificado>({ ...p, precisao: 'exata' })
     if (this.#padrao) return ok<Geocodificado>({ ...this.#padrao, precisao: 'aproximada' })
-    return falha(new Permanente('endereco nao encontrado', { codigo: 'endereco_nao_encontrado' }))
+    return falha(new Permanente('endereço não encontrado', { codigo: 'endereco_nao_encontrado' }))
   }
 
   async matriz(origens: Ponto[], destinos: Ponto[]) {

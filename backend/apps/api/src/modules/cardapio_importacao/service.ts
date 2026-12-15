@@ -24,12 +24,12 @@ const MAX_TENTATIVAS = 3
 
 /** Mensagens FIXAS por codigo de erro (nunca o texto cru do provedor). */
 const MENSAGENS_ERRO: Record<string, string> = {
-  llm_sem_visao: 'O modelo configurado nao le imagens. Escolha um modelo com visao.',
+  llm_sem_visao: 'O modelo configurado não lê imagens. Escolha um modelo com visão.',
   llm_nao_configurada: 'A chave de IA da loja não está configurada ou foi desativada. Cole a lista de itens em texto ou CSV, ou configure a chave na tela "Chave do atendente".',
-  tempo_esgotado: 'A leitura do cardapio demorou demais. Envie o arquivo novamente.',
-  extracao_invalida: 'Nao foi possivel ler o cardapio deste arquivo. Tente uma foto mais nitida.',
+  tempo_esgotado: 'A leitura do cardápio demorou demais. Envie o arquivo novamente.',
+  extracao_invalida: 'Não foi possível ler o cardápio deste arquivo. Tente uma foto mais nítida.',
 }
-const MENSAGEM_ERRO_GENERICA = 'Nao foi possivel ler o cardapio deste arquivo.'
+const MENSAGEM_ERRO_GENERICA = 'Não foi possível ler o cardápio deste arquivo.'
 
 function mensagemErro(codigo: string | null): string | null {
   if (codigo == null) return null
@@ -98,7 +98,7 @@ export function criarServicoImportacao(pool: Pool) {
     async detalhe(a: Ator, id: string) {
       await repo.recuperarPresos(pool, a.lojaId, TIMEOUT_PRESO_MIN, MAX_TENTATIVAS)
       const l = await repo.obter(pool, a.lojaId, id)
-      if (!l) throw naoEncontrado('Importacao nao encontrada')
+      if (!l) throw naoEncontrado('Importação não encontrada')
       const rascunho = rascunhoDe(l)
       // Rascunho pronto porem ilegivel (consumidor gravou lixo): trata como falha sanitizada.
       const invalido = l.status === 'rascunho_pronto' && rascunho == null
@@ -113,9 +113,9 @@ export function criarServicoImportacao(pool: Pool) {
     async editar(a: Ator, id: string, rascunho: RascunhoCardapio) {
       return transacao(pool, async (tx) => {
         const l = await repo.travar(tx, a.lojaId, id)
-        if (!l) throw naoEncontrado('Importacao nao encontrada')
+        if (!l) throw naoEncontrado('Importação não encontrada')
         if (l.status !== 'rascunho_pronto') {
-          throw regraNegocio('importacao_nao_editavel', 'So e possivel editar um rascunho pronto')
+          throw regraNegocio('importacao_nao_editavel', 'Só é possível editar um rascunho pronto')
         }
         await repo.gravarRascunho(tx, a.lojaId, id, rascunho)
         await repo.registrarEvento(tx, {
@@ -133,15 +133,15 @@ export function criarServicoImportacao(pool: Pool) {
     async aprovar(a: Ator, id: string): Promise<{ id: string; status: 'aprovada'; lote: CardapioLote }> {
       return transacao(pool, async (tx) => {
         const l = await repo.travar(tx, a.lojaId, id)
-        if (!l) throw naoEncontrado('Importacao nao encontrada')
-        if (l.status === 'aprovada') throw conflito('importacao_ja_aprovada', 'Esta importacao ja foi aprovada')
+        if (!l) throw naoEncontrado('Importação não encontrada')
+        if (l.status === 'aprovada') throw conflito('importacao_ja_aprovada', 'Esta importação já foi aprovada')
         if (l.status !== 'rascunho_pronto') {
-          throw regraNegocio('importacao_nao_aprovavel', 'So e possivel aprovar um rascunho pronto')
+          throw regraNegocio('importacao_nao_aprovavel', 'Só é possível aprovar um rascunho pronto')
         }
         const rascunho = rascunhoDe(l)
-        if (!rascunho) throw regraNegocio('rascunho_invalido', 'O rascunho esta invalido; edite antes de aprovar')
+        if (!rascunho) throw regraNegocio('rascunho_invalido', 'O rascunho está inválido; edite antes de aprovar')
         if (rascunho.categorias.every((c) => c.itens.length === 0)) {
-          throw regraNegocio('rascunho_vazio', 'O rascunho nao tem itens para criar')
+          throw regraNegocio('rascunho_vazio', 'O rascunho não tem itens para criar')
         }
         await repo.finalizar(tx, a.lojaId, id, 'aprovada')
         await repo.registrarEvento(tx, {
@@ -159,13 +159,13 @@ export function criarServicoImportacao(pool: Pool) {
     async descartar(a: Ator, id: string) {
       return transacao(pool, async (tx) => {
         const l = await repo.travar(tx, a.lojaId, id)
-        if (!l) throw naoEncontrado('Importacao nao encontrada')
-        if (l.status === 'descartada') throw conflito('importacao_ja_descartada', 'Esta importacao ja foi descartada')
+        if (!l) throw naoEncontrado('Importação não encontrada')
+        if (l.status === 'descartada') throw conflito('importacao_ja_descartada', 'Esta importação já foi descartada')
         if (l.status === 'processando') {
           throw regraNegocio('importacao_em_processamento', 'Aguarde o fim da leitura para descartar')
         }
         if (l.status === 'aprovada') {
-          throw regraNegocio('importacao_ja_aprovada', 'Uma importacao aprovada nao pode ser descartada')
+          throw regraNegocio('importacao_ja_aprovada', 'Uma importação aprovada não pode ser descartada')
         }
         await repo.finalizar(tx, a.lojaId, id, 'descartada')
         await repo.registrarEvento(tx, {

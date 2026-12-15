@@ -42,7 +42,7 @@ function registrar(app: FastifyInstance, obterDeps: () => DepsCredenciaisPlatafo
       const st = await service.definirWhatsappOficial(app.pool, obterDeps(), req.body)
       req.log.info(
         { phone_number_id: req.body.phone_number_id, acao: 'whatsapp_oficial_definido' },
-        'credencial do numero oficial definida',
+        'credencial do número oficial definida',
       )
       return st
     })

@@ -165,7 +165,7 @@ export async function atualizar(
 ) {
   const partes = Object.entries(campos).map(([k, v]) => {
     const tipo = TIPO_COLUNA[k]
-    if (!tipo) throw new Error('campo de promocao nao atualizavel')
+    if (!tipo) throw new Error('campo de promoção não atualizável')
     return sql`${sqlBruto(k)} = ${v}::${sqlBruto(tipo)}`
   })
   if (partes.length === 0) return

@@ -42,7 +42,7 @@ export function criarServicoSalao(pool: Pool) {
 
   async function montarComanda(a: Ator, id: string): Promise<ComandaSaida> {
     const c = await repo.obterComanda(pool, a.lojaId, id)
-    if (!c) throw naoEncontrado('Comanda nao encontrada')
+    if (!c) throw naoEncontrado('Comanda não encontrada')
     const itens = await repo.itensDaComanda(pool, a.lojaId, id)
     return {
       id: c.id,
@@ -82,7 +82,7 @@ export function criarServicoSalao(pool: Pool) {
         id = r.id
       } catch (e) {
         if (e instanceof ErroBanco && e.tipo === 'unique') {
-          throw conflito('mesa_nome_em_uso', 'Ja existe uma mesa ativa com este nome')
+          throw conflito('mesa_nome_em_uso', 'Já existe uma mesa ativa com este nome')
         }
         throw e
       }
@@ -92,17 +92,17 @@ export function criarServicoSalao(pool: Pool) {
     },
 
     async atualizarMesa(a: Ator, id: string, patch: MesaAtualizarEntrada): Promise<MesaSaida> {
-      if (!(await repo.mesaBasica(pool, a.lojaId, id))) throw naoEncontrado('Mesa nao encontrada')
+      if (!(await repo.mesaBasica(pool, a.lojaId, id))) throw naoEncontrado('Mesa não encontrada')
       try {
         const r = await escrita.atualizarMesa(pool, a.lojaId, id, {
           ...(patch.nome !== undefined ? { nome: patch.nome } : {}),
           ...(patch.capacidade !== undefined ? { capacidade: patch.capacidade } : {}),
           ...(patch.ativo !== undefined ? { ativo: patch.ativo } : {}),
         })
-        if (!r) throw naoEncontrado('Mesa nao encontrada')
+        if (!r) throw naoEncontrado('Mesa não encontrada')
       } catch (e) {
         if (e instanceof ErroBanco && e.tipo === 'unique') {
-          throw conflito('mesa_nome_em_uso', 'Ja existe uma mesa ativa com este nome')
+          throw conflito('mesa_nome_em_uso', 'Já existe uma mesa ativa com este nome')
         }
         throw e
       }
@@ -118,8 +118,8 @@ export function criarServicoSalao(pool: Pool) {
 
     async abrirComanda(a: Ator, b: ComandaAbrirEntrada): Promise<ComandaSaida> {
       const mesa = await repo.mesaBasica(pool, a.lojaId, b.mesa_id)
-      if (!mesa) throw naoEncontrado('Mesa nao encontrada')
-      if (!mesa.ativo) throw regraNegocio('mesa_inativa', 'Mesa desativada nao pode receber comanda')
+      if (!mesa) throw naoEncontrado('Mesa não encontrada')
+      if (!mesa.ativo) throw regraNegocio('mesa_inativa', 'Mesa desativada não pode receber comanda')
       let id: string
       try {
         const r = await escrita.abrirComanda(pool, {
@@ -128,7 +128,7 @@ export function criarServicoSalao(pool: Pool) {
         id = r.id
       } catch (e) {
         if (e instanceof ErroBanco && e.tipo === 'unique') {
-          throw conflito('mesa_ocupada', 'Esta mesa ja tem uma comanda aberta')
+          throw conflito('mesa_ocupada', 'Esta mesa já tem uma comanda aberta')
         }
         throw e
       }
@@ -138,15 +138,15 @@ export function criarServicoSalao(pool: Pool) {
 
     async lancarItem(a: Ator, comandaId: string, b: ComandaItemEntrada): Promise<ComandaSaida> {
       const item = await repo.itemDoCardapio(pool, a.lojaId, b.item_id)
-      if (!item) throw naoEncontrado('Item nao encontrado')
-      if (!item.ativo) throw regraNegocio('item_inativo', 'Item desativado nao pode ser lancado')
+      if (!item) throw naoEncontrado('Item não encontrado')
+      if (!item.ativo) throw regraNegocio('item_inativo', 'Item desativado não pode ser lançado')
       // Item esgotado nao e lancado (historia 07, regra 3): por horario (esgotado_ate no futuro) ou
       // por contador de estoque zerado (historia 03). Contagem ilimitada/sem controle nao esgota.
       const agora = new Date()
       const esgotadoPorHorario = item.esgotado_ate != null && item.esgotado_ate.getTime() > agora.getTime()
       const esgotadoPorSaldo = item.controla_estoque && item.quantidade_disponivel != null && item.quantidade_disponivel <= 0
       if (esgotadoPorHorario || esgotadoPorSaldo) {
-        throw regraNegocio('item_esgotado', 'Item esgotado nao pode ser lancado')
+        throw regraNegocio('item_esgotado', 'Item esgotado não pode ser lançado')
       }
       // Mesmas regras do pedido de delivery: dia/horário do item e da categoria, grupos de opções
       // obrigatórios, máximo por grupo. O preço das opções entra no preço unitário da linha.
@@ -158,8 +158,8 @@ export function criarServicoSalao(pool: Pool) {
       const unitario = item.preco_centavos + opcoes.reduce((s, o) => s + o.preco_centavos, 0)
       await comTransacao(pool, async (tx) => {
         const atual = await escrita.travarComanda(tx, a.lojaId, comandaId)
-        if (!atual) throw naoEncontrado('Comanda nao encontrada')
-        if (atual.status !== 'aberta') throw conflito('comanda_fechada', 'Comanda ja fechada')
+        if (!atual) throw naoEncontrado('Comanda não encontrada')
+        if (atual.status !== 'aberta') throw conflito('comanda_fechada', 'Comanda já fechada')
         const { id } = await escrita.inserirItem(tx, {
           lojaId: a.lojaId, comandaId, itemId: item.id, nomeItem: item.nome,
           quantidade: b.quantidade, precoUnitarioCentavos: unitario, opcoes,
@@ -175,15 +175,15 @@ export function criarServicoSalao(pool: Pool) {
     async fecharComanda(a: Ator, comandaId: string, b: ComandaFecharEntrada): Promise<ComandaSaida> {
       await comTransacao(pool, async (tx) => {
         const atual = await escrita.travarComanda(tx, a.lojaId, comandaId)
-        if (!atual) throw naoEncontrado('Comanda nao encontrada')
-        if (atual.status !== 'aberta') throw conflito('comanda_fechada', 'Comanda ja fechada')
+        if (!atual) throw naoEncontrado('Comanda não encontrada')
+        if (atual.status !== 'aberta') throw conflito('comanda_fechada', 'Comanda já fechada')
         // O recebimento da comanda entra no caixa aberto (historia 07, regra 6): exige um caixa
         // aberto. Trava o caixa aqui para serializar com o fechamento do caixa.
         const caixa = await escrita.caixaAbertoId(tx, a.lojaId)
         if (!caixa) throw conflito('caixa_fechado', 'Abra um caixa antes de fechar a comanda')
         // Fecha (dispara a baixa de estoque de item e insumo na mesma transacao, via trigger 0080).
         const r = await escrita.fecharComanda(tx, a.lojaId, comandaId)
-        if (!r) throw conflito('comanda_fechada', 'Comanda ja fechada')
+        if (!r) throw conflito('comanda_fechada', 'Comanda já fechada')
         // Lanca o recebimento no caixa, idempotente por comanda (reprocessar o fechamento nao duplica).
         const lancado = await escrita.lancarVendaNoCaixa(tx, {
           lojaId: a.lojaId, caixaId: caixa.id, formaPagamento: b.forma_pagamento,

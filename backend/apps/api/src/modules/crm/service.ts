@@ -21,7 +21,7 @@ function decodificarCursor(c: string): { gasto: number; id: string } {
     const [gasto, id] = CursorSchema.parse(JSON.parse(Buffer.from(c, 'base64url').toString('utf8')))
     return { gasto, id }
   } catch {
-    throw new HttpError(400, 'cursor_invalido', 'Cursor invalido')
+    throw new HttpError(400, 'cursor_invalido', 'Cursor inválido')
   }
 }
 

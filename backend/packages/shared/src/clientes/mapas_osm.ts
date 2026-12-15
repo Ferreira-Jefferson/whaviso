@@ -96,8 +96,8 @@ function precisaoDe(item: z.infer<typeof ItemNominatim>): PrecisaoGeo {
 /** Mapeia status HTTP != 2xx para erro tipado (retentavel decide retry/disjuntor). */
 function erroHttp(status: number): ErroProvedor {
   if (status === 429) return new RateLimit('limite de taxa do provedor', undefined, { codigo: 'http_429' })
-  if (status >= 500) return new Transitorio('provedor indisponivel', { codigo: `http_${status}` })
-  return new Permanente('provedor rejeitou a requisicao', { codigo: `http_${status}` })
+  if (status >= 500) return new Transitorio('provedor indisponível', { codigo: `http_${status}` })
+  return new Permanente('provedor rejeitou a requisição', { codigo: `http_${status}` })
 }
 
 /** Normaliza excecao de transporte (fetchSeguro, abort, rede) em erro tipado. */
@@ -116,7 +116,7 @@ class ClienteMapasOsm implements ClienteMapas {
   readonly #disjuntorOsrm: Disjuntor
 
   constructor(cfg: ConfigMapasOsm) {
-    if (!cfg.userAgent.trim()) throw new Error('mapas_osm: userAgent obrigatorio (politica do Nominatim)')
+    if (!cfg.userAgent.trim()) throw new Error('mapas_osm: userAgent obrigatório (política do Nominatim)')
     this.#cfg = {
       nominatimBaseUrl: semBarra(cfg.nominatimBaseUrl),
       osrmBaseUrl: semBarra(cfg.osrmBaseUrl),
@@ -157,7 +157,7 @@ class ClienteMapasOsm implements ClienteMapas {
           try {
             return ok(await resp.json())
           } catch {
-            return falha(new Transitorio('resposta nao e JSON valido', { codigo: 'json_invalido' }))
+            return falha(new Transitorio('resposta não é JSON válido', { codigo: 'json_invalido' }))
           }
         },
         this.#cfg.timeoutMs,
@@ -175,11 +175,11 @@ class ClienteMapasOsm implements ClienteMapas {
     const parsed = RespostaNominatim.safeParse(r.valor)
     if (!parsed.success) return falha(new Transitorio('resposta do geocoder em formato inesperado', { codigo: 'formato' }))
     const item = parsed.data[0]
-    if (!item) return falha(new Permanente('endereco nao encontrado', { codigo: 'endereco_nao_encontrado' }))
+    if (!item) return falha(new Permanente('endereço não encontrado', { codigo: 'endereco_nao_encontrado' }))
     const lat = paraNumero(item.lat)
     const lng = paraNumero(item.lon)
     if (lat === null || lng === null || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
-      return falha(new Transitorio('coordenada invalida do geocoder', { codigo: 'coordenada' }))
+      return falha(new Transitorio('coordenada inválida do geocoder', { codigo: 'coordenada' }))
     }
     return ok<Geocodificado>({ lat, lng, precisao: precisaoDe(item) })
   }
@@ -195,11 +195,11 @@ class ClienteMapasOsm implements ClienteMapas {
     if (!r.ok) return r
     const parsed = RespostaTabela.safeParse(r.valor)
     if (!parsed.success || parsed.data.code !== 'Ok' || !parsed.data.distances || !parsed.data.durations) {
-      return falha(new Transitorio('matriz indisponivel no provedor', { codigo: 'matriz' }))
+      return falha(new Transitorio('matriz indisponível no provedor', { codigo: 'matriz' }))
     }
     const distanciasM = semNulo(parsed.data.distances)
     const duracoesS = semNulo(parsed.data.durations)
-    if (!distanciasM || !duracoesS) return falha(new Transitorio('matriz com trecho inalcancavel', { codigo: 'matriz_incompleta' }))
+    if (!distanciasM || !duracoesS) return falha(new Transitorio('matriz com trecho inalcançável', { codigo: 'matriz_incompleta' }))
     return ok<MatrizResposta>({
       distanciasM: distanciasM.map((l) => l.map((m) => Math.round(m))),
       duracoesS: duracoesS.map((l) => l.map((s) => Math.round(s))),
@@ -216,12 +216,12 @@ class ClienteMapasOsm implements ClienteMapas {
     const trip = parsed.success ? parsed.data.trips?.[0] : undefined
     const waypoints = parsed.success ? parsed.data.waypoints : undefined
     if (!parsed.success || parsed.data.code !== 'Ok' || !trip || !waypoints || waypoints.length !== paradas.length) {
-      return falha(new Transitorio('rota indisponivel no provedor', { codigo: 'rota' }))
+      return falha(new Transitorio('rota indisponível no provedor', { codigo: 'rota' }))
     }
     const ordem = new Array<number>(paradas.length)
     for (let i = 0; i < waypoints.length; i++) {
       const pos = waypoints[i]!.waypoint_index
-      if (pos < 0 || pos >= paradas.length) return falha(new Transitorio('indice de parada invalido', { codigo: 'rota' }))
+      if (pos < 0 || pos >= paradas.length) return falha(new Transitorio('índice de parada inválido', { codigo: 'rota' }))
       ordem[pos] = i
     }
     if (ordem.some((v) => v === undefined)) return falha(new Transitorio('ordem de parada incompleta', { codigo: 'rota' }))

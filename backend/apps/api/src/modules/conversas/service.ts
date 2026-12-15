@@ -31,7 +31,7 @@ import type { StatusConversa } from '@whaviso/shared/contracts'
 
 export type Relogio = () => Date
 
-const naoAchou = () => new NaoEncontrado('Conversa nao encontrada', 'conversa_nao_encontrada')
+const naoAchou = () => new NaoEncontrado('Conversa não encontrada', 'conversa_nao_encontrada')
 
 function rotuloCliente(l: LinhaConversa): { id: string; nome: string | null; rotulo: string } {
   return { id: l.cliente_id, nome: l.cliente_nome, rotulo: l.cliente_nome ?? `Cliente ${l.telefone_hash.slice(-4)}` }
@@ -169,7 +169,7 @@ export async function responder(
     }
     if (c.status === 'encerrada') throw new Conflito('Conversa encerrada', 'conversa_encerrada')
     if (c.status === 'ia' || c.status === 'aguardando') {
-      throw new Conflito('A conversa esta com a automacao; assuma o atendimento antes de responder', 'conversa_com_ia')
+      throw new Conflito('A conversa está com a automação; assuma o atendimento antes de responder', 'conversa_com_ia')
     }
     // status === 'humano': so o atendente que assumiu responde (spec step 6).
     if (c.atendido_por_membro_id === null) {
@@ -177,16 +177,16 @@ export async function responder(
     }
     const meuMembro = await membroDoUsuarioNaLoja(tx, userId, lojaId)
     if (meuMembro === null || c.atendido_por_membro_id !== meuMembro) {
-      throw new Proibido('Esta conversa esta com outro atendente; so quem assumiu pode responder', 'nao_e_o_atendente')
+      throw new Proibido('Esta conversa está com outro atendente; só quem assumiu pode responder', 'nao_e_o_atendente')
     }
     if (!janela24h(c.ultima_entrada_em, agora).janela_aberta) {
       throw new Conflito(
-        'Janela de 24h fechada: texto livre nao pode ser enviado. Use um template aprovado.',
+        'Janela de 24h fechada: texto livre não pode ser enviado. Use um template aprovado.',
         'janela_fechada',
       )
     }
     if (c.numero_status !== 'conectado') {
-      throw new Conflito('Numero de WhatsApp indisponivel', 'numero_indisponivel')
+      throw new Conflito('Número de WhatsApp indisponível', 'numero_indisponivel')
     }
     // Mensagem e outbox na MESMA transacao: falha em um desfaz o outro.
     const msg = await inserirMensagemHumana(tx, lojaId, conversaId, texto)
@@ -202,7 +202,7 @@ export async function responder(
     })
     // Com dedupeChave, o `do nothing` pode nao retornar id so se ja houvesse envio com a chave;
     // o pre-check acima ja teria curto-circuitado, entao aqui envioId sempre existe.
-    if (!envioId) throw new Conflito('Resposta ja enfileirada', 'resposta_duplicada')
+    if (!envioId) throw new Conflito('Resposta já enfileirada', 'resposta_duplicada')
     await tocarConversa(tx, lojaId, conversaId)
     await registrarEvento(tx, {
       lojaId,
@@ -224,7 +224,7 @@ export async function encerrar(pool: Pool, lojaId: string, conversaId: string, m
   return comTransacao(pool, async (tx) => {
     const c = await travarConversa(tx, lojaId, conversaId)
     if (!c) throw naoAchou()
-    if (c.status === 'encerrada') throw new Conflito('Conversa ja encerrada', 'conversa_encerrada')
+    if (c.status === 'encerrada') throw new Conflito('Conversa já encerrada', 'conversa_encerrada')
     await encerrarConversa(tx, lojaId, conversaId)
     await registrarEvento(tx, {
       lojaId,

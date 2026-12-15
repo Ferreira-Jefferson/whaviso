@@ -34,7 +34,7 @@ export function contratoClienteFiscal(nome: string, fabrica: () => ClienteFiscal
       if (v.link) expect(v.link.startsWith('https://')).toBe(true)
     })
 
-    it('nao devolve a credencial em nenhum campo da resposta', async () => {
+    it('não devolve a credencial em nenhum campo da resposta', async () => {
       const r = await fabrica().emitir(ENTRADA)
       if (r.ok) expect(JSON.stringify(r.valor)).not.toContain('segredo-de-teste-do-emissor')
     })

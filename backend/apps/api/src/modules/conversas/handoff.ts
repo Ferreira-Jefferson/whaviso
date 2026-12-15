@@ -11,7 +11,7 @@ import { proximoStatus, type AcaoHandoff, type EstadoHandoff } from './transicoe
 import type { ConversaHandoffSaida } from './schemas'
 import type { PapelMembro, StatusConversa } from '@whaviso/shared/contracts'
 
-const naoAchou = () => new NaoEncontrado('Conversa nao encontrada', 'conversa_nao_encontrada')
+const naoAchou = () => new NaoEncontrado('Conversa não encontrada', 'conversa_nao_encontrada')
 
 /** Papeis que podem devolver a conversa de qualquer atendente (comando da loja). */
 const PAPEIS_DE_COMANDO: ReadonlySet<PapelMembro> = new Set<PapelMembro>(['dono', 'gerente'])
@@ -20,10 +20,10 @@ const PAPEIS_DE_COMANDO: ReadonlySet<PapelMembro> = new Set<PapelMembro>(['dono'
 function transicaoInvalida(acao: AcaoHandoff, atual: StatusConversa): Invalido {
   const msg =
     atual === 'encerrada'
-      ? 'Conversa encerrada: o atendimento nao pode mais ser alterado'
+      ? 'Conversa encerrada: o atendimento não pode mais ser alterado'
       : acao === 'assumir'
-        ? 'A conversa ja esta em atendimento humano'
-        : 'A conversa ja esta com a automacao'
+        ? 'A conversa já está em atendimento humano'
+        : 'A conversa já está com a automação'
   return new Invalido(msg, 'transicao_invalida')
 }
 
@@ -57,7 +57,7 @@ async function transicionar(
       const souQuemAssumiu = c.atendido_por_membro_id !== null && c.atendido_por_membro_id === membroId
       if (!souQuemAssumiu && !(papel !== null && PAPEIS_DE_COMANDO.has(papel))) {
         throw new Proibido(
-          'Somente quem assumiu o atendimento, ou um dono/gerente, pode devolver a conversa a automacao',
+          'Somente quem assumiu o atendimento, ou um dono/gerente, pode devolver a conversa a automação',
           'nao_e_o_atendente',
         )
       }

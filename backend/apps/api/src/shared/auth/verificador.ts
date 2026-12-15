@@ -16,7 +16,7 @@ export const ALGORITMOS_PADRAO = ['ES256', 'RS256'] as const
 
 export class ErroJwt extends Error {
   constructor(public readonly motivo: string) {
-    super('jwt invalido')
+    super('jwt inválido')
     this.name = 'ErroJwt'
   }
 }

@@ -30,14 +30,14 @@ const LIMITE_SENSIVEL = { max: 5, timeWindow: '1 minute' }
 /** Loja ativa garantida: `escopoLoja` + `exigirPermissao` já rodaram no preHandler. */
 function lojaAtiva(req: FastifyRequest): string {
   const loja = req.escopo?.loja_ativa
-  if (!loja) throw proibido('Loja ativa nao definida')
+  if (!loja) throw proibido('Loja ativa não definida')
   return loja
 }
 
 /** Conta da loja ativa (do escopo resolvido; nunca do cliente). */
 function contaAtiva(req: FastifyRequest): string {
   const conta = req.escopo?.conta_id
-  if (!conta) throw proibido('Conta nao definida')
+  if (!conta) throw proibido('Conta não definida')
   return conta
 }
 
@@ -159,7 +159,7 @@ function registrar(app: FastifyInstance, obterDeps: () => DepsPagamentos): void 
       )
       req.log.info(
         { pagamento_id: pag.id, pedido_id: pag.pedido_id, loja_id: pag.loja_id, status: pag.status, acao: 'cobranca_intermediada' },
-        'cobranca intermediada criada',
+        'cobrança intermediada criada',
       )
       void reply.code(201)
       return pag
@@ -212,7 +212,7 @@ function registrar(app: FastifyInstance, obterDeps: () => DepsPagamentos): void 
       // Log só com ids/estado; NUNCA o br_code (embute a chave) nem valor sensível (SEC-024).
       req.log.info(
         { pagamento_id: pag.id, pedido_id: pag.pedido_id, loja_id: pag.loja_id, status: pag.status },
-        'cobranca pix criada',
+        'cobrança pix criada',
       )
       void reply.code(201)
       return pag
@@ -241,7 +241,7 @@ function registrar(app: FastifyInstance, obterDeps: () => DepsPagamentos): void 
     { ...lojaGerir, schema: { params: pagamentoIdParam, body: ConciliarEntrada, response: { 200: PagamentoSaida } } },
     async (req) => {
       const pag = await service.conciliar(app.pool, lojaAtiva(req), req.params.id, req.body)
-      req.log.info({ pagamento_id: pag.id, loja_id: pag.loja_id, status: pag.status }, 'cobranca conciliada')
+      req.log.info({ pagamento_id: pag.id, loja_id: pag.loja_id, status: pag.status }, 'cobrança conciliada')
       return pag
     },
   )
@@ -252,7 +252,7 @@ function registrar(app: FastifyInstance, obterDeps: () => DepsPagamentos): void 
     { ...lojaGerir, schema: { params: pagamentoIdParam, response: { 200: PagamentoSaida } } },
     async (req) => {
       const pag = await service.cancelar(app.pool, lojaAtiva(req), req.params.id)
-      req.log.info({ pagamento_id: pag.id, loja_id: pag.loja_id, status: pag.status }, 'cobranca cancelada')
+      req.log.info({ pagamento_id: pag.id, loja_id: pag.loja_id, status: pag.status }, 'cobrança cancelada')
       return pag
     },
   )

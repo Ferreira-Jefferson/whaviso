@@ -47,13 +47,13 @@ export async function criarConta(
     if (existente) return { conta: existente, criada: false }
     // Membro de outra conta (convidado) nao cria uma segunda conta por esta rota.
     if ((await vinculosAtivos(tx, userId)).length > 0) {
-      throw new Conflito('Usuario ja pertence a uma conta', 'ja_possui_conta')
+      throw new Conflito('Usuário já pertence a uma conta', 'ja_possui_conta')
     }
     // Gate da allowlist de login (migration 0082): so cria a 1a conta quem o operador ja liberou.
     // O convidado ja saiu acima (ja_possui_conta), logo nao e afetado. E-mail resolvido pelo Auth.
     const email = await emailDoUsuario(tx, userId)
     if (!email || !(await emailAprovado(tx, email))) {
-      throw new Proibido('Seu acesso ainda nao foi liberado', 'acesso_nao_aprovado')
+      throw new Proibido('Seu acesso ainda não foi liberado', 'acesso_nao_aprovado')
     }
     // Conta pre-provisionada pelo operador (plataforma_usuarios, cadastro de usuario que nunca
     // tinha logado): vincula o dono nela em vez de criar uma conta nova.
@@ -126,7 +126,7 @@ export async function alterarMembro(
       }
     }
     if (alvo.user_id === ator.userId) {
-      throw new Proibido('Ninguem altera o proprio papel ou status', 'auto_alteracao')
+      throw new Proibido('Ninguém altera o próprio papel ou status', 'auto_alteracao')
     }
     if (!ator.ehDono) {
       if (alvo.papel === 'dono' || papel === 'dono') {

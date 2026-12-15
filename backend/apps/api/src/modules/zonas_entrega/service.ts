@@ -56,7 +56,7 @@ export async function listar(pool: Pool, a: Ator, incluirInativas: boolean) {
 
 export async function obter(pool: Pool, a: Ator, id: string): Promise<ZonaDto> {
   const z = await repo.buscar(pool, a.lojaId, id)
-  if (!z) throw naoEncontrado('Zona nao encontrada')
+  if (!z) throw naoEncontrado('Zona não encontrada')
   return paraSaida(z)
 }
 
@@ -71,7 +71,7 @@ async function exigirBairrosLivres(tx: Executor, lojaId: string, bairros: string
   const existentes = await repo.bairrosAtivos(tx, lojaId)
   for (const e of existentes) {
     if (e.id !== ignorarId && vistos.has(normalizarBairro(e.bairro))) {
-      throw conflito('bairro_duplicado', 'Ja existe zona ativa para este bairro')
+      throw conflito('bairro_duplicado', 'Já existe zona ativa para este bairro')
     }
   }
 }
@@ -147,20 +147,20 @@ export async function atualizar(pool: Pool, a: Ator, id: string, p: ZonaPatch): 
   await comTransacao(pool, async (tx) => {
     await repo.travarLoja(tx, a.lojaId)
     const z = await repo.buscar(tx, a.lojaId, id)
-    if (!z) throw naoEncontrado('Zona nao encontrada')
+    if (!z) throw naoEncontrado('Zona não encontrada')
     if (p.bairro !== undefined && z.tipo !== 'bairro') {
-      throw regraNegocio('campo_incompativel_com_tipo', 'Bairro so vale para zona do tipo bairro')
+      throw regraNegocio('campo_incompativel_com_tipo', 'Bairro só vale para zona do tipo bairro')
     }
     if (p.area !== undefined) {
       const ehPoligono = 'type' in p.area
       const compativel = z.tipo === 'poligono' ? ehPoligono : z.tipo === 'raio' ? !ehPoligono : false
       if (!compativel) {
-        throw regraNegocio('campo_incompativel_com_tipo', 'Area incompativel com o tipo da zona')
+        throw regraNegocio('campo_incompativel_com_tipo', 'Área incompatível com o tipo da zona')
       }
     }
     if (p.bairro !== undefined && z.ativo) await exigirBairrosLivres(tx, a.lojaId, [p.bairro], id)
     const afetou = await repo.atualizar(tx, a.lojaId, id, p)
-    if (!afetou) throw naoEncontrado('Zona nao encontrada')
+    if (!afetou) throw naoEncontrado('Zona não encontrada')
     const campos = Object.keys(p).filter((k) => p[k as keyof ZonaPatch] !== undefined)
     await repo.registrarEvento(tx, {
       lojaId: a.lojaId,
@@ -177,9 +177,9 @@ export async function alterarAtivo(pool: Pool, a: Ator, id: string, ativar: bool
   await comTransacao(pool, async (tx) => {
     await repo.travarLoja(tx, a.lojaId)
     const z = await repo.buscar(tx, a.lojaId, id)
-    if (!z) throw naoEncontrado('Zona nao encontrada')
+    if (!z) throw naoEncontrado('Zona não encontrada')
     if (z.ativo === ativar) {
-      throw conflito(ativar ? 'zona_ja_ativa' : 'zona_ja_inativa', ativar ? 'Zona ja esta ativa' : 'Zona ja esta inativa')
+      throw conflito(ativar ? 'zona_ja_ativa' : 'zona_ja_inativa', ativar ? 'Zona já está ativa' : 'Zona já está inativa')
     }
     if (ativar && z.tipo === 'bairro' && z.bairro) await exigirBairrosLivres(tx, a.lojaId, [z.bairro], id)
     await repo.definirAtivo(tx, a.lojaId, id, ativar)

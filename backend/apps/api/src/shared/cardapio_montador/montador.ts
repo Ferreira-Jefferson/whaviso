@@ -42,7 +42,7 @@ const invalida = (code: string, msg: string) => regraNegocio(code, msg)
 
 export function montarLinha(c: CardapioLido, entrada: LinhaEntrada, agora: Date): LinhaMontada {
   const item = c.itens.get(entrada.item_id)
-  if (!item) throw invalida('item_invalido', 'Item inexistente neste cardapio')
+  if (!item) throw invalida('item_invalido', 'Item inexistente neste cardápio')
   const cat = c.categorias.get(item.categoria_id)
   if (!cat?.ativo || !dentroDaProgramacao(cat.programacao, agora)) {
     throw invalida('item_indisponivel', `${item.nome} não é vendido neste dia ou horário.`)
@@ -50,10 +50,10 @@ export function montarLinha(c: CardapioLido, entrada: LinhaEntrada, agora: Date)
   if (!dentroDaProgramacao(item.programacao ?? null, agora)) {
     throw invalida('item_indisponivel', `${item.nome} não é vendido neste dia ou horário.`)
   }
-  if (!estaDisponivel(item, agora)) throw invalida('item_indisponivel', 'Item indisponivel')
+  if (!estaDisponivel(item, agora)) throw invalida('item_indisponivel', 'Item indisponível')
 
   const unicas = new Set(entrada.opcoes_ids)
-  if (unicas.size !== entrada.opcoes_ids.length) throw invalida('opcao_duplicada', 'Opcao repetida')
+  if (unicas.size !== entrada.opcoes_ids.length) throw invalida('opcao_duplicada', 'Opção repetida')
 
   const efetivos = gruposEfetivos(
     c.vinculosCategoria.get(item.categoria_id) ?? [], c.vinculosItem.get(item.id) ?? [], c.grupos,
@@ -62,8 +62,8 @@ export function montarLinha(c: CardapioLido, entrada: LinhaEntrada, agora: Date)
   const escolhidas: OpcaoRow[] = []
   for (const id of unicas) {
     const o = c.opcoes.get(id)
-    if (!o || !idsEfetivos.has(o.grupo_id)) throw invalida('opcao_invalida', 'Opcao nao pertence ao item')
-    if (!estaDisponivel(o, agora)) throw invalida('opcao_indisponivel', 'Opcao indisponivel')
+    if (!o || !idsEfetivos.has(o.grupo_id)) throw invalida('opcao_invalida', 'Opção não pertence ao item')
+    if (!estaDisponivel(o, agora)) throw invalida('opcao_indisponivel', 'Opção indisponível')
     escolhidas.push(o)
   }
 
@@ -71,7 +71,7 @@ export function montarLinha(c: CardapioLido, entrada: LinhaEntrada, agora: Date)
     const doGrupo = escolhidas.filter((o) => o.grupo_id === g.id)
     // Add-on preso a uma opcao (ex.: tamanho): so se aplica se aquela opcao foi escolhida.
     if (g.aplica_a_opcao_id !== null && !unicas.has(g.aplica_a_opcao_id)) {
-      if (doGrupo.length > 0) throw invalida('opcao_invalida', 'Adicional nao se aplica a escolha feita')
+      if (doGrupo.length > 0) throw invalida('opcao_invalida', 'Adicional não se aplica a escolha feita')
       continue
     }
     const minimo = g.obrigatorio ? Math.max(g.min_escolhas, 1) : g.min_escolhas

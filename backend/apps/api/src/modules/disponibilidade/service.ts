@@ -70,7 +70,7 @@ export function criarServicoDisponibilidade(pool: Pool) {
         // janela entre decidir (nao sobrepoe) e gravar.
         await repo.travarHorarios(tx, a.lojaId)
         const atual = await repo.obterHorario(tx, a.lojaId, id)
-        if (!atual) throw naoEncontrado('Horario nao encontrado')
+        if (!atual) throw naoEncontrado('Horário não encontrado')
         const ficaraAtivo = p.ativo ?? atual.ativo
         if (ficaraAtivo) {
           await checarSobreposicao(
@@ -90,7 +90,7 @@ export function criarServicoDisponibilidade(pool: Pool) {
 
     async desativarHorario(a: Ator, id: string) {
       const h = await repo.desativarHorario(pool, a.lojaId, id)
-      if (!h) throw naoEncontrado('Horario nao encontrado')
+      if (!h) throw naoEncontrado('Horário não encontrado')
       await evento(a, 'disponibilidade.horario_alterado', 'horario_funcionamento', id)
       return h
     },
@@ -148,7 +148,7 @@ export function criarServicoDisponibilidade(pool: Pool) {
 
     async desativarExcecao(a: Ator, id: string) {
       const exc = await repo.desativarExcecao(pool, a.lojaId, id)
-      if (!exc) throw naoEncontrado('Excecao nao encontrada')
+      if (!exc) throw naoEncontrado('Exceção não encontrada')
       await evento(a, 'disponibilidade.excecao_alterada', 'excecao_disponibilidade', id)
       return exc
     },

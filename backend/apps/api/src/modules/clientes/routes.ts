@@ -48,7 +48,7 @@ export function criarClientesRoutes(cifra?: Cifra): FastifyPluginAsync {
       const r = await svc.criar(ator(req), req.body)
       if (!r.criado) {
         return reply.status(409).send({
-          error: { code: 'cliente_ja_existe', message: 'Ja existe cliente com este telefone' },
+          error: { code: 'cliente_ja_existe', message: 'Já existe cliente com este telefone' },
           cliente_id: r.id,
         })
       }

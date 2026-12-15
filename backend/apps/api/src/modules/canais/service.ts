@@ -68,7 +68,7 @@ export async function conectar(pool: Pool, deps: DepsCanais, lojaId: string, e: 
 
 export async function ajustar(pool: Pool, lojaId: string, canal: CanalTipo, patch: CanalPatch) {
   const m = await repo.ajustar(pool, lojaId, canal, { ativo: patch.ativo, config: patch.config })
-  if (!m) throw naoEncontrado('Canal nao conectado')
+  if (!m) throw naoEncontrado('Canal não conectado')
   return paraEstado(m)
 }
 
@@ -125,7 +125,7 @@ async function importarUm(pool: Pool, lojaId: string, canalLojaId: string, canal
       // Senao foi colisao do codigo curto: tenta outro.
     }
   }
-  throw new HttpError(500, 'codigo_pedido_indisponivel', 'Nao foi possivel gerar o codigo do pedido')
+  throw new HttpError(500, 'codigo_pedido_indisponivel', 'Não foi possível gerar o código do pedido')
 }
 
 /**
@@ -136,7 +136,7 @@ async function importarUm(pool: Pool, lojaId: string, canalLojaId: string, canal
  */
 export async function sincronizar(pool: Pool, deps: DepsCanais, lojaId: string, canal: CanalTipo) {
   const c = await repo.buscarCredencial(pool, lojaId, canal)
-  if (!c) throw naoEncontrado('Canal nao conectado')
+  if (!c) throw naoEncontrado('Canal não conectado')
   if (!c.ativo) throw regraNegocio('canal_inativo', 'Canal desativado')
 
   let cred: CredencialResolvida
@@ -152,9 +152,9 @@ export async function sincronizar(pool: Pool, deps: DepsCanais, lojaId: string, 
   if (!r.ok) {
     await repo.marcarSincronizacao(pool, c.id, r.erro.codigo)
     if (r.erro.codigo === 'canal_nao_integrado') {
-      throw new HttpError(501, 'canal_nao_integrado', 'A integracao com este canal ainda nao esta disponivel')
+      throw new HttpError(501, 'canal_nao_integrado', 'A integração com este canal ainda não está disponível')
     }
-    throw new HttpError(502, 'canal_indisponivel', 'Nao foi possivel consultar o canal agora; tente de novo')
+    throw new HttpError(502, 'canal_indisponivel', 'Não foi possível consultar o canal agora; tente de novo')
   }
 
   const saida = { importados: 0, duplicados: 0, rejeitados: 0 }

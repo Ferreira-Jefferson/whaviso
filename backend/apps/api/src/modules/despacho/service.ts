@@ -40,8 +40,8 @@ const evento = (
 /** Motoboy ativo da loja. De outra loja ou inexistente: 404 (nao confirma existencia). */
 async function motoboyAtivo(ex: Executor, lojaId: string, id: string) {
   const m = await repo.buscarMotoboy(ex, lojaId, id)
-  if (!m) throw naoEncontrado('Motoboy nao encontrado')
-  if (!m.ativo) throw regraNegocio('motoboy_inativo', 'Motoboy inativo nao pode receber entregas')
+  if (!m) throw naoEncontrado('Motoboy não encontrado')
+  if (!m.ativo) throw regraNegocio('motoboy_inativo', 'Motoboy inativo não pode receber entregas')
   return { id: m.id, nome: m.nome }
 }
 
@@ -105,7 +105,7 @@ function paraCorrida(c: repo.CorridaLinha, paradas: repo.ParadaLinha[], zonas: r
 
 export async function obterCorrida(ex: Executor, a: Ator, id: string): Promise<CorridaDto> {
   const c = await repo.buscarCorrida(ex, a.lojaId, id)
-  if (!c) throw naoEncontrado('Corrida nao encontrada')
+  if (!c) throw naoEncontrado('Corrida não encontrada')
   const [paradas, zonas] = await Promise.all([repo.paradasDasCorridas(ex, a.lojaId, [id]), zonasAtivasDaLoja(ex, a.lojaId)])
   return paraCorrida(c, paradas, zonas)
 }
@@ -115,12 +115,12 @@ export async function obterCorrida(ex: Executor, a: Ator, id: string): Promise<C
 /** Valida o pedido para atribuicao/troca individual de motoboy (ja travado). */
 function exigirAtribuivel(p: repo.PedidoLinha) {
   if (p.status === 'entregue') {
-    throw conflito('pedido_entregue', 'Pedido ja entregue: ajuste vai por lancamento em motoboys')
+    throw conflito('pedido_entregue', 'Pedido já entregue: ajuste vai por lançamento em motoboys')
   }
-  if (p.modalidade !== 'entrega') throw regraNegocio('pedido_nao_entrega', 'Pedido de retirada nao tem motoboy')
-  if (!ATRIBUIVEIS.has(p.status)) throw regraNegocio('pedido_nao_despachavel', 'Pedido fora de estado despachavel')
+  if (p.modalidade !== 'entrega') throw regraNegocio('pedido_nao_entrega', 'Pedido de retirada não tem motoboy')
+  if (!ATRIBUIVEIS.has(p.status)) throw regraNegocio('pedido_nao_despachavel', 'Pedido fora de estado despachável')
   if (p.corrida_id) {
-    throw conflito('pedido_em_corrida', 'Pedido esta numa corrida: troque o motoboy pela corrida')
+    throw conflito('pedido_em_corrida', 'Pedido está numa corrida: troque o motoboy pela corrida')
   }
 }
 
@@ -129,7 +129,7 @@ async function mudarMotoboyPedido(
 ): Promise<PedidoDespachoDto> {
   return comTransacao(pool, async (tx) => {
     const [p] = await repo.travarPedidos(tx, a.lojaId, [pedidoId])
-    if (!p) throw naoEncontrado('Pedido nao encontrado')
+    if (!p) throw naoEncontrado('Pedido não encontrado')
     exigirAtribuivel(p)
     const novo = motoboyId ? await motoboyAtivo(tx, a.lojaId, motoboyId) : null
     if ((p.motoboy_id ?? null) !== (novo?.id ?? null)) {
@@ -157,10 +157,10 @@ export async function sairPedido(
 ): Promise<PedidoDespachoDto> {
   return comTransacao(pool, async (tx) => {
     const [p] = await repo.travarPedidos(tx, a.lojaId, [pedidoId])
-    if (!p) throw naoEncontrado('Pedido nao encontrado')
-    if (p.modalidade !== 'entrega') throw regraNegocio('pedido_nao_entrega', 'Pedido de retirada nao sai com motoboy')
-    if (p.status !== 'pronto') throw conflito('pedido_nao_pronto', 'So pedido pronto pode sair para entrega')
-    if (p.corrida_id) throw conflito('pedido_em_corrida', 'Pedido esta numa corrida: despache a corrida')
+    if (!p) throw naoEncontrado('Pedido não encontrado')
+    if (p.modalidade !== 'entrega') throw regraNegocio('pedido_nao_entrega', 'Pedido de retirada não sai com motoboy')
+    if (p.status !== 'pronto') throw conflito('pedido_nao_pronto', 'Só pedido pronto pode sair para entrega')
+    if (p.corrida_id) throw conflito('pedido_em_corrida', 'Pedido está numa corrida: despache a corrida')
     if (!porAplicativo && !p.motoboy_id) {
       throw regraNegocio('motoboy_obrigatorio', 'Escolha o motoboy ou marque a entrega por aplicativo antes de sair')
     }
@@ -179,9 +179,9 @@ export async function sairPedido(
 export async function marcarRetirado(pool: Pool, a: Ator, pedidoId: string): Promise<PedidoDespachoDto> {
   return comTransacao(pool, async (tx) => {
     const [p] = await repo.travarPedidos(tx, a.lojaId, [pedidoId])
-    if (!p) throw naoEncontrado('Pedido nao encontrado')
+    if (!p) throw naoEncontrado('Pedido não encontrado')
     if (p.modalidade !== 'retirada') throw regraNegocio('pedido_nao_retirada', 'Pedido de entrega sai com motoboy')
-    if (p.status !== 'pronto') throw conflito('pedido_nao_pronto', 'So pedido pronto pode ser retirado')
+    if (p.status !== 'pronto') throw conflito('pedido_nao_pronto', 'Só pedido pronto pode ser retirado')
     const linha = await repo.moverPedidoPronto(tx, a.lojaId, pedidoId, 'entregue')
     if (!linha) throw conflito('status_alterado', 'O pedido mudou de status, atualize a tela')
     await evento(tx, a, 'pedido.retirado', 'pedido', pedidoId)
@@ -195,8 +195,8 @@ export async function marcarRetirado(pool: Pool, a: Ator, pedidoId: string): Pro
 /** Trava a corrida e exige que ainda esteja em `montando` (composicao so nesse estado). */
 async function corridaEmMontagem(tx: Executor, a: Ator, id: string) {
   const c = await repo.travarCorrida(tx, a.lojaId, id)
-  if (!c) throw naoEncontrado('Corrida nao encontrada')
-  if (c.status !== 'montando') throw conflito('corrida_imutavel', 'Corrida ja despachada: composicao travada')
+  if (!c) throw naoEncontrado('Corrida não encontrada')
+  if (c.status !== 'montando') throw conflito('corrida_imutavel', 'Corrida já despachada: composição travada')
   return c
 }
 
@@ -204,18 +204,18 @@ async function corridaEmMontagem(tx: Executor, a: Ator, id: string) {
 async function adicionarTx(tx: Executor, a: Ator, corridaId: string, motoboyId: string | null, ids: string[]) {
   const unicos = [...new Set(ids)]
   const pedidos = await repo.travarPedidos(tx, a.lojaId, unicos)
-  if (pedidos.length !== unicos.length) throw naoEncontrado('Pedido nao encontrado')
+  if (pedidos.length !== unicos.length) throw naoEncontrado('Pedido não encontrado')
   for (const p of pedidos) {
-    if (p.modalidade !== 'entrega') throw regraNegocio('pedido_nao_entrega', 'Pedido de retirada nao entra em corrida')
-    if (!COMPONIVEIS.has(p.status)) throw regraNegocio('pedido_nao_despachavel', 'Pedido fora de estado despachavel')
-    if (p.corrida_id) throw conflito('pedido_em_corrida', 'Pedido ja esta numa corrida')
+    if (p.modalidade !== 'entrega') throw regraNegocio('pedido_nao_entrega', 'Pedido de retirada não entra em corrida')
+    if (!COMPONIVEIS.has(p.status)) throw regraNegocio('pedido_nao_despachavel', 'Pedido fora de estado despachável')
+    if (p.corrida_id) throw conflito('pedido_em_corrida', 'Pedido já está numa corrida')
   }
   const motoboy = motoboyId ? await motoboyAtivo(tx, a.lojaId, motoboyId) : null
   let ordem = await repo.proximaOrdem(tx, a.lojaId, corridaId)
   for (const id of unicos) {
     const linha = await repo.entrarNaCorrida(tx, a.lojaId, id, corridaId, ordem++, motoboy)
     // Guarda de concorrencia: o UPDATE so pega pedido ainda sem corrida.
-    if (!linha) throw conflito('pedido_em_corrida', 'Pedido ja esta numa corrida')
+    if (!linha) throw conflito('pedido_em_corrida', 'Pedido já está numa corrida')
     await emitir(tx, a.lojaId, id, linha.status)
   }
   await evento(tx, a, 'corrida.pedidos_adicionados', 'corrida', corridaId, { pedidos: unicos.length })
@@ -246,7 +246,7 @@ export async function removerPedido(pool: Pool, a: Ator, corridaId: string, pedi
   await comTransacao(pool, async (tx) => {
     const c = await corridaEmMontagem(tx, a, corridaId)
     const soltos = await repo.liberarPedidos(tx, a.lojaId, corridaId, c.motoboy_id, pedidoId)
-    if (soltos.length === 0) throw naoEncontrado('Pedido nao esta nesta corrida')
+    if (soltos.length === 0) throw naoEncontrado('Pedido não está nesta corrida')
     await repo.renumerarParadas(tx, a.lojaId, corridaId)
     await evento(tx, a, 'corrida.pedido_removido', 'corrida', corridaId)
     await emitir(tx, a.lojaId, pedidoId, soltos[0]!.status)
@@ -276,8 +276,8 @@ export async function atribuirMotoboyCorrida(
 ): Promise<CorridaDto> {
   await comTransacao(pool, async (tx) => {
     const c = await repo.travarCorrida(tx, a.lojaId, corridaId)
-    if (!c) throw naoEncontrado('Corrida nao encontrada')
-    if (c.status === 'concluida') throw conflito('corrida_encerrada', 'Corrida ja encerrada')
+    if (!c) throw naoEncontrado('Corrida não encontrada')
+    if (c.status === 'concluida') throw conflito('corrida_encerrada', 'Corrida já encerrada')
     const m = await motoboyAtivo(tx, a.lojaId, motoboyId)
     if (c.motoboy_id === m.id) return
     await repo.definirMotoboyCorrida(tx, a.lojaId, corridaId, m.id)
@@ -296,9 +296,9 @@ export async function despachar(
 ): Promise<CorridaDto> {
   await comTransacao(pool, async (tx) => {
     const c = await repo.travarCorrida(tx, a.lojaId, corridaId)
-    if (!c) throw naoEncontrado('Corrida nao encontrada')
+    if (!c) throw naoEncontrado('Corrida não encontrada')
     if (c.status === 'despachada') return
-    if (c.status === 'concluida') throw conflito('corrida_encerrada', 'Corrida ja encerrada')
+    if (c.status === 'concluida') throw conflito('corrida_encerrada', 'Corrida já encerrada')
     if (!c.motoboy_id) throw regraNegocio('corrida_sem_motoboy', 'Atribua um motoboy antes de despachar')
     const ids = await repo.idsDaCorrida(tx, a.lojaId, corridaId)
     if (ids.length === 0) throw regraNegocio('corrida_vazia', 'Adicione ao menos um pedido antes de despachar')
@@ -333,9 +333,9 @@ export async function despachar(
 export async function concluir(pool: Pool, a: Ator, corridaId: string): Promise<CorridaDto> {
   await comTransacao(pool, async (tx) => {
     const c = await repo.travarCorrida(tx, a.lojaId, corridaId)
-    if (!c) throw naoEncontrado('Corrida nao encontrada')
+    if (!c) throw naoEncontrado('Corrida não encontrada')
     if (c.status === 'concluida') return
-    if (c.status === 'montando') throw conflito('corrida_nao_despachada', 'Corrida ainda nao foi despachada')
+    if (c.status === 'montando') throw conflito('corrida_nao_despachada', 'Corrida ainda não foi despachada')
     await repo.marcarConcluida(tx, a.lojaId, corridaId)
     await evento(tx, a, 'corrida.concluida', 'corrida', corridaId)
   })
@@ -349,9 +349,9 @@ export async function concluir(pool: Pool, a: Ator, corridaId: string): Promise<
 export async function cancelar(pool: Pool, a: Ator, corridaId: string): Promise<CorridaDto> {
   await comTransacao(pool, async (tx) => {
     const c = await repo.travarCorrida(tx, a.lojaId, corridaId)
-    if (!c) throw naoEncontrado('Corrida nao encontrada')
+    if (!c) throw naoEncontrado('Corrida não encontrada')
     if (c.status === 'concluida' && c.despachada_em === null) return
-    if (c.status !== 'montando') throw conflito('corrida_ja_despachada', 'Corrida despachada nao pode ser cancelada')
+    if (c.status !== 'montando') throw conflito('corrida_ja_despachada', 'Corrida despachada não pode ser cancelada')
     const soltos = await repo.liberarPedidos(tx, a.lojaId, corridaId, c.motoboy_id)
     await repo.marcarConcluida(tx, a.lojaId, corridaId)
     await evento(tx, a, 'corrida.cancelada', 'corrida', corridaId, { pedidos: soltos.length })

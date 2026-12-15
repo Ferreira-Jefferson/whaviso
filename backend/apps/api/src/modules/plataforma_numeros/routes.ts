@@ -66,7 +66,7 @@ function registrar(app: FastifyInstance, obterDeps: () => DepsNumeros): void {
       // Log so com ids/estado; nunca o token nem o numero (SEC-024).
       req.log.info(
         { numero_id: saida.id, loja_id: saida.loja_id, acao: 'conectado', via: 'console' },
-        'numero conectado (console)',
+        'número conectado (console)',
       )
       void reply.code(201)
       return saida
@@ -95,7 +95,7 @@ function registrar(app: FastifyInstance, obterDeps: () => DepsNumeros): void {
       // Log so com ids/estado; nunca o token (SEC-024).
       req.log.info(
         { numero_id: saida.id, loja_id: saida.loja_id, acao: 'anexado', via: 'console' },
-        'numero anexado (console)',
+        'número anexado (console)',
       )
       void reply.code(201)
       return saida
@@ -125,7 +125,7 @@ function registrar(app: FastifyInstance, obterDeps: () => DepsNumeros): void {
       const saida = await service.mudarStatus(app.pool, lojaId, req.params.id, req.body.acao)
       req.log.info(
         { numero_id: saida.id, loja_id: saida.loja_id, acao: req.body.acao, via: 'console' },
-        'numero status (console)',
+        'número status (console)',
       )
       return saida
     },
@@ -144,7 +144,7 @@ function registrar(app: FastifyInstance, obterDeps: () => DepsNumeros): void {
       const saida = await service.reconectar(app.pool, obterDeps(), lojaId, req.params.id, req.body.codigo)
       req.log.info(
         { numero_id: saida.id, loja_id: saida.loja_id, acao: 'reconectado', via: 'console' },
-        'numero reconectado (console)',
+        'número reconectado (console)',
       )
       return saida
     },

@@ -82,13 +82,13 @@ export function criarServicoPessoas(pool: Pool, cifra: Cifra) {
   /** Chave Pix valida do tipo informado -> campos prontos para gravar (hash + cifra). */
   function protegerPix(tipo: Parameters<typeof normalizarPix>[0], bruto: string) {
     const norm = normalizarPix(tipo, bruto, cifra)
-    if (!norm) throw regraNegocio('pix_invalido', 'Chave Pix invalida para o tipo informado')
+    if (!norm) throw regraNegocio('pix_invalido', 'Chave Pix inválida para o tipo informado')
     return { tipo, hash: hashPix(tipo, norm), cifrado: cifra.cifrar(Buffer.from(norm, 'utf8')) }
   }
 
   function placaValida(bruto: string): string {
     const p = normalizarPlaca(bruto)
-    if (!p) throw regraNegocio('placa_invalida', 'Placa invalida (formato antigo ou Mercosul)')
+    if (!p) throw regraNegocio('placa_invalida', 'Placa inválida (formato antigo ou Mercosul)')
     return p
   }
 
@@ -105,7 +105,7 @@ export function criarServicoPessoas(pool: Pool, cifra: Cifra) {
     if (telefone === undefined) return undefined
     if (telefone === null) return null
     const e164 = cifra.normalizarTelefoneBR(telefone)
-    if (!e164) throw regraNegocio('telefone_invalido', 'Telefone invalido')
+    if (!e164) throw regraNegocio('telefone_invalido', 'Telefone inválido')
     return cifra.cifrar(Buffer.from(e164, 'utf8'))
   }
 
@@ -117,13 +117,13 @@ export function criarServicoPessoas(pool: Pool, cifra: Cifra) {
 
   async function existente(a: Ator, id: string) {
     const p = await obterPessoa(pool, a.lojaId, id)
-    if (!p) throw naoEncontrado('Pessoa nao encontrada')
+    if (!p) throw naoEncontrado('Pessoa não encontrada')
     return p
   }
 
   async function escalaDaLoja(a: Ator, id: string) {
     const e = await obterEscala(pool, a.lojaId, id)
-    if (!e) throw naoEncontrado('Escala nao encontrada')
+    if (!e) throw naoEncontrado('Escala não encontrada')
     return e
   }
 
@@ -153,7 +153,7 @@ export function criarServicoPessoas(pool: Pool, cifra: Cifra) {
         cifrado,
         observacoes: entrada.observacoes ?? null,
       })
-      if (!nova) throw regraNegocio('pessoa_nao_criada', 'Nao foi possivel criar a pessoa')
+      if (!nova) throw regraNegocio('pessoa_nao_criada', 'Não foi possível criar a pessoa')
       return pessoaSaida(await existente(a, nova.id))
     },
 
@@ -167,13 +167,13 @@ export function criarServicoPessoas(pool: Pool, cifra: Cifra) {
         observacoes: p.observacoes,
         ativo: p.ativo,
       })
-      if (!r.afetou) throw naoEncontrado('Pessoa nao encontrada')
+      if (!r.afetou) throw naoEncontrado('Pessoa não encontrada')
       return pessoaSaida(await existente(a, id))
     },
 
     async revelarTelefone(a: Ator, id: string) {
       const p = await existente(a, id)
-      if (!p.telefone_cifrado) throw naoEncontrado('Telefone nao disponivel')
+      if (!p.telefone_cifrado) throw naoEncontrado('Telefone não disponível')
       return { telefone: cifra.decifrar(p.telefone_cifrado).toString('utf8') }
     },
 
@@ -185,7 +185,7 @@ export function criarServicoPessoas(pool: Pool, cifra: Cifra) {
     async definirEntrega(a: Ator, id: string, e: PessoaEntregaNova): Promise<PessoaEntregaDto> {
       const p = await existente(a, id)
       if (p.cargo_chave !== 'motoboy') {
-        throw regraNegocio('cargo_nao_motoboy', 'Dados de entrega so para pessoa de cargo motoboy')
+        throw regraNegocio('cargo_nao_motoboy', 'Dados de entrega só para pessoa de cargo motoboy')
       }
       // 'por_entrega' nao tem parcela fixa: o valor e ignorado (gravado 0). Com parcela fixa, exige > 0.
       if (e.regime_pagamento !== 'por_entrega' && e.valor_fixo_centavos <= 0) {
@@ -252,21 +252,21 @@ export function criarServicoPessoas(pool: Pool, cifra: Cifra) {
     async criarEscala(a: Ator, pessoaId: string, d: EscalaNova) {
       await existente(a, pessoaId)
       const e = await inserirEscala(pool, a.lojaId, pessoaId, d)
-      if (!e) throw regraNegocio('escala_nao_criada', 'Nao foi possivel criar a escala')
+      if (!e) throw regraNegocio('escala_nao_criada', 'Não foi possível criar a escala')
       return escalaSaida(e)
     },
 
     async atualizarEscala(a: Ator, id: string, p: EscalaPatch) {
       await escalaDaLoja(a, id)
       const e = await atualizarEscalaRepo(pool, a.lojaId, id, p)
-      if (!e) throw naoEncontrado('Escala nao encontrada')
+      if (!e) throw naoEncontrado('Escala não encontrada')
       return escalaSaida(e)
     },
 
     async desativarEscala(a: Ator, id: string) {
       await escalaDaLoja(a, id)
       const e = await desativarEscalaRepo(pool, a.lojaId, id)
-      if (!e) throw naoEncontrado('Escala nao encontrada')
+      if (!e) throw naoEncontrado('Escala não encontrada')
       return escalaSaida(e)
     },
   }

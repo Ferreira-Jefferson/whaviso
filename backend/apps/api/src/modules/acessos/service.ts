@@ -63,14 +63,14 @@ export function criarServicoAcessos(pool: Pool) {
     async alterar(ator: AtorAcessos, d: CelulaPatch): Promise<CelulaPatch> {
       const catalogo = await repo.listarPermissoes(pool)
       const perm = catalogo.find((p) => p.chave === d.permissao)
-      if (!perm) throw naoEncontrado('Permissao nao encontrada')
-      if (perm.escopo !== d.escopo) throw regraNegocio('escopo_invalido', 'Permissao de outro escopo')
-      if (!PAPEIS[d.escopo].includes(d.papel)) throw regraNegocio('papel_invalido', 'Papel invalido')
+      if (!perm) throw naoEncontrado('Permissão não encontrada')
+      if (perm.escopo !== d.escopo) throw regraNegocio('escopo_invalido', 'Permissão de outro escopo')
+      if (!PAPEIS[d.escopo].includes(d.papel)) throw regraNegocio('papel_invalido', 'Papel inválido')
       if (d.papel === PAPEL_FIXO[d.escopo]) {
-        throw regraNegocio('papel_fixo', 'Este papel sempre tem todas as permissoes e nao e editavel')
+        throw regraNegocio('papel_fixo', 'Este papel sempre tem todas as permissões e não é editável')
       }
       if (d.permitido && SO_PAPEL_FIXO.includes(d.permissao)) {
-        throw regraNegocio('permissao_travada', 'Esta permissao nao pode ser delegada')
+        throw regraNegocio('permissao_travada', 'Esta permissão não pode ser delegada')
       }
       const antes = permite(d.escopo, d.papel, d.permissao)
       await comTransacao(pool, async (tx) => {

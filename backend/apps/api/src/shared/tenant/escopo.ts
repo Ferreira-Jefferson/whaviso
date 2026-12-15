@@ -12,7 +12,7 @@ import { papelMaisForte } from './papeis'
 
 export class ErroEscopoAmbiguo extends Error {
   constructor() {
-    super('usuario com vinculos em mais de uma conta nao e suportado pelo kernel')
+    super('usuário com vínculos em mais de uma conta não é suportado pelo kernel')
     this.name = 'ErroEscopoAmbiguo'
   }
 }

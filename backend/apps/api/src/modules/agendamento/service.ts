@@ -22,16 +22,16 @@ function decodificarCursor(c: string): { ts: string; id: string } {
     if (Number.isNaN(Date.parse(ts))) throw new Error('ts')
     return { ts, id }
   } catch {
-    throw new HttpError(400, 'cursor_invalido', 'Cursor invalido')
+    throw new HttpError(400, 'cursor_invalido', 'Cursor inválido')
   }
 }
 
 export function criarServicoAgendamento(pool: Pool, agora: () => Date = () => new Date()) {
   async function pedidoAgendavel(a: Ator, pedidoId: string) {
     const p = await repo.obterPedido(pool, a.lojaId, pedidoId)
-    if (!p) throw naoEncontrado('Pedido nao encontrado')
+    if (!p) throw naoEncontrado('Pedido não encontrado')
     if (p.status !== 'rascunho' && p.status !== 'novo') {
-      throw regraNegocio('pedido_nao_agendavel', 'So pedido ainda nao iniciado pode ser agendado')
+      throw regraNegocio('pedido_nao_agendavel', 'Só pedido ainda não iniciado pode ser agendado')
     }
     return p
   }
@@ -41,15 +41,15 @@ export function criarServicoAgendamento(pool: Pool, agora: () => Date = () => ne
       const quando = new Date(entrada.agendado_para)
       const t = agora().getTime()
       if (quando.getTime() <= t) {
-        throw regraNegocio('agendamento_no_passado', 'O horario agendado precisa ser futuro')
+        throw regraNegocio('agendamento_no_passado', 'O horário agendado precisa ser futuro')
       }
       if (quando.getTime() > t + HORIZONTE_MAX_DIAS * 86_400_000) {
-        throw regraNegocio('agendamento_muito_distante', `Agende em ate ${HORIZONTE_MAX_DIAS} dias`)
+        throw regraNegocio('agendamento_muito_distante', `Agende em até ${HORIZONTE_MAX_DIAS} dias`)
       }
       await pedidoAgendavel(a, pedidoId)
       const iso = quando.toISOString()
       if (!(await repo.gravar(pool, a.lojaId, pedidoId, iso))) {
-        throw regraNegocio('pedido_nao_agendavel', 'So pedido ainda nao iniciado pode ser agendado')
+        throw regraNegocio('pedido_nao_agendavel', 'Só pedido ainda não iniciado pode ser agendado')
       }
       await repo.registrarEvento(pool, {
         lojaId: a.lojaId, pedidoId, userId: a.userId, tipo: 'pedido.agendado', agendadoPara: iso,
@@ -62,7 +62,7 @@ export function criarServicoAgendamento(pool: Pool, agora: () => Date = () => ne
       const p = await pedidoAgendavel(a, pedidoId)
       if (p.agendado_para !== null) {
         if (!(await repo.gravar(pool, a.lojaId, pedidoId, null))) {
-          throw regraNegocio('pedido_nao_agendavel', 'So pedido ainda nao iniciado pode ser alterado')
+          throw regraNegocio('pedido_nao_agendavel', 'Só pedido ainda não iniciado pode ser alterado')
         }
         await repo.registrarEvento(pool, {
           lojaId: a.lojaId, pedidoId, userId: a.userId, tipo: 'pedido.agendamento_removido', agendadoPara: null,
@@ -73,7 +73,7 @@ export function criarServicoAgendamento(pool: Pool, agora: () => Date = () => ne
 
     async detalhe(a: Ator, pedidoId: string) {
       const dto = await repo.obter(pool, a.lojaId, pedidoId)
-      if (!dto) throw naoEncontrado('Pedido nao encontrado')
+      if (!dto) throw naoEncontrado('Pedido não encontrado')
       return dto
     },
 

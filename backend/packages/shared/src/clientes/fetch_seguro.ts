@@ -50,15 +50,15 @@ export function ipNaoPublico(ip: string): boolean {
 
 async function validarDestino(url: URL, op: OpcoesFetchSeguro): Promise<void> {
   if (url.protocol !== 'https:') throw new ErroSsrf('somente HTTPS e permitido')
-  if (url.username || url.password) throw new ErroSsrf('credenciais na URL nao sao permitidas')
+  if (url.username || url.password) throw new ErroSsrf('credenciais na URL não são permitidas')
   const host = url.hostname.replace(/^\[|\]$/g, '')
   if (isIP(host)) {
     // IP literal nunca e host de provedor: nao e nome da allowlist e nao pode ser privado.
-    throw new ErroSsrf('IP literal nao e permitido')
+    throw new ErroSsrf('IP literal não é permitido')
   }
   if (!hostPermitido(host, op.hostsPermitidos)) throw new ErroSsrf('host fora da allowlist')
   const enderecos = await (op.resolverDns ?? dnsPadrao)(host)
-  if (enderecos.length === 0 || enderecos.some(ipNaoPublico)) throw new ErroSsrf('host resolve para rede nao publica')
+  if (enderecos.length === 0 || enderecos.some(ipNaoPublico)) throw new ErroSsrf('host resolve para rede não pública')
 }
 
 export async function fetchSeguro(urlInicial: string, op: OpcoesFetchSeguro): Promise<Response> {
@@ -68,7 +68,7 @@ export async function fetchSeguro(urlInicial: string, op: OpcoesFetchSeguro): Pr
   try {
     url = new URL(urlInicial)
   } catch {
-    throw new ErroSsrf('URL invalida')
+    throw new ErroSsrf('URL inválida')
   }
   for (let salto = 0; ; salto++) {
     await validarDestino(url, op)
@@ -82,7 +82,7 @@ export async function fetchSeguro(urlInicial: string, op: OpcoesFetchSeguro): Pr
     try {
       url = new URL(resp.headers.get('location')!, url)
     } catch {
-      throw new ErroSsrf('Location invalido')
+      throw new ErroSsrf('Location inválido')
     }
   }
 }

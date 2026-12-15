@@ -69,7 +69,7 @@ export const RascunhoCardapio = z
     categorias: z.array(RascunhoCategoria).max(RASCUNHO_MAX_CATEGORIAS),
   })
   .refine((r) => r.categorias.reduce((n, c) => n + c.itens.length, 0) <= RASCUNHO_MAX_ITENS, {
-    message: `no maximo ${RASCUNHO_MAX_ITENS} itens no rascunho`,
+    message: `no máximo ${RASCUNHO_MAX_ITENS} itens no rascunho`,
     path: ['categorias'],
   })
 export type RascunhoCardapio = z.infer<typeof RascunhoCardapio>

@@ -52,9 +52,9 @@ function diasEntre(de: string, ate: string): number {
 /** Periodo opcional (dias SP, inclusivos). Ausente: ultimos 30 dias ate hoje. Maximo 92 dias. */
 export const CustosPeriodoQuery = z
   .strictObject({ de: DiaCusto.optional(), ate: DiaCusto.optional() })
-  .refine((q) => !q.de || !q.ate || diasEntre(q.de, q.ate) >= 1, { message: 'ate antes de de' })
+  .refine((q) => !q.de || !q.ate || diasEntre(q.de, q.ate) >= 1, { message: 'até antes de de' })
   .refine((q) => !q.de || !q.ate || diasEntre(q.de, q.ate) <= MAX_DIAS, {
-    message: `periodo maximo de ${MAX_DIAS} dias`,
+    message: `período máximo de ${MAX_DIAS} dias`,
   })
 export type CustosPeriodoQuery = z.infer<typeof CustosPeriodoQuery>
 
@@ -107,9 +107,9 @@ export const CustosEventosEntrada = z
     cursor: Cursor.optional(),
     limite: z.coerce.number().int().min(1).max(100).default(50),
   })
-  .refine((q) => !q.de || !q.ate || diasEntre(q.de, q.ate) >= 1, { message: 'ate antes de de' })
+  .refine((q) => !q.de || !q.ate || diasEntre(q.de, q.ate) >= 1, { message: 'até antes de de' })
   .refine((q) => !q.de || !q.ate || diasEntre(q.de, q.ate) <= MAX_DIAS, {
-    message: `periodo maximo de ${MAX_DIAS} dias`,
+    message: `período máximo de ${MAX_DIAS} dias`,
   })
 export type CustosEventosBusca = z.infer<typeof CustosEventosEntrada>
 

@@ -142,7 +142,7 @@ function registrar(app: FastifyInstance, obterDeps: () => DepsConfigLlm): void {
     { ...plataforma, schema: { params: LojaIdParam, body: PoolLlmAtribuicao, response: { 200: CredencialLlmEstado } } },
     async (req) => {
       const estado = await service.atribuirPool(app.pool, req.params.lojaId, req.body.pool_chave_id)
-      req.log.info({ loja_id: req.params.lojaId, pool_chave_id: req.body.pool_chave_id, acao: 'pool_atribuir' }, 'chave do pool atribuida a loja')
+      req.log.info({ loja_id: req.params.lojaId, pool_chave_id: req.body.pool_chave_id, acao: 'pool_atribuir' }, 'chave do pool atribuída a loja')
       return estado
     })
 }

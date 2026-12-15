@@ -39,7 +39,7 @@ export class JanelaExpirada extends ErroProvedor {
 }
 
 export class TemplateNaoAprovado extends ErroProvedor {
-  constructor(mensagem = 'template nao aprovado', op?: ErroProvedorOpcoes) {
+  constructor(mensagem = 'template não aprovado', op?: ErroProvedorOpcoes) {
     super('TemplateNaoAprovado', mensagem, false, op)
   }
 }
@@ -53,7 +53,7 @@ export class RateLimit extends ErroProvedor {
 }
 
 export class Transitorio extends ErroProvedor {
-  constructor(mensagem = 'falha transitoria do provedor', op?: ErroProvedorOpcoes) {
+  constructor(mensagem = 'falha transitória do provedor', op?: ErroProvedorOpcoes) {
     super('Transitorio', mensagem, true, op)
   }
 }

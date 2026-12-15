@@ -31,7 +31,7 @@ export function normalizarPeriodo(de?: string, ate?: string, agora: Date = new D
   const iniNeg = de ?? somarDias(fimNeg, -(DEFAULT_DIAS - 1))
   const dias = diasEntre(iniNeg, fimNeg)
   if (dias < 1) throw new PeriodoInvalido('"de" deve ser anterior ou igual a "ate"')
-  if (dias > MAX_DIAS) throw new PeriodoInvalido(`Periodo maximo de ${MAX_DIAS} dias`)
+  if (dias > MAX_DIAS) throw new PeriodoInvalido(`Período máximo de ${MAX_DIAS} dias`)
   return {
     de: iniNeg,
     ate: fimNeg,

@@ -40,7 +40,7 @@ export function criarAcessosLoginRoutes(): FastifyPluginAsync {
       schema: { response: { 200: MinhaElegibilidade } },
     }, async (req) => {
       const u = req.usuario
-      if (!u) throw proibido('Nao autenticado')
+      if (!u) throw proibido('Não autenticado')
       return svc.minhaElegibilidade(u.user_id)
     })
 

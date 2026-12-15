@@ -18,7 +18,7 @@ const TETO_NODES = 200
 const TETO_ARESTAS = 600
 
 // Ids de node/aresta em formato restrito (SEC-081): sem espacos nem simbolos.
-const IdGrafo = z.string().regex(/^[a-z][a-z0-9_]{0,39}$/, 'id invalido (a-z, 0-9, _; ate 40)')
+const IdGrafo = z.string().regex(/^[a-z][a-z0-9_]{0,39}$/, 'id inválido (a-z, 0-9, _; até 40)')
 
 // ---------------------------------------------------------------- catalogo de nodes (fechado)
 
@@ -73,7 +73,7 @@ export const CATALOGO_NODES: readonly NodeDescritor[] = [
     handles: [h('proximo', 'Fechar pedido'), h('mais', 'Adicionar mais'), h('encerrar', 'Encerrar', true)] },
   { ...base, tipo: 'confirmar', rotulo: 'Confirmar pedido', configSchema: configConfirmar, obrigatorio: true,
     handles: [h('proximo', 'Confirmado'), h('voltar', 'Alterar pedido'), h('encerrar', 'Encerrar', true)] },
-  { ...base, tipo: 'endereco', rotulo: 'Endereco de entrega', configSchema: configEndereco,
+  { ...base, tipo: 'endereco', rotulo: 'Endereço de entrega', configSchema: configEndereco,
     handles: [h('proximo', 'Seguir'), h('repetir', 'Repetir'), h('encerrar', 'Encerrar', true)] },
   { ...base, tipo: 'pagamento', rotulo: 'Pagamento', configSchema: configPagamento, irreversivel: true,
     handles: [h('proximo', 'Seguir'), h('repetir', 'Repetir'), h('encerrar', 'Encerrar', true)] },

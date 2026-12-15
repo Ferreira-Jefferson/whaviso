@@ -293,7 +293,7 @@ async function transicionar(
     const f = await repo.obterFeedback(tx, a.lojaId, id, true)
     if (!f) throw naoEncontrado('Sugestão não encontrada')
     if (!de.includes(f.status)) {
-      throw regraNegocio('transicao_invalida', `Sugestao em "${f.status}" nao pode ir para "${para}"`)
+      throw regraNegocio('transicao_invalida', `Sugestão em "${f.status}" não pode ir para "${para}"`)
     }
     await repo.mudarStatusFeedback(tx, a.lojaId, id, para)
     await repo.auditar(tx, a.lojaId, `conhecimento.feedback_${para}`, 'rag_feedback', id, { user_id: a.userId })

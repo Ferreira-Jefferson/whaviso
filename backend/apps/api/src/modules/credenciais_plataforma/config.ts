@@ -9,7 +9,7 @@ import type { DepsCredenciaisPlataforma } from './service'
 
 export function depsDeProducao(env: EnvApi): DepsCredenciaisPlataforma {
   if (!env.MASTER_KEY) {
-    throw new Error('MASTER_KEY ausente: cifra das credenciais de plataforma indisponivel')
+    throw new Error('MASTER_KEY ausente: cifra das credenciais de plataforma indisponível')
   }
   return { cifra: criarCifraCredenciaisPlataforma(env.MASTER_KEY) }
 }

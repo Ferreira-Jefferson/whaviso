@@ -27,7 +27,7 @@ export async function listarCargos(pool: Pool, lojaId: string): Promise<{ itens:
 
 export async function criarCargo(pool: Pool, lojaId: string, nome: string): Promise<CargoDto> {
   const c = await inserirCargo(pool, lojaId, nome)
-  if (!c) throw regraNegocio('cargo_nao_criado', 'Nao foi possivel criar o cargo')
+  if (!c) throw regraNegocio('cargo_nao_criado', 'Não foi possível criar o cargo')
   return saida(c)
 }
 
@@ -44,15 +44,15 @@ export async function atualizarCargo(
     if (visivel) {
       throw regraNegocio(
         'cargo_nao_editavel',
-        'Cargos da plataforma nao podem ser editados; crie um cargo proprio da loja',
+        'Cargos da plataforma não podem ser editados; crie um cargo próprio da loja',
       )
     }
-    throw naoEncontrado('Cargo nao encontrado')
+    throw naoEncontrado('Cargo não encontrado')
   }
   if (proprio.sistema) {
-    throw conflito('cargo_sistema', 'Cargo de sistema nao pode ser alterado')
+    throw conflito('cargo_sistema', 'Cargo de sistema não pode ser alterado')
   }
   const atualizado = await atualizarCargoRepo(pool, lojaId, id, p)
-  if (!atualizado) throw naoEncontrado('Cargo nao encontrado')
+  if (!atualizado) throw naoEncontrado('Cargo não encontrado')
   return saida(atualizado)
 }

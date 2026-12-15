@@ -37,7 +37,7 @@ export function proximaCompetencia(competenciaIso: string): string {
  */
 export function calcularVencimento(dia: number, competenciaIso: string): string {
   if (!Number.isInteger(dia) || dia < 1 || dia > 28) {
-    throw new Error(`dia de vencimento invalido: ${dia} (esperado 1..28)`)
+    throw new Error(`dia de vencimento inválido: ${dia} (esperado 1..28)`)
   }
   const { ano, mes } = partes(competenciaIso)
   return `${ano}-${doisDigitos(mes)}-${doisDigitos(dia)}`

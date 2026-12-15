@@ -24,7 +24,7 @@ export const DiaVencimento = z.number().int().min(1).max(28)
 /** Mes de competencia: sempre o PRIMEIRO dia do mes de referencia ('YYYY-MM-01'). */
 export const CompetenciaMes = z
   .string()
-  .regex(/^\d{4}-(0[1-9]|1[0-2])-01$/, 'competencia deve ser o primeiro dia do mes (YYYY-MM-01)')
+  .regex(/^\d{4}-(0[1-9]|1[0-2])-01$/, 'competência deve ser o primeiro dia do mês (YYYY-MM-01)')
 
 /** Data de negocio 'YYYY-MM-DD' (vencimento). */
 // data (YYYY-MM-DD) local do modulo; o barrel ja exporta DataIso via disponibilidade

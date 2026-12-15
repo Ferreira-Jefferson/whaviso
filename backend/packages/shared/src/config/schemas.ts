@@ -9,7 +9,7 @@ const bool = z
 /** Campos comuns a todo servico Node do monorepo. */
 export const envBaseSchema = z.object({
   HOST: z.string().default('127.0.0.1'),
-  DATABASE_URL: z.string().min(1, 'string de conexao do pooler'),
+  DATABASE_URL: z.string().min(1, 'string de conexão do pooler'),
   LOG_LEVEL: z.string().default('info'),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   DB_POOL_MAX: z.coerce.number().int().min(1).max(50).default(5),
@@ -20,7 +20,7 @@ export const envBaseSchema = z.object({
 
 export const envApiSchema = envBaseSchema.extend({
   PORT: z.coerce.number().int().default(3001),
-  DATABASE_URL: z.string().min(1, 'string de conexao do pooler (user whaviso_api)'),
+  DATABASE_URL: z.string().min(1, 'string de conexão do pooler (user whaviso_api)'),
   SUPABASE_URL: z.url(),
   APP_URL: z.url().describe('origem do SPA (usada pelo CORS)'),
   /** Conexao DIRETA/session p/ LISTEN do realtime (pooler em modo transacao nao suporta LISTEN). Default: DATABASE_URL. */
@@ -54,7 +54,7 @@ export const envApiSchema = envBaseSchema.extend({
 export const envZapSchema = envBaseSchema.extend({
   PORT: z.coerce.number().int().default(3002),
   DB_POOL_MAX: z.coerce.number().int().min(1).max(50).default(3),
-  DATABASE_URL: z.string().min(1, 'string de conexao do pooler (user whaviso_zap)'),
+  DATABASE_URL: z.string().min(1, 'string de conexão do pooler (user whaviso_zap)'),
   MASTER_KEY: z.string().min(32).optional(),
   META_ACCESS_TOKEN: z.string().optional(),
   META_PHONE_NUMBER_ID: z.string().optional(),
@@ -66,7 +66,7 @@ export const envZapSchema = envBaseSchema.extend({
 export const envAtendenteSchema = envBaseSchema.extend({
   PORT: z.coerce.number().int().default(3003),
   DB_POOL_MAX: z.coerce.number().int().min(1).max(50).default(3),
-  DATABASE_URL: z.string().min(1, 'string de conexao do pooler (user whaviso_atendente)'),
+  DATABASE_URL: z.string().min(1, 'string de conexão do pooler (user whaviso_atendente)'),
   MASTER_KEY: z.string().min(32).optional(),
 })
 
