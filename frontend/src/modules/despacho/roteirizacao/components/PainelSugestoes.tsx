@@ -128,7 +128,7 @@ export function PainelSugestoes() {
           )}
 
           {resultado.corridas.length > 0 && corridas.length === 0 && (
-            <Banner tom="sucesso">Todas as corridas sugeridas foram aceitas. Acompanhe no Despacho.</Banner>
+            <Banner tom="sucesso">Todas as corridas sugeridas foram aceitas. Acompanhe em Entregas.</Banner>
           )}
 
           {corridas.length > 0 && (
@@ -178,7 +178,7 @@ export function PainelSugestoes() {
                 Pedidos sem localização
               </h2>
               <p className="text-sm text-tinta-2">
-                Estes pedidos ficaram fora das sugestões. Monte a corrida deles à mão no Despacho.
+                Estes pedidos ficaram fora das sugestões. Monte a corrida deles à mão em Entregas.
               </p>
               <ul className="flex flex-col divide-y divide-linha rounded-input border border-linha">
                 {semLocalizacao.map((s) => (

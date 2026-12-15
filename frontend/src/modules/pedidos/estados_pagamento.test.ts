@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { saldoDoPedido, semanaDe, somarDias, textoPagamento, trocoADevolver } from './estados'
+import type { PedidoCard } from '@/shared/contracts/_generated/pedidos'
+import { destinosMover, saldoDoPedido, semanaDe, somarDias, textoPagamento, trocoADevolver } from './estados'
 
 const fmt = (c: number) => `R$ ${(c / 100).toFixed(2)}`
 
@@ -15,6 +16,21 @@ describe('pagamento e troco do pedido', () => {
     expect(textoPagamento({ forma_pagamento: null, troco_para_centavos: null, total_centavos: 1 }, fmt)).toBe(
       'Pagamento não informado',
     )
+  })
+})
+
+describe('fiado e retirada', () => {
+  it('pedido fiado mostra "Fiado" no lugar da forma', () => {
+    expect(textoPagamento({ forma_pagamento: null, troco_para_centavos: null, fiado: true, total_centavos: 1 }, fmt)).toBe(
+      'Fiado (paga depois)',
+    )
+  })
+  it('na retirada o último passo se chama "Cliente retirou"; na entrega segue "Entregue"', () => {
+    const base = { status: 'saiu_entrega', destinos: ['entregue'] }
+    const retirada = destinosMover({ ...base, modalidade: 'retirada' } as unknown as PedidoCard)
+    const entrega = destinosMover({ ...base, modalidade: 'entrega' } as unknown as PedidoCard)
+    expect(retirada[0]?.titulo).toBe('Cliente retirou')
+    expect(entrega[0]?.titulo).toBe('Entregue')
   })
 })
 

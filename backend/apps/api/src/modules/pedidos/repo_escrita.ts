@@ -53,6 +53,7 @@ export interface PedidoNovo {
   total: number
   formaPagamento: FormaPagamento | null
   trocoPara: number | null
+  fiado: boolean
   observacao: string | null
   agendadoPara: string | null
   sinalCentavos: number
@@ -84,11 +85,11 @@ export async function inserirPedido(
     sql`insert into public.pedidos
           (loja_id, cliente_id, endereco_id, codigo, status, origem, modalidade,
            subtotal_centavos, taxa_entrega_centavos, total_centavos,
-           forma_pagamento, troco_para_centavos, observacao, agendado_para, sinal_centavos, chave_idempotencia)
+           forma_pagamento, troco_para_centavos, observacao, agendado_para, sinal_centavos, chave_idempotencia, fiado_em)
         values (${p.lojaId}, ${p.clienteId}, ${p.enderecoId}, ${p.codigo}, 'novo', 'manual',
                 ${p.modalidade}::modalidade_pedido, ${p.subtotal}, ${p.taxa}, ${p.total},
                 ${p.formaPagamento}, ${p.trocoPara}, ${p.observacao}, ${p.agendadoPara}::timestamptz,
-                ${p.sinalCentavos}, ${p.chaveIdempotencia})
+                ${p.sinalCentavos}, ${p.chaveIdempotencia}, case when ${p.fiado}::boolean then now() end)
         on conflict (loja_id, chave_idempotencia) where chave_idempotencia is not null do nothing
         returning id`,
   )

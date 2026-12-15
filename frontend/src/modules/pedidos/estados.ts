@@ -68,7 +68,8 @@ export function destinosMover(card: PedidoCard): DestinoMover[] {
   const atual = ORDEM_STATUS.indexOf(card.status)
   return COLUNAS.filter((c) => c.chave !== 'problema' && card.destinos.includes(c.chave)).map((c) => ({
     status: c.chave,
-    titulo: c.titulo,
+    // Na retirada o último passo é o cliente buscar: "Entregue" não faz sentido para o dono.
+    titulo: c.chave === 'entregue' && card.modalidade === 'retirada' ? 'Cliente retirou' : c.titulo,
     direcao: ORDEM_STATUS.indexOf(c.chave) < atual ? 'tras' : 'frente',
   }))
 }
@@ -113,11 +114,13 @@ export const ROTULO_PAGAMENTO = {
 interface DadosPagamento {
   forma_pagamento: keyof typeof ROTULO_PAGAMENTO | null
   troco_para_centavos: number | null
+  fiado?: boolean
   total_centavos: number
 }
 
 /** "Dinheiro, troco para R$ 50,00": o texto que o dono e o motoboy leem para levar o troco certo. */
 export function textoPagamento(p: DadosPagamento, formatar: (c: number) => string): string {
+  if (p.fiado) return 'Fiado (paga depois)'
   if (!p.forma_pagamento) return 'Pagamento não informado'
   const base = ROTULO_PAGAMENTO[p.forma_pagamento]
   if (p.forma_pagamento === 'dinheiro' && p.troco_para_centavos != null) {

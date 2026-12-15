@@ -22,7 +22,7 @@ interface Props {
   aoFechar: () => void
 }
 
-type Forma = keyof typeof ROTULO_PAGAMENTO
+type Forma = keyof typeof ROTULO_PAGAMENTO | 'fiado'
 interface Linha {
   chave: number
   itemId: string
@@ -36,9 +36,12 @@ const OPCOES_MODALIDADE = [
   { value: 'retirada', label: 'Retirada' },
 ] as const
 
-const OPCOES_PAGAMENTO: ReadonlyArray<{ value: Forma; label: string }> = (
-  Object.keys(ROTULO_PAGAMENTO) as Forma[]
-).map((k) => ({ value: k, label: ROTULO_PAGAMENTO[k] }))
+/** Fiado vem logo depois de Pix: o cliente antigo que paga no fim do mês. */
+const OPCOES_PAGAMENTO: ReadonlyArray<{ value: Forma; label: string }> = [
+  ...(Object.keys(ROTULO_PAGAMENTO) as Array<keyof typeof ROTULO_PAGAMENTO>).filter((k) => k !== 'outro').map((k) => ({ value: k, label: ROTULO_PAGAMENTO[k] })),
+  { value: 'fiado', label: 'Fiado (paga depois)' },
+  { value: 'outro', label: ROTULO_PAGAMENTO.outro },
+]
 
 /** Sao Paulo nao tem horario de verao desde 2019: o offset fixo -03:00 vale para a data de negocio. */
 const paraIsoSaoPaulo = (dia: string, hora: string): string => `${dia}T${hora}:00-03:00`
@@ -209,7 +212,8 @@ function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoFech
   const antecedencia = regras.data?.agendamento.antecedencia_min_horas ?? null
   const pct = regras.data?.agendamento.sinal_percentual ?? null
   const sinalSugerido = pct ? Math.round((total * pct) / 100) : null
-  const troco = trocoADevolver({ forma_pagamento: forma, troco_para_centavos: trocoPara, total_centavos: total })
+  const fiado = forma === 'fiado'
+  const troco = trocoADevolver({ forma_pagamento: fiado ? null : forma, troco_para_centavos: trocoPara, total_centavos: total })
 
   const atualizar = (chave: number, p: Partial<Linha>) =>
     setLinhas((ls) => ls.map((l) => (l.chave === chave ? { ...l, ...p } : l)))
@@ -262,7 +266,7 @@ function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoFech
       cliente_id: clienteId,
       modalidade,
       taxa_entrega_centavos: taxaFinal,
-      forma_pagamento: forma,
+      ...(fiado ? { fiado: true } : { forma_pagamento: forma }),
       ...(forma === 'dinheiro' && trocoPara != null ? { troco_para_centavos: trocoPara } : {}),
       ...(endId ? { endereco_id: endId } : {}),
       ...(observacao.trim() ? { observacao: observacao.trim() } : {}),
@@ -421,6 +425,7 @@ function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoFech
             <MoneyInput value={trocoPara} onChange={setTrocoPara} aria-label="Troco para" />
           </Field>
         )}
+        {fiado && <p className="text-tinta-2">O pedido entra em "Quem deve" no Caixa. Dê baixa quando o cliente pagar.</p>}
         {troco != null && <p className="text-tinta-2">Levar {formatarCentavos(troco)} de troco.</p>}
         <Field label="Observação do pedido">
           <Textarea rows={2} value={observacao} onChange={(e) => setObservacao(e.target.value)} />
