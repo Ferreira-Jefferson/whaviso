@@ -3,8 +3,9 @@
 //
 // Regra: o pedido é marcado quando é de entrega, não tem zona e o endereço não casa com nenhuma
 // zona de bairro ativa. A loja sem zona cadastrada nunca marca (ela não restringe a área).
-// Se a loja tem zona de polígono ou raio, a conta exige coordenada: nesse caso não marcamos,
-// para não acusar errado. A regra completa de cobrança continua no módulo zonas_entrega.
+// Zona de polígono ou raio não livra o pedido: quem grava o pedido já resolveu a zona (e gravou
+// `zona_id`) quando o endereço cabia nela. Pedido sem `zona_id` que não casa por bairro é "não sei
+// se está na área", e o dono confere (rodada 3, Kenji). A cobrança continua no módulo zonas_entrega.
 import { consultar, sql, type Executor } from '@whaviso/shared/db'
 
 export interface ZonaAtiva {
@@ -29,8 +30,8 @@ export function pedidoForaDaArea(
   p: { modalidade: 'entrega' | 'retirada'; zona_id: string | null; bairro: string | null },
 ): boolean {
   if (p.modalidade !== 'entrega' || p.zona_id !== null) return false
-  if (zonas.length === 0 || zonas.some((z) => z.tipo !== 'bairro')) return false
+  if (zonas.length === 0) return false
   if (p.bairro === null || p.bairro.trim() === '') return true
   const chave = normalizarBairro(p.bairro)
-  return !zonas.some((z) => z.bairro !== null && normalizarBairro(z.bairro) === chave)
+  return !zonas.some((z) => z.tipo === 'bairro' && z.bairro !== null && normalizarBairro(z.bairro) === chave)
 }

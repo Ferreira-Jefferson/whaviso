@@ -205,6 +205,31 @@ d('modulo pedidos (integracao)', () => {
       expect(f.destinos).toEqual(['problema'])
     })
 
+    it('kanban: entrega fora da área e sem taxa só sai com confirmação, mesmo com zona de raio ativa', async () => {
+      const raio = (await poolSuper.query(
+        `insert into public.zonas_entrega (loja_id, nome, tipo, area, taxa_cliente_centavos, valor_motoboy_centavos)
+         values ($1,'Raio 4 km','raio','{"centro":{"lat":-23.55,"lng":-46.63},"metros":4000}'::jsonb,1100,700) returning id`,
+        [m.A.loja],
+      )).rows[0].id
+      try {
+        const p = await criar()
+        await deixarPronto(p.id)
+        // Pedido sem zona e sem taxa: o dono decide antes de sair.
+        await poolSuper.query(
+          'update public.pedidos set taxa_entrega_centavos = 0, total_centavos = subtotal_centavos where id = $1', [p.id],
+        )
+        const barrado = await mover(p.id, 'saiu_entrega')
+        expect(barrado.status).toBe(422)
+        expect(barrado.corpo.error.code).toBe('fora_da_area_sem_taxa')
+        expect((await chamar(m, m.dono, m.A.loja, 'GET', `/${p.id}`)).corpo.status).toBe('pronto')
+        const ok = await chamar(m, m.dono, m.A.loja, 'POST', `/${p.id}/status`, { para: 'saiu_entrega', confirmar_fora_da_area: true })
+        expect(ok.status, JSON.stringify(ok.corpo)).toBe(200)
+        expect(ok.corpo.status).toBe('saiu_entrega')
+      } finally {
+        await poolSuper.query('update public.zonas_entrega set ativo = false where id = $1', [raio])
+      }
+    })
+
     it('cozinha nao pula o pronto: em_preparo -> saiu_entrega/entregue dao 409', async () => {
       const p = await criar()
       await mover(p.id, 'em_preparo')

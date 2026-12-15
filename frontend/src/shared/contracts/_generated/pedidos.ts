@@ -51,6 +51,8 @@ export type PedidoSinalEntrada = z.infer<typeof PedidoSinalEntrada>
 export const PedidoStatusEntrada = z.strictObject({
   para: statusPedido,
   motivo: texto(300).optional(),
+  /** Sair para entrega fora da área e sem taxa: o dono confirma que sabe (mesma trava do despacho). */
+  confirmar_fora_da_area: z.boolean().optional(),
 })
 export type PedidoStatusEntrada = z.infer<typeof PedidoStatusEntrada>
 
@@ -135,6 +137,10 @@ export const PedidoCard = z.strictObject({
   cliente_nome: z.string().nullable(),
   problema_motivo: z.string().nullable(),
   motoboy_nome: z.string().nullable(),
+  /** Saiu por entregador de aplicativo (sem motoboy da loja). */
+  entrega_por_aplicativo: z.boolean().optional(),
+  /** Quando o pedido foi entregue ou retirado. Null enquanto não fechou. */
+  entregue_em: DataHoraIso.nullable().optional(),
   corrida_id: UuidSchema.nullable(),
   ordem_parada: z.number().int().nullable(),
   zona_id: UuidSchema.nullable(),
@@ -244,6 +250,7 @@ export const PedidoDetalheSaida = z.strictObject({
   ordem_parada: z.number().int().nullable(),
   motoboy_id: UuidSchema.nullable(),
   motoboy_nome: z.string().nullable(),
+  entrega_por_aplicativo: z.boolean().optional(),
   cliente: ClientePedidoSaida.nullable(),
   endereco: EnderecoPedidoSaida.nullable(),
   itens: z.array(ItemPedidoSaida),
