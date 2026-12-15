@@ -27,11 +27,11 @@ describe('centavosDeTexto', () => {
   })
 })
 
-function Campo({ inicial = null }: { inicial?: number | null }) {
+function Campo({ inicial = null, alto = false }: { inicial?: number | null; alto?: boolean }) {
   const [v, setV] = useState<number | null>(inicial)
   return (
     <>
-      <MoneyInput value={v} onChange={setV} aria-label="valor" />
+      <MoneyInput value={v} onChange={setV} aria-label="valor" avisarValorAlto={alto} />
       <output data-testid="saida">{v === null ? 'nulo' : v}</output>
     </>
   )
@@ -82,8 +82,8 @@ describe('MoneyInput: proteção contra erro de digitação', () => {
     expect(screen.queryByText(/Confira/)).toBeNull()
   })
 
-  it('campo vazio: "1800" mostra o valor por extenso; "18" e "100" não avisam', () => {
-    render(<Campo />)
+  it('campo de preço (avisarValorAlto): "1800" mostra o valor por extenso; "18" e "100" não avisam', () => {
+    render(<Campo alto />)
     const campo = screen.getByLabelText('valor')
     fireEvent.focus(campo)
     fireEvent.change(campo, { target: { value: '1800' } })
@@ -94,12 +94,28 @@ describe('MoneyInput: proteção contra erro de digitação', () => {
     expect(screen.getByTestId('saida').textContent).toBe('10000')
   })
 
+  it('campo comum (aluguel, saldo): R$ 4.500,00 em campo vazio não avisa, mas o salto de 10x avisa', () => {
+    render(<Campo />)
+    const campo = screen.getByLabelText('valor')
+    fireEvent.focus(campo)
+    fireEvent.change(campo, { target: { value: '4500' } })
+    expect(screen.queryByText(/Confira/)).toBeNull()
+    expect(screen.getByTestId('saida').textContent).toBe('450000')
+    cleanup()
+    render(<Campo inicial={1500} />)
+    const c2 = screen.getByLabelText('valor')
+    fireEvent.focus(c2)
+    fireEvent.change(c2, { target: { value: '1514' } })
+    expect(screen.getByText(/Confira/)).toBeTruthy()
+  })
+
   it('avisoDeValor: regras de borda', () => {
     expect(avisoDeValor(1500, 15000)).toMatch(/Confira/)
     expect(avisoDeValor(1500, 14999)).toBeNull()
     expect(avisoDeValor(100, 1000)).toBeNull() // 10x mas só R$ 9 a mais
-    expect(avisoDeValor(null, 99_999)).toBeNull()
-    expect(avisoDeValor(0, 100_000)).toMatch(/Confira/)
+    expect(avisoDeValor(null, 99_999, true)).toBeNull()
+    expect(avisoDeValor(0, 100_000, true)).toMatch(/Confira/)
+    expect(avisoDeValor(0, 100_000)).toBeNull()
     expect(avisoDeValor(2500, null)).toBeNull()
   })
 })

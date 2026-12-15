@@ -140,7 +140,7 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
         </Field>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Preço">
-            <MoneyInput value={preco} onChange={setPreco} />
+            <MoneyInput value={preco} onChange={setPreco} avisarValorAlto />
           </Field>
           <Field label="Categoria">
             <Select
