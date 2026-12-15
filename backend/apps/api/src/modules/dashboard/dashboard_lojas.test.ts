@@ -98,6 +98,10 @@ d('dashboard: todas as lojas', () => {
     expect(por[l1].total_pedidos).toBe(2)
     expect(por[l1].faturamento_realizado_centavos).toBe(5000 + 1150)
     expect(por[l1].faturamento_salao_centavos).toBe(1150)
+    // Ticket médio conta as comandas do salão junto com os pedidos entregues (patricia-r4).
+    expect(por[l1].ticket_medio_centavos).toBe(3075) // (5000 + 1150) / (1 entregue + 1 comanda)
+    expect(por[l2].ticket_medio_centavos).toBe(1740) // (3000 + 480) / (1 + 1)
+    expect(j.resumo.ticket_medio_centavos).toBe(2408) // 9630 / 4
     expect(por[l2].faturamento_realizado_centavos).toBe(3000 + 480)
     // A soma da coluna "Por loja" fecha com o cartão de resumo (inclui o salão).
     const soma = j.por_loja.reduce((t: number, l: { faturamento_realizado_centavos: number }) => t + l.faturamento_realizado_centavos, 0)

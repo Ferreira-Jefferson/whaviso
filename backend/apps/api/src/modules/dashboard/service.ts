@@ -37,8 +37,9 @@ export function criarServicoDashboard(pool: Pool) {
       const [r, salao] = await Promise.all([repo.resumo(pool, janela(a, p)), repo.faturamentoSalao(pool, janela(a, p))])
       // Regra unica de faturamento (igual a dos Relatorios): produtos vendidos, SEM taxa de entrega,
       // somando pedidos entregues e comandas fechadas do salao. A taxa de entrega sai a parte.
-      // Ticket medio = so pedidos (comanda nao e pedido).
-      const ticket = ticketMedio(r.fat_realizado, r.entregue)
+      // Ticket medio = o mesmo faturamento dividido por pedidos entregues + comandas fechadas, para o
+      // numero fechar com o faturamento do cartao ao lado (patricia-r4: R$ 475 / 4 so de delivery).
+      const ticket = ticketMedio(r.fat_realizado + salao.total, r.entregue + salao.comandas)
       return {
         periodo: saidaPeriodo(p),
         total_pedidos: r.total,
@@ -48,8 +49,8 @@ export function criarServicoDashboard(pool: Pool) {
         },
         por_origem: { whatsapp: r.whatsapp, ifood: r.ifood, manual: r.manual },
         por_modalidade: { entrega: r.entrega, retirada: r.retirada },
-        faturamento_realizado_centavos: fin(a, r.fat_realizado + salao),
-        faturamento_salao_centavos: fin(a, salao),
+        faturamento_realizado_centavos: fin(a, r.fat_realizado + salao.total),
+        faturamento_salao_centavos: fin(a, salao.total),
         taxa_entrega_centavos: fin(a, r.taxa_entrega),
         faturamento_em_andamento_centavos: fin(a, r.fat_andamento),
         ticket_medio_centavos: a.verFinanceiro ? ticket : null,
@@ -121,7 +122,7 @@ export function criarServicoDashboard(pool: Pool) {
         faturamento_realizado_centavos: fin(a, l.fat_realizado + l.fat_salao),
         faturamento_salao_centavos: fin(a, l.fat_salao),
         faturamento_em_andamento_centavos: fin(a, l.fat_andamento),
-        ticket_medio_centavos: a.verFinanceiro ? ticketMedio(l.fat_realizado, l.entregues) : null,
+        ticket_medio_centavos: a.verFinanceiro ? ticketMedio(l.fat_realizado + l.fat_salao, l.entregues + l.comandas_salao) : null,
       }))
     },
   }

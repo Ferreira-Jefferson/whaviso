@@ -281,7 +281,7 @@ export function SecaoVendas({ periodo }: { periodo: Periodo }) {
 }
 
 /** Vendas do salao por mesa (comandas fechadas). So aparece quando a loja usa o salao. */
-function SecaoSalao({ periodo }: { periodo: Periodo }) {
+export function SecaoSalao({ periodo }: { periodo: Periodo }) {
   const q = useSalao(periodo)
   const d = q.data
   if (!d || d.linhas.length === 0) return null
@@ -291,6 +291,27 @@ function SecaoSalao({ periodo }: { periodo: Periodo }) {
     { chave: 'pedidos', titulo: 'Comandas', alinhar: 'direita', render: (l) => <span className="tabular">{l.pedidos}</span> },
     { chave: 'faturamento', titulo: 'Faturamento', alinhar: 'direita', render: (l) => <span className="tabular">{formatarCentavos(l.faturamento_centavos)}</span> },
     { chave: 'ticket', titulo: 'Ticket médio', alinhar: 'direita', render: (l) => <span className="tabular">{l.ticket_medio_centavos === null ? '-' : formatarCentavos(l.ticket_medio_centavos)}</span> },
+    {
+      chave: 'custo',
+      titulo: 'Custo (ficha técnica)',
+      alinhar: 'direita',
+      render: (l) => (
+        <span className={l.custo_centavos === null ? 'text-xs text-tinta-2' : 'tabular'} title={avisoParcial(l) ?? undefined}>
+          {textoCusto(l)}
+          {avisoParcial(l) && <span className="ml-1 text-xs text-tinta-2">(parcial)</span>}
+        </span>
+      ),
+    },
+    {
+      chave: 'lucro',
+      titulo: 'Lucro',
+      alinhar: 'direita',
+      render: (l) => (
+        <span className={l.lucro_centavos === null ? 'text-xs text-tinta-2' : 'tabular'} title={avisoParcial(l) ?? undefined}>
+          {textoLucro(l)}
+        </span>
+      ),
+    },
   ]
   return (
     <div className="grid gap-3">

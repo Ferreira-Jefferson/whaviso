@@ -157,14 +157,14 @@ d('modulo dashboard', () => {
     expect(j.tempo_medio_entrega_minutos).toBe(20)
   })
 
-  it('faturamento: produtos sem taxa de entrega mais o salão; a taxa sai à parte; ticket só de pedidos', async () => {
+  it('faturamento: produtos sem taxa de entrega mais o salão; a taxa sai à parte; ticket conta o salão', async () => {
     const q = '?de=2026-03-12&ate=2026-03-12'
     const j = (await chamar(donoA, lojaA, `/resumo${q}`)).json()
     expect(j.faturamento_realizado_centavos).toBe(6500) // 4000 de produtos + 2500 do salão
     expect(j.faturamento_salao_centavos).toBe(2500)
     expect(j.taxa_entrega_centavos).toBe(1000)
     expect(j.total_pedidos).toBe(1)
-    expect(j.ticket_medio_centavos).toBe(4000)
+    expect(j.ticket_medio_centavos).toBe(3250) // (4000 + 2500) / (1 entregue + 1 comanda)
     const dias = (await chamar(donoA, lojaA, `/serie-diaria${q}`)).json()
     expect(dias.dias[0].faturamento_centavos).toBe(6500)
   })
