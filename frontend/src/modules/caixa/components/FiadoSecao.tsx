@@ -137,7 +137,7 @@ export function FiadoSecao() {
           <div className="grid gap-3">
             <p className="text-sm text-tinta-2">
               {alvo.cliente_nome ?? 'Cliente'} pagou o pedido {alvo.codigo}, de {formatarCentavos(alvo.total_centavos)}.
-              Como ele pagou?
+              Escolha a forma de pagamento.
             </p>
             <Select value={forma} onChange={setForma} options={OPCOES_FORMA} ariaLabel="Forma de pagamento da baixa" />
             {erro && <p role="alert" className="text-sm text-barro">{erro}</p>}

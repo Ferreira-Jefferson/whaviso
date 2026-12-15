@@ -49,6 +49,9 @@ export default function Caixa() {
   function abrirDialog(alvo: DialogAtivo) {
     setErroDialog(null)
     setDialog(alvo)
+    // O "esperado" do diálogo de fechar precisa ser o de agora, não o de até 30 s atrás
+    // (kenji-r5: R$ 105 no diálogo e R$ 215 depois de fechar).
+    if (alvo === 'fechar') void relatorio.refetch()
   }
 
   function fecharDialog() {
