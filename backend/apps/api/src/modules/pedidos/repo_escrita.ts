@@ -10,6 +10,7 @@ export interface PedidoTravado {
   status: StatusPedido
   modalidade: ModalidadePedido
   motoboy_id: string | null
+  entrega_por_aplicativo: boolean
 }
 
 /**
@@ -20,7 +21,7 @@ export interface PedidoTravado {
 export async function travarPedidos(exec: Executor, lojaId: string, ids: readonly string[]) {
   return consultar<PedidoTravado>(
     exec,
-    sql`select id, codigo, status, modalidade, motoboy_id from public.pedidos
+    sql`select id, codigo, status, modalidade, motoboy_id, entrega_por_aplicativo from public.pedidos
          where loja_id = ${lojaId} and id = any(${[...ids]}::uuid[])
          order by id for update`,
   )

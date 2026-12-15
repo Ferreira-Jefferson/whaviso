@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { statusPedido } from '@whaviso/shared/contracts'
-import { desfazEntrega, destinosDoPedido, destinosValidos, exigeMotoboy, motivoObrigatorio, permiteCancelarLinha, podeTransicionar } from './estados'
+import { desfazEntrega, destinosDoPedido, destinosValidos, exigeMotoboy, motivoObrigatorio, permiteCancelarLinha, podeTransicionar, temEntregador } from './estados'
 
 // Mover e livre, como kanban (decisao de 15/12/2026): qualquer etapa para qualquer outra, nas duas
 // direcoes. Rascunho so vira novo; retirada nao tem saiu_entrega.
@@ -61,5 +61,13 @@ describe('maquina de estados do pedido', () => {
     expect(motivoObrigatorio('problema')).toBe(true)
     expect(motivoObrigatorio('entregue')).toBe(false)
     expect(statusPedido.options.filter(permiteCancelarLinha)).toEqual(['novo', 'em_preparo'])
+  })
+})
+
+describe('temEntregador', () => {
+  it('motoboy atribuído ou entrega por aplicativo contam como entregador', () => {
+    expect(temEntregador({ motoboy_id: 'm1', entrega_por_aplicativo: false })).toBe(true)
+    expect(temEntregador({ motoboy_id: null, entrega_por_aplicativo: true })).toBe(true)
+    expect(temEntregador({ motoboy_id: null, entrega_por_aplicativo: false })).toBe(false)
   })
 })

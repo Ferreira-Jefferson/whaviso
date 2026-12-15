@@ -366,6 +366,25 @@ d('modulo pedidos (integracao)', () => {
       expect((await mover(p.id, 'novo')).status).toBe(200)
     })
 
+    it('pedido que saiu por aplicativo (sem motoboy) volta de problema direto a saiu_entrega', async () => {
+      const p = await criar()
+      await deixarPronto(p.id, false)
+      // Sem motoboy e sem aplicativo: saiu_entrega nao e oferecido nem aceito.
+      expect((await mover(p.id, 'saiu_entrega')).status).toBe(422)
+      await poolSuper.query('update public.pedidos set entrega_por_aplicativo = true where id = $1', [p.id])
+      const det = await chamar(m, m.dono, m.A.loja, 'GET', `/${p.id}`)
+      expect(det.corpo.destinos).toContain('saiu_entrega')
+      expect((await mover(p.id, 'saiu_entrega')).status).toBe(200)
+      expect((await mover(p.id, 'problema', 'entregador desistiu')).status).toBe(200)
+      const volta = await mover(p.id, 'saiu_entrega')
+      expect(volta.status).toBe(200)
+      expect(volta.corpo.status).toBe('saiu_entrega')
+      const lote = await chamar(m, m.dono, m.A.loja, 'POST', '/transicao', { pedido_ids: [p.id], para: 'problema', motivo: 'de novo' })
+      expect(lote.status).toBe(200)
+      const loteVolta = await chamar(m, m.dono, m.A.loja, 'POST', '/transicao', { pedido_ids: [p.id], para: 'saiu_entrega' })
+      expect(loteVolta.status).toBe(200)
+    })
+
     it('check do banco tambem barra problema sem motivo', async () => {
       const p = await criar()
       await expect(poolApi.query("update public.pedidos set status = 'problema' where id = $1", [p.id])).rejects.toThrow()

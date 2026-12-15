@@ -44,13 +44,16 @@ export function destinosValidos(de: StatusPedido, modalidade: ModalidadePedido):
 export function destinosDoPedido(
   de: StatusPedido,
   modalidade: ModalidadePedido,
-  temMotoboy: boolean,
+  temEntregador: boolean,
 ): StatusPedido[] {
   const todos = destinosValidos(de, modalidade)
-  return temMotoboy ? todos : todos.filter((p) => p !== 'saiu_entrega')
+  return temEntregador ? todos : todos.filter((p) => p !== 'saiu_entrega')
 }
 
-/** Sair para entrega exige motoboy atribuido, de qualquer origem (inclusive retomada de problema). */
+/**
+ * Sair para entrega exige entregador, de qualquer origem (inclusive retomada de problema): motoboy
+ * atribuido ou entrega por aplicativo (entregador de app, sem motoboy proprio). Ver `temEntregador`.
+ */
 export function exigeMotoboy(para: StatusPedido): boolean {
   return para === 'saiu_entrega'
 }
@@ -63,4 +66,9 @@ export function motivoObrigatorio(para: StatusPedido): boolean {
 /** Linha de itens so pode ser cancelada enquanto o pedido esta em novo/em_preparo. */
 export function permiteCancelarLinha(status: StatusPedido): boolean {
   return status === 'novo' || status === 'em_preparo'
+}
+
+/** O pedido tem quem leve: motoboy atribuido ou entrega por aplicativo (sem motoboy proprio). */
+export function temEntregador(p: { motoboy_id: string | null; entrega_por_aplicativo: boolean }): boolean {
+  return p.motoboy_id !== null || p.entrega_por_aplicativo
 }

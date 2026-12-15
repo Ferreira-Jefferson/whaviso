@@ -9,7 +9,7 @@ import { HttpError, conflito, naoEncontrado, regraNegocio } from '../../shared/h
 import { pedidoForaDaArea, zonasAtivasDaLoja } from '../../shared/area_entrega'
 import { zonaDoEndereco } from '../../shared/area_entrega/casamento'
 import { carregarDetalhe } from './detalhe'
-import { desfazEntrega, destinosDoPedido, exigeMotoboy, motivoObrigatorio, permiteCancelarLinha, podeTransicionar } from './estados'
+import { desfazEntrega, destinosDoPedido, exigeMotoboy, motivoObrigatorio, permiteCancelarLinha, podeTransicionar, temEntregador } from './estados'
 import { comandaEscpos, comandaHtml, comandaTexto } from './impressao'
 import { montarLinha, montarPedido, type LinhaEntrada, type LinhaMontada } from './montador'
 import * as repo from './repo'
@@ -345,7 +345,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
         throw conflito('transicao_invalida', `Transicao invalida para: ${invalidos.map((p) => p.codigo).join(', ')}`)
       }
       if (exigeMotoboy(b.para)) {
-        const semMotoboy = pedidos.filter((p) => p.status !== b.para && p.motoboy_id === null)
+        const semMotoboy = pedidos.filter((p) => p.status !== b.para && !temEntregador(p))
         if (semMotoboy.length > 0) throw semMotoboyErro(semMotoboy.map((p) => p.codigo))
       }
       if (!b.confirmar_voltar_entregue) {
@@ -393,7 +393,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
           ...c,
           itens: itensPorPedido.get(c.id) ?? [],
           fora_da_area: pedidoForaDaArea(zonas, { modalidade: c.modalidade, zona_id: c.zona_id, bairro }),
-          destinos: destinosDoPedido(c.status, c.modalidade, c.motoboy_nome !== null),
+          destinos: destinosDoPedido(c.status, c.modalidade, c.motoboy_nome !== null || c.entrega_por_aplicativo),
         })),
         proximoCursor: linhas.length > q.limite && ultima ? codificarCursor(ultima.cursor_ts, ultima.id) : null,
       }
@@ -411,7 +411,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
         ...c,
         itens: itensPorPedido.get(c.id) ?? [],
         fora_da_area: pedidoForaDaArea(zonas, { modalidade: c.modalidade, zona_id: c.zona_id, bairro }),
-        destinos: destinosDoPedido(c.status, c.modalidade, c.motoboy_nome !== null),
+        destinos: destinosDoPedido(c.status, c.modalidade, c.motoboy_nome !== null || c.entrega_por_aplicativo),
       })),
     }
   }
@@ -440,7 +440,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
       throw conflito('transicao_invalida', 'Mudança de status não permitida')
     }
     if (motivoObrigatorio(b.para) && !b.motivo) throw regraNegocio('motivo_obrigatorio', 'Informe o motivo do problema')
-    if (exigeMotoboy(b.para) && p.motoboy_id === null) throw semMotoboyErro([p.codigo])
+    if (exigeMotoboy(b.para) && !temEntregador(p)) throw semMotoboyErro([p.codigo])
     if (desfazEntrega(p.status, b.para) && !b.confirmar_voltar_entregue) throw voltarDeEntregueErro([p.codigo])
     if (b.para === 'saiu_entrega' && !b.confirmar_fora_da_area) {
       // Mesma trava do despacho: entrega fora da área e sem taxa pede confirmação antes de sair.
