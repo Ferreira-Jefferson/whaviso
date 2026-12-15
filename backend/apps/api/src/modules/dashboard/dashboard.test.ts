@@ -97,6 +97,19 @@ d('modulo dashboard', () => {
       `insert into public.comandas (loja_id, mesa_id, status, aberta_por_user_id, aberta_em, fechada_em, total_centavos)
        values ($1, $2, 'fechada', $3, '2026-03-12T16:00:00Z', '2026-03-12T17:00:00Z', 2500)`,
       [lojaA, mesa, donoA])
+    // Itens do dia 12/03 para o ranking: entregue + salão contam; pedido novo não conta.
+    const comandaId = (await poolSuper.query('select id from public.comandas where mesa_id = $1', [mesa])).rows[0].id as string
+    const cat = (await poolSuper.query(
+      `insert into public.categorias (loja_id, nome) values ($1, 'Doces') returning id`, [lojaA])).rows[0].id as string
+    const itemId = (await poolSuper.query(
+      `insert into public.itens (loja_id, categoria_id, nome, preco_centavos) values ($1, $2, 'Brownie', 1200) returning id`,
+      [lojaA, cat])).rows[0].id as string
+    await poolSuper.query(
+      `insert into public.comanda_itens (loja_id, comanda_id, item_id, nome_item, quantidade, preco_unitario_centavos)
+       values ($1, $2, $3, 'Brownie', 2, 1200)`, [lojaA, comandaId, itemId])
+    await item(pt, lojaA, 'Brownie', 3, 3600)
+    const pNovo = await pedido(lojaA, { status: 'novo', total: 1200, criado: '2026-03-13T15:00:00Z' })
+    await item(pNovo, lojaA, 'Brownie', 1, 1200)
 
     // Loja B: dado que A nunca pode ver.
     const pb = await pedido(lojaB, { status: 'entregue', total: 777777, criado: '2026-03-10T15:00:00Z', entregue: '2026-03-10T16:00:00Z' })
@@ -205,11 +218,15 @@ d('modulo dashboard', () => {
     const j = (await chamar(donoA, lojaA, '/top-itens?de=2026-03-09&ate=2026-03-10')).json()
     expect(j.itens).toEqual([
       { nome: 'Burger', quantidade: 3, receita_centavos: 6000 },
-      { nome: 'Pizza', quantidade: 1, receita_centavos: 1000 },
       { nome: 'Suco', quantidade: 1, receita_centavos: 1000 },
     ])
     const um = (await chamar(donoA, lojaA, '/top-itens?de=2026-03-09&ate=2026-03-10&limite=1')).json()
     expect(um.itens).toHaveLength(1)
+  })
+
+  it('top itens: soma o salão e ignora pedido não entregue (mesma base do faturamento)', async () => {
+    const j = (await chamar(donoA, lojaA, '/top-itens?de=2026-03-12&ate=2026-03-13')).json()
+    expect(j.itens).toEqual([{ nome: 'Brownie', quantidade: 5, receita_centavos: 6000 }]) // 3 entregues + 2 do salão
   })
 
   it('atendimento: conversas e taxa de autonomia', async () => {
