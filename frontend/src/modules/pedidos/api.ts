@@ -1,6 +1,7 @@
 // Camada de dados do kanban de pedidos. Raiz de cache ['pedidos'] (invalidada pelo realtime).
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiClient } from '@/shared/api_client'
+import { usePodeNaLojaAtiva } from '@/shared/tenant'
 import {
   PedidoDetalheSaida,
   PedidoEncomendasSaida,
@@ -24,7 +25,11 @@ export const RAIZ = 'pedidos'
 
 /** GET /v1/pedidos: as 5 colunas do kanban. */
 export function useKanban(filtros: FiltrosKanban) {
+  // Cargo sem `pedidos:ver` (ex.: financeiro) cai nesta tela por instantes antes do redirecionamento
+  // do shell: sem a permissão não chama a api, que responderia 403.
+  const podeVer = usePodeNaLojaAtiva('pedidos:ver')
   return useQuery({
+    enabled: podeVer,
     queryKey: [RAIZ, 'kanban', filtros],
     queryFn: ({ signal }) =>
       apiClient.get<PedidoKanbanSaida>('/pedidos', {

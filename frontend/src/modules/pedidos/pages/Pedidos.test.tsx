@@ -38,6 +38,7 @@ describe('Pedidos: aviso de pedido novo', () => {
   let streamAberto = false
   let cards: Array<ReturnType<typeof card>> = []
   let urlsPedidos: string[] = []
+  let grade: string[] = ['pedidos:ver']
 
   beforeAll(() => {
     HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
@@ -52,6 +53,7 @@ describe('Pedidos: aviso de pedido novo', () => {
     localStorage.clear()
     streamAberto = false
     urlsPedidos = []
+    grade = ['pedidos:ver']
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string) => {
@@ -66,6 +68,7 @@ describe('Pedidos: aviso de pedido novo', () => {
           return new Response(body, { status: 200 })
         }
         if (url.endsWith('/v1/lojas')) return new Response(JSON.stringify(LOJAS), { status: 200 })
+        if (url.endsWith('/v1/acessos/minhas')) return new Response(JSON.stringify({ por_loja: { [L1]: grade } }), { status: 200 })
         if (url.includes('/v1/pedidos')) {
           urlsPedidos.push(url)
           const origemFiltro = new URL(url).searchParams.get('origem')
@@ -114,6 +117,14 @@ describe('Pedidos: aviso de pedido novo', () => {
     })
   }
 
+  it('sem a permissão pedidos:ver não chama GET /v1/pedidos (evita o 403 do financeiro)', async () => {
+    grade = ['caixa:ver']
+    montar()
+    await waitFor(() => expect(streamAberto).toBe(true))
+    await new Promise((r) => setTimeout(r, 300))
+    expect(urlsPedidos).toEqual([])
+  })
+
   it('avisa com o nome do cliente mesmo com a aba "Novo" aberta', async () => {
     cards = [card(1, 'novo', 'Ana')]
     montar()
@@ -160,7 +171,7 @@ describe('Pedidos: aviso de pedido novo', () => {
     const grupo = screen.getByRole('radiogroup', { name: 'Origem' })
     fireEvent.click(within(grupo).getByRole('radio', { name: 'iFood' }))
     await waitFor(() => expect(screen.queryByText('261215-001')).toBeNull())
-    expect(screen.getByText('261215-002')).toBeTruthy()
+    expect(await screen.findByText('261215-002')).toBeTruthy()
     expect(screen.queryByText('261215-003')).toBeNull()
     expect(urlsPedidos.some((u) => u.includes('origem=ifood'))).toBe(true)
   })
