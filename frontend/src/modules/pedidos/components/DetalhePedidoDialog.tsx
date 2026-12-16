@@ -1,12 +1,11 @@
-import { useState } from 'react'
 import { Link } from 'react-router'
-import { ApiError } from '@/shared/api_client'
 import { formatarCentavos, formatarData, formatarHora } from '@/shared/format'
 import { useLojaAtiva } from '@/shared/tenant'
-import { Banner, Button, Dialog, ErrorState, MoneyInput, Skeleton, useToast } from '@/shared/ui'
+import { Banner, Button, Dialog, ErrorState, Skeleton } from '@/shared/ui'
 import type { PedidoDetalheSaida } from '@/shared/contracts/_generated/pedidos'
-import { usePedido, useRegistrarSinal } from '../api'
-import { ROTULO_ORIGEM, saldoDoPedido, textoPagamento, trocoADevolver } from '../estados'
+import { usePedido } from '../api'
+import { ROTULO_ORIGEM, textoPagamento, trocoADevolver } from '../estados'
+import { SinalEncomenda } from './SinalEncomenda'
 
 interface Props {
   /** Id do pedido aberto; null = fechado. */
@@ -150,47 +149,6 @@ function Ficha({ p }: { p: PedidoDetalheSaida }) {
         </Banner>
       )}
     </div>
-  )
-}
-
-function SinalEncomenda({ p }: { p: PedidoDetalheSaida }) {
-  const registrar = useRegistrarSinal()
-  const { mostrarToast } = useToast()
-  const [valor, setValor] = useState<number | null>(p.sinal_centavos > 0 ? p.sinal_centavos : null)
-  const [erro, setErro] = useState<string | null>(null)
-  const saldo = saldoDoPedido(p.total_centavos, p.sinal_centavos)
-
-  function salvar() {
-    setErro(null)
-    registrar.mutate(
-      { id: p.id, sinal_centavos: valor ?? 0 },
-      {
-        onSuccess: () => mostrarToast('Sinal registrado.', { tom: 'sucesso' }),
-        onError: (e) => setErro(e instanceof ApiError ? e.message : 'Não foi possível registrar o sinal.'),
-      },
-    )
-  }
-
-  return (
-    <Secao titulo="Sinal da encomenda">
-      <p>
-        Sinal pago: <b>{formatarCentavos(p.sinal_centavos)}</b> · Saldo a receber: <b>{formatarCentavos(saldo)}</b>
-      </p>
-      <div className="mt-2 flex items-end gap-2">
-        <label className="grid flex-1 gap-1 text-sm text-tinta-2">
-          Valor do sinal recebido
-          <MoneyInput value={valor} onChange={setValor} aria-label="Valor do sinal recebido" className="min-h-11" />
-        </label>
-        <Button variante="secondary" loading={registrar.isPending} onClick={salvar}>
-          Salvar sinal
-        </Button>
-      </div>
-      {erro && (
-        <p role="alert" className="mt-2 text-barro">
-          {erro}
-        </p>
-      )}
-    </Secao>
   )
 }
 

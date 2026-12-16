@@ -9,6 +9,7 @@ import {
   type ColunaKanban,
   type PedidoStatusEntrada,
 } from '@/shared/contracts/_generated/pedidos'
+import { PagamentoSaida } from '@/shared/contracts/_generated/pagamentos'
 import type { ModalidadePedido, OrigemPedido } from '@/shared/contracts/_generated/enums'
 
 export interface FiltrosKanban {
@@ -85,6 +86,21 @@ export function useRegistrarSinal() {
         body: { sinal_centavos },
         schema: PedidoDetalheSaida,
       }),
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: [RAIZ] })
+    },
+  })
+}
+
+/**
+ * POST /v1/pagamentos/pedidos/:id: gera o Pix do pedido. `automatico` cobra o sinal na encomenda de loja
+ * que pede sinal; `total` cobra o que falta do total. O valor sai da api, nunca do cliente.
+ */
+export function useCobrarPixDoPedido() {
+  const qc = useQueryClient()
+  return useMutation<PagamentoSaida, Error, { id: string; modo: 'automatico' | 'total' }>({
+    mutationFn: ({ id, modo }) =>
+      apiClient.post<PagamentoSaida>(`/pagamentos/pedidos/${id}`, { body: { modo }, schema: PagamentoSaida }),
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: [RAIZ] })
     },
