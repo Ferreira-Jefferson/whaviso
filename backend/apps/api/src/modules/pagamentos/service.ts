@@ -383,15 +383,31 @@ export async function criarCobrancaIntermediada(
     }
     if (pedido.total_centavos <= 0) throw regraNegocio('pedido_sem_total', 'Pedido sem valor a cobrar')
 
-    const pendente = await repo.buscarPendenteAtiva(client, pedidoId, lojaId)
-    if (pendente) return pendente // idempotencia: reusa a pendente
+    // Mesmo cálculo do Pix com chave própria: encomenda de loja que pede sinal cobra o sinal; o resto
+    // (pedido comum, loja sem sinal, sinal já pago) cobra o que falta do total.
+    const { valor: baseCentavos } = valorDaCobranca({
+      totalCentavos: pedido.total_centavos,
+      sinalRegistradoCentavos: pedido.sinal_centavos,
+      pagoOnlineCentavos: await repo.somaPagaDoPedido(client, pedidoId, lojaId),
+      encomenda: pedido.encomenda,
+      percentualSinal: pedido.encomenda ? await repo.lerSinalPercentual(client, lojaId) : null,
+      modo: 'automatico',
+    })
+    if (baseCentavos <= 0) throw regraNegocio('pedido_ja_pago', 'Este pedido já está pago. Não há nada a cobrar.')
 
     const taxa = await resolverTaxaIntermediacao(client, contaId)
-    // Em 'absorve' a taxa sai do repasse do restaurante: barra taxa >= total (repasse nunca <= 0).
-    if (encargoModo === 'absorve' && taxa >= pedido.total_centavos) {
+    // Em 'absorve' a taxa sai do repasse do restaurante: barra taxa >= valor cobrado (repasse nunca <= 0).
+    if (encargoModo === 'absorve' && taxa >= baseCentavos) {
       throw regraNegocio('taxa_excede_total', 'A taxa de intermediação é maior ou igual ao total do pedido')
     }
-    const comp = comporCobranca(pedido.total_centavos, taxa, encargoModo)
+    const comp = comporCobranca(baseCentavos, taxa, encargoModo)
+
+    // Idempotência: reusa a pendente do mesmo valor; se o valor mudou (o sinal entrou), cancela e gera a nova.
+    const pendente = await repo.buscarPendenteAtiva(client, pedidoId, lojaId)
+    if (pendente) {
+      if (pendente.valor_centavos === comp.valorCobradoCentavos) return pendente
+      await repo.cancelar(client, pendente.id, lojaId)
+    }
 
     const cobranca = await deps.clientePsp!.criarCobranca(
       { chave: apiKeySubconta },

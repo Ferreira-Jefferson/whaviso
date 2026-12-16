@@ -242,6 +242,41 @@ describe('PSP: cobranca intermediada e webhook', () => {
     expect(pago2.rows[0].status).toBe('pago')
   })
 
+  it('encomenda em loja que pede sinal: a cobrança intermediada cobra o sinal; com o sinal pago, cobra o restante (patricia-l8)', async () => {
+    if (!disponivel) return
+    const { app, userId, lojaId } = await prepararLojaIntermediada('absorve')
+    await poolSuper.query(
+      `insert into public.agendamento_config (loja_id, modo, antecedencia_min_horas, sinal_percentual) values ($1, 'desligado', null, 50)
+       on conflict (loja_id) do update set sinal_percentual = 50`,
+      [lojaId],
+    )
+    const pedido = await criarPedido(lojaId, 20000)
+    await poolSuper.query("update public.pedidos set agendado_para = now() + interval '3 days' where id = $1", [pedido])
+    const cobrar = () => app.inject({ method: 'POST', url: `/v1/pagamentos/pedidos/${pedido}/intermediado`, headers: authLoja(userId, lojaId), payload: { meio: 'pix' } })
+
+    const sinal = await cobrar()
+    expect(sinal.statusCode, sinal.body).toBe(201)
+    expect(sinal.json().valor_centavos).toBe(10000) // 50% de R$ 200,00, não o total
+
+    // Repetir o pedido de cobrança reusa a mesma pendente (idempotência).
+    const repetida = await cobrar()
+    expect(repetida.json().id).toBe(sinal.json().id)
+
+    // O sinal entra (webhook do PSP concilia e soma ao sinal): a próxima cobrança é o restante.
+    const { rows } = await poolApi.query('select charge_ref from public.pagamentos where id=$1', [sinal.json().id])
+    const hook = await app.inject({
+      method: 'POST', url: '/v1/pagamentos/webhooks/psp/asaas',
+      headers: { 'content-type': 'application/json', 'asaas-access-token': WEBHOOK_TOKEN },
+      payload: JSON.stringify({ charge_ref: rows[0].charge_ref, pago: true }),
+    })
+    expect(hook.statusCode).toBe(200)
+    const resto = await cobrar()
+    await app.close()
+    expect(resto.statusCode, resto.body).toBe(201)
+    expect(resto.json().valor_centavos).toBe(10000)
+    expect(resto.json().id).not.toBe(sinal.json().id)
+  })
+
   it('absorve: taxa >= total do pedido e barrada (repasse nunca <= 0)', async () => {
     if (!disponivel) return
     const { app, userId, lojaId } = await prepararLojaIntermediada('absorve')
