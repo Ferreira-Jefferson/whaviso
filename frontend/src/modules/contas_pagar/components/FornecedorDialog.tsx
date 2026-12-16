@@ -4,6 +4,7 @@
 import { useState } from 'react'
 import { Eye, Lock } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
+import { usePodeNaLojaAtiva } from '@/shared/tenant'
 import { Banner, Button, ConfirmDialog, Dialog, Field, Input, Textarea, useToast } from '@/shared/ui'
 import type { FornecedorNovo, FornecedorPatch } from '@/shared/contracts/_generated/fornecedores'
 import {
@@ -40,6 +41,7 @@ function mensagem(e: unknown, padrao: string): string {
 
 function Formulario({ fornecedor, aoFechar }: { fornecedor: Fornecedor | null; aoFechar: () => void }) {
   const ehEdicao = fornecedor != null
+  const podeRevelar = usePodeNaLojaAtiva('dados_sensiveis:revelar')
   const [nome, setNome] = useState(fornecedor?.nome ?? '')
   const [documento, setDocumento] = useState(fornecedor?.documento ?? '')
   const [telefone, setTelefone] = useState('')
@@ -155,7 +157,7 @@ function Formulario({ fornecedor, aoFechar }: { fornecedor: Fornecedor | null; a
             ) : fornecedor.telefone_ultimos4 ? (
               <>
                 <span className="tabular">Atual: final {fornecedor.telefone_ultimos4}</span>
-                <button
+                {podeRevelar && <><button
                   type="button"
                   onClick={aoRevelar}
                   disabled={revelar.isPending}
@@ -164,6 +166,7 @@ function Formulario({ fornecedor, aoFechar }: { fornecedor: Fornecedor | null; a
                   <Eye className="size-3.5" aria-hidden />
                   Revelar
                 </button>
+                <span>Este acesso fica registrado.</span></>}
                 <button
                   type="button"
                   onClick={() => {
