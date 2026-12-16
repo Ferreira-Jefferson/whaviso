@@ -442,6 +442,15 @@
           "verificado_na": 6,
           "nota": "",
           "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/_INDEX.md"
+        },
+        {
+          "rodada": 9,
+          "id": "patricia-l9-so-encomenda",
+          "sev": "P2",
+          "titulo": "Não havia como marcar o bolo como só por encomenda; o cliente pedia bolo para agora",
+          "estado": "corrigido",
+          "correcao": "901c1963",
+          "nota": "Leva 9 (16/12/2026): achado da L9E e corrigido pela L9G (migration 0142): switch no item, api recusa pedido para agora, novo pedido abre como encomenda e o atendente pula o Para agora; testes so_encomenda.test.ts (cardápio, pedidos, salão, atendente) e ItemDialog.test.tsx"
         }
       ]
     },
@@ -707,24 +716,35 @@
           "id": "patricia-l8-atendente-encomenda",
           "sev": "P2",
           "titulo": "O atendente do WhatsApp não faz encomenda: não pede a data, não respeita a antecedência nem pede o sinal",
-          "estado": "aberto",
-          "nota": "Leva 8 (16/12/2026): falta função, achado da V7"
+          "estado": "corrigido",
+          "nota": "Leva 9 (16/12/2026): o atendente pergunta Para agora ou Encomenda, pede a data, respeita a antecedência e cobra o sinal por Pix; testes encomenda.integracao.test.ts e sinal.test.ts Antes: Leva 8 (16/12/2026): falta função, achado da V7",
+          "correcao": "a568a885"
         },
         {
           "rodada": 8,
           "id": "patricia-l8-asaas-sinal",
           "sev": "P3",
           "titulo": "A cobrança intermediada (Asaas) ainda cobra o total, sem o sinal",
-          "estado": "aberto",
-          "nota": "Leva 8 (16/12/2026): achado da L8S"
+          "estado": "corrigido",
+          "nota": "Leva 9 (16/12/2026): a cobrança do Asaas pede o sinal e depois o restante; teste psp.test.ts com o Asaas falso Antes: Leva 8 (16/12/2026): achado da L8S",
+          "correcao": "4a2f5fcb"
         },
         {
           "rodada": 8,
           "id": "patricia-l8-texto-falta-receber",
           "sev": "P3",
           "titulo": "Novo pedido e Encomendas da semana ainda dizem saldo, não Falta receber",
+          "estado": "corrigido",
+          "nota": "Leva 9 (16/12/2026): Novo pedido, Encomendas da semana e o card dizem Falta receber; teste PedidoNovoDialog.test.tsx Antes: Leva 8 (16/12/2026): achado da L8S",
+          "correcao": "24260206"
+        },
+        {
+          "rodada": 9,
+          "id": "patricia-l9-asaas-taxa-sinal",
+          "sev": "P3",
+          "titulo": "No Asaas com taxa repassada, o sinal registrado inclui a taxa e passa do valor real",
           "estado": "aberto",
-          "nota": "Leva 8 (16/12/2026): achado da L8S"
+          "nota": "Leva 9 (16/12/2026): achado da L9B (webhook soma pago.valor_centavos)"
         }
       ]
     },
@@ -981,8 +1001,9 @@
           "id": "patricia-l8-alerta-ativo",
           "sev": "P3",
           "titulo": "O estoque mínimo só aparece na tela; o dono não recebe aviso",
-          "estado": "aberto",
-          "nota": "Leva 8 (16/12/2026): achado da V7"
+          "estado": "corrigido",
+          "nota": "Leva 9 (16/12/2026): o dono recebe e-mail quando o insumo cruza o mínimo, uma vez por cruzamento (app sem sino de avisos); testes aviso_minimo.test.ts e template.test.ts Antes: Leva 8 (16/12/2026): achado da V7",
+          "correcao": "6472d445"
         }
       ]
     },
@@ -1171,16 +1192,26 @@
           "id": "patricia-l8-sinal-dinheiro",
           "sev": "P3",
           "titulo": "Encomenda com sinal em dinheiro entra pelo total na gaveta no dia da entrega",
-          "estado": "aberto",
-          "nota": "Leva 8 (16/12/2026): achado da V8 (o sistema não guarda a forma do sinal); conferir depois da L8S"
+          "estado": "corrigido",
+          "nota": "Leva 9 (16/12/2026): o sinal guarda a forma e a data (migration 0139) e entra no caixa no dia e na forma em que foi pago; testes sinal_forma.test.ts e SinalEncomenda.test.tsx Antes: Leva 8 (16/12/2026): achado da V8 (o sistema não guarda a forma do sinal); conferir depois da L8S",
+          "correcao": "c62cccab"
         },
         {
           "rodada": 8,
           "id": "patricia-l8-sinal-problema",
           "sev": "P3",
           "titulo": "No caixa, pedido com problema e sinal em dinheiro mais Pix parcial pode contar o sinal a menos",
+          "estado": "corrigido",
+          "nota": "Leva 9 (16/12/2026): pedido com problema soma só o sinal que não veio por Pix; teste sinal_forma.test.ts Antes: Leva 8 (16/12/2026): achado da L8S",
+          "correcao": "c62cccab"
+        },
+        {
+          "rodada": 9,
+          "id": "patricia-l9-pago-online-parcial",
+          "sev": "P3",
+          "titulo": "No caixa, pedido com problema e Pix parcial conta o total como pago online",
           "estado": "aberto",
-          "nota": "Leva 8 (16/12/2026): achado da L8S"
+          "nota": "Leva 9 (16/12/2026): achado da L9B (problemasNoTurno)"
         }
       ]
     },
@@ -1297,8 +1328,9 @@
           "id": "patricia-l8-quinzenal",
           "sev": "P3",
           "titulo": "Conta a pagar só repete por mês; o boleto quinzenal não tem como repetir a cada 15 dias",
-          "estado": "aberto",
-          "nota": "Leva 8 (16/12/2026): falta função, achado da V8"
+          "estado": "corrigido",
+          "nota": "Leva 9 (16/12/2026): conta a pagar repete por mês ou a cada 15 dias (migration 0141), com o aviso da próxima e Parar de repetir; testes fase3_fixas_e_acesso.test.ts e PainelContas.test.tsx Antes: Leva 8 (16/12/2026): falta função, achado da V8",
+          "correcao": "689b5321"
         }
       ]
     },
@@ -1356,8 +1388,25 @@
           "id": "patricia-l8-cancelar-nota",
           "sev": "P3",
           "titulo": "Não há como cancelar ou corrigir a nota emitida",
+          "estado": "corrigido",
+          "nota": "Leva 9 (16/12/2026): Cancelar nota (NFC-e) com motivo, em até 24 horas, com auditoria; testes fiscal.test.ts e ListaDocumentos.test.tsx; o emissor real ainda recusa Antes: Leva 8 (16/12/2026): falta função, achado da V8 (sem rota nem ClienteFiscal.cancelar)",
+          "correcao": "ce4189df"
+        },
+        {
+          "rodada": 9,
+          "id": "patricia-l9-focus-cancelar",
+          "sev": "P3",
+          "titulo": "No emissor real (Focus) o Cancelar nota ainda recusa e manda cancelar pelo painel do emissor",
           "estado": "aberto",
-          "nota": "Leva 8 (16/12/2026): falta função, achado da V8 (sem rota nem ClienteFiscal.cancelar)"
+          "nota": "Leva 9 (16/12/2026): achado da L9D"
+        },
+        {
+          "rodada": 9,
+          "id": "patricia-l9-nota-substituta",
+          "sev": "P3",
+          "titulo": "Depois de cancelar a NFC-e, o pedido não consegue emitir outra nota",
+          "estado": "aberto",
+          "nota": "Leva 9 (16/12/2026): achado da L9D (índice único por pedido e tipo)"
         }
       ]
     },

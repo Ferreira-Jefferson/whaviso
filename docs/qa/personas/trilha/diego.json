@@ -46,8 +46,9 @@
           "id": "diego-l8-motoboy-sem-acesso",
           "sev": "P3",
           "titulo": "O motoboy não tem acesso nenhum, nem ao próprio acerto",
-          "estado": "aberto",
-          "nota": "Leva 8 (16/12/2026): achado da PE"
+          "estado": "corrigido",
+          "nota": "Leva 9 (16/12/2026): link só de leitura com prazo, token em sha256 e revogável (migration 0140), sem telefone nem rua do cliente; testes link_motoboy.test.ts, LinkMotoboy.test.tsx e MotoboyPublico.test.tsx Antes: Leva 8 (16/12/2026): achado da PE",
+          "correcao": "84399e83"
         }
       ]
     },

@@ -49,8 +49,9 @@
           "id": "marcos-l8-gerente-convida-gerente",
           "sev": "P3",
           "titulo": "Conferir se o gerente pode convidar outro gerente",
-          "estado": "aberto",
-          "nota": "Leva 8 (16/12/2026): achado da PE"
+          "estado": "corrigido",
+          "nota": "Leva 9 (16/12/2026): o gerente convida só atendente e financeiro; gerente e dono só o dono convida; testes convites.test.ts e conta.test.ts Antes: Leva 8 (16/12/2026): achado da PE",
+          "correcao": "40da5473"
         }
       ]
     },

@@ -47,8 +47,9 @@
           "id": "tania-l8-papel-financeiro",
           "sev": "P2",
           "titulo": "Não há cargo financeiro na loja; o contador recebe gerente e também mexe em cardápio, equipe, Pix e canais",
-          "estado": "aberto",
-          "nota": "Leva 8 (16/12/2026): achado da PE"
+          "estado": "corrigido",
+          "nota": "Leva 9 (16/12/2026): cargo financeiro da loja (migration 0143): caixa, contas, acerto, relatórios e fiscal, 403 no resto; testes financeiro_visao.test.ts, menu_cargo.test.tsx e ConvidarDialog.test.tsx Antes: Leva 8 (16/12/2026): achado da PE",
+          "correcao": "a33847c9"
         }
       ]
     },

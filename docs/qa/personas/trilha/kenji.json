@@ -890,8 +890,9 @@
           "id": "kenji-l8-estoque-volta",
           "sev": "P3",
           "titulo": "Pedido cancelado (problema) não devolve o estoque do item nem do insumo",
-          "estado": "aberto",
-          "nota": "Leva 8 (16/12/2026): achado da V6 e da V7 (o trigger 0055 só baixa)"
+          "estado": "corrigido",
+          "nota": "Leva 9 (16/12/2026): ir para problema devolve o estoque do item e do insumo, e voltar baixa de novo, sem devolver duas vezes (migration 0138); teste estoque_problema.test.ts Antes: Leva 8 (16/12/2026): achado da V6 e da V7 (o trigger 0055 só baixa)",
+          "correcao": "0d8ff1ac"
         }
       ]
     },

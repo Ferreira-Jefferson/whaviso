@@ -687,8 +687,9 @@
           "id": "cida-l8-atendente-cidade",
           "sev": "P3",
           "titulo": "Em loja só com raio ou polígono, o atendente não pede cidade nem CEP, e o ponto do endereço pode sair errado",
-          "estado": "aberto",
-          "nota": "Leva 8 (16/12/2026): achado da L8Z"
+          "estado": "corrigido",
+          "nota": "Leva 9 (16/12/2026): em loja só com raio ou polígono o atendente pede o CEP ou a cidade; teste encomenda.integracao.test.ts Antes: Leva 8 (16/12/2026): achado da L8Z",
+          "correcao": "a568a885"
         }
       ]
     },
@@ -1100,16 +1101,18 @@
           "id": "cida-l8-problema-apos-acerto",
           "sev": "P3",
           "titulo": "Entregue para problema depois de fechar o acerto mantém o pagamento do motoboy; antes de fechar, não paga",
-          "estado": "aberto",
-          "nota": "Leva 8 (16/12/2026): achado da V8 (resultado depende da hora)"
+          "estado": "corrigido",
+          "nota": "Leva 9 (16/12/2026): regra única: o motoboy foi até o cliente e a entrega conta antes e depois de fechar o acerto; teste acerto_motoboy_consistencia.test.ts Antes: Leva 8 (16/12/2026): achado da V8 (resultado depende da hora)",
+          "correcao": "0ee313c2"
         },
         {
           "rodada": 8,
           "id": "cida-l8-dia-estornado",
           "sev": "P3",
           "titulo": "Motoboy fixo por dia continua com o dia contado quando todas as entregas do dia são estornadas",
-          "estado": "aberto",
-          "nota": "Leva 8 (16/12/2026): achado da V8"
+          "estado": "corrigido",
+          "nota": "Leva 9 (16/12/2026): o fixo por dia não conta o dia com todas as entregas estornadas; teste acerto_motoboy_consistencia.test.ts Antes: Leva 8 (16/12/2026): achado da V8",
+          "correcao": "0ee313c2"
         }
       ]
     },

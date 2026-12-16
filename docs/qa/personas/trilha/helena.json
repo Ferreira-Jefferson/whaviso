@@ -47,16 +47,18 @@
           "id": "helena-l8-convidado-faturas",
           "sev": "P3",
           "titulo": "O convidado do console vê o painel e as contas, mas não as faturas; conferir se o menu esconde o que ele não abre",
-          "estado": "aberto",
-          "nota": "Leva 8 (16/12/2026): achado da PE"
+          "estado": "corrigido",
+          "nota": "Leva 9 (16/12/2026): o menu do console filtra pelas permissões; o convidado vê Painel e Usuários; testes menu_console.test.tsx e acessos.granular.test.ts Antes: Leva 8 (16/12/2026): achado da PE",
+          "correcao": "5f60d33a"
         },
         {
           "rodada": 8,
           "id": "helena-l8-contrato-convite",
           "sev": "P3",
           "titulo": "OperadorConvite no shared pede user_id, mas a api aceita email",
-          "estado": "aberto",
-          "nota": "Leva 8 (16/12/2026): achado da PE"
+          "estado": "corrigido",
+          "nota": "Leva 9 (16/12/2026): OperadorConvite pede email, como a api; teste plataforma_usuarios.test.ts Antes: Leva 8 (16/12/2026): achado da PE",
+          "correcao": "ba1aba8a"
         }
       ]
     },
