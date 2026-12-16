@@ -33,7 +33,14 @@
           "sev": "P2",
           "titulo": "Painel sem lojas paradas, inadimplentes, cadastro incompleto, pedidos e falhas; 'Lojas ativas 0' engana",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Abra /plataforma/painel com 9 contas de lojas ativas: mostra Lojas ativas 0 (só conta assinatura ativa) e nenhuma lista de lojas para agir."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Abra /plataforma/painel com 9 contas de lojas ativas: mostra Lojas ativas 0 (só conta assinatura ativa) e nenhuma lista de lojas para agir."
+            }
+          ]
         }
       ]
     },
@@ -55,7 +62,28 @@
           "sev": "P3",
           "titulo": "O convidado do console vê o painel e as contas, mas não as faturas; conferir se o menu esconde o que ele não abre",
           "estado": "verificado",
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: convidado@whaviso.lab no console vê só Painel e Usuários no menu; /plataforma/faturas dá 404 amigável. Admin vê o menu inteiro (11 links). Antes: Leva 9 (16/12/2026): o menu do console filtra pelas permissões; o convidado vê Painel e Usuários; testes menu_console.test.tsx e acessos.granular.test.ts Antes: Leva 8 (16/12/2026): achado da PE",
+          "historico": [
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "convidado@whaviso.lab no console vê só Painel e Usuários no menu; /plataforma/faturas dá 404 amigável. Admin vê o menu inteiro (11 links).",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 9",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "texto": "o menu do console filtra pelas permissões; o convidado vê Painel e Usuários; testes menu_console.test.tsx e acessos.granular.test.ts",
+              "commit": "5f60d33a"
+            },
+            {
+              "quando": "Leva 8",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "texto": "achado da PE"
+            }
+          ],
           "correcao": "5f60d33a"
         },
         {
@@ -64,7 +92,28 @@
           "sev": "P3",
           "titulo": "OperadorConvite no shared pede user_id, mas a api aceita email",
           "estado": "verificado",
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Helena em Usuários > Equipe Whaviso > Adicionar à equipe: o formulário pede e-mail, nome e papel; a api aceitou o e-mail e respondeu 422 usuario_sem_acesso com mensagem clara para e-mail que nunca entrou. Antes: Leva 9 (16/12/2026): OperadorConvite pede email, como a api; teste plataforma_usuarios.test.ts Antes: Leva 8 (16/12/2026): achado da PE",
+          "historico": [
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Helena em Usuários > Equipe Whaviso > Adicionar à equipe: o formulário pede e-mail, nome e papel; a api aceitou o e-mail e respondeu 422 usuario_sem_acesso com mensagem clara para e-mail que nunca entrou.",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 9",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "texto": "OperadorConvite pede email, como a api; teste plataforma_usuarios.test.ts",
+              "commit": "ba1aba8a"
+            },
+            {
+              "quando": "Leva 8",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "texto": "achado da PE"
+            }
+          ],
           "correcao": "ba1aba8a"
         },
         {
@@ -73,7 +122,28 @@
           "sev": "P3",
           "titulo": "Convidado do console vê o botão 'Adicionar à equipe' e só depois recebe 'Só administradores'",
           "estado": "verificado",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: convidado@ em Usuários > Equipe Whaviso vê só 'Só administradores', sem o botão 'Adicionar à equipe'. Helena (admin) vê o botão e a lista de 6 pessoas. Antes: Leva 10 (16/12/2026): Adicionar à equipe só aparece quando a lista de operadores carrega (só admin); sem teste de componente Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: convidado@ > Usuários > Equipe Whaviso.",
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "convidado@ em Usuários > Equipe Whaviso vê só 'Só administradores', sem o botão 'Adicionar à equipe'. Helena (admin) vê o botão e a lista de 6 pessoas.",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 10",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "texto": "Adicionar à equipe só aparece quando a lista de operadores carrega (só admin); sem teste de componente",
+              "commit": "5eac7e20"
+            },
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: convidado@ > Usuários > Equipe Whaviso."
+            }
+          ],
           "correcao": "5eac7e20"
         },
         {
@@ -82,7 +152,14 @@
           "sev": "P3",
           "titulo": "Botão 'Novo usuário' aparece para quem não pode cadastrar (convidado, suporte, financeiro, operador)",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Entre como convidado@whaviso.lab > Usuários: o botão está lá e abre o formulário. A api nega com 403 (usuarios_plataforma:criar). Mesmo problema do item r7v-25, em outro botão."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Entre como convidado@whaviso.lab > Usuários: o botão está lá e abre o formulário. A api nega com 403 (usuarios_plataforma:criar). Mesmo problema do item r7v-25, em outro botão."
+            }
+          ]
         }
       ]
     },
@@ -103,7 +180,14 @@
           "sev": "P3",
           "titulo": "Financeiro e operador aprovam logins (cobranca:gerir), fora do mapa de papéis",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Entre como financeiro@ > Logins: lista e POST /acessos-login dá 201. O mapa de perfis não lista essa tela para esses papéis e quem aprova decide quem cria conta."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Entre como financeiro@ > Logins: lista e POST /acessos-login dá 201. O mapa de perfis não lista essa tela para esses papéis e quem aprova decide quem cria conta."
+            }
+          ]
         }
       ]
     },
@@ -124,7 +208,14 @@
           "sev": "P2",
           "titulo": "Número pausado ou com problema não mostra o motivo",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Em Números > loja, Pausar: aparece só 'Pausado'. Falta motivo, quem pausou e quando."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Em Números > loja, Pausar: aparece só 'Pausado'. Falta motivo, quem pausou e quando."
+            }
+          ]
         }
       ]
     },
@@ -147,7 +238,14 @@
           "sev": "P2",
           "titulo": "A loja não vê qual operador leu as conversas, nem quando",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Dono concede acesso, Helena abre as conversas; GET /suporte/acessos da loja devolve só a concessão. A tabela acessos_suporte_log tem as 3 leituras, mas nenhuma rota ou tela da loja as mostra."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Dono concede acesso, Helena abre as conversas; GET /suporte/acessos da loja devolve só a concessão. A tabela acessos_suporte_log tem as 3 leituras, mas nenhuma rota ou tela da loja as mostra."
+            }
+          ]
         },
         {
           "rodada": 8,
@@ -155,7 +253,14 @@
           "sev": "P3",
           "titulo": "Fila de chamados não mostra a loja nem a conta",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Em Suporte, a fila lista 'V8 teste Aberto Atualizado em...' sem nome de loja; com lojas de mesmo nome, o operador não sabe de quem é."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Em Suporte, a fila lista 'V8 teste Aberto Atualizado em...' sem nome de loja; com lojas de mesmo nome, o operador não sabe de quem é."
+            }
+          ]
         }
       ]
     },
@@ -177,7 +282,14 @@
           "sev": "P3",
           "titulo": "Assinatura criada com plano aparece como 'Sem plano' ao reabrir",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Nova assinatura com plano Essencial (R$ 89,90), abra a ficha: o campo Plano mostra 'Sem plano (valor manual)'; a api não devolve plano_id."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Nova assinatura com plano Essencial (R$ 89,90), abra a ficha: o campo Plano mostra 'Sem plano (valor manual)'; a api não devolve plano_id."
+            }
+          ]
         }
       ]
     },
@@ -195,7 +307,14 @@
           "sev": "P2",
           "titulo": "Ficha do prospecto mostra o telefone inteiro, sem máscara",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Crie um prospecto com telefone; a lista traz máscara, mas GET /plataforma-funil/prospectos/:id e a ficha mostram '+55 (11) 98765-4321'."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Crie um prospecto com telefone; a lista traz máscara, mas GET /plataforma-funil/prospectos/:id e a ficha mostram '+55 (11) 98765-4321'."
+            }
+          ]
         }
       ]
     },
@@ -229,7 +348,14 @@
           "sev": "P3",
           "titulo": "Sem fluxo para atender pedido de apagar dado de titular",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Procure no console e na api por exclusão ou anonimização de cliente: não existe tela nem rota."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Procure no console e na api por exclusão ou anonimização de cliente: não existe tela nem rota."
+            }
+          ]
         }
       ]
     },
@@ -263,7 +389,14 @@
           "sev": "P3",
           "titulo": "Menu mostra 'Planos' a quem não gerencia planos",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Entre como suporte@ ou convidado@ com cobranca:ver ligado: o link Planos aparece, a página mostra 'Acesso restrito à equipe Whaviso' e a api dá 403 (planos:gerir)."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Entre como suporte@ ou convidado@ com cobranca:ver ligado: o link Planos aparece, a página mostra 'Acesso restrito à equipe Whaviso' e a api dá 403 (planos:gerir)."
+            }
+          ]
         }
       ]
     },

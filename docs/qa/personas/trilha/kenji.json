@@ -31,7 +31,27 @@
           "estado": "verificado",
           "correcao": "215a8d8",
           "verificado_na": null,
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Em /pedidos, a árvore de acessibilidade não tem nenhum dialog 'Sair da conta?' com a janela fechada (0 ocorrências). Ao clicar em Sair, o dialog aparece com Sair/Ficar; Escape fecha. Antes: Leva 7 (15/12/2026): teste de regressão conta_console.test.tsx (6b596e9) Antes: Commit 215a8d8 (janela Sair oculta). Nenhuma rodada conferiu.",
+          "historico": [
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Em /pedidos, a árvore de acessibilidade não tem nenhum dialog 'Sair da conta?' com a janela fechada (0 ocorrências). Ao clicar em Sair, o dialog aparece com Sair/Ficar; Escape fecha.",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 7",
+              "data": "15/12/2026",
+              "tipo": "correcao",
+              "texto": "teste de regressão conta_console.test.tsx (6b596e9)",
+              "commit": "215a8d8"
+            },
+            {
+              "quando": "Rodada 1",
+              "tipo": "achado",
+              "texto": "Commit 215a8d8 (janela Sair oculta). Nenhuma rodada conferiu."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
         },
         {
@@ -42,7 +62,13 @@
           "estado": "verificado",
           "correcao": "215a8d8",
           "verificado_na": 2,
-          "nota": "Rodada 2 viu o menu enxuto antes da loja.",
+          "historico": [
+            {
+              "quando": "Rodada 1",
+              "tipo": "achado",
+              "texto": "Rodada 2 viu o menu enxuto antes da loja."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
         },
         {
@@ -53,7 +79,13 @@
           "estado": "verificado",
           "correcao": "0bc7101",
           "verificado_na": 5,
-          "nota": "Repetido em kenji-r2-p3-08 e kenji-r3-p3-07. /eu sumiu na rodada 3; /acessos/minhas corrigido, conferido na rodada 5.",
+          "historico": [
+            {
+              "quando": "Rodada 1",
+              "tipo": "achado",
+              "texto": "Repetido em kenji-r2-p3-08 e kenji-r3-p3-07. /eu sumiu na rodada 3; /acessos/minhas corrigido, conferido na rodada 5."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
         },
         {
@@ -64,7 +96,27 @@
           "estado": "verificado",
           "correcao": "0d4df05",
           "verificado_na": null,
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Em /entrar, clicar \"Continuar com Google\" por texto abriu o seletor de conta e 'Continuar como Kenji Moreira' levou a /pedidos. Antes: Leva 7 (15/12/2026): navegador do laboratório clica o botão do Google e escolhe o select; conferido à mão no laboratório (0d4df05) Antes: Achado da rodada 6, parece limite do navegador do laboratório (camada do GIS por cima).",
+          "historico": [
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Em /entrar, clicar \"Continuar com Google\" por texto abriu o seletor de conta e 'Continuar como Kenji Moreira' levou a /pedidos.",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 7",
+              "data": "15/12/2026",
+              "tipo": "correcao",
+              "texto": "navegador do laboratório clica o botão do Google e escolhe o select; conferido à mão no laboratório (0d4df05)",
+              "commit": "0d4df05"
+            },
+            {
+              "quando": "Rodada 6",
+              "tipo": "achado",
+              "texto": "Achado da rodada 6, parece limite do navegador do laboratório (camada do GIS por cima)."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md"
         },
         {
@@ -75,7 +127,27 @@
           "estado": "verificado",
           "correcao": "0d4df05",
           "verificado_na": null,
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: selecionar \"Item do cardápio\" \"Água (R$ 5,00)\" no Salão escolheu o combobox, não o botão 'Sobre: Item do cardápio'. O select 'Loja' não foi exercitado (mesmo mecanismo). Antes: Leva 7 (15/12/2026): navegador do laboratório clica o botão do Google e escolhe o select; conferido à mão no laboratório (0d4df05) Antes: Achado da rodada 6, parece limite do navegador do laboratório.",
+          "historico": [
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "selecionar \"Item do cardápio\" \"Água (R$ 5,00)\" no Salão escolheu o combobox, não o botão 'Sobre: Item do cardápio'. O select 'Loja' não foi exercitado (mesmo mecanismo).",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 7",
+              "data": "15/12/2026",
+              "tipo": "correcao",
+              "texto": "navegador do laboratório clica o botão do Google e escolhe o select; conferido à mão no laboratório (0d4df05)",
+              "commit": "0d4df05"
+            },
+            {
+              "quando": "Rodada 6",
+              "tipo": "achado",
+              "texto": "Achado da rodada 6, parece limite do navegador do laboratório."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md"
         }
       ]
@@ -104,7 +176,27 @@
           "estado": "verificado",
           "correcao": "b17a1f2",
           "verificado_na": null,
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Em Nova loja, o rótulo do campo é 'Complemento'; o 'Sobre: Complemento' é só o aria-label do botão de ajuda, fora do rótulo do textbox. Antes: Leva 7 (15/12/2026): rótulo limpo, selo \"Você está vendo esta loja\", confirmação ao descartar; teste FormularioLoja.test.tsx (b17a1f2) Antes: sem conferência nem commit",
+          "historico": [
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Em Nova loja, o rótulo do campo é 'Complemento'; o 'Sobre: Complemento' é só o aria-label do botão de ajuda, fora do rótulo do textbox.",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 7",
+              "data": "15/12/2026",
+              "tipo": "correcao",
+              "texto": "rótulo limpo, selo \"Você está vendo esta loja\", confirmação ao descartar; teste FormularioLoja.test.tsx (b17a1f2)",
+              "commit": "b17a1f2"
+            },
+            {
+              "quando": "Rodada 1",
+              "tipo": "achado",
+              "texto": "sem conferência nem commit"
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
         },
         {
@@ -115,7 +207,27 @@
           "estado": "verificado",
           "correcao": "b17a1f2",
           "verificado_na": null,
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Em /lojas, o cartão da loja atual mostra 'Você está vendo esta loja' e o outro tem 'Usar esta loja'. Não aparece mais 'Loja ativa'. Antes: Leva 7 (15/12/2026): rótulo limpo, selo \"Você está vendo esta loja\", confirmação ao descartar; teste FormularioLoja.test.tsx (b17a1f2) Antes: sem conferência nem commit",
+          "historico": [
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Em /lojas, o cartão da loja atual mostra 'Você está vendo esta loja' e o outro tem 'Usar esta loja'. Não aparece mais 'Loja ativa'.",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 7",
+              "data": "15/12/2026",
+              "tipo": "correcao",
+              "texto": "rótulo limpo, selo \"Você está vendo esta loja\", confirmação ao descartar; teste FormularioLoja.test.tsx (b17a1f2)",
+              "commit": "b17a1f2"
+            },
+            {
+              "quando": "Rodada 1",
+              "tipo": "achado",
+              "texto": "sem conferência nem commit"
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
         },
         {
@@ -126,7 +238,27 @@
           "estado": "verificado",
           "correcao": "b17a1f2",
           "verificado_na": null,
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Em Nova loja, digitei o nome e apertei Esc: abriu 'Descartar o que você digitou?' com Descartar/Continuar editando. Descartar fechou o formulário. Antes: Leva 7 (15/12/2026): rótulo limpo, selo \"Você está vendo esta loja\", confirmação ao descartar; teste FormularioLoja.test.tsx (b17a1f2) Antes: sem conferência nem commit",
+          "historico": [
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Em Nova loja, digitei o nome e apertei Esc: abriu 'Descartar o que você digitou?' com Descartar/Continuar editando. Descartar fechou o formulário.",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 7",
+              "data": "15/12/2026",
+              "tipo": "correcao",
+              "texto": "rótulo limpo, selo \"Você está vendo esta loja\", confirmação ao descartar; teste FormularioLoja.test.tsx (b17a1f2)",
+              "commit": "b17a1f2"
+            },
+            {
+              "quando": "Rodada 1",
+              "tipo": "achado",
+              "texto": "sem conferência nem commit"
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
         }
       ]
@@ -156,7 +288,7 @@
           "estado": "verificado",
           "correcao": "dca3c0d",
           "verificado_na": 2,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261214/kenji/002-abas-duas-lojas-recarregar-troca-loja.md"
         },
         {
@@ -167,7 +299,13 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 2,
-          "nota": "A janela Nova loja avisa que a aba vai trocar.",
+          "historico": [
+            {
+              "quando": "Rodada 1",
+              "tipo": "achado",
+              "texto": "A janela Nova loja avisa que a aba vai trocar."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
         },
         {
@@ -178,7 +316,27 @@
           "estado": "verificado",
           "correcao": "d28b81b",
           "verificado_na": null,
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Com 2 lojas, os títulos são 'Cardápio · Kenji Sushi Bar', 'Pagamentos · ...', 'Relatórios · ...', 'Dashboard · ...', 'Pedidos · ...', 'Salão · ...'. Motoboys mostra 'Motoboys da conta' (cadastro é da conta, Bruno atende 2 lojas, e a tela lista as lojas de cada um): coerente, mas é exceção. Antes: Leva 7 (15/12/2026): o título diz a loja quando a conta tem 2 ou mais lojas; testes titulo_com_loja.test.tsx e Dashboard.test.tsx (d28b81b) Antes: O banner traz a loja.",
+          "historico": [
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Com 2 lojas, os títulos são 'Cardápio · Kenji Sushi Bar', 'Pagamentos · ...', 'Relatórios · ...', 'Dashboard · ...', 'Pedidos · ...', 'Salão · ...'. Motoboys mostra 'Motoboys da conta' (cadastro é da conta, Bruno atende 2 lojas, e a tela lista as lojas de cada um): coerente, mas é exceção.",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 7",
+              "data": "15/12/2026",
+              "tipo": "correcao",
+              "texto": "o título diz a loja quando a conta tem 2 ou mais lojas; testes titulo_com_loja.test.tsx e Dashboard.test.tsx (d28b81b)",
+              "commit": "d28b81b"
+            },
+            {
+              "quando": "Rodada 6",
+              "tipo": "achado",
+              "texto": "O banner traz a loja."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md"
         }
       ]
@@ -207,7 +365,7 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 4,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/009-primeiros-passos-conta-5-etapas-mas-lista-6.md"
         },
         {
@@ -218,7 +376,7 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 6,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261215-rodada5/kenji/_INDEX.md"
         },
         {
@@ -229,7 +387,27 @@
           "estado": "verificado",
           "correcao": "c11ed11",
           "verificado_na": null,
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: ir /primeiros-passos redirecionou para /onboarding e abriu a tela 'Primeiros passos', sem 404. Antes: Leva 7 (15/12/2026): /primeiros-passos leva à tela certa; teste acessos_redirect.test.tsx (c11ed11) Antes: O link do menu leva à tela certa.",
+          "historico": [
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "ir /primeiros-passos redirecionou para /onboarding e abriu a tela 'Primeiros passos', sem 404.",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 7",
+              "data": "15/12/2026",
+              "tipo": "correcao",
+              "texto": "/primeiros-passos leva à tela certa; teste acessos_redirect.test.tsx (c11ed11)",
+              "commit": "c11ed11"
+            },
+            {
+              "quando": "Rodada 6",
+              "tipo": "achado",
+              "texto": "O link do menu leva à tela certa."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md"
         }
       ]
@@ -259,7 +437,7 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 2,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261214/kenji/001-horario-sem-botao-abrir-dia.md"
         },
         {
@@ -270,7 +448,13 @@
           "estado": "verificado",
           "correcao": "6fc6f50",
           "verificado_na": 3,
-          "nota": "Inclui o rótulo \"Remover período\" com hora velha (kenji-r2-p3-01, corrigido, conferido na rodada 3).",
+          "historico": [
+            {
+              "quando": "Rodada 2",
+              "tipo": "achado",
+              "texto": "Inclui o rótulo \"Remover período\" com hora velha (kenji-r2-p3-01, corrigido, conferido na rodada 3)."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261214-rodada2/kenji/001-horario-sem-aviso-de-salvo.md"
         },
         {
@@ -281,7 +465,7 @@
           "estado": "verificado",
           "correcao": "3065b96",
           "verificado_na": 4,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/001-mais-um-periodo-falha-calada.md"
         },
         {
@@ -292,7 +476,22 @@
           "estado": "verificado",
           "correcao": "27f254a",
           "verificado_na": null,
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Em Editar loja > Horários, ajustei a segunda para sobrepor: apareceu 'Esse horário se sobrepõe... Não salvo.' (422 esperado). Corrigi o horário e o status virou 'Salvo: 09:00 às 17:00', sem o aviso de sobreposição. Antes: Leva 7 (15/12/2026): o aviso de sobreposição some ao corrigir; teste EditorHorarioAtendimento.test.tsx (27f254a)",
+          "historico": [
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Em Editar loja > Horários, ajustei a segunda para sobrepor: apareceu 'Esse horário se sobrepõe... Não salvo.' (422 esperado). Corrigi o horário e o status virou 'Salvo: 09:00 às 17:00', sem o aviso de sobreposição.",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 7",
+              "data": "15/12/2026",
+              "tipo": "correcao",
+              "texto": "o aviso de sobreposição some ao corrigir; teste EditorHorarioAtendimento.test.tsx (27f254a)",
+              "commit": "27f254a"
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md"
         }
       ]
@@ -323,7 +522,7 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 2,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261214/kenji/003-janela-loja-fecha-apos-cada-zona.md"
         },
         {
@@ -334,7 +533,13 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 6,
-          "nota": "Rodada 4: não testado. Rodada 5: parcial (simulador só casa bairro). Rodada 6 provou com --lat --lng (total R$ 24,00). Inclui kenji-r5-p3-10.",
+          "historico": [
+            {
+              "quando": "Rodada 4",
+              "tipo": "verificacao",
+              "texto": "não testado. Rodada 5: parcial (simulador só casa bairro). Rodada 6 provou com --lat --lng (total R$ 24,00). Inclui kenji-r5-p3-10."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/003-raio-esconde-fora-da-area.md"
         },
         {
@@ -345,7 +550,22 @@
           "estado": "verificado",
           "correcao": "809575c",
           "verificado_na": null,
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Em Nova zona > Raio, a tela mostra 'Centro do raio: -23,55052, -46,63331 (latitude, longitude) · raio de 3 km' em texto, além do mapa. Antes: Leva 7 (15/12/2026): o mapa por raio mostra o centro e o raio em texto; teste SeletorArea.test.tsx (809575c)",
+          "historico": [
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Em Nova zona > Raio, a tela mostra 'Centro do raio: -23,55052, -46,63331 (latitude, longitude) · raio de 3 km' em texto, além do mapa.",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 7",
+              "data": "15/12/2026",
+              "tipo": "correcao",
+              "texto": "o mapa por raio mostra o centro e o raio em texto; teste SeletorArea.test.tsx (809575c)",
+              "commit": "809575c"
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md"
         },
         {
@@ -354,7 +574,28 @@
           "sev": "P3",
           "titulo": "Bairro cadastrado vence o raio: dentro do bairro a distância não muda a taxa",
           "estado": "verificado",
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Com zonas de bairro e de raio, a aba Entrega mostra 'Como cobrar a entrega' com 'Cobrar pelo bairro' / 'Cobrar pela distância' e texto explicando cada regra. A escolha 'pela distância' persiste após recarregar. O cálculo da taxa num pedido real não foi exercitado (o simulador não manda coordenadas). Antes: Leva 8 (16/12/2026): a loja escolhe cobrar pelo bairro ou pela distância (migration 0136, tela CobrancaZona, b1bc832); testes zonas_cobranca.test.ts, casamento.test.ts e CobrancaZona.test.tsx Antes: Leva 7 (15/12/2026): achado da verificação V1. Mudar a precedência é decisão de produto.",
+          "historico": [
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Com zonas de bairro e de raio, a aba Entrega mostra 'Como cobrar a entrega' com 'Cobrar pelo bairro' / 'Cobrar pela distância' e texto explicando cada regra. A escolha 'pela distância' persiste após recarregar. O cálculo da taxa num pedido real não foi exercitado (o simulador não manda coordenadas).",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 8",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "texto": "a loja escolhe cobrar pelo bairro ou pela distância (migration 0136, tela CobrancaZona, b1bc832); testes zonas_cobranca.test.ts, casamento.test.ts e CobrancaZona.test.tsx",
+              "commit": "7ce77ad"
+            },
+            {
+              "quando": "Leva 7",
+              "data": "15/12/2026",
+              "tipo": "correcao",
+              "texto": "achado da verificação V1. Mudar a precedência é decisão de produto."
+            }
+          ],
           "correcao": "7ce77ad"
         },
         {
@@ -363,7 +604,28 @@
           "sev": "P3",
           "titulo": "Zona por raio mostra o centro em texto mas Criar zona exige tocar no mapa",
           "estado": "verificado",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Lojas > Editar > Entrega > Nova zona > Raio: o texto traz o centro do endereço da loja; preenchi nome e valores e Criar zona criou a zona 'Raio 3km Pinheiros' sem tocar no mapa. Antes: Leva 10 (16/12/2026): o centro da loja chega ao formulário e Criar zona funciona sem tocar no mapa; teste ZonaDialogRaio.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Lojas > Editar > Entrega > Nova zona > Raio; preencher nome e valores; Criar zona sem tocar no mapa mostra 'Defina o centro e o raio no mapa.' embora o texto já traga 'Centro do raio: -23,55052, -46,63331 ... raio de 3 km'. Só criou depois de marcar 'Mudar o ponto de origem' e clicar no mapa.",
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Lojas > Editar > Entrega > Nova zona > Raio: o texto traz o centro do endereço da loja; preenchi nome e valores e Criar zona criou a zona 'Raio 3km Pinheiros' sem tocar no mapa.",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 10",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "texto": "o centro da loja chega ao formulário e Criar zona funciona sem tocar no mapa; teste ZonaDialogRaio.test.tsx",
+              "commit": "b9bbc279"
+            },
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Lojas > Editar > Entrega > Nova zona > Raio; preencher nome e valores; Criar zona sem tocar no mapa mostra 'Defina o centro e o raio no mapa.' embora o texto já traga 'Centro do raio: -23,55052, -46,63331 ... raio de 3 km'. Só criou depois de marcar 'Mudar o ponto de origem' e clicar no mapa."
+            }
+          ],
           "correcao": "b9bbc279"
         }
       ]
@@ -394,7 +656,7 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 3,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261214/kenji/006-motoboy-compartilhado-vira-duas-pessoas.md"
         },
         {
@@ -405,7 +667,7 @@
           "estado": "verificado",
           "correcao": "7aeda0a",
           "verificado_na": 3,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261214-rodada2/kenji/002-atende-tambem-nao-salva.md"
         },
         {
@@ -416,7 +678,13 @@
           "estado": "verificado",
           "correcao": "4376234",
           "verificado_na": 5,
-          "nota": "Inclui o P3 da rodada 4: não havia como desativar motoboy criado na loja errada (corrigido, conferido na rodada 5).",
+          "historico": [
+            {
+              "quando": "Rodada 3",
+              "tipo": "achado",
+              "texto": "Inclui o P3 da rodada 4: não havia como desativar motoboy criado na loja errada (corrigido, conferido na rodada 5)."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/002-motoboy-loja-parece-escolhida-mas-nao-esta.md"
         },
         {
@@ -427,7 +695,13 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 6,
-          "nota": "Repetido em kenji-r3-004 e kenji-r5-003 (mesmo Bruno na mesma loja). Relatórios: docs/qa/reports/personas-20261215-rodada3/kenji/004-pessoas-aceita-bruno-duplicado-sem-aviso.md e docs/qa/reports/personas-20261215-rodada5/kenji/003-motoboy-duplicado-na-mesma-loja.md. Rodada 6 viu o aviso e o Desativar com confirmação.",
+          "historico": [
+            {
+              "quando": "Rodada 2",
+              "tipo": "achado",
+              "texto": "Repetido em kenji-r3-004 e kenji-r5-003 (mesmo Bruno na mesma loja). Relatórios: docs/qa/reports/personas-20261215-rodada3/kenji/004-pessoas-aceita-bruno-duplicado-sem-aviso.md e docs/qa/reports/personas-20261215-rodada5/kenji/003-motoboy-duplicado-na-mesma-loja.md. Rodada 6 viu o aviso e o Desativar com confirmação."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261214-rodada2/kenji/_INDEX.md"
         },
         {
@@ -438,7 +712,7 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 5,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/_INDEX.md"
         },
         {
@@ -449,7 +723,7 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 6,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261215-rodada5/kenji/_INDEX.md"
         }
       ]
@@ -480,7 +754,7 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 2,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261214/kenji/004-grupo-de-opcoes-sem-vinculo-com-item.md"
         },
         {
@@ -491,7 +765,7 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 2,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261214/kenji/005-cardapio-por-loja-sem-copiar-e-sem-dia-da-semana.md"
         },
         {
@@ -502,7 +776,7 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 3,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261214-rodada2/kenji/_INDEX.md"
         },
         {
@@ -513,7 +787,7 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 3,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261214-rodada2/kenji/_INDEX.md"
         },
         {
@@ -524,7 +798,7 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 6,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261215-rodada5/kenji/_INDEX.md"
         },
         {
@@ -535,7 +809,22 @@
           "estado": "verificado",
           "correcao": "af92f8c",
           "verificado_na": null,
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Desliguei as 2 opções do grupo obrigatório Arroz: o grupo ganhou o selo 'Sem opções', o editor avisa que os itens ficam sem poder ser vendidos, e no Salão o item vira 'Temaki salmão (R$ 32,00) - indisponível (grupo obrigatório sem opções)'. Antes: Leva 7 (15/12/2026): aviso de que grupo obrigatório sem opção tira o item da venda; testes GrupoDialog.test.tsx e LancarItemDialog.test.tsx (af92f8c)",
+          "historico": [
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Desliguei as 2 opções do grupo obrigatório Arroz: o grupo ganhou o selo 'Sem opções', o editor avisa que os itens ficam sem poder ser vendidos, e no Salão o item vira 'Temaki salmão (R$ 32,00) - indisponível (grupo obrigatório sem opções)'.",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 7",
+              "data": "15/12/2026",
+              "tipo": "correcao",
+              "texto": "aviso de que grupo obrigatório sem opção tira o item da venda; testes GrupoDialog.test.tsx e LancarItemDialog.test.tsx (af92f8c)",
+              "commit": "af92f8c"
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/001-grupo-obrigatorio-sem-opcao-bloqueia-item.md"
         },
         {
@@ -544,7 +833,28 @@
           "sev": "P2",
           "titulo": "Ficha técnica: o campo Insumo mostra um insumo escolhido mas está vazio",
           "estado": "verificado",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Estoque > Fichas técnicas > Missoshiru > Adicionar insumo: a linha começa em 'Escolha o insumo' mesmo com um só insumo (Arroz). Salvar sem escolher mostra o aviso; escolhendo, a ficha salva com custo R$ 2,00 e margem 83,3%. Antes: Leva 10 (16/12/2026): a linha nova da ficha técnica começa em Escolha o insumo; teste FichaTecnicaEditor.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Estoque > Fichas técnicas > escolher item > Adicionar insumo > digitar quantidade > Salvar ficha. A tela mostra 'Arroz (un)' no campo, mas avisa 'Escolha o insumo em todas as linhas'. Só salva depois de selecionar o insumo de novo. Com um único insumo cadastrado não há opção em branco.",
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Estoque > Fichas técnicas > Missoshiru > Adicionar insumo: a linha começa em 'Escolha o insumo' mesmo com um só insumo (Arroz). Salvar sem escolher mostra o aviso; escolhendo, a ficha salva com custo R$ 2,00 e margem 83,3%.",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 10",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "texto": "a linha nova da ficha técnica começa em Escolha o insumo; teste FichaTecnicaEditor.test.tsx",
+              "commit": "59d4b298"
+            },
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Estoque > Fichas técnicas > escolher item > Adicionar insumo > digitar quantidade > Salvar ficha. A tela mostra 'Arroz (un)' no campo, mas avisa 'Escolha o insumo em todas as linhas'. Só salva depois de selecionar o insumo de novo. Com um único insumo cadastrado não há opção em branco."
+            }
+          ],
           "correcao": "59d4b298"
         }
       ]
@@ -573,7 +883,22 @@
           "estado": "verificado",
           "correcao": "ce44613",
           "verificado_na": null,
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Em /pagamentos o título é 'Pagamentos · Kenji Sushi Bar' e a aba Chave Pix diz 'A chave Pix vale só para Kenji Sushi Bar. Cada loja tem a sua chave...'. Antes: Leva 7 (15/12/2026): a tela do Pix diz que a chave é por loja e mostra a loja; teste PixConfig.test.tsx (ce44613)",
+          "historico": [
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Em /pagamentos o título é 'Pagamentos · Kenji Sushi Bar' e a aba Chave Pix diz 'A chave Pix vale só para Kenji Sushi Bar. Cada loja tem a sua chave...'.",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 7",
+              "data": "15/12/2026",
+              "tipo": "correcao",
+              "texto": "a tela do Pix diz que a chave é por loja e mostra a loja; teste PixConfig.test.tsx (ce44613)",
+              "commit": "ce44613"
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/002-pix-por-loja-sem-nome-da-loja.md"
         }
       ]
@@ -605,7 +930,7 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 3,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261214/kenji/009-sem-tela-para-dar-acesso-a-gerente-por-loja.md"
         },
         {
@@ -616,7 +941,7 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 3,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261214-rodada2/kenji/004-convite-gerente-nao-cria.md"
         },
         {
@@ -627,7 +952,7 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 4,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/006-convite-fica-em-entrando-na-equipe.md"
         },
         {
@@ -638,7 +963,7 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 5,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/007-gerente-ve-conectar-numero-whatsapp.md"
         },
         {
@@ -649,7 +974,13 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 5,
-          "nota": "PUT /pagamentos/pix como gerente: 403.",
+          "historico": [
+            {
+              "quando": "Rodada 4",
+              "tipo": "achado",
+              "texto": "PUT /pagamentos/pix como gerente: 403."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada4/kenji/002-gerente-ve-troca-chave-pix.md"
         },
         {
@@ -660,7 +991,7 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 6,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261215-rodada5/kenji/002-gerente-ve-formulario-chave-ia.md"
         },
         {
@@ -671,7 +1002,13 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 5,
-          "nota": "A rodada 5 conferiu o banner. O \"Tirar acesso\" não foi citado depois.",
+          "historico": [
+            {
+              "quando": "Rodada 3",
+              "tipo": "achado",
+              "texto": "A rodada 5 conferiu o banner. O \"Tirar acesso\" não foi citado depois."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/_INDEX.md"
         },
         {
@@ -682,7 +1019,7 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 5,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/_INDEX.md"
         },
         {
@@ -693,7 +1030,7 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 5,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/_INDEX.md"
         },
         {
@@ -704,7 +1041,7 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 6,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261215-rodada5/kenji/_INDEX.md"
         }
       ]
@@ -736,7 +1073,13 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 2,
-          "nota": "Virou mensagem 503 clara. Continua em kenji-r3-008.",
+          "historico": [
+            {
+              "quando": "Rodada 1",
+              "tipo": "achado",
+              "texto": "Virou mensagem 503 clara. Continua em kenji-r3-008."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261214/kenji/007-ifood-conectar-erro-interno.md"
         },
         {
@@ -747,7 +1090,13 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 6,
-          "nota": "Rodada 6: o modal padrão só tem \"Conectar com a Meta\" e os ids ficam no passo manual. Inclui o texto do Facebook (rodada 4, corrigido na 5) e o modal da rodada 5 (kenji-r5-p3-04).",
+          "historico": [
+            {
+              "quando": "Rodada 6",
+              "tipo": "verificacao",
+              "texto": "o modal padrão só tem \"Conectar com a Meta\" e os ids ficam no passo manual. Inclui o texto do Facebook (rodada 4, corrigido na 5) e o modal da rodada 5 (kenji-r5-p3-04)."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261214/kenji/008-conectar-whatsapp-pede-ids-da-meta.md"
         },
         {
@@ -758,7 +1107,20 @@
           "estado": "laboratorio",
           "correcao": "",
           "verificado_na": null,
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): so_producao: Conectar iFood com credencial falsa dá, na tela, 'Este canal ainda não foi liberado para a sua conta, então nada foi guardado. Fale com o suporte do Whaviso.' (api 503 configuracao_ausente). A mensagem é clara e a tela já avisa antes que nada é guardado. Validar a credencial exige o iFood homologado. Antes: A conferência da rodada 6 marca parcial: a mensagem ficou clara (\"nada foi guardado\"), mas validar a credencial exige homologação do iFood, que o laboratório não tem.",
+          "historico": [
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Conectar iFood com credencial falsa dá, na tela, 'Este canal ainda não foi liberado para a sua conta, então nada foi guardado. Fale com o suporte do Whaviso.' (api 503 configuracao_ausente). A mensagem é clara e a tela já avisa antes que nada é guardado. Validar a credencial exige o iFood homologado.",
+              "veredito": "so_producao"
+            },
+            {
+              "quando": "Rodada 3",
+              "tipo": "achado",
+              "texto": "A conferência da rodada 6 marca parcial: a mensagem ficou clara (\"nada foi guardado\"), mas validar a credencial exige homologação do iFood, que o laboratório não tem."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/008-ifood-diz-pode-guardar-credencial-mas-recusa.md"
         },
         {
@@ -769,7 +1131,7 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 6,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261215-rodada5/kenji/_INDEX.md"
         },
         {
@@ -780,7 +1142,27 @@
           "estado": "verificado",
           "correcao": "ce63ba6",
           "verificado_na": null,
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Em Conectar número > Conectar com a Meta, a janela mostra 'Aguardando a janela da Meta. Se ela não abrir, toque em Cancelar ou use o passo a passo manual.'. Cancelar devolve o botão ativo. Em 80 s o botão seguiu em 'Carregando' (sem tempo limite visível nesse período), mas o dono sai pelo Cancelar. Console: FB.login não roda em http (limite do laboratório). Antes: Leva 7 (15/12/2026): Conectar com a Meta não fica preso em Carregando (tempo limite e Cancelar); testes ConectarNumeroDialog.test.tsx e useEmbeddedSignup.test.ts (ce63ba6) Antes: Pode ser limite do laboratório, a decidir.",
+          "historico": [
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Em Conectar número > Conectar com a Meta, a janela mostra 'Aguardando a janela da Meta. Se ela não abrir, toque em Cancelar ou use o passo a passo manual.'. Cancelar devolve o botão ativo. Em 80 s o botão seguiu em 'Carregando' (sem tempo limite visível nesse período), mas o dono sai pelo Cancelar. Console: FB.login não roda em http (limite do laboratório).",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 7",
+              "data": "15/12/2026",
+              "tipo": "correcao",
+              "texto": "Conectar com a Meta não fica preso em Carregando (tempo limite e Cancelar); testes ConectarNumeroDialog.test.tsx e useEmbeddedSignup.test.ts (ce63ba6)",
+              "commit": "ce63ba6"
+            },
+            {
+              "quando": "Rodada 6",
+              "tipo": "achado",
+              "texto": "Pode ser limite do laboratório, a decidir."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md"
         }
       ]
@@ -810,7 +1192,33 @@
           "estado": "verificado",
           "correcao": "b083b7f",
           "verificado_na": null,
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Pedido WhatsApp no Novo: o Mover oferece Em preparo, Pronto e Entregue. Em Pronto, o Mover oferece Novo Voltar, Em preparo Voltar e Entregue Avançar (as duas direções). Pedido com problema oferece Retomar em 4 etapas. Antes: Leva 7 (15/12/2026): Mover livre como kanban, nas duas direções; testes estados.test.ts, pedidos.test.ts e MoverPedidoDialog.test.tsx (b083b7f) Antes: Decisão de 15/12/2026: o Mover funciona como kanban, para qualquer etapa e nas duas direções; o dono escolhe. Antes: Nenhuma conferência do Kenji.",
+          "historico": [
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Pedido WhatsApp no Novo: o Mover oferece Em preparo, Pronto e Entregue. Em Pronto, o Mover oferece Novo Voltar, Em preparo Voltar e Entregue Avançar (as duas direções). Pedido com problema oferece Retomar em 4 etapas.",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 7",
+              "data": "15/12/2026",
+              "tipo": "correcao",
+              "texto": "Mover livre como kanban, nas duas direções; testes estados.test.ts, pedidos.test.ts e MoverPedidoDialog.test.tsx (b083b7f)",
+              "commit": "b083b7f"
+            },
+            {
+              "quando": "Decisão",
+              "data": "15/12/2026",
+              "tipo": "decisao",
+              "texto": "o Mover funciona como kanban, para qualquer etapa e nas duas direções; o dono escolhe."
+            },
+            {
+              "quando": "Rodada 1",
+              "tipo": "achado",
+              "texto": "Nenhuma conferência do Kenji."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
         }
       ]
@@ -833,7 +1241,28 @@
           "sev": "P3",
           "titulo": "Novo pedido esconde o item bloqueado sem dizer o motivo",
           "estado": "verificado",
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Na Vó Lurdes numa quarta, o Novo pedido mostra '1 item não aparece na lista porque não dá para vender agora: Feijoada individual: fora do horário do item.' Antes: Leva 8 (16/12/2026): o Novo pedido lista os itens que não aparecem e o motivo de cada um; teste PedidoNovoDialog.test.tsx Antes: Leva 7 (15/12/2026): achado da F5.",
+          "historico": [
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Na Vó Lurdes numa quarta, o Novo pedido mostra '1 item não aparece na lista porque não dá para vender agora: Feijoada individual: fora do horário do item.'",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 8",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "texto": "o Novo pedido lista os itens que não aparecem e o motivo de cada um; teste PedidoNovoDialog.test.tsx",
+              "commit": "b4bef98"
+            },
+            {
+              "quando": "Leva 7",
+              "data": "15/12/2026",
+              "tipo": "correcao",
+              "texto": "achado da F5."
+            }
+          ],
           "correcao": "b4bef98"
         },
         {
@@ -843,7 +1272,22 @@
           "titulo": "A api aceitava troco menor que o total",
           "estado": "verificado",
           "correcao": "f253dd7",
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Tela barra troco R$ 10 para total R$ 19 (alerta). Pela api (pedido com troco 1000 num Pudim de R$ 14) veio 422 troco_menor_que_total com mensagem clara; troco 2000 criou o pedido. Antes: Leva 8 (16/12/2026): achado e corrigido pela V6; teste etapas_pedido_v6.test.ts"
+          "historico": [
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Tela barra troco R$ 10 para total R$ 19 (alerta). Pela api (pedido com troco 1000 num Pudim de R$ 14) veio 422 troco_menor_que_total com mensagem clara; troco 2000 criou o pedido.",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 8",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "texto": "achado e corrigido pela V6; teste etapas_pedido_v6.test.ts",
+              "commit": "f253dd7"
+            }
+          ]
         },
         {
           "rodada": 7,
@@ -851,7 +1295,28 @@
           "sev": "P3",
           "titulo": "Entregas: /entregas dá 404, a rota é /despacho",
           "estado": "verificado",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: ir /entregas redireciona para /despacho e abre a tela Entregas, sem 404. Antes: Leva 10 (16/12/2026): /entregas redireciona para /despacho; teste acessos_redirect.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: ir /entregas: 'Não encontramos esta página'. O menu chama a tela de Entregas, a URL é /despacho.",
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "ir /entregas redireciona para /despacho e abre a tela Entregas, sem 404.",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 10",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "texto": "/entregas redireciona para /despacho; teste acessos_redirect.test.tsx",
+              "commit": "de38f757"
+            },
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: ir /entregas: 'Não encontramos esta página'. O menu chama a tela de Entregas, a URL é /despacho."
+            }
+          ],
           "correcao": "de38f757"
         }
       ]
@@ -880,7 +1345,41 @@
           "estado": "verificado",
           "correcao": "958ac4e",
           "verificado_na": null,
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Pedidos iFood e WhatsApp em cada loja mostram zona e taxa certas (ex.: Vila Madalena R$ 8 no sushi e R$ 5 na Vó) no despacho. Filtro 'Outra plataforma' e 'iFood' funcionam. Depois de entregues, Relatórios > Agrupar por Origem mostra WhatsApp, iFood e Outra plataforma (loja e todas as lojas). Limite: o simulador grava zona e origem, então a ingestão real do iFood só se prova em produção. Antes: Leva 10 (16/12/2026): o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: No laboratório o simulador grava a zona e a origem ele mesmo, então não prova a ingestão real do iFood. O que vi: pedido iFood do simulador com zona Pinheiros/Vila Madalena e taxa certa; pedido com origem 'outro' (ajustada no banco) aparece no filtro 'Outra plataforma' da fila. O relatório por origem não foi visto: só entram pedidos entregues. Falta dublê no laboratório para provar na tela. Antes: Leva 7 (15/12/2026): pedido de plataforma grava a zona; origem \"Outra plataforma\" e filtro e relatório por origem (983e52d); testes canais.test.ts e relatorios.test.ts (958ac4e) Antes: Decisão de 15/12/2026: o pedido do iFood e de outras plataformas grava a zona do bairro quando for possível obter. A origem fica etiquetada, para filtros e relatórios mostrarem \"veio do iFood\".",
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Pedidos iFood e WhatsApp em cada loja mostram zona e taxa certas (ex.: Vila Madalena R$ 8 no sushi e R$ 5 na Vó) no despacho. Filtro 'Outra plataforma' e 'iFood' funcionam. Depois de entregues, Relatórios > Agrupar por Origem mostra WhatsApp, iFood e Outra plataforma (loja e todas as lojas). Limite: o simulador grava zona e origem, então a ingestão real do iFood só se prova em produção.",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 10",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "texto": "o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador)",
+              "commit": "958ac4e"
+            },
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "No laboratório o simulador grava a zona e a origem ele mesmo, então não prova a ingestão real do iFood. O que vi: pedido iFood do simulador com zona Pinheiros/Vila Madalena e taxa certa; pedido com origem 'outro' (ajustada no banco) aparece no filtro 'Outra plataforma' da fila. O relatório por origem não foi visto: só entram pedidos entregues. Falta dublê no laboratório para provar na tela.",
+              "veredito": "so_producao"
+            },
+            {
+              "quando": "Leva 7",
+              "data": "15/12/2026",
+              "tipo": "correcao",
+              "texto": "pedido de plataforma grava a zona; origem \"Outra plataforma\" e filtro e relatório por origem (983e52d); testes canais.test.ts e relatorios.test.ts (958ac4e)"
+            },
+            {
+              "quando": "Decisão",
+              "data": "15/12/2026",
+              "tipo": "decisao",
+              "texto": "o pedido do iFood e de outras plataformas grava a zona do bairro quando for possível obter. A origem fica etiquetada, para filtros e relatórios mostrarem \"veio do iFood\"."
+            }
+          ],
           "relatorio": null
         }
       ]
@@ -909,7 +1408,13 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 3,
-          "nota": "Rodada 3: janela \"Entrega fora da área e sem taxa\" e \"Sair mesmo assim\". Inclui kenji-r2-p3-05 (taxa R$ 0,00, corrigido na rodada 3).",
+          "historico": [
+            {
+              "quando": "Rodada 3",
+              "tipo": "verificacao",
+              "texto": "janela \"Entrega fora da área e sem taxa\" e \"Sair mesmo assim\". Inclui kenji-r2-p3-05 (taxa R$ 0,00, corrigido na rodada 3)."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261214/kenji/012-pedido-fora-da-area-entra-com-taxa-zero.md"
         },
         {
@@ -918,7 +1423,28 @@
           "sev": "P3",
           "titulo": "Pedido cancelado (problema) não devolve o estoque do item nem do insumo",
           "estado": "verificado",
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Insumo Arroz com saldo 10 e ficha do Missoshiru (1 por unidade). Pedido de 2 Missoshiru: saldo 8; Marcar como problema: 10; Retomar para Em preparo: 8; problema de novo: 10 (não 12); Retomar para Novo: 8. Só o insumo foi testado, não a contagem por item. Antes: Leva 9 (16/12/2026): ir para problema devolve o estoque do item e do insumo, e voltar baixa de novo, sem devolver duas vezes (migration 0138); teste estoque_problema.test.ts Antes: Leva 8 (16/12/2026): achado da V6 e da V7 (o trigger 0055 só baixa)",
+          "historico": [
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Insumo Arroz com saldo 10 e ficha do Missoshiru (1 por unidade). Pedido de 2 Missoshiru: saldo 8; Marcar como problema: 10; Retomar para Em preparo: 8; problema de novo: 10 (não 12); Retomar para Novo: 8. Só o insumo foi testado, não a contagem por item.",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 9",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "texto": "ir para problema devolve o estoque do item e do insumo, e voltar baixa de novo, sem devolver duas vezes (migration 0138); teste estoque_problema.test.ts",
+              "commit": "0d8ff1ac"
+            },
+            {
+              "quando": "Leva 8",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "texto": "achado da V6 e da V7 (o trigger 0055 só baixa)"
+            }
+          ],
           "correcao": "0d8ff1ac"
         }
       ]
@@ -949,7 +1475,7 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 2,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
         },
         {
@@ -960,7 +1486,33 @@
           "estado": "verificado",
           "correcao": "ea82127",
           "verificado_na": null,
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Códigos KSB-261216-001 (sushi) e TVL-261216-001 (Vó Lurdes) mostram a sigla e o nome da loja no cartão. Em Lojas > Editar a sigla é editável; trocar KSB para TVL dá 422 sigla_em_uso 'Outra loja da conta já usa essa sigla'. Antes: Leva 7 (15/12/2026): o código leva a sigla da loja (KEN-261215-001), editável e única na conta, migration 0133; testes lojas.test.ts e pedidos.test.ts (c2bb402) (ea82127) Antes: Decisão de 15/12/2026: o código do pedido leva a loja, para não repetir entre lojas. Antes: Repetido em kenji-r2-005, r3, r4, r5 e r6 (P3). Título com loja ok em Pedidos, Cozinha, Entregas, Salão e Caixa (rodada 6). O código ainda repete (261215-001 nas duas lojas). Relatório do kenji-r2-005: docs/qa/reports/personas-20261214-rodada2/kenji/005-numero-do-pedido-repete-entre-lojas-no-despacho.md",
+          "historico": [
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Códigos KSB-261216-001 (sushi) e TVL-261216-001 (Vó Lurdes) mostram a sigla e o nome da loja no cartão. Em Lojas > Editar a sigla é editável; trocar KSB para TVL dá 422 sigla_em_uso 'Outra loja da conta já usa essa sigla'.",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 7",
+              "data": "15/12/2026",
+              "tipo": "correcao",
+              "texto": "o código leva a sigla da loja (KEN-261215-001), editável e única na conta, migration 0133; testes lojas.test.ts e pedidos.test.ts (c2bb402) (ea82127)",
+              "commit": "ea82127"
+            },
+            {
+              "quando": "Decisão",
+              "data": "15/12/2026",
+              "tipo": "decisao",
+              "texto": "o código do pedido leva a loja, para não repetir entre lojas."
+            },
+            {
+              "quando": "Rodada 1",
+              "tipo": "achado",
+              "texto": "Repetido em kenji-r2-005, r3, r4, r5 e r6 (P3). Título com loja ok em Pedidos, Cozinha, Entregas, Salão e Caixa (rodada 6). O código ainda repete (261215-001 nas duas lojas). Relatório do kenji-r2-005: docs/qa/reports/personas-20261214-rodada2/kenji/005-numero-do-pedido-repete-entre-lojas-no-despacho.md"
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261214/kenji/015-numero-do-pedido-repete-e-loja-pouco-visivel.md"
         }
       ]
@@ -992,7 +1544,7 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 2,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261214/kenji/010-bruno-livre-numa-loja-e-ocupado-na-outra.md"
         },
         {
@@ -1003,7 +1555,7 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 2,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261214/kenji/011-pronto-na-cozinha-pula-despacho-e-retirada-vira-entregue.md"
         },
         {
@@ -1014,7 +1566,7 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 6,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261215-rodada5/kenji/001-concluir-corrida-deixa-pedido-na-rua.md"
         },
         {
@@ -1025,7 +1577,27 @@
           "estado": "verificado",
           "correcao": "caee331",
           "verificado_na": null,
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Em Entregas, modo Esteira única: pedido da Vó (TVL) e do sushi (KSB) selecionados juntos viraram uma corrida do Bruno com 2 paradas, motoboy recebe R$ 11,00 (5+6), despachada (Em rota). Antes: Leva 7 (15/12/2026): saída única com pedidos de 2 lojas; teste despacho_esteira.test.ts (caee331) Antes: O acerto soma certo em Motoboys.",
+          "historico": [
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Em Entregas, modo Esteira única: pedido da Vó (TVL) e do sushi (KSB) selecionados juntos viraram uma corrida do Bruno com 2 paradas, motoboy recebe R$ 11,00 (5+6), despachada (Em rota).",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 7",
+              "data": "15/12/2026",
+              "tipo": "correcao",
+              "texto": "saída única com pedidos de 2 lojas; teste despacho_esteira.test.ts (caee331)",
+              "commit": "caee331"
+            },
+            {
+              "quando": "Rodada 6",
+              "tipo": "achado",
+              "texto": "O acerto soma certo em Motoboys."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md"
         },
         {
@@ -1036,7 +1608,41 @@
           "estado": "verificado",
           "correcao": "d7345578",
           "verificado_na": null,
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Esteira única com 4 pedidos prontos: pedido do sushi oferece Bruno e Rafa; pedido da Vó oferece Bruno e Thiago; contador Motoboys 3 (Bruno, Rafa, Thiago). Corrida com pedidos das duas lojas oferece só Bruno; só sushi, Bruno e Rafa; só Vó, Bruno e Thiago. Corrida mista com Bruno despachada e concluída. Pela api, atribuir Thiago a pedido do sushi dá 422 motoboy_nao_atende_loja; Rafa e Bruno passam. Mesmo no celular. Antes: Leva 10 (16/12/2026): na esteira única o painel traz os motoboys de todas as lojas e cada pedido oferece só quem atende a loja dele; testes despacho_esteira.test.ts e motoboys_das_lojas.test.ts Antes: Rodada 7, verificação no laboratório (16/12/2026): reaberto: O modo 'Uma fila por loja' / 'Esteira única' funciona e o Bruno aparece nas duas lojas. Mas na esteira com a Vó ativa, a lista de motoboys (e o contador 'Motoboys 2') traz Bruno e Thiago e não traz o Rafa, fixo do sushi, nem para o pedido KSB. Thiago (só da Vó) aparece como opção para o pedido do sushi. Antes: Leva 7 (15/12/2026): modo por loja ou esteira única, motoboy atende as lojas irmãs; teste despacho_esteira.test.ts (caee331) Antes: Decisão de 15/12/2026: o dono escolhe o modo do despacho: uma fila por loja ou uma esteira única com pedidos de várias lojas. O motoboy pode atender várias unidades (mesmo ponto com 2 marcas, ou unidades em lugares diferentes).",
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Esteira única com 4 pedidos prontos: pedido do sushi oferece Bruno e Rafa; pedido da Vó oferece Bruno e Thiago; contador Motoboys 3 (Bruno, Rafa, Thiago). Corrida com pedidos das duas lojas oferece só Bruno; só sushi, Bruno e Rafa; só Vó, Bruno e Thiago. Corrida mista com Bruno despachada e concluída. Pela api, atribuir Thiago a pedido do sushi dá 422 motoboy_nao_atende_loja; Rafa e Bruno passam. Mesmo no celular.",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 10",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "texto": "na esteira única o painel traz os motoboys de todas as lojas e cada pedido oferece só quem atende a loja dele; testes despacho_esteira.test.ts e motoboys_das_lojas.test.ts",
+              "commit": "d7345578"
+            },
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "O modo 'Uma fila por loja' / 'Esteira única' funciona e o Bruno aparece nas duas lojas. Mas na esteira com a Vó ativa, a lista de motoboys (e o contador 'Motoboys 2') traz Bruno e Thiago e não traz o Rafa, fixo do sushi, nem para o pedido KSB. Thiago (só da Vó) aparece como opção para o pedido do sushi.",
+              "veredito": "reaberto"
+            },
+            {
+              "quando": "Leva 7",
+              "data": "15/12/2026",
+              "tipo": "correcao",
+              "texto": "modo por loja ou esteira única, motoboy atende as lojas irmãs; teste despacho_esteira.test.ts (caee331)"
+            },
+            {
+              "quando": "Decisão",
+              "data": "15/12/2026",
+              "tipo": "decisao",
+              "texto": "o dono escolhe o modo do despacho: uma fila por loja ou uma esteira única com pedidos de várias lojas. O motoboy pode atender várias unidades (mesmo ponto com 2 marcas, ou unidades em lugares diferentes)."
+            }
+          ],
           "relatorio": null
         }
       ]
@@ -1067,7 +1673,7 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 3,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261214-rodada2/kenji/003-salao-ignora-grupo-obrigatorio-e-dia.md"
         },
         {
@@ -1078,7 +1684,13 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 5,
-          "nota": "Repetido em kenji-r3-p3-04 e r4. Rodada 5: \"Lançar\" desabilitado fora do dia.",
+          "historico": [
+            {
+              "quando": "Rodada 1",
+              "tipo": "achado",
+              "texto": "Repetido em kenji-r3-p3-04 e r4. Rodada 5: \"Lançar\" desabilitado fora do dia."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
         },
         {
@@ -1089,7 +1701,13 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 6,
-          "nota": "Repetido em kenji-r5-p3-09. Rodada 6 criou 6 e 10 de uma vez.",
+          "historico": [
+            {
+              "quando": "Rodada 1",
+              "tipo": "achado",
+              "texto": "Repetido em kenji-r5-p3-09. Rodada 6 criou 6 e 10 de uma vez."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
         },
         {
@@ -1100,7 +1718,22 @@
           "estado": "verificado",
           "correcao": "fc9ae31",
           "verificado_na": null,
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Salão do sushi lista Mesa 1 a Mesa 10 na ordem natural (Mesa 10 depois da Mesa 9). Antes: Leva 7 (15/12/2026): mesas em ordem natural; teste ordenar_mesas.test.ts (fc9ae31)",
+          "historico": [
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Salão do sushi lista Mesa 1 a Mesa 10 na ordem natural (Mesa 10 depois da Mesa 9).",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 7",
+              "data": "15/12/2026",
+              "tipo": "correcao",
+              "texto": "mesas em ordem natural; teste ordenar_mesas.test.ts (fc9ae31)",
+              "commit": "fc9ae31"
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md"
         }
       ]
@@ -1143,7 +1776,7 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 2,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261214/kenji/016-caixa-sem-resumo-e-faturamento-sem-salao.md"
         },
         {
@@ -1154,7 +1787,27 @@
           "estado": "verificado",
           "correcao": "a3cdf61",
           "verificado_na": null,
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: No Suprimento do caixa, digitar 100 e sair do campo vira R$ 100,00. Abrir caixa com 150,50 mostrou R$ 150,50 esperado. Antes: Leva 7 (15/12/2026): regressão coberta em MoneyInput.test.tsx (6790fb7) Antes: Nenhuma conferência do Kenji.",
+          "historico": [
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "No Suprimento do caixa, digitar 100 e sair do campo vira R$ 100,00. Abrir caixa com 150,50 mostrou R$ 150,50 esperado.",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 7",
+              "data": "15/12/2026",
+              "tipo": "correcao",
+              "texto": "regressão coberta em MoneyInput.test.tsx (6790fb7)",
+              "commit": "a3cdf61"
+            },
+            {
+              "quando": "Rodada 1",
+              "tipo": "achado",
+              "texto": "Nenhuma conferência do Kenji."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
         },
         {
@@ -1165,7 +1818,13 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 3,
-          "nota": "Aviso com \"Incluir no caixa\".",
+          "historico": [
+            {
+              "quando": "Rodada 2",
+              "tipo": "achado",
+              "texto": "Aviso com \"Incluir no caixa\"."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261214-rodada2/kenji/_INDEX.md"
         }
       ]
@@ -1222,7 +1881,7 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 2,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261214/kenji/014-dashboard-e-relatorios-fora-do-menu.md"
         },
         {
@@ -1233,7 +1892,7 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 3,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261214-rodada2/kenji/_INDEX.md"
         },
         {
@@ -1244,7 +1903,7 @@
           "estado": "verificado",
           "correcao": "a38eade",
           "verificado_na": 5,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261215-rodada4/kenji/001-relatorio-salao-sem-loja.md"
         }
       ]
@@ -1275,7 +1934,7 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 2,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261214/kenji/013-sem-visao-consolidada-das-duas-lojas.md"
         },
         {
@@ -1286,7 +1945,13 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 4,
-          "nota": "Rodada 6: 302 = 198 + 104.",
+          "historico": [
+            {
+              "quando": "Rodada 6",
+              "tipo": "verificacao",
+              "texto": "302 = 198 + 104."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/005-dashboard-por-loja-nao-soma-o-total.md"
         },
         {
@@ -1297,7 +1962,7 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 6,
-          "nota": "",
+          "historico": [],
           "relatorio": "docs/qa/reports/personas-20261215-rodada5/kenji/_INDEX.md"
         }
       ]

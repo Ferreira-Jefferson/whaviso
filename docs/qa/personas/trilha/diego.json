@@ -35,7 +35,28 @@
           "sev": "P3",
           "titulo": "O campo do link do motoboy se chama 'Link de aceite' (rótulo do convite)",
           "estado": "verificado",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Com a conta da Cida (celular não necessário), Motoboys > Editar > Gerar link: a região e o textbox saem com o nome 'Link do motoboy', com texto 'Ele não vê telefone nem endereço do cliente'. Não aparece mais 'Link de aceite'. Antes: Leva 10 (16/12/2026): o campo se chama Link do motoboy; teste LinkMotoboy.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Dono > Motoboys > Editar > Gerar link; o textbox sai com o nome 'Link de aceite'.",
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Com a conta da Cida (celular não necessário), Motoboys > Editar > Gerar link: a região e o textbox saem com o nome 'Link do motoboy', com texto 'Ele não vê telefone nem endereço do cliente'. Não aparece mais 'Link de aceite'.",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 10",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "texto": "o campo se chama Link do motoboy; teste LinkMotoboy.test.tsx",
+              "commit": "456d7abc"
+            },
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Dono > Motoboys > Editar > Gerar link; o textbox sai com o nome 'Link de aceite'."
+            }
+          ],
           "correcao": "456d7abc"
         },
         {
@@ -44,7 +65,28 @@
           "sev": "P3",
           "titulo": "Pedido fora da área sai sem taxa e o link do motoboy mostra R$ 0,00 de acerto na entrega",
           "estado": "verificado",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Pedido em Tatuapé (sem zona) atribuído ao Diego, 'Sair mesmo assim' e Entregue. No link (celular) o pedido mostra R$ 0,00 com a frase 'Sem taxa: esta entrega ficou fora da área da loja. Fale com a loja se ela deve pagar.' Antes: Leva 10 (16/12/2026): entrega fora da área com R$ 0,00 explica que ficou sem taxa; teste MotoboyPublico.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Pedido em bairro sem zona, atribuir Diego, 'Sair mesmo assim', marcar Entregue; no link o valor é R$ 0,00. Coerente com a regra, mas o motoboy vê zero sem explicação.",
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Pedido em Tatuapé (sem zona) atribuído ao Diego, 'Sair mesmo assim' e Entregue. No link (celular) o pedido mostra R$ 0,00 com a frase 'Sem taxa: esta entrega ficou fora da área da loja. Fale com a loja se ela deve pagar.'",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 10",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "texto": "entrega fora da área com R$ 0,00 explica que ficou sem taxa; teste MotoboyPublico.test.tsx",
+              "commit": "456d7abc"
+            },
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Pedido em bairro sem zona, atribuir Diego, 'Sair mesmo assim', marcar Entregue; no link o valor é R$ 0,00. Coerente com a regra, mas o motoboy vê zero sem explicação."
+            }
+          ],
           "correcao": "456d7abc"
         }
       ]
@@ -65,7 +107,28 @@
           "sev": "P3",
           "titulo": "O motoboy não tem acesso nenhum, nem ao próprio acerto",
           "estado": "verificado",
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Na ficha do Diego (celular) 'Gerar link' deu um link; aberto sem login mostrou Olá Diego, acerto da semana e a entrega (código, data, bairro, valor). A api pública não devolve telefone, rua nem cliente; token inválido dá 404; o token não vale em /pedidos (401). 'Cancelar link' marcou Revogado e a página do motoboy passou a dizer 'Este link não funciona mais'. Antes: Leva 9 (16/12/2026): link só de leitura com prazo, token em sha256 e revogável (migration 0140), sem telefone nem rua do cliente; testes link_motoboy.test.ts, LinkMotoboy.test.tsx e MotoboyPublico.test.tsx Antes: Leva 8 (16/12/2026): achado da PE",
+          "historico": [
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Na ficha do Diego (celular) 'Gerar link' deu um link; aberto sem login mostrou Olá Diego, acerto da semana e a entrega (código, data, bairro, valor). A api pública não devolve telefone, rua nem cliente; token inválido dá 404; o token não vale em /pedidos (401). 'Cancelar link' marcou Revogado e a página do motoboy passou a dizer 'Este link não funciona mais'.",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 9",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "texto": "link só de leitura com prazo, token em sha256 e revogável (migration 0140), sem telefone nem rua do cliente; testes link_motoboy.test.ts, LinkMotoboy.test.tsx e MotoboyPublico.test.tsx",
+              "commit": "84399e83"
+            },
+            {
+              "quando": "Leva 8",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "texto": "achado da PE"
+            }
+          ],
           "correcao": "84399e83"
         },
         {
@@ -74,7 +137,14 @@
           "sev": "P3",
           "titulo": "Convite não explica que motoboy não entra no painel",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Dona > Acessos > Convidar: só Gerente, Atendente e Financeiro, sem dica de que motoboy usa o link de Motoboys."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Dona > Acessos > Convidar: só Gerente, Atendente e Financeiro, sem dica de que motoboy usa o link de Motoboys."
+            }
+          ]
         }
       ]
     },
@@ -106,7 +176,14 @@
           "sev": "P2",
           "titulo": "O motoboy não recebe a corrida: o link só mostra entregas concluídas, sem endereço, rua nem troco",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Atribuir Diego a um pedido em dinheiro com troco e marcar 'Saiu para entrega'. A tabela envios fica vazia e o link, antes de Entregue, mostra 'Nenhuma entrega nesta semana'."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Atribuir Diego a um pedido em dinheiro com troco e marcar 'Saiu para entrega'. A tabela envios fica vazia e o link, antes de Entregue, mostra 'Nenhuma entrega nesta semana'."
+            }
+          ]
         }
       ]
     },

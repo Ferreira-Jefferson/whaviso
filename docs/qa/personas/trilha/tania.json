@@ -46,7 +46,28 @@
           "sev": "P2",
           "titulo": "Não há cargo financeiro na loja; o contador recebe gerente e também mexe em cardápio, equipe, Pix e canais",
           "estado": "verificado",
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Dono convidou fin-t18 como Financeiro pelo Convidar (texto Pode/Não pode claro); a pessoa aceitou o link e entrou direto em Caixa. Menu só com Caixa, Relatórios, Estoque, Custos, Contas a pagar, Notas fiscais, Lojas, Agenda, Primeiros passos. Api: /contas-pagar 200; /pedidos, /clientes, /canais, /pagamentos/pix, /pessoas, /conta/convites, /motoboys-conta, /estoque-itens, /conversas 403. Ressalvas nos achados novos. Antes: Leva 9 (16/12/2026): cargo financeiro da loja (migration 0143): caixa, contas, acerto, relatórios e fiscal, 403 no resto; testes financeiro_visao.test.ts, menu_cargo.test.tsx e ConvidarDialog.test.tsx Antes: Leva 8 (16/12/2026): achado da PE",
+          "historico": [
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Dono convidou fin-t18 como Financeiro pelo Convidar (texto Pode/Não pode claro); a pessoa aceitou o link e entrou direto em Caixa. Menu só com Caixa, Relatórios, Estoque, Custos, Contas a pagar, Notas fiscais, Lojas, Agenda, Primeiros passos. Api: /contas-pagar 200; /pedidos, /clientes, /canais, /pagamentos/pix, /pessoas, /conta/convites, /motoboys-conta, /estoque-itens, /conversas 403. Ressalvas nos achados novos.",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 9",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "texto": "cargo financeiro da loja (migration 0143): caixa, contas, acerto, relatórios e fiscal, 403 no resto; testes financeiro_visao.test.ts, menu_cargo.test.tsx e ConvidarDialog.test.tsx",
+              "commit": "a33847c9"
+            },
+            {
+              "quando": "Leva 8",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "texto": "achado da PE"
+            }
+          ],
           "correcao": "a33847c9"
         },
         {
@@ -55,7 +76,28 @@
           "sev": "P2",
           "titulo": "A semente de Kenji ainda convida a Tânia como gerente nas duas lojas (comentário diz que não há papel financeiro)",
           "estado": "verificado",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Semente kenji --ate equipe --trecho 27 imprimiu \"convite de Tânia Ribeiro (financeiro)\" nas 2 lojas e o aceite como financeiro. Na tela do dono, Quem tem acesso lista tania-t27 como Financeiro em cada loja. Antes: Leva 10 (16/12/2026): a semente convida a Tânia como financeiro nas 2 lojas (sem teste automático) Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: node scripts/personas/semente_etapa.mjs kenji --ate equipe --trecho 18; a saída mostra 'Tânia Ribeiro (gerente)'; semente_etapa.mjs:126 usa papel gerente. Trocar para financeiro e ajustar o README.",
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Semente kenji --ate equipe --trecho 27 imprimiu \"convite de Tânia Ribeiro (financeiro)\" nas 2 lojas e o aceite como financeiro. Na tela do dono, Quem tem acesso lista tania-t27 como Financeiro em cada loja.",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 10",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "texto": "a semente convida a Tânia como financeiro nas 2 lojas (sem teste automático)",
+              "commit": "c6879417"
+            },
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: node scripts/personas/semente_etapa.mjs kenji --ate equipe --trecho 18; a saída mostra 'Tânia Ribeiro (gerente)'; semente_etapa.mjs:126 usa papel gerente. Trocar para financeiro e ajustar o README."
+            }
+          ],
           "correcao": "c6879417"
         },
         {
@@ -64,7 +106,28 @@
           "sev": "P2",
           "titulo": "Financeiro vê no menu Estoque e a tela abre, mas a api devolve 403 e a tela mostra 'O servidor não respondeu'",
           "estado": "verificado",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Como Tânia, abri /estoque, /cardapio, /equipe e /pagamentos (inclusive a aba Chave Pix): todas mostram \"Sem permissão. Seu cargo não dá acesso a esta área\", sem \"O servidor não respondeu\". O menu dela não tem Estoque. Resta aviso duplicado em /equipe (ver achados). Antes: Leva 10 (16/12/2026): todo 403 mostra Sem permissão e o menu do financeiro não mostra Estoque; testes ErrorState.permissao.test.tsx e rotas.test.ts Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Entrar como financeiro; abrir Estoque (menu). Também em /cardapio, /equipe e em Pagamentos > Chave Pix (sem a faixa de 'só o dono troca', a chave atual mostra o mesmo erro). 403 aparece como erro de servidor; deveria sumir do menu ou dizer 'sem permissão'.",
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Como Tânia, abri /estoque, /cardapio, /equipe e /pagamentos (inclusive a aba Chave Pix): todas mostram \"Sem permissão. Seu cargo não dá acesso a esta área\", sem \"O servidor não respondeu\". O menu dela não tem Estoque. Resta aviso duplicado em /equipe (ver achados).",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 10",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "texto": "todo 403 mostra Sem permissão e o menu do financeiro não mostra Estoque; testes ErrorState.permissao.test.tsx e rotas.test.ts",
+              "commit": "a019a3f5"
+            },
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Entrar como financeiro; abrir Estoque (menu). Também em /cardapio, /equipe e em Pagamentos > Chave Pix (sem a faixa de 'só o dono troca', a chave atual mostra o mesmo erro). 403 aparece como erro de servidor; deveria sumir do menu ou dizer 'sem permissão'."
+            }
+          ],
           "correcao": "a019a3f5"
         },
         {
@@ -73,7 +136,28 @@
           "sev": "P3",
           "titulo": "O acerto do motoboy não tem link no menu do financeiro (só abre por /motoboys); Configuração mostra Lojas e Agenda, que ele não edita",
           "estado": "verificado",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Menu do financeiro: Caixa, Relatórios, Custos do Whaviso, Contas a pagar, Acerto do motoboy, Notas fiscais. Sem Lojas nem Agenda. O link Acerto abre /acerto-motoboy com Bruno R$ 14,00 (Sushi R$ 10,00, Vó R$ 4,00). Antes: Leva 10 (16/12/2026): o financeiro tem Acerto dos motoboys no menu e vê só caixa, contas, custos, fiscal e relatórios; teste rotas.test.ts Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Entrar como financeiro e olhar o menu lateral; abrir /motoboys pela URL.",
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Menu do financeiro: Caixa, Relatórios, Custos do Whaviso, Contas a pagar, Acerto do motoboy, Notas fiscais. Sem Lojas nem Agenda. O link Acerto abre /acerto-motoboy com Bruno R$ 14,00 (Sushi R$ 10,00, Vó R$ 4,00).",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 10",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "texto": "o financeiro tem Acerto dos motoboys no menu e vê só caixa, contas, custos, fiscal e relatórios; teste rotas.test.ts",
+              "commit": "3638bc8f"
+            },
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Entrar como financeiro e olhar o menu lateral; abrir /motoboys pela URL."
+            }
+          ],
           "correcao": "3638bc8f"
         },
         {
@@ -82,7 +166,28 @@
           "sev": "P3",
           "titulo": "Convite do financeiro para 2 lojas gera 2 linhas pendentes para o mesmo e-mail e um só link",
           "estado": "verificado",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Dono convidou fin2-t27 como Financeiro marcando as 2 lojas: a lista de pendentes mostra 1 linha, \"Financeiro em Kenji Sushi Bar e Tempero da Vó Lurdes\". Antes: Leva 10 (16/12/2026): convites do mesmo e-mail e cargo viram 1 linha com as lojas; testes Equipe.test.tsx e rotulos.test.ts Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Dono > Acessos > Convidar, cargo Financeiro, marcar as 2 lojas; a lista de pendentes mostra o e-mail duas vezes.",
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Dono convidou fin2-t27 como Financeiro marcando as 2 lojas: a lista de pendentes mostra 1 linha, \"Financeiro em Kenji Sushi Bar e Tempero da Vó Lurdes\".",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 10",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "texto": "convites do mesmo e-mail e cargo viram 1 linha com as lojas; testes Equipe.test.tsx e rotulos.test.ts",
+              "commit": "9c670142"
+            },
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Dono > Acessos > Convidar, cargo Financeiro, marcar as 2 lojas; a lista de pendentes mostra o e-mail duas vezes."
+            }
+          ],
           "correcao": "9c670142"
         },
         {
@@ -91,7 +196,14 @@
           "sev": "P3",
           "titulo": "Financeiro abre /equipe e vê o botão Convidar e o texto \"Convide atendentes e o financeiro\"; as duas áreas mostram avisos diferentes",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Entrar como tania-t27, ir a /equipe: botão Convidar visível; \"Convites pendentes\" diz \"Seu cargo não dá acesso\" e \"Quem tem acesso\" diz \"Só o dono e o gerente veem a equipe\" com Tentar de novo."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Entrar como tania-t27, ir a /equipe: botão Convidar visível; \"Convites pendentes\" diz \"Seu cargo não dá acesso\" e \"Quem tem acesso\" diz \"Só o dono e o gerente veem a equipe\" com Tentar de novo."
+            }
+          ]
         },
         {
           "rodada": 8,
@@ -99,7 +211,14 @@
           "sev": "P3",
           "titulo": "O cargo convidado não pode ser criado pela tela (cargo só pela api)",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Dono > Equipe > Convidar: cargos Gerente, Atendente, Financeiro. POST /conta/convites com papel convidado funciona."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Dono > Equipe > Convidar: cargos Gerente, Atendente, Financeiro. POST /conta/convites com papel convidado funciona."
+            }
+          ]
         }
       ]
     },
@@ -131,7 +250,14 @@
           "sev": "P3",
           "titulo": "Botão Revelar do telefone do fornecedor aparece para o financeiro e responde 403",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Contas a pagar > Fornecedores > abrir um fornecedor > Revelar: o alerta \"Sem permissão para esta ação\". Grade diz que o financeiro não revela; esconder o botão ou liberar."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Contas a pagar > Fornecedores > abrir um fornecedor > Revelar: o alerta \"Sem permissão para esta ação\". Grade diz que o financeiro não revela; esconder o botão ou liberar."
+            }
+          ]
         }
       ]
     },
@@ -152,7 +278,14 @@
           "sev": "P3",
           "titulo": "Abrir /caixa como financeiro dispara GET /v1/pedidos que devolve 403 (erro no console)",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Entrar como tania-t27: o primeiro ver mostra \"HTTP 403 GET /v1/pedidos?data=...&limite=100\" sem efeito visível."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Entrar como tania-t27: o primeiro ver mostra \"HTTP 403 GET /v1/pedidos?data=...&limite=100\" sem efeito visível."
+            }
+          ]
         }
       ]
     },
@@ -173,7 +306,14 @@
           "sev": "P3",
           "titulo": "Acerto somado (Todas as lojas) não atualiza depois de pagar uma loja",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Contas a pagar > Acerto de motoboys > Todas as lojas (ver R$ 14,00); voltar para Esta loja e Marcar como pago (R$ 10,00); abrir Todas as lojas: segue R$ 14,00 até recarregar; a api já dá R$ 4,00."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Contas a pagar > Acerto de motoboys > Todas as lojas (ver R$ 14,00); voltar para Esta loja e Marcar como pago (R$ 10,00); abrir Todas as lojas: segue R$ 14,00 até recarregar; a api já dá R$ 4,00."
+            }
+          ]
         }
       ]
     },
@@ -194,7 +334,14 @@
           "sev": "P3",
           "titulo": "Pagar conta a pagar não deixa rastro no caixa e a tela não diz que são separados",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Contas a pagar > Marcar como pago (R$ 80,50 Frutas) > Caixa da mesma loja: sem movimento nem saída."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Contas a pagar > Marcar como pago (R$ 80,50 Frutas) > Caixa da mesma loja: sem movimento nem saída."
+            }
+          ]
         }
       ]
     },
@@ -215,7 +362,14 @@
           "sev": "P2",
           "titulo": "Aba Emissor mostra ao financeiro o formulário de credencial, Salvar e Desativar emissão, mas a api nega (403) e a tela não explica",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Entrar como tania-t27 > Notas fiscais > Emissor: formulário completo e botão Desativar emissão. Clicar em Desativar: nada muda e não aparece aviso de sem permissão. PATCH /fiscal/config dá 403."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Entrar como tania-t27 > Notas fiscais > Emissor: formulário completo e botão Desativar emissão. Clicar em Desativar: nada muda e não aparece aviso de sem permissão. PATCH /fiscal/config dá 403."
+            }
+          ]
         }
       ]
     },

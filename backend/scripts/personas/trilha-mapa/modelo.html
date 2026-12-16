@@ -50,9 +50,25 @@ main{position:relative}
 #painel h3{font-size:18px;margin:20px 0 8px}
 #painel ul{margin:0;padding-left:20px}
 #painel li{margin:4px 0}
-.it{border:2px solid var(--line);border-radius:16px;padding:10px 12px;margin:8px 0}
-.it .top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--soft)}
-.it p{margin:6px 0 0}
+.it{border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0}
+.it>summary{list-style:none;cursor:pointer}
+.it>summary::-webkit-details-marker{display:none}
+.it>summary::after{content:'Ver detalhes ▾';display:block;margin-top:6px;font-size:13px;font-weight:700;color:var(--soft)}
+.it[open]>summary::after{content:'Fechar ▴'}
+.it .top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--soft)}
+.it .tit{margin:6px 0 0;font-weight:800;font-size:17px;line-height:1.35}
+.hist{list-style:none;margin:12px 0 0;padding:0 0 0 18px;border-left:3px solid var(--line)}
+#painel .hist li{position:relative;margin:0 0 14px}
+.hist li::before{content:'';position:absolute;left:-26px;top:4px;width:13px;height:13px;border-radius:50%;background:var(--dot);border:2px solid var(--card)}
+.hist .cab{font-size:13px;font-weight:800;color:var(--soft);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.hist .cab b{color:var(--dot)}
+.hist .txt{margin:4px 0 0}
+.hist .txt ul{margin:4px 0 0;padding-left:18px}
+#painel .hist .txt li{margin:3px 0}
+.hist .txt li::before{display:none}
+.antigos{margin-top:2px}
+.antigos>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--soft);margin-bottom:10px}
+.lst>summary{cursor:pointer;font:700 18px Fredoka,Nunito,sans-serif;margin:20px 0 8px}
 .chip{padding:1px 9px;border-radius:999px;font-weight:800;font-size:13px;color:#fff}
 .meta{font-size:14px;color:var(--soft);margin-top:4px;overflow-wrap:anywhere}
 footer{padding:18px max(5vw,16px) 28px;background:var(--land2);color:var(--soft);font-size:14px}
@@ -181,6 +197,29 @@ function desenhar() {
     ${nos}${pino}`;
 }
 
+// Histórico do item, do mais novo ao mais antigo. Itens antigos só têm `nota`: vira uma entrada.
+const historico = t => t.historico || (t.nota ? [{tipo: 'registro', texto: t.nota}] : []);
+const TIPO = {achado:['Problema visto','var(--bad)'], correcao:['Correção','#2f7de1'], decisao:['Decisão','var(--warn)'], registro:['Registro','var(--none)']};
+const VER = {verificado:['Conferido: funcionou','var(--ok)'], reaberto:['Conferido: voltou a falhar','var(--bad)'], so_producao:['Só dá para provar em produção','#6b7c93'], bloqueado:['Não deu para conferir','var(--warn)']};
+// Texto longo vira lista de frases; "Passos:" e "Limite:" abrem linha própria.
+function texto(t) {
+  t = String(t || '').replace(/^\p{Ll}/u, c => c.toUpperCase());
+  const fr = String(t || '').split(/(?<=[.!?;])\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ"'(])|\s+(?=(?:Passos|Limite|Esperado|Obtido|Causa|Teste):)/).map(x => x.trim()).filter(Boolean);
+  if (fr.length < 2 && String(t).length < 220) return '<p class="txt">' + esc(t) + '</p>';
+  return '<div class="txt"><ul>' + fr.map(x => '<li>' + esc(x).replace(/^(Passos|Limite|Esperado|Obtido|Causa|Teste):/, '<b>$1:</b>') + '</li>').join('') + '</ul></div>';
+}
+// Rodadas da etapa: as anotadas na etapa e as que aparecem no histórico dos itens.
+function rodadas(e) {
+  const r = new Set((e.rodadas || []).map(Number));
+  for (const t of e.itens || []) for (const h of historico(t)) { const m = /^Rodada (\d+)/.exec(h.quando || ''); if (m) r.add(+m[1]); }
+  return [...r].sort((x, y) => x - y);
+}
+function entrada(h) {
+  const [rot, c] = h.tipo === 'verificacao' ? (VER[h.veredito] || ['Conferido', 'var(--ok)']) : (TIPO[h.tipo] || TIPO.registro);
+  const cab = [h.quando, h.data].filter(Boolean).map(esc).join(' · ');
+  return `<li style="--dot:${c}"><div class="cab">${cab ? '<span>' + cab + '</span>' : ''}<b>${esc(rot)}</b>${h.commit ? '<span>commit ' + esc(h.commit) + '</span>' : ''}</div>${texto(h.texto)}</li>`;
+}
+
 function detalhe(i) {
   const p = ps.find(x => x.persona === atual), e = p.estacoes[i], k = cor(e);
   const lista = a => a && a.length ? '<ul>' + a.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>' : '<p class="meta">Nada registrado.</p>';
@@ -188,16 +227,20 @@ function detalhe(i) {
   const itens = (e.itens || []).slice().sort((a, b) => (ordem[a.estado] ?? 9) - (ordem[b.estado] ?? 9));
   const its = itens.length ? itens.map(t => {
     const [nm, c] = EST[t.estado] || [t.estado, 'var(--none)'];
-    const extra = [t.correcao ? `correção ${t.correcao}` : '', t.verificado_na ? `verificado na rodada ${t.verificado_na}` : '', t.nota || ''].filter(Boolean).join(' · ');
-    return `<div class="it"><div class="top"><span class="chip" style="background:${c}">${esc(nm)}</span><span>${esc(t.sev || '')}</span><span>${esc(t.id)}</span><span>rodada ${esc(t.rodada)}</span></div>
-      <p>${esc(t.titulo)}</p>${extra ? `<div class="meta">${esc(extra)}</div>` : ''}${t.relatorio ? `<div class="meta">${esc(t.relatorio)}</div>` : ''}</div>`;
+    const hist = historico(t);
+    const vivo = ['aberto', 'parcial', 'decisao', 'corrigido'].includes(t.estado);
+    const corpo = hist.length ? '<ol class="hist">' + entrada(hist[0]) + '</ol>' +
+      (hist.length > 1 ? `<details class="antigos"><summary>Rodadas anteriores (${hist.length - 1})</summary><ol class="hist">${hist.slice(1).map(entrada).join('')}</ol></details>` : '') : '';
+    return `<details class="it"${vivo ? ' open' : ''}><summary><div class="top"><span class="chip" style="background:${c}">${esc(nm)}</span><span>${esc(t.sev || '')}</span><span>desde a rodada ${esc(t.rodada)}</span></div>
+      <p class="tit">${esc(t.titulo)}</p></summary>${corpo}
+      <div class="meta">${esc(t.id)}${t.correcao ? ' · último commit ' + esc(t.correcao) : ''}${t.relatorio ? ' · ' + esc(t.relatorio) : ''}</div></details>`;
   }).join('') : '<p class="meta">Nenhum problema registrado nesta etapa.</p>';
   document.getElementById('conteudo').innerHTML = `
     <span class="pill" style="background:${COR[k]}">${esc(NOME[k])}</span>
     <h2>${i + 1}. ${esc(e.nome)}</h2>
-    <div class="meta">${(e.rodadas || []).length ? 'Percorrida nas rodadas ' + esc(e.rodadas.join(', ')) : 'Nenhuma rodada passou por aqui ainda.'}</div>
+    <div class="meta">${rodadas(e).length ? 'Percorrida nas rodadas ' + esc(rodadas(e).join(', ')) : 'Nenhuma rodada passou por aqui ainda.'}</div>
     <h3>Problemas e correções (${itens.length})</h3>${its}
-    <h3>Conferido e certo</h3>${lista(e.verificado)}
+    <details class="lst"${(e.verificado || []).length <= 4 ? ' open' : ''}><summary>Conferido e certo (${(e.verificado || []).length})</summary>${lista(e.verificado)}</details>
     <h3>Falta verificar</h3>${lista(e.nao_testado)}`;
   painel.classList.add('on');
   document.getElementById('fechar').focus();

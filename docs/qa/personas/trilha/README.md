@@ -12,7 +12,7 @@ e cada achado já visto, com o estado atual. O mapa visual lê estes arquivos.
 1. A leva corrige todo item `aberto`, `parcial` e `decisao`, de P0 a P3. Cada correção traz um teste automático.
 2. Depois da correção, o item passa a `corrigido`, com o commit.
 3. A rodada seguinte reverifica cada item `corrigido` e `verificado` (regressão) e cada etapa `nao_testado`.
-4. O item que passa vira `verificado`, com a rodada. O que falha volta a `aberto`, com nota.
+4. O item que passa vira `verificado`, com a rodada. O que falha volta a `aberto`, com uma entrada nova no `historico`.
 5. A persona termina quando todas as etapas dela ficam verdes.
 
 ## Fases
@@ -42,7 +42,7 @@ operação do dia, fechamento. A fase 1 de cada perfil confere o que ele pode e 
 As etapas do admin (`painel`, `usuarios`, `acessos_login`, `numeros`, `suporte`, `cobranca`, `funil`, `evals`,
 `lgpd`, `grade_acessos`, `papeis_console`) existem só no console. Ver `docs/qa/personas/perfis.md`.
 
-- Um ponto de `nao_testado` pode virar `verificado` por teste automático no repo. A nota do item cita o teste.
+- Um ponto de `nao_testado` pode virar `verificado` por teste automático no repo. A entrada do `historico` cita o teste.
 - O ponto que depende de serviço externo (Meta, iFood real, IA paga) vira `laboratorio` depois do teste até a fronteira.
 
 ## Estados de um item
@@ -90,7 +90,11 @@ As etapas do admin (`painel`, `usuarios`, `acessos_login`, `numeros`, `suporte`,
           "estado": "verificado",
           "correcao": "ce3ef36",
           "verificado_na": 6,
-          "nota": "",
+          "historico": [
+            { "quando": "Rodada 6", "data": "15/12/2026", "tipo": "verificacao", "veredito": "verificado", "texto": "Pedido à mão sai com a zona e o motoboy recebe R$ 7,00." },
+            { "quando": "Leva 6", "data": "15/12/2026", "tipo": "correcao", "commit": "ce3ef36", "texto": "O pedido à mão grava a zona. Teste: pedido_manual_zona.test.ts." },
+            { "quando": "Rodada 5", "data": "15/12/2026", "tipo": "achado", "texto": "Passos: Pedidos > Novo pedido, bairro Limão. O motoboy recebe R$ 0,00." }
+          ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/002-....md"
         }
       ]
@@ -102,7 +106,12 @@ As etapas do admin (`painel`, `usuarios`, `acessos_login`, `numeros`, `suporte`,
 - `rodadas`: as rodadas que passaram pela etapa.
 - `verificado`: o que a persona conferiu e passou, uma linha curta por item, com a rodada.
 - `nao_testado`: o que a etapa ainda pede e nenhuma rodada conferiu.
-- `correcao`: hash do commit, ou vazio.
+- `correcao`: hash do último commit de correção, ou vazio.
+- `historico`: o que aconteceu com o item, do mais novo ao mais antigo. Uma entrada por rodada ou leva.
+  - `tipo`: `achado` (problema visto), `correcao` (leva que mudou o código), `verificacao` (laboratório conferiu), `decisao` ou `registro`.
+  - `veredito`, só na verificação: `verificado`, `reaberto`, `so_producao` ou `bloqueado`.
+  - `texto`: frases curtas. Use `Passos:`, `Esperado:`, `Obtido:` e `Teste:` para abrir linha própria no mapa.
+  - Ponha a entrada nova no topo com `registrar()`, de `backend/scripts/personas/trilha-mapa/historico.mjs`. Não junte texto de rodadas diferentes numa entrada só.
 
 ## Etapas (catálogo)
 

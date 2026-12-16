@@ -32,7 +32,14 @@
           "sev": "P3",
           "titulo": "Primeiros passos pede ao gerente a etapa 'Conectar número', que só o dono faz",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Entrar como gerente, abrir /onboarding: o Próximo passo é 'Etapa 4: Número de WhatsApp' com link Conectar número. Em Canais a tela diz 'Peça ao dono'."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Entrar como gerente, abrir /onboarding: o Próximo passo é 'Etapa 4: Número de WhatsApp' com link Conectar número. Em Canais a tela diz 'Peça ao dono'."
+            }
+          ]
         }
       ]
     },
@@ -57,7 +64,28 @@
           "sev": "P3",
           "titulo": "Conferir se o gerente pode convidar outro gerente",
           "estado": "verificado",
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Marcos (gerente) na tela Acessos: o Convidar oferece só Atendente e Financeiro. Pela api, POST /conta/convites com papel gerente e dono deu 403 apenas_dono; atendente com loja_destino_id deu 201. Antes: Leva 9 (16/12/2026): o gerente convida só atendente e financeiro; gerente e dono só o dono convida; testes convites.test.ts e conta.test.ts Antes: Leva 8 (16/12/2026): achado da PE",
+          "historico": [
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Marcos (gerente) na tela Acessos: o Convidar oferece só Atendente e Financeiro. Pela api, POST /conta/convites com papel gerente e dono deu 403 apenas_dono; atendente com loja_destino_id deu 201.",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 9",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "texto": "o gerente convida só atendente e financeiro; gerente e dono só o dono convida; testes convites.test.ts e conta.test.ts",
+              "commit": "40da5473"
+            },
+            {
+              "quando": "Leva 8",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "texto": "achado da PE"
+            }
+          ],
           "correcao": "40da5473"
         },
         {
@@ -66,7 +94,28 @@
           "sev": "P3",
           "titulo": "Subtítulo de Acessos diz 'Convide gerentes, atendentes e o financeiro' também para o gerente, que só convida atendente e financeiro",
           "estado": "verificado",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Entrei como gerente (marcos-t25) e abri /equipe: o subtítulo diz 'Convide atendentes e o financeiro e escolha em quais das suas lojas cada um entra.' Para a dona, a mesma tela diz 'Convide gerentes, atendentes e o financeiro'. A api recusa convite de gerente com 403 'Apenas o dono convida gerente'. Antes: Leva 10 (16/12/2026): o gerente vê Convide atendentes e o financeiro; teste Equipe.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Entrar como gerente, abrir /equipe e ler o subtítulo.",
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "verificacao",
+              "texto": "Entrei como gerente (marcos-t25) e abri /equipe: o subtítulo diz 'Convide atendentes e o financeiro e escolha em quais das suas lojas cada um entra.' Para a dona, a mesma tela diz 'Convide gerentes, atendentes e o financeiro'. A api recusa convite de gerente com 403 'Apenas o dono convida gerente'.",
+              "veredito": "verificado"
+            },
+            {
+              "quando": "Leva 10",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "texto": "o gerente vê Convide atendentes e o financeiro; teste Equipe.test.tsx",
+              "commit": "9c670142"
+            },
+            {
+              "quando": "Rodada 7",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Entrar como gerente, abrir /equipe e ler o subtítulo."
+            }
+          ],
           "correcao": "9c670142"
         },
         {
@@ -75,7 +124,14 @@
           "sev": "P3",
           "titulo": "Rota /plataforma redireciona o gerente para Pedidos sem mensagem",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Logado como gerente, abrir /plataforma ou /plataforma/acessos-login: a tela volta para /pedidos sem dizer 'Sem permissão'."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Logado como gerente, abrir /plataforma ou /plataforma/acessos-login: a tela volta para /pedidos sem dizer 'Sem permissão'."
+            }
+          ]
         }
       ]
     },
@@ -174,7 +230,14 @@
           "sev": "P3",
           "titulo": "Pedido marcado como problema não mostra quem marcou nem quando",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Como gerente, Marcar pedido como problema com motivo, ver o card e o detalhe: só o motivo aparece. GET /pedidos/:id também não traz o autor."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Como gerente, Marcar pedido como problema com motivo, ver o card e o detalhe: só o motivo aparece. GET /pedidos/:id também não traz o autor."
+            }
+          ]
         },
         {
           "rodada": 8,
@@ -182,7 +245,14 @@
           "sev": "P3",
           "titulo": "Não existe ação de cancelar pedido, só marcar problema",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: No quadro de pedidos o card só tem Marcar como problema e Mover. A api só cancela item (/pedidos/:id/itens/:itemId/cancelar)."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: No quadro de pedidos o card só tem Marcar como problema e Mover. A api só cancela item (/pedidos/:id/itens/:itemId/cancelar)."
+            }
+          ]
         }
       ]
     },
@@ -224,7 +294,14 @@
           "sev": "P2",
           "titulo": "Estoque por item não tem tela: só a api controla a quantidade por item",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Abrir Cardápio e Estoque como gerente: não há campo para controlar estoque do item. Via sonda-api, PATCH /estoque-itens/:id/controle com controla_estoque true e quantidade_disponivel 2 funciona e bloqueia o pedido de 3 unidades."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Abrir Cardápio e Estoque como gerente: não há campo para controlar estoque do item. Via sonda-api, PATCH /estoque-itens/:id/controle com controla_estoque true e quantidade_disponivel 2 funciona e bloqueia o pedido de 3 unidades."
+            }
+          ]
         }
       ]
     },
@@ -245,7 +322,14 @@
           "sev": "P3",
           "titulo": "Revelar telefone não avisa na tela que o ato fica registrado",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Em Clientes ou no detalhe do pedido, clicar Mostrar número: o telefone aparece sem aviso de registro, embora o evento cliente.telefone_revelado seja gravado."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Em Clientes ou no detalhe do pedido, clicar Mostrar número: o telefone aparece sem aviso de registro, embora o evento cliente.telefone_revelado seja gravado."
+            }
+          ]
         }
       ]
     },
@@ -287,7 +371,14 @@
           "sev": "P3",
           "titulo": "Relatório de vendas e fechamento do caixa mostram totais diferentes sem explicar",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Lançar uma venda de caixa de R$ 40,00, entregar um pedido de R$ 33,00 (R$ 26,00 de itens), fechar o caixa e abrir Relatórios: faturamento R$ 26,00 contra R$ 40,00 no caixa."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Lançar uma venda de caixa de R$ 40,00, entregar um pedido de R$ 33,00 (R$ 26,00 de itens), fechar o caixa e abrir Relatórios: faturamento R$ 26,00 contra R$ 40,00 no caixa."
+            }
+          ]
         }
       ]
     },
@@ -321,7 +412,14 @@
           "sev": "P3",
           "titulo": "Quem perdeu o acesso vê 'Nenhuma loja definida' e 'Criar loja', sem aviso de remoção",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Dona remove o gerente em Tirar acesso; o gerente recarrega /pedidos e vê Nenhuma loja definida com o botão Criar loja."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Dona remove o gerente em Tirar acesso; o gerente recarrega /pedidos e vê Nenhuma loja definida com o botão Criar loja."
+            }
+          ]
         },
         {
           "rodada": 8,
@@ -329,7 +427,14 @@
           "sev": "P3",
           "titulo": "Atendente que abre /equipe vê a tela com botão Convidar e dois alertas 'Sem permissão'",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Rebaixar o gerente a atendente e abrir /equipe pela barra de endereço: a página carrega o título, o botão Convidar e os alertas, em vez de bloquear a tela inteira."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Rebaixar o gerente a atendente e abrir /equipe pela barra de endereço: a página carrega o título, o botão Convidar e os alertas, em vez de bloquear a tela inteira."
+            }
+          ]
         }
       ]
     }

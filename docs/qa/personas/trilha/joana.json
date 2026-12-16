@@ -34,7 +34,14 @@
           "sev": "P2",
           "titulo": "Menu da atendente tem Estoque e Avaliações, que abrem 'Sem permissão'; Agenda abre 404 por /agenda",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Entrar como atendente > Mais > Cardápio e estoque > Estoque; Clientes e marketing > Avaliações. Estoque usa estoque_itens:ver mas a página chama estoque-insumos (403); Avaliações usa pedidos:ver mas a API nega."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Entrar como atendente > Mais > Cardápio e estoque > Estoque; Clientes e marketing > Avaliações. Estoque usa estoque_itens:ver mas a página chama estoque-insumos (403); Avaliações usa pedidos:ver mas a API nega."
+            }
+          ]
         },
         {
           "rodada": 8,
@@ -42,7 +49,14 @@
           "sev": "P3",
           "titulo": "/acerto-motoboy abre em branco para a atendente, sem mensagem de negado",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Entrar como atendente > ir /acerto-motoboy: só título e subtítulo; API dá 403. Outras telas negadas mostram Sem permissão."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Entrar como atendente > ir /acerto-motoboy: só título e subtítulo; API dá 403. Outras telas negadas mostram Sem permissão."
+            }
+          ]
         }
       ]
     },
@@ -62,7 +76,14 @@
           "sev": "P2",
           "titulo": "Cardápio mostra Editar, Nova categoria, Novo grupo, Adicionar e Importar para a atendente",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Entrar como atendente > Cardápio. A API nega com 403 e a tela mostra Sem permissão no diálogo, mas os botões não deveriam aparecer. Importar também gera 403 em GET /cardapio-importacao ao abrir a tela."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Entrar como atendente > Cardápio. A API nega com 403 e a tela mostra Sem permissão no diálogo, mas os botões não deveriam aparecer. Importar também gera 403 em GET /cardapio-importacao ao abrir a tela."
+            }
+          ]
         }
       ]
     },
@@ -82,7 +103,14 @@
           "sev": "P3",
           "titulo": "Atendente não tem tela para ver as zonas e taxas",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Entrar como atendente > Lojas: só há o cartão, sem detalhe. GET /zonas dá 200, mas a tela não mostra. A taxa só aparece no Entregas."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Entrar como atendente > Lojas: só há o cartão, sem detalhe. GET /zonas dá 200, mas a tela não mostra. A taxa só aparece no Entregas."
+            }
+          ]
         }
       ]
     },
@@ -136,7 +164,14 @@
           "sev": "P3",
           "titulo": "Pedido com bairro sem zona entra com taxa R$ 0,00 sem aviso para a atendente",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Simulador: pedido entrega bairro 'Bairro Distante'. Cartão e detalhe mostram Taxa R$ 0,00 sem alerta de fora da área."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Simulador: pedido entrega bairro 'Bairro Distante'. Cartão e detalhe mostram Taxa R$ 0,00 sem alerta de fora da área."
+            }
+          ]
         }
       ]
     },
@@ -181,7 +216,14 @@
           "sev": "P2",
           "titulo": "Atendente vê o botão Mostrar número, que termina em erro genérico",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Entrar como atendente > Clientes > abrir cliente (ou detalhe do pedido) > Mostrar número: 'Não foi possível mostrar o número. Tente de novo.' A API dá 403. Esconder o botão e mostrar Sem permissão."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Entrar como atendente > Clientes > abrir cliente (ou detalhe do pedido) > Mostrar número: 'Não foi possível mostrar o número. Tente de novo.' A API dá 403. Esconder o botão e mostrar Sem permissão."
+            }
+          ]
         },
         {
           "rodada": 8,
@@ -189,7 +231,14 @@
           "sev": "P3",
           "titulo": "Revelar telefone responde 429 antes de 403 numa sequência de chamadas",
           "estado": "aberto",
-          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Clicar Mostrar número e logo depois sonda-api POST /clientes/:id/telefone/revelar: 429 'Muitas requisições'; depois de 20 s volta o 403 correto."
+          "historico": [
+            {
+              "quando": "Rodada 8",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Clicar Mostrar número e logo depois sonda-api POST /clientes/:id/telefone/revelar: 429 'Muitas requisições'; depois de 20 s volta o 403 correto."
+            }
+          ]
         }
       ]
     },
