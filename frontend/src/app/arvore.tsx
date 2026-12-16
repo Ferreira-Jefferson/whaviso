@@ -8,6 +8,7 @@ import { LegalLayout } from './layouts/LegalLayout'
 import { AppError } from './AppError'
 import { RedirectSeLogado, RequireAcessoApp, RequireAuth, RequireOperador } from './guards'
 import { ROTAS } from './rotas'
+import { RotaGuardada } from './RotaGuardada'
 import { PaginaSlot } from './pages/PaginaSlot'
 import Entrar from './pages/Entrar'
 import NotFound from './NotFound'
@@ -54,6 +55,8 @@ export const rotas: RouteObject[] = [
       },
       // Quem digita /acessos (o nome do menu) cai em /equipe, onde a tela vive.
       { path: '/acessos', element: <Navigate to="/equipe" replace /> },
+      // Nomes que o dono digita à mão para telas com outro caminho.
+      { path: '/agenda', element: <Navigate to="/agendamento" replace /> },
       // O menu chama a tela de "Primeiros passos": quem digita esse nome cai em /onboarding.
       { path: '/primeiros-passos', element: <Navigate to="/onboarding" replace /> },
       // O menu chama a tela de "Entregas": quem digita /entregas cai em /despacho.
@@ -79,7 +82,7 @@ export const rotas: RouteObject[] = [
         ),
         children: ROTAS.map((r) => {
           const Pagina = r.pagina
-          return { path: r.caminho, element: Pagina ? <Pagina /> : <PaginaSlot rota={r} /> }
+          return { path: r.caminho, element: <RotaGuardada rota={r}>{Pagina ? <Pagina /> : <PaginaSlot rota={r} />}</RotaGuardada> }
         }),
       },
       {

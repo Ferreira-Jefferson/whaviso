@@ -22,7 +22,7 @@ export const RAIZ = 'equipe'
 
 export type Membro = z.infer<typeof MembroSaida>
 export type Convite = z.infer<typeof ConviteSaida>
-export type CargoConvite = 'gerente' | 'atendente' | 'financeiro'
+export type CargoConvite = 'gerente' | 'atendente' | 'financeiro' | 'convidado'
 
 // Quem aceita o convite faz isso em outra sessão, e nenhum evento avisa a tela da dona. Por isso
 // as duas listas se refrescam sozinhas: a cada 15 s com a aba aberta e ao voltar para a aba.

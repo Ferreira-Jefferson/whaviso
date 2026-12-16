@@ -94,17 +94,21 @@ export function TenantProvider({ children }: { children: ReactNode }) {
     [lojas, lojaAtivaId, userId, qc],
   )
 
+  // Lista vazia com loja salva: o dono tirou o acesso (quem nunca teve loja não tem loja salva).
+  const perdeuAcesso = consulta.isSuccess && lojas.length === 0 && userId != null && lerLojaSalva(userId) !== null
+
   const value = useMemo<TenantState>(
     () => ({
       lojas,
       lojaAtiva,
       status: consulta.isPending ? 'carregando' : consulta.isError ? 'erro' : 'ok',
       lojaSemeada: semeada !== null,
+      perdeuAcesso,
       erro: consulta.error,
       selecionarLoja,
       recarregar: () => void consulta.refetch(),
     }),
-    [lojas, lojaAtiva, consulta, selecionarLoja, semeada],
+    [lojas, lojaAtiva, consulta, selecionarLoja, semeada, perdeuAcesso],
   )
 
   return <TenantContext value={value}>{children}</TenantContext>

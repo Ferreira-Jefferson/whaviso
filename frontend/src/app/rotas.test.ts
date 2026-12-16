@@ -16,13 +16,13 @@ describe('podeVerRota (gate de menu por permissao)', () => {
   })
 
   it('tania-r7v-20/21: o financeiro só vê no menu o que pode abrir', () => {
-    // Grade padrão do cargo financeiro (catalogo.ts).
+    // Grade padrão do cargo financeiro (catalogo.ts). Avaliações aparece: a api lê com relatorios:ver.
     const financeiro = new Set([
       'caixa:ver', 'caixa:gerir', 'relatorios:ver', 'fiscal:ver', 'fiscal:gerir',
       'custos:ver', 'contas_pagar:ver', 'contas_pagar:gerir',
     ])
     const visiveis = ROTAS.filter((r) => podeVerRota(r, financeiro)).map((r) => r.caminho)
-    expect(visiveis.sort()).toEqual(['acerto-motoboy', 'caixa', 'contas-a-pagar', 'custos', 'fiscal', 'relatorios'])
+    expect(visiveis.sort()).toEqual(['acerto-motoboy', 'avaliacoes', 'caixa', 'contas-a-pagar', 'custos', 'fiscal', 'relatorios'])
   })
 
   it('o acerto do motoboy tem link próprio, ligado a contas a pagar', () => {
@@ -30,8 +30,8 @@ describe('podeVerRota (gate de menu por permissao)', () => {
     expect(rota('acerto-motoboy').grupo).toBe('financeiro')
   })
 
-  it('estoque abre com qualquer uma das duas chaves de estoque', () => {
-    expect(podeVerRota(rota('estoque'), new Set(['estoque_itens:ver']))).toBe(true)
+  it('estoque abre só com a chave de insumos, que é o que a tela lê', () => {
+    expect(podeVerRota(rota('estoque'), new Set(['estoque_itens:ver']))).toBe(false)
     expect(podeVerRota(rota('estoque'), new Set(['estoque_insumos:ver']))).toBe(true)
     expect(podeVerRota(rota('estoque'), new Set(['caixa:ver']))).toBe(false)
   })

@@ -8,6 +8,8 @@ export interface TenantState {
   status: 'carregando' | 'erro' | 'ok'
   /** Enquanto /lojas carrega: ha loja salva semeando o x-loja-id, entao a pagina pode montar ja. */
   lojaSemeada?: boolean
+  /** O usuário já teve loja neste aparelho (há loja salva) e agora a lista veio vazia: o acesso foi removido. */
+  perdeuAcesso?: boolean
   erro: Error | null
   /** Troca a loja ativa e limpa o cache de queries (exceto a lista de lojas). */
   selecionarLoja: (id: string) => void

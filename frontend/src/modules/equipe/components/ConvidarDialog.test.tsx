@@ -51,18 +51,23 @@ describe('ConvidarDialog: loja marcada', () => {
     expect(screen.getByText('Escolha ao menos uma loja.')).toBeTruthy()
   })
 
-  it('o dono escolhe entre gerente, atendente e financeiro', () => {
+  it('o dono escolhe entre gerente, atendente, financeiro e convidado', () => {
     renderizar([{ id: 'loja-1', nome: 'Loja A' }])
     const opcoes = screen.getAllByRole('option').map((o) => o.textContent)
-    expect(opcoes).toEqual(['Gerente da loja', 'Atendente', 'Financeiro'])
+    expect(opcoes).toEqual(['Gerente da loja', 'Atendente', 'Financeiro', 'Convidado (só leitura)'])
   })
 
   it('o gerente não vê o cargo de gerente: convida só atendente e financeiro', () => {
     const onConfirmar = renderizar([{ id: 'loja-1', nome: 'Loja A' }], vi.fn(), false)
-    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Atendente', 'Financeiro'])
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Atendente', 'Financeiro', 'Convidado (só leitura)'])
     fireEvent.change(screen.getByRole('combobox', { name: 'Cargo' }), { target: { value: 'financeiro' } })
     fireEvent.change(screen.getByPlaceholderText('nome@exemplo.com'), { target: { value: 'tania@x.lab' } })
     fireEvent.click(screen.getByRole('button', { name: 'Criar convite' }))
     expect(onConfirmar).toHaveBeenCalledWith({ email: 'tania@x.lab', papel: 'financeiro', lojaIds: ['loja-1'] })
+  })
+
+  it('explica que motoboy não entra no painel (diego-r8v-35)', () => {
+    renderizar([{ id: 'loja-1', nome: 'Loja A' }])
+    expect(screen.getByText(/Motoboy não entra no painel/)).toBeTruthy()
   })
 })

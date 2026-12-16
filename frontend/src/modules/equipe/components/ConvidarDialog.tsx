@@ -14,6 +14,7 @@ const OPCOES_CARGO: ReadonlyArray<SelectOption<CargoConvite>> = [
   { value: 'gerente', label: 'Gerente da loja' },
   { value: 'atendente', label: 'Atendente' },
   { value: 'financeiro', label: 'Financeiro' },
+  { value: 'convidado', label: 'Convidado (só leitura)' },
 ]
 
 const EMAIL_VALIDO = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
@@ -133,6 +134,9 @@ export function ConvidarDialog({ aberto, lojas, carregando, erro, link, podeConv
         <Field label="Cargo">
           <Select value={cargo} onChange={setCargo} options={opcoesCargo} ariaLabel="Cargo" />
         </Field>
+        <p className="-mt-2 text-xs text-tinta-2">
+          Motoboy não entra no painel: ele usa o link da tela Motoboys. Não precisa convidar.
+        </p>
 
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1 text-sm font-medium text-tinta">Lojas liberadas</legend>

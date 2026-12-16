@@ -61,6 +61,27 @@ describe('ChecklistOnboarding', () => {
     expect(screen.getByRole('link', { name: /Cadastrar motoboy/ }).getAttribute('href')).toBe('/motoboys')
   })
 
+  it('gerente não leva o link Conectar número e vê Peça ao dono (marcos-r8v-12)', () => {
+    render(
+      <MemoryRouter>
+        <ChecklistOnboarding dados={dados} ehDono={false} />
+      </MemoryRouter>,
+    )
+    expect(screen.queryByText('Conectar número')).toBeNull()
+    expect(screen.queryByText('Próximo passo')).toBeNull()
+    expect(screen.getByText('Peça ao dono')).toBeTruthy()
+  })
+
+  it('dono leva o link Conectar número como próximo passo', () => {
+    render(
+      <MemoryRouter>
+        <ChecklistOnboarding dados={dados} ehDono />
+      </MemoryRouter>,
+    )
+    expect(screen.getByText('Conectar número')).toBeTruthy()
+    expect(screen.getByText('Próximo passo')).toBeTruthy()
+  })
+
   it('a etapa opcional do Pix fala da chave por loja e leva para Pagamentos (cida-r6-p3-pix-passos)', () => {
     const comPix = {
       ...dados,

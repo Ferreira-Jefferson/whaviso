@@ -11,7 +11,7 @@ import { useEstadoRealtime } from '@/shared/realtime'
 import { BellLogo, Button, EmptyState, ErrorState, Skeleton, cn } from '@/shared/ui'
 import { GRUPOS_NAV, PERMISSAO_DONO, ROTA_INICIAL, ROTAS, ROTAS_SEM_LOJA, podeVerRota, type GrupoNav, type RotaModulo } from '../rotas'
 import { useEhOperador } from '../sonda_operador'
-import { useMinhasPermissoes } from '@/modules/lojas/api'
+import { usePermissoesLojaAtiva } from '../permissoes_loja'
 import { useOnboarding } from '@/modules/onboarding/api'
 
 const FOCO = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia'
@@ -20,19 +20,6 @@ const FOCO = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visib
 function useGrupoAtivo(): GrupoNav | undefined {
   const { pathname } = useLocation()
   return ROTAS.find((r) => pathname === `/${r.caminho}` || pathname.startsWith(`/${r.caminho}/`))?.grupo
-}
-
-/** Permissoes ':ver' do usuario na loja ativa. Devolve null enquanto a grade ainda nao chegou:
- *  nesse caso o menu mostra tudo, para nao esconder itens antes de saber. O servidor segue sendo a
- *  autoridade do acesso (nega com 403); isto so adapta o menu ao papel. */
-function usePermissoesLojaAtiva(): Set<string> | null {
-  const { lojaAtiva, lojas } = useTenant()
-  const { data } = useMinhasPermissoes(lojaAtiva != null)
-  if (!data || !lojaAtiva) return null
-  const grade = new Set(data[lojaAtiva.id] ?? [])
-  // Chave sintética: itens que são só do dono da conta (ex.: Minha fatura). A api também nega (403).
-  if (lojas.some((l) => l.papel === 'dono')) grade.add(PERMISSAO_DONO)
-  return grade
 }
 
 /** Conta que ainda nao tem loja: o menu mostra so o cadastro da loja, sem o resto do painel. */
@@ -456,7 +443,7 @@ function AvisoPrimeirosPassos() {
 }
 
 function ConteudoComLoja() {
-  const { status, lojaAtiva, lojas, erro, recarregar, lojaSemeada } = useTenant()
+  const { status, lojaAtiva, lojas, erro, recarregar, lojaSemeada, perdeuAcesso } = useTenant()
   const { pathname } = useLocation()
   const navegar = useNavigate()
   const granted = usePermissoesLojaAtiva()
@@ -492,6 +479,22 @@ function ConteudoComLoja() {
     // A tela de Lojas gere o proprio estado "sem loja" (cadastro da 1a loja, com o modal). As demais
     // telas exigem loja: mostram o vazio e levam o dono para /lojas com o cadastro ja aberto.
     if (pathname === '/lojas' || pathname.startsWith('/lojas/')) return <Outlet />
+    // Quem já teve loja e perdeu o acesso: diz o que houve, em vez de empurrar "Criar loja".
+    if (perdeuAcesso) {
+      return (
+        <EmptyState
+          icone={<Store className="size-8" strokeWidth={1.75} aria-hidden />}
+          titulo="Você não tem mais acesso a esta loja"
+          descricao="O dono da loja removeu o seu acesso. Peça um novo convite a ele. Se quiser abrir uma loja própria, crie uma abaixo."
+          acao={
+            <Button type="button" variante="secondary" onClick={() => navegar('/lojas?novo=1')}>
+              <Plus className="size-4" aria-hidden />
+              Criar loja própria
+            </Button>
+          }
+        />
+      )
+    }
     return (
       <EmptyState
         icone={<Store className="size-8" strokeWidth={1.75} aria-hidden />}
