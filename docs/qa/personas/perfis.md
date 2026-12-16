@@ -103,13 +103,12 @@ Os papéis de console `suporte`, `financeiro` e `operador` entram como etapas da
    contas a pagar, acerto do motoboy, relatórios, custos e fiscal, e recebe 403 no resto.
 2. P3, `diego`, `equipe`: o motoboy não tem acesso nenhum. Ele não vê o próprio acerto nem a corrida. Isso
    protege a loja (LGPD e Pix), mas o dono precisa avisar o motoboy por fora. Decisão de produto, não defeito.
-3. P3, `helena`, `usuarios`: o `convidado` do console vê o painel e as contas, mas não as faturas. Confirme
-   na tela se o menu esconde o que ele não pode abrir.
+3. Resolvido na leva 9 (P3, `helena`, `usuarios`): o menu do console segue a grade do cargo. O `convidado` vê
+   painel e usuários, não cobrança, planos, suporte nem acessos.
 4. Resolvido na leva 9 (P3, `marcos`, `equipe`): o gerente podia convidar e promover outro `gerente`. Agora ele
    convida só `atendente` e `financeiro`. Convite ou promoção a gerente e a dono recebe 403 `apenas_dono`.
-5. P3, `helena`, `usuarios`: o contrato `OperadorConvite` em `packages/shared/src/contracts/plataforma_usuarios.ts`
-   pede `user_id`, mas a api (`plataforma_usuarios/schemas.ts`) aceita `email`. O front gerado herda o contrato
-   errado. A semente usa `email`, que é o que a api aceita.
+5. Resolvido na leva 9 (P3, `helena`, `usuarios`): o contrato `OperadorConvite` agora pede `email`, igual à api,
+   e o front gerado foi regenerado.
 
 ## Sondas feitas no banco Docker próprio (16/12/2026)
 
