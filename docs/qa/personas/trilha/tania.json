@@ -195,8 +195,15 @@
           "id": "tania-r8v-29",
           "sev": "P3",
           "titulo": "Financeiro abre /equipe e vê o botão Convidar e o texto \"Convide atendentes e o financeiro\"; as duas áreas mostram avisos diferentes",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "5f559856",
+              "texto": "O financeiro abre /equipe sem o botão Convidar nem o texto de convite."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -210,8 +217,15 @@
           "id": "tania-r8v-34",
           "sev": "P3",
           "titulo": "O cargo convidado não pode ser criado pela tela (cargo só pela api)",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "1168bd39",
+              "texto": "O convite pela tela aceita todos os cargos, incluindo o convidado."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -249,8 +263,15 @@
           "id": "tania-r8v-30",
           "sev": "P3",
           "titulo": "Botão Revelar do telefone do fornecedor aparece para o financeiro e responde 403",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "a75576ec",
+              "texto": "O botão Revelar do telefone do fornecedor some para o cargo sem permissão."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -277,8 +298,15 @@
           "id": "tania-r8v-33",
           "sev": "P3",
           "titulo": "Abrir /caixa como financeiro dispara GET /v1/pedidos que devolve 403 (erro no console)",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "cb6ade2f",
+              "texto": "O caixa só busca /v1/pedidos quando o cargo pode ver pedidos. O financeiro abre o caixa sem 403 no console."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -305,8 +333,15 @@
           "id": "tania-r8v-31",
           "sev": "P3",
           "titulo": "Acerto somado (Todas as lojas) não atualiza depois de pagar uma loja",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "d7b7ab5b",
+              "texto": "Acerto em Todas as lojas busca de novo depois de pagar uma loja (staleTime 0)."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -333,8 +368,15 @@
           "id": "tania-r8v-32",
           "sev": "P3",
           "titulo": "Pagar conta a pagar não deixa rastro no caixa e a tela não diz que são separados",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "974ca17d",
+              "texto": "Pagar conta a pagar explica na tela que a saída não entra no caixa do dia."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -361,8 +403,15 @@
           "id": "tania-r8v-28",
           "sev": "P2",
           "titulo": "Aba Emissor mostra ao financeiro o formulário de credencial, Salvar e Desativar emissão, mas a api nega (403) e a tela não explica",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "f0d1994d",
+              "texto": "A aba Emissor mostra a credencial só em leitura ao financeiro, sem Salvar nem Testar."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",

@@ -32,8 +32,15 @@
           "id": "helena-r8v-41",
           "sev": "P2",
           "titulo": "Painel sem lojas paradas, inadimplentes, cadastro incompleto, pedidos e falhas; 'Lojas ativas 0' engana",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "37b69e26",
+              "texto": "Lojas ativas conta assinatura ativa ou em trial. O painel ganhou a seção Lojas que pedem atenção: paradas há 7 dias, inadimplentes e com falha de envio. Migration 0148."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -151,8 +158,15 @@
           "id": "helena-r8v-37",
           "sev": "P3",
           "titulo": "Botão 'Novo usuário' aparece para quem não pode cadastrar (convidado, suporte, financeiro, operador)",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "81a80536",
+              "texto": "O botão Novo usuário só aparece com usuarios_plataforma:criar. O 403 mostra Sem permissão."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -179,8 +193,15 @@
           "id": "helena-r8v-43",
           "sev": "P3",
           "titulo": "Financeiro e operador aprovam logins (cobranca:gerir), fora do mapa de papéis",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "81e95871",
+              "texto": "Aprovar login exige a permissão nova acessos_login:gerir, só do admin. Migration 0146."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -207,8 +228,15 @@
           "id": "helena-r8v-42",
           "sev": "P2",
           "titulo": "Número pausado ou com problema não mostra o motivo",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "fa7c9210",
+              "texto": "A pausa grava motivo, autor e data, e o cartão do número mostra os três. No console, o motivo é obrigatório. Migration 0149."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -237,8 +265,15 @@
           "id": "helena-r8v-39",
           "sev": "P2",
           "titulo": "A loja não vê qual operador leu as conversas, nem quando",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "7534948d",
+              "texto": "A tela de acesso do suporte mostra o que a equipe leu: operador e hora."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -252,8 +287,15 @@
           "id": "helena-r8v-45",
           "sev": "P3",
           "titulo": "Fila de chamados não mostra a loja nem a conta",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "19530ced",
+              "texto": "A fila de chamados mostra a loja e a conta de cada chamado."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -281,13 +323,35 @@
           "id": "helena-r8v-46",
           "sev": "P3",
           "titulo": "Assinatura criada com plano aparece como 'Sem plano' ao reabrir",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "401f5f71",
+              "texto": "A assinatura devolve plano_id, e o editor abre com o plano atual."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
               "tipo": "achado",
               "texto": "Passos: Nova assinatura com plano Essencial (R$ 89,90), abra a ficha: o campo Plano mostra 'Sem plano (valor manual)'; a api não devolve plano_id."
+            }
+          ]
+        },
+        {
+          "rodada": 8,
+          "id": "helena-l11-cobranca-403",
+          "sev": "P3",
+          "titulo": "Cobrança sem permissão mostra título próprio, não Sem permissão",
+          "estado": "aberto",
+          "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "O AreaErro de plataforma_cobranca não segue o padrão das outras telas do console no 403."
             }
           ]
         }
@@ -306,8 +370,15 @@
           "id": "helena-r8v-40",
           "sev": "P2",
           "titulo": "Ficha do prospecto mostra o telefone inteiro, sem máscara",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "eef24691",
+              "texto": "A ficha do prospecto mostra o telefone mascarado. Revelar fica registrado, com limite de 10 por minuto."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -347,13 +418,35 @@
           "id": "helena-r8v-44",
           "sev": "P3",
           "titulo": "Sem fluxo para atender pedido de apagar dado de titular",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "5202d4ed",
+              "texto": "Tela LGPD no console: anonimiza o cliente pelo telefone, com motivo e registro. Permissão lgpd:anonimizar, migration 0147."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
               "tipo": "achado",
               "texto": "Passos: Procure no console e na api por exclusão ou anonimização de cliente: não existe tela nem rota."
+            }
+          ]
+        },
+        {
+          "rodada": 8,
+          "id": "helena-l11-lgpd-conversas",
+          "sev": "P2",
+          "titulo": "Anonimizar o cliente não apaga o texto das conversas nem a observação do pedido",
+          "estado": "aberto",
+          "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Nome e endereço que o cliente digitou no WhatsApp ficam em mensagens. A observação livre do pedido também fica."
             }
           ]
         }
@@ -388,8 +481,15 @@
           "id": "helena-r8v-38",
           "sev": "P3",
           "titulo": "Menu mostra 'Planos' a quem não gerencia planos",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "81e95871",
+              "texto": "O menu Planos exige planos:gerir."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",

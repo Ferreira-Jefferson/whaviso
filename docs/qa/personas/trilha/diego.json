@@ -136,8 +136,15 @@
           "id": "diego-r8v-35",
           "sev": "P3",
           "titulo": "Convite não explica que motoboy não entra no painel",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "1168bd39",
+              "texto": "O convite explica que o motoboy não entra no painel e recebe as corridas pelo link."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -175,13 +182,35 @@
           "id": "diego-r8v-36",
           "sev": "P2",
           "titulo": "O motoboy não recebe a corrida: o link só mostra entregas concluídas, sem endereço, rua nem troco",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "37b31f6f",
+              "texto": "O link do motoboy mostra a corrida em andamento, e a corrida sai pelo template corrida.motoboy."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
               "tipo": "achado",
               "texto": "Passos: Atribuir Diego a um pedido em dinheiro com troco e marcar 'Saiu para entrega'. A tabela envios fica vazia e o link, antes de Entregue, mostra 'Nenhuma entrega nesta semana'."
+            }
+          ]
+        },
+        {
+          "rodada": 8,
+          "id": "diego-l11-um-aviso-corrida",
+          "sev": "P3",
+          "titulo": "A corrida com vários pedidos manda um aviso por pedido ao motoboy",
+          "estado": "aberto",
+          "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "O esperado é um aviso por corrida, com todos os pedidos dela."
             }
           ]
         }

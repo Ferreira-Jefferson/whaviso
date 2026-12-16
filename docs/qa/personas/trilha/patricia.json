@@ -1071,8 +1071,15 @@
           "id": "patricia-r8v-06",
           "sev": "P3",
           "titulo": "A 1ª mensagem de um cliente novo ('tem brownie hoje?') ganha só o menu de categorias e a pergunta é ignorada",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "e0aebf32",
+              "texto": "A 1ª mensagem do cliente novo com pergunta ou pedido vai ao atendente. Só o cumprimento puro recebe a saudação com o menu."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -1423,8 +1430,15 @@
           "id": "patricia-r8v-07",
           "sev": "P3",
           "titulo": "Na tela do pedido, 'Cobrar sinal por Pix' gera Pix de chave própria mesmo com a loja em Pix intermediado (Asaas)",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "5cf1ba49",
+              "texto": "Cobrar sinal por Pix usa o Asaas quando a loja está no Pix intermediado."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -1438,13 +1452,35 @@
           "id": "patricia-r8v-10",
           "sev": "P3",
           "titulo": "Encomenda com sinal Pix de R$ 75,00 retirada mostra 'Pago por inteiro' sem registrar o restante",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "6bfed178",
+              "texto": "Encomenda com sinal mostra o sinal pago e o que falta receber, não \"Pago por inteiro\"."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
               "tipo": "achado",
               "texto": "Passos: Encomenda R$ 150,00, sinal Pix R$ 75,00 (pix-confirmar), Mover > Cliente retirou: o card diz 'Sinal R$ 75,00 · Pago por inteiro' mas o caixa só somou os R$ 75,00 do Pix; o dono não escolheu a forma do restante."
+            }
+          ]
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-l11-sinal-asaas-texto",
+          "sev": "P3",
+          "titulo": "O texto do sinal manda marcar como pago à mão mesmo com o Pix pelo Asaas",
+          "estado": "aberto",
+          "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "\"Quando o Pix cair, marque como pago em Pagamentos\" engana na loja com Pix intermediado: o webhook concilia sozinho."
             }
           ]
         }
@@ -2055,8 +2091,15 @@
           "id": "patricia-r8v-08",
           "sev": "P3",
           "titulo": "Não há como a loja ou a operadora criar template aprovado pela tela no laboratório",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "38989c0c",
+              "texto": "Tela Templates no console: a operadora cadastra o template que a Meta aprovou, e a loja vê os aprovados ao criar campanha."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -2219,8 +2262,15 @@
           "id": "patricia-r8v-09",
           "sev": "P3",
           "titulo": "Aviso do caixa diz 'foram entregues 3 pedidos (R$ 255,00)' mas só 1 estava entregue",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "5f7e9031",
+              "texto": "O aviso do caixa conta só os pedidos entregues (qtd_entregues e total_entregues_centavos)."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -2676,8 +2726,15 @@
           "id": "patricia-r8v-11",
           "sev": "P3",
           "titulo": "Distribuição mostra '1 estrelas' no plural",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "c2b7a8ae",
+              "texto": "A distribuição escreve \"1 estrela\" no singular."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",

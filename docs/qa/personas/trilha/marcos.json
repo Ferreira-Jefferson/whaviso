@@ -31,8 +31,15 @@
           "id": "marcos-r8v-12",
           "sev": "P3",
           "titulo": "Primeiros passos pede ao gerente a etapa 'Conectar número', que só o dono faz",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "e597c417",
+              "texto": "Primeiros passos esconde do gerente a etapa Conectar número, que só o dono faz."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -123,8 +130,15 @@
           "id": "marcos-r8v-17",
           "sev": "P3",
           "titulo": "Rota /plataforma redireciona o gerente para Pedidos sem mensagem",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "e5be8751",
+              "texto": "Quem abre /plataforma sem ser operador vê a mensagem Sem permissão, em vez de ir para Pedidos sem explicação."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -229,8 +243,15 @@
           "id": "marcos-r8v-13",
           "sev": "P3",
           "titulo": "Pedido marcado como problema não mostra quem marcou nem quando",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "e1ef3048",
+              "texto": "O pedido em Problema mostra quem marcou e quando. Migration 0152."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -244,13 +265,35 @@
           "id": "marcos-r8v-20",
           "sev": "P3",
           "titulo": "Não existe ação de cancelar pedido, só marcar problema",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "e1ef3048",
+              "texto": "Ação Cancelar com motivo obrigatório. O pedido vai para Problema com o tipo cancelamento, com autor e hora."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
               "tipo": "achado",
               "texto": "Passos: No quadro de pedidos o card só tem Marcar como problema e Mover. A api só cancela item (/pedidos/:id/itens/:itemId/cancelar)."
+            }
+          ]
+        },
+        {
+          "rodada": 8,
+          "id": "marcos-l11-cancelado-misturado",
+          "sev": "P2",
+          "titulo": "Pedido cancelado conta como Problema nos relatórios e contagens",
+          "estado": "aberto",
+          "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Cancelar usa o status problema com problema_tipo cancelamento. Toda soma que olha o status problema mistura os dois."
             }
           ]
         }
@@ -293,8 +336,15 @@
           "id": "marcos-r8v-14",
           "sev": "P2",
           "titulo": "Estoque por item não tem tela: só a api controla a quantidade por item",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "caab2a34",
+              "texto": "Aba Itens em Estoque, com controle e contagem por item."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -321,8 +371,15 @@
           "id": "marcos-r8v-15",
           "sev": "P3",
           "titulo": "Revelar telefone não avisa na tela que o ato fica registrado",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "345e92d8",
+              "texto": "O telefone revelável mostra \"Este acesso fica registrado.\" ao lado do botão."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -370,8 +427,15 @@
           "id": "marcos-r8v-16",
           "sev": "P3",
           "titulo": "Relatório de vendas e fechamento do caixa mostram totais diferentes sem explicar",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "dbeaf199",
+              "texto": "Relatório de vendas e fechamento do caixa usam a mesma regra de período e dão o mesmo total."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -411,8 +475,15 @@
           "id": "marcos-r8v-18",
           "sev": "P3",
           "titulo": "Quem perdeu o acesso vê 'Nenhuma loja definida' e 'Criar loja', sem aviso de remoção",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "46cfd969",
+              "texto": "Quem perdeu o acesso vê o aviso de acesso removido, sem Criar loja."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -426,8 +497,15 @@
           "id": "marcos-r8v-19",
           "sev": "P3",
           "titulo": "Atendente que abre /equipe vê a tela com botão Convidar e dois alertas 'Sem permissão'",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "5f559856",
+              "texto": "/equipe sem permissão de convidar não mostra o botão Convidar nem os alertas de convite."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",

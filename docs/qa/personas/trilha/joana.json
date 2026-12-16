@@ -33,8 +33,15 @@
           "id": "joana-r8v-22",
           "sev": "P2",
           "titulo": "Menu da atendente tem Estoque e Avaliações, que abrem 'Sem permissão'; Agenda abre 404 por /agenda",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "56f39a8a",
+              "texto": "O menu segue a permissão do cargo: Estoque exige estoque_insumos:ver e Avaliações exige relatorios:ver. A atendente não vê mais os dois."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -48,8 +55,15 @@
           "id": "joana-r8v-26",
           "sev": "P3",
           "titulo": "/acerto-motoboy abre em branco para a atendente, sem mensagem de negado",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "fe340fff",
+              "texto": "Rota guardada: quem abre /acerto-motoboy sem permissão vê a tela Sem permissão, não uma página em branco."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -75,8 +89,15 @@
           "id": "joana-r8v-23",
           "sev": "P2",
           "titulo": "Cardápio mostra Editar, Nova categoria, Novo grupo, Adicionar e Importar para a atendente",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "fa867de8",
+              "texto": "O cardápio esconde Editar, Nova categoria, Novo grupo, Adicionar e Importar de quem não tem cardapio:gerir. Teste: hook usePodeNaLojaAtiva."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -102,8 +123,15 @@
           "id": "joana-r8v-24",
           "sev": "P3",
           "titulo": "Atendente não tem tela para ver as zonas e taxas",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "6de83188",
+              "texto": "A atendente vê zonas e taxas só em leitura. Sem zonas_entrega:ver, a aba diz Sem permissão."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -163,13 +191,35 @@
           "id": "joana-r8v-25",
           "sev": "P3",
           "titulo": "Pedido com bairro sem zona entra com taxa R$ 0,00 sem aviso para a atendente",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "5ee27a34",
+              "texto": "Pedido de entrega com bairro sem zona mostra o aviso \"Bairro fora das zonas de entrega\" no detalhe e no cartão."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
               "tipo": "achado",
               "texto": "Passos: Simulador: pedido entrega bairro 'Bairro Distante'. Cartão e detalhe mostram Taxa R$ 0,00 sem alerta de fora da área."
+            }
+          ]
+        },
+        {
+          "rodada": 8,
+          "id": "joana-l11-cancelar-sem-cargo",
+          "sev": "P3",
+          "titulo": "Botão Cancelar e aba Itens do estoque aparecem para cargo sem permissão",
+          "estado": "aberto",
+          "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "A tela não confere o cargo. Só a api barra, com 403 depois do clique."
             }
           ]
         }
@@ -215,8 +265,15 @@
           "id": "joana-r8v-21",
           "sev": "P2",
           "titulo": "Atendente vê o botão Mostrar número, que termina em erro genérico",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "345e92d8",
+              "texto": "Sem dados_sensiveis:revelar, a tela mostra só o número mascarado, sem o botão Mostrar número."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -230,8 +287,15 @@
           "id": "joana-r8v-27",
           "sev": "P3",
           "titulo": "Revelar telefone responde 429 antes de 403 numa sequência de chamadas",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "6b3a36e5",
+              "texto": "A api confere a permissão antes do limite de chamadas: sem permissão, a resposta é 403, nunca 429."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",

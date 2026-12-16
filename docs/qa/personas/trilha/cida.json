@@ -492,8 +492,15 @@
           "id": "cida-r7v-03",
           "sev": "P3",
           "titulo": "Zona por raio mostra Centro do raio ja preenchido mas Criar zona exige tocar no mapa",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "3953f4d4",
+              "texto": "Zona por raio sem o endereço da loja pede o centro e não mostra um centro padrão."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -552,8 +559,15 @@
           "id": "cida-r8v-04",
           "sev": "P3",
           "titulo": "Loja com zona de bairro e de distância: o atendente só oferece o menu de bairros, mesmo no modo Por distância",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "c418d4c7",
+              "texto": "Loja com bairro e raio em Por distância: o atendente pede a rua e depois o CEP ou a cidade, sem o menu de bairros."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -821,8 +835,15 @@
           "id": "cida-l10-api-preco-zero",
           "sev": "P3",
           "titulo": "A api ainda aceita item com preço 0 (a regra nova vale só na tela, a importação passa)",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "0e1cfe3e",
+              "texto": "A api recusa item de preço 0 sem tamanho com valor."
+            },
             {
               "quando": "Leva 10",
               "data": "16/12/2026",
@@ -836,8 +857,15 @@
           "id": "cida-l10-grupos-categoria",
           "sev": "P3",
           "titulo": "Item novo não vem com os grupos que a categoria já dá ao item marcados",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "0e1cfe3e",
+              "texto": "O item novo nasce com os grupos da categoria marcados."
+            },
             {
               "quando": "Leva 10",
               "data": "16/12/2026",
@@ -1256,13 +1284,50 @@
           "id": "cida-r8v-02",
           "sev": "P2",
           "titulo": "Atendente promete avisar quando começar o preparo, mas nenhum aviso de status sai",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "07a34043",
+              "texto": "A mudança de status do pedido enfileira o aviso ao cliente: texto dentro da janela de 24h, template pedido.<status> fora dela (só com o template ativo). Migration 0150."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
               "tipo": "achado",
               "texto": "Passos: Faça um pedido pelo WhatsApp (resposta: 'Avisamos por aqui quando começar o preparo'). Na tela, passe o pedido por Em preparo, Pronto, Saiu e Entregue. A tabela envios não ganha nenhuma mensagem e o cliente não recebe aviso; só o atendente e o envio manual gravam em envios."
+            }
+          ]
+        },
+        {
+          "rodada": 8,
+          "id": "cida-l11-aviso-conversa",
+          "sev": "P3",
+          "titulo": "O aviso de status ao cliente não aparece no histórico da conversa do painel",
+          "estado": "aberto",
+          "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "O aviso sai pela tabela envios, mas não grava em mensagens. A loja não vê na conversa o que o cliente recebeu."
+            }
+          ]
+        },
+        {
+          "rodada": 8,
+          "id": "cida-l11-mista-area",
+          "sev": "P2",
+          "titulo": "Loja com bairro e raio em Por distância: o atendente não barra endereço fora da área",
+          "estado": "aberto",
+          "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Na loja mista, zonasBairros vai vazio e o bloqueio do último endereço fora da área não age. A taxa certa ainda vem de resolverZona ao criar o pedido."
             }
           ]
         }
@@ -1983,8 +2048,15 @@
           "id": "cida-l10-estorno-antigo",
           "sev": "P3",
           "titulo": "Estornos negativos antigos do motoboy fixo continuam somados no acerto",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "d7b7ab5b",
+              "texto": "O acerto do motoboy fixo ignora os estornos negativos antigos já quitados."
+            },
             {
               "quando": "Leva 10",
               "data": "16/12/2026",
@@ -1998,8 +2070,15 @@
           "id": "cida-l10-virada-mes",
           "sev": "P3",
           "titulo": "Na última noite do mês o cartão Hoje não mostra a entrega que caiu no dia 1",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "d7b7ab5b",
+              "texto": "O cartão Hoje conta a entrega da última noite do mês no dia certo (mesesDoPeriodo)."
+            },
             {
               "quando": "Leva 10",
               "data": "16/12/2026",
@@ -2013,8 +2092,15 @@
           "id": "cida-r8v-01",
           "sev": "P2",
           "titulo": "Acerto de motoboys mostra 'Pago' em período que tem entrega ainda não paga",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "d7b7ab5b",
+              "texto": "O acerto mostra \"Pago até\" e o valor a pagar quando há entrega nova depois do pagamento."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -2028,8 +2114,15 @@
           "id": "cida-r8v-03",
           "sev": "P3",
           "titulo": "Cartão 'Quanto você deve aos motoboys' diz '3 entregas concluídas R$ 5,00'",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "d7b7ab5b",
+              "texto": "O cartão \"Quanto você deve aos motoboys\" separa o pago (pago_centavos) do que falta (a_pagar_centavos)."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -2301,8 +2394,15 @@
           "id": "cida-r8v-05",
           "sev": "P3",
           "titulo": "ciclo completo com o WhatsApp conectado: pedido entra pelo número da loja e o aviso sai pelo zap: O pedido entrou pelo número falso da loja (webhook assinado, atendente, pedido MC-261216-007) e a resposta de recebimento saiu pelo zap (envios 'enviado'). Mas mudar o pedido de Em preparo até Entregu",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 11",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "07a34043",
+              "texto": "O ciclo pelo WhatsApp agora avisa o cliente a cada etapa do pedido (mesma correção do cida-r8v-02)."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
