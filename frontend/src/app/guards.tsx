@@ -8,6 +8,7 @@ import { lerConvitePendente } from '@/shared/convite'
 import { ErrorState, Spinner } from '@/shared/ui'
 import { ROTA_INICIAL } from './rotas'
 import { useEhOperador } from './sonda_operador'
+import { SemPermissao } from './SemPermissao'
 import { marcarBarrado, useDecisaoAcesso } from './sonda_acesso'
 
 function Splash() {
@@ -53,7 +54,8 @@ export function RedirectSeLogado({ children }: { children: ReactNode }) {
   return <Splash />
 }
 
-/** Console do operador: sem sessao vai para /entrar; logado mas sem acesso volta a rota da loja. */
+/** Console do operador: sem sessao vai para /entrar; logado mas sem acesso ve "Sem permissao" (com o
+ *  botao para a rota da loja), nunca um redirecionamento mudo. */
 export function RequireOperador({ children }: { children: ReactNode }) {
   const { status } = useSessao()
   const { data, isPending, isError, refetch } = useEhOperador()
@@ -67,7 +69,13 @@ export function RequireOperador({ children }: { children: ReactNode }) {
       </div>
     )
   }
-  if (!data) return <Navigate to={ROTA_INICIAL} replace />
+  if (!data) {
+    return (
+      <div className="mx-auto w-full max-w-[1180px] px-4 pt-8 md:px-8">
+        <SemPermissao />
+      </div>
+    )
+  }
   return <>{children}</>
 }
 
