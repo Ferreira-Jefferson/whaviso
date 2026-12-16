@@ -188,7 +188,8 @@ describe('Equipe: convite aceito em outra sessão', () => {
     )
     await screen.findByText('lu@x.lab', {}, { timeout: 15000 })
     aceito = true
-    window.dispatchEvent(new Event('focus'))
+    // O TanStack Query v5 relê na volta da aba pelo visibilitychange, não pelo focus.
+    window.dispatchEvent(new Event('visibilitychange'))
     await waitFor(() => expect(screen.queryByText('lu@x.lab')).toBeNull(), { timeout: 15000 })
   })
 })
