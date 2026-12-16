@@ -49,9 +49,17 @@
           "id": "marcos-l8-gerente-convida-gerente",
           "sev": "P3",
           "titulo": "Conferir se o gerente pode convidar outro gerente",
-          "estado": "corrigido",
-          "nota": "Leva 9 (16/12/2026): o gerente convida só atendente e financeiro; gerente e dono só o dono convida; testes convites.test.ts e conta.test.ts Antes: Leva 8 (16/12/2026): achado da PE",
+          "estado": "verificado",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Marcos (gerente) na tela Acessos: o Convidar oferece só Atendente e Financeiro. Pela api, POST /conta/convites com papel gerente e dono deu 403 apenas_dono; atendente com loja_destino_id deu 201. Antes: Leva 9 (16/12/2026): o gerente convida só atendente e financeiro; gerente e dono só o dono convida; testes convites.test.ts e conta.test.ts Antes: Leva 8 (16/12/2026): achado da PE",
           "correcao": "40da5473"
+        },
+        {
+          "rodada": 7,
+          "id": "marcos-r7v-18",
+          "sev": "P3",
+          "titulo": "Subtítulo de Acessos diz 'Convide gerentes, atendentes e o financeiro' também para o gerente, que só convida atendente e financeiro",
+          "estado": "aberto",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Entrar como gerente, abrir /equipe e ler o subtítulo."
         }
       ]
     },

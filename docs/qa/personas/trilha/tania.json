@@ -47,9 +47,41 @@
           "id": "tania-l8-papel-financeiro",
           "sev": "P2",
           "titulo": "Não há cargo financeiro na loja; o contador recebe gerente e também mexe em cardápio, equipe, Pix e canais",
-          "estado": "corrigido",
-          "nota": "Leva 9 (16/12/2026): cargo financeiro da loja (migration 0143): caixa, contas, acerto, relatórios e fiscal, 403 no resto; testes financeiro_visao.test.ts, menu_cargo.test.tsx e ConvidarDialog.test.tsx Antes: Leva 8 (16/12/2026): achado da PE",
+          "estado": "verificado",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Dono convidou fin-t18 como Financeiro pelo Convidar (texto Pode/Não pode claro); a pessoa aceitou o link e entrou direto em Caixa. Menu só com Caixa, Relatórios, Estoque, Custos, Contas a pagar, Notas fiscais, Lojas, Agenda, Primeiros passos. Api: /contas-pagar 200; /pedidos, /clientes, /canais, /pagamentos/pix, /pessoas, /conta/convites, /motoboys-conta, /estoque-itens, /conversas 403. Ressalvas nos achados novos. Antes: Leva 9 (16/12/2026): cargo financeiro da loja (migration 0143): caixa, contas, acerto, relatórios e fiscal, 403 no resto; testes financeiro_visao.test.ts, menu_cargo.test.tsx e ConvidarDialog.test.tsx Antes: Leva 8 (16/12/2026): achado da PE",
           "correcao": "a33847c9"
+        },
+        {
+          "rodada": 7,
+          "id": "tania-r7v-19",
+          "sev": "P2",
+          "titulo": "A semente de Kenji ainda convida a Tânia como gerente nas duas lojas (comentário diz que não há papel financeiro)",
+          "estado": "aberto",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: node scripts/personas/semente_etapa.mjs kenji --ate equipe --trecho 18; a saída mostra 'Tânia Ribeiro (gerente)'; semente_etapa.mjs:126 usa papel gerente. Trocar para financeiro e ajustar o README."
+        },
+        {
+          "rodada": 7,
+          "id": "tania-r7v-20",
+          "sev": "P2",
+          "titulo": "Financeiro vê no menu Estoque e a tela abre, mas a api devolve 403 e a tela mostra 'O servidor não respondeu'",
+          "estado": "aberto",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Entrar como financeiro; abrir Estoque (menu). Também em /cardapio, /equipe e em Pagamentos > Chave Pix (sem a faixa de 'só o dono troca', a chave atual mostra o mesmo erro). 403 aparece como erro de servidor; deveria sumir do menu ou dizer 'sem permissão'."
+        },
+        {
+          "rodada": 7,
+          "id": "tania-r7v-21",
+          "sev": "P3",
+          "titulo": "O acerto do motoboy não tem link no menu do financeiro (só abre por /motoboys); Configuração mostra Lojas e Agenda, que ele não edita",
+          "estado": "aberto",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Entrar como financeiro e olhar o menu lateral; abrir /motoboys pela URL."
+        },
+        {
+          "rodada": 7,
+          "id": "tania-r7v-22",
+          "sev": "P3",
+          "titulo": "Convite do financeiro para 2 lojas gera 2 linhas pendentes para o mesmo e-mail e um só link",
+          "estado": "aberto",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Dono > Acessos > Convidar, cargo Financeiro, marcar as 2 lojas; a lista de pendentes mostra o e-mail duas vezes."
         }
       ]
     },

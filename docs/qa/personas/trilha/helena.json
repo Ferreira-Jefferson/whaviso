@@ -47,8 +47,8 @@
           "id": "helena-l8-convidado-faturas",
           "sev": "P3",
           "titulo": "O convidado do console vê o painel e as contas, mas não as faturas; conferir se o menu esconde o que ele não abre",
-          "estado": "corrigido",
-          "nota": "Leva 9 (16/12/2026): o menu do console filtra pelas permissões; o convidado vê Painel e Usuários; testes menu_console.test.tsx e acessos.granular.test.ts Antes: Leva 8 (16/12/2026): achado da PE",
+          "estado": "verificado",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: convidado@whaviso.lab no console vê só Painel e Usuários no menu; /plataforma/faturas dá 404 amigável. Admin vê o menu inteiro (11 links). Antes: Leva 9 (16/12/2026): o menu do console filtra pelas permissões; o convidado vê Painel e Usuários; testes menu_console.test.tsx e acessos.granular.test.ts Antes: Leva 8 (16/12/2026): achado da PE",
           "correcao": "5f60d33a"
         },
         {
@@ -56,9 +56,17 @@
           "id": "helena-l8-contrato-convite",
           "sev": "P3",
           "titulo": "OperadorConvite no shared pede user_id, mas a api aceita email",
-          "estado": "corrigido",
-          "nota": "Leva 9 (16/12/2026): OperadorConvite pede email, como a api; teste plataforma_usuarios.test.ts Antes: Leva 8 (16/12/2026): achado da PE",
+          "estado": "verificado",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Helena em Usuários > Equipe Whaviso > Adicionar à equipe: o formulário pede e-mail, nome e papel; a api aceitou o e-mail e respondeu 422 usuario_sem_acesso com mensagem clara para e-mail que nunca entrou. Antes: Leva 9 (16/12/2026): OperadorConvite pede email, como a api; teste plataforma_usuarios.test.ts Antes: Leva 8 (16/12/2026): achado da PE",
           "correcao": "ba1aba8a"
+        },
+        {
+          "rodada": 7,
+          "id": "helena-r7v-25",
+          "sev": "P3",
+          "titulo": "Convidado do console vê o botão 'Adicionar à equipe' e só depois recebe 'Só administradores'",
+          "estado": "aberto",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: convidado@ > Usuários > Equipe Whaviso."
         }
       ]
     },
