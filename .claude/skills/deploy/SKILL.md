@@ -27,7 +27,9 @@ Quando o usuário pedir "faça o deploy", "deploy", "publicar", "subir pra produ
   senha, conteúdo da chave de CI. Ao mostrar uma URL de conexão, mascare a senha
   (`sed -E 's#:[^:@/]+@#:REDACTED@#'`).
 - **Passo a passo, confirmando nos pontos de não-retorno.** Push na `main` = publicar
-  em produção: confirme com o usuário antes. Ver [[feedback-cadencia-passo-a-passo]].
+  em produção: confirme com o usuário antes (uma confirmação só, citando o que vai:
+  commits, migrations pendentes e o push na `main`). Depois do "sim", não pergunte de
+  novo sobre as migrations. Ver [[feedback-cadencia-passo-a-passo]].
 - **Sem travessão** em nenhum texto/commit; **nenhuma IA como autor/co-autor** de commit.
 - **Ao concluir, volte o repo para `development`** (passo final, obrigatório).
 
@@ -78,8 +80,11 @@ npx --yes supabase db push --db-url "$SUPABASE_DB_URL" --dry-run
   `SUPABASE_PASSWORD`, no host do session pooler da regiao do projeto.
 - **Pooler SESSION porta 5432** (não a 6543, que é transaction, do runtime). O host
   direto `db.<ref>.supabase.co` é IPv6-only e não conecta desta máquina.
-- Se o dry-run lista migrations pendentes e o usuário confirmar, aplique (sem
-  `--dry-run`, com `--yes`). `db push` aplica **todas** as pendentes em ordem.
+- Se o dry-run lista migrations pendentes, **aplique sem perguntar** (sem `--dry-run`,
+  com `--yes`). Motivo: o código que vai para a `main` depende delas; sem a migration o
+  deploy sobe quebrado. O "sim" ao deploy já cobre as migrations. Só pare se o dry-run
+  falhar. Diga no resumo quais migrations subiram. `db push` aplica **todas** as
+  pendentes em ordem.
 - Se não há pendentes: reporte "cloud já está em dia" e siga.
 - `db push` **não roda o seed**. Dados de catálogo (planos etc.) têm que estar em
   migration como UPSERT idempotente, nunca no `seed.sql`.
