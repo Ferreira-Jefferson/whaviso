@@ -22,6 +22,7 @@ const PlataformaPlanos = lazy(() => import('@/modules/plataforma_cobranca').then
 const PlataformaFunil = lazy(() => import('@/modules/plataforma_funil'))
 const PlataformaAcessos = lazy(() => import('@/modules/acessos'))
 const PlataformaAcessosLogin = lazy(() => import('@/modules/acessos_login'))
+const PlataformaLgpd = lazy(() => import('@/modules/plataforma_lgpd'))
 const MotoboyPublico = lazy(() => import('@/modules/motoboys_conta').then((m) => ({ default: m.MotoboyPublico })))
 const AceitarConvite = lazy(() => import('@/modules/equipe').then((m) => ({ default: m.AceitarConvite })))
 const PlataformaEvals = lazy(() => import('@/modules/plataforma_evals'))
@@ -101,6 +102,7 @@ export const rotas: RouteObject[] = [
           { path: '/plataforma/funil', element: <PlataformaFunil /> },
           { path: '/plataforma/acessos', element: <PlataformaAcessos /> },
           { path: '/plataforma/acessos-login', element: <PlataformaAcessosLogin /> },
+          { path: '/plataforma/lgpd', element: <PlataformaLgpd /> },
           { path: '/plataforma/evals', element: <PlataformaEvals /> },
           { path: '/plataforma/configuracoes', element: <PlataformaConfiguracoes /> },
         ],

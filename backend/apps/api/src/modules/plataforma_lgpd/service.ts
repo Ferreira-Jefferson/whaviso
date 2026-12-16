@@ -34,7 +34,7 @@ export function criarServicoLgpd(pool: Pool, cifra: Cifra) {
         const cliente = await consultarUm<{ id: string }>(
           tx,
           sql`select id from public.clientes
-               where loja_id = ${e.loja_id} and telefone_hash = ${hash}
+               where loja_id = ${e.loja_alvo_id} and telefone_hash = ${hash}
                for update`,
         )
         if (!cliente) throw naoEncontrado('Cliente não encontrado nessa loja')
@@ -66,7 +66,7 @@ export function criarServicoLgpd(pool: Pool, cifra: Cifra) {
         await consultar(
           tx,
           sql`insert into public.eventos (loja_id, tipo, entidade, entidade_id, ator, detalhes)
-              values (${e.loja_id}, 'cliente.anonimizado', 'cliente', ${cliente.id}, 'operador',
+              values (${e.loja_alvo_id}, 'cliente.anonimizado', 'cliente', ${cliente.id}, 'operador',
                       ${JSON.stringify({ operador_id: a.operadorId, motivo: e.motivo })}::jsonb)`,
         )
         return {

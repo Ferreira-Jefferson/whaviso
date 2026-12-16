@@ -95,19 +95,19 @@ d('plataforma_lgpd: anonimizar cliente (integracao)', () => {
   }
 
   it('sem login 401 e suporte sem a permissão 403', async () => {
-    expect((await chamar(null, { loja_id: lojaA, telefone: TELEFONE, motivo: 'pedido do titular' })).statusCode).toBe(401)
-    expect((await chamar(suporte, { loja_id: lojaA, telefone: TELEFONE, motivo: 'pedido do titular' })).statusCode).toBe(403)
+    expect((await chamar(null, { loja_alvo_id: lojaA, telefone: TELEFONE, motivo: 'pedido do titular' })).statusCode).toBe(401)
+    expect((await chamar(suporte, { loja_alvo_id: lojaA, telefone: TELEFONE, motivo: 'pedido do titular' })).statusCode).toBe(403)
   })
 
   it('telefone inválido 422 e cliente inexistente 404', async () => {
-    const ruim = await chamar(operador, { loja_id: lojaA, telefone: '123', motivo: 'pedido do titular' })
+    const ruim = await chamar(operador, { loja_alvo_id: lojaA, telefone: '123', motivo: 'pedido do titular' })
     expect(ruim.statusCode).toBe(422)
-    const outro = await chamar(operador, { loja_id: lojaA, telefone: '+5511912345678', motivo: 'pedido do titular' })
+    const outro = await chamar(operador, { loja_alvo_id: lojaA, telefone: '+5511912345678', motivo: 'pedido do titular' })
     expect(outro.statusCode).toBe(404)
   })
 
   it('anonimiza só o cliente da loja pedida, mantém os pedidos e grava evento sem dado pessoal', async () => {
-    const res = await chamar(operador, { loja_id: lojaA, telefone: TELEFONE, motivo: 'pedido do titular por e-mail' })
+    const res = await chamar(operador, { loja_alvo_id: lojaA, telefone: TELEFONE, motivo: 'pedido do titular por e-mail' })
     expect(res.statusCode).toBe(200)
     expect(res.headers['cache-control']).toBe('no-store')
     expect(res.json()).toEqual({ cliente_id: clienteA, enderecos_anonimizados: 1, pedidos_mantidos: 1 })
@@ -151,6 +151,6 @@ d('plataforma_lgpd: anonimizar cliente (integracao)', () => {
     expect(ev[0].detalhes.motivo).toBe('pedido do titular por e-mail')
 
     // Repetir com o mesmo telefone: o cliente já não é achado.
-    expect((await chamar(operador, { loja_id: lojaA, telefone: TELEFONE, motivo: 'repetido' })).statusCode).toBe(404)
+    expect((await chamar(operador, { loja_alvo_id: lojaA, telefone: TELEFONE, motivo: 'repetido' })).statusCode).toBe(404)
   })
 })

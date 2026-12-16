@@ -2,7 +2,7 @@
 
 Fluxo de LGPD do console: a operadora anonimiza o cliente final (titular) a pedido (helena-r8v-44).
 
-- **Rota** (`/v1/plataforma-lgpd/*`): `POST /anonimizar-cliente` com `{ loja_id, telefone, motivo }`.
+- **Rota** (`/v1/plataforma-lgpd/*`): `POST /anonimizar-cliente` com `{ loja_alvo_id, telefone, motivo }`.
   Permissão `lgpd:anonimizar` (migration 0147; operador e admin por padrão), limite de 10 por minuto, `no-store`.
 - **A operadora não lê dado do cliente.** Ela informa a loja e o telefone que o titular passou. O servidor acha o
   cliente pelo hash do telefone (mesmo kernel `@whaviso/shared/cifra` do módulo `clientes`). Sem cliente: 404.

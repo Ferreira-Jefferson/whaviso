@@ -8,7 +8,7 @@ import { z } from 'zod'
 import { UuidSchema } from './primitivos'
 
 export const AnonimizarClienteEntrada = z.strictObject({
-  loja_id: UuidSchema,
+  loja_alvo_id: UuidSchema,
   /** Telefone do titular, como ele informou. Shape aqui; a validacao BR e do service (422). */
   telefone: z.string().trim().min(1).max(30),
   /** Por que anonimizar (ex.: "pedido do titular por e-mail"). Vai para o log sem dado pessoal. */

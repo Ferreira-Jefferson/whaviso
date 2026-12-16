@@ -69,8 +69,9 @@ credencial fiscal, chave da IA, conectar canal, conectar número e trocar a chav
 | Chamados e acesso assistido | não | ver e atender | não | ver e atender | ver e atender |
 | Equipe da plataforma, chaves de API, grade de acessos | não | não | não | não | admin |
 | Logins (aprovar e revogar e-mails que criam conta) | não | não | não | não | admin |
+| LGPD (anonimizar cliente a pedido do titular) | não | não | não | sim | sim |
 
-Telas do console: painel, usuários, números, suporte, cobrança, planos, funil, evals, configurações e acessos de login.
+Telas do console: painel, usuários, números, suporte, cobrança, planos, funil, evals, configurações e acessos de login e LGPD.
 
 ## Limites de LGPD que o código já impõe
 
@@ -82,6 +83,9 @@ Telas do console: painel, usuários, números, suporte, cobrança, planos, funil
 - Acesso assistido: só a loja concede, com prazo máximo de 7 dias. Cada leitura do operador grava
   `acessos_suporte_log` (append-only).
 - Cada mudança na grade grava `plataforma.acesso_alterado`.
+- Pedido de titular: a operadora anonimiza o cliente em `/plataforma/lgpd` (`POST /v1/plataforma-lgpd/anonimizar-cliente`).
+  Nome, telefone, documento e endereços viram texto neutro, os pedidos ficam e o evento `cliente.anonimizado` não leva dado
+  pessoal. Conversas e mensagens do WhatsApp não são tratadas por esse fluxo.
 
 ## Persona de cada perfil
 
