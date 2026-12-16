@@ -7,6 +7,7 @@ import { Banner, Button, Dialog, ErrorState, MoneyInput, Skeleton, TelefoneRevel
 import type { PedidoDetalheSaida } from '@/shared/contracts/_generated/pedidos'
 import { usePedido, useRegistrarSinal } from '../api'
 import { revelarTelefoneDoCliente } from '../api_manual'
+import { BotaoImprimirComanda } from './BotaoImprimirComanda'
 import { ROTULO_ORIGEM, saldoDoPedido, textoPagamento, trocoADevolver } from '../estados'
 
 interface Props {
@@ -31,7 +32,8 @@ export function DetalhePedidoDialog({ pedidoId, aoFechar }: Props) {
       {pedidoId !== null && consulta.isPending && <Skeleton className="h-40 w-full" />}
       {pedidoId !== null && consulta.isError && <ErrorState aoTentarDeNovo={() => void consulta.refetch()} />}
       {p && <Ficha key={p.id} p={p} />}
-      <div className="mt-5">
+      <div className="mt-5 grid gap-2">
+        {p && <BotaoImprimirComanda pedidoId={p.id} />}
         <Button variante="secondary" className="w-full" onClick={aoFechar}>
           Fechar
         </Button>

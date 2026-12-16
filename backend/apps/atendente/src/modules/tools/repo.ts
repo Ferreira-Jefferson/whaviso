@@ -14,7 +14,10 @@ export interface ItemLinha {
   descricao: string | null
   categoria: string
   preco_centavos: number
+  /** Esgotado ou sem estoque. A programação por dia fica em `programacao*` (o chamador avalia com a hora de agora). */
   disponivel: boolean
+  programacao: unknown
+  programacao_categoria: unknown
 }
 
 export function buscarItens(
@@ -29,7 +32,8 @@ export function buscarItens(
     sql`select i.id, i.nome, i.descricao, c.nome as categoria, i.preco_centavos,
                ((i.esgotado_ate is null or i.esgotado_ate <= now())
                 and not (i.controla_estoque and i.quantidade_disponivel is not null
-                         and i.quantidade_disponivel <= 0)) as disponivel
+                         and i.quantidade_disponivel <= 0)) as disponivel,
+               i.programacao, c.programacao as programacao_categoria
           from public.itens i
           join public.categorias c on c.id = i.categoria_id and c.loja_id = i.loja_id
          where i.loja_id = ${lojaId} and i.ativo and c.ativo

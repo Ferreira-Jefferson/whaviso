@@ -174,6 +174,11 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra, mapas: Clien
     // Preco e nome vem SO do cardapio lido agora (snapshot); o corpo nao tem preco.
     const m = montarPedido(cardapio, b.itens, b.taxa_entrega_centavos, new Date())
     if (m.total_centavos > TETO_TOTAL) throw regraNegocio('total_acima_do_teto', 'Total acima do limite')
+    // Troco para menos que o total é digitação errada: o motoboy sairia sem saber quanto levar. A tela já
+    // barra; a api repete a regra para o pedido não nascer errado por outro caminho.
+    if (b.troco_para_centavos != null && b.troco_para_centavos < m.total_centavos) {
+      throw regraNegocio('troco_menor_que_total', 'O valor do troco precisa ser maior ou igual ao total do pedido. Corrija o valor ou deixe vazio.')
+    }
 
     await validarEncomenda(a, b.agendado_para, b.sinal_centavos ?? 0, m.total_centavos)
     const id = await inserirPedidoComRetry(a, {
