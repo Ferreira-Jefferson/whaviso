@@ -105,6 +105,9 @@ function SeletorRaio({
   }))
   // Flag: o usuario ja mexeu (ou ja havia valor), entao nao recentramos quando a loja geocodificar.
   const interagiu = useRef(valor != null)
+  // Sem valor e sem ponto da loja (o endereço não foi achado), o centro NÃO existe: o dono marca no
+  // mapa. Mostrar um centro padrão como se fosse o da loja enganava (cida-r7v-03).
+  const [semCentro, setSemCentro] = useState(valor == null && centroLoja == null)
   const [kmTexto, setKmTexto] = useState(() => formatarKm(metrosParaKm(area.metros)))
   // Mudar o ponto de origem e explicito (nao se move por acidente): so com o usuario marcando a opcao.
   const [ajustarCentro, setAjustarCentro] = useState(false)
@@ -118,6 +121,7 @@ function SeletorRaio({
     if (valor) {
       setArea(valor)
       interagiu.current = true
+      setSemCentro(false)
     }
   }, [valor])
 
@@ -128,6 +132,7 @@ function SeletorRaio({
       // tocar no mapa (cida-r7v-03, kenji-r7v-09).
       const proxima: AreaRaio = { ...area, centro: centroLoja }
       setArea(proxima)
+      setSemCentro(false)
       onChange(proxima)
     }
     // `area` e `onChange` são lidos como snapshot: só a chegada do centro da loja dispara.
@@ -148,7 +153,16 @@ function SeletorRaio({
   function aplicar(next: AreaRaio) {
     interagiu.current = true
     setArea(next)
-    onChange(next)
+    // Sem centro marcado, o raio só vale quando o dono marcar o centro: não manda o centro padrão ao pai.
+    if (!semCentro) onChange(next)
+  }
+
+  function marcarCentro(centro: PontoMapa) {
+    interagiu.current = true
+    setSemCentro(false)
+    const proxima: AreaRaio = { ...area, centro }
+    setArea(proxima)
+    onChange(proxima)
   }
 
   function aoDigitarKm(texto: string) {
@@ -168,6 +182,17 @@ function SeletorRaio({
     else setAvisoEndereco('Endereço não encontrado. Ajuste direto no mapa.')
   }
 
+  async function buscarEnderecoSemCentro() {
+    const texto = enderecoRef.trim()
+    if (texto === '' || buscando) return
+    setBuscando(true)
+    setAvisoEndereco(null)
+    const ponto = await geocodificar({ logradouro: texto })
+    setBuscando(false)
+    if (ponto) marcarCentro(ponto)
+    else setAvisoEndereco('Endereço não encontrado. Clique no mapa para marcar o ponto.')
+  }
+
   return (
     <div className="flex flex-col gap-3">
       <div className="max-w-40">
@@ -182,6 +207,42 @@ function SeletorRaio({
         </Field>
       </div>
 
+      {semCentro && (
+        <div className="flex flex-col gap-3" data-testid="centro-nao-achado">
+          <p className="rounded-input border border-barro/40 bg-papel-2 p-3 text-sm text-tinta" role="status">
+            Não achamos o endereço da loja no mapa. Marque no mapa o ponto de onde a entrega sai. O raio vale a partir
+            dele.
+          </p>
+          <div className="flex items-end gap-2">
+            <div className="flex-1">
+              <Field label="Buscar por endereço (opcional)">
+                <Input
+                  value={enderecoRef}
+                  onChange={(e) => setEnderecoRef(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault()
+                      void buscarEnderecoSemCentro()
+                    }
+                  }}
+                  placeholder="Ex.: Rua das Flores, 100, Centro"
+                  autoComplete="off"
+                />
+              </Field>
+            </div>
+            <Button type="button" variante="secondary" loading={buscando} disabled={enderecoRef.trim() === ''} onClick={() => void buscarEnderecoSemCentro()}>
+              Localizar
+            </Button>
+          </div>
+          {avisoEndereco && <p className="text-xs text-barro">{avisoEndereco}</p>}
+          <p className="text-sm text-tinta" data-testid="centro-do-raio">
+            <span className="font-medium">Centro do raio: </span>ainda não definido
+          </p>
+          <SeletorPonto valor={null} onChange={marcarCentro} centroLoja={null} />
+        </div>
+      )}
+
+      {!semCentro && (<>
       <label className="flex min-h-9 cursor-pointer items-center gap-2 text-sm text-tinta">
         <input
           type="checkbox"
@@ -254,6 +315,7 @@ function SeletorRaio({
           ? 'Arraste a borda do círculo para ajustar o raio; arraste o ponto da loja para mover o centro.'
           : 'Arraste a borda do círculo para ajustar o raio. Para mover o centro, marque a opção acima.'}
       </p>
+      </>)}
     </div>
   )
 }
