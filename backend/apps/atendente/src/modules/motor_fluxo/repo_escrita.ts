@@ -78,11 +78,12 @@ export async function criarEndereco(
   clienteId: string,
   logradouro: string,
   bairro: string | null,
+  local: { cep?: string | null; cidade?: string | null } = {},
 ): Promise<string> {
   const linha = await consultarUm<{ id: string }>(
     tx,
-    sql`insert into public.enderecos (loja_id, cliente_id, logradouro, bairro, ultimo_uso_em)
-        values (${lojaId}, ${clienteId}, ${logradouro}, ${bairro}, now())
+    sql`insert into public.enderecos (loja_id, cliente_id, logradouro, bairro, cep, cidade, ultimo_uso_em)
+        values (${lojaId}, ${clienteId}, ${logradouro}, ${bairro}, ${local.cep ?? null}, ${local.cidade ?? null}, now())
         returning id`,
   )
   if (!linha) throw new Error('insert de endereço sem retorno')
@@ -125,15 +126,17 @@ export interface PedidoNovo {
   subtotal: number
   taxa: number
   total: number
+  /** Encomenda combinada no chat (ISO, UTC). Null = pedido para agora. */
+  agendadoPara?: string | null
 }
 export async function inserirPedido(tx: Executor, p: PedidoNovo): Promise<string> {
   const r = await consultarUm<{ id: string }>(
     tx,
     sql`insert into public.pedidos
           (loja_id, cliente_id, conversa_id, numero_whatsapp_id, endereco_id, zona_id, codigo, status, origem,
-           modalidade, subtotal_centavos, taxa_entrega_centavos, total_centavos)
+           modalidade, subtotal_centavos, taxa_entrega_centavos, total_centavos, agendado_para)
         values (${p.lojaId}, ${p.clienteId}, ${p.conversaId}, ${p.numeroId}, ${p.enderecoId}, ${p.zonaId}, ${p.codigo},
-                'novo', 'whatsapp', 'entrega', ${p.subtotal}, ${p.taxa}, ${p.total})
+                'novo', 'whatsapp', 'entrega', ${p.subtotal}, ${p.taxa}, ${p.total}, ${p.agendadoPara ?? null}::timestamptz)
         returning id`,
   )
   if (!r) throw new Error('insert de pedido sem retorno')

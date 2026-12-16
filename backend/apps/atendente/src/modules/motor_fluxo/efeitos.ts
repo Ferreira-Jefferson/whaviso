@@ -15,6 +15,7 @@ import { TZ } from '@whaviso/shared/datas'
 import { escolherZona, normalizarBairro } from '@whaviso/shared/zonas'
 import type { ModoAtendente } from '@whaviso/shared/disponibilidade'
 import { botoes, EFEITO, texto } from './acoes'
+import { formatarQuando } from './encomenda'
 import { formatarPreco, menuCategorias } from './comum'
 import { ErroMontagem, montarLinha, type LinhaSnapshot } from './cardapio'
 import { resumoCarrinho } from './resumo'
@@ -58,7 +59,15 @@ function aammdd(agora: Date): string {
  * Aviso de pedido recebido. No modo `agendamento` deixa claro que o pedido foi AGENDADO e que a
  * entrega sai dentro do horario de atendimento (nunca promete entrega imediata). Puro (testavel).
  */
-export function mensagemPedidoRecebido(codigo: string, totalCentavos: number, modo: ModoAtendente): string {
+export function mensagemPedidoRecebido(
+  codigo: string,
+  totalCentavos: number,
+  modo: ModoAtendente,
+  agendadoPara: Date | null = null,
+): string {
+  if (agendadoPara) {
+    return `Encomenda ${codigo} recebida para ${formatarQuando(agendadoPara)}! Total ${formatarPreco(totalCentavos)}. Avisamos por aqui quando começar o preparo.`
+  }
   const base = `Pedido ${codigo} recebido! Total ${formatarPreco(totalCentavos)}.`
   if (modo === 'agendamento') {
     return `${base} Seu pedido foi agendado: a entrega sai dentro do horário de atendimento. Avisamos por aqui assim que começar o preparo.`
@@ -101,7 +110,14 @@ async function efetivarEndereco(deps: DepsEfeito, estado: EstadoFluxo, dados: Re
   const bruto = dados['bairro']
   const bairro = typeof bruto === 'string' && bruto.trim() ? bruto.trim() : null
   if (logradouro.length < 4) return estado
-  const id = await escrita.criarEndereco(deps.tx, deps.lojaId, deps.clienteId, logradouro, bairro)
+  const texto = (k: string): string | null => {
+    const v = dados[k]
+    return typeof v === 'string' && v.trim() ? v.trim() : null
+  }
+  const id = await escrita.criarEndereco(deps.tx, deps.lojaId, deps.clienteId, logradouro, bairro, {
+    cep: texto('cep'),
+    cidade: texto('cidade'),
+  })
   return { ...estado, endereco_id: id }
 }
 
@@ -152,7 +168,7 @@ async function criarPedido(deps: DepsEfeito, estado: EstadoFluxo, mensagensExtra
 
   const { taxa, zonaId } = await resolverZona(deps, estado.endereco_id)
   const total = subtotal + taxa
-  const { pedidoId, codigo } = await inserirComCodigo(deps, estado, { subtotal, taxa, total, zonaId }, linhas)
+  const { pedidoId, codigo } = await inserirComCodigo(deps, estado, { subtotal, taxa, total, zonaId, agendadoPara: estado.agendado_para }, linhas)
   if (estado.endereco_id) await escrita.marcarUsoEndereco(deps.tx, deps.lojaId, estado.endereco_id)
 
   await notificar(deps.tx, {
@@ -162,7 +178,7 @@ async function criarPedido(deps: DepsEfeito, estado: EstadoFluxo, mensagensExtra
   })
   await escrita.registrarEvento(deps.tx, { lojaId: deps.lojaId, tipo: 'pedido.criado', entidade: 'pedido', entidadeId: pedidoId })
 
-  mensagensExtra.push({ tipo: 'texto', texto: mensagemPedidoRecebido(codigo, total, deps.modo) })
+  mensagensExtra.push({ tipo: 'texto', texto: mensagemPedidoRecebido(codigo, total, deps.modo, estado.agendado_para ? new Date(estado.agendado_para) : null) })
   return { ...estado, pedido_id: pedidoId, codigo }
 }
 
@@ -244,7 +260,7 @@ function montarConsulta(e: { logradouro: string; numero: string | null; bairro: 
 async function inserirComCodigo(
   deps: DepsEfeito,
   estado: EstadoFluxo,
-  valores: { subtotal: number; taxa: number; total: number; zonaId: string | null },
+  valores: { subtotal: number; taxa: number; total: number; zonaId: string | null; agendadoPara: string | null },
   linhas: LinhaSnapshot[],
 ): Promise<{ pedidoId: string; codigo: string }> {
   const dia = aammdd(deps.agora)

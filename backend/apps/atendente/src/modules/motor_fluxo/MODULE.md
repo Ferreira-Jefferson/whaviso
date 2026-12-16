@@ -37,6 +37,15 @@ nem concilia linha em `pagamentos` (a conciliacao e manual, na api). `DepsMotor.
 pelo app-root a partir de `MASTER_KEY`; **degradacao elegante** sem lancar: loja sem chave, decifra
 indisponivel ou valor invalido viram um aviso ao cliente (pagar na entrega ou falar com atendente).
 
+## Encomenda e CEP/cidade (leva 9)
+
+Loja com antecedência ou sinal em `agendamento_config` ganha, depois do "Confirmar", a pergunta "para agora
+ou encomenda". A encomenda lê dia e hora do texto (`encomenda.ts`, fuso de São Paulo), recusa antes da
+antecedência com a primeira data possível e grava `pedidos.agendado_para`. Com sinal, o Pix cobra só o sinal
+(`@whaviso/shared/sinal`, mesmo cálculo da api) e o texto diz quanto falta na entrega. O sinal só entra no
+caixa quando a api concilia o pagamento. Loja só com zona de raio ou polígono pede o CEP (ou a cidade) depois
+da rua, para o geocodificador achar o ponto certo.
+
 ## Texto livre pelo harness (texto_livre.ts)
 
 Os nodes sao deterministicos. So o TEXTO LIVRE de `pedir_categoria` e `montar_pedido` (flag `usaLlm`,

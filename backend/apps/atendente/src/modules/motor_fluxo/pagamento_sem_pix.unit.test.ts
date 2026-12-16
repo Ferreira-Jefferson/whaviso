@@ -12,7 +12,7 @@ function entrada(botaoId: string, pixDisponivel: boolean): EntradaTurno {
   const estado: EstadoFluxo = {
     etapa: 'pagamento', carrinho: [{ item_id: 'i1', quantidade: 1, opcoes_ids: [] }], apresentados: [],
     categoria_id: null, item_id: null, grupos_pendentes: [], opcoes_grupo: [], opcoes_ids: [], endereco_id: 'end1',
-    aguardando: null, bairro_rascunho: null, pagamento: null, pedido_id: null, codigo: null, falhas: 0,
+    aguardando: null, agendado_para: null, rua_rascunho: null, bairro_rascunho: null, pagamento: null, pedido_id: null, codigo: null, falhas: 0,
     fluxo_versao_id: null,
   }
   return {
@@ -24,6 +24,8 @@ function entrada(botaoId: string, pixDisponivel: boolean): EntradaTurno {
     ultimoEnderecoId: 'end1',
     ultimoEnderecoBairro: null,
     zonasBairros: [],
+    encomenda: null,
+    pedeCidadeOuCep: false,
     pixDisponivel,
     pedidoStatus: null,
     agora: new Date('2026-06-08T15:00:00Z'),

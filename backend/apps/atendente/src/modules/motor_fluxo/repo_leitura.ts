@@ -9,6 +9,7 @@ import {
   type Excecao,
   type FaixaHorario,
 } from '@whaviso/shared/disponibilidade'
+import type { ConfigEncomenda } from './tipos'
 
 /** Reivindica a proxima mensagem de ENTRADA nao processada (claim do inbound, FOR UPDATE SKIP LOCKED). */
 export interface MensagemClaim {
@@ -105,6 +106,19 @@ export async function lerAgendamento(tx: Executor, lojaId: string): Promise<Agen
   return { modo: r.modo, dias: r.dias ?? [], inicio: r.inicio ?? '00:00', fim: r.fim ?? '00:00' }
 }
 
+/** Regras de encomenda da loja. null quando não há antecedência nem sinal configurados. */
+export async function lerEncomenda(tx: Executor, lojaId: string): Promise<ConfigEncomenda | null> {
+  const r = await consultarUm<{ antecedencia_min_horas: number | null; sinal_percentual: number | null }>(
+    tx,
+    sql`select antecedencia_min_horas, sinal_percentual from public.agendamento_config where loja_id = ${lojaId}`,
+  )
+  if (!r) return null
+  const antecedenciaHoras = r.antecedencia_min_horas && r.antecedencia_min_horas > 0 ? r.antecedencia_min_horas : null
+  const sinalPercentual = r.sinal_percentual && r.sinal_percentual > 0 ? r.sinal_percentual : null
+  if (antecedenciaHoras === null && sinalPercentual === null) return null
+  return { antecedenciaHoras, sinalPercentual }
+}
+
 export interface ClienteRow {
   id: string
   nome: string | null
@@ -198,6 +212,16 @@ export async function lerZonasBairros(tx: Executor, lojaId: string): Promise<str
          order by bairro`,
   )
   return linhas.map((l) => l.bairro!).filter((b) => b.length > 0)
+}
+
+/** A loja tem zona de área ativa (raio ou polígono) e nenhuma zona de bairro? Então o endereço precisa de CEP ou cidade. */
+export async function lojaSoTemZonaDeArea(tx: Executor, lojaId: string): Promise<boolean> {
+  const r = await consultarUm<{ area: boolean; bairro: boolean }>(
+    tx,
+    sql`select bool_or(tipo <> 'bairro') as area, bool_or(tipo = 'bairro') as bairro
+          from public.zonas_entrega where loja_id = ${lojaId} and ativo`,
+  )
+  return r?.area === true && r.bairro !== true
 }
 
 export async function lerStatusPedido(tx: Executor, lojaId: string, pedidoId: string): Promise<string | null> {

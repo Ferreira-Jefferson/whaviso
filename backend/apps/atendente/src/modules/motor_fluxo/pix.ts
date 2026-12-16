@@ -10,7 +10,8 @@ import type { MensagemProposta } from '@whaviso/shared/contracts'
 import type { Executor } from '@whaviso/shared/db'
 import { texto } from './acoes'
 import { formatarPreco } from './comum'
-import { lerPixLoja, lerTotalPedido } from './repo_leitura'
+import { calcularSinalCentavos } from '@whaviso/shared/sinal'
+import { lerEncomenda, lerPixLoja, lerTotalPedido } from './repo_leitura'
 import type { EstadoFluxo } from './tipos'
 
 /** Decifra da chave Pix da loja. SO decifra (a api cifra; o atendente so le, grant 0058). */
@@ -58,6 +59,12 @@ export async function montarCobrancaPix(
     return
   }
 
+  // Encomenda com sinal: o Pix cobra so o sinal (mesmo calculo da api); o resto fica para a entrega.
+  const enc = estado.agendado_para ? await lerEncomenda(tx, lojaId) : null
+  const sinal = enc ? calcularSinalCentavos(total, enc.sinalPercentual) : 0
+  const cobrarSinal = sinal > 0 && sinal < total
+  const valor = cobrarSinal ? sinal : total
+
   // A chave em claro so existe nestas duas linhas; sai de escopo logo em seguida. Nunca logada.
   const chaveClara = decifra(pix.chaveCifrada)
   const brCode = gerarPayloadPixCopiaCola({
@@ -65,10 +72,16 @@ export async function montarCobrancaPix(
     tipo: pix.tipo,
     nomeTitular: pix.titular,
     cidade: pix.cidade,
-    valorCentavos: total,
+    valorCentavos: valor,
     identificador: estado.codigo,
   })
 
-  mensagensExtra.push(texto(`Pague no Pix (cópia e cola) o total de ${formatarPreco(total)}:`))
+  mensagensExtra.push(
+    texto(
+      cobrarSinal
+        ? `Pague o sinal de ${formatarPreco(sinal)} (${enc?.sinalPercentual}% da encomenda) no Pix (cópia e cola). Falta ${formatarPreco(total - sinal)}, que você paga na entrega:`
+        : `Pague no Pix (cópia e cola) o total de ${formatarPreco(total)}:`,
+    ),
+  )
   mensagensExtra.push(texto(brCode))
 }

@@ -12,3 +12,6 @@ export const BOTAO_END_NOVO = 'end:novo'
 export const BOTAO_PAG_PIX = 'pag:pix'
 export const BOTAO_PAG_DINHEIRO = 'pag:dinheiro'
 export const BOTAO_PAG_CARTAO = 'pag:cartao'
+
+export const BOTAO_ENC_AGORA = 'enc:agora'
+export const BOTAO_ENC_DATA = 'enc:data'
