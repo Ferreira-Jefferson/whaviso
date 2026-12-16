@@ -7,9 +7,10 @@ import { ErroMontagem, montarLinha } from './cardapio'
 import { montarCardapio } from './montar_cardapio'
 import { mensagemPedidoRecebido } from './efeitos'
 import { criarRegistry, NODES_COM_LLM } from './registry'
-import { elegivelParaHarness, validarRascunho } from './texto_livre'
+import { elegivelNaSaudacao, elegivelParaHarness, validarRascunho } from './texto_livre'
 import { acompanharNode } from './nodes/acompanhar'
 import { confirmarNode } from './nodes/confirmar'
+import { enderecoNode } from './nodes/endereco'
 import { saudacaoNode } from './nodes/saudacao'
 import { EFEITO } from './acoes'
 import type { CardapioRaw } from './repo_leitura'
@@ -266,6 +267,43 @@ describe('texto livre -> harness (elegibilidade)', () => {
     for (const etapa of ['confirmar', 'saudacao', 'pagamento', 'acompanhar', 'endereco']) {
       expect(elegivel(etapa, texto)).toBe(false)
     }
+  })
+})
+
+describe('primeira mensagem do cliente novo (patricia-r8v-06)', () => {
+  const na = (texto: string, modo: ModoAtendente = 'atendimento', categorias: readonly CategoriaCtx[] = UMA_CATEGORIA) => {
+    const base = entradaSaudacao(modo, categorias)
+    return elegivelNaSaudacao({ ...base, evento: { tipo: 'texto', texto, botaoId: null } })
+  }
+
+  it('pergunta ou pedido na 1ª mensagem vai ao harness em vez de ganhar só o menu', () => {
+    expect(na('tem brownie hoje?')).toBe(true)
+    expect(na('oi, quero 2 marmitas')).toBe(true)
+  })
+
+  it('só cumprimento ou pedido de cardápio segue a saudação com o menu', () => {
+    expect(na('oi')).toBe(false)
+    expect(na('Olá, bom dia!')).toBe(false)
+    expect(na('quero ver o cardápio')).toBe(false)
+  })
+
+  it('loja fechada, em agendamento ou sem categoria segue o gate determinístico da saudação', () => {
+    expect(na('tem brownie hoje?', 'fechado')).toBe(false)
+    expect(na('tem brownie hoje?', 'agendamento')).toBe(false)
+    expect(na('tem brownie hoje?', 'atendimento', [])).toBe(false)
+  })
+})
+
+describe('endereço em loja que resolve por distância (cida-r8v-04)', () => {
+  const base = entrada({ tipo: 'botao', texto: null, botaoId: 'end:novo' }, { etapa: 'endereco' })
+  it('sem menu de bairros: pede a rua e depois o CEP ou a cidade', async () => {
+    const e1 = { ...base, zonasBairros: [], pedeCidadeOuCep: true }
+    const s1 = await enderecoNode.executar(e1, {}, NODE_CTX)
+    expect((s1.mensagens[0] as { texto: string }).texto).toContain('rua e número')
+    const e2 = { ...e1, evento: { tipo: 'texto', texto: 'Rua das Flores 10', botaoId: null } as const, estado: { ...e1.estado, aguardando: 'endereco_rua' as const } }
+    const s2 = await enderecoNode.executar(e2, {}, NODE_CTX)
+    expect((s2.mensagens[0] as { texto: string }).texto).toContain('CEP')
+    expect(s2.efeitos.some((ef) => ef.tipo === EFEITO.criarEndereco)).toBe(false)
   })
 })
 
