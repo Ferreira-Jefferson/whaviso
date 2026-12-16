@@ -7,10 +7,10 @@ const FOCO = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visib
 
 /**
  * Botao de sair: fica no FIM do menu lateral e exige confirmacao num modal, para nao deslogar
- * sem querer com um clique. `aoAbrir` deixa o pai fechar um painel (ex.: a folha "Mais" do mobile)
- * antes de abrir o modal.
+ * sem querer com um clique. Não desmonte o pai ao clicar: o modal mora dentro deste componente, e
+ * fechar a folha "Mais" do celular levaria o modal junto (cida-r1-p3-sair).
  */
-export function BotaoSair({ className, aoAbrir }: { className?: string; aoAbrir?: () => void }) {
+export function BotaoSair({ className }: { className?: string }) {
   const { signOut } = useSessao()
   const [aberto, setAberto] = useState(false)
   const [saindo, setSaindo] = useState(false)
@@ -19,7 +19,6 @@ export function BotaoSair({ className, aoAbrir }: { className?: string; aoAbrir?
       <button
         type="button"
         onClick={() => {
-          aoAbrir?.()
           setAberto(true)
         }}
         className={cn(
