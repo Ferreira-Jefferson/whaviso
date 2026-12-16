@@ -65,8 +65,10 @@ export function FormularioLoja({ loja, onFechar }: { loja: Loja | null; onFechar
   // vazio, numa loja nova). Esc, clique fora e "Cancelar" só fecham direto quando não há nada a perder.
   const base = enderecoParaForm(lojaAtual?.endereco ?? null)
   const temAlteracao =
-    nome.trim() !== (lojaAtual?.nome ?? '') ||
-    (Object.keys(base) as Array<keyof EnderecoForm>).some((k) => (endereco[k] ?? '').trim() !== (base[k] ?? '').trim())
+    nome.trim() !== (lojaAtual?.nome ?? '').trim() ||
+    (Object.keys(base) as Array<keyof EnderecoForm>).some(
+      (k) => String(endereco[k] ?? '').trim() !== String(base[k] ?? '').trim(),
+    )
 
   function pedirFechar() {
     if (salvando) return
