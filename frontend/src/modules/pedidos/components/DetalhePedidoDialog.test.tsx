@@ -1,0 +1,53 @@
+// Cida l7: no detalhe do pedido à mão o telefone vinha mascarado e sem jeito de ver o número inteiro.
+// Agora usa o TelefoneRevelavel (mesmo cargo e mesma auditoria da ficha do cliente).
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+
+const revelar = vi.fn<(id: string) => Promise<string>>(async () => '+5511966660000')
+
+vi.mock('../api', () => ({
+  usePedido: () => ({
+    isPending: false,
+    isError: false,
+    data: {
+      id: 'p-1', codigo: 'A-12', status: 'novo', origem: 'manual', modalidade: 'retirada',
+      subtotal_centavos: 2200, taxa_entrega_centavos: 0, total_centavos: 2200, forma_pagamento: 'pix', troco_para_centavos: null,
+      observacao: null, problema_motivo: null, entregue_em: null, agendado_para: null, sinal_centavos: 0,
+      motoboy_nome: null, cliente: { id: 'c-1', nome: 'Ana', telefone_mascarado: '+55 ** *****-0000' }, endereco: null, itens: [],
+    },
+  }),
+  useRegistrarSinal: () => ({ mutate: vi.fn(), isPending: false }),
+}))
+vi.mock('../api_manual', () => ({ revelarTelefoneDoCliente: (id: string) => revelar(id) }))
+vi.mock('@/shared/tenant', () => ({ useLojaAtiva: () => ({ nome: 'Loja' }) }))
+
+import { ToastProvider } from '@/shared/ui'
+import { DetalhePedidoDialog } from './DetalhePedidoDialog'
+
+describe('DetalhePedidoDialog: telefone', () => {
+  beforeAll(() => {
+    HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute('open', '')
+    }
+    HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+      this.removeAttribute('open')
+    }
+  })
+  afterEach(cleanup)
+
+  it('mostra o mascarado e revela o número inteiro ao tocar em "Mostrar número"', async () => {
+    render(
+      <MemoryRouter>
+        <ToastProvider>
+          <DetalhePedidoDialog pedidoId="p-1" aoFechar={() => undefined} />
+        </ToastProvider>
+      </MemoryRouter>,
+    )
+    expect(screen.getByText('+55 ** *****-0000')).toBeTruthy()
+    expect(revelar).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: /Mostrar número/ }))
+    await waitFor(() => expect(screen.getByText('+5511966660000')).toBeTruthy())
+    expect(revelar).toHaveBeenCalledWith('c-1')
+  })
+})

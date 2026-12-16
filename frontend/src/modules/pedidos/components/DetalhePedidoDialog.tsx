@@ -3,9 +3,10 @@ import { Link } from 'react-router'
 import { ApiError } from '@/shared/api_client'
 import { formatarCentavos, formatarData, formatarHora } from '@/shared/format'
 import { useLojaAtiva } from '@/shared/tenant'
-import { Banner, Button, Dialog, ErrorState, MoneyInput, Skeleton, useToast } from '@/shared/ui'
+import { Banner, Button, Dialog, ErrorState, MoneyInput, Skeleton, TelefoneRevelavel, useToast } from '@/shared/ui'
 import type { PedidoDetalheSaida } from '@/shared/contracts/_generated/pedidos'
 import { usePedido, useRegistrarSinal } from '../api'
+import { revelarTelefoneDoCliente } from '../api_manual'
 import { ROTULO_ORIGEM, saldoDoPedido, textoPagamento, trocoADevolver } from '../estados'
 
 interface Props {
@@ -58,7 +59,14 @@ function Ficha({ p }: { p: PedidoDetalheSaida }) {
 
       <Secao titulo="Cliente">
         <p className="font-bold">{p.cliente?.nome ?? 'Cliente sem nome'}</p>
-        {p.cliente?.telefone_mascarado && <p className="text-tinta-2">{p.cliente.telefone_mascarado}</p>}
+        {p.cliente?.telefone_mascarado && (
+          <p className="text-tinta-2">
+            <TelefoneRevelavel
+              mascarado={p.cliente.telefone_mascarado}
+              aoRevelar={() => revelarTelefoneDoCliente(p.cliente!.id)}
+            />
+          </p>
+        )}
       </Secao>
 
       {entrega && (

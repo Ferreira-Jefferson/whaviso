@@ -10,6 +10,7 @@ import {
   EnderecoListaSaida,
   EnderecoSaida,
   EnderecoEntrada,
+  TelefoneRevelarSaida,
 } from '@/shared/contracts/_generated/clientes'
 import { AgendamentoGetSaida } from '@/shared/contracts/_generated/disponibilidade'
 import { ResolverZonaSaida, ZonaListaSaida } from '@/shared/contracts/_generated/zonas_entrega'
@@ -123,4 +124,12 @@ export function useRegrasEncomenda(ativo: boolean) {
     queryFn: ({ signal }) =>
       apiClient.get<z.infer<typeof AgendamentoGetSaida>>('/disponibilidade/agendamento', { schema: AgendamentoGetSaida, signal }),
   })
+}
+
+/** POST /v1/clientes/:id/telefone/revelar: número inteiro do cliente (dono e gerente; a api audita). Sem cache. */
+export async function revelarTelefoneDoCliente(id: string): Promise<string> {
+  const r = await apiClient.post<z.infer<typeof TelefoneRevelarSaida>>(`/clientes/${id}/telefone/revelar`, {
+    schema: TelefoneRevelarSaida,
+  })
+  return r.telefone
 }
