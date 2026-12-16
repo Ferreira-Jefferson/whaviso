@@ -578,10 +578,10 @@
           "rodada": 1,
           "sev": "P1",
           "titulo": "Conectar número pede código da Meta e IDs",
-          "estado": "parcial",
+          "estado": "laboratorio",
           "correcao": "ce63ba6",
           "verificado_na": null,
-          "nota": "Leva 7 (15/12/2026): tempo limite de 15 s e 180 s com mensagem clara; o fluxo real do Embedded Signup só a produção prova (ce63ba6) Antes: Há passo a passo e (?) em cada campo, mas ainda pede 3 códigos. Na r6 o texto do diálogo e o de Números concordam (\"janela da Meta\"), mas a janela trava (cida-r6-001). Repetido na r3 (P3 \"continua pedindo código Meta e 2 IDs\").",
+          "nota": "Testado até a fronteira com a Meta (tempo limite, Cancelar e mensagem clara, ce63ba6; v5_conexao_meta.test.ts, de5742f). O Embedded Signup real só a produção prova. Leva 7 (15/12/2026): tempo limite de 15 s e 180 s com mensagem clara; o fluxo real do Embedded Signup só a produção prova (ce63ba6) Antes: Há passo a passo e (?) em cada campo, mas ainda pede 3 códigos. Na r6 o texto do diálogo e o de Números concordam (\"janela da Meta\"), mas a janela trava (cida-r6-001). Repetido na r3 (P3 \"continua pedindo código Meta e 2 IDs\").",
           "relatorio": "docs/qa/reports/personas-20261214/cida/004-conectar-whatsapp-pede-codigo-da-meta.md"
         },
         {
