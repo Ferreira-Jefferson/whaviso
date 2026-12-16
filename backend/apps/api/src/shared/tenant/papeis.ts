@@ -38,8 +38,9 @@ export const PERMISSOES_POR_PAPEL: Record<PapelMembro, ReadonlySet<PermissaoLoja
 
 /** Precedencia de privilegio, para desempatar quando ha dois vinculos a mesma loja. */
 export const FORCA_PAPEL: Record<PapelMembro, number> = {
-  dono: 4,
-  gerente: 3,
+  dono: 5,
+  gerente: 4,
+  financeiro: 3,
   atendente: 2,
   convidado: 1,
 }

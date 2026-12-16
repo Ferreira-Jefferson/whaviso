@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { ConvidarDialog } from './ConvidarDialog'
 
-function renderizar(lojas: { id: string; nome: string }[], onConfirmar = vi.fn()) {
+function renderizar(lojas: { id: string; nome: string }[], onConfirmar = vi.fn(), podeConvidarGerente = true) {
   render(
     <ConvidarDialog
       aberto
@@ -11,6 +11,7 @@ function renderizar(lojas: { id: string; nome: string }[], onConfirmar = vi.fn()
       carregando={false}
       erro={null}
       link={null}
+      podeConvidarGerente={podeConvidarGerente}
       onConfirmar={onConfirmar}
       onFechar={() => undefined}
     />,
@@ -48,5 +49,20 @@ describe('ConvidarDialog: loja marcada', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Criar convite' }))
     expect(onConfirmar).not.toHaveBeenCalled()
     expect(screen.getByText('Escolha ao menos uma loja.')).toBeTruthy()
+  })
+
+  it('o dono escolhe entre gerente, atendente e financeiro', () => {
+    renderizar([{ id: 'loja-1', nome: 'Loja A' }])
+    const opcoes = screen.getAllByRole('option').map((o) => o.textContent)
+    expect(opcoes).toEqual(['Gerente da loja', 'Atendente', 'Financeiro'])
+  })
+
+  it('o gerente não vê o cargo de gerente: convida só atendente e financeiro', () => {
+    const onConfirmar = renderizar([{ id: 'loja-1', nome: 'Loja A' }], vi.fn(), false)
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Atendente', 'Financeiro'])
+    fireEvent.change(screen.getByRole('combobox', { name: 'Cargo' }), { target: { value: 'financeiro' } })
+    fireEvent.change(screen.getByPlaceholderText('nome@exemplo.com'), { target: { value: 'tania@x.lab' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Criar convite' }))
+    expect(onConfirmar).toHaveBeenCalledWith({ email: 'tania@x.lab', papel: 'financeiro', lojaIds: ['loja-1'] })
   })
 })

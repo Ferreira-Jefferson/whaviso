@@ -153,7 +153,7 @@ export async function obterPlano(
 
 export interface MembroLinha {
   user_id: string
-  papel: 'dono' | 'gerente' | 'atendente'
+  papel: 'dono' | 'gerente' | 'atendente' | 'financeiro' | 'convidado'
   loja_id: string | null
   ativo: boolean
   criado_em: string

@@ -9,44 +9,47 @@ A grade é editável pelo admin da plataforma e vale para todas as contas. Confi
 
 | Escopo | Papéis (do menor ao maior) | Onde age |
 | --- | --- | --- |
-| Loja | `convidado`, `atendente`, `gerente`, `dono` | Painel da loja, sempre com a loja ativa (`x-loja-id`) |
+| Loja | `convidado`, `atendente`, `financeiro`, `gerente`, `dono` | Painel da loja, sempre com a loja ativa (`x-loja-id`) |
 | Console | `convidado`, `suporte`, `financeiro`, `operador`, `admin` | `/plataforma`, sem loja ativa |
 
 - `dono` e `admin` têm tudo e não são editáveis na grade.
 - `acessos:gerir` (editar a grade) é só do `admin`.
 - Renomear a conta, assinatura e desativar loja são fixas do `dono`, fora da grade. O `gerente` lista e gere membros e convites só nas lojas dele e nunca toca no dono (`conta/MODULE.md`).
-- Um convite de loja só cria `gerente` ou `atendente` (e `convidado`, pelo enum do papel).
+- Um convite de loja cria `atendente`, `financeiro` ou `gerente` (e `convidado`, pelo enum do papel). O dono escolhe o cargo.
+- O `gerente` convida e promove só cargos abaixo dele (`atendente`, `financeiro`, `convidado`). Gerente e dono, só o dono cria (403 `apenas_dono`).
 - Motoboy não é papel: é um cargo de cadastro (`pessoas`, cargo `motoboy`). Não tem login nem membro.
 
 ## Papéis de loja e o que cada um faz (padrão da grade)
 
-| Área | atendente | gerente | convidado |
-| --- | --- | --- | --- |
-| Pedidos | ver e gerir | ver e gerir | só ver |
-| Conversas | ver e atender | ver e atender | não |
-| Clientes | ver e gerir | ver e gerir | só ver |
-| Revelar telefone e Pix em claro (`dados_sensiveis:revelar`) | não | sim | não |
-| Cardápio | ver e ligar ou desligar item | ver e gerir tudo | só ver |
-| Estoque de insumos | não | ver e gerir | só ver |
-| Estoque por item | ver | ver e gerir | só ver |
-| Salão (mesas e comandas) | ver e operar | ver, operar e gerir | não |
-| Caixa | ver e operar | ver e operar | não |
-| Despacho (roteirização) | ver e operar | ver, operar e configurar | não |
-| Fidelidade | ver e operar | ver, operar e configurar | não |
-| Horários, agendamento, zonas | só ver | ver e gerir | só ver |
-| Relatórios | não | ver | ver |
-| Contas a pagar e fornecedores | não | ver e gerir | não |
-| Custos da loja | não | ver | não |
-| Fiscal | não | ver e emitir (credencial só dono) | não |
-| Promoções e campanhas | não | ver e gerir | não |
-| Equipe (pessoas e motoboys) | não | ver e gerir | não |
-| Fluxos do atendente (IA) | ver | ver e editar | não |
-| Base de conhecimento e consumo de IA | não | ver e gerir | não |
-| Canais de venda | não | ver e ajustar (conectar só dono) | não |
-| Número de WhatsApp | não | ver, gerir (conectar só dono) | não |
-| Pix e cobranças | não | ver e gerir (trocar a chave só dono) | não |
-| Suporte da loja (chamado e acesso assistido) | não | sim | não |
-| Config geral da loja, branding, pausa | não | sim | não |
+| Área | atendente | financeiro | gerente | convidado |
+| --- | --- | --- | --- | --- |
+| Pedidos | ver e gerir | não | ver e gerir | só ver |
+| Conversas | ver e atender | não | ver e atender | não |
+| Clientes | ver e gerir | não | ver e gerir | só ver |
+| Revelar telefone e Pix em claro (`dados_sensiveis:revelar`) | não | não | sim | não |
+| Cardápio | ver e ligar ou desligar item | não | ver e gerir tudo | só ver |
+| Estoque de insumos | não | não | ver e gerir | só ver |
+| Estoque por item | ver | não | ver e gerir | só ver |
+| Salão (mesas e comandas) | ver e operar | não | ver, operar e gerir | não |
+| Caixa | ver e operar | ver e operar | ver e operar | não |
+| Despacho (roteirização) | ver e operar | não | ver, operar e configurar | não |
+| Fidelidade | ver e operar | não | ver, operar e configurar | não |
+| Horários, agendamento, zonas | só ver | não | ver e gerir | só ver |
+| Relatórios | não | ver | ver | ver |
+| Contas a pagar e fornecedores | não | ver e gerir (inclui o acerto do motoboy) | ver e gerir | não |
+| Custos da loja | não | ver | ver | não |
+| Fiscal | não | ver e emitir | ver e emitir (credencial só dono) | não |
+| Promoções e campanhas | não | não | ver e gerir | não |
+| Equipe (pessoas e motoboys) | não | não | ver e gerir | não |
+| Fluxos do atendente (IA) | ver | não | ver e editar | não |
+| Base de conhecimento e consumo de IA | não | não | ver e gerir | não |
+| Canais de venda | não | não | ver e ajustar (conectar só dono) | não |
+| Número de WhatsApp | não | não | ver, gerir (conectar só dono) | não |
+| Pix e cobranças | não | não | ver e gerir (trocar a chave só dono) | não |
+| Suporte da loja (chamado e acesso assistido) | não | não | sim | não |
+| Config geral da loja, branding, pausa | não | não | sim | não |
+
+O `financeiro` não revela telefone de cliente e não abre pedidos, conversas nem clientes: a entrada dele cai em Caixa.
 
 Só o `dono` faz, fora da grade: renomear a conta, assinatura, desativar loja,
 credencial fiscal, chave da IA, conectar canal, conectar número e trocar a chave Pix.
@@ -85,7 +88,7 @@ Telas do console: painel, usuários, números, suporte, cobrança, planos, funil
 | --- | --- | --- | --- |
 | `marcos` | gerente | Fornada Doceria & Café (Patrícia) | `marcos@fornadadoceria.lab` |
 | `joana` | atendente | Marmitaria da Cida | `joana@marmitariadacida.lab` |
-| `tania` | financeiro (papel `gerente` nas duas lojas, ver achado 1) | Grupo Kenji | `tania@grupokenji.lab` |
+| `tania` | financeiro (cargo `financeiro` desde a leva 9) | Grupo Kenji | `tania@grupokenji.lab` |
 | `diego` | motoboy (sem login, ver achado 2) | Marmitaria da Cida | `diego@marmitariadacida.lab` (deve ser barrado) |
 | `helena` | admin da plataforma | Console Whaviso | `helena@whaviso.lab` |
 | `larissa` | gerente de Kenji, já na semente | Kenji Sushi Bar | `larissa@grupokenji.lab` |
@@ -96,9 +99,8 @@ Os papéis de console `suporte`, `financeiro` e `operador` entram como etapas da
 
 ## Achados do mapeamento
 
-1. P2, `tania`, `equipe`: não existe papel de loja "financeiro". Quem cuida de contas a pagar, relatórios e
-   custos recebe `gerente`, que também edita cardápio, equipe, Pix e canais. Falta um papel de menor privilégio
-   (ou uma grade por pessoa) para o contador.
+1. Resolvido na leva 9 (P2, `tania`, `equipe`): a loja tem o cargo `financeiro` (migration 0143). Ele abre caixa,
+   contas a pagar, acerto do motoboy, relatórios, custos e fiscal, e recebe 403 no resto.
 2. P3, `diego`, `equipe`: o motoboy não tem acesso nenhum. Ele não vê o próprio acerto nem a corrida. Isso
    protege a loja (LGPD e Pix), mas o dono precisa avisar o motoboy por fora. Decisão de produto, não defeito.
 3. P3, `helena`, `usuarios`: o `convidado` do console vê o painel e as contas, mas não as faturas. Confirme
