@@ -41,7 +41,16 @@
         "assinatura e renomear a conta negados",
         "credencial fiscal negada"
       ],
-      "itens": []
+      "itens": [
+        {
+          "rodada": 8,
+          "id": "tania-l8-papel-financeiro",
+          "sev": "P2",
+          "titulo": "Não há cargo financeiro na loja; o contador recebe gerente e também mexe em cardápio, equipe, Pix e canais",
+          "estado": "aberto",
+          "nota": "Leva 8 (16/12/2026): achado da PE"
+        }
+      ]
     },
     {
       "id": "pedido_whatsapp",

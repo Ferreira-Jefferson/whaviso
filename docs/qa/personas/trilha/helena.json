@@ -41,7 +41,24 @@
         "cadastrar usuário e vincular a loja existente",
         "busca por conta ou loja"
       ],
-      "itens": []
+      "itens": [
+        {
+          "rodada": 8,
+          "id": "helena-l8-convidado-faturas",
+          "sev": "P3",
+          "titulo": "O convidado do console vê o painel e as contas, mas não as faturas; conferir se o menu esconde o que ele não abre",
+          "estado": "aberto",
+          "nota": "Leva 8 (16/12/2026): achado da PE"
+        },
+        {
+          "rodada": 8,
+          "id": "helena-l8-contrato-convite",
+          "sev": "P3",
+          "titulo": "OperadorConvite no shared pede user_id, mas a api aceita email",
+          "estado": "aberto",
+          "nota": "Leva 8 (16/12/2026): achado da PE"
+        }
+      ]
     },
     {
       "id": "acessos_login",

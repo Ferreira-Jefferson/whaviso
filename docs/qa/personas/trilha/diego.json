@@ -40,7 +40,16 @@
         "não ser membro de nenhuma loja",
         "convite a um motoboy não faz sentido e deve ser explicado"
       ],
-      "itens": []
+      "itens": [
+        {
+          "rodada": 8,
+          "id": "diego-l8-motoboy-sem-acesso",
+          "sev": "P3",
+          "titulo": "O motoboy não tem acesso nenhum, nem ao próprio acerto",
+          "estado": "aberto",
+          "nota": "Leva 8 (16/12/2026): achado da PE"
+        }
+      ]
     },
     {
       "id": "pedido_whatsapp",

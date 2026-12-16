@@ -43,7 +43,16 @@
         "tela de console negada",
         "grade de acessos negada"
       ],
-      "itens": []
+      "itens": [
+        {
+          "rodada": 8,
+          "id": "marcos-l8-gerente-convida-gerente",
+          "sev": "P3",
+          "titulo": "Conferir se o gerente pode convidar outro gerente",
+          "estado": "aberto",
+          "nota": "Leva 8 (16/12/2026): achado da PE"
+        }
+      ]
     },
     {
       "id": "horarios",

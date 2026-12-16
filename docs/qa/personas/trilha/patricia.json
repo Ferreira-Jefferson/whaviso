@@ -2,7 +2,7 @@
   "persona": "patricia",
   "nome": "Patrícia Rocha",
   "resumo": "Doceria e café, 1 loja em Moema, forte em encomenda com sinal, entrega por aplicativo e salão com 4 mesas",
-  "atualizado_em": "2026-12-15",
+  "atualizado_em": "2026-12-16",
   "rodada_atual": 6,
   "estacoes": [
     {
@@ -460,8 +460,9 @@
           "id": "patricia-l7-apagar-pix",
           "sev": "P3",
           "titulo": "Não há como apagar a chave Pix da loja",
-          "estado": "aberto",
-          "nota": "Leva 7 (15/12/2026): achado da verificação V2. Precisa de migration e decisão."
+          "estado": "corrigido",
+          "nota": "Leva 8 (16/12/2026): botão Remover chave Pix com confirmação, sem DELETE (migration 0137, 87fdcfb); sem chave, nem a cobrança nem o atendente oferecem Pix; testes pix_remover.test.ts, pagamento_sem_pix.unit.test.ts e PixConfig.test.tsx Antes: Leva 7 (15/12/2026): achado da verificação V2. Precisa de migration e decisão.",
+          "correcao": "d6bd2c5"
         }
       ]
     },
@@ -535,12 +536,11 @@
       "verificado": [
         "Documento \"Tem bolo hoje?\" com \"48 horas ... sinal de 50% no Pix\" salva sem bloqueio (r2)",
         "\"Testar chave\" diz \"Chave inválida (chave curta demais)\", sem erro 500 (r2)",
-        "Telas em linguagem de dono; 3 perguntas ensinadas (r3)"
+        "Telas em linguagem de dono; 3 perguntas ensinadas (r3)",
+        "o documento da encomenda entra no conhecimento do atendente (atendente_conhecimento_encomenda.integracao.test.ts, ff67906); o modelo real só a produção prova (leva 8)",
+        "atendente até a fronteira da Meta; o serviço real só a produção prova (leva 8)"
       ],
-      "nao_testado": [
-        "Resposta real da IA às perguntas (laboratório sem modelo)",
-        "Atendente respondendo no WhatsApp de verdade"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "id": "patricia-010",
@@ -563,6 +563,15 @@
           "verificado_na": null,
           "nota": "Leva 7 (15/12/2026): sobravam 2 textos com \"provedor\", reescritos; teste ConfiguracoesLlm.test.tsx (1c0fdd2) Antes: Sem conferência. A r3 diz que o atendente tem textos em linguagem de dono.",
           "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-l8-ingestao-encomenda",
+          "sev": "P1",
+          "titulo": "O atendente descartava em silêncio o documento da encomenda (48 horas, sinal) e nunca aprendia a regra",
+          "estado": "corrigido",
+          "correcao": "ff67906",
+          "nota": "Leva 8 (16/12/2026): achado e corrigido pela V7; teste atendente_conhecimento_encomenda.integracao.test.ts"
         }
       ]
     },
@@ -578,12 +587,11 @@
       ],
       "verificado": [
         "Pedidos do simulador com Tamanho e Recheio: R$ 242,00 (bolo 2 kg ninho) e R$ 150,00 (kit festa) certos (r2)",
-        "Cards de pedido mostram itens, opções, endereço, Pix e observação (r2)"
+        "Cards de pedido mostram itens, opções, endereço, Pix e observação (r2)",
+        "pedido pela Meta até a fronteira; o serviço real só a produção prova (leva 8)",
+        "a IA respeita a programação do item e da categoria (pergunta_disponibilidade.integracao.test.ts, be5fa00) (leva 8)"
       ],
-      "nao_testado": [
-        "Pedido de WhatsApp real (sem Meta no laboratório)",
-        "Cliente pergunta \"tem bolo hoje?\" e a IA responde"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "id": "patricia-r2-p3-04",
@@ -595,6 +603,15 @@
           "verificado_na": null,
           "nota": "Limite do laboratório, dito no próprio relatório. Na r3 o simulador já mandou a encomenda com data.",
           "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-l8-ia-fora-do-dia",
+          "sev": "P2",
+          "titulo": "A IA dizia que o item estava disponível fora do dia da semana",
+          "estado": "corrigido",
+          "correcao": "be5fa00",
+          "nota": "Leva 8 (16/12/2026): achado e corrigido pela V6; teste pergunta_disponibilidade.integracao.test.ts"
         }
       ]
     },
@@ -627,11 +644,10 @@
         "Encomenda para amanhã recusada com 422 \"só aceita encomenda com 48 horas\" (r5)",
         "Antecedência (48) e sinal (50%) visíveis em Lojas, Horários, Agendamento (r3)",
         "\"Encomendas da semana\" lista a de 18/12 (r2)",
-        "Sinal R$ 121,00 no bolo e R$ 75,00 no kit festa (r3, r5)"
+        "Sinal R$ 121,00 no bolo e R$ 75,00 no kit festa (r3, r5)",
+        "cobrança do sinal por Pix até a fronteira (sinal_cobranca.test.ts, 71e129d); o serviço real só a produção prova (leva 8)"
       ],
-      "nao_testado": [
-        "Cobrar o sinal por Pix real"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "id": "patricia-005",
@@ -682,8 +698,33 @@
           "id": "patricia-l7-sinal50",
           "sev": "P2",
           "titulo": "A cobrança Pix da encomenda cobra o total, não o sinal de 50%",
+          "estado": "corrigido",
+          "nota": "Leva 8 (16/12/2026): a loja escolhe pedir sinal; a cobrança Pix usa o valor do sinal e a tela mostra Falta receber (a2df8c1, 2ab7df4); testes sinal_cobranca.test.ts, sinal_parcial.test.ts e SinalEncomenda.test.tsx Antes: Leva 7 (15/12/2026): achado da verificação V2 (sinal_percentual não vira valor cobrado).",
+          "correcao": "71e129d"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-l8-atendente-encomenda",
+          "sev": "P2",
+          "titulo": "O atendente do WhatsApp não faz encomenda: não pede a data, não respeita a antecedência nem pede o sinal",
           "estado": "aberto",
-          "nota": "Leva 7 (15/12/2026): achado da verificação V2 (sinal_percentual não vira valor cobrado)."
+          "nota": "Leva 8 (16/12/2026): falta função, achado da V7"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-l8-asaas-sinal",
+          "sev": "P3",
+          "titulo": "A cobrança intermediada (Asaas) ainda cobra o total, sem o sinal",
+          "estado": "aberto",
+          "nota": "Leva 8 (16/12/2026): achado da L8S"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-l8-texto-falta-receber",
+          "sev": "P3",
+          "titulo": "Novo pedido e Encomendas da semana ainda dizem saldo, não Falta receber",
+          "estado": "aberto",
+          "nota": "Leva 8 (16/12/2026): achado da L8S"
         }
       ]
     },
@@ -696,11 +737,10 @@
       ],
       "verificado": [
         "Pedido com problema sai da conta do caixa: \"Já pago: R$ 75,00 de sinal. Esse valor precisa ser devolvido\" (r5)",
-        "Mover pedido com problema oferece \"Retomar\" em Em preparo, Pronto e Entregue (r6)"
+        "Mover pedido com problema oferece \"Retomar\" em Em preparo, Pronto e Entregue (r6)",
+        "a tela mostra o sinal a devolver (etapas_pedido_v6.test.ts); a devolução do dinheiro é manual, fora do sistema (leva 8)"
       ],
-      "nao_testado": [
-        "Devolução real do sinal"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "id": "patricia-r4-p3-06",
@@ -769,11 +809,10 @@
         "Botão \"Entregue\" em \"Na rua\" (r5)",
         "Corrida do Rafael conclui 2 pedidos e o motoboy volta a \"Livre\" (r6)",
         "Pedido do Itaim mostra \"Fora da área de entrega\" e pede \"Sair mesmo assim\" (r6)",
-        "\"Cliente retirou\" em Entregas funciona (r2)"
+        "\"Cliente retirou\" em Entregas funciona (r2)",
+        "despacho com vários motoboys ao mesmo tempo (despacho_varios_motoboys.test.ts, c02e4bc) (leva 8)"
       ],
-      "nao_testado": [
-        "Despacho com vários motoboys ao mesmo tempo"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "id": "patricia-r3-003",
@@ -899,11 +938,10 @@
       "verificado": [
         "Ficha do bolo: 1 kg custo R$ 17,35 e 85,5% de margem; 2 kg com \"gasta 2 vezes\" R$ 34,70 (r3)",
         "Baixa certa com o bolo de 2 kg: farinha 19,2 kg, açúcar 14,4 kg, ovos 48, chocolate 4,4 kg (r6)",
-        "Insumos com \"Mínimo: 2 kg · Custo: R$ 5,00 / kg\" (r4)"
+        "Insumos com \"Mínimo: 2 kg · Custo: R$ 5,00 / kg\" (r4)",
+        "o pedido real marca o insumo abaixo do mínimo (alerta_minimo_pedido.test.ts, b00c7ed) (leva 8)"
       ],
-      "nao_testado": [
-        "Alerta de estoque mínimo disparando em pedido real"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "id": "patricia-007",
@@ -937,6 +975,14 @@
           "verificado_na": 4,
           "nota": "Já era P3 da r1, repetido na r2.",
           "relatorio": "docs/qa/reports/personas-20261215-rodada3/patricia/_INDEX.md"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-l8-alerta-ativo",
+          "sev": "P3",
+          "titulo": "O estoque mínimo só aparece na tela; o dono não recebe aviso",
+          "estado": "aberto",
+          "nota": "Leva 8 (16/12/2026): achado da V7"
         }
       ]
     },
@@ -986,12 +1032,11 @@
         "Combo \"Terça: fatia + cappuccino\" R$ 26,00 só na terça; cupom QUARTA10 recusado na terça (r3)",
         "Fidelidade \"A cada 10 Cappuccino, 1 grátis\" (r3 a r5)",
         "Campanha \"Volta 30 dias\" salva como rascunho com aviso de público vazio (r5)",
-        "Combo \"Terça doce\" criado pelo teclado (r6)"
+        "Combo \"Terça doce\" criado pelo teclado (r6)",
+        "campanha só com quem recusou marketing não dispara e fica em rascunho (campanhas_sem_consentimento.test.ts, 3f012a0) (leva 8)",
+        "campanha para na outbox como template (campanhas_sem_consentimento.test.ts); o serviço real só a produção prova (leva 8)"
       ],
-      "nao_testado": [
-        "Campanha com variante \"sem consentimento\"",
-        "Disparo real de campanha (proibido no laboratório)"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "id": "patricia-009",
@@ -1080,6 +1125,15 @@
           "verificado_na": null,
           "nota": "Leva 7 (15/12/2026): campo de dinheiro único: o número é em reais, vazio não vira 0,00, mostra \"Vale R$ X\"; teste MoneyInput.test.tsx (6790fb7) Antes: Mesmo campo do P3 da r3. O app avisa \"Confira: era R$ 15,00 e agora vale R$ 1.514,00\".",
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/patricia/_INDEX.md"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-l8-campanha-vazia",
+          "sev": "P2",
+          "titulo": "Campanha sem público virava enfileirada com 0 destinatários e gastava o rascunho",
+          "estado": "corrigido",
+          "correcao": "3f012a0",
+          "nota": "Leva 8 (16/12/2026): achado e corrigido pela V7; teste campanhas_sem_consentimento.test.ts"
         }
       ]
     },
@@ -1095,12 +1149,11 @@
       "verificado": [
         "Caixa abriu com R$ 100,00, contei R$ 98,00 e a diferença de -R$ 2,00 ficou registrada (r2)",
         "Caixa fechado com R$ 140,00 conferido, sem diferença (r3)",
-        "Esperado do caixa atualiza com pedido, R$ 208,00 para R$ 222,00 (r6)"
+        "Esperado do caixa atualiza com pedido, R$ 208,00 para R$ 222,00 (r6)",
+        "fechar a comanda atualiza o caixa aberto (fase3_dinheiro_do_dia.test.ts e estoque_caixa.test.ts, a13d8d0) (leva 8)",
+        "fechamento com sinal em Pix e fiado no mesmo dia (fase3_dinheiro_do_dia.test.ts, a13d8d0; sinal_parcial.test.ts, a2df8c1) (leva 8)"
       ],
-      "nao_testado": [
-        "Caixa aberto atualizado quando a atendente fecha comanda no salão (achado r6)",
-        "Fechamento com sinal e fiado no mesmo dia"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "id": "patricia-r6-001",
@@ -1112,6 +1165,22 @@
           "verificado_na": null,
           "nota": "Leva 7 (15/12/2026): fechar a comanda emite caixa.atualizado e o caixa aberto atualiza; testes estoque_caixa.test.ts e mapa.test.ts (66e2667)",
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/patricia/001-caixa-nao-atualiza-comanda-salao.md"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-l8-sinal-dinheiro",
+          "sev": "P3",
+          "titulo": "Encomenda com sinal em dinheiro entra pelo total na gaveta no dia da entrega",
+          "estado": "aberto",
+          "nota": "Leva 8 (16/12/2026): achado da V8 (o sistema não guarda a forma do sinal); conferir depois da L8S"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-l8-sinal-problema",
+          "sev": "P3",
+          "titulo": "No caixa, pedido com problema e sinal em dinheiro mais Pix parcial pode contar o sinal a menos",
+          "estado": "aberto",
+          "nota": "Leva 8 (16/12/2026): achado da L8S"
         }
       ]
     },
@@ -1122,11 +1191,10 @@
         5
       ],
       "verificado": [
-        "O acerto de motoboys explica \"vale R$ 0,00\" e aponta Contas a pagar (r5)"
+        "O acerto de motoboys explica \"vale R$ 0,00\" e aponta Contas a pagar (r5)",
+        "repasse a motoboy próprio e acerto pago (fase3_dinheiro_do_dia.test.ts, a13d8d0) (leva 8)"
       ],
-      "nao_testado": [
-        "Acerto com repasse real a um motoboy próprio (a Fornada usa aplicativo)"
-      ],
+      "nao_testado": [],
       "itens": []
     },
     {
@@ -1144,12 +1212,10 @@
         "Data digitada dd/mm/aaaa (05/01/2027) entra (r2)",
         "Aluguel de 05/12 com selo \"Atrasada\" e lista em ordem de vencimento (r3 a r5)",
         "Aluguel, gás e luz com \"Repete todo mês\" e \"Parar de repetir\" (r6)",
-        "Menu \"Custos do Whaviso\" e texto que manda custos fixos para Contas a pagar (r5)"
+        "Menu \"Custos do Whaviso\" e texto que manda custos fixos para Contas a pagar (r5)",
+        "pagar a conta fixa gera uma só seguinte (fase3_fixas_e_acesso.test.ts, bc83865) (leva 8)"
       ],
-      "nao_testado": [
-        "Boleto quinzenal do fornecedor de chocolate com repetição a cada 15 dias",
-        "Pagar uma conta e ver a conta seguinte aparecer"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "id": "patricia-012",
@@ -1222,8 +1288,17 @@
           "id": "patricia-l7-aviso-proxima",
           "sev": "P3",
           "titulo": "O aviso da próxima conta fixa só aparece nos filtros Pago e Todos",
+          "estado": "corrigido",
+          "nota": "Leva 8 (16/12/2026): em A pagar, o quadro Contas fixas que ainda vão entrar na lista; teste PainelContas.test.tsx Antes: Leva 7 (15/12/2026): achado da F4.",
+          "correcao": "91a9761"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-l8-quinzenal",
+          "sev": "P3",
+          "titulo": "Conta a pagar só repete por mês; o boleto quinzenal não tem como repetir a cada 15 dias",
           "estado": "aberto",
-          "nota": "Leva 7 (15/12/2026): achado da F4."
+          "nota": "Leva 8 (16/12/2026): falta função, achado da V8"
         }
       ]
     },
@@ -1238,12 +1313,10 @@
       ],
       "verificado": [
         "Salvar emissor dá 503 claro, sem 500 (r3)",
-        "Cadastro de CPF ou CNPJ do cliente existe (\"Informar\") (r3, r4)"
+        "Cadastro de CPF ou CNPJ do cliente existe (\"Informar\") (r3, r4)",
+        "nota para CNPJ até o emissor falso (fiscal.test.ts); o serviço real só a produção prova (leva 8)"
       ],
-      "nao_testado": [
-        "Emissão real de nota para empresa (sem emissor ativado no laboratório)",
-        "Cancelar ou corrigir nota"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "id": "patricia-013",
@@ -1277,6 +1350,14 @@
           "verificado_na": null,
           "nota": "Leva 7 (15/12/2026): erros de NCM e CFOP em linguagem simples; teste ItensFiscais.test.tsx (7b1b745) Antes: Sem conferência.",
           "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-l8-cancelar-nota",
+          "sev": "P3",
+          "titulo": "Não há como cancelar ou corrigir a nota emitida",
+          "estado": "aberto",
+          "nota": "Leva 8 (16/12/2026): falta função, achado da V8 (sem rota nem ClienteFiscal.cancelar)"
         }
       ]
     },
@@ -1295,11 +1376,10 @@
         "Vendas por item com \"Custo (ficha técnica)\" e \"Lucro\"; bolo 2 kg custo R$ 34,40 (r4)",
         "\"Vendas por mesa\" com custo e lucro (r5)",
         "Faturamento R$ 583,00 = 543,00 dos pedidos + 40,00 do salão; \"Mais vendidos\" bate (r6)",
-        "Ticket médio R$ 42,80 = 214 / 5 (r5)"
+        "Ticket médio R$ 42,80 = 214 / 5 (r5)",
+        "lista e resumo das avaliações com dados (avaliacoes.test.ts) (leva 8)"
       ],
-      "nao_testado": [
-        "Avaliações dos clientes com dados (a tela veio vazia em todas as rodadas)"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "id": "patricia-r5-002",
@@ -1360,13 +1440,22 @@
       "verificado": [
         "Ids da Cida e do Kenji com meu token dão 404, sem vazamento (r1 a r5)",
         "Tela abre \"Não encontramos esta página\" para URLs com ids alheios (r5)",
-        "Troca de x-loja-id para lojas alheias dá 404 (r1, r2, r3)"
+        "Troca de x-loja-id para lojas alheias dá 404 (r1, r2, r3)",
+        "varredura de isolamento e rotas novas da leva 7 (isolamento_varredura.test.ts e isolamento_leva7.test.ts, b96123e) (leva 8)",
+        "gerente presa a uma loja não muda o despacho da conta nem alcança a outra loja (isolamento_leva7.test.ts, 038c668) (leva 8)"
       ],
-      "nao_testado": [
-        "Isolamento na rodada 6 (não pedido; a sonda-api foi negada)",
-        "Isolamento com a gerente convidada (segundo perfil não entra)"
-      ],
-      "itens": []
+      "nao_testado": [],
+      "itens": [
+        {
+          "rodada": 8,
+          "id": "patricia-l8-gerente-modo-despacho",
+          "sev": "P2",
+          "titulo": "Gerente presa a uma loja mudava o modo do despacho da conta toda",
+          "estado": "corrigido",
+          "correcao": "038c668",
+          "nota": "Leva 8 (16/12/2026): achado e corrigido pela V9; teste isolamento_leva7.test.ts"
+        }
+      ]
     },
     {
       "id": "celular",
@@ -1377,12 +1466,11 @@
       ],
       "verificado": [
         "Perfil já logado abre Pedidos no celular com faixa compacta \"4 de 5 passos\" (r6)",
-        "Menu \"Mais\" não abre sozinho (r6)"
+        "Menu \"Mais\" não abre sozinho (r6)",
+        "tela de entrada no celular (Entrar.test.tsx); o login real do Google só a produção prova (leva 8)",
+        "pedidos, cozinha, caixa e despacho cabem em 375 px (celular_375.mjs, 5ead9c2) (leva 8)"
       ],
-      "nao_testado": [
-        "Entrar com Google pelo celular em segundo perfil",
-        "Ciclo de pedido, cozinha e caixa inteiro no celular"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "id": "patricia-r5-p3-07",

@@ -2,7 +2,7 @@
   "persona": "cida",
   "nome": "Dona Cida",
   "resumo": "Marmitaria só WhatsApp, 1 loja, 1 motoboy",
-  "atualizado_em": "2026-12-15",
+  "atualizado_em": "2026-12-16",
   "rodada_atual": 6,
   "estacoes": [
     {
@@ -623,12 +623,11 @@
         "6 pedidos pelo simulador tratados na tela, com troco \"levar R$ 20,00\" e \"levar R$ 68,00\" (r6)",
         "Aviso \"Chegou um pedido novo de Marcos.\" sobre a aba Novo (r5)",
         "Cartão da simulação mostra \"WhatsApp\" direto, sem recarregar (r5)",
-        "Retirada: \"Cliente retirou\" (r6)"
+        "Retirada: \"Cliente retirou\" (r6)",
+        "botão Imprimir comanda na ficha, com Fiado (testes aceite_pagamento.test.ts e BotaoImprimirComanda.test.tsx, 05c3aa3) (leva 8)",
+        "pedido pela Meta até a fronteira (webhook.integracao.test.ts e parse.test.ts); o serviço real só a produção prova (leva 8)"
       ],
-      "nao_testado": [
-        "comanda impressa mostra \"Fiado\" (sem botão de imprimir na tela do dono)",
-        "pedido real vindo da Meta (o laboratório usa o simulador)"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "id": "cida-008",
@@ -679,8 +678,17 @@
           "id": "cida-l7-atendente-zona-bairro",
           "sev": "P2",
           "titulo": "O atendente do WhatsApp só reconhece zona por bairro",
+          "estado": "corrigido",
+          "nota": "Leva 8 (16/12/2026): o atendente casa zona por raio e polígono, com a escolha da loja; teste zona_cobranca.integracao.test.ts Antes: Leva 7 (15/12/2026): achado da verificação V1 (atendente casa só zona do tipo bairro).",
+          "correcao": "8fa54d2"
+        },
+        {
+          "rodada": 8,
+          "id": "cida-l8-atendente-cidade",
+          "sev": "P3",
+          "titulo": "Em loja só com raio ou polígono, o atendente não pede cidade nem CEP, e o ponto do endereço pode sair errado",
           "estado": "aberto",
-          "nota": "Leva 7 (15/12/2026): achado da verificação V1 (atendente casa só zona do tipo bairro)."
+          "nota": "Leva 8 (16/12/2026): achado da L8Z"
         }
       ]
     },
@@ -774,8 +782,9 @@
           "id": "cida-l7-telefone-detalhe",
           "sev": "P3",
           "titulo": "O telefone do cliente no detalhe do pedido continua mascarado, sem \"Mostrar número\"",
-          "estado": "aberto",
-          "nota": "Leva 7 (15/12/2026): achado da F6 (reaproveitar TelefoneRevelavel)."
+          "estado": "corrigido",
+          "nota": "Leva 8 (16/12/2026): Mostrar número no detalhe do pedido, com a regra de cargo e a auditoria; teste DetalhePedidoDialog.test.tsx Antes: Leva 7 (15/12/2026): achado da F6 (reaproveitar TelefoneRevelavel).",
+          "correcao": "1115276"
         }
       ]
     },
@@ -960,6 +969,15 @@
           "verificado_na": null,
           "nota": "Leva 7 (15/12/2026): botão \"Mostrar número\" para dono e gerente, com auditoria; testes TelefoneRevelavel.test.tsx, MotoboyDialog.test.tsx e crud.test.ts (dfc1a39) Antes: sem conferência nem commit. Visto de novo na r2 e na r3 (\"continua\"). Pode ser proteção de dado de propósito: decidir antes de corrigir.",
           "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+        },
+        {
+          "rodada": 8,
+          "id": "cida-l8-fiado-problema",
+          "sev": "P2",
+          "titulo": "Pedido fiado que virou problema continuava em Quem deve e aceitava baixa",
+          "estado": "corrigido",
+          "correcao": "5e05070",
+          "nota": "Leva 8 (16/12/2026): achado e corrigido pela V7; teste fiado_cida.test.ts"
         }
       ]
     },
@@ -978,11 +996,10 @@
         "Caixa avisa das vendas entregues antes de abrir e \"Incluir no caixa\" soma (r6)",
         "Esperado em dinheiro atualiza de R$ 130,00 para R$ 154,00 sem recarregar (r6)",
         "Fechou com R$ 154,00, diferença 0 (r6)",
-        "Problema fica fora do total e aparece à parte (r4)"
+        "Problema fica fora do total e aparece à parte (r4)",
+        "pedido com problema fora do total, com Pix online e sinal (fechamento_dia.test.ts e fase3_dinheiro_do_dia.test.ts, a13d8d0) (leva 8)"
       ],
-      "nao_testado": [
-        "aviso do pedido com problema no caso de Pix pago online ou sinal (o laboratório não montou)"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "id": "cida-012",
@@ -1068,6 +1085,31 @@
           "verificado_na": 4,
           "nota": "",
           "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/005-numeros-sem-explicacao-problema-e-motoboy-zero.md"
+        },
+        {
+          "rodada": 8,
+          "id": "cida-l8-estorno-acerto-pago",
+          "sev": "P2",
+          "titulo": "Voltar de Entregue depois do acerto pago escondia o estorno, e o motoboy recebia a mais",
+          "estado": "corrigido",
+          "correcao": "a13d8d0",
+          "nota": "Leva 8 (16/12/2026): achado e corrigido pela V8; o ajuste cai no próximo acerto; teste fase3_dinheiro_do_dia.test.ts"
+        },
+        {
+          "rodada": 8,
+          "id": "cida-l8-problema-apos-acerto",
+          "sev": "P3",
+          "titulo": "Entregue para problema depois de fechar o acerto mantém o pagamento do motoboy; antes de fechar, não paga",
+          "estado": "aberto",
+          "nota": "Leva 8 (16/12/2026): achado da V8 (resultado depende da hora)"
+        },
+        {
+          "rodada": 8,
+          "id": "cida-l8-dia-estornado",
+          "sev": "P3",
+          "titulo": "Motoboy fixo por dia continua com o dia contado quando todas as entregas do dia são estornadas",
+          "estado": "aberto",
+          "nota": "Leva 8 (16/12/2026): achado da V8"
         }
       ]
     },
@@ -1138,12 +1180,11 @@
         "Com a loja ativa da Fornada e do Kenji Sushi Bar, pedidos, clientes e zonas dão 404 \"Recurso não encontrado\" (r6)",
         "Pedido e cliente alheios pelo id, com a minha loja: 404 (r6)",
         "`/pedidos/<id>` de outra loja não mostra dado nenhum (r6)",
-        "Nenhum vazamento em nenhuma rodada (r2 a r6)"
+        "Nenhum vazamento em nenhuma rodada (r2 a r6)",
+        "varredura de mais de 150 rotas de loja com ids reais de outra loja: nunca 2xx, 5xx nem vazamento (isolamento_varredura.test.ts, b96123e) (leva 8)",
+        "a varredura semeia ids reais de outra loja com sentinela (isolamento_varredura.test.ts, b96123e) (leva 8)"
       ],
-      "nao_testado": [
-        "rotas /motoboys, /caixa, /relatorios/vendas e /pessoas com id alheio: dão 404 até com a própria loja, então não provam nada",
-        "ids reais gravados pelo kenji e pela patricia (na r6 os ids vieram do banco do laboratório)"
-      ],
+      "nao_testado": [],
       "itens": []
     },
     {

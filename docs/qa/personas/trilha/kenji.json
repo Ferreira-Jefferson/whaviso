@@ -2,7 +2,7 @@
   "persona": "kenji",
   "nome": "Kenji Moreira",
   "resumo": "Duas lojas (sushi e comida brasileira), sócios diferentes, Bruno compartilhado, gerente Larissa",
-  "atualizado_em": "2026-12-15",
+  "atualizado_em": "2026-12-16",
   "rodada_atual": 6,
   "estacoes": [
     {
@@ -353,8 +353,9 @@
           "id": "kenji-l7-bairro-raio",
           "sev": "P3",
           "titulo": "Bairro cadastrado vence o raio: dentro do bairro a distância não muda a taxa",
-          "estado": "aberto",
-          "nota": "Leva 7 (15/12/2026): achado da verificação V1. Mudar a precedência é decisão de produto."
+          "estado": "corrigido",
+          "nota": "Leva 8 (16/12/2026): a loja escolhe cobrar pelo bairro ou pela distância (migration 0136, tela CobrancaZona, b1bc832); testes zonas_cobranca.test.ts, casamento.test.ts e CobrancaZona.test.tsx Antes: Leva 7 (15/12/2026): achado da verificação V1. Mudar a precedência é decisão de produto.",
+          "correcao": "7ce77ad"
         }
       ]
     },
@@ -803,19 +804,28 @@
         6
       ],
       "verificado": [
-        "1 pedido manual com zona certa (r6)"
+        "1 pedido manual com zona certa (r6)",
+        "pedido à mão nas duas lojas; a api barra troco menor que o total (etapas_pedido_v6.test.ts, f253dd7) (leva 8)"
       ],
-      "nao_testado": [
-        "Pedido à mão nas duas lojas com troco e pagamento"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "rodada": 7,
           "id": "kenji-l7-novo-pedido-bloqueado",
           "sev": "P3",
           "titulo": "Novo pedido esconde o item bloqueado sem dizer o motivo",
-          "estado": "aberto",
-          "nota": "Leva 7 (15/12/2026): achado da F5."
+          "estado": "corrigido",
+          "nota": "Leva 8 (16/12/2026): o Novo pedido lista os itens que não aparecem e o motivo de cada um; teste PedidoNovoDialog.test.tsx Antes: Leva 7 (15/12/2026): achado da F5.",
+          "correcao": "b4bef98"
+        },
+        {
+          "rodada": 8,
+          "id": "kenji-l8-troco-menor",
+          "sev": "P3",
+          "titulo": "A api aceitava troco menor que o total",
+          "estado": "corrigido",
+          "correcao": "f253dd7",
+          "nota": "Leva 8 (16/12/2026): achado e corrigido pela V6; teste etapas_pedido_v6.test.ts"
         }
       ]
     },
@@ -829,12 +839,11 @@
         6
       ],
       "verificado": [
-        "Cartões mostram loja e canal (r3)"
+        "Cartões mostram loja e canal (r3)",
+        "iFood de ponta a ponta com o iFood falso (v5_ifood_ponta_a_ponta.test.ts); o serviço real só a produção prova (leva 8)",
+        "WhatsApp e iFood juntos na coluna Novo, filtro por origem, Mover livre e isolamento (etapas_pedido_v6.test.ts, f253dd7) (leva 8)"
       ],
-      "nao_testado": [
-        "Pedido do iFood entrando por integração real (laboratório sem homologação)",
-        "Fila única por loja com WhatsApp e iFood juntos"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "id": "kenji-dec-plataforma",
@@ -860,11 +869,10 @@
         6
       ],
       "verificado": [
-        "Fora da área: aviso, \"Sair mesmo assim\" e taxa cobrada (r3, r6)"
+        "Fora da área: aviso, \"Sair mesmo assim\" e taxa cobrada (r3, r6)",
+        "cancelar pede motivo, o Pix pago aparece no caixa e retomar devolve a venda (etapas_pedido_v6.test.ts, f253dd7) (leva 8)"
       ],
-      "nao_testado": [
-        "Cancelar pedido e devolver o pago"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "id": "kenji-r1-012",
@@ -876,6 +884,14 @@
           "verificado_na": 3,
           "nota": "Rodada 3: janela \"Entrega fora da área e sem taxa\" e \"Sair mesmo assim\". Inclui kenji-r2-p3-05 (taxa R$ 0,00, corrigido na rodada 3).",
           "relatorio": "docs/qa/reports/personas-20261214/kenji/012-pedido-fora-da-area-entra-com-taxa-zero.md"
+        },
+        {
+          "rodada": 8,
+          "id": "kenji-l8-estoque-volta",
+          "sev": "P3",
+          "titulo": "Pedido cancelado (problema) não devolve o estoque do item nem do insumo",
+          "estado": "aberto",
+          "nota": "Leva 8 (16/12/2026): achado da V6 e da V7 (o trigger 0055 só baixa)"
         }
       ]
     },
@@ -935,11 +951,10 @@
       "verificado": [
         "Bruno \"Ocupado em outra loja\" e deixa atribuir (r2, r3)",
         "Concluir corrida leva o pedido a \"Entregue ou retirado\" e libera o motoboy (r6)",
-        "Pronto só sai com motoboy; retirada vai a \"Cliente retirou\" (r2)"
+        "Pronto só sai com motoboy; retirada vai a \"Cliente retirou\" (r2)",
+        "corrida mista das duas lojas com acerto por loja (despacho_esteira.test.ts) (leva 8)"
       ],
-      "nao_testado": [
-        "Uma saída única do Bruno com pedidos das duas lojas"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "id": "kenji-r1-010",
@@ -1069,11 +1084,10 @@
         6
       ],
       "verificado": [
-        "1 pedido fiado e baixa de R$ 172 no caixa da Vó (r6)"
+        "1 pedido fiado e baixa de R$ 172 no caixa da Vó (r6)",
+        "o cadastro de clientes é separado por loja, por desenho (clientes.test.ts) (leva 8)"
       ],
-      "nao_testado": [
-        "Cadastro de clientes compartilhado ou separado entre as duas lojas"
-      ],
+      "nao_testado": [],
       "itens": []
     },
     {
@@ -1147,11 +1161,11 @@
       "id": "contas_pagar",
       "nome": "Contas a pagar",
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "Cadastrar conta a pagar e \"Parar de repetir\" (precisa de fornecedor)",
-        "Gerente sem acesso ao financeiro da Vó Lurdes nessa tela"
+      "verificado": [
+        "fornecedor, conta fixa e Parar de repetir (fase3_fixas_e_acesso.test.ts, bc83865) (leva 8)",
+        "gerente de uma loja não vê nem lança no financeiro da loja irmã (fase3_fixas_e_acesso.test.ts, bc83865) (leva 8)"
       ],
+      "nao_testado": [],
       "itens": []
     },
     {
@@ -1167,11 +1181,10 @@
       ],
       "verificado": [
         "Relatório por Motoboy com a loja no nome, mesas com a loja (r5)",
-        "Relatório de Vendas por loja (r6)"
+        "Relatório de Vendas por loja (r6)",
+        "relatório só de uma loja (relatorios_lojas.test.ts); o CSV é gerado na tela e entra na rodada (leva 8)"
       ],
-      "nao_testado": [
-        "Relatório só da Vó Lurdes para o sócio, exportado"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "id": "kenji-r1-014",
@@ -1221,11 +1234,10 @@
       ],
       "verificado": [
         "Dashboard \"Todas as lojas\" soma: 302 = 198 + 104 (r6)",
-        "Subtítulo \"todas as suas lojas\" (r6)"
+        "Subtítulo \"todas as suas lojas\" (r6)",
+        "troca de loja, Todas as lojas e tabela Por loja (multiloja.test.tsx, 285bfd8) (leva 8)"
       ],
-      "nao_testado": [
-        "Comparação lado a lado das duas lojas"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "id": "kenji-r1-013",
@@ -1285,10 +1297,10 @@
       "id": "celular",
       "nome": "Uso no celular",
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "Todo o ciclo no celular (a ficha diz que ele usa o celular na rua)"
+      "verificado": [
+        "17 telas em 375 px sem rolagem lateral e com o botão à vista (celular_375.mjs, 5ead9c2) (leva 8)"
       ],
+      "nao_testado": [],
       "itens": []
     },
     {
