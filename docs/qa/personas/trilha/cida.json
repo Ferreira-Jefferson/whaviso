@@ -283,8 +283,9 @@
           "id": "cida-l7-mao-sem-coordenada",
           "sev": "P2",
           "titulo": "Pedido à mão não grava coordenadas: loja só com raio ou polígono vê taxa R$ 0 e fora da área",
-          "estado": "aberto",
-          "nota": "Leva 7 (15/12/2026): achado da verificação V1 (useTaxaDoBairro usa só o bairro)."
+          "estado": "corrigido",
+          "nota": "Leva 7 (15/12/2026): o servidor acha o ponto do endereço pelo geocodificador e casa a zona por raio ou polígono; o pedido à mão grava a zona; sem ponto, a tela avisa e deixa digitar a taxa (2e40613, 5a9bcd4); testes zonas_mao_sem_coordenada.test.ts e PedidoNovoDialog.test.tsx. Leva 7 (15/12/2026): achado da verificação V1 (useTaxaDoBairro usa só o bairro).",
+          "correcao": "2e40613"
         }
       ]
     },
