@@ -96,6 +96,7 @@ export const ROTULO_TIPO_CHAVE: Record<TipoChavePix, string> = {
 }
 
 export { formatarCentavos } from './moeda'
+export { menorPrecoDeTamanho, precoVemDosTamanhos, rotuloPrecoItem } from './preco_item'
 export { FUSO_NEGOCIO, diaSaoPaulo, formatarData, formatarHora, formatarDataHora } from './data'
 
 export { telefoneBrParaE164 } from './telefone_br'
