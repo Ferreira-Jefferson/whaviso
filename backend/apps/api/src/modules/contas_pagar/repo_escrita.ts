@@ -156,8 +156,8 @@ export async function travarAcertoMotoboy(exec: Executor, motoboyId: string): Pr
 /**
  * Materializa as entregas do periodo [de,ate] (dia de negocio em America/Sao_Paulo). Uma linha
  * `entrega` por pedido entregue com motoboy (inclusive o que foi para Problema depois de entregue: o motoboy foi); valor = valor_motoboy da zona (0 sem zona). Idempotente
- * pela unique `lancamentos_entrega_unica` (1 por pedido). NAO materializa pedido cuja data ja esteja
- * coberta por um acerto PAGO do mesmo motoboy. Duplica de proposito a materializacao do modulo
+ * pela unique `lancamentos_entrega_unica` (1 por pedido). Pedido cuja data ja esteja
+ * coberta por um acerto PAGO do mesmo motoboy vai para o proximo dia aberto (materializarEntregasDeAcertoPago). Duplica de proposito a materializacao do modulo
  * motoboys (transiente ate a fase 4; ambas idempotentes no mesmo indice).
  */
 export async function materializarEntregasPeriodo(
@@ -178,6 +178,39 @@ export async function materializarEntregasPeriodo(
              select 1 from public.acertos_motoboy ac
               where ac.loja_id = p.loja_id and ac.motoboy_id = p.motoboy_id and ac.status = 'pago'
                 and (p.entregue_em at time zone ${TZ})::date between ac.periodo_inicio and ac.periodo_fim)
+        on conflict (pedido_id) where tipo = 'entrega' do nothing`,
+  )
+  await materializarEntregasDeAcertoPago(exec, lojaId)
+}
+
+/**
+ * Entrega concluida num dia que um acerto PAGO ja cobre: o acerto pago e fechado e ninguem o reabre,
+ * entao a entrega vai para o dia seguinte ao fim do ultimo periodo pago (o proximo acerto aberto do
+ * motoboy). Assim o motoboy nunca perde o valor. Vale para qualquer data (a entrega pode ser de um
+ * periodo fora da consulta). Idempotente: so pedido sem linha `entrega`.
+ */
+async function materializarEntregasDeAcertoPago(exec: Executor, lojaId: string): Promise<void> {
+  await consultar(
+    exec,
+    sql`insert into public.motoboy_lancamentos (loja_id, motoboy_id, data, tipo, pedido_id, valor_centavos)
+        select p.loja_id, p.motoboy_id,
+               (select max(ac.periodo_fim) + 1 from public.acertos_motoboy ac
+                 where ac.loja_id = p.loja_id and ac.motoboy_id = p.motoboy_id and ac.status = 'pago'
+                   and ac.periodo_fim >= (p.entregue_em at time zone ${TZ})::date),
+               'entrega', p.id,
+               coalesce(p.valor_motoboy_centavos, z.valor_motoboy_centavos, 0)
+          from public.pedidos p
+          join public.motoboys m on m.id = p.motoboy_id and m.loja_id = p.loja_id
+          left join public.zonas_entrega z on z.id = p.zona_id and z.loja_id = p.loja_id
+         where p.loja_id = ${lojaId} and p.status in ('entregue', 'problema') and p.motoboy_id is not null
+           and p.entregue_em is not null
+           and exists (
+             select 1 from public.acertos_motoboy ac
+              where ac.loja_id = p.loja_id and ac.motoboy_id = p.motoboy_id and ac.status = 'pago'
+                and (p.entregue_em at time zone ${TZ})::date between ac.periodo_inicio and ac.periodo_fim)
+           and not exists (
+             select 1 from public.motoboy_lancamentos x
+              where x.pedido_id = p.id and x.tipo = 'entrega')
         on conflict (pedido_id) where tipo = 'entrega' do nothing`,
   )
 }
