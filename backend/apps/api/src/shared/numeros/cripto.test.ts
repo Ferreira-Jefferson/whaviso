@@ -122,12 +122,12 @@ describe('porta Meta: troca do code com erro 36008 (redirect_uri)', () => {
     const urls: string[] = []
     const fetchFn = (async (u: URL) => {
       urls.push(u.searchParams.has('redirect_uri') ? `ru=${u.searchParams.get('redirect_uri')}` : 'sem')
-      if (u.searchParams.get('redirect_uri') === 'https://app.exemplo') return new Response(JSON.stringify({ access_token: 'tok' }), { status: 200 })
+      if (u.searchParams.get('redirect_uri') === 'https://app.exemplo/canais') return new Response(JSON.stringify({ access_token: 'tok' }), { status: 200 })
       return new Response(JSON.stringify({ error: { message: 'redirect_uri', code: 100, error_subcode: 36008 } }), { status: 400 })
     }) as unknown as typeof fetch
     const porta = criarMetaOnboardingHttp({ appId: 'a', appSecret: 's', fetchFn, redirectUri: 'https://app.exemplo' })
     expect(await porta.trocarCodigo('x')).toEqual({ token: 'tok' })
-    expect(urls).toEqual(['sem', 'ru=', 'ru=https://app.exemplo'])
+    expect(urls).toEqual(['sem', 'ru=', 'ru=https://app.exemplo/', 'ru=https://app.exemplo/canais'])
   })
 
   it('outro erro da Meta não repete', async () => {

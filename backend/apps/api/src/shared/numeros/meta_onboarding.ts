@@ -205,7 +205,11 @@ export function criarMetaOnboardingHttp(opcoes: OpcoesMetaHttp): MetaOnboarding 
       // O code do popup do SDK JS pode exigir um redirect_uri especifico (erro 36008 da Meta).
       // Tenta sem ele, depois vazio e depois a origem do app; o code nao e consumido se falhar.
       const variantes: Array<Record<string, string>> = [{}, { redirect_uri: '' }]
-      if (opcoes.redirectUri) variantes.push({ redirect_uri: opcoes.redirectUri })
+      if (opcoes.redirectUri) {
+        // O SDK pode usar a URL da pagina (/canais) ou a raiz com barra como redirect_uri.
+        const origem = new URL(opcoes.redirectUri).origin
+        for (const uri of new Set([`${origem}/`, `${origem}/canais`, origem])) variantes.push({ redirect_uri: uri })
+      }
       let ultimo: unknown
       for (const extra of variantes) {
         const url = urlMeta(versao, 'oauth/access_token', {
