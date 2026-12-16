@@ -103,7 +103,7 @@ export default function MinhaFatura() {
           ))}
         </div>
       )}
-      {faturas.isError && <AreaErro deDono erro={faturas.error} aoTentarDeNovo={() => void faturas.refetch()} />}
+      {faturas.isError && <AreaErro erro={faturas.error} aoTentarDeNovo={() => void faturas.refetch()} />}
       {faturas.isSuccess && itens.length === 0 && (
         <EmptyState icone={<Receipt className="size-7" aria-hidden />} titulo="Nenhuma fatura ainda" descricao="Quando a primeira fatura for emitida, ela aparece aqui." />
       )}
