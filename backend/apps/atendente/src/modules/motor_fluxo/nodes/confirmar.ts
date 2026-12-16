@@ -9,8 +9,9 @@ import { botoes, efeitoEncerrar, efeitoEstado, saida, texto } from '../acoes'
 import { iniciarEnderecoNovo, menuCategorias, reapresentar } from '../comum'
 import { botaoIgual } from '../entrada'
 import { resumoCarrinho } from '../resumo'
-import { BOTAO_CANCELAR, BOTAO_CONFIRMAR, BOTAO_END_NOVO, BOTAO_END_ULTIMO, BOTAO_MAIS } from '../ids'
-import { ConfigVazia, type EntradaTurno, type EstadoFluxo } from '../tipos'
+import { avaliarQuando, formatarQuando, lerQuando, textoAntecedencia } from '../encomenda'
+import { BOTAO_CANCELAR, BOTAO_CONFIRMAR, BOTAO_ENC_AGORA, BOTAO_ENC_DATA, BOTAO_END_NOVO, BOTAO_END_ULTIMO, BOTAO_MAIS } from '../ids'
+import { ConfigVazia, type ConfigEncomenda, type EntradaTurno, type EstadoFluxo } from '../tipos'
 
 export const confirmarNode: NodeContract<ConfigVazia, EntradaTurno> = {
   tipo: 'confirmar',
@@ -18,6 +19,10 @@ export const confirmarNode: NodeContract<ConfigVazia, EntradaTurno> = {
   configSchema: ConfigVazia,
   async executar(entrada) {
     const { evento, estado, cardapio, ultimoEnderecoId } = entrada
+
+    // Sub-passos da encomenda (para agora ou data combinada). Cancelar vale em qualquer um.
+    if (estado.aguardando === 'encomenda_tipo' && !botaoIgual(evento, BOTAO_CANCELAR)) return escolherTipo(entrada)
+    if (estado.aguardando === 'encomenda_data' && !botaoIgual(evento, BOTAO_CANCELAR)) return informarQuando(entrada)
 
     if (botaoIgual(evento, BOTAO_CANCELAR)) {
       return saida(null, [texto('Tudo bem, pedido cancelado. Quando quiser, é só chamar.')], [efeitoEncerrar()])
@@ -27,6 +32,8 @@ export const confirmarNode: NodeContract<ConfigVazia, EntradaTurno> = {
       const menu = menuCategorias(cardapio, 'Claro! Escolha a categoria do próximo item:')
       const proximo: EstadoFluxo = {
         ...estado,
+        aguardando: null,
+        agendado_para: null,
         etapa: 'pedir_categoria',
         item_id: null,
         grupos_pendentes: [],
@@ -46,6 +53,7 @@ export const confirmarNode: NodeContract<ConfigVazia, EntradaTurno> = {
           [efeitoEstado({ ...estado, etapa: 'pedir_categoria', apresentados: menu.ids, falhas: 0 })],
         )
       }
+      if (entrada.encomenda) return perguntarTipo(estado, entrada.encomenda)
       return irParaEndereco(estado, ultimoEnderecoId, entrada.zonasBairros)
     }
 
@@ -60,6 +68,71 @@ export const confirmarNode: NodeContract<ConfigVazia, EntradaTurno> = {
       ]),
     )
   },
+}
+
+function textoTipo(enc: ConfigEncomenda): string {
+  const regra = enc.antecedenciaHoras ? ` A encomenda precisa de ${textoAntecedencia(enc.antecedenciaHoras)} de antecedência.` : ''
+  return `O pedido é para agora ou é uma encomenda para outro dia?${regra}`
+}
+
+/** A loja configurou encomenda: pergunta se o pedido e para agora ou para uma data combinada. */
+function perguntarTipo(estado: EstadoFluxo, enc: ConfigEncomenda): SaidaNode {
+  const proximo: EstadoFluxo = { ...estado, aguardando: 'encomenda_tipo', agendado_para: null, apresentados: [], falhas: 0 }
+  return saida(
+    'confirmar',
+    [botoes(textoTipo(enc), [{ id: BOTAO_ENC_AGORA, rotulo: 'Para agora' }, { id: BOTAO_ENC_DATA, rotulo: 'Encomenda' }])],
+    [efeitoEstado(proximo)],
+  )
+}
+
+const PEDIR_QUANDO = 'Para qual dia e horário? Por exemplo: 20/12 às 15h, ou amanhã às 10h.'
+
+function escolherTipo(entrada: EntradaTurno): SaidaNode {
+  const { evento, estado, ultimoEnderecoId, zonasBairros, encomenda } = entrada
+  if (botaoIgual(evento, BOTAO_ENC_AGORA)) {
+    return irParaEndereco({ ...estado, aguardando: null, agendado_para: null }, ultimoEnderecoId, zonasBairros)
+  }
+  if (botaoIgual(evento, BOTAO_ENC_DATA)) {
+    const proximo: EstadoFluxo = { ...estado, aguardando: 'encomenda_data', falhas: 0 }
+    return saida('confirmar', [texto(PEDIR_QUANDO)], [efeitoEstado(proximo)])
+  }
+  return reapresentar(
+    estado,
+    botoes(encomenda ? textoTipo(encomenda) : 'O pedido é para agora ou é uma encomenda?', [
+      { id: BOTAO_ENC_AGORA, rotulo: 'Para agora' },
+      { id: BOTAO_ENC_DATA, rotulo: 'Encomenda' },
+    ]),
+  )
+}
+
+/** Le a data e a hora digitadas, recusa antes da antecedencia minima e oferece a primeira data possivel. */
+function informarQuando(entrada: EntradaTurno): SaidaNode {
+  const { evento, estado, agora, encomenda, ultimoEnderecoId, zonasBairros } = entrada
+  const leitura = evento.texto ? lerQuando(evento.texto, agora) : ({ ok: false, motivo: 'sem_data' } as const)
+  if (!leitura.ok) {
+    const dica =
+      leitura.motivo === 'sem_hora'
+        ? 'Faltou o horário.'
+        : leitura.motivo === 'invalida'
+          ? 'Essa data ou hora não existe.'
+          : 'Não entendi a data.'
+    return reapresentar(estado, texto(`${dica} ${PEDIR_QUANDO}`))
+  }
+  const r = avaliarQuando(leitura.quando, agora, encomenda?.antecedenciaHoras ?? null)
+  if (!r.ok) {
+    const horas = encomenda?.antecedenciaHoras
+    const msg =
+      r.motivo === 'passado'
+        ? 'Essa data e hora já passaram.'
+        : r.motivo === 'distante'
+          ? 'Fazemos encomenda em até 30 dias.'
+          : `Só aceitamos encomenda com ${textoAntecedencia(horas ?? 0)} de antecedência. A primeira data possível é ${formatarQuando(r.primeira)}.`
+    const sugestao = r.motivo === 'antecedencia' ? ' Responda com essa data ou outra mais distante.' : ' Informe outra data e horário.'
+    return reapresentar(estado, texto(`${msg}${sugestao}`))
+  }
+  const proximo: EstadoFluxo = { ...estado, aguardando: null, agendado_para: leitura.quando.toISOString(), falhas: 0 }
+  const ir = irParaEndereco(proximo, ultimoEnderecoId, zonasBairros)
+  return saida(ir.proximo, [texto(`Combinado: encomenda para ${formatarQuando(leitura.quando)}.`), ...ir.mensagens], ir.efeitos)
 }
 
 /** Abre a etapa de endereco: se o cliente ja tem endereco, oferece repetir; senao, cadastra um novo. */

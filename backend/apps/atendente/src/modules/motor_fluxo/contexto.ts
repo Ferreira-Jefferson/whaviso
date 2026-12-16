@@ -59,6 +59,8 @@ export async function montarContexto(
   const ultimoEndereco = await leitura.lerUltimoEndereco(tx, conversa.loja_id, conversa.cliente_id)
   const zonasBairros = await leitura.lerZonasBairros(tx, conversa.loja_id)
   const pixDisponivel = await leitura.lojaTemPix(tx, conversa.loja_id)
+  const pedeCidadeOuCep = await leitura.lojaSoTemZonaDeArea(tx, conversa.loja_id)
+  const encomenda = await leitura.lerEncomenda(tx, conversa.loja_id)
   const pedidoStatus = estado.pedido_id
     ? await leitura.lerStatusPedido(tx, conversa.loja_id, estado.pedido_id)
     : null
@@ -78,6 +80,8 @@ export async function montarContexto(
     ultimoEnderecoId: ultimoEndereco?.id ?? null,
     ultimoEnderecoBairro: ultimoEndereco?.bairro ?? null,
     zonasBairros,
+    encomenda,
+    pedeCidadeOuCep,
     pixDisponivel,
     pedidoStatus,
     agora,

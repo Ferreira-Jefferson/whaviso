@@ -3,7 +3,7 @@
 import type { MensagemProposta, SaidaNode } from '@whaviso/shared/contracts'
 import { botoes, efeitoEstado, efeitoHandoff, saida, texto } from './acoes'
 import { BOTAO_PAG_CARTAO, BOTAO_PAG_DINHEIRO, BOTAO_PAG_PIX } from './ids'
-import type { CardapioCtx, EstadoFluxo } from './tipos'
+import type { CardapioCtx, EntradaTurno, EstadoFluxo } from './tipos'
 
 /** Apos este numero de entradas fora do esperado, oferece falar com um humano (handoff). */
 export const MAX_FALHAS = 3
@@ -61,12 +61,18 @@ export function iniciarEnderecoNovo(estado: EstadoFluxo, zonasBairros: readonly 
 }
 
 /** Pergunta da forma de pagamento (botoes). Reusada ao chegar na etapa `pagamento`. */
-export function promptPagamento(pixDisponivel = true): MensagemProposta {
-  return botoes('Como você prefere pagar?', [
+export function promptPagamento(pixDisponivel = true, sinalPercentual: number | null = null): MensagemProposta {
+  const aviso = pixDisponivel && sinalPercentual ? `Esta encomenda pede sinal de ${sinalPercentual}%, pago por Pix. ` : ''
+  return botoes(`${aviso}Como você prefere pagar?`, [
     ...(pixDisponivel ? [{ id: BOTAO_PAG_PIX, rotulo: 'Pix' }] : []),
     { id: BOTAO_PAG_DINHEIRO, rotulo: 'Dinheiro' },
     { id: BOTAO_PAG_CARTAO, rotulo: 'Cartão na entrega' },
   ])
+}
+
+/** Percentual de sinal que vale para esta conversa: só encomenda com data combinada. */
+export function sinalDaConversa(entrada: EntradaTurno): number | null {
+  return entrada.estado.agendado_para ? (entrada.encomenda?.sinalPercentual ?? null) : null
 }
 
 /** Aviso de loja com pedidos pausados agora (G7). Linguagem neutra; nao aceita pedido novo. */

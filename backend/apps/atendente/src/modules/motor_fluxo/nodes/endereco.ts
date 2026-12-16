@@ -8,7 +8,7 @@
 // A taxa e calculada no motor na criacao do pedido (zona por bairro). SEM LLM.
 import type { NodeContract, SaidaNode } from '@whaviso/shared/contracts'
 import { efeitoCriarEndereco, efeitoEstado, saida, texto } from '../acoes'
-import { iniciarEnderecoNovo, menuBairros, promptPagamento, reapresentar } from '../comum'
+import { iniciarEnderecoNovo, menuBairros, promptPagamento, reapresentar, sinalDaConversa } from '../comum'
 import { botaoIgual, escolherDaLista } from '../entrada'
 import { BOTAO_END_NOVO, BOTAO_END_ULTIMO } from '../ids'
 import { ConfigVazia, type EntradaTurno, type EstadoFluxo } from '../tipos'
@@ -23,6 +23,7 @@ export const enderecoNode: NodeContract<ConfigVazia, EntradaTurno> = {
     const { estado } = entrada
     if (estado.aguardando === 'endereco_bairro') return escolherBairro(entrada)
     if (estado.aguardando === 'endereco_rua') return informarRua(entrada)
+    if (estado.aguardando === 'endereco_cidade') return informarCidadeOuCep(entrada)
     return decidir(entrada)
   },
 }
@@ -30,6 +31,7 @@ export const enderecoNode: NodeContract<ConfigVazia, EntradaTurno> = {
 /** Decisao inicial: usar o ultimo endereco (com gate de area) ou informar um novo. */
 function decidir(entrada: EntradaTurno): SaidaNode {
   const { evento, estado, ultimoEnderecoId, ultimoEnderecoBairro, zonasBairros, pixDisponivel } = entrada
+  const sinal = sinalDaConversa(entrada)
 
   if (botaoIgual(evento, BOTAO_END_ULTIMO) && ultimoEnderecoId) {
     if (foraDaArea(zonasBairros, ultimoEnderecoBairro)) {
@@ -37,7 +39,7 @@ function decidir(entrada: EntradaTurno): SaidaNode {
       return saida(inicio.proximo, [texto(`${FORA_DA_AREA} Vamos tentar outro endereço.`), ...inicio.mensagens], inicio.efeitos)
     }
     const proximo: EstadoFluxo = { ...estado, etapa: 'pagamento', endereco_id: ultimoEnderecoId, aguardando: null, falhas: 0 }
-    return saida('pagamento', [promptPagamento(pixDisponivel)], [efeitoEstado(proximo)])
+    return saida('pagamento', [promptPagamento(pixDisponivel, sinal)], [efeitoEstado(proximo)])
   }
 
   if (botaoIgual(evento, BOTAO_END_NOVO)) return iniciarEnderecoNovo(estado, zonasBairros)
@@ -59,14 +61,38 @@ function escolherBairro(entrada: EntradaTurno): SaidaNode {
 
 /** Recebe a rua/numero por texto e cria o endereco (com o bairro ja escolhido, se houve). */
 function informarRua(entrada: EntradaTurno): SaidaNode {
-  const { evento, estado, pixDisponivel } = entrada
+  const { evento, estado, pixDisponivel, pedeCidadeOuCep } = entrada
   const rua = evento.texto
   if (!rua || rua.length < 4) {
     return reapresentar(estado, texto('Não entendi. Informe a rua e o número:'))
   }
+  // Loja só com zona por raio ou polígono: sem bairro na lista, a rua sozinha não acha o ponto
+  // certo (a cidade da loja pode não ser a do cliente). Pede o CEP, ou a cidade se ele não souber.
+  if (pedeCidadeOuCep) {
+    const pedir: EstadoFluxo = { ...estado, aguardando: 'endereco_cidade', rua_rascunho: rua.slice(0, 200), apresentados: [], falhas: 0 }
+    return saida('endereco', [texto(PEDIR_CEP)], [efeitoEstado(pedir)])
+  }
   const proximo: EstadoFluxo = { ...estado, etapa: 'pagamento', aguardando: null, apresentados: [], falhas: 0 }
   // criar_endereco seta estado.endereco_id no motor (merge sobre o estado acima).
-  return saida('pagamento', [promptPagamento(pixDisponivel)], [efeitoEstado(proximo), efeitoCriarEndereco(rua, estado.bairro_rascunho)])
+  return saida('pagamento', [promptPagamento(pixDisponivel, sinalDaConversa(entrada))], [efeitoEstado(proximo), efeitoCriarEndereco(rua, estado.bairro_rascunho)])
+}
+
+const PEDIR_CEP = 'Qual é o CEP da entrega? Se não souber, informe a cidade.'
+
+/** Lê o CEP (8 dígitos) ou, sem CEP, o nome da cidade, e cria o endereço com a rua já informada. */
+function informarCidadeOuCep(entrada: EntradaTurno): SaidaNode {
+  const { evento, estado, pixDisponivel } = entrada
+  const bruto = (evento.texto ?? '').trim()
+  const digitos = bruto.replace(/\D/g, '')
+  const rua = estado.rua_rascunho
+  let local: { cep?: string; cidade?: string } | null = null
+  if (digitos.length === 8 && /^[\d\s.-]+$/.test(bruto)) local = { cep: digitos }
+  else if (/^\p{L}[\p{L}\s.'-]{2,79}$/u.test(bruto)) local = { cidade: bruto }
+  if (!rua || !local) {
+    return reapresentar(estado, texto(`Não entendi. ${PEDIR_CEP}`))
+  }
+  const proximo: EstadoFluxo = { ...estado, etapa: 'pagamento', aguardando: null, rua_rascunho: null, apresentados: [], falhas: 0 }
+  return saida('pagamento', [promptPagamento(pixDisponivel, sinalDaConversa(entrada))], [efeitoEstado(proximo), efeitoCriarEndereco(rua, estado.bairro_rascunho, local)])
 }
 
 /** Fora da area: a loja tem zonas E o bairro nao esta entre elas (bairro vazio = nao bloqueia aqui). */
