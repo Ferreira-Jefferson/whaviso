@@ -32,6 +32,9 @@ const NUMERO = {
   waba_id: 'W1',
   status: 'conectado',
   verificado: true,
+  pausado_motivo: null,
+  pausado_por: null,
+  pausado_em: null,
   criado_em: '2026-12-01T12:00:00.000Z',
 }
 
@@ -96,5 +99,14 @@ describe('Números: conectar é do dono', () => {
     await screen.findByRole('button', { name: /Reconectar/ })
     expect(screen.getByRole('button', { name: /Conectar número/ })).toBeTruthy()
     expect(screen.queryByText(/Só o dono da conta conecta ou reconecta/)).toBeNull()
+  })
+
+  it('número pausado mostra motivo, autor e data da pausa', async () => {
+    stubApi(['numeros_whatsapp:ver', 'numeros_whatsapp:gerir'], [
+      { ...NUMERO, status: 'pausado', pausado_motivo: 'Chip em revisão', pausado_por: 'Ana', pausado_em: '2026-12-10T15:00:00.000Z' },
+    ])
+    renderizar()
+    await screen.findByText(/Motivo: Chip em revisão/)
+    expect(screen.getByText(/Pausado por Ana em/)).toBeTruthy()
   })
 })
