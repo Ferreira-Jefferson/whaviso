@@ -9,7 +9,7 @@ import { conflito, naoEncontrado, regraNegocio } from '../../shared/http_errors'
 import type { Cifra } from './cripto'
 import * as repo from './repo'
 import * as escrita from './repo_escrita'
-import { calcularAPagar, calcularAcerto, mesesNoPeriodo } from './calculo'
+import { calcularAPagar, calcularAcerto, mesesDoPeriodo, situacaoPagamento } from './calculo'
 import type {
   AcertoAjusteNovo, AcertoContaDto, AcertoMotoboyLinhaDto, AcertoPagoDto, AcertoPeriodoDto, ContaPagarDto,
   ContaPagarNovo, ContaPagarPatch, FornecedorDto, FornecedorNovo, FornecedorPatch, PagarAcertoNovo,
@@ -110,6 +110,7 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
     g: repo.AcertoAgregadoDb, meses: number, lancs: repo.AcertoLancamentoDb[],
   ): AcertoMotoboyLinhaDto {
     const { fixo, total } = calcularAcerto(g, meses)
+    const sit = situacaoPagamento(g, meses)
     return {
       motoboy_id: g.motoboy_id,
       motoboy_nome: g.motoboy_nome,
@@ -122,7 +123,10 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
       fixo_centavos: fixo,
       ajustes_centavos: g.ajustes_centavos,
       total_centavos: total,
-      pago: g.pago,
+      pago: sit.pago,
+      pago_centavos: sit.pagoCentavos,
+      a_pagar_centavos: sit.aPagar,
+      pago_ate: g.pago_ate,
       lancamentos: lancs
         .filter((x) => x.motoboy_id === g.motoboy_id)
         .map((x) => ({
@@ -313,7 +317,7 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
         repo.acertosDoPeriodo(pool, a.lojaId, de, ate),
         repo.lancamentosDoPeriodo(pool, a.lojaId, de, ate),
       ])
-      const meses = mesesNoPeriodo(de, ate)
+      const meses = mesesDoPeriodo(de, ate, hojeSp())
       const linhas = agregados.map((g) => montarLinhaAcerto(g, meses, lancs))
       return { de, ate, total_centavos: linhas.reduce((s, l) => s + l.total_centavos, 0), linhas }
     },
@@ -332,24 +336,26 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
         repo.problemasDasLojas(pool, lojaIds, de, ate),
       ])
       const qtdProblemas = new Map(problemas.map((x) => [x.motoboy_id, x.qtd]))
-      const meses = mesesNoPeriodo(de, ate)
+      const meses = mesesDoPeriodo(de, ate, hojeSp())
       const grupos = new Map<string, AcertoContaDto['motoboys'][number]>()
       for (const g of agregados) {
         const { fixo, total } = calcularAcerto(g, meses)
         const m = grupos.get(g.motoboy_conta_id) ?? {
-          motoboy_conta_id: g.motoboy_conta_id, motoboy_nome: g.motoboy_nome, qtd_entregas: 0, entregas_sem_taxa: 0,
+          motoboy_conta_id: g.motoboy_conta_id, motoboy_nome: g.motoboy_nome, qtd_entregas: 0, qtd_entregas_a_pagar: 0, entregas_sem_taxa: 0,
           pedidos_com_problema: 0, total_centavos: 0, a_pagar_centavos: 0, lojas: [], lancamentos: [],
         }
         m.qtd_entregas += g.qtd_entregas
         m.entregas_sem_taxa += lancs.filter((x) => x.motoboy_id === g.motoboy_id && x.tipo === 'entrega' && x.valor_centavos === 0).length
         m.pedidos_com_problema += qtdProblemas.get(g.motoboy_id) ?? 0
         const aPagar = calcularAPagar(g, meses)
+        const sit = situacaoPagamento(g, meses)
+        m.qtd_entregas_a_pagar += g.qtd_abertas
         m.total_centavos += total
         m.a_pagar_centavos += aPagar
         m.lojas.push({
           loja_id: g.loja_id, loja_nome: g.loja_nome, motoboy_id: g.motoboy_id, regime_pagamento: g.regime_pagamento,
           qtd_entregas: g.qtd_entregas, entregas_centavos: g.entregas_centavos, fixo_centavos: fixo,
-          ajustes_centavos: g.ajustes_centavos, total_centavos: total, a_pagar_centavos: aPagar, pago: g.pago,
+          ajustes_centavos: g.ajustes_centavos, total_centavos: total, a_pagar_centavos: aPagar, pago: sit.pago,
         })
         m.lancamentos.push(...lancs.filter((x) => x.motoboy_id === g.motoboy_id).map((x) => ({
           id: x.id, data: x.data, tipo: x.tipo, pedido_id: x.pedido_id, valor_centavos: x.valor_centavos,
@@ -408,7 +414,7 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
         }
         await escrita.materializarEntregasPeriodo(tx, a.lojaId, e.de, e.ate)
         const g = await repo.acertoDoMotoboy(tx, a.lojaId, e.motoboy_id, e.de, e.ate)
-        const total = g ? calcularAcerto(g, mesesNoPeriodo(e.de, e.ate)).total : 0
+        const total = g ? calcularAcerto(g, mesesDoPeriodo(e.de, e.ate, hojeSp())).total : 0
         if (total !== e.total_centavos) {
           throw conflito('total_divergente', 'O total do período mudou; revise antes de pagar')
         }

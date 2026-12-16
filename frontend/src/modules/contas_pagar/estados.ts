@@ -53,3 +53,8 @@ export function hojeSaoPaulo(): string {
 export function primeiroDiaDoMesSaoPaulo(): string {
   return `${hojeSaoPaulo().slice(0, 7)}-01`
 }
+
+/** Soma `n` dias a um dia AAAA-MM-DD (calendário puro, sem fuso). */
+export function somarDias(dia: string, n: number): string {
+  return new Date(new Date(`${dia}T12:00:00Z`).getTime() + n * 86_400_000).toISOString().slice(0, 10)
+}

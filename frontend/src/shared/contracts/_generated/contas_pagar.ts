@@ -113,8 +113,14 @@ export const AcertoMotoboyLinha = z.strictObject({
   ajustes_centavos: z.number().int(),
   /** Derivado: (regime inclui fixo? fixo:0) + (regime inclui entrega? entregas:0) + ajustes. */
   total_centavos: z.number().int(),
-  /** true quando [de,ate] sobrepoe algum acerto ja PAGO deste motoboy (nao da para pagar de novo). */
+  /** true so quando [de,ate] tem acerto PAGO e nada ficou em aberto. Parte paga: ver `pago_centavos`. */
   pago: z.boolean(),
+  /** Parte do total que ja esta em acerto pago. */
+  pago_centavos: z.number().int(),
+  /** O que ainda falta pagar no periodo (fora de acerto pago). */
+  a_pagar_centavos: z.number().int(),
+  /** Ultimo dia de acerto pago que toca o periodo (o que falta comeca no dia seguinte); null se nenhum. */
+  pago_ate: Dia.nullable(),
   lancamentos: z.array(AcertoLancamento),
 })
 
@@ -152,6 +158,8 @@ export const AcertoContaMotoboy = z.strictObject({
   motoboy_conta_id: UuidSchema,
   motoboy_nome: z.string(),
   qtd_entregas: z.number().int(),
+  /** Entregas do periodo que ainda nao estao em acerto pago (as que o valor a pagar cobre). */
+  qtd_entregas_a_pagar: z.number().int(),
   /** Entregas feitas que valem R$ 0,00 ao motoboy (fora da área ou zona sem taxa). Já contam em qtd_entregas. */
   entregas_sem_taxa: z.number().int(),
   /** Pedidos do motoboy marcados com problema no período: ficam fora da conta (nao sao entrega concluida). */

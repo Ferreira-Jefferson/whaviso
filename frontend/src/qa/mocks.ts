@@ -340,7 +340,7 @@ function caixaRelatorio() {
     total_recebido_centavos: 143500,
     qtd_pedidos: 3,
     por_origem: { balcao: 60000, salao: 62500, delivery: 21000, fiado_recebido: 0 },
-    antes_da_abertura: { qtd: 0, total_centavos: 0, incluido: false },
+    antes_da_abertura: { qtd: 0, total_centavos: 0, incluido: false, qtd_entregues: 0, total_entregues_centavos: 0 },
     pedidos_com_problema: { qtd: 0, total_centavos: 0, pago_online_centavos: 0, sinal_pago_centavos: 0 },
     fiado_marcado_centavos: 0,
     fiado_em_aberto_centavos: 0,
@@ -607,7 +607,7 @@ export function mockFor(path: string): unknown {
       return {
         de: '2026-12-01', ate: '2026-12-15', total_centavos: 58000,
         motoboys: [{
-          motoboy_conta_id: u(9100), motoboy_nome: 'Kenji Rider', qtd_entregas: 20, entregas_sem_taxa: 0, pedidos_com_problema: 0, total_centavos: 58000,
+          motoboy_conta_id: u(9100), motoboy_nome: 'Kenji Rider', qtd_entregas: 20, qtd_entregas_a_pagar: 20, entregas_sem_taxa: 0, pedidos_com_problema: 0, total_centavos: 58000,
           lojas: [
             { loja_id: LOJA_ATIVA_ID, loja_nome: 'Cantina da Nonna', motoboy_id: u(9101), regime_pagamento: 'por_entrega', qtd_entregas: 12, entregas_centavos: 36000, fixo_centavos: 0, ajustes_centavos: 0, total_centavos: 36000, pago: false },
             { loja_id: u(6002), loja_nome: 'Burger do Centro', motoboy_id: u(9102), regime_pagamento: 'por_entrega', qtd_entregas: 8, entregas_centavos: 22000, fixo_centavos: 0, ajustes_centavos: 0, total_centavos: 22000, pago: false },

@@ -61,6 +61,9 @@ export function AcertoSomado({ de, ate }: Props) {
                         <li key={l.motoboy_id} className="flex items-center gap-2">
                           <span className="min-w-0 flex-1 truncate text-tinta">{l.loja_nome}</span>
                           {l.pago && <Badge tom="sucesso">Pago</Badge>}
+                          {!l.pago && l.a_pagar_centavos < l.total_centavos && (
+                            <Badge tom="atencao">Falta {formatarCentavos(l.a_pagar_centavos)}</Badge>
+                          )}
                           <span className="tabular text-tinta-2">{l.qtd_entregas} ent.</span>
                           <span className="tabular w-24 text-right text-tinta">{formatarCentavos(l.total_centavos)}</span>
                         </li>
