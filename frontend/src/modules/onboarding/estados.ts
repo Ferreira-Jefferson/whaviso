@@ -7,6 +7,8 @@ export interface InfoEtapa {
   /** Rota do painel onde a etapa se cumpre. */
   destino: string
   acao: string
+  /** Só o dono da conta faz esta etapa (a gerente vê, mas não leva o link). */
+  apenasDono?: boolean
 }
 
 export const INFO_ETAPA: Record<EtapaOnboarding, InfoEtapa> = {
@@ -39,6 +41,7 @@ export const INFO_ETAPA: Record<EtapaOnboarding, InfoEtapa> = {
     descricao: 'Conecte o número que vai atender os pedidos dos seus clientes.',
     destino: '/canais',
     acao: 'Conectar número',
+    apenasDono: true,
   },
   primeiro_pedido: {
     titulo: 'Primeiro pedido',

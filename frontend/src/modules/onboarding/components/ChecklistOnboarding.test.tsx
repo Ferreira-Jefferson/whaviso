@@ -60,4 +60,25 @@ describe('ChecklistOnboarding', () => {
     expect(screen.queryByText(/Em Pessoas, crie/)).toBeNull()
     expect(screen.getByRole('link', { name: /Cadastrar motoboy/ }).getAttribute('href')).toBe('/motoboys')
   })
+
+  it('gerente não leva o link Conectar número e vê Peça ao dono (marcos-r8v-12)', () => {
+    render(
+      <MemoryRouter>
+        <ChecklistOnboarding dados={dados} ehDono={false} />
+      </MemoryRouter>,
+    )
+    expect(screen.queryByText('Conectar número')).toBeNull()
+    expect(screen.queryByText('Próximo passo')).toBeNull()
+    expect(screen.getByText('Peça ao dono')).toBeTruthy()
+  })
+
+  it('dono leva o link Conectar número como próximo passo', () => {
+    render(
+      <MemoryRouter>
+        <ChecklistOnboarding dados={dados} ehDono />
+      </MemoryRouter>,
+    )
+    expect(screen.getByText('Conectar número')).toBeTruthy()
+    expect(screen.getByText('Próximo passo')).toBeTruthy()
+  })
 })

@@ -6,10 +6,12 @@ import { formatarDataHora } from '@/shared/format'
 import type { OnboardingSaida } from '@/shared/contracts/_generated/onboarding'
 import { INFO_ETAPA } from '../estados'
 
-export function ChecklistOnboarding({ dados }: { dados: OnboardingSaida }) {
+export function ChecklistOnboarding({ dados, ehDono = true }: { dados: OnboardingSaida; ehDono?: boolean }) {
+  // Etapa que só o dono faz não vira "próximo passo" de quem não é dono.
+  const bloqueada = (chave: OnboardingSaida['etapas'][number]['chave']) => !ehDono && INFO_ETAPA[chave].apenasDono === true
   // A primeira etapa pendente e o "proximo passo": recebe destaque e o botao primario.
   // Etapa opcional nunca vira "proximo passo".
-  const proxima = dados.etapas.find((e) => !e.concluida && !e.opcional)?.chave
+  const proxima = dados.etapas.find((e) => !e.concluida && !e.opcional && !bloqueada(e.chave))?.chave
   const restantes = dados.total - dados.concluidas
 
   const titulo = dados.completo ? 'Tudo pronto' : 'Configure sua loja'
@@ -104,7 +106,10 @@ export function ChecklistOnboarding({ dados }: { dados: OnboardingSaida }) {
                   </p>
                 )}
               </div>
-              {!etapa.concluida && (
+              {!etapa.concluida && bloqueada(etapa.chave) && (
+                <span className="flex-none self-center text-sm text-tinta-2">Peça ao dono</span>
+              )}
+              {!etapa.concluida && !bloqueada(etapa.chave) && (
                 <Link
                   to={info.destino}
                   className={cn(
