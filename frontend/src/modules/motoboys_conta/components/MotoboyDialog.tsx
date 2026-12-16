@@ -6,6 +6,7 @@ import { Link } from 'react-router'
 import { ApiError, lerLojaAtiva } from '@/shared/api_client'
 import { Banner, Button, Dialog, ErrorState, Field, Input, PhoneInput, Select, Skeleton, TelefoneRevelavel, useToast } from '@/shared/ui'
 import type { TipoVeiculo } from '@/shared/contracts/_generated/enums'
+import { LinkMotoboy } from './LinkMotoboy'
 import { revelarTelefoneMotoboy, useDetalheMotoboy, useMotoboysConta, useSalvarMotoboy } from '../api'
 
 const semAcento = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
@@ -178,6 +179,7 @@ function Formulario({
         Pix, forma de pagamento e escala ficam em{' '}
         <Link to="/pessoas" className="font-medium underline underline-offset-2">Pessoas</Link>.
       </p>
+      {editar && <LinkMotoboy pessoaId={editar.pessoaId} lojaId={editar.lojaId} />}
       {erro && <p role="alert" className="text-sm text-barro">{erro}</p>}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" loading={salvar.isPending} disabled={precisaConfirmar}>{editar ? 'Salvar' : 'Cadastrar'}</Button>

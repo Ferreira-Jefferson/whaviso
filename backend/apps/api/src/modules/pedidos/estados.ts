@@ -32,6 +32,11 @@ export function desfazEntrega(de: StatusPedido, para: StatusPedido): boolean {
   return de === 'entregue' && para !== 'entregue' && para !== 'problema'
 }
 
+/** Sair de `problema` para uma etapa do fluxo: se o pedido tinha sido entregue, o acerto do motoboy estorna. */
+export function saiDeProblema(de: StatusPedido, para: StatusPedido): boolean {
+  return de === 'problema' && para !== 'problema' && para !== 'entregue'
+}
+
 /** Destinos validos a partir de `de` (para o painel desenhar os botoes). */
 export function destinosValidos(de: StatusPedido, modalidade: ModalidadePedido): StatusPedido[] {
   return ETAPAS.filter((p) => podeTransicionar(de, p, modalidade))

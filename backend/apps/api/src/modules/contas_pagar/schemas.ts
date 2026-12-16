@@ -8,6 +8,15 @@ import {
 } from '@whaviso/shared/contracts'
 
 export {
+  MotoboyLinkCriarEntrada,
+  MotoboyLinkCriadoSaida,
+  MotoboyLinkItem,
+  MotoboyLinkListaQuery,
+  MotoboyLinkListaSaida,
+  MotoboyLinkPublicoSaida,
+  MotoboyLinkTokenParams,
+  type MotoboyLinkItemDto,
+  type MotoboyLinkPublicoDto,
   FornecedorEntrada,
   FornecedorAtualizarEntrada,
   FornecedorListaQuery,

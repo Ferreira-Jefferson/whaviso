@@ -212,12 +212,20 @@ const acertoAgregadoBase = (de: string, ate: string): Consulta => sql`
     join public.lojas lj on lj.id = m.loja_id
     left join public.pessoas p on p.id = m.pessoa_id and p.loja_id = m.loja_id
     left join lateral (
-      select count(*) filter (where l.tipo = 'entrega') as qtd,
-             count(distinct l.data) filter (where l.tipo = 'entrega') as dias,
+      select count(*) filter (where l.tipo = 'entrega' and l.viva) as qtd,
+             -- Dia trabalhado = dia com ao menos uma entrega que ainda vale. Estornar todas as
+             -- entregas do dia tira o dia (o fixo por dia não paga dia sem entrega).
+             count(distinct l.data) filter (where l.tipo = 'entrega' and l.viva) as dias,
              sum(l.valor_centavos) filter (where l.tipo = 'entrega') as entregas,
              sum(l.valor_centavos) filter (where l.tipo = 'ajuste') as ajustes,
              count(*) as total_lanc
-        from public.motoboy_lancamentos l
+        from (
+          select x.*, (x.tipo = 'entrega' and exists (
+                   select 1 from public.pedidos pe
+                    where pe.id = x.pedido_id and pe.entregue_em is not null
+                      and pe.status in ('entregue', 'problema'))) as viva
+            from public.motoboy_lancamentos x
+        ) l
        where l.motoboy_id = m.id and l.loja_id = m.loja_id
          and l.data between ${de}::date and ${ate}::date
     ) a on true`
@@ -297,7 +305,8 @@ export function lancamentosDoPeriodo(exec: Executor, lojaId: string, de: string,
 
 /**
  * Pedidos com problema que tinham motoboy, por motoboy, no periodo (dia de negocio em Sao Paulo, pela
- * ultima atualizacao). Nao entram na conta (so entrega concluida paga); o acerto da conta os mostra.
+ * ultima atualizacao). Nao entram na conta (so entrega concluida paga); o acerto da conta os mostra. Problema depois de
+ * entregue (entregue_em preenchido) conta como entrega paga, entao fica fora desta lista.
  */
 export function problemasDasLojas(exec: Executor, lojaIds: string[], de: string, ate: string) {
   return consultar<{ motoboy_id: string; qtd: number }>(
@@ -305,6 +314,7 @@ export function problemasDasLojas(exec: Executor, lojaIds: string[], de: string,
     sql`select p.motoboy_id, count(*)::int as qtd
           from public.pedidos p
          where p.loja_id = any(${lojaIds}::uuid[]) and p.status = 'problema' and p.motoboy_id is not null
+           and p.entregue_em is null
            and (p.atualizado_em at time zone 'America/Sao_Paulo')::date between ${de}::date and ${ate}::date
          group by p.motoboy_id`,
   )
