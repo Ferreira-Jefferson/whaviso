@@ -80,6 +80,8 @@ describe('ChecklistOnboarding', () => {
     )
     expect(screen.getByText('Conectar número')).toBeTruthy()
     expect(screen.getByText('Próximo passo')).toBeTruthy()
+  })
+
   it('a etapa opcional do Pix fala da chave por loja e leva para Pagamentos (cida-r6-p3-pix-passos)', () => {
     const comPix = {
       ...dados,
