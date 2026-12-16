@@ -41,6 +41,7 @@ function paraAssinatura(l: AssinaturaLinha): AssinaturaDTO {
     conta_id: l.conta_id,
     loja_id: l.loja_id,
     status: l.status,
+    plano_id: l.plano_id,
     valor_mensal_centavos: l.valor_mensal_centavos,
     dia_vencimento: l.dia_vencimento,
     trial_ate: l.trial_ate,

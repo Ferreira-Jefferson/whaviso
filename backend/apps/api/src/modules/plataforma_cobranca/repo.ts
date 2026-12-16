@@ -14,6 +14,7 @@ export interface AssinaturaLinha {
   conta_id: string
   loja_id: string | null
   status: StatusAssinatura
+  plano_id: string | null
   valor_mensal_centavos: number
   dia_vencimento: number
   trial_ate: string | null
@@ -37,7 +38,7 @@ export interface FaturaLinha {
 }
 
 const SAIDA_ASSINATURA = sql`
-  id, conta_id, loja_id, status, valor_mensal_centavos, dia_vencimento,
+  id, conta_id, loja_id, status, plano_id, valor_mensal_centavos, dia_vencimento,
   ${TS('trial_ate')} as trial_ate, ${TS('inicio_em')} as inicio_em,
   ${TS('cancelada_em')} as cancelada_em, ${TS('criado_em')} as criado_em,
   ${TS('atualizado_em')} as atualizado_em`
