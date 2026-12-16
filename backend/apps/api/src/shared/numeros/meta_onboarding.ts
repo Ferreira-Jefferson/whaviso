@@ -226,6 +226,8 @@ export function criarMetaOnboardingHttp(opcoes: OpcoesMetaHttp): MetaOnboarding 
           if (!(e instanceof ErroMeta) || !e.detalhe?.includes('36008')) throw e
         }
       }
+      // O ID do app e publico; ajuda a ver se o servidor usa o mesmo app que gerou o code.
+      if (ultimo instanceof ErroMeta) throw new ErroMeta(ultimo.message, `${ultimo.detalhe ?? ''} [app do servidor: ${opcoes.appId}]`)
       throw ultimo
     },
     async descobrirNumero(token) {
