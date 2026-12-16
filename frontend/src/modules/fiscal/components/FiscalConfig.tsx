@@ -7,6 +7,7 @@ import { ReceiptText, ShieldCheck } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { Badge, Banner, Button, Card, ErrorState, Field, IconChip, Input, Select, Skeleton, Switch, useToast } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
+import { usePodeNaLojaAtiva } from '@/shared/tenant'
 import {
   CredencialFiscal,
   type RegimeFiscalDto,
@@ -28,6 +29,8 @@ export function FiscalConfig() {
   const definir = useDefinirFiscalConfig()
   const ajustar = useAjustarFiscalConfig()
   const { mostrarToast } = useToast()
+  // A api só deixa quem tem `fiscal:configurar` (padrão: o dono) mudar o emissor; os outros só leem.
+  const podeConfigurar = usePodeNaLojaAtiva('fiscal:configurar')
 
   const [credencial, setCredencial] = useState('')
   const [cnpj, setCnpj] = useState('')
@@ -174,9 +177,11 @@ export function FiscalConfig() {
                 </>
               )}
             </dl>
-            <Button variante="secondary" loading={ajustar.isPending} onClick={() => void alternarAtivo()} className="max-md:w-full md:self-start">
-              {estado.ativo ? 'Desativar emissão' : 'Ativar emissão'}
-            </Button>
+            {podeConfigurar && (
+              <Button variante="secondary" loading={ajustar.isPending} onClick={() => void alternarAtivo()} className="max-md:w-full md:self-start">
+                {estado.ativo ? 'Desativar emissão' : 'Ativar emissão'}
+              </Button>
+            )}
             <div className="flex items-start justify-between gap-3 border-t border-linha pt-4">
               <div className="min-w-0">
                 <p className="text-sm text-tinta">Emissão automática</p>
@@ -184,13 +189,17 @@ export function FiscalConfig() {
                   Emite NFC-e dos pedidos entregues na tela Documentos, com um toque em "Emitir pendentes".
                 </p>
               </div>
-              <Switch
-                ligado={estado.auto_emitir}
-                onMudar={() => void alternarAuto()}
-                carregando={ajustar.isPending}
-                disabled={!estado.ativo}
-                rotulo="Emissão automática de notas"
-              />
+              {podeConfigurar ? (
+                <Switch
+                  ligado={estado.auto_emitir}
+                  onMudar={() => void alternarAuto()}
+                  carregando={ajustar.isPending}
+                  disabled={!estado.ativo}
+                  rotulo="Emissão automática de notas"
+                />
+              ) : (
+                <Badge tom={estado.auto_emitir ? 'sucesso' : 'neutro'}>{estado.auto_emitir ? 'Ligada' : 'Desligada'}</Badge>
+              )}
             </div>
           </>
         )}
@@ -200,7 +209,7 @@ export function FiscalConfig() {
         </p>
       </Card>
 
-      <Card>
+      {podeConfigurar && <Card>
         <form onSubmit={(e) => void salvar(e)} className="flex flex-col gap-4" noValidate>
           <h2 className="text-lg text-salvia">{configurada ? 'Ajustar configuração' : 'Configurar emissor'}</h2>
           {erroGeral && <Banner tom="erro">{erroGeral}</Banner>}
@@ -252,7 +261,7 @@ export function FiscalConfig() {
             Salvar configuração
           </Button>
         </form>
-      </Card>
+      </Card>}
     </div>
   )
 }

@@ -8,7 +8,8 @@ interface Props {
   opcao: OpcaoSaida
   ocupado: boolean
   aoAlternar: (opcao: OpcaoSaida, ligado: boolean) => void
-  aoEditar: (opcao: OpcaoSaida) => void
+  /** Ausente quando o cargo não edita o cardápio. */
+  aoEditar?: (opcao: OpcaoSaida) => void
 }
 
 export function OpcaoLinha({ opcao, ocupado, aoAlternar, aoEditar }: Props) {
@@ -30,9 +31,11 @@ export function OpcaoLinha({ opcao, ocupado, aoAlternar, aoEditar }: Props) {
         onMudar={(ligado) => aoAlternar(opcao, ligado)}
         rotulo={`${opcao.ativo ? 'Desligar' : 'Ligar'} ${opcao.nome}`}
       />
-      <Button variante="ghost" aria-label={`Editar ${opcao.nome}`} onClick={() => aoEditar(opcao)} className="flex-none px-2.5">
-        <Pencil strokeWidth={1.75} className="size-4" aria-hidden />
-      </Button>
+      {aoEditar && (
+        <Button variante="ghost" aria-label={`Editar ${opcao.nome}`} onClick={() => aoEditar(opcao)} className="flex-none px-2.5">
+          <Pencil strokeWidth={1.75} className="size-4" aria-hidden />
+        </Button>
+      )}
     </div>
   )
 }

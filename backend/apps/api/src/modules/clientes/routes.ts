@@ -66,7 +66,8 @@ export function criarClientesRoutes(cifra?: Cifra): FastifyPluginAsync {
     }, async (req) => svc.atualizar(ator(req), req.params.id, req.body))
 
     app.post('/:id/telefone/revelar', {
-      ...loja({ rateLimit: { max: 10, timeWindow: '1 minute' } }),
+      // hook preHandler: o limite roda depois da checagem de permissão, então quem não pode recebe 403, não 429.
+      ...loja({ rateLimit: { max: 10, timeWindow: '1 minute', hook: 'preHandler' } }),
       preHandler: [app.autenticar, app.escopoLoja, app.exigirPermissao('dados_sensiveis:revelar')],
       schema: { params: IdParams, response: { 200: TelefoneRevelarSaida } },
     }, async (req, reply) => {

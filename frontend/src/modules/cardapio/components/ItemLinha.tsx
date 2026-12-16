@@ -9,7 +9,8 @@ interface Props {
   item: ItemResolvido
   ocupado: boolean
   aoAlternar: (item: ItemResolvido, ligado: boolean) => void
-  aoEditar: (item: ItemResolvido) => void
+  /** Ausente quando o cargo não edita o cardápio. */
+  aoEditar?: (item: ItemResolvido) => void
   /** Ausente quando a conta tem uma loja so (nao ha para onde copiar). */
   aoCopiar?: (item: ItemResolvido) => void
 }
@@ -48,9 +49,11 @@ export function ItemLinha({ item, ocupado, aoAlternar, aoEditar, aoCopiar }: Pro
           <Copy strokeWidth={1.75} className="size-4" aria-hidden />
         </Button>
       )}
-      <Button variante="ghost" aria-label={`Editar ${item.nome}`} onClick={() => aoEditar(item)} className="flex-none px-2.5">
-        <Pencil strokeWidth={1.75} className="size-4" aria-hidden />
-      </Button>
+      {aoEditar && (
+        <Button variante="ghost" aria-label={`Editar ${item.nome}`} onClick={() => aoEditar(item)} className="flex-none px-2.5">
+          <Pencil strokeWidth={1.75} className="size-4" aria-hidden />
+        </Button>
+      )}
     </div>
   )
 }

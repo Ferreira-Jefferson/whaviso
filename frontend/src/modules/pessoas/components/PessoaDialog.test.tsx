@@ -9,7 +9,7 @@ const L1 = '11111111-1111-4111-8111-111111111111'
 const L2 = '22222222-2222-4222-8222-222222222222'
 const GRUPO = '33333333-3333-4333-8333-333333333333'
 
-vi.mock('@/shared/tenant', () => ({ useLojaAtiva: () => ({ id: L2, nome: 'Vó Lurdes' }) }))
+vi.mock('@/shared/tenant', () => ({ useLojaAtiva: () => ({ id: L2, nome: 'Vó Lurdes' }), usePodeNaLojaAtiva: () => true }))
 
 const buscar = vi.fn()
 const criar = vi.fn(async () => ({ id: 'p1' }))

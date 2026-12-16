@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { formatarCentavos, formatarData, formatarHora } from '@/shared/format'
-import { useLojaAtiva } from '@/shared/tenant'
+import { useLojaAtiva, usePodeNaLojaAtiva } from '@/shared/tenant'
 import { Banner, Button, Dialog, ErrorState, Skeleton, TelefoneRevelavel } from '@/shared/ui'
 import type { PedidoDetalheSaida } from '@/shared/contracts/_generated/pedidos'
 import { usePedido } from '../api'
@@ -42,6 +42,7 @@ export function DetalhePedidoDialog({ pedidoId, aoFechar }: Props) {
 }
 
 function Ficha({ p }: { p: PedidoDetalheSaida }) {
+  const podeRevelar = usePodeNaLojaAtiva('dados_sensiveis:revelar')
   const troco = trocoADevolver(p)
   const entrega = p.modalidade === 'entrega'
   const ativos = p.itens.filter((i) => !i.cancelado)
@@ -65,6 +66,7 @@ function Ficha({ p }: { p: PedidoDetalheSaida }) {
             <TelefoneRevelavel
               mascarado={p.cliente.telefone_mascarado}
               aoRevelar={() => revelarTelefoneDoCliente(p.cliente!.id)}
+              podeRevelar={podeRevelar}
             />
           </p>
         )}

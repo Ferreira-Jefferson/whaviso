@@ -11,15 +11,25 @@ interface TelefoneRevelavelProps {
   mascarado: string | null
   /** Busca o número em claro (POST .../telefone/revelar). */
   aoRevelar: () => Promise<string>
+  /** Falso quando o cargo não tem `dados_sensiveis:revelar`: some o botão e fica só o final. Padrão: verdadeiro. */
+  podeRevelar?: boolean
   className?: string
 }
 
-export function TelefoneRevelavel({ mascarado, aoRevelar, className }: TelefoneRevelavelProps) {
+export function TelefoneRevelavel({ mascarado, aoRevelar, podeRevelar = true, className }: TelefoneRevelavelProps) {
   const [claro, setClaro] = useState<string | null>(null)
   const [carregando, setCarregando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
 
   if (!mascarado) return <span className={className}>Telefone não informado</span>
+  if (!podeRevelar) {
+    return (
+      <span className={cn('inline-flex flex-wrap items-center gap-2', className)}>
+        <Lock className="size-3.5 flex-none text-tinta-2" aria-hidden />
+        <span className="tabular-nums text-tinta">{mascarado}</span>
+      </span>
+    )
+  }
 
   async function mostrar() {
     setErro(null)
@@ -61,6 +71,7 @@ export function TelefoneRevelavel({ mascarado, aoRevelar, className }: TelefoneR
           Mostrar número
         </button>
       )}
+      <span className="basis-full text-xs text-tinta-2">Este acesso fica registrado.</span>
       {erro && (
         <span role="alert" className="basis-full text-xs text-barro">
           {erro}

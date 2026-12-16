@@ -30,6 +30,17 @@ describe('TelefoneRevelavel', () => {
     expect(screen.getByText('+55 ** *****-0000')).toBeTruthy()
   })
 
+  it('avisa que o acesso fica registrado', () => {
+    render(<TelefoneRevelavel mascarado="+55 ** *****-0000" aoRevelar={async () => ''} />)
+    expect(screen.getByText('Este acesso fica registrado.')).toBeTruthy()
+  })
+
+  it('cargo sem permissão de revelar (joana-r8v-21): só o mascarado, sem botão', () => {
+    render(<TelefoneRevelavel mascarado="+55 ** *****-0000" aoRevelar={async () => ''} podeRevelar={false} />)
+    expect(screen.getByText('+55 ** *****-0000')).toBeTruthy()
+    expect(screen.queryByRole('button')).toBeNull()
+  })
+
   it('sem telefone cadastrado, diz que não foi informado e não oferece o botão', () => {
     render(<TelefoneRevelavel mascarado={null} aoRevelar={async () => ''} />)
     expect(screen.getByText('Telefone não informado')).toBeTruthy()

@@ -14,6 +14,8 @@ interface Props {
   aoAlternarItem: (item: ItemResolvido, ligado: boolean) => void
   /** Copia itens para outra loja; ausente se nao ha outra loja. */
   aoCopiar?: (itemIds: string[], rotulo: string) => void
+  /** Sem `cardapio:gerir` (ex.: atendente) a edição some; os interruptores de disponibilidade ficam. */
+  podeEditar?: boolean
 }
 
 export function CategoriaCard({
@@ -24,6 +26,7 @@ export function CategoriaCard({
   aoEditarItem,
   aoAlternarItem,
   aoCopiar,
+  podeEditar = true,
 }: Props) {
   return (
     <section className="overflow-hidden rounded-card border border-linha bg-cartao">
@@ -36,7 +39,7 @@ export function CategoriaCard({
           </div>
           {categoria.descricao && <p className="mt-0.5 truncate text-xs text-tinta-2">{categoria.descricao}</p>}
         </div>
-        {aoCopiar && categoria.itens.length > 0 && (
+        {podeEditar && aoCopiar && categoria.itens.length > 0 && (
           <Button
             variante="ghost"
             aria-label={`Copiar categoria ${categoria.nome} para outra loja`}
@@ -46,14 +49,14 @@ export function CategoriaCard({
             <Copy strokeWidth={1.75} className="size-4" aria-hidden />
           </Button>
         )}
-        <Button
+        {podeEditar && <Button
           variante="ghost"
           aria-label={`Editar categoria ${categoria.nome}`}
           onClick={() => aoEditarCategoria(categoria)}
           className="flex-none px-2.5"
         >
           <Pencil strokeWidth={1.75} className="size-4" aria-hidden />
-        </Button>
+        </Button>}
       </header>
 
       {categoria.itens.length > 0 ? (
@@ -64,8 +67,8 @@ export function CategoriaCard({
               item={item}
               ocupado={ocupadoItemId === item.id}
               aoAlternar={aoAlternarItem}
-              aoEditar={aoEditarItem}
-              aoCopiar={aoCopiar ? (i) => aoCopiar([i.id], i.nome) : undefined}
+              aoEditar={podeEditar ? aoEditarItem : undefined}
+              aoCopiar={podeEditar && aoCopiar ? (i) => aoCopiar([i.id], i.nome) : undefined}
             />
           ))}
         </div>
@@ -73,12 +76,14 @@ export function CategoriaCard({
         <p className="px-4 py-6 text-center text-sm text-tinta-2">Nenhum item nesta categoria ainda.</p>
       )}
 
-      <div className="border-t border-linha p-3">
-        <Button variante="secondary" onClick={() => aoNovoItem(categoria.id)} className="w-full">
-          <Plus strokeWidth={1.75} className="size-4" aria-hidden />
-          Adicionar item
-        </Button>
-      </div>
+      {podeEditar && (
+        <div className="border-t border-linha p-3">
+          <Button variante="secondary" onClick={() => aoNovoItem(categoria.id)} className="w-full">
+            <Plus strokeWidth={1.75} className="size-4" aria-hidden />
+            Adicionar item
+          </Button>
+        </div>
+      )}
     </section>
   )
 }

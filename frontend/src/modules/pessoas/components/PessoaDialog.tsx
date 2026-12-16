@@ -21,7 +21,7 @@ import {
   TelefoneRevelavel,
   useToast,
 } from '@/shared/ui'
-import { useLojaAtiva } from '@/shared/tenant'
+import { useLojaAtiva, usePodeNaLojaAtiva } from '@/shared/tenant'
 import type { PessoaEntregaNova, PessoaPatch } from '@/shared/contracts/_generated/pessoas'
 import {
   useAtualizarPessoa,
@@ -74,6 +74,7 @@ function mensagem(e: unknown, padrao: string): string {
 
 function Formulario({ pessoa, aoFechar }: { pessoa: PessoaDetalhe | null; aoFechar: () => void }) {
   const ehEdicao = pessoa != null
+  const podeRevelar = usePodeNaLojaAtiva('dados_sensiveis:revelar')
   const cargos = useCargos()
 
   const [nome, setNome] = useState(pessoa?.nome ?? '')
@@ -278,7 +279,7 @@ function Formulario({ pessoa, aoFechar }: { pessoa: PessoaDetalhe | null; aoFech
                 <span className="inline-flex flex-wrap items-center gap-1">
                   Atual:{' '}
                   {pessoa.telefone_mascarado ? (
-                    <TelefoneRevelavel mascarado={pessoa.telefone_mascarado} aoRevelar={() => revelarTelefonePessoa(pessoa.id)} />
+                    <TelefoneRevelavel mascarado={pessoa.telefone_mascarado} aoRevelar={() => revelarTelefonePessoa(pessoa.id)} podeRevelar={podeRevelar} />
                   ) : (
                     'não informado'
                   )}

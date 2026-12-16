@@ -20,7 +20,7 @@ vi.mock('../api', () => ({
   useRegistrarSinal: () => ({ mutate: vi.fn(), isPending: false }),
 }))
 vi.mock('../api_manual', () => ({ revelarTelefoneDoCliente: (id: string) => revelar(id) }))
-vi.mock('@/shared/tenant', () => ({ useLojaAtiva: () => ({ nome: 'Loja' }) }))
+vi.mock('@/shared/tenant', () => ({ useLojaAtiva: () => ({ nome: 'Loja' }), usePodeNaLojaAtiva: () => true }))
 
 import { ToastProvider } from '@/shared/ui'
 import { DetalhePedidoDialog } from './DetalhePedidoDialog'
