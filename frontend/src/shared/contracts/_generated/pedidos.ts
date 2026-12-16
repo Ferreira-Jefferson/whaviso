@@ -85,6 +85,8 @@ export const PedidoTransicaoLoteEntrada = z.strictObject({
   pedido_ids: z.array(UuidSchema).min(1).max(100),
   para: statusPedido,
   motivo: texto(300).optional(),
+  /** Cancelar os pedidos: vão para Problema com o tipo cancelamento. Exige o motivo. */
+  cancelamento: z.boolean().optional(),
   confirmar_voltar_entregue: z.boolean().optional(),
 })
 export type PedidoTransicaoLoteEntrada = z.infer<typeof PedidoTransicaoLoteEntrada>

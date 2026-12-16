@@ -74,7 +74,7 @@ export interface CardLinha {
   qtd_itens: number
   cliente_nome: string | null
   problema_motivo: string | null
-  problema_tipo: string | null
+  problema_tipo: 'problema' | 'cancelamento' | null
   problema_em: string | null
   motoboy_nome: string | null
   entrega_por_aplicativo: boolean
