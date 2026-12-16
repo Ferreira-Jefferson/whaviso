@@ -107,6 +107,8 @@ export interface OpcoesMetaHttp {
   versao?: string
   /** PIN (6 digitos) do passo `register`. Presente e valido => expoe `registrarNumero`. */
   registerPin?: string
+  /** Origem do app (ex.: https://whaviso.com), 3a variante de redirect_uri na troca do code. */
+  redirectUri?: string
   /** Injetavel p/ teste; padrao: fetch global. */
   fetchFn?: FetchFn
   timeoutMs?: number
@@ -200,17 +202,31 @@ export function criarMetaOnboardingHttp(opcoes: OpcoesMetaHttp): MetaOnboarding 
 
   const porta: MetaOnboarding = {
     async trocarCodigo(codigo) {
-      const url = urlMeta(versao, 'oauth/access_token', {
-        client_id: opcoes.appId,
-        client_secret: opcoes.appSecret,
-        code: codigo,
-      })
-      const corpo = await pedir(fetchFn, url, null, timeoutMs)
-      const token = (corpo as { access_token?: unknown }).access_token
-      if (typeof token !== 'string' || token.length === 0) {
-        throw new ErroMeta('token ausente na resposta da Meta')
+      // O code do popup do SDK JS pode exigir um redirect_uri especifico (erro 36008 da Meta).
+      // Tenta sem ele, depois vazio e depois a origem do app; o code nao e consumido se falhar.
+      const variantes: Array<Record<string, string>> = [{}, { redirect_uri: '' }]
+      if (opcoes.redirectUri) variantes.push({ redirect_uri: opcoes.redirectUri })
+      let ultimo: unknown
+      for (const extra of variantes) {
+        const url = urlMeta(versao, 'oauth/access_token', {
+          client_id: opcoes.appId,
+          client_secret: opcoes.appSecret,
+          code: codigo,
+          ...extra,
+        })
+        try {
+          const corpo = await pedir(fetchFn, url, null, timeoutMs)
+          const token = (corpo as { access_token?: unknown }).access_token
+          if (typeof token !== 'string' || token.length === 0) {
+            throw new ErroMeta('token ausente na resposta da Meta')
+          }
+          return { token }
+        } catch (e) {
+          ultimo = e
+          if (!(e instanceof ErroMeta) || !e.detalhe?.includes('36008')) throw e
+        }
       }
-      return { token }
+      throw ultimo
     },
     async descobrirNumero(token) {
       // O `debug_token` lista as WABAs que o token alcanca (granular_scopes). Autentica com o

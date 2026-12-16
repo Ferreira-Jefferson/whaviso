@@ -46,6 +46,7 @@ export function depsDeProducao(env: EnvApi): DepsNumeros {
       appSecret: meta.data.META_APP_SECRET,
       versao: process.env.META_API_VERSION ?? 'v23.0',
       registerPin,
+      redirectUri: env.APP_URL,
     }),
   }
 }

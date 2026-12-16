@@ -117,6 +117,28 @@ describe('porta Meta: motivo do erro da Meta chega em ErroMeta.detalhe', () => {
   })
 })
 
+describe('porta Meta: troca do code com erro 36008 (redirect_uri)', () => {
+  it('tenta sem redirect_uri, vazio e com a origem do app, e aceita a que funcionar', async () => {
+    const urls: string[] = []
+    const fetchFn = (async (u: URL) => {
+      urls.push(u.searchParams.has('redirect_uri') ? `ru=${u.searchParams.get('redirect_uri')}` : 'sem')
+      if (u.searchParams.get('redirect_uri') === 'https://app.exemplo') return new Response(JSON.stringify({ access_token: 'tok' }), { status: 200 })
+      return new Response(JSON.stringify({ error: { message: 'redirect_uri', code: 100, error_subcode: 36008 } }), { status: 400 })
+    }) as unknown as typeof fetch
+    const porta = criarMetaOnboardingHttp({ appId: 'a', appSecret: 's', fetchFn, redirectUri: 'https://app.exemplo' })
+    expect(await porta.trocarCodigo('x')).toEqual({ token: 'tok' })
+    expect(urls).toEqual(['sem', 'ru=', 'ru=https://app.exemplo'])
+  })
+
+  it('outro erro da Meta não repete', async () => {
+    let n = 0
+    const fetchFn = (async () => { n++; return new Response('{}', { status: 400 }) }) as unknown as typeof fetch
+    const porta = criarMetaOnboardingHttp({ appId: 'a', appSecret: 's', fetchFn, redirectUri: 'https://app.exemplo' })
+    await expect(porta.trocarCodigo('x')).rejects.toBeInstanceOf(ErroMeta)
+    expect(n).toBe(1)
+  })
+})
+
 describe('porta Meta: descoberta do numero pelo token (popup sem os IDs)', () => {
   /** fetch por caminho: `debug_token` devolve os escopos; `phone_numbers` devolve a lista. */
   function fetchDescoberta(wabas: string[], numeros: string[]): { fetchFn: typeof fetch; vistas: Array<{ caminho: string; auth: string }> } {
