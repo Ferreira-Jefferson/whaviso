@@ -98,4 +98,19 @@ describe('Atendente: a chave da IA é do dono', () => {
     expect(texto.match(/openrouter/gi)?.length ?? 0).toBeLessThanOrEqual(1)
     expect(texto).not.toMatch(/provedor/i)
   })
+
+  it('a tela do dono não mostra nome de fornecedor de IA nem a palavra "chave"', async () => {
+    stubApi(['ia:ver', 'ia:configurar'])
+    const { container } = render(
+      <QueryClientProvider client={criarQueryClient()}>
+        <ToastProvider>
+          <ConfiguracoesLlm />
+        </ToastProvider>
+      </QueryClientProvider>,
+    )
+    await screen.findByText('Trocar a senha de acesso')
+    const texto = (container.textContent ?? '') + ' ' + container.innerHTML.replace(/<[^>]+>/g, ' ')
+    expect(texto).not.toMatch(/openrouter|anthropic|openai|chave/i)
+    expect(screen.queryByRole('combobox', { name: /Serviço de IA/ })).toBeNull()
+  })
 })
