@@ -406,6 +406,18 @@ systemctl list-timers whaviso-backup.timer --no-pager     # confere o proximo di
 
 Se o teste (passo 3) falhar por "server version mismatch", volte ao "Ponto critico" acima, instale o client versionado e ajuste `PG_DUMP_BIN`.
 
+### Diagnóstico quando o serviço fica `failed`
+
+O usuário `deploy` não lê o journal (não está nos grupos `adm` nem `systemd-journal`). Rode no console root da Hostinger:
+
+```bash
+journalctl -u whaviso-backup.service -n 60 --no-pager     # a causa está nas linhas "[backup-db]" e na mensagem do pg_dump
+usermod -aG systemd-journal deploy                        # opcional: o deploy passa a ler o journal (vale no próximo login)
+systemctl start whaviso-backup.service && systemctl status whaviso-backup.service --no-pager
+```
+
+Causas comuns, na ordem de frequência: `server version mismatch` (instale `postgresql-client-N` do servidor e ajuste `PG_DUMP_BIN`), senha do `postgres` trocada no Supabase (atualize `BACKUP_DATABASE_URL`), conexão direta sem IPv6 (use o Session pooler :5432).
+
 ### Restaurar
 
 Um backup que voce nao sabe restaurar e inutil. O `deploy/scripts/restore-db.sh` faz o `pg_restore` correspondente ao formato custom. Por padrao ele so **previa** (mostra o indice do dump e o comando que rodaria) e NAO toca no banco; passe `--yes` para restaurar de verdade.

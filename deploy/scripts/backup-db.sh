@@ -90,7 +90,17 @@ log "iniciando dump (formato custom) do banco -> $final"
 # BACKUP_PG_DUMP_ARGS: escape hatch para limitar schemas, ex.: "-n public -n auth".
 # Escreve no arquivo .partial; so vira o nome final apos validar (dump atomico).
 # shellcheck disable=SC2086
-"$PG_DUMP_BIN" -Fc -w $BACKUP_PG_DUMP_ARGS -f "$tmp" -d "$BACKUP_DATABASE_URL"
+if ! "$PG_DUMP_BIN" -Fc -w $BACKUP_PG_DUMP_ARGS -f "$tmp" -d "$BACKUP_DATABASE_URL"; then
+  rc=$?
+  # Deixa a causa no journal: sem isto, quem le o log so ve "exit 1" do pg_dump.
+  log "ERRO: pg_dump falhou (codigo $rc). Cliente: $("$PG_DUMP_BIN" --version 2>&1 | head -n1)"
+  log "      Causas comuns: 'server version mismatch' (client mais velho que o servidor),"
+  log "      senha ou usuario do pooler errados, host sem rota (a conexao direta e so IPv6),"
+  log "      porta 6543 (transaction pooler) ou schema que o owner nao le (use BACKUP_PG_DUMP_ARGS)."
+  log "      A mensagem exata do pg_dump esta nas linhas acima deste aviso."
+  rm -f "$tmp"
+  exit "$rc"
+fi
 
 # ── Verificacao (nunca promover um dump vazio ou corrompido) ──
 if [ ! -s "$tmp" ]; then
