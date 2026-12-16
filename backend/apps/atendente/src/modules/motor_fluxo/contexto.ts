@@ -3,9 +3,12 @@
 // Tudo filtrado pela loja_id da conversa (SEC-001/002). O estado do fluxo vem de conversas.contexto;
 // forma invalida/ausente cai no estado inicial (saudacao).
 import type { PoolClient } from '@whaviso/shared/db'
+import type { ClienteMapas } from '@whaviso/shared/clientes'
 import type { Logger } from '@whaviso/shared/logger'
 import { modoAtendente } from '@whaviso/shared/disponibilidade'
-import { normalizarMensagem } from './entrada'
+import { enderecoForaDeTodaZona } from './area'
+import { botaoIgual, normalizarMensagem } from './entrada'
+import { BOTAO_END_ULTIMO } from './ids'
 import { resolverFonte, type FonteFluxo } from './fluxo_fonte'
 import { montarCardapio } from './montar_cardapio'
 import * as leitura from './repo_leitura'
@@ -39,6 +42,7 @@ export async function montarContexto(
   agora: Date,
   logger: Logger,
   cardapioPreCarregado?: leitura.CardapioRaw,
+  mapas?: ClienteMapas | null,
 ): Promise<ContextoTurno | null> {
   // Sequencial: a transacao do turno usa um unico PoolClient (sem queries concorrentes).
   const loja = await leitura.lerLoja(tx, conversa.loja_id)
@@ -61,6 +65,11 @@ export async function montarContexto(
   const pedeCidadeOuCep = await leitura.lojaSoTemZonaDeArea(tx, conversa.loja_id)
   // Loja que resolve por área (inclui a mista em "Por distância"): sem menu de bairros.
   const zonasBairros = pedeCidadeOuCep ? [] : await leitura.lerZonasBairros(tx, conversa.loja_id)
+  // Só no toque em "Último endereço": evita geocodificar a cada turno.
+  const evento = normalizarMensagem(claim)
+  const ultimoEnderecoForaDaArea = pedeCidadeOuCep && ultimoEndereco && botaoIgual(evento, BOTAO_END_ULTIMO)
+    ? await enderecoForaDeTodaZona(tx, conversa.loja_id, ultimoEndereco.id, mapas)
+    : false
   const encomenda = await leitura.lerEncomenda(tx, conversa.loja_id)
   const pedidoStatus = estado.pedido_id
     ? await leitura.lerStatusPedido(tx, conversa.loja_id, estado.pedido_id)
@@ -73,7 +82,7 @@ export async function montarContexto(
   const modo = modoAtendente(dados, agendamento, agora)
 
   const entrada: EntradaTurno = {
-    evento: normalizarMensagem(claim),
+    evento,
     estado,
     loja: { id: loja.id, nome: loja.nome, modo, pausada_agora: pausadaAgora(loja, agora) },
     cliente: { id: cliente.id, nome: cliente.nome, telefone_hash: cliente.telefone_hash },
@@ -83,6 +92,7 @@ export async function montarContexto(
     zonasBairros,
     encomenda,
     pedeCidadeOuCep,
+    ultimoEnderecoForaDaArea,
     pixDisponivel,
     pedidoStatus,
     agora,

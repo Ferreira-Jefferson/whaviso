@@ -120,7 +120,8 @@ describe.skipIf(!online)('atendente: zona por bairro, raio e polígono', () => {
     const c = await cenario({ bairro: 'Sítio Novo', zonas: [zRaio] })
     const [p] = await pedir(c, mapas)
     expect(p!.taxa_entrega_centavos).toBe(1100)
-    expect(mapas.chamadas.filter((x) => x.operacao === 'geocodificar')).toHaveLength(1)
+    // Uma consulta ao tocar em "Último endereço" (checagem de área) e outra ao criar o pedido.
+    expect(mapas.chamadas.filter((x) => x.operacao === 'geocodificar')).toHaveLength(2)
   })
 
   it('endereço sem ponto e sem geocodificador: sem zona e taxa 0, o pedido não quebra', async () => {
@@ -137,4 +138,41 @@ describe.skipIf(!online)('atendente: zona por bairro, raio e polígono', () => {
     expect(p!.taxa_entrega_centavos).toBe(700)
     expect(mapas.chamadas).toHaveLength(0)
   })
+  /** Dialogo até o toque em "Último endereço". Devolve os textos que a loja mandou depois dele. */
+  async function ateUltimoEndereco(c: Cenario, mapas: FakeClienteMapas | null): Promise<string> {
+    for (const [tipo, txt] of [['texto', 'oi'], ['texto', '1'], ['texto', '1'], ['texto', '2'], ['texto', '0'], ['interativo', 'conf:ok']] as const) {
+      await turno(c, tipo, txt, mapas)
+    }
+    const { rows: antes } = await poolSuper.query("select count(*)::int as n from public.mensagens where conversa_id = $1 and direcao = 'saida'", [c.conversaId])
+    await turno(c, 'interativo', 'end:ultimo', mapas)
+    const { rows } = await poolSuper.query(
+      "select conteudo from public.mensagens where conversa_id = $1 and direcao = 'saida' order by criado_em offset $2",
+      [c.conversaId, antes[0].n],
+    )
+    return rows.map((r: { conteudo: string }) => r.conteudo).join(' | ')
+  }
+
+  it('loja mista em distância: o último endereço fora de toda zona é barrado (ponto gravado)', async () => {
+    const c = await cenario({ bairro: 'Sítio Novo', modo: 'distancia', ponto: longe, zonas: [zBairro, zRaio] })
+    const msg = await ateUltimoEndereco(c, null)
+    expect(msg).toContain('ainda não entregamos nesse endereço')
+    expect(await lerPedidos(c.lojaId)).toHaveLength(0)
+  }, 30000)
+
+  it('loja mista em distância: sem ponto gravado, o geocodificador decide e barra', async () => {
+    const mapas = new FakeClienteMapas({ padrao: longe })
+    const c = await cenario({ bairro: 'Sítio Novo', modo: 'distancia', zonas: [zBairro, zRaio] })
+    const msg = await ateUltimoEndereco(c, mapas)
+    expect(msg).toContain('ainda não entregamos nesse endereço')
+  }, 30000)
+
+  it('loja mista em distância: endereço dentro do raio segue para o pagamento com a taxa do raio', async () => {
+    const mapas = new FakeClienteMapas({ padrao: dentro })
+    const c = await cenario({ bairro: 'Sítio Novo', modo: 'distancia', zonas: [zBairro, zRaio] })
+    const msg = await ateUltimoEndereco(c, mapas)
+    expect(msg).not.toContain('ainda não entregamos')
+    await turno(c, 'interativo', 'pag:pix', mapas)
+    const [p] = await lerPedidos(c.lojaId)
+    expect(p!.taxa_entrega_centavos).toBe(1100)
+  }, 30000)
 })

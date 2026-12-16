@@ -156,6 +156,8 @@ export interface EntradaTurno {
   readonly encomenda: ConfigEncomenda | null
   /** A loja só tem zona de área (raio ou polígono), sem zona de bairro: o ponto do endereço sai do CEP ou da cidade. */
   readonly pedeCidadeOuCep: boolean
+  /** O último endereço do cliente fica fora de toda zona da loja que resolve por área (só com certeza). */
+  readonly ultimoEnderecoForaDaArea?: boolean
   /** a loja tem chave Pix ativa? Sem chave, o atendente nao oferece o botao Pix. */
   readonly pixDisponivel: boolean
   /** status VIVO do pedido corrente da conversa (estado.pedido_id); null se nao ha pedido. */

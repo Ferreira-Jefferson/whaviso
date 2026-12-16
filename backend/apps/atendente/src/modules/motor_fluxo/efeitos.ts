@@ -244,7 +244,7 @@ async function resolverZona(
 }
 
 /** Texto do endereço para o geocodificador (só campos de endereço, nunca nome nem telefone: LGPD). */
-function montarConsulta(e: { logradouro: string; numero: string | null; bairro: string | null; cidade: string | null; uf: string | null; cep: string | null }): string | null {
+export function montarConsulta(e: { logradouro: string; numero: string | null; bairro: string | null; cidade: string | null; uf: string | null; cep: string | null }): string | null {
   const logradouro = e.logradouro.trim()
   if (!logradouro) return null
   const rua = [logradouro, e.numero?.trim()].filter(Boolean).join(', ')

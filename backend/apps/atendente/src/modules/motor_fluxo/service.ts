@@ -67,7 +67,7 @@ export async function processarProximaMensagem(deps: DepsMotor): Promise<Desfech
       return 'suprimida'
     }
 
-    const ctx = await montarContexto(tx, claim, conversa, agora, deps.logger, cardapioRaw)
+    const ctx = await montarContexto(tx, claim, conversa, agora, deps.logger, cardapioRaw, deps.mapas ?? null)
     if (!ctx) {
       await escrita.marcarProcessada(tx, claim.id)
       return 'descartada'
