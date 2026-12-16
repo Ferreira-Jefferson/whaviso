@@ -1,5 +1,6 @@
 // Camada de dados do kanban de pedidos. Raiz de cache ['pedidos'] (invalidada pelo realtime).
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { z } from 'zod'
 import { apiClient } from '@/shared/api_client'
 import { usePodeNaLojaAtiva } from '@/shared/tenant'
 import {
@@ -111,6 +112,21 @@ export function useCobrarPixDoPedido() {
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: [RAIZ] })
     },
+  })
+}
+
+const ModoPixSaida = z.object({ pix_modo: z.enum(['chave_propria', 'intermediado']) }).passthrough()
+
+/**
+ * GET /v1/pagamentos/config: só o modo do Pix da loja (chave própria ou intermediado). Define se o
+ * Pix cai conciliado sozinho (intermediado) ou se o dono marca como pago. Mesmo cache da tela de Pagamentos.
+ */
+export function useModoPix() {
+  return useQuery({
+    queryKey: ['pagamentos', 'config'],
+    queryFn: ({ signal }) => apiClient.get('/pagamentos/config', { schema: ModoPixSaida, signal }),
+    select: (d) => d.pix_modo,
+    staleTime: 30_000,
   })
 }
 
