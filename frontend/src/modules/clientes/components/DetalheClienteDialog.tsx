@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { FileText, MapPin, Package, Wallet } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
+import { usePodeNaLojaAtiva } from '@/shared/tenant'
 import { formatarData } from '@/shared/format'
 import {
   Avatar,
@@ -42,6 +43,7 @@ export function DetalheClienteDialog({ id, aoFechar }: Props) {
 }
 
 function Corpo({ cliente }: { cliente: ClienteDetalhe }) {
+  const podeRevelar = usePodeNaLojaAtiva('dados_sensiveis:revelar')
   const { total, total_gasto_centavos, ultimo_pedido_em } = cliente.resumo_pedidos
   return (
     <div className="flex flex-col gap-5 text-left">
@@ -53,7 +55,7 @@ function Corpo({ cliente }: { cliente: ClienteDetalhe }) {
       </div>
 
       <div className="flex items-center gap-2 rounded-input border border-linha bg-papel-2 px-3 py-2 text-sm">
-        <TelefoneRevelavel mascarado={cliente.telefone_mascarado} aoRevelar={() => revelarTelefoneCliente(cliente.id)} />
+        <TelefoneRevelavel mascarado={cliente.telefone_mascarado} aoRevelar={() => revelarTelefoneCliente(cliente.id)} podeRevelar={podeRevelar} />
       </div>
 
       <EditarDocumento id={cliente.id} resumo={cliente.documento_resumo} />
