@@ -216,8 +216,17 @@ async function inserirAjusteDoPedido(
     exec,
     sql`insert into public.motoboy_lancamentos
           (loja_id, motoboy_id, data, tipo, pedido_id, valor_centavos, descricao, criado_por_user_id)
-        values (${l.lojaId}, ${motoboyId}::uuid, (now() at time zone 'America/Sao_Paulo')::date, 'ajuste',
-                ${l.pedidoId}, ${valor}, ${descricao}, ${l.userId})`,
+        values (${l.lojaId}, ${motoboyId}::uuid,
+                -- Hoje; mas se hoje já cabe num acerto PAGO deste motoboy, o lançamento vai para o dia
+                -- seguinte ao fim do período pago. Assim o estorno aparece no próximo acerto e não some
+                -- dentro de um período que ninguém reabre.
+                greatest((now() at time zone 'America/Sao_Paulo')::date,
+                         coalesce((select max(ac.periodo_fim) + 1 from public.acertos_motoboy ac
+                                    where ac.loja_id = ${l.lojaId} and ac.motoboy_id = ${motoboyId}::uuid
+                                      and ac.status = 'pago'
+                                      and ac.periodo_fim >= (now() at time zone 'America/Sao_Paulo')::date),
+                                  (now() at time zone 'America/Sao_Paulo')::date)),
+                'ajuste', ${l.pedidoId}, ${valor}, ${descricao}, ${l.userId})`,
   )
 }
 
