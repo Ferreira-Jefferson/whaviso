@@ -263,3 +263,54 @@ create constraint trigger trg_pedido_rebaixa_estoque
   for each row
   when (old.status = 'problema' and new.status in ('em_preparo', 'pronto', 'saiu_entrega', 'entregue'))
   execute function public.pedido_baixar_estoque();
+
+-- PARTE 2: aviso ativo ao dono quando um insumo cruza o minimo.
+--
+-- Antes o minimo so aparecia na tela (abaixo_minimo). Agora, no instante em que o saldo passa de
+-- "acima do minimo" para "no minimo ou abaixo", enfileira um e-mail para o dono da conta em
+-- emails_outbox (o zap drena e envia; o template 'estoque_minimo' e renderizado no zap). Um aviso
+-- por cruzamento: o gatilho so dispara na aresta. Repor e cruzar de novo gera outro aviso. Pega
+-- todos os caminhos que mexem no saldo (venda, devolucao, ajuste do painel, salao), pois vive no
+-- banco. O aviso nunca derruba a baixa: falha ao avisar vira WARNING e segue. Sem WhatsApp, sem
+-- dado de cliente: o payload leva so insumo e saldos.
+create or replace function public.insumo_avisar_minimo()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  email_dono text;
+  nome_loja text;
+begin
+  begin
+    select ai.email, l.nome into email_dono, nome_loja
+      from public.lojas l
+      join public.contas c on c.id = l.conta_id
+      cross join lateral public.plataforma_auth_info(array[c.dono_user_id]::uuid[]) ai
+     where l.id = new.loja_id;
+    if email_dono is null or email_dono !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' then
+      return null;
+    end if;
+    insert into public.emails_outbox (para, template, payload, dedupe_chave)
+    values (
+      email_dono, 'estoque_minimo',
+      jsonb_build_object('insumo', new.nome, 'unidade', new.unidade, 'loja', nome_loja,
+                         'quantidade_atual', new.quantidade_atual, 'quantidade_minima', new.quantidade_minima),
+      'estoque_minimo:' || new.id::text || ':' || txid_current()::text
+    )
+    on conflict (dedupe_chave) where dedupe_chave is not null do nothing;
+  exception when others then
+    raise warning 'aviso de estoque minimo falhou (insumo %): %', new.id, sqlerrm;
+  end;
+  return null;
+end;
+$$;
+
+create trigger trg_insumo_avisa_minimo
+  after update of quantidade_atual, quantidade_minima on public.insumos
+  for each row
+  when (new.ativo
+        and new.quantidade_atual <= new.quantidade_minima
+        and not (old.quantidade_atual <= old.quantidade_minima))
+  execute function public.insumo_avisar_minimo();
