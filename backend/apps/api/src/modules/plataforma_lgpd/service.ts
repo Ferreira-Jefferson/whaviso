@@ -7,6 +7,7 @@ import { naoEncontrado, proibido, regraNegocio } from '../../shared/http_errors'
 import type { Cifra } from './cripto'
 
 export const NOME_ANONIMIZADO = 'Cliente anonimizado'
+export const OBSERVACAO_ANONIMIZADA = 'Observação removida (LGPD)'
 export const LOGRADOURO_ANONIMIZADO = 'Endereço removido (LGPD)'
 
 export interface Ator {
@@ -58,6 +59,22 @@ export function criarServicoLgpd(pool: Pool, cifra: Cifra) {
                      referencia = null, lat = null, lng = null
                where cliente_id = ${cliente.id}
            returning id`,
+        )
+        // Texto que o cliente digitou: mensagens de entrada (via função restrita, a api não faz UPDATE em
+        // mensagens), contexto do fluxo da conversa e observação livre dos pedidos. As linhas ficam.
+        await consultar(
+          tx,
+          sql`select public.anonimizar_mensagens_cliente(${e.loja_alvo_id}, ${cliente.id})`,
+        )
+        await consultar(
+          tx,
+          sql`update public.conversas set contexto = '{}'::jsonb where cliente_id = ${cliente.id}`,
+        )
+        await consultar(
+          tx,
+          sql`update public.pedidos
+                 set observacao = case when observacao is null then null else ${OBSERVACAO_ANONIMIZADA} end
+               where cliente_id = ${cliente.id}`,
         )
         const pedidos = await consultarUm<{ n: number }>(
           tx,

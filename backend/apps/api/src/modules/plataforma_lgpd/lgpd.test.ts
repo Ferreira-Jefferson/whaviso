@@ -47,6 +47,27 @@ d('plataforma_lgpd: anonimizar cliente (integracao)', () => {
        values ($1, $2, $3, 'entregue', 5000, 5000)`,
       [lojaId, id, `LGPD-${randomUUID().slice(0, 6)}`],
     )
+    const numId = randomUUID()
+    await poolSuper.query(
+      `insert into public.numeros_whatsapp (id, loja_id, phone_number_id, waba_id, status)
+       values ($1, $2, $3, $4, 'conectado'::status_numero)`,
+      [numId, lojaId, `pn_${numId}`, `waba_${numId}`],
+    )
+    const { rows: [conv] } = await poolSuper.query<{ id: string }>(
+      `insert into public.conversas (loja_id, numero_whatsapp_id, cliente_id, contexto)
+       values ($1, $3, $2, '{"nome":"Maria"}'::jsonb) returning id`,
+      [lojaId, id, numId],
+    )
+    await poolSuper.query(
+      `insert into public.mensagens (loja_id, conversa_id, direcao, autor, conteudo, transcricao)
+       values ($1, $2, 'entrada', 'cliente', 'Meu nome é Maria, moro na Rua das Flores 10', 'áudio: Rua das Flores'),
+              ($1, $2, 'saida', 'ia', 'Olá! Qual o seu pedido?', null)`,
+      [lojaId, conv!.id],
+    )
+    await poolSuper.query(
+      "update public.pedidos set observacao = 'Entregar para Maria no portão azul' where cliente_id = $1",
+      [id],
+    )
     return id
   }
 
@@ -132,6 +153,29 @@ d('plataforma_lgpd: anonimizar cliente (integracao)', () => {
 
     const { rows: pedidos } = await poolSuper.query('select id from public.pedidos where cliente_id = $1', [clienteA])
     expect(pedidos).toHaveLength(1)
+
+    // Texto digitado pelo cliente some; a mensagem da loja e as linhas ficam.
+    const { rows: msgs } = await poolSuper.query(
+      `select m.direcao, m.conteudo, m.transcricao from public.mensagens m
+         join public.conversas c on c.id = m.conversa_id where c.cliente_id = $1 order by m.direcao`,
+      [clienteA],
+    )
+    expect(msgs).toHaveLength(2)
+    expect(msgs[0]).toMatchObject({ direcao: 'entrada', conteudo: '[removido (LGPD)]', transcricao: null })
+    expect(msgs[1]).toMatchObject({ direcao: 'saida', conteudo: 'Olá! Qual o seu pedido?' })
+    const { rows: [conv] } = await poolSuper.query('select contexto from public.conversas where cliente_id = $1', [clienteA])
+    expect(conv.contexto).toEqual({})
+    const { rows: [ped] } = await poolSuper.query('select observacao from public.pedidos where cliente_id = $1', [clienteA])
+    expect(ped.observacao).toBe('Observação removida (LGPD)')
+    // A outra loja mantém mensagens e observação.
+    const { rows: [pb] } = await poolSuper.query('select observacao from public.pedidos where cliente_id = $1', [clienteB])
+    expect(pb.observacao).toBe('Entregar para Maria no portão azul')
+    const { rows: [mb] } = await poolSuper.query(
+      `select m.conteudo from public.mensagens m join public.conversas c on c.id = m.conversa_id
+        where c.cliente_id = $1 and m.direcao = 'entrada'`,
+      [clienteB],
+    )
+    expect(mb.conteudo).toContain('Maria')
 
     // A outra loja, com o mesmo telefone, não muda.
     const { rows: [b] } = await poolSuper.query('select nome, telefone_cifrado from public.clientes where id = $1', [clienteB])
