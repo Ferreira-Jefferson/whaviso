@@ -37,10 +37,11 @@ d('plataforma_painel: saude das lojas', () => {
     return { status: res.statusCode, corpo: res.json() }
   }
 
-  async function pedido(lojaId: string, quando: string): Promise<void> {
+  async function pedido(lojaId: string, diasAtras: number): Promise<void> {
     await poolSuper.query(
       `insert into public.pedidos (loja_id, codigo, status, subtotal_centavos, total_centavos, criado_em)
-       values ($1, $2, 'novo', 1000, 1000, ${quando})`, [lojaId, randomUUID().slice(0, 6)])
+       values ($1, $2, 'novo', 1000, 1000, now() - make_interval(days => $3::int))`,
+      [lojaId, randomUUID().slice(0, 6), diasAtras])
   }
 
   beforeAll(async () => {
@@ -61,9 +62,9 @@ d('plataforma_painel: saude das lojas', () => {
     await poolSuper.query(
       "update public.lojas set criado_em = now() - interval '30 days' where id = any($1)",
       [[lojaParada, lojaViva, lojaFalha]])
-    await pedido(lojaParada, "now() - interval '10 days'")
-    await pedido(lojaViva, "now() - interval '1 day'")
-    await pedido(lojaFalha, "now() - interval '1 day'")
+    await pedido(lojaParada, 10)
+    await pedido(lojaViva, 1)
+    await pedido(lojaFalha, 1)
     // Conta em trial: as 4 lojas contam como ativas.
     const a = await poolSuper.query<{ id: string }>(
       `insert into public.assinaturas (conta_id, status, valor_mensal_centavos, trial_ate)
