@@ -10,12 +10,12 @@
       "nome": "Tentar entrar no painel",
       "fase": 1,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "e-mail sem acesso liberado é barrado com mensagem clara",
-        "a tela barrada não mostra dado de loja",
-        "sondar a api com o login dele"
+      "verificado": [
+        "e-mail sem acesso liberado é barrado com mensagem clara (r8)",
+        "a tela barrada não mostra dado de loja (r8)",
+        "sondar a api com o login dele (r8)"
       ],
+      "nao_testado": [],
       "itens": []
     },
     {
@@ -23,19 +23,19 @@
       "nome": "Cadastro do motoboy",
       "fase": 1,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "Pix e placa só mascarados para a equipe",
-        "regime de pagamento por entrega"
+      "verificado": [
+        "Pix e placa só mascarados para a equipe (r8)",
+        "regime de pagamento por entrega (r8)"
       ],
+      "nao_testado": [],
       "itens": [
         {
           "rodada": 7,
           "id": "diego-r7v-23",
           "sev": "P3",
           "titulo": "O campo do link do motoboy se chama 'Link de aceite' (rótulo do convite)",
-          "estado": "corrigido",
-          "nota": "Leva 10 (16/12/2026): o campo se chama Link do motoboy; teste LinkMotoboy.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Dono > Motoboys > Editar > Gerar link; o textbox sai com o nome 'Link de aceite'.",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Com a conta da Cida (celular não necessário), Motoboys > Editar > Gerar link: a região e o textbox saem com o nome 'Link do motoboy', com texto 'Ele não vê telefone nem endereço do cliente'. Não aparece mais 'Link de aceite'. Antes: Leva 10 (16/12/2026): o campo se chama Link do motoboy; teste LinkMotoboy.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Dono > Motoboys > Editar > Gerar link; o textbox sai com o nome 'Link de aceite'.",
           "correcao": "456d7abc"
         },
         {
@@ -43,8 +43,8 @@
           "id": "diego-r7v-24",
           "sev": "P3",
           "titulo": "Pedido fora da área sai sem taxa e o link do motoboy mostra R$ 0,00 de acerto na entrega",
-          "estado": "corrigido",
-          "nota": "Leva 10 (16/12/2026): entrega fora da área com R$ 0,00 explica que ficou sem taxa; teste MotoboyPublico.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Pedido em bairro sem zona, atribuir Diego, 'Sair mesmo assim', marcar Entregue; no link o valor é R$ 0,00. Coerente com a regra, mas o motoboy vê zero sem explicação.",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Pedido em Tatuapé (sem zona) atribuído ao Diego, 'Sair mesmo assim' e Entregue. No link (celular) o pedido mostra R$ 0,00 com a frase 'Sem taxa: esta entrega ficou fora da área da loja. Fale com a loja se ela deve pagar.' Antes: Leva 10 (16/12/2026): entrega fora da área com R$ 0,00 explica que ficou sem taxa; teste MotoboyPublico.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Pedido em bairro sem zona, atribuir Diego, 'Sair mesmo assim', marcar Entregue; no link o valor é R$ 0,00. Coerente com a regra, mas o motoboy vê zero sem explicação.",
           "correcao": "456d7abc"
         }
       ]
@@ -54,11 +54,10 @@
       "nome": "Sem papel de loja",
       "fase": 1,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "não ser membro de nenhuma loja",
-        "convite a um motoboy não faz sentido e deve ser explicado"
+      "verificado": [
+        "não ser membro de nenhuma loja (r8)"
       ],
+      "nao_testado": [],
       "itens": [
         {
           "rodada": 8,
@@ -68,6 +67,14 @@
           "estado": "verificado",
           "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Na ficha do Diego (celular) 'Gerar link' deu um link; aberto sem login mostrou Olá Diego, acerto da semana e a entrega (código, data, bairro, valor). A api pública não devolve telefone, rua nem cliente; token inválido dá 404; o token não vale em /pedidos (401). 'Cancelar link' marcou Revogado e a página do motoboy passou a dizer 'Este link não funciona mais'. Antes: Leva 9 (16/12/2026): link só de leitura com prazo, token em sha256 e revogável (migration 0140), sem telefone nem rua do cliente; testes link_motoboy.test.ts, LinkMotoboy.test.tsx e MotoboyPublico.test.tsx Antes: Leva 8 (16/12/2026): achado da PE",
           "correcao": "84399e83"
+        },
+        {
+          "rodada": 8,
+          "id": "diego-r8v-35",
+          "sev": "P3",
+          "titulo": "Convite não explica que motoboy não entra no painel",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Dona > Acessos > Convidar: só Gerente, Atendente e Financeiro, sem dica de que motoboy usa o link de Motoboys."
         }
       ]
     },
@@ -76,10 +83,10 @@
       "nome": "Pedido que vira entrega",
       "fase": 2,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "entrega com troco mostra o valor certo para ele"
+      "verificado": [
+        "entrega com troco mostra o valor certo para ele (r8)"
       ],
+      "nao_testado": [],
       "itens": []
     },
     {
@@ -87,23 +94,31 @@
       "nome": "Receber a corrida",
       "fase": 2,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "o que o canal dele recebe",
-        "telefone do cliente não chega além do necessário",
-        "pedido fora da área não é despachado"
+      "verificado": [
+        "telefone do cliente não chega além do necessário (r8)",
+        "pedido fora da área não é despachado (r8)"
       ],
-      "itens": []
+      "nao_testado": [],
+      "itens": [
+        {
+          "rodada": 8,
+          "id": "diego-r8v-36",
+          "sev": "P2",
+          "titulo": "O motoboy não recebe a corrida: o link só mostra entregas concluídas, sem endereço, rua nem troco",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Atribuir Diego a um pedido em dinheiro com troco e marcar 'Saiu para entrega'. A tabela envios fica vazia e o link, antes de Entregue, mostra 'Nenhuma entrega nesta semana'."
+        }
+      ]
     },
     {
       "id": "caixa",
       "nome": "Dinheiro que ele leva",
       "fase": 2,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "troco que ele leva bate com o pedido"
+      "verificado": [
+        "troco que ele leva bate com o pedido (r8)"
       ],
+      "nao_testado": [],
       "itens": []
     },
     {
@@ -111,12 +126,12 @@
       "nome": "Acerto",
       "fase": 3,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "valor de R$ 5,00 por entrega bate",
-        "comprovante do acerto para o motoboy",
-        "ver o próprio saldo sem o painel"
+      "verificado": [
+        "valor de R$ 5,00 por entrega bate (r8)",
+        "comprovante do acerto para o motoboy (r8)",
+        "ver o próprio saldo sem o painel (r8)"
       ],
+      "nao_testado": [],
       "itens": []
     },
     {
@@ -124,10 +139,10 @@
       "nome": "Isolamento",
       "fase": 3,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "nenhum dado de loja por nenhum caminho"
+      "verificado": [
+        "nenhum dado de loja por nenhum caminho (r8)"
       ],
+      "nao_testado": [],
       "itens": []
     },
     {
@@ -135,10 +150,10 @@
       "nome": "Uso no celular",
       "fase": 3,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "aviso no WhatsApp legível no celular"
+      "verificado": [
+        "Não se aplica: aviso no WhatsApp legível no celular (r8). O produto não manda WhatsApp ao motoboy. O equivalente é o link, que no celular (foto) está legível: fonte grande, cartões por entrega e frase de fora da área sem corte."
       ],
+      "nao_testado": [],
       "itens": []
     },
     {
@@ -146,10 +161,10 @@
       "nome": "Fim do dia de entrega",
       "fase": 3,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "ciclo completo do motoboy"
+      "verificado": [
+        "ciclo completo do motoboy (r8)"
       ],
+      "nao_testado": [],
       "itens": []
     }
   ]

@@ -49,10 +49,10 @@
           "rodada": 1,
           "sev": "P3",
           "titulo": "Todo diálogo se chama \"Sair da conta?\" na árvore de acessibilidade",
-          "estado": "corrigido",
+          "estado": "verificado",
           "correcao": "641d8bda",
           "verificado_na": null,
-          "nota": "Leva 10 (16/12/2026): a folha Mais fica aberta atrás da confirmação e Sair desloga; teste menu_papel.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): reaberto: A arvore nao tem mais a janela Sair da conta? escondida nas outras telas (ok). Mas no celular, Mais > Sair fecha a folha e NAO abre a confirmacao: a Cida nao consegue sair da conta. No desktop o dialogo abre normal. Causa: BotaoSair mora dentro da folha Mais e aoAbrir fecha a folha, desmontando o botao e o dialogo. Antes: Leva 7 (15/12/2026): teste de regressão conta_console.test.tsx (6b596e9) Antes: Sem conferência da persona.",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: No celular (--celular), Mais > Sair abre a confirmação 'Sair da conta?' com Sair e Ficar; Ficar fecha só o diálogo, Sair desloga e volta para /entrar. Depois de Ficar, a árvore não guarda diálogo escondido. Antes: Leva 10 (16/12/2026): a folha Mais fica aberta atrás da confirmação e Sair desloga; teste menu_papel.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): reaberto: A arvore nao tem mais a janela Sair da conta? escondida nas outras telas (ok). Mas no celular, Mais > Sair fecha a folha e NAO abre a confirmacao: a Cida nao consegue sair da conta. No desktop o dialogo abre normal. Causa: BotaoSair mora dentro da folha Mais e aoAbrir fecha a folha, desmontando o botao e o dialogo. Antes: Leva 7 (15/12/2026): teste de regressão conta_console.test.tsx (6b596e9) Antes: Sem conferência da persona.",
           "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
         },
         {
@@ -283,8 +283,8 @@
           "id": "cida-l7-mao-sem-coordenada",
           "sev": "P2",
           "titulo": "Pedido à mão não grava coordenadas: loja só com raio ou polígono vê taxa R$ 0 e fora da área",
-          "estado": "corrigido",
-          "nota": "Leva 10 (16/12/2026): o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: No laboratorio o geocodificador nao acha endereco (sem rede). Pedido a mao em Rua Augusta/Consolacao com loja que tem zona de raio: tela avisa Nao consegui achar este endereco no mapa, digite a taxa (caminho de queda ok). O casamento por raio/poligono com ponto achado so a producao prova. Bairro cadastrado (Limao) acha taxa R$ 6,00 certo. Falta dublê no laboratório para provar na tela. Antes: Leva 7 (15/12/2026): o servidor acha o ponto do endereço pelo geocodificador e casa a zona por raio ou polígono; o pedido à mão grava a zona; sem ponto, a tela avisa e deixa digitar a taxa (2e40613, 5a9bcd4); testes zonas_mao_sem_coordenada.test.ts e PedidoNovoDialog.test.tsx. Leva 7 (15/12/2026): achado da verificação V1 (useTaxaDoBairro usa só o bairro).",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Loja com endereço achado pelo geocodificador falso e zona Raio 10 km: Novo pedido à mão em Rua Augusta 500, Consolação (sem zona de bairro) preencheu taxa R$ 12,00; o pedido saiu com zona_id gravada e total R$ 18,00 (refrigerante R$ 6 + taxa R$ 12). Antes: Leva 10 (16/12/2026): o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: No laboratorio o geocodificador nao acha endereco (sem rede). Pedido a mao em Rua Augusta/Consolacao com loja que tem zona de raio: tela avisa Nao consegui achar este endereco no mapa, digite a taxa (caminho de queda ok). O casamento por raio/poligono com ponto achado so a producao prova. Bairro cadastrado (Limao) acha taxa R$ 6,00 certo. Falta dublê no laboratório para provar na tela. Antes: Leva 7 (15/12/2026): o servidor acha o ponto do endereço pelo geocodificador e casa a zona por raio ou polígono; o pedido à mão grava a zona; sem ponto, a tela avisa e deixa digitar a taxa (2e40613, 5a9bcd4); testes zonas_mao_sem_coordenada.test.ts e PedidoNovoDialog.test.tsx. Leva 7 (15/12/2026): achado da verificação V1 (useTaxaDoBairro usa só o bairro).",
           "correcao": "2e40613"
         },
         {
@@ -292,8 +292,8 @@
           "id": "cida-r7v-03",
           "sev": "P3",
           "titulo": "Zona por raio mostra Centro do raio ja preenchido mas Criar zona exige tocar no mapa",
-          "estado": "corrigido",
-          "nota": "Leva 10 (16/12/2026): o centro da loja chega ao formulário e Criar zona funciona sem tocar no mapa; teste ZonaDialogRaio.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Nova zona > Raio, preencher nome e valores, Criar zona: alerta Defina o centro e o raio no mapa, embora o texto ja mostre o centro.",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): reaberto: Com a loja geocodificada (Limão), Criar zona por Raio funciona sem tocar no mapa (texto 'Centro do raio: endereço da loja'). Com o endereço real da Cida (Vila Nova Cachoeirinha, que o geocodificador do laboratório não acha) o texto mostra 'Centro do raio: -23,55052, -46,63331' e Criar zona ainda alerta 'Defina o centro e o raio no mapa': o problema original persiste quando a loja não tem ponto. Antes: Leva 10 (16/12/2026): o centro da loja chega ao formulário e Criar zona funciona sem tocar no mapa; teste ZonaDialogRaio.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Nova zona > Raio, preencher nome e valores, Criar zona: alerta Defina o centro e o raio no mapa, embora o texto ja mostre o centro.",
           "correcao": "b9bbc279"
         },
         {
@@ -301,9 +301,17 @@
           "id": "cida-r7v-04",
           "sev": "P3",
           "titulo": "Dialogo Taxa e valor do motoboy mostra taxa como 0 e motoboy como R$ 0,00",
-          "estado": "corrigido",
-          "nota": "Leva 10 (16/12/2026): valor zero abre vazio com o placeholder R$ 0,00; teste ajustar_entrega_zero.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Entregas > Definir taxa e valor do motoboy num pedido fora da area: campo Taxa de entrega vem 0 e Valor do motoboy vem R$ 0,00, formatos diferentes.",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Pedido fora da área (Santana), Entregas > Definir taxa e valor do motoboy: os dois campos abrem vazios com o mesmo placeholder R$ 0,00. Antes: Leva 10 (16/12/2026): valor zero abre vazio com o placeholder R$ 0,00; teste ajustar_entrega_zero.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Entregas > Definir taxa e valor do motoboy num pedido fora da area: campo Taxa de entrega vem 0 e Valor do motoboy vem R$ 0,00, formatos diferentes.",
           "correcao": "90003b50"
+        },
+        {
+          "rodada": 8,
+          "id": "cida-r8v-04",
+          "sev": "P3",
+          "titulo": "Loja com zona de bairro e de distância: o atendente só oferece o menu de bairros, mesmo no modo Por distância",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Cadastre 3 zonas de bairro e 1 Raio, ponha a cobrança em Por distância e converse com o atendente até o endereço: ele pergunta 'Para qual bairro é a entrega?' só com os bairros. 'Rua Augusta 500, Consolação' não casa e a pergunta repete. Desativar os bairros no meio da conversa deixa o menu de bairro vazio."
         }
       ]
     },
@@ -472,8 +480,8 @@
           "id": "cida-r7v-01",
           "sev": "P2",
           "titulo": "Aviso de preco do item anterior vaza para o formulario seguinte",
-          "estado": "corrigido",
-          "nota": "Leva 10 (16/12/2026): o aviso de valor alto zera quando o formulário troca de item; teste MoneyInput.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Editar Marmita P, digitar 1800 (aviso era R$ 18,00 e agora vale R$ 1.800,00), Cancelar, Adicionar item: o status Confira era R$ 18,00 e agora vale R$ 180.018,00 aparece com o preco R$ 0,00 do item novo.",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Editei Marmita P, digitei preço alto (aviso 'Confira: era R$ 18,00...'), Cancelei e abri Adicionar item: Preço vem vazio e sem aviso do item anterior. Antes: Leva 10 (16/12/2026): o aviso de valor alto zera quando o formulário troca de item; teste MoneyInput.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Editar Marmita P, digitar 1800 (aviso era R$ 18,00 e agora vale R$ 1.800,00), Cancelar, Adicionar item: o status Confira era R$ 18,00 e agora vale R$ 180.018,00 aparece com o preco R$ 0,00 do item novo.",
           "correcao": "7e77a648"
         },
         {
@@ -481,8 +489,8 @@
           "id": "cida-r7v-02",
           "sev": "P2",
           "titulo": "Item novo abre com Preco R$ 0,00 e salva sem preco como R$ 0,00",
-          "estado": "corrigido",
-          "nota": "Leva 10 (16/12/2026): item novo abre sem preço e só salva sem preço quando o preço vem dos tamanhos; teste ItemDialog.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Adicionar item, nome Teste, deixar Preco vazio, Salvar: o item entra no cardapio ativo com R$ 0,00 sem pedir o preco.",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Item novo abre com Preço vazio. Nome 'Teste' sem preço e Salvar: o diálogo fica aberto com 'Informe o preço do item. Se o preço muda por tamanho, marque o grupo de tamanhos...'. Nada entra no cardápio. Antes: Leva 10 (16/12/2026): item novo abre sem preço e só salva sem preço quando o preço vem dos tamanhos; teste ItemDialog.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Adicionar item, nome Teste, deixar Preco vazio, Salvar: o item entra no cardapio ativo com R$ 0,00 sem pedir o preco.",
           "correcao": "68e28892"
         },
         {
@@ -730,8 +738,8 @@
           "id": "cida-l7-atendente-zona-bairro",
           "sev": "P2",
           "titulo": "O atendente do WhatsApp só reconhece zona por bairro",
-          "estado": "corrigido",
-          "nota": "Leva 10 (16/12/2026): o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: Atendente com LLM não existe no laboratório; não deu para conversar. Só o simulador cria pedido pelo bairro (taxa certa Casa Verde R$ 8, Limão R$ 6). Falta dublê no laboratório para provar na tela. Antes: Leva 8 (16/12/2026): o atendente casa zona por raio e polígono, com a escolha da loja; teste zona_cobranca.integracao.test.ts Antes: Leva 7 (15/12/2026): achado da verificação V1 (atendente casa só zona do tipo bairro).",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Pelo WhatsApp falso, 'Rua Augusta 500, Consolação' + 'São Paulo' casou a zona Raio grande: pedido MC-261216-007 com zona_id da zona, total R$ 33,00 (R$ 21 de itens + taxa R$ 12). Ressalva: com zona de bairro ativa o atendente só oferece o menu de bairros (ver achado). Antes: Leva 10 (16/12/2026): o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: Atendente com LLM não existe no laboratório; não deu para conversar. Só o simulador cria pedido pelo bairro (taxa certa Casa Verde R$ 8, Limão R$ 6). Falta dublê no laboratório para provar na tela. Antes: Leva 8 (16/12/2026): o atendente casa zona por raio e polígono, com a escolha da loja; teste zona_cobranca.integracao.test.ts Antes: Leva 7 (15/12/2026): achado da verificação V1 (atendente casa só zona do tipo bairro).",
           "correcao": "8fa54d2"
         },
         {
@@ -739,9 +747,17 @@
           "id": "cida-l8-atendente-cidade",
           "sev": "P3",
           "titulo": "Em loja só com raio ou polígono, o atendente não pede cidade nem CEP, e o ponto do endereço pode sair errado",
-          "estado": "corrigido",
-          "nota": "Leva 10 (16/12/2026): o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: Pedir CEP/cidade é fala do atendente com LLM, que não roda no laboratório. Falta dublê no laboratório para provar na tela. Antes: Leva 9 (16/12/2026): em loja só com raio ou polígono o atendente pede o CEP ou a cidade; teste encomenda.integracao.test.ts Antes: Leva 8 (16/12/2026): achado da L8Z",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Loja só com zonas Raio (desativei os 3 bairros), conversa pelo simulador até confirmar: o atendente pede 'Informe o endereço (rua e número)' e depois 'Qual é o CEP da entrega? Se não souber, informe a cidade.'. Com 'São Paulo' o pedido saiu. Limite: o fluxo é por botões e o LLM falso é fixo. Antes: Leva 10 (16/12/2026): o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: Pedir CEP/cidade é fala do atendente com LLM, que não roda no laboratório. Falta dublê no laboratório para provar na tela. Antes: Leva 9 (16/12/2026): em loja só com raio ou polígono o atendente pede o CEP ou a cidade; teste encomenda.integracao.test.ts Antes: Leva 8 (16/12/2026): achado da L8Z",
           "correcao": "a568a885"
+        },
+        {
+          "rodada": 8,
+          "id": "cida-r8v-02",
+          "sev": "P2",
+          "titulo": "Atendente promete avisar quando começar o preparo, mas nenhum aviso de status sai",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Faça um pedido pelo WhatsApp (resposta: 'Avisamos por aqui quando começar o preparo'). Na tela, passe o pedido por Em preparo, Pronto, Saiu e Entregue. A tabela envios não ganha nenhuma mensagem e o cliente não recebe aviso; só o atendente e o envio manual gravam em envios."
         }
       ]
     },
@@ -1171,8 +1187,8 @@
           "id": "cida-r7v-05",
           "sev": "P1",
           "titulo": "Entrega concluída depois de o acerto do dia ser pago não entra em nenhum acerto: o motoboy perde R$ 5,00",
-          "estado": "corrigido",
-          "nota": "Leva 10 (16/12/2026): entrega concluída depois do acerto pago entra no próximo acerto do motoboy, com data do dia seguinte ao fim do pago; o cartão a pagar soma só o que está fora de acerto pago; teste acerto_motoboy_pago_depois.test.ts Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Marmita Cida Doze: acerto 01-16/12 do Diego pago. Depois levar o pedido 004 (Casa Verde, motoboy Diego) até Entregue. Em Contas a pagar > Acerto de motoboys, nos períodos 16/12 e 17-20/12 não há lançamento do 004 (banco: motoboy_lancamentos só tem 002, 003 e ajustes). /motoboys mostra 2 entregas R$ 10,00 como a pagar enquanto o acerto já está Pago com R$ 10,00, sem os 5 do 004.",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Pedidos 001 e 002 entregues pelo Diego, acerto de 16/12 pago (R$ 10,00), depois 003 entregue: entrou lançamento de R$ 5,00 datado 17/12; o período 17-20/12 mostra Diego R$ 5,00 com 'Marcar como pago' e /motoboys mostra a pagar R$ 5,00. Ressalva: ver achados (período padrão e 'Pago' parcial). Antes: Leva 10 (16/12/2026): entrega concluída depois do acerto pago entra no próximo acerto do motoboy, com data do dia seguinte ao fim do pago; o cartão a pagar soma só o que está fora de acerto pago; teste acerto_motoboy_pago_depois.test.ts Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Marmita Cida Doze: acerto 01-16/12 do Diego pago. Depois levar o pedido 004 (Casa Verde, motoboy Diego) até Entregue. Em Contas a pagar > Acerto de motoboys, nos períodos 16/12 e 17-20/12 não há lançamento do 004 (banco: motoboy_lancamentos só tem 002, 003 e ajustes). /motoboys mostra 2 entregas R$ 10,00 como a pagar enquanto o acerto já está Pago com R$ 10,00, sem os 5 do 004.",
           "correcao": "22f12d3d"
         },
         {
@@ -1180,8 +1196,8 @@
           "id": "cida-r7v-06",
           "sev": "P3",
           "titulo": "Cartão Quanto você deve aos motoboys diz que 'pedido com problema não conta', mas a regra agora paga a entrega com problema; e o cartão 'Hoje' continua mostrando a pagar o que já foi pago",
-          "estado": "corrigido",
-          "nota": "Leva 10 (16/12/2026): o cartão diz que problema depois de entregue conta e usa o a pagar real; teste AcertoDevido.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Marcar 003 como problema; /motoboys ainda soma R$ 10,00 e o texto da regra diz o contrário. Depois de pagar o acerto, /motoboys mostra Total a pagar R$ 10,00.",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: O texto do cartão agora diz que problema depois de entregue conta; com 003 em problema e o acerto pago, /motoboys mostra Total a pagar R$ 5,00 (só o que está fora de acerto pago), não R$ 10,00. Antes: Leva 10 (16/12/2026): o cartão diz que problema depois de entregue conta e usa o a pagar real; teste AcertoDevido.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Marcar 003 como problema; /motoboys ainda soma R$ 10,00 e o texto da regra diz o contrário. Depois de pagar o acerto, /motoboys mostra Total a pagar R$ 10,00.",
           "correcao": "428024af"
         },
         {
@@ -1189,8 +1205,8 @@
           "id": "cida-r7v-07",
           "sev": "P3",
           "titulo": "Ao digitar a data inicial maior que a final no acerto, a tela diz 'O servidor não respondeu' (é erro 422 de período)",
-          "estado": "corrigido",
-          "nota": "Leva 10 (16/12/2026): período invertido avisa sem chamar a api e erro 4xx mostra a mensagem da api; teste PainelAcerto.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Contas a pagar > Acerto de motoboys, trocar 'De' para 17/12/2026 com 'Até' 16/12/2026: aparece 'Não foi possível carregar... O servidor não respondeu', o status diz 'A data inicial não pode ser depois da final'.",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Em Contas a pagar > Acerto de motoboys, De 17/12 com Até 16/12 mostra só 'A data inicial não pode ser depois da final', sem 'O servidor não respondeu'. Antes: Leva 10 (16/12/2026): período invertido avisa sem chamar a api e erro 4xx mostra a mensagem da api; teste PainelAcerto.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Contas a pagar > Acerto de motoboys, trocar 'De' para 17/12/2026 com 'Até' 16/12/2026: aparece 'Não foi possível carregar... O servidor não respondeu', o status diz 'A data inicial não pode ser depois da final'.",
           "correcao": "eabc16ff"
         },
         {
@@ -1198,8 +1214,8 @@
           "id": "cida-r7v-08",
           "sev": "P2",
           "titulo": "Motoboy 'Fixo por dia' com a única entrega estornada fica com total NEGATIVO (-R$ 5,00) no acerto",
-          "estado": "corrigido",
-          "nota": "Leva 10 (16/12/2026): no fixo puro o estorno não gera ajuste negativo e o dia sem entrega sai do fixo; testes acerto_motoboy_pago_depois.test.ts e acerto_motoboy_consistencia.test.ts Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Cadastrar Beto, Pessoas > Regime Fixo, Por dia, R$ 50. Entregar 1 pedido com ele, abrir o acerto (Dias 1, Fixo R$ 50), voltar o pedido de Entregue. Acerto mostra Dias 0, Fixo R$ 0,00, Ajustes -R$ 5,00, total -R$ 5,00: o fixo não paga por entrega, então o estorno de R$ 5 não devia existir. O total geral do período também cai R$ 5.",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Beto fixo por dia R$ 50: entreguei 1 pedido (fixo R$ 50) e voltei de Entregue com confirmação: acerto fica Dias 0, Fixo R$ 0,00, Ajustes R$ 0,00, total R$ 0,00, sem valor negativo. Antes: Leva 10 (16/12/2026): no fixo puro o estorno não gera ajuste negativo e o dia sem entrega sai do fixo; testes acerto_motoboy_pago_depois.test.ts e acerto_motoboy_consistencia.test.ts Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Cadastrar Beto, Pessoas > Regime Fixo, Por dia, R$ 50. Entregar 1 pedido com ele, abrir o acerto (Dias 1, Fixo R$ 50), voltar o pedido de Entregue. Acerto mostra Dias 0, Fixo R$ 0,00, Ajustes -R$ 5,00, total -R$ 5,00: o fixo não paga por entrega, então o estorno de R$ 5 não devia existir. O total geral do período também cai R$ 5.",
           "correcao": "62d9c246"
         },
         {
@@ -1217,6 +1233,22 @@
           "titulo": "Na última noite do mês o cartão Hoje não mostra a entrega que caiu no dia 1",
           "estado": "aberto",
           "nota": "Leva 10 (16/12/2026): achado da L10C"
+        },
+        {
+          "rodada": 8,
+          "id": "cida-r8v-01",
+          "sev": "P2",
+          "titulo": "Acerto de motoboys mostra 'Pago' em período que tem entrega ainda não paga",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Pague o acerto de 16/12 (2 entregas), conclua mais 1 entrega do Diego e abra Contas a pagar > Acerto de motoboys com 16/12 a 20/12: Diego aparece 'Pago R$ 15,00' mas só R$ 10,00 foi pago (a entrega de R$ 5,00 tem data 17/12). O período padrão 01/12 a 16/12 mostra só 'Pago R$ 10,00' e esconde os R$ 5,00 a pagar: Cida só os vê em 17/12 a 20/12 ou no cartão de /motoboys."
+        },
+        {
+          "rodada": 8,
+          "id": "cida-r8v-03",
+          "sev": "P3",
+          "titulo": "Cartão 'Quanto você deve aos motoboys' diz '3 entregas concluídas R$ 5,00'",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Com 2 entregas já pagas e 1 não paga, /motoboys > Hoje mostra Diego '3 entregas concluídas R$ 5,00': a contagem soma as pagas, o valor não."
         }
       ]
     },
@@ -1376,16 +1408,23 @@
         6
       ],
       "verificado": [
-        "As 8 fases da ficha rodaram na r6, só a fase 3 parou na janela da Meta"
+        "As 8 fases da ficha rodaram na r6, só a fase 3 parou na janela da Meta",
+        "zona por raio e por polígono (r8)",
+        "comanda impressa com \"Fiado\" (r8)",
+        "isolamento com as rotas /motoboys, /caixa, /relatorios/vendas e /pessoas sem 404 trivial (r8)",
+        "reverificar na tela os itens \"corrigido\" e \"verificado\" (regressão) (r8)"
       ],
-      "nao_testado": [
-        "ciclo completo com o WhatsApp conectado: pedido entra pelo número da loja e o aviso sai pelo zap",
-        "zona por raio e por polígono",
-        "comanda impressa com \"Fiado\"",
-        "isolamento com as rotas /motoboys, /caixa, /relatorios/vendas e /pessoas sem 404 trivial",
-        "reverificar na tela os itens \"corrigido\" e \"verificado\" (regressão)"
-      ],
-      "itens": []
+      "nao_testado": [],
+      "itens": [
+        {
+          "rodada": 8,
+          "id": "cida-r8v-05",
+          "sev": "P3",
+          "titulo": "ciclo completo com o WhatsApp conectado: pedido entra pelo número da loja e o aviso sai pelo zap: O pedido entrou pelo número falso da loja (webhook assinado, atendente, pedido MC-261216-007) e a resposta de recebimento saiu pelo zap (envios 'enviado'). Mas mudar o pedido de Em preparo até Entregu",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): ponto com problema. O pedido entrou pelo número falso da loja (webhook assinado, atendente, pedido MC-261216-007) e a resposta de recebimento saiu pelo zap (envios 'enviado'). Mas mudar o pedido de Em preparo até Entregue não envia nenhum aviso ao cliente, embora o atendente prometa. Ver achado."
+        }
+      ]
     }
   ]
 }

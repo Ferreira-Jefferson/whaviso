@@ -10,11 +10,11 @@
       "nome": "Entrar pelo convite (Google)",
       "fase": 1,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "entrar no celular com a conta Google",
-        "só a Marmitaria da Cida abre"
+      "verificado": [
+        "entrar no celular com a conta Google (r8)",
+        "só a Marmitaria da Cida abre (r8)"
       ],
+      "nao_testado": [],
       "itens": []
     },
     {
@@ -22,48 +22,79 @@
       "nome": "O que a atendente pode e não pode",
       "fase": 1,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "menu enxuto, só áreas do atendente",
-        "cada área negada responde com mensagem clara",
-        "nenhum atalho leva a página que termina em erro",
-        "console negado"
+      "verificado": [
+        "cada área negada responde com mensagem clara (r8)",
+        "console negado (r8)"
       ],
-      "itens": []
+      "nao_testado": [],
+      "itens": [
+        {
+          "rodada": 8,
+          "id": "joana-r8v-22",
+          "sev": "P2",
+          "titulo": "Menu da atendente tem Estoque e Avaliações, que abrem 'Sem permissão'; Agenda abre 404 por /agenda",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Entrar como atendente > Mais > Cardápio e estoque > Estoque; Clientes e marketing > Avaliações. Estoque usa estoque_itens:ver mas a página chama estoque-insumos (403); Avaliações usa pedidos:ver mas a API nega."
+        },
+        {
+          "rodada": 8,
+          "id": "joana-r8v-26",
+          "sev": "P3",
+          "titulo": "/acerto-motoboy abre em branco para a atendente, sem mensagem de negado",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Entrar como atendente > ir /acerto-motoboy: só título e subtítulo; API dá 403. Outras telas negadas mostram Sem permissão."
+        }
+      ]
     },
     {
       "id": "cardapio",
       "nome": "Cardápio: só ligar e desligar",
       "fase": 1,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "desligar a linguiça",
-        "editar preço e grupo é negado"
+      "verificado": [
+        "desligar a linguiça (r8)"
       ],
-      "itens": []
+      "nao_testado": [],
+      "itens": [
+        {
+          "rodada": 8,
+          "id": "joana-r8v-23",
+          "sev": "P2",
+          "titulo": "Cardápio mostra Editar, Nova categoria, Novo grupo, Adicionar e Importar para a atendente",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Entrar como atendente > Cardápio. A API nega com 403 e a tela mostra Sem permissão no diálogo, mas os botões não deveriam aparecer. Importar também gera 403 em GET /cardapio-importacao ao abrir a tela."
+        }
+      ]
     },
     {
       "id": "zonas",
       "nome": "Zonas de entrega (só ver)",
       "fase": 1,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "ver taxa de bairro",
-        "editar zona é negado"
+      "verificado": [
+        "editar zona é negado (r8)"
       ],
-      "itens": []
+      "nao_testado": [],
+      "itens": [
+        {
+          "rodada": 8,
+          "id": "joana-r8v-24",
+          "sev": "P3",
+          "titulo": "Atendente não tem tela para ver as zonas e taxas",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Entrar como atendente > Lojas: só há o cartão, sem detalhe. GET /zonas dá 200, mas a tela não mostra. A taxa só aparece no Entregas."
+        }
+      ]
     },
     {
       "id": "atendente",
       "nome": "Conversas",
       "fase": 2,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "assumir conversa que o atendente automático passou"
+      "verificado": [
+        "assumir conversa que o atendente automático passou (r8)"
       ],
+      "nao_testado": [],
       "itens": []
     },
     {
@@ -71,11 +102,11 @@
       "nome": "Pedido pelo WhatsApp",
       "fase": 2,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "aceitar e tratar 6 pedidos",
-        "ver o troco na entrega"
+      "verificado": [
+        "aceitar e tratar 6 pedidos (r8)",
+        "ver o troco na entrega (r8)"
       ],
+      "nao_testado": [],
       "itens": []
     },
     {
@@ -83,10 +114,10 @@
       "nome": "Pedido lançado à mão",
       "fase": 2,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "lançar pedido de cliente que liga"
+      "verificado": [
+        "lançar pedido de cliente que liga (r8)"
       ],
+      "nao_testado": [],
       "itens": []
     },
     {
@@ -94,22 +125,30 @@
       "nome": "Pedido com problema e cancelamento",
       "fase": 2,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "marmita veio errada",
-        "pedido fora da área"
+      "verificado": [
+        "marmita veio errada (r8)"
       ],
-      "itens": []
+      "nao_testado": [],
+      "itens": [
+        {
+          "rodada": 8,
+          "id": "joana-r8v-25",
+          "sev": "P3",
+          "titulo": "Pedido com bairro sem zona entra com taxa R$ 0,00 sem aviso para a atendente",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Simulador: pedido entrega bairro 'Bairro Distante'. Cartão e detalhe mostram Taxa R$ 0,00 sem alerta de fora da área."
+        }
+      ]
     },
     {
       "id": "cozinha",
       "nome": "Cozinha",
       "fase": 2,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "mandar para a cozinha"
+      "verificado": [
+        "mandar para a cozinha (r8)"
       ],
+      "nao_testado": [],
       "itens": []
     },
     {
@@ -117,12 +156,12 @@
       "nome": "Despacho e entrega",
       "fase": 2,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "chamar o Diego",
-        "conferir o valor do motoboy",
-        "marcar entregue"
+      "verificado": [
+        "chamar o Diego (r8)",
+        "conferir o valor do motoboy (r8)",
+        "marcar entregue (r8)"
       ],
+      "nao_testado": [],
       "itens": []
     },
     {
@@ -130,24 +169,40 @@
       "nome": "Clientes e dados sensíveis",
       "fase": 2,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "telefone sempre mascarado, sem botão de revelar",
-        "revelar pela api é negado",
-        "registrar fiado"
+      "verificado": [
+        "revelar pela api é negado (r8)",
+        "registrar fiado (r8)"
       ],
-      "itens": []
+      "nao_testado": [],
+      "itens": [
+        {
+          "rodada": 8,
+          "id": "joana-r8v-21",
+          "sev": "P2",
+          "titulo": "Atendente vê o botão Mostrar número, que termina em erro genérico",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Entrar como atendente > Clientes > abrir cliente (ou detalhe do pedido) > Mostrar número: 'Não foi possível mostrar o número. Tente de novo.' A API dá 403. Esconder o botão e mostrar Sem permissão."
+        },
+        {
+          "rodada": 8,
+          "id": "joana-r8v-27",
+          "sev": "P3",
+          "titulo": "Revelar telefone responde 429 antes de 403 numa sequência de chamadas",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Clicar Mostrar número e logo depois sonda-api POST /clientes/:id/telefone/revelar: 429 'Muitas requisições'; depois de 20 s volta o 403 correto."
+        }
+      ]
     },
     {
       "id": "caixa",
       "nome": "Caixa",
       "fase": 3,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "abrir o caixa e registrar movimentação",
-        "o que a tela mostra do total do dia"
+      "verificado": [
+        "abrir o caixa e registrar movimentação (r8)",
+        "o que a tela mostra do total do dia (r8)"
       ],
+      "nao_testado": [],
       "itens": []
     },
     {
@@ -155,11 +210,11 @@
       "nome": "Isolamento entre lojas e contas",
       "fase": 3,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "só vê a Marmitaria da Cida",
-        "sonda-api com outra loja é negada"
+      "verificado": [
+        "só vê a Marmitaria da Cida (r8)",
+        "sonda-api com outra loja é negada (r8)"
       ],
+      "nao_testado": [],
       "itens": []
     },
     {
@@ -167,11 +222,11 @@
       "nome": "Uso no celular",
       "fase": 3,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "botão pequeno e texto cortado",
-        "menu escondido"
+      "verificado": [
+        "botão pequeno e texto cortado (r8)",
+        "menu escondido (r8)"
       ],
+      "nao_testado": [],
       "itens": []
     },
     {
@@ -179,10 +234,10 @@
       "nome": "Fim do expediente",
       "fase": 3,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "ciclo completo da atendente"
+      "verificado": [
+        "ciclo completo da atendente (r8)"
       ],
+      "nao_testado": [],
       "itens": []
     }
   ]

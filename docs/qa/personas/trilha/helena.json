@@ -10,11 +10,11 @@
       "nome": "Entrar no console",
       "fase": 1,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "menu só do console, sem loja ativa",
-        "dono de loja não entra no console"
+      "verificado": [
+        "menu só do console, sem loja ativa (r8)",
+        "dono de loja não entra no console (r8)"
       ],
+      "nao_testado": [],
       "itens": []
     },
     {
@@ -22,25 +22,32 @@
       "nome": "Painel de métricas",
       "fase": 1,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "lojas ativas, pedidos e falhas",
-        "o que falta para monitorar (lojas paradas, inadimplentes, cadastro incompleto)",
-        "convidado do console vê o painel"
+      "verificado": [
+        "convidado do console vê o painel (r8)"
       ],
-      "itens": []
+      "nao_testado": [],
+      "itens": [
+        {
+          "rodada": 8,
+          "id": "helena-r8v-41",
+          "sev": "P2",
+          "titulo": "Painel sem lojas paradas, inadimplentes, cadastro incompleto, pedidos e falhas; 'Lojas ativas 0' engana",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Abra /plataforma/painel com 9 contas de lojas ativas: mostra Lojas ativas 0 (só conta assinatura ativa) e nenhuma lista de lojas para agir."
+        }
+      ]
     },
     {
       "id": "usuarios",
       "nome": "Usuários e contas",
       "fase": 1,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "ficha da conta sem contato dos membros",
-        "cadastrar usuário e vincular a loja existente",
-        "busca por conta ou loja"
+      "verificado": [
+        "ficha da conta sem contato dos membros (r8)",
+        "cadastrar usuário e vincular a loja existente (r8)",
+        "busca por conta ou loja (r8)"
       ],
+      "nao_testado": [],
       "itens": [
         {
           "rodada": 8,
@@ -65,9 +72,17 @@
           "id": "helena-r7v-25",
           "sev": "P3",
           "titulo": "Convidado do console vê o botão 'Adicionar à equipe' e só depois recebe 'Só administradores'",
-          "estado": "corrigido",
-          "nota": "Leva 10 (16/12/2026): Adicionar à equipe só aparece quando a lista de operadores carrega (só admin); sem teste de componente Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: convidado@ > Usuários > Equipe Whaviso.",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: convidado@ em Usuários > Equipe Whaviso vê só 'Só administradores', sem o botão 'Adicionar à equipe'. Helena (admin) vê o botão e a lista de 6 pessoas. Antes: Leva 10 (16/12/2026): Adicionar à equipe só aparece quando a lista de operadores carrega (só admin); sem teste de componente Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: convidado@ > Usuários > Equipe Whaviso.",
           "correcao": "5eac7e20"
+        },
+        {
+          "rodada": 8,
+          "id": "helena-r8v-37",
+          "sev": "P3",
+          "titulo": "Botão 'Novo usuário' aparece para quem não pode cadastrar (convidado, suporte, financeiro, operador)",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Entre como convidado@whaviso.lab > Usuários: o botão está lá e abre o formulário. A api nega com 403 (usuarios_plataforma:criar). Mesmo problema do item r7v-25, em outro botão."
         }
       ]
     },
@@ -76,53 +91,95 @@
       "nome": "Acessos de login",
       "fase": 1,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "aprovar e revogar e-mail",
-        "revogar derruba o login na sessão aberta"
+      "verificado": [
+        "aprovar e revogar e-mail (r8)",
+        "revogar derruba o login na sessão aberta (r8)"
       ],
-      "itens": []
+      "nao_testado": [],
+      "itens": [
+        {
+          "rodada": 8,
+          "id": "helena-r8v-43",
+          "sev": "P3",
+          "titulo": "Financeiro e operador aprovam logins (cobranca:gerir), fora do mapa de papéis",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Entre como financeiro@ > Logins: lista e POST /acessos-login dá 201. O mapa de perfis não lista essa tela para esses papéis e quem aprova decide quem cria conta."
+        }
+      ]
     },
     {
       "id": "numeros",
       "nome": "Números de WhatsApp de todas as lojas",
       "fase": 2,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "saúde do número com o motivo",
-        "pausar e reconectar",
-        "número da loja não sai em claro sem necessidade"
+      "verificado": [
+        "pausar e reconectar (r8)",
+        "número da loja não sai em claro sem necessidade (r8)"
       ],
-      "itens": []
+      "nao_testado": [],
+      "itens": [
+        {
+          "rodada": 8,
+          "id": "helena-r8v-42",
+          "sev": "P2",
+          "titulo": "Número pausado ou com problema não mostra o motivo",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Em Números > loja, Pausar: aparece só 'Pausado'. Falta motivo, quem pausou e quando."
+        }
+      ]
     },
     {
       "id": "suporte",
       "nome": "Suporte e acesso assistido",
       "fase": 2,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "responder chamado",
-        "acesso assistido só com consentimento da loja",
-        "prazo máximo de 7 dias e queda no fim",
-        "cada leitura grava acessos_suporte_log",
-        "a loja enxerga quem acessou"
+      "verificado": [
+        "responder chamado (r8)",
+        "acesso assistido só com consentimento da loja (r8)",
+        "prazo máximo de 7 dias e queda no fim (r8)",
+        "cada leitura grava acessos_suporte_log (r8)"
       ],
-      "itens": []
+      "nao_testado": [],
+      "itens": [
+        {
+          "rodada": 8,
+          "id": "helena-r8v-39",
+          "sev": "P2",
+          "titulo": "A loja não vê qual operador leu as conversas, nem quando",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Dono concede acesso, Helena abre as conversas; GET /suporte/acessos da loja devolve só a concessão. A tabela acessos_suporte_log tem as 3 leituras, mas nenhuma rota ou tela da loja as mostra."
+        },
+        {
+          "rodada": 8,
+          "id": "helena-r8v-45",
+          "sev": "P3",
+          "titulo": "Fila de chamados não mostra a loja nem a conta",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Em Suporte, a fila lista 'V8 teste Aberto Atualizado em...' sem nome de loja; com lojas de mesmo nome, o operador não sabe de quem é."
+        }
+      ]
     },
     {
       "id": "cobranca",
       "nome": "Assinaturas, faturas e planos",
       "fase": 2,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "dar baixa e gerar fatura",
-        "catálogo de planos",
-        "suspender e reativar"
+      "verificado": [
+        "dar baixa e gerar fatura (r8)",
+        "catálogo de planos (r8)",
+        "suspender e reativar (r8)"
       ],
-      "itens": []
+      "nao_testado": [],
+      "itens": [
+        {
+          "rodada": 8,
+          "id": "helena-r8v-46",
+          "sev": "P3",
+          "titulo": "Assinatura criada com plano aparece como 'Sem plano' ao reabrir",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Nova assinatura com plano Essencial (R$ 89,90), abra a ficha: o campo Plano mostra 'Sem plano (valor manual)'; a api não devolve plano_id."
+        }
+      ]
     },
     {
       "id": "funil",
@@ -130,20 +187,27 @@
       "fase": 2,
       "rodadas": [],
       "verificado": [],
-      "nao_testado": [
-        "telefone de prospecto só mascarado"
-      ],
-      "itens": []
+      "nao_testado": [],
+      "itens": [
+        {
+          "rodada": 8,
+          "id": "helena-r8v-40",
+          "sev": "P2",
+          "titulo": "Ficha do prospecto mostra o telefone inteiro, sem máscara",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Crie um prospecto com telefone; a lista traz máscara, mas GET /plataforma-funil/prospectos/:id e a ficha mostram '+55 (11) 98765-4321'."
+        }
+      ]
     },
     {
       "id": "evals",
       "nome": "Central de evals",
       "fase": 2,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "suites e execuções sem conversa real de cliente"
+      "verificado": [
+        "suites e execuções sem conversa real de cliente (r8)"
       ],
+      "nao_testado": [],
       "itens": []
     },
     {
@@ -151,28 +215,36 @@
       "nome": "LGPD: o mínimo necessário",
       "fase": 3,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "nenhum telefone ou Pix em claro em tela do console",
-        "GET /v1/pedidos e /v1/clientes negados no console",
-        "api do console não devolve conteúdo de loja",
-        "finalidade de cada dado exibido",
-        "direito do titular: como a Whaviso atende um pedido de apagar dado"
+      "verificado": [
+        "nenhum telefone ou Pix em claro em tela do console (r8)",
+        "GET /v1/pedidos e /v1/clientes negados no console (r8)",
+        "api do console não devolve conteúdo de loja (r8)",
+        "finalidade de cada dado exibido (r8)"
       ],
-      "itens": []
+      "nao_testado": [],
+      "itens": [
+        {
+          "rodada": 8,
+          "id": "helena-r8v-44",
+          "sev": "P3",
+          "titulo": "Sem fluxo para atender pedido de apagar dado de titular",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Procure no console e na api por exclusão ou anonimização de cliente: não existe tela nem rota."
+        }
+      ]
     },
     {
       "id": "grade_acessos",
       "nome": "Grade de acessos e equipe da plataforma",
       "fase": 3,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "mudar uma célula e ver o efeito na hora",
-        "evento plataforma.acesso_alterado com quem mudou",
-        "acessos:gerir não se delega",
-        "sempre resta um admin ativo"
+      "verificado": [
+        "mudar uma célula e ver o efeito na hora (r8)",
+        "evento plataforma.acesso_alterado com quem mudou (r8)",
+        "acessos:gerir não se delega (r8)",
+        "sempre resta um admin ativo (r8)"
       ],
+      "nao_testado": [],
       "itens": []
     },
     {
@@ -180,22 +252,30 @@
       "nome": "Outros papéis do console",
       "fase": 3,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "suporte, financeiro, operador e convidado veem só o que a grade permite",
-        "menu esconde o que o papel não abre"
+      "verificado": [
+        "suporte, financeiro, operador e convidado veem só o que a grade permite (r8)"
       ],
-      "itens": []
+      "nao_testado": [],
+      "itens": [
+        {
+          "rodada": 8,
+          "id": "helena-r8v-38",
+          "sev": "P3",
+          "titulo": "Menu mostra 'Planos' a quem não gerencia planos",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Entre como suporte@ ou convidado@ com cobranca:ver ligado: o link Planos aparece, a página mostra 'Acesso restrito à equipe Whaviso' e a api dá 403 (planos:gerir)."
+        }
+      ]
     },
     {
       "id": "fim",
       "nome": "Fim do dia de monitoramento",
       "fase": 3,
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "ciclo completo do admin"
+      "verificado": [
+        "ciclo completo do admin (r8)"
       ],
+      "nao_testado": [],
       "itens": []
     }
   ]

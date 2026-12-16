@@ -104,8 +104,8 @@
           "id": "patricia-r7v-14",
           "sev": "P3",
           "titulo": "Fechar o Editar loja sem mudar nada avisa que o perfil mudou e não foi salvo",
-          "estado": "corrigido",
-          "nota": "Leva 10 (16/12/2026): causa provável: nome salvo com espaço sobrando; a comparação usa trim; teste FormularioLoja.test.tsx (não reproduzido antes) Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Em Configuração > Lojas, Editar, aba Perfil abre; ir clicar Fechar: aparece \"Você mudou o perfil da loja e não salvou\" (visto antes de eu digitar qualquer campo, ao navegar; confirmar).",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Em Lojas, Editar abriu na aba Perfil e Fechar sem digitar nada fechou direto, sem o aviso de perfil mudado. Não testei nome salvo com espaço sobrando (o laboratório já grava o nome limpo). Antes: Leva 10 (16/12/2026): causa provável: nome salvo com espaço sobrando; a comparação usa trim; teste FormularioLoja.test.tsx (não reproduzido antes) Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Em Configuração > Lojas, Editar, aba Perfil abre; ir clicar Fechar: aparece \"Você mudou o perfil da loja e não salvou\" (visto antes de eu digitar qualquer campo, ao navegar; confirmar).",
           "correcao": "339b1449"
         },
         {
@@ -113,8 +113,8 @@
           "id": "patricia-r7v-17",
           "sev": "P3",
           "titulo": "Depois de criar lojas novas, a loja ativa muda sozinha para outra loja da conta",
-          "estado": "corrigido",
-          "nota": "Leva 10 (16/12/2026): a loja ativa padrão fica salva e não troca ao criar lojas; teste loja_ativa_estavel.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Dono com a loja Fornada T17 aberta; criar mais uma loja pela api e recarregar /caixa: o título passa a Caixa da loja de outro nome sem o dono trocar. Pode ser só o laboratório (semente criou loja com o nome original), mas o dono não foi avisado.",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Com a loja Fornada aberta, criei 2 lojas novas pela api (Filial A24 e B24) e recarreguei /caixa: o título continuou 'Caixa · Fornada Doceria & Café'. Antes: Leva 10 (16/12/2026): a loja ativa padrão fica salva e não troca ao criar lojas; teste loja_ativa_estavel.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Dono com a loja Fornada T17 aberta; criar mais uma loja pela api e recarregar /caixa: o título passa a Caixa da loja de outro nome sem o dono trocar. Pode ser só o laboratório (semente criou loja com o nome original), mas o dono não foi avisado.",
           "correcao": "87c0d650"
         }
       ]
@@ -475,8 +475,8 @@
           "id": "patricia-r7v-12",
           "sev": "P3",
           "titulo": "Bolo de aniversário aparece como 'R$ 0,00' na lista do cardápio e no seletor de Novo pedido ('Bolo de aniversário (R$ 0,00)'), porque o preço vem dos tamanhos",
-          "estado": "corrigido",
-          "nota": "Leva 10 (16/12/2026): item com preço por tamanho mostra a partir de R$ X na lista e no Novo pedido; teste preco_item.test.ts Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Cardápio e Novo pedido > Item com a semente da Patrícia",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Lista do cardápio mostra 'a partir de R$ 120,00' e o seletor do Novo pedido mostra 'Bolo de aniversário (a partir de R$ 120,00)'; item de preço único segue 'R$ 150,00'. Antes: Leva 10 (16/12/2026): item com preço por tamanho mostra a partir de R$ X na lista e no Novo pedido; teste preco_item.test.ts Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Cardápio e Novo pedido > Item com a semente da Patrícia",
           "correcao": "9efecda1"
         }
       ]
@@ -564,8 +564,8 @@
           "id": "patricia-r7v-13",
           "sev": "P3",
           "titulo": "Conectar com a Meta espera 3 minutos antes de dizer que a janela não respondeu (o laboratório chama o SDK real da Meta, que falha em http)",
-          "estado": "corrigido",
-          "nota": "Leva 10 (16/12/2026): o aviso de janela da Meta vem em 20 s sem resposta; teste useEmbeddedSignup.test.ts Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Canais > Conectar número > Conectar com a Meta, esperar sem cancelar",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Canais > Conectar número > Conectar com a Meta: sem a janela (FB.login bloqueado em http), o alerta 'A janela da Meta não abriu...' apareceu entre 15 e 29 s, não mais em 3 minutos. Antes: Leva 10 (16/12/2026): o aviso de janela da Meta vem em 20 s sem resposta; teste useEmbeddedSignup.test.ts Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Canais > Conectar número > Conectar com a Meta, esperar sem cancelar",
           "correcao": "9aa032fb"
         }
       ]
@@ -614,9 +614,9 @@
           "id": "patricia-l8-ingestao-encomenda",
           "sev": "P1",
           "titulo": "O atendente descartava em silêncio o documento da encomenda (48 horas, sinal) e nunca aprendia a regra",
-          "estado": "corrigido",
+          "estado": "verificado",
           "correcao": "ff67906",
-          "nota": "Leva 10 (16/12/2026): o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: O laboratório não tem LLM nem o app atendente no ar; rodei o teste de integração e ele foi pulado (Postgres local inacessível). Não provei na tela. Falta dublê no laboratório para provar na tela. Antes: Leva 8 (16/12/2026): achado e corrigido pela V7; teste atendente_conhecimento_encomenda.integracao.test.ts"
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Pela tela Atendente > Conhecimento criei e aprovei o documento '48 horas de antecedência, sinal de 50% no Pix'. A tabela chunks ganhou 1 chunk e o atendente (LLM falso) respondeu 'qual o prazo da encomenda?' com o texto do documento. Limite: o LLM falso devolve o trecho cru, não redige como o modelo real. Antes: Leva 10 (16/12/2026): o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: O laboratório não tem LLM nem o app atendente no ar; rodei o teste de integração e ele foi pulado (Postgres local inacessível). Não provei na tela. Falta dublê no laboratório para provar na tela. Antes: Leva 8 (16/12/2026): achado e corrigido pela V7; teste atendente_conhecimento_encomenda.integracao.test.ts"
         }
       ]
     },
@@ -654,9 +654,17 @@
           "id": "patricia-l8-ia-fora-do-dia",
           "sev": "P2",
           "titulo": "A IA dizia que o item estava disponível fora do dia da semana",
-          "estado": "corrigido",
+          "estado": "verificado",
           "correcao": "be5fa00",
-          "nota": "Leva 10 (16/12/2026): o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: Depende do LLM e do atendente, que não existem no laboratório; o teste pergunta_disponibilidade rodou com 5 de 6 casos pulados (sem Postgres local). Falta dublê no laboratório para provar na tela. Antes: Leva 8 (16/12/2026): achado e corrigido pela V6; teste pergunta_disponibilidade.integracao.test.ts"
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Brownie marcado só na quinta pela tela do cardápio (hoje é quarta). No WhatsApp falso, 'tem brownie hoje?' respondeu 'Brownie: hoje não é o dia em que fazemos.' e 'tem cappuccino hoje?' respondeu 'Temos sim: Cappuccino (R$ 14,00).' Só funciona depois de cadastrar a senha do serviço de IA da loja pela tela Atendente. Antes: Leva 10 (16/12/2026): o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: Depende do LLM e do atendente, que não existem no laboratório; o teste pergunta_disponibilidade rodou com 5 de 6 casos pulados (sem Postgres local). Falta dublê no laboratório para provar na tela. Antes: Leva 8 (16/12/2026): achado e corrigido pela V6; teste pergunta_disponibilidade.integracao.test.ts"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-r8v-06",
+          "sev": "P3",
+          "titulo": "A 1ª mensagem de um cliente novo ('tem brownie hoje?') ganha só o menu de categorias e a pergunta é ignorada",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Com a loja da Patrícia e a senha de IA ativa, mande 'tem brownie hoje?' de um telefone novo pelo simulador (conversa). A resposta é a saudação com o menu. Só a 2ª mensagem, repetida, recebe a resposta do brownie. O cliente tem de perguntar duas vezes."
         }
       ]
     },
@@ -752,8 +760,8 @@
           "id": "patricia-l8-atendente-encomenda",
           "sev": "P2",
           "titulo": "O atendente do WhatsApp não faz encomenda: não pede a data, não respeita a antecedência nem pede o sinal",
-          "estado": "corrigido",
-          "nota": "Leva 10 (16/12/2026): o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: Fluxo do atendente com LLM não roda no laboratório (sem atendente no ar, sem LLM, teste de integração pulado sem Postgres local). Falta dublê no laboratório para provar na tela. Antes: Leva 9 (16/12/2026): o atendente pergunta Para agora ou Encomenda, pede a data, respeita a antecedência e cobra o sinal por Pix; testes encomenda.integracao.test.ts e sinal.test.ts Antes: Leva 8 (16/12/2026): falta função, achado da V7",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Conversa pelo zap falso: bolo 2 kg, Confirmar, pergunta 'para agora ou encomenda' (2 dias de antecedência), 'amanhã às 10h' recusado com 'primeira data possível 18/12 às 11h', '20/12 às 15h' aceito, bairro, rua, sinal de 50% no Pix. Pedido criado, total R$ 227,00, agendado 20/12 15h, com Pix de sinal R$ 113,50 e 'falta R$ 113,50 na entrega'. Antes: Leva 10 (16/12/2026): o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: Fluxo do atendente com LLM não roda no laboratório (sem atendente no ar, sem LLM, teste de integração pulado sem Postgres local). Falta dublê no laboratório para provar na tela. Antes: Leva 9 (16/12/2026): o atendente pergunta Para agora ou Encomenda, pede a data, respeita a antecedência e cobra o sinal por Pix; testes encomenda.integracao.test.ts e sinal.test.ts Antes: Leva 8 (16/12/2026): falta função, achado da V7",
           "correcao": "a568a885"
         },
         {
@@ -761,8 +769,8 @@
           "id": "patricia-l8-asaas-sinal",
           "sev": "P3",
           "titulo": "A cobrança intermediada (Asaas) ainda cobra o total, sem o sinal",
-          "estado": "corrigido",
-          "nota": "Leva 10 (16/12/2026): o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: O laboratório não tem Asaas; só o teste psp.test.ts com Asaas falso prova, e não rodei. A tela mostrou cobrança Pix própria. Falta dublê no laboratório para provar na tela. Antes: Leva 9 (16/12/2026): a cobrança do Asaas pede o sinal e depois o restante; teste psp.test.ts com o Asaas falso Antes: Leva 8 (16/12/2026): achado da L8S",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Com asaas-preparar, pix-cobrar do pedido de R$ 227,00 gerou cobrança Asaas de R$ 113,50 (50%), não o total. pix-confirmar deixou sinal de R$ 113,50 de R$ 227,00. Com R$ 110,00 de sinal em dinheiro já registrado, a cobrança Asaas saiu de R$ 3,50. Antes: Leva 10 (16/12/2026): o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: O laboratório não tem Asaas; só o teste psp.test.ts com Asaas falso prova, e não rodei. A tela mostrou cobrança Pix própria. Falta dublê no laboratório para provar na tela. Antes: Leva 9 (16/12/2026): a cobrança do Asaas pede o sinal e depois o restante; teste psp.test.ts com o Asaas falso Antes: Leva 8 (16/12/2026): achado da L8S",
           "correcao": "4a2f5fcb"
         },
         {
@@ -779,8 +787,8 @@
           "id": "patricia-l9-asaas-taxa-sinal",
           "sev": "P3",
           "titulo": "No Asaas com taxa repassada, o sinal registrado inclui a taxa e passa do valor real",
-          "estado": "corrigido",
-          "nota": "Leva 10 (16/12/2026): a cobrança grava a parte do pedido (migration 0144) e o sinal, o caixa e o relatório usam só essa parte; teste psp.test.ts Antes: Leva 9 (16/12/2026): achado da L9B (webhook soma pago.valor_centavos)",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Asaas falso, loja em encargo 'repassa' (ajustado por SQL no laboratório), encomenda de R$ 150,00: cobrança de R$ 75,50 (valor_pedido R$ 75,00), pix-confirmar deixou o sinal em R$ 75,00, não R$ 75,50. Sem repasse, a cobrança do sinal veio de R$ 75,00 (metade do total). Antes: Leva 10 (16/12/2026): a cobrança grava a parte do pedido (migration 0144) e o sinal, o caixa e o relatório usam só essa parte; teste psp.test.ts Antes: Leva 9 (16/12/2026): achado da L9B (webhook soma pago.valor_centavos)",
           "correcao": "75edbaa5"
         },
         {
@@ -788,8 +796,8 @@
           "id": "patricia-r7v-15",
           "sev": "P3",
           "titulo": "Encomenda entregue/retirada em dinheiro ainda mostra 'Sinal pago R$ 75,00 · Falta receber R$ 75,00' no card",
-          "estado": "corrigido",
-          "nota": "Leva 10 (16/12/2026): encomenda entregue ou retirada mostra Pago por inteiro, sem Falta receber; testes estados_sinal.test.ts e SinalEncomenda.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Encomenda R$ 150,00, sinal R$ 75,00 em dinheiro, Mover > Cliente retirou. O caixa já conta os R$ 150,00 como recebidos, mas o card em Entregue ou retirado ainda diz Falta receber R$ 75,00.",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Encomenda R$ 150,00 com sinal em dinheiro, Mover > Cliente retirou: o card em Entregue ou retirado mostra 'Sinal R$ 80,00 · Pago por inteiro', sem 'Falta receber'. Antes: Leva 10 (16/12/2026): encomenda entregue ou retirada mostra Pago por inteiro, sem Falta receber; testes estados_sinal.test.ts e SinalEncomenda.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Encomenda R$ 150,00, sinal R$ 75,00 em dinheiro, Mover > Cliente retirou. O caixa já conta os R$ 150,00 como recebidos, mas o card em Entregue ou retirado ainda diz Falta receber R$ 75,00.",
           "correcao": "26a57c93"
         },
         {
@@ -797,9 +805,25 @@
           "id": "patricia-r7v-16",
           "sev": "P3",
           "titulo": "Primeiro clique em Salvar sinal logo depois de digitar o valor não salva",
-          "estado": "corrigido",
-          "nota": "Leva 10 (16/12/2026): o botão Salvar sinal não perde o primeiro clique quando o campo sai de foco; teste SinalEncomenda.test.tsx (o salto de layout não reproduz no jsdom) Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Abrir o pedido da encomenda, digitar o valor em 'Valor do sinal recebido' e clicar Salvar sinal: o valor fica no campo e o sinal continua R$ 0,00. Só o segundo clique salva (talvez seja o comando do laboratório, o primeiro clique só tirar o foco do campo).",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: No pedido da encomenda, preenchi 'Valor do sinal recebido' com 80,00 e cliquei Salvar sinal uma única vez: o sinal passou de R$ 75,00 para R$ 80,00 no card e no detalhe. Antes: Leva 10 (16/12/2026): o botão Salvar sinal não perde o primeiro clique quando o campo sai de foco; teste SinalEncomenda.test.tsx (o salto de layout não reproduz no jsdom) Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Abrir o pedido da encomenda, digitar o valor em 'Valor do sinal recebido' e clicar Salvar sinal: o valor fica no campo e o sinal continua R$ 0,00. Só o segundo clique salva (talvez seja o comando do laboratório, o primeiro clique só tirar o foco do campo).",
           "correcao": "26a57c93"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-r8v-07",
+          "sev": "P3",
+          "titulo": "Na tela do pedido, 'Cobrar sinal por Pix' gera Pix de chave própria mesmo com a loja em Pix intermediado (Asaas)",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Rode asaas-preparar na loja (pix_modo intermediado). Abra uma encomenda e clique 'Cobrar sinal de R$ ... por Pix': o código vem de pix@ da loja e a cobrança fica provider manual. Isso bloqueia depois a cobrança Asaas do mesmo pedido (a rota intermediada devolve a manual pendente). Confirmar se o dono deveria ver o Pix do Asaas."
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-r8v-10",
+          "sev": "P3",
+          "titulo": "Encomenda com sinal Pix de R$ 75,00 retirada mostra 'Pago por inteiro' sem registrar o restante",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Encomenda R$ 150,00, sinal Pix R$ 75,00 (pix-confirmar), Mover > Cliente retirou: o card diz 'Sinal R$ 75,00 · Pago por inteiro' mas o caixa só somou os R$ 75,00 do Pix; o dono não escolheu a forma do restante."
         }
       ]
     },
@@ -1207,9 +1231,17 @@
           "id": "patricia-l8-campanha-vazia",
           "sev": "P2",
           "titulo": "Campanha sem público virava enfileirada com 0 destinatários e gastava o rascunho",
-          "estado": "corrigido",
+          "estado": "verificado",
           "correcao": "3f012a0",
-          "nota": "Leva 10 (16/12/2026): o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: Criei rascunho com segmento 'Sem comprar há 30 dias': a tela mostra '0 clientes' e o aviso 'Nenhum cliente se encaixa... antes de disparar'. O disparo em si não roda: sem template aprovado nem número Meta, 'Disparar campanha' fica desligado. Não provei que o rascunho não é gasto. Falta dublê no laboratório para provar na tela. Antes: Leva 8 (16/12/2026): achado e corrigido pela V7; teste campanhas_sem_consentimento.test.ts"
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Template aprovado inserido no banco (a tela não cria). Rascunho 'sem comprar há 30 dias' mostra 0 clientes e 'Disparar campanha' desligado. POST /campanhas/:id/disparar na api devolveu 422 publico_vazio com mensagem clara e a campanha continuou 'rascunho'. Antes: Leva 10 (16/12/2026): o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: Criei rascunho com segmento 'Sem comprar há 30 dias': a tela mostra '0 clientes' e o aviso 'Nenhum cliente se encaixa... antes de disparar'. O disparo em si não roda: sem template aprovado nem número Meta, 'Disparar campanha' fica desligado. Não provei que o rascunho não é gasto. Falta dublê no laboratório para provar na tela. Antes: Leva 8 (16/12/2026): achado e corrigido pela V7; teste campanhas_sem_consentimento.test.ts"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-r8v-08",
+          "sev": "P3",
+          "titulo": "Não há como a loja ou a operadora criar template aprovado pela tela no laboratório",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Abra Nova campanha: 'Nenhuma mensagem aprovada ainda' e a orientação manda abrir chamado no Suporte. No laboratório não existe tela que cadastre e aprove o template, então tive de inserir no banco para provar o disparo."
         }
       ]
     },
@@ -1256,8 +1288,8 @@
           "id": "patricia-l8-sinal-problema",
           "sev": "P3",
           "titulo": "No caixa, pedido com problema e sinal em dinheiro mais Pix parcial pode contar o sinal a menos",
-          "estado": "corrigido",
-          "nota": "Leva 10 (16/12/2026): Cobrar sinal de R$ 3,50 num pedido de R$ 227 com sinal de R$ 110 em dinheiro está certo e ganhou teste; o laboratório agora confirma Pix parcial (pix-confirmar --valor) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: Encomenda com sinal de R$ 30,00 em dinheiro marcada como problema: o caixa mostra 'Já pago: R$ 30,00 de sinal. Esse valor precisa ser devolvido' e fica fora do total. A combinação com Pix parcial não dá para criar no laboratório (precisa de pagamento Pix real). Falta dublê no laboratório para provar na tela. Antes: Leva 9 (16/12/2026): pedido com problema soma só o sinal que não veio por Pix; teste sinal_forma.test.ts Antes: Leva 8 (16/12/2026): achado da L8S",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Encomenda de R$ 227,00 com R$ 110,00 de sinal em dinheiro (salvou no 1º clique) e cobrança Asaas de R$ 3,50 paga. Marcada como problema, o caixa mostrou 'Já pago: R$ 3,50 pagos online e R$ 110,00 de sinal. Esse valor precisa ser devolvido', fora do total recebido e do Pix/Dinheiro do dia. Limite: o --valor menor do simulador só mexe em valor_centavos, então o sinal somou os R$ 3,50 da cobrança, não os R$ 2,00 confirmados. Antes: Leva 10 (16/12/2026): Cobrar sinal de R$ 3,50 num pedido de R$ 227 com sinal de R$ 110 em dinheiro está certo e ganhou teste; o laboratório agora confirma Pix parcial (pix-confirmar --valor) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: Encomenda com sinal de R$ 30,00 em dinheiro marcada como problema: o caixa mostra 'Já pago: R$ 30,00 de sinal. Esse valor precisa ser devolvido' e fica fora do total. A combinação com Pix parcial não dá para criar no laboratório (precisa de pagamento Pix real). Falta dublê no laboratório para provar na tela. Antes: Leva 9 (16/12/2026): pedido com problema soma só o sinal que não veio por Pix; teste sinal_forma.test.ts Antes: Leva 8 (16/12/2026): achado da L8S",
           "correcao": "26a57c93"
         },
         {
@@ -1265,9 +1297,17 @@
           "id": "patricia-l9-pago-online-parcial",
           "sev": "P3",
           "titulo": "No caixa, pedido com problema e Pix parcial conta o total como pago online",
-          "estado": "corrigido",
-          "nota": "Leva 10 (16/12/2026): o caixa soma em pago online só o que o Pix pagou; teste caixa/problema_pix_parcial.test.ts Antes: Leva 9 (16/12/2026): achado da L9B (problemasNoTurno)",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Pedido com Pix parcial de R$ 30,00 (Asaas falso, ajustei valor_pedido no banco pois o simulador não o reduz), marcado como problema: o caixa diz 'Já pago: R$ 30,00 pagos online' e o fora da conta; o total recebido (R$ 225,00) não inclui o pedido com problema. Antes: Leva 10 (16/12/2026): o caixa soma em pago online só o que o Pix pagou; teste caixa/problema_pix_parcial.test.ts Antes: Leva 9 (16/12/2026): achado da L9B (problemasNoTurno)",
           "correcao": "75edbaa5"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-r8v-09",
+          "sev": "P3",
+          "titulo": "Aviso do caixa diz 'foram entregues 3 pedidos (R$ 255,00)' mas só 1 estava entregue",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Pedido 001 entregue, 002 e 003 em Novo (Pix do sinal pago, 003 R$ 75,00 e 002 R$ 30,00). Abrir caixa: o banner 'Hoje, antes de abrir o caixa, foram entregues 3 pedidos' conta também encomendas com sinal Pix que ainda não foram entregues."
         }
       ]
     },
@@ -1444,8 +1484,8 @@
           "id": "patricia-l8-cancelar-nota",
           "sev": "P3",
           "titulo": "Não há como cancelar ou corrigir a nota emitida",
-          "estado": "corrigido",
-          "nota": "Leva 10 (16/12/2026): o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: Sem emissor configurado a lista de Documentos fica vazia (só o filtro Cancelado existe), então não há nota emitida para cancelar. Emitir exige o emissor real. Falta dublê no laboratório para provar na tela. Antes: Leva 9 (16/12/2026): Cancelar nota (NFC-e) com motivo, em até 24 horas, com auditoria; testes fiscal.test.ts e ListaDocumentos.test.tsx; o emissor real ainda recusa Antes: Leva 8 (16/12/2026): falta função, achado da V8 (sem rota nem ClienteFiscal.cancelar)",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Emissor configurado pela tela (aba Emissor) e dados fiscais do Kit festa cadastrados. Emiti NFC-e do pedido de R$ 150,00 com CNPJ do comprador. 'Cancelar nota' com motivo cancelou: status Cancelado, motivo visível e botão 'Emitir nota substituta'. Antes: Leva 10 (16/12/2026): o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: Sem emissor configurado a lista de Documentos fica vazia (só o filtro Cancelado existe), então não há nota emitida para cancelar. Emitir exige o emissor real. Falta dublê no laboratório para provar na tela. Antes: Leva 9 (16/12/2026): Cancelar nota (NFC-e) com motivo, em até 24 horas, com auditoria; testes fiscal.test.ts e ListaDocumentos.test.tsx; o emissor real ainda recusa Antes: Leva 8 (16/12/2026): falta função, achado da V8 (sem rota nem ClienteFiscal.cancelar)",
           "correcao": "ce4189df"
         },
         {
@@ -1453,8 +1493,8 @@
           "id": "patricia-l9-focus-cancelar",
           "sev": "P3",
           "titulo": "No emissor real (Focus) o Cancelar nota ainda recusa e manda cancelar pelo painel do emissor",
-          "estado": "corrigido",
-          "nota": "Leva 10 (16/12/2026): cancelar chama o DELETE da Focus com a justificativa e mostra o motivo da recusa da Sefaz; teste fiscal_focus.test.ts com HTTP falso Antes: Leva 9 (16/12/2026): achado da L9D",
+          "estado": "laboratorio",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): so_producao: O emissor do laboratório é falso: o cancelamento funciona na tela, mas o DELETE na Focus real e o motivo de recusa da Sefaz só se provam em produção (só o teste com HTTP falso). Antes: Leva 10 (16/12/2026): cancelar chama o DELETE da Focus com a justificativa e mostra o motivo da recusa da Sefaz; teste fiscal_focus.test.ts com HTTP falso Antes: Leva 9 (16/12/2026): achado da L9D",
           "correcao": "a5ba3e9b"
         },
         {
@@ -1462,8 +1502,8 @@
           "id": "patricia-l9-nota-substituta",
           "sev": "P3",
           "titulo": "Depois de cancelar a NFC-e, o pedido não consegue emitir outra nota",
-          "estado": "corrigido",
-          "nota": "Leva 10 (16/12/2026): a nota cancelada fica de histórico e o pedido emite a substituta pelo botão Emitir nota substituta (migration 0145); testes fiscal.test.ts e ListaDocumentos.test.tsx Antes: Leva 9 (16/12/2026): achado da L9D (índice único por pedido e tipo)",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Configurei emissor e dados fiscais do item, emiti NFC-e do pedido 001, cancelei com motivo e cliquei Emitir nota substituta: a lista mostrou a nova nota 'Emitido' e a antiga 'Cancelado' com motivo, ambas do mesmo pedido. Antes: Leva 10 (16/12/2026): a nota cancelada fica de histórico e o pedido emite a substituta pelo botão Emitir nota substituta (migration 0145); testes fiscal.test.ts e ListaDocumentos.test.tsx Antes: Leva 9 (16/12/2026): achado da L9D (índice único por pedido e tipo)",
           "correcao": "bff3d323"
         }
       ]
@@ -1531,6 +1571,14 @@
           "verificado_na": 5,
           "nota": "",
           "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-r8v-11",
+          "sev": "P3",
+          "titulo": "Distribuição mostra '1 estrelas' no plural",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Avaliações com dados: o rótulo da nota 1 diz '1 estrelas' (visto em 'button 1 estrelas: 0 avaliações')."
         }
       ]
     },
@@ -1596,16 +1644,16 @@
       "id": "fim",
       "nome": "Fim do expediente: ciclo completo de ponta a ponta",
       "rodadas": [],
-      "verificado": [],
-      "nao_testado": [
-        "Um expediente inteiro numa sessão: abrir caixa, pedidos de WhatsApp, cozinha, entrega, salão, fechar caixa e conferir o dashboard",
-        "Resposta real da IA no WhatsApp",
-        "Emissão de nota fiscal para empresa",
-        "Pix real do sinal",
-        "Visão da gerente e entrar pelo celular em segundo perfil",
-        "Avaliações dos clientes com dados",
-        "Isolamento refeito depois dos achados abertos da r6"
+      "verificado": [
+        "Um expediente inteiro numa sessão: abrir caixa, pedidos de WhatsApp, cozinha, entrega, salão, fechar caixa e conferir o dashboard (r8)",
+        "Não se aplica: Resposta real da IA no WhatsApp (r8). O laboratório usa LLM falso: a conversa respondeu só o menu determinístico de categorias. A resposta do modelo real só se prova em produção.",
+        "Emissão de nota fiscal para empresa (r8)",
+        "Pix real do sinal (r8)",
+        "Visão da gerente e entrar pelo celular em segundo perfil (r8)",
+        "Avaliações dos clientes com dados (r8)",
+        "Isolamento refeito depois dos achados abertos da r6 (r8)"
       ],
+      "nao_testado": [],
       "itens": []
     }
   ]

@@ -362,8 +362,8 @@
           "id": "kenji-r7v-09",
           "sev": "P3",
           "titulo": "Zona por raio mostra o centro em texto mas Criar zona exige tocar no mapa",
-          "estado": "corrigido",
-          "nota": "Leva 10 (16/12/2026): o centro da loja chega ao formulário e Criar zona funciona sem tocar no mapa; teste ZonaDialogRaio.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Lojas > Editar > Entrega > Nova zona > Raio; preencher nome e valores; Criar zona sem tocar no mapa mostra 'Defina o centro e o raio no mapa.' embora o texto já traga 'Centro do raio: -23,55052, -46,63331 ... raio de 3 km'. Só criou depois de marcar 'Mudar o ponto de origem' e clicar no mapa.",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Lojas > Editar > Entrega > Nova zona > Raio: o texto traz o centro do endereço da loja; preenchi nome e valores e Criar zona criou a zona 'Raio 3km Pinheiros' sem tocar no mapa. Antes: Leva 10 (16/12/2026): o centro da loja chega ao formulário e Criar zona funciona sem tocar no mapa; teste ZonaDialogRaio.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Lojas > Editar > Entrega > Nova zona > Raio; preencher nome e valores; Criar zona sem tocar no mapa mostra 'Defina o centro e o raio no mapa.' embora o texto já traga 'Centro do raio: -23,55052, -46,63331 ... raio de 3 km'. Só criou depois de marcar 'Mudar o ponto de origem' e clicar no mapa.",
           "correcao": "b9bbc279"
         }
       ]
@@ -543,8 +543,8 @@
           "id": "kenji-r7v-10",
           "sev": "P2",
           "titulo": "Ficha técnica: o campo Insumo mostra um insumo escolhido mas está vazio",
-          "estado": "corrigido",
-          "nota": "Leva 10 (16/12/2026): a linha nova da ficha técnica começa em Escolha o insumo; teste FichaTecnicaEditor.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Estoque > Fichas técnicas > escolher item > Adicionar insumo > digitar quantidade > Salvar ficha. A tela mostra 'Arroz (un)' no campo, mas avisa 'Escolha o insumo em todas as linhas'. Só salva depois de selecionar o insumo de novo. Com um único insumo cadastrado não há opção em branco.",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Estoque > Fichas técnicas > Missoshiru > Adicionar insumo: a linha começa em 'Escolha o insumo' mesmo com um só insumo (Arroz). Salvar sem escolher mostra o aviso; escolhendo, a ficha salva com custo R$ 2,00 e margem 83,3%. Antes: Leva 10 (16/12/2026): a linha nova da ficha técnica começa em Escolha o insumo; teste FichaTecnicaEditor.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Estoque > Fichas técnicas > escolher item > Adicionar insumo > digitar quantidade > Salvar ficha. A tela mostra 'Arroz (un)' no campo, mas avisa 'Escolha o insumo em todas as linhas'. Só salva depois de selecionar o insumo de novo. Com um único insumo cadastrado não há opção em branco.",
           "correcao": "59d4b298"
         }
       ]
@@ -850,8 +850,8 @@
           "id": "kenji-r7v-11",
           "sev": "P3",
           "titulo": "Entregas: /entregas dá 404, a rota é /despacho",
-          "estado": "corrigido",
-          "nota": "Leva 10 (16/12/2026): /entregas redireciona para /despacho; teste acessos_redirect.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: ir /entregas: 'Não encontramos esta página'. O menu chama a tela de Entregas, a URL é /despacho.",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: ir /entregas redireciona para /despacho e abre a tela Entregas, sem 404. Antes: Leva 10 (16/12/2026): /entregas redireciona para /despacho; teste acessos_redirect.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: ir /entregas: 'Não encontramos esta página'. O menu chama a tela de Entregas, a URL é /despacho.",
           "correcao": "de38f757"
         }
       ]
@@ -877,10 +877,10 @@
           "rodada": 6,
           "sev": "P2",
           "titulo": "Pedido de plataforma grava a zona do bairro e a origem",
-          "estado": "corrigido",
+          "estado": "verificado",
           "correcao": "958ac4e",
           "verificado_na": null,
-          "nota": "Leva 10 (16/12/2026): o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: No laboratório o simulador grava a zona e a origem ele mesmo, então não prova a ingestão real do iFood. O que vi: pedido iFood do simulador com zona Pinheiros/Vila Madalena e taxa certa; pedido com origem 'outro' (ajustada no banco) aparece no filtro 'Outra plataforma' da fila. O relatório por origem não foi visto: só entram pedidos entregues. Falta dublê no laboratório para provar na tela. Antes: Leva 7 (15/12/2026): pedido de plataforma grava a zona; origem \"Outra plataforma\" e filtro e relatório por origem (983e52d); testes canais.test.ts e relatorios.test.ts (958ac4e) Antes: Decisão de 15/12/2026: o pedido do iFood e de outras plataformas grava a zona do bairro quando for possível obter. A origem fica etiquetada, para filtros e relatórios mostrarem \"veio do iFood\".",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Pedidos iFood e WhatsApp em cada loja mostram zona e taxa certas (ex.: Vila Madalena R$ 8 no sushi e R$ 5 na Vó) no despacho. Filtro 'Outra plataforma' e 'iFood' funcionam. Depois de entregues, Relatórios > Agrupar por Origem mostra WhatsApp, iFood e Outra plataforma (loja e todas as lojas). Limite: o simulador grava zona e origem, então a ingestão real do iFood só se prova em produção. Antes: Leva 10 (16/12/2026): o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: No laboratório o simulador grava a zona e a origem ele mesmo, então não prova a ingestão real do iFood. O que vi: pedido iFood do simulador com zona Pinheiros/Vila Madalena e taxa certa; pedido com origem 'outro' (ajustada no banco) aparece no filtro 'Outra plataforma' da fila. O relatório por origem não foi visto: só entram pedidos entregues. Falta dublê no laboratório para provar na tela. Antes: Leva 7 (15/12/2026): pedido de plataforma grava a zona; origem \"Outra plataforma\" e filtro e relatório por origem (983e52d); testes canais.test.ts e relatorios.test.ts (958ac4e) Antes: Decisão de 15/12/2026: o pedido do iFood e de outras plataformas grava a zona do bairro quando for possível obter. A origem fica etiquetada, para filtros e relatórios mostrarem \"veio do iFood\".",
           "relatorio": null
         }
       ]
@@ -1033,10 +1033,10 @@
           "rodada": 6,
           "sev": "P2",
           "titulo": "Despacho por loja ou numa esteira única, e motoboy de várias unidades",
-          "estado": "corrigido",
+          "estado": "verificado",
           "correcao": "d7345578",
           "verificado_na": null,
-          "nota": "Leva 10 (16/12/2026): na esteira única o painel traz os motoboys de todas as lojas e cada pedido oferece só quem atende a loja dele; testes despacho_esteira.test.ts e motoboys_das_lojas.test.ts Antes: Rodada 7, verificação no laboratório (16/12/2026): reaberto: O modo 'Uma fila por loja' / 'Esteira única' funciona e o Bruno aparece nas duas lojas. Mas na esteira com a Vó ativa, a lista de motoboys (e o contador 'Motoboys 2') traz Bruno e Thiago e não traz o Rafa, fixo do sushi, nem para o pedido KSB. Thiago (só da Vó) aparece como opção para o pedido do sushi. Antes: Leva 7 (15/12/2026): modo por loja ou esteira única, motoboy atende as lojas irmãs; teste despacho_esteira.test.ts (caee331) Antes: Decisão de 15/12/2026: o dono escolhe o modo do despacho: uma fila por loja ou uma esteira única com pedidos de várias lojas. O motoboy pode atender várias unidades (mesmo ponto com 2 marcas, ou unidades em lugares diferentes).",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Esteira única com 4 pedidos prontos: pedido do sushi oferece Bruno e Rafa; pedido da Vó oferece Bruno e Thiago; contador Motoboys 3 (Bruno, Rafa, Thiago). Corrida com pedidos das duas lojas oferece só Bruno; só sushi, Bruno e Rafa; só Vó, Bruno e Thiago. Corrida mista com Bruno despachada e concluída. Pela api, atribuir Thiago a pedido do sushi dá 422 motoboy_nao_atende_loja; Rafa e Bruno passam. Mesmo no celular. Antes: Leva 10 (16/12/2026): na esteira única o painel traz os motoboys de todas as lojas e cada pedido oferece só quem atende a loja dele; testes despacho_esteira.test.ts e motoboys_das_lojas.test.ts Antes: Rodada 7, verificação no laboratório (16/12/2026): reaberto: O modo 'Uma fila por loja' / 'Esteira única' funciona e o Bruno aparece nas duas lojas. Mas na esteira com a Vó ativa, a lista de motoboys (e o contador 'Motoboys 2') traz Bruno e Thiago e não traz o Rafa, fixo do sushi, nem para o pedido KSB. Thiago (só da Vó) aparece como opção para o pedido do sushi. Antes: Leva 7 (15/12/2026): modo por loja ou esteira única, motoboy atende as lojas irmãs; teste despacho_esteira.test.ts (caee331) Antes: Decisão de 15/12/2026: o dono escolhe o modo do despacho: uma fila por loja ou uma esteira única com pedidos de várias lojas. O motoboy pode atender várias unidades (mesmo ponto com 2 marcas, ou unidades em lugares diferentes).",
           "relatorio": null
         }
       ]
@@ -1338,14 +1338,13 @@
         6
       ],
       "verificado": [
-        "Rodada 6 percorreu as fases 1 a 9 da ficha, menos canais reais e celular"
+        "Rodada 6 percorreu as fases 1 a 9 da ficha, menos canais reais e celular",
+        "Celular (r8)",
+        "Contas a pagar e \"Parar de repetir\" (r8)",
+        "Não se aplica: Conexão real do WhatsApp e do iFood (r8). Depende da Meta e do iFood reais. A tela Números mostra 'Nenhum número conectado' e o botão 'Conectar número' (janela da Meta, sem QR). Não completa no laboratório.",
+        "Itens abertos e parciais da trilha corrigidos e reverificados (r8)"
       ],
-      "nao_testado": [
-        "Celular",
-        "Contas a pagar e \"Parar de repetir\"",
-        "Conexão real do WhatsApp e do iFood",
-        "Itens abertos e parciais da trilha corrigidos e reverificados"
-      ],
+      "nao_testado": [],
       "itens": []
     }
   ]
