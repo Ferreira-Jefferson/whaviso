@@ -9,6 +9,8 @@ const mutar = vi.fn()
 let detalhe: { isPending: boolean; isError: boolean; data?: unknown; refetch: () => void } = {
   isPending: false, isError: false, data: undefined, refetch: vi.fn(),
 }
+// O link do motoboy tem teste próprio (LinkMotoboy.test.tsx); aqui a api é toda simulada.
+vi.mock('./LinkMotoboy', () => ({ LinkMotoboy: () => null }))
 vi.mock('../api', () => ({
   useSalvarMotoboy: () => ({ mutate: mutar, isPending: false }),
   useDetalheMotoboy: () => detalhe,
