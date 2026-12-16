@@ -26,6 +26,7 @@ vi.mock('./api', () => ({
 vi.mock('./ZonaDialog', () => ({ ZonaDialog: () => null }))
 vi.mock('./LoteDialog', () => ({ LoteDialog: () => null }))
 vi.mock('./CobrancaZona', () => ({ CobrancaZona: () => null }))
+vi.mock('./permissoes', () => ({ useAcessoZonas: () => ({ ver: true, gerir: true }) }))
 
 import { GestaoEntrega } from './GestaoEntrega'
 

@@ -165,6 +165,7 @@ export async function atualizarStatus(
   de: StatusPedido,
   para: StatusPedido,
   motivo: string | null,
+  autor: { userId: string; cancelamento: boolean } | null = null,
 ) {
   return consultarUm<{ id: string }>(
     exec,
@@ -172,6 +173,11 @@ export async function atualizarStatus(
            set status = ${para}::status_pedido,
                problema_motivo = case when ${para}::status_pedido = 'problema' then ${motivo}
                                       else problema_motivo end,
+               problema_tipo = case when ${para}::status_pedido = 'problema'
+                                    then ${autor?.cancelamento ? 'cancelamento' : 'problema'} else problema_tipo end,
+               problema_em = case when ${para}::status_pedido = 'problema' then now() else problema_em end,
+               problema_por_user_id = case when ${para}::status_pedido = 'problema' then ${autor?.userId ?? null}::uuid
+                                           else problema_por_user_id end,
                -- Entregue para Problema mantém a hora da entrega: o motoboy foi, então o acerto paga a
                -- entrega no mesmo valor antes e depois de fechar. Sair de Entregue ou de Problema para
                -- outra etapa desfaz a entrega.

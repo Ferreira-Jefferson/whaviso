@@ -22,7 +22,7 @@ import { claimMensagem, lerCardapioRaw, lockConversa } from './repo_leitura'
 import type { PixDecifra } from './pix'
 import * as escrita from './repo_escrita'
 import { resumoCarrinho } from './resumo'
-import { consultarHarness, elegivelParaHarness, validarRascunho, type LlmMotor } from './texto_livre'
+import { consultarHarness, elegivelNaSaudacao, elegivelParaHarness, validarRascunho, type LlmMotor } from './texto_livre'
 import { ETAPA_INICIAL, type EstadoFluxo } from './tipos'
 
 export type Desfecho = 'processada' | 'suprimida' | 'descartada' | 'vazio'
@@ -138,7 +138,9 @@ async function rodarTurno(deps: DepsMotor, tx: PoolClient, ctx: ContextoTurno, m
 
   // Texto livre fora do que o node consome de forma deterministica: o harness ENTENDE e PROPOE, o
   // motor efetiva abaixo. `sem_llm`/falha/proposta invalida seguem para o node (fluxo por botoes).
-  if (deps.llm && elegivelParaHarness(node, entrada) && (await tentarHarness(deps, deps.llm, tx, ctx, mensagemId))) return
+  // Na saudação, só a pergunta ou o pedido já na 1ª mensagem vai ao harness (como o node pedir_categoria).
+  const noDoHarness = etapa === 'saudacao' && elegivelNaSaudacao(entrada) ? deps.registry.get('pedir_categoria') : node
+  if (deps.llm && noDoHarness && elegivelParaHarness(noDoHarness, entrada) && (await tentarHarness(deps, deps.llm, tx, ctx, mensagemId))) return
 
   const nodeCtx: NodeContext = { loja_id: ctx.lojaId, conversa_id: ctx.conversaId }
   // O grafo publicado CONFIGURA o node determinístico (texto da saudacao, metodos de pagamento, ...);
@@ -253,6 +255,10 @@ async function tentarHarness(
     }
   }
 
+  // Resposta do harness à 1ª mensagem: a conversa sai da saudação, senão a próxima mensagem repete o menu.
+  if (!estado && !handoff && entrada.estado.etapa === 'saudacao') {
+    estado = { ...entrada.estado, etapa: 'pedir_categoria', apresentados: [], falhas: 0 }
+  }
   if (estado) await escrita.salvarContexto(tx, ctx.conversaId, estado)
   if (handoff) await passarParaHumano(tx, ctx)
 

@@ -6,6 +6,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 const revelar = vi.fn<(id: string) => Promise<string>>(async () => '+5511966660000')
 
+let extra: Record<string, unknown> = {}
 vi.mock('../api', () => ({
   usePedido: () => ({
     isPending: false,
@@ -15,6 +16,7 @@ vi.mock('../api', () => ({
       subtotal_centavos: 2200, taxa_entrega_centavos: 0, total_centavos: 2200, forma_pagamento: 'pix', troco_para_centavos: null,
       observacao: null, problema_motivo: null, entregue_em: null, agendado_para: null, sinal_centavos: 0,
       motoboy_nome: null, cliente: { id: 'c-1', nome: 'Ana', telefone_mascarado: '+55 ** *****-0000' }, endereco: null, itens: [],
+      ...extra,
     },
   }),
   useRegistrarSinal: () => ({ mutate: vi.fn(), isPending: false }),
@@ -34,7 +36,34 @@ describe('DetalhePedidoDialog: telefone', () => {
       this.removeAttribute('open')
     }
   })
-  afterEach(cleanup)
+  afterEach(() => {
+    cleanup()
+    extra = {}
+  })
+
+  it('entrega em bairro sem zona avisa que a taxa não veio de uma zona (joana-r8v-25)', () => {
+    extra = { modalidade: 'entrega', fora_da_area: true, taxa_entrega_centavos: 0 }
+    render(
+      <MemoryRouter>
+        <ToastProvider>
+          <DetalhePedidoDialog pedidoId="p-1" aoFechar={() => undefined} />
+        </ToastProvider>
+      </MemoryRouter>,
+    )
+    expect(screen.getByText(/Bairro fora das zonas de entrega/)).toBeTruthy()
+  })
+
+  it('entrega dentro da área não mostra o aviso', () => {
+    extra = { modalidade: 'entrega', fora_da_area: false }
+    render(
+      <MemoryRouter>
+        <ToastProvider>
+          <DetalhePedidoDialog pedidoId="p-1" aoFechar={() => undefined} />
+        </ToastProvider>
+      </MemoryRouter>,
+    )
+    expect(screen.queryByText(/Bairro fora das zonas de entrega/)).toBeNull()
+  })
 
   it('mostra o mascarado e revela o número inteiro ao tocar em "Mostrar número"', async () => {
     render(

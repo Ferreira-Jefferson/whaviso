@@ -80,6 +80,26 @@ describe('ItemDialog: só por encomenda', () => {
     fireEvent.click(screen.getByLabelText(/Tamanho do bolo/))
     fireEvent.click(screen.getByRole('button', { name: /salvar/i }))
     await waitFor(() => expect(criar).toHaveBeenCalled())
-    expect(criar.mock.calls[0]![0]).toMatchObject({ preco_centavos: 0 })
+    expect(criar.mock.calls[0]![0]).toMatchObject({ preco_centavos: 0, preco_por_tamanho: true })
+  })
+
+  it('preço 0 digitado sem tamanhos não salva', async () => {
+    render(<ItemDialog aberto item={null} categoriaIdInicial="c1" categorias={categorias} onFechar={vi.fn()} />)
+    fireEvent.change(screen.getByPlaceholderText('Ex.: Pizza margherita'), { target: { value: 'Brinde' } })
+    fireEvent.change(screen.getByPlaceholderText('R$ 0,00'), { target: { value: '0' } })
+    fireEvent.click(screen.getByRole('button', { name: /salvar/i }))
+    await waitFor(() => expect(screen.getByText(/Informe o preço do item/)).toBeTruthy())
+    expect(criar).not.toHaveBeenCalled()
+  })
+
+  it('item novo já vem com os grupos que a categoria dá, marcados', () => {
+    gruposMock = [
+      { id: 'g1', nome: 'Borda', tipo: 'customizado', obrigatorio: false, min_escolhas: 0, max_escolhas: null, aplica_a_opcao_id: null, ativo: true, ordem: 0, opcoes: [] },
+      { id: 'g2', nome: 'Molho', tipo: 'customizado', obrigatorio: false, min_escolhas: 0, max_escolhas: null, aplica_a_opcao_id: null, ativo: true, ordem: 1, opcoes: [] },
+    ]
+    const cats = [{ id: 'c1', nome: 'Pizzas', grupos: ['g1'] }]
+    render(<ItemDialog aberto item={null} categoriaIdInicial="c1" categorias={cats} onFechar={vi.fn()} />)
+    expect((screen.getByLabelText(/Borda/) as HTMLInputElement).checked).toBe(true)
+    expect((screen.getByLabelText(/Molho/) as HTMLInputElement).checked).toBe(false)
   })
 })

@@ -214,12 +214,19 @@ export async function lerZonasBairros(tx: Executor, lojaId: string): Promise<str
   return linhas.map((l) => l.bairro!).filter((b) => b.length > 0)
 }
 
-/** A loja tem zona de área ativa (raio ou polígono) e nenhuma zona de bairro? Então o endereço precisa de CEP ou cidade. */
+/**
+ * O endereço desta loja se resolve por área (raio ou polígono), então precisa de CEP ou cidade?
+ * Vale para a loja só com zona de área e também para a loja mista (bairro e raio) que escolheu
+ * "Por distância": nela o bairro não decide a taxa, e o menu de bairros some.
+ */
 export async function lojaSoTemZonaDeArea(tx: Executor, lojaId: string): Promise<boolean> {
   const r = await consultarUm<{ area: boolean; bairro: boolean }>(
     tx,
-    sql`select bool_or(tipo <> 'bairro') as area, bool_or(tipo = 'bairro') as bairro
-          from public.zonas_entrega where loja_id = ${lojaId} and ativo`,
+    sql`select bool_or(z.tipo <> 'bairro') as area,
+               bool_or(z.tipo = 'bairro') and l.zona_cobranca <> 'distancia' as bairro
+          from public.zonas_entrega z join public.lojas l on l.id = z.loja_id
+         where z.loja_id = ${lojaId} and z.ativo
+         group by l.zona_cobranca`,
   )
   return r?.area === true && r.bairro !== true
 }

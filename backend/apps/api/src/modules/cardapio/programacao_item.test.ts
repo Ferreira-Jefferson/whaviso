@@ -22,9 +22,9 @@ d('cardapio: item por dia da semana', () => {
     const cat = (await chamar(m, m.dono, m.lojaA, 'POST', '/categorias', { nome: 'Pratos' })).corpo.id
     const hoje = hojeSp()
     const dia = (n: number) => ({ janelas: [{ dias: [n], inicio: '00:00', fim: '24:00' }] })
-    const hojeIt = await chamar(m, m.dono, m.lojaA, 'POST', '/itens', { categoria_id: cat, nome: 'Feijoada de hoje', programacao: dia(hoje) })
-    const outro = await chamar(m, m.dono, m.lojaA, 'POST', '/itens', { categoria_id: cat, nome: 'Feijoada de outro dia', programacao: dia((hoje + 3) % 7) })
-    const livre = await chamar(m, m.dono, m.lojaA, 'POST', '/itens', { categoria_id: cat, nome: 'Arroz' })
+    const hojeIt = await chamar(m, m.dono, m.lojaA, 'POST', '/itens', { preco_centavos: 1000, categoria_id: cat, nome: 'Feijoada de hoje', programacao: dia(hoje) })
+    const outro = await chamar(m, m.dono, m.lojaA, 'POST', '/itens', { preco_centavos: 1000, categoria_id: cat, nome: 'Feijoada de outro dia', programacao: dia((hoje + 3) % 7) })
+    const livre = await chamar(m, m.dono, m.lojaA, 'POST', '/itens', { preco_centavos: 1000, categoria_id: cat, nome: 'Arroz' })
     expect(hojeIt.status).toBe(201)
     expect(hojeIt.corpo.programacao.janelas[0].fim).toBe('24:00')
     expect(livre.corpo.programacao).toBeNull()

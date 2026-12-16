@@ -182,7 +182,7 @@ d('cardapio: heranca e excecao', () => {
     })).corpo
     const cat = (await chamar(m, dono(), A(), 'POST', '/categorias', { nome: 'Obrig' })).corpo.id
     await chamar(m, dono(), A(), 'PUT', `/categorias/${cat}/grupos`, { grupos: [{ grupo_id: g.id }] })
-    const item = (await chamar(m, dono(), A(), 'POST', '/itens', { categoria_id: cat, nome: 'Combo' })).corpo.id
+    const item = (await chamar(m, dono(), A(), 'POST', '/itens', { preco_centavos: 1000, categoria_id: cat, nome: 'Combo' })).corpo.id
     expect((await itemNaArvore(item)).pedivel).toBe(true)
     await chamar(m, dono(), A(), 'POST', `/opcoes/${g.opcoes[0].id}/disponibilidade`, { ativo: false })
     expect((await itemNaArvore(item)).pedivel).toBe(false)
@@ -195,7 +195,7 @@ d('cardapio: heranca e excecao', () => {
     await chamar(m, dono(), A(), 'PATCH', `/categorias/${cat}`, {
       programacao: { janelas: [{ dias: [dia], inicio: '03:00', fim: '03:01' }] },
     })
-    const item = (await chamar(m, dono(), A(), 'POST', '/itens', { categoria_id: cat, nome: 'Fora' })).corpo.id
+    const item = (await chamar(m, dono(), A(), 'POST', '/itens', { preco_centavos: 1000, categoria_id: cat, nome: 'Fora' })).corpo.id
     const painel = await itemNaArvore(item)
     expect(painel.pedivel).toBe(false)
     const pub = await chamar(m, dono(), A(), 'GET', '/publico-resolvido')

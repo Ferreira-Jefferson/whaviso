@@ -196,6 +196,22 @@ describe('PSP: cobranca intermediada e webhook', () => {
     expect(rows[0].charge_ref).toBeTruthy()
   })
 
+  it('loja em Pix intermediado: o Pix da rota do pedido (Cobrar sinal) sai pelo Asaas, não pela chave própria', async () => {
+    if (!disponivel) return
+    const { app, userId, lojaId } = await prepararLojaIntermediada('absorve')
+    const pedido = await criarPedido(lojaId, 6000)
+    const res = await app.inject({ method: 'POST', url: `/v1/pagamentos/pedidos/${pedido}`, headers: authLoja(userId, lojaId), payload: { modo: 'total' } })
+    expect(res.statusCode, res.body).toBe(201)
+    const pag = res.json()
+    expect(pag.br_code).toContain('PIX-DIN-')
+    const { rows } = await poolApi.query('select provider, meio from public.pagamentos where id=$1', [pag.id])
+    expect(rows[0]).toMatchObject({ provider: 'asaas', meio: 'pix' })
+    // Repetir devolve a mesma cobrança do Asaas, sem criar manual.
+    const de_novo = await app.inject({ method: 'POST', url: `/v1/pagamentos/pedidos/${pedido}/intermediado`, headers: authLoja(userId, lojaId), payload: { meio: 'pix' } })
+    await app.close()
+    expect(de_novo.json().id).toBe(pag.id)
+  })
+
   it('repassa: cliente paga total + taxa', async () => {
     if (!disponivel) return
     const { app, userId, lojaId } = await prepararLojaIntermediada('repassa')

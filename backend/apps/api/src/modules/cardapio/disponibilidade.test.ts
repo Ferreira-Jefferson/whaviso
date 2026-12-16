@@ -18,7 +18,7 @@ d('cardapio: disponibilidade', () => {
 
   async function novoItem(): Promise<string> {
     const c = await chamar(m, dono(), A(), 'POST', '/categorias', { nome: `D${Math.random()}` })
-    const i = await chamar(m, dono(), A(), 'POST', '/itens', { categoria_id: c.corpo.id, nome: 'Suco' })
+    const i = await chamar(m, dono(), A(), 'POST', '/itens', { preco_centavos: 1000, categoria_id: c.corpo.id, nome: 'Suco' })
     return i.corpo.id
   }
 

@@ -53,6 +53,8 @@ export type PedidoSinalEntrada = z.infer<typeof PedidoSinalEntrada>
 export const PedidoStatusEntrada = z.strictObject({
   para: statusPedido,
   motivo: texto(300).optional(),
+  /** Cancelar o pedido: vai para Problema com o tipo cancelamento. Exige o motivo. */
+  cancelamento: z.boolean().optional(),
   /** Sair para entrega fora da área e sem taxa: o dono confirma que sabe (mesma trava do despacho). */
   confirmar_fora_da_area: z.boolean().optional(),
   /** Voltar um pedido de Entregue: o dono confirma que sabe do efeito no caixa e no acerto do motoboy. */
@@ -141,6 +143,8 @@ export const PedidoCard = z.strictObject({
   qtd_itens: z.number().int(),
   cliente_nome: z.string().nullable(),
   problema_motivo: z.string().nullable(),
+  problema_tipo: z.enum(['problema', 'cancelamento']).nullable().optional(),
+  problema_em: DataHoraIso.nullable().optional(),
   motoboy_nome: z.string().nullable(),
   /** Saiu por entregador de aplicativo (sem motoboy da loja). */
   entrega_por_aplicativo: z.boolean().optional(),
@@ -243,6 +247,11 @@ export const PedidoDetalheSaida = z.strictObject({
   fiado: z.boolean().optional(),
   observacao: z.string().nullable(),
   problema_motivo: z.string().nullable(),
+  /** Tipo do Problema: problema comum ou cancelamento. Null fora de Problema. */
+  problema_tipo: z.enum(['problema', 'cancelamento']).nullable(),
+  problema_em: DataHoraIso.nullable(),
+  /** E-mail de quem marcou o problema ou cancelou. */
+  problema_por: z.string().nullable(),
   entregue_em: DataHoraIso.nullable(),
   agendado_para: DataHoraIso.nullable(),
   sinal_centavos: Centavos,

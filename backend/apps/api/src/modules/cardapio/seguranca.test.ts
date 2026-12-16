@@ -16,7 +16,7 @@ d('cardapio: seguranca', () => {
     m = await montarMundo()
     grupoA = (await chamar(m, m.dono, m.lojaA, 'POST', '/grupos', { nome: 'GA', opcoes: [{ nome: 'o' }] })).corpo
     catA = (await chamar(m, m.dono, m.lojaA, 'POST', '/categorias', { nome: 'CA' })).corpo.id
-    itemA = (await chamar(m, m.dono, m.lojaA, 'POST', '/itens', { categoria_id: catA, nome: 'IA' })).corpo.id
+    itemA = (await chamar(m, m.dono, m.lojaA, 'POST', '/itens', { preco_centavos: 1000, categoria_id: catA, nome: 'IA' })).corpo.id
     grupoB = (await chamar(m, m.donoB, m.lojaB, 'POST', '/grupos', { nome: 'GB' })).corpo
   })
   afterAll(async () => {
@@ -72,7 +72,7 @@ d('cardapio: seguranca', () => {
     })
     expect(c.status).toBe(422)
     // item em categoria de outra loja
-    const d2 = await chamar(m, m.dono, m.lojaA, 'POST', '/itens', { categoria_id: catB, nome: 'X' })
+    const d2 = await chamar(m, m.dono, m.lojaA, 'POST', '/itens', { preco_centavos: 1000, categoria_id: catB, nome: 'X' })
     expect(d2.status).toBe(422)
     // mover item de A para categoria de B
     const e = await chamar(m, m.dono, m.lojaA, 'PATCH', `/itens/${itemA}`, { categoria_id: catB })
@@ -100,7 +100,7 @@ d('cardapio: seguranca', () => {
       ['POST', '/grupos', { nome: 'ok', max_escolhas: 0 }],
       ['POST', '/grupos', { nome: 123 }],
       ['POST', '/categorias', { nome: 'ok', descricao: 'd'.repeat(501) }],
-      ['POST', '/itens', { categoria_id: 'nao-uuid', nome: 'ok' }],
+      ['POST', '/itens', { preco_centavos: 1000, categoria_id: 'nao-uuid', nome: 'ok' }],
       ['POST', '/itens', { categoria_id: catA, nome: 'ok', preco_centavos: 2_000_000_000 }],
       ['PATCH', `/itens/${itemA}`, {}],
       ['PATCH', '/itens/nao-uuid', { nome: 'a' }],

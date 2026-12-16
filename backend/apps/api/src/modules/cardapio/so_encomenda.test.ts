@@ -15,10 +15,10 @@ d('cardapio: item só por encomenda', () => {
 
   it('cria o item com a marca, lê no painel e desliga com PATCH', async () => {
     const cat = (await chamar(m, m.dono, m.lojaA, 'POST', '/categorias', { nome: 'Bolos' })).corpo.id
-    const padrao = await chamar(m, m.dono, m.lojaA, 'POST', '/itens', { categoria_id: cat, nome: 'Coxinha' })
+    const padrao = await chamar(m, m.dono, m.lojaA, 'POST', '/itens', { preco_centavos: 1000, categoria_id: cat, nome: 'Coxinha' })
     expect(padrao.corpo.so_encomenda).toBe(false)
 
-    const bolo = await chamar(m, m.dono, m.lojaA, 'POST', '/itens', { categoria_id: cat, nome: 'Bolo de festa', so_encomenda: true })
+    const bolo = await chamar(m, m.dono, m.lojaA, 'POST', '/itens', { preco_centavos: 1000, categoria_id: cat, nome: 'Bolo de festa', so_encomenda: true })
     expect(bolo.status).toBe(201)
     expect(bolo.corpo.so_encomenda).toBe(true)
 

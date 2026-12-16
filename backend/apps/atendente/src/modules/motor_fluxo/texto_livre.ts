@@ -44,6 +44,37 @@ export function elegivelParaHarness(node: NodeContract, entrada: EntradaTurno): 
   return escolherDaLista(evento, estado.apresentados) === null
 }
 
+/** Palavras de uma mensagem que é só cumprimento ou pedido de cardápio (não há pergunta a responder). */
+const VOCABULARIO_SAUDACAO = new Set([
+  'oi', 'oie', 'oii', 'ola', 'opa', 'eai', 'e', 'ai', 'bom', 'boa', 'dia', 'tarde', 'noite', 'tudo', 'bem',
+  'hey', 'hello', 'menu', 'cardapio', 'por', 'favor', 'pfv', 'quero', 'ver', 'o', 'a',
+])
+
+/** true se o texto é só cumprimento ("oi", "bom dia", "quero ver o cardápio"). */
+export function ehSoSaudacao(texto: string): boolean {
+  const palavras = texto
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean)
+  if (palavras.length === 0) return true
+  return palavras.every((p) => VOCABULARIO_SAUDACAO.has(p))
+}
+
+/**
+ * A primeira mensagem do cliente novo já traz uma pergunta ou um pedido ("tem brownie hoje?")?
+ * Então ela vai ao harness em vez de ganhar só a saudação com o menu. Só no modo atendimento e com
+ * cardápio: loja fechada ou agendamento segue o gate determinístico da saudação (SEC-061).
+ */
+export function elegivelNaSaudacao(entrada: EntradaTurno): boolean {
+  const { evento, estado, loja, cardapio } = entrada
+  if (estado.etapa !== 'saudacao' || loja.modo !== 'atendimento' || cardapio.categorias.length === 0) return false
+  if (evento.tipo !== 'texto' || !evento.texto) return false
+  return !ehSoSaudacao(evento.texto)
+}
+
 /** Roda o harness no texto livre do turno. Devolve null se falhar (o motor segue por botoes). */
 export async function consultarHarness(
   llm: LlmMotor,

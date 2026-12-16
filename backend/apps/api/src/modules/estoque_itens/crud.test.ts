@@ -98,6 +98,15 @@ d('modulo estoque_itens (integracao)', () => {
     expect(r.json().itens).toHaveLength(0)
   })
 
+  it('todos=true lista também o item sem controle (tela de estoque por item); a loja B não aparece', async () => {
+    const r = await chamar(donoA, lojaA, 'GET', '/?todos=true')
+    expect(r.statusCode).toBe(200)
+    const itens = r.json().itens as Array<{ id: string; controla_estoque: boolean }>
+    expect(itens.find((i) => i.id === itemA)?.controla_estoque).toBe(false)
+    const deB = (await chamar(donoB, lojaB, 'GET', '/?todos=true')).json().itens as Array<{ id: string }>
+    expect(deB.some((i) => i.id === itemA)).toBe(false)
+  })
+
   it('PATCH controle liga com contagem e grava um ajuste; GET lista o item', async () => {
     const r = await chamar(donoA, lojaA, 'PATCH', `/${itemA}/controle`, {
       controla_estoque: true, quantidade_disponivel: 10,

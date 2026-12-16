@@ -50,6 +50,8 @@ export const EstoqueMovimentoEntrada = z
 /** Filtro da listagem: por padrao todos os itens com controle; `somente_baixos` corta pelo limiar. */
 export const EstoqueBuscaEntrada = z.strictObject({
   somente_baixos: z.enum(['true', 'false']).default('false'),
+  /** `true` lista todos os itens da loja, com ou sem controle (tela de estoque por item). */
+  todos: z.enum(['true', 'false']).default('false'),
   limiar: z.coerce.number().int().min(0).max(1_000_000).default(5),
 })
 

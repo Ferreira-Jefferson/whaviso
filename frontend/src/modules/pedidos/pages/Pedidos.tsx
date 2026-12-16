@@ -56,6 +56,7 @@ export default function Pedidos() {
   const [origem, setOrigem] = useState<FiltroOrigem>('todas')
   const [colunaAtiva, setColunaAtiva] = useState<Coluna>('novo')
   const [paraProblema, setParaProblema] = useState<PedidoCard | null>(null)
+  const [cancelando, setCancelando] = useState(false)
   const [visao, setVisao] = useState<'quadro' | 'encomendas'>('quadro')
   const [novoAberto, setNovoAberto] = useState(false)
   const [detalheId, setDetalheId] = useState<string | null>(null)
@@ -149,6 +150,7 @@ export default function Pedidos() {
       if (!card) return
       if (chave === 'problema') {
         setErroProblema(null)
+        setCancelando(false)
         setParaProblema(card)
         return
       }
@@ -161,10 +163,10 @@ export default function Pedidos() {
     if (!paraProblema) return
     setErroProblema(null)
     mudar.mutate(
-      { id: paraProblema.id, para: 'problema', motivo },
+      { id: paraProblema.id, para: 'problema', motivo, ...(cancelando ? { cancelamento: true } : {}) },
       {
         onSuccess: () => setParaProblema(null),
-        onError: (e) => setErroProblema(e instanceof ApiError ? e.message : 'Não foi possível marcar o problema.'),
+        onError: (e) => setErroProblema(e instanceof ApiError ? e.message : cancelando ? 'Não foi possível cancelar o pedido.' : 'Não foi possível marcar o problema.'),
       },
     )
   }
@@ -321,6 +323,12 @@ export default function Pedidos() {
                   aoArrastarFim={() => setArrastando(null)}
                   aoMarcarProblema={(card) => {
                     setErroProblema(null)
+                    setCancelando(false)
+                    setParaProblema(card)
+                  }}
+                  aoCancelarPedido={(card) => {
+                    setErroProblema(null)
+                    setCancelando(true)
                     setParaProblema(card)
                   }}
                 />
@@ -375,6 +383,7 @@ export default function Pedidos() {
 
       <MotivoProblemaDialog
         codigo={paraProblema?.codigo ?? null}
+        cancelamento={cancelando}
         carregando={mudar.isPending}
         erro={erroProblema}
         aoConfirmar={confirmarProblema}

@@ -23,6 +23,11 @@ import {
   FichaTecnicaSaida,
   type FichaTecnicaSaida as FichaTecnica,
 } from '@/shared/contracts/_generated/ficha_tecnica'
+import {
+  EstoqueItemSaida,
+  EstoqueListaSaida,
+  type EstoqueItemDto,
+} from '@/shared/contracts/_generated/estoque_itens'
 import { CardapioResolvidoSaida } from '@/shared/contracts/_generated/cardapio'
 
 export const RAIZ = 'estoque'
@@ -150,5 +155,30 @@ export function useDefinirFichaTecnica() {
       apiClient.put<FichaTecnica>(`/ficha-tecnica/itens/${itemId}`, { body, schema: FichaTecnicaSaida }),
     onSettled: (_data, _err, { itemId }) =>
       void qc.invalidateQueries({ queryKey: [RAIZ, 'ficha', itemId] }),
+  })
+}
+
+// ------------------------------------------------------------ estoque por item
+/** GET /v1/estoque-itens?todos=true: todos os itens do cardápio, com ou sem controle de estoque. */
+export function useItensEstoque() {
+  return useQuery({
+    queryKey: [RAIZ, 'itens'],
+    queryFn: ({ signal }) =>
+      apiClient.get<z.infer<typeof EstoqueListaSaida>>('/estoque-itens', {
+        schema: EstoqueListaSaida,
+        query: { todos: 'true' },
+        signal,
+      }),
+    select: (d) => d.itens,
+  })
+}
+
+/** PATCH /v1/estoque-itens/:id/controle: liga ou desliga o controle e fixa a contagem do item. */
+export function useDefinirControleItem() {
+  const qc = useQueryClient()
+  return useMutation<EstoqueItemDto, Error, { id: string; controla_estoque: boolean; quantidade_disponivel?: number | null }>({
+    mutationFn: ({ id, ...body }) =>
+      apiClient.patch<EstoqueItemDto>(`/estoque-itens/${id}/controle`, { body, schema: EstoqueItemSaida }),
+    onSettled: () => void qc.invalidateQueries({ queryKey: [RAIZ, 'itens'] }),
   })
 }

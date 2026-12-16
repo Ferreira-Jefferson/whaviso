@@ -241,6 +241,30 @@ d('etapas de pedido: mao, plataforma e problema (Kenji e Patricia)', () => {
       expect(col.problema_motivo).toBe('Cliente cancelou pelo telefone')
     })
 
+    it('Cancelar exige motivo e o pedido mostra o tipo, quem cancelou e quando; problema comum também mostra o autor', async () => {
+      await poolSuper.query('update auth.users set email = $2 where id = $1', [dono, 'gerente.teste@exemplo.com'])
+      const p = await criar(L1, { forma_pagamento: 'dinheiro' })
+      const sem = await pedidos(L1.id, 'POST', `/${p.id}/status`, { para: 'problema', cancelamento: true })
+      expect(sem.status).toBe(422)
+      expect(sem.corpo.error.message).toBe('Informe o motivo do cancelamento')
+      const ok = await pedidos(L1.id, 'POST', `/${p.id}/status`, { para: 'problema', cancelamento: true, motivo: 'Cliente desistiu' })
+      expect(ok.status).toBe(200)
+      expect(ok.corpo.problema_tipo).toBe('cancelamento')
+      expect(ok.corpo.problema_por).toBe('gerente.teste@exemplo.com')
+      expect(ok.corpo.problema_em).toEqual(expect.any(String))
+      const k = await pedidos(L1.id, 'GET', '/?limite=100')
+      const card = k.corpo.colunas.problema.itens.find((i: { id: string }) => i.id === p.id)
+      expect(card.problema_tipo).toBe('cancelamento')
+      expect(card.problema_em).toEqual(expect.any(String))
+
+      const q = await criar(L1, { forma_pagamento: 'dinheiro' })
+      const prob = await pedidos(L1.id, 'POST', `/${q.id}/status`, { para: 'problema', motivo: 'Endereço errado' })
+      expect(prob.corpo.problema_tipo).toBe('problema')
+      expect(prob.corpo.problema_por).toBe('gerente.teste@exemplo.com')
+      const det = await pedidos(L1.id, 'GET', `/${q.id}`)
+      expect(det.corpo.problema_por).toBe('gerente.teste@exemplo.com')
+    })
+
     it('pedido pago por Pix e cancelado: o caixa tira da venda e mostra o valor que precisa voltar', async () => {
       const aberto = await caixa(L1.id, 'POST', '/abrir', { saldo_inicial_centavos: 0 })
       expect(aberto.status, JSON.stringify(aberto.corpo)).toBeLessThan(300)
