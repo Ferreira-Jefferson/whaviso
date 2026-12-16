@@ -156,6 +156,8 @@ export const ItemCriar = z.strictObject({
   nome,
   descricao: descricao.nullable().default(null),
   preco_centavos: Centavos.default(0),
+  /** Preço 0 só vale se o preço vem dos tamanhos. A tela marca true ao escolher o grupo de tamanhos. Não é gravado. */
+  preco_por_tamanho: z.boolean().optional(),
   imagem_url: ImagemUrl.nullable().default(null),
   sugerivel: z.boolean().default(false),
   /** true = o item só sai por encomenda com data; pedido para agora é recusado. */
@@ -170,6 +172,7 @@ export const ItemAtualizar = z
     nome: nome.optional(),
     descricao: descricao.nullable().optional(),
     preco_centavos: Centavos.optional(),
+    preco_por_tamanho: z.boolean().optional(),
     imagem_url: ImagemUrl.nullable().optional(),
     sugerivel: z.boolean().optional(),
     so_encomenda: z.boolean().optional(),

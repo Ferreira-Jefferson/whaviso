@@ -12,7 +12,7 @@ import {
   type CardapioLote,
 } from '@/shared/contracts/_generated/cardapio_importacao'
 import { useAprovar, useDescartar, useEditarRascunho, useImportacao } from '../api'
-import { aplicarLote, novoProgresso, totalDeItens, type Progresso } from '../aplicarLote'
+import { aplicarLote, avisoItensSemPreco, itensSemPreco, novoProgresso, totalDeItens, type Progresso } from '../aplicarLote'
 import { ROTULO_STATUS, TOM_STATUS } from '../estados'
 import { RascunhoEditor } from './RascunhoEditor'
 
@@ -59,6 +59,11 @@ export function RevisaoImportacao({ id, aoDescartar }: Props) {
     }
     if (r.data.categorias.every((c) => c.itens.length === 0)) {
       setErro('O rascunho está sem itens. Descarte-o ou envie outro arquivo.')
+      return null
+    }
+    const semPreco = itensSemPreco(r.data)
+    if (semPreco.length > 0) {
+      setErro(avisoItensSemPreco(semPreco))
       return null
     }
     setErro(null)

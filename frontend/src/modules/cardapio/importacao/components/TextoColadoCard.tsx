@@ -6,7 +6,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { ApiError } from '@/shared/api_client'
 import { Banner, Button, Card, Textarea, useToast } from '@/shared/ui'
 import { useCardapio } from '../../api'
-import { aplicarLote, novoProgresso, totalDeItens } from '../aplicarLote'
+import { aplicarLote, avisoItensSemPreco, itensSemPreco, novoProgresso, totalDeItens } from '../aplicarLote'
 import { lerTexto } from '../texto'
 
 const EXEMPLO = 'X-Burger; 25,90; Lanches\nCoca-Cola lata; 6,00; Bebidas\nPudim; 9,50; Sobremesas'
@@ -26,6 +26,11 @@ export function TextoColadoCard({ aoConcluir }: { aoConcluir?: () => void } = {}
 
   async function importar() {
     setErro(null)
+    const semPreco = itensSemPreco(lido.lote)
+    if (semPreco.length > 0) {
+      setErro(avisoItensSemPreco(semPreco))
+      return
+    }
     const existentes = new Map((cardapio.data?.categorias ?? []).map((c) => [c.nome.trim().toLowerCase(), c.id]))
     const p = novoProgresso()
     lido.lote.categorias.forEach((c, i) => {

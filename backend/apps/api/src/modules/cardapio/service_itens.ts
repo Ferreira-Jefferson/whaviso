@@ -11,7 +11,9 @@ import { excecoesReais } from './resolvedor'
 import {
   contarGruposDaLoja,
   obterCategoria,
+  obterGrupo,
   obterItem,
+  opcoesDoGrupo,
   vinculosDaCategoria,
   vinculosDoItem,
   type ItemRow,
@@ -64,6 +66,38 @@ async function montar(exec: Executor, lojaId: string, id: string): Promise<ItemS
   return itemSaida(i, doCat, doItem, new Date())
 }
 
+/**
+ * Item de preço 0 só vale quando o preço vem dos tamanhos: o item tem um grupo de tamanho ativo
+ * com alguma opção acima de zero (herdado da categoria ou por exceção do item). A tela avisa o
+ * dono; a api repete a regra para que a importação e a chamada direta não criem item de graça.
+ */
+async function precoZeroPermitido(
+  exec: Executor,
+  lojaId: string,
+  categoriaId: string,
+  itemId: string | null,
+  declaradoPorTamanho: boolean,
+): Promise<boolean> {
+  if (declaradoPorTamanho) return true
+  const doCat = await vinculosDaCategoria(exec, lojaId, categoriaId)
+  const ids = new Set(doCat.map((v) => v.grupo_id))
+  if (itemId) {
+    for (const v of await vinculosDoItem(exec, lojaId, itemId)) {
+      if (v.incluir) ids.add(v.grupo_id)
+      else ids.delete(v.grupo_id)
+    }
+  }
+  for (const id of ids) {
+    const g = await obterGrupo(exec, lojaId, id)
+    if (!g || !g.ativo || g.tipo !== 'tamanho') continue
+    if ((await opcoesDoGrupo(exec, lojaId, id)).some((o) => o.ativo && o.preco_centavos > 0)) return true
+  }
+  return false
+}
+
+const MSG_PRECO_ZERO =
+  'Informe o preço do item. Se o preço muda por tamanho, use um grupo de tamanhos com valores nas opções.'
+
 export async function criarItem(
   pool: Pool,
   lojaId: string,
@@ -77,11 +111,18 @@ export async function criarItem(
     so_encomenda?: boolean
     programacao?: Programacao | null | undefined
     ordem?: number | undefined
+    preco_por_tamanho?: boolean | undefined
   },
 ): Promise<ItemMutacao> {
   validarImagemUrl(e.imagem_url)
   return comTransacao(pool, async (tx) => {
     await categoriaAtivaOu422(tx, lojaId, e.categoria_id)
+    if (
+      e.preco_centavos === 0 &&
+      !(await precoZeroPermitido(tx, lojaId, e.categoria_id, null, e.preco_por_tamanho === true))
+    ) {
+      throw regraNegocio('preco_obrigatorio', MSG_PRECO_ZERO)
+    }
     const id = await inserirItem(tx, lojaId, e)
     await auditar(tx, lojaId, 'cardapio.item_alterado', 'item', id, { acao: 'criado' })
     return { ...(await montar(tx, lojaId, id)), excecoes_resetadas: false }
@@ -92,7 +133,7 @@ export async function atualizarItem(
   pool: Pool,
   lojaId: string,
   id: string,
-  p: Partial<Omit<ItemRow, 'id' | 'esgotado_ate'>>,
+  p: Partial<Omit<ItemRow, 'id' | 'esgotado_ate'>> & { preco_por_tamanho?: boolean | undefined },
 ): Promise<ItemMutacao> {
   if (p.imagem_url !== undefined) validarImagemUrl(p.imagem_url)
   return comTransacao(pool, async (tx) => {
@@ -112,6 +153,14 @@ export async function atualizarItem(
       ordem: p.ordem ?? atual.ordem,
     }
     const moveu = novo.categoria_id !== atual.categoria_id
+    // Só barra quando este PATCH põe o preço em 0: item antigo de preço 0 segue editável.
+    if (
+      p.preco_centavos === 0 &&
+      atual.preco_centavos !== 0 &&
+      !(await precoZeroPermitido(tx, lojaId, novo.categoria_id, id, p.preco_por_tamanho === true))
+    ) {
+      throw regraNegocio('preco_obrigatorio', MSG_PRECO_ZERO)
+    }
     // Item ativo precisa de categoria ativa (criar, mover, ou reativar o item).
     if (moveu || (novo.ativo && !atual.ativo)) await categoriaAtivaOu422(tx, lojaId, novo.categoria_id)
 

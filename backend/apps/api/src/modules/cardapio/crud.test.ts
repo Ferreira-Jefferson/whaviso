@@ -248,15 +248,80 @@ d('cardapio: CRUD', () => {
       }
     })
 
+    it('item com preço 0 só passa quando o preço vem dos tamanhos (cida-l10-api-preco-zero)', async () => {
+      const c = await chamar(m, dono(), A(), 'POST', '/categorias', { nome: 'Preço zero' })
+      const semPreco = await chamar(m, dono(), A(), 'POST', '/itens', { categoria_id: c.corpo.id, nome: 'De graça' })
+      expect(semPreco.status).toBe(422)
+      expect(semPreco.corpo.error.code).toBe('preco_obrigatorio')
+      const zero = await chamar(m, dono(), A(), 'POST', '/itens', {
+        categoria_id: c.corpo.id,
+        nome: 'De graça',
+        preco_centavos: 0,
+      })
+      expect(zero.status).toBe(422)
+
+      // A tela marca a escolha do grupo de tamanhos: preço 0 passa.
+      const porTamanho = await chamar(m, dono(), A(), 'POST', '/itens', {
+        categoria_id: c.corpo.id,
+        nome: 'Pizza',
+        preco_centavos: 0,
+        preco_por_tamanho: true,
+      })
+      expect(porTamanho.status).toBe(201)
+
+      // Categoria que já herda tamanho com valor: passa sem a marca.
+      const g = await chamar(m, dono(), A(), 'POST', '/grupos', {
+        nome: 'Tamanho da pizza',
+        tipo: 'tamanho',
+        obrigatorio: true,
+        max_escolhas: 1,
+        opcoes: [
+          { nome: 'Média', preco_centavos: 4000, padrao: true },
+          { nome: 'Grande', preco_centavos: 5000 },
+        ],
+      })
+      expect(g.status).toBe(201)
+      const cat = await chamar(m, dono(), A(), 'POST', '/categorias', { nome: 'Pizzas' })
+      expect(cat.status).toBe(201)
+      const vinculo = await chamar(m, dono(), A(), 'PUT', `/categorias/${cat.corpo.id}/grupos`, {
+        grupos: [{ grupo_id: g.corpo.id, ordem: 0 }],
+      })
+      expect(vinculo.status).toBe(200)
+      const herdado = await chamar(m, dono(), A(), 'POST', '/itens', {
+        categoria_id: cat.corpo.id,
+        nome: 'Calabresa',
+        preco_centavos: 0,
+      })
+      expect(herdado.status).toBe(201)
+
+      // Editar um item com preço para 0 também exige o tamanho.
+      const normal = await chamar(m, dono(), A(), 'POST', '/itens', {
+        categoria_id: c.corpo.id,
+        nome: 'Suco',
+        preco_centavos: 900,
+      })
+      const zerar = await chamar(m, dono(), A(), 'PATCH', `/itens/${normal.corpo.id}`, { preco_centavos: 0 })
+      expect(zerar.status).toBe(422)
+      expect(zerar.corpo.error.code).toBe('preco_obrigatorio')
+    })
+
     it('nenhum item fica sem categoria ativa', async () => {
       const c = await chamar(m, dono(), A(), 'POST', '/categorias', { nome: 'Sazonal' })
-      const i = await chamar(m, dono(), A(), 'POST', '/itens', { categoria_id: c.corpo.id, nome: 'Sopa' })
+      const i = await chamar(m, dono(), A(), 'POST', '/itens', {
+        categoria_id: c.corpo.id,
+        nome: 'Sopa',
+        preco_centavos: 1500,
+      })
       const bloqueio = await chamar(m, dono(), A(), 'PATCH', `/categorias/${c.corpo.id}`, { ativo: false })
       expect(bloqueio.status).toBe(409)
       expect(bloqueio.corpo.error.code).toBe('categoria_com_itens_ativos')
       await chamar(m, dono(), A(), 'PATCH', `/itens/${i.corpo.id}`, { ativo: false })
       expect((await chamar(m, dono(), A(), 'PATCH', `/categorias/${c.corpo.id}`, { ativo: false })).status).toBe(200)
-      const emInativa = await chamar(m, dono(), A(), 'POST', '/itens', { categoria_id: c.corpo.id, nome: 'Outro' })
+      const emInativa = await chamar(m, dono(), A(), 'POST', '/itens', {
+        categoria_id: c.corpo.id,
+        nome: 'Outro',
+        preco_centavos: 1500,
+      })
       expect(emInativa.status).toBe(422)
       expect(emInativa.corpo.error.code).toBe('categoria_inativa')
       const reativar = await chamar(m, dono(), A(), 'PATCH', `/itens/${i.corpo.id}`, { ativo: true })

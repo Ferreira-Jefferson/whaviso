@@ -31,6 +31,17 @@ export function totalDeItens(lote: CardapioLote): number {
   return lote.categorias.reduce((n, c) => n + c.itens.length, 0)
 }
 
+/** Itens do lote com preço 0. A api recusa item sem preço, então a tela avisa antes de criar qualquer coisa. */
+export function itensSemPreco(lote: { categorias: { itens: { nome: string; preco_centavos: number }[] }[] }): string[] {
+  return lote.categorias.flatMap((c) => c.itens.filter((i) => i.preco_centavos === 0).map((i) => i.nome))
+}
+
+export function avisoItensSemPreco(nomes: readonly string[]): string {
+  const lista = nomes.slice(0, 3).join(', ')
+  const resto = nomes.length > 3 ? ` e mais ${nomes.length - 3}` : ''
+  return `Falta o preço de ${lista}${resto}. Informe o preço de cada item antes de criar o cardápio.`
+}
+
 /** Cria tudo que falta. `aoItem(feitos)` e chamado a cada item concluido (para a barra de progresso). */
 export async function aplicarLote(
   lote: CardapioLote,

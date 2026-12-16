@@ -61,9 +61,13 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
     setCategoriaId(item?.categoria_id ?? categoriaIdInicial)
     setSugerivel(item?.sugerivel ?? false)
     setSoEncomenda(item?.so_encomenda ?? false)
-    setGruposMarcados(new Set(item ? gruposDoItem(item) : []))
+    // Item novo já nasce com os grupos que a categoria dá (cida-l10-grupos-categoria).
+    setGruposMarcados(
+      new Set(item ? gruposDoItem(item) : (categorias.find((c) => c.id === categoriaIdInicial)?.grupos ?? [])),
+    )
     setDias(item ? (diasDaProgramacao(item.programacao) ?? []) : [])
     setErro(null)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- só reinicia ao abrir; a lista de categorias recarrega sem apagar o que o dono marcou
   }, [aberto, item, categoriaIdInicial])
 
   async function salvar() {
@@ -80,7 +84,9 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
     const precoDosTamanhos = gruposAtivos.some(
       (g) => gruposMarcados.has(g.id) && g.tipo === 'tamanho' && g.aplica_a_opcao_id === null && g.opcoes.some((o) => o.preco_centavos > 0),
     )
-    if (preco === null && !precoDosTamanhos) {
+    // Preço vazio ou 0 só vale quando vem dos tamanhos. Item antigo de preço 0 segue editável sem mexer no preço.
+    const semPreco = preco === null || (preco === 0 && (!item || item.preco_centavos !== 0))
+    if (semPreco && !precoDosTamanhos) {
       setErro('Informe o preço do item. Se o preço muda por tamanho, marque o grupo de tamanhos em "Escolhas do cliente".')
       return
     }
@@ -93,7 +99,7 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
       if (item) {
         await atualizar.mutateAsync({
           id: item.id,
-          body: { nome: n, descricao: desc, preco_centavos, categoria_id: categoriaId, sugerivel, so_encomenda: soEncomenda, programacao },
+          body: { nome: n, descricao: desc, preco_centavos, preco_por_tamanho: precoDosTamanhos, categoria_id: categoriaId, sugerivel, so_encomenda: soEncomenda, programacao },
         })
         id = item.id
       } else {
@@ -102,6 +108,7 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
           nome: n,
           descricao: desc,
           preco_centavos,
+          preco_por_tamanho: precoDosTamanhos,
           sugerivel,
           so_encomenda: soEncomenda,
           programacao: programacao ?? null,
@@ -158,7 +165,11 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
             <Select
               ariaLabel="Categoria do item"
               value={categoriaId}
-              onChange={setCategoriaId}
+              onChange={(id) => {
+                setCategoriaId(id)
+                // Trocar de categoria troca os grupos herdados: a marcação segue a categoria nova.
+                setGruposMarcados(new Set(categorias.find((c) => c.id === id)?.grupos ?? []))
+              }}
               options={categorias.map((c) => ({ value: c.id, label: c.nome }))}
             />
           </Field>
