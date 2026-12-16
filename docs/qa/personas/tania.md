@@ -36,7 +36,7 @@ Kenji Sushi Bar (Pinheiros) e Tempero da Vó Lurdes (Vila Madalena). Ficha compl
 
 - Cardápio (editar), promoções, campanhas, atendente automático, canais, Pix da loja, WhatsApp: nada disso é dela.
 - Telefone de cliente e Pix do motoboy em claro, sem motivo. Ela só precisa dos valores.
-- Convidar ou remover membros, assinatura, credencial fiscal.
+- Assinatura, credencial fiscal. Convidar ou remover membro não é função dela, mas o papel gerente permite: registrar como excesso.
 - Qualquer dado de outra conta. Qualquer tela do console.
 
 Hoje o sistema não tem papel de financeiro na loja. Ela entra como `gerente`, e vê e mexe em mais do que

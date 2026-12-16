@@ -14,7 +14,7 @@ A grade é editável pelo admin da plataforma e vale para todas as contas. Confi
 
 - `dono` e `admin` têm tudo e não são editáveis na grade.
 - `acessos:gerir` (editar a grade) é só do `admin`.
-- Gestão da conta (renomear, membros, convites, assinatura) e desativar loja são fixas do `dono`, fora da grade.
+- Renomear a conta, assinatura e desativar loja são fixas do `dono`, fora da grade. O `gerente` lista e gere membros e convites só nas lojas dele e nunca toca no dono (`conta/MODULE.md`).
 - Um convite de loja só cria `gerente` ou `atendente` (e `convidado`, pelo enum do papel).
 - Motoboy não é papel: é um cargo de cadastro (`pessoas`, cargo `motoboy`). Não tem login nem membro.
 
@@ -48,7 +48,7 @@ A grade é editável pelo admin da plataforma e vale para todas as contas. Confi
 | Suporte da loja (chamado e acesso assistido) | não | sim | não |
 | Config geral da loja, branding, pausa | não | sim | não |
 
-Só o `dono` faz, fora da grade: convidar e remover membros, renomear a conta, assinatura, desativar loja,
+Só o `dono` faz, fora da grade: renomear a conta, assinatura, desativar loja,
 credencial fiscal, chave da IA, conectar canal, conectar número e trocar a chave Pix.
 
 ## Papéis de console e o que cada um faz
@@ -103,3 +103,15 @@ Os papéis de console `suporte`, `financeiro` e `operador` entram como etapas da
    protege a loja (LGPD e Pix), mas o dono precisa avisar o motoboy por fora. Decisão de produto, não defeito.
 3. P3, `helena`, `usuarios`: o `convidado` do console vê o painel e as contas, mas não as faturas. Confirme
    na tela se o menu esconde o que ele não pode abrir.
+4. P3, `marcos`, `equipe`: o gerente lista e cria convites na própria loja (`GET /v1/conta/convites` devolveu 200
+   no laboratório). Confirme se ele pode convidar outro `gerente`. Se puder, um gerente cria gerentes sem o dono saber.
+5. P3, `helena`, `usuarios`: o contrato `OperadorConvite` em `packages/shared/src/contracts/plataforma_usuarios.ts`
+   pede `user_id`, mas a api (`plataforma_usuarios/schemas.ts`) aceita `email`. O front gerado herda o contrato
+   errado. A semente usa `email`, que é o que a api aceita.
+
+## Sondas feitas no banco Docker próprio (16/12/2026)
+
+- `joana` (atendente): Pix, contas a pagar e pessoas retornam 403. Console retorna 403. Clientes retorna 200, como a grade manda.
+- `diego` (sem membro): `GET /v1/lojas` retorna lista vazia e `GET /v1/pedidos` retorna 403 "Sem acesso a nenhuma loja".
+- `helena` (admin): `GET /v1/pedidos`, `/v1/clientes` e `/v1/pagamentos/pix` retornam 403. `GET /v1/plataforma-usuarios/contas` retorna 200.
+- `marcos` (gerente): `GET /v1/acessos` retorna 403. Pedidos de uma loja de outra conta retornam 404.

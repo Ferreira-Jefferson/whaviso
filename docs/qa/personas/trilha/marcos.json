@@ -37,7 +37,8 @@
       "verificado": [],
       "nao_testado": [
         "menu só com as áreas do gerente",
-        "convidar, remover membro e mexer na assinatura negados",
+        "convidar e remover membro só dentro das suas lojas, nunca tocar no dono",
+        "renomear a conta, assinatura e desativar loja negados",
         "trocar chave Pix, conectar WhatsApp e canais negados com mensagem clara",
         "tela de console negada",
         "grade de acessos negada"

@@ -37,7 +37,8 @@
       "verificado": [],
       "nao_testado": [
         "listar o que vê além do financeiro (achado 1 de perfis.md)",
-        "convidar, remover membro e assinatura negados",
+        "convidar e remover membro: o gerente pode (registrar como excesso para o financeiro)",
+        "assinatura e renomear a conta negados",
         "credencial fiscal negada"
       ],
       "itens": []

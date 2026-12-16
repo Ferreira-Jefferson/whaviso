@@ -39,7 +39,7 @@ Fornada Doceria & Café (Moema). Bolos por encomenda com 48 h de antecedência e
 
 ## O que NÃO deve ver nem fazer
 
-- Convidar ou remover membros, trocar o dono, renomear a conta, mexer na assinatura, desativar a loja.
+- Trocar ou rebaixar o dono, renomear a conta, mexer na assinatura, desativar a loja. Convidar e remover membro ele pode, só nas lojas dele e nunca o dono.
 - Trocar a chave Pix da loja, conectar o número de WhatsApp, conectar iFood, pôr credencial fiscal ou chave da IA.
 - Qualquer dado de outra conta (Cida, Kenji). Qualquer tela do console `/plataforma`.
 - Mexer na grade de acessos.
