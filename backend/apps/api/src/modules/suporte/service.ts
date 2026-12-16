@@ -10,7 +10,7 @@
 //   loja encerra (PATCH) -> 'resolvido'
 import { comTransacao, type Pool } from '@whaviso/shared/db'
 import type {
-  AcessoSuporte, ChamadoFicha, ChamadoMensagem, ChamadoResumo, ListaAcessos, ListaChamados,
+  AcessoSuporte, ChamadoFicha, ChamadoMensagem, ChamadoResumo, ListaAcessos, ListaChamados, ListaLeituras,
   NovoAcesso, NovoChamado, SuporteChamadosQuery,
 } from '@whaviso/shared/contracts'
 import { servicoAcessoSuporte } from '../../shared/acesso_suporte'
@@ -67,6 +67,10 @@ export function criarServicoSuporte(pool: Pool) {
     // ========================================================================= LOJA (acessos)
     async listarAcessosLoja(lojaId: string): Promise<ListaAcessos> {
       return { itens: await servicoAcessoSuporte.listarPorLoja(pool, lojaId) }
+    },
+
+    async listarLeituras(lojaId: string): Promise<ListaLeituras> {
+      return { itens: await servicoAcessoSuporte.listarLeiturasPorLoja(pool, lojaId) }
     },
 
     async concederAcesso(lojaId: string, userId: string, d: NovoAcesso): Promise<AcessoSuporte> {

@@ -247,6 +247,29 @@ describe('CONSOLE: operador', () => {
     await app.close()
   })
 
+  it('a loja ve quem leu e quando (leituras do acesso assistido), so da propria loja', async () => {
+    if (!disponivel) return
+    const loja = reg(await seedLoja('dono'))
+    const outra = reg(await seedLoja('dono'))
+    const op = reg(await seedOperador('operador'))
+    const app = await montarApp()
+    const grant = (await app.inject({ method: 'POST', url: '/v1/suporte/acessos', headers: authLoja(loja.userId, loja.lojaId), payload: { duracao_horas: 2 } })).json()
+    await poolSuper.query(
+      "insert into public.acessos_suporte_log (acesso_id, operador_user_id, loja_id, acao) values ($1,$2,$3,'GET /v1/conversas'), ($1,$2,$3,'GET /v1/conversas/:id'), (null,$2,$4,'GET /v1/pedidos')",
+      [grant.id, op.userId, loja.lojaId, outra.lojaId],
+    )
+    const r = await app.inject({ method: 'GET', url: '/v1/suporte/acessos/leituras', headers: authLoja(loja.userId, loja.lojaId) })
+    await app.close()
+    expect(r.statusCode, r.body).toBe(200)
+    const itens = r.json().itens as Array<{ operador_nome: string; acao: string; criado_em: string }>
+    expect(itens).toHaveLength(2)
+    const { rows: [nomeOp] } = await poolSuper.query<{ nome: string }>('select nome from public.operadores where user_id = $1', [op.userId])
+    expect(nomeOp!.nome.length).toBeGreaterThan(0)
+    expect(itens.every((i) => i.operador_nome === nomeOp!.nome)).toBe(true)
+    expect(itens.map((i) => i.acao).sort()).toEqual(['GET /v1/conversas', 'GET /v1/conversas/:id'])
+    expect(r.body).not.toContain(op.userId)
+  })
+
   it('operador convidado (sem suporte_plataforma:*) recebe 403', async () => {
     if (!disponivel) return
     const op = reg(await seedOperador('convidado'))

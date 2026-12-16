@@ -8,6 +8,7 @@
 //   POST  /v1/suporte/chamados/:id/mensagens    manda uma mensagem no chamado
 //   PATCH /v1/suporte/chamados/:id              encerra o chamado (status 'resolvido')
 //   GET   /v1/suporte/acessos                   lista de acessos assistidos concedidos
+//   GET   /v1/suporte/acessos/leituras          quem da equipe leu e quando (log do acesso assistido)
 //   POST  /v1/suporte/acessos                   concede um acesso assistido (consentimento)
 //   POST  /v1/suporte/acessos/:id/revogar       revoga um acesso assistido
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -19,6 +20,7 @@ import {
   ChamadoResumo,
   ListaAcessos,
   ListaChamados,
+  ListaLeituras,
   type NovaMensagem,
   type NovoAcesso,
   type NovoChamado,
@@ -93,6 +95,15 @@ export function useAcessos() {
     queryKey: [RAIZ, 'acessos'],
     queryFn: ({ signal }) =>
       apiClient.get<ListaAcessos>('/suporte/acessos', { schema: ListaAcessos, signal }),
+  })
+}
+
+/** GET /v1/suporte/acessos/leituras: leituras do operador (quem e quando), mais recentes primeiro. */
+export function useLeituras() {
+  return useQuery({
+    queryKey: [RAIZ, 'acessos', 'leituras'],
+    queryFn: ({ signal }) =>
+      apiClient.get<ListaLeituras>('/suporte/acessos/leituras', { schema: ListaLeituras, signal }),
   })
 }
 

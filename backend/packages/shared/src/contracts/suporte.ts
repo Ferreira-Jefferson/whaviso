@@ -108,6 +108,22 @@ export type AcessoSuporte = z.infer<typeof AcessoSuporte>
 export const ListaAcessos = z.strictObject({ itens: z.array(AcessoSuporte) })
 export type ListaAcessos = z.infer<typeof ListaAcessos>
 
+/**
+ * Leitura de conteudo feita pelo operador numa sessao assistida (linha de `acessos_suporte_log`).
+ * A loja ve QUEM leu (nome do operador) e QUANDO. `acao` e rotulo da rota lida, nunca conteudo.
+ */
+export const LeituraSuporte = z.strictObject({
+  id: z.string(),
+  acesso_id: UuidSchema.nullable(),
+  operador_nome: z.string(),
+  acao: z.string(),
+  criado_em: DataHoraIso,
+})
+export type LeituraSuporte = z.infer<typeof LeituraSuporte>
+
+export const ListaLeituras = z.strictObject({ itens: z.array(LeituraSuporte) })
+export type ListaLeituras = z.infer<typeof ListaLeituras>
+
 /** Duracao maxima de um acesso assistido: 7 dias (168 horas). */
 export const DURACAO_ACESSO_MAX_HORAS = 168
 

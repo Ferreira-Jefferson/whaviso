@@ -6,13 +6,15 @@ import { ApiError } from '@/shared/api_client'
 import { Badge, Banner, Button, Card, ConfirmDialog, EmptyState, ErrorState, Skeleton, useToast } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
 import type { AcessoSuporte } from '@/shared/contracts/_generated/suporte'
-import { useAcessos, useConcederAcesso, useRevogarAcesso } from '../api'
+import { useAcessos, useConcederAcesso, useLeituras, useRevogarAcesso } from '../api'
+import { rotuloLeitura } from '../rotulos'
 import { ConcederAcessoDialog } from './ConcederAcessoDialog'
 
 export function PainelAcessos() {
   const lista = useAcessos()
   const conceder = useConcederAcesso()
   const revogar = useRevogarAcesso()
+  const leituras = useLeituras()
   const { mostrarToast } = useToast()
 
   const [abrirConceder, setAbrirConceder] = useState(false)
@@ -112,6 +114,29 @@ export function PainelAcessos() {
           ))}
         </ul>
       )}
+
+      <section aria-labelledby="titulo-leituras" className="flex flex-col gap-3">
+        <h2 id="titulo-leituras" className="font-display text-lg font-bold text-tinta">
+          O que a equipe leu
+        </h2>
+        {leituras.isPending && <Skeleton className="h-16 w-full" aria-busy="true" />}
+        {leituras.isError && <ErrorState aoTentarDeNovo={() => void leituras.refetch()} />}
+        {leituras.isSuccess && leituras.data.itens.length === 0 && (
+          <p className="text-sm text-tinta-2">Nenhuma leitura registrada até agora.</p>
+        )}
+        {leituras.isSuccess && leituras.data.itens.length > 0 && (
+          <ul className="flex flex-col divide-y divide-linha rounded-card border border-linha bg-cartao">
+            {leituras.data.itens.map((l) => (
+              <li key={l.id} className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-2.5 text-sm">
+                <span className="text-tinta">
+                  <span className="font-medium">{l.operador_nome}</span> · {rotuloLeitura(l.acao)}
+                </span>
+                <span className="tabular-nums text-tinta-2">{formatarDataHora(l.criado_em)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <ConcederAcessoDialog
         aberto={abrirConceder}

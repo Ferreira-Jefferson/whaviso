@@ -3,7 +3,7 @@
 // acesso HTTP aqui; erros de dominio via shared/http_errors. NAO toca `chamados_suporte` (do
 // modulo `suporte`): fronteira feature-first.
 import type { Executor } from '@whaviso/shared/db'
-import type { AcessoSuporte } from '@whaviso/shared/contracts'
+import type { AcessoSuporte, LeituraSuporte } from '@whaviso/shared/contracts'
 import { DURACAO_ACESSO_MAX_HORAS } from '@whaviso/shared/contracts'
 import { naoEncontrado, regraNegocio } from '../http_errors'
 import * as repo from './repo'
@@ -51,6 +51,11 @@ export async function revogar(exec: Executor, e: EntradaRevogar): Promise<Acesso
   const atual = await repo.revogar(exec, e.id, e.lojaId, e.revogadoPor)
   if (!atual) throw naoEncontrado('Acesso assistido não encontrado')
   return atual
+}
+
+/** Leituras do operador na loja (quem leu e quando), mais recentes primeiro. */
+export function listarLeiturasPorLoja(exec: Executor, lojaId: string, limite = 100): Promise<LeituraSuporte[]> {
+  return repo.listarLeituras(exec, lojaId, Math.min(Math.max(limite, 1), 200))
 }
 
 /** Grants da loja (ativos e passados). */
