@@ -105,12 +105,45 @@ d('contas a pagar: conta fixa e acesso por loja (fase 3)', () => {
     })).status).toBe(403)
   })
 
-  it('repetição quinzenal ainda não existe: o contrato recusa em vez de lançar errado (patricia)', async () => {
+  it('repetição quinzenal: cria a conta a cada 15 dias, pagar gera só a seguinte e parar de repetir congela (patricia)', async () => {
+    const venc = diasAtras(3)
     const r = await chamar(m, m.dono, m.A.loja, 'POST', '/contas', {
       credor_tipo: 'fornecedor', credor_id: fornecedorId, descricao: 'Quinzenal', valor_centavos: 100,
-      vencimento: diasAtras(0), repetir: 'quinzenal',
+      vencimento: venc, repetir: 'quinzenal',
+    })
+    expect(r.status, JSON.stringify(r.corpo)).toBe(201)
+    expect(r.corpo).toMatchObject({ repete: 'quinzenal', repete_mensal: false })
+    const antes = await contas('Quinzenal')
+    expect(antes).toHaveLength(2)
+    const [atual, seguinte] = [...antes].sort((a, b) => a.vencimento.localeCompare(b.vencimento)) as [ContaLista, ContaLista]
+    const dias = (Date.parse(seguinte.vencimento) - Date.parse(atual.vencimento)) / 86_400_000
+    expect(dias).toBe(15)
+
+    const paga = await chamar(m, m.dono, m.A.loja, 'POST', `/contas/${atual.id}/pagar`, { valor_centavos: 100 })
+    expect(paga.status).toBe(200)
+    // Paga e lista de novo: nenhuma conta nova nasce, a seguinte continua a pagar.
+    const depois = await contas('Quinzenal')
+    expect(depois).toHaveLength(2)
+    expect(depois.find((c) => c.id === seguinte.id)!.status).toBe('a_pagar')
+    const lista = (await chamar(m, m.dono, m.A.loja, 'GET', '/contas')).corpo.itens as Array<{
+      id: string; proxima_vencimento: string | null; proxima_aparece_em: string | null
+    }>
+    const ultima = lista.find((c) => c.id === seguinte.id)!
+    expect(ultima.proxima_vencimento).not.toBeNull()
+    expect((Date.parse(ultima.proxima_vencimento!) - Date.parse(ultima.proxima_aparece_em!)) / 86_400_000).toBe(15)
+
+    const parar = await chamar(m, m.dono, m.A.loja, 'POST', `/contas/${seguinte.id}/parar-repeticao`)
+    expect(parar.status).toBe(200)
+    expect(parar.corpo.repete).toBeNull()
+    expect(await contas('Quinzenal')).toHaveLength(2)
+  })
+
+  it('repetição desconhecida (semanal) continua recusada pelo contrato', async () => {
+    const r = await chamar(m, m.dono, m.A.loja, 'POST', '/contas', {
+      credor_tipo: 'fornecedor', credor_id: fornecedorId, descricao: 'Semanal', valor_centavos: 100,
+      vencimento: diasAtras(0), repetir: 'semanal',
     })
     expect(r.status).toBe(400)
-    expect(await contas('Quinzenal')).toHaveLength(0)
+    expect(await contas('Semanal')).toHaveLength(0)
   })
 })

@@ -46,7 +46,7 @@ export function PainelContas() {
       status !== 'a_pagar'
         ? []
         : (pagas.data?.itens ?? []).filter(
-            (c) => c.status === 'pago' && c.repete_mensal && c.proxima_vencimento && c.proxima_aparece_em,
+            (c) => c.status === 'pago' && c.repete && c.proxima_vencimento && c.proxima_aparece_em,
           ),
     [status, pagas.data],
   )
@@ -148,7 +148,7 @@ export function PainelContas() {
             {fixasAguardando.map((c) => (
               <li key={c.id}>
                 <b>{c.credor_nome}</b> ({c.descricao}): a próxima, de {dataBr(c.proxima_vencimento!)}, entra em{' '}
-                {dataBr(c.proxima_aparece_em!)} (30 dias antes do vencimento).
+                {dataBr(c.proxima_aparece_em!)} ({c.repete === 'quinzenal' ? '15' : '30'} dias antes do vencimento).
               </li>
             ))}
           </ul>
@@ -274,7 +274,7 @@ function LinhaConta({
               {pago ? 'Pago' : atrasada ? 'Atrasada' : 'A pagar'}
             </Badge>
             <Badge tom="neutro">{ROTULO_CREDOR[conta.credor_tipo]}</Badge>
-            {conta.repete_mensal && <Badge tom="neutro">Repete todo mês</Badge>}
+            {conta.repete && <Badge tom="neutro">{conta.repete === 'quinzenal' ? 'Repete a cada 15 dias' : 'Repete todo mês'}</Badge>}
           </span>
           <span className="text-sm text-tinta-2">{conta.descricao}</span>
           <span className={cn('text-xs', atrasada ? 'font-medium text-barro' : 'text-tinta-2')}>
@@ -282,10 +282,10 @@ function LinhaConta({
               ? `${atrasada ? 'Venceu em' : 'Vence em'} ${dataBr(conta.vencimento)}`
               : 'Sem vencimento'}
           </span>
-          {conta.repete_mensal && conta.proxima_vencimento && conta.proxima_aparece_em && (
+          {conta.repete && conta.proxima_vencimento && conta.proxima_aparece_em && (
             <span className="text-xs text-tinta-2">
               A próxima, de {dataBr(conta.proxima_vencimento)}, entra na lista em {dataBr(conta.proxima_aparece_em)}{' '}
-              (30 dias antes do vencimento).
+              ({conta.repete === 'quinzenal' ? '15' : '30'} dias antes do vencimento).
             </span>
           )}
         </div>
@@ -294,10 +294,10 @@ function LinhaConta({
         </span>
       </div>
 
-      {(!pago || conta.repete_mensal) && (
+      {(!pago || conta.repete) && (
         <div className="flex flex-wrap gap-2">
           {!pago && <Button onClick={aoPagar}>Marcar como pago</Button>}
-          {conta.repete_mensal && (
+          {conta.repete && (
             <Button variante="secondary" loading={parando} onClick={aoPararRepeticao}>
               Parar de repetir
             </Button>

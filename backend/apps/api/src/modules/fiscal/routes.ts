@@ -8,6 +8,7 @@ import type { ZodTypeProvider } from 'fastify-type-provider-zod'
 import { proibido } from '../../shared/http_errors'
 import {
   AutoEmissaoSaida,
+  DocumentoFiscalCancelarEntrada,
   DocumentoFiscalEmitirEntrada,
   DocumentoFiscalIdParams,
   DocumentoFiscalSaida,
@@ -69,6 +70,16 @@ function registrar(app: FastifyInstance, obterDeps: () => DepsFiscal): void {
     const doc = await service.emitir(app.pool, obterDeps(), lojaId, userId, req.body)
     req.log.info({ loja_id: lojaId, documento_id: doc.id, status: doc.status, tipo: doc.tipo }, 'documento fiscal solicitado')
     return reply.status(201).send(doc)
+  })
+
+  r.post('/documentos/:id/cancelar', {
+    config: { acesso: ACESSO_LOJA, rateLimit: LIMITE_EMISSAO }, preHandler: gerir,
+    schema: { params: DocumentoFiscalIdParams, body: DocumentoFiscalCancelarEntrada, response: { 200: DocumentoFiscalSaida } },
+  }, async (req) => {
+    const { lojaId, userId } = escopo(req)
+    const doc = await service.cancelar(app.pool, obterDeps(), lojaId, userId, req.params.id, req.body.motivo)
+    req.log.info({ loja_id: lojaId, documento_id: doc.id, acao: 'cancelar_documento_fiscal' }, 'documento fiscal cancelado')
+    return doc
   })
 
   r.post('/documentos/auto', {

@@ -1,7 +1,7 @@
 // Documentos fiscais da loja: status, chave de acesso, link do documento e nova tentativa para os
 // que deram erro. O erro mostrado e a mensagem curta que o servidor ja saneou ("emissor: <codigo>").
 import { useState } from 'react'
-import { ExternalLink, FileText, RotateCcw } from 'lucide-react'
+import { Ban, ExternalLink, FileText, RotateCcw } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import {
   Badge,
@@ -18,6 +18,7 @@ import {
 import { formatarDataHora } from '@/shared/format'
 import type { DocumentoFiscalDto, StatusDocumentoFiscal } from '@/shared/contracts/_generated/fiscal'
 import { useDocumentosFiscais, useEmitirDocumento } from '../api'
+import { CancelarNotaDialog } from './CancelarNotaDialog'
 import { ROTULO_STATUS, ROTULO_TIPO, TOM_STATUS, linkSeguro } from '../estados'
 
 type Filtro = StatusDocumentoFiscal | 'todos'
@@ -27,6 +28,7 @@ const OPCOES = [
   { value: 'emitido', label: ROTULO_STATUS.emitido },
   { value: 'pendente', label: ROTULO_STATUS.pendente },
   { value: 'erro', label: ROTULO_STATUS.erro },
+  { value: 'cancelado', label: ROTULO_STATUS.cancelado },
 ] as const
 
 export function ListaDocumentos() {
@@ -35,6 +37,7 @@ export function ListaDocumentos() {
   const emitir = useEmitirDocumento()
   const { mostrarToast } = useToast()
   const lista = consulta.data ?? []
+  const [cancelando, setCancelando] = useState<DocumentoFiscalDto | null>(null)
 
   async function tentarDeNovo(d: DocumentoFiscalDto) {
     try {
@@ -84,6 +87,19 @@ export function ListaDocumentos() {
         return (
           <div className="flex flex-col items-end gap-2">
             {d.status === 'erro' && d.erro && <span className="text-xs text-barro">{d.erro}</span>}
+            {d.status === 'cancelado' && (
+              <span className="text-xs text-tinta-2">
+                Cancelada em {d.cancelado_em ? formatarDataHora(d.cancelado_em) : '-'}. Motivo: {d.cancelamento_motivo}
+              </span>
+            )}
+            {d.status === 'emitido' && d.tipo === 'nfce' && !d.cancelavel_ate && (
+              <span className="text-xs text-tinta-2">
+                Não dá mais para cancelar: o prazo de 24 horas desta nota passou. Procure o seu contador.
+              </span>
+            )}
+            {d.status === 'emitido' && d.tipo === 'nfse' && (
+              <span className="text-xs text-tinta-2">A nota de serviço (NFS-e) se cancela na prefeitura da sua cidade.</span>
+            )}
             <div className="flex flex-wrap justify-end gap-2">
               {link && (
                 <a
@@ -95,6 +111,12 @@ export function ListaDocumentos() {
                   <ExternalLink strokeWidth={1.75} className="size-4" aria-hidden />
                   Abrir documento
                 </a>
+              )}
+              {d.status === 'emitido' && d.tipo === 'nfce' && d.cancelavel_ate && (
+                <Button variante="secondary" onClick={() => setCancelando(d)}>
+                  <Ban strokeWidth={1.75} className="size-4" aria-hidden />
+                  Cancelar nota
+                </Button>
               )}
               {d.status === 'erro' && (
                 <Button variante="secondary" loading={emitir.isPending} onClick={() => void tentarDeNovo(d)}>
@@ -132,6 +154,7 @@ export function ListaDocumentos() {
       {consulta.isSuccess && lista.length > 0 && (
         <TableResponsive legenda="Documentos fiscais" colunas={colunas} linhas={lista} chaveLinha={(d) => d.id} />
       )}
+      <CancelarNotaDialog documento={cancelando} aoFechar={() => setCancelando(null)} />
     </div>
   )
 }

@@ -12,6 +12,8 @@ import {
 import { fetchSeguro, type ResolverDns } from './fetch_seguro'
 import { comTimeout, Disjuntor, type Agendar, type Relogio } from './resiliencia'
 import type {
+  CancelarFiscalEntrada,
+  CancelarFiscalResposta,
   ClienteFiscal,
   EmitirFiscalEntrada,
   EmitirFiscalResposta,
@@ -269,6 +271,18 @@ class ClienteFiscalFocus implements ClienteFiscal {
     }
     // Qualquer outro status e rejeicao de negocio (erro_autorizacao, rejeitado, denegado, cancelado).
     return { status: 'erro', chave: null, link: null, erro: codigoErro(n) }
+  }
+
+  /**
+   * Cancelamento ainda NAO implementado no emissor real: este arquivo nao documenta a chamada de
+   * cancelamento da Focus (nem o prazo por UF). Recusa com mensagem clara, sem chamar a rede.
+   */
+  async cancelar(_entrada: CancelarFiscalEntrada): Promise<Resultado<CancelarFiscalResposta, ErroProvedor>> {
+    return falha(
+      new Permanente('cancelamento de nota ainda não disponível no emissor real', {
+        codigo: 'cancelamento_nao_disponivel',
+      }),
+    )
   }
 
   async emitir(entrada: EmitirFiscalEntrada): Promise<Resultado<EmitirFiscalResposta, ErroProvedor>> {

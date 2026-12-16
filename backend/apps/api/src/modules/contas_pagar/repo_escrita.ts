@@ -265,20 +265,24 @@ export async function registrarEvento(
 // --- conta fixa que repete todo mes ---
 
 /** Chave do mes de uma repeticao; garante uma unica conta por (repeticao, mes). */
-export const chaveRepeticao = (recorrenciaId: string, mes: string) => `rec:${recorrenciaId}:${mes.slice(0, 7)}`
+export const chaveRepeticao = (recorrenciaId: string, dia: string, periodo: 'mensal' | 'quinzenal' = 'mensal') =>
+  `rec:${recorrenciaId}:${periodo === 'quinzenal' ? dia.slice(0, 10) : dia.slice(0, 7)}`
 
 export async function inserirRecorrencia(
   exec: Executor,
-  n: Omit<ContaNovaDb, 'chaveIdempotencia' | 'competencia' | 'recorrenciaId' | 'vencimento'> & { vencimento: string },
+  n: Omit<ContaNovaDb, 'chaveIdempotencia' | 'competencia' | 'recorrenciaId' | 'vencimento'> & {
+    vencimento: string
+    periodo?: 'mensal' | 'quinzenal'
+  },
 ): Promise<string> {
   const r = await consultarUm<{ id: string }>(
     exec,
     sql`insert into public.contas_pagar_recorrentes
-          (loja_id, credor_tipo, fornecedor_id, pessoa_id, descricao, valor_centavos, dia_do_mes, inicio, criado_por_user_id)
+          (loja_id, credor_tipo, fornecedor_id, pessoa_id, descricao, valor_centavos, dia_do_mes, inicio, criado_por_user_id, periodo)
         values (${n.lojaId}, ${n.credorTipo}::credor_tipo,
                 ${n.credorTipo === 'fornecedor' ? n.credorId : null}, ${n.credorTipo === 'pessoa' ? n.credorId : null},
                 ${n.descricao}, ${n.valorCentavos}, extract(day from ${n.vencimento}::date)::int,
-                ${n.vencimento}::date, ${n.userId})
+                ${n.vencimento}::date, ${n.userId}, ${n.periodo ?? 'mensal'})
         returning id`,
   )
   return r!.id
@@ -299,7 +303,7 @@ export async function materializarRecorrencias(exec: Executor, lojaId: string): 
                  generate_series(
                    greatest(date_trunc('month', r.inicio), date_trunc('month', hoje.d) - interval '12 months'),
                    date_trunc('month', hoje.d + 30), interval '1 month') as m
-           where r.loja_id = ${lojaId} and r.ativo
+           where r.loja_id = ${lojaId} and r.ativo and r.periodo = 'mensal'
         )
         insert into public.contas_pagar
           (loja_id, credor_tipo, fornecedor_id, pessoa_id, descricao, valor_centavos, vencimento,
@@ -313,7 +317,23 @@ export async function materializarRecorrencias(exec: Executor, lojaId: string): 
         on conflict (loja_id, chave_idempotencia) where chave_idempotencia is not null do nothing
         returning id`,
   )
-  return r.length
+  // A cada 15 dias: vencimentos inicio + 15k, dos ultimos 12 meses ate hoje + 15 dias (uma conta a frente).
+  const q = await consultar<{ id: string }>(
+    exec,
+    sql`with hoje as (select (now() at time zone ${TZ})::date as d)
+        insert into public.contas_pagar
+          (loja_id, credor_tipo, fornecedor_id, pessoa_id, descricao, valor_centavos, vencimento,
+           criado_por_user_id, chave_idempotencia, recorrencia_id)
+        select r.loja_id, r.credor_tipo, r.fornecedor_id, r.pessoa_id, r.descricao, r.valor_centavos, v::date,
+               r.criado_por_user_id, 'rec:' || r.id || ':' || to_char(v, 'YYYY-MM-DD'), r.id
+          from public.contas_pagar_recorrentes r, hoje,
+               generate_series(r.inicio::timestamp, (hoje.d + 15)::timestamp, interval '15 days') as v
+         where r.loja_id = ${lojaId} and r.ativo and r.periodo = 'quinzenal'
+           and v::date >= hoje.d - 365
+        on conflict (loja_id, chave_idempotencia) where chave_idempotencia is not null do nothing
+        returning id`,
+  )
+  return r.length + q.length
 }
 
 /** Para de repetir (estado, nao delete). Devolve false se a conta nao tem repeticao ativa. */

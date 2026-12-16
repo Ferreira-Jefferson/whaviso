@@ -208,3 +208,16 @@ describe('fiscal_focus: gating por ambiente', () => {
     expect(criarFiscalFocusDoAmbiente({ API_FISCAL_PROVEDOR: 'focusnfe' })).not.toBeNull()
   })
 })
+
+describe('fiscal_focus: cancelamento', () => {
+  it('ainda nao implementado: recusa com codigo claro e sem chamar a rede', async () => {
+    const { chamadas, fetchImpl } = gravador(rotaFeliz)
+    const r = await criarFiscalFocus({ ...BASE, fetchImpl }).cancelar({
+      referencia: 'doc-abc-1', tipo: 'nfce', chave: '4'.repeat(44), motivo: 'Cliente desistiu do pedido',
+      emitente: { cnpj: '12345678000195', ambiente: 'homologacao', credencial: new CredencialResolvida(SEGREDO) },
+    })
+    expect(r.ok).toBe(false)
+    if (!r.ok) expect(r.erro.codigo).toBe('cancelamento_nao_disponivel')
+    expect(chamadas).toHaveLength(0)
+  })
+})

@@ -4,6 +4,7 @@ export {
   FiscalConfigEntrada,
   FiscalConfigPatch,
   FiscalConfigEstado,
+  DocumentoFiscalCancelarEntrada,
   DocumentoFiscalEmitirEntrada,
   DocumentoFiscalSaida,
   DocumentosFiscaisEntrada,
