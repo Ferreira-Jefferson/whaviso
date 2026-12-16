@@ -229,6 +229,7 @@ function registrar(app: FastifyInstance, obterDeps: () => DepsPagamentos): void 
         lojaAtiva(req),
         req.params.pedidoId,
         req.body,
+        contaAtiva(req),
       )
       // Log só com ids/estado; NUNCA o br_code (embute a chave) nem valor sensível (SEC-024).
       req.log.info(

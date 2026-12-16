@@ -91,7 +91,16 @@ export async function criarCobranca(
   lojaId: string,
   pedidoId: string,
   entrada: CriarCobrancaEntrada,
+  contaId?: string,
 ): Promise<PagamentoSaida> {
+  // Loja em Pix intermediado: o Pix do sinal sai pelo Asaas, não da chave própria. Gerar o de chave própria
+  // deixava uma cobrança manual pendente que travava a cobrança do Asaas (patricia-r8v-07).
+  if (contaId) {
+    const cfg = await repo.obterPagamentoConfig(pool, lojaId)
+    if (cfg?.pix_modo === 'intermediado') {
+      return criarCobrancaIntermediada(pool, deps, lojaId, contaId, pedidoId, 'pix', entrada.modo)
+    }
+  }
   return comTransacao(pool, async (client) => {
     const pedido = await repo.buscarPedido(client, pedidoId, lojaId, true)
     if (!pedido) throw new NaoEncontrado('Pedido não encontrado')
@@ -346,6 +355,7 @@ export async function criarCobrancaIntermediada(
   contaId: string,
   pedidoId: string,
   meio: 'pix' | 'cartao',
+  modo: 'automatico' | 'total' = 'automatico',
 ): Promise<PagamentoSaida> {
   const cfg = await repo.obterPagamentoConfig(pool, lojaId)
   const pixModo = cfg?.pix_modo ?? 'chave_propria'
@@ -391,7 +401,7 @@ export async function criarCobrancaIntermediada(
       pagoOnlineCentavos: await repo.somaPagaDoPedido(client, pedidoId, lojaId),
       encomenda: pedido.encomenda,
       percentualSinal: pedido.encomenda ? await repo.lerSinalPercentual(client, lojaId) : null,
-      modo: 'automatico',
+      modo,
     })
     if (baseCentavos <= 0) throw regraNegocio('pedido_ja_pago', 'Este pedido já está pago. Não há nada a cobrar.')
 
