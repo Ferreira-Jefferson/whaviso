@@ -443,7 +443,7 @@ function AvisoPrimeirosPassos() {
 }
 
 function ConteudoComLoja() {
-  const { status, lojaAtiva, lojas, erro, recarregar, lojaSemeada } = useTenant()
+  const { status, lojaAtiva, lojas, erro, recarregar, lojaSemeada, perdeuAcesso } = useTenant()
   const { pathname } = useLocation()
   const navegar = useNavigate()
 
@@ -470,6 +470,22 @@ function ConteudoComLoja() {
     // A tela de Lojas gere o proprio estado "sem loja" (cadastro da 1a loja, com o modal). As demais
     // telas exigem loja: mostram o vazio e levam o dono para /lojas com o cadastro ja aberto.
     if (pathname === '/lojas' || pathname.startsWith('/lojas/')) return <Outlet />
+    // Quem já teve loja e perdeu o acesso: diz o que houve, em vez de empurrar "Criar loja".
+    if (perdeuAcesso) {
+      return (
+        <EmptyState
+          icone={<Store className="size-8" strokeWidth={1.75} aria-hidden />}
+          titulo="Você não tem mais acesso a esta loja"
+          descricao="O dono da loja removeu o seu acesso. Peça um novo convite a ele. Se quiser abrir uma loja própria, crie uma abaixo."
+          acao={
+            <Button type="button" variante="secondary" onClick={() => navegar('/lojas?novo=1')}>
+              <Plus className="size-4" aria-hidden />
+              Criar loja própria
+            </Button>
+          }
+        />
+      )
+    }
     return (
       <EmptyState
         icone={<Store className="size-8" strokeWidth={1.75} aria-hidden />}
