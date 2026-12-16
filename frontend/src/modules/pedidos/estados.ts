@@ -180,8 +180,19 @@ export function trocoInsuficiente(p: DadosPagamento): boolean {
 export const sinalDaEncomenda = (total: number, pct: number): number =>
   Math.min(total, Math.floor((total * pct + 50) / 100))
 
-/** Falta receber de uma encomenda com sinal. */
-export const saldoDoPedido = (total: number, sinal: number): number => Math.max(0, total - sinal)
+/**
+ * Falta receber de uma encomenda com sinal. Pedido entregue ou retirado já foi pago por inteiro
+ * (o restante entra no caixa na entrega), então não falta nada.
+ */
+export const saldoDoPedido = (total: number, sinal: number, status?: string): number =>
+  status === 'entregue' ? 0 : Math.max(0, total - sinal)
+
+/** Linha de sinal do card: "Falta receber" some quando o pedido já foi entregue. */
+export function textoSinalDoCard(total: number, sinal: number, status: string, formatar: (c: number) => string): string {
+  return status === 'entregue'
+    ? `Sinal ${formatar(sinal)} · Pago por inteiro`
+    : `Sinal ${formatar(sinal)} · Falta receber ${formatar(saldoDoPedido(total, sinal))}`
+}
 
 export function somarDias(dia: string, n: number): string {
   return new Date(new Date(`${dia}T12:00:00Z`).getTime() + n * 86_400_000).toISOString().slice(0, 10)
