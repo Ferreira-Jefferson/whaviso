@@ -176,6 +176,10 @@ export interface PedidoParaCobranca {
   status: string
   total_centavos: number
   codigo: string
+  /** Encomenda = pedido com data de entrega agendada. */
+  encomenda: boolean
+  /** Sinal já registrado no pedido (dinheiro ou Pix já conciliado). */
+  sinal_centavos: number
 }
 
 /**
@@ -192,7 +196,7 @@ export async function buscarPedido(
   const lock = paraAtualizar ? sqlBruto(' for update') : sqlBruto('')
   return consultarUm<PedidoParaCobranca>(
     exec,
-    sql`select id, loja_id, status, total_centavos, codigo
+    sql`select id, loja_id, status, total_centavos, codigo, (agendado_para is not null) as encomenda, sinal_centavos
           from public.pedidos where id = ${pedidoId} and loja_id = ${lojaId}${lock}`,
   )
 }
@@ -255,6 +259,48 @@ export async function inserirCobranca(exec: Executor, d: DadosCobranca): Promise
         returning ${COLS_PAG}`,
   )
   return mapearPag(linha!)
+}
+
+/** O txid já existe na loja (qualquer status)? */
+export async function txidEmUso(exec: Executor, lojaId: string, txid: string): Promise<boolean> {
+  const r = await consultarUm<{ um: number }>(
+    exec,
+    sql`select 1 as um from public.pagamentos where loja_id = ${lojaId} and txid = ${txid} limit 1`,
+  )
+  return r != null
+}
+
+/** Percentual de sinal que a loja pede na encomenda (null ou 0 = a loja não pede sinal). */
+export async function lerSinalPercentual(exec: Executor, lojaId: string): Promise<number | null> {
+  const r = await consultarUm<{ sinal_percentual: number | null }>(
+    exec,
+    sql`select sinal_percentual from public.agendamento_config where loja_id = ${lojaId}`,
+  )
+  return r?.sinal_percentual ?? null
+}
+
+/** Soma do que já foi pago por Pix/online no pedido (cobranças com status pago). */
+export async function somaPagaDoPedido(exec: Executor, pedidoId: string, lojaId: string): Promise<number> {
+  const r = await consultarUm<{ soma: number }>(
+    exec,
+    sql`select coalesce(sum(valor_centavos), 0)::int as soma from public.pagamentos
+         where pedido_id = ${pedidoId} and loja_id = ${lojaId} and status = 'pago'`,
+  )
+  return r?.soma ?? 0
+}
+
+/**
+ * Soma o valor de uma cobrança recém-paga ao sinal da encomenda (nunca passa do total).
+ * Só roda na transição pendente -> pago, que acontece uma vez por cobrança: não conta o Pix duas vezes.
+ */
+export async function somarAoSinalDaEncomenda(
+  exec: Executor, pedidoId: string, lojaId: string, valorCentavos: number,
+): Promise<void> {
+  await consultar(
+    exec,
+    sql`update public.pedidos set sinal_centavos = least(total_centavos, sinal_centavos + ${valorCentavos})
+         where id = ${pedidoId} and loja_id = ${lojaId} and agendado_para is not null`,
+  )
 }
 
 /** Cobrança pendente e ainda não vencida do pedido (idempotência: reusa em vez de duplicar). */

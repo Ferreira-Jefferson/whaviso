@@ -176,7 +176,11 @@ export function trocoInsuficiente(p: DadosPagamento): boolean {
   return p.forma_pagamento === 'dinheiro' && p.troco_para_centavos != null && p.troco_para_centavos < p.total_centavos
 }
 
-/** Saldo a receber de uma encomenda com sinal. */
+/** Sinal que a loja pede: percentual do total, centavo mais próximo (metade sobe). Espelha a api, que decide o valor. */
+export const sinalDaEncomenda = (total: number, pct: number): number =>
+  Math.min(total, Math.floor((total * pct + 50) / 100))
+
+/** Falta receber de uma encomenda com sinal. */
 export const saldoDoPedido = (total: number, sinal: number): number => Math.max(0, total - sinal)
 
 export function somarDias(dia: string, n: number): string {

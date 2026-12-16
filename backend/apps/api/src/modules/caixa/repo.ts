@@ -231,22 +231,37 @@ const FORMAS_ZERO = (): TotaisFormas => ({ dinheiro: 0, credito: 0, debito: 0, p
  * 'pix' se pagou online, senao 'outro'.
  */
 export async function pedidosPagosNoTurno(exec: Executor, lojaId: string, inicio: Date, fim: Date) {
+  // Cada pedido entra em até duas parcelas, e a soma das parcelas é o total, nunca mais:
+  //  - parcela online: o que foi pago por Pix (o sinal da encomenda, ou o total), na data do pagamento;
+  //  - parcela do restante: total menos o pago online, na data da entrega, na forma do pedido.
+  // Assim o sinal Pix entra uma vez só e o restante entra na entrega, sem contar duas vezes.
   const linhas = await consultar<{ forma: FormaPagamento; valor: number; qtd: number }>(
     exec,
-    sql`select coalesce(p.forma_pagamento, case when g.pago_em is not null then 'pix' else 'outro' end) as forma,
-               sum(p.total_centavos)::float8 as valor, count(*)::int as qtd
-          from public.pedidos p
-          left join lateral (
-            select max(x.pago_em) as pago_em from public.pagamentos x
-             where x.loja_id = p.loja_id and x.pedido_id = p.id and x.status = 'pago') g on true
-         where p.loja_id = ${lojaId} and p.status not in ('rascunho', 'problema')
-           and p.fiado_em is null
-           and (p.status = 'entregue' or g.pago_em is not null)
-           and coalesce(g.pago_em, p.entregue_em, p.atualizado_em) >= ${inicio}
-           and coalesce(g.pago_em, p.entregue_em, p.atualizado_em) < ${fim}
-           and not exists (select 1 from public.movimentos_caixa m
-                            where m.loja_id = p.loja_id and m.pedido_id = p.id and m.tipo = 'venda')
-         group by 1`,
+    sql`with base as (
+          select p.total_centavos as total, p.status, p.forma_pagamento, p.entregue_em, p.atualizado_em,
+                 least(p.total_centavos, g.pago) as pago, g.pago_em
+            from public.pedidos p
+            left join lateral (
+              select coalesce(sum(x.valor_centavos), 0) as pago, max(x.pago_em) as pago_em
+                from public.pagamentos x
+               where x.loja_id = p.loja_id and x.pedido_id = p.id and x.status = 'pago') g on true
+           where p.loja_id = ${lojaId} and p.status not in ('rascunho', 'problema')
+             and p.fiado_em is null
+             and not exists (select 1 from public.movimentos_caixa m
+                              where m.loja_id = p.loja_id and m.pedido_id = p.id and m.tipo = 'venda')
+        )
+        select forma, sum(valor)::float8 as valor, sum(qtd)::int as qtd from (
+          select 'pix' as forma, pago as valor, 1 as qtd
+            from base
+           where pago > 0 and pago_em >= ${inicio} and pago_em < ${fim}
+          union all
+          select coalesce(forma_pagamento, 'outro') as forma, total - pago as valor,
+                 case when pago = 0 then 1 else 0 end as qtd
+            from base
+           where status = 'entregue' and total - pago > 0
+             and coalesce(entregue_em, atualizado_em) >= ${inicio}
+             and coalesce(entregue_em, atualizado_em) < ${fim}
+        ) t group by forma`,
   )
   const porForma = FORMAS_ZERO()
   let qtd = 0
