@@ -362,8 +362,9 @@
           "id": "kenji-r7v-09",
           "sev": "P3",
           "titulo": "Zona por raio mostra o centro em texto mas Criar zona exige tocar no mapa",
-          "estado": "aberto",
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Lojas > Editar > Entrega > Nova zona > Raio; preencher nome e valores; Criar zona sem tocar no mapa mostra 'Defina o centro e o raio no mapa.' embora o texto já traga 'Centro do raio: -23,55052, -46,63331 ... raio de 3 km'. Só criou depois de marcar 'Mudar o ponto de origem' e clicar no mapa."
+          "estado": "corrigido",
+          "nota": "Leva 10 (16/12/2026): o centro da loja chega ao formulário e Criar zona funciona sem tocar no mapa; teste ZonaDialogRaio.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Lojas > Editar > Entrega > Nova zona > Raio; preencher nome e valores; Criar zona sem tocar no mapa mostra 'Defina o centro e o raio no mapa.' embora o texto já traga 'Centro do raio: -23,55052, -46,63331 ... raio de 3 km'. Só criou depois de marcar 'Mudar o ponto de origem' e clicar no mapa.",
+          "correcao": "b9bbc279"
         }
       ]
     },
@@ -542,8 +543,9 @@
           "id": "kenji-r7v-10",
           "sev": "P2",
           "titulo": "Ficha técnica: o campo Insumo mostra um insumo escolhido mas está vazio",
-          "estado": "aberto",
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Estoque > Fichas técnicas > escolher item > Adicionar insumo > digitar quantidade > Salvar ficha. A tela mostra 'Arroz (un)' no campo, mas avisa 'Escolha o insumo em todas as linhas'. Só salva depois de selecionar o insumo de novo. Com um único insumo cadastrado não há opção em branco."
+          "estado": "corrigido",
+          "nota": "Leva 10 (16/12/2026): a linha nova da ficha técnica começa em Escolha o insumo; teste FichaTecnicaEditor.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Estoque > Fichas técnicas > escolher item > Adicionar insumo > digitar quantidade > Salvar ficha. A tela mostra 'Arroz (un)' no campo, mas avisa 'Escolha o insumo em todas as linhas'. Só salva depois de selecionar o insumo de novo. Com um único insumo cadastrado não há opção em branco.",
+          "correcao": "59d4b298"
         }
       ]
     },
@@ -848,8 +850,9 @@
           "id": "kenji-r7v-11",
           "sev": "P3",
           "titulo": "Entregas: /entregas dá 404, a rota é /despacho",
-          "estado": "aberto",
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: ir /entregas: 'Não encontramos esta página'. O menu chama a tela de Entregas, a URL é /despacho."
+          "estado": "corrigido",
+          "nota": "Leva 10 (16/12/2026): /entregas redireciona para /despacho; teste acessos_redirect.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: ir /entregas: 'Não encontramos esta página'. O menu chama a tela de Entregas, a URL é /despacho.",
+          "correcao": "de38f757"
         }
       ]
     },
@@ -877,7 +880,7 @@
           "estado": "corrigido",
           "correcao": "958ac4e",
           "verificado_na": null,
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): so_producao: No laboratório o simulador grava a zona e a origem ele mesmo, então não prova a ingestão real do iFood. O que vi: pedido iFood do simulador com zona Pinheiros/Vila Madalena e taxa certa; pedido com origem 'outro' (ajustada no banco) aparece no filtro 'Outra plataforma' da fila. O relatório por origem não foi visto: só entram pedidos entregues. Falta dublê no laboratório para provar na tela. Antes: Leva 7 (15/12/2026): pedido de plataforma grava a zona; origem \"Outra plataforma\" e filtro e relatório por origem (983e52d); testes canais.test.ts e relatorios.test.ts (958ac4e) Antes: Decisão de 15/12/2026: o pedido do iFood e de outras plataformas grava a zona do bairro quando for possível obter. A origem fica etiquetada, para filtros e relatórios mostrarem \"veio do iFood\".",
+          "nota": "Leva 10 (16/12/2026): o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: No laboratório o simulador grava a zona e a origem ele mesmo, então não prova a ingestão real do iFood. O que vi: pedido iFood do simulador com zona Pinheiros/Vila Madalena e taxa certa; pedido com origem 'outro' (ajustada no banco) aparece no filtro 'Outra plataforma' da fila. O relatório por origem não foi visto: só entram pedidos entregues. Falta dublê no laboratório para provar na tela. Antes: Leva 7 (15/12/2026): pedido de plataforma grava a zona; origem \"Outra plataforma\" e filtro e relatório por origem (983e52d); testes canais.test.ts e relatorios.test.ts (958ac4e) Antes: Decisão de 15/12/2026: o pedido do iFood e de outras plataformas grava a zona do bairro quando for possível obter. A origem fica etiquetada, para filtros e relatórios mostrarem \"veio do iFood\".",
           "relatorio": null
         }
       ]
@@ -1030,10 +1033,10 @@
           "rodada": 6,
           "sev": "P2",
           "titulo": "Despacho por loja ou numa esteira única, e motoboy de várias unidades",
-          "estado": "aberto",
-          "correcao": "caee331",
+          "estado": "corrigido",
+          "correcao": "d7345578",
           "verificado_na": null,
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): reaberto: O modo 'Uma fila por loja' / 'Esteira única' funciona e o Bruno aparece nas duas lojas. Mas na esteira com a Vó ativa, a lista de motoboys (e o contador 'Motoboys 2') traz Bruno e Thiago e não traz o Rafa, fixo do sushi, nem para o pedido KSB. Thiago (só da Vó) aparece como opção para o pedido do sushi. Antes: Leva 7 (15/12/2026): modo por loja ou esteira única, motoboy atende as lojas irmãs; teste despacho_esteira.test.ts (caee331) Antes: Decisão de 15/12/2026: o dono escolhe o modo do despacho: uma fila por loja ou uma esteira única com pedidos de várias lojas. O motoboy pode atender várias unidades (mesmo ponto com 2 marcas, ou unidades em lugares diferentes).",
+          "nota": "Leva 10 (16/12/2026): na esteira única o painel traz os motoboys de todas as lojas e cada pedido oferece só quem atende a loja dele; testes despacho_esteira.test.ts e motoboys_das_lojas.test.ts Antes: Rodada 7, verificação no laboratório (16/12/2026): reaberto: O modo 'Uma fila por loja' / 'Esteira única' funciona e o Bruno aparece nas duas lojas. Mas na esteira com a Vó ativa, a lista de motoboys (e o contador 'Motoboys 2') traz Bruno e Thiago e não traz o Rafa, fixo do sushi, nem para o pedido KSB. Thiago (só da Vó) aparece como opção para o pedido do sushi. Antes: Leva 7 (15/12/2026): modo por loja ou esteira única, motoboy atende as lojas irmãs; teste despacho_esteira.test.ts (caee331) Antes: Decisão de 15/12/2026: o dono escolhe o modo do despacho: uma fila por loja ou uma esteira única com pedidos de várias lojas. O motoboy pode atender várias unidades (mesmo ponto com 2 marcas, ou unidades em lugares diferentes).",
           "relatorio": null
         }
       ]

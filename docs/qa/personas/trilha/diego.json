@@ -34,16 +34,18 @@
           "id": "diego-r7v-23",
           "sev": "P3",
           "titulo": "O campo do link do motoboy se chama 'Link de aceite' (rótulo do convite)",
-          "estado": "aberto",
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Dono > Motoboys > Editar > Gerar link; o textbox sai com o nome 'Link de aceite'."
+          "estado": "corrigido",
+          "nota": "Leva 10 (16/12/2026): o campo se chama Link do motoboy; teste LinkMotoboy.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Dono > Motoboys > Editar > Gerar link; o textbox sai com o nome 'Link de aceite'.",
+          "correcao": "456d7abc"
         },
         {
           "rodada": 7,
           "id": "diego-r7v-24",
           "sev": "P3",
           "titulo": "Pedido fora da área sai sem taxa e o link do motoboy mostra R$ 0,00 de acerto na entrega",
-          "estado": "aberto",
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Pedido em bairro sem zona, atribuir Diego, 'Sair mesmo assim', marcar Entregue; no link o valor é R$ 0,00. Coerente com a regra, mas o motoboy vê zero sem explicação."
+          "estado": "corrigido",
+          "nota": "Leva 10 (16/12/2026): entrega fora da área com R$ 0,00 explica que ficou sem taxa; teste MotoboyPublico.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Pedido em bairro sem zona, atribuir Diego, 'Sair mesmo assim', marcar Entregue; no link o valor é R$ 0,00. Coerente com a regra, mas o motoboy vê zero sem explicação.",
+          "correcao": "456d7abc"
         }
       ]
     },

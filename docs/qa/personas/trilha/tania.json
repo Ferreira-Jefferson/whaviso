@@ -56,32 +56,36 @@
           "id": "tania-r7v-19",
           "sev": "P2",
           "titulo": "A semente de Kenji ainda convida a Tânia como gerente nas duas lojas (comentário diz que não há papel financeiro)",
-          "estado": "aberto",
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: node scripts/personas/semente_etapa.mjs kenji --ate equipe --trecho 18; a saída mostra 'Tânia Ribeiro (gerente)'; semente_etapa.mjs:126 usa papel gerente. Trocar para financeiro e ajustar o README."
+          "estado": "corrigido",
+          "nota": "Leva 10 (16/12/2026): a semente convida a Tânia como financeiro nas 2 lojas (sem teste automático) Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: node scripts/personas/semente_etapa.mjs kenji --ate equipe --trecho 18; a saída mostra 'Tânia Ribeiro (gerente)'; semente_etapa.mjs:126 usa papel gerente. Trocar para financeiro e ajustar o README.",
+          "correcao": "c6879417"
         },
         {
           "rodada": 7,
           "id": "tania-r7v-20",
           "sev": "P2",
           "titulo": "Financeiro vê no menu Estoque e a tela abre, mas a api devolve 403 e a tela mostra 'O servidor não respondeu'",
-          "estado": "aberto",
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Entrar como financeiro; abrir Estoque (menu). Também em /cardapio, /equipe e em Pagamentos > Chave Pix (sem a faixa de 'só o dono troca', a chave atual mostra o mesmo erro). 403 aparece como erro de servidor; deveria sumir do menu ou dizer 'sem permissão'."
+          "estado": "corrigido",
+          "nota": "Leva 10 (16/12/2026): todo 403 mostra Sem permissão e o menu do financeiro não mostra Estoque; testes ErrorState.permissao.test.tsx e rotas.test.ts Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Entrar como financeiro; abrir Estoque (menu). Também em /cardapio, /equipe e em Pagamentos > Chave Pix (sem a faixa de 'só o dono troca', a chave atual mostra o mesmo erro). 403 aparece como erro de servidor; deveria sumir do menu ou dizer 'sem permissão'.",
+          "correcao": "a019a3f5"
         },
         {
           "rodada": 7,
           "id": "tania-r7v-21",
           "sev": "P3",
           "titulo": "O acerto do motoboy não tem link no menu do financeiro (só abre por /motoboys); Configuração mostra Lojas e Agenda, que ele não edita",
-          "estado": "aberto",
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Entrar como financeiro e olhar o menu lateral; abrir /motoboys pela URL."
+          "estado": "corrigido",
+          "nota": "Leva 10 (16/12/2026): o financeiro tem Acerto dos motoboys no menu e vê só caixa, contas, custos, fiscal e relatórios; teste rotas.test.ts Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Entrar como financeiro e olhar o menu lateral; abrir /motoboys pela URL.",
+          "correcao": "3638bc8f"
         },
         {
           "rodada": 7,
           "id": "tania-r7v-22",
           "sev": "P3",
           "titulo": "Convite do financeiro para 2 lojas gera 2 linhas pendentes para o mesmo e-mail e um só link",
-          "estado": "aberto",
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Dono > Acessos > Convidar, cargo Financeiro, marcar as 2 lojas; a lista de pendentes mostra o e-mail duas vezes."
+          "estado": "corrigido",
+          "nota": "Leva 10 (16/12/2026): convites do mesmo e-mail e cargo viram 1 linha com as lojas; testes Equipe.test.tsx e rotulos.test.ts Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Dono > Acessos > Convidar, cargo Financeiro, marcar as 2 lojas; a lista de pendentes mostra o e-mail duas vezes.",
+          "correcao": "9c670142"
         }
       ]
     },

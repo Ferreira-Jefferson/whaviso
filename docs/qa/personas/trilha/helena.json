@@ -65,8 +65,9 @@
           "id": "helena-r7v-25",
           "sev": "P3",
           "titulo": "Convidado do console vê o botão 'Adicionar à equipe' e só depois recebe 'Só administradores'",
-          "estado": "aberto",
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: convidado@ > Usuários > Equipe Whaviso."
+          "estado": "corrigido",
+          "nota": "Leva 10 (16/12/2026): Adicionar à equipe só aparece quando a lista de operadores carrega (só admin); sem teste de componente Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: convidado@ > Usuários > Equipe Whaviso.",
+          "correcao": "5eac7e20"
         }
       ]
     },

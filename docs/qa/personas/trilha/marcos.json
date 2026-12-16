@@ -58,8 +58,9 @@
           "id": "marcos-r7v-18",
           "sev": "P3",
           "titulo": "Subtítulo de Acessos diz 'Convide gerentes, atendentes e o financeiro' também para o gerente, que só convida atendente e financeiro",
-          "estado": "aberto",
-          "nota": "Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Entrar como gerente, abrir /equipe e ler o subtítulo."
+          "estado": "corrigido",
+          "nota": "Leva 10 (16/12/2026): o gerente vê Convide atendentes e o financeiro; teste Equipe.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Entrar como gerente, abrir /equipe e ler o subtítulo.",
+          "correcao": "9c670142"
         }
       ]
     },
