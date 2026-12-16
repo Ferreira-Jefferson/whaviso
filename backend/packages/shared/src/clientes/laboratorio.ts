@@ -50,6 +50,14 @@ export const BAIRROS_LABORATORIO: Readonly<Record<string, Ponto>> = {
   'vila mariana': { lat: -23.589, lng: -46.634 },
   liberdade: { lat: -23.559, lng: -46.635 },
   se: { lat: -23.55, lng: -46.634 },
+  // Bairros das fichas das personas (Cida, Kenji, Patrícia) e das zonas da semente.
+  'vila nova cachoeirinha': { lat: -23.482, lng: -46.668 },
+  cachoeirinha: { lat: -23.482, lng: -46.668 },
+  santana: { lat: -23.5, lng: -46.628 },
+  'jardim paulista': { lat: -23.567, lng: -46.662 },
+  sumare: { lat: -23.54, lng: -46.678 },
+  'vila olimpia': { lat: -23.596, lng: -46.686 },
+  'campo belo': { lat: -23.622, lng: -46.668 },
 }
 
 /** Ruas conhecidas que levam ao bairro certo mesmo sem o bairro no texto. */
@@ -61,6 +69,8 @@ const RUAS_LABORATORIO: Readonly<Record<string, string>> = {
   'harmonia': 'vila madalena',
   'paulista': 'bela vista',
   'ibirapuera': 'moema',
+  'mariana sevilha': 'vila nova cachoeirinha',
+  maracatins: 'moema',
 }
 
 /** Desvio fixo de até ~150 m por endereço: ruas diferentes dão pontos diferentes, o mesmo texto dá sempre o mesmo ponto. */

@@ -72,6 +72,27 @@ describe('geocodificador do laboratório', () => {
   })
 })
 
+describe('geocodificador do laboratório: bairros das personas', () => {
+  const bairros = ['Vila Nova Cachoeirinha', 'Limão', 'Casa Verde', 'Santana', 'Pinheiros', 'Vila Madalena', 'Jardim Paulista',
+    'Sumaré', 'Moema', 'Vila Olímpia', 'Campo Belo']
+
+  it.each(bairros)('acha %s e não cai no centro padrão', async (bairro) => {
+    const m = criarMapasLaboratorio()
+    const r = await m.geocodificar(`Rua Teste 10, ${bairro}, São Paulo`)
+    expect(r.ok).toBe(true)
+    const centro = await m.geocodificar('Rua Teste 10, Centro, São Paulo')
+    if (r.ok && centro.ok) expect(Math.abs(r.valor.lat - centro.valor.lat) + Math.abs(r.valor.lng - centro.valor.lng)).toBeGreaterThan(0.01)
+  })
+
+  it('o endereço da Cida casa com Vila Nova Cachoeirinha, não com Vila Madalena', async () => {
+    const m = criarMapasLaboratorio()
+    const r = await m.geocodificar('Rua Mariana Sevilha 120, Vila Nova Cachoeirinha, São Paulo')
+    expect(r.ok && Math.abs(r.valor.lat - -23.482) < 0.01).toBe(true)
+    const soRua = await m.geocodificar('Rua Mariana Sevilha 120')
+    expect(soRua.ok && Math.abs(soRua.valor.lat - -23.482) < 0.01).toBe(true)
+  })
+})
+
 describe('LLM do laboratório', () => {
   it('embedding tem 1536 dimensões, é unitário e determinístico', () => {
     const v = embeddingLaboratorio('bolo de chocolate com sinal')
