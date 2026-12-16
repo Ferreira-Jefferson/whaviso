@@ -16,7 +16,7 @@ Qualquer autenticado (sem escopo de loja/operador), so `autenticar`:
   entrada do painel (front-shell). So reporta o caller: nao vaza status de terceiros.
 
 Operador (equipe Whaviso), `config.acesso: 'plataforma'` + `escopoOperador` + permissao
-`cobranca:gerir` (JA EXISTENTE; nao foi criada permissao nova):
+`acessos_login:gerir` (migration 0146; so admin por padrao, o admin delega pela grade):
 - `GET  /` lista e-mails (filtro `status`).
 - `POST /` adiciona um e-mail (status `pendente`, origem `admin`). E-mail duplicado -> 409.
 - `POST /:id/aprovar` status -> `aprovado`, carimba `aprovado_por`/`aprovado_em` e ENFILEIRA o

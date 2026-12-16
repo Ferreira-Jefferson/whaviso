@@ -73,7 +73,7 @@ describe('loja: padroes reproduzem o comportamento anterior', () => {
 
 describe('console: padroes reproduzem o comportamento anterior', () => {
   // Antes: exigirAdmin -> so admin. Rota 'plataforma' sem guard extra -> qualquer operador ativo.
-  const SO_ADMIN_ANTES = ['usuarios_plataforma:criar', 'equipe:gerir', 'chaves_api:gerir', 'planos:gerir', 'acessos:gerir']
+  const SO_ADMIN_ANTES = ['usuarios_plataforma:criar', 'equipe:gerir', 'chaves_api:gerir', 'planos:gerir', 'acessos:gerir', 'acessos_login:gerir']
   const OPERADOR_ANTES = [
     'usuarios_plataforma:ver', 'cobranca:ver', 'cobranca:gerir', 'funil:ver', 'funil:gerir',
     'painel:ver', 'custos_plataforma:ver', 'evals:ver', 'evals:rodar',

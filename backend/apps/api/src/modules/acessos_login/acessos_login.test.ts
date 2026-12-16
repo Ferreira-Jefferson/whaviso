@@ -1,4 +1,4 @@
-// Integracao: CRUD da allowlist pelo operador (permissao cobranca:gerir) e enfileiramento do
+// Integracao: CRUD da allowlist pelo admin (permissao acessos_login:gerir, so admin por padrao) e enfileiramento do
 // boas-vindas ao aprovar. Membro de loja (nao operador) e barrado (403).
 import { randomUUID } from 'node:crypto'
 import type { InjectOptions } from 'fastify'
@@ -22,6 +22,8 @@ d('acessos_login: allowlist pelo operador (integracao)', () => {
   const c: Cenario = novoCenario()
   const emails: string[] = []
   let operador: string
+  let operadorComum: string
+  let financeiro: string
   let membroLoja: string
 
   beforeAll(async () => {
@@ -39,7 +41,11 @@ d('acessos_login: allowlist pelo operador (integracao)', () => {
 
     const u = await criarUsuario(c)
     operador = u
-    await criarOperador(u, 'operador')
+    await criarOperador(u, 'admin')
+    operadorComum = await criarUsuario(c)
+    await criarOperador(operadorComum, 'operador')
+    financeiro = await criarUsuario(c)
+    await poolSuper.query("insert into public.operadores (id, user_id, nome, papel) values (gen_random_uuid(), $1, 'Fin', 'financeiro')", [financeiro])
     // Um membro de loja qualquer (nao operador) para o teste de 403.
     const dono = await criarUsuario(c)
     const contaId = await criarConta(c, dono)
@@ -74,6 +80,13 @@ d('acessos_login: allowlist pelo operador (integracao)', () => {
   it('membro de loja (nao operador) e barrado (403)', async () => {
     expect((await chamar(membroLoja, 'GET', '/')).statusCode).toBe(403)
     expect((await chamar(null, 'GET', '/')).statusCode).toBe(401)
+  })
+
+  it('operador e financeiro nao aprovam login (so admin), helena-r8v-43', async () => {
+    for (const quem of [operadorComum, financeiro]) {
+      expect((await chamar(quem, 'GET', '/')).statusCode).toBe(403)
+      expect((await chamar(quem, 'POST', '/', { email: `x.${randomUUID().slice(0, 8)}@exemplo.com` })).statusCode).toBe(403)
+    }
   })
 
   it('adiciona, lista, aprova (enfileira boas-vindas) e revoga', async () => {

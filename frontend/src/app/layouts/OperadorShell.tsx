@@ -30,12 +30,13 @@ const NAV_OPERADOR: readonly ItemOperador[] = [
   // responde 403 a quem nao tem suporte_plataforma:ver/:atender.
   { caminho: 'suporte', rotulo: 'Suporte', icone: LifeBuoy, permissao: 'suporte_plataforma:ver' },
   { caminho: 'cobranca', rotulo: 'Cobrança', icone: Wallet, permissao: 'cobranca:ver' },
-  { caminho: 'planos', rotulo: 'Planos', icone: Package, permissao: 'cobranca:ver' },
+  // Catalogo de planos: so quem gere (a api responde 403 a planos:gerir).
+  { caminho: 'planos', rotulo: 'Planos', icone: Package, permissao: 'planos:gerir' },
   { caminho: 'funil', rotulo: 'Funil', icone: Filter, permissao: 'funil:ver' },
   // So admin acessa (a api responde 403 aos demais; a tela mostra acesso restrito).
   { caminho: 'acessos', rotulo: 'Acessos', icone: ShieldCheck, permissao: 'acessos:gerir' },
-  // Allowlist de login (quem pode entrar/criar conta); guardada por cobranca:gerir na api.
-  { caminho: 'acessos-login', rotulo: 'Logins', icone: KeyRound, permissao: 'cobranca:gerir' },
+  // Allowlist de login (quem pode entrar/criar conta); guardada por acessos_login:gerir na api (so admin por padrao).
+  { caminho: 'acessos-login', rotulo: 'Logins', icone: KeyRound, permissao: 'acessos_login:gerir' },
   // Central de Evals: mede a LLM e o RAG do atendente (so operador; a api responde 403 aos demais).
   { caminho: 'evals', rotulo: 'Evals', icone: FlaskConical, permissao: 'evals:ver' },
   // Credenciais/segredos da plataforma (Asaas, numero oficial, e-mail, pool de IA); a api responde

@@ -1,6 +1,6 @@
 // Rotas /v1/acessos-login/* (console do OPERADOR, equipe Whaviso). Gestao da allowlist de login:
 // listar, adicionar, aprovar (enfileira boas-vindas) e revogar e-mails. Guardada pela permissao
-// JA EXISTENTE `cobranca:gerir` (nao cria permissao nova). O user_id vem SO do escopo de operador.
+// `acessos_login:gerir` (so admin por padrao; migration 0146). O user_id vem SO do escopo de operador.
 import type { FastifyPluginAsync, FastifyRequest } from 'fastify'
 import type { ZodTypeProvider } from 'fastify-type-provider-zod'
 import { proibido } from '../../shared/http_errors'
@@ -20,10 +20,10 @@ export function criarAcessosLoginRoutes(): FastifyPluginAsync {
     const svc = criarServicoAcessosLogin(app.pool)
 
     // Rotas de PLATAFORMA (operador). O plugin de escopo bloqueia por padrao; a permissao
-    // `cobranca:gerir` (grade editavel) roda depois do escopo de operador.
+    // `acessos_login:gerir` (grade editavel) roda depois do escopo de operador.
     const plataforma = {
       config: { acesso: 'plataforma' as const },
-      preHandler: [app.autenticar, app.escopoOperador, app.exigirPermissao('cobranca:gerir')],
+      preHandler: [app.autenticar, app.escopoOperador, app.exigirPermissao('acessos_login:gerir')],
     }
 
     app.get('/', {

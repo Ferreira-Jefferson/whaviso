@@ -68,6 +68,7 @@ credencial fiscal, chave da IA, conectar canal, conectar número e trocar a chav
 | Números de WhatsApp de todas as lojas | não | ver | não | ver e gerir | ver e gerir |
 | Chamados e acesso assistido | não | ver e atender | não | ver e atender | ver e atender |
 | Equipe da plataforma, chaves de API, grade de acessos | não | não | não | não | admin |
+| Logins (aprovar e revogar e-mails que criam conta) | não | não | não | não | admin |
 
 Telas do console: painel, usuários, números, suporte, cobrança, planos, funil, evals, configurações e acessos de login.
 
