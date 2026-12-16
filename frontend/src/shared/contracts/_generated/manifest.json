@@ -41,6 +41,7 @@
     "plataforma_cobranca.ts",
     "plataforma_evals.ts",
     "plataforma_funil.ts",
+    "plataforma_lgpd.ts",
     "plataforma_painel.ts",
     "plataforma_usuarios.ts",
     "primitivos.ts",
@@ -53,5 +54,5 @@
     "tool.ts",
     "zonas_entrega.ts"
   ],
-  "hash": "c7912193a4a63382eaba48bb59fcf1c55c4c598153e97173b42fcdbbe0d69bd5"
+  "hash": "4cb9af0c542b9af341c7cfc7449a6ca80a20f7b60c2d6f81a1a6240127415281"
 }
