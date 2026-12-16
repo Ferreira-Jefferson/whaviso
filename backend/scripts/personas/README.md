@@ -11,6 +11,8 @@ como um dono de restaurante usaria. As fichas das personas ficam em `docs/qa/per
 | Banco | Docker `whaviso-personas-db`, porta 54399 | Postgres 16 + pgvector, com o shim de auth, as migrations, o seed e `semente_laboratorio.sql` |
 | Auth | `auth_local.mjs`, porta 54398 | Imita o Supabase Auth: JWKS, login por id_token do Google, refresh |
 | api | porta 3001 | A api real, com `DATABASE_URL` no banco do laboratório |
+| zap | porta 3102 (`PERSONAS_ZAP_PORTA`) | O zap real, com WhatsApp falso (webhook assinado por HMAC, sem Meta) |
+| atendente | porta 3103 (`PERSONAS_ATENDENTE_PORTA`) | O atendente real, com LLM e embeddings falsos |
 | front | porta 5173 | O Vite real, com `VITE_SUPABASE_URL` no auth local |
 | Navegador | `navegador.mjs`, um processo por persona | Chromium do Playwright com perfil próprio |
 | Clientes | `clientes_simulados.mjs` | Faz o papel do canal WhatsApp ou iFood e cria pedidos pela api |
@@ -36,6 +38,15 @@ Rode de dentro de `backend/`, no Git Bash.
    A lista completa sai em `node scripts/personas/navegador.mjs ajuda`.
 4. Faça um pedido chegar:
    `node scripts/personas/clientes_simulados.mjs pedido --loja "Kenji Sushi" --origem ifood --cliente "Ana" --telefone "+5511911112222" --modalidade entrega --bairro Pinheiros --itens "Temaki x2"`.
+   - `--loja` aceita o id, o e-mail do dono ou um pedaço do nome. `lojas` lista os três.
+   - Converse com o atendente como cliente do WhatsApp (zap e atendente no ar):
+     `node scripts/personas/clientes_simulados.mjs conversa --loja <loja> --telefone "+5511988887001" --texto "oi, tem bolo?" [--nome Ana] [--espera 25]`.
+     O comando cria o número de WhatsApp falso da loja, assina o webhook e imprime as respostas.
+   - Pix do Asaas falso:
+     `... asaas-preparar --loja <loja>` (Pix intermediado, credencial e subconta aprovada),
+     `... pix-cobrar --loja <loja> --pedido <código>` (gera a cobrança) e
+     `... pix-confirmar --loja <loja> --pedido <código> [--valor centavos]`.
+     Um `--valor` menor que a cobrança confirma Pix parcial.
 5. Pare tudo: `bash scripts/personas/descer.sh` (o banco continua; `--banco` para o container).
 
 ## Rodar uma persona em 3 trechos paralelos
@@ -147,8 +158,10 @@ Fica em `.claude/personas-qa/estado/` (fora do git):
 
 ## Limites
 
-- Sem Meta: conectar número de WhatsApp não completa. Pedidos do WhatsApp vêm do simulador.
-- Sem LLM: o atendente e a conversa ao vivo não respondem.
+- Sem Meta real: conectar número de WhatsApp pela tela não completa. A conversa do cliente vem do simulador (`conversa`), pelo zap com WhatsApp falso.
+- O LLM, os embeddings, o Asaas, o emissor de nota fiscal e o geocodificador são falsos e determinísticos. Ligam só com `LABORATORIO_PERSONAS=1` fora de produção. Nada sai para a internet: nenhum WhatsApp, Pix, LLM pago ou nota fiscal real.
+- O LLM falso classifica por palavra-chave e responde com o que a ferramenta devolve (cardápio, conhecimento). Não conversa livre.
+- O Asaas falso aceita qualquer chave e devolve um copia-e-cola fixo. O Pix só "paga" quando o simulador confirma (`pix-confirmar`).
 - Sem iFood homologado: a sincronização responde "não integrado". Pedidos do iFood vêm do simulador.
 - Sem e-mail: o boas-vindas fica na fila `emails_outbox`.
 - O Git Bash converte `/rota` em caminho do Windows. O navegador desfaz isso sozinho.
