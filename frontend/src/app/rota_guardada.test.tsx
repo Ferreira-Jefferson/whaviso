@@ -62,6 +62,13 @@ describe('RotaGuardada', () => {
     expect(screen.queryByText('Conteúdo da tela')).toBeNull()
   })
 
+  it('financeiro em /equipe vê só Sem permissão, sem Convidar nem avisos soltos (tania-r8v-29, marcos-r8v-19)', async () => {
+    montar('financeiro', ['caixa:ver', 'relatorios:ver', 'contas_pagar:ver'], 'equipe')
+    expect(await screen.findByText('Sem permissão', {}, { timeout: 8000 })).toBeTruthy()
+    expect(screen.queryByText('Convidar')).toBeNull()
+    expect(screen.queryByText('Conteúdo da tela')).toBeNull()
+  })
+
   it('atendente em Estoque (sem insumos) vê Sem permissão', async () => {
     montar('atendente', ['pedidos:ver', 'estoque_itens:ver'], 'estoque')
     expect(await screen.findByText('Sem permissão', {}, { timeout: 8000 })).toBeTruthy()
