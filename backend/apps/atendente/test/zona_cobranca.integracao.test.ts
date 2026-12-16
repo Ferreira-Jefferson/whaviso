@@ -1,0 +1,140 @@
+// O atendente do WhatsApp casa a zona por bairro, raio e polígono, na ordem que a loja escolheu
+// (cida-l7-atendente-zona-bairro, kenji-l7-bairro-raio). Prova pelo motor real, sob o role
+// whaviso_atendente: o pedido grava a taxa e a zona certas. Geocodificador falso, sem rede.
+import { afterAll, afterEach, describe, expect, it } from 'vitest'
+import { FakeClienteMapas } from '@whaviso/shared/clientes'
+import { criarLogger } from '@whaviso/shared/logger'
+import { criarPixDecifra, criarRegistry, processarProximaMensagem, type DepsMotor } from '../src/modules/motor_fluxo'
+import {
+  bancoAcessivel, fecharPools, inserirEntrada, lerPedidos, limpar, MASTER_KEY, poolAtendente, poolSuper, semear,
+  type Cenario,
+} from './db'
+
+const online = await bancoAcessivel()
+const logger = criarLogger('atendente-teste', 'silent')
+const registry = criarRegistry()
+const pixDecifra = criarPixDecifra(MASTER_KEY)
+
+// 0,009 grau de latitude vale cerca de 1 km.
+const KM = 0.009
+const centro = { lat: -23.55, lng: -46.63 }
+const dentro = { lat: centro.lat + 1 * KM, lng: centro.lng }
+const longe = { lat: centro.lat + 9 * KM, lng: centro.lng }
+
+const cenarios: string[] = []
+afterEach(async () => {
+  while (cenarios.length) await limpar(cenarios.pop()!)
+})
+afterAll(fecharPools)
+
+async function turno(c: Cenario, tipo: 'texto' | 'interativo', conteudo: string, mapas: FakeClienteMapas | null): Promise<void> {
+  await inserirEntrada(c, tipo, conteudo)
+  const deps: DepsMotor = { pool: poolAtendente, logger, registry, conversaId: c.conversaId, pixDecifra, mapas }
+  expect(await processarProximaMensagem(deps)).toBe('processada')
+}
+
+/** Dialogo feliz com o último endereço até o pedido criado. */
+async function pedir(c: Cenario, mapas: FakeClienteMapas | null = null) {
+  await turno(c, 'texto', 'oi', mapas)
+  await turno(c, 'texto', '1', mapas)
+  await turno(c, 'texto', '1', mapas)
+  await turno(c, 'texto', '2', mapas)
+  await turno(c, 'texto', '0', mapas)
+  await turno(c, 'interativo', 'conf:ok', mapas)
+  await turno(c, 'interativo', 'end:ultimo', mapas)
+  await turno(c, 'interativo', 'pag:pix', mapas)
+  return lerPedidos(c.lojaId)
+}
+
+async function cenario(o: { bairro: string; modo?: 'bairro' | 'distancia'; ponto?: { lat: number; lng: number }; zonas: Array<Record<string, unknown>> }) {
+  const c = await semear({ bairro: o.bairro })
+  cenarios.push(c.contaId)
+  if (o.modo) await poolSuper.query(`update public.lojas set zona_cobranca = $2 where id = $1`, [c.lojaId, o.modo])
+  if (o.ponto) await poolSuper.query(`update public.enderecos set lat = $2, lng = $3 where id = $1`, [c.enderecoId, o.ponto.lat, o.ponto.lng])
+  for (const z of o.zonas) {
+    await poolSuper.query(
+      `insert into public.zonas_entrega (loja_id, nome, tipo, bairro, area, taxa_cliente_centavos)
+       values ($1,$2,$3::tipo_zona,$4,$5::jsonb,$6)`,
+      [c.lojaId, z.nome, z.tipo, z.bairro ?? null, z.area ? JSON.stringify(z.area) : null, z.taxa],
+    )
+  }
+  return c
+}
+
+const zBairro = { nome: 'Moema', tipo: 'bairro', bairro: 'Moema', taxa: 700 }
+const zRaio = { nome: 'Raio 4 km', tipo: 'raio', area: { centro, metros: 4000 }, taxa: 1100 }
+const zPoligono = {
+  nome: 'Quadra',
+  tipo: 'poligono',
+  taxa: 1500,
+  area: {
+    type: 'Polygon',
+    coordinates: [[[centro.lng - 0.05, centro.lat - 0.05], [centro.lng + 0.05, centro.lat - 0.05], [centro.lng + 0.05, centro.lat + 0.05], [centro.lng - 0.05, centro.lat + 0.05], [centro.lng - 0.05, centro.lat - 0.05]]],
+  },
+}
+
+describe.skipIf(!online)('atendente: zona por bairro, raio e polígono', () => {
+  it('escolha bairro (padrão): o bairro cadastrado vence o raio', async () => {
+    const c = await cenario({ bairro: 'Moema', ponto: dentro, zonas: [zBairro, zRaio] })
+    const [p] = await pedir(c)
+    expect(p!.taxa_entrega_centavos).toBe(700)
+    expect(p!.zona_nome).toBe('Moema')
+  })
+
+  it('escolha distância: o raio vence o bairro', async () => {
+    const c = await cenario({ bairro: 'Moema', modo: 'distancia', ponto: dentro, zonas: [zBairro, zRaio] })
+    const [p] = await pedir(c)
+    expect(p!.taxa_entrega_centavos).toBe(1100)
+    expect(p!.zona_nome).toBe('Raio 4 km')
+  })
+
+  it('escolha distância: fora de todo raio, o bairro ainda vale', async () => {
+    const c = await cenario({ bairro: 'Moema', modo: 'distancia', ponto: longe, zonas: [zBairro, zRaio] })
+    const [p] = await pedir(c)
+    expect(p!.taxa_entrega_centavos).toBe(700)
+  })
+
+  it('loja só com bairro: igual nos dois modos', async () => {
+    for (const modo of ['bairro', 'distancia'] as const) {
+      const c = await cenario({ bairro: 'Moema', modo, zonas: [zBairro] })
+      const [p] = await pedir(c)
+      expect(p!.taxa_entrega_centavos, modo).toBe(700)
+    }
+  })
+
+  it('só zona de raio, endereço com ponto gravado: casa o raio (antes ficava taxa 0)', async () => {
+    const c = await cenario({ bairro: 'Sítio Novo', ponto: dentro, zonas: [zRaio] })
+    const [p] = await pedir(c)
+    expect(p!.taxa_entrega_centavos).toBe(1100)
+    expect(p!.zona_nome).toBe('Raio 4 km')
+  })
+
+  it('só zona de polígono: casa o polígono', async () => {
+    const c = await cenario({ bairro: 'Sítio Novo', ponto: dentro, zonas: [zPoligono] })
+    const [p] = await pedir(c)
+    expect(p!.taxa_entrega_centavos).toBe(1500)
+  })
+
+  it('endereço sem ponto: o geocodificador acha o ponto e o raio casa', async () => {
+    const mapas = new FakeClienteMapas({ padrao: dentro })
+    const c = await cenario({ bairro: 'Sítio Novo', zonas: [zRaio] })
+    const [p] = await pedir(c, mapas)
+    expect(p!.taxa_entrega_centavos).toBe(1100)
+    expect(mapas.chamadas.filter((x) => x.operacao === 'geocodificar')).toHaveLength(1)
+  })
+
+  it('endereço sem ponto e sem geocodificador: sem zona e taxa 0, o pedido não quebra', async () => {
+    const c = await cenario({ bairro: 'Sítio Novo', zonas: [zRaio] })
+    const [p] = await pedir(c, null)
+    expect(p!.taxa_entrega_centavos).toBe(0)
+    expect(p!.zona_nome).toBeNull()
+  })
+
+  it('escolha bairro com o bairro cadastrado: nem chama o geocodificador', async () => {
+    const mapas = new FakeClienteMapas({ padrao: dentro })
+    const c = await cenario({ bairro: 'Moema', zonas: [zBairro, zRaio] })
+    const [p] = await pedir(c, mapas)
+    expect(p!.taxa_entrega_centavos).toBe(700)
+    expect(mapas.chamadas).toHaveLength(0)
+  })
+})
