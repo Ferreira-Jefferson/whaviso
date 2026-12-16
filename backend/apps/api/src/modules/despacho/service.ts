@@ -4,7 +4,7 @@
 // avulso, sempre com motoboy) e pronto -> entregue (retirada: cliente retirou). O resto e do modulo pedidos.
 import { comTransacao, notificar, type Executor, type Pool } from '@whaviso/shared/db'
 import type { DespachoModo, StatusPedido } from '@whaviso/shared/contracts'
-import { conflito, naoEncontrado, regraNegocio } from '../../shared/http_errors'
+import { conflito, naoEncontrado, proibido, regraNegocio } from '../../shared/http_errors'
 import { pedidoForaDaArea, zonasAtivasDaLoja, type ZonaAtiva } from '../../shared/area_entrega'
 import * as repo from './repo'
 import type {
@@ -505,6 +505,10 @@ export async function obterModo(pool: Pool, a: Ator): Promise<DespachoModoDto> {
  */
 export async function definirModo(pool: Pool, a: Ator, modo: DespachoModo): Promise<DespachoModoDto> {
   return comTransacao(pool, async (tx) => {
+    // O modo vale para a conta toda: quem so alcanca uma loja nao muda a operacao das outras.
+    if ((await repo.lojasAtivasForaDoEscopo(tx, a.lojaId, a.lojasVisiveis ?? [a.lojaId])) > 0) {
+      throw proibido('O modo das entregas vale para todas as lojas da conta. Peça ao dono para mudar.')
+    }
     if (modo === 'por_loja' && (await repo.corridasMistasAbertas(tx, a.lojaId)) > 0) {
       throw conflito(
         'corrida_mista_aberta',

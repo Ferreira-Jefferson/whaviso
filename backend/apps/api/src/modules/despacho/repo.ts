@@ -87,6 +87,17 @@ export async function escopoDoDespacho(ex: Executor, lojaId: string, visiveis: s
   return { modo: modo?.modo ?? 'por_loja', lojas }
 }
 
+/** Lojas ativas da conta que o usuario NAO alcanca (o modo vale para a conta toda). */
+export async function lojasAtivasForaDoEscopo(ex: Executor, lojaId: string, visiveis: string[]): Promise<number> {
+  const r = await consultarUm<{ n: number }>(
+    ex,
+    sql`select count(*)::int as n
+          from public.lojas l join public.lojas l2 on l2.conta_id = l.conta_id
+         where l.id = ${lojaId} and l2.ativo and not (l2.id = any(${visiveis}::uuid[]))`,
+  )
+  return r?.n ?? 0
+}
+
 export async function gravarModo(ex: Executor, lojaId: string, modo: 'por_loja' | 'esteira_unica') {
   await consultar(
     ex,
