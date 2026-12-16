@@ -123,8 +123,8 @@ const PERSONAS = {
     ],
     equipe: [
       { local: 'larissa', nome: 'Larissa', papel: 'gerente', lojas: ['sushi'] },
-      // Tânia é o financeiro: o sistema não tem papel financeiro na loja, então entra como gerente nas duas lojas.
-      { local: 'tania', nome: 'Tânia Ribeiro', papel: 'gerente', lojas: ['sushi', 'vo'], aceitar: true },
+      // Tânia é o financeiro nas duas lojas.
+      { local: 'tania', nome: 'Tânia Ribeiro', papel: 'financeiro', lojas: ['sushi', 'vo'], aceitar: true },
     ],
   },
   patricia: {

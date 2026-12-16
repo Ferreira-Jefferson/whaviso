@@ -101,7 +101,7 @@ As personas de equipe entram na semente da loja onde trabalham, já com o convit
 | --- | --- | --- | --- |
 | Joana | atendente | `cida --ate equipe` | `joana@marmitariadacida.lab` |
 | Marcos | gerente | `patricia --ate equipe` | `marcos@fornadadoceria.lab` |
-| Tânia | financeiro (papel gerente nas 2 lojas) | `kenji --ate equipe` | `tania@grupokenji.lab` |
+| Tânia | financeiro (nas 2 lojas) | `kenji --ate equipe` | `tania@grupokenji.lab` |
 | Diego | motoboy (sem login) | `cida --ate motoboys` cadastra o Diego | `diego@marmitariadacida.lab` (deve ser barrado) |
 
 Com `--trecho <n>`, o e-mail leva o sufixo (`joana-t2@marmitariadacida.lab`). Rodar de novo não duplica convite.
