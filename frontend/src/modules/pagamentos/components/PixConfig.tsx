@@ -4,18 +4,19 @@
 import { useState } from 'react'
 import { KeyRound, ShieldCheck } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { Badge, Banner, Button, Card, ChavePixInput, ErrorState, Field, Input, SecretField, Skeleton, useToast } from '@/shared/ui'
+import { Badge, Banner, Button, Card, ChavePixInput, ConfirmDialog, ErrorState, Field, Input, SecretField, Skeleton, useToast } from '@/shared/ui'
 import { useLojaAtiva } from '@/shared/tenant'
 import { ROTULO_TIPO_CHAVE, formatarDataHora } from '@/shared/format'
 import { LojaPixEntrada } from '@/shared/contracts/_generated/pagamentos'
 import type { TipoChavePix } from '@/shared/contracts/_generated/enums'
-import { useDefinirPix, usePixEstado, usePodeNaLojaAtiva } from '../api'
+import { useDefinirPix, usePixEstado, usePodeNaLojaAtiva, useRemoverPix } from '../api'
 
 type Erros = Partial<Record<'tipo' | 'chave' | 'titular' | 'cidade', string>>
 
 export function PixConfig() {
   const estado = usePixEstado()
   const definir = useDefinirPix()
+  const removerPix = useRemoverPix()
   const { mostrarToast } = useToast()
   // Trocar a chave é só do dono (a api devolve 403 para a gerente): a tela nem oferece o formulário.
   const podeTrocar = usePodeNaLojaAtiva('pagamentos:pix_trocar')
@@ -27,6 +28,8 @@ export function PixConfig() {
   const [cidade, setCidade] = useState('')
   const [erros, setErros] = useState<Erros>({})
   const [erroGeral, setErroGeral] = useState<string | null>(null)
+  const [confirmaRemover, setConfirmaRemover] = useState(false)
+  const [erroRemover, setErroRemover] = useState<string | null>(null)
 
   const pix = estado.data
 
@@ -75,6 +78,18 @@ export function PixConfig() {
     }
   }
 
+  async function confirmarRemocao() {
+    setErroRemover(null)
+    try {
+      await removerPix.mutateAsync()
+      setConfirmaRemover(false)
+      mostrarToast('Chave Pix removida.', { tom: 'sucesso' })
+    } catch (err) {
+      setConfirmaRemover(false)
+      setErroRemover(err instanceof ApiError ? err.message : 'Não foi possível remover a chave Pix.')
+    }
+  }
+
   return (
     <div className="grid items-start gap-4 lg:grid-cols-2">
       {/* kenji-r6-002: a chave é de uma loja só; o dono com 2 lojas precisa ver isso na tela. */}
@@ -93,10 +108,11 @@ export function PixConfig() {
           <div className="flex flex-col items-start gap-2 rounded-input border border-dashed border-linha bg-papel-2 px-4 py-5">
             <Badge tom="atencao">Sem chave</Badge>
             <p className="text-sm text-tinta-2">
-              Nenhuma chave cadastrada para {nomeLoja ?? 'esta loja'}. Sem ela, não é possível gerar o Pix de copia e cola nos pedidos.
+              Nenhuma chave cadastrada para {nomeLoja ?? 'esta loja'}. Sem ela, a loja não gera cobrança Pix e o atendente não oferece Pix ao cliente.
             </p>
           </div>
         )}
+        {erroRemover && <Banner tom="erro">{erroRemover}</Banner>}
         {estado.isSuccess && pix && (
           <div className="flex flex-col gap-4">
             <div className="flex flex-wrap items-center gap-2">
@@ -112,6 +128,11 @@ export function PixConfig() {
               <dt className="text-tinta-2">Atualizada em</dt>
               <dd className="text-tinta">{formatarDataHora(pix.atualizado_em)}</dd>
             </dl>
+            {podeTrocar === true && (
+              <Button variante="destructive" className="max-md:w-full md:self-start" onClick={() => setConfirmaRemover(true)}>
+                Remover chave Pix
+              </Button>
+            )}
           </div>
         )}
         <p className="flex items-start gap-2 border-t border-linha pt-3 text-xs text-tinta-2">
@@ -121,6 +142,19 @@ export function PixConfig() {
             : 'Por segurança, a chave guardada nunca é exibida de novo. Para alterar, cadastre uma nova.'}
         </p>
       </Card>
+
+      <ConfirmDialog
+        aberto={confirmaRemover}
+        titulo="Remover a chave Pix?"
+        textoConfirmar="Remover chave"
+        variante="destructive"
+        carregando={removerPix.isPending}
+        onConfirmar={() => void confirmarRemocao()}
+        onCancelar={() => setConfirmaRemover(false)}
+      >
+        Sem a chave, {nomeLoja ?? 'a loja'} não gera cobrança Pix e o atendente não oferece Pix ao cliente. Os pedidos
+        já cobrados não mudam. Você pode cadastrar outra chave quando quiser.
+      </ConfirmDialog>
 
       {podeTrocar === false && (
         <Card className="flex flex-col gap-2">
