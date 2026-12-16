@@ -153,7 +153,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
       {card.fora_da_area && (
         <p className="mx-3.5 mb-3 flex gap-2 rounded-input bg-ambar-claro px-2.5 py-2 text-[13px] font-bold text-[#8a5d14]">
           <AlertCircle className="mt-0.5 size-[15px] flex-none" aria-hidden />
-          <span>Fora da área de entrega</span>
+          <span>Fora da área de entrega: bairro sem zona, a taxa não veio de uma zona</span>
         </p>
       )}
       {aguardaMotoboy(card) && (

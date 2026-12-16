@@ -151,6 +151,13 @@ function Ficha({ p }: { p: PedidoDetalheSaida }) {
         </dl>
       </Secao>
 
+      {entrega && p.fora_da_area && (
+        <Banner tom="atencao">
+          <b>Bairro fora das zonas de entrega.</b> A taxa de {formatarCentavos(p.taxa_entrega_centavos)} não veio de uma zona.
+          Confira o endereço e combine a taxa com o cliente.
+        </Banner>
+      )}
+
       {p.agendado_para && <SinalEncomenda p={p} />}
 
       {p.status === 'problema' && p.problema_motivo && (
