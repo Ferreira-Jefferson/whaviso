@@ -1,5 +1,5 @@
 // Cida r4 (P3): o texto do Mover só promete "voltar" quando a api oferece voltar uma etapa.
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import type { PedidoCard } from '@/shared/contracts/_generated/pedidos'
@@ -36,5 +36,22 @@ describe('MoverPedidoDialog', () => {
     renderDialog(<MoverPedidoDialog card={card('pronto', [])} ocupado={false} aoEscolher={() => undefined} aoCancelar={() => undefined} />)
     expect(screen.getByText(/escolha o motoboy/)).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Ir para Entregas' }).getAttribute('href')).toBe('/despacho')
+  })
+
+  it('Mover livre: de Em preparo, mostra todas as etapas, voltando e avançando', () => {
+    const chamadas: string[] = []
+    renderDialog(<MoverPedidoDialog card={card('em_preparo', ['novo', 'pronto', 'saiu_entrega', 'entregue', 'problema'])} ocupado={false} aoEscolher={(s) => chamadas.push(s)} aoCancelar={() => undefined} />)
+    expect(screen.getByText(/dá para avançar ou voltar/)).toBeTruthy()
+    for (const titulo of ['Novo', 'Pronto', 'Saiu para entrega', 'Entregue']) expect(screen.getByText(titulo)).toBeTruthy()
+    expect(screen.getAllByText('Voltar')).toHaveLength(1)
+    expect(screen.getAllByText('Avançar')).toHaveLength(3)
+    fireEvent.click(screen.getByText('Novo'))
+    expect(chamadas).toEqual(['novo'])
+  })
+
+  it('pedido entregue pode voltar para qualquer etapa do fluxo', () => {
+    renderDialog(<MoverPedidoDialog card={card('entregue', ['novo', 'em_preparo', 'pronto', 'saiu_entrega', 'problema'])} ocupado={false} aoEscolher={() => undefined} aoCancelar={() => undefined} />)
+    expect(screen.getAllByText('Voltar')).toHaveLength(4)
+    expect(screen.queryByText('Avançar')).toBeNull()
   })
 })

@@ -1,0 +1,212 @@
+{
+  "persona": "tania",
+  "nome": "Tânia Ribeiro",
+  "resumo": "Financeiro do Grupo Kenji, papel gerente nas duas lojas, confere caixa, contas e acerto",
+  "atualizado_em": "2026-12-16",
+  "rodada_atual": 0,
+  "estacoes": [
+    {
+      "id": "conta",
+      "nome": "Entrar pelos dois convites (Google)",
+      "fase": 1,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "um convite por loja, mesmo e-mail",
+        "aceitar os dois e ver as duas lojas"
+      ],
+      "itens": []
+    },
+    {
+      "id": "loja2",
+      "nome": "Troca de loja",
+      "fase": 1,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "sempre saber de qual loja são os números",
+        "trocar de loja não mistura tela aberta"
+      ],
+      "itens": []
+    },
+    {
+      "id": "equipe",
+      "nome": "O que o financeiro consegue além do necessário",
+      "fase": 1,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "listar o que vê além do financeiro (achado 1 de perfis.md)",
+        "convidar e remover membro: o gerente pode (registrar como excesso para o financeiro)",
+        "assinatura e renomear a conta negados",
+        "credencial fiscal negada"
+      ],
+      "itens": [
+        {
+          "rodada": 8,
+          "id": "tania-l8-papel-financeiro",
+          "sev": "P2",
+          "titulo": "Não há cargo financeiro na loja; o contador recebe gerente e também mexe em cardápio, equipe, Pix e canais",
+          "estado": "verificado",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Dono convidou fin-t18 como Financeiro pelo Convidar (texto Pode/Não pode claro); a pessoa aceitou o link e entrou direto em Caixa. Menu só com Caixa, Relatórios, Estoque, Custos, Contas a pagar, Notas fiscais, Lojas, Agenda, Primeiros passos. Api: /contas-pagar 200; /pedidos, /clientes, /canais, /pagamentos/pix, /pessoas, /conta/convites, /motoboys-conta, /estoque-itens, /conversas 403. Ressalvas nos achados novos. Antes: Leva 9 (16/12/2026): cargo financeiro da loja (migration 0143): caixa, contas, acerto, relatórios e fiscal, 403 no resto; testes financeiro_visao.test.ts, menu_cargo.test.tsx e ConvidarDialog.test.tsx Antes: Leva 8 (16/12/2026): achado da PE",
+          "correcao": "a33847c9"
+        },
+        {
+          "rodada": 7,
+          "id": "tania-r7v-19",
+          "sev": "P2",
+          "titulo": "A semente de Kenji ainda convida a Tânia como gerente nas duas lojas (comentário diz que não há papel financeiro)",
+          "estado": "aberto",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: node scripts/personas/semente_etapa.mjs kenji --ate equipe --trecho 18; a saída mostra 'Tânia Ribeiro (gerente)'; semente_etapa.mjs:126 usa papel gerente. Trocar para financeiro e ajustar o README."
+        },
+        {
+          "rodada": 7,
+          "id": "tania-r7v-20",
+          "sev": "P2",
+          "titulo": "Financeiro vê no menu Estoque e a tela abre, mas a api devolve 403 e a tela mostra 'O servidor não respondeu'",
+          "estado": "aberto",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Entrar como financeiro; abrir Estoque (menu). Também em /cardapio, /equipe e em Pagamentos > Chave Pix (sem a faixa de 'só o dono troca', a chave atual mostra o mesmo erro). 403 aparece como erro de servidor; deveria sumir do menu ou dizer 'sem permissão'."
+        },
+        {
+          "rodada": 7,
+          "id": "tania-r7v-21",
+          "sev": "P3",
+          "titulo": "O acerto do motoboy não tem link no menu do financeiro (só abre por /motoboys); Configuração mostra Lojas e Agenda, que ele não edita",
+          "estado": "aberto",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Entrar como financeiro e olhar o menu lateral; abrir /motoboys pela URL."
+        },
+        {
+          "rodada": 7,
+          "id": "tania-r7v-22",
+          "sev": "P3",
+          "titulo": "Convite do financeiro para 2 lojas gera 2 linhas pendentes para o mesmo e-mail e um só link",
+          "estado": "aberto",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Dono > Acessos > Convidar, cargo Financeiro, marcar as 2 lojas; a lista de pendentes mostra o e-mail duas vezes."
+        }
+      ]
+    },
+    {
+      "id": "pedido_whatsapp",
+      "nome": "Pedidos para conferir",
+      "fase": 2,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "ver pedido sem precisar do telefone do cliente"
+      ],
+      "itens": []
+    },
+    {
+      "id": "clientes_fiado",
+      "nome": "Fiado e dados sensíveis",
+      "fase": 2,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "saldo de fiado por loja",
+        "telefone de cliente não é necessário",
+        "revelar telefone de fornecedor grava evento"
+      ],
+      "itens": []
+    },
+    {
+      "id": "caixa",
+      "nome": "Caixa e fechamento das duas lojas",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "fechamento por loja bate com os pedidos",
+        "Pix, dinheiro e cartão separados"
+      ],
+      "itens": []
+    },
+    {
+      "id": "acerto_motoboy",
+      "nome": "Acerto do motoboy",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "Bruno acertado por loja",
+        "visão somada das duas lojas",
+        "ver Pix do motoboy só mascarado"
+      ],
+      "itens": []
+    },
+    {
+      "id": "contas_pagar",
+      "nome": "Contas a pagar e fornecedores",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "conta da Sushi não aparece na Vó Lurdes",
+        "pagar e conferir no caixa",
+        "fornecedor por loja"
+      ],
+      "itens": []
+    },
+    {
+      "id": "fiscal",
+      "nome": "Fiscal",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "ver notas",
+        "emitir e cancelar nota",
+        "credencial do emissor é só do dono"
+      ],
+      "itens": []
+    },
+    {
+      "id": "relatorios",
+      "nome": "Relatórios e custos",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "relatório por loja",
+        "custos da loja"
+      ],
+      "itens": []
+    },
+    {
+      "id": "multiloja",
+      "nome": "Visão das lojas juntas",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "comparar as duas lojas",
+        "números somados sem misturar lojas"
+      ],
+      "itens": []
+    },
+    {
+      "id": "isolamento",
+      "nome": "Isolamento entre lojas e contas",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "só as duas lojas do Kenji",
+        "sonda-api com loja de outra conta é negada",
+        "convidado de loja só lê"
+      ],
+      "itens": []
+    },
+    {
+      "id": "fim",
+      "nome": "Fechamento do mês",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "ciclo completo do financeiro"
+      ],
+      "itens": []
+    }
+  ]
+}

@@ -1,0 +1,201 @@
+{
+  "persona": "helena",
+  "nome": "Helena Duarte",
+  "resumo": "Admin da plataforma: monitora todas as lojas, dá suporte e confere a LGPD (mínimo necessário e auditoria)",
+  "atualizado_em": "2026-12-16",
+  "rodada_atual": 0,
+  "estacoes": [
+    {
+      "id": "conta",
+      "nome": "Entrar no console",
+      "fase": 1,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "menu só do console, sem loja ativa",
+        "dono de loja não entra no console"
+      ],
+      "itens": []
+    },
+    {
+      "id": "painel",
+      "nome": "Painel de métricas",
+      "fase": 1,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "lojas ativas, pedidos e falhas",
+        "o que falta para monitorar (lojas paradas, inadimplentes, cadastro incompleto)",
+        "convidado do console vê o painel"
+      ],
+      "itens": []
+    },
+    {
+      "id": "usuarios",
+      "nome": "Usuários e contas",
+      "fase": 1,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "ficha da conta sem contato dos membros",
+        "cadastrar usuário e vincular a loja existente",
+        "busca por conta ou loja"
+      ],
+      "itens": [
+        {
+          "rodada": 8,
+          "id": "helena-l8-convidado-faturas",
+          "sev": "P3",
+          "titulo": "O convidado do console vê o painel e as contas, mas não as faturas; conferir se o menu esconde o que ele não abre",
+          "estado": "verificado",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: convidado@whaviso.lab no console vê só Painel e Usuários no menu; /plataforma/faturas dá 404 amigável. Admin vê o menu inteiro (11 links). Antes: Leva 9 (16/12/2026): o menu do console filtra pelas permissões; o convidado vê Painel e Usuários; testes menu_console.test.tsx e acessos.granular.test.ts Antes: Leva 8 (16/12/2026): achado da PE",
+          "correcao": "5f60d33a"
+        },
+        {
+          "rodada": 8,
+          "id": "helena-l8-contrato-convite",
+          "sev": "P3",
+          "titulo": "OperadorConvite no shared pede user_id, mas a api aceita email",
+          "estado": "verificado",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Helena em Usuários > Equipe Whaviso > Adicionar à equipe: o formulário pede e-mail, nome e papel; a api aceitou o e-mail e respondeu 422 usuario_sem_acesso com mensagem clara para e-mail que nunca entrou. Antes: Leva 9 (16/12/2026): OperadorConvite pede email, como a api; teste plataforma_usuarios.test.ts Antes: Leva 8 (16/12/2026): achado da PE",
+          "correcao": "ba1aba8a"
+        },
+        {
+          "rodada": 7,
+          "id": "helena-r7v-25",
+          "sev": "P3",
+          "titulo": "Convidado do console vê o botão 'Adicionar à equipe' e só depois recebe 'Só administradores'",
+          "estado": "aberto",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: convidado@ > Usuários > Equipe Whaviso."
+        }
+      ]
+    },
+    {
+      "id": "acessos_login",
+      "nome": "Acessos de login",
+      "fase": 1,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "aprovar e revogar e-mail",
+        "revogar derruba o login na sessão aberta"
+      ],
+      "itens": []
+    },
+    {
+      "id": "numeros",
+      "nome": "Números de WhatsApp de todas as lojas",
+      "fase": 2,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "saúde do número com o motivo",
+        "pausar e reconectar",
+        "número da loja não sai em claro sem necessidade"
+      ],
+      "itens": []
+    },
+    {
+      "id": "suporte",
+      "nome": "Suporte e acesso assistido",
+      "fase": 2,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "responder chamado",
+        "acesso assistido só com consentimento da loja",
+        "prazo máximo de 7 dias e queda no fim",
+        "cada leitura grava acessos_suporte_log",
+        "a loja enxerga quem acessou"
+      ],
+      "itens": []
+    },
+    {
+      "id": "cobranca",
+      "nome": "Assinaturas, faturas e planos",
+      "fase": 2,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "dar baixa e gerar fatura",
+        "catálogo de planos",
+        "suspender e reativar"
+      ],
+      "itens": []
+    },
+    {
+      "id": "funil",
+      "nome": "Funil e prospectos",
+      "fase": 2,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "telefone de prospecto só mascarado"
+      ],
+      "itens": []
+    },
+    {
+      "id": "evals",
+      "nome": "Central de evals",
+      "fase": 2,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "suites e execuções sem conversa real de cliente"
+      ],
+      "itens": []
+    },
+    {
+      "id": "lgpd",
+      "nome": "LGPD: o mínimo necessário",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "nenhum telefone ou Pix em claro em tela do console",
+        "GET /v1/pedidos e /v1/clientes negados no console",
+        "api do console não devolve conteúdo de loja",
+        "finalidade de cada dado exibido",
+        "direito do titular: como a Whaviso atende um pedido de apagar dado"
+      ],
+      "itens": []
+    },
+    {
+      "id": "grade_acessos",
+      "nome": "Grade de acessos e equipe da plataforma",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "mudar uma célula e ver o efeito na hora",
+        "evento plataforma.acesso_alterado com quem mudou",
+        "acessos:gerir não se delega",
+        "sempre resta um admin ativo"
+      ],
+      "itens": []
+    },
+    {
+      "id": "papeis_console",
+      "nome": "Outros papéis do console",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "suporte, financeiro, operador e convidado veem só o que a grade permite",
+        "menu esconde o que o papel não abre"
+      ],
+      "itens": []
+    },
+    {
+      "id": "fim",
+      "nome": "Fim do dia de monitoramento",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "ciclo completo do admin"
+      ],
+      "itens": []
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import { BotaoSair } from './BotaoSair'
 import { BellLogo, cn } from '@/shared/ui'
 import { ROTA_INICIAL } from '../rotas'
 import { useDecisaoAcesso } from '../sonda_acesso'
+import { usePermissoesOperador } from '../sonda_operador'
 
 const FOCO = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia'
 
@@ -15,30 +16,39 @@ interface ItemOperador {
   caminho: string
   rotulo: string
   icone: LucideIcon
+  /** Permissao do console que a api exige para a tela. Sem ela, o item aparece sempre. */
+  permissao?: string
 }
 
 const NAV_OPERADOR: readonly ItemOperador[] = [
-  { caminho: 'painel', rotulo: 'Painel', icone: BarChart3 },
-  { caminho: 'usuarios', rotulo: 'Usuários', icone: Users },
+  { caminho: 'painel', rotulo: 'Painel', icone: BarChart3, permissao: 'painel:ver' },
+  { caminho: 'usuarios', rotulo: 'Usuários', icone: Users, permissao: 'usuarios_plataforma:ver' },
   // Gestao de numeros de WhatsApp de qualquer loja (suporte); a api responde 403 a quem nao tem
   // numeros_plataforma:ver/:gerir.
-  { caminho: 'numeros', rotulo: 'Números', icone: Smartphone },
+  { caminho: 'numeros', rotulo: 'Números', icone: Smartphone, permissao: 'numeros_plataforma:ver' },
   // Suporte: chamados de todas as lojas + visualizador read-only de conversas sob consentimento; a api
   // responde 403 a quem nao tem suporte_plataforma:ver/:atender.
-  { caminho: 'suporte', rotulo: 'Suporte', icone: LifeBuoy },
-  { caminho: 'cobranca', rotulo: 'Cobrança', icone: Wallet },
-  { caminho: 'planos', rotulo: 'Planos', icone: Package },
-  { caminho: 'funil', rotulo: 'Funil', icone: Filter },
+  { caminho: 'suporte', rotulo: 'Suporte', icone: LifeBuoy, permissao: 'suporte_plataforma:ver' },
+  { caminho: 'cobranca', rotulo: 'Cobrança', icone: Wallet, permissao: 'cobranca:ver' },
+  { caminho: 'planos', rotulo: 'Planos', icone: Package, permissao: 'cobranca:ver' },
+  { caminho: 'funil', rotulo: 'Funil', icone: Filter, permissao: 'funil:ver' },
   // So admin acessa (a api responde 403 aos demais; a tela mostra acesso restrito).
-  { caminho: 'acessos', rotulo: 'Acessos', icone: ShieldCheck },
+  { caminho: 'acessos', rotulo: 'Acessos', icone: ShieldCheck, permissao: 'acessos:gerir' },
   // Allowlist de login (quem pode entrar/criar conta); guardada por cobranca:gerir na api.
-  { caminho: 'acessos-login', rotulo: 'Logins', icone: KeyRound },
+  { caminho: 'acessos-login', rotulo: 'Logins', icone: KeyRound, permissao: 'cobranca:gerir' },
   // Central de Evals: mede a LLM e o RAG do atendente (so operador; a api responde 403 aos demais).
-  { caminho: 'evals', rotulo: 'Evals', icone: FlaskConical },
+  { caminho: 'evals', rotulo: 'Evals', icone: FlaskConical, permissao: 'evals:ver' },
   // Credenciais/segredos da plataforma (Asaas, numero oficial, e-mail, pool de IA); a api responde
   // 403 a quem nao tem chaves_api:gerir.
-  { caminho: 'configuracoes', rotulo: 'Configurações', icone: Settings },
+  { caminho: 'configuracoes', rotulo: 'Configurações', icone: Settings, permissao: 'chaves_api:gerir' },
 ]
+
+/** Itens que o cargo abre. Sem a grade ainda (carregando), mostra todos: a api barra o resto. */
+function useItensNav(): readonly ItemOperador[] {
+  const permissoes = usePermissoesOperador()
+  if (!permissoes) return NAV_OPERADOR
+  return NAV_OPERADOR.filter((i) => !i.permissao || permissoes.has(i.permissao))
+}
 
 function ItemNav({ item }: { item: ItemOperador }) {
   const Icone = item.icone
@@ -81,6 +91,7 @@ function LinkVerLoja({ className }: { className?: string }) {
 
 function Sidebar() {
   const podeVerLoja = usePodeVerLoja()
+  const itens = useItensNav()
   return (
     <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r border-linha bg-papel-2 px-3 py-4 md:flex">
       <div className="flex items-center gap-2.5 px-2.5 pb-4 font-display text-xl font-bold">
@@ -91,7 +102,7 @@ function Sidebar() {
       </div>
       <p className="px-3 pb-1.5 text-xs font-bold uppercase tracking-wider text-tinta-2">Plataforma</p>
       <nav aria-label="Console do operador" className="flex flex-col gap-0.5">
-        {NAV_OPERADOR.map((item) => (
+        {itens.map((item) => (
           <ItemNav key={item.caminho} item={item} />
         ))}
       </nav>
@@ -103,6 +114,7 @@ function Sidebar() {
 
 export function OperadorShell() {
   const podeVerLoja = usePodeVerLoja()
+  const itens = useItensNav()
   return (
     <div className="grid min-h-dvh md:grid-cols-[248px_1fr]">
       <Sidebar />
@@ -116,7 +128,7 @@ export function OperadorShell() {
           aria-label="Console do operador"
           className="sticky top-[60px] z-10 flex gap-1 overflow-x-auto border-b border-linha bg-papel/95 px-4 py-2 backdrop-blur md:hidden"
         >
-          {NAV_OPERADOR.map((item) => (
+          {itens.map((item) => (
             <NavLink
               key={item.caminho}
               to={`/plataforma/${item.caminho}`}

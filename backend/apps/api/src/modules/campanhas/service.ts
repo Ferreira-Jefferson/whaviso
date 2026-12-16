@@ -153,6 +153,15 @@ export function criarServicoCampanhas(pool: Pool) {
           diasSemComprar: l.filtro.dias_sem_comprar ?? null,
           variaveis: l.variaveis,
         })
+        // Público vazio por falta de consentimento (todos recusaram marketing): não gasta o rascunho.
+        // Cliente barrado só pelo limite de frequência continua "suprimido, não falha". O throw
+        // desfaz a transação e a campanha segue em rascunho.
+        if (enfileirados === 0 && suprimidos === 0) {
+          throw regraNegocio(
+            'publico_vazio',
+            'Ninguém recebe esta campanha: os clientes do filtro pediram para não receber mensagens. Mude o filtro ou deixe como rascunho.',
+          )
+        }
         await repo.marcarEnfileirada(tx, a.lojaId, l.id, enfileirados, numeroId, templateChave)
         await repo.registrarEvento(tx, {
           lojaId: a.lojaId, tipo: 'campanha.disparada', campanhaId: l.id, userId: a.userId,

@@ -1,0 +1,189 @@
+{
+  "persona": "joana",
+  "nome": "Joana Pereira",
+  "resumo": "Atendente da Marmitaria da Cida, só celular, trata pedidos e caixa, sem dado sensível",
+  "atualizado_em": "2026-12-16",
+  "rodada_atual": 0,
+  "estacoes": [
+    {
+      "id": "conta",
+      "nome": "Entrar pelo convite (Google)",
+      "fase": 1,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "entrar no celular com a conta Google",
+        "só a Marmitaria da Cida abre"
+      ],
+      "itens": []
+    },
+    {
+      "id": "equipe",
+      "nome": "O que a atendente pode e não pode",
+      "fase": 1,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "menu enxuto, só áreas do atendente",
+        "cada área negada responde com mensagem clara",
+        "nenhum atalho leva a página que termina em erro",
+        "console negado"
+      ],
+      "itens": []
+    },
+    {
+      "id": "cardapio",
+      "nome": "Cardápio: só ligar e desligar",
+      "fase": 1,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "desligar a linguiça",
+        "editar preço e grupo é negado"
+      ],
+      "itens": []
+    },
+    {
+      "id": "zonas",
+      "nome": "Zonas de entrega (só ver)",
+      "fase": 1,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "ver taxa de bairro",
+        "editar zona é negado"
+      ],
+      "itens": []
+    },
+    {
+      "id": "atendente",
+      "nome": "Conversas",
+      "fase": 2,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "assumir conversa que o atendente automático passou"
+      ],
+      "itens": []
+    },
+    {
+      "id": "pedido_whatsapp",
+      "nome": "Pedido pelo WhatsApp",
+      "fase": 2,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "aceitar e tratar 6 pedidos",
+        "ver o troco na entrega"
+      ],
+      "itens": []
+    },
+    {
+      "id": "pedido_mao",
+      "nome": "Pedido lançado à mão",
+      "fase": 2,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "lançar pedido de cliente que liga"
+      ],
+      "itens": []
+    },
+    {
+      "id": "pedido_problema",
+      "nome": "Pedido com problema e cancelamento",
+      "fase": 2,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "marmita veio errada",
+        "pedido fora da área"
+      ],
+      "itens": []
+    },
+    {
+      "id": "cozinha",
+      "nome": "Cozinha",
+      "fase": 2,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "mandar para a cozinha"
+      ],
+      "itens": []
+    },
+    {
+      "id": "despacho",
+      "nome": "Despacho e entrega",
+      "fase": 2,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "chamar o Diego",
+        "conferir o valor do motoboy",
+        "marcar entregue"
+      ],
+      "itens": []
+    },
+    {
+      "id": "clientes_fiado",
+      "nome": "Clientes e dados sensíveis",
+      "fase": 2,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "telefone sempre mascarado, sem botão de revelar",
+        "revelar pela api é negado",
+        "registrar fiado"
+      ],
+      "itens": []
+    },
+    {
+      "id": "caixa",
+      "nome": "Caixa",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "abrir o caixa e registrar movimentação",
+        "o que a tela mostra do total do dia"
+      ],
+      "itens": []
+    },
+    {
+      "id": "isolamento",
+      "nome": "Isolamento entre lojas e contas",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "só vê a Marmitaria da Cida",
+        "sonda-api com outra loja é negada"
+      ],
+      "itens": []
+    },
+    {
+      "id": "celular",
+      "nome": "Uso no celular",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "botão pequeno e texto cortado",
+        "menu escondido"
+      ],
+      "itens": []
+    },
+    {
+      "id": "fim",
+      "nome": "Fim do expediente",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "ciclo completo da atendente"
+      ],
+      "itens": []
+    }
+  ]
+}

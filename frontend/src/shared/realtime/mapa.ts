@@ -5,4 +5,5 @@ export const MAPA_INVALIDACAO: Record<TipoEvento, readonly string[]> = {
   'pedido.atualizado': ['pedidos', 'despacho', 'dashboard', 'caixa'],
   'conversa.mensagem': ['conversas'],
   'conversa.handoff': ['conversas'],
+  'caixa.atualizado': ['caixa', 'dashboard'],
 }

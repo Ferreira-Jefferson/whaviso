@@ -40,6 +40,12 @@ function formatarKm(km: number): string {
   return String(r).replace('.', ',')
 }
 
+/** Centro em texto, para quem não enxerga o mapa: "-23,55000, -46,63000". */
+function textoCentro(c: PontoMapa): string {
+  const f = (n: number) => n.toFixed(5).replace('.', ',')
+  return `${f(c.lat)}, ${f(c.lng)}`
+}
+
 function lerKm(texto: string): number | null {
   const t = texto.trim().replace(',', '.')
   if (t === '') return null
@@ -216,6 +222,14 @@ function SeletorRaio({
           {avisoEndereco && <p className="text-xs text-barro">{avisoEndereco}</p>}
         </div>
       )}
+
+      <p className="text-sm text-tinta" data-testid="centro-do-raio">
+        <span className="font-medium">Centro do raio: </span>
+        {centroLoja && area.centro.lat === centroLoja.lat && area.centro.lng === centroLoja.lng
+          ? `endereço da loja (${textoCentro(area.centro)})`
+          : `${textoCentro(area.centro)} (latitude, longitude)`}
+        {` · raio de ${formatarKm(metrosParaKm(area.metros))} km`}
+      </p>
 
       <div className={moldura}>
         <Suspense fallback={carregando}>

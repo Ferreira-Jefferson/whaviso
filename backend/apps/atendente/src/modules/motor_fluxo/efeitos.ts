@@ -9,15 +9,18 @@
 // elegante: avisa o cliente e volta a confirmar/escolher, nunca cria pedido divergente em silencio
 // nem deixa o cliente sem resposta. Criar pedido e idempotente por conversa (guarda pedido_id).
 import type { EfeitoProposto, MensagemProposta } from '@whaviso/shared/contracts'
+import type { ClienteMapas } from '@whaviso/shared/clientes'
 import { ErroBanco, notificar, type PoolClient } from '@whaviso/shared/db'
 import { TZ } from '@whaviso/shared/datas'
+import { escolherZona, normalizarBairro } from '@whaviso/shared/zonas'
 import type { ModoAtendente } from '@whaviso/shared/disponibilidade'
 import { botoes, EFEITO, texto } from './acoes'
+import { formatarQuando } from './encomenda'
 import { formatarPreco, menuCategorias } from './comum'
 import { ErroMontagem, montarLinha, type LinhaSnapshot } from './cardapio'
 import { resumoCarrinho } from './resumo'
 import { BOTAO_CANCELAR, BOTAO_CONFIRMAR, BOTAO_MAIS } from './ids'
-import { lerBairroEndereco, lerZonas } from './repo_leitura'
+import { lerCobrancaDaLoja, lerEnderecoParaZona, lerZonas } from './repo_leitura'
 import { montarCobrancaPix, type PixDecifra } from './pix'
 import * as escrita from './repo_escrita'
 import { EstadoFluxo, type CardapioCtx, type LinhaCarrinho } from './tipos'
@@ -35,6 +38,8 @@ export interface DepsEfeito {
   modo: ModoAtendente
   /** Decifra da chave Pix (grant 0058). Ausente: o nó de pix degrada com aviso ao cliente. */
   pixDecifra?: PixDecifra
+  /** Geocodificador do endereço (zona por raio ou polígono sem ponto gravado). Ausente: casa só com o ponto já gravado. */
+  mapas?: ClienteMapas | null
 }
 
 export interface ResultadoEfeitos {
@@ -54,7 +59,15 @@ function aammdd(agora: Date): string {
  * Aviso de pedido recebido. No modo `agendamento` deixa claro que o pedido foi AGENDADO e que a
  * entrega sai dentro do horario de atendimento (nunca promete entrega imediata). Puro (testavel).
  */
-export function mensagemPedidoRecebido(codigo: string, totalCentavos: number, modo: ModoAtendente): string {
+export function mensagemPedidoRecebido(
+  codigo: string,
+  totalCentavos: number,
+  modo: ModoAtendente,
+  agendadoPara: Date | null = null,
+): string {
+  if (agendadoPara) {
+    return `Encomenda ${codigo} recebida para ${formatarQuando(agendadoPara)}! Total ${formatarPreco(totalCentavos)}. Avisamos por aqui quando começar o preparo.`
+  }
   const base = `Pedido ${codigo} recebido! Total ${formatarPreco(totalCentavos)}.`
   if (modo === 'agendamento') {
     return `${base} Seu pedido foi agendado: a entrega sai dentro do horário de atendimento. Avisamos por aqui assim que começar o preparo.`
@@ -97,7 +110,14 @@ async function efetivarEndereco(deps: DepsEfeito, estado: EstadoFluxo, dados: Re
   const bruto = dados['bairro']
   const bairro = typeof bruto === 'string' && bruto.trim() ? bruto.trim() : null
   if (logradouro.length < 4) return estado
-  const id = await escrita.criarEndereco(deps.tx, deps.lojaId, deps.clienteId, logradouro, bairro)
+  const texto = (k: string): string | null => {
+    const v = dados[k]
+    return typeof v === 'string' && v.trim() ? v.trim() : null
+  }
+  const id = await escrita.criarEndereco(deps.tx, deps.lojaId, deps.clienteId, logradouro, bairro, {
+    cep: texto('cep'),
+    cidade: texto('cidade'),
+  })
   return { ...estado, endereco_id: id }
 }
 
@@ -148,7 +168,7 @@ async function criarPedido(deps: DepsEfeito, estado: EstadoFluxo, mensagensExtra
 
   const { taxa, zonaId } = await resolverZona(deps, estado.endereco_id)
   const total = subtotal + taxa
-  const { pedidoId, codigo } = await inserirComCodigo(deps, estado, { subtotal, taxa, total, zonaId }, linhas)
+  const { pedidoId, codigo } = await inserirComCodigo(deps, estado, { subtotal, taxa, total, zonaId, agendadoPara: estado.agendado_para }, linhas)
   if (estado.endereco_id) await escrita.marcarUsoEndereco(deps.tx, deps.lojaId, estado.endereco_id)
 
   await notificar(deps.tx, {
@@ -158,7 +178,7 @@ async function criarPedido(deps: DepsEfeito, estado: EstadoFluxo, mensagensExtra
   })
   await escrita.registrarEvento(deps.tx, { lojaId: deps.lojaId, tipo: 'pedido.criado', entidade: 'pedido', entidadeId: pedidoId })
 
-  mensagensExtra.push({ tipo: 'texto', texto: mensagemPedidoRecebido(codigo, total, deps.modo) })
+  mensagensExtra.push({ tipo: 'texto', texto: mensagemPedidoRecebido(codigo, total, deps.modo, estado.agendado_para ? new Date(estado.agendado_para) : null) })
   return { ...estado, pedido_id: pedidoId, codigo }
 }
 
@@ -189,19 +209,47 @@ function degradarCarrinho(
 }
 
 /**
- * Zona do bairro do endereço: a taxa do cliente e o id. O id vai no pedido para o motoboy receber o
- * valor da zona, como no pedido lançado à mão. Sem endereço, bairro ou zona: taxa 0 e sem zona.
+ * Zona do endereço: a taxa do cliente e o id. O id vai no pedido para o motoboy receber o valor da
+ * zona, como no pedido lançado à mão. Casa bairro, raio e polígono com a mesma regra da api
+ * (`@whaviso/shared/zonas`), na ordem que a loja escolheu (bairro primeiro ou distância primeiro).
+ * Sem ponto gravado no endereço, acha o ponto pelo geocodificador, só quando a loja tem zona de área
+ * que decide o caso. Sem endereço ou zona que case: taxa 0 e sem zona.
  */
 async function resolverZona(
   deps: DepsEfeito,
   enderecoId: string | null,
 ): Promise<{ taxa: number; zonaId: string | null }> {
   if (!enderecoId) return { taxa: 0, zonaId: null }
-  const bairro = await lerBairroEndereco(deps.tx, deps.lojaId, enderecoId)
-  if (!bairro) return { taxa: 0, zonaId: null }
+  const endereco = await lerEnderecoParaZona(deps.tx, deps.lojaId, enderecoId)
+  if (!endereco) return { taxa: 0, zonaId: null }
   const zonas = await lerZonas(deps.tx, deps.lojaId)
-  const zona = zonas.find((z) => z.bairro === bairro)
+  if (zonas.length === 0) return { taxa: 0, zonaId: null }
+  const { modo, cidade, uf } = await lerCobrancaDaLoja(deps.tx, deps.lojaId)
+
+  let { lat, lng } = endereco
+  const bairroNorm = endereco.bairro ? normalizarBairro(endereco.bairro) : null
+  const porBairro = zonas.some((z) => z.tipo === 'bairro' && z.bairro !== null && bairroNorm !== null && normalizarBairro(z.bairro) === bairroNorm)
+  const precisaDeArea = zonas.some((z) => z.tipo !== 'bairro')
+  const precisaDoPonto = precisaDeArea && !(porBairro && modo === 'bairro')
+  if ((lat === null || lng === null) && precisaDoPonto && deps.mapas) {
+    const consulta = montarConsulta({ ...endereco, cidade: endereco.cidade ?? cidade, uf: endereco.uf ?? uf })
+    const r = consulta ? await deps.mapas.geocodificar(consulta) : null
+    if (r?.ok) {
+      lat = r.valor.lat
+      lng = r.valor.lng
+    }
+  }
+  const zona = escolherZona(zonas, { bairro: endereco.bairro, lat, lng }, modo)
   return { taxa: zona?.taxa_cliente_centavos ?? 0, zonaId: zona?.id ?? null }
+}
+
+/** Texto do endereço para o geocodificador (só campos de endereço, nunca nome nem telefone: LGPD). */
+function montarConsulta(e: { logradouro: string; numero: string | null; bairro: string | null; cidade: string | null; uf: string | null; cep: string | null }): string | null {
+  const logradouro = e.logradouro.trim()
+  if (!logradouro) return null
+  const rua = [logradouro, e.numero?.trim()].filter(Boolean).join(', ')
+  const cidadeUf = [e.cidade?.trim(), e.uf?.trim()].filter(Boolean).join(' - ')
+  return [rua, e.bairro?.trim(), cidadeUf, e.cep?.trim(), 'Brasil'].filter(Boolean).join(', ').slice(0, 500)
 }
 
 /**
@@ -212,7 +260,7 @@ async function resolverZona(
 async function inserirComCodigo(
   deps: DepsEfeito,
   estado: EstadoFluxo,
-  valores: { subtotal: number; taxa: number; total: number; zonaId: string | null },
+  valores: { subtotal: number; taxa: number; total: number; zonaId: string | null; agendadoPara: string | null },
   linhas: LinhaSnapshot[],
 ): Promise<{ pedidoId: string; codigo: string }> {
   const dia = aammdd(deps.agora)

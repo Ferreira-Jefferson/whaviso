@@ -128,4 +128,12 @@ describe('GrupoDialog sem item', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
     await waitFor(() => expect(criar).toHaveBeenCalledTimes(1))
   })
+
+  it('avisa que grupo obrigatório sem opção deixa o item sem venda (kenji-r6-001)', () => {
+    render(<GrupoDialog aberto grupo={null} onFechar={() => {}} />)
+    expect(screen.queryByText(/ainda não tem opções/)).toBeNull()
+    fireEvent.click(screen.getByLabelText('Escolha obrigatória'))
+    expect(screen.getByText(/ainda não tem opções/)).toBeTruthy()
+    expect(screen.getByText(/ficam sem poder ser vendidos/)).toBeTruthy()
+  })
 })

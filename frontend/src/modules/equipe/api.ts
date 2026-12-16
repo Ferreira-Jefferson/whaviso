@@ -22,10 +22,19 @@ export const RAIZ = 'equipe'
 
 export type Membro = z.infer<typeof MembroSaida>
 export type Convite = z.infer<typeof ConviteSaida>
-export type CargoConvite = 'gerente' | 'atendente'
+export type CargoConvite = 'gerente' | 'atendente' | 'financeiro'
+
+// Quem aceita o convite faz isso em outra sessão, e nenhum evento avisa a tela da dona. Por isso
+// as duas listas se refrescam sozinhas: a cada 15 s com a aba aberta e ao voltar para a aba.
+const REFRESCO_EQUIPE = {
+  staleTime: 0,
+  refetchInterval: 15_000,
+  refetchOnWindowFocus: true,
+} as const
 
 export function useMembros() {
   return useQuery({
+    ...REFRESCO_EQUIPE,
     queryKey: [RAIZ, 'membros'],
     queryFn: ({ signal }) => apiClient.get<z.infer<typeof MembrosSaida>>('/conta/membros', { schema: MembrosSaida, signal }),
     select: (d) => d.membros,
@@ -34,6 +43,7 @@ export function useMembros() {
 
 export function useConvites() {
   return useQuery({
+    ...REFRESCO_EQUIPE,
     queryKey: [RAIZ, 'convites'],
     queryFn: ({ signal }) => apiClient.get<z.infer<typeof ConvitesSaida>>('/conta/convites', { schema: ConvitesSaida, signal }),
     select: (d) => d.convites,

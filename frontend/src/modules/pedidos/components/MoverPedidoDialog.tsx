@@ -14,7 +14,7 @@ interface Props {
 function textoIntro(card: PedidoCard, destinos: ReturnType<typeof destinosMover>): string {
   if (aguardaMotoboy(card)) return 'Este pedido está pronto. Para sair, escolha o motoboy (ou entrega por aplicativo) na tela Entregas.'
   if (card.status === 'problema') return 'Este pedido está com problema. Em que etapa ele volta ao fluxo?'
-  return destinos.some((d) => d.direcao === 'tras') ? 'Para onde vai o pedido? Dá para voltar uma etapa também.' : 'Para onde vai o pedido?'
+  return destinos.some((d) => d.direcao === 'tras') ? 'Para onde vai o pedido? Escolha qualquer etapa: dá para avançar ou voltar.' : 'Para onde vai o pedido?'
 }
 
 /**

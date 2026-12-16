@@ -28,8 +28,8 @@ export const ContaPagarEntrada = z.strictObject({
   vencimento: Dia.optional(),
   competencia: Dia.optional(),
   chave_idempotencia: ChaveIdempotencia.optional(),
-  /** 'mensal': repete todo mês no dia do vencimento (exige `vencimento`). Sem o campo, lança uma conta só. */
-  repetir: z.literal('mensal').optional(),
+  /** 'mensal': repete todo mês no dia do vencimento. 'quinzenal': repete a cada 15 dias. Exige `vencimento`. Sem o campo, lança uma conta só. */
+  repetir: z.enum(['mensal', 'quinzenal']).optional(),
 })
 export type ContaPagarNovo = z.input<typeof ContaPagarEntrada>
 
@@ -66,6 +66,12 @@ export const ContaPagarSaida = z.strictObject({
   criado_em: z.string().min(1),
   /** true enquanto a conta fixa ainda repete todo mês (a repetição não foi parada). */
   repete_mensal: z.boolean(),
+  /** Como a conta fixa repete enquanto a repetição não foi parada: todo mês, a cada 15 dias, ou nula. */
+  repete: z.enum(['mensal', 'quinzenal']).nullable(),
+  /** Conta fixa: vencimento da próxima conta, enquanto ela ainda não entrou na lista (patricia-r6-p3-03). */
+  proxima_vencimento: Dia.nullable(),
+  /** Dia em que a próxima conta entra na lista (30 dias antes no mensal, 15 dias antes no quinzenal). */
+  proxima_aparece_em: Dia.nullable(),
 })
 export type ContaPagarDto = z.infer<typeof ContaPagarSaida>
 
@@ -194,3 +200,68 @@ export const AcertoPagoSaida = z.strictObject({
 export type AcertoPagoDto = z.infer<typeof AcertoPagoSaida>
 export type AcertoMotoboyLinhaDto = z.infer<typeof AcertoMotoboyLinha>
 export type AcertoPeriodoDto = z.infer<typeof AcertoPeriodoSaida>
+
+// ---------------------------------------------------------------------------------------------
+// Link só de leitura do motoboy (ele não tem login). O dono gera na ficha do motoboy; o motoboy abre
+// pelo celular e vê as entregas da semana e o acerto. O token claro só sai na criação (o banco guarda
+// o hash sha256). A página pública nunca traz telefone nem endereço completo do cliente: só bairro e hora.
+// ---------------------------------------------------------------------------------------------
+export const MotoboyLinkCriarEntrada = z.strictObject({
+  motoboy_id: UuidSchema,
+  /** Prazo do link em dias corridos (de 1 a 30). */
+  validade_dias: z.number().int().min(1).max(30).default(7),
+})
+export const MotoboyLinkListaQuery = z.strictObject({ motoboy_id: UuidSchema })
+
+export const MotoboyLinkEstado = z.enum(['ativo', 'expirado', 'revogado'])
+export const MotoboyLinkItem = z.strictObject({
+  id: UuidSchema,
+  estado: MotoboyLinkEstado,
+  criado_em: z.string().min(1),
+  expira_em: z.string().min(1),
+  revogado_em: z.string().nullable(),
+  ultimo_acesso_em: z.string().nullable(),
+})
+export const MotoboyLinkListaSaida = z.strictObject({ itens: z.array(MotoboyLinkItem) })
+/** Resposta da criação: o `token` aparece só aqui. O front monta a URL com ele. */
+export const MotoboyLinkCriadoSaida = MotoboyLinkItem.extend({ token: z.string().min(20) })
+
+export const MotoboyLinkTokenParams = z.strictObject({ token: z.string().min(20).max(80) })
+
+export const MotoboyLinkEntrega = z.strictObject({
+  codigo: z.string(),
+  data: Dia,
+  hora: z.string().regex(/^\d{2}:\d{2}$/),
+  bairro: z.string().nullable(),
+  valor_centavos: z.number().int(),
+  /** false quando a entrega foi estornada (o pedido saiu de Entregue). */
+  conta: z.boolean(),
+})
+export const MotoboyLinkPublicoSaida = z.strictObject({
+  motoboy_nome: z.string(),
+  loja_nome: z.string(),
+  de: Dia,
+  ate: Dia,
+  expira_em: z.string().min(1),
+  entregas: z.array(MotoboyLinkEntrega),
+  acerto: z.strictObject({
+    regime_pagamento: regimePagamento,
+    qtd_entregas: z.number().int(),
+    entregas_centavos: z.number().int(),
+    fixo_centavos: z.number().int(),
+    ajustes_centavos: z.number().int(),
+    total_centavos: z.number().int(),
+    /** Zero quando a semana já foi paga. */
+    a_pagar_centavos: z.number().int(),
+    pago: z.boolean(),
+    pagamentos: z.array(z.strictObject({
+      periodo_inicio: Dia,
+      periodo_fim: Dia,
+      total_pago_centavos: z.number().int(),
+      pago_em: z.string().min(1),
+    })),
+  }),
+})
+export type MotoboyLinkPublicoDto = z.infer<typeof MotoboyLinkPublicoSaida>
+export type MotoboyLinkCriadoDto = z.infer<typeof MotoboyLinkCriadoSaida>
+export type MotoboyLinkItemDto = z.infer<typeof MotoboyLinkItem>

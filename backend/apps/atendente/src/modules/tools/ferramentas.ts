@@ -10,11 +10,14 @@ import { buscarConhecimento, montarContextoRag, type DepsRetriever } from '../..
 import { ErroTool, referenciaInvalida } from './erros'
 import * as repo from './repo'
 import { escopoLoja } from '../../shared/escopo'
+import { dentroDaProgramacao } from '../../shared/programacao'
 
 export interface DepsTools {
   exec: Executor
   /** Embeddings/reranker da PLATAFORMA; o escopo por loja vem do ctx. */
   rag: DepsRetriever
+  /** Relógio injetável nos testes (a programação por dia usa a hora de agora). */
+  agora?: () => Date
 }
 
 /** Chave idempotente: conversa + tipo + conteudo canonico (ordem das chaves irrelevante). */
@@ -59,6 +62,8 @@ const BuscarResultado = z
           descricao: z.string().nullable(),
           preco_centavos: Centavos,
           disponivel: z.boolean(),
+          /** Só quando `disponivel` é falso: esgotado, ou fora do dia/horário em que a loja vende o item. */
+          indisponivel_motivo: z.enum(['esgotado', 'fora_do_dia']).optional(),
         })
         .strict(),
     ),
@@ -79,14 +84,22 @@ export function cardapioBuscar(d: DepsTools): ToolContract<z.infer<typeof Buscar
         ...(a.consulta ? { consulta: a.consulta } : {}),
         ...(a.categoria ? { categoria: a.categoria } : {}),
       })
-      const itens = linhas.map((l) => ({
-        item_id: l.id,
-        nome: l.nome,
-        categoria: l.categoria,
-        descricao: l.descricao,
-        preco_centavos: l.preco_centavos,
-        disponivel: l.disponivel,
-      }))
+      const agora = (d.agora ?? (() => new Date()))()
+      const itens = linhas.map((l) => {
+        // "Tem bolo hoje?": o item por dia da semana (feijoada só no sábado) ou de categoria fora da
+        // janela não está disponível agora, mesmo sem estar esgotado. É a mesma regra do cardápio.
+        const noDia = dentroDaProgramacao(l.programacao, agora) && dentroDaProgramacao(l.programacao_categoria, agora)
+        const disponivel = l.disponivel && noDia
+        return {
+          item_id: l.id,
+          nome: l.nome,
+          categoria: l.categoria,
+          descricao: l.descricao,
+          preco_centavos: l.preco_centavos,
+          disponivel,
+          ...(disponivel ? {} : { indisponivel_motivo: noDia ? ('esgotado' as const) : ('fora_do_dia' as const) }),
+        }
+      })
       return itens.length === 0
         ? { itens, aviso: 'Nenhum item encontrado com esse termo; peça ao cliente para especificar.' }
         : { itens }

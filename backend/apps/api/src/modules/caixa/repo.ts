@@ -231,22 +231,45 @@ const FORMAS_ZERO = (): TotaisFormas => ({ dinheiro: 0, credito: 0, debito: 0, p
  * 'pix' se pagou online, senao 'outro'.
  */
 export async function pedidosPagosNoTurno(exec: Executor, lojaId: string, inicio: Date, fim: Date) {
+  // Cada pedido entra em até três parcelas, e a soma delas é o total, nunca mais:
+  //  - parcela online: o que foi pago por Pix (o sinal da encomenda, ou o total), na data do pagamento;
+  //  - parcela do sinal à mão: o sinal que o dono registrou (dinheiro, Pix, cartão) menos o que já veio
+  //    por Pix online, no dia em que registrou e na forma em que entrou;
+  //  - parcela do restante: total menos as duas parcelas acima, na data da entrega, na forma do pedido.
+  // Assim o sinal entra uma vez só, no dia e na forma certos, e o restante entra na entrega.
   const linhas = await consultar<{ forma: FormaPagamento; valor: number; qtd: number }>(
     exec,
-    sql`select coalesce(p.forma_pagamento, case when g.pago_em is not null then 'pix' else 'outro' end) as forma,
-               sum(p.total_centavos)::float8 as valor, count(*)::int as qtd
-          from public.pedidos p
-          left join lateral (
-            select max(x.pago_em) as pago_em from public.pagamentos x
-             where x.loja_id = p.loja_id and x.pedido_id = p.id and x.status = 'pago') g on true
-         where p.loja_id = ${lojaId} and p.status not in ('rascunho', 'problema')
-           and p.fiado_em is null
-           and (p.status = 'entregue' or g.pago_em is not null)
-           and coalesce(g.pago_em, p.entregue_em, p.atualizado_em) >= ${inicio}
-           and coalesce(g.pago_em, p.entregue_em, p.atualizado_em) < ${fim}
-           and not exists (select 1 from public.movimentos_caixa m
-                            where m.loja_id = p.loja_id and m.pedido_id = p.id and m.tipo = 'venda')
-         group by 1`,
+    sql`with base as (
+          select p.total_centavos as total, p.status, p.forma_pagamento, p.entregue_em, p.atualizado_em,
+                 least(p.total_centavos, g.pago) as pago, g.pago_em, p.sinal_forma, p.sinal_em,
+                 case when p.sinal_forma is null then 0
+                      else greatest(0, least(p.total_centavos, p.sinal_centavos) - least(p.total_centavos, g.pago)) end as sinal_mao
+            from public.pedidos p
+            left join lateral (
+              select coalesce(sum(x.valor_centavos), 0) as pago, max(x.pago_em) as pago_em
+                from public.pagamentos x
+               where x.loja_id = p.loja_id and x.pedido_id = p.id and x.status = 'pago') g on true
+           where p.loja_id = ${lojaId} and p.status not in ('rascunho', 'problema')
+             and p.fiado_em is null
+             and not exists (select 1 from public.movimentos_caixa m
+                              where m.loja_id = p.loja_id and m.pedido_id = p.id and m.tipo = 'venda')
+        )
+        select forma, sum(valor)::float8 as valor, sum(qtd)::int as qtd from (
+          select 'pix' as forma, pago as valor, 1 as qtd
+            from base
+           where pago > 0 and pago_em >= ${inicio} and pago_em < ${fim}
+          union all
+          select sinal_forma as forma, sinal_mao as valor, case when pago = 0 then 1 else 0 end as qtd
+            from base
+           where sinal_mao > 0 and sinal_em >= ${inicio} and sinal_em < ${fim}
+          union all
+          select coalesce(forma_pagamento, 'outro') as forma, total - pago - sinal_mao as valor,
+                 case when pago = 0 and sinal_mao = 0 then 1 else 0 end as qtd
+            from base
+           where status = 'entregue' and total - pago - sinal_mao > 0
+             and coalesce(entregue_em, atualizado_em) >= ${inicio}
+             and coalesce(entregue_em, atualizado_em) < ${fim}
+        ) t group by forma`,
   )
   const porForma = FORMAS_ZERO()
   let qtd = 0
@@ -269,12 +292,12 @@ export async function problemasNoTurno(exec: Executor, lojaId: string, inicio: D
     sql`select count(*)::int as qtd,
                coalesce(sum(p.total_centavos), 0)::float8 as total,
                coalesce(sum(p.total_centavos) filter (where g.pago_em is not null), 0)::float8 as pago_online,
-               -- Sinal da encomenda mora em pedidos.sinal_centavos (nao vira linha em pagamentos). Quando o
-               -- pedido todo ja foi pago online, o sinal esta dentro desse valor: nao soma duas vezes.
-               coalesce(sum(p.sinal_centavos) filter (where g.pago_em is null), 0)::float8 as sinal
+               -- Sinal da encomenda mora em pedidos.sinal_centavos e inclui o que veio por Pix (que ja
+               -- esta em pago_online). Soma so o que ficou de fora do Pix, para nao contar duas vezes.
+               coalesce(sum(greatest(0, least(p.total_centavos, p.sinal_centavos) - least(p.total_centavos, g.pago))), 0)::float8 as sinal
           from public.pedidos p
           left join lateral (
-            select max(x.pago_em) as pago_em from public.pagamentos x
+            select max(x.pago_em) as pago_em, coalesce(sum(x.valor_centavos), 0) as pago from public.pagamentos x
              where x.loja_id = p.loja_id and x.pedido_id = p.id and x.status = 'pago') g on true
          where p.loja_id = ${lojaId} and p.status = 'problema' and p.fiado_em is null
            and coalesce(g.pago_em, p.entregue_em, p.atualizado_em) >= ${inicio}
@@ -302,7 +325,7 @@ export async function fiadoResumo(exec: Executor, lojaId: string, inicio: Date, 
   const r = await consultarUm<{ marcado: number; em_aberto: number }>(
     exec,
     sql`select coalesce(sum(total_centavos) filter (where fiado_em >= ${inicio} and fiado_em < ${fim}), 0)::float8 as marcado,
-               coalesce(sum(total_centavos) filter (where fiado_baixa_em is null), 0)::float8 as em_aberto
+               coalesce(sum(total_centavos) filter (where fiado_baixa_em is null and status <> 'problema'), 0)::float8 as em_aberto
           from public.pedidos
          where loja_id = ${lojaId} and fiado_em is not null`,
   )
@@ -318,7 +341,10 @@ export interface FiadoLinha {
   fiado_em: string
 }
 
-/** Quem deve: pedidos fiado sem baixa, do mais antigo ao mais novo. Nome do cliente so para exibir. */
+/**
+ * Quem deve: pedidos fiado sem baixa, do mais antigo ao mais novo. Nome do cliente so para exibir.
+ * Pedido em `problema` (entrega que falhou) nao e divida: sai da lista e volta se o dono o reabrir.
+ */
 export async function listarFiado(exec: Executor, lojaId: string) {
   return consultar<FiadoLinha>(
     exec,
@@ -327,6 +353,7 @@ export async function listarFiado(exec: Executor, lojaId: string) {
           from public.pedidos p
           left join public.clientes c on c.id = p.cliente_id and c.loja_id = p.loja_id
          where p.loja_id = ${lojaId} and p.fiado_em is not null and p.fiado_baixa_em is null
+           and p.status <> 'problema'
          order by p.fiado_em, p.id
          limit 500`,
   )
@@ -398,6 +425,7 @@ export async function baixarFiado(
     exec,
     sql`update public.pedidos set fiado_baixa_em = now(), fiado_baixa_forma = ${forma}
          where id = ${pedidoId} and loja_id = ${lojaId} and fiado_em is not null and fiado_baixa_em is null
+           and status <> 'problema'
         returning ${TS('fiado_em')} as fiado_em, ${TS('fiado_baixa_em')} as fiado_baixa_em`,
   )
   if (r) return { ok: true, ...r }

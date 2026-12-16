@@ -32,8 +32,12 @@ export function efeitoEstado(estado: EstadoFluxo): EfeitoProposto {
 }
 
 /** Efeito: criar um endereco novo (logradouro + bairro). O motor insere e seta endereco_id. */
-export function efeitoCriarEndereco(logradouro: string, bairro: string | null): EfeitoProposto {
-  return { tipo: EFEITO.criarEndereco, dados: { logradouro, bairro } }
+export function efeitoCriarEndereco(
+  logradouro: string,
+  bairro: string | null,
+  local: { cep?: string | null; cidade?: string | null } = {},
+): EfeitoProposto {
+  return { tipo: EFEITO.criarEndereco, dados: { logradouro, bairro, cep: local.cep ?? null, cidade: local.cidade ?? null } }
 }
 
 export function efeitoCriarPedido(): EfeitoProposto {

@@ -29,6 +29,8 @@ interface Props {
   motoboys: ReadonlyArray<MotoboyCarga>
   /** Nome da loja, só quando a conta tem mais de uma. */
   lojaNome?: string
+  /** Esteira única: cada parada mostra a loja do próprio pedido. */
+  lojaPorParada?: boolean
 }
 
 const TOM = { montando: 'atencao', despachada: 'marca', concluida: 'sucesso', cancelada: 'neutro' } as const
@@ -43,7 +45,7 @@ function mensagem(e: unknown, padrao: string): string {
   return e instanceof ApiError ? e.message : padrao
 }
 
-export function CorridaCard({ corrida, motoboys, lojaNome }: Props) {
+export function CorridaCard({ corrida, motoboys, lojaNome, lojaPorParada = false }: Props) {
   const estado = estadoDaCorrida(corrida)
   const editavel = estado === 'montando'
   const paradas = [...corrida.paradas].sort((a, b) => (a.ordem_parada ?? 0) - (b.ordem_parada ?? 0))
@@ -121,9 +123,11 @@ export function CorridaCard({ corrida, motoboys, lojaNome }: Props) {
             {corrida.despachada_em ? ` · saiu às ${formatarHora(corrida.despachada_em)}` : ''}
           </span>
         </div>
-        <span className="tabular text-sm text-tinta-2">
-          Motoboy recebe <strong className="text-tinta">{formatarCentavos(corrida.valor_motoboy_total_centavos)}</strong>
-        </span>
+        {corrida.valor_motoboy_total_centavos > 0 && (
+          <span className="tabular text-sm text-tinta-2">
+            Motoboy recebe <strong className="text-tinta">{formatarCentavos(corrida.valor_motoboy_total_centavos)}</strong>
+          </span>
+        )}
       </div>
 
       {editavel && (
@@ -156,8 +160,8 @@ export function CorridaCard({ corrida, motoboys, lojaNome }: Props) {
                   <Badge tom="neutro">{ROTULO_ORIGEM[p.origem]}</Badge>
                   {p.fora_da_area && <Badge tom="atencao">Fora da área</Badge>}
                 </span>
-                {(lojaNome || p.cliente_nome) && (
-                  <span className="truncate text-xs text-tinta-2">{[lojaNome, p.cliente_nome].filter(Boolean).join(' · ')}</span>
+                {(lojaPorParada || lojaNome || p.cliente_nome) && (
+                  <span className="truncate text-xs text-tinta-2">{[lojaPorParada ? p.loja_nome : lojaNome, p.cliente_nome].filter(Boolean).join(' · ')}</span>
                 )}
                 <span className="truncate text-xs text-tinta-2">
                   {[p.endereco.resumo, p.endereco.bairro].filter(Boolean).join(' · ') || 'Endereço não informado'}

@@ -27,6 +27,7 @@ import {
   useConvites,
   useGerarNovoLink,
   useMembros,
+  type CargoConvite,
   type Convite,
   type Membro,
 } from '../api'
@@ -62,7 +63,7 @@ export default function Equipe() {
     setAbrirConvite(true)
   }
 
-  function enviarConvite(dados: { email: string; papel: 'gerente' | 'atendente'; lojaIds: string[] }) {
+  function enviarConvite(dados: { email: string; papel: CargoConvite; lojaIds: string[] }) {
     setErroConvite(null)
     convidar.mutate(dados, {
       onSuccess: (link) => setLinkCriado(link),
@@ -115,7 +116,7 @@ export default function Equipe() {
     <div>
       <PageHeader
         titulo="Acessos da equipe"
-        descricao="Convide gerentes e atendentes e escolha em quais lojas cada um entra."
+        descricao="Convide gerentes, atendentes e o financeiro e escolha em quais lojas cada um entra."
         acoes={
           <Button variante="primary" onClick={abrir}>
             <UserPlus strokeWidth={1.75} className="size-4" aria-hidden />
@@ -215,7 +216,7 @@ export default function Equipe() {
         </section>
 
         <Banner tom="info">
-          Gerente e atendente entram só nas lojas que você liberar. Eles não veem o faturamento das outras lojas e
+          Gerente, atendente e financeiro entram só nas lojas que você liberar. Eles não veem o faturamento das outras lojas e
           não mexem na conta, no plano nem nas chaves.
         </Banner>
       </div>
@@ -223,6 +224,7 @@ export default function Equipe() {
       <ConvidarDialog
         aberto={abrirConvite}
         lojas={lojasAtivas.map((l) => ({ id: l.id, nome: l.nome }))}
+        podeConvidarGerente={lojas.some((l) => l.papel === 'dono')}
         carregando={convidar.isPending}
         erro={erroConvite}
         link={linkCriado}

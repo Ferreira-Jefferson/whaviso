@@ -97,7 +97,7 @@ export interface DestinoMover {
 /**
  * Destinos de movimentacao do card, em ordem de coluna, com a direcao relativa ao status atual.
  * Exclui 'problema' (tem fluxo proprio, exige motivo). A validade vem do servidor (card.destinos),
- * entao pode incluir voltar uma etapa.
+ * entao inclui qualquer etapa, para frente ou para tras (Mover livre, como kanban).
  */
 export function destinosMover(card: PedidoCard): DestinoMover[] {
   const atual = ORDEM_STATUS.indexOf(card.status)
@@ -136,7 +136,7 @@ export function rotuloTempo(minutos: number, entregue: boolean): string {
   return entregue ? `há ${h} h` : `${h} h ${minutos % 60} min`
 }
 
-export const ROTULO_ORIGEM = { whatsapp: 'WhatsApp', ifood: 'iFood', manual: 'Manual' } as const
+export const ROTULO_ORIGEM = { whatsapp: 'WhatsApp', ifood: 'iFood', manual: 'Manual', outro: 'Outra plataforma' } as const
 
 export const ROTULO_PAGAMENTO = {
   dinheiro: 'Dinheiro',
@@ -176,7 +176,11 @@ export function trocoInsuficiente(p: DadosPagamento): boolean {
   return p.forma_pagamento === 'dinheiro' && p.troco_para_centavos != null && p.troco_para_centavos < p.total_centavos
 }
 
-/** Saldo a receber de uma encomenda com sinal. */
+/** Sinal que a loja pede: percentual do total, centavo mais próximo (metade sobe). Espelha a api, que decide o valor. */
+export const sinalDaEncomenda = (total: number, pct: number): number =>
+  Math.min(total, Math.floor((total * pct + 50) / 100))
+
+/** Falta receber de uma encomenda com sinal. */
 export const saldoDoPedido = (total: number, sinal: number): number => Math.max(0, total - sinal)
 
 export function somarDias(dia: string, n: number): string {

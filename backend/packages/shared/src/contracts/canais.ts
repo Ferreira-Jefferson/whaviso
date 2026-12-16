@@ -39,6 +39,17 @@ export type ItemPedidoExterno = z.infer<typeof ItemPedidoExterno>
  * Pedido de um canal externo ja traduzido para o modelo interno. Sem PII do consumidor (nome,
  * telefone, endereco): o canal e dono desse dado e a loja o ve no proprio canal.
  */
+/**
+ * Onde entregar, so o que serve para achar a zona: bairro e/ou coordenadas. Sem rua, numero nem
+ * nome (PII fica no canal). Pedido sem esse bloco entra sem zona.
+ */
+export const LocalEntregaExterno = z.strictObject({
+  bairro: z.string().trim().min(1).max(120).optional(),
+  latitude: z.number().min(-90).max(90).optional(),
+  longitude: z.number().min(-180).max(180).optional(),
+})
+export type LocalEntregaExterno = z.infer<typeof LocalEntregaExterno>
+
 export const PedidoExterno = z.strictObject({
   id_externo: z.string().trim().min(1).max(128),
   criado_em: DataHoraIso,
@@ -48,6 +59,7 @@ export const PedidoExterno = z.strictObject({
   taxa_entrega_centavos: Centavos,
   total_centavos: Centavos,
   observacao: z.string().trim().max(500).optional(),
+  local_entrega: LocalEntregaExterno.optional(),
 })
 export type PedidoExterno = z.infer<typeof PedidoExterno>
 

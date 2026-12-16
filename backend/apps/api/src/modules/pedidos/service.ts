@@ -5,11 +5,13 @@ import { comTransacao, notificar, ErroBanco, type Executor, type Pool, type Pool
 import { hojeSp } from '@whaviso/shared/datas'
 import type { StatusPedido } from '@whaviso/shared/contracts'
 import type { Cifra } from '@whaviso/shared/cifra'
+import type { ClienteMapas } from '@whaviso/shared/clientes'
 import { HttpError, conflito, naoEncontrado, regraNegocio } from '../../shared/http_errors'
 import { pedidoForaDaArea, zonasAtivasDaLoja } from '../../shared/area_entrega'
 import { zonaDoEndereco } from '../../shared/area_entrega/casamento'
+import { coordenadaDaZona } from '../../shared/area_entrega/coordenadas'
 import { carregarDetalhe } from './detalhe'
-import { destinosDoPedido, exigeMotoboy, motivoObrigatorio, permiteCancelarLinha, podeTransicionar } from './estados'
+import { desfazEntrega, saiDeProblema, destinosDoPedido, exigeMotoboy, motivoObrigatorio, permiteCancelarLinha, podeTransicionar, temEntregador } from './estados'
 import { comandaEscpos, comandaHtml, comandaTexto } from './impressao'
 import { montarLinha, montarPedido, type LinhaEntrada, type LinhaMontada } from './montador'
 import * as repo from './repo'
@@ -33,6 +35,7 @@ interface PedidoParaInserir {
   observacao: string | null
   agendadoPara?: string | null
   sinalCentavos?: number
+  sinalForma?: PedidoDetalheSaida['forma_pagamento']
   linhas: LinhaMontada[]
   evento: Record<string, unknown>
   chaveIdempotencia: string | null
@@ -64,7 +67,13 @@ const semMotoboyErro = (codigos: string[]) =>
     `Escolha o motoboy no Despacho antes de sair para entrega: ${codigos.join(', ')}`,
   )
 
-export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
+const voltarDeEntregueErro = (codigos: string[]) =>
+  regraNegocio(
+    'confirmar_voltar_entregue',
+    `O pedido ${codigos.join(', ')} já foi entregue. Voltar tira o pedido do caixa do dia e estorna o valor do acerto do motoboy. O estoque já baixado não volta. Confirme para continuar.`,
+  )
+
+export function criarServicoPedidos(pool: Pool, cifra: () => Cifra, mapas: ClienteMapas) {
   /** Evento de realtime: so referencia (ids + status), sem PII. Dentro da transacao (sai no COMMIT). */
   const emitir = (exec: Executor, lojaId: string, pedidoId: string, status: StatusPedido) =>
     notificar(exec, {
@@ -135,6 +144,27 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
     }
   }
 
+  /**
+   * Item marcado "só por encomenda" não sai em pedido para agora: o pedido precisa de data de entrega.
+   * A mensagem diz quais itens são e o que o dono faz (escolher a data da encomenda).
+   */
+  function exigirEncomendaParaItens(
+    cardapio: Awaited<ReturnType<typeof repo.lerCardapio>>,
+    itemIds: readonly string[],
+    agendadoPara: string | null | undefined,
+  ) {
+    if (agendadoPara) return
+    const nomes = [...new Set(itemIds)]
+      .map((id) => cardapio.itens.get(id))
+      .filter((i) => i?.so_encomenda)
+      .map((i) => i!.nome)
+    if (nomes.length === 0) return
+    throw regraNegocio(
+      'item_so_encomenda',
+      `${nomes.join(', ')} só sai por encomenda. Marque o pedido como encomenda e escolha a data de entrega.`,
+    )
+  }
+
   async function detalhe(a: Ator, id: string): Promise<PedidoDetalheSaida> {
     const p = await repo.obterPedido(pool, a.lojaId, id)
     if (!p) throw naoEncontrado('Pedido não encontrado')
@@ -164,8 +194,14 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
     }
     const cardapio = await repo.lerCardapio(pool, a.lojaId, [...new Set(b.itens.map((i) => i.item_id))])
     // Preco e nome vem SO do cardapio lido agora (snapshot); o corpo nao tem preco.
+    exigirEncomendaParaItens(cardapio, b.itens.map((i) => i.item_id), b.agendado_para)
     const m = montarPedido(cardapio, b.itens, b.taxa_entrega_centavos, new Date())
     if (m.total_centavos > TETO_TOTAL) throw regraNegocio('total_acima_do_teto', 'Total acima do limite')
+    // Troco para menos que o total é digitação errada: o motoboy sairia sem saber quanto levar. A tela já
+    // barra; a api repete a regra para o pedido não nascer errado por outro caminho.
+    if (b.troco_para_centavos != null && b.troco_para_centavos < m.total_centavos) {
+      throw regraNegocio('troco_menor_que_total', 'O valor do troco precisa ser maior ou igual ao total do pedido. Corrija o valor ou deixe vazio.')
+    }
 
     await validarEncomenda(a, b.agendado_para, b.sinal_centavos ?? 0, m.total_centavos)
     const id = await inserirPedidoComRetry(a, {
@@ -175,6 +211,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
       observacao: b.observacao ?? null, linhas: m.linhas,
       agendadoPara: b.agendado_para ? new Date(b.agendado_para).toISOString() : null,
       sinalCentavos: b.sinal_centavos ?? 0,
+      sinalForma: b.sinal_centavos ? (b.sinal_forma ?? 'dinheiro') : null,
       evento: { user_id: a.userId, origem: 'manual', modalidade: b.modalidade, total_centavos: m.total_centavos },
       chaveIdempotencia: b.chave_idempotencia ?? null,
     })
@@ -190,6 +227,12 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
    */
   async function inserirPedidoComRetry(a: Ator, p: PedidoParaInserir): Promise<string> {
     const dia = hojeSp().slice(2).replace(/-/g, '')
+    // Endereco sem lat/lng (pedido a mao) em loja com zona por raio ou poligono: acha o ponto ANTES da
+    // transacao (chamada de rede), para a zona e o valor do motoboy casarem como no pedido do WhatsApp.
+    const pre = p.modalidade === 'entrega' && p.enderecoId
+      ? await escrita.localDoEndereco(pool, a.lojaId, p.enderecoId)
+      : null
+    const ponto = pre ? await coordenadaDaZona(pool, mapas, a.lojaId, pre) : null
     for (let tentativa = 0; tentativa < 5; tentativa++) {
       try {
         return await comTransacao(pool, async (tx: PoolClient) => {
@@ -206,16 +249,17 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
           const codigo = await escrita.proximoCodigo(tx, a.lojaId, dia)
           // Pedido de entrega casa a zona pelo endereco, como o pedido que chega pelo WhatsApp:
           // e a zona que paga o motoboy (valor_motoboy) e tira o pedido de "sem zona" na tela.
-          const local = p.modalidade === 'entrega' && p.enderecoId
+          const lido = p.modalidade === 'entrega' && p.enderecoId
             ? await escrita.localDoEndereco(tx, a.lojaId, p.enderecoId)
             : null
+          const local = lido ? { ...lido, lat: lido.lat ?? ponto?.lat ?? null, lng: lido.lng ?? ponto?.lng ?? null } : null
           const zona = local ? await zonaDoEndereco(tx, a.lojaId, local) : null
           const { id: pedidoId, criado } = await escrita.inserirPedido(tx, {
             lojaId: a.lojaId, clienteId: p.clienteId, enderecoId: p.enderecoId, zonaId: zona?.id ?? null,
             modalidade: p.modalidade,
             codigo, subtotal: p.subtotal, taxa: p.taxa, total: p.total, formaPagamento: p.formaPagamento,
             trocoPara: p.trocoPara, fiado: p.fiado, observacao: p.observacao, agendadoPara: p.agendadoPara ?? null,
-            sinalCentavos: p.sinalCentavos ?? 0, chaveIdempotencia: p.chaveIdempotencia,
+            sinalCentavos: p.sinalCentavos ?? 0, sinalForma: p.sinalForma ?? null, chaveIdempotencia: p.chaveIdempotencia,
           })
           // Corrida: outra tx com a mesma chave ganhou entre a checagem acima e o insert. Devolve o
           // pedido dela sem reprocessar (nao insere itens/evento, nao dispara a baixa duas vezes).
@@ -284,6 +328,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
     if (ativos.length === 0) throw regraNegocio('pedido_sem_itens', 'Pedido anterior não tem itens para repetir')
     const itemIds = [...new Set(ativos.map((i) => i.item_id).filter((x): x is string => x !== null))]
     const cardapio = await repo.lerCardapio(pool, a.lojaId, itemIds)
+    exigirEncomendaParaItens(cardapio, itemIds, null)
     const agora = new Date()
     const montadas: LinhaMontada[] = []
     const indisponiveis: string[] = []
@@ -339,8 +384,12 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
         throw conflito('transicao_invalida', `Transicao invalida para: ${invalidos.map((p) => p.codigo).join(', ')}`)
       }
       if (exigeMotoboy(b.para)) {
-        const semMotoboy = pedidos.filter((p) => p.status !== b.para && p.motoboy_id === null)
+        const semMotoboy = pedidos.filter((p) => p.status !== b.para && !temEntregador(p))
         if (semMotoboy.length > 0) throw semMotoboyErro(semMotoboy.map((p) => p.codigo))
+      }
+      if (!b.confirmar_voltar_entregue) {
+        const desfaz = pedidos.filter((p) => desfazEntrega(p.status, b.para))
+        if (desfaz.length > 0) throw voltarDeEntregueErro(desfaz.map((p) => p.codigo))
       }
       const out: PedidoTransicaoLoteSaida['resultados'] = []
       for (const p of pedidos) {
@@ -351,6 +400,9 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
         const r = await escrita.atualizarStatus(tx, a.lojaId, p.id, p.status, b.para, b.motivo ?? null)
         // Sob FOR UPDATE nenhuma outra transacao muda o status no meio; a guarda fecha o invariante.
         if (!r) throw conflito('status_alterado', 'Um pedido mudou de status, atualize a tela')
+        if (desfazEntrega(p.status, b.para) || saiDeProblema(p.status, b.para) || b.para === 'entregue') {
+          await escrita.ajustarAcertoDoPedido(tx, { lojaId: a.lojaId, pedidoId: p.id, codigo: p.codigo, para: b.para, userId: a.userId })
+        }
         await escrita.registrarEvento(tx, {
           lojaId: a.lojaId, tipo: 'pedido.status_alterado', pedidoId: p.id,
           detalhes: { user_id: a.userId, de: p.status, para: b.para },
@@ -380,7 +432,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
           ...c,
           itens: itensPorPedido.get(c.id) ?? [],
           fora_da_area: pedidoForaDaArea(zonas, { modalidade: c.modalidade, zona_id: c.zona_id, bairro }),
-          destinos: destinosDoPedido(c.status, c.modalidade, c.motoboy_nome !== null),
+          destinos: destinosDoPedido(c.status, c.modalidade, c.motoboy_nome !== null || c.entrega_por_aplicativo),
         })),
         proximoCursor: linhas.length > q.limite && ultima ? codificarCursor(ultima.cursor_ts, ultima.id) : null,
       }
@@ -398,7 +450,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
         ...c,
         itens: itensPorPedido.get(c.id) ?? [],
         fora_da_area: pedidoForaDaArea(zonas, { modalidade: c.modalidade, zona_id: c.zona_id, bairro }),
-        destinos: destinosDoPedido(c.status, c.modalidade, c.motoboy_nome !== null),
+        destinos: destinosDoPedido(c.status, c.modalidade, c.motoboy_nome !== null || c.entrega_por_aplicativo),
       })),
     }
   }
@@ -410,10 +462,10 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
       throw regraNegocio('sinal_maior_que_total', 'O sinal não pode ser maior que o total do pedido')
     }
     await comTransacao(pool, async (tx) => {
-      await escrita.gravarSinal(tx, a.lojaId, id, b.sinal_centavos)
+      await escrita.gravarSinal(tx, a.lojaId, id, b.sinal_centavos, b.sinal_forma ?? 'dinheiro')
       await escrita.registrarEvento(tx, {
         lojaId: a.lojaId, tipo: 'pedido.sinal_registrado', pedidoId: id,
-        detalhes: { user_id: a.userId, sinal_centavos: b.sinal_centavos },
+        detalhes: { user_id: a.userId, sinal_centavos: b.sinal_centavos, sinal_forma: b.sinal_forma ?? 'dinheiro' },
       })
       await emitir(tx, a.lojaId, id, p.status)
     })
@@ -427,7 +479,8 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
       throw conflito('transicao_invalida', 'Mudança de status não permitida')
     }
     if (motivoObrigatorio(b.para) && !b.motivo) throw regraNegocio('motivo_obrigatorio', 'Informe o motivo do problema')
-    if (exigeMotoboy(b.para) && p.motoboy_id === null) throw semMotoboyErro([p.codigo])
+    if (exigeMotoboy(b.para) && !temEntregador(p)) throw semMotoboyErro([p.codigo])
+    if (desfazEntrega(p.status, b.para) && !b.confirmar_voltar_entregue) throw voltarDeEntregueErro([p.codigo])
     if (b.para === 'saiu_entrega' && !b.confirmar_fora_da_area) {
       // Mesma trava do despacho: entrega fora da área e sem taxa pede confirmação antes de sair.
       const endereco = p.endereco_id ? await repo.obterEndereco(pool, a.lojaId, p.endereco_id) : null
@@ -443,6 +496,9 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra) {
     await comTransacao(pool, async (tx) => {
       const r = await escrita.atualizarStatus(tx, a.lojaId, id, p.status, b.para, b.motivo ?? null)
       if (!r) throw conflito('status_alterado', 'O pedido mudou de status, atualize a tela')
+      if (desfazEntrega(p.status, b.para) || saiDeProblema(p.status, b.para) || b.para === 'entregue') {
+        await escrita.ajustarAcertoDoPedido(tx, { lojaId: a.lojaId, pedidoId: id, codigo: p.codigo, para: b.para, userId: a.userId })
+      }
       await escrita.registrarEvento(tx, {
         lojaId: a.lojaId, tipo: 'pedido.status_alterado', pedidoId: id,
         detalhes: { user_id: a.userId, de: p.status, para: b.para },

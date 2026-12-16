@@ -1,0 +1,92 @@
+// Página pública do motoboy: mostra a semana e o acerto sem login, e a mesma mensagem para link
+// inválido, expirado ou cancelado (a api responde 404 igual nos três casos).
+import { cleanup, render, screen } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { MemoryRouter, Route, Routes } from 'react-router'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import MotoboyPublico from './MotoboyPublico'
+
+const TOKEN = 'a'.repeat(43)
+
+function montar(resposta: Response) {
+  const fetchMock = vi.fn(async () => resposta)
+  vi.stubGlobal('fetch', fetchMock)
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  render(
+    <QueryClientProvider client={qc}>
+      <MemoryRouter initialEntries={[`/motoboy/${TOKEN}`]}>
+        <Routes>
+          <Route path="/motoboy/:token" element={<MotoboyPublico />} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+  return fetchMock
+}
+
+const PAGINA = {
+  motoboy_nome: 'Diego',
+  loja_nome: 'Pizzaria Central',
+  de: '2026-12-14',
+  ate: '2026-12-20',
+  expira_em: '2026-12-23T15:00:00.000Z',
+  entregas: [
+    { codigo: 'A-101', data: '2026-12-15', hora: '19:30', bairro: 'Centro', valor_centavos: 700, conta: true },
+    { codigo: 'A-102', data: '2026-12-15', hora: '20:10', bairro: null, valor_centavos: 700, conta: false },
+  ],
+  acerto: {
+    regime_pagamento: 'por_entrega',
+    qtd_entregas: 1,
+    entregas_centavos: 700,
+    fixo_centavos: 0,
+    ajustes_centavos: 0,
+    total_centavos: 700,
+    a_pagar_centavos: 700,
+    pago: false,
+    pagamentos: [],
+  },
+}
+
+describe('MotoboyPublico', () => {
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+  })
+
+  it('mostra o acerto e as entregas, sem enviar login nem loja', async () => {
+    const fetchMock = montar(new Response(JSON.stringify(PAGINA), { status: 200 }))
+    expect(await screen.findByText('Olá, Diego')).toBeTruthy()
+    expect(screen.getByText('Pizzaria Central')).toBeTruthy()
+    expect(screen.getByText('A pagar nesta semana. 1 entrega.')).toBeTruthy()
+    expect(screen.getByText('Pedido A-101')).toBeTruthy()
+    expect(screen.getByText(/Centro/)).toBeTruthy()
+    expect(screen.getByText('Estornada: não entra no acerto.')).toBeTruthy()
+
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
+    expect(url).toContain(`/v1/contas-pagar/motoboy-publico/${TOKEN}`)
+    const headers = new Headers(init?.headers)
+    expect(headers.get('authorization')).toBeNull()
+    expect(headers.get('x-loja-id')).toBeNull()
+  })
+
+  it('semana paga mostra o pagamento', async () => {
+    const paga = {
+      ...PAGINA,
+      acerto: {
+        ...PAGINA.acerto,
+        a_pagar_centavos: 0,
+        pago: true,
+        pagamentos: [{ periodo_inicio: '2026-12-14', periodo_fim: '2026-12-20', total_pago_centavos: 700, pago_em: '2026-12-21T12:00:00.000Z' }],
+      },
+    }
+    montar(new Response(JSON.stringify(paga), { status: 200 }))
+    expect(await screen.findByText('Semana paga. 1 entrega.')).toBeTruthy()
+    expect(screen.getByText(/Pago .*700|Pago R\$/)).toBeTruthy()
+  })
+
+  it('link inválido, expirado ou cancelado mostra a mesma mensagem', async () => {
+    montar(new Response(JSON.stringify({ error: { code: 'link_invalido', message: 'Link inválido' } }), { status: 404 }))
+    expect(await screen.findByText('Este link não funciona mais. Peça um link novo para a loja.')).toBeTruthy()
+    expect(screen.queryByText(/Olá/)).toBeNull()
+  })
+})

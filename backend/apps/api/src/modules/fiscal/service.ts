@@ -366,3 +366,92 @@ export async function emitirAuto(
   }
   return { emitidos, com_erro: comErro, pulados }
 }
+
+/**
+ * Cancela uma nota emitida. A api confere o prazo (NFC-e: 24 horas depois da emissao) antes de
+ * chamar o emissor; o emissor tambem pode recusar. O motivo (minimo de 15 caracteres, regra da
+ * Sefaz) vai ao emissor e fica no documento e na auditoria. Carta de correcao nao existe aqui.
+ */
+export async function cancelar(
+  pool: Pool,
+  deps: DepsFiscal,
+  lojaId: string,
+  userId: string,
+  id: string,
+  motivoBruto: string,
+): Promise<DocumentoFiscalDto> {
+  const motivo = motivoBruto.trim()
+  const doc = await repo.documentoParaCancelar(pool, lojaId, id)
+  if (!doc) throw naoEncontrado('Documento fiscal não encontrado')
+  if (doc.status === 'cancelado') throw conflito('documento_ja_cancelado', 'Esta nota já foi cancelada.')
+  if (doc.status !== 'emitido' || !doc.chave) {
+    throw regraNegocio('documento_nao_cancelavel', 'Só dá para cancelar uma nota que já foi emitida.')
+  }
+  if (doc.tipo !== 'nfce') {
+    throw regraNegocio(
+      'cancelamento_nfse_na_prefeitura',
+      'A nota de serviço (NFS-e) se cancela na prefeitura da sua cidade. Aqui só dá para cancelar a NFC-e.',
+    )
+  }
+  if (!doc.dentro_do_prazo) {
+    throw regraNegocio(
+      'fora_do_prazo_de_cancelamento',
+      'O prazo de 24 horas para cancelar esta nota já passou. Procure o seu contador para saber como corrigir.',
+    )
+  }
+  const cfg = await repo.obterConfigComCredencial(pool, lojaId)
+  if (!cfg || !cfg.ativo) {
+    throw regraNegocio('fiscal_nao_configurado', 'Configure o emissor fiscal da loja antes de cancelar')
+  }
+
+  let status: 'cancelado' | 'erro'
+  let erro: string | null = null
+  try {
+    const r = await deps.emissor.cancelar({
+      referencia: doc.id,
+      tipo: doc.tipo,
+      chave: doc.chave,
+      motivo,
+      emitente: {
+        cnpj: cfg.cnpj,
+        ambiente: cfg.ambiente,
+        credencial: deps.cifra.decifrar(cfg.credencial_cifrada),
+      },
+    })
+    if (!r.ok) {
+      status = 'erro'
+      erro = r.erro.codigo === 'cancelamento_nao_disponivel'
+        ? 'O cancelamento por aqui ainda não está liberado no emissor da sua loja. Cancele pelo painel do emissor.'
+        : 'Não foi possível falar com o emissor agora. Tente de novo em alguns minutos.'
+    } else if (r.valor.status === 'erro') {
+      status = 'erro'
+      erro = (r.valor.erro ?? 'O emissor recusou o cancelamento.').slice(0, 300)
+    } else {
+      status = 'cancelado'
+    }
+  } catch {
+    status = 'erro'
+    erro = 'Falha interna ao cancelar. Tente de novo.'
+  }
+
+  if (status === 'cancelado') {
+    const marcou = await comTransacao(pool, async (tx) => {
+      const ok = await repo.marcarCancelado(tx, lojaId, id, motivo)
+      if (ok) {
+        await repo.registrarEvento(tx, {
+          lojaId, tipo: 'documento_fiscal.cancelado', entidade: 'documento_fiscal', entidadeId: id,
+          detalhes: { tipo: doc.tipo, pedido_codigo: doc.pedido_codigo, motivo, user_id: userId },
+        })
+      }
+      return ok
+    })
+    if (!marcou) throw conflito('documento_ja_cancelado', 'Esta nota já foi cancelada.')
+  } else {
+    await repo.registrarEvento(pool, {
+      lojaId, tipo: 'documento_fiscal.cancelamento_recusado', entidade: 'documento_fiscal', entidadeId: id,
+      detalhes: { tipo: doc.tipo, pedido_codigo: doc.pedido_codigo, motivo, user_id: userId, erro },
+    })
+    throw regraNegocio('cancelamento_recusado', erro ?? 'O emissor recusou o cancelamento.')
+  }
+  return (await repo.obterDocumento(pool, lojaId, id))!
+}

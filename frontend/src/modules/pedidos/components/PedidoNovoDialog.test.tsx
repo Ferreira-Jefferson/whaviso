@@ -35,7 +35,7 @@ const CARDAPIO = {
       id: U(1), nome: 'Marmitas', descricao: null, programacao: null, ativo: true, ordem: 1, grupos: [], disponivel_agora: true,
       itens: [
         {
-          id: U(2), categoria_id: U(1), nome: 'Marmita', descricao: null, preco_centavos: 2200, imagem_url: null, sugerivel: false,
+          id: U(2), categoria_id: U(1), nome: 'Marmita', descricao: null, preco_centavos: 2200, imagem_url: null, sugerivel: false, so_encomenda: false,
           programacao: null, ativo: true, esgotado_ate: null, ordem: 1, disponivel: true, excecoes: [], pedivel: true, grupos: [],
         },
       ],
@@ -45,6 +45,9 @@ const CARDAPIO = {
 
 describe('PedidoNovoDialog', () => {
   let zonas: unknown[] = []
+  let resolucao: unknown = { fora_da_area: true }
+  let corposResolver: unknown[] = []
+  let cardapio: unknown = CARDAPIO
 
   beforeAll(() => {
     HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
@@ -58,15 +61,22 @@ describe('PedidoNovoDialog', () => {
   beforeEach(() => {
     localStorage.clear()
     zonas = [ZONA]
+    resolucao = { fora_da_area: true }
+    corposResolver = []
+    cardapio = CARDAPIO
     vi.stubGlobal(
       'fetch',
-      vi.fn(async (url: string) => {
+      vi.fn(async (url: string, init?: RequestInit) => {
+        if (url.endsWith('/v1/zonas/resolver')) {
+          corposResolver.push(JSON.parse(String(init?.body ?? '{}')))
+          return json(resolucao)
+        }
         if (url.endsWith('/v1/lojas')) return json(LOJAS)
         if (url.includes('/v1/clientes?')) {
           return json({ itens: [{ id: U(3), nome: 'Ana', telefone_mascarado: '(11) *****-1234', pedidos_total: 1, ultima_atividade: AGORA }], proximoCursor: null })
         }
         if (url.includes('/enderecos')) return json({ itens: [] })
-        if (url.includes('/cardapio/publico-resolvido')) return json(CARDAPIO)
+        if (url.endsWith('/v1/cardapio')) return json(cardapio)
         if (url.endsWith('/v1/zonas')) return json({ itens: zonas })
         if (url.includes('/disponibilidade/agendamento')) return json({ antecedencia_min_horas: 0, sinal_percentual: 0 })
         return new Response('{}', { status: 404 })
@@ -92,12 +102,15 @@ describe('PedidoNovoDialog', () => {
         </AuthProvider>
       </QueryClientProvider>,
     )
-    fireEvent.change(await screen.findByPlaceholderText(/Ex\.: Maria/), { target: { value: 'Ana' } })
-    fireEvent.click(await screen.findByRole('button', { name: /Ana/ }))
-    await screen.findByRole('radiogroup', { name: 'Entrega ou retirada' })
+    fireEvent.change(await screen.findByPlaceholderText(/Ex\.: Maria/, {}, ESPERA), { target: { value: 'Ana' } })
+    fireEvent.click(await screen.findByRole('button', { name: /Ana/ }, ESPERA))
+    await screen.findByRole('radiogroup', { name: 'Entrega ou retirada' }, ESPERA)
   }
 
   const marcado = (nome: string) => screen.getByRole('radio', { name: nome }).getAttribute('aria-checked')
+
+  // Na suíte cheia, a busca do cliente (com atraso) e a primeira renderização passam de 1 s; o padrão do findBy é 1 s.
+  const ESPERA = { timeout: 10_000 }
 
   it('abre em Entrega quando a loja tem zona de entrega', async () => {
     await abrirNoFormulario()
@@ -109,6 +122,40 @@ describe('PedidoNovoDialog', () => {
     await abrirNoFormulario()
     await new Promise((r) => setTimeout(r, 100))
     expect(marcado('Retirada')).toBe('true')
+  })
+
+  it('"Lançar pedido" fica num rodapé fixo, sempre à vista no celular (cida-r2)', async () => {
+    await abrirNoFormulario()
+    const rodape = screen.getByTestId('rodape-lancar')
+    expect(rodape.className).toContain('sticky')
+    expect(rodape.className).toContain('bottom-0')
+    expect(rodape.contains(screen.getByRole('button', { name: 'Lançar pedido' }))).toBe(true)
+    expect(rodape.textContent).toContain('Total:')
+  })
+
+  it('item bloqueado não some calado: aparece com o motivo (kenji-l7)', async () => {
+    const base = CARDAPIO.categorias[0]!.itens[0]!
+    const grupo = { id: U(7), nome: 'Molho', tipo: 'adicional', obrigatorio: true, min_escolhas: 1, max_escolhas: 1, aplica_a_opcao_id: null, ordem: 1, origem: 'item', opcoes: [] }
+    cardapio = {
+      ...CARDAPIO,
+      categorias: [
+        {
+          ...CARDAPIO.categorias[0]!,
+          itens: [
+            base,
+            { ...base, id: U(8), nome: 'Pizza', pedivel: false, grupos: [grupo] },
+            { ...base, id: U(9), nome: 'Suco', pedivel: false, ativo: true, disponivel: false, esgotado_ate: '2026-12-16T02:00:00.000Z' },
+          ],
+        },
+      ],
+    }
+    await abrirNoFormulario()
+    const lista = await screen.findByRole('list', { name: 'Itens fora de venda' }, ESPERA)
+    expect(lista.textContent).toContain('Pizza')
+    expect(lista.textContent).toContain('grupo obrigatório "Molho" está sem opção disponível')
+    expect(lista.textContent).toContain('Suco')
+    expect(lista.textContent).toContain('esgotado')
+    expect(lista.textContent).not.toContain('Marmita')
   })
 
   it('lembra a última escolha da dona', async () => {
@@ -132,6 +179,39 @@ describe('PedidoNovoDialog', () => {
     await waitFor(() => expect(screen.queryByText(/O troco é para menos que o total/)).toBeNull())
   })
 
+  it('encomenda com sinal: diz "Falta receber" e pergunta a forma do sinal (patricia-l8)', async () => {
+    zonas = []
+    await abrirNoFormulario()
+    await screen.findByRole('option', { name: /Marmita/ })
+    fireEvent.change(screen.getByRole('combobox', { name: 'Item' }), { target: { value: U(2) } })
+    fireEvent.click(screen.getByLabelText(/É uma encomenda/))
+    fireEvent.change(await screen.findByLabelText('Sinal recebido'), { target: { value: '10' } })
+    expect(await screen.findByText(/Falta receber: R\$ 12,00/)).toBeTruthy()
+    expect(screen.queryByText(/Saldo na entrega/)).toBeNull()
+    expect((screen.getByLabelText('Forma do sinal') as HTMLSelectElement).value).toBe('dinheiro')
+  })
+
+  it('item só por encomenda abre direto como encomenda e pede a data (patricia-l9)', async () => {
+    const base = CARDAPIO.categorias[0]!.itens[0]!
+    cardapio = {
+      ...CARDAPIO,
+      categorias: [{ ...CARDAPIO.categorias[0]!, itens: [base, { ...base, id: U(8), nome: 'Bolo de festa', so_encomenda: true }] }],
+    }
+    zonas = []
+    await abrirNoFormulario()
+    await screen.findByRole('option', { name: /Bolo de festa/ })
+    const encomenda = screen.getByLabelText(/É uma encomenda/) as HTMLInputElement
+    fireEvent.change(screen.getByRole('combobox', { name: 'Item' }), { target: { value: U(2) } })
+    expect(encomenda.checked).toBe(false)
+    fireEvent.change(screen.getByRole('combobox', { name: 'Item' }), { target: { value: U(8) } })
+    await waitFor(() => expect(encomenda.checked).toBe(true))
+    expect(encomenda.disabled).toBe(true)
+    expect(screen.getByText(/Bolo de festa só sai por encomenda/)).toBeTruthy()
+    expect(screen.getByText('Dia')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Lançar pedido' }))
+    expect(await screen.findByText('Informe o dia e a hora da encomenda.')).toBeTruthy()
+  })
+
   it('Adicionar item não cria segunda linha vazia (cida-r5)', async () => {
     zonas = []
     await abrirNoFormulario()
@@ -141,5 +221,47 @@ describe('PedidoNovoDialog', () => {
     fireEvent.change(screen.getByRole('combobox', { name: 'Item' }), { target: { value: U(2) } })
     fireEvent.click(screen.getByRole('button', { name: /Adicionar item/ }))
     expect(screen.getAllByRole('combobox', { name: 'Item' })).toHaveLength(2)
+  })
+
+  describe('taxa pela zona do endereço digitado (loja com zona por raio)', () => {
+    const taxaInput = () => document.querySelector('input[aria-label="Taxa de entrega"]') as HTMLInputElement
+    const digitarEndereco = async () => {
+      await abrirNoFormulario()
+      fireEvent.change(await screen.findByLabelText('Rua'), { target: { value: 'Rua do Sítio' } })
+      fireEvent.change(screen.getByLabelText('Número'), { target: { value: '12' } })
+    }
+    const ZONA_RAIO = { fora_da_area: false, zona_id: U(6), nome: 'Raio 4 km', taxa_cliente_centavos: 1100, valor_motoboy_centavos: 700, pedido_minimo_centavos: null, frete_gratis_acima_centavos: null }
+
+    it('dentro do raio: manda o endereço ao servidor e preenche a taxa da zona', async () => {
+      resolucao = ZONA_RAIO
+      await digitarEndereco()
+      await waitFor(() => expect((taxaInput()).value).toMatch(/11,00/), { timeout: 3000 })
+      expect(corposResolver).toContainEqual({ endereco: { logradouro: 'Rua do Sítio', numero: '12' } })
+      expect(screen.queryByText(/fora da área/)).toBeNull()
+    })
+
+    it('fora do raio: avisa que está fora da área de entrega', async () => {
+      resolucao = { fora_da_area: true }
+      await digitarEndereco()
+      expect(await screen.findByText(/está fora da área de entrega/, undefined, { timeout: 3000 })).toBeTruthy()
+    })
+
+    it('sem coordenada: diz que não achou a zona e deixa digitar a taxa, sem cobrar R$ 0 calado', async () => {
+      resolucao = { fora_da_area: true, sem_coordenada: true }
+      await digitarEndereco()
+      expect(await screen.findByText(/Não consegui achar este endereço no mapa/, undefined, { timeout: 3000 })).toBeTruthy()
+      expect(screen.queryByText(/está fora da área de entrega/)).toBeNull()
+      const taxa = taxaInput()
+      fireEvent.change(taxa, { target: { value: '8' } })
+      await waitFor(() => expect(taxa.value).toMatch(/8/))
+    })
+
+    it('só o bairro (sem rua): resolve pelo bairro, como antes', async () => {
+      resolucao = { fora_da_area: false, zona_id: U(5), nome: 'Centro', taxa_cliente_centavos: 500, valor_motoboy_centavos: 300, pedido_minimo_centavos: null, frete_gratis_acima_centavos: null }
+      await abrirNoFormulario()
+      fireEvent.change(await screen.findByLabelText('Bairro'), { target: { value: 'Centro' } })
+      await waitFor(() => expect((taxaInput()).value).toMatch(/5,00/), { timeout: 3000 })
+      expect(corposResolver).toContainEqual({ bairro: 'Centro' })
+    })
   })
 })

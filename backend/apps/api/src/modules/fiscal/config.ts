@@ -20,6 +20,8 @@ const schema = z.object({ FISCAL_MASTER_KEY: z.string().min(32, 'minimo 32 carac
 export const emissorNaoConfigurado: ClienteFiscal = {
   emitir: async () =>
     falha(new Permanente('provedor de emissor fiscal não configurado', { codigo: 'emissor_nao_configurado' })),
+  cancelar: async () =>
+    falha(new Permanente('provedor de emissor fiscal não configurado', { codigo: 'emissor_nao_configurado' })),
 }
 
 export function depsDeProducao(): DepsFiscal {

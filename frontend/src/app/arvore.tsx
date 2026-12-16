@@ -22,6 +22,7 @@ const PlataformaPlanos = lazy(() => import('@/modules/plataforma_cobranca').then
 const PlataformaFunil = lazy(() => import('@/modules/plataforma_funil'))
 const PlataformaAcessos = lazy(() => import('@/modules/acessos'))
 const PlataformaAcessosLogin = lazy(() => import('@/modules/acessos_login'))
+const MotoboyPublico = lazy(() => import('@/modules/motoboys_conta').then((m) => ({ default: m.MotoboyPublico })))
 const AceitarConvite = lazy(() => import('@/modules/equipe').then((m) => ({ default: m.AceitarConvite })))
 const PlataformaEvals = lazy(() => import('@/modules/plataforma_evals'))
 const PlataformaConfiguracoes = lazy(() => import('@/modules/plataforma_configuracoes'))
@@ -53,7 +54,11 @@ export const rotas: RouteObject[] = [
       },
       // Quem digita /acessos (o nome do menu) cai em /equipe, onde a tela vive.
       { path: '/acessos', element: <Navigate to="/equipe" replace /> },
+      // O menu chama a tela de "Primeiros passos": quem digita esse nome cai em /onboarding.
+      { path: '/primeiros-passos', element: <Navigate to="/onboarding" replace /> },
       { path: '/convite/:token', element: <AceitarConvite /> },
+      // Página só de leitura do motoboy: o link é o acesso, sem login.
+      { path: '/motoboy/:token', element: <MotoboyPublico /> },
       {
         element: <LegalLayout />,
         children: [

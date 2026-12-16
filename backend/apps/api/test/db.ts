@@ -60,7 +60,7 @@ export async function criarLoja(contaId: string, ativo = true): Promise<string> 
   return id
 }
 
-type Papel = 'dono' | 'gerente' | 'atendente'
+type Papel = 'dono' | 'gerente' | 'atendente' | 'financeiro' | 'convidado'
 
 export async function criarMembro(
   contaId: string,

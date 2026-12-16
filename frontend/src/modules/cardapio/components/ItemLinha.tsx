@@ -26,6 +26,7 @@ export function ItemLinha({ item, ocupado, aoAlternar, aoEditar, aoCopiar }: Pro
           {!item.ativo && <Badge tom="neutro" className="shrink-0">Desligado</Badge>}
           {esgotado && <Badge tom="atencao" className="shrink-0">Esgotado</Badge>}
           {item.sugerivel && <Badge tom="marca" className="shrink-0">Sugerido</Badge>}
+          {item.so_encomenda && <Badge tom="atencao" className="shrink-0">Só encomenda</Badge>}
           {dias && <Badge tom="atencao" className="shrink-0">{dias}</Badge>}
         </div>
         {item.descricao && <p className="mt-0.5 truncate text-xs text-tinta-2">{item.descricao}</p>}

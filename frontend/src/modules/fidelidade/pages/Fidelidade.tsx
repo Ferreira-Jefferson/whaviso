@@ -22,9 +22,9 @@ export default function Fidelidade() {
 
   return (
     <div>
-      <PageHeader titulo="Fidelidade" descricao="Pontos, cashback ou carimbo (a cada N compras ou N itens, 1 grátis) para quem volta a pedir." />
+      <PageHeader titulo="Clientes fiéis" descricao="Pontos, cashback ou carimbo (a cada N compras ou N itens, 1 grátis) para quem volta a pedir." />
       <Tabs
-        ariaLabel="Fidelidade"
+        ariaLabel="Clientes fiéis"
         ativa={aba}
         aoMudar={(id) => setAba(id as Aba)}
         itens={[

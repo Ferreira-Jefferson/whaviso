@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { formatarCentavos } from '@/shared/format'
 import { Banner, Button, Dialog, Field, Input, MoneyInput, PhoneInput, SegmentedControl, Select, Textarea, useToast } from '@/shared/ui'
-import type { ItemResolvido } from '@/shared/contracts/_generated/cardapio'
+import type { CategoriaResolvida, ItemResolvido } from '@/shared/contracts/_generated/cardapio'
 import type { PedidoCriarManualEntrada } from '@/shared/contracts/_generated/pedidos'
 import { useCriarPedido } from '../api'
 import {
@@ -14,7 +14,8 @@ import {
   useEnderecosDoCliente,
   useLojaTemZonaDeEntrega,
   useRegrasEncomenda,
-  useTaxaDoBairro,
+  useTaxaDaEntrega,
+  type LocalDaEntrega,
 } from '../api_manual'
 import { ROTULO_PAGAMENTO, saldoDoPedido, trocoADevolver } from '../estados'
 
@@ -42,6 +43,16 @@ const OPCOES_MODALIDADE = [
 const CHAVE_MODALIDADE = 'whaviso:pedido-manual:modalidade'
 
 /** Última escolha da dona (neste aparelho). Storage bloqueado não pode quebrar o formulário. */
+/** Valor que só muda depois de `ms` sem mudança: evita uma consulta por tecla. */
+function useAtrasado<T>(valor: T, ms: number): T {
+  const [atual, setAtual] = useState(valor)
+  useEffect(() => {
+    const t = setTimeout(() => setAtual(valor), ms)
+    return () => clearTimeout(t)
+  }, [valor, ms])
+  return atual
+}
+
 function lerModalidadeLembrada(): 'entrega' | 'retirada' | null {
   try {
     const v = localStorage.getItem(CHAVE_MODALIDADE)
@@ -58,12 +69,28 @@ function lembrarModalidade(m: 'entrega' | 'retirada'): void {
   }
 }
 
+const OPCOES_FORMA_SINAL = (Object.keys(ROTULO_PAGAMENTO) as Array<keyof typeof ROTULO_PAGAMENTO>).map((k) => ({ value: k, label: ROTULO_PAGAMENTO[k] }))
+
 /** Fiado vem logo depois de Pix: o cliente antigo que paga no fim do mês. */
 const OPCOES_PAGAMENTO: ReadonlyArray<{ value: Forma; label: string }> = [
   ...(Object.keys(ROTULO_PAGAMENTO) as Array<keyof typeof ROTULO_PAGAMENTO>).filter((k) => k !== 'outro').map((k) => ({ value: k, label: ROTULO_PAGAMENTO[k] })),
   { value: 'fiado', label: 'Fiado (paga depois)' },
   { value: 'outro', label: ROTULO_PAGAMENTO.outro },
 ]
+
+/** Por que o item não aparece na lista do pedido. Texto curto para a dona saber onde resolver. */
+function motivoDoBloqueio(item: ItemResolvido, categoria: Pick<CategoriaResolvida, 'disponivel_agora'>): string | null {
+  if (item.pedivel) return null
+  if (!item.ativo) return 'desligado no Cardápio'
+  if (item.esgotado_ate) return 'esgotado (volta a vender quando você liberar no Cardápio)'
+  if (!categoria.disponivel_agora) return 'a categoria está pausada ou fora do horário'
+  const grupo = item.grupos.find(
+    (g) => g.obrigatorio && g.aplica_a_opcao_id === null && g.opcoes.filter((o) => o.disponivel).length < Math.max(g.min_escolhas, 1),
+  )
+  if (grupo) return `o grupo obrigatório "${grupo.nome}" está sem opção disponível: cadastre ou libere uma opção no Cardápio`
+  if (!item.disponivel) return 'indisponível no Cardápio'
+  return 'fora do horário do item'
+}
 
 /** Sao Paulo nao tem horario de verao desde 2019: o offset fixo -03:00 vale para a data de negocio. */
 const paraIsoSaoPaulo = (dia: string, hora: string): string => `${dia}T${hora}:00-03:00`
@@ -213,10 +240,11 @@ function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoLanc
   const [forma, setForma] = useState<Forma>('dinheiro')
   const [trocoPara, setTrocoPara] = useState<number | null>(null)
   const [observacao, setObservacao] = useState('')
-  const [encomenda, setEncomenda] = useState(false)
+  const [encomendaMarcada, setEncomendaMarcada] = useState(false)
   const [dia, setDia] = useState('')
   const [hora, setHora] = useState('')
   const [sinal, setSinal] = useState<number | null>(null)
+  const [formaSinal, setFormaSinal] = useState<keyof typeof ROTULO_PAGAMENTO>('dinheiro')
   const [erro, setErro] = useState<string | null>(null)
   const [chaveIdem] = useState(() => crypto.randomUUID())
 
@@ -225,11 +253,46 @@ function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoLanc
     for (const c of cardapio.data?.categorias ?? []) for (const i of c.itens) if (i.pedivel) mapa.set(i.id, i)
     return mapa
   }, [cardapio.data])
+  // Item "só por encomenda" no pedido: abre direto como encomenda e a dona não consegue desmarcar.
+  const nomesSoEncomenda = linhas
+    .map((l) => itens.get(l.itemId))
+    .filter((i): i is ItemResolvido => i?.so_encomenda === true)
+    .map((i) => i.nome)
+  const forcaEncomenda = nomesSoEncomenda.length > 0
+  const encomenda = encomendaMarcada || forcaEncomenda
+  const bloqueados = useMemo(() => {
+    const lista: Array<{ id: string; nome: string; motivo: string }> = []
+    for (const c of cardapio.data?.categorias ?? []) {
+      for (const i of c.itens) {
+        const motivo = motivoDoBloqueio(i, c)
+        if (motivo) lista.push({ id: i.id, nome: i.nome, motivo })
+      }
+    }
+    return lista
+  }, [cardapio.data])
 
-  const enderecoSel = enderecos.data?.itens.find((e) => e.id === enderecoId)
-  const bairroTaxa = modalidade === 'entrega' ? (enderecoSel?.bairro ?? (enderecoId === '' ? novoEndereco.bairro : null)) : null
-  const zona = useTaxaDoBairro(bairroTaxa || null)
+  // Endereco salvo: o servidor resolve pelo id. Endereco digitado: espera a pessoa parar de digitar
+  // (a resolucao pode geocodificar) e manda o texto. So o bairro: resolve pelo bairro.
+  const digitado = useAtrasado(novoEndereco, 700)
+  const local: LocalDaEntrega | null =
+    modalidade !== 'entrega'
+      ? null
+      : enderecoId !== ''
+        ? { enderecoId }
+        : digitado.logradouro.trim().length >= 3
+          ? {
+              endereco: {
+                logradouro: digitado.logradouro.trim(),
+                ...(digitado.numero.trim() ? { numero: digitado.numero.trim() } : {}),
+                ...(digitado.bairro.trim() ? { bairro: digitado.bairro.trim() } : {}),
+              },
+            }
+          : digitado.bairro.trim()
+            ? { bairro: digitado.bairro.trim() }
+            : null
+  const zona = useTaxaDaEntrega(local)
   const taxaSugerida = zona.data && !zona.data.fora_da_area ? zona.data.taxa_cliente_centavos : null
+  const semCoordenada = zona.data?.fora_da_area === true && zona.data.sem_coordenada === true
   const taxaFinal = modalidade === 'entrega' ? (taxa ?? taxaSugerida ?? 0) : 0
 
   const subtotal = linhas.reduce((s, l) => {
@@ -307,7 +370,7 @@ function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoLanc
         opcoes_ids: [...l.opcoes],
         ...(l.observacao.trim() ? { observacao: l.observacao.trim() } : {}),
       })),
-      ...(encomenda ? { agendado_para: paraIsoSaoPaulo(dia, hora), ...(sinal ? { sinal_centavos: sinal } : {}) } : {}),
+      ...(encomenda ? { agendado_para: paraIsoSaoPaulo(dia, hora), ...(sinal ? { sinal_centavos: sinal, sinal_forma: formaSinal } : {}) } : {}),
       chave_idempotencia: chaveIdem,
     }
     aoLancar?.()
@@ -368,8 +431,15 @@ function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoLanc
               </div>
             </div>
           )}
-          {zona.data?.fora_da_area === true && <Banner tom="atencao">Este bairro está fora da área de entrega.</Banner>}
-          <Field label="Taxa de entrega" dica="Vem da zona do bairro. Você pode corrigir o valor.">
+          {semCoordenada && (
+            <Banner tom="atencao">
+              Não consegui achar este endereço no mapa, então não sei a zona. Digite a taxa da entrega ou confira a rua e o bairro.
+            </Banner>
+          )}
+          {zona.data?.fora_da_area === true && !semCoordenada && (
+            <Banner tom="atencao">Este endereço está fora da área de entrega.</Banner>
+          )}
+          <Field label="Taxa de entrega" dica="Vem da zona do endereço. Você pode corrigir o valor.">
             <MoneyInput value={taxa ?? taxaSugerida} onChange={setTaxa} aria-label="Taxa de entrega" />
           </Field>
         </section>
@@ -440,6 +510,20 @@ function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoLanc
             </div>
           )
         })}
+        {bloqueados.length > 0 && (
+          <Banner tom="atencao">
+            <p className="font-bold">
+              {bloqueados.length === 1 ? '1 item não aparece na lista' : `${bloqueados.length} itens não aparecem na lista`} porque não dá para vender agora:
+            </p>
+            <ul className="mt-1 grid gap-0.5" aria-label="Itens fora de venda">
+              {bloqueados.map((b) => (
+                <li key={b.id}>
+                  <b>{b.nome}</b>: {b.motivo}.
+                </li>
+              ))}
+            </ul>
+          </Banner>
+        )}
         <Button
           variante="secondary"
           onClick={() => setLinhas((ls) => (ls[ls.length - 1]?.itemId === '' ? ls : [...ls, { chave: Date.now(), itemId: '', quantidade: 1, opcoes: new Set(), observacao: '' }]))}
@@ -471,9 +555,19 @@ function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoLanc
 
       <section className="grid gap-2">
         <label className="flex min-h-11 items-center gap-2 font-bold">
-          <input type="checkbox" checked={encomenda} onChange={(e) => setEncomenda(e.target.checked)} />
+          <input
+            type="checkbox"
+            checked={encomenda}
+            disabled={forcaEncomenda}
+            onChange={(e) => setEncomendaMarcada(e.target.checked)}
+          />
           É uma encomenda (entrega em outra data)
         </label>
+        {forcaEncomenda && (
+          <p className="text-tinta-2">
+            {[...new Set(nomesSoEncomenda)].join(', ')} só sai por encomenda. Informe o dia e a hora da entrega.
+          </p>
+        )}
         {encomenda && (
           <>
             {antecedencia != null && antecedencia > 0 && (
@@ -493,27 +587,39 @@ function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoLanc
             >
               <MoneyInput value={sinal} onChange={setSinal} aria-label="Sinal recebido" />
             </Field>
-            {sinal != null && sinal > 0 && <p className="text-tinta-2">Saldo na entrega: {formatarCentavos(saldoDoPedido(total, sinal))}.</p>}
+            {sinal != null && sinal > 0 && (
+              <Field label="Forma do sinal">
+                <Select ariaLabel="Forma do sinal" value={formaSinal} onChange={setFormaSinal} options={OPCOES_FORMA_SINAL} />
+              </Field>
+            )}
+            {sinal != null && sinal > 0 && <p className="text-tinta-2">Falta receber: {formatarCentavos(saldoDoPedido(total, sinal))}.</p>}
           </>
         )}
       </section>
 
-      <p className="text-base font-bold tabular-nums">
-        Total: {formatarCentavos(total)}
-        {taxaFinal > 0 && <span className="text-sm font-normal text-tinta-2"> (com entrega de {formatarCentavos(taxaFinal)})</span>}
-      </p>
-      {erro && (
-        <p role="alert" className="text-barro">
-          {erro}
+      {/* Rodapé fixo: no celular o formulário é longo e o botão ficava no fim da rolagem
+          (cida-r2-p3-lancar-rolagem). Total, erro e ações ficam sempre à vista. */}
+      <div
+        data-testid="rodape-lancar"
+        className="sticky bottom-0 z-10 -mx-6 -mb-6 grid gap-2 border-t border-linha bg-cartao px-6 pb-4 pt-3"
+      >
+        <p className="text-base font-bold tabular-nums">
+          Total: {formatarCentavos(total)}
+          {taxaFinal > 0 && <span className="text-sm font-normal text-tinta-2"> (com entrega de {formatarCentavos(taxaFinal)})</span>}
         </p>
-      )}
-      <div className="flex gap-2">
-        <Button variante="secondary" onClick={aoFechar}>
-          Cancelar
-        </Button>
-        <Button className="flex-1" loading={criar.isPending || criarEndereco.isPending} onClick={() => void enviar()}>
-          Lançar pedido
-        </Button>
+        {erro && (
+          <p role="alert" className="text-barro">
+            {erro}
+          </p>
+        )}
+        <div className="flex gap-2">
+          <Button variante="secondary" onClick={aoFechar}>
+            Cancelar
+          </Button>
+          <Button className="flex-1" loading={criar.isPending || criarEndereco.isPending} onClick={() => void enviar()}>
+            Lançar pedido
+          </Button>
+        </div>
       </div>
     </div>
   )

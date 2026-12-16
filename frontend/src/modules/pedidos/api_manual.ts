@@ -10,6 +10,7 @@ import {
   EnderecoListaSaida,
   EnderecoSaida,
   EnderecoEntrada,
+  TelefoneRevelarSaida,
 } from '@/shared/contracts/_generated/clientes'
 import { AgendamentoGetSaida } from '@/shared/contracts/_generated/disponibilidade'
 import { ResolverZonaSaida, ZonaListaSaida } from '@/shared/contracts/_generated/zonas_entrega'
@@ -69,23 +70,39 @@ export function useCriarEndereco() {
   })
 }
 
-/** GET /v1/cardapio/publico-resolvido: so o que e pedivel agora. */
+/** GET /v1/cardapio: a árvore inteira com o flag `pedivel`; a tela separa o que dá para pedir do que está bloqueado. */
 export function useCardapioPedivel(ativo: boolean) {
   return useQuery({
     queryKey: [RAIZ, 'cardapio'],
     enabled: ativo,
     queryFn: ({ signal }) =>
-      apiClient.get<z.infer<typeof CardapioResolvidoSaida>>('/cardapio/publico-resolvido', { schema: CardapioResolvidoSaida, signal }),
+      apiClient.get<z.infer<typeof CardapioResolvidoSaida>>('/cardapio', { schema: CardapioResolvidoSaida, signal }),
   })
 }
 
-/** POST /v1/zonas/resolver: taxa de entrega pelo bairro. */
-export function useTaxaDoBairro(bairro: string | null) {
+/** O que a tela sabe do local da entrega: endereco salvo, endereco digitado ou so o bairro. */
+export type LocalDaEntrega =
+  | { enderecoId: string }
+  | { endereco: { logradouro: string; numero?: string; bairro?: string } }
+  | { bairro: string }
+
+/**
+ * POST /v1/zonas/resolver: zona e taxa da entrega. O servidor decide: casa por bairro e, quando a loja
+ * tem zona por raio ou poligono, acha o ponto do endereco sozinho. `sem_coordenada` = nao achou o ponto.
+ */
+export function useTaxaDaEntrega(local: LocalDaEntrega | null) {
   return useQuery({
-    queryKey: [RAIZ, 'zona', bairro],
-    enabled: bairro !== null && bairro.trim() !== '',
-    queryFn: () =>
-      apiClient.post<z.infer<typeof ResolverZonaSaida>>('/zonas/resolver', { body: { bairro: bairro!.trim() }, schema: ResolverZonaSaida }),
+    queryKey: [RAIZ, 'zona', local],
+    enabled: local !== null,
+    queryFn: () => {
+      const body =
+        local && 'enderecoId' in local
+          ? { endereco_id: local.enderecoId }
+          : local && 'endereco' in local
+            ? { endereco: local.endereco }
+            : { bairro: (local as { bairro: string }).bairro }
+      return apiClient.post<z.infer<typeof ResolverZonaSaida>>('/zonas/resolver', { body, schema: ResolverZonaSaida })
+    },
   })
 }
 
@@ -107,4 +124,12 @@ export function useRegrasEncomenda(ativo: boolean) {
     queryFn: ({ signal }) =>
       apiClient.get<z.infer<typeof AgendamentoGetSaida>>('/disponibilidade/agendamento', { schema: AgendamentoGetSaida, signal }),
   })
+}
+
+/** POST /v1/clientes/:id/telefone/revelar: número inteiro do cliente (dono e gerente; a api audita). Sem cache. */
+export async function revelarTelefoneDoCliente(id: string): Promise<string> {
+  const r = await apiClient.post<z.infer<typeof TelefoneRevelarSaida>>(`/clientes/${id}/telefone/revelar`, {
+    schema: TelefoneRevelarSaida,
+  })
+  return r.telefone
 }

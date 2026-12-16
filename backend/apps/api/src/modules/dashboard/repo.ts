@@ -21,6 +21,7 @@ export interface ResumoLinha {
   problema: number
   whatsapp: number
   ifood: number
+  outro: number
   manual: number
   entrega: number
   retirada: number
@@ -45,6 +46,7 @@ export async function resumo(exec: Executor, j: Janela): Promise<ResumoLinha> {
                (count(*) filter (where origem = 'whatsapp'))::int as whatsapp,
                (count(*) filter (where origem = 'ifood'))::int as ifood,
                (count(*) filter (where origem = 'manual'))::int as manual,
+               (count(*) filter (where origem = 'outro'))::int as outro,
                (count(*) filter (where modalidade = 'entrega'))::int as entrega,
                (count(*) filter (where modalidade = 'retirada'))::int as retirada,
                coalesce(sum(subtotal_centavos) filter (where status = 'entregue'), 0)::float8 as fat_realizado,

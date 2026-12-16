@@ -2,7 +2,7 @@
 import type { Executor } from '@whaviso/shared/db'
 import type { Cifra } from '@whaviso/shared/cifra'
 import { pedidoForaDaArea, zonasAtivasDaLoja } from '../../shared/area_entrega'
-import { destinosDoPedido } from './estados'
+import { destinosDoPedido, temEntregador } from './estados'
 import * as repo from './repo'
 import type { PedidoDetalheSaida } from './schemas'
 
@@ -66,6 +66,6 @@ export async function carregarDetalhe(
         .filter((o) => o.item_pedido_id === i.id)
         .map(({ item_pedido_id: _ignorado, ...o }) => o),
     })),
-    destinos: destinosDoPedido(p.status, p.modalidade, p.motoboy_id !== null),
+    destinos: destinosDoPedido(p.status, p.modalidade, temEntregador(p)),
   }
 }

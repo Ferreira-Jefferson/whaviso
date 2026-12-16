@@ -1,0 +1,58 @@
+// A conexão pela Meta termina sempre: SDK que não carrega, config ausente ou cancelamento.
+import { act, renderHook } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+async function carregarHook() {
+  vi.resetModules()
+  vi.stubEnv('VITE_META_APP_ID', '123')
+  vi.stubEnv('VITE_META_CONFIG_ID', '456')
+  vi.stubEnv('VITE_META_GRAPH_VERSION', 'v21.0')
+  return import('./useEmbeddedSignup')
+}
+
+describe('useEmbeddedSignup', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    document.getElementById('facebook-jssdk')?.remove()
+    delete (window as { FB?: unknown }).FB
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllEnvs()
+  })
+
+  it('sem configuração, rejeita na hora com mensagem para o passo a passo manual', async () => {
+    vi.resetModules()
+    vi.stubEnv('VITE_META_APP_ID', '')
+    const { useEmbeddedSignup } = await import('./useEmbeddedSignup')
+    const { result } = renderHook(() => useEmbeddedSignup())
+    await expect(result.current.lancar()).rejects.toThrow(/passo a passo manual/)
+    expect(result.current.carregando).toBe(false)
+  })
+
+  it('SDK que nunca carrega: após o limite sai de "carregando" com mensagem clara', async () => {
+    const { useEmbeddedSignup, MSG_SDK_FALHOU } = await carregarHook()
+    const { result } = renderHook(() => useEmbeddedSignup())
+    let erro: unknown
+    const p = result.current.lancar().catch((e: unknown) => (erro = e))
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(15_001)
+    })
+    await p
+    expect((erro as Error).message).toBe(MSG_SDK_FALHOU)
+    expect(result.current.carregando).toBe(false)
+  })
+
+  it('cancelar() interrompe a espera e libera o estado', async () => {
+    const { useEmbeddedSignup, ConexaoCanceladaError } = await carregarHook()
+    const { result } = renderHook(() => useEmbeddedSignup())
+    let erro: unknown
+    const p = result.current.lancar().catch((e: unknown) => (erro = e))
+    await act(async () => {
+      result.current.cancelar()
+      await p
+    })
+    expect(erro).toBeInstanceOf(ConexaoCanceladaError)
+    expect(result.current.carregando).toBe(false)
+  })
+})

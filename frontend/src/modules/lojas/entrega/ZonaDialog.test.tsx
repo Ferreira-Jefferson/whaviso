@@ -1,7 +1,8 @@
 // Zona: o valor pago ao motoboy é opcional. Vazio vale R$ 0,00 e a zona salva.
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { useState } from 'react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ToastProvider } from '@/shared/ui'
+import { Dialog, ToastProvider } from '@/shared/ui'
 
 const criar = vi.fn()
 vi.mock('./api', () => ({
@@ -42,5 +43,35 @@ describe('ZonaDialog: valor do motoboy opcional', () => {
     expect(screen.queryByRole('alert')).toBeNull()
     expect(criar).toHaveBeenCalledTimes(1)
     expect(criar.mock.calls[0]![0]).toMatchObject({ tipo: 'bairro', taxa_cliente_centavos: 500, valor_motoboy_centavos: 0 })
+  })
+
+  it('criar a zona fecha só o diálogo da zona: o "Editar loja" continua aberto (Cida, rodada 1)', () => {
+    // O close nativo do dialog interno é simulado como no navegador (evento no próprio dialog).
+    HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+      this.removeAttribute('open')
+      this.dispatchEvent(new Event('close'))
+    }
+    criar.mockImplementation((...args: unknown[]) => {
+      ;(args[1] as { onSuccess: () => void } | undefined)?.onSuccess()
+    })
+    const fecharLoja = vi.fn()
+    function Tela() {
+      const [zonaAberta, setZonaAberta] = useState(true)
+      return (
+        <ToastProvider>
+          <Dialog aberto onFechar={fecharLoja} titulo="Editar loja">
+            <ZonaDialog aberto={zonaAberta} zona={null} aoFechar={() => setZonaAberta(false)} />
+          </Dialog>
+        </ToastProvider>
+      )
+    }
+    render(<Tela />)
+    fireEvent.change(screen.getByPlaceholderText('Ex.: Centro'), { target: { value: 'Centro' } })
+    fireEvent.change(screen.getByPlaceholderText('Ex.: Vila Madalena'), { target: { value: 'Centro' } })
+    fireEvent.change(screen.getAllByPlaceholderText('R$ 0,00')[0]!, { target: { value: '5' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Criar zona' }))
+    expect(criar).toHaveBeenCalledTimes(1)
+    expect(fecharLoja).not.toHaveBeenCalled()
+    expect(screen.getByRole('heading', { name: 'Editar loja', hidden: true })).toBeTruthy()
   })
 })

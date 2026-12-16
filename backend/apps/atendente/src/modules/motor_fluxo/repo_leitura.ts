@@ -9,6 +9,7 @@ import {
   type Excecao,
   type FaixaHorario,
 } from '@whaviso/shared/disponibilidade'
+import type { ConfigEncomenda } from './tipos'
 
 /** Reivindica a proxima mensagem de ENTRADA nao processada (claim do inbound, FOR UPDATE SKIP LOCKED). */
 export interface MensagemClaim {
@@ -105,6 +106,19 @@ export async function lerAgendamento(tx: Executor, lojaId: string): Promise<Agen
   return { modo: r.modo, dias: r.dias ?? [], inicio: r.inicio ?? '00:00', fim: r.fim ?? '00:00' }
 }
 
+/** Regras de encomenda da loja. null quando não há antecedência nem sinal configurados. */
+export async function lerEncomenda(tx: Executor, lojaId: string): Promise<ConfigEncomenda | null> {
+  const r = await consultarUm<{ antecedencia_min_horas: number | null; sinal_percentual: number | null }>(
+    tx,
+    sql`select antecedencia_min_horas, sinal_percentual from public.agendamento_config where loja_id = ${lojaId}`,
+  )
+  if (!r) return null
+  const antecedenciaHoras = r.antecedencia_min_horas && r.antecedencia_min_horas > 0 ? r.antecedencia_min_horas : null
+  const sinalPercentual = r.sinal_percentual && r.sinal_percentual > 0 ? r.sinal_percentual : null
+  if (antecedenciaHoras === null && sinalPercentual === null) return null
+  return { antecedenciaHoras, sinalPercentual }
+}
+
 export interface ClienteRow {
   id: string
   nome: string | null
@@ -142,15 +156,51 @@ export async function lerBairroEndereco(tx: Executor, lojaId: string, enderecoId
 
 export interface ZonaRow {
   id: string
+  tipo: 'bairro' | 'poligono' | 'raio'
   bairro: string | null
+  area: unknown
   taxa_cliente_centavos: number
 }
+/** Zonas ativas da loja (bairro, polígono e raio), da mais antiga para a mais nova (base do desempate). */
 export async function lerZonas(tx: Executor, lojaId: string): Promise<ZonaRow[]> {
   return consultar<ZonaRow>(
     tx,
-    sql`select id, bairro, taxa_cliente_centavos from public.zonas_entrega
-         where loja_id = ${lojaId} and ativo and tipo = 'bairro'`,
+    sql`select id, tipo::text as tipo, bairro, area, taxa_cliente_centavos from public.zonas_entrega
+         where loja_id = ${lojaId} and ativo order by criado_em, id`,
   )
+}
+
+/** Como a loja cobra a entrega (escolha da loja) e a cidade da loja, base para achar o ponto de um endereço sem cidade. */
+export async function lerCobrancaDaLoja(
+  tx: Executor,
+  lojaId: string,
+): Promise<{ modo: 'bairro' | 'distancia'; cidade: string | null; uf: string | null }> {
+  const l = await consultarUm<{ zona_cobranca: string; cidade: string | null; uf: string | null }>(
+    tx,
+    sql`select zona_cobranca, endereco->>'cidade' as cidade, endereco->>'uf' as uf from public.lojas where id = ${lojaId}`,
+  )
+  return { modo: l?.zona_cobranca === 'distancia' ? 'distancia' : 'bairro', cidade: l?.cidade ?? null, uf: l?.uf ?? null }
+}
+
+export interface EnderecoParaZona {
+  logradouro: string
+  numero: string | null
+  bairro: string | null
+  cidade: string | null
+  uf: string | null
+  cep: string | null
+  lat: number | null
+  lng: number | null
+}
+/** Endereço do cliente com o que casa a zona: bairro e ponto (lat/lng, quando já gravados). */
+export async function lerEnderecoParaZona(tx: Executor, lojaId: string, enderecoId: string): Promise<EnderecoParaZona | null> {
+  const l = await consultarUm<Omit<EnderecoParaZona, 'lat' | 'lng'> & { lat: string | null; lng: string | null }>(
+    tx,
+    sql`select logradouro, numero, bairro, cidade, uf::text as uf, cep, lat::text as lat, lng::text as lng
+          from public.enderecos where id = ${enderecoId} and loja_id = ${lojaId}`,
+  )
+  if (!l) return null
+  return { ...l, lat: l.lat === null ? null : Number(l.lat), lng: l.lng === null ? null : Number(l.lng) }
 }
 
 /** Bairros das zonas ativas da loja (area atendida), sem nulos e sem repetir. */
@@ -162,6 +212,16 @@ export async function lerZonasBairros(tx: Executor, lojaId: string): Promise<str
          order by bairro`,
   )
   return linhas.map((l) => l.bairro!).filter((b) => b.length > 0)
+}
+
+/** A loja tem zona de área ativa (raio ou polígono) e nenhuma zona de bairro? Então o endereço precisa de CEP ou cidade. */
+export async function lojaSoTemZonaDeArea(tx: Executor, lojaId: string): Promise<boolean> {
+  const r = await consultarUm<{ area: boolean; bairro: boolean }>(
+    tx,
+    sql`select bool_or(tipo <> 'bairro') as area, bool_or(tipo = 'bairro') as bairro
+          from public.zonas_entrega where loja_id = ${lojaId} and ativo`,
+  )
+  return r?.area === true && r.bairro !== true
 }
 
 export async function lerStatusPedido(tx: Executor, lojaId: string, pedidoId: string): Promise<string | null> {
@@ -195,11 +255,21 @@ export interface PixLoja {
 export async function lerPixLoja(tx: Executor, lojaId: string): Promise<PixLoja | null> {
   const linha = await consultarUm<{ tipo: TipoChavePix; chave_cifrada: Buffer; titular: string; cidade: string | null }>(
     tx,
-    sql`select tipo, chave_cifrada, titular, cidade from public.loja_pix where loja_id = ${lojaId}`,
+    sql`select tipo, chave_cifrada, titular, cidade from public.loja_pix
+         where loja_id = ${lojaId} and removida_em is null`,
   )
   return linha
     ? { tipo: linha.tipo, chaveCifrada: linha.chave_cifrada, titular: linha.titular, cidade: linha.cidade }
     : null
+}
+
+/** A loja tem chave Pix ativa (cadastrada e não removida)? Decide se o atendente oferece Pix. */
+export async function lojaTemPix(tx: Executor, lojaId: string): Promise<boolean> {
+  const linha = await consultarUm<{ ok: boolean }>(
+    tx,
+    sql`select exists (select 1 from public.loja_pix where loja_id = ${lojaId} and removida_em is null) as ok`,
+  )
+  return linha?.ok === true
 }
 
 // --- Cardapio vivo (seis leituras simples por loja; a montagem pura fica em montar_cardapio.ts) ---
@@ -223,6 +293,8 @@ export interface RawItem {
   // Contador de estoque do item (historia 03): saldo zerado tira o item da oferta.
   controla_estoque: boolean
   quantidade_disponivel: number | null
+  /** Item que só sai por encomenda (itens.so_encomenda). */
+  so_encomenda?: boolean
 }
 export interface RawGrupo {
   id: string
@@ -272,7 +344,7 @@ export async function lerCardapioRaw(tx: Executor, lojaId: string): Promise<Card
   const itens = await consultar<RawItem>(
     tx,
     sql`select id, categoria_id, nome, preco_centavos, ativo, esgotado_ate, programacao, ordem,
-               controla_estoque, quantidade_disponivel
+               controla_estoque, quantidade_disponivel, so_encomenda
           from public.itens where loja_id = ${lojaId} order by ordem`,
   )
   const grupos = await consultar<RawGrupo>(

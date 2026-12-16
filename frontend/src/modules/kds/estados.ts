@@ -58,4 +58,4 @@ export function rotuloTempo(minutos: number): string {
   return `${h} h ${minutos % 60} min`
 }
 
-export const ROTULO_ORIGEM = { whatsapp: 'WhatsApp', ifood: 'iFood', manual: 'Manual' } as const
+export const ROTULO_ORIGEM = { whatsapp: 'WhatsApp', ifood: 'iFood', manual: 'Manual', outro: 'Outra plataforma' } as const

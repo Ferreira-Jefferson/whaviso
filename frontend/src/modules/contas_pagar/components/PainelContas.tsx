@@ -32,11 +32,24 @@ export function PainelContas() {
   const [criando, setCriando] = useState(false)
   const [pagando, setPagando] = useState<Conta | null>(null)
   const [erroPagar, setErroPagar] = useState<string | null>(null)
+  const [parandoConta, setParandoConta] = useState<Conta | null>(null)
 
   const contas = useContas({
     status: status === 'todos' ? undefined : status,
     credorTipo: credor === 'todos' ? undefined : credor,
   })
+  // Em "A pagar" a conta fixa já paga não aparece na lista, e é nela que mora o aviso da próxima.
+  // Busca as pagas à parte (mesma chave do filtro "Pagos": o cache é um só) para avisar aqui também.
+  const pagas = useContas({ status: 'pago', credorTipo: credor === 'todos' ? undefined : credor }, status === 'a_pagar')
+  const fixasAguardando = useMemo(
+    () =>
+      status !== 'a_pagar'
+        ? []
+        : (pagas.data?.itens ?? []).filter(
+            (c) => c.status === 'pago' && c.repete && c.proxima_vencimento && c.proxima_aparece_em,
+          ),
+    [status, pagas.data],
+  )
   const pagar = usePagarConta()
   const parar = usePararRepeticao()
   const { mostrarToast } = useToast()
@@ -128,6 +141,20 @@ export function PainelContas() {
         />
       )}
 
+      {fixasAguardando.length > 0 && (
+        <Card className="flex flex-col gap-1 bg-papel-2" role="note" aria-label="Contas fixas que ainda vão entrar">
+          <span className="text-sm font-medium text-tinta">Contas fixas que ainda vão entrar na lista</span>
+          <ul className="flex flex-col gap-0.5 text-sm text-tinta-2">
+            {fixasAguardando.map((c) => (
+              <li key={c.id}>
+                <b>{c.credor_nome}</b> ({c.descricao}): a próxima, de {dataBr(c.proxima_vencimento!)}, entra em{' '}
+                {dataBr(c.proxima_aparece_em!)} ({c.repete === 'quinzenal' ? '15' : '30'} dias antes do vencimento).
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
       {contas.isSuccess && itens.length > 0 && (
         <>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -160,16 +187,8 @@ export function PainelContas() {
               <li key={c.id}>
                 <LinhaConta
                   conta={c}
-                  aoPararRepeticao={() =>
-                    parar.mutate(
-                      { id: c.id },
-                      {
-                        onSuccess: () => mostrarToast('Esta conta não repete mais. As próximas não serão criadas.', { tom: 'sucesso' }),
-                        onError: (e) => mostrarToast(e instanceof ApiError ? e.message : 'Não foi possível parar a repetição.', { tom: 'erro' }),
-                      },
-                    )
-                  }
-                  parando={parar.isPending}
+                  aoPararRepeticao={() => setParandoConta(c)}
+                  parando={parar.isPending && parandoConta?.id === c.id}
                   aoPagar={() => {
                     setErroPagar(null)
                     setPagando(c)
@@ -182,6 +201,37 @@ export function PainelContas() {
       )}
 
       <NovaContaDialog aberto={criando} aoFechar={() => setCriando(false)} />
+
+      <ConfirmDialog
+        aberto={parandoConta != null}
+        titulo="Parar de repetir esta conta?"
+        textoConfirmar="Parar de repetir"
+        carregando={parar.isPending}
+        onConfirmar={() => {
+          if (!parandoConta) return
+          parar.mutate(
+            { id: parandoConta.id },
+            {
+              onSuccess: () => {
+                setParandoConta(null)
+                mostrarToast('Esta conta não repete mais. As próximas não serão criadas.', { tom: 'sucesso' })
+              },
+              onError: (e) => {
+                setParandoConta(null)
+                mostrarToast(e instanceof ApiError ? e.message : 'Não foi possível parar a repetição.', { tom: 'erro' })
+              },
+            },
+          )
+        }}
+        onCancelar={() => setParandoConta(null)}
+      >
+        {parandoConta && (
+          <span>
+            {parandoConta.descricao} deixa de ser lançada todo mês. As contas que já estão na lista continuam. Para
+            voltar a repetir, será preciso lançar a conta de novo.
+          </span>
+        )}
+      </ConfirmDialog>
 
       <ConfirmDialog
         aberto={pagando != null}
@@ -224,7 +274,7 @@ function LinhaConta({
               {pago ? 'Pago' : atrasada ? 'Atrasada' : 'A pagar'}
             </Badge>
             <Badge tom="neutro">{ROTULO_CREDOR[conta.credor_tipo]}</Badge>
-            {conta.repete_mensal && <Badge tom="neutro">Repete todo mês</Badge>}
+            {conta.repete && <Badge tom="neutro">{conta.repete === 'quinzenal' ? 'Repete a cada 15 dias' : 'Repete todo mês'}</Badge>}
           </span>
           <span className="text-sm text-tinta-2">{conta.descricao}</span>
           <span className={cn('text-xs', atrasada ? 'font-medium text-barro' : 'text-tinta-2')}>
@@ -232,16 +282,22 @@ function LinhaConta({
               ? `${atrasada ? 'Venceu em' : 'Vence em'} ${dataBr(conta.vencimento)}`
               : 'Sem vencimento'}
           </span>
+          {conta.repete && conta.proxima_vencimento && conta.proxima_aparece_em && (
+            <span className="text-xs text-tinta-2">
+              A próxima, de {dataBr(conta.proxima_vencimento)}, entra na lista em {dataBr(conta.proxima_aparece_em)}{' '}
+              ({conta.repete === 'quinzenal' ? '15' : '30'} dias antes do vencimento).
+            </span>
+          )}
         </div>
         <span className={cn('tabular text-2xl', pago ? 'text-tinta-2' : 'text-salvia')}>
           {formatarCentavos(conta.valor_centavos)}
         </span>
       </div>
 
-      {(!pago || conta.repete_mensal) && (
+      {(!pago || conta.repete) && (
         <div className="flex flex-wrap gap-2">
           {!pago && <Button onClick={aoPagar}>Marcar como pago</Button>}
-          {conta.repete_mensal && (
+          {conta.repete && (
             <Button variante="secondary" loading={parando} onClick={aoPararRepeticao}>
               Parar de repetir
             </Button>

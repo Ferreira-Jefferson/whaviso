@@ -36,7 +36,14 @@ export const EstadoFluxo = z
     opcoes_ids: z.array(z.string().uuid()).max(30).default([]),
     endereco_id: z.string().uuid().nullable().default(null),
     /** sub-passo de texto livre aguardado no cadastro de endereco novo. */
-    aguardando: z.enum(['endereco_bairro', 'endereco_rua']).nullable().default(null),
+    aguardando: z
+      .enum(['endereco_bairro', 'endereco_rua', 'endereco_cidade', 'encomenda_tipo', 'encomenda_data'])
+      .nullable()
+      .default(null),
+    /** rua e número já informados, enquanto o atendente pede o CEP ou a cidade. */
+    rua_rascunho: z.string().max(200).nullable().default(null),
+    /** instante (ISO, UTC) da encomenda combinada com o cliente; null = pedido para agora. */
+    agendado_para: z.string().datetime().nullable().default(null),
     /** bairro ja escolhido do endereco novo em construcao (resolve a zona/taxa). */
     bairro_rascunho: z.string().max(120).nullable().default(null),
     pagamento: z.enum(['pix', 'dinheiro', 'cartao']).nullable().default(null),
@@ -107,6 +114,8 @@ export interface ItemCtx {
   readonly categoria_id: string
   readonly nome: string
   readonly preco_centavos: number
+  /** true = o item só sai por encomenda com data: o pedido não pode ser para agora. */
+  readonly so_encomenda?: boolean
 }
 export interface CategoriaCtx {
   readonly id: string
@@ -124,6 +133,12 @@ export interface CardapioCtx {
   readonly gruposPorItem: ReadonlyMap<string, readonly GrupoCtx[]>
 }
 
+/** Regras de encomenda da loja, lidas de `agendamento_config` (mesma fonte da api). */
+export interface ConfigEncomenda {
+  readonly antecedenciaHoras: number | null
+  readonly sinalPercentual: number | null
+}
+
 /** Entrada selada que o motor injeta no node (TEntrada do NodeContract). */
 export interface EntradaTurno {
   readonly evento: EventoTurno
@@ -137,6 +152,12 @@ export interface EntradaTurno {
   readonly ultimoEnderecoBairro: string | null
   /** bairros das zonas de entrega ATIVAS da loja (area atendida). Vazio = sem restricao de area. */
   readonly zonasBairros: readonly string[]
+  /** Regras de encomenda da loja (antecedência e sinal). null = a loja não configurou encomenda. */
+  readonly encomenda: ConfigEncomenda | null
+  /** A loja só tem zona de área (raio ou polígono), sem zona de bairro: o ponto do endereço sai do CEP ou da cidade. */
+  readonly pedeCidadeOuCep: boolean
+  /** a loja tem chave Pix ativa? Sem chave, o atendente nao oferece o botao Pix. */
+  readonly pixDisponivel: boolean
   /** status VIVO do pedido corrente da conversa (estado.pedido_id); null se nao ha pedido. */
   readonly pedidoStatus: string | null
   readonly agora: Date

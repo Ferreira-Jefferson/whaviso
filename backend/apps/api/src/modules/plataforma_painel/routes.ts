@@ -1,7 +1,7 @@
 import type { FastifyPluginAsync } from 'fastify'
 import type { ZodTypeProvider } from 'fastify-type-provider-zod'
 import { criarServicoPainel, type OpcoesPainel } from './service'
-import { criarLeitorEscopoSql } from '../../shared/tenant'
+import { CATALOGO, criarLeitorEscopoSql, garantirGradeFresca, operadorPermite } from '../../shared/tenant'
 import { OperadorEu, PainelResumo, PainelSerie, PainelSerieQuery } from './schemas'
 
 export function criarPlataformaPainelRoutes(opcoes: OpcoesPainel = {}): FastifyPluginAsync {
@@ -27,7 +27,10 @@ export function criarPlataformaPainelRoutes(opcoes: OpcoesPainel = {}): FastifyP
     }, async (req) => {
       const userId = req.usuario?.user_id
       const op = userId ? await leitor.operadorDoUsuario(userId).catch(() => null) : null
-      return op ? { operador: true, papel: op.papel } : { operador: false, papel: '' }
+      if (!op) return { operador: false, papel: '', permissoes: [] }
+      // O menu do console esconde o que a grade nega ao cargo (o convidado nao ve cobranca).
+      await garantirGradeFresca()
+      return { operador: true, papel: op.papel, permissoes: CATALOGO.filter((d) => d.escopo === 'console' && operadorPermite(op.papel, d.chave)).map((d) => d.chave) }
     })
 
     app.get('/resumo', {
