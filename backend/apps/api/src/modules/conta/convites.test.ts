@@ -130,7 +130,7 @@ d('convites (integracao)', () => {
     expect(ac.json().papel).toBe('gerente')
   })
 
-  it('quem convida: gerente so atendente/gerente nas suas lojas; SEC-002 loja de outra conta', async () => {
+  it('quem convida: gerente so atendente/financeiro nas suas lojas, gerente so o dono convida; SEC-002 loja de outra conta', async () => {
     const t = await montar(c)
     const o = await montar(c)
     const ger = await criarUsuario(c)
@@ -138,7 +138,12 @@ d('convites (integracao)', () => {
     expect((await chamar(ger, 'POST', '/convites', { papel: 'dono' })).statusCode).toBe(403)
     expect((await chamar(ger, 'POST', '/convites', { papel: 'atendente', loja_destino_id: t.lojaB })).statusCode).toBe(403)
     expect((await chamar(ger, 'POST', '/convites', { papel: 'atendente' })).statusCode).toBe(403)
-    expect((await chamar(ger, 'POST', '/convites', { papel: 'gerente', loja_destino_id: t.lojaA })).statusCode).toBe(201)
+    expect((await chamar(ger, 'POST', '/convites', { papel: 'atendente', loja_destino_id: t.lojaA })).statusCode).toBe(201)
+    expect((await chamar(ger, 'POST', '/convites', { papel: 'financeiro', loja_destino_id: t.lojaA })).statusCode).toBe(201)
+    const outroGerente = await chamar(ger, 'POST', '/convites', { papel: 'gerente', loja_destino_id: t.lojaA })
+    expect(outroGerente.statusCode).toBe(403)
+    expect(outroGerente.json().error.code).toBe('apenas_dono')
+    expect((await chamar(t.dono, 'POST', '/convites', { papel: 'gerente', loja_destino_id: t.lojaA })).statusCode).toBe(201)
     expect((await chamar(t.dono, 'POST', '/convites', { papel: 'atendente', loja_destino_id: o.lojaA })).statusCode).toBe(404)
     expect((await chamar(t.dono, 'POST', '/convites', { papel: 'dono', loja_destino_id: t.lojaA })).statusCode).toBe(422)
     expect((await chamar(t.dono, 'POST', '/convites', { papel: 'atendente', conta_id: o.contaId })).statusCode).toBe(400)

@@ -105,8 +105,8 @@ Os papéis de console `suporte`, `financeiro` e `operador` entram como etapas da
    protege a loja (LGPD e Pix), mas o dono precisa avisar o motoboy por fora. Decisão de produto, não defeito.
 3. P3, `helena`, `usuarios`: o `convidado` do console vê o painel e as contas, mas não as faturas. Confirme
    na tela se o menu esconde o que ele não pode abrir.
-4. P3, `marcos`, `equipe`: o gerente lista e cria convites na própria loja (`GET /v1/conta/convites` devolveu 200
-   no laboratório). Confirme se ele pode convidar outro `gerente`. Se puder, um gerente cria gerentes sem o dono saber.
+4. Resolvido na leva 9 (P3, `marcos`, `equipe`): o gerente podia convidar e promover outro `gerente`. Agora ele
+   convida só `atendente` e `financeiro`. Convite ou promoção a gerente e a dono recebe 403 `apenas_dono`.
 5. P3, `helena`, `usuarios`: o contrato `OperadorConvite` em `packages/shared/src/contracts/plataforma_usuarios.ts`
    pede `user_id`, mas a api (`plataforma_usuarios/schemas.ts`) aceita `email`. O front gerado herda o contrato
    errado. A semente usa `email`, que é o que a api aceita.
