@@ -277,6 +277,34 @@ describe('PSP: cobranca intermediada e webhook', () => {
     expect(resto.json().id).not.toBe(sinal.json().id)
   })
 
+  it('repassa: o sinal da encomenda soma só a parte do pedido, sem a taxa que o cliente pagou (patricia-l9-asaas-taxa-sinal)', async () => {
+    if (!disponivel) return
+    const { app, userId, lojaId } = await prepararLojaIntermediada('repassa')
+    await poolSuper.query(
+      `insert into public.agendamento_config (loja_id, modo, antecedencia_min_horas, sinal_percentual) values ($1, 'desligado', null, 50)
+       on conflict (loja_id) do update set sinal_percentual = 50`,
+      [lojaId],
+    )
+    const pedido = await criarPedido(lojaId, 20000)
+    await poolSuper.query("update public.pedidos set agendado_para = now() + interval '3 days' where id = $1", [pedido])
+    const cobrar = () => app.inject({ method: 'POST', url: `/v1/pagamentos/pedidos/${pedido}/intermediado`, headers: authLoja(userId, lojaId), payload: { meio: 'pix' } })
+    const sinal = await cobrar()
+    expect(sinal.json().valor_centavos).toBe(10050) // sinal de R$ 100,00 + taxa de R$ 0,50
+    const { rows } = await poolApi.query('select charge_ref from public.pagamentos where id=$1', [sinal.json().id])
+    const hook = await app.inject({
+      method: 'POST', url: '/v1/pagamentos/webhooks/psp/asaas',
+      headers: { 'content-type': 'application/json', 'asaas-access-token': WEBHOOK_TOKEN },
+      payload: JSON.stringify({ charge_ref: rows[0].charge_ref, pago: true }),
+    })
+    expect(hook.statusCode).toBe(200)
+    const ped = await poolApi.query('select sinal_centavos from public.pedidos where id=$1', [pedido])
+    expect(ped.rows[0].sinal_centavos).toBe(10000)
+    // A próxima cobrança é o restante certo: R$ 100,00 + taxa, não R$ 99,50.
+    const resto = await cobrar()
+    await app.close()
+    expect(resto.json().valor_centavos).toBe(10050)
+  })
+
   it('absorve: taxa >= total do pedido e barrada (repasse nunca <= 0)', async () => {
     if (!disponivel) return
     const { app, userId, lojaId } = await prepararLojaIntermediada('absorve')
