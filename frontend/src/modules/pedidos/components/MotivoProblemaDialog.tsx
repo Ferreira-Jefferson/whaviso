@@ -3,6 +3,8 @@ import { Button, Dialog } from '@/shared/ui'
 
 interface Props {
   codigo: string | null
+  /** Cancelar o pedido em vez de marcar problema. */
+  cancelamento?: boolean
   carregando: boolean
   erro: string | null
   aoConfirmar: (motivo: string) => void
@@ -10,29 +12,33 @@ interface Props {
 }
 
 /** Motivo e obrigatorio para marcar problema (regra do servidor e do banco). */
-export function MotivoProblemaDialog({ codigo, carregando, erro, aoConfirmar, aoCancelar }: Props) {
+export function MotivoProblemaDialog({ codigo, cancelamento = false, carregando, erro, aoConfirmar, aoCancelar }: Props) {
   // O conteudo e remontado a cada abertura (key = codigo), entao o texto sempre comeca vazio.
   return (
     <Dialog
       aberto={codigo !== null}
       onFechar={aoCancelar}
-      titulo={`Marcar ${codigo ?? ''} como problema`}
+      titulo={cancelamento ? `Cancelar ${codigo ?? ''}` : `Marcar ${codigo ?? ''} como problema`}
     >
       {codigo !== null && (
-        <Formulario key={codigo} carregando={carregando} erro={erro} aoConfirmar={aoConfirmar} aoCancelar={aoCancelar} />
+        <Formulario key={codigo} cancelamento={cancelamento} carregando={carregando} erro={erro} aoConfirmar={aoConfirmar} aoCancelar={aoCancelar} />
       )}
     </Dialog>
   )
 }
 
-function Formulario({ carregando, erro, aoConfirmar, aoCancelar }: Omit<Props, 'codigo'>) {
+function Formulario({ cancelamento = false, carregando, erro, aoConfirmar, aoCancelar }: Omit<Props, 'codigo'>) {
   const [motivo, setMotivo] = useState('')
   const limpo = motivo.trim()
   return (
     <>
-      <p>Conte o que aconteceu. O motivo fica visível para quem cuida do pedido.</p>
+      <p>
+        {cancelamento
+          ? 'Conte por que o pedido foi cancelado. O motivo, quem cancelou e a hora ficam no pedido.'
+          : 'Conte o que aconteceu. O motivo fica visível para quem cuida do pedido.'}
+      </p>
       <textarea
-        aria-label="Motivo do problema"
+        aria-label={cancelamento ? 'Motivo do cancelamento' : 'Motivo do problema'}
         value={motivo}
         maxLength={300}
         onChange={(e) => setMotivo(e.target.value)}
@@ -48,7 +54,7 @@ function Formulario({ carregando, erro, aoConfirmar, aoCancelar }: Omit<Props, '
       )}
       <div className="mt-6 flex flex-col gap-2">
         <Button variante="destructive" loading={carregando} disabled={limpo.length === 0} onClick={() => aoConfirmar(limpo)}>
-          Marcar como problema
+          {cancelamento ? 'Cancelar pedido' : 'Marcar como problema'}
         </Button>
         <Button variante="secondary" disabled={carregando} onClick={aoCancelar}>
           Voltar

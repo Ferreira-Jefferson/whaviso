@@ -155,7 +155,14 @@ function Ficha({ p }: { p: PedidoDetalheSaida }) {
 
       {p.status === 'problema' && p.problema_motivo && (
         <Banner tom="erro">
-          <b>Motivo do problema:</b> {p.problema_motivo}
+          <b>{p.problema_tipo === 'cancelamento' ? 'Pedido cancelado' : 'Motivo do problema'}:</b> {p.problema_motivo}
+          {(p.problema_por || p.problema_em) && (
+            <span className="mt-1 block text-[13px]">
+              {p.problema_tipo === 'cancelamento' ? 'Cancelado' : 'Marcado'}
+              {p.problema_por ? ` por ${p.problema_por}` : ''}
+              {p.problema_em ? ` em ${formatarData(p.problema_em)} às ${formatarHora(p.problema_em)}` : ''}
+            </span>
+          )}
         </Banner>
       )}
     </div>

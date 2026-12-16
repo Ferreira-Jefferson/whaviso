@@ -74,6 +74,8 @@ export interface CardLinha {
   qtd_itens: number
   cliente_nome: string | null
   problema_motivo: string | null
+  problema_tipo: string | null
+  problema_em: string | null
   motoboy_nome: string | null
   entrega_por_aplicativo: boolean
   entregue_em: string | null
@@ -155,7 +157,7 @@ export async function listarColuna(exec: Executor, lojaId: string, f: FiltroColu
     // Pagina primeiro (CTE), depois conta os itens so dos pedidos da pagina numa agregacao unica.
     sql`with pagina as (
           select p.id, p.codigo, p.status, p.origem, p.modalidade, p.total_centavos,
-                 c.nome as cliente_nome, p.problema_motivo, p.motoboy_nome, p.entrega_por_aplicativo,
+                 c.nome as cliente_nome, p.problema_motivo, p.problema_tipo, ${TS('p.problema_em')} as problema_em, p.motoboy_nome, p.entrega_por_aplicativo,
                  ${TS('p.entregue_em')} as entregue_em, p.corrida_id,
                  p.ordem_parada::int as ordem_parada, p.zona_id, e.bairro, p.criado_em as criado_ts,
                  p.forma_pagamento, p.troco_para_centavos, (p.fiado_em is not null) as fiado, p.observacao, p.sinal_centavos,
@@ -174,7 +176,7 @@ export async function listarColuna(exec: Executor, lojaId: string, f: FiltroColu
         )
         select pg.id, pg.codigo, pg.status, pg.origem, pg.modalidade, pg.total_centavos,
                coalesce(q.n, 0) as qtd_itens,
-               pg.cliente_nome, pg.problema_motivo, pg.motoboy_nome, pg.entrega_por_aplicativo, pg.entregue_em, pg.corrida_id,
+               pg.cliente_nome, pg.problema_motivo, pg.problema_tipo, pg.problema_em, pg.motoboy_nome, pg.entrega_por_aplicativo, pg.entregue_em, pg.corrida_id,
                pg.ordem_parada, pg.zona_id, pg.bairro, pg.forma_pagamento, pg.troco_para_centavos, pg.fiado, pg.observacao,
                pg.sinal_centavos, pg.endereco_resumo, pg.agendado_para, t.ts as criado_em, t.ts as cursor_ts
           from pagina pg
@@ -191,7 +193,7 @@ export async function listarEncomendas(exec: Executor, lojaId: string, de: strin
     sql`select p.id, p.codigo, p.status, p.origem, p.modalidade, p.total_centavos,
                (select count(*)::int from public.itens_pedido ip
                  where ip.pedido_id = p.id and ip.loja_id = ${lojaId} and not ip.cancelado) as qtd_itens,
-               c.nome as cliente_nome, p.problema_motivo, p.motoboy_nome, p.entrega_por_aplicativo,
+               c.nome as cliente_nome, p.problema_motivo, p.problema_tipo, ${TS('p.problema_em')} as problema_em, p.motoboy_nome, p.entrega_por_aplicativo,
                ${TS('p.entregue_em')} as entregue_em, p.corrida_id,
                p.ordem_parada::int as ordem_parada, p.zona_id, e.bairro,
                p.forma_pagamento, p.troco_para_centavos, (p.fiado_em is not null) as fiado, p.observacao, p.sinal_centavos,
@@ -234,6 +236,9 @@ export interface PedidoLinha {
   fiado: boolean
   observacao: string | null
   problema_motivo: string | null
+  problema_tipo: string | null
+  problema_em: string | null
+  problema_por: string | null
   entregue_em: string | null
   agendado_para: string | null
   sinal_centavos: number
@@ -257,7 +262,9 @@ export async function obterPedido(exec: Executor, lojaId: string, id: string) {
     exec,
     sql`select p.id, p.codigo, p.status, p.origem, p.modalidade, p.subtotal_centavos,
                p.taxa_entrega_centavos, p.total_centavos, p.forma_pagamento, p.troco_para_centavos,
-               (p.fiado_em is not null) as fiado, p.observacao, p.problema_motivo,
+               (p.fiado_em is not null) as fiado, p.observacao, p.problema_motivo, p.problema_tipo,
+               ${TS('p.problema_em')} as problema_em,
+               (select i.email from public.plataforma_auth_info(array[p.problema_por_user_id]::uuid[]) i limit 1) as problema_por,
                ${TS('p.entregue_em')} as entregue_em, ${TS('p.agendado_para')} as agendado_para,
                p.sinal_centavos, ${TS('p.criado_em')} as criado_em,
                ${TS('p.atualizado_em')} as atualizado_em, p.conversa_id, p.zona_id, p.corrida_id,

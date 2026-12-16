@@ -30,6 +30,7 @@ interface Props {
   aoArrastarInicio: (card: PedidoCard) => void
   aoArrastarFim: () => void
   aoMarcarProblema: (card: PedidoCard) => void
+  aoCancelarPedido?: (card: PedidoCard) => void
 }
 
 export function ColunaKanban({
@@ -48,6 +49,7 @@ export function ColunaKanban({
   aoArrastarInicio,
   aoArrastarFim,
   aoMarcarProblema,
+  aoCancelarPedido,
 }: Props) {
   const problema = chave === 'problema'
   const [sobre, setSobre] = useState(false)
@@ -107,6 +109,7 @@ export function ColunaKanban({
             destacado={destacados.has(c.id)}
             ocupado={ocupadoId === c.id}
             aoMarcarProblema={aoMarcarProblema}
+            aoCancelarPedido={aoCancelarPedido}
             aoAbrirMover={aoAbrirMover}
             aoAbrirDetalhe={aoAbrirDetalhe}
             aoArrastarInicio={aoArrastarInicio}

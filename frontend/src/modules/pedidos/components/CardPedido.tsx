@@ -1,4 +1,4 @@
-import { AlertCircle, ArrowLeftRight, Banknote, Bike, CalendarClock, Check, Clock, GripVertical, MapPin, ShoppingBag } from 'lucide-react'
+import { AlertCircle, ArrowLeftRight, Ban, Banknote, Bike, CalendarClock, Check, Clock, GripVertical, MapPin, ShoppingBag } from 'lucide-react'
 import type { PedidoCard } from '@/shared/contracts/_generated/pedidos'
 import { useTenant } from '@/shared/tenant'
 import { cn, Spinner } from '@/shared/ui'
@@ -12,6 +12,7 @@ interface Props {
   destacado: boolean
   ocupado: boolean
   aoMarcarProblema: (card: PedidoCard) => void
+  aoCancelarPedido?: (card: PedidoCard) => void
   /** Abre o seletor de destino (avancar ou voltar). Caminho do mobile e alternativa ao arrastar. */
   aoAbrirMover: (card: PedidoCard) => void
   /** Abre a ficha completa do pedido (cliente, endereco, itens com opcoes, pagamento e troco). */
@@ -27,7 +28,7 @@ const BTN =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia disabled:cursor-not-allowed disabled:opacity-60'
 
 /** Comanda: codigo, cliente, modalidade, total e como mover (arrastar no desktop, botao Mover em qualquer lugar). */
-export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, aoAbrirMover, aoAbrirDetalhe, aoArrastarInicio, aoArrastarFim }: Props) {
+export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, aoCancelarPedido, aoAbrirMover, aoAbrirDetalhe, aoArrastarInicio, aoArrastarFim }: Props) {
   const tenant = useTenant()
   // Os códigos (261215-001) repetem entre lojas: com mais de uma loja, o card diz de qual é.
   const lojaNome = tenant.lojas.length > 1 ? tenant.lojaAtiva?.nome : undefined
@@ -163,7 +164,13 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
         <p className="mx-3.5 mb-3 flex gap-2 rounded-input bg-barro/10 px-2.5 py-2 text-[13px] text-[#7c3a29]">
           <AlertCircle className="mt-0.5 size-[15px] flex-none" aria-hidden />
           <span>
-            <b>Motivo:</b> {card.problema_motivo}
+            <b>{card.problema_tipo === 'cancelamento' ? 'Cancelado' : 'Motivo'}:</b> {card.problema_motivo}
+            {card.problema_em && (
+              <>
+                {' '}
+                em {formatarData(card.problema_em)} às {formatarHora(card.problema_em)}
+              </>
+            )}
           </span>
         </p>
       )}
@@ -174,6 +181,17 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
       <div className="flex items-center gap-2 py-2.5 pl-3.5 pr-2.5">
         <span className="whitespace-nowrap text-[17px] font-bold tabular-nums">{formatarCentavos(card.total_centavos)}</span>
         <div className="ml-auto flex flex-none gap-1.5">
+          {acoes.problema && aoCancelarPedido && (
+            <button
+              type="button"
+              disabled={ocupado}
+              onClick={() => aoCancelarPedido(card)}
+              aria-label={`Cancelar ${card.codigo}`}
+              className={cn(BTN, 'w-11 border-barro/30 px-0 text-barro')}
+            >
+              <Ban className="size-5" aria-hidden />
+            </button>
+          )}
           {acoes.problema && (
             <button
               type="button"
