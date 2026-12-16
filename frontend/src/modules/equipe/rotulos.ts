@@ -11,7 +11,7 @@ export const ROTULO_CARGO: Record<PapelMembro, string> = {
 }
 
 export interface ResumoCargo {
-  cargo: 'gerente' | 'atendente' | 'financeiro'
+  cargo: 'gerente' | 'atendente' | 'financeiro' | 'convidado'
   titulo: string
   pode: string[]
   naoPode: string[]
@@ -52,6 +52,18 @@ export const RESUMO_CARGOS: readonly ResumoCargo[] = [
       'Mexer no cardápio, na equipe, nos canais e no atendente',
       'Ver ou trocar a chave Pix',
       'Ver o telefone dos clientes',
+      'Convidar pessoas',
+    ],
+  },
+  {
+    cargo: 'convidado',
+    titulo: 'Convidado (só leitura)',
+    pode: ['Ver pedidos, clientes, cardápio e relatórios das lojas liberadas, sem mudar nada'],
+    naoPode: [
+      'Criar, editar ou cancelar nada',
+      'Atender conversas',
+      'Ver o telefone dos clientes',
+      'Mexer na conta, na equipe ou nas chaves',
       'Convidar pessoas',
     ],
   },

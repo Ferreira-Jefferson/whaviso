@@ -32,3 +32,10 @@ describe('agruparConvites (tania-r7v-22)', () => {
     expect(g).toHaveLength(4)
   })
 })
+
+describe('cargos que a tela convida (tania-r8v-34)', () => {
+  it('o convidado de leitura tem resumo próprio', () => {
+    const c = RESUMO_CARGOS.find((r) => r.cargo === 'convidado')
+    expect(c?.titulo).toContain('só leitura')
+  })
+})
