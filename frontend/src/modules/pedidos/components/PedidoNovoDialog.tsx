@@ -69,6 +69,8 @@ function lembrarModalidade(m: 'entrega' | 'retirada'): void {
   }
 }
 
+const OPCOES_FORMA_SINAL = (Object.keys(ROTULO_PAGAMENTO) as Array<keyof typeof ROTULO_PAGAMENTO>).map((k) => ({ value: k, label: ROTULO_PAGAMENTO[k] }))
+
 /** Fiado vem logo depois de Pix: o cliente antigo que paga no fim do mês. */
 const OPCOES_PAGAMENTO: ReadonlyArray<{ value: Forma; label: string }> = [
   ...(Object.keys(ROTULO_PAGAMENTO) as Array<keyof typeof ROTULO_PAGAMENTO>).filter((k) => k !== 'outro').map((k) => ({ value: k, label: ROTULO_PAGAMENTO[k] })),
@@ -242,6 +244,7 @@ function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoLanc
   const [dia, setDia] = useState('')
   const [hora, setHora] = useState('')
   const [sinal, setSinal] = useState<number | null>(null)
+  const [formaSinal, setFormaSinal] = useState<keyof typeof ROTULO_PAGAMENTO>('dinheiro')
   const [erro, setErro] = useState<string | null>(null)
   const [chaveIdem] = useState(() => crypto.randomUUID())
 
@@ -360,7 +363,7 @@ function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoLanc
         opcoes_ids: [...l.opcoes],
         ...(l.observacao.trim() ? { observacao: l.observacao.trim() } : {}),
       })),
-      ...(encomenda ? { agendado_para: paraIsoSaoPaulo(dia, hora), ...(sinal ? { sinal_centavos: sinal } : {}) } : {}),
+      ...(encomenda ? { agendado_para: paraIsoSaoPaulo(dia, hora), ...(sinal ? { sinal_centavos: sinal, sinal_forma: formaSinal } : {}) } : {}),
       chave_idempotencia: chaveIdem,
     }
     aoLancar?.()
@@ -567,7 +570,12 @@ function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoLanc
             >
               <MoneyInput value={sinal} onChange={setSinal} aria-label="Sinal recebido" />
             </Field>
-            {sinal != null && sinal > 0 && <p className="text-tinta-2">Saldo na entrega: {formatarCentavos(saldoDoPedido(total, sinal))}.</p>}
+            {sinal != null && sinal > 0 && (
+              <Field label="Forma do sinal">
+                <Select ariaLabel="Forma do sinal" value={formaSinal} onChange={setFormaSinal} options={OPCOES_FORMA_SINAL} />
+              </Field>
+            )}
+            {sinal != null && sinal > 0 && <p className="text-tinta-2">Falta receber: {formatarCentavos(saldoDoPedido(total, sinal))}.</p>}
           </>
         )}
       </section>

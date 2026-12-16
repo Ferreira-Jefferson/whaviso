@@ -141,7 +141,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
       )}
       {card.agendado_para && card.sinal_centavos > 0 && (
         <p className="mx-3.5 mb-2 text-[13px] text-tinta-2">
-          Sinal pago {formatarCentavos(card.sinal_centavos)} · saldo {formatarCentavos(saldoDoPedido(card.total_centavos, card.sinal_centavos))}
+          Sinal pago {formatarCentavos(card.sinal_centavos)} · Falta receber {formatarCentavos(saldoDoPedido(card.total_centavos, card.sinal_centavos))}
         </p>
       )}
       {card.observacao && (

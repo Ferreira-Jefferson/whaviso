@@ -35,6 +35,7 @@ interface PedidoParaInserir {
   observacao: string | null
   agendadoPara?: string | null
   sinalCentavos?: number
+  sinalForma?: PedidoDetalheSaida['forma_pagamento']
   linhas: LinhaMontada[]
   evento: Record<string, unknown>
   chaveIdempotencia: string | null
@@ -188,6 +189,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra, mapas: Clien
       observacao: b.observacao ?? null, linhas: m.linhas,
       agendadoPara: b.agendado_para ? new Date(b.agendado_para).toISOString() : null,
       sinalCentavos: b.sinal_centavos ?? 0,
+      sinalForma: b.sinal_centavos ? (b.sinal_forma ?? 'dinheiro') : null,
       evento: { user_id: a.userId, origem: 'manual', modalidade: b.modalidade, total_centavos: m.total_centavos },
       chaveIdempotencia: b.chave_idempotencia ?? null,
     })
@@ -235,7 +237,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra, mapas: Clien
             modalidade: p.modalidade,
             codigo, subtotal: p.subtotal, taxa: p.taxa, total: p.total, formaPagamento: p.formaPagamento,
             trocoPara: p.trocoPara, fiado: p.fiado, observacao: p.observacao, agendadoPara: p.agendadoPara ?? null,
-            sinalCentavos: p.sinalCentavos ?? 0, chaveIdempotencia: p.chaveIdempotencia,
+            sinalCentavos: p.sinalCentavos ?? 0, sinalForma: p.sinalForma ?? null, chaveIdempotencia: p.chaveIdempotencia,
           })
           // Corrida: outra tx com a mesma chave ganhou entre a checagem acima e o insert. Devolve o
           // pedido dela sem reprocessar (nao insere itens/evento, nao dispara a baixa duas vezes).
@@ -437,10 +439,10 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra, mapas: Clien
       throw regraNegocio('sinal_maior_que_total', 'O sinal não pode ser maior que o total do pedido')
     }
     await comTransacao(pool, async (tx) => {
-      await escrita.gravarSinal(tx, a.lojaId, id, b.sinal_centavos)
+      await escrita.gravarSinal(tx, a.lojaId, id, b.sinal_centavos, b.sinal_forma ?? 'dinheiro')
       await escrita.registrarEvento(tx, {
         lojaId: a.lojaId, tipo: 'pedido.sinal_registrado', pedidoId: id,
-        detalhes: { user_id: a.userId, sinal_centavos: b.sinal_centavos },
+        detalhes: { user_id: a.userId, sinal_centavos: b.sinal_centavos, sinal_forma: b.sinal_forma ?? 'dinheiro' },
       })
       await emitir(tx, a.lojaId, id, p.status)
     })

@@ -37,6 +37,8 @@ export const PedidoCriarManualEntrada = z.strictObject({
   agendado_para: z.iso.datetime({ offset: true }).optional(),
   // Sinal ja recebido, em centavos (nunca maior que o total). Ausente = 0.
   sinal_centavos: Centavos.optional(),
+  // Forma do sinal recebido (dinheiro, Pix, cartão). Ausente = dinheiro. O caixa conta o sinal nessa forma.
+  sinal_forma: formaPagamento.optional(),
   // Idempotencia: UUID gerado pelo cliente por submit (reusado no retry). Opcional (compat): quando
   // presente, reenviar a mesma chave devolve o pedido original em vez de criar outro (sem duplicar
   // estoque/faturamento). Ver migration 0079.
@@ -45,7 +47,7 @@ export const PedidoCriarManualEntrada = z.strictObject({
 export type PedidoCriarManualEntrada = z.infer<typeof PedidoCriarManualEntrada>
 
 // Registrar (ou corrigir) o sinal recebido de um pedido ja criado.
-export const PedidoSinalEntrada = z.strictObject({ sinal_centavos: Centavos })
+export const PedidoSinalEntrada = z.strictObject({ sinal_centavos: Centavos, sinal_forma: formaPagamento.optional() })
 export type PedidoSinalEntrada = z.infer<typeof PedidoSinalEntrada>
 
 export const PedidoStatusEntrada = z.strictObject({

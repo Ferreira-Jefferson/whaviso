@@ -32,11 +32,13 @@ describe('SinalEncomenda', () => {
   let percentual: number | null = 50
   let corpos: unknown[] = []
   let respostaPix: Response
+  let corposSinal: unknown[] = []
 
   beforeEach(() => {
     localStorage.clear()
     percentual = 50
     corpos = []
+    corposSinal = []
     respostaPix = json({
       id: '33333333-3333-4333-8333-333333333333', loja_id: L1, pedido_id: '22222222-2222-4222-8222-222222222222', status: 'pendente',
       valor_centavos: 10000, txid: 'ABC', br_code: '000201BRCODE', expira_em: AGORA, pago_em: null, criado_em: AGORA, atualizado_em: AGORA,
@@ -47,6 +49,10 @@ describe('SinalEncomenda', () => {
         if (url.endsWith('/v1/lojas')) return json(LOJAS)
         if (url.includes('/disponibilidade/agendamento')) {
           return json({ agendamento: { modo: 'desligado', inicio: null, fim: null, dias: [], antecedencia_min_horas: null, sinal_percentual: percentual, atualizado_em: AGORA } })
+        }
+        if (url.includes('/v1/pedidos/') && url.endsWith('/sinal')) {
+          corposSinal.push(JSON.parse(String(init?.body ?? '{}')))
+          return json({ ...pedido(5000), forma_pagamento: null })
         }
         if (url.includes('/v1/pagamentos/pedidos/')) {
           corpos.push(JSON.parse(String(init?.body ?? '{}')))
@@ -107,5 +113,15 @@ describe('SinalEncomenda', () => {
     abrir(0)
     fireEvent.click(await screen.findByRole('button', { name: /Cobrar sinal de R\$ 100,00 por Pix/ }))
     expect((await screen.findByRole('alert')).textContent).toContain('chave Pix')
+  })
+
+  it('o sinal registrado à mão leva a forma escolhida (dinheiro por padrão), para o caixa contar certo', async () => {
+    abrir(0)
+    const select = (await screen.findByLabelText('Forma do sinal')) as HTMLSelectElement
+    expect(select.value).toBe('dinheiro')
+    fireEvent.change(screen.getByLabelText('Valor do sinal recebido'), { target: { value: '50' } })
+    fireEvent.change(select, { target: { value: 'pix' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar sinal' }))
+    await waitFor(() => expect(corposSinal).toEqual([{ sinal_centavos: 5000, sinal_forma: 'pix' }]))
   })
 })
