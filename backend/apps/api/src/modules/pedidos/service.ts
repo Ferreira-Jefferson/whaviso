@@ -11,7 +11,7 @@ import { pedidoForaDaArea, zonasAtivasDaLoja } from '../../shared/area_entrega'
 import { zonaDoEndereco } from '../../shared/area_entrega/casamento'
 import { coordenadaDaZona } from '../../shared/area_entrega/coordenadas'
 import { carregarDetalhe } from './detalhe'
-import { desfazEntrega, destinosDoPedido, exigeMotoboy, motivoObrigatorio, permiteCancelarLinha, podeTransicionar, temEntregador } from './estados'
+import { desfazEntrega, saiDeProblema, destinosDoPedido, exigeMotoboy, motivoObrigatorio, permiteCancelarLinha, podeTransicionar, temEntregador } from './estados'
 import { comandaEscpos, comandaHtml, comandaTexto } from './impressao'
 import { montarLinha, montarPedido, type LinhaEntrada, type LinhaMontada } from './montador'
 import * as repo from './repo'
@@ -375,7 +375,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra, mapas: Clien
         const r = await escrita.atualizarStatus(tx, a.lojaId, p.id, p.status, b.para, b.motivo ?? null)
         // Sob FOR UPDATE nenhuma outra transacao muda o status no meio; a guarda fecha o invariante.
         if (!r) throw conflito('status_alterado', 'Um pedido mudou de status, atualize a tela')
-        if (desfazEntrega(p.status, b.para) || b.para === 'entregue') {
+        if (desfazEntrega(p.status, b.para) || saiDeProblema(p.status, b.para) || b.para === 'entregue') {
           await escrita.ajustarAcertoDoPedido(tx, { lojaId: a.lojaId, pedidoId: p.id, codigo: p.codigo, para: b.para, userId: a.userId })
         }
         await escrita.registrarEvento(tx, {
@@ -471,7 +471,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra, mapas: Clien
     await comTransacao(pool, async (tx) => {
       const r = await escrita.atualizarStatus(tx, a.lojaId, id, p.status, b.para, b.motivo ?? null)
       if (!r) throw conflito('status_alterado', 'O pedido mudou de status, atualize a tela')
-      if (desfazEntrega(p.status, b.para) || b.para === 'entregue') {
+      if (desfazEntrega(p.status, b.para) || saiDeProblema(p.status, b.para) || b.para === 'entregue') {
         await escrita.ajustarAcertoDoPedido(tx, { lojaId: a.lojaId, pedidoId: id, codigo: p.codigo, para: b.para, userId: a.userId })
       }
       await escrita.registrarEvento(tx, {

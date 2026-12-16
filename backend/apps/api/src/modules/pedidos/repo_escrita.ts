@@ -170,8 +170,12 @@ export async function atualizarStatus(
            set status = ${para}::status_pedido,
                problema_motivo = case when ${para}::status_pedido = 'problema' then ${motivo}
                                       else problema_motivo end,
+               -- Entregue para Problema mantém a hora da entrega: o motoboy foi, então o acerto paga a
+               -- entrega no mesmo valor antes e depois de fechar. Sair de Entregue ou de Problema para
+               -- outra etapa desfaz a entrega.
                entregue_em = case when ${para}::status_pedido = 'entregue' then now()
-                                  when ${de}::status_pedido = 'entregue' then null
+                                  when ${para}::status_pedido <> 'problema'
+                                       and ${de}::status_pedido in ('entregue', 'problema') then null
                                   else entregue_em end
          where id = ${id} and loja_id = ${lojaId} and status = ${de}::status_pedido
         returning id`,

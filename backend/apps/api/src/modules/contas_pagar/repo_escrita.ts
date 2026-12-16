@@ -155,7 +155,7 @@ export async function travarAcertoMotoboy(exec: Executor, motoboyId: string): Pr
 
 /**
  * Materializa as entregas do periodo [de,ate] (dia de negocio em America/Sao_Paulo). Uma linha
- * `entrega` por pedido entregue com motoboy; valor = valor_motoboy da zona (0 sem zona). Idempotente
+ * `entrega` por pedido entregue com motoboy (inclusive o que foi para Problema depois de entregue: o motoboy foi); valor = valor_motoboy da zona (0 sem zona). Idempotente
  * pela unique `lancamentos_entrega_unica` (1 por pedido). NAO materializa pedido cuja data ja esteja
  * coberta por um acerto PAGO do mesmo motoboy. Duplica de proposito a materializacao do modulo
  * motoboys (transiente ate a fase 4; ambas idempotentes no mesmo indice).
@@ -171,7 +171,7 @@ export async function materializarEntregasPeriodo(
           from public.pedidos p
           join public.motoboys m on m.id = p.motoboy_id and m.loja_id = p.loja_id
           left join public.zonas_entrega z on z.id = p.zona_id and z.loja_id = p.loja_id
-         where p.loja_id = ${lojaId} and p.status = 'entregue' and p.motoboy_id is not null
+         where p.loja_id = ${lojaId} and p.status in ('entregue', 'problema') and p.motoboy_id is not null
            and p.entregue_em >= (${de}::date::timestamp at time zone ${TZ})
            and p.entregue_em < ((${ate}::date + 1)::timestamp at time zone ${TZ})
            and not exists (
