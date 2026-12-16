@@ -673,6 +673,14 @@
           "verificado_na": 5,
           "nota": "",
           "relatorio": "docs/qa/reports/personas-20261215-rodada4/cida/_INDEX.md"
+        },
+        {
+          "rodada": 7,
+          "id": "cida-l7-atendente-zona-bairro",
+          "sev": "P2",
+          "titulo": "O atendente do WhatsApp só reconhece zona por bairro",
+          "estado": "aberto",
+          "nota": "Leva 7 (15/12/2026): achado da verificação V1 (atendente casa só zona do tipo bairro)."
         }
       ]
     },
