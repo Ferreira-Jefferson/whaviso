@@ -2,7 +2,7 @@
 // PGDATABASE sobrepoe) e se PULAM com aviso se o banco nao estiver acessivel.
 import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest'
 import { randomUUID } from 'node:crypto'
-import { falha, FakeClienteFiscal, Transitorio } from '@whaviso/shared/clientes'
+import { falha, FakeClienteFiscal, Permanente, Transitorio } from '@whaviso/shared/clientes'
 import { criarPool, criarPoolSuper, bancoDoWorker, HOST } from '../../../../../test-support/banco'
 import { construirApp } from '../../app'
 import { envSchema } from '../../env'
@@ -516,5 +516,121 @@ describe('sem FISCAL_MASTER_KEY', () => {
       await app.close()
       if (guardada !== undefined) process.env.FISCAL_MASTER_KEY = guardada
     }
+  })
+})
+
+describe('cancelar nota (patricia-l8)', () => {
+  async function emitida(emissor: FakeClienteFiscal, papel: 'dono' | 'gerente' = 'dono') {
+    const f = await seed(papel)
+    const app = await montarApp({ cifra, cifraPii, emissor })
+    await poolSuper.query(
+      `insert into public.fiscal_config (loja_id, credencial_cifrada, ultimos4, cnpj, regime)
+       values ($1,$2,'6789','12345678000195','simples_nacional')`,
+      [f.lojaId, cifra.cifrar(SEGREDO)],
+    )
+    const pid = await pedido(f.lojaId)
+    const r = await app.inject({ method: 'POST', url: '/v1/fiscal/documentos', headers: hdr(f), payload: { pedido_id: pid, tipo: 'nfce' } })
+    return { f, app, doc: r.json() as { id: string; cancelavel_ate: string | null } }
+  }
+  const cancelar = (app: Awaited<ReturnType<typeof montarApp>>, f: Fixtura, id: string, motivo: string) =>
+    app.inject({ method: 'POST', url: `/v1/fiscal/documentos/${id}/cancelar`, headers: hdr(f), payload: { motivo } })
+
+  it('a nota recém-emitida mostra até quando dá para cancelar (24 horas)', async () => {
+    if (!disponivel) return
+    const { app, doc } = await emitida(new FakeClienteFiscal())
+    const horas = (Date.parse(doc.cancelavel_ate!) - Date.now()) / 3_600_000
+    expect(horas).toBeGreaterThan(23.9)
+    expect(horas).toBeLessThanOrEqual(24)
+    await app.close()
+  })
+
+  it('cancela dentro do prazo: chama o emissor, vira cancelado e grava a auditoria com o motivo', async () => {
+    if (!disponivel) return
+    const emissor = new FakeClienteFiscal()
+    const { f, app, doc } = await emitida(emissor, 'gerente')
+    const motivo = 'Cliente desistiu do pedido na hora'
+    const r = await cancelar(app, f, doc.id, motivo)
+    expect(r.statusCode, r.body).toBe(200)
+    expect(r.json()).toMatchObject({ status: 'cancelado', cancelamento_motivo: motivo, cancelavel_ate: null })
+    expect(r.json().cancelado_em).toMatch(/^\d{4}-/)
+    expect(emissor.cancelamentos).toHaveLength(1)
+    expect(emissor.cancelamentos[0]).toMatchObject({ motivo, tipo: 'nfce' })
+    expect(emissor.cancelamentos[0]!.emitente.credencial.revelar()).toBe(SEGREDO)
+    const ev = await poolSuper.query(
+      `select detalhes from public.eventos where entidade_id = $1 and tipo = 'documento_fiscal.cancelado'`, [doc.id],
+    )
+    expect(ev.rows).toHaveLength(1)
+    expect(ev.rows[0].detalhes.motivo).toBe(motivo)
+    // Cancelar de novo: 409, sem nova chamada ao emissor.
+    const deNovo = await cancelar(app, f, doc.id, motivo)
+    expect(deNovo.statusCode).toBe(409)
+    expect(emissor.cancelamentos).toHaveLength(1)
+    await app.close()
+  })
+
+  it('motivo com menos de 15 caracteres: 400 e o emissor nao e chamado', async () => {
+    if (!disponivel) return
+    const emissor = new FakeClienteFiscal()
+    const { f, app, doc } = await emitida(emissor)
+    const r = await cancelar(app, f, doc.id, 'curto demais')
+    expect(r.statusCode).toBe(400)
+    expect(emissor.cancelamentos).toHaveLength(0)
+    await app.close()
+  })
+
+  it('fora das 24 horas: 422 explicando, sem chamar o emissor', async () => {
+    if (!disponivel) return
+    const emissor = new FakeClienteFiscal()
+    const { f, app, doc } = await emitida(emissor)
+    await poolSuper.query(`update public.documentos_fiscais set emitido_em = now() - interval '25 hours' where id = $1`, [doc.id])
+    const r = await cancelar(app, f, doc.id, 'Esqueci de cancelar ontem mesmo')
+    expect(r.statusCode).toBe(422)
+    expect(r.json().error.code).toBe('fora_do_prazo_de_cancelamento')
+    expect(r.json().error.message).toContain('24 horas')
+    expect(emissor.cancelamentos).toHaveLength(0)
+    const det = await app.inject({ method: 'GET', url: `/v1/fiscal/documentos/${doc.id}`, headers: hdr(f) })
+    expect(det.json()).toMatchObject({ status: 'emitido', cancelavel_ate: null })
+    await app.close()
+  })
+
+  it('o emissor recusa: a nota continua emitida, o motivo da recusa volta e a recusa fica na auditoria', async () => {
+    if (!disponivel) return
+    const emissor = new FakeClienteFiscal().cancelarComo({ status: 'erro', erro: 'Rejeição 501: prazo excedido na Sefaz' })
+    const { f, app, doc } = await emitida(emissor)
+    const r = await cancelar(app, f, doc.id, 'Pedido lançado em duplicidade')
+    expect(r.statusCode).toBe(422)
+    expect(r.json().error.message).toContain('prazo excedido')
+    const det = await app.inject({ method: 'GET', url: `/v1/fiscal/documentos/${doc.id}`, headers: hdr(f) })
+    expect(det.json().status).toBe('emitido')
+    const ev = await poolSuper.query(
+      `select 1 from public.eventos where entidade_id = $1 and tipo = 'documento_fiscal.cancelamento_recusado'`, [doc.id],
+    )
+    expect(ev.rows).toHaveLength(1)
+    await app.close()
+  })
+
+  it('emissor real ainda sem a chamada de cancelamento: recusa com mensagem clara e a nota segue emitida', async () => {
+    if (!disponivel) return
+    const emissor = new FakeClienteFiscal()
+    const { f, app, doc } = await emitida(emissor)
+    emissor.falharSempre(new Permanente('x', { codigo: 'cancelamento_nao_disponivel' }))
+    const r = await cancelar(app, f, doc.id, 'Cliente desistiu do pedido na hora')
+    expect(r.statusCode).toBe(422)
+    expect(r.json().error.message).toContain('painel do emissor')
+    await app.close()
+  })
+
+  it('nota com erro nao cancela; outra loja e atendente nao alcancam', async () => {
+    if (!disponivel) return
+    const emissor = new FakeClienteFiscal({ resposta: { status: 'erro', chave: null, link: null, erro: 'CNPJ invalido' } })
+    const { f, app, doc } = await emitida(emissor)
+    const r = await cancelar(app, f, doc.id, 'Cliente desistiu do pedido na hora')
+    expect(r.statusCode).toBe(422)
+    expect(r.json().error.code).toBe('documento_nao_cancelavel')
+    const outro = await seed('dono')
+    expect((await cancelar(app, outro, doc.id, 'Cliente desistiu do pedido na hora')).statusCode).toBe(404)
+    const atendente = await seed('atendente')
+    expect((await cancelar(app, atendente, doc.id, 'Cliente desistiu do pedido na hora')).statusCode).toBe(403)
+    await app.close()
   })
 })

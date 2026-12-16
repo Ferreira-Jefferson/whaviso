@@ -30,13 +30,18 @@ export const ROTULO_STATUS: Record<StatusDocumentoFiscal, string> = {
   pendente: 'Em emissão',
   emitido: 'Emitido',
   erro: 'Com erro',
+  cancelado: 'Cancelado',
 }
 
-export const TOM_STATUS: Record<StatusDocumentoFiscal, 'atencao' | 'sucesso' | 'erro'> = {
+export const TOM_STATUS: Record<StatusDocumentoFiscal, 'atencao' | 'sucesso' | 'erro' | 'neutro'> = {
   pendente: 'atencao',
   emitido: 'sucesso',
   erro: 'erro',
+  cancelado: 'neutro',
 }
+
+/** Mínimo de caracteres do motivo do cancelamento (regra da Sefaz). */
+export const MOTIVO_MINIMO = 15
 
 /** So dígitos do CNPJ (a api exige 14 dígitos, sem máscara). */
 export function soDigitos(v: string): string {
