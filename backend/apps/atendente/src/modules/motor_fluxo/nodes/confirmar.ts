@@ -53,6 +53,9 @@ export const confirmarNode: NodeContract<ConfigVazia, EntradaTurno> = {
           [efeitoEstado({ ...estado, etapa: 'pedir_categoria', apresentados: menu.ids, falhas: 0 })],
         )
       }
+      // Item só por encomenda: não há "para agora". Vai direto para a data, mesmo sem regra de encomenda na loja.
+      const soEncomenda = nomesSoEncomenda(entrada)
+      if (soEncomenda.length > 0) return exigirData(estado, soEncomenda, entrada.encomenda)
       if (entrada.encomenda) return perguntarTipo(estado, entrada.encomenda)
       return irParaEndereco(estado, ultimoEnderecoId, entrada.zonasBairros)
     }
@@ -68,6 +71,23 @@ export const confirmarNode: NodeContract<ConfigVazia, EntradaTurno> = {
       ]),
     )
   },
+}
+
+/** Nomes dos itens do carrinho marcados como só por encomenda (sem repetir). */
+function nomesSoEncomenda(entrada: EntradaTurno): string[] {
+  const nomes = entrada.estado.carrinho
+    .map((l) => entrada.cardapio.itensPorId.get(l.item_id))
+    .filter((i) => i?.so_encomenda === true)
+    .map((i) => i!.nome)
+  return [...new Set(nomes)]
+}
+
+/** Pula a pergunta "para agora ou encomenda" e pede a data, explicando o porquê. */
+function exigirData(estado: EstadoFluxo, nomes: readonly string[], enc: ConfigEncomenda | null): SaidaNode {
+  const proximo: EstadoFluxo = { ...estado, aguardando: 'encomenda_data', agendado_para: null, apresentados: [], falhas: 0 }
+  const regra = enc?.antecedenciaHoras ? ` Precisa de ${textoAntecedencia(enc.antecedenciaHoras)} de antecedência.` : ''
+  const quem = nomes.length === 1 ? `${nomes[0]} é feito` : `${nomes.join(', ')} são feitos`
+  return saida('confirmar', [texto(`${quem} só por encomenda.${regra} ${PEDIR_QUANDO}`)], [efeitoEstado(proximo)])
 }
 
 function textoTipo(enc: ConfigEncomenda): string {

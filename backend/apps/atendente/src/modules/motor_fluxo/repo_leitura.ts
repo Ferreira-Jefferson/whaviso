@@ -293,6 +293,8 @@ export interface RawItem {
   // Contador de estoque do item (historia 03): saldo zerado tira o item da oferta.
   controla_estoque: boolean
   quantidade_disponivel: number | null
+  /** Item que só sai por encomenda (itens.so_encomenda). */
+  so_encomenda?: boolean
 }
 export interface RawGrupo {
   id: string
@@ -342,7 +344,7 @@ export async function lerCardapioRaw(tx: Executor, lojaId: string): Promise<Card
   const itens = await consultar<RawItem>(
     tx,
     sql`select id, categoria_id, nome, preco_centavos, ativo, esgotado_ate, programacao, ordem,
-               controla_estoque, quantidade_disponivel
+               controla_estoque, quantidade_disponivel, so_encomenda
           from public.itens where loja_id = ${lojaId} order by ordem`,
   )
   const grupos = await consultar<RawGrupo>(
