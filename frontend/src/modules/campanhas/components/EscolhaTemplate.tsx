@@ -49,15 +49,16 @@ export function EscolhaTemplate({ value, onChange, erro, aoEscolher }: Props) {
           <p className="font-medium text-tinta">Ainda não há mensagem de divulgação nesta loja</p>
           <p className="mt-1">
             A mensagem de divulgação (template) é um texto que a Meta precisa aprovar antes de a loja enviar campanha pelo
-            WhatsApp. Você não cria esse texto aqui: o Whaviso cadastra e envia à Meta por você.
+            WhatsApp. Você não cria esse texto aqui: a equipe do Whaviso cadastra no console o template que a Meta aprovou, e
+            ele aparece nesta lista.
           </p>
           <p className="mt-1">
             O que fazer: abra um chamado em{' '}
             <Link to="/suporte" className="font-medium text-salvia underline">
               Suporte
             </Link>{' '}
-            com o que quer dizer, por exemplo "voltar a comprar depois de 30 dias". Quando a Meta aprovar, a mensagem
-            aparece nesta lista. Até lá, salve o rascunho e escolha a mensagem depois.
+            com o que quer dizer, por exemplo "voltar a comprar depois de 30 dias". Quando a equipe cadastrar o template
+            aprovado, a mensagem aparece nesta lista. Até lá, salve o rascunho e escolha a mensagem depois.
           </p>
         </div>
       )}

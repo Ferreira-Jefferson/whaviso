@@ -29,6 +29,7 @@ import { cobrancaRoutes } from './modules/plataforma_cobranca'
 import { plataformaFunilRoutes } from './modules/plataforma_funil'
 import { plataformaPainelRoutes } from './modules/plataforma_painel'
 import { plataformaEvalsRoutes } from './modules/plataforma_evals'
+import { plataformaTemplatesRoutes } from './modules/plataforma_templates'
 import { despachoRoutes } from './modules/despacho'
 import { avaliacoesRoutes } from './modules/avaliacoes'
 import { campanhasRoutes } from './modules/campanhas'
@@ -87,6 +88,7 @@ export const MODULOS: ModuloRota[] = [
   { prefixo: 'plataforma-funil', plugin: plataformaFunilRoutes },
   { prefixo: 'plataforma-painel', plugin: plataformaPainelRoutes },
   { prefixo: 'plataforma-evals', plugin: plataformaEvalsRoutes },
+  { prefixo: 'plataforma-templates', plugin: plataformaTemplatesRoutes },
   { prefixo: 'despacho', plugin: despachoRoutes },
   { prefixo: 'avaliacoes', plugin: avaliacoesRoutes },
   { prefixo: 'campanhas', plugin: campanhasRoutes },
