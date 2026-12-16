@@ -24,8 +24,11 @@ export interface DepsNumeros {
 const log = criarLogger('numeros')
 
 /** Erro padronizado para qualquer falha de integracao com a Meta (sem vazar detalhe). */
-function erroMeta(): HttpError {
-  return new HttpError(502, 'meta_indisponivel', 'Não foi possível concluir com a Meta. Confira o código e os dois IDs, ou gere um código novo, e tente de novo.')
+function erroMeta(err: ErroMeta): HttpError {
+  // 424 e não 502: o Cloudflare troca todo 5xx da origem pela página dele (sem CORS), e o navegador
+  // mostra "sem conexão" no lugar desta mensagem.
+  const base = 'Não foi possível concluir com a Meta. Confira o código e os dois IDs, ou gere um código novo, e tente de novo.'
+  return new HttpError(424, 'meta_indisponivel', err.detalhe ? `${base} Motivo da Meta: ${err.detalhe}` : base)
 }
 
 /** A Meta nao mandou os IDs e o token nao aponta para um unico numero. */
@@ -101,7 +104,7 @@ export async function conectar(
     // token (claro) sai de escopo aqui; nada alem do cifrado segue adiante.
   } catch (err) {
     if (err instanceof ErroDescoberta) throw erroNaoIdentificado()
-    if (err instanceof ErroMeta) throw erroMeta()
+    if (err instanceof ErroMeta) throw erroMeta(err)
     throw err
   }
 
@@ -148,7 +151,7 @@ export async function anexar(
     tokenCifrado = deps.cripto.cifrar(e.token)
     // token (claro) sai de escopo aqui; nada alem do cifrado segue adiante.
   } catch (err) {
-    if (err instanceof ErroMeta) throw erroMeta()
+    if (err instanceof ErroMeta) throw erroMeta(err)
     throw err
   }
 
@@ -225,7 +228,7 @@ export async function reconectar(
     verificado = tel.verificado
     tokenCifrado = deps.cripto.cifrar(token)
   } catch (err) {
-    if (err instanceof ErroMeta) throw erroMeta()
+    if (err instanceof ErroMeta) throw erroMeta(err)
     throw err
   }
 

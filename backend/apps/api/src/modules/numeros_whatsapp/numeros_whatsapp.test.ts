@@ -200,7 +200,7 @@ describe('POST /numeros sem configuracao no servidor', () => {
     expect(res.body).not.toContain('MASTER_KEY')
   })
 
-  it('falha da Meta vira 502 meta_indisponivel com orientação em português', async () => {
+  it('falha da Meta vira 424 meta_indisponivel com orientação em português', async () => {
     if (!disponivel) return
     const f = registrar(await seedLojaComMembro('dono'))
     const app = await montarApp(stubFalha)
@@ -211,7 +211,7 @@ describe('POST /numeros sem configuracao no servidor', () => {
       payload: { codigo: 'invalido', waba_id: 'W', phone_number_id: 'P' },
     })
     await app.close()
-    expect(res.statusCode).toBe(502)
+    expect(res.statusCode).toBe(424)
     expect(res.json().error.code).toBe('meta_indisponivel')
     expect(res.json().error.message).toContain('tente de novo')
   })

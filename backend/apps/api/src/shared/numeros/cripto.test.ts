@@ -96,6 +96,27 @@ describe('porta Meta: host allowlist e sem redirect (SEC-070)', () => {
   })
 })
 
+describe('porta Meta: motivo do erro da Meta chega em ErroMeta.detalhe', () => {
+  it('lê message e códigos, e mascara trecho parecido com token', async () => {
+    const corpo = { error: { message: 'Invalid code EAAGm0PX4ZCpsBAKabcdefghijklmnopqrstuvwxyz123', code: 100, error_subcode: 36009 } }
+    const fetchFn = (async () => new Response(JSON.stringify(corpo), { status: 400 })) as typeof fetch
+    const porta = criarMetaOnboardingHttp({ appId: 'a', appSecret: 's', fetchFn })
+    const erro = await porta.trocarCodigo('x').catch((e: unknown) => e)
+    expect(erro).toBeInstanceOf(ErroMeta)
+    const detalhe = (erro as ErroMeta).detalhe ?? ''
+    expect(detalhe).toContain('Invalid code')
+    expect(detalhe).toContain('(código 100/36009)')
+    expect(detalhe).not.toContain('EAAGm0PX4ZCps')
+  })
+
+  it('corpo sem JSON: detalhe é só o HTTP', async () => {
+    const fetchFn = (async () => new Response('erro', { status: 500 })) as typeof fetch
+    const porta = criarMetaOnboardingHttp({ appId: 'a', appSecret: 's', fetchFn })
+    const erro = await porta.trocarCodigo('x').catch((e: unknown) => e)
+    expect((erro as ErroMeta).detalhe).toBe('HTTP 500')
+  })
+})
+
 describe('porta Meta: descoberta do numero pelo token (popup sem os IDs)', () => {
   /** fetch por caminho: `debug_token` devolve os escopos; `phone_numbers` devolve a lista. */
   function fetchDescoberta(wabas: string[], numeros: string[]): { fetchFn: typeof fetch; vistas: Array<{ caminho: string; auth: string }> } {

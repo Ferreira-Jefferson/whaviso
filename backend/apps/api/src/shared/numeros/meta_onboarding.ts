@@ -64,9 +64,26 @@ export interface MetaOnboarding {
 
 /** Erro do provedor; mensagem generica, nunca inclui token nem codigo. */
 export class ErroMeta extends Error {
-  constructor(message = 'falha na integração com a Meta') {
+  /** Motivo curto devolvido pela Meta (sem segredo), seguro para mostrar ao dono da loja. */
+  readonly detalhe?: string
+  constructor(message = 'falha na integração com a Meta', detalhe?: string) {
     super(message)
     this.name = 'ErroMeta'
+    this.detalhe = detalhe
+  }
+}
+
+/** Lê `error.message` e os códigos do corpo de erro da Meta. Tira tokens e limita o tamanho. */
+async function detalheDaMeta(res: Response): Promise<string | undefined> {
+  try {
+    const corpo = (await res.json()) as { error?: { message?: unknown; code?: unknown; error_subcode?: unknown } }
+    const msg = typeof corpo.error?.message === 'string' ? corpo.error.message : ''
+    if (!msg) return `HTTP ${res.status}`
+    const codigos = [corpo.error?.code, corpo.error?.error_subcode].filter((c) => typeof c === 'number').join('/')
+    const limpa = msg.replace(/[A-Za-z0-9_|-]{24,}/g, '…').slice(0, 200)
+    return `${limpa}${codigos ? ` (código ${codigos})` : ''}`
+  } catch {
+    return `HTTP ${res.status}`
   }
 }
 
@@ -127,7 +144,7 @@ async function pedir(
   } finally {
     clearTimeout(t)
   }
-  if (!res.ok) throw new ErroMeta('resposta de erro da Meta')
+  if (!res.ok) throw new ErroMeta('resposta de erro da Meta', await detalheDaMeta(res))
   try {
     return (await res.json()) as unknown
   } catch {
@@ -161,7 +178,7 @@ async function postar(
       headers,
       body,
     })
-    if (!res.ok) throw new ErroMeta('resposta de erro da Meta')
+    if (!res.ok) throw new ErroMeta('resposta de erro da Meta', await detalheDaMeta(res))
   } catch (e) {
     if (e instanceof ErroMeta) throw e
     throw new ErroMeta('falha de transporte com a Meta')
