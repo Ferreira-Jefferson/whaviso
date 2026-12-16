@@ -23,16 +23,17 @@ export interface ContagemItem {
 export async function listarComControle(
   exec: Executor,
   lojaId: string,
-  f: { somenteBaixos: boolean; limiar: number },
+  f: { somenteBaixos: boolean; limiar: number; todos?: boolean },
 ): Promise<ItemEstoqueRow[]> {
   const baixos = f.somenteBaixos
     ? sql` and quantidade_disponivel is not null and quantidade_disponivel <= ${f.limiar}`
     : sqlBruto('')
+  const soControle = f.todos ? sqlBruto('') : sql` and controla_estoque`
   return consultar<ItemEstoqueRow>(
     exec,
     sql`select ${SAIDA_ITEM} from public.itens
-         where loja_id = ${lojaId} and controla_estoque${baixos}
-         order by quantidade_disponivel asc nulls last, nome, id
+         where loja_id = ${lojaId} ${soControle}${baixos}
+         order by controla_estoque desc, quantidade_disponivel asc nulls last, nome, id
          limit 1000`,
   )
 }

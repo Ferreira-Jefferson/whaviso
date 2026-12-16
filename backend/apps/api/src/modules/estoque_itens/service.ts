@@ -25,6 +25,7 @@ export function criarServicoEstoque(pool: Pool) {
       const itens = await repo.listarComControle(pool, a.lojaId, {
         somenteBaixos: q.somente_baixos === 'true',
         limiar: q.limiar,
+        todos: q.todos === 'true',
       })
       return { itens }
     },

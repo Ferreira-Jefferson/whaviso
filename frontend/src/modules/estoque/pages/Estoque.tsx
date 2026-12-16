@@ -12,11 +12,13 @@ import { InsumoLinha } from '../components/InsumoLinha'
 import { InsumoDialog } from '../components/InsumoDialog'
 import { MovimentoDialog } from '../components/MovimentoDialog'
 import { FichaTecnicaEditor } from '../components/FichaTecnicaEditor'
+import { ItensEstoque } from '../components/ItensEstoque'
 
-type Aba = 'insumos' | 'fichas'
+type Aba = 'insumos' | 'itens' | 'fichas'
 
 const ABAS = [
   { value: 'insumos', label: 'Insumos' },
+  { value: 'itens', label: 'Itens' },
   { value: 'fichas', label: 'Fichas técnicas' },
 ] as const
 
@@ -36,7 +38,7 @@ export default function Estoque() {
         <div>
           <h1 className="text-2xl text-salvia md:text-3xl">Estoque</h1>
           <p className="mt-1 text-sm text-tinta-2">
-            Matéria-prima da cozinha e a ficha técnica de cada item (o que cada venda consome).
+            Matéria-prima da cozinha, a contagem de cada item e a ficha técnica (o que cada venda consome).
           </p>
         </div>
         {aba === 'insumos' && (
@@ -86,6 +88,8 @@ export default function Estoque() {
             </div>
           )}
         </>
+      ) : aba === 'itens' ? (
+        <ItensEstoque />
       ) : (
         <FichaTecnicaEditor insumos={lista} />
       )}
