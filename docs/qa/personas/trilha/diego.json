@@ -1,0 +1,127 @@
+{
+  "persona": "diego",
+  "nome": "Diego Santos",
+  "resumo": "Motoboy da Marmitaria da Cida: sem login, deve ser barrado e receber só o necessário",
+  "atualizado_em": "2026-12-16",
+  "rodada_atual": 0,
+  "estacoes": [
+    {
+      "id": "conta",
+      "nome": "Tentar entrar no painel",
+      "fase": 1,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "e-mail sem acesso liberado é barrado com mensagem clara",
+        "a tela barrada não mostra dado de loja",
+        "sondar a api com o login dele"
+      ],
+      "itens": []
+    },
+    {
+      "id": "motoboys",
+      "nome": "Cadastro do motoboy",
+      "fase": 1,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "Pix e placa só mascarados para a equipe",
+        "regime de pagamento por entrega"
+      ],
+      "itens": []
+    },
+    {
+      "id": "equipe",
+      "nome": "Sem papel de loja",
+      "fase": 1,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "não ser membro de nenhuma loja",
+        "convite a um motoboy não faz sentido e deve ser explicado"
+      ],
+      "itens": []
+    },
+    {
+      "id": "pedido_whatsapp",
+      "nome": "Pedido que vira entrega",
+      "fase": 2,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "entrega com troco mostra o valor certo para ele"
+      ],
+      "itens": []
+    },
+    {
+      "id": "despacho",
+      "nome": "Receber a corrida",
+      "fase": 2,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "o que o canal dele recebe",
+        "telefone do cliente não chega além do necessário",
+        "pedido fora da área não é despachado"
+      ],
+      "itens": []
+    },
+    {
+      "id": "caixa",
+      "nome": "Dinheiro que ele leva",
+      "fase": 2,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "troco que ele leva bate com o pedido"
+      ],
+      "itens": []
+    },
+    {
+      "id": "acerto_motoboy",
+      "nome": "Acerto",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "valor de R$ 5,00 por entrega bate",
+        "comprovante do acerto para o motoboy",
+        "ver o próprio saldo sem o painel"
+      ],
+      "itens": []
+    },
+    {
+      "id": "isolamento",
+      "nome": "Isolamento",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "nenhum dado de loja por nenhum caminho"
+      ],
+      "itens": []
+    },
+    {
+      "id": "celular",
+      "nome": "Uso no celular",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "aviso no WhatsApp legível no celular"
+      ],
+      "itens": []
+    },
+    {
+      "id": "fim",
+      "nome": "Fim do dia de entrega",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "ciclo completo do motoboy"
+      ],
+      "itens": []
+    }
+  ]
+}

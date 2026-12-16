@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url'
 const aqui = dirname(fileURLToPath(import.meta.url))
 const raiz = resolve(aqui, '../../../..')
 const pasta = join(raiz, 'docs/qa/personas/trilha')
-const ordem = ['cida', 'kenji', 'patricia']
+// Donos primeiro, depois a equipe de loja e por último o admin da plataforma.
+const ordem = ['cida', 'kenji', 'patricia', 'marcos', 'joana', 'tania', 'diego', 'helena']
 
 const personas = ordem
   .filter((p) => existsSync(join(pasta, `${p}.json`)))

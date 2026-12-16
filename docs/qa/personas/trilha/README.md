@@ -3,7 +3,7 @@
 A trilha é o registro único do ciclo de QA das personas. Ela guarda, por persona, cada etapa do ciclo do dono
 e cada achado já visto, com o estado atual. O mapa visual lê estes arquivos.
 
-- Um arquivo por persona: `cida.json`, `kenji.json` e `patricia.json`.
+- Um arquivo por persona. Donos: `cida.json`, `kenji.json` e `patricia.json`. Equipe: `marcos.json` (gerente), `joana.json` (atendente), `tania.json` (financeiro), `diego.json` (motoboy). Plataforma: `helena.json` (admin).
 - A leva de correção parte da trilha, não só do índice da última rodada.
 - A rodada reverifica todo item da trilha e depois anota os achados novos nela.
 
@@ -17,7 +17,7 @@ e cada achado já visto, com o estado atual. O mapa visual lê estes arquivos.
 
 ## Fases
 
-O ciclo fecha por fases, em ordem. A fase seguinte só começa quando a anterior está toda verde nas 3 personas.
+O ciclo fecha por fases, em ordem. A fase seguinte só começa quando a anterior está toda verde nas 3 personas donas. As personas de equipe e o admin seguem as mesmas fases, com as etapas do perfil (ver abaixo).
 Cada rodada reverifica as fases já fechadas, para pegar a correção que quebrou outra coisa.
 
 | Fase | Etapas |
@@ -25,6 +25,22 @@ Cada rodada reverifica as fases já fechadas, para pegar a correção que quebro
 | 1, configuração | conta, loja, loja2, primeiros_passos, horarios, zonas, motoboys, cardapio, pix, equipe, canais |
 | 2, operação do dia | atendente, pedido_whatsapp, pedido_mao, pedido_plataforma, encomenda, pedido_problema, cozinha, despacho, salao, estoque, clientes_fiado, promocoes |
 | 3, fechamento | caixa, acerto_motoboy, contas_pagar, fiscal, relatorios, multiloja, isolamento, celular, fim |
+
+### Fases da equipe e do admin
+
+Cada etapa dos 5 perfis novos traz o campo `fase` (1, 2 ou 3). A leitura é a mesma: configuração e acesso,
+operação do dia, fechamento. A fase 1 de cada perfil confere o que ele pode e não pode (a grade de acessos).
+
+| Persona | Fase 1 | Fase 2 | Fase 3 |
+| --- | --- | --- | --- |
+| `marcos`, gerente | conta, primeiros_passos, equipe, horarios, zonas, cardapio | atendente, pedidos, encomenda, cozinha, salao, estoque, clientes_fiado | caixa, contas_pagar, relatorios, isolamento, fim |
+| `joana`, atendente | conta, equipe, cardapio, zonas | atendente, pedidos, cozinha, despacho, clientes_fiado | caixa, isolamento, celular, fim |
+| `tania`, financeiro | conta, loja2, equipe | pedido_whatsapp, clientes_fiado | caixa, acerto_motoboy, contas_pagar, fiscal, relatorios, multiloja, isolamento, fim |
+| `diego`, motoboy | conta, motoboys, equipe | pedido_whatsapp, despacho, caixa | acerto_motoboy, isolamento, celular, fim |
+| `helena`, admin | conta, painel, usuarios, acessos_login | numeros, suporte, cobranca, funil, evals | lgpd, grade_acessos, papeis_console, fim |
+
+As etapas do admin (`painel`, `usuarios`, `acessos_login`, `numeros`, `suporte`, `cobranca`, `funil`, `evals`,
+`lgpd`, `grade_acessos`, `papeis_console`) existem só no console. Ver `docs/qa/personas/perfis.md`.
 
 - Um ponto de `nao_testado` pode virar `verificado` por teste automático no repo. A nota do item cita o teste.
 - O ponto que depende de serviço externo (Meta, iFood real, IA paga) vira `laboratorio` depois do teste até a fronteira.
