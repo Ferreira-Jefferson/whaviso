@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import { ApiError } from '@/shared/api_client'
 import { formatarCentavos } from '@/shared/format'
-import { Button, MoneyInput, useToast } from '@/shared/ui'
+import { Button, MoneyInput, Select, useToast } from '@/shared/ui'
 import type { PedidoDetalheSaida } from '@/shared/contracts/_generated/pedidos'
 import type { PagamentoSaida } from '@/shared/contracts/_generated/pagamentos'
 import { useCobrarPixDoPedido, useRegistrarSinal } from '../api'
 import { useRegrasEncomenda } from '../api_manual'
-import { saldoDoPedido, sinalDaEncomenda } from '../estados'
+import { ROTULO_PAGAMENTO, saldoDoPedido, sinalDaEncomenda } from '../estados'
+
+type FormaSinal = keyof typeof ROTULO_PAGAMENTO
+const OPCOES_FORMA_SINAL = (Object.keys(ROTULO_PAGAMENTO) as FormaSinal[]).map((k) => ({ value: k, label: ROTULO_PAGAMENTO[k] }))
 
 /**
  * Sinal da encomenda. A loja escolhe se pede sinal (percentual na configuração de encomendas);
@@ -19,6 +22,7 @@ export function SinalEncomenda({ p }: { p: PedidoDetalheSaida }) {
   const regras = useRegrasEncomenda(true)
   const { mostrarToast } = useToast()
   const [valor, setValor] = useState<number | null>(p.sinal_centavos > 0 ? p.sinal_centavos : null)
+  const [forma, setForma] = useState<FormaSinal>('dinheiro')
   const [erro, setErro] = useState<string | null>(null)
   const [pix, setPix] = useState<PagamentoSaida | null>(null)
   const falta = saldoDoPedido(p.total_centavos, p.sinal_centavos)
@@ -30,7 +34,7 @@ export function SinalEncomenda({ p }: { p: PedidoDetalheSaida }) {
   function salvar() {
     setErro(null)
     registrar.mutate(
-      { id: p.id, sinal_centavos: valor ?? 0 },
+      { id: p.id, sinal_centavos: valor ?? 0, sinal_forma: forma },
       {
         onSuccess: () => mostrarToast('Sinal registrado.', { tom: 'sucesso' }),
         onError: (e) => setErro(e instanceof ApiError ? e.message : 'Não foi possível registrar o sinal.'),
@@ -117,6 +121,10 @@ export function SinalEncomenda({ p }: { p: PedidoDetalheSaida }) {
         <label className="grid flex-1 gap-1 text-sm text-tinta-2">
           Valor do sinal recebido
           <MoneyInput value={valor} onChange={setValor} aria-label="Valor do sinal recebido" className="min-h-11" />
+        </label>
+        <label className="grid gap-1 text-sm text-tinta-2">
+          Forma do sinal
+          <Select ariaLabel="Forma do sinal" value={forma} onChange={setForma} options={OPCOES_FORMA_SINAL} />
         </label>
         <Button variante="secondary" loading={registrar.isPending} onClick={salvar}>
           Salvar sinal

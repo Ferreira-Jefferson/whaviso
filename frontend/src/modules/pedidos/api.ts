@@ -11,6 +11,7 @@ import {
 } from '@/shared/contracts/_generated/pedidos'
 import { PagamentoSaida } from '@/shared/contracts/_generated/pagamentos'
 import type { ModalidadePedido, OrigemPedido } from '@/shared/contracts/_generated/enums'
+import type { FormaPagamento } from '@/shared/contracts/_generated/caixa'
 
 export interface FiltrosKanban {
   modalidade?: ModalidadePedido
@@ -80,10 +81,10 @@ export function useEncomendas(de: string, ate: string) {
 /** POST /v1/pedidos/:id/sinal: registra o sinal ja recebido. */
 export function useRegistrarSinal() {
   const qc = useQueryClient()
-  return useMutation<PedidoDetalheSaida, Error, { id: string; sinal_centavos: number }>({
-    mutationFn: ({ id, sinal_centavos }) =>
+  return useMutation<PedidoDetalheSaida, Error, { id: string; sinal_centavos: number; sinal_forma?: FormaPagamento }>({
+    mutationFn: ({ id, sinal_centavos, sinal_forma }) =>
       apiClient.post<PedidoDetalheSaida>(`/pedidos/${id}/sinal`, {
-        body: { sinal_centavos },
+        body: { sinal_centavos, ...(sinal_forma ? { sinal_forma } : {}) },
         schema: PedidoDetalheSaida,
       }),
     onSettled: () => {

@@ -66,6 +66,8 @@ export interface PedidoNovo {
   observacao: string | null
   agendadoPara: string | null
   sinalCentavos: number
+  /** Forma do sinal já recebido na criação (dinheiro, Pix, cartão). Null sem sinal. */
+  sinalForma?: FormaPagamento | null
   chaveIdempotencia: string | null
 }
 
@@ -107,11 +109,11 @@ export async function inserirPedido(
     sql`insert into public.pedidos
           (loja_id, cliente_id, endereco_id, codigo, status, origem, modalidade,
            subtotal_centavos, taxa_entrega_centavos, total_centavos,
-           forma_pagamento, troco_para_centavos, observacao, agendado_para, sinal_centavos, chave_idempotencia, fiado_em, zona_id)
+           forma_pagamento, troco_para_centavos, observacao, agendado_para, sinal_centavos, sinal_forma, sinal_em, chave_idempotencia, fiado_em, zona_id)
         values (${p.lojaId}, ${p.clienteId}, ${p.enderecoId}, ${p.codigo}, 'novo', 'manual',
                 ${p.modalidade}::modalidade_pedido, ${p.subtotal}, ${p.taxa}, ${p.total},
                 ${p.formaPagamento}, ${p.trocoPara}, ${p.observacao}, ${p.agendadoPara}::timestamptz,
-                ${p.sinalCentavos}, ${p.chaveIdempotencia}, case when ${p.fiado}::boolean then now() end,
+                ${p.sinalCentavos}, ${p.sinalForma ?? null}, case when ${p.sinalForma ?? null}::text is not null then now() end, ${p.chaveIdempotencia}, case when ${p.fiado}::boolean then now() end,
                 ${p.zonaId ?? null})
         on conflict (loja_id, chave_idempotencia) where chave_idempotencia is not null do nothing
         returning id`,
@@ -307,11 +309,16 @@ export async function travarPedido(exec: Executor, lojaId: string, id: string) {
   )
 }
 
-/** Grava o sinal recebido. null = pedido nao existe na loja. */
-export async function gravarSinal(exec: Executor, lojaId: string, id: string, sinal: number) {
+/**
+ * Grava o sinal recebido, com a forma e o instante. O caixa conta o sinal no dia e na forma em que
+ * entrou. Sinal zero limpa a forma. null = pedido nao existe na loja.
+ */
+export async function gravarSinal(exec: Executor, lojaId: string, id: string, sinal: number, forma: FormaPagamento) {
   return consultarUm<{ id: string }>(
     exec,
-    sql`update public.pedidos set sinal_centavos = ${sinal}
+    sql`update public.pedidos set sinal_centavos = ${sinal},
+               sinal_forma = case when ${sinal}::int > 0 then ${forma}::text end,
+               sinal_em = case when ${sinal}::int > 0 then now() end
          where id = ${id} and loja_id = ${lojaId} returning id`,
   )
 }
