@@ -178,6 +178,26 @@ describe('MoneyInput: proteção contra erro de digitação', () => {
     expect(screen.getByText(/Confira/)).toBeTruthy()
   })
 
+  it('o aviso do valor anterior some quando o pai troca o valor (outro item no mesmo formulário)', () => {
+    function Pai() {
+      const [v, setV] = useState<number | null>(1800)
+      return (
+        <>
+          <MoneyInput value={v} onChange={setV} aria-label="valor" />
+          <button onClick={() => setV(null)}>zerar</button>
+        </>
+      )
+    }
+    render(<Pai />)
+    const campo = screen.getByLabelText('valor')
+    fireEvent.focus(campo)
+    fireEvent.change(campo, { target: { value: '1800' } })
+    expect(screen.getByText(/Confira/)).toBeTruthy()
+    fireEvent.blur(campo)
+    fireEvent.click(screen.getByText('zerar'))
+    expect(screen.queryByText(/Confira/)).toBeNull()
+  })
+
   it('avisoDeValor: regras de borda', () => {
     expect(avisoDeValor(1500, 15000)).toMatch(/Confira/)
     expect(avisoDeValor(1500, 14999)).toBeNull()
