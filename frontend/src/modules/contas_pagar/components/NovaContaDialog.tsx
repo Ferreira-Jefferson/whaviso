@@ -5,7 +5,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { ApiError } from '@/shared/api_client'
-import { Banner, Button, DateInput, Dialog, Field, Input, MoneyInput, SegmentedControl, Select, Skeleton, Switch, useToast } from '@/shared/ui'
+import { Banner, Button, DateInput, Dialog, Field, Input, MoneyInput, SegmentedControl, Select, Skeleton, useToast } from '@/shared/ui'
 import type { CredorTipo } from '@/shared/contracts/_generated/enums'
 import type { ContaPagarNovo } from '@/shared/contracts/_generated/contas_pagar'
 import { useCriarConta, useFornecedoresAtivos, usePessoasCredor, type Credor } from '../api'
@@ -34,7 +34,7 @@ function Formulario({ aoFechar }: { aoFechar: () => void }) {
   const [valor, setValor] = useState<number | null>(null)
   const [descricao, setDescricao] = useState('')
   const [vencimento, setVencimento] = useState('')
-  const [repetir, setRepetir] = useState(false)
+  const [repetir, setRepetir] = useState<'nao' | 'mensal' | 'quinzenal'>('nao')
   const [erro, setErro] = useState<string | null>(null)
 
   const fornecedores = useFornecedoresAtivos(credorTipo === 'fornecedor')
@@ -55,7 +55,7 @@ function Formulario({ aoFechar }: { aoFechar: () => void }) {
     if (!credorEfetivo) return setErro(`Escolha ${credorTipo === 'fornecedor' ? 'o fornecedor' : 'a pessoa'}.`)
     if (!descLimpa) return setErro('Informe uma descrição.')
     if (!valor || valor <= 0) return setErro('Informe um valor maior que zero.')
-    if (repetir && !vencimento) return setErro('Para repetir todo mês, informe a data do primeiro vencimento.')
+    if (repetir !== 'nao' && !vencimento) return setErro('Para repetir a conta, informe a data do primeiro vencimento.')
     // Uma chave por submit: um retry da MESMA submissao reusa a mesma chave (o React Query reenvia
     // as mesmas variaveis), entao duplo-clique/retry nao cria lancamento duplicado.
     const corpo: ContaPagarNovo = {
@@ -64,7 +64,7 @@ function Formulario({ aoFechar }: { aoFechar: () => void }) {
       descricao: descLimpa,
       valor_centavos: valor,
       ...(vencimento ? { vencimento } : {}),
-      ...(repetir ? { repetir: 'mensal' as const } : {}),
+      ...(repetir !== 'nao' ? { repetir } : {}),
       chave_idempotencia: crypto.randomUUID(),
     }
     criar.mutate(corpo, {
@@ -141,8 +141,17 @@ function Formulario({ aoFechar }: { aoFechar: () => void }) {
         </Field>
       </div>
 
-      <Field label="Repetir todo mês" dica="Para conta fixa, como aluguel, gás ou boleto. O sistema cria a conta de cada mês no mesmo dia.">
-        <Switch ligado={repetir} onMudar={setRepetir} rotulo="Repetir todo mês" />
+      <Field label="Repetir" dica="Para conta fixa, como aluguel, gás ou boleto de fornecedor. O sistema cria a próxima conta sozinho.">
+        <Select
+          ariaLabel="Repetir"
+          value={repetir}
+          onChange={(v) => setRepetir(v as 'nao' | 'mensal' | 'quinzenal')}
+          options={[
+            { value: 'nao', label: 'Não repetir' },
+            { value: 'mensal', label: 'Todo mês, no mesmo dia' },
+            { value: 'quinzenal', label: 'A cada 15 dias' },
+          ]}
+        />
       </Field>
 
       {erro && <Banner tom="erro">{erro}</Banner>}

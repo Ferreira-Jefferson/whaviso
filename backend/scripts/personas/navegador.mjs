@@ -29,11 +29,15 @@ const AJUDA = `Comandos (node scripts/personas/navegador.mjs <persona> <comando>
   ir <rota|url>               navega (ex.: ir /pedidos)
   clicar "<alvo>" [n]         alvo = texto visível de botão/link/aba/item, rótulo, ou seletor
                               Playwright (role=button[name="Salvar"], text=..., css=..., #id).
-                              n = índice quando há vários (0 = primeiro)
+                              n = índice quando há vários (0 = primeiro).
+                              Dois alvos com o mesmo nome? Prefixe o papel: botao:Loja, link:Loja,
+                              aba:Loja, item:Loja, select:Loja (ou campo:Loja). Sem prefixo, vale a ordem
+                              botão/link/aba (nome exato antes de parcial), depois campo, depois texto.
   preencher "<campo>" "<valor>"  campo = rótulo, placeholder ou seletor
   digitar "<texto>"           digita no campo com foco (tecla a tecla)
   teclar <tecla>              Enter, Tab, Escape, ArrowDown...
-  selecionar "<campo>" "<opção>"  <select> nativo (por rótulo da opção)
+  selecionar "<campo>" "<opção>" [n]  <select> nativo ou combobox (por rótulo da opção); escolhe o
+                              controle de formulário, não o botão de mesmo nome. n = índice
   marcar|desmarcar "<campo>"  checkbox/switch
   enviar-arquivo "<campo>" <caminho>
   rolar [baixo|cima|topo|fim]
@@ -199,26 +203,70 @@ async function daemon({ persona, email, nome, celular, visivel }) {
     await pg().waitForLoadState('networkidle', { timeout: 4000 }).catch(() => {})
     await pg().waitForTimeout(250)
   }
-  function alvoClicavel(s, n) {
+  // Papéis aceitos no prefixo "<papel>:<texto>", para escolher quando há dois alvos com o mesmo nome
+  // (ex.: botao:Loja x select:Loja). "campo:" e "select:" são o mesmo controle (<select> ou combobox).
+  const PAPEIS = { botao: 'button', link: 'link', aba: 'tab', item: 'menuitem', opcao: 'option', caixa: 'checkbox', radio: 'radio', chave: 'switch', campo: 'combobox', select: 'combobox' }
+  function comPapel(s) {
+    const m = /^(botao|link|aba|item|opcao|caixa|radio|chave|campo|select):(.+)$/s.exec(s)
+    return m ? { papel: m[1], texto: m[2].trim() } : null
+  }
+  // Ordem de preferência para um texto solto: papéis de ação primeiro, depois rótulo, por último texto cru.
+  // Nome exato ganha de nome parcial; só o primeiro grupo com resultado visível vale.
+  function gruposClicaveis(s) {
+    const p = pg()
+    const papeis = ['button', 'link', 'tab', 'menuitem', 'option', 'checkbox', 'radio', 'switch']
+    const porPapel = (exact) => papeis.map((r) => p.getByRole(r, { name: s, exact }))
+    const ou = (ls) => ls.reduce((a, b) => a.or(b))
+    return [
+      ou(porPapel(true)).filter({ visible: true }),
+      ou([p.getByRole('combobox', { name: s, exact: true }), p.getByLabel(s, { exact: true })]).filter({ visible: true }),
+      ou(porPapel(false)).filter({ visible: true }),
+      ou([p.getByRole('combobox', { name: s, exact: false }), p.getByLabel(s, { exact: false })]).filter({ visible: true }),
+      p.getByText(s, { exact: false }).filter({ visible: true }),
+    ]
+  }
+  async function resolverClicavel(s, n) {
+    const p = pg()
+    if (ehSeletor(s)) return { alvo: p.locator(s).nth(n), total: await p.locator(s).count().catch(() => 0) }
+    const pp = comPapel(s)
+    if (pp) {
+      const l = p.getByRole(PAPEIS[pp.papel], { name: pp.texto, exact: false }).filter({ visible: true })
+      const ex = p.getByRole(PAPEIS[pp.papel], { name: pp.texto, exact: true }).filter({ visible: true })
+      const usar = (await ex.count().catch(() => 0)) ? ex : l
+      return { alvo: usar.nth(n), total: await usar.count().catch(() => 0) }
+    }
+    for (const g of gruposClicaveis(s)) {
+      const total = await g.count().catch(() => 0)
+      if (total) return { alvo: g.nth(n), total }
+    }
+    return { alvo: pg().locator('xpath=/nonexistent'), total: 0 }
+  }
+  // Campo de formulário: aceita "<papel>:<texto>" (campo:, select:, botao:...) ou texto solto.
+  // Texto solto prefere o controle de formulário (select/combobox, caixa de texto) ao botão de mesmo nome.
+  async function resolverCampo(s, tipos, n = 0) {
     const p = pg()
     if (ehSeletor(s)) return p.locator(s).nth(n)
-    const nomeExato = { name: s, exact: false }
-    return p.getByRole('button', nomeExato)
-      .or(p.getByRole('link', nomeExato)).or(p.getByRole('tab', nomeExato))
-      .or(p.getByRole('menuitem', nomeExato)).or(p.getByRole('option', nomeExato))
-      .or(p.getByRole('checkbox', nomeExato)).or(p.getByRole('radio', nomeExato))
-      .or(p.getByRole('switch', nomeExato)).or(p.getByLabel(s, { exact: false }))
-      .or(p.getByText(s, { exact: false }))
-      .filter({ visible: true }).nth(n)
+    const pp = comPapel(s)
+    if (pp) {
+      const ex = p.getByRole(PAPEIS[pp.papel], { name: pp.texto, exact: true }).filter({ visible: true })
+      const l = p.getByRole(PAPEIS[pp.papel], { name: pp.texto, exact: false }).filter({ visible: true })
+      return ((await ex.count().catch(() => 0)) ? ex : l).nth(n)
+    }
+    const porRotulo = (exact) => p.getByLabel(s, { exact }).filter({ visible: true })
+    const grupos = []
+    for (const exact of [true, false]) {
+      for (const r of tipos) grupos.push(p.getByRole(r, { name: s, exact }).filter({ visible: true }))
+      if (tipos.includes('combobox')) grupos.push(porRotulo(exact).and(p.locator('select')))
+      else grupos.push(porRotulo(exact).and(p.locator('input, textarea, [contenteditable]')))
+      grupos.push(porRotulo(exact))
+      if (!tipos.includes('combobox')) grupos.push(p.getByPlaceholder(s, { exact }).filter({ visible: true }))
+    }
+    for (const g of grupos) if (await g.count().catch(() => 0)) return g.nth(n)
+    return grupos[0].nth(n)
   }
-  function campo(s) {
-    const p = pg()
-    if (ehSeletor(s)) return p.locator(s).first()
-    return p.getByLabel(s, { exact: false }).or(p.getByPlaceholder(s, { exact: false }))
-      .or(p.getByRole('textbox', { name: s, exact: false })).or(p.getByRole('combobox', { name: s, exact: false }))
-      .or(p.getByRole('spinbutton', { name: s, exact: false }))
-      .filter({ visible: true }).first()
-  }
+  const campo = (s, n = 0) => resolverCampo(s, ['textbox', 'combobox', 'spinbutton', 'searchbox'], n)
+  const campoSelect = (s, n = 0) => resolverCampo(s, ['combobox', 'listbox'], n)
+
   function errosNovos() {
     const lista = erros.splice(0)
     return lista.length ? `\n--- erros novos (${lista.length}) ---\n${lista.slice(0, 25).join('\n')}` : ''
@@ -239,25 +287,49 @@ async function daemon({ persona, email, nome, celular, visivel }) {
       case 'recarregar': await pg().reload(); await assentar(); return `em ${pg().url()}${errosNovos()}`
       case 'clicar': {
         const n = Number(a[1] ?? 0)
-        const alvo = alvoClicavel(a[0], n)
-        const qtd = await alvo.count().catch(() => 0)
-        if (!qtd) return `nada visível bate com "${a[0]}" (índice ${n}). Rode "ver" e use o texto exato ou um seletor role=...`
-        await alvo.click({ timeout: 8000 })
+        const { alvo, total } = await resolverClicavel(a[0], n)
+        if (!total) return `nada visível bate com "${a[0]}" (índice ${n}). Rode "ver" e use o texto exato, "botao:<texto>", "link:<texto>", "select:<texto>" ou um seletor role=...`
+        let aviso = ''
+        try {
+          await alvo.click({ timeout: 4000 })
+        } catch (e) {
+          // Botão visual com pointer-events:none e outro elemento por cima (ex.: o GIS do Google): o usuário
+          // real clica no ponto da tela e o elemento de cima recebe o clique. Repete pelo ponto.
+          // Só vale quando o PRÓPRIO alvo tem pointer-events:none (botão só visual). Alvo coberto por um
+          // modal ou menu continua falhando: o usuário real também não clica no que está por baixo.
+          const semPonteiro = await alvo.evaluate((el) => getComputedStyle(el).pointerEvents === 'none').catch(() => false)
+          if (!semPonteiro || !/intercepts pointer events|pointer-events|not receiving/i.test(String(e.message))) throw e
+          await alvo.click({ timeout: 4000, force: true })
+          aviso = ' (botão só visual, sem clique próprio: clicou no ponto da tela, onde fica o controle real)'
+        }
         await assentar()
-        return `clicou "${a[0]}"; agora em ${pg().url()}${errosNovos()}`
+        const dica = total > 1 && a[1] === undefined ? `\naviso: ${total} alvos batem com "${a[0]}"; clicou o 0. Para escolher: índice ("clicar \"${a[0]}\" 1"), "botao:", "link:", "aba:", "select:" antes do texto, ou seletor role=.` : ''
+        return `clicou "${a[0]}"${aviso}; agora em ${pg().url()}${errosNovos()}${dica}`
       }
       case 'preencher': {
-        const c = campo(a[0])
+        const c = await campo(a[0])
         if (!(await c.count())) return `campo "${a[0]}" não encontrado. Rode "ver" e use o rótulo exato ou um seletor.`
         await c.fill(a[1] ?? '', { timeout: 8000 })
         return `preencheu "${a[0]}"${errosNovos()}`
       }
       case 'digitar': await pg().keyboard.type(a[0] ?? '', { delay: 20 }); return 'digitou'
       case 'teclar': await pg().keyboard.press(a[0]); await assentar(); return `teclou ${a[0]}${errosNovos()}`
-      case 'selecionar': await campo(a[0]).selectOption({ label: a[1] }, { timeout: 8000 }); await assentar(); return `selecionou "${a[1]}"${errosNovos()}`
-      case 'marcar': await campo(a[0]).check({ timeout: 8000 }); await assentar(); return `marcou "${a[0]}"${errosNovos()}`
-      case 'desmarcar': await campo(a[0]).uncheck({ timeout: 8000 }); await assentar(); return `desmarcou "${a[0]}"${errosNovos()}`
-      case 'enviar-arquivo': await campo(a[0]).setInputFiles(a[1]); await assentar(); return `enviou ${a[1]}${errosNovos()}`
+      case 'selecionar': {
+        const c = await campoSelect(a[0], Number(a[2] ?? 0))
+        if (!(await c.count())) return `nenhum select ou combobox "${a[0]}". Rode "ver"; use "select:<rótulo>" ou um seletor.`
+        const tag = await c.evaluate((el) => el.tagName.toLowerCase()).catch(() => '')
+        if (tag === 'select') await c.selectOption({ label: a[1] }, { timeout: 8000 })
+        else {
+          // Combobox que não é <select> nativo: abre e escolhe a opção pelo nome.
+          await c.click({ timeout: 8000 })
+          await pg().getByRole('option', { name: a[1], exact: false }).filter({ visible: true }).first().click({ timeout: 8000 })
+        }
+        await assentar()
+        return `selecionou "${a[1]}" em "${a[0]}"${errosNovos()}`
+      }
+      case 'marcar': await (await campo(a[0])).check({ timeout: 8000 }); await assentar(); return `marcou "${a[0]}"${errosNovos()}`
+      case 'desmarcar': await (await campo(a[0])).uncheck({ timeout: 8000 }); await assentar(); return `desmarcou "${a[0]}"${errosNovos()}`
+      case 'enviar-arquivo': await (await campo(a[0])).setInputFiles(a[1]); await assentar(); return `enviou ${a[1]}${errosNovos()}`
       case 'rolar': {
         const d = a[0] ?? 'baixo'
         await pg().evaluate((dir) => {

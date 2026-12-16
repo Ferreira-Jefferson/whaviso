@@ -43,6 +43,7 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
   const [preco, setPreco] = useState<number | null>(0)
   const [categoriaId, setCategoriaId] = useState('')
   const [sugerivel, setSugerivel] = useState(false)
+  const [soEncomenda, setSoEncomenda] = useState(false)
   const [gruposMarcados, setGruposMarcados] = useState<Set<string>>(new Set())
   const [dias, setDias] = useState<number[]>([])
   const [erro, setErro] = useState<string | null>(null)
@@ -55,9 +56,11 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
     if (!aberto) return
     setNome(item?.nome ?? '')
     setDescricao(item?.descricao ?? '')
-    setPreco(item?.preco_centavos ?? 0)
+    // Item novo abre sem preço: R$ 0,00 pré-preenchido deixava salvar sem o dono olhar (cida-r7v-02).
+    setPreco(item ? item.preco_centavos : null)
     setCategoriaId(item?.categoria_id ?? categoriaIdInicial)
     setSugerivel(item?.sugerivel ?? false)
+    setSoEncomenda(item?.so_encomenda ?? false)
     setGruposMarcados(new Set(item ? gruposDoItem(item) : []))
     setDias(item ? (diasDaProgramacao(item.programacao) ?? []) : [])
     setErro(null)
@@ -73,6 +76,14 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
       setErro('Escolha a categoria do item.')
       return
     }
+    // O preço pode ficar vazio só quando ele vem dos tamanhos (cada tamanho acrescenta o seu valor).
+    const precoDosTamanhos = gruposAtivos.some(
+      (g) => gruposMarcados.has(g.id) && g.tipo === 'tamanho' && g.aplica_a_opcao_id === null && g.opcoes.some((o) => o.preco_centavos > 0),
+    )
+    if (preco === null && !precoDosTamanhos) {
+      setErro('Informe o preço do item. Se o preço muda por tamanho, marque o grupo de tamanhos em "Escolhas do cliente".')
+      return
+    }
     setErro(null)
     const desc = descricao.trim() || null
     const preco_centavos = preco ?? 0
@@ -82,7 +93,7 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
       if (item) {
         await atualizar.mutateAsync({
           id: item.id,
-          body: { nome: n, descricao: desc, preco_centavos, categoria_id: categoriaId, sugerivel, programacao },
+          body: { nome: n, descricao: desc, preco_centavos, categoria_id: categoriaId, sugerivel, so_encomenda: soEncomenda, programacao },
         })
         id = item.id
       } else {
@@ -92,6 +103,7 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
           descricao: desc,
           preco_centavos,
           sugerivel,
+          so_encomenda: soEncomenda,
           programacao: programacao ?? null,
         })
         id = criado.id
@@ -151,7 +163,13 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
             />
           </Field>
         </div>
-        <CampoCheck checked={sugerivel} onChange={setSugerivel} titulo="Sugerir no atendimento" />
+        <CampoCheck checked={sugerivel} onChange={setSugerivel} titulo="O atendente pode sugerir este item no WhatsApp" />
+        <CampoCheck
+          checked={soEncomenda}
+          onChange={setSoEncomenda}
+          titulo="Só por encomenda"
+          dica="O cliente só consegue pedir este item para outro dia, escolhendo a data. Não sai para agora."
+        />
         <Field
           label="Escolhas do cliente"
           dica="Marque os grupos de opções que o cliente deve responder neste item (tamanho, borda, adicionais)."

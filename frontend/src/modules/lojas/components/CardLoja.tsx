@@ -45,7 +45,7 @@ export function CardLoja({
             ) : loja.aberta_agora === false ? (
               <Badge tom="neutro">Fechada agora</Badge>
             ) : null}
-            {ativaNoShell && <Badge tom="marca">Loja ativa</Badge>}
+            {ativaNoShell && <Badge tom="marca">Você está vendo esta loja</Badge>}
           </div>
         </div>
       </div>

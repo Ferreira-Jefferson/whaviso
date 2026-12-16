@@ -209,6 +209,14 @@ d('modulo relatorios', () => {
     expect(j.total_faturamento_centavos).toBe(10000)
   })
 
+  it('agrupar por origem: "veio do iFood" separado do WhatsApp, e o filtro por origem deixa só o iFood', async () => {
+    const j = (await vendas(donoA, lojaA, { ...PERIODO, agrupar_por: 'origem' })).json()
+    expect(map3(j)).toEqual([['WhatsApp', 7000, 2], ['iFood', 3000, 1]])
+    const so = (await vendas(donoA, lojaA, { ...PERIODO, agrupar_por: 'item', filtros: [{ dimensao: 'origem', valores: ['ifood'] }] })).json()
+    expect(so.total_pedidos).toBe(1)
+    expect(so.total_faturamento_centavos).toBe(3000)
+  })
+
   it('agrupar por grupo de opcao dinamico (opcao:<grupo>): Grande x sem opcao', async () => {
     const j = (await vendas(donoA, lojaA, { ...PERIODO, agrupar_por: `opcao:${grpTamId}` })).json()
     expect(map3(j)).toEqual([['(sem opção)', 6000, 3], ['Grande', 4000, 1]])

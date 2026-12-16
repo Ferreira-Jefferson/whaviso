@@ -61,6 +61,11 @@ export function listarAtivas(ex: Executor, lojaId: string) {
   )
 }
 
+/** Grava como a loja cobra a entrega (coluna lojas.zona_cobranca, escolha da loja). */
+export async function definirModoCobranca(ex: Executor, lojaId: string, modo: 'bairro' | 'distancia') {
+  await consultar(ex, sql`update public.lojas set zona_cobranca = ${modo} where id = ${lojaId}`)
+}
+
 /** Serializa escritas de zona por loja (unicidade logica de bairro checada no service). */
 export async function travarLoja(ex: Executor, lojaId: string): Promise<void> {
   await consultar(ex, sql`select pg_advisory_xact_lock(hashtext(${'zonas:' + lojaId}))`)
@@ -152,5 +157,17 @@ export async function registrarEvento(
     ex,
     sql`insert into public.eventos (loja_id, tipo, entidade, entidade_id, ator, detalhes)
         values (${e.lojaId}, ${e.tipo}, 'zona', ${e.zonaId}, 'loja', ${JSON.stringify(e.detalhes)}::jsonb)`,
+  )
+}
+
+/** Endereco salvo da loja, so com o que o resolver usa (texto para geocodificar e ponto ja gravado). */
+export function enderecoParaResolver(ex: Executor, lojaId: string, id: string) {
+  return consultarUm<{
+    logradouro: string; numero: string | null; bairro: string | null; cidade: string | null; uf: string | null
+    cep: string | null; lat: number | null; lng: number | null
+  }>(
+    ex,
+    sql`select logradouro, numero, bairro, cidade, uf, cep, lat::float8 as lat, lng::float8 as lng
+          from public.enderecos where id = ${id} and loja_id = ${lojaId}`,
   )
 }

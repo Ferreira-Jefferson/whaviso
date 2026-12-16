@@ -1,0 +1,71 @@
+// Telefone protegido: a tela mostra só o final (mascarado). Dono e gerente tocam em "Mostrar" para
+// ver o número inteiro e ligar. O número em claro vem de uma chamada própria (a api audita quem viu)
+// e fica só neste componente: nunca entra em cache, em log nem na lista.
+import { useState } from 'react'
+import { Eye, EyeOff, Lock } from 'lucide-react'
+import { ApiError } from '@/shared/api_client'
+import { cn } from './cn'
+
+interface TelefoneRevelavelProps {
+  /** Telefone mascarado que a api devolve na ficha. Sem ele, mostra "não informado". */
+  mascarado: string | null
+  /** Busca o número em claro (POST .../telefone/revelar). */
+  aoRevelar: () => Promise<string>
+  className?: string
+}
+
+export function TelefoneRevelavel({ mascarado, aoRevelar, className }: TelefoneRevelavelProps) {
+  const [claro, setClaro] = useState<string | null>(null)
+  const [carregando, setCarregando] = useState(false)
+  const [erro, setErro] = useState<string | null>(null)
+
+  if (!mascarado) return <span className={className}>Telefone não informado</span>
+
+  async function mostrar() {
+    setErro(null)
+    setCarregando(true)
+    try {
+      setClaro(await aoRevelar())
+    } catch (e) {
+      setErro(
+        e instanceof ApiError && e.status === 403
+          ? 'Só o dono e a gerente podem ver o número inteiro.'
+          : 'Não foi possível mostrar o número. Tente de novo.',
+      )
+    } finally {
+      setCarregando(false)
+    }
+  }
+
+  return (
+    <span className={cn('inline-flex flex-wrap items-center gap-2', className)}>
+      {claro ? null : <Lock className="size-3.5 flex-none text-tinta-2" aria-hidden />}
+      <span className="tabular-nums text-tinta">{claro ?? mascarado}</span>
+      {claro ? (
+        <button
+          type="button"
+          onClick={() => setClaro(null)}
+          className="inline-flex items-center gap-1 text-xs font-medium text-salvia underline underline-offset-2 hover:opacity-80"
+        >
+          <EyeOff className="size-3.5" aria-hidden />
+          Ocultar
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => void mostrar()}
+          disabled={carregando}
+          className="inline-flex items-center gap-1 text-xs font-medium text-salvia underline underline-offset-2 hover:opacity-80 disabled:opacity-50"
+        >
+          <Eye className="size-3.5" aria-hidden />
+          Mostrar número
+        </button>
+      )}
+      {erro && (
+        <span role="alert" className="basis-full text-xs text-barro">
+          {erro}
+        </span>
+      )}
+    </span>
+  )
+}

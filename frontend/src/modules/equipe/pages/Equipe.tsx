@@ -27,11 +27,11 @@ import {
   useConvites,
   useGerarNovoLink,
   useMembros,
-  type Convite,
+  type CargoConvite,
   type Membro,
 } from '../api'
 import { ConvidarDialog } from '../components/ConvidarDialog'
-import { ROTULO_CARGO } from '../rotulos'
+import { ROTULO_CARGO, agruparConvites, type GrupoConvite } from '../rotulos'
 
 export default function Equipe() {
   const { lojas } = useTenant()
@@ -48,7 +48,7 @@ export default function Equipe() {
   const [abrirConvite, setAbrirConvite] = useState(false)
   const [erroConvite, setErroConvite] = useState<string | null>(null)
   const [linkCriado, setLinkCriado] = useState<string | null>(null)
-  const [aCancelar, setACancelar] = useState<Convite | null>(null)
+  const [aCancelar, setACancelar] = useState<GrupoConvite | null>(null)
   const [aRemover, setARemover] = useState<Membro | null>(null)
 
   const nomeLoja = useMemo(() => new Map(lojas.map((l) => [l.id, l.nome])), [lojas])
@@ -62,7 +62,7 @@ export default function Equipe() {
     setAbrirConvite(true)
   }
 
-  function enviarConvite(dados: { email: string; papel: 'gerente' | 'atendente'; lojaIds: string[] }) {
+  function enviarConvite(dados: { email: string; papel: CargoConvite; lojaIds: string[] }) {
     setErroConvite(null)
     convidar.mutate(dados, {
       onSuccess: (link) => setLinkCriado(link),
@@ -70,18 +70,18 @@ export default function Equipe() {
     })
   }
 
-  function gerarNovoLink(c: Convite) {
-    novoLink.mutate(c, {
-      onSuccess: (link) => setLinkNovo({ email: c.email, link }),
+  function gerarNovoLink(g: GrupoConvite) {
+    novoLink.mutate(g.convites, {
+      onSuccess: (link) => setLinkNovo({ email: g.email, link }),
       onError: (e) =>
         mostrarToast(e instanceof ApiError ? e.message : 'Não foi possível gerar o novo link.', { tom: 'erro' }),
     })
   }
 
   function confirmarCancelar() {
-    const c = aCancelar
-    if (!c) return
-    cancelar.mutate(c.id, {
+    const g = aCancelar
+    if (!g) return
+    cancelar.mutate(g.convites.map((c) => c.id), {
       onSuccess: () => {
         setACancelar(null)
         mostrarToast('Convite cancelado.', { tom: 'sucesso' })
@@ -109,13 +109,17 @@ export default function Equipe() {
 
   const ativos = (membros.data ?? []).filter((m) => m.ativo)
   const inativos = (membros.data ?? []).filter((m) => !m.ativo)
-  const pendentes = convites.data ?? []
+  const pendentes = agruparConvites(convites.data ?? [])
 
   return (
     <div>
       <PageHeader
         titulo="Acessos da equipe"
-        descricao="Convide gerentes e atendentes e escolha em quais lojas cada um entra."
+        descricao={
+          lojas.some((l) => l.papel === 'dono')
+            ? 'Convide gerentes, atendentes e o financeiro e escolha em quais lojas cada um entra.'
+            : 'Convide atendentes e o financeiro e escolha em quais das suas lojas cada um entra.'
+        }
         acoes={
           <Button variante="primary" onClick={abrir}>
             <UserPlus strokeWidth={1.75} className="size-4" aria-hidden />
@@ -136,16 +140,16 @@ export default function Equipe() {
           )}
           <ul className="flex flex-col gap-2">
             {pendentes.map((c) => (
-              <li key={c.id}>
+              <li key={c.chave}>
                 <Card className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-tinta">{c.email ?? 'Convite por link'}</p>
                     <p className="text-sm text-tinta-2">
-                      {ROTULO_CARGO[c.papel]} em {rotuloLoja(c.loja_id)} · vale até {formatarData(c.expira_em)}
+                      {ROTULO_CARGO[c.papel]} em {c.convites.map((x) => rotuloLoja(x.loja_id)).join(' e ')} · vale até {formatarData(c.expira_em)}
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <Button variante="secondary" loading={novoLink.isPending && novoLink.variables?.id === c.id} onClick={() => gerarNovoLink(c)}>
+                    <Button variante="secondary" loading={novoLink.isPending && novoLink.variables?.[0]?.id === c.convites[0]?.id} onClick={() => gerarNovoLink(c)}>
                       Gerar novo link
                     </Button>
                     <Button variante="secondary" onClick={() => setACancelar(c)}>
@@ -215,7 +219,7 @@ export default function Equipe() {
         </section>
 
         <Banner tom="info">
-          Gerente e atendente entram só nas lojas que você liberar. Eles não veem o faturamento das outras lojas e
+          Gerente, atendente e financeiro entram só nas lojas que você liberar. Eles não veem o faturamento das outras lojas e
           não mexem na conta, no plano nem nas chaves.
         </Banner>
       </div>
@@ -223,6 +227,7 @@ export default function Equipe() {
       <ConvidarDialog
         aberto={abrirConvite}
         lojas={lojasAtivas.map((l) => ({ id: l.id, nome: l.nome }))}
+        podeConvidarGerente={lojas.some((l) => l.papel === 'dono')}
         carregando={convidar.isPending}
         erro={erroConvite}
         link={linkCriado}

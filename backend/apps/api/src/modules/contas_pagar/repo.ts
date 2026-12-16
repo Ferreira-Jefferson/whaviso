@@ -68,9 +68,20 @@ export interface ContaPagarLinha {
   pago_em: string | null
   criado_em: string
   repete_mensal: boolean
+  repete: 'mensal' | 'quinzenal' | null
+  proxima_vencimento: string | null
+  proxima_aparece_em: string | null
 }
 
 // credor_id/credor_nome vem da FK coerente (a constraint garante exatamente uma preenchida).
+// Próxima conta de uma fixa que ainda não nasceu: mesmo dia no mês seguinte (mês curto usa o último dia).
+// Só existe se nenhuma conta da mesma repetição vence depois desta. Entra na lista 30 dias antes.
+const PROX_VENC = `case when rec.periodo = 'quinzenal' then c.vencimento + 15
+  else least((date_trunc('month', c.vencimento) + interval '1 month')::date + (rec.dia_do_mes - 1),
+  (date_trunc('month', c.vencimento) + interval '2 months - 1 day')::date) end`
+const PROX_ANTES = `case when rec.periodo = 'quinzenal' then 15 else 30 end`
+const PROX_COND = `rec.ativo and c.vencimento is not null and not exists (
+  select 1 from public.contas_pagar n where n.recorrencia_id = c.recorrencia_id and n.vencimento > c.vencimento)`
 const COLS_CONTA = sql`c.id, c.credor_tipo,
   coalesce(c.fornecedor_id, c.pessoa_id) as credor_id,
   coalesce(f.nome, p.nome) as credor_nome,
@@ -79,7 +90,10 @@ const COLS_CONTA = sql`c.id, c.credor_tipo,
   c.status,
   (c.status = 'a_pagar' and c.vencimento < (now() at time zone 'America/Sao_Paulo')::date) as vencida,
   ${TS('c.pago_em')} as pago_em, ${TS('c.criado_em')} as criado_em,
-  coalesce(rec.ativo, false) as repete_mensal`
+  coalesce(rec.ativo and rec.periodo = 'mensal', false) as repete_mensal,
+  ${sqlBruto(`case when rec.ativo then rec.periodo end`)} as repete,
+  ${sqlBruto(`case when ${PROX_COND} then to_char(${PROX_VENC}, 'YYYY-MM-DD') end`)} as proxima_vencimento,
+  ${sqlBruto(`case when ${PROX_COND} then to_char(${PROX_VENC} - (${PROX_ANTES}), 'YYYY-MM-DD') end`)} as proxima_aparece_em`
 
 const JOIN_CREDOR = sql`from public.contas_pagar c
   left join public.fornecedores f on f.id = c.fornecedor_id
@@ -174,6 +188,10 @@ export interface AcertoAgregadoDb {
   dias_trabalhados: number
   entregas_centavos: number
   ajustes_centavos: number
+  /** So o que NAO cai em acerto pago (o que ainda se deve): entregas, ajustes e dias com entrega. */
+  entregas_abertas_centavos: number
+  ajustes_abertos_centavos: number
+  dias_abertos: number
   pago: boolean
 }
 
@@ -188,6 +206,9 @@ const acertoAgregadoBase = (de: string, ate: string): Consulta => sql`
          coalesce(a.dias, 0)::int as dias_trabalhados,
          coalesce(a.entregas, 0)::float8 as entregas_centavos,
          coalesce(a.ajustes, 0)::float8 as ajustes_centavos,
+         coalesce(a.entregas_ab, 0)::float8 as entregas_abertas_centavos,
+         coalesce(a.ajustes_ab, 0)::float8 as ajustes_abertos_centavos,
+         coalesce(a.dias_ab, 0)::int as dias_abertos,
          coalesce(a.total_lanc, 0)::int as total_lanc,
          exists (
            select 1 from public.acertos_motoboy ac
@@ -198,12 +219,27 @@ const acertoAgregadoBase = (de: string, ate: string): Consulta => sql`
     join public.lojas lj on lj.id = m.loja_id
     left join public.pessoas p on p.id = m.pessoa_id and p.loja_id = m.loja_id
     left join lateral (
-      select count(*) filter (where l.tipo = 'entrega') as qtd,
-             count(distinct l.data) filter (where l.tipo = 'entrega') as dias,
+      select count(*) filter (where l.tipo = 'entrega' and l.viva) as qtd,
+             -- Dia trabalhado = dia com ao menos uma entrega que ainda vale. Estornar todas as
+             -- entregas do dia tira o dia (o fixo por dia não paga dia sem entrega).
+             count(distinct l.data) filter (where l.tipo = 'entrega' and l.viva) as dias,
              sum(l.valor_centavos) filter (where l.tipo = 'entrega') as entregas,
              sum(l.valor_centavos) filter (where l.tipo = 'ajuste') as ajustes,
+             sum(l.valor_centavos) filter (where l.tipo = 'entrega' and not l.coberto) as entregas_ab,
+             sum(l.valor_centavos) filter (where l.tipo = 'ajuste' and not l.coberto) as ajustes_ab,
+             count(distinct l.data) filter (where l.tipo = 'entrega' and l.viva and not l.coberto) as dias_ab,
              count(*) as total_lanc
-        from public.motoboy_lancamentos l
+        from (
+          select x.*, (x.tipo = 'entrega' and exists (
+                   select 1 from public.pedidos pe
+                    where pe.id = x.pedido_id and pe.entregue_em is not null
+                      and pe.status in ('entregue', 'problema'))) as viva,
+                 exists (
+                   select 1 from public.acertos_motoboy ac
+                    where ac.loja_id = x.loja_id and ac.motoboy_id = x.motoboy_id and ac.status = 'pago'
+                      and x.data between ac.periodo_inicio and ac.periodo_fim) as coberto
+            from public.motoboy_lancamentos x
+        ) l
        where l.motoboy_id = m.id and l.loja_id = m.loja_id
          and l.data between ${de}::date and ${ate}::date
     ) a on true`
@@ -283,7 +319,8 @@ export function lancamentosDoPeriodo(exec: Executor, lojaId: string, de: string,
 
 /**
  * Pedidos com problema que tinham motoboy, por motoboy, no periodo (dia de negocio em Sao Paulo, pela
- * ultima atualizacao). Nao entram na conta (so entrega concluida paga); o acerto da conta os mostra.
+ * ultima atualizacao). Nao entram na conta (so entrega concluida paga); o acerto da conta os mostra. Problema depois de
+ * entregue (entregue_em preenchido) conta como entrega paga, entao fica fora desta lista.
  */
 export function problemasDasLojas(exec: Executor, lojaIds: string[], de: string, ate: string) {
   return consultar<{ motoboy_id: string; qtd: number }>(
@@ -291,6 +328,7 @@ export function problemasDasLojas(exec: Executor, lojaIds: string[], de: string,
     sql`select p.motoboy_id, count(*)::int as qtd
           from public.pedidos p
          where p.loja_id = any(${lojaIds}::uuid[]) and p.status = 'problema' and p.motoboy_id is not null
+           and p.entregue_em is null
            and (p.atualizado_em at time zone 'America/Sao_Paulo')::date between ${de}::date and ${ate}::date
          group by p.motoboy_id`,
   )

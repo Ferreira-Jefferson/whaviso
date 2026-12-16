@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react'
 import { Bot, Clock, Receipt, ShoppingBag, TrendingUp, Wallet } from 'lucide-react'
 import { Card, EmptyState, GraficoBarras, PageHeader } from '@/shared/ui'
 import { formatarCentavos } from '@/shared/format'
-import { SeletorAlcance, type Alcance } from '@/shared/tenant'
+import { SeletorAlcance, useTituloComLoja, type Alcance } from '@/shared/tenant'
 import { useDashboardGeral } from '../api'
 import { BarrasVerticais, type Coluna } from '../components/BarrasVerticais'
 import { Secao } from '../components/Secao'
@@ -29,7 +29,7 @@ const ROTULO_STATUS = {
   problema: 'Com problema',
 } as const
 
-const ROTULO_ORIGEM = { whatsapp: 'WhatsApp', ifood: 'iFood', manual: 'Balcão e manual' } as const
+const ROTULO_ORIGEM = { whatsapp: 'WhatsApp', ifood: 'iFood', manual: 'Balcão e manual', outro: 'Outra plataforma' } as const
 const ROTULO_MODALIDADE = { entrega: 'Entrega', retirada: 'Retirada' } as const
 
 const pct = (n: number) => `${Math.round(n * 100)}%`
@@ -46,6 +46,7 @@ function detalheFaturamento(r: { faturamento_salao_centavos: number | null; taxa
 export default function Dashboard() {
   const [dias, setDias] = useState(7)
   const [alcance, setAlcance] = useState<Alcance>('ativa')
+  const titulo = useTituloComLoja('Dashboard', alcance === 'ativa')
   const periodo = useMemo(() => ({ ...periodoDosUltimosDias(dias), lojas: alcance }), [dias, alcance])
 
   // Uma unica chamada agregada alimenta todas as secoes (a pagina paga uma ida em vez de cinco).
@@ -97,7 +98,7 @@ export default function Dashboard() {
   return (
     <div className="animate-rise">
       <PageHeader
-        titulo="Dashboard"
+        titulo={titulo}
         descricao={alcance === 'todas' ? 'Números do dia e do período de todas as suas lojas.' : 'Números do dia e do período da sua loja.'}
         acoes={
           <div className="flex flex-wrap items-center gap-2">

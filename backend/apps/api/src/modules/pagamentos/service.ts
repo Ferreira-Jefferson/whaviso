@@ -17,6 +17,7 @@ import type {
 import { Conflito, NaoEncontrado, naoAutorizado, regraNegocio } from '../../shared/http_errors'
 import { sha256Hex } from '../../shared/tokens'
 import { comporCobranca } from './composicao'
+import { valorDaCobranca } from './sinal'
 import type { Cripto } from './cripto'
 import { erroPspNaoIntegrado, type ClientePagamento } from './psp_cliente'
 import * as repo from './repo'
@@ -65,7 +66,16 @@ export async function definirPix(
   })
 }
 
-/** Estado (metadado) da chave Pix da loja, ou null se ainda não cadastrada. */
+/**
+ * Remove a chave Pix da loja (muda o estado, não apaga a linha). Sem chave ativa devolve erro claro,
+ * para o dono não achar que removeu algo que já não existia.
+ */
+export async function removerPix(exec: Executor, lojaId: string, userId: string): Promise<void> {
+  const removeu = await repo.removerPix(exec, lojaId, userId)
+  if (!removeu) throw regraNegocio('pix_nao_configurado', 'A loja não tem chave Pix para remover')
+}
+
+/** Estado (metadado) da chave Pix da loja, ou null se ainda não cadastrada ou removida. */
 export async function estadoPix(exec: Executor, lojaId: string): Promise<LojaPixEstado | null> {
   return repo.buscarPixEstado(exec, lojaId)
 }
@@ -94,9 +104,24 @@ export async function criarCobranca(
       throw regraNegocio('pedido_sem_total', 'Pedido sem valor a cobrar')
     }
 
-    // Idempotência: já existe cobrança pendente e não vencida -> reusa (não duplica).
+    // Valor da cobrança: o sinal (encomenda de loja que pede sinal) ou o que falta do total.
+    const { valor } = valorDaCobranca({
+      totalCentavos: pedido.total_centavos,
+      sinalRegistradoCentavos: pedido.sinal_centavos,
+      pagoOnlineCentavos: await repo.somaPagaDoPedido(client, pedidoId, lojaId),
+      encomenda: pedido.encomenda,
+      percentualSinal: pedido.encomenda ? await repo.lerSinalPercentual(client, lojaId) : null,
+      modo: entrada.modo,
+    })
+    if (valor <= 0) throw regraNegocio('pedido_ja_pago', 'Este pedido já está pago. Não há nada a cobrar.')
+
+    // Idempotência: já existe cobrança pendente e não vencida do mesmo valor -> reusa (não duplica).
+    // Valor diferente (o dono trocou entre sinal e total): cancela a antiga e gera a nova.
     const pendente = await repo.buscarPendenteAtiva(client, pedidoId, lojaId)
-    if (pendente) return pendente
+    if (pendente) {
+      if (pendente.valor_centavos === valor) return pendente
+      await repo.cancelar(client, pendente.id, lojaId)
+    }
 
     const chave = await repo.lerChaveParaBrCode(client, lojaId)
     if (!chave) throw regraNegocio('pix_nao_configurado', 'A loja ainda não cadastrou a chave Pix')
@@ -107,19 +132,22 @@ export async function criarCobranca(
     // txid determinístico a partir do código do pedido; sufixo só em colisão do unique.
     for (let tentativa = 0; tentativa < MAX_TENTATIVAS_TXID; tentativa++) {
       const txid = candidatoTxid(pedido.codigo, tentativa)
+      // Um insert que bate no unique aborta a transação inteira. Por isso olha antes: o pedido que
+      // ganha uma segunda cobrança (sinal e depois o restante) já tem o txid base em uso.
+      if (await repo.txidEmUso(client, lojaId, txid)) continue
       const brCode = gerarPayloadPixCopiaCola({
         chave: chaveClara,
         tipo: chave.tipo,
         nomeTitular: chave.titular,
         cidade: chave.cidade,
-        valorCentavos: pedido.total_centavos,
+        valorCentavos: valor,
         identificador: txid,
       })
       try {
         return await repo.inserirCobranca(client, {
           lojaId,
           pedidoId,
-          valorCentavos: pedido.total_centavos,
+          valorCentavos: valor,
           txid,
           brCode,
           expiraEm,
@@ -180,7 +208,12 @@ export async function conciliar(
   if (new Date(pagoEm).getTime() > Date.now()) {
     throw regraNegocio('pago_em_futuro', 'A data do pagamento não pode estar no futuro')
   }
-  const pago = await repo.marcarPago(pool, id, lojaId, pagoEm)
+  const pago = await comTransacao(pool, async (tx) => {
+    const marcado = await repo.marcarPago(tx, id, lojaId, pagoEm)
+    // Encomenda: o Pix pago vira sinal recebido. Só na transição, então não conta duas vezes.
+    if (marcado) await repo.somarAoSinalDaEncomenda(tx, marcado.pedido_id, lojaId, marcado.id)
+    return marcado
+  })
   if (!pago) {
     // Corrida rara: outra requisição mudou o estado entre a leitura e o update.
     const depois = await repo.buscarPagamento(pool, id, lojaId)
@@ -350,15 +383,31 @@ export async function criarCobrancaIntermediada(
     }
     if (pedido.total_centavos <= 0) throw regraNegocio('pedido_sem_total', 'Pedido sem valor a cobrar')
 
-    const pendente = await repo.buscarPendenteAtiva(client, pedidoId, lojaId)
-    if (pendente) return pendente // idempotencia: reusa a pendente
+    // Mesmo cálculo do Pix com chave própria: encomenda de loja que pede sinal cobra o sinal; o resto
+    // (pedido comum, loja sem sinal, sinal já pago) cobra o que falta do total.
+    const { valor: baseCentavos } = valorDaCobranca({
+      totalCentavos: pedido.total_centavos,
+      sinalRegistradoCentavos: pedido.sinal_centavos,
+      pagoOnlineCentavos: await repo.somaPagaDoPedido(client, pedidoId, lojaId),
+      encomenda: pedido.encomenda,
+      percentualSinal: pedido.encomenda ? await repo.lerSinalPercentual(client, lojaId) : null,
+      modo: 'automatico',
+    })
+    if (baseCentavos <= 0) throw regraNegocio('pedido_ja_pago', 'Este pedido já está pago. Não há nada a cobrar.')
 
     const taxa = await resolverTaxaIntermediacao(client, contaId)
-    // Em 'absorve' a taxa sai do repasse do restaurante: barra taxa >= total (repasse nunca <= 0).
-    if (encargoModo === 'absorve' && taxa >= pedido.total_centavos) {
+    // Em 'absorve' a taxa sai do repasse do restaurante: barra taxa >= valor cobrado (repasse nunca <= 0).
+    if (encargoModo === 'absorve' && taxa >= baseCentavos) {
       throw regraNegocio('taxa_excede_total', 'A taxa de intermediação é maior ou igual ao total do pedido')
     }
-    const comp = comporCobranca(pedido.total_centavos, taxa, encargoModo)
+    const comp = comporCobranca(baseCentavos, taxa, encargoModo)
+
+    // Idempotência: reusa a pendente do mesmo valor; se o valor mudou (o sinal entrou), cancela e gera a nova.
+    const pendente = await repo.buscarPendenteAtiva(client, pedidoId, lojaId)
+    if (pendente) {
+      if (pendente.valor_centavos === comp.valorCobradoCentavos) return pendente
+      await repo.cancelar(client, pendente.id, lojaId)
+    }
 
     const cobranca = await deps.clientePsp!.criarCobranca(
       { chave: apiKeySubconta },
@@ -377,6 +426,7 @@ export async function criarCobrancaIntermediada(
         pedidoId,
         valorCobradoCentavos: comp.valorCobradoCentavos,
         encargoCentavos: comp.encargoWhavisoCentavos,
+        valorPedidoCentavos: baseCentavos,
         meio,
         chargeRef: cobranca.chargeRef,
         payload: cobranca.payload,
@@ -412,6 +462,10 @@ export async function processarWebhookPsp(
 
   if (evento.pago && evento.chargeRef) {
     // Idempotente: so afeta linha pendente; repeticao do mesmo evento e no-op.
-    await repo.marcarPagoPorCharge(pool, PROVIDER_PSP, evento.chargeRef, evento.taxaPspCentavos)
+    const chargeRef = evento.chargeRef
+    await comTransacao(pool, async (tx) => {
+      const pago = await repo.marcarPagoPorCharge(tx, PROVIDER_PSP, chargeRef, evento.taxaPspCentavos)
+      if (pago) await repo.somarAoSinalDaEncomenda(tx, pago.pedido_id, pago.loja_id, pago.id)
+    })
   }
 }

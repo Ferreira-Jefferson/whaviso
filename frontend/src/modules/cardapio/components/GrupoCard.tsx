@@ -26,6 +26,9 @@ export function GrupoCard({
   aoEditarOpcao,
   aoAlternarOpcao,
 }: Props) {
+  // Obrigatório sem nenhuma opção ligada: o item que usa o grupo sai da venda (kenji-r6-001).
+  const bloqueiaVenda =
+    (grupo.obrigatorio || grupo.min_escolhas >= 1) && !grupo.opcoes.some((o) => o.ativo)
   return (
     <section className="overflow-hidden rounded-card border border-linha bg-cartao">
       <header className="flex items-center gap-3 border-b border-linha bg-papel-2 px-4 py-3">
@@ -35,6 +38,7 @@ export function GrupoCard({
             <Badge tom="neutro" className="shrink-0">{ROTULO_TIPO_GRUPO[grupo.tipo]}</Badge>
             {!grupo.ativo && <Badge tom="neutro" className="shrink-0">Desligado</Badge>}
             {semItem && <Badge tom="atencao" className="shrink-0">Sem item</Badge>}
+            {bloqueiaVenda && <Badge tom="atencao" className="shrink-0">Sem opções</Badge>}
           </div>
           <p className="mt-0.5 text-xs text-tinta-2">
             {regraEscolhas(grupo)}
@@ -64,7 +68,10 @@ export function GrupoCard({
           ))}
         </div>
       ) : (
-        <p className="px-4 py-6 text-center text-sm text-tinta-2">Nenhuma opção neste grupo ainda.</p>
+        <p className="px-4 py-6 text-center text-sm text-tinta-2">
+          Nenhuma opção neste grupo ainda.
+          {bloqueiaVenda && ' Como o grupo é obrigatório, os itens que o usam ficam sem poder ser vendidos. Cadastre ao menos uma opção.'}
+        </p>
       )}
 
       <div className="border-t border-linha p-3">

@@ -44,7 +44,7 @@ export function Tabs({ itens, ativa, aoMudar, ariaLabel, className }: TabsProps)
         role="tablist"
         aria-label={ariaLabel}
         onKeyDown={aoTeclar}
-        className="flex gap-1 overflow-x-auto border-b border-linha"
+        className="flex flex-wrap gap-x-1 border-b border-linha"
       >
         {itens.map((t) => {
           const sel = t.id === ativa
@@ -60,7 +60,7 @@ export function Tabs({ itens, ativa, aoMudar, ariaLabel, className }: TabsProps)
               tabIndex={sel ? 0 : -1}
               onClick={() => aoMudar(t.id)}
               className={cn(
-                '-mb-px min-h-11 whitespace-nowrap border-b-2 px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-salvia',
+                '-mb-px min-h-11 whitespace-nowrap border-b-2 px-3 text-sm sm:px-4 font-medium focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-salvia',
                 sel ? 'border-salvia font-bold text-salvia' : 'border-transparent text-tinta-2 hover:text-tinta',
               )}
             >

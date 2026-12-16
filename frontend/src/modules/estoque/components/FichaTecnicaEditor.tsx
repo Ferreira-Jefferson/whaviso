@@ -111,7 +111,11 @@ export function FichaTecnicaEditor({ insumos }: Props) {
       const falta = selecionadoId && !ativos.some((i) => i.id === selecionadoId)
         ? insumos.filter((i) => i.id === selecionadoId)
         : []
-      return [...base, ...falta].map((i) => ({ value: i.id, label: `${i.nome} (${i.unidade})` }))
+      // Opção vazia primeiro: sem ela o select nativo mostra o 1º insumo como se estivesse escolhido (kenji-r7v-10).
+      return [
+        { value: '', label: 'Escolha o insumo' },
+        ...[...base, ...falta].map((i) => ({ value: i.id, label: `${i.nome} (${i.unidade})` })),
+      ]
     }
   }, [insumos])
 

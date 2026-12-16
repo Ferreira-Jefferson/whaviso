@@ -1,6 +1,6 @@
 // Regra do modulo salao. Sem acesso HTTP aqui; erros de dominio via shared/http_errors.
 // Nenhum dado pessoal vai para log/evento. Dinheiro em centavos; preco vem SO do cardapio.
-import { comTransacao, ErroBanco, type Executor, type Pool } from '@whaviso/shared/db'
+import { comTransacao, ErroBanco, notificar, type Executor, type Pool } from '@whaviso/shared/db'
 import { conflito, naoEncontrado, regraNegocio } from '../../shared/http_errors'
 import { lerCardapio, montarLinha } from '../../shared/cardapio_montador'
 import * as repo from './repo'
@@ -186,6 +186,10 @@ export function criarServicoSalao(pool: Pool) {
       // Mesmas regras do pedido de delivery: dia/horário do item e da categoria, grupos de opções
       // obrigatórios, máximo por grupo. O preço das opções entra no preço unitário da linha.
       const cardapio = await lerCardapio(pool, a.lojaId, [item.id])
+      // Comanda do salão é consumo na hora: item só por encomenda não entra.
+      if (cardapio.itens.get(item.id)?.so_encomenda) {
+        throw regraNegocio('item_so_encomenda', `${item.nome} só sai por encomenda e não pode ser lançado na comanda.`)
+      }
       const linha = montarLinha(cardapio, { item_id: item.id, quantidade: b.quantidade, opcoes_ids: b.opcoes_ids }, agora)
       const opcoes = linha.opcoes.map((o) => ({
         opcao_id: o.opcao_id, grupo: o.grupo_nome_snapshot, nome: o.nome_snapshot, preco_centavos: o.preco_centavos,
@@ -226,6 +230,12 @@ export function criarServicoSalao(pool: Pool) {
         })
         await evento(tx, a, 'salao.comanda_fechada', 'comanda', comandaId, {
           caixa_id: caixa.id, forma_pagamento: b.forma_pagamento, lancado_no_caixa: lancado,
+        })
+        // Avisa a tela do Caixa (sai no COMMIT): o esperado muda sem recarregar. Só referência, sem PII.
+        await notificar(tx, {
+          tipo: 'caixa.atualizado',
+          loja_id: a.lojaId,
+          payload: { caixa_id: caixa.id, loja_id: a.lojaId },
         })
       })
       return montarComanda(a, comandaId)

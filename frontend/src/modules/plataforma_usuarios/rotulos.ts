@@ -46,6 +46,7 @@ export const ROTULO_PAPEL_MEMBRO: Record<PapelMembro, string> = {
   gerente: 'Gerente',
   atendente: 'Atendente',
   convidado: 'Convidado',
+  financeiro: 'Financeiro',
 }
 
 export const ROTULO_PAPEL_OPERADOR: Record<PapelOperador, string> = {

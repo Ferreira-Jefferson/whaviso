@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import { AlertCircle } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
+import { ApiError } from '../api_client'
 import { Button } from './Button'
 import { cn } from './cn'
 
@@ -12,14 +14,40 @@ interface ErrorStateProps {
   className?: string
 }
 
+/**
+ * True quando todo erro de consulta ativo na tela e um 403: o servidor respondeu, o cargo e que nao abre a area.
+ * Vale para toda tela, sem cada uma repassar o erro. Sem provider do React Query, devolve false.
+ */
+function useSoErroDePermissao(): boolean {
+  let qc: ReturnType<typeof useQueryClient>
+  try {
+    // Sem provider o hook lança antes de qualquer outro hook, então a ordem dos hooks não muda.
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    qc = useQueryClient()
+  } catch {
+    return false
+  }
+  const comErro = qc.getQueryCache().findAll({ predicate: (q) => q.state.status === 'error' && q.getObserversCount() > 0 })
+  return comErro.length > 0 && comErro.every((q) => q.state.error instanceof ApiError && q.state.error.isForbidden)
+}
+
 /** Estado de erro de uma area (nao da pagina toda). Anunciado a leitores de tela via role=alert. */
 export function ErrorState({
-  titulo = 'Não foi possível carregar',
-  descricao = 'O servidor não respondeu. Seus dados estão a salvo. Tente de novo em instantes.',
-  aoTentarDeNovo,
+  titulo: tituloProp,
+  descricao: descricaoProp,
+  aoTentarDeNovo: aoTentarDeNovoProp,
   acao,
   className,
 }: ErrorStateProps) {
+  const semPermissao = useSoErroDePermissao()
+  const titulo = tituloProp ?? (semPermissao ? 'Sem permissão' : 'Não foi possível carregar')
+  const descricao =
+    descricaoProp ??
+    (semPermissao
+      ? 'Seu cargo não dá acesso a esta área. Se você precisa dela, peça ao dono da loja.'
+      : 'O servidor não respondeu. Seus dados estão a salvo. Tente de novo em instantes.')
+  // Tentar de novo não resolve falta de permissão.
+  const aoTentarDeNovo = semPermissao && descricaoProp === undefined ? undefined : aoTentarDeNovoProp
   return (
     <div
       role="alert"

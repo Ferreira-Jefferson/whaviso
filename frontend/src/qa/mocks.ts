@@ -166,6 +166,7 @@ function item(n: number, categoriaId: string, over: Record<string, unknown>) {
     preco_centavos: 3990,
     imagem_url: null,
     sugerivel: false,
+    so_encomenda: false,
     ativo: true,
     esgotado_ate: null,
     ordem: n,
@@ -333,6 +334,16 @@ function caixaRelatorio() {
   return {
     caixa: caixaAberto.caixa,
     totais_por_forma: { dinheiro: 32000, credito: 45000, debito: 18000, pix: 27500, outro: 0 },
+    pedidos_por_forma: { dinheiro: 9000, credito: 0, debito: 0, pix: 12000, outro: 0 },
+    fiado_recebido_por_forma: { dinheiro: 0, credito: 0, debito: 0, pix: 0, outro: 0 },
+    total_por_forma: { dinheiro: 41000, credito: 45000, debito: 18000, pix: 39500, outro: 0 },
+    total_recebido_centavos: 143500,
+    qtd_pedidos: 3,
+    por_origem: { balcao: 60000, salao: 62500, delivery: 21000, fiado_recebido: 0 },
+    antes_da_abertura: { qtd: 0, total_centavos: 0, incluido: false },
+    pedidos_com_problema: { qtd: 0, total_centavos: 0, pago_online_centavos: 0, sinal_pago_centavos: 0 },
+    fiado_marcado_centavos: 0,
+    fiado_em_aberto_centavos: 0,
     total_vendas_centavos: 122500,
     total_suprimentos_centavos: 5000,
     total_sangrias_centavos: 8000,
@@ -579,6 +590,31 @@ export function mockFor(path: string): unknown {
       return numerosLista
     case '/zonas':
       return zonasLista
+    case '/motoboys-conta':
+      return { itens: [], lojas: [] }
+    case '/relatorios/dimensoes':
+      return { dimensoes: [] }
+    case '/caixa/fiado':
+      return { itens: [], total_centavos: 0 }
+    case '/relatorios/salao':
+    case '/relatorios/vendas':
+      return {
+        periodo: { de: '2026-12-01', ate: '2026-12-16' }, agrupar_por: 'dia',
+        linhas: [{ chave: 'Mesa 1', rotulo: 'Mesa 1', pedidos: 4, faturamento_centavos: 18000, quantidade: 0, ticket_medio_centavos: 4500, custo_centavos: null, lucro_centavos: null, quantidade_sem_custo: 0 }],
+        total_pedidos: 4, total_faturamento_centavos: 18000, total_custo_centavos: null, total_lucro_centavos: null, total_quantidade_sem_custo: 0,
+      }
+    case '/contas-pagar/acertos/conta':
+      return {
+        de: '2026-12-01', ate: '2026-12-15', total_centavos: 58000,
+        motoboys: [{
+          motoboy_conta_id: u(9100), motoboy_nome: 'Kenji Rider', qtd_entregas: 20, entregas_sem_taxa: 0, pedidos_com_problema: 0, total_centavos: 58000,
+          lojas: [
+            { loja_id: LOJA_ATIVA_ID, loja_nome: 'Cantina da Nonna', motoboy_id: u(9101), regime_pagamento: 'por_entrega', qtd_entregas: 12, entregas_centavos: 36000, fixo_centavos: 0, ajustes_centavos: 0, total_centavos: 36000, pago: false },
+            { loja_id: u(6002), loja_nome: 'Burger do Centro', motoboy_id: u(9102), regime_pagamento: 'por_entrega', qtd_entregas: 8, entregas_centavos: 22000, fixo_centavos: 0, ajustes_centavos: 0, total_centavos: 22000, pago: false },
+          ],
+          lancamentos: [],
+        }],
+      }
     case '/caixa/aberto':
       return caixaAberto
     case '/salao/mesas':

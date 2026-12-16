@@ -10,7 +10,7 @@ export type RegimeFiscalDto = z.infer<typeof regimeFiscal>
 export const ambienteFiscal = z.enum(['homologacao', 'producao'])
 export const tipoDocumentoFiscal = z.enum(['nfce', 'nfse'])
 export type TipoDocumentoFiscal = z.infer<typeof tipoDocumentoFiscal>
-export const statusDocumentoFiscal = z.enum(['pendente', 'emitido', 'erro'])
+export const statusDocumentoFiscal = z.enum(['pendente', 'emitido', 'erro', 'cancelado'])
 export type StatusDocumentoFiscal = z.infer<typeof statusDocumentoFiscal>
 
 /** Credencial do emissor (write-only): tamanho plausivel, sem espacos, com trim. */
@@ -123,10 +123,21 @@ export const DocumentoFiscalSaida = z.strictObject({
   valor_total_centavos: Centavos,
   tentativas: z.number().int().positive(),
   emitido_em: DataHoraIso.nullable(),
+  /** Quando a nota foi cancelada e por quê (só no status `cancelado`). */
+  cancelado_em: DataHoraIso.nullable(),
+  cancelamento_motivo: z.string().nullable(),
+  /** Fim do prazo para cancelar (NFC-e: 24 horas depois da emissão). Nulo quando a nota não pode mais ser cancelada pela tela. */
+  cancelavel_ate: DataHoraIso.nullable(),
   criado_em: DataHoraIso,
   atualizado_em: DataHoraIso,
 })
 export type DocumentoFiscalDto = z.infer<typeof DocumentoFiscalSaida>
+
+/** POST /fiscal/documentos/:id/cancelar: o motivo tem no mínimo 15 caracteres (regra da Sefaz). */
+export const DocumentoFiscalCancelarEntrada = z.strictObject({
+  motivo: z.string().trim().min(15, 'Explique o motivo em pelo menos 15 caracteres.').max(255),
+})
+export type DocumentoFiscalCancelarEntrada = z.infer<typeof DocumentoFiscalCancelarEntrada>
 
 export const DocumentosFiscaisEntrada = z.strictObject({
   status: statusDocumentoFiscal.optional(),

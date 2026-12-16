@@ -103,6 +103,11 @@ export type LojaPixEntrada = z.infer<typeof LojaPixEntrada>
 /** Criar cobrança de um pedido. O valor vem SEMPRE do pedido; aqui só a janela de expiração. */
 export const CriarCobrancaEntrada = z.strictObject({
   expira_em_minutos: z.number().int().min(1).max(1440).default(30),
+  /**
+   * Quanto cobrar. `automatico`: na encomenda de loja que pede sinal, cobra o sinal; nos outros
+   * casos, o que falta do total. `total`: cobra o que falta do total, mesmo com sinal na loja.
+   */
+  modo: z.enum(['automatico', 'total']).default('automatico'),
 })
 export type CriarCobrancaEntrada = z.infer<typeof CriarCobrancaEntrada>
 

@@ -141,7 +141,7 @@ d('modulo acessos (grade editavel)', () => {
     }
     const ok = await api(admin, 'GET', '/v1/acessos')
     expect(ok.status).toBe(200)
-    expect(ok.corpo.grade).toHaveLength(NUM_CONSOLE * 5 + NUM_LOJA * 4)
+    expect(ok.corpo.grade).toHaveLength(NUM_CONSOLE * 5 + NUM_LOJA * PAPEIS_LOJA.length)
     expect(ok.corpo.fixos).toEqual({ console: 'admin', loja: 'dono' })
     expect(ok.corpo.permissoes.find((p: { chave: string }) => p.chave === 'acessos:gerir').travada).toBe(true)
   })

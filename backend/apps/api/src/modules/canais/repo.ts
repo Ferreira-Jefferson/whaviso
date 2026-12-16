@@ -119,7 +119,9 @@ export async function idsJaImportados(exec: Executor, canalLojaId: string, ids: 
 export interface NovoPedido {
   lojaId: string
   codigo: string
-  origem: 'ifood' | 'manual'
+  origem: 'ifood' | 'outro'
+  /** Zona do bairro/coordenadas da entrega (null = sem zona). */
+  zonaId: string | null
   modalidade: 'entrega' | 'retirada'
   subtotal: number
   taxa: number
@@ -133,9 +135,9 @@ export async function criarPedido(exec: Executor, p: NovoPedido): Promise<string
   const l = await consultarUm<{ id: string }>(
     exec,
     sql`insert into public.pedidos
-          (loja_id, codigo, status, origem, modalidade, subtotal_centavos, taxa_entrega_centavos,
+          (loja_id, codigo, status, origem, zona_id, modalidade, subtotal_centavos, taxa_entrega_centavos,
            total_centavos, observacao, criado_em)
-        values (${p.lojaId}, ${p.codigo}, 'novo', ${p.origem}::origem_pedido, ${p.modalidade}::modalidade_pedido,
+        values (${p.lojaId}, ${p.codigo}, 'novo', ${p.origem}::origem_pedido, ${p.zonaId}, ${p.modalidade}::modalidade_pedido,
                 ${p.subtotal}, ${p.taxa}, ${p.total}, ${p.observacao}, ${p.criadoEm}::timestamptz)
         returning id`,
   )

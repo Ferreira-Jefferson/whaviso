@@ -9,7 +9,7 @@
 import { useEffect, useState } from 'react'
 import { Info, PencilLine, ShieldCheck } from 'lucide-react'
 import { Banner, Button, Dialog, Field, Input } from '@/shared/ui'
-import { useEmbeddedSignup } from '@/shared/meta_signup'
+import { ConexaoCanceladaError, useEmbeddedSignup } from '@/shared/meta_signup'
 import { useLojaAtiva } from '@/shared/tenant'
 import { erroCodigoMeta, erroIdMeta } from '../validacao'
 
@@ -37,7 +37,7 @@ export function ConectarNumeroDialog({
   onConfirmar,
   onFechar,
 }: ConectarNumeroDialogProps) {
-  const { disponivel, carregando: lancandoPopup, lancar } = useEmbeddedSignup()
+  const { disponivel, carregando: lancandoPopup, lancar, cancelar } = useEmbeddedSignup()
   const loja = useLojaAtiva()
   const [form, setForm] = useState(VAZIO)
   // Sem o popup disponivel, ja comeca no modo manual; com ele, o manual e opcional (recolhido).
@@ -57,7 +57,15 @@ export function ConectarNumeroDialog({
   }, [aberto, modo, disponivel])
 
   const reconectar = modo === 'reconectar'
+  // Só o envio de verdade (mutation) trava a tela; a janela da Meta aberta nunca prende o dono.
   const bloqueado = carregando || lancandoPopup
+  const enviando = carregando
+
+  // Cancelar, fechar ou trocar de caminho interrompe a espera da janela da Meta.
+  function fechar() {
+    cancelar()
+    onFechar()
+  }
   // Caminho da Meta ativo quando ha popup disponivel e o usuario nao optou pelo manual.
   const viaMeta = disponivel && !manual
 
@@ -85,6 +93,7 @@ export function ConectarNumeroDialog({
       // A pagina dispara a mutation (useConectarNumero/useReconectarNumero) via onConfirmar.
       onConfirmar(resultado)
     } catch (e) {
+      if (e instanceof ConexaoCanceladaError) return
       setErroPopup(
         e instanceof Error && e.message
           ? e.message
@@ -100,7 +109,7 @@ export function ConectarNumeroDialog({
   return (
     <Dialog
       aberto={aberto}
-      onFechar={bloqueado ? () => {} : onFechar}
+      onFechar={enviando ? () => {} : fechar}
       titulo={`${reconectar ? 'Reconectar' : 'Conectar'} número do WhatsApp`}
       className="max-w-lg"
       acoes={
@@ -114,7 +123,7 @@ export function ConectarNumeroDialog({
               {rotuloManual}
             </Button>
           )}
-          <Button variante="secondary" className="w-full" disabled={bloqueado} onClick={onFechar}>
+          <Button variante="secondary" className="w-full" disabled={enviando} onClick={fechar}>
             Cancelar
           </Button>
         </>
@@ -140,16 +149,22 @@ export function ConectarNumeroDialog({
               </p>
             </div>
 
+            {lancandoPopup && !erroPopup && (
+              <Banner tom="info">
+                Aguardando a janela da Meta. Se ela não abrir, toque em Cancelar ou use o passo a passo manual.
+              </Banner>
+            )}
             {erroPopup && <Banner tom="erro">{erroPopup}</Banner>}
             {erro && <Banner tom="erro">{erro}</Banner>}
 
             <button
               type="button"
               onClick={() => {
+                cancelar()
                 setErroPopup(null)
                 setManual(true)
               }}
-              disabled={bloqueado}
+              disabled={enviando}
               className={botaoLink}
             >
               <PencilLine strokeWidth={1.75} className="size-4" aria-hidden />

@@ -78,11 +78,12 @@ export async function criarEndereco(
   clienteId: string,
   logradouro: string,
   bairro: string | null,
+  local: { cep?: string | null; cidade?: string | null } = {},
 ): Promise<string> {
   const linha = await consultarUm<{ id: string }>(
     tx,
-    sql`insert into public.enderecos (loja_id, cliente_id, logradouro, bairro, ultimo_uso_em)
-        values (${lojaId}, ${clienteId}, ${logradouro}, ${bairro}, now())
+    sql`insert into public.enderecos (loja_id, cliente_id, logradouro, bairro, cep, cidade, ultimo_uso_em)
+        values (${lojaId}, ${clienteId}, ${logradouro}, ${bairro}, ${local.cep ?? null}, ${local.cidade ?? null}, now())
         returning id`,
   )
   if (!linha) throw new Error('insert de endereço sem retorno')
@@ -96,16 +97,21 @@ export async function marcarUsoEndereco(tx: Executor, lojaId: string, enderecoId
   )
 }
 
-/** Proximo codigo `AAMMDD-NNN` do dia (sequencia diaria por loja). Conflito = retry no chamador. */
+/**
+ * Proximo codigo `SIGLA-AAMMDD-NNN` do dia (sequencia diaria por loja). A sigla e unica na conta, entao
+ * o codigo nao repete entre lojas. Conflito = retry no chamador.
+ */
 export async function proximoCodigo(tx: Executor, lojaId: string, aammdd: string): Promise<string> {
+  const loja = await consultarUm<{ sigla: string }>(tx, sql`select sigla from public.lojas where id = ${lojaId}`)
+  const prefixo = `${loja?.sigla ?? 'LJ'}-${aammdd}`
   const r = await consultarUm<{ n: number }>(
     tx,
-    sql`select coalesce(max(substring(codigo from 8)::int), 0) + 1 as n
+    sql`select coalesce(max(substring(codigo from ${prefixo.length + 2}::int)::int), 0) + 1 as n
           from public.pedidos
-         where loja_id = ${lojaId} and codigo like ${aammdd} || '-%'
-           and substring(codigo from 8) ~ '^[0-9]+$'`,
+         where loja_id = ${lojaId} and codigo like ${prefixo} || '-%'
+           and substring(codigo from ${prefixo.length + 2}::int) ~ '^[0-9]+$'`,
   )
-  return `${aammdd}-${String(r?.n ?? 1).padStart(3, '0')}`
+  return `${prefixo}-${String(r?.n ?? 1).padStart(3, '0')}`
 }
 
 export interface PedidoNovo {
@@ -120,15 +126,17 @@ export interface PedidoNovo {
   subtotal: number
   taxa: number
   total: number
+  /** Encomenda combinada no chat (ISO, UTC). Null = pedido para agora. */
+  agendadoPara?: string | null
 }
 export async function inserirPedido(tx: Executor, p: PedidoNovo): Promise<string> {
   const r = await consultarUm<{ id: string }>(
     tx,
     sql`insert into public.pedidos
           (loja_id, cliente_id, conversa_id, numero_whatsapp_id, endereco_id, zona_id, codigo, status, origem,
-           modalidade, subtotal_centavos, taxa_entrega_centavos, total_centavos)
+           modalidade, subtotal_centavos, taxa_entrega_centavos, total_centavos, agendado_para)
         values (${p.lojaId}, ${p.clienteId}, ${p.conversaId}, ${p.numeroId}, ${p.enderecoId}, ${p.zonaId}, ${p.codigo},
-                'novo', 'whatsapp', 'entrega', ${p.subtotal}, ${p.taxa}, ${p.total})
+                'novo', 'whatsapp', 'entrega', ${p.subtotal}, ${p.taxa}, ${p.total}, ${p.agendadoPara ?? null}::timestamptz)
         returning id`,
   )
   if (!r) throw new Error('insert de pedido sem retorno')

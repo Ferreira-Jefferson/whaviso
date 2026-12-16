@@ -37,6 +37,8 @@ export const PedidoCriarManualEntrada = z.strictObject({
   agendado_para: z.iso.datetime({ offset: true }).optional(),
   // Sinal ja recebido, em centavos (nunca maior que o total). Ausente = 0.
   sinal_centavos: Centavos.optional(),
+  // Forma do sinal recebido (dinheiro, Pix, cartão). Ausente = dinheiro. O caixa conta o sinal nessa forma.
+  sinal_forma: formaPagamento.optional(),
   // Idempotencia: UUID gerado pelo cliente por submit (reusado no retry). Opcional (compat): quando
   // presente, reenviar a mesma chave devolve o pedido original em vez de criar outro (sem duplicar
   // estoque/faturamento). Ver migration 0079.
@@ -45,7 +47,7 @@ export const PedidoCriarManualEntrada = z.strictObject({
 export type PedidoCriarManualEntrada = z.infer<typeof PedidoCriarManualEntrada>
 
 // Registrar (ou corrigir) o sinal recebido de um pedido ja criado.
-export const PedidoSinalEntrada = z.strictObject({ sinal_centavos: Centavos })
+export const PedidoSinalEntrada = z.strictObject({ sinal_centavos: Centavos, sinal_forma: formaPagamento.optional() })
 export type PedidoSinalEntrada = z.infer<typeof PedidoSinalEntrada>
 
 export const PedidoStatusEntrada = z.strictObject({
@@ -53,6 +55,8 @@ export const PedidoStatusEntrada = z.strictObject({
   motivo: texto(300).optional(),
   /** Sair para entrega fora da área e sem taxa: o dono confirma que sabe (mesma trava do despacho). */
   confirmar_fora_da_area: z.boolean().optional(),
+  /** Voltar um pedido de Entregue: o dono confirma que sabe do efeito no caixa e no acerto do motoboy. */
+  confirmar_voltar_entregue: z.boolean().optional(),
 })
 export type PedidoStatusEntrada = z.infer<typeof PedidoStatusEntrada>
 
@@ -79,6 +83,7 @@ export const PedidoTransicaoLoteEntrada = z.strictObject({
   pedido_ids: z.array(UuidSchema).min(1).max(100),
   para: statusPedido,
   motivo: texto(300).optional(),
+  confirmar_voltar_entregue: z.boolean().optional(),
 })
 export type PedidoTransicaoLoteEntrada = z.infer<typeof PedidoTransicaoLoteEntrada>
 

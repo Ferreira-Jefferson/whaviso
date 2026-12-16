@@ -208,3 +208,42 @@ describe('fiscal_focus: gating por ambiente', () => {
     expect(criarFiscalFocusDoAmbiente({ API_FISCAL_PROVEDOR: 'focusnfe' })).not.toBeNull()
   })
 })
+
+describe('fiscal_focus: cancelamento', () => {
+  const pedido = {
+    referencia: 'doc-abc-1', tipo: 'nfce' as const, chave: '4'.repeat(44), motivo: 'Cliente desistiu do pedido',
+    emitente: { cnpj: '12345678000195', ambiente: 'homologacao' as const, credencial: new CredencialResolvida(SEGREDO) },
+  }
+
+  it('chama DELETE /v2/nfce/{ref} com a justificativa e a credencial, e devolve cancelado', async () => {
+    const { chamadas, fetchImpl } = gravador(() => resp({ status: 'cancelado', status_sefaz: '135' }))
+    const r = await criarFiscalFocus({ ...BASE, fetchImpl }).cancelar(pedido)
+    expect(r).toEqual({ ok: true, valor: { status: 'cancelado', erro: null } })
+    expect(chamadas).toHaveLength(1)
+    expect(chamadas[0]).toMatchObject({ metodo: 'DELETE', pathname: '/v2/nfce/doc-abc-1' })
+    expect(JSON.parse(chamadas[0]!.body!)).toEqual({ justificativa: 'Cliente desistiu do pedido' })
+    expect(chamadas[0]!.auth).toBe('Basic ' + Buffer.from(`${SEGREDO}:`).toString('base64'))
+  })
+
+  it('recusa de negocio da SEFAZ volta como status erro com a mensagem, sem lancar', async () => {
+    const { fetchImpl } = gravador(() =>
+      resp({ status: 'erro_cancelamento', mensagem_sefaz: 'Rejeição 501: prazo de cancelamento excedido' }, 422))
+    const r = await criarFiscalFocus({ ...BASE, fetchImpl }).cancelar(pedido)
+    expect(r).toEqual({ ok: true, valor: { status: 'erro', erro: 'Rejeição 501: prazo de cancelamento excedido' } })
+  })
+
+  it('erro com codigo e mensagem na raiz (nota inexistente) tambem volta como erro de negocio', async () => {
+    const { fetchImpl } = gravador(() => resp({ codigo: 'nao_encontrado', mensagem: 'Nota fiscal não encontrada' }, 404))
+    const r = await criarFiscalFocus({ ...BASE, fetchImpl }).cancelar(pedido)
+    expect(r).toEqual({ ok: true, valor: { status: 'erro', erro: 'Nota fiscal não encontrada' } })
+  })
+
+  it('credencial recusada e 5xx voltam como falha tipada; o segredo nao vaza', async () => {
+    const a = await criarFiscalFocus({ ...BASE, fetchImpl: gravador(() => resp({}, 403)).fetchImpl }).cancelar(pedido)
+    expect(a.ok).toBe(false)
+    if (!a.ok) expect(a.erro.codigo).toBe('credencial')
+    const b = await criarFiscalFocus({ ...BASE, fetchImpl: gravador(() => resp({}, 503)).fetchImpl }).cancelar(pedido)
+    expect(b.ok).toBe(false)
+    if (!b.ok) expect(JSON.stringify(b.erro)).not.toContain(SEGREDO)
+  })
+})

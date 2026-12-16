@@ -40,9 +40,14 @@ evento ao vivo.
   calcula `(base + opcoes) x quantidade`. `total = subtotal + taxa` (taxa digitada pelo operador; retirada exige 0).
 - **Snapshot:** nome do item, nome do grupo, nome e preco das opcoes gravados no pedido; mudar o cardapio depois
   nao altera pedido nem comanda.
-- **Estados** (`estados.ts`, puro): `rascunho -> novo -> em_preparo -> saiu_entrega -> entregue`; `problema` a partir de
-  novo/em_preparo/saiu_entrega (exige motivo) e retomada para em_preparo/saiu_entrega/entregue; retirada pula
-  `saiu_entrega`; entrega nao pula; sem retrocesso. Transicao invalida = 409 `transicao_invalida`; corrida = 409
+- **Estados** (`estados.ts`, puro): Mover e livre, como kanban (decisao de 15/12/2026): qualquer etapa para qualquer
+  outra, para frente ou para tras. `rascunho` so vira `novo`; retirada nao tem `saiu_entrega`; `saiu_entrega` exige
+  motoboy; `problema` exige motivo. Voltar de `entregue` para uma etapa do fluxo desfaz a entrega: o servico pede
+  `confirmar_voltar_entregue` (422 `confirmar_voltar_entregue`, com o texto do efeito), zera `entregue_em` (sai do
+  caixa e do CRM) e lanca no acerto do motoboy um ajuste negativo que zera a entrega ja materializada (ledger
+  append-only); entregar de novo devolve o valor. A baixa de estoque e idempotente (nao baixa de novo ao voltar a
+  `novo`) e o estoque baixado nao volta. Nao ha aviso automatico ao cliente na troca de status (so a conversa
+  consulta o status), entao mover nao duplica aviso. Transicao invalida = 409 `transicao_invalida`; corrida = 409
   `status_alterado` (`UPDATE ... WHERE status = :de`). Falta de motivo = 422 `motivo_obrigatorio`.
 - **Transicao em lote (`POST /transicao`):** aplica a MESMA maquina de estados a `pedido_ids` numa unica
   transacao (`FOR UPDATE` em todas as linhas), tudo ou nada. Transicao invalida em qualquer pedido rejeita o

@@ -73,8 +73,10 @@ d('contas a pagar: acerto somado da conta', () => {
       // Fora da área: sem zona, o motoboy recebe R$ 0,00 mas a entrega conta.
       await semearPedidoEntregue(lojaC, { motoboyId: diego, zonaId: null, entregueEmUtc: hojeUtc(16) })
       const problema = await semearPedidoEntregue(lojaC, { motoboyId: diego, zonaId: zona, entregueEmUtc: hojeUtc(17) })
+      // Problema que nunca foi entregue (entregue_em vazio): o motoboy não foi, então não paga. Problema
+      // depois de entregue paga (regra da leva 9), coberto em test/acerto_motoboy_consistencia.test.ts.
       await poolSuper.query(
-        "update public.pedidos set status = 'problema', problema_motivo = 'cliente ausente', atualizado_em = now() where id = $1",
+        "update public.pedidos set status = 'problema', problema_motivo = 'cliente ausente', entregue_em = null, atualizado_em = now() where id = $1",
         [problema],
       )
       const r = await chamar(m, m.dono, lojaC, 'GET', `/acertos/conta?de=${dia}&ate=${dia}`)

@@ -1,0 +1,1430 @@
+{
+  "persona": "cida",
+  "nome": "Dona Cida",
+  "resumo": "Marmitaria só WhatsApp, 1 loja, 1 motoboy",
+  "atualizado_em": "2026-12-16",
+  "rodada_atual": 6,
+  "estacoes": [
+    {
+      "id": "conta",
+      "nome": "Criar a conta (entrar com o Google)",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Entrou com o Google e caiu em \"Criar loja\" sem pedir CNPJ nem fuso (r6)",
+        "Sem 403 no console no primeiro acesso (r4)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-r1-p3-google",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "Botão \"Continuar com Google\" não recebe toque (pointer-events-none)",
+          "estado": "laboratorio",
+          "correcao": "",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): so_producao: No celular, clicar em Continuar com Google abre o seletor falso e o login entra (clique no ponto da tela). O botao visual e pointer-events-none de proposito: o controle real do Google (iframe quase transparente) fica por cima. So o Google real prova o toque. Antes: Só o texto \"Fazer login com o Google\" abre o seletor. A r6 diz que pode ser efeito do seletor falso do laboratório. Visto de novo nas r2, r3, r4 e r6.",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r1-p3-offline",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "Faixa \"Offline\" no topo enquanto a conta não tem loja",
+          "estado": "verificado",
+          "correcao": "215a8d8",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Conta nova sem loja no celular: /pedidos mostra Nenhuma loja definida e Criar loja, sem faixa Offline (foto t11 no estado das personas). Com loja aparece Ao vivo. Antes: Leva 7 (15/12/2026): teste de regressão conta_console.test.tsx (6b596e9) Antes: Sem conferência da persona; o diário da r3 e da r4 não cita a faixa.",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r1-p3-sair",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "Todo diálogo se chama \"Sair da conta?\" na árvore de acessibilidade",
+          "estado": "verificado",
+          "correcao": "641d8bda",
+          "verificado_na": null,
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: No celular (--celular), Mais > Sair abre a confirmação 'Sair da conta?' com Sair e Ficar; Ficar fecha só o diálogo, Sair desloga e volta para /entrar. Depois de Ficar, a árvore não guarda diálogo escondido. Antes: Leva 10 (16/12/2026): a folha Mais fica aberta atrás da confirmação e Sair desloga; teste menu_papel.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): reaberto: A arvore nao tem mais a janela Sair da conta? escondida nas outras telas (ok). Mas no celular, Mais > Sair fecha a folha e NAO abre a confirmacao: a Cida nao consegue sair da conta. No desktop o dialogo abre normal. Causa: BotaoSair mora dentro da folha Mais e aoAbrir fecha a folha, desmontando o botao e o dialogo. Antes: Leva 7 (15/12/2026): teste de regressão conta_console.test.tsx (6b596e9) Antes: Sem conferência da persona.",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r1-p3-403painel",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "GET /v1/plataforma-painel/eu com 403 no console para quem não é operador",
+          "estado": "verificado",
+          "correcao": "c89a7cd",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Login de conta sem loja e navegacao /pedidos, /lojas: o ver nao listou nenhum erro 403 de plataforma-painel/eu. Antes: Leva 7 (15/12/2026): teste de regressão conta_console.test.tsx (6b596e9) Antes: Sem conferência da persona.",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r3-p3-403minhas",
+          "rodada": 3,
+          "sev": "P3",
+          "titulo": "GET /v1/acessos/minhas com 403 ao abrir Criar loja no primeiro acesso",
+          "estado": "verificado",
+          "correcao": "c89a7cd, 0bc7101",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Criar loja no primeiro acesso abre o dialogo Nova loja sem nenhum erro HTTP no ver (sem 403 em acessos/minhas). Antes: Leva 7 (15/12/2026): teste de regressão conta_console.test.tsx (6b596e9) Antes: A r4 não viu o 403 no console (\"corrigido ou não ocorreu\"); nenhuma rodada o reconferiu com intenção.",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "loja",
+      "nome": "Criar a loja",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Formulário só pede nome e endereço, sem CNPJ, fuso ou slug (r1 a r6)",
+        "Mostrar lojas inativas some quando não há loja inativa (r3)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-r2-p3-inativas",
+          "rodada": 2,
+          "sev": "P3",
+          "titulo": "\"Mostrar lojas inativas\" aparece marcado com 0 lojas inativas",
+          "estado": "verificado",
+          "correcao": "ea6c53e",
+          "verificado_na": 3,
+          "nota": "A r3 não viu mais o controle com 1 loja.",
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "primeiros_passos",
+      "nome": "Primeiros passos",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Faixa de primeiros passos atualiza sozinha: 2 de 5, 3 de 5, 4 de 5 (r6)",
+        "Faixa de uma linha no celular, com \"Ver passos\" (r6)",
+        "5 etapas obrigatórias e motoboy opcional, contagem bate com a lista (r4)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-002",
+          "rodada": 1,
+          "sev": "P2",
+          "titulo": "Sem guia de primeiros passos",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/002-sem-primeiros-passos.md"
+        },
+        {
+          "id": "cida-r3-p3-5passos",
+          "rodada": 3,
+          "sev": "P3",
+          "titulo": "Onboarding diz \"5 passos\" e \"0 de 5\" mas lista 6 etapas",
+          "estado": "verificado",
+          "correcao": "70f061b",
+          "verificado_na": 4,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r5-004",
+          "rodada": 5,
+          "sev": "P2",
+          "titulo": "Aviso \"0 de 5 passos\" não atualiza até recarregar",
+          "estado": "verificado",
+          "correcao": "8f02316",
+          "verificado_na": 6,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/004-aviso-primeiros-passos-nao-atualiza.md"
+        },
+        {
+          "id": "cida-r5-p3-faixa",
+          "rodada": 5,
+          "sev": "P3",
+          "titulo": "A faixa \"Falta pouco para abrir a sua loja\" ocupa um quarto da tela do celular",
+          "estado": "verificado",
+          "correcao": "2735b75",
+          "verificado_na": 6,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r6-p3-pix-passos",
+          "rodada": 6,
+          "sev": "P3",
+          "titulo": "O Pix da loja só aparece em Financeiro, Pagamentos, Chave Pix; os 5 primeiros passos não falam dele",
+          "estado": "verificado",
+          "correcao": "98748f1",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: /onboarding mostra Etapa opcional: Chave Pix (opcional) com texto dizendo onde cadastrar (Financeiro, Pagamentos, aba Chave Pix); fora da conta das 5 obrigatorias. Antes: Leva 7 (15/12/2026): primeiros passos têm a etapa opcional da chave Pix; testes onboarding.test.ts e ChecklistOnboarding.test.tsx (98748f1) Antes: Sem commit de correção.",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/cida/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "horarios",
+      "nome": "Horários",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Segunda a sábado 10:30 às 14:30, salva por dia com \"Salvo: ...\" e persiste ao recarregar (r6)",
+        "\"Abrir neste dia\" em cada dia (r2)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-001",
+          "rodada": 1,
+          "sev": "P1",
+          "titulo": "Sem botão para abrir um dia no horário de atendimento",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/001-sem-botao-para-abrir-dia.md"
+        },
+        {
+          "id": "cida-r2-p3-salvo",
+          "rodada": 2,
+          "sev": "P3",
+          "titulo": "Horário salva ao sair do campo, sem aviso de \"salvo\"",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 3,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "zonas",
+      "nome": "Zonas de entrega",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "3 bairros com taxa e R$ 5,00 do motoboy cadastrados sem dificuldade (r6)",
+        "Zona Limão casa o endereço e preenche a taxa R$ 6,00 sozinha no pedido à mão (r6)",
+        "Pedido de Santana mostra \"Fora da área de entrega\" e pede \"Sair mesmo assim\" (r6)",
+        "zona por raio: taxa, motoboy e fora da área (teste zonas_area.test.ts, aab5e09) (leva 7)",
+        "zona por polígono: cadastro e cobrança (testes zonas_area.test.ts e ZonaDialogArea.test.tsx, aab5e09) (leva 7)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-009",
+          "rodada": 1,
+          "sev": "P1",
+          "titulo": "Bairro fora da área passa sem aviso, taxa zero",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/009-bairro-fora-da-area-passa-sem-aviso.md"
+        },
+        {
+          "id": "cida-r1-p3-zona-fecha",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "Criar zona fecha também o diálogo \"Editar loja\"",
+          "estado": "verificado",
+          "correcao": "809575c",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Em Editar loja > Entrega, Nova zona > Criar zona (bairro Santana e raio Centro 3km): a zona aparece na lista e o Editar loja continua aberto. Antes: Leva 7 (15/12/2026): teste de regressão ZonaDialog.test.tsx: criar a zona não fecha o Editar loja (809575c) Antes: sem conferência nem commit",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r6-p3-fora-area-taxa0",
+          "rodada": 6,
+          "sev": "P3",
+          "titulo": "Pedido de bairro fora da área entra como entrega com taxa R$ 0,00 e o Diego ganha R$ 0,00; o total fica sem frete",
+          "estado": "verificado",
+          "correcao": "caee331",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Pedido WhatsApp de Mooca (sem zona) pronto, em Entregas: aviso Fora da area e botao Definir taxa e valor do motoboy. Com taxa 8 e motoboy 5 o dialogo mostra Total R$ 26,00 e o cartao passa a Taxa R$ 8,00, Motoboy recebe R$ 5,00. Antes: Leva 7 (15/12/2026): botão \"Definir taxa e valor do motoboy\" no pedido fora da área; testes despacho_esteira.test.ts e cartoes.test.tsx (caee331) Antes: O aviso existe. Sem commit de correção.",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/cida/_INDEX.md"
+        },
+        {
+          "rodada": 7,
+          "id": "cida-l7-mao-sem-coordenada",
+          "sev": "P2",
+          "titulo": "Pedido à mão não grava coordenadas: loja só com raio ou polígono vê taxa R$ 0 e fora da área",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Loja com endereço achado pelo geocodificador falso e zona Raio 10 km: Novo pedido à mão em Rua Augusta 500, Consolação (sem zona de bairro) preencheu taxa R$ 12,00; o pedido saiu com zona_id gravada e total R$ 18,00 (refrigerante R$ 6 + taxa R$ 12). Antes: Leva 10 (16/12/2026): o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: No laboratorio o geocodificador nao acha endereco (sem rede). Pedido a mao em Rua Augusta/Consolacao com loja que tem zona de raio: tela avisa Nao consegui achar este endereco no mapa, digite a taxa (caminho de queda ok). O casamento por raio/poligono com ponto achado so a producao prova. Bairro cadastrado (Limao) acha taxa R$ 6,00 certo. Falta dublê no laboratório para provar na tela. Antes: Leva 7 (15/12/2026): o servidor acha o ponto do endereço pelo geocodificador e casa a zona por raio ou polígono; o pedido à mão grava a zona; sem ponto, a tela avisa e deixa digitar a taxa (2e40613, 5a9bcd4); testes zonas_mao_sem_coordenada.test.ts e PedidoNovoDialog.test.tsx. Leva 7 (15/12/2026): achado da verificação V1 (useTaxaDoBairro usa só o bairro).",
+          "correcao": "2e40613"
+        },
+        {
+          "rodada": 7,
+          "id": "cida-r7v-03",
+          "sev": "P3",
+          "titulo": "Zona por raio mostra Centro do raio ja preenchido mas Criar zona exige tocar no mapa",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): reaberto: Com a loja geocodificada (Limão), Criar zona por Raio funciona sem tocar no mapa (texto 'Centro do raio: endereço da loja'). Com o endereço real da Cida (Vila Nova Cachoeirinha, que o geocodificador do laboratório não acha) o texto mostra 'Centro do raio: -23,55052, -46,63331' e Criar zona ainda alerta 'Defina o centro e o raio no mapa': o problema original persiste quando a loja não tem ponto. Antes: Leva 10 (16/12/2026): o centro da loja chega ao formulário e Criar zona funciona sem tocar no mapa; teste ZonaDialogRaio.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Nova zona > Raio, preencher nome e valores, Criar zona: alerta Defina o centro e o raio no mapa, embora o texto ja mostre o centro.",
+          "correcao": "b9bbc279"
+        },
+        {
+          "rodada": 7,
+          "id": "cida-r7v-04",
+          "sev": "P3",
+          "titulo": "Dialogo Taxa e valor do motoboy mostra taxa como 0 e motoboy como R$ 0,00",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Pedido fora da área (Santana), Entregas > Definir taxa e valor do motoboy: os dois campos abrem vazios com o mesmo placeholder R$ 0,00. Antes: Leva 10 (16/12/2026): valor zero abre vazio com o placeholder R$ 0,00; teste ajustar_entrega_zero.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Entregas > Definir taxa e valor do motoboy num pedido fora da area: campo Taxa de entrega vem 0 e Valor do motoboy vem R$ 0,00, formatos diferentes.",
+          "correcao": "90003b50"
+        },
+        {
+          "rodada": 8,
+          "id": "cida-r8v-04",
+          "sev": "P3",
+          "titulo": "Loja com zona de bairro e de distância: o atendente só oferece o menu de bairros, mesmo no modo Por distância",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Cadastre 3 zonas de bairro e 1 Raio, ponha a cobrança em Por distância e converse com o atendente até o endereço: ele pergunta 'Para qual bairro é a entrega?' só com os bairros. 'Rua Augusta 500, Consolação' não casa e a pergunta repete. Desativar os bairros no meio da conversa deixa o menu de bairro vazio."
+        }
+      ]
+    },
+    {
+      "id": "motoboys",
+      "nome": "Motoboys",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Novo motoboy cadastrado pela tela Motoboys, \"Diego 1 loja\" (r4)",
+        "Avisa falta de telefone, nome repetido e confirma \"Desativar\" (r6)",
+        "Motoboys vazio aponta para a tela Entregas (r4)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-006",
+          "rodada": 1,
+          "sev": "P2",
+          "titulo": "Motoboy escondido em Pessoas",
+          "estado": "verificado",
+          "correcao": "4376234",
+          "verificado_na": 4,
+          "nota": "Parcial na r2 e na r3; corrigido junto com cida-r3-001.",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/006-motoboy-escondido-em-pessoas.md"
+        },
+        {
+          "id": "cida-r3-001",
+          "rodada": 3,
+          "sev": "P1",
+          "titulo": "Novo motoboy pede \"Escolha a loja\" sem campo de loja",
+          "estado": "verificado",
+          "correcao": "4376234",
+          "verificado_na": 4,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/001-novo-motoboy-pede-loja-sem-campo.md"
+        },
+        {
+          "id": "cida-r3-p3-motoboys-vazio",
+          "rodada": 3,
+          "sev": "P3",
+          "titulo": "Motoboys vazio diz \"atribuir entregas no Despacho\", mas a tela se chama Entregas",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 4,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r5-p3-motoboy-telefone",
+          "rodada": 5,
+          "sev": "P3",
+          "titulo": "Motoboy novo é criado sem telefone e o Diego só recebe aviso com telefone",
+          "estado": "verificado",
+          "correcao": "3c29653",
+          "verificado_na": 6,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "cardapio",
+      "nome": "Cardápio e produtos",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Grupo \"Mistura do dia\" obrigatória, máximo 1, ligado às marmitas, salvou sem item (r6)",
+        "\"Adicionais\" com Ovo frito R$ 3,00 e 4 itens (r6)",
+        "Enter no Nome da categoria salva (r5)",
+        "Importar cardápio por texto fecha o diálogo e o item entra (r3)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-003",
+          "rodada": 1,
+          "sev": "P1",
+          "titulo": "Grupo de opções não liga ao item",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/003-grupo-de-opcoes-sem-ligar-ao-item.md"
+        },
+        {
+          "id": "cida-r3-003",
+          "rodada": 3,
+          "sev": "P2",
+          "titulo": "Grupo de opções novo salva sem nenhum item marcado, sem aviso",
+          "estado": "verificado",
+          "correcao": "bd2ac6d",
+          "verificado_na": 4,
+          "nota": "Na r5 o grupo novo passou a exigir item antes (P3 da r5, corrigido na r6).",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/003-grupo-de-opcoes-novo-nao-vale-para-nenhum-item.md"
+        },
+        {
+          "id": "cida-r3-p3-preco1800",
+          "rodada": 3,
+          "sev": "P3",
+          "titulo": "Preço \"1800\" vira R$ 1.800,00 (campo em reais, sem centavos automáticos)",
+          "estado": "verificado",
+          "correcao": "6790fb7",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Digitar 1800 mostra Confira: este campo vale R$ 1.800,00 (campo em reais, avisa). Ressalvas viraram achados novos: aviso velho vaza entre formularios e item sem preco salva como R$ 0,00. Antes: Leva 7 (15/12/2026): campo de dinheiro único: o número é em reais, vazio não vira 0,00, mostra \"Vale R$ X\"; teste MoneyInput.test.tsx (6790fb7) Antes: A tela seleciona tudo ao focar e avisa \"Confira: era R$ 6,00 e agora vale R$ 61.800,00\", mas não impede. Visto de novo na r4 e na r5; continua na r6 (conferência r6).",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r2-p3-importar",
+          "rodada": 2,
+          "sev": "P3",
+          "titulo": "Importar cardápio: o diálogo continua aberto depois de \"Adicionar ao cardápio\"",
+          "estado": "verificado",
+          "correcao": "6ce197c",
+          "verificado_na": 3,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r4-p3-enter",
+          "rodada": 4,
+          "sev": "P3",
+          "titulo": "Enter no campo \"Nome\" de Nova categoria não salva",
+          "estado": "verificado",
+          "correcao": "bae7f48",
+          "verificado_na": 5,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r5-p3-grupo-sem-item",
+          "rodada": 5,
+          "sev": "P3",
+          "titulo": "Cardápio: criar grupo exige item antes, e item pede grupo antes",
+          "estado": "verificado",
+          "correcao": "139ce2d",
+          "verificado_na": 6,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r5-p3-escolha-livre",
+          "rodada": 5,
+          "sev": "P3",
+          "titulo": "Grupo \"Mistura do dia\" novo vem \"Escolha livre\"; obrigatória é manual",
+          "estado": "verificado",
+          "correcao": "139ce2d",
+          "verificado_na": 6,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/_INDEX.md"
+        },
+        {
+          "rodada": 7,
+          "id": "cida-r7v-01",
+          "sev": "P2",
+          "titulo": "Aviso de preco do item anterior vaza para o formulario seguinte",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Editei Marmita P, digitei preço alto (aviso 'Confira: era R$ 18,00...'), Cancelei e abri Adicionar item: Preço vem vazio e sem aviso do item anterior. Antes: Leva 10 (16/12/2026): o aviso de valor alto zera quando o formulário troca de item; teste MoneyInput.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Editar Marmita P, digitar 1800 (aviso era R$ 18,00 e agora vale R$ 1.800,00), Cancelar, Adicionar item: o status Confira era R$ 18,00 e agora vale R$ 180.018,00 aparece com o preco R$ 0,00 do item novo.",
+          "correcao": "7e77a648"
+        },
+        {
+          "rodada": 7,
+          "id": "cida-r7v-02",
+          "sev": "P2",
+          "titulo": "Item novo abre com Preco R$ 0,00 e salva sem preco como R$ 0,00",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Item novo abre com Preço vazio. Nome 'Teste' sem preço e Salvar: o diálogo fica aberto com 'Informe o preço do item. Se o preço muda por tamanho, marque o grupo de tamanhos...'. Nada entra no cardápio. Antes: Leva 10 (16/12/2026): item novo abre sem preço e só salva sem preço quando o preço vem dos tamanhos; teste ItemDialog.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Adicionar item, nome Teste, deixar Preco vazio, Salvar: o item entra no cardapio ativo com R$ 0,00 sem pedir o preco.",
+          "correcao": "68e28892"
+        },
+        {
+          "rodada": 10,
+          "id": "cida-l10-api-preco-zero",
+          "sev": "P3",
+          "titulo": "A api ainda aceita item com preço 0 (a regra nova vale só na tela, a importação passa)",
+          "estado": "aberto",
+          "nota": "Leva 10 (16/12/2026): achado da L10D"
+        },
+        {
+          "rodada": 10,
+          "id": "cida-l10-grupos-categoria",
+          "sev": "P3",
+          "titulo": "Item novo não vem com os grupos que a categoria já dá ao item marcados",
+          "estado": "aberto",
+          "nota": "Leva 10 (16/12/2026): achado da L10D"
+        }
+      ]
+    },
+    {
+      "id": "pix",
+      "nome": "Pix e pagamentos",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Pix da loja salvo e a chave fica escondida (r6)",
+        "Tela de recebimento diz que o Pix cai direto na chave, sem taxa ao Whaviso (r2)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-007",
+          "rodada": 1,
+          "sev": "P2",
+          "titulo": "Recebimento Pix fala em taxa de intermediação",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/007-recebimento-pix-fala-em-taxa-de-intermediacao.md"
+        }
+      ]
+    },
+    {
+      "id": "equipe",
+      "nome": "Equipe, convites e troca de conta",
+      "rodadas": [
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Convite, \"Gerar novo link\", cancelar e convidar o mesmo e-mail funcionam; Lu entrou como gerente (r6)",
+        "Cargos de cozinha existem no catálogo (r6)",
+        "Tela do Atendente diz \"Só o dono troca a senha\" (r6)",
+        "Loja única já vem marcada no convite (r5)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-r5-003",
+          "rodada": 5,
+          "sev": "P1",
+          "titulo": "\"Gerar novo link\" apaga o convite e o e-mail fica \"revogado pela Whaviso\"",
+          "estado": "verificado",
+          "correcao": "fe44cc6, 46f6ab2",
+          "verificado_na": 6,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/003-gerar-novo-link-apaga-convite-e-bloqueia-email.md"
+        },
+        {
+          "id": "cida-r3-p3-faixa-gerente",
+          "rodada": 3,
+          "sev": "P3",
+          "titulo": "Convite de Atendente mostra a faixa \"A gerente entra só nas lojas...\"",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 4,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r4-p3-convite-desmarcado",
+          "rodada": 4,
+          "sev": "P3",
+          "titulo": "Convite de Atendente com 1 loja: a caixa da loja vem desmarcada",
+          "estado": "verificado",
+          "correcao": "846a1b2",
+          "verificado_na": 5,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r4-p3-link-some",
+          "rodada": 4,
+          "sev": "P3",
+          "titulo": "Convite criado: o link some depois de Concluir",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 6,
+          "nota": "A r5 viu que o aviso mandava para \"Gerar novo link\", que falhava (cida-r5-003). A r6 confirmou que funciona.",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r6-p3-convite-pendente",
+          "rodada": 6,
+          "sev": "P3",
+          "titulo": "Convite pendente continua na tela da dona depois que a gerente aceita, até recarregar",
+          "estado": "verificado",
+          "correcao": "75f6db8",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Dona criou convite de gerente; o gerente aceitou em outro navegador; sem recarregar, em menos de 20 s a tela da dona trocou para Nenhum convite pendente e o gerente entrou em Quem tem acesso. Antes: Leva 7 (15/12/2026): a lista da equipe se atualiza a cada 15 s e ao voltar à aba; teste Equipe.test.tsx (75f6db8) Antes: Sem commit de correção.",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/cida/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "canais",
+      "nome": "Canais (WhatsApp e plataformas)",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Mensagem final clara, sem erro cru: \"Este recurso ainda não foi ativado na sua conta. Fale com o suporte do Whaviso\" (r2 a r5)",
+        "Tela valida o tamanho do código (\"O código parece curto demais\") (r3)",
+        "iFood diz \"Este canal vai ficar na loja Marmitaria da Cida\" (r6)",
+        "conexão com a Meta até a fronteira, número da loja certa (testes v5_conexao_meta.test.ts e enviar_numero_da_loja.integracao.test.ts, de5742f); a Meta real só a produção prova (leva 7)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-004",
+          "rodada": 1,
+          "sev": "P1",
+          "titulo": "Conectar número pede código da Meta e IDs",
+          "estado": "laboratorio",
+          "correcao": "ce63ba6",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): so_producao: Conectar numero: o caminho principal e Conectar com a Meta (sem pedir codigos); abre a janela real de login do Facebook. Passo a passo manual ainda existe. O Embedded Signup completo so a producao prova. Antes: Testado até a fronteira com a Meta (tempo limite, Cancelar e mensagem clara, ce63ba6; v5_conexao_meta.test.ts, de5742f). O Embedded Signup real só a produção prova. Leva 7 (15/12/2026): tempo limite de 15 s e 180 s com mensagem clara; o fluxo real do Embedded Signup só a produção prova (ce63ba6) Antes: Há passo a passo e (?) em cada campo, mas ainda pede 3 códigos. Na r6 o texto do diálogo e o de Números concordam (\"janela da Meta\"), mas a janela trava (cida-r6-001). Repetido na r3 (P3 \"continua pedindo código Meta e 2 IDs\").",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/004-conectar-whatsapp-pede-codigo-da-meta.md"
+        },
+        {
+          "id": "cida-005",
+          "rodada": 1,
+          "sev": "P2",
+          "titulo": "\"Erro interno\" (HTTP 500) ao conectar número",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/005-conectar-numero-erro-interno.md"
+        },
+        {
+          "id": "cida-r6-001",
+          "rodada": 6,
+          "sev": "P2",
+          "titulo": "\"Conectar com a Meta\" fica em \"Carregando\" com todos os botões desativados",
+          "estado": "verificado",
+          "correcao": "ce63ba6",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Conectar com a Meta fica em Carregando, mas agora com aviso Aguardando a janela da Meta... toque em Cancelar ou passo a passo manual, e Cancelar e o passo manual continuam ativos; Cancelar volta a tela normal. Console mostra FB.login bloqueado em http (so no laboratorio). Antes: Leva 7 (15/12/2026): Conectar com a Meta não fica preso em Carregando (tempo limite e Cancelar); testes ConectarNumeroDialog.test.tsx e useEmbeddedSignup.test.ts (ce63ba6) Antes: Achado da r6. Pode depender da Meta ausente no laboratório; o relatório trata como defeito de tela.",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/cida/001-conectar-meta-fica-carregando-sem-saida.md"
+        }
+      ]
+    },
+    {
+      "id": "pedido_whatsapp",
+      "nome": "Pedido pelo WhatsApp",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "6 pedidos pelo simulador tratados na tela, com troco \"levar R$ 20,00\" e \"levar R$ 68,00\" (r6)",
+        "Aviso \"Chegou um pedido novo de Marcos.\" sobre a aba Novo (r5)",
+        "Cartão da simulação mostra \"WhatsApp\" direto, sem recarregar (r5)",
+        "Retirada: \"Cliente retirou\" (r6)",
+        "botão Imprimir comanda na ficha, com Fiado (testes aceite_pagamento.test.ts e BotaoImprimirComanda.test.tsx, 05c3aa3) (leva 8)",
+        "pedido pela Meta até a fronteira (webhook.integracao.test.ts e parse.test.ts); o serviço real só a produção prova (leva 8)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-008",
+          "rodada": 1,
+          "sev": "P1",
+          "titulo": "Pedido sem detalhe: troco, pagamento, endereço",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/008-pedido-sem-detalhe-troco-pagamento-endereco.md"
+        },
+        {
+          "id": "cida-r3-004",
+          "rodada": 3,
+          "sev": "P2",
+          "titulo": "Aviso de pedido novo não apareceu; aba fica em \"Entregue\"",
+          "estado": "verificado",
+          "correcao": "11eb725, 734fa37",
+          "verificado_na": 6,
+          "nota": "Repetido em cida-r4-001 (aviso, verificado na r5) e no P3 da r1 (Pedidos abre em Novo vazia) e da r2 (lembra a última aba). Aba ao lançar à mão: parcial na r4 e na r5, corrigido na r6.",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/004-aviso-de-pedido-novo-nao-apareceu-e-aba-fica-em-entregue.md"
+        },
+        {
+          "id": "cida-r3-p3-mover",
+          "rodada": 3,
+          "sev": "P3",
+          "titulo": "Mover só oferece \"Avançar\", embora o texto diga que dá para voltar uma etapa",
+          "estado": "verificado",
+          "correcao": "b083b7f",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Novo->Entregue e depois Mover mostra Novo/Em preparo/Pronto com Voltar e texto 'dá para avançar ou voltar'; voltar de Entregue abre 'Voltar um pedido entregue' explicando caixa, acerto e estoque, com Deixar como está. Antes: Leva 7 (15/12/2026): Mover livre como kanban, nas duas direções; voltar de Entregue pede confirmação e explica o efeito no caixa, no estoque e no acerto; testes estados.test.ts, pedidos.test.ts, MoverPedidoDialog.test.tsx e Pedidos.test.tsx (b083b7f) Antes: Decisão de 15/12/2026: o Mover funciona como kanban, para qualquer etapa e nas duas direções; o dono escolhe. Antes: Repetido na r4 e na r6. A r6 viu \"Retomar\" no pedido com problema e entrega pronta levando a Entregas, mas Novo, Em preparo e Pronto (retirada) ainda só avançam.",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r4-p3-manual",
+          "rodada": 4,
+          "sev": "P3",
+          "titulo": "Cartão do pedido da simulação mostra \"Manual\" até recarregar",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 5,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/cida/_INDEX.md"
+        },
+        {
+          "rodada": 7,
+          "id": "cida-l7-atendente-zona-bairro",
+          "sev": "P2",
+          "titulo": "O atendente do WhatsApp só reconhece zona por bairro",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Pelo WhatsApp falso, 'Rua Augusta 500, Consolação' + 'São Paulo' casou a zona Raio grande: pedido MC-261216-007 com zona_id da zona, total R$ 33,00 (R$ 21 de itens + taxa R$ 12). Ressalva: com zona de bairro ativa o atendente só oferece o menu de bairros (ver achado). Antes: Leva 10 (16/12/2026): o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: Atendente com LLM não existe no laboratório; não deu para conversar. Só o simulador cria pedido pelo bairro (taxa certa Casa Verde R$ 8, Limão R$ 6). Falta dublê no laboratório para provar na tela. Antes: Leva 8 (16/12/2026): o atendente casa zona por raio e polígono, com a escolha da loja; teste zona_cobranca.integracao.test.ts Antes: Leva 7 (15/12/2026): achado da verificação V1 (atendente casa só zona do tipo bairro).",
+          "correcao": "8fa54d2"
+        },
+        {
+          "rodada": 8,
+          "id": "cida-l8-atendente-cidade",
+          "sev": "P3",
+          "titulo": "Em loja só com raio ou polígono, o atendente não pede cidade nem CEP, e o ponto do endereço pode sair errado",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Loja só com zonas Raio (desativei os 3 bairros), conversa pelo simulador até confirmar: o atendente pede 'Informe o endereço (rua e número)' e depois 'Qual é o CEP da entrega? Se não souber, informe a cidade.'. Com 'São Paulo' o pedido saiu. Limite: o fluxo é por botões e o LLM falso é fixo. Antes: Leva 10 (16/12/2026): o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: Pedir CEP/cidade é fala do atendente com LLM, que não roda no laboratório. Falta dublê no laboratório para provar na tela. Antes: Leva 9 (16/12/2026): em loja só com raio ou polígono o atendente pede o CEP ou a cidade; teste encomenda.integracao.test.ts Antes: Leva 8 (16/12/2026): achado da L8Z",
+          "correcao": "a568a885"
+        },
+        {
+          "rodada": 8,
+          "id": "cida-r8v-02",
+          "sev": "P2",
+          "titulo": "Atendente promete avisar quando começar o preparo, mas nenhum aviso de status sai",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Faça um pedido pelo WhatsApp (resposta: 'Avisamos por aqui quando começar o preparo'). Na tela, passe o pedido por Em preparo, Pronto, Saiu e Entregue. A tabela envios não ganha nenhuma mensagem e o cliente não recebe aviso; só o atendente e o envio manual gravam em envios."
+        }
+      ]
+    },
+    {
+      "id": "pedido_mao",
+      "nome": "Pedido lançado à mão",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Dona Lourdes no fiado: zona Limão casou, taxa R$ 6,00, total R$ 38,00, aviso de mistura obrigatória (r6)",
+        "Novo pedido abre em \"Entrega\" quando há zona (r5)",
+        "Aviso de troco menor ao digitar (r5)",
+        "\"Adicionar item\" cria uma linha por toque (r6)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-011",
+          "rodada": 1,
+          "sev": "P1",
+          "titulo": "Sem tela para lançar pedido por telefone",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/011-sem-tela-para-lancar-pedido-por-telefone.md"
+        },
+        {
+          "id": "cida-r2-001",
+          "rodada": 2,
+          "sev": "P2",
+          "titulo": "Novo pedido não tem \"Fiado\" como forma de pagamento",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 3,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/001-fiado-nao-aparece-no-novo-pedido.md"
+        },
+        {
+          "id": "cida-r5-002",
+          "rodada": 5,
+          "sev": "P1",
+          "titulo": "Pedido lançado à mão fica \"sem zona\" e o Diego ganha R$ 0,00",
+          "estado": "verificado",
+          "correcao": "ce3ef36",
+          "verificado_na": 6,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/002-pedido-a-mao-sem-zona-motoboy-ganha-zero.md"
+        },
+        {
+          "id": "cida-r3-p3-abre-retirada",
+          "rodada": 3,
+          "sev": "P3",
+          "titulo": "Novo pedido à mão abre em \"Retirada\"",
+          "estado": "verificado",
+          "correcao": "c5e0917",
+          "verificado_na": 5,
+          "nota": "Repetido na r4.",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r3-p3-troco-menor",
+          "rodada": 3,
+          "sev": "P3",
+          "titulo": "Pedido com troco menor que o total é aceito sem aviso",
+          "estado": "verificado",
+          "correcao": "73833d4, c5e0917",
+          "verificado_na": 5,
+          "nota": "A r4 barrou ao lançar; a r5 avisa ao digitar. Repetido no P3 da r4.",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r5-p3-adicionar-item",
+          "rodada": 5,
+          "sev": "P3",
+          "titulo": "Ao tocar em \"Adicionar item\" nasce uma segunda linha de item vazia",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 6,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/_INDEX.md"
+        },
+        {
+          "rodada": 7,
+          "id": "cida-l7-telefone-detalhe",
+          "sev": "P3",
+          "titulo": "O telefone do cliente no detalhe do pedido continua mascarado, sem \"Mostrar número\"",
+          "estado": "verificado",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: No detalhe do pedido o telefone vem mascarado com botão 'Mostrar número'; ao clicar, o número aparece (conta dona). Antes: Leva 8 (16/12/2026): Mostrar número no detalhe do pedido, com a regra de cargo e a auditoria; teste DetalhePedidoDialog.test.tsx Antes: Leva 7 (15/12/2026): achado da F6 (reaproveitar TelefoneRevelavel).",
+          "correcao": "1115276"
+        }
+      ]
+    },
+    {
+      "id": "pedido_problema",
+      "nome": "Pedido com problema e cancelamento",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "\"Marcar como problema\" em pedido entregue leva à coluna Problema com motivo (r2)",
+        "\"Retomar\" no pedido com problema (r6)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-010",
+          "rodada": 1,
+          "sev": "P2",
+          "titulo": "Pedido entregue não aceita \"problema\"",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/010-pedido-entregue-nao-aceita-problema.md"
+        }
+      ]
+    },
+    {
+      "id": "cozinha",
+      "nome": "Cozinha",
+      "rodadas": [
+        1,
+        5
+      ],
+      "verificado": [
+        "Cozinha mostra o pedido novo sozinha (r5)",
+        "Cozinha funciona no almoço de terça (r1)"
+      ],
+      "nao_testado": [],
+      "itens": []
+    },
+    {
+      "id": "despacho",
+      "nome": "Despacho e entrega",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Entregas mostra \"Na rua\" com cliente, endereço, \"Com Diego\", pagamento e troco (r4)",
+        "Fiado diz \"não cobrar na porta\" em Prontos e em Na rua (r6)",
+        "Corrida com 2 paradas: concluir marca os dois entregues e libera o Diego (r6)",
+        "\"Sair mesmo assim\" em entrega fora da área e sem taxa (r6)",
+        "Título \"Entregas · Marmitaria da Cida\" (r4)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-r2-002",
+          "rodada": 2,
+          "sev": "P2",
+          "titulo": "Despacho não mostra pagamento nem troco",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 3,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/002-despacho-sem-pagamento-e-troco.md"
+        },
+        {
+          "id": "cida-r3-002",
+          "rodada": 3,
+          "sev": "P2",
+          "titulo": "Entregas esconde os pedidos que já saíram com o Diego",
+          "estado": "verificado",
+          "correcao": "3c0a1db",
+          "verificado_na": 4,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/002-entregas-nao-mostra-pedido-em-rota.md"
+        },
+        {
+          "id": "cida-r5-001",
+          "rodada": 5,
+          "sev": "P2",
+          "titulo": "Fiado em \"Na rua\" diz \"Pagamento não informado\"",
+          "estado": "verificado",
+          "correcao": "6dc4ec8",
+          "verificado_na": 6,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/001-fiado-na-rua-diz-pagamento-nao-informado.md"
+        },
+        {
+          "id": "cida-r1-p3-prontos",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "Despacho chama de \"Prontos para sair\" pedidos que só entraram em preparo",
+          "estado": "verificado",
+          "correcao": "29c8e33",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Com 2 pedidos de entrega só em Em preparo, Entregas mostra Prontos 0 e 'Nenhum pedido pronto para sair'; não aparecem como prontos. Antes: Leva 7 (15/12/2026): teste de regressão no despacho (despacho.test.ts, cartoes.test.tsx, Despacho.test.tsx, estados_pagamento.test.ts) (1166bcd) Antes: Sem conferência da persona.",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r1-p3-retirada",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "Retirada vai direto para \"Entregue\", sem \"Cliente retirou\"",
+          "estado": "verificado",
+          "correcao": "29c8e33",
+          "verificado_na": 3,
+          "nota": "Repetido na r2 e na r3 (cartão sem quem retirou, verificado na r4: \"Marcos retirou às 08:29\").",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r3-p3-titulo-entregas",
+          "rodada": 3,
+          "sev": "P3",
+          "titulo": "Título \"Entregas\" não mostra a loja",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 4,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r3-p3-quadro-fora-area",
+          "rodada": 3,
+          "sev": "P3",
+          "titulo": "Quadro de Pedidos não pede confirmação para sair fora da área",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 6,
+          "nota": "Mover de entrega pronta leva a Entregas, onde pede \"Sair mesmo assim\".",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "clientes_fiado",
+      "nome": "Clientes e fiado",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Fiado aparece em \"Quem deve\" no Caixa com \"Dar baixa\" (r3)",
+        "Baixa do fiado diz \"Escolha a forma de pagamento.\" (r6)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-r4-p3-baixa-fiado",
+          "rodada": 4,
+          "sev": "P3",
+          "titulo": "Dar baixa no fiado pergunta \"Como ele pagou?\" para Dona Lourdes",
+          "estado": "verificado",
+          "correcao": "1e01c5b",
+          "verificado_na": 6,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r1-p3-telefone",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "Telefone do cliente e do Diego aparece mascarado para a dona",
+          "estado": "verificado",
+          "correcao": "dfc1a39",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Cliente (lista->detalhe) e motoboy Diego (Pessoas) mostram telefone mascarado com botão 'Mostrar número', que revela o número (dona). Antes: Leva 7 (15/12/2026): botão \"Mostrar número\" para dono e gerente, com auditoria; testes TelefoneRevelavel.test.tsx, MotoboyDialog.test.tsx e crud.test.ts (dfc1a39) Antes: sem conferência nem commit. Visto de novo na r2 e na r3 (\"continua\"). Pode ser proteção de dado de propósito: decidir antes de corrigir.",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+        },
+        {
+          "rodada": 8,
+          "id": "cida-l8-fiado-problema",
+          "sev": "P2",
+          "titulo": "Pedido fiado que virou problema continuava em Quem deve e aceitava baixa",
+          "estado": "verificado",
+          "correcao": "5e05070",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Pedido 006 marcado fiado entrou em Quem deve (R$ 18,00); ao marcar o pedido como problema, o Total em aberto voltou a R$ 0,00 e 'Ninguém deve nada agora'. Antes: Leva 8 (16/12/2026): achado e corrigido pela V7; teste fiado_cida.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "caixa",
+      "nome": "Caixa e fechamento",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Caixa avisa das vendas entregues antes de abrir e \"Incluir no caixa\" soma (r6)",
+        "Esperado em dinheiro atualiza de R$ 130,00 para R$ 154,00 sem recarregar (r6)",
+        "Fechou com R$ 154,00, diferença 0 (r6)",
+        "Problema fica fora do total e aparece à parte (r4)",
+        "pedido com problema fora do total, com Pix online e sinal (fechamento_dia.test.ts e fase3_dinheiro_do_dia.test.ts, a13d8d0) (leva 8)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-012",
+          "rodada": 1,
+          "sev": "P1",
+          "titulo": "Fechar o dia não mostra Pix, dinheiro nem fiado",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/012-fechar-o-dia-nao-mostra-pix-dinheiro-nem-fiado.md"
+        },
+        {
+          "id": "cida-r2-004",
+          "rodada": 2,
+          "sev": "P2",
+          "titulo": "Caixa ignora pedidos entregues antes de abrir, sem aviso",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 3,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/004-caixa-ignora-pedidos-antes-de-abrir.md"
+        },
+        {
+          "id": "cida-r1-p3-caixa-fecha",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "Ao fechar o caixa, a tela volta a \"Nenhum caixa aberto\" sem mostrar a diferença contada",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "A conferência da r2 viu Dinheiro, Pix, fiado e Conferência (esperado 118, contado 115, diferença -3) no caixa fechado.",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r4-p3-aviso-problema",
+          "rodada": 4,
+          "sev": "P3",
+          "titulo": "Caixa: o aviso do pedido com problema não diz se o valor foi pago online",
+          "estado": "verificado",
+          "correcao": "fd19261",
+          "verificado_na": 5,
+          "nota": "Só o caso de zero pago foi visto.",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/cida/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "acerto_motoboy",
+      "nome": "Acerto do motoboy",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Acerto do Diego R$ 20,00: 5 entregas, uma sem taxa vale 0 (r6)",
+        "Acerto explica entrega sem taxa e pedido com problema, \"Regra da conta\" (r4)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-r2-003",
+          "rodada": 2,
+          "sev": "P2",
+          "titulo": "Não vejo quanto devo ao Diego",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 3,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/003-nao-vejo-quanto-devo-ao-diego.md"
+        },
+        {
+          "id": "cida-r3-005",
+          "rodada": 3,
+          "sev": "P2",
+          "titulo": "Pedido com problema some do caixa e do acerto; entrega fora da área paga R$ 0,00 ao motoboy, sem explicar",
+          "estado": "verificado",
+          "correcao": "35f97e4, 5f92ff3",
+          "verificado_na": 4,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/005-numeros-sem-explicacao-problema-e-motoboy-zero.md"
+        },
+        {
+          "rodada": 8,
+          "id": "cida-l8-estorno-acerto-pago",
+          "sev": "P2",
+          "titulo": "Voltar de Entregue depois do acerto pago escondia o estorno, e o motoboy recebia a mais",
+          "estado": "verificado",
+          "correcao": "a13d8d0",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Acerto 01-16/12 pago; voltei o 002 de Entregue: o -R$ 5,00 apareceu no acerto de 17/12 (ajuste 'Entrega desfeita'), e ao refazer entrou +R$ 5,00. No período pago nada mudou. Antes: Leva 8 (16/12/2026): achado e corrigido pela V8; o ajuste cai no próximo acerto; teste fase3_dinheiro_do_dia.test.ts"
+        },
+        {
+          "rodada": 8,
+          "id": "cida-l8-problema-apos-acerto",
+          "sev": "P3",
+          "titulo": "Entregue para problema depois de fechar o acerto mantém o pagamento do motoboy; antes de fechar, não paga",
+          "estado": "verificado",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Antes de pagar, 003 entregue->problema manteve R$ 5,00 do Diego; depois do acerto pago, 002 entregue->problema também manteve (sem ajuste novo). Mesma regra nas duas horas. Antes: Leva 9 (16/12/2026): regra única: o motoboy foi até o cliente e a entrega conta antes e depois de fechar o acerto; teste acerto_motoboy_consistencia.test.ts Antes: Leva 8 (16/12/2026): achado da V8 (resultado depende da hora)",
+          "correcao": "0ee313c2"
+        },
+        {
+          "rodada": 8,
+          "id": "cida-l8-dia-estornado",
+          "sev": "P3",
+          "titulo": "Motoboy fixo por dia continua com o dia contado quando todas as entregas do dia são estornadas",
+          "estado": "verificado",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Beto (fixo por dia R$ 50) com 1 entrega: Dias trabalhados 1, Fixo R$ 50. Voltei a entrega de Entregue: Dias trabalhados 0 e Fixo R$ 0,00. Antes: Leva 9 (16/12/2026): o fixo por dia não conta o dia com todas as entregas estornadas; teste acerto_motoboy_consistencia.test.ts Antes: Leva 8 (16/12/2026): achado da V8",
+          "correcao": "0ee313c2"
+        },
+        {
+          "rodada": 7,
+          "id": "cida-r7v-05",
+          "sev": "P1",
+          "titulo": "Entrega concluída depois de o acerto do dia ser pago não entra em nenhum acerto: o motoboy perde R$ 5,00",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Pedidos 001 e 002 entregues pelo Diego, acerto de 16/12 pago (R$ 10,00), depois 003 entregue: entrou lançamento de R$ 5,00 datado 17/12; o período 17-20/12 mostra Diego R$ 5,00 com 'Marcar como pago' e /motoboys mostra a pagar R$ 5,00. Ressalva: ver achados (período padrão e 'Pago' parcial). Antes: Leva 10 (16/12/2026): entrega concluída depois do acerto pago entra no próximo acerto do motoboy, com data do dia seguinte ao fim do pago; o cartão a pagar soma só o que está fora de acerto pago; teste acerto_motoboy_pago_depois.test.ts Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Marmita Cida Doze: acerto 01-16/12 do Diego pago. Depois levar o pedido 004 (Casa Verde, motoboy Diego) até Entregue. Em Contas a pagar > Acerto de motoboys, nos períodos 16/12 e 17-20/12 não há lançamento do 004 (banco: motoboy_lancamentos só tem 002, 003 e ajustes). /motoboys mostra 2 entregas R$ 10,00 como a pagar enquanto o acerto já está Pago com R$ 10,00, sem os 5 do 004.",
+          "correcao": "22f12d3d"
+        },
+        {
+          "rodada": 7,
+          "id": "cida-r7v-06",
+          "sev": "P3",
+          "titulo": "Cartão Quanto você deve aos motoboys diz que 'pedido com problema não conta', mas a regra agora paga a entrega com problema; e o cartão 'Hoje' continua mostrando a pagar o que já foi pago",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: O texto do cartão agora diz que problema depois de entregue conta; com 003 em problema e o acerto pago, /motoboys mostra Total a pagar R$ 5,00 (só o que está fora de acerto pago), não R$ 10,00. Antes: Leva 10 (16/12/2026): o cartão diz que problema depois de entregue conta e usa o a pagar real; teste AcertoDevido.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Marcar 003 como problema; /motoboys ainda soma R$ 10,00 e o texto da regra diz o contrário. Depois de pagar o acerto, /motoboys mostra Total a pagar R$ 10,00.",
+          "correcao": "428024af"
+        },
+        {
+          "rodada": 7,
+          "id": "cida-r7v-07",
+          "sev": "P3",
+          "titulo": "Ao digitar a data inicial maior que a final no acerto, a tela diz 'O servidor não respondeu' (é erro 422 de período)",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Em Contas a pagar > Acerto de motoboys, De 17/12 com Até 16/12 mostra só 'A data inicial não pode ser depois da final', sem 'O servidor não respondeu'. Antes: Leva 10 (16/12/2026): período invertido avisa sem chamar a api e erro 4xx mostra a mensagem da api; teste PainelAcerto.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Contas a pagar > Acerto de motoboys, trocar 'De' para 17/12/2026 com 'Até' 16/12/2026: aparece 'Não foi possível carregar... O servidor não respondeu', o status diz 'A data inicial não pode ser depois da final'.",
+          "correcao": "eabc16ff"
+        },
+        {
+          "rodada": 7,
+          "id": "cida-r7v-08",
+          "sev": "P2",
+          "titulo": "Motoboy 'Fixo por dia' com a única entrega estornada fica com total NEGATIVO (-R$ 5,00) no acerto",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Beto fixo por dia R$ 50: entreguei 1 pedido (fixo R$ 50) e voltei de Entregue com confirmação: acerto fica Dias 0, Fixo R$ 0,00, Ajustes R$ 0,00, total R$ 0,00, sem valor negativo. Antes: Leva 10 (16/12/2026): no fixo puro o estorno não gera ajuste negativo e o dia sem entrega sai do fixo; testes acerto_motoboy_pago_depois.test.ts e acerto_motoboy_consistencia.test.ts Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Cadastrar Beto, Pessoas > Regime Fixo, Por dia, R$ 50. Entregar 1 pedido com ele, abrir o acerto (Dias 1, Fixo R$ 50), voltar o pedido de Entregue. Acerto mostra Dias 0, Fixo R$ 0,00, Ajustes -R$ 5,00, total -R$ 5,00: o fixo não paga por entrega, então o estorno de R$ 5 não devia existir. O total geral do período também cai R$ 5.",
+          "correcao": "62d9c246"
+        },
+        {
+          "rodada": 10,
+          "id": "cida-l10-estorno-antigo",
+          "sev": "P3",
+          "titulo": "Estornos negativos antigos do motoboy fixo continuam somados no acerto",
+          "estado": "aberto",
+          "nota": "Leva 10 (16/12/2026): achado da L10C (ledger só aceita registro novo; falta lançamento de compensação)"
+        },
+        {
+          "rodada": 10,
+          "id": "cida-l10-virada-mes",
+          "sev": "P3",
+          "titulo": "Na última noite do mês o cartão Hoje não mostra a entrega que caiu no dia 1",
+          "estado": "aberto",
+          "nota": "Leva 10 (16/12/2026): achado da L10C"
+        },
+        {
+          "rodada": 8,
+          "id": "cida-r8v-01",
+          "sev": "P2",
+          "titulo": "Acerto de motoboys mostra 'Pago' em período que tem entrega ainda não paga",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Pague o acerto de 16/12 (2 entregas), conclua mais 1 entrega do Diego e abra Contas a pagar > Acerto de motoboys com 16/12 a 20/12: Diego aparece 'Pago R$ 15,00' mas só R$ 10,00 foi pago (a entrega de R$ 5,00 tem data 17/12). O período padrão 01/12 a 16/12 mostra só 'Pago R$ 10,00' e esconde os R$ 5,00 a pagar: Cida só os vê em 17/12 a 20/12 ou no cartão de /motoboys."
+        },
+        {
+          "rodada": 8,
+          "id": "cida-r8v-03",
+          "sev": "P3",
+          "titulo": "Cartão 'Quanto você deve aos motoboys' diz '3 entregas concluídas R$ 5,00'",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Com 2 entregas já pagas e 1 não paga, /motoboys > Hoje mostra Diego '3 entregas concluídas R$ 5,00': a contagem soma as pagas, o valor não."
+        }
+      ]
+    },
+    {
+      "id": "relatorios",
+      "nome": "Relatórios e dashboard",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Dashboard e Relatórios batem: R$ 196,00 e 8 pedidos entregues, com o problema fora (r6)",
+        "Relatórios mostra \"Mês\" com acento (r4)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-r1-p3-fatura",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "Dashboard \"Faturamento realizado\" e Relatórios \"Faturamento\" diferem pela taxa de entrega e confundem",
+          "estado": "verificado",
+          "correcao": "92f417a",
+          "verificado_na": 6,
+          "nota": "Prova só pelo diário da r6 (os dois batem); nenhuma conferência cita o item.",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r1-p3-mes",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "\"Mes\" sem acento em Relatórios, \"Agrupar vendas por\"",
+          "estado": "verificado",
+          "correcao": "a8654c5",
+          "verificado_na": 4,
+          "nota": "Repetido na r2 e na r3.",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r1-p3-acentos",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "Textos sem acento: \"Enderecos\", \"Ultimo pedido\", \"salao\", \"comecar\", \"Secoes de contas a pagar\", \"Novo lancamento\"",
+          "estado": "verificado",
+          "correcao": "49ffe66, 2179379",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Percorri Relatórios, Caixa, Contas a pagar (abas 'Seções de contas a pagar', 'Novo lançamento'), Clientes ('Última atividade', 'Último pedido', 'Endereços'), Salão, Cozinha, Primeiros passos: sem texto sem acento ('Abra o caixa para começar'). Antes: Leva 7 (15/12/2026): teste de varredura acentos_telas.test.ts (7b1b745) Antes: Sem conferência da persona.",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "isolamento",
+      "nome": "Isolamento entre lojas e contas",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Com a loja ativa da Fornada e do Kenji Sushi Bar, pedidos, clientes e zonas dão 404 \"Recurso não encontrado\" (r6)",
+        "Pedido e cliente alheios pelo id, com a minha loja: 404 (r6)",
+        "`/pedidos/<id>` de outra loja não mostra dado nenhum (r6)",
+        "Nenhum vazamento em nenhuma rodada (r2 a r6)",
+        "varredura de mais de 150 rotas de loja com ids reais de outra loja: nunca 2xx, 5xx nem vazamento (isolamento_varredura.test.ts, b96123e) (leva 8)",
+        "a varredura semeia ids reais de outra loja com sentinela (isolamento_varredura.test.ts, b96123e) (leva 8)"
+      ],
+      "nao_testado": [],
+      "itens": []
+    },
+    {
+      "id": "celular",
+      "nome": "Uso no celular",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Telas cabem em 360 px e os botões são altos (r1 a r6)",
+        "Rótulo \"MOTOBOYS\" cabe inteiro em Entregas (r6)",
+        "Menu Mais abre com todos os grupos fechados (r6)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "cida-r5-p3-motoboys-cortado",
+          "rodada": 5,
+          "sev": "P3",
+          "titulo": "Entregas no celular: o rótulo \"MOTOBOYS\" do quadro de números fica cortado",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 6,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r5-p3-mais",
+          "rodada": 5,
+          "sev": "P3",
+          "titulo": "Menu Mais: o grupo abre sozinho conforme a tela e o toque seguinte fecha",
+          "estado": "verificado",
+          "correcao": "ac76618",
+          "verificado_na": 6,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r1-p3-cortados",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "Abas \"Exceções\" e chip \"Entregue\" cortados no celular",
+          "estado": "verificado",
+          "correcao": "e24b7dc",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: No celular, Pedidos mostra os chips 'Concluído 2' e 'Problema 3' inteiros, quebrando em 2 linhas; Notas fiscais quebra 'Cancelado' em outra linha. Só o filtro 'Toda origem' continua passando da borda direita (rolagem lateral). Antes: Leva 7 (15/12/2026): abas quebram linha no celular; menu com termos simples; teste termos_dona.test.tsx (e24b7dc) Antes: sem conferência nem commit. O diário da r6 diz \"nada mais cortado\" sem citar os dois.",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r1-p3-termos",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "Termos difíceis para a Cida: \"Atendente em silêncio\", \"Sugerir no atendimento\", \"Despacho\", \"Fiscal\", \"Fidelidade\"; menu \"Mais\" com 25 itens",
+          "estado": "verificado",
+          "correcao": "e24b7dc",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Menu Mais em 6 grupos com 'Entregas', 'Atendente', 'Clientes fiéis', 'Notas fiscais', 'Pagamentos'; sem 'Despacho', 'Fidelidade' nem 'Fiscal' no menu. Antes: Leva 7 (15/12/2026): abas quebram linha no celular; menu com termos simples; teste termos_dona.test.tsx (e24b7dc) Antes: Parcial por fora: Despacho virou Entregas (215a8d8) e o Mais agora vem em grupos (r2). Os outros termos seguem; sem conferência.",
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r2-p3-lancar-rolagem",
+          "rodada": 2,
+          "sev": "P3",
+          "titulo": "\"Lançar pedido\" fica escondido no fim da rolagem no celular",
+          "estado": "verificado",
+          "correcao": "b623e7a",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Novo pedido no celular (Cli5, Entrega): 'Total' e 'Lançar pedido'/'Cancelar' ficam num rodapé fixo visível sem rolar o formulário. Antes: Leva 7 (15/12/2026): total e botão Lançar pedido num rodapé fixo no celular; teste PedidoNovoDialog.test.tsx; a rolagem real só a persona confere (b623e7a) Antes: A r3 não conseguiu confirmar. A r6 viu de novo: Cancelar e Lançar pedido só no fim da rolagem, e dá para não ver que há mais.",
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "fim",
+      "nome": "Fim do expediente: ciclo completo de ponta a ponta",
+      "rodadas": [
+        6
+      ],
+      "verificado": [
+        "As 8 fases da ficha rodaram na r6, só a fase 3 parou na janela da Meta",
+        "zona por raio e por polígono (r8)",
+        "comanda impressa com \"Fiado\" (r8)",
+        "isolamento com as rotas /motoboys, /caixa, /relatorios/vendas e /pessoas sem 404 trivial (r8)",
+        "reverificar na tela os itens \"corrigido\" e \"verificado\" (regressão) (r8)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "rodada": 8,
+          "id": "cida-r8v-05",
+          "sev": "P3",
+          "titulo": "ciclo completo com o WhatsApp conectado: pedido entra pelo número da loja e o aviso sai pelo zap: O pedido entrou pelo número falso da loja (webhook assinado, atendente, pedido MC-261216-007) e a resposta de recebimento saiu pelo zap (envios 'enviado'). Mas mudar o pedido de Em preparo até Entregu",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): ponto com problema. O pedido entrou pelo número falso da loja (webhook assinado, atendente, pedido MC-261216-007) e a resposta de recebimento saiu pelo zap (envios 'enviado'). Mas mudar o pedido de Em preparo até Entregue não envia nenhum aviso ao cliente, embora o atendente prometa. Ver achado."
+        }
+      ]
+    }
+  ]
+}

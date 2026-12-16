@@ -93,6 +93,22 @@ describe('EditorHorarioAtendimento', () => {
     expect(screen.getAllByRole('alert').some((el) => /se sobrepõe/.test(el.textContent ?? ''))).toBe(true)
   })
 
+  it('o aviso fixo de sobreposição some depois que o dono corrige e o horário é salvo', async () => {
+    render(
+      <ToastProvider>
+        <EditorHorarioAtendimento itens={[{ ...faixa, dia_semana: 1, abre: '11:00', fecha: '15:00' }]} />
+      </ToastProvider>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Mais um período' }))
+    const opcoes = criarMutate.mock.calls[0]![1] as { onError: (e: unknown) => void }
+    opcoes.onError(new ApiError('horario_sobreposto', 'x', 422))
+    await waitFor(() => expect(screen.getAllByRole('alert').length).toBeGreaterThan(0))
+    fireEvent.change(screen.getByLabelText(/: fecha$/), { target: { value: '16:00' } })
+    fireEvent.blur(screen.getByLabelText(/: fecha$/))
+    await waitFor(() => expect(screen.getByText(/^Salvo:/)).toBeTruthy())
+    expect(screen.queryAllByRole('alert').filter((el) => /se sobrepõe/.test(el.textContent ?? ''))).toHaveLength(0)
+  })
+
   it('hora igual não salva e avisa, sem descartar o que foi digitado', () => {
     montar()
     fireEvent.change(screen.getByLabelText('Sábado: abre'), { target: { value: '23:30' } })

@@ -40,6 +40,7 @@ export interface ItemRow {
   preco_centavos: number
   imagem_url: string | null
   sugerivel: boolean
+  so_encomenda?: boolean
   programacao?: Programacao | null
   ativo: boolean
   esgotado_ate: Date | null
@@ -72,7 +73,7 @@ export interface DadosCardapio {
 const COLS_GRUPO = sql`id, nome, tipo, obrigatorio, min_escolhas::int as min_escolhas, case when tipo = 'tamanho' then 1 else max_escolhas::int end as max_escolhas, aplica_a_opcao_id, ativo, ordem`
 const COLS_OPCAO = sql`id, grupo_id, nome, preco_centavos, padrao, ativo, esgotado_ate, ordem`
 const COLS_CATEGORIA = sql`id, nome, descricao, programacao, ativo, ordem`
-const COLS_ITEM = sql`id, categoria_id, nome, descricao, preco_centavos, imagem_url, sugerivel, programacao, ativo, esgotado_ate, ordem, controla_estoque, quantidade_disponivel`
+const COLS_ITEM = sql`id, categoria_id, nome, descricao, preco_centavos, imagem_url, sugerivel, so_encomenda, programacao, ativo, esgotado_ate, ordem, controla_estoque, quantidade_disponivel`
 
 export async function listarGrupos(exec: Executor, lojaId: string): Promise<GrupoRow[]> {
   return consultar<GrupoRow>(

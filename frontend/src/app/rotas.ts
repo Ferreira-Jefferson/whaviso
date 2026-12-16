@@ -53,6 +53,8 @@ export interface RotaModulo {
    *  ADAPTA o menu ao papel; o servidor continua decidindo o acesso real (nega com 403). So mapeia
    *  rota com chave ':ver' dedicada e inequivoca; na duvida, deixa sem (seguro, apenas aparece). */
   permissao?: string
+  /** Libera o item quando o usuário tem QUALQUER uma destas permissões (rota que cobre mais de uma área). */
+  permissaoQualquer?: readonly string[]
   /** Pagina do modulo (lazy). Ausente = slot do shell. */
   pagina?: LazyExoticComponent<ComponentType>
 }
@@ -64,15 +66,15 @@ export const ROTAS: readonly RotaModulo[] = [
   // Operação (o dia a dia ao vivo)
   { caminho: 'pedidos', rotulo: 'Pedidos', descricao: 'Acompanhe os pedidos ao vivo.', icone: ClipboardList, grupo: 'operacao', fixoNoMobile: true, permissao: 'pedidos:ver', pagina: lazy(() => import('@/modules/pedidos')) },
   { caminho: 'conversas', rotulo: 'Conversas', descricao: 'Atendimento pelo WhatsApp.', icone: MessageCircle, grupo: 'operacao', fixoNoMobile: true, permissao: 'conversas:ver', pagina: lazy(() => import('@/modules/conversas')) },
-  // Cozinha e despacho sao visoes dos pedidos; nao ha chave ':ver' propria, entao ficam sem gate.
-  { caminho: 'cozinha', rotulo: 'Cozinha', descricao: 'Tela da cozinha: prepare e marque pronto.', icone: ChefHat, grupo: 'operacao', pagina: lazy(() => import('@/modules/kds')) },
-  { caminho: 'despacho', rotulo: 'Entregas', descricao: 'Pedidos prontos para sair com o motoboy.', icone: Bike, grupo: 'operacao', pagina: lazy(() => import('@/modules/despacho')) },
+  // Cozinha e despacho sao visoes dos pedidos: usam `pedidos:ver` (o cargo financeiro nao as abre).
+  { caminho: 'cozinha', rotulo: 'Cozinha', descricao: 'Tela da cozinha: prepare e marque pronto.', icone: ChefHat, grupo: 'operacao', permissao: 'pedidos:ver', pagina: lazy(() => import('@/modules/kds')) },
+  { caminho: 'despacho', rotulo: 'Entregas', descricao: 'Pedidos prontos para sair com o motoboy.', icone: Bike, grupo: 'operacao', permissao: 'pedidos:ver', pagina: lazy(() => import('@/modules/despacho')) },
   { caminho: 'salao', rotulo: 'Salão', descricao: 'Mesas e comandas do salão.', icone: LayoutGrid, grupo: 'operacao', permissao: 'salao:ver', pagina: lazy(() => import('@/modules/salao')) },
   { caminho: 'caixa', rotulo: 'Caixa', descricao: 'Abra, registre e feche o caixa do dia.', icone: Wallet, grupo: 'operacao', permissao: 'caixa:ver', pagina: lazy(() => import('@/modules/caixa')) },
   // Cardápio (o que você vende)
   { caminho: 'cardapio', rotulo: 'Cardápio', descricao: 'Categorias, itens e opções.', icone: UtensilsCrossed, grupo: 'cardapio', fixoNoMobile: true, permissao: 'cardapio:ver', pagina: lazy(() => import('@/modules/cardapio')) },
   // Estoque cobre insumos E itens (duas chaves ':ver'); sem gate para nao esconder por engano.
-  { caminho: 'estoque', rotulo: 'Estoque', descricao: 'Insumos e fichas técnicas.', icone: Boxes, grupo: 'cardapio', pagina: lazy(() => import('@/modules/estoque')) },
+  { caminho: 'estoque', rotulo: 'Estoque', descricao: 'Insumos e fichas técnicas.', icone: Boxes, grupo: 'cardapio', permissaoQualquer: ['estoque_insumos:ver', 'estoque_itens:ver'], pagina: lazy(() => import('@/modules/estoque')) },
   // Entrega não tem mais rota própria: o cadastro de entregadores vive em Pessoas, o acerto em
   // Contas a pagar, as zonas no editor da loja (aba Entrega) e o despacho absorve a roteirização.
   // Clientes (relacionamento e marketing)
@@ -80,30 +82,31 @@ export const ROTAS: readonly RotaModulo[] = [
   // Clientes absorve o CRM (segmentos, ticket, frequência): mesma entidade cliente.
   { caminho: 'campanhas', rotulo: 'Campanhas', descricao: 'Mensagens de WhatsApp para quem já pediu.', icone: Megaphone, grupo: 'clientes', permissao: 'campanhas:ver', pagina: lazy(() => import('@/modules/campanhas')) },
   { caminho: 'promocoes', rotulo: 'Promoções', descricao: 'Cupons e combos para vender mais.', icone: TicketPercent, grupo: 'clientes', permissao: 'promocoes:ver', pagina: lazy(() => import('@/modules/promocoes')) },
-  { caminho: 'fidelidade', rotulo: 'Fidelidade', descricao: 'Pontos ou cashback para quem volta.', icone: Gift, grupo: 'clientes', permissao: 'fidelidade:ver', pagina: lazy(() => import('@/modules/fidelidade')) },
+  { caminho: 'fidelidade', rotulo: 'Clientes fiéis', descricao: 'Pontos ou cashback para quem volta.', icone: Gift, grupo: 'clientes', permissao: 'fidelidade:ver', pagina: lazy(() => import('@/modules/fidelidade')) },
   // Avaliacoes nao tem chave ':ver' propria (guarda por pedidos); sem gate.
-  { caminho: 'avaliacoes', rotulo: 'Avaliações', descricao: 'O que os clientes acharam dos pedidos.', icone: Star, grupo: 'clientes', pagina: lazy(() => import('@/modules/avaliacoes')) },
+  { caminho: 'avaliacoes', rotulo: 'Avaliações', descricao: 'O que os clientes acharam dos pedidos.', icone: Star, grupo: 'clientes', permissao: 'pedidos:ver', pagina: lazy(() => import('@/modules/avaliacoes')) },
   // Análise (os números). Dashboard nao tem chave ':ver' inequivoca (guarda por pedidos); sem gate.
-  { caminho: 'dashboard', rotulo: 'Dashboard', descricao: 'Números do dia e do período.', icone: BarChart3, grupo: 'analise', fixoNoMobile: true, pagina: lazy(() => import('@/modules/dashboard')) },
+  { caminho: 'dashboard', rotulo: 'Dashboard', descricao: 'Números do dia e do período.', icone: BarChart3, grupo: 'analise', fixoNoMobile: true, permissao: 'pedidos:ver', pagina: lazy(() => import('@/modules/dashboard')) },
   { caminho: 'relatorios', rotulo: 'Relatórios', descricao: 'Vendas, pagamentos, problemas e retenção.', icone: FileBarChart, grupo: 'analise', permissao: 'relatorios:ver', pagina: lazy(() => import('@/modules/relatorios')) },
   // Financeiro (o dinheiro)
   { caminho: 'pagamentos', rotulo: 'Pagamentos', descricao: 'Pix dos pedidos e chave Pix.', icone: QrCode, grupo: 'financeiro', permissao: 'pagamentos:ver', pagina: lazy(() => import('@/modules/pagamentos')) },
   { caminho: 'custos', rotulo: 'Custos do Whaviso', descricao: 'Quanto IA, WhatsApp e mapas custaram. Custo fixo fica em Contas a pagar.', icone: Receipt, grupo: 'financeiro', permissao: 'custos:ver', pagina: lazy(() => import('@/modules/custos')) },
   { caminho: 'contas-a-pagar', rotulo: 'Contas a pagar', descricao: 'O que você paga a fornecedores e pessoas.', icone: HandCoins, grupo: 'financeiro', permissao: 'contas_pagar:ver', pagina: lazy(() => import('@/modules/contas_pagar')) },
-  { caminho: 'fiscal', rotulo: 'Fiscal', descricao: 'Notas fiscais e emissor.', icone: FileText, grupo: 'financeiro', permissao: 'fiscal:ver', pagina: lazy(() => import('@/modules/fiscal')) },
+  { caminho: 'acerto-motoboy', rotulo: 'Acerto do motoboy', descricao: 'Quanto você deve a cada motoboy.', icone: Bike, grupo: 'financeiro', permissao: 'contas_pagar:ver', pagina: lazy(() => import('@/modules/motoboys_conta').then((m) => ({ default: m.AcertoMotoboys }))) },
+  { caminho: 'fiscal', rotulo: 'Notas fiscais', descricao: 'Notas fiscais e emissor.', icone: FileText, grupo: 'financeiro', permissao: 'fiscal:ver', pagina: lazy(() => import('@/modules/fiscal')) },
   // Minha fatura e a visao do dono sobre a propria assinatura Whaviso; so o dono ve (a api nega 403 ao resto).
   { caminho: 'fatura', rotulo: 'Minha fatura', descricao: 'Sua assinatura e faturas do Whaviso.', icone: ReceiptText, grupo: 'financeiro', permissao: PERMISSAO_DONO, pagina: lazy(() => import('@/modules/plataforma_cobranca').then((m) => ({ default: m.MinhaFaturaPage }))) },
   // Configuração (ajustes da loja e do atendente). Canais absorve os números de WhatsApp;
   // o Atendente reúne chave/consumo, conhecimento e fluxo (tudo que configura a IA).
   // Lojas e Agenda nao tem chave ':ver' propria (config da loja); sem gate.
-  { caminho: 'lojas', rotulo: 'Lojas', descricao: 'Perfil, horários, agendamento e área da loja.', icone: Store, grupo: 'config', pagina: lazy(() => import('@/modules/lojas')) },
-  { caminho: 'agendamento', rotulo: 'Agenda', descricao: 'Pedidos agendados.', icone: CalendarDays, grupo: 'config', pagina: lazy(() => import('@/modules/agendamento')) },
+  { caminho: 'lojas', rotulo: 'Lojas', descricao: 'Perfil, horários, agendamento e área da loja.', icone: Store, grupo: 'config', permissaoQualquer: ['lojas:gerir', 'disponibilidade:ver'], pagina: lazy(() => import('@/modules/lojas')) },
+  { caminho: 'agendamento', rotulo: 'Agenda', descricao: 'Pedidos agendados.', icone: CalendarDays, grupo: 'config', permissao: 'disponibilidade:ver', pagina: lazy(() => import('@/modules/agendamento')) },
   { caminho: 'pessoas', rotulo: 'Pessoas', descricao: 'Equipe, cargos e escalas.', icone: Contact, grupo: 'config', permissao: 'pessoas:ver', pagina: lazy(() => import('@/modules/pessoas')) },
   { caminho: 'equipe', rotulo: 'Acessos', descricao: 'Convide gerentes e atendentes e escolha as lojas de cada um.', icone: UserPlus, grupo: 'config', permissao: 'pessoas:gerir', pagina: lazy(() => import('@/modules/equipe')) },
   { caminho: 'motoboys', rotulo: 'Motoboys', descricao: 'Motoboy que atende várias lojas da conta.', icone: Bike, grupo: 'config', permissao: 'pessoas:ver', pagina: lazy(() => import('@/modules/motoboys_conta')) },
   { caminho: 'canais', rotulo: 'Canais', descricao: 'WhatsApp, iFood e outros canais de pedidos.', icone: Link2, grupo: 'config', permissao: 'canais:ver', pagina: lazy(() => import('@/modules/canais')) },
   { caminho: 'llm', rotulo: 'Atendente', descricao: 'A IA que atende: chave e consumo, conhecimento e fluxo da conversa.', icone: Bot, grupo: 'config', permissao: 'ia:ver', pagina: lazy(() => import('@/modules/llm')) },
-  { caminho: 'onboarding', rotulo: 'Primeiros passos', descricao: 'Configure a loja para receber pedidos.', icone: Rocket, grupo: 'config', pagina: lazy(() => import('@/modules/onboarding')) },
+  { caminho: 'onboarding', rotulo: 'Primeiros passos', descricao: 'Configure a loja para receber pedidos.', icone: Rocket, grupo: 'config', permissao: 'loja:gerir', pagina: lazy(() => import('@/modules/onboarding')) },
   // Suporte: fala com a equipe Whaviso (chamados) e concede/revoga o acesso assistido as conversas.
   // Chave de loja dedicada `suporte_loja:gerir` (nao ha `:ver`); a api decide o acesso real (403).
   { caminho: 'suporte', rotulo: 'Suporte', descricao: 'Fale com a equipe Whaviso e gerencie o acesso dela às suas conversas.', icone: LifeBuoy, grupo: 'config', permissao: 'suporte_loja:gerir', pagina: lazy(() => import('@/modules/suporte')) },
@@ -139,7 +142,9 @@ export const ROTULO_GRUPO: Record<GrupoNav, string> = Object.fromEntries(
 export const ROTAS_SEM_LOJA: readonly string[] = ['lojas']
 
 export function podeVerRota(rota: RotaModulo, granted: Set<string> | null): boolean {
-  return !rota.permissao || granted === null || granted.has(rota.permissao)
+  if (granted === null) return true
+  if (rota.permissaoQualquer && !rota.permissaoQualquer.some((p) => granted.has(p))) return false
+  return !rota.permissao || granted.has(rota.permissao)
 }
 
 /** Rota inicial depois do login. */

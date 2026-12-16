@@ -1,0 +1,1660 @@
+{
+  "persona": "patricia",
+  "nome": "Patrícia Rocha",
+  "resumo": "Doceria e café, 1 loja em Moema, forte em encomenda com sinal, entrega por aplicativo e salão com 4 mesas",
+  "atualizado_em": "2026-12-16",
+  "rodada_atual": 6,
+  "estacoes": [
+    {
+      "id": "conta",
+      "nome": "Criar a conta (entrar com o Google)",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Login e primeiro acesso sem 403 no console (r4)",
+        "Janelas com nome certo, sem \"Sair da conta?\" (r2)",
+        "Selo Offline some antes da 1ª loja (r2)",
+        "dono, gerente e atendente na mesma loja, cada um com os próprios acessos (teste gerente_visao.test.ts, e1af6a9); o login real do Google só a produção prova (leva 7)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "patricia-r1-p3-01",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "403 em /v1/plataforma-painel/eu e /v1/acessos/minhas ao entrar",
+          "estado": "verificado",
+          "correcao": "c89a7cd",
+          "verificado_na": 4,
+          "nota": "Visto de novo na r2 e r3 (inclui 403 em /v1/motoboys-conta ao abrir /motoboys direto). Na r4 o primeiro acesso saiu sem 403.",
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md"
+        },
+        {
+          "id": "patricia-r1-p3-02",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "Todo modal tem aria-label \"Sair da conta?\"",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "Conferência da rodada 1.",
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md"
+        },
+        {
+          "id": "patricia-r1-p3-03",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "Banner \"Offline\" some quando o realtime conecta",
+          "estado": "verificado",
+          "correcao": "215a8d8",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Recarreguei /pedidos e troquei de página várias vezes com a conta nova: o selo ficou 'Ao vivo' desde o primeiro ver, sem 'Offline'. Antes: Leva 7 (15/12/2026): teste de regressão conta_console.test.tsx (6b596e9) Antes: Nenhuma conferência cita o banner depois; o commit tira o selo Offline antes da 1ª loja.",
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md"
+        },
+        {
+          "id": "patricia-r1-p3-04",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "ERR_ABORTED em /realtime/stream a cada troca de página",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Em dezenas de trocas de página o ver não listou erro de /realtime/stream. Só apareceu ERR_ABORTED em GET /v1/pedidos e /v1/onboarding logo após ação/navegação (aborto normal de fetch, sem efeito na tela). Antes: Repetido nas rodadas 2 a 6. Conferência r6: ruído do navegador, sem efeito visível. Commit ad12751 trava que é o fim normal do stream.",
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "loja",
+      "nome": "Criar a loja",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Erro diz quais campos faltam no endereço (r2)",
+        "Loja criada com endereço completo em todas as rodadas (r2 a r6)",
+        "Nome da loja aparece no título de Salão e Caixa (r6)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "patricia-001",
+          "rodada": 1,
+          "sev": "P2",
+          "titulo": "Endereço \"em branco\" contradiz o erro de campos obrigatórios",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/001-endereco-em-branco.md"
+        },
+        {
+          "rodada": 7,
+          "id": "patricia-r7v-14",
+          "sev": "P3",
+          "titulo": "Fechar o Editar loja sem mudar nada avisa que o perfil mudou e não foi salvo",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Em Lojas, Editar abriu na aba Perfil e Fechar sem digitar nada fechou direto, sem o aviso de perfil mudado. Não testei nome salvo com espaço sobrando (o laboratório já grava o nome limpo). Antes: Leva 10 (16/12/2026): causa provável: nome salvo com espaço sobrando; a comparação usa trim; teste FormularioLoja.test.tsx (não reproduzido antes) Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Em Configuração > Lojas, Editar, aba Perfil abre; ir clicar Fechar: aparece \"Você mudou o perfil da loja e não salvou\" (visto antes de eu digitar qualquer campo, ao navegar; confirmar).",
+          "correcao": "339b1449"
+        },
+        {
+          "rodada": 7,
+          "id": "patricia-r7v-17",
+          "sev": "P3",
+          "titulo": "Depois de criar lojas novas, a loja ativa muda sozinha para outra loja da conta",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Com a loja Fornada aberta, criei 2 lojas novas pela api (Filial A24 e B24) e recarreguei /caixa: o título continuou 'Caixa · Fornada Doceria & Café'. Antes: Leva 10 (16/12/2026): a loja ativa padrão fica salva e não troca ao criar lojas; teste loja_ativa_estavel.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Dono com a loja Fornada T17 aberta; criar mais uma loja pela api e recarregar /caixa: o título passa a Caixa da loja de outro nome sem o dono trocar. Pode ser só o laboratório (semente criou loja com o nome original), mas o dono não foi avisado.",
+          "correcao": "87c0d650"
+        }
+      ]
+    },
+    {
+      "id": "primeiros_passos",
+      "nome": "Primeiros passos",
+      "rodadas": [
+        2,
+        3,
+        5,
+        6
+      ],
+      "verificado": [
+        "Faixa compacta \"4 de 5 passos\" no celular (r6)",
+        "\"Cadastrar motoboy\" leva a /motoboys (r6)",
+        "Contagem dos passos bate com a lista (r2)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "patricia-r2-p3-01",
+          "rodada": 2,
+          "sev": "P3",
+          "titulo": "Onboarding exige a etapa \"Motoboy\" mas a Fornada usa entregador de aplicativo",
+          "estado": "verificado",
+          "correcao": "2442dee",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Primeiros passos mostra 'Etapa opcional: Motoboy (opcional)', fora da conta (3 de 5 obrigatórias; texto diz 'Se usa entregador de aplicativo, pule'). Entregas tem 'Saiu por aplicativo' sem motoboy. Antes: Leva 7 (15/12/2026): regressão coberta por teste existente (GrupoDialog.test.tsx, ChecklistOnboarding.test.tsx) Antes: Etapa vira opcional (70f061b). Nenhuma conferência cita direto. Na r6 o passo do motoboy aponta para a tela Motoboys.",
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md"
+        },
+        {
+          "id": "patricia-r5-p3-01",
+          "rodada": 5,
+          "sev": "P3",
+          "titulo": "Primeiros passos manda criar o motoboy em Pessoas, não em Motoboys",
+          "estado": "verificado",
+          "correcao": "4c7b82e",
+          "verificado_na": 6,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/_INDEX.md"
+        },
+        {
+          "id": "patricia-r5-p3-02",
+          "rodada": 5,
+          "sev": "P3",
+          "titulo": "\"Primeiro pedido\" em Primeiros passos conta o pedido do simulador",
+          "estado": "laboratorio",
+          "correcao": "",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): so_producao: Pedido do simulador (whatsapp) marcou 'Primeiro pedido (concluída)' mesmo o texto pedindo 'pedido real'. No laboratório não há como distinguir pedido real de simulado. Antes: Conferência r6: só registro. No uso real a conta é certa.",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "horarios",
+      "nome": "Horários",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "\"Abrir neste dia\" guarda 09:00 às 18:00 após recarregar (r2, r3)",
+        "Aviso \"Salvo: 09:00 às 14:00\" ao editar o dia (r5)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "patricia-004",
+          "rodada": 1,
+          "sev": "P1",
+          "titulo": "Horário de atendimento impossível de cadastrar",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/004-horario-de-atendimento-impossivel-de-cadastrar.md"
+        },
+        {
+          "id": "patricia-r4-p3-01",
+          "rodada": 4,
+          "sev": "P3",
+          "titulo": "Horários da loja salvam sozinhos, sem botão \"Salvar\" nem aviso",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 5,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "zonas",
+      "nome": "Zonas de entrega",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "3 zonas (Moema R$ 7, Vila Olímpia R$ 10, Campo Belo R$ 10) criadas em todas as rodadas",
+        "Criar zona não fecha mais a janela da loja (r2)",
+        "Zona sem valor do motoboy mostra \"Motoboy recebe R$ 0,00\" (r5)",
+        "Pedido à mão em Campo Belo casa taxa R$ 10,00 pelo bairro (r6)",
+        "zona por raio e raios concêntricos por distância (teste zonas_area.test.ts, aab5e09) (leva 7)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "patricia-r1-p3-05",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "Criar zona de entrega fecha o modal inteiro da loja",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md"
+        },
+        {
+          "id": "patricia-r4-p3-02",
+          "rodada": 4,
+          "sev": "P3",
+          "titulo": "Zona de entrega exige \"Valor pago ao motoboy\" mesmo para quem só usa aplicativo",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 5,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "motoboys",
+      "nome": "Motoboys",
+      "rodadas": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Cadastro de motoboy abre direto em /motoboys sem 403 (r4)",
+        "Formulário mostra \"Loja do cadastro\" (r5)",
+        "Desativar pede confirmação (r6)",
+        "Aviso de nome repetido e de falta de telefone (r6)",
+        "unir motoboys preserva entregas e acerto (testes unir_historico.test.ts e MotoboysConta.unir.test.tsx, 58fac04) (leva 7)",
+        "semana só com entregador de aplicativo, sem motoboy (teste semana_sem_motoboy.test.ts, bd0d91c) (leva 7)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "patricia-r3-001",
+          "rodada": 3,
+          "sev": "P1",
+          "titulo": "Cadastrar motoboy abrindo a tela direto dá \"Escolha a loja\" sem campo de loja",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 4,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/patricia/001-motoboy-recarregar-pagina-sem-loja.md"
+        },
+        {
+          "id": "patricia-r4-p3-03",
+          "rodada": 4,
+          "sev": "P3",
+          "titulo": "Com 1 loja, o formulário \"Novo motoboy\" não mostra em qual loja o cadastro vai",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 5,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md"
+        },
+        {
+          "id": "patricia-r5-p3-03",
+          "rodada": 5,
+          "sev": "P3",
+          "titulo": "\"Desativar\" motoboy não pede confirmação",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 6,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/_INDEX.md"
+        },
+        {
+          "rodada": 7,
+          "id": "patricia-l7-repasse0",
+          "sev": "P3",
+          "titulo": "Com repasse 0, a tela mostrava \"Motoboy recebe R$ 0,00\"",
+          "estado": "verificado",
+          "correcao": "aca4c1d",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Zonas sem repasse: tabela diz 'Sem repasse'; cartão do pedido pronto em Entregas mostra só 'Taxa de entrega: R$ 7,00', sem 'Motoboy recebe R$ 0,00'. Antes: Leva 7 (15/12/2026): achado e corrigido pela verificação V3; testes sem_motoboy.test.tsx e GestaoEntrega.sem_repasse.test.tsx."
+        }
+      ]
+    },
+    {
+      "id": "cardapio",
+      "nome": "Cardápio e produtos",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Importar por lista de texto cria 4 categorias e 6 itens (r2)",
+        "Grupos Tamanho e Recheio ligados ao bolo; o item mostra as escolhas (r2)",
+        "Grupo \"Tamanho\" fixo em 1 escolha (r5)",
+        "Apagar grupo pede confirmação (r4, r5)",
+        "Grupo com mínimo 1 aparece obrigatório; aviso se nenhum item marcado (r6)",
+        "Aviso \"Confira: era R$ 120,00 e agora vale R$ 12.000,00\" (r5)",
+        "importação por foto com IA falsa e aviso sem chave (testes v5_importacao_por_foto.test.ts e aplicarLote.test.ts, 9d94190); a leitura real da foto só a produção prova (leva 7)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "patricia-002",
+          "rodada": 1,
+          "sev": "P2",
+          "titulo": "Importação só por foto e exige chave de IA, sem caminho",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "Foto ainda precisa de chave de IA, mas existe o caminho por texto.",
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/002-importacao-so-foto-e-chave-ia.md"
+        },
+        {
+          "id": "patricia-003",
+          "rodada": 1,
+          "sev": "P1",
+          "titulo": "Grupos de opções não ligam ao item",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/003-grupo-de-opcoes-sem-vinculo-ao-item.md"
+        },
+        {
+          "id": "patricia-r4-002",
+          "rodada": 4,
+          "sev": "P2",
+          "titulo": "Grupo do tipo \"Tamanho\" deixa marcar 2 tamanhos (Máximo em branco)",
+          "estado": "verificado",
+          "correcao": "d9f2eb0",
+          "verificado_na": 5,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/002-grupo-tamanho-aceita-dois-tamanhos.md"
+        },
+        {
+          "id": "patricia-r1-p3-06",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "\"Mínimo\" e \"Escolha obrigatória\" são redundantes no grupo de opções",
+          "estado": "verificado",
+          "correcao": "0e3c915",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Novo grupo: marcar 'Escolha obrigatória' põe Mínimo 1 sozinho; desmarcar volta a 0; a lista mostra 'Escolha 1 · obrigatório'. O campo Mínimo ainda aparece ao lado do switch, mas os dois andam juntos. Antes: Leva 7 (15/12/2026): regressão coberta por teste existente (GrupoDialog.test.tsx, ChecklistOnboarding.test.tsx) Antes: Escolha obrigatória preenche o mínimo 1 sozinha (0e3c915, 139ce2d). A conferência r6 vê \"Escolha 1 · obrigatório\" na lista, sem citar a redundância.",
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md"
+        },
+        {
+          "id": "patricia-r1-p3-07",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "Preço da opção não diz que soma ao preço do item",
+          "estado": "verificado",
+          "correcao": "86fefbc",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Editar opção 'Ninho com morango': abaixo do Preço há 'O preço da opção soma ao preço do item. Deixe R$ 0,00 se não cobra a mais.' e o botão Sobre: Preço. Antes: Leva 7 (15/12/2026): teste de regressão (OpcaoDialog.test.tsx, TextoColadoCard.test.tsx) (c9dba1b) Antes: Também no P3 da r2 (\"Sobre: Preço\" não abriu texto). Nenhuma conferência cita depois.",
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md"
+        },
+        {
+          "id": "patricia-r1-p3-08",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "Marcar \"Escolha obrigatória\" com Mínimo vazio dá 422",
+          "estado": "verificado",
+          "correcao": "0e3c915",
+          "verificado_na": 3,
+          "nota": "Visto também no P3 da r2.",
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md"
+        },
+        {
+          "id": "patricia-r2-p3-02",
+          "rodada": 2,
+          "sev": "P3",
+          "titulo": "Importar por texto deixa o modal aberto e vazio, sem aviso de itens adicionados",
+          "estado": "verificado",
+          "correcao": "6ce197c",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Colei 2 linhas em Importar > Colar lista e toquei Adicionar ao cardápio: o modal fechou, os 2 itens apareceram na categoria e o aviso 'status: 2 itens adicionados ao cardápio.'. Antes: Leva 7 (15/12/2026): teste de regressão (OpcaoDialog.test.tsx, TextoColadoCard.test.tsx) (c9dba1b) Antes: Sem conferência. A r3 diz só que o texto importou 6 itens.",
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md"
+        },
+        {
+          "id": "patricia-r3-p3-01",
+          "rodada": 3,
+          "sev": "P3",
+          "titulo": "Grupo de opções não tem botão de apagar",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 4,
+          "nota": "Reconferido na r5.",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/patricia/_INDEX.md"
+        },
+        {
+          "id": "patricia-r4-p3-04",
+          "rodada": 4,
+          "sev": "P3",
+          "titulo": "Aviso de valor alto no campo de dinheiro aparece mesmo em valor normal (aluguel R$ 4.500,00)",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 5,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md"
+        },
+        {
+          "id": "patricia-r4-p3-05",
+          "rodada": 4,
+          "sev": "P3",
+          "titulo": "Botão \"Cancelar\" do Novo grupo não respondeu ao clique do navegador de teste",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Novo grupo de opções: clicar Cancelar fechou o diálogo na hora (0 diálogos depois). Antes: Conferência r5: o erro vinha do comando por texto do laboratório.",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md"
+        },
+        {
+          "id": "patricia-r5-p3-04",
+          "rodada": 5,
+          "sev": "P3",
+          "titulo": "Novo grupo vem com itens desmarcados e \"Obrigatória\" sem item passa batido",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 6,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/_INDEX.md"
+        },
+        {
+          "rodada": 9,
+          "id": "patricia-l9-so-encomenda",
+          "sev": "P2",
+          "titulo": "Não havia como marcar o bolo como só por encomenda; o cliente pedia bolo para agora",
+          "estado": "verificado",
+          "correcao": "901c1963",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Editar item tem o switch 'Só por encomenda'; marquei na Fatia de bolo, a lista mostra 'Só encomenda'. Simulador de pedido imediato: 422 item_so_encomenda com mensagem clara. Novo pedido na tela: ao escolher o item, 'É uma encomenda' vira marcado e travado, pede dia e hora e cita as 48 h. Não testei o atendente (sem LLM). Antes: Leva 9 (16/12/2026): achado da L9E e corrigido pela L9G (migration 0142): switch no item, api recusa pedido para agora, novo pedido abre como encomenda e o atendente pula o Para agora; testes so_encomenda.test.ts (cardápio, pedidos, salão, atendente) e ItemDialog.test.tsx"
+        },
+        {
+          "rodada": 7,
+          "id": "patricia-r7v-12",
+          "sev": "P3",
+          "titulo": "Bolo de aniversário aparece como 'R$ 0,00' na lista do cardápio e no seletor de Novo pedido ('Bolo de aniversário (R$ 0,00)'), porque o preço vem dos tamanhos",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Lista do cardápio mostra 'a partir de R$ 120,00' e o seletor do Novo pedido mostra 'Bolo de aniversário (a partir de R$ 120,00)'; item de preço único segue 'R$ 150,00'. Antes: Leva 10 (16/12/2026): item com preço por tamanho mostra a partir de R$ X na lista e no Novo pedido; teste preco_item.test.ts Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Cardápio e Novo pedido > Item com a semente da Patrícia",
+          "correcao": "9efecda1"
+        }
+      ]
+    },
+    {
+      "id": "pix",
+      "nome": "Pix e pagamentos",
+      "rodadas": [],
+      "verificado": [
+        "criar e trocar a chave Pix da loja (teste pix_loja.test.ts, 2743179) (leva 7)",
+        "encomenda paga por Pix simulado entra uma vez no caixa da loja (testes pix_sinal.test.ts e sinal_pix.test.ts, cd09a70); cobrar só 50%: ver item patricia-l7-sinal50 (leva 7)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "rodada": 7,
+          "id": "patricia-l7-apagar-pix",
+          "sev": "P3",
+          "titulo": "Não há como apagar a chave Pix da loja",
+          "estado": "verificado",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Pagamentos > Chave Pix tem 'Remover chave Pix'; o diálogo explica o efeito (sem cobrança Pix, atendente não oferece, pedidos já cobrados não mudam); depois mostra 'Sem chave' e o formulário 'Cadastrar a chave'. Não testei o atendente oferecendo Pix (sem LLM). Antes: Leva 8 (16/12/2026): botão Remover chave Pix com confirmação, sem DELETE (migration 0137, 87fdcfb); sem chave, nem a cobrança nem o atendente oferecem Pix; testes pix_remover.test.ts, pagamento_sem_pix.unit.test.ts e PixConfig.test.tsx Antes: Leva 7 (15/12/2026): achado da verificação V2. Precisa de migration e decisão.",
+          "correcao": "d6bd2c5"
+        }
+      ]
+    },
+    {
+      "id": "equipe",
+      "nome": "Equipe, convites e troca de conta",
+      "rodadas": [
+        5,
+        6
+      ],
+      "verificado": [
+        "Cancelar convite e convidar o mesmo e-mail de novo funciona (r6)",
+        "Link do convite aparece uma vez e avisa isso (r6)",
+        "Cargo Confeiteira existe; Júlia Prado cadastrada (r6)",
+        "Texto \"Não pode\" cita chaves da IA, do WhatsApp e do Pix (r6)",
+        "a gerente faz só o que o cargo permite (testes gerente_visao.test.ts e menu_cargo.test.tsx, e1af6a9, 0d88fd4) (leva 7)",
+        "a gerente não troca a chave da IA (testes gerente_visao.test.ts e ConfiguracoesLlm.test.tsx, e1af6a9) (leva 7)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "patricia-r5-p3-05",
+          "rodada": 5,
+          "sev": "P3",
+          "titulo": "Cargos de Pessoas não têm \"Confeiteira\"",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 6,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "canais",
+      "nome": "Canais (WhatsApp e plataformas)",
+      "rodadas": [
+        3,
+        6
+      ],
+      "verificado": [
+        "Conectar número no WhatsApp: 503 claro \"Este recurso ainda não foi ativado\" (r3)",
+        "Diálogo do iFood diz em qual loja o canal fica (r6)",
+        "Diálogo do WhatsApp: \"Não precisa de QR code\", janela da Meta (r6)",
+        "conexão com a Meta até a fronteira (teste v5_conexao_meta.test.ts, de5742f); a Meta real só a produção prova (leva 7)",
+        "iFood de ponta a ponta com o iFood falso, na loja certa, sem vazar credencial (teste v5_ifood_ponta_a_ponta.test.ts, 40145b5) (leva 7)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "patricia-r6-002",
+          "rodada": 6,
+          "sev": "P2",
+          "titulo": "\"Conectar com a Meta\" fica em \"Carregando\" para sempre e o Cancelar fica desligado",
+          "estado": "verificado",
+          "correcao": "ce63ba6",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Canais > Conectar número > Conectar com a Meta: ficou 'Carregando' com o Cancelar ligado (Cancelar fechou o diálogo); sem cancelar, após ~3 min apareceu o alerta 'A janela da Meta não respondeu...' e o botão voltou a funcionar. Espera de 3 min é longa. Antes: Leva 7 (15/12/2026): Conectar com a Meta não fica preso em Carregando (tempo limite e Cancelar); testes ConectarNumeroDialog.test.tsx e useEmbeddedSignup.test.ts (ce63ba6)",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/patricia/002-conectar-meta-carregando-sem-saida.md"
+        },
+        {
+          "rodada": 7,
+          "id": "patricia-r7v-13",
+          "sev": "P3",
+          "titulo": "Conectar com a Meta espera 3 minutos antes de dizer que a janela não respondeu (o laboratório chama o SDK real da Meta, que falha em http)",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Canais > Conectar número > Conectar com a Meta: sem a janela (FB.login bloqueado em http), o alerta 'A janela da Meta não abriu...' apareceu entre 15 e 29 s, não mais em 3 minutos. Antes: Leva 10 (16/12/2026): o aviso de janela da Meta vem em 20 s sem resposta; teste useEmbeddedSignup.test.ts Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Canais > Conectar número > Conectar com a Meta, esperar sem cancelar",
+          "correcao": "9aa032fb"
+        }
+      ]
+    },
+    {
+      "id": "atendente",
+      "nome": "Atendente automático (IA)",
+      "rodadas": [
+        1,
+        2,
+        3
+      ],
+      "verificado": [
+        "Documento \"Tem bolo hoje?\" com \"48 horas ... sinal de 50% no Pix\" salva sem bloqueio (r2)",
+        "\"Testar chave\" diz \"Chave inválida (chave curta demais)\", sem erro 500 (r2)",
+        "Telas em linguagem de dono; 3 perguntas ensinadas (r3)",
+        "o documento da encomenda entra no conhecimento do atendente (atendente_conhecimento_encomenda.integracao.test.ts, ff67906); o modelo real só a produção prova (leva 8)",
+        "atendente até a fronteira da Meta; o serviço real só a produção prova (leva 8)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "patricia-010",
+          "rodada": 1,
+          "sev": "P2",
+          "titulo": "Filtro do Conhecimento bloqueia texto legítimo",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/010-filtro-do-conhecimento-bloqueia-texto-legitimo.md"
+        },
+        {
+          "id": "patricia-r2-p3-03",
+          "rodada": 2,
+          "sev": "P3",
+          "titulo": "Atendente ainda fala em \"chave do provedor\" e \"OpenRouter\"",
+          "estado": "verificado",
+          "correcao": "1c0fdd2",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Abri Configuração > Atendente (/llm): os textos falam em senha de acesso ao serviço de IA; não há mais 'chave do provedor'. Sobra só OpenRouter como nome de opção do serviço e 'chave' entre parênteses. Antes: Leva 7 (15/12/2026): sobravam 2 textos com \"provedor\", reescritos; teste ConfiguracoesLlm.test.tsx (1c0fdd2) Antes: Sem conferência. A r3 diz que o atendente tem textos em linguagem de dono.",
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-l8-ingestao-encomenda",
+          "sev": "P1",
+          "titulo": "O atendente descartava em silêncio o documento da encomenda (48 horas, sinal) e nunca aprendia a regra",
+          "estado": "verificado",
+          "correcao": "ff67906",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Pela tela Atendente > Conhecimento criei e aprovei o documento '48 horas de antecedência, sinal de 50% no Pix'. A tabela chunks ganhou 1 chunk e o atendente (LLM falso) respondeu 'qual o prazo da encomenda?' com o texto do documento. Limite: o LLM falso devolve o trecho cru, não redige como o modelo real. Antes: Leva 10 (16/12/2026): o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: O laboratório não tem LLM nem o app atendente no ar; rodei o teste de integração e ele foi pulado (Postgres local inacessível). Não provei na tela. Falta dublê no laboratório para provar na tela. Antes: Leva 8 (16/12/2026): achado e corrigido pela V7; teste atendente_conhecimento_encomenda.integracao.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "pedido_whatsapp",
+      "nome": "Pedido pelo WhatsApp",
+      "rodadas": [
+        1,
+        2,
+        3,
+        5,
+        6
+      ],
+      "verificado": [
+        "Pedidos do simulador com Tamanho e Recheio: R$ 242,00 (bolo 2 kg ninho) e R$ 150,00 (kit festa) certos (r2)",
+        "Cards de pedido mostram itens, opções, endereço, Pix e observação (r2)",
+        "pedido pela Meta até a fronteira; o serviço real só a produção prova (leva 8)",
+        "a IA respeita a programação do item e da categoria (pergunta_disponibilidade.integracao.test.ts, be5fa00) (leva 8)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "patricia-r2-p3-04",
+          "rodada": 2,
+          "sev": "P3",
+          "titulo": "O simulador de WhatsApp não cria encomenda com data (a data vai só na observação)",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: O simulador com --data e --hora criou a encomenda FDC-261216-001: a tela mostra 'Encomenda para 21/12/2026 às 15:00', entra em Encomendas da semana no dia 21/12, sem a data só na observação. Antecedência de 48h recusa data próxima (422). Antes: Limite do laboratório, dito no próprio relatório. Na r3 o simulador já mandou a encomenda com data.",
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-l8-ia-fora-do-dia",
+          "sev": "P2",
+          "titulo": "A IA dizia que o item estava disponível fora do dia da semana",
+          "estado": "verificado",
+          "correcao": "be5fa00",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Brownie marcado só na quinta pela tela do cardápio (hoje é quarta). No WhatsApp falso, 'tem brownie hoje?' respondeu 'Brownie: hoje não é o dia em que fazemos.' e 'tem cappuccino hoje?' respondeu 'Temos sim: Cappuccino (R$ 14,00).' Só funciona depois de cadastrar a senha do serviço de IA da loja pela tela Atendente. Antes: Leva 10 (16/12/2026): o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: Depende do LLM e do atendente, que não existem no laboratório; o teste pergunta_disponibilidade rodou com 5 de 6 casos pulados (sem Postgres local). Falta dublê no laboratório para provar na tela. Antes: Leva 8 (16/12/2026): achado e corrigido pela V6; teste pergunta_disponibilidade.integracao.test.ts"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-r8v-06",
+          "sev": "P3",
+          "titulo": "A 1ª mensagem de um cliente novo ('tem brownie hoje?') ganha só o menu de categorias e a pergunta é ignorada",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Com a loja da Patrícia e a senha de IA ativa, mande 'tem brownie hoje?' de um telefone novo pelo simulador (conversa). A resposta é a saudação com o menu. Só a 2ª mensagem, repetida, recebe a resposta do brownie. O cliente tem de perguntar duas vezes."
+        }
+      ]
+    },
+    {
+      "id": "pedido_mao",
+      "nome": "Pedido lançado à mão",
+      "rodadas": [
+        2,
+        6
+      ],
+      "verificado": [
+        "Novo pedido com encomenda: amanhã dá 422 e sinal R$ 75,00 aparece (r2)",
+        "Pedido à mão em Campo Belo com taxa R$ 10,00 e \"Adicionar item\" sem item não cria linha vazia (r6)"
+      ],
+      "nao_testado": [],
+      "itens": []
+    },
+    {
+      "id": "encomenda",
+      "nome": "Encomenda com prazo",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Encomenda para amanhã recusada com 422 \"só aceita encomenda com 48 horas\" (r5)",
+        "Antecedência (48) e sinal (50%) visíveis em Lojas, Horários, Agendamento (r3)",
+        "\"Encomendas da semana\" lista a de 18/12 (r2)",
+        "Sinal R$ 121,00 no bolo e R$ 75,00 no kit festa (r3, r5)",
+        "cobrança do sinal por Pix até a fronteira (sinal_cobranca.test.ts, 71e129d); o serviço real só a produção prova (leva 8)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "patricia-005",
+          "rodada": 1,
+          "sev": "P1",
+          "titulo": "Cards de pedido sem detalhe e sem visão de encomendas",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 3,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/005-cards-de-pedido-sem-detalhe-e-sem-visao-de-encomendas.md"
+        },
+        {
+          "id": "patricia-006",
+          "rodada": 1,
+          "sev": "P2",
+          "titulo": "Encomenda sem antecedência mínima e sinal",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "Reconferido na r3 e na r5.",
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/006-encomenda-sem-antecedencia-minima-e-sinal.md"
+        },
+        {
+          "id": "patricia-r2-007",
+          "rodada": 2,
+          "sev": "P2",
+          "titulo": "Antecedência e sinal escondidos em \"Agendamento\"",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 3,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/007-antecedencia-e-sinal-escondidos-em-agendamento.md"
+        },
+        {
+          "id": "patricia-r6-p3-01",
+          "rodada": 6,
+          "sev": "P3",
+          "titulo": "Encomenda recusada por falta de 48 horas deixa um cliente novo com 0 pedidos em Clientes",
+          "estado": "verificado",
+          "correcao": "baa113f",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Encomenda para amanhã foi recusada (422 antecedencia_minima); o cliente novo cadastrado aparece em Clientes com 'Sem pedido' em vez de 0. Antes: Leva 7 (15/12/2026): o cliente sem pedido mostra \"Sem pedido\" em vez de 0; o cadastro no passo 1 é legítimo; teste CelulaPedidos.test.tsx (baa113f)",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/patricia/_INDEX.md"
+        },
+        {
+          "rodada": 7,
+          "id": "patricia-l7-sinal50",
+          "sev": "P2",
+          "titulo": "A cobrança Pix da encomenda cobra o total, não o sinal de 50%",
+          "estado": "verificado",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Pedido de R$ 227,00 com sinal de R$ 110,00: a tela diz 'A loja pede 50% de sinal (R$ 113,50)', botão 'Cobrar sinal de R$ 3,50 por Pix' gerou Pix de R$ 3,50 (payload com valor 3.50) e 'Cobrar tudo (R$ 117,00)' é a Falta receber. Antes: Leva 8 (16/12/2026): a loja escolhe pedir sinal; a cobrança Pix usa o valor do sinal e a tela mostra Falta receber (a2df8c1, 2ab7df4); testes sinal_cobranca.test.ts, sinal_parcial.test.ts e SinalEncomenda.test.tsx Antes: Leva 7 (15/12/2026): achado da verificação V2 (sinal_percentual não vira valor cobrado).",
+          "correcao": "71e129d"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-l8-atendente-encomenda",
+          "sev": "P2",
+          "titulo": "O atendente do WhatsApp não faz encomenda: não pede a data, não respeita a antecedência nem pede o sinal",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Conversa pelo zap falso: bolo 2 kg, Confirmar, pergunta 'para agora ou encomenda' (2 dias de antecedência), 'amanhã às 10h' recusado com 'primeira data possível 18/12 às 11h', '20/12 às 15h' aceito, bairro, rua, sinal de 50% no Pix. Pedido criado, total R$ 227,00, agendado 20/12 15h, com Pix de sinal R$ 113,50 e 'falta R$ 113,50 na entrega'. Antes: Leva 10 (16/12/2026): o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: Fluxo do atendente com LLM não roda no laboratório (sem atendente no ar, sem LLM, teste de integração pulado sem Postgres local). Falta dublê no laboratório para provar na tela. Antes: Leva 9 (16/12/2026): o atendente pergunta Para agora ou Encomenda, pede a data, respeita a antecedência e cobra o sinal por Pix; testes encomenda.integracao.test.ts e sinal.test.ts Antes: Leva 8 (16/12/2026): falta função, achado da V7",
+          "correcao": "a568a885"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-l8-asaas-sinal",
+          "sev": "P3",
+          "titulo": "A cobrança intermediada (Asaas) ainda cobra o total, sem o sinal",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Com asaas-preparar, pix-cobrar do pedido de R$ 227,00 gerou cobrança Asaas de R$ 113,50 (50%), não o total. pix-confirmar deixou sinal de R$ 113,50 de R$ 227,00. Com R$ 110,00 de sinal em dinheiro já registrado, a cobrança Asaas saiu de R$ 3,50. Antes: Leva 10 (16/12/2026): o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: O laboratório não tem Asaas; só o teste psp.test.ts com Asaas falso prova, e não rodei. A tela mostrou cobrança Pix própria. Falta dublê no laboratório para provar na tela. Antes: Leva 9 (16/12/2026): a cobrança do Asaas pede o sinal e depois o restante; teste psp.test.ts com o Asaas falso Antes: Leva 8 (16/12/2026): achado da L8S",
+          "correcao": "4a2f5fcb"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-l8-texto-falta-receber",
+          "sev": "P3",
+          "titulo": "Novo pedido e Encomendas da semana ainda dizem saldo, não Falta receber",
+          "estado": "verificado",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Novo pedido (marcando encomenda, com sinal R$ 50,00 e total R$ 150,00) mostra 'Falta receber: R$ 100,00'; Encomendas da semana e o cartão do pedido também dizem 'Falta receber'. Nenhum 'saldo'. Antes: Leva 9 (16/12/2026): Novo pedido, Encomendas da semana e o card dizem Falta receber; teste PedidoNovoDialog.test.tsx Antes: Leva 8 (16/12/2026): achado da L8S",
+          "correcao": "24260206"
+        },
+        {
+          "rodada": 9,
+          "id": "patricia-l9-asaas-taxa-sinal",
+          "sev": "P3",
+          "titulo": "No Asaas com taxa repassada, o sinal registrado inclui a taxa e passa do valor real",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Asaas falso, loja em encargo 'repassa' (ajustado por SQL no laboratório), encomenda de R$ 150,00: cobrança de R$ 75,50 (valor_pedido R$ 75,00), pix-confirmar deixou o sinal em R$ 75,00, não R$ 75,50. Sem repasse, a cobrança do sinal veio de R$ 75,00 (metade do total). Antes: Leva 10 (16/12/2026): a cobrança grava a parte do pedido (migration 0144) e o sinal, o caixa e o relatório usam só essa parte; teste psp.test.ts Antes: Leva 9 (16/12/2026): achado da L9B (webhook soma pago.valor_centavos)",
+          "correcao": "75edbaa5"
+        },
+        {
+          "rodada": 7,
+          "id": "patricia-r7v-15",
+          "sev": "P3",
+          "titulo": "Encomenda entregue/retirada em dinheiro ainda mostra 'Sinal pago R$ 75,00 · Falta receber R$ 75,00' no card",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Encomenda R$ 150,00 com sinal em dinheiro, Mover > Cliente retirou: o card em Entregue ou retirado mostra 'Sinal R$ 80,00 · Pago por inteiro', sem 'Falta receber'. Antes: Leva 10 (16/12/2026): encomenda entregue ou retirada mostra Pago por inteiro, sem Falta receber; testes estados_sinal.test.ts e SinalEncomenda.test.tsx Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Encomenda R$ 150,00, sinal R$ 75,00 em dinheiro, Mover > Cliente retirou. O caixa já conta os R$ 150,00 como recebidos, mas o card em Entregue ou retirado ainda diz Falta receber R$ 75,00.",
+          "correcao": "26a57c93"
+        },
+        {
+          "rodada": 7,
+          "id": "patricia-r7v-16",
+          "sev": "P3",
+          "titulo": "Primeiro clique em Salvar sinal logo depois de digitar o valor não salva",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: No pedido da encomenda, preenchi 'Valor do sinal recebido' com 80,00 e cliquei Salvar sinal uma única vez: o sinal passou de R$ 75,00 para R$ 80,00 no card e no detalhe. Antes: Leva 10 (16/12/2026): o botão Salvar sinal não perde o primeiro clique quando o campo sai de foco; teste SinalEncomenda.test.tsx (o salto de layout não reproduz no jsdom) Antes: Rodada 7, verificação no laboratório (16/12/2026): achado novo. Passos: Abrir o pedido da encomenda, digitar o valor em 'Valor do sinal recebido' e clicar Salvar sinal: o valor fica no campo e o sinal continua R$ 0,00. Só o segundo clique salva (talvez seja o comando do laboratório, o primeiro clique só tirar o foco do campo).",
+          "correcao": "26a57c93"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-r8v-07",
+          "sev": "P3",
+          "titulo": "Na tela do pedido, 'Cobrar sinal por Pix' gera Pix de chave própria mesmo com a loja em Pix intermediado (Asaas)",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Rode asaas-preparar na loja (pix_modo intermediado). Abra uma encomenda e clique 'Cobrar sinal de R$ ... por Pix': o código vem de pix@ da loja e a cobrança fica provider manual. Isso bloqueia depois a cobrança Asaas do mesmo pedido (a rota intermediada devolve a manual pendente). Confirmar se o dono deveria ver o Pix do Asaas."
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-r8v-10",
+          "sev": "P3",
+          "titulo": "Encomenda com sinal Pix de R$ 75,00 retirada mostra 'Pago por inteiro' sem registrar o restante",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Encomenda R$ 150,00, sinal Pix R$ 75,00 (pix-confirmar), Mover > Cliente retirou: o card diz 'Sinal R$ 75,00 · Pago por inteiro' mas o caixa só somou os R$ 75,00 do Pix; o dono não escolheu a forma do restante."
+        }
+      ]
+    },
+    {
+      "id": "pedido_problema",
+      "nome": "Pedido com problema e cancelamento",
+      "rodadas": [
+        5,
+        6
+      ],
+      "verificado": [
+        "Pedido com problema sai da conta do caixa: \"Já pago: R$ 75,00 de sinal. Esse valor precisa ser devolvido\" (r5)",
+        "Mover pedido com problema oferece \"Retomar\" em Em preparo, Pronto e Entregue (r6)",
+        "a tela mostra o sinal a devolver (etapas_pedido_v6.test.ts); a devolução do dinheiro é manual, fora do sistema (leva 8)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "patricia-r4-p3-06",
+          "rodada": 4,
+          "sev": "P3",
+          "titulo": "Caixa: o sinal de R$ 75,00 já pago de um pedido com problema não aparece à parte",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 5,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "cozinha",
+      "nome": "Cozinha",
+      "rodadas": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "verificado": [
+        "Cozinha mostra \"Encomenda para 18/12/2026 às 15:00 · sinal pago R$ 121,00\" (r3, r4, r5)",
+        "Mover pedido diz só \"Para onde vai o pedido?\" (r4, r5)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "patricia-r2-001",
+          "rodada": 2,
+          "sev": "P2",
+          "titulo": "Cozinha não mostra a data da encomenda",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 3,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/001-cozinha-sem-data-da-encomenda.md"
+        },
+        {
+          "id": "patricia-r3-p3-02",
+          "rodada": 3,
+          "sev": "P3",
+          "titulo": "Mover pedido promete \"voltar uma etapa\" mas só há o botão de avançar",
+          "estado": "verificado",
+          "correcao": "b083b7f",
+          "verificado_na": 4,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Em Pedidos, Mover abre 'Escolha qualquer etapa: dá para avançar ou voltar' com 'Novo Voltar' e 'Em preparo Voltar'; voltei Pronto para Em preparo e o pedido mudou de coluna. Antes: Leva 7 (15/12/2026): Mover livre como kanban, nas duas direções; testes estados.test.ts, pedidos.test.ts e MoverPedidoDialog.test.tsx (b083b7f) Antes: Decisão de 15/12/2026: o Mover funciona como kanban, para qualquer etapa e nas duas direções; o dono escolhe. Antes: Reconferido na r5.",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/patricia/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "despacho",
+      "nome": "Despacho e entrega",
+      "rodadas": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "\"Saiu por aplicativo\" sem motoboy leva o pedido para \"Na rua · Com Entregador de aplicativo\" (r4)",
+        "Botão \"Entregue\" em \"Na rua\" (r5)",
+        "Corrida do Rafael conclui 2 pedidos e o motoboy volta a \"Livre\" (r6)",
+        "Pedido do Itaim mostra \"Fora da área de entrega\" e pede \"Sair mesmo assim\" (r6)",
+        "\"Cliente retirou\" em Entregas funciona (r2)",
+        "despacho com vários motoboys ao mesmo tempo (despacho_varios_motoboys.test.ts, c02e4bc) (leva 8)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "patricia-r3-003",
+          "rodada": 3,
+          "sev": "P2",
+          "titulo": "Entrega por aplicativo exige motoboy cadastrado para \"Saiu para entrega\"",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 4,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/patricia/003-entrega-por-aplicativo-exige-motoboy.md"
+        },
+        {
+          "id": "patricia-r4-001",
+          "rodada": 4,
+          "sev": "P2",
+          "titulo": "\"Na rua\" não tem botão \"Entregue\"; só dá para fechar em Pedidos",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 5,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/001-na-rua-sem-botao-entregue.md"
+        },
+        {
+          "id": "patricia-r2-p3-05",
+          "rodada": 2,
+          "sev": "P3",
+          "titulo": "Retirada pronta mostra \"Endereço não informado\" e \"Zona: sem zona, Motoboy recebe R$ 0,00\"",
+          "estado": "verificado",
+          "correcao": "c21df87",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Retirada pronta aparece em Entregas, em 'Retiradas prontas', como 'Retirada no balcão' sem endereço e sem zona/motoboy R$ 0,00. Antes: Leva 7 (15/12/2026): teste de regressão no despacho (despacho.test.ts, cartoes.test.tsx, Despacho.test.tsx, estados_pagamento.test.ts) (1166bcd) Antes: Commit: retirada sem dados de entrega. Nenhuma conferência cita.",
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md"
+        },
+        {
+          "id": "patricia-r2-p3-06",
+          "rodada": 2,
+          "sev": "P3",
+          "titulo": "Retirada em /pedidos tem o botão \"Entregue Avançar\" em vez de \"Cliente retirou\"",
+          "estado": "verificado",
+          "correcao": "4e1af05",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Em /pedidos o Mover de uma retirada oferece 'Cliente retirou'; em Entregas o botão é 'Cliente retirou'. Antes: Leva 7 (15/12/2026): teste de regressão no despacho (despacho.test.ts, cartoes.test.tsx, Despacho.test.tsx, estados_pagamento.test.ts) (1166bcd) Antes: Nenhuma conferência cita.",
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md"
+        },
+        {
+          "id": "patricia-r2-p3-07",
+          "rodada": 2,
+          "sev": "P3",
+          "titulo": "Menu \"Entregas\" abre a rota /despacho com título \"Despacho\"",
+          "estado": "verificado",
+          "correcao": "15d0016",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: O menu Entregas abre /despacho com título 'Entregas · Fornada T16' (a rota segue /despacho, o título da tela é Entregas). Antes: Leva 7 (15/12/2026): teste de regressão no despacho (despacho.test.ts, cartoes.test.tsx, Despacho.test.tsx, estados_pagamento.test.ts) (1166bcd) Antes: Nenhuma conferência cita; a r6 vê \"Entregas\" no título.",
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md"
+        },
+        {
+          "id": "patricia-r5-p3-06",
+          "rodada": 5,
+          "sev": "P3",
+          "titulo": "Despacho: pedido de entrega em bairro sem zona entra com taxa R$ 0,00 e sem aviso no cartão",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 6,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "salao",
+      "nome": "Salão e comandas",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Mesa 1 com 2 cappuccinos e 1 brownie, R$ 40,00, fechada em dinheiro (r2, r3)",
+        "Fechar comanda sem caixa abre aviso com link \"Abrir o caixa\" (r2)",
+        "\"Nova mesa\" cria 4 mesas de uma vez (r6)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "patricia-011",
+          "rodada": 1,
+          "sev": "P2",
+          "titulo": "Fechar comanda sem caixa aberto não explica",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/011-fechar-comanda-sem-caixa-aberto.md"
+        },
+        {
+          "id": "patricia-r1-p3-09",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "Criar mesa pede \"Lugares\" sem valor padrão",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "estoque",
+      "nome": "Estoque",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Ficha do bolo: 1 kg custo R$ 17,35 e 85,5% de margem; 2 kg com \"gasta 2 vezes\" R$ 34,70 (r3)",
+        "Baixa certa com o bolo de 2 kg: farinha 19,2 kg, açúcar 14,4 kg, ovos 48, chocolate 4,4 kg (r6)",
+        "Insumos com \"Mínimo: 2 kg · Custo: R$ 5,00 / kg\" (r4)",
+        "o pedido real marca o insumo abaixo do mínimo (alerta_minimo_pedido.test.ts, b00c7ed) (leva 8)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "patricia-007",
+          "rodada": 1,
+          "sev": "P2",
+          "titulo": "Custo e margem do bolo não aparecem",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 3,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/007-custo-e-margem-do-bolo-nao-aparecem.md"
+        },
+        {
+          "id": "patricia-r2-002",
+          "rodada": 2,
+          "sev": "P2",
+          "titulo": "Ficha técnica não muda com o tamanho; sem lucro do 2 kg",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 3,
+          "nota": "Reconferido nas r4, r5 e r6 pela baixa do estoque.",
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/002-ficha-tecnica-nao-muda-com-tamanho.md"
+        },
+        {
+          "id": "patricia-r3-p3-03",
+          "rodada": 3,
+          "sev": "P3",
+          "titulo": "Estoque, Insumos: \"Mínimo: 2 kgCusto: R$ 5,00 / kg\" sem separador",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 4,
+          "nota": "Já era P3 da r1, repetido na r2.",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/patricia/_INDEX.md"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-l8-alerta-ativo",
+          "sev": "P3",
+          "titulo": "O estoque mínimo só aparece na tela; o dono não recebe aviso",
+          "estado": "verificado",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Insumo com mínimo 5 e saldo 10; saída de 6 gerou na fila de e-mails (emails_outbox) um estoque_minimo para o e-mail da dona; uma 2ª saída abaixo do mínimo não gerou outro. A fila é só leitura no laboratório (sem envio real). Antes: Leva 9 (16/12/2026): o dono recebe e-mail quando o insumo cruza o mínimo, uma vez por cruzamento (app sem sino de avisos); testes aviso_minimo.test.ts e template.test.ts Antes: Leva 8 (16/12/2026): achado da V7",
+          "correcao": "6472d445"
+        }
+      ]
+    },
+    {
+      "id": "clientes_fiado",
+      "nome": "Clientes e fiado",
+      "rodadas": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Título \"Endereços\" no detalhe do cliente (r5)",
+        "CPF ou CNPJ do cliente: ficou \"CNPJ final 0181\" (r3)",
+        "Baixa do fiado diz \"Escolha a forma de pagamento.\" (r6)",
+        "\"Fiado (paga depois): não cobrar na porta\" em \"Na rua\" (r6)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "patricia-008",
+          "rodada": 1,
+          "sev": "P2",
+          "titulo": "Textos sem acento em estoque, contas, salão e caixa",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 6,
+          "nota": "Repetido como patricia-r3-004 (P2) e nos P3 das r2 e r4. Restos: \"Enderecos\" (corrigido r5), \"Mes\" (r4), \"Entrada invalida: id\" (r6).",
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/008-textos-sem-acento-em-estoque-contas-salao-caixa.md"
+        }
+      ]
+    },
+    {
+      "id": "promocoes",
+      "nome": "Promoções, fidelidade e campanhas",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Combo \"Terça: fatia + cappuccino\" R$ 26,00 só na terça; cupom QUARTA10 recusado na terça (r3)",
+        "Fidelidade \"A cada 10 Cappuccino, 1 grátis\" (r3 a r5)",
+        "Campanha \"Volta 30 dias\" salva como rascunho com aviso de público vazio (r5)",
+        "Combo \"Terça doce\" criado pelo teclado (r6)",
+        "campanha só com quem recusou marketing não dispara e fica em rascunho (campanhas_sem_consentimento.test.ts, 3f012a0) (leva 8)",
+        "campanha para na outbox como template (campanhas_sem_consentimento.test.ts); o serviço real só a produção prova (leva 8)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "patricia-009",
+          "rodada": 1,
+          "sev": "P2",
+          "titulo": "Fidelidade e campanha não cobrem meu caso",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 3,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/009-fidelidade-e-campanha-nao-cobrem-meu-caso.md"
+        },
+        {
+          "id": "patricia-r2-003",
+          "rodada": 2,
+          "sev": "P2",
+          "titulo": "Promoção sem dia da semana e carimbo conta compras",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 3,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/003-promocao-sem-dia-da-semana-e-carimbo-conta-compra.md"
+        },
+        {
+          "id": "patricia-r2-004",
+          "rodada": 2,
+          "sev": "P2",
+          "titulo": "Campanha pede \"template aprovado\" em código",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 3,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/004-campanha-pede-template-em-codigo.md"
+        },
+        {
+          "id": "patricia-r3-002",
+          "rodada": 3,
+          "sev": "P2",
+          "titulo": "Campanha sem mensagem e sem caminho para conseguir uma",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 4,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/patricia/002-campanha-sem-mensagem-sem-caminho.md"
+        },
+        {
+          "id": "patricia-r1-p3-10",
+          "rodada": 1,
+          "sev": "P3",
+          "titulo": "Aviso de console em Promoções: <button> dentro de <button>",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md"
+        },
+        {
+          "id": "patricia-r3-p3-04",
+          "rodada": 3,
+          "sev": "P3",
+          "titulo": "Campo de dinheiro com valor pronto: digitar sobre \"R$ 15,00\" vira \"R$ 1.514,00\" e salva sem aviso",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 4,
+          "nota": "Na r6 volta como P3 de hábito (patricia-r6-p3-02): apagar tudo deixa \"0,00\" e o que digito gruda.",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/patricia/_INDEX.md"
+        },
+        {
+          "id": "patricia-r4-p3-07",
+          "rodada": 4,
+          "sev": "P3",
+          "titulo": "Promoção tipo Combo: a lista \"Adicionar item ao combo\" não aceitou a seleção pelo comando",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Em Nova promoção > Combo, o comando selecionar ainda estoura o tempo (limite da ferramenta), mas pelo teclado (focar a lista, setas, Adicionar) o item entrou no combo. O produto funciona. Antes: Conferência r5 e r6: limite do comando selecionar; pelo teclado funciona.",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md"
+        },
+        {
+          "id": "patricia-r6-p3-02",
+          "rodada": 6,
+          "sev": "P3",
+          "titulo": "Campo de dinheiro com valor já preenchido: apagar tudo deixa \"0,00\" e o que digito gruda (\"0,0014,00\")",
+          "estado": "verificado",
+          "correcao": "6790fb7",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: No campo Pedido mínimo (Nova promoção) apaguei tudo (preencher vazio e Ctrl+A/Backspace): fica vazio, sem 0,00; digitei 14,00 e 7,5 sem grudar e a tela mostra 'Vale R$ 14,00' / 'Vale R$ 7,50'. Antes: Leva 7 (15/12/2026): campo de dinheiro único: o número é em reais, vazio não vira 0,00, mostra \"Vale R$ X\"; teste MoneyInput.test.tsx (6790fb7) Antes: Mesmo campo do P3 da r3. O app avisa \"Confira: era R$ 15,00 e agora vale R$ 1.514,00\".",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/patricia/_INDEX.md"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-l8-campanha-vazia",
+          "sev": "P2",
+          "titulo": "Campanha sem público virava enfileirada com 0 destinatários e gastava o rascunho",
+          "estado": "verificado",
+          "correcao": "3f012a0",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Template aprovado inserido no banco (a tela não cria). Rascunho 'sem comprar há 30 dias' mostra 0 clientes e 'Disparar campanha' desligado. POST /campanhas/:id/disparar na api devolveu 422 publico_vazio com mensagem clara e a campanha continuou 'rascunho'. Antes: Leva 10 (16/12/2026): o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: Criei rascunho com segmento 'Sem comprar há 30 dias': a tela mostra '0 clientes' e o aviso 'Nenhum cliente se encaixa... antes de disparar'. O disparo em si não roda: sem template aprovado nem número Meta, 'Disparar campanha' fica desligado. Não provei que o rascunho não é gasto. Falta dublê no laboratório para provar na tela. Antes: Leva 8 (16/12/2026): achado e corrigido pela V7; teste campanhas_sem_consentimento.test.ts"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-r8v-08",
+          "sev": "P3",
+          "titulo": "Não há como a loja ou a operadora criar template aprovado pela tela no laboratório",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Abra Nova campanha: 'Nenhuma mensagem aprovada ainda' e a orientação manda abrir chamado no Suporte. No laboratório não existe tela que cadastre e aprove o template, então tive de inserir no banco para provar o disparo."
+        }
+      ]
+    },
+    {
+      "id": "caixa",
+      "nome": "Caixa e fechamento",
+      "rodadas": [
+        1,
+        2,
+        3,
+        6
+      ],
+      "verificado": [
+        "Caixa abriu com R$ 100,00, contei R$ 98,00 e a diferença de -R$ 2,00 ficou registrada (r2)",
+        "Caixa fechado com R$ 140,00 conferido, sem diferença (r3)",
+        "Esperado do caixa atualiza com pedido, R$ 208,00 para R$ 222,00 (r6)",
+        "fechar a comanda atualiza o caixa aberto (fase3_dinheiro_do_dia.test.ts e estoque_caixa.test.ts, a13d8d0) (leva 8)",
+        "fechamento com sinal em Pix e fiado no mesmo dia (fase3_dinheiro_do_dia.test.ts, a13d8d0; sinal_parcial.test.ts, a2df8c1) (leva 8)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "patricia-r6-001",
+          "rodada": 6,
+          "sev": "P2",
+          "titulo": "O caixa aberto não se atualiza quando a atendente fecha uma comanda no salão",
+          "estado": "verificado",
+          "correcao": "66e2667",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Com o caixa aberto numa aba (esperado R$ 100,00), fechei uma comanda de R$ 16,00 em dinheiro no Salão em outra aba. Na primeira aba, sem recarregar, o esperado foi a R$ 116,00 e Salão R$ 16,00. Antes: Leva 7 (15/12/2026): fechar a comanda emite caixa.atualizado e o caixa aberto atualiza; testes estoque_caixa.test.ts e mapa.test.ts (66e2667)",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/patricia/001-caixa-nao-atualiza-comanda-salao.md"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-l8-sinal-dinheiro",
+          "sev": "P3",
+          "titulo": "Encomenda com sinal em dinheiro entra pelo total na gaveta no dia da entrega",
+          "estado": "verificado",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Encomenda de R$ 150,00 com sinal de R$ 75,00 em dinheiro registrado pela tela e retirada hoje: caixa dinheiro = 16 + 150 + 25 = R$ 191,00 (sinal e restante contam uma vez só, não o total mais o sinal). Esperado R$ 291,00, fechei com diferença R$ 0,00. Antes: Leva 9 (16/12/2026): o sinal guarda a forma e a data (migration 0139) e entra no caixa no dia e na forma em que foi pago; testes sinal_forma.test.ts e SinalEncomenda.test.tsx Antes: Leva 8 (16/12/2026): achado da V8 (o sistema não guarda a forma do sinal); conferir depois da L8S",
+          "correcao": "c62cccab"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-l8-sinal-problema",
+          "sev": "P3",
+          "titulo": "No caixa, pedido com problema e sinal em dinheiro mais Pix parcial pode contar o sinal a menos",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Encomenda de R$ 227,00 com R$ 110,00 de sinal em dinheiro (salvou no 1º clique) e cobrança Asaas de R$ 3,50 paga. Marcada como problema, o caixa mostrou 'Já pago: R$ 3,50 pagos online e R$ 110,00 de sinal. Esse valor precisa ser devolvido', fora do total recebido e do Pix/Dinheiro do dia. Limite: o --valor menor do simulador só mexe em valor_centavos, então o sinal somou os R$ 3,50 da cobrança, não os R$ 2,00 confirmados. Antes: Leva 10 (16/12/2026): Cobrar sinal de R$ 3,50 num pedido de R$ 227 com sinal de R$ 110 em dinheiro está certo e ganhou teste; o laboratório agora confirma Pix parcial (pix-confirmar --valor) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: Encomenda com sinal de R$ 30,00 em dinheiro marcada como problema: o caixa mostra 'Já pago: R$ 30,00 de sinal. Esse valor precisa ser devolvido' e fica fora do total. A combinação com Pix parcial não dá para criar no laboratório (precisa de pagamento Pix real). Falta dublê no laboratório para provar na tela. Antes: Leva 9 (16/12/2026): pedido com problema soma só o sinal que não veio por Pix; teste sinal_forma.test.ts Antes: Leva 8 (16/12/2026): achado da L8S",
+          "correcao": "26a57c93"
+        },
+        {
+          "rodada": 9,
+          "id": "patricia-l9-pago-online-parcial",
+          "sev": "P3",
+          "titulo": "No caixa, pedido com problema e Pix parcial conta o total como pago online",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Pedido com Pix parcial de R$ 30,00 (Asaas falso, ajustei valor_pedido no banco pois o simulador não o reduz), marcado como problema: o caixa diz 'Já pago: R$ 30,00 pagos online' e o fora da conta; o total recebido (R$ 225,00) não inclui o pedido com problema. Antes: Leva 10 (16/12/2026): o caixa soma em pago online só o que o Pix pagou; teste caixa/problema_pix_parcial.test.ts Antes: Leva 9 (16/12/2026): achado da L9B (problemasNoTurno)",
+          "correcao": "75edbaa5"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-r8v-09",
+          "sev": "P3",
+          "titulo": "Aviso do caixa diz 'foram entregues 3 pedidos (R$ 255,00)' mas só 1 estava entregue",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Pedido 001 entregue, 002 e 003 em Novo (Pix do sinal pago, 003 R$ 75,00 e 002 R$ 30,00). Abrir caixa: o banner 'Hoje, antes de abrir o caixa, foram entregues 3 pedidos' conta também encomendas com sinal Pix que ainda não foram entregues."
+        }
+      ]
+    },
+    {
+      "id": "acerto_motoboy",
+      "nome": "Acerto do motoboy",
+      "rodadas": [
+        5
+      ],
+      "verificado": [
+        "O acerto de motoboys explica \"vale R$ 0,00\" e aponta Contas a pagar (r5)",
+        "repasse a motoboy próprio e acerto pago (fase3_dinheiro_do_dia.test.ts, a13d8d0) (leva 8)"
+      ],
+      "nao_testado": [],
+      "itens": []
+    },
+    {
+      "id": "contas_pagar",
+      "nome": "Contas a pagar",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Data digitada dd/mm/aaaa (05/01/2027) entra (r2)",
+        "Aluguel de 05/12 com selo \"Atrasada\" e lista em ordem de vencimento (r3 a r5)",
+        "Aluguel, gás e luz com \"Repete todo mês\" e \"Parar de repetir\" (r6)",
+        "Menu \"Custos do Whaviso\" e texto que manda custos fixos para Contas a pagar (r5)",
+        "pagar a conta fixa gera uma só seguinte (fase3_fixas_e_acesso.test.ts, bc83865) (leva 8)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "patricia-012",
+          "rodada": 1,
+          "sev": "P2",
+          "titulo": "Data de vencimento só por calendário",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 2,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/012-data-de-vencimento-so-por-calendario.md"
+        },
+        {
+          "id": "patricia-r2-006",
+          "rodada": 2,
+          "sev": "P2",
+          "titulo": "Conta vencida sem destaque e fora de ordem",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 3,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/006-conta-vencida-sem-destaque.md"
+        },
+        {
+          "id": "patricia-r5-001",
+          "rodada": 5,
+          "sev": "P2",
+          "titulo": "Conta fixa (aluguel, gás, boleto) não tem repetição: tenho que lançar todo mês",
+          "estado": "verificado",
+          "correcao": "a554558",
+          "verificado_na": 6,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/001-conta-fixa-sem-repeticao.md"
+        },
+        {
+          "id": "patricia-r4-p3-08",
+          "rodada": 4,
+          "sev": "P3",
+          "titulo": "Financeiro \"Custos\" é gasto com IA, WhatsApp e mapas; quem procura custo fixo se confunde",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 5,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md"
+        },
+        {
+          "id": "patricia-r6-p3-03",
+          "rodada": 6,
+          "sev": "P3",
+          "titulo": "Conta fixa \"Repete todo mês\": depois de pagar o gás, a conta de 20/01 não aparece e a tela não diz quando entra",
+          "estado": "verificado",
+          "correcao": "339251e",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Conta fixa de gás (todo mês), paga: a tela diz 'A próxima, de 20/01/2027, entra na lista em 21/12/2026 (30 dias antes do vencimento)' e o quadro 'Contas fixas que ainda vão entrar' aparece. Antes: Leva 7 (15/12/2026): conta fixa diz quando a próxima entra; parar de repetir pede confirmação; testes recorrentes.test.ts e PainelContas.test.tsx (339251e) Antes: No código a próxima só nasce 30 dias antes do vencimento.",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/patricia/_INDEX.md"
+        },
+        {
+          "id": "patricia-r6-p3-04",
+          "rodada": 6,
+          "sev": "P3",
+          "titulo": "\"Parar de repetir\" cancela a repetição na hora, sem confirmação",
+          "estado": "verificado",
+          "correcao": "339251e",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Parar de repetir abre 'Parar de repetir esta conta?' com texto explicando o efeito e Voltar; só repete a ação ao confirmar. Depois some o 'Repete todo mês'. Antes: Leva 7 (15/12/2026): conta fixa diz quando a próxima entra; parar de repetir pede confirmação; testes recorrentes.test.ts e PainelContas.test.tsx (339251e)",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/patricia/_INDEX.md"
+        },
+        {
+          "rodada": 7,
+          "id": "patricia-l7-aviso-proxima",
+          "sev": "P3",
+          "titulo": "O aviso da próxima conta fixa só aparece nos filtros Pago e Todos",
+          "estado": "verificado",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: No filtro A pagar, com a conta fixa já paga e sem conta aberta, aparece o quadro 'Contas fixas que ainda vão entrar na lista' com o gás e a data de entrada. Antes: Leva 8 (16/12/2026): em A pagar, o quadro Contas fixas que ainda vão entrar na lista; teste PainelContas.test.tsx Antes: Leva 7 (15/12/2026): achado da F4.",
+          "correcao": "91a9761"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-l8-quinzenal",
+          "sev": "P3",
+          "titulo": "Conta a pagar só repete por mês; o boleto quinzenal não tem como repetir a cada 15 dias",
+          "estado": "verificado",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: No Novo lançamento há 'A cada 15 dias'. Boleto com vencimento 28/12/2026 mostra 'Repete a cada 15 dias' e 'A próxima, de 12/01/2027, entra na lista em 28/12/2026 (15 dias antes)', com Parar de repetir. Antes: Leva 9 (16/12/2026): conta a pagar repete por mês ou a cada 15 dias (migration 0141), com o aviso da próxima e Parar de repetir; testes fase3_fixas_e_acesso.test.ts e PainelContas.test.tsx Antes: Leva 8 (16/12/2026): falta função, achado da V8",
+          "correcao": "689b5321"
+        }
+      ]
+    },
+    {
+      "id": "fiscal",
+      "nome": "Fiscal",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "verificado": [
+        "Salvar emissor dá 503 claro, sem 500 (r3)",
+        "Cadastro de CPF ou CNPJ do cliente existe (\"Informar\") (r3, r4)",
+        "nota para CNPJ até o emissor falso (fiscal.test.ts); o serviço real só a produção prova (leva 8)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "patricia-013",
+          "rodada": 1,
+          "sev": "P2",
+          "titulo": "Fiscal sem emissão para empresa",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 3,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/013-fiscal-sem-emissao-para-empresa.md"
+        },
+        {
+          "id": "patricia-r2-005",
+          "rodada": 2,
+          "sev": "P2",
+          "titulo": "Fiscal sem caminho para empresa: sem CPF/CNPJ e 500 ao salvar emissor",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 3,
+          "nota": "A emissão em si segue sem prova (503 por limite do servidor sem emissor).",
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/005-fiscal-sem-caminho-para-empresa.md"
+        },
+        {
+          "id": "patricia-r2-p3-08",
+          "rodada": 2,
+          "sev": "P3",
+          "titulo": "Salvar fiscal \"Itens\": jargão CSOSN, CST, NCM, CFOP",
+          "estado": "verificado",
+          "correcao": "7b1b745",
+          "verificado_na": null,
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Em Notas fiscais > Itens, NCM '123' e CFOP '99' dão 'O código do produto (NCM) tem 8 dígitos.' e 'O tipo de venda (CFOP) tem 4 dígitos.', sem CSOSN nem jargão de erro. Antes: Leva 7 (15/12/2026): erros de NCM e CFOP em linguagem simples; teste ItensFiscais.test.tsx (7b1b745) Antes: Sem conferência.",
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-l8-cancelar-nota",
+          "sev": "P3",
+          "titulo": "Não há como cancelar ou corrigir a nota emitida",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Emissor configurado pela tela (aba Emissor) e dados fiscais do Kit festa cadastrados. Emiti NFC-e do pedido de R$ 150,00 com CNPJ do comprador. 'Cancelar nota' com motivo cancelou: status Cancelado, motivo visível e botão 'Emitir nota substituta'. Antes: Leva 10 (16/12/2026): o laboratório agora tem o serviço para provar na tela (L10G: atendente e zap com LLM falso, Asaas, emissor fiscal e geocodificador falsos, conversa e pix-confirmar no simulador) Antes: Rodada 7, verificação no laboratório (16/12/2026): so_producao: Sem emissor configurado a lista de Documentos fica vazia (só o filtro Cancelado existe), então não há nota emitida para cancelar. Emitir exige o emissor real. Falta dublê no laboratório para provar na tela. Antes: Leva 9 (16/12/2026): Cancelar nota (NFC-e) com motivo, em até 24 horas, com auditoria; testes fiscal.test.ts e ListaDocumentos.test.tsx; o emissor real ainda recusa Antes: Leva 8 (16/12/2026): falta função, achado da V8 (sem rota nem ClienteFiscal.cancelar)",
+          "correcao": "ce4189df"
+        },
+        {
+          "rodada": 9,
+          "id": "patricia-l9-focus-cancelar",
+          "sev": "P3",
+          "titulo": "No emissor real (Focus) o Cancelar nota ainda recusa e manda cancelar pelo painel do emissor",
+          "estado": "laboratorio",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): so_producao: O emissor do laboratório é falso: o cancelamento funciona na tela, mas o DELETE na Focus real e o motivo de recusa da Sefaz só se provam em produção (só o teste com HTTP falso). Antes: Leva 10 (16/12/2026): cancelar chama o DELETE da Focus com a justificativa e mostra o motivo da recusa da Sefaz; teste fiscal_focus.test.ts com HTTP falso Antes: Leva 9 (16/12/2026): achado da L9D",
+          "correcao": "a5ba3e9b"
+        },
+        {
+          "rodada": 9,
+          "id": "patricia-l9-nota-substituta",
+          "sev": "P3",
+          "titulo": "Depois de cancelar a NFC-e, o pedido não consegue emitir outra nota",
+          "estado": "verificado",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): verificado: Configurei emissor e dados fiscais do item, emiti NFC-e do pedido 001, cancelei com motivo e cliquei Emitir nota substituta: a lista mostrou a nova nota 'Emitido' e a antiga 'Cancelado' com motivo, ambas do mesmo pedido. Antes: Leva 10 (16/12/2026): a nota cancelada fica de histórico e o pedido emite a substituta pelo botão Emitir nota substituta (migration 0145); testes fiscal.test.ts e ListaDocumentos.test.tsx Antes: Leva 9 (16/12/2026): achado da L9D (índice único por pedido e tipo)",
+          "correcao": "bff3d323"
+        }
+      ]
+    },
+    {
+      "id": "relatorios",
+      "nome": "Relatórios e dashboard",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "verificado": [
+        "Vendas por item com \"Custo (ficha técnica)\" e \"Lucro\"; bolo 2 kg custo R$ 34,40 (r4)",
+        "\"Vendas por mesa\" com custo e lucro (r5)",
+        "Faturamento R$ 583,00 = 543,00 dos pedidos + 40,00 do salão; \"Mais vendidos\" bate (r6)",
+        "Ticket médio R$ 42,80 = 214 / 5 (r5)",
+        "lista e resumo das avaliações com dados (avaliacoes.test.ts) (leva 8)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "patricia-r5-002",
+          "rodada": 5,
+          "sev": "P2",
+          "titulo": "\"Mais vendidos\" não conta o salão e conta pedido não entregue; o faturamento da mesma tela conta",
+          "estado": "verificado",
+          "correcao": "d05b107",
+          "verificado_na": 6,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/002-mais-vendidos-sem-salao.md"
+        },
+        {
+          "id": "patricia-r3-p3-05",
+          "rodada": 3,
+          "sev": "P3",
+          "titulo": "Relatórios de vendas não mostram custo nem lucro por item ou por tamanho",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 4,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/patricia/_INDEX.md"
+        },
+        {
+          "id": "patricia-r4-p3-09",
+          "rodada": 4,
+          "sev": "P3",
+          "titulo": "Dashboard: faturamento inclui o salão, mas o ticket médio não",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 5,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md"
+        },
+        {
+          "id": "patricia-r4-p3-10",
+          "rodada": 4,
+          "sev": "P3",
+          "titulo": "Relatórios: o bloco \"Salão (mesas)\" não mostra custo nem lucro",
+          "estado": "verificado",
+          "correcao": "",
+          "verificado_na": 5,
+          "nota": "",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md"
+        },
+        {
+          "rodada": 8,
+          "id": "patricia-r8v-11",
+          "sev": "P3",
+          "titulo": "Distribuição mostra '1 estrelas' no plural",
+          "estado": "aberto",
+          "nota": "Rodada 8, verificação no laboratório (16/12/2026): achado novo. Passos: Avaliações com dados: o rótulo da nota 1 diz '1 estrelas' (visto em 'button 1 estrelas: 0 avaliações')."
+        }
+      ]
+    },
+    {
+      "id": "isolamento",
+      "nome": "Isolamento entre lojas e contas",
+      "rodadas": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "verificado": [
+        "Ids da Cida e do Kenji com meu token dão 404, sem vazamento (r1 a r5)",
+        "Tela abre \"Não encontramos esta página\" para URLs com ids alheios (r5)",
+        "Troca de x-loja-id para lojas alheias dá 404 (r1, r2, r3)",
+        "varredura de isolamento e rotas novas da leva 7 (isolamento_varredura.test.ts e isolamento_leva7.test.ts, b96123e) (leva 8)",
+        "gerente presa a uma loja não muda o despacho da conta nem alcança a outra loja (isolamento_leva7.test.ts, 038c668) (leva 8)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "rodada": 8,
+          "id": "patricia-l8-gerente-modo-despacho",
+          "sev": "P2",
+          "titulo": "Gerente presa a uma loja mudava o modo do despacho da conta toda",
+          "estado": "verificado",
+          "correcao": "038c668",
+          "nota": "Rodada 7, verificação no laboratório (16/12/2026): verificado: Marcos (gerente de uma loja só, numa conta com 3 lojas): PUT /v1/despacho/modo com esteira_unica devolveu 403 'O modo das entregas vale para todas as lojas da conta. Peça ao dono para mudar.' O modo seguiu por_loja. Antes: Leva 8 (16/12/2026): achado e corrigido pela V9; teste isolamento_leva7.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "celular",
+      "nome": "Uso no celular",
+      "rodadas": [
+        5,
+        6
+      ],
+      "verificado": [
+        "Perfil já logado abre Pedidos no celular com faixa compacta \"4 de 5 passos\" (r6)",
+        "Menu \"Mais\" não abre sozinho (r6)",
+        "tela de entrada no celular (Entrar.test.tsx); o login real do Google só a produção prova (leva 8)",
+        "pedidos, cozinha, caixa e despacho cabem em 375 px (celular_375.mjs, 5ead9c2) (leva 8)"
+      ],
+      "nao_testado": [],
+      "itens": [
+        {
+          "id": "patricia-r5-p3-07",
+          "rodada": 5,
+          "sev": "P3",
+          "titulo": "Celular: o navegador em modo celular não chegou a entrar (botão Google sem resposta)",
+          "estado": "verificado",
+          "correcao": "2735b75",
+          "verificado_na": 6,
+          "nota": "Com o perfil já logado o celular abre. Entrar por um segundo perfil continua sem resposta no laboratório.",
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/_INDEX.md"
+        }
+      ]
+    },
+    {
+      "id": "fim",
+      "nome": "Fim do expediente: ciclo completo de ponta a ponta",
+      "rodadas": [],
+      "verificado": [
+        "Um expediente inteiro numa sessão: abrir caixa, pedidos de WhatsApp, cozinha, entrega, salão, fechar caixa e conferir o dashboard (r8)",
+        "Não se aplica: Resposta real da IA no WhatsApp (r8). O laboratório usa LLM falso: a conversa respondeu só o menu determinístico de categorias. A resposta do modelo real só se prova em produção.",
+        "Emissão de nota fiscal para empresa (r8)",
+        "Pix real do sinal (r8)",
+        "Visão da gerente e entrar pelo celular em segundo perfil (r8)",
+        "Avaliações dos clientes com dados (r8)",
+        "Isolamento refeito depois dos achados abertos da r6 (r8)"
+      ],
+      "nao_testado": [],
+      "itens": []
+    }
+  ]
+}

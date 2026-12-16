@@ -10,6 +10,9 @@ export {
   ZonaSaida,
   ZonaListaSaida,
   ZonaListaQuery,
+  ZonaCobrancaEntrada,
+  ZonaCobrancaSaida,
+  type ZonaCobrancaDto,
   ResolverZonaEntrada,
   ResolverZonaSaida,
   type ZonaNova,
@@ -17,6 +20,7 @@ export {
   type ZonaLote,
   type ZonaDto,
   type ResolverZonaDto,
+  type ResolverZonaEntradaDto,
   type ZonaAreaPoligonoDto,
   type ZonaAreaRaioDto,
 } from '@whaviso/shared/contracts'

@@ -61,8 +61,8 @@ export function ItensFiscais() {
     if (!emEdicao) return
     setErroGeral(null)
     const novos: Erros = {}
-    if (!/^\d{8}$/.test(ncm)) novos.ncm = 'O NCM tem 8 dígitos.'
-    if (!/^\d{4}$/.test(cfop)) novos.cfop = 'O CFOP tem 4 dígitos.'
+    if (!/^\d{8}$/.test(ncm)) novos.ncm = 'O código do produto (NCM) tem 8 dígitos.'
+    if (!/^\d{4}$/.test(cfop)) novos.cfop = 'O tipo de venda (CFOP) tem 4 dígitos.'
     const sit = situacao.trim()
     if (comCsosn ? !/^\d{3}$/.test(sit) : !/^\d{2,3}$/.test(sit)) {
       novos.situacao = comCsosn ? 'O código do imposto do Simples tem 3 dígitos.' : 'O código do imposto tem 2 ou 3 dígitos.'

@@ -4,7 +4,7 @@ import type { PedidoCard } from '@/shared/contracts/_generated/pedidos'
 import { diaSaoPaulo, formatarCentavos, formatarHora } from '@/shared/format'
 import { Button, EmptyState, ErrorState, Skeleton } from '@/shared/ui'
 import { useEncomendas } from '../api'
-import { saldoDoPedido, semanaDe, somarDias } from '../estados'
+import { semanaDe, somarDias, textoSinalDoCard } from '../estados'
 
 const NOMES = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'] as const
 
@@ -69,7 +69,7 @@ export function EncomendasSemana({ aoAbrirDetalhe }: Props) {
                         <span className="block tabular-nums">{formatarCentavos(c.total_centavos)}</span>
                         <span className="block text-tinta-2">
                           {c.sinal_centavos > 0
-                            ? `Sinal ${formatarCentavos(c.sinal_centavos)} · saldo ${formatarCentavos(saldoDoPedido(c.total_centavos, c.sinal_centavos))}`
+                            ? textoSinalDoCard(c.total_centavos, c.sinal_centavos, c.status, formatarCentavos)
                             : 'Sem sinal'}
                         </span>
                       </button>

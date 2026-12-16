@@ -30,6 +30,7 @@ const OPCOES_ORIGEM = [
   { value: 'todas', label: 'Toda origem' },
   { value: 'whatsapp', label: 'WhatsApp' },
   { value: 'ifood', label: 'iFood' },
+  { value: 'outro', label: 'Outra plataforma' },
   { value: 'manual', label: 'Manual' },
 ] as const
 
@@ -105,18 +106,33 @@ export default function Pedidos() {
 
   // Saída fora da área e sem taxa: o servidor recusa até o dono confirmar (igual à tela Entregas).
   const [foraDaArea, setForaDaArea] = useState<{ card: PedidoCard; para: StatusPedido } | null>(null)
+  // Voltar um pedido de Entregue: o servidor explica o efeito no caixa e no acerto e pede confirmação.
+  const [voltarEntregue, setVoltarEntregue] = useState<{ card: PedidoCard; para: StatusPedido; texto: string } | null>(null)
   const aoMudar = useCallback(
-    (card: PedidoCard, para: StatusPedido, confirmarForaDaArea = false) => {
+    (card: PedidoCard, para: StatusPedido, confirmarForaDaArea = false, confirmarVoltar = false) => {
       mudar.mutate(
-        { id: card.id, para, ...(confirmarForaDaArea ? { confirmar_fora_da_area: true } : {}) },
         {
-          onSuccess: () => setForaDaArea(null),
+          id: card.id,
+          para,
+          ...(confirmarForaDaArea ? { confirmar_fora_da_area: true } : {}),
+          ...(confirmarVoltar ? { confirmar_voltar_entregue: true } : {}),
+        },
+        {
+          onSuccess: () => {
+            setForaDaArea(null)
+            setVoltarEntregue(null)
+          },
           onError: (e) => {
             if (e instanceof ApiError && e.code === 'fora_da_area_sem_taxa' && !confirmarForaDaArea) {
               setForaDaArea({ card, para })
               return
             }
+            if (e instanceof ApiError && e.code === 'confirmar_voltar_entregue' && !confirmarVoltar) {
+              setVoltarEntregue({ card, para, texto: e.message })
+              return
+            }
             setForaDaArea(null)
+            setVoltarEntregue(null)
             mostrarToast(e instanceof ApiError ? e.message : 'Não foi possível mudar o pedido.', { tom: 'erro' })
           },
         },
@@ -251,7 +267,7 @@ export default function Pedidos() {
 
       {visao === 'quadro' && kanban.isSuccess && (total > 0 || modalidade !== 'todas' || origem !== 'todas') && (
         <>
-          <div role="tablist" aria-label="Colunas do quadro" className="sticky top-[60px] z-[4] -mx-4 flex gap-1.5 overflow-x-auto bg-papel px-4 pb-2.5 pt-2 md:hidden">
+          <div role="tablist" aria-label="Colunas do quadro" className="sticky top-[60px] z-[4] -mx-4 flex flex-wrap gap-1.5 bg-papel px-4 pb-2.5 pt-2 md:hidden">
             {COLUNAS.map((c) => {
               const ativa = colunaAtiva === c.chave
               return (
@@ -331,6 +347,18 @@ export default function Pedidos() {
         }}
         aoCancelar={() => setParaMover(null)}
       />
+
+      <ConfirmDialog
+        aberto={voltarEntregue !== null}
+        titulo="Voltar um pedido entregue"
+        textoConfirmar="Voltar o pedido"
+        textoCancelar="Deixar como está"
+        carregando={mudar.isPending}
+        onConfirmar={() => voltarEntregue && aoMudar(voltarEntregue.card, voltarEntregue.para, false, true)}
+        onCancelar={() => setVoltarEntregue(null)}
+      >
+        {voltarEntregue?.texto}
+      </ConfirmDialog>
 
       <ConfirmDialog
         aberto={foraDaArea !== null}

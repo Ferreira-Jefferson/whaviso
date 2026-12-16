@@ -9,6 +9,7 @@ import { conflito, naoEncontrado, regraNegocio } from '../../shared/http_errors'
 import type { Cifra } from './cripto'
 import * as repo from './repo'
 import * as escrita from './repo_escrita'
+import { calcularAPagar, calcularAcerto, mesesNoPeriodo } from './calculo'
 import type {
   AcertoAjusteNovo, AcertoContaDto, AcertoMotoboyLinhaDto, AcertoPagoDto, AcertoPeriodoDto, ContaPagarDto,
   ContaPagarNovo, ContaPagarPatch, FornecedorDto, FornecedorNovo, FornecedorPatch, PagarAcertoNovo,
@@ -58,6 +59,9 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
     pago_em: c.pago_em,
     criado_em: c.criado_em,
     repete_mensal: c.repete_mensal,
+    repete: c.repete,
+    proxima_vencimento: c.proxima_vencimento,
+    proxima_aparece_em: c.proxima_aparece_em,
   })
 
   function evento(
@@ -91,26 +95,6 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
   }
 
   // --- Acerto do motoboy por periodo (aplica o regime de pagamento sobre o ledger) ---
-
-  /** Meses-calendario (SP) distintos em [de,ate] inclusive. Ex.: 2026-01-20..2026-02-05 = 2. */
-  function mesesNoPeriodo(de: string, ate: string): number {
-    const [ay, am] = de.split('-').map(Number)
-    const [by, bm] = ate.split('-').map(Number)
-    return (by! * 12 + bm!) - (ay! * 12 + am!) + 1
-  }
-
-  /** Parcela fixa derivada e total do regime. fixo: 0 em por_entrega; por dia trabalhado ou por mes. */
-  function calcularAcerto(g: repo.AcertoAgregadoDb, meses: number): { fixo: number; total: number } {
-    const temFixo = g.regime_pagamento === 'fixo' || g.regime_pagamento === 'fixo_mais_entrega'
-    const temEntrega = g.regime_pagamento === 'por_entrega' || g.regime_pagamento === 'fixo_mais_entrega'
-    const fixo = !temFixo
-      ? 0
-      : g.periodicidade_fixo === 'dia'
-        ? g.valor_fixo_centavos * g.dias_trabalhados
-        : g.valor_fixo_centavos * meses
-    const total = (temFixo ? fixo : 0) + (temEntrega ? g.entregas_centavos : 0) + g.ajustes_centavos
-    return { fixo, total }
-  }
 
   function validarPeriodoAcerto(de: string, ate: string): void {
     if (ate < de) {
@@ -241,13 +225,13 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
         if (!p) throw naoEncontrado('Pessoa não encontrada')
       }
       if (e.repetir && !e.vencimento) {
-        throw regraNegocio('vencimento_obrigatorio', 'Para repetir todo mês, informe a data do primeiro vencimento.')
+        throw regraNegocio('vencimento_obrigatorio', 'Para repetir a conta, informe a data do primeiro vencimento.')
       }
       const id = await comTransacao(pool, async (tx) => {
         const recorrenciaId = e.repetir && e.vencimento
           ? await escrita.inserirRecorrencia(tx, {
               lojaId: a.lojaId, credorTipo: e.credor_tipo, credorId: e.credor_id, descricao: e.descricao,
-              valorCentavos: e.valor_centavos, vencimento: e.vencimento, userId: a.userId,
+              valorCentavos: e.valor_centavos, vencimento: e.vencimento, userId: a.userId, periodo: e.repetir,
             })
           : null
         const { id, criado } = await escrita.inserirConta(tx, {
@@ -261,7 +245,7 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
           competencia: e.competencia ?? null,
           userId: a.userId,
           chaveIdempotencia: recorrenciaId && e.vencimento
-            ? escrita.chaveRepeticao(recorrenciaId, e.vencimento)
+            ? escrita.chaveRepeticao(recorrenciaId, e.vencimento, e.repetir)
             : (e.chave_idempotencia ?? null),
         })
         // Reenvio com a mesma chave (duplo-clique/retry): nada de novo gravado, nao registra evento.
@@ -298,7 +282,7 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
         const c = await escrita.travarConta(tx, a.lojaId, id)
         if (!c) throw naoEncontrado('Conta não encontrada')
         const parou = await escrita.pararRecorrencia(tx, a.lojaId, id)
-        if (!parou) throw regraNegocio('conta_sem_repeticao', 'Esta conta não repete todo mês.')
+        if (!parou) throw regraNegocio('conta_sem_repeticao', 'Esta conta não tem repetição ativa.')
         await evento(tx, a, 'conta_pagar.repeticao_parada', 'conta_pagar', id)
       })
       return contaPorId(a, id)
@@ -354,16 +338,18 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
         const { fixo, total } = calcularAcerto(g, meses)
         const m = grupos.get(g.motoboy_conta_id) ?? {
           motoboy_conta_id: g.motoboy_conta_id, motoboy_nome: g.motoboy_nome, qtd_entregas: 0, entregas_sem_taxa: 0,
-          pedidos_com_problema: 0, total_centavos: 0, lojas: [], lancamentos: [],
+          pedidos_com_problema: 0, total_centavos: 0, a_pagar_centavos: 0, lojas: [], lancamentos: [],
         }
         m.qtd_entregas += g.qtd_entregas
         m.entregas_sem_taxa += lancs.filter((x) => x.motoboy_id === g.motoboy_id && x.tipo === 'entrega' && x.valor_centavos === 0).length
         m.pedidos_com_problema += qtdProblemas.get(g.motoboy_id) ?? 0
+        const aPagar = calcularAPagar(g, meses)
         m.total_centavos += total
+        m.a_pagar_centavos += aPagar
         m.lojas.push({
           loja_id: g.loja_id, loja_nome: g.loja_nome, motoboy_id: g.motoboy_id, regime_pagamento: g.regime_pagamento,
           qtd_entregas: g.qtd_entregas, entregas_centavos: g.entregas_centavos, fixo_centavos: fixo,
-          ajustes_centavos: g.ajustes_centavos, total_centavos: total, pago: g.pago,
+          ajustes_centavos: g.ajustes_centavos, total_centavos: total, a_pagar_centavos: aPagar, pago: g.pago,
         })
         m.lancamentos.push(...lancs.filter((x) => x.motoboy_id === g.motoboy_id).map((x) => ({
           id: x.id, data: x.data, tipo: x.tipo, pedido_id: x.pedido_id, valor_centavos: x.valor_centavos,
@@ -374,7 +360,10 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
       const motoboys = [...grupos.values()].map((m) => ({
         ...m, lancamentos: m.lancamentos.sort((x, y) => x.data.localeCompare(y.data) || x.id.localeCompare(y.id)),
       }))
-      return { de, ate, total_centavos: motoboys.reduce((s, m) => s + m.total_centavos, 0), motoboys }
+      return {
+        de, ate, total_centavos: motoboys.reduce((s, m) => s + m.total_centavos, 0),
+        a_pagar_centavos: motoboys.reduce((s, m) => s + m.a_pagar_centavos, 0), motoboys,
+      }
     },
 
     /** Ajuste manual no acerto (append-only, valor com sinal). Dia em acerto pago = 409. */

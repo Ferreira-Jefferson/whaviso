@@ -30,6 +30,19 @@ export function EditorHorarioAtendimento({ itens }: { itens: Horario[] }) {
   // Aviso por faixa: o dono precisa saber quando o horario foi salvo ou por que nao foi.
   const [aviso, setAviso] = useState<Record<string, { tipo: 'salvando' | 'salvo' | 'erro'; texto: string }>>({})
 
+  // Erro de adicionar, remover ou reativar período, por dia, fixo na tela: o toast some e o dono ficava sem o motivo.
+  const [erroDia, setErroDia] = useState<Record<number, string>>({})
+
+  // O aviso fixo do dia vale até o dono corrigir: qualquer edição ou salvamento bem-sucedido no dia o apaga.
+  function limparErroDia(dia: number) {
+    setErroDia((m) => {
+      if (!(dia in m)) return m
+      const resto = { ...m }
+      delete resto[dia]
+      return resto
+    })
+  }
+
   // Refs: o salvamento automatico roda em timer e no desmonte, entao precisa do valor mais recente.
   const rascunhoRef = useRef(rascunho)
   rascunhoRef.current = rascunho
@@ -88,6 +101,7 @@ export function EditorHorarioAtendimento({ itens }: { itens: Horario[] }) {
         .current({ id, body: { abre: atual.abre, fecha: atual.fecha } })
         .then(() => {
           marcarAviso(id, { tipo: 'salvo', texto: `Salvo: ${rotuloFaixa(atual.abre, atual.fecha)}` })
+          limparErroDia(h.dia_semana)
         })
         .catch((e: unknown) => {
           marcarAviso(id, { tipo: 'erro', texto: `${msgErro(e, 'Não foi possível salvar o horário.')} Não salvo.` })
@@ -102,6 +116,7 @@ export function EditorHorarioAtendimento({ itens }: { itens: Horario[] }) {
     rascunhoRef.current = { ...rascunhoRef.current, [h.id]: novo }
     setRascunho(rascunhoRef.current)
     marcarAviso(h.id, null)
+    limparErroDia(h.dia_semana)
     // Salva sozinho pouco depois de parar de digitar: Tab, Esc e fechar a janela nao perdem a hora.
     clearTimeout(timers.current[h.id])
     timers.current[h.id] = setTimeout(() => salvarFaixa(h.id, true), 700)
@@ -129,17 +144,11 @@ export function EditorHorarioAtendimento({ itens }: { itens: Horario[] }) {
     }
   }, [salvarFaixa])
 
-  // Erro de adicionar, remover ou reativar período, por dia, fixo na tela: o toast some e o dono ficava sem o motivo.
-  const [erroDia, setErroDia] = useState<Record<number, string>>({})
 
   function adicionar(dia: number) {
     // O período novo nasce depois do último do dia, para não sobrepor; o dono só ajusta.
     const ativas = itens.filter((h) => h.dia_semana === dia && h.ativo)
-    setErroDia((m) => {
-      const resto = { ...m }
-      delete resto[dia]
-      return resto
-    })
+    limparErroDia(dia)
     criar.mutate(
       { dia_semana: dia, ...sugerirProximaFaixa(ativas) },
       { onError: (e) => avisarDia(dia, msgErro(e, 'Não foi possível adicionar o período.')) },

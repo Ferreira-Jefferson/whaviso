@@ -42,7 +42,7 @@ export async function resolverAtor(exec: Executor, userId: string): Promise<Ator
 }
 
 // Gestao de membros/convites = dono OU gerente, por desenho do produto: o gerente gere e convida
-// dentro do seu alcance de lojas e promove ate gerente, NUNCA a dono. A administracao da conta em
+// dentro do seu alcance de lojas e so cria cargos abaixo dele (atendente, financeiro), NUNCA gerente nem dono. A administracao da conta em
 // si (renomear, billing) e
 // so do dono (`exigirDono`), coerente com o padrao da grade ("gerente: tudo na loja, exceto
 // conta/membros/billing"). Nao e furo de authz: e a politica declarada na fonte da verdade.

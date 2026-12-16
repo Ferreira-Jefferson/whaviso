@@ -1,0 +1,87 @@
+// Formulário da loja: rótulo limpo, Esc/Cancelar pedem confirmação quando há dado digitado.
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { MemoryRouter } from 'react-router'
+
+vi.mock('@/shared/supabase', () => ({
+  getSession: async () => ({ access_token: 'tok-1', user: { id: 'user-1' } }),
+  onAuthStateChange: () => () => undefined,
+  getAccessToken: async () => 'tok-1',
+  renovarSessao: async () => 'tok-2',
+  signOut: vi.fn(async () => undefined),
+}))
+
+import { AuthProvider } from '@/shared/auth'
+import { TenantProvider } from '@/shared/tenant'
+import { ToastProvider } from '@/shared/ui'
+import { criarQueryClient } from '@/app/query_client'
+import { FormularioLoja } from './FormularioLoja'
+
+function montar(onFechar: () => void, loja: Parameters<typeof FormularioLoja>[0]['loja'] = null) {
+  return render(
+    <QueryClientProvider client={criarQueryClient()}>
+      <AuthProvider>
+        <TenantProvider>
+          <ToastProvider>
+            <MemoryRouter>
+              <FormularioLoja loja={loja} onFechar={onFechar} />
+            </MemoryRouter>
+          </ToastProvider>
+        </TenantProvider>
+      </AuthProvider>
+    </QueryClientProvider>,
+  )
+}
+
+describe('FormularioLoja: descarte', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute('open', '')
+    }
+    HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+      this.removeAttribute('open')
+    }
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('[]', { status: 200 })))
+  })
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+  })
+
+  it('o campo Nome tem o nome acessível "Nome da loja", sem "Sobre:"', async () => {
+    montar(() => undefined)
+    expect(await screen.findByLabelText('Nome da loja')).toBeTruthy()
+  })
+
+  it('sem nada digitado, Cancelar fecha direto', async () => {
+    const onFechar = vi.fn()
+    montar(onFechar)
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancelar' }))
+    expect(onFechar).toHaveBeenCalledTimes(1)
+  })
+
+  it('com nome digitado, Esc pede confirmação e só descarta ao confirmar', async () => {
+    const onFechar = vi.fn()
+    montar(onFechar)
+    fireEvent.change(await screen.findByLabelText('Nome da loja'), { target: { value: 'Cantina' } })
+    const dialogo = document.querySelector('dialog') as HTMLDialogElement
+    fireEvent(dialogo, new Event('cancel', { cancelable: true }))
+    expect(onFechar).not.toHaveBeenCalled()
+    expect(await screen.findByText('Descartar o que você digitou?')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar editando' }))
+    expect(onFechar).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Descartar' }))
+    expect(onFechar).toHaveBeenCalledTimes(1)
+  })
+
+  it('patricia-r7v-14: editar sem mudar nada fecha direto, mesmo com espaço sobrando no nome salvo', async () => {
+    const onFechar = vi.fn()
+    const loja = { id: '11111111-1111-4111-8111-111111111111', nome: 'Fornada T17 ', sigla: 'FOR', endereco: null } as never
+    montar(onFechar, loja)
+    fireEvent.click(await screen.findByRole('button', { name: 'Fechar' }))
+    expect(onFechar).toHaveBeenCalledTimes(1)
+  })
+})

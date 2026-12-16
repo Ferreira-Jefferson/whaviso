@@ -6,9 +6,9 @@
 //   GET   /v1/clientes            ✔ lista paginada por cursor { itens, proximoCursor } (query: q, cursor, limite)
 //   GET   /v1/clientes/:id        ✔ detalhe { nome, telefone_mascarado, enderecos, resumo_pedidos }
 //   PATCH /v1/clientes/:id        ✔ edita { nome?, documento? } -> ClienteSaida (documento null apaga)
-// PII: o telefone so sai MASCARADO do backend (telefone_mascarado). A revelacao em
-// claro (POST /:id/telefone/revelar, so dono/gerente) NAO e usada nesta tela por decisao
-// de privacidade: a operacao de atendimento se faz com o telefone mascarado.
+// PII: a lista e a ficha trazem o telefone MASCARADO (telefone_mascarado). Quem pode ligar
+// (dono/gerente, permissao dados_sensiveis:revelar) toca em "Mostrar número": a tela chama
+// POST /:id/telefone/revelar (auditado, no-store) e guarda o número só no componente.
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { z } from 'zod'
 import { apiClient } from '@/shared/api_client'
@@ -17,6 +17,7 @@ import {
   ClienteListaItem,
   ClienteListaSaida,
   ClienteSaida,
+  TelefoneRevelarSaida,
 } from '@/shared/contracts/_generated/clientes'
 
 export const RAIZ = 'clientes'
@@ -52,6 +53,14 @@ export function useClienteDetalhe(id: string | null) {
     queryFn: ({ signal }) =>
       apiClient.get<ClienteDetalhe>(`/clientes/${id}`, { schema: ClienteDetalheSaida, signal }),
   })
+}
+
+/** POST /v1/clientes/:id/telefone/revelar: telefone em claro. Sem cache: o valor não passa pelo React Query. */
+export async function revelarTelefoneCliente(id: string): Promise<string> {
+  const r = await apiClient.post<z.infer<typeof TelefoneRevelarSaida>>(`/clientes/${id}/telefone/revelar`, {
+    schema: TelefoneRevelarSaida,
+  })
+  return r.telefone
 }
 
 /** PATCH /v1/clientes/:id: edita o nome e/ou o CPF/CNPJ da nota (null apaga). Invalida lista e detalhe. */

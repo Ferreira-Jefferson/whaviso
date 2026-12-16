@@ -1,7 +1,7 @@
-// Detalhe de um cliente num modal: nome (editavel), telefone MASCARADO (PII, nunca
-// em claro nesta tela), resumo de consumo (pedidos, gasto, ultimo pedido) e enderecos.
+// Detalhe de um cliente num modal: nome (editavel), telefone MASCARADO (PII) com o botao
+// "Mostrar número" para quem pode ligar (dono/gerente), resumo de consumo (pedidos, gasto, ultimo pedido) e enderecos.
 import { useEffect, useState, type ReactNode } from 'react'
-import { FileText, Lock, MapPin, Package, Wallet } from 'lucide-react'
+import { FileText, MapPin, Package, Wallet } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { formatarData } from '@/shared/format'
 import {
@@ -15,9 +15,10 @@ import {
   Input,
   MoneyText,
   Skeleton,
+  TelefoneRevelavel,
   useToast,
 } from '@/shared/ui'
-import { useAtualizarCliente, useClienteDetalhe, type ClienteDetalhe } from '../api'
+import { revelarTelefoneCliente, useAtualizarCliente, useClienteDetalhe, type ClienteDetalhe } from '../api'
 
 interface Props {
   /** Id do cliente aberto; null fecha o modal. */
@@ -52,11 +53,7 @@ function Corpo({ cliente }: { cliente: ClienteDetalhe }) {
       </div>
 
       <div className="flex items-center gap-2 rounded-input border border-linha bg-papel-2 px-3 py-2 text-sm">
-        <Lock className="size-4 flex-none text-tinta-2" aria-hidden />
-        <span className="tabular-nums text-tinta">{cliente.telefone_mascarado ?? 'Telefone não informado'}</span>
-        <Badge tom="neutro" className="ml-auto flex-none">
-          Protegido
-        </Badge>
+        <TelefoneRevelavel mascarado={cliente.telefone_mascarado} aoRevelar={() => revelarTelefoneCliente(cliente.id)} />
       </div>
 
       <EditarDocumento id={cliente.id} resumo={cliente.documento_resumo} />

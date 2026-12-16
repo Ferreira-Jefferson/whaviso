@@ -174,7 +174,10 @@ export function criarServicoPessoas(pool: Pool, cifra: Cifra) {
     async revelarTelefone(a: Ator, id: string) {
       const p = await existente(a, id)
       if (!p.telefone_cifrado) throw naoEncontrado('Telefone não disponível')
-      return { telefone: cifra.decifrar(p.telefone_cifrado).toString('utf8') }
+      const telefone = cifra.decifrar(p.telefone_cifrado).toString('utf8')
+      // Auditoria sem o número: quem viu e quando, nunca o valor.
+      await evento(pool, a, 'pessoa.telefone_revelado', id)
+      return { telefone }
     },
 
     /**

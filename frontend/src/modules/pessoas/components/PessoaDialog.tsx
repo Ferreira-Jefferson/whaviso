@@ -1,6 +1,6 @@
 // Dialog de cadastro/edicao de uma pessoa da equipe. Em "criar" e um formulario simples;
 // em "editar" carrega o detalhe (com escalas), permite arquivar/reativar e edita a escala.
-// PII: o telefone atual aparece so MASCARADO; para trocar, digita-se um numero novo (nunca
+// PII: o telefone atual aparece MASCARADO (dono/gerente tocam em "Mostrar número"); para trocar, digita-se um numero novo (nunca
 // reexibimos o numero em claro nesta tela). O backend normaliza/valida o telefone BR.
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
@@ -18,6 +18,7 @@ import {
   PhoneInput,
   Select,
   Skeleton,
+  TelefoneRevelavel,
   useToast,
 } from '@/shared/ui'
 import { useLojaAtiva } from '@/shared/tenant'
@@ -30,6 +31,7 @@ import {
   useUsarMotoboyExistente,
   useDefinirEntrega,
   usePessoaDetalhe,
+  revelarTelefonePessoa,
   type Cargo,
   type MotoboyParecido,
   type PessoaDetalhe,
@@ -273,7 +275,14 @@ function Formulario({ pessoa, aoFechar }: { pessoa: PessoaDetalhe | null; aoFech
               <span>O telefone será removido ao salvar.</span>
             ) : (
               <>
-                <span className="tabular">Atual: {pessoa.telefone_mascarado ?? 'não informado'}</span>
+                <span className="inline-flex flex-wrap items-center gap-1">
+                  Atual:{' '}
+                  {pessoa.telefone_mascarado ? (
+                    <TelefoneRevelavel mascarado={pessoa.telefone_mascarado} aoRevelar={() => revelarTelefonePessoa(pessoa.id)} />
+                  ) : (
+                    'não informado'
+                  )}
+                </span>
                 {pessoa.telefone_mascarado && (
                   <button
                     type="button"

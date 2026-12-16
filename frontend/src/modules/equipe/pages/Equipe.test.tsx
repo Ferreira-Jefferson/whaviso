@@ -1,5 +1,5 @@
 // Equipe: ninguém tira o próprio acesso; a gerente vê "Tirar acesso" só nos outros.
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router'
@@ -76,7 +76,10 @@ describe('Equipe: Tirar acesso', () => {
     expect(screen.getByText('larissa@x.lab')).toBeTruthy()
     expect(screen.getAllByRole('button', { name: 'Tirar acesso' })).toHaveLength(1)
     // A faixa vale para qualquer cargo convidado (não fala só de gerente).
-    expect(screen.getByText(/Gerente e atendente entram só nas lojas que você liberar/)).toBeTruthy()
+    expect(screen.getByText(/Gerente, atendente e financeiro entram só nas lojas que você liberar/)).toBeTruthy()
+    // marcos-r7v-18: o gerente só convida atendente e financeiro, e o subtítulo não promete gerente.
+    expect(screen.getByText(/Convide atendentes e o financeiro/)).toBeTruthy()
+    expect(screen.queryByText(/Convide gerentes/)).toBeNull()
   })
 })
 
@@ -145,5 +148,107 @@ describe('Equipe: convite pendente', () => {
     // Revogar antes tirava a liberacao de login do e-mail e a criacao dava acesso_revogado (cida-r5-003).
     expect(chamadas.some((c) => c.endsWith('/revogar'))).toBe(false)
     expect(chamadas).toContain('POST /conta/convites')
+  })
+})
+
+describe('Equipe: convite para 2 lojas (tania-r7v-22)', () => {
+  const L2 = '22222222-2222-4222-8222-222222222222'
+  const chamadas: string[] = []
+  beforeEach(() => {
+    localStorage.clear()
+    chamadas.length = 0
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        chamadas.push(`${init?.method ?? 'GET'} ${url.replace(/^.*\/v1/, '')}`)
+        if (url.endsWith('/v1/lojas')) {
+          return new Response(JSON.stringify([
+            { id: L1, nome: 'Sushi', logo_url: null, cores: null, papel: 'dono' },
+            { id: L2, nome: 'Vó Lurdes', logo_url: null, cores: null, papel: 'dono' },
+          ]), { status: 200 })
+        }
+        if (url.endsWith('/v1/conta/membros')) return new Response(JSON.stringify({ membros: [] }), { status: 200 })
+        if (url.endsWith('/v1/conta/convites')) {
+          const c = (id: string, loja: string) => ({ id, loja_id: loja, email: 'tania@x.lab', papel: 'financeiro', expira_em: '2026-12-22T00:00:00.000Z', criado_em: '2026-12-15T00:00:00.000Z' })
+          return new Response(JSON.stringify({ convites: [c('a1111111-1111-4111-8111-111111111111', L1), c('b2222222-2222-4222-8222-222222222222', L2)] }), { status: 200 })
+        }
+        if (url.endsWith('/revogar')) return new Response(null, { status: 204 })
+        return new Response('{}', { status: 404 })
+      }),
+    )
+  })
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+  })
+
+  it('mostra 1 linha com as 2 lojas e cancela os 2 convites de uma vez', async () => {
+    render(
+      <QueryClientProvider client={criarQueryClient()}>
+        <AuthProvider>
+          <TenantProvider>
+            <ToastProvider>
+              <MemoryRouter>
+                <Equipe />
+              </MemoryRouter>
+            </ToastProvider>
+          </TenantProvider>
+        </AuthProvider>
+      </QueryClientProvider>,
+    )
+    await screen.findByText('tania@x.lab', {}, { timeout: 8000 })
+    expect(screen.getAllByText('tania@x.lab')).toHaveLength(1)
+    expect(await screen.findByText(/Financeiro em Sushi e Vó Lurdes/, {}, { timeout: 8000 })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar convite' }))
+    // O diálogo de confirmação repete o nome do botão: o último é o de confirmar.
+    const botoes = await screen.findAllByRole('button', { name: 'Cancelar convite' })
+    fireEvent.click(botoes[botoes.length - 1]!)
+    await waitFor(() => expect(chamadas.filter((c) => c.endsWith('/revogar'))).toHaveLength(2), { timeout: 8000 })
+  })
+})
+
+describe('Equipe: convite aceito em outra sessão', () => {
+  beforeEach(() => localStorage.clear())
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+  })
+
+  it('o convite pendente some da tela da dona ao voltar para a aba, sem recarregar', async () => {
+    let aceito = false
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        if (url.endsWith('/v1/lojas')) {
+          return new Response(JSON.stringify([{ id: L1, nome: 'Marmitaria da Cida', logo_url: null, cores: null, papel: 'dono' }]), { status: 200 })
+        }
+        if (url.endsWith('/v1/conta/membros')) return new Response(JSON.stringify({ membros: [] }), { status: 200 })
+        if (url.endsWith('/v1/conta/convites')) {
+          const convites = aceito
+            ? []
+            : [{ id: '88888888-8888-4888-8888-888888888888', loja_id: L1, email: 'lu@x.lab', papel: 'gerente', expira_em: '2026-12-22T00:00:00.000Z', criado_em: '2026-12-15T00:00:00.000Z' }]
+          return new Response(JSON.stringify({ convites }), { status: 200 })
+        }
+        return new Response('{}', { status: 404 })
+      }),
+    )
+    render(
+      <QueryClientProvider client={criarQueryClient()}>
+        <AuthProvider>
+          <TenantProvider>
+            <ToastProvider>
+              <MemoryRouter>
+                <Equipe />
+              </MemoryRouter>
+            </ToastProvider>
+          </TenantProvider>
+        </AuthProvider>
+      </QueryClientProvider>,
+    )
+    await screen.findByText('lu@x.lab', {}, { timeout: 15000 })
+    aceito = true
+    // O TanStack Query v5 relê na volta da aba pelo visibilitychange, não pelo focus.
+    window.dispatchEvent(new Event('visibilitychange'))
+    await waitFor(() => expect(screen.queryByText('lu@x.lab')).toBeNull(), { timeout: 15000 })
   })
 })

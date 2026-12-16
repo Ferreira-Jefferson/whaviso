@@ -9,9 +9,13 @@ import {
   type HostPermitido,
   type Resultado,
 } from './erros'
+import { laboratorioLigado } from './laboratorio'
+import { FakeClienteFiscal } from './fakes/fiscal'
 import { fetchSeguro, type ResolverDns } from './fetch_seguro'
 import { comTimeout, Disjuntor, type Agendar, type Relogio } from './resiliencia'
 import type {
+  CancelarFiscalEntrada,
+  CancelarFiscalResposta,
   ClienteFiscal,
   EmitirFiscalEntrada,
   EmitirFiscalResposta,
@@ -75,6 +79,7 @@ const NotaFocus = z.object({
   caminho_xml_nota_fiscal: z.string().optional(),
   url: z.string().optional(),
   codigo: z.string().optional(),
+  mensagem: z.string().optional(),
   erros: z.array(z.object({ codigo: z.string().optional(), mensagem: z.string().optional() })).optional(),
 })
 type NotaFocus = z.infer<typeof NotaFocus>
@@ -207,7 +212,7 @@ class ClienteFiscalFocus implements ClienteFiscal {
    */
   async #pedir(
     base: string,
-    metodo: 'GET' | 'POST',
+    metodo: 'GET' | 'POST' | 'DELETE',
     caminho: string,
     auth: string,
     corpo?: unknown,
@@ -271,6 +276,28 @@ class ClienteFiscalFocus implements ClienteFiscal {
     return { status: 'erro', chave: null, link: null, erro: codigoErro(n) }
   }
 
+  /**
+   * Cancela a nota na Focus NFe: `DELETE /v2/{tipo}/{ref}` com `{ "justificativa": "..." }` (15 a 255
+   * caracteres, regra da SEFAZ). Sucesso devolve `status: "cancelado"`. Recusa de negocio (fora do
+   * prazo, nota nao autorizada, justificativa invalida) volta como `status: 'erro'` com codigo curto;
+   * falha de transporte e credencial voltam como `falha`. A `ref` e a mesma da emissao.
+   */
+  async cancelar(entrada: CancelarFiscalEntrada): Promise<Resultado<CancelarFiscalResposta, ErroProvedor>> {
+    const base = entrada.emitente.ambiente === 'producao' ? this.#baseProducao : this.#baseHomologacao
+    const auth = 'Basic ' + Buffer.from(`${entrada.emitente.credencial.revelar()}:`).toString('base64')
+    const ref = encodeURIComponent(entrada.referencia)
+    const r = await this.#pedir(base, 'DELETE', `/v2/${entrada.tipo}/${ref}`, auth, {
+      justificativa: entrada.motivo,
+    })
+    if (!r.ok) return r
+    const parsed = NotaFocus.safeParse(r.valor.corpo)
+    const n = parsed.success ? parsed.data : {}
+    if ((n.status ?? '').toLowerCase() === 'cancelado') return ok({ status: 'cancelado', erro: null })
+    if (r.valor.http < 300 && n.status === undefined) return ok({ status: 'cancelado', erro: null })
+    const motivo = n.mensagem_sefaz ?? n.mensagem ?? n.erros?.[0]?.mensagem ?? codigoErro(n)
+    return ok({ status: 'erro', erro: motivo.slice(0, 200) })
+  }
+
   async emitir(entrada: EmitirFiscalEntrada): Promise<Resultado<EmitirFiscalResposta, ErroProvedor>> {
     const base = entrada.emitente.ambiente === 'producao' ? this.#baseProducao : this.#baseHomologacao
     const auth = 'Basic ' + Buffer.from(`${entrada.emitente.credencial.revelar()}:`).toString('base64')
@@ -317,6 +344,8 @@ export function criarFiscalFocus(cfg: ConfigFiscalFocus = {}): ClienteFiscal {
 export function criarFiscalFocusDoAmbiente(
   env: Record<string, string | undefined> = process.env,
 ): ClienteFiscal | null {
+  // Laboratório das personas: emissor falso, sem SEFAZ. Fora dele, só o Focus real.
+  if (laboratorioLigado(env)) return new FakeClienteFiscal()
   if ((env.API_FISCAL_PROVEDOR ?? '').trim().toLowerCase() !== 'focusnfe') return null
   const inteiro = (v: string | undefined) => {
     const n = v?.trim() ? Number(v.trim()) : NaN

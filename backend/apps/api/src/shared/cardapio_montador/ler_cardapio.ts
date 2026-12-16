@@ -22,7 +22,7 @@ export async function lerCardapio(exec: Executor, lojaId: string, itemIds: strin
   const itens = await consultar<ItemRow>(
     exec,
     sql`select id, categoria_id, nome, preco_centavos, ativo, esgotado_ate, programacao,
-               controla_estoque, quantidade_disponivel
+               controla_estoque, quantidade_disponivel, so_encomenda
           from public.itens where loja_id = ${lojaId} and id = any(${itemIds}::uuid[])`,
   )
   const catIds = [...new Set(itens.map((i) => i.categoria_id))]

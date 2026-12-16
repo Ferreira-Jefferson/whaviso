@@ -3,6 +3,7 @@
 // visão "Esta loja". Só entram as lojas da conta que o usuário enxerga.
 import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
+import { ApiError } from '@/shared/api_client'
 import { formatarCentavos } from '@/shared/format'
 import { Badge, Card, cn, EmptyState, ErrorState, Skeleton, StatCard } from '@/shared/ui'
 import { useAcertoConta } from '../api'
@@ -18,7 +19,11 @@ export function AcertoSomado({ de, ate }: Props) {
   const [aberto, setAberto] = useState<string | null>(null)
 
   if (acerto.isPending) return <Skeleton className="h-24 w-full" />
-  if (acerto.isError) return <ErrorState aoTentarDeNovo={() => void acerto.refetch()} />
+  if (acerto.isError) {
+    const motivo = acerto.error instanceof ApiError && acerto.error.status >= 400 && acerto.error.status < 500
+      ? acerto.error.message : undefined
+    return <ErrorState descricao={motivo} aoTentarDeNovo={() => void acerto.refetch()} />
+  }
   const motoboys = acerto.data.motoboys
   if (motoboys.length === 0) {
     return <EmptyState titulo="Nenhuma entrega no período" descricao="Quando houver entregas nas suas lojas, o acerto somado aparece aqui." />

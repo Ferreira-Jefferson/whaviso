@@ -52,6 +52,7 @@ describe('paraSaida: aberta_agora derivado da disponibilidade (America/Sao_Paulo
     id: 'loja-1',
     conta_id: 'conta-1',
     nome: 'Loja',
+    sigla: 'LJ',
     logo_url: null,
     cores: {},
     endereco: null,
@@ -430,5 +431,29 @@ d('lojas (integracao)', () => {
       await cli.query('rollback').catch(() => {})
       cli.release()
     }
+  })
+
+  it('sigla do código do pedido: vem do nome, é editável e única na conta', async () => {
+    const lista = await req(dono, 'GET', '')
+    const a = (lista.json().itens as { id: string; sigla: string }[]).find((i) => i.id === lojaA)!
+    expect(a.sigla).toMatch(/^[A-Z0-9]{2,5}$/)
+
+    const r = await req(dono, 'PATCH', `/${lojaA}`, { sigla: ' ken ' })
+    expect(r.statusCode).toBe(200)
+    expect(r.json().sigla).toBe('KEN')
+
+    // Outra loja da mesma conta não pode usar a mesma sigla.
+    const outra = await criarLoja(contaA)
+    const dup = await req(dono, 'PATCH', `/${outra}`, { sigla: 'KEN' })
+    expect(dup.statusCode).toBe(422)
+    expect(dup.json().error.code).toBe('sigla_em_uso')
+
+    // Formato inválido (espaço, tamanho) é barrado no contrato.
+    expect((await req(dono, 'PATCH', `/${lojaA}`, { sigla: 'K E' })).statusCode).toBe(400)
+    expect((await req(dono, 'PATCH', `/${lojaA}`, { sigla: 'ABCDEFG' })).statusCode).toBe(400)
+
+    // A sigla de outra conta não conflita.
+    const deB = await req(donoB, 'PATCH', `/${lojaB}`, { sigla: 'KEN' })
+    expect(deB.statusCode).toBe(200)
   })
 })

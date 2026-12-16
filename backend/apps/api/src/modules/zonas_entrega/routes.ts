@@ -1,17 +1,21 @@
 import type { FastifyPluginAsync, FastifyRequest } from 'fastify'
 import type { ZodTypeProvider } from 'fastify-type-provider-zod'
+import type { ClienteMapas } from '@whaviso/shared/clientes'
 import { HttpError } from '../../shared/http_errors'
 import {
   IdParams,
   ResolverZonaEntrada,
   ResolverZonaSaida,
   ZonaAtualizarEntrada,
+  ZonaCobrancaEntrada,
+  ZonaCobrancaSaida,
   ZonaEntrada,
   ZonaListaQuery,
   ZonaListaSaida,
   ZonaLoteEntrada,
   ZonaSaida,
 } from './schemas'
+import { mapasPadraoDeZona } from '../../shared/area_entrega/coordenadas'
 import * as service from './service'
 import type { Ator } from './service'
 
@@ -22,7 +26,14 @@ function ator(req: FastifyRequest): Ator {
   return { lojaId: e.loja_ativa, userId: e.user_id }
 }
 
-export const zonasEntregaRoutes: FastifyPluginAsync = async (instancia) => {
+/** `mapas` injetavel (testes): o resolver geocodifica o endereco quando a loja tem zona por raio ou poligono. */
+export function criarZonasEntregaRoutes(mapas: ClienteMapas): FastifyPluginAsync {
+  return async (instancia) => {
+    await registrar(instancia, mapas)
+  }
+}
+
+async function registrar(instancia: Parameters<FastifyPluginAsync>[0], mapas: ClienteMapas): Promise<void> {
   const app = instancia.withTypeProvider<ZodTypeProvider>()
   const config = { acesso: 'conteudo_de_loja' as const }
   // Ler e resolver: qualquer papel da loja (o atendente precifica a entrega na conversa).
@@ -49,10 +60,23 @@ export const zonasEntregaRoutes: FastifyPluginAsync = async (instancia) => {
     async (req, reply) => reply.status(201).send(await service.criarLote(app.pool, ator(req), req.body)),
   )
 
+  // Como a loja cobra a entrega (bairro ou distância). Rota literal tem precedência sobre /:id.
+  app.get(
+    '/cobranca',
+    { ...ler, schema: { response: { 200: ZonaCobrancaSaida } } },
+    async (req) => service.lerCobranca(app.pool, ator(req)),
+  )
+
+  app.put(
+    '/cobranca',
+    { ...gerir, schema: { body: ZonaCobrancaEntrada, response: { 200: ZonaCobrancaSaida } } },
+    async (req) => service.definirCobranca(app.pool, ator(req), req.body.modo),
+  )
+
   app.post(
     '/resolver',
     { ...ler, schema: { body: ResolverZonaEntrada, response: { 200: ResolverZonaSaida } } },
-    async (req) => service.resolver(app.pool, ator(req), req.body),
+    async (req) => service.resolver(app.pool, ator(req), req.body, mapas),
   )
 
   app.get(
@@ -79,3 +103,5 @@ export const zonasEntregaRoutes: FastifyPluginAsync = async (instancia) => {
     async (req) => service.alterarAtivo(app.pool, ator(req), req.params.id, false),
   )
 }
+
+export const zonasEntregaRoutes: FastifyPluginAsync = criarZonasEntregaRoutes(mapasPadraoDeZona())
