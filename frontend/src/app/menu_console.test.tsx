@@ -19,7 +19,8 @@ import { criarQueryClient } from './query_client'
 
 const CONVIDADO = ['painel:ver', 'usuarios_plataforma:ver']
 const FINANCEIRO = [...CONVIDADO, 'cobranca:ver', 'cobranca:gerir', 'planos:gerir', 'custos_plataforma:ver']
-const ADMIN = [...FINANCEIRO, 'funil:ver', 'acessos:gerir', 'evals:ver', 'chaves_api:gerir', 'numeros_plataforma:ver', 'suporte_plataforma:ver']
+const SUPORTE = [...CONVIDADO, 'cobranca:ver', 'suporte_plataforma:ver']
+const ADMIN = [...FINANCEIRO, 'funil:ver', 'acessos:gerir', 'acessos_login:gerir', 'lgpd:anonimizar', 'evals:ver', 'chaves_api:gerir', 'numeros_plataforma:ver', 'suporte_plataforma:ver']
 
 describe('menu do console por cargo', () => {
   let permissoes: string[] = []
@@ -69,10 +70,16 @@ describe('menu do console por cargo', () => {
     await vi.waitFor(async () => expect(await itensDoMenu()).toEqual(['Painel', 'Usuários']))
   })
 
-  it('o financeiro vê também cobrança, planos e logins, mas não acessos nem configurações', async () => {
+  it('o suporte com cobrança:ver vê cobrança, mas não planos nem logins (helena-r8v-38)', async () => {
+    permissoes = SUPORTE
+    montar()
+    await vi.waitFor(async () => expect(await itensDoMenu()).toEqual(['Painel', 'Usuários', 'Suporte', 'Cobrança']))
+  })
+
+  it('o financeiro vê também cobrança e planos, mas não logins, acessos nem configurações (helena-r8v-43)', async () => {
     permissoes = FINANCEIRO
     montar()
-    await vi.waitFor(async () => expect(await itensDoMenu()).toEqual(['Painel', 'Usuários', 'Cobrança', 'Planos', 'Logins']))
+    await vi.waitFor(async () => expect(await itensDoMenu()).toEqual(['Painel', 'Usuários', 'Cobrança', 'Planos']))
   })
 
   it('o admin vê o menu inteiro', async () => {
@@ -80,7 +87,7 @@ describe('menu do console por cargo', () => {
     montar()
     await vi.waitFor(async () => {
       const itens = await itensDoMenu()
-      for (const nome of ['Cobrança', 'Planos', 'Funil', 'Acessos', 'Evals', 'Configurações', 'Números', 'Suporte']) {
+      for (const nome of ['Cobrança', 'Planos', 'Funil', 'Acessos', 'Logins', 'LGPD', 'Evals', 'Configurações', 'Números', 'Suporte']) {
         expect(itens, nome).toContain(nome)
       }
     })

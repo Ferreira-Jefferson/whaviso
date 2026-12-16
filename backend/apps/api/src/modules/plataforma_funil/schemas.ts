@@ -9,6 +9,7 @@ export {
   ProspectoPatch,
   ProspectoDTO,
   ProspectoDetalheDTO,
+  ProspectoTelefoneRevelado,
   ProspectoListaQuery,
   ProspectoPagina,
   EstagioMudar,

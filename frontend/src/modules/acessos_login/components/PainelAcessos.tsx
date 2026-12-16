@@ -1,5 +1,5 @@
 // Allowlist de login (operador): lista de e-mails liberados para criar conta. Adicionar, aprovar
-// (dispara o boas-vindas) e revogar. A seguranca real e a autorizacao na api (cobranca:gerir).
+// (dispara o boas-vindas) e revogar. A seguranca real e a autorizacao na api (acessos_login:gerir).
 import { useState, type FormEvent } from 'react'
 import { ShieldCheck } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
@@ -7,6 +7,7 @@ import {
   Badge,
   Button,
   EmptyState,
+  ErrorState,
   Field,
   Input,
   Select,
@@ -164,7 +165,12 @@ export function PainelAcessos() {
       {lista.isPending ? (
         <Skeleton className="h-40 w-full" />
       ) : lista.isError ? (
-        <EmptyState titulo="Não foi possível carregar" descricao="Tente de novo em instantes." />
+        // 403 (cargo sem a permissão): "Sem permissão" com o texto padrão, nunca "não foi possível carregar".
+        lista.error instanceof ApiError && lista.error.isForbidden ? (
+          <ErrorState />
+        ) : (
+          <EmptyState titulo="Não foi possível carregar" descricao="Tente de novo em instantes." />
+        )
       ) : itens.length === 0 ? (
         <EmptyState titulo="Nenhum e-mail na lista" descricao="Adicione um e-mail para liberar o primeiro acesso." />
       ) : (

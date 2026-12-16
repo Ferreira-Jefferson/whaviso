@@ -4,7 +4,7 @@
 // Sem DELETE (SEC-030); o log e append-only (so insert). Nunca persiste PII/conteudo: `acao` e
 // `recurso` sao rotulos (ex.: 'conversas:listar'), nunca telefone, Pix nem o texto em si.
 import { consultar, consultarUm, sql, sqlBruto, type Consulta, type Executor } from '@whaviso/shared/db'
-import type { AcessoSuporte } from '@whaviso/shared/contracts'
+import type { AcessoSuporte, LeituraSuporte } from '@whaviso/shared/contracts'
 
 /** Renderiza um timestamptz como ISO 8601 UTC (contrato de borda). */
 const TS = (col: string): Consulta =>
@@ -107,5 +107,26 @@ export async function registrarUso(exec: Executor, d: DadosUso): Promise<void> {
     sql`insert into public.acessos_suporte_log
           (acesso_id, operador_user_id, loja_id, acao, recurso)
         values (${d.acessoId}, ${d.operadorUserId}, ${d.lojaId}, ${d.acao}, ${d.recurso})`,
+  )
+}
+
+/**
+ * Leituras do operador na loja, mais recentes primeiro (limite 200). Traz o nome do operador
+ * para a loja saber quem leu; sem e-mail nem user_id. Operador removido vira "Equipe Whaviso".
+ */
+export async function listarLeituras(
+  exec: Executor,
+  lojaId: string,
+  limite: number,
+): Promise<LeituraSuporte[]> {
+  return consultar<LeituraSuporte>(
+    exec,
+    sql`select l.id::text as id, l.acesso_id, coalesce(o.nome, 'Equipe Whaviso') as operador_nome,
+               l.acao, ${TS('l.criado_em')} as criado_em
+          from public.acessos_suporte_log l
+          left join public.operadores o on o.user_id = l.operador_user_id
+         where l.loja_id = ${lojaId}
+         order by l.criado_em desc, l.id desc
+         limit ${limite}`,
   )
 }

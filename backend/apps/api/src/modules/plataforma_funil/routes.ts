@@ -22,6 +22,7 @@ import {
   ProspectoListaQuery,
   ProspectoPagina,
   ProspectoPatch,
+  ProspectoTelefoneRevelado,
   QuadroQuery,
   VincularConta,
 } from './schemas'
@@ -52,11 +53,20 @@ export function criarPlataformaFunilRoutes(cifra?: Cifra): FastifyPluginAsync {
       schema: { body: ProspectoCriar, response: { 201: ProspectoDetalheDTO } },
     }, async (req, reply) => reply.status(201).send(await svc.criar(await ator(req), req.body)))
 
-    // Detalhe: unico lugar que devolve o telefone em claro (para o operador ligar).
+    // Detalhe: telefone mascarado, como na lista. O número inteiro vem de `/telefone/revelar`.
     app.get('/prospectos/:id', {
       ...operador('funil:ver', { rateLimit: { max: 120, timeWindow: '1 minute' } }),
       schema: { params: IdParams, response: { 200: ProspectoDetalheDTO } },
     }, async (req) => svc.detalhe(req.params.id))
+
+    // Revelar o número inteiro: evento registrado e limite por minuto, como o padrão das lojas.
+    app.post('/prospectos/:id/telefone/revelar', {
+      ...operador('funil:ver', { rateLimit: { max: 10, timeWindow: '1 minute' } }),
+      schema: { params: IdParams, response: { 200: ProspectoTelefoneRevelado } },
+    }, async (req, reply) => {
+      void reply.header('cache-control', 'no-store')
+      return svc.revelarTelefone(await ator(req), req.params.id)
+    })
 
     app.patch('/prospectos/:id', {
       ...operador('funil:gerir'),

@@ -14,9 +14,11 @@ interface TelefoneRevelavelProps {
   /** Falso quando o cargo não tem `dados_sensiveis:revelar`: some o botão e fica só o final. Padrão: verdadeiro. */
   podeRevelar?: boolean
   className?: string
+  /** Texto do erro 403. Padrão: o das lojas (dono e gerente). */
+  mensagemSemPermissao?: string
 }
 
-export function TelefoneRevelavel({ mascarado, aoRevelar, podeRevelar = true, className }: TelefoneRevelavelProps) {
+export function TelefoneRevelavel({ mascarado, aoRevelar, podeRevelar = true, className, mensagemSemPermissao }: TelefoneRevelavelProps) {
   const [claro, setClaro] = useState<string | null>(null)
   const [carregando, setCarregando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
@@ -39,7 +41,7 @@ export function TelefoneRevelavel({ mascarado, aoRevelar, podeRevelar = true, cl
     } catch (e) {
       setErro(
         e instanceof ApiError && e.status === 403
-          ? 'Só o dono e a gerente podem ver o número inteiro.'
+          ? (mensagemSemPermissao ?? 'Só o dono e a gerente podem ver o número inteiro.')
           : 'Não foi possível mostrar o número. Tente de novo.',
       )
     } finally {

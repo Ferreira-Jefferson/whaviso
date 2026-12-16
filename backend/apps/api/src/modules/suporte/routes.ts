@@ -12,7 +12,7 @@ import { naoAutorizado, proibido } from '../../shared/http_errors'
 import { criarServicoSuporte } from './service'
 import {
   AcessoSuporte, ChamadoFicha, ChamadoMensagem, ChamadoPagina, ChamadoResumo, IdParams,
-  ListaAcessos, ListaChamados, LojaIdParams, NovaMensagem, NovoAcesso, NovoChamado, PatchChamado,
+  ListaAcessos, ListaChamados, ListaLeituras, LojaIdParams, NovaMensagem, NovoAcesso, NovoChamado, PatchChamado,
   SuporteChamadosQuery,
 } from './schemas'
 
@@ -84,6 +84,11 @@ export function criarRotasSuporte(): FastifyPluginAsync {
     app.get('/acessos', {
       ...loja, schema: { response: { 200: ListaAcessos } },
     }, async (req) => svc.listarAcessosLoja(lojaAtiva(req)))
+
+    // Quem da equipe Whaviso leu o que e quando (acessos_suporte_log), para a loja conferir.
+    app.get('/acessos/leituras', {
+      ...loja, schema: { response: { 200: ListaLeituras } },
+    }, async (req) => svc.listarLeituras(lojaAtiva(req)))
 
     app.post('/acessos', {
       ...lojaSensivel, schema: { body: NovoAcesso, response: { 201: AcessoSuporte } },

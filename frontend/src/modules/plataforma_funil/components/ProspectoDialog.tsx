@@ -1,7 +1,7 @@
-// Detalhe do prospecto (operador): contato (telefone em claro so aqui, para ligar), estagio com
+// Detalhe do prospecto (operador): contato (telefone mascarado, "Mostrar número" para ligar), estagio com
 // historico, vinculo com a conta e linha do tempo de atividades (append-only) com follow-ups.
 import { useMemo, useState, type ReactNode } from 'react'
-import { Pencil, Phone, UserRound } from 'lucide-react'
+import { Pencil, UserRound } from 'lucide-react'
 import {
   Badge,
   Banner,
@@ -13,15 +13,16 @@ import {
   Input,
   Select,
   Skeleton,
+  TelefoneRevelavel,
   useToast,
 } from '@/shared/ui'
-import { telefone as formatarTelefone } from '@/shared/format'
 import type { EstagioProspecto, TipoAtividadeProspecto } from '@/shared/contracts/_generated/enums'
 import type { AtividadeDto } from '@/shared/contracts/_generated/plataforma_funil'
 import {
   useAtividades,
   useCriarAtividade,
   useMudarEstagio,
+  revelarTelefoneProspecto,
   useProspecto,
   useVincularConta,
   type ProspectoDetalhe,
@@ -126,17 +127,11 @@ function Conteudo({ prospecto: p, aoFechar }: { prospecto: ProspectoDetalhe; aoF
           <div className="flex items-baseline justify-between gap-3">
             <dt className="text-tinta-2">Telefone</dt>
             <dd className="tabular font-medium">
-              {p.contato_telefone ? (
-                <a
-                  href={`tel:${p.contato_telefone}`}
-                  className="inline-flex items-center gap-1.5 text-salvia underline-offset-2 hover:underline"
-                >
-                  <Phone className="size-3.5" aria-hidden />
-                  {formatarTelefone(p.contato_telefone)}
-                </a>
-              ) : (
-                'Não informado'
-              )}
+              <TelefoneRevelavel
+                mascarado={p.contato_telefone_mascarado}
+                aoRevelar={() => revelarTelefoneProspecto(p.id)}
+                mensagemSemPermissao="Sem permissão para ver o número inteiro."
+              />
             </dd>
           </div>
           <Linha rotulo="E-mail" valor={p.contato_email} />

@@ -27,6 +27,7 @@ import { plataformaUsuariosRoutes } from './modules/plataforma_usuarios'
 import { plataformaNumerosRoutes } from './modules/plataforma_numeros'
 import { cobrancaRoutes } from './modules/plataforma_cobranca'
 import { plataformaFunilRoutes } from './modules/plataforma_funil'
+import { plataformaLgpdRoutes } from './modules/plataforma_lgpd'
 import { plataformaPainelRoutes } from './modules/plataforma_painel'
 import { plataformaEvalsRoutes } from './modules/plataforma_evals'
 import { plataformaTemplatesRoutes } from './modules/plataforma_templates'
@@ -86,6 +87,7 @@ export const MODULOS: ModuloRota[] = [
   { prefixo: 'plataforma-numeros', plugin: plataformaNumerosRoutes },
   { prefixo: 'plataforma-cobranca', plugin: cobrancaRoutes },
   { prefixo: 'plataforma-funil', plugin: plataformaFunilRoutes },
+  { prefixo: 'plataforma-lgpd', plugin: plataformaLgpdRoutes },
   { prefixo: 'plataforma-painel', plugin: plataformaPainelRoutes },
   { prefixo: 'plataforma-evals', plugin: plataformaEvalsRoutes },
   { prefixo: 'plataforma-templates', plugin: plataformaTemplatesRoutes },

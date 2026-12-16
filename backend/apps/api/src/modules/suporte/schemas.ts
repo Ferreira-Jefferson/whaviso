@@ -14,6 +14,7 @@ export {
   SuporteChamadosQuery,
   AcessoSuporte,
   ListaAcessos,
+  ListaLeituras,
   NovoAcesso,
 } from '@whaviso/shared/contracts'
 

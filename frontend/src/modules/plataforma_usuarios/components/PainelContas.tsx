@@ -20,7 +20,7 @@ import {
   type PlataformaContaResumo,
   type PlataformaSituacaoConta,
 } from '@/shared/contracts/_generated/plataforma_usuarios'
-import { useContas } from '../api'
+import { useContas, usePermissoesConsole } from '../api'
 import { ROTULO_SAUDE, ROTULO_SITUACAO, TOM_SAUDE, TOM_SITUACAO } from '../rotulos'
 import { AreaErro } from './AreaErro'
 import { FichaContaDialog } from './FichaContaDialog'
@@ -86,6 +86,7 @@ export function PainelContas() {
   const termo = useDebounce(texto.trim(), 300)
   // O backend exige >= 2 caracteres; abaixo disso a lista fica sem filtro de busca.
   const busca = termo.length >= 2 ? termo : undefined
+  const podeCriar = usePermissoesConsole()?.has('usuarios_plataforma:criar') ?? false
   const lista = useContas({ busca, situacao: situacao === 'todas' ? undefined : situacao })
 
   const itens = useMemo(() => lista.data?.pages.flatMap((p) => p.itens) ?? [], [lista.data])
@@ -107,10 +108,12 @@ export function PainelContas() {
           />
         </div>
         <Select ariaLabel="Filtrar por situação" value={situacao} onChange={setSituacao} options={OPCOES_SITUACAO} className="w-full sm:w-56" />
-        <Button onClick={() => setCriando(true)}>
-          <Plus className="size-4" aria-hidden />
-          Novo usuário
-        </Button>
+        {podeCriar && (
+          <Button onClick={() => setCriando(true)}>
+            <Plus className="size-4" aria-hidden />
+            Novo usuário
+          </Button>
+        )}
       </div>
       {texto.trim().length === 1 && <p className="-mt-2 text-xs text-tinta-2">Digite ao menos 2 letras para buscar.</p>}
 

@@ -47,6 +47,8 @@ const CONSOLE = [
   { chave: 'numeros_plataforma:gerir', rotulo: 'Conectar, pausar e reconectar números de qualquer loja', padrao: ['operador'] },
   { chave: 'suporte_plataforma:ver', rotulo: 'Ver chamados de suporte e acessos assistidos', padrao: ['suporte', 'operador'] },
   { chave: 'suporte_plataforma:atender', rotulo: 'Responder chamados e abrir sessão de acesso assistido', padrao: ['suporte', 'operador'] },
+  { chave: 'acessos_login:gerir', rotulo: 'Aprovar e revogar logins (e-mails que podem criar conta)', padrao: [] },
+  { chave: 'lgpd:anonimizar', rotulo: 'Anonimizar cliente a pedido do titular (LGPD)', padrao: ['operador'] },
 ] as const satisfies readonly Def<PapelOperador>[]
 
 const LOJA = [

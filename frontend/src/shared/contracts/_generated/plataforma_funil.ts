@@ -62,10 +62,11 @@ export const ProspectoDTO = z.strictObject({
   atualizado_em: DataHora,
 })
 
-/** Detalhe: unico lugar que devolve o telefone em claro (operador liga para o contato). */
-export const ProspectoDetalheDTO = ProspectoDTO.extend({
-  contato_telefone: z.string().nullable(),
-})
+/** Detalhe: igual à lista, com o telefone mascarado. O número inteiro só sai em `/telefone/revelar`. */
+export const ProspectoDetalheDTO = ProspectoDTO
+
+/** Resposta de `POST /prospectos/:id/telefone/revelar` (auditada, sem cache). */
+export const ProspectoTelefoneRevelado = z.strictObject({ telefone: z.string() })
 
 export const ProspectoListaQuery = z.strictObject({
   estagio: estagioProspecto.optional(),

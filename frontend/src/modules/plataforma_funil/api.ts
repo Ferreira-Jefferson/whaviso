@@ -3,7 +3,8 @@
 // ['plataforma_funil'].
 //   GET   /v1/plataforma-funil/prospectos?estagio&cidade&q&cursor&limite   lista paginada (telefone mascarado)
 //   POST  /v1/plataforma-funil/prospectos                                  cria (retorna detalhe)
-//   GET   /v1/plataforma-funil/prospectos/:id                              detalhe (unico com telefone em claro)
+//   GET   /v1/plataforma-funil/prospectos/:id                              detalhe (telefone mascarado)
+//   POST  /v1/plataforma-funil/prospectos/:id/telefone/revelar             número inteiro (evento registrado)
 //   PATCH /v1/plataforma-funil/prospectos/:id
 //   POST  /v1/plataforma-funil/prospectos/:id/estagio                      { estagio, motivo? }
 //   POST  /v1/plataforma-funil/prospectos/:id/vincular-conta               { conta_id } (vira `ativo`)
@@ -11,7 +12,7 @@
 //   POST  /v1/plataforma-funil/prospectos/:id/atividades
 //   GET   /v1/plataforma-funil/funil/quadro?limite_por_estagio
 //   GET   /v1/plataforma-funil/funil/agenda?dias&todos
-// PII: o telefone claro so existe no detalhe e na entrada do formulario; nunca em cache de lista,
+// PII: o telefone claro so existe em `revelar` e na entrada do formulario; nunca em cache de lista,
 // nunca em log. Contas (para vincular) sao buscadas por HTTP em `/plataforma-usuarios/contas`.
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { z } from 'zod'
@@ -23,6 +24,7 @@ import {
   FunilQuadro,
   ProspectoDetalheDTO,
   ProspectoPagina,
+  ProspectoTelefoneRevelado,
   type AtividadeNova,
   type EstagioMudarEntrada,
   type ProspectoAtualizacao,
@@ -111,6 +113,15 @@ export function useProspecto(id: string | null) {
         ...OP,
       }),
   })
+}
+
+/** POST .../telefone/revelar: número inteiro do contato. Sem cache: o valor não passa pelo React Query. */
+export async function revelarTelefoneProspecto(id: string): Promise<string> {
+  const r = await apiClient.post<z.infer<typeof ProspectoTelefoneRevelado>>(
+    `/plataforma-funil/prospectos/${id}/telefone/revelar`,
+    { schema: ProspectoTelefoneRevelado, ...OP },
+  )
+  return r.telefone
 }
 
 export function useCriarProspecto() {
