@@ -165,7 +165,7 @@ d('V5: conexão do WhatsApp com a Meta (Graph falso)', () => {
       expect(r.json().error.code).toBe('meta_indisponivel')
       expect(r.json().error.message).toContain('Não foi possível concluir com a Meta. Confira o código e os dois IDs, ou gere um código novo, e tente de novo.')
       expect(r.body).not.toContain(SEGREDO_APP)
-      expect(r.body).not.toContain('detalhe cru')
+      expect(r.json().error.message).toContain('Motivo da Meta: detalhe cru')
       const depois = await poolSuper.query('select count(*)::int as n from public.numeros_whatsapp where loja_id = $1', [lojaDeOutro])
       expect(depois.rows[0].n).toBe(antes.rows[0].n)
     } finally {
