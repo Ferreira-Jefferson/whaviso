@@ -31,7 +31,7 @@ describe('Asaas do laboratório', () => {
 
   it('sem a variável vale o provedor real: sem ambiente é null, com ambiente chama o transporte injetado', async () => {
     expect(criarAsaasDoAmbiente({} as EnvApi, {}, {})).toBeNull()
-    const impl = vi.fn(async () => new Response(JSON.stringify({ id: 'pay_real', payload: 'X' }), { status: 200 }))
+    const impl = vi.fn(async (_url: string | URL | Request, _init?: RequestInit) => new Response(JSON.stringify({ id: 'pay_real', payload: 'X' }), { status: 200 }))
     const psp = criarAsaasDoAmbiente(ENV_REAL, { fetchImpl: impl as unknown as typeof fetch, resolverDns: async () => ['93.184.216.34'] }, {})
     await psp!.criarCobranca({ chave: 'k' }, params)
     expect(impl).toHaveBeenCalled()
