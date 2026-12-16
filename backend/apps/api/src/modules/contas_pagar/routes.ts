@@ -120,7 +120,8 @@ export function criarContasPagarRoutes(cifra?: Cifra): FastifyPluginAsync {
 
     // Telefone do fornecedor em claro (PII): so dono/gerente, rate limit, sem cache, auditado sem o valor.
     app.post('/:id/telefone/revelar', {
-      ...loja({ rateLimit: { max: 10, timeWindow: '1 minute' } }),
+      // hook preHandler: o limite roda depois da checagem de permissão, então quem não pode recebe 403, não 429.
+      ...loja({ rateLimit: { max: 10, timeWindow: '1 minute', hook: 'preHandler' } }),
       preHandler: [app.autenticar, app.escopoLoja, app.exigirPermissao('dados_sensiveis:revelar')],
       schema: { params: IdParams, response: { 200: FornecedorTelefoneSaida } },
     }, async (req, reply) => {

@@ -412,6 +412,24 @@ d('modulo clientes (integracao)', () => {
     await app2.close()
   })
 
+  it('revelar sem permissão responde 403 mesmo depois de muitas chamadas (não 429)', async () => {
+    const app2 = await montar(false)
+    const codigos: number[] = []
+    for (let i = 0; i < 12; i++) {
+      codigos.push(
+        (
+          await app2.inject({
+            method: 'POST',
+            url: `/v1/clientes/${clienteId}/telefone/revelar`,
+            headers: { authorization: `Bearer ${atendA}`, 'x-loja-id': lojaA1 },
+          })
+        ).statusCode,
+      )
+    }
+    expect(codigos.every((c) => c === 403)).toBe(true)
+    await app2.close()
+  })
+
   it('id inexistente gerado: 404 (nao 500)', async () => {
     expect((await chamar(donoA, lojaA1, 'GET', `/${randomUUID()}`)).statusCode).toBe(404)
   })
