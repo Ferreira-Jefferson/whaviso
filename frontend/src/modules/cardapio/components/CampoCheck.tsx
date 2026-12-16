@@ -8,9 +8,11 @@ interface Props {
   onChange: (valor: boolean) => void
   /** Texto do controle (ex.: "O atendente pode sugerir este item"). */
   titulo: string
+  /** Linha de ajuda sob o título. */
+  dica?: string
 }
 
-export function CampoCheck({ checked, onChange, titulo }: Props) {
+export function CampoCheck({ checked, onChange, titulo, dica }: Props) {
   return (
     <label
       className={cn(
@@ -25,7 +27,10 @@ export function CampoCheck({ checked, onChange, titulo }: Props) {
         onChange={(e) => onChange(e.target.checked)}
         className="size-4 flex-none rounded border-linha text-salvia focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
       />
-      {titulo}
+      <span className="flex min-w-0 flex-col">
+        {titulo}
+        {dica && <span className="text-xs font-normal text-tinta-2">{dica}</span>}
+      </span>
     </label>
   )
 }

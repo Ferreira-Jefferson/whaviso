@@ -35,7 +35,7 @@ const CARDAPIO = {
       id: U(1), nome: 'Marmitas', descricao: null, programacao: null, ativo: true, ordem: 1, grupos: [], disponivel_agora: true,
       itens: [
         {
-          id: U(2), categoria_id: U(1), nome: 'Marmita', descricao: null, preco_centavos: 2200, imagem_url: null, sugerivel: false,
+          id: U(2), categoria_id: U(1), nome: 'Marmita', descricao: null, preco_centavos: 2200, imagem_url: null, sugerivel: false, so_encomenda: false,
           programacao: null, ativo: true, esgotado_ate: null, ordem: 1, disponivel: true, excecoes: [], pedivel: true, grupos: [],
         },
       ],

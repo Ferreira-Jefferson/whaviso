@@ -166,6 +166,7 @@ function item(n: number, categoriaId: string, over: Record<string, unknown>) {
     preco_centavos: 3990,
     imagem_url: null,
     sugerivel: false,
+    so_encomenda: false,
     ativo: true,
     esgotado_ate: null,
     ordem: n,

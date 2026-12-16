@@ -155,6 +155,8 @@ export const ItemCriar = z.strictObject({
   preco_centavos: Centavos.default(0),
   imagem_url: ImagemUrl.nullable().default(null),
   sugerivel: z.boolean().default(false),
+  /** true = o item só sai por encomenda com data; pedido para agora é recusado. */
+  so_encomenda: z.boolean().default(false),
   /** Dias/horários em que o item aparece (America/Sao_Paulo). null = sempre. */
   programacao: Programacao.nullable().default(null),
   ordem: ordemInt.optional(),
@@ -167,6 +169,7 @@ export const ItemAtualizar = z
     preco_centavos: Centavos.optional(),
     imagem_url: ImagemUrl.nullable().optional(),
     sugerivel: z.boolean().optional(),
+    so_encomenda: z.boolean().optional(),
     programacao: Programacao.nullable().optional(),
     ativo: z.boolean().optional(),
     ordem: ordemInt.optional(),
@@ -190,6 +193,7 @@ export const ItemSaida = z.strictObject({
   preco_centavos: Centavos,
   imagem_url: z.string().nullable(),
   sugerivel: z.boolean(),
+  so_encomenda: z.boolean(),
   programacao: Programacao.nullable(),
   ativo: z.boolean(),
   esgotado_ate: DataHoraIso.nullable(),

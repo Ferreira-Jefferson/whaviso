@@ -137,6 +137,7 @@ class Copiadora {
       preco_centavos: i.preco_centavos,
       imagem_url: i.imagem_url,
       sugerivel: i.sugerivel,
+      so_encomenda: i.so_encomenda ?? false,
       programacao: i.programacao ?? null,
     })
     // O destino pode já herdar o grupo pela categoria: aí não há exceção a gravar.
