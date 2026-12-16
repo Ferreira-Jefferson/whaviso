@@ -7,6 +7,8 @@ import {
   ResolverZonaEntrada,
   ResolverZonaSaida,
   ZonaAtualizarEntrada,
+  ZonaCobrancaEntrada,
+  ZonaCobrancaSaida,
   ZonaEntrada,
   ZonaListaQuery,
   ZonaListaSaida,
@@ -56,6 +58,19 @@ async function registrar(instancia: Parameters<FastifyPluginAsync>[0], mapas: Cl
     '/lote',
     { ...gerir, schema: { body: ZonaLoteEntrada, response: { 201: ZonaListaSaida } } },
     async (req, reply) => reply.status(201).send(await service.criarLote(app.pool, ator(req), req.body)),
+  )
+
+  // Como a loja cobra a entrega (bairro ou distância). Rota literal tem precedência sobre /:id.
+  app.get(
+    '/cobranca',
+    { ...ler, schema: { response: { 200: ZonaCobrancaSaida } } },
+    async (req) => service.lerCobranca(app.pool, ator(req)),
+  )
+
+  app.put(
+    '/cobranca',
+    { ...gerir, schema: { body: ZonaCobrancaEntrada, response: { 200: ZonaCobrancaSaida } } },
+    async (req) => service.definirCobranca(app.pool, ator(req), req.body.modo),
   )
 
   app.post(

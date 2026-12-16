@@ -5,6 +5,7 @@
 // no endereço é o módulo roteirizacao.
 import { criarMapasOsmDoAmbiente, falha, Transitorio, type ClienteMapas } from '@whaviso/shared/clientes'
 import { consultar, sql, type Executor } from '@whaviso/shared/db'
+import { modoCobrancaDaLoja } from './casamento'
 import { normalizarBairro } from './index'
 
 export interface EnderecoGeo {
@@ -57,7 +58,10 @@ export async function coordenadaDaZona(
     (z) => z.tipo === 'bairro' && z.bairro !== null && bairro !== null && normalizarBairro(z.bairro) === bairro,
   )
   const precisaDeArea = zonas.some((z) => z.tipo !== 'bairro')
-  if (porBairro || !precisaDeArea) return { lat: null, lng: null, semCoordenada: false }
+  // Cobrança pelo bairro: o bairro cadastrado já resolve e dispensa o ponto. Pela distância, a área vence o
+  // bairro, então o ponto é necessário mesmo com o bairro cadastrado.
+  const modo = await modoCobrancaDaLoja(ex, lojaId)
+  if ((porBairro && modo === 'bairro') || !precisaDeArea) return { lat: null, lng: null, semCoordenada: false }
   const q = consulta(e)
   // Sem texto de rua (so o bairro) nao ha o que geocodificar: nao e "nao achei", e "fora da area".
   if (q === null) return { lat: null, lng: null, semCoordenada: false }

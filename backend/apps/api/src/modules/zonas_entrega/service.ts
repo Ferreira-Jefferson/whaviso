@@ -4,7 +4,7 @@ import { comTransacao, type Executor, type Pool } from '@whaviso/shared/db'
 import { ZonaAreaPoligono, ZonaAreaRaio } from '@whaviso/shared/contracts'
 import { conflito, naoEncontrado, regraNegocio } from '../../shared/http_errors'
 import type { ClienteMapas } from '@whaviso/shared/clientes'
-import { escolherZona } from '../../shared/area_entrega/casamento'
+import { escolherZona, modoCobrancaDaLoja } from '../../shared/area_entrega/casamento'
 import { coordenadaDaZona, type EnderecoGeo } from '../../shared/area_entrega/coordenadas'
 import { normalizarBairro } from './geo'
 import * as repo from './repo'
@@ -13,6 +13,7 @@ import type {
   ResolverZonaEntradaDto,
   ZonaAreaPoligonoDto,
   ZonaAreaRaioDto,
+  ZonaCobrancaDto,
   ZonaDto,
   ZonaLote,
   ZonaNova,
@@ -197,9 +198,20 @@ export async function alterarAtivo(pool: Pool, a: Ator, id: string, ativar: bool
   return obter(pool, a, id)
 }
 
+/** Como a loja cobra a entrega: pelo bairro (padrão) ou pela distância (raio e polígono). */
+export async function lerCobranca(pool: Pool, a: Ator): Promise<ZonaCobrancaDto> {
+  return { modo: await modoCobrancaDaLoja(pool, a.lojaId) }
+}
+
+export async function definirCobranca(pool: Pool, a: Ator, modo: ZonaCobrancaDto['modo']): Promise<ZonaCobrancaDto> {
+  await repo.definirModoCobranca(pool, a.lojaId, modo)
+  return { modo }
+}
+
 /**
- * Resolve o endereco para uma zona ativa. Desempate fixo: (1) bairro exato, (2) poligono contendo
- * o ponto, (3) raio contendo o ponto; entre iguais, menor taxa do cliente e depois a mais antiga.
+ * Resolve o endereco para uma zona ativa. A loja escolhe a precedencia (`lojas.zona_cobranca`).
+ * Pelo bairro (padrao): (1) bairro exato, (2) poligono, (3) raio. Pela distancia: (1) poligono,
+ * (2) raio, (3) bairro. Entre iguais, menor taxa do cliente e depois a mais antiga.
  * Sem zona: `fora_da_area` (nunca erro).
  */
 export async function resolver(
@@ -219,7 +231,8 @@ export async function resolver(
   }
   // Sem lat/lng, o servidor acha o ponto do endereco quando a loja tem zona por raio ou poligono.
   const c = await coordenadaDaZona(pool, mapas, a.lojaId, local)
-  const z = escolherZona(ativas, { bairro: local.bairro ?? null, lat: c.lat, lng: c.lng })
+  const modo = await modoCobrancaDaLoja(pool, a.lojaId)
+  const z = escolherZona(ativas, { bairro: local.bairro ?? null, lat: c.lat, lng: c.lng }, modo)
   if (!z) return c.semCoordenada ? { fora_da_area: true, sem_coordenada: true } : { fora_da_area: true }
   return {
     fora_da_area: false,

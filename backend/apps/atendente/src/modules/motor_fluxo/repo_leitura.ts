@@ -142,15 +142,51 @@ export async function lerBairroEndereco(tx: Executor, lojaId: string, enderecoId
 
 export interface ZonaRow {
   id: string
+  tipo: 'bairro' | 'poligono' | 'raio'
   bairro: string | null
+  area: unknown
   taxa_cliente_centavos: number
 }
+/** Zonas ativas da loja (bairro, polígono e raio), da mais antiga para a mais nova (base do desempate). */
 export async function lerZonas(tx: Executor, lojaId: string): Promise<ZonaRow[]> {
   return consultar<ZonaRow>(
     tx,
-    sql`select id, bairro, taxa_cliente_centavos from public.zonas_entrega
-         where loja_id = ${lojaId} and ativo and tipo = 'bairro'`,
+    sql`select id, tipo::text as tipo, bairro, area, taxa_cliente_centavos from public.zonas_entrega
+         where loja_id = ${lojaId} and ativo order by criado_em, id`,
   )
+}
+
+/** Como a loja cobra a entrega (escolha da loja) e a cidade da loja, base para achar o ponto de um endereço sem cidade. */
+export async function lerCobrancaDaLoja(
+  tx: Executor,
+  lojaId: string,
+): Promise<{ modo: 'bairro' | 'distancia'; cidade: string | null; uf: string | null }> {
+  const l = await consultarUm<{ zona_cobranca: string; cidade: string | null; uf: string | null }>(
+    tx,
+    sql`select zona_cobranca, endereco->>'cidade' as cidade, endereco->>'uf' as uf from public.lojas where id = ${lojaId}`,
+  )
+  return { modo: l?.zona_cobranca === 'distancia' ? 'distancia' : 'bairro', cidade: l?.cidade ?? null, uf: l?.uf ?? null }
+}
+
+export interface EnderecoParaZona {
+  logradouro: string
+  numero: string | null
+  bairro: string | null
+  cidade: string | null
+  uf: string | null
+  cep: string | null
+  lat: number | null
+  lng: number | null
+}
+/** Endereço do cliente com o que casa a zona: bairro e ponto (lat/lng, quando já gravados). */
+export async function lerEnderecoParaZona(tx: Executor, lojaId: string, enderecoId: string): Promise<EnderecoParaZona | null> {
+  const l = await consultarUm<Omit<EnderecoParaZona, 'lat' | 'lng'> & { lat: string | null; lng: string | null }>(
+    tx,
+    sql`select logradouro, numero, bairro, cidade, uf::text as uf, cep, lat::text as lat, lng::text as lng
+          from public.enderecos where id = ${enderecoId} and loja_id = ${lojaId}`,
+  )
+  if (!l) return null
+  return { ...l, lat: l.lat === null ? null : Number(l.lat), lng: l.lng === null ? null : Number(l.lng) }
 }
 
 /** Bairros das zonas ativas da loja (area atendida), sem nulos e sem repetir. */

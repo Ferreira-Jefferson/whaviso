@@ -7,6 +7,7 @@
 //      `envios` e registra as mensagens de saida, e marca a entrada processada.
 // O node e deterministico (sem LLM); so o TEXTO LIVRE de etapas que declaram `usaLlm` passa antes
 // pelo harness (propoe) e o motor efetiva. NUNCA loga telefone nem conteudo (so ids, etapa e desfecho).
+import type { ClienteMapas } from '@whaviso/shared/clientes'
 import { comTransacao, notificar, type Pool, type PoolClient } from '@whaviso/shared/db'
 import type { Logger } from '@whaviso/shared/logger'
 import { SaidaNode, type MensagemProposta, type NodeContext, type NodeContract, type NodeRegistry } from '@whaviso/shared/contracts'
@@ -34,6 +35,8 @@ export interface DepsMotor {
   llm?: LlmMotor
   /** Decifra da chave Pix (grant 0058), da MASTER_KEY. Ausente: o nó de pix degrada com aviso. */
   pixDecifra?: PixDecifra
+  /** Geocodificador (zona por raio ou polígono). Ausente: o endereço só casa com o ponto já gravado. */
+  mapas?: ClienteMapas | null
   /** relogio injetavel (testes). */
   agora?: () => Date
   /** restringe o claim a uma conversa (testes/drain direcionado); omitido = global. */
@@ -155,6 +158,7 @@ async function rodarTurno(deps: DepsMotor, tx: PoolClient, ctx: ContextoTurno, m
       agora: entrada.agora,
       modo: entrada.loja.modo,
       pixDecifra: deps.pixDecifra,
+      mapas: deps.mapas ?? null,
     },
     entrada.estado,
     saida.efeitos,

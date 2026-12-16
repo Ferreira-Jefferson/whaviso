@@ -3,6 +3,7 @@
 // o laco do tick: drena o inbound (motor por botao/regra; so o texto livre passa pelo harness de
 // LLM, que propoe e o motor efetiva), a fila de importacao de cardapio e a ingestao de conhecimento.
 // SEM Meta: o envio e do zap.
+import { criarMapasOsmDoAmbiente } from '@whaviso/shared/clientes'
 import { parseEnv } from '@whaviso/shared/config'
 import { criarPool } from '@whaviso/shared/db'
 import { criarLogger } from '@whaviso/shared/logger'
@@ -64,12 +65,16 @@ const llm: LlmMotor = {
 // boot so se a var existe; sem ela, o nó de pix degrada com aviso ao cliente (nunca quebra o turno).
 const pixDecifra = env.MASTER_KEY ? criarPixDecifra(env.MASTER_KEY) : undefined
 
+// Geocodificador da zona por raio ou polígono (pedido pelo WhatsApp). Mesmas vars API_MAPAS_* da api; sem elas,
+// o endereço só casa com o ponto já gravado e o resto cai no bairro.
+const mapas = criarMapasOsmDoAmbiente()
+
 const intervaloMs = Number(process.env.ATENDENTE_INTERVALO_MS ?? 5000)
 // Cada drenagem e independente e nunca lanca (falha fechada): uma nao trava as outras.
 const INTERVALO_LIMPEZA_CACHE_MS = 60 * 60 * 1000
 let ultimaLimpezaCache = 0
 const tick = async () => {
-  const resumo = await drenarInbound({ pool, logger, registry, llm, pixDecifra })
+  const resumo = await drenarInbound({ pool, logger, registry, llm, pixDecifra, mapas })
   if (resumo.processadas || resumo.suprimidas) logger.info(resumo, 'dreno de inbound')
 
   const importacoes = await drenarImportacoes({ pool, servico: servicoLlm, logger })

@@ -155,6 +155,15 @@ export const ResolverZonaSaida = z.union([
   z.strictObject({ fora_da_area: z.literal(true), sem_coordenada: z.boolean().optional() }),
 ])
 
+/**
+ * Como a loja cobra a entrega quando tem zona por bairro e zona por raio ou polígono.
+ * `bairro` (padrão): o bairro cadastrado vence a área. `distancia`: o raio e o polígono vencem o bairro.
+ */
+export const ZonaCobrancaModo = z.enum(['bairro', 'distancia'])
+export const ZonaCobrancaEntrada = z.strictObject({ modo: ZonaCobrancaModo })
+export const ZonaCobrancaSaida = z.strictObject({ modo: ZonaCobrancaModo })
+export type ZonaCobrancaDto = z.infer<typeof ZonaCobrancaSaida>
+
 export type ZonaNova = z.infer<typeof ZonaEntrada>
 export type ZonaPatch = z.infer<typeof ZonaAtualizarEntrada>
 export type ZonaLote = z.infer<typeof ZonaLoteEntrada>

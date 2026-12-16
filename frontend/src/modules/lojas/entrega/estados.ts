@@ -32,3 +32,9 @@ export function resumoDaArea(z: ZonaDto): string {
   }
   return 'Área não informada'
 }
+
+/** true quando a loja tem zona de bairro E zona de área (raio ou polígono) ativas: só então a escolha de cobrança importa. */
+export function temBairroEArea(zonas: ReadonlyArray<ZonaDto>): boolean {
+  const ativas = zonas.filter((z) => z.ativo)
+  return ativas.some((z) => z.tipo === 'bairro') && ativas.some((z) => z.tipo !== 'bairro')
+}
