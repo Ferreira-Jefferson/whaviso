@@ -124,7 +124,7 @@ const ModoPixSaida = z.object({ pix_modo: z.enum(['chave_propria', 'intermediado
 export function useModoPix() {
   return useQuery({
     queryKey: ['pagamentos', 'config'],
-    queryFn: ({ signal }) => apiClient.get('/pagamentos/config', { schema: ModoPixSaida, signal }),
+    queryFn: ({ signal }) => apiClient.get<z.infer<typeof ModoPixSaida>>('/pagamentos/config', { schema: ModoPixSaida, signal }),
     select: (d) => d.pix_modo,
     staleTime: 30_000,
   })
