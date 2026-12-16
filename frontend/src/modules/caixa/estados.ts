@@ -81,3 +81,28 @@ export const ROTULO_DIFERENCA: Record<TomDiferenca, string> = {
   sobra: 'Sobra em relação ao esperado.',
   falta: 'Falta em relação ao esperado.',
 }
+
+/**
+ * Aviso de antes da abertura. Separa o pedido entregue do sinal ou Pix recebido de encomenda ainda não
+ * entregue: dizer "entregues" para o segundo grupo engana o dono.
+ */
+export function textoAntesDaAbertura(
+  a: { qtd: number; total_centavos: number; qtd_entregues: number; total_entregues_centavos: number },
+  formatar: (centavos: number) => string,
+): string {
+  const entregues = a.qtd_entregues
+  const sinais = a.qtd - a.qtd_entregues
+  const totalSinais = a.total_centavos - a.total_entregues_centavos
+  const partes: string[] = []
+  if (entregues > 0) {
+    partes.push(
+      `${entregues === 1 ? 'foi entregue 1 pedido' : `foram entregues ${entregues} pedidos`} (${formatar(a.total_entregues_centavos)})`,
+    )
+  }
+  if (sinais > 0) {
+    partes.push(
+      `${sinais === 1 ? 'foi recebido o sinal de 1 pedido ainda não entregue' : `foram recebidos os sinais de ${sinais} pedidos ainda não entregues`} (${formatar(totalSinais)})`,
+    )
+  }
+  return `Hoje, antes de abrir o caixa, ${partes.join(' e ')}.`
+}

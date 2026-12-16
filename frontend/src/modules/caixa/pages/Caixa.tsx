@@ -22,7 +22,7 @@ import { FecharCaixaDialog } from '../components/FecharCaixaDialog'
 import { FiadoSecao } from '../components/FiadoSecao'
 import { MovimentoDialog } from '../components/MovimentoDialog'
 import { ResumoSessao } from '../components/ResumoSessao'
-import { CONFIG_MOVIMENTO, ROTULO_DIFERENCA, tomDaDiferenca, type TipoMovimentoManual } from '../estados'
+import { CONFIG_MOVIMENTO, ROTULO_DIFERENCA, textoAntesDaAbertura, tomDaDiferenca, type TipoMovimentoManual } from '../estados'
 
 type DialogAtivo = 'abrir' | 'fechar' | TipoMovimentoManual | null
 
@@ -203,10 +203,7 @@ export default function Caixa() {
           {antes && antes.qtd > 0 && !antes.incluido && (
             <Banner tom="atencao">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <span>
-                  Hoje, antes de abrir o caixa, {antes.qtd === 1 ? 'foi entregue 1 pedido' : `foram entregues ${antes.qtd} pedidos`}{' '}
-                  ({formatarCentavos(antes.total_centavos)}). Eles ainda não estão na conta do caixa.
-                </span>
+                <span>{textoAntesDaAbertura(antes, formatarCentavos)} Ainda não estão na conta do caixa.</span>
                 <Button variante="secondary" loading={incluirAnteriores.isPending} onClick={incluirPedidosAnteriores}>
                   Incluir no caixa
                 </Button>

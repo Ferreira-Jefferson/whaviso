@@ -179,7 +179,9 @@ d('caixa: fechamento do dia com delivery, fiado e salao', () => {
     const caixaId = abrir.json().id as string
 
     let rel = (await chamar('GET', `/${caixaId}/relatorio`)).json()
-    expect(rel.antes_da_abertura).toEqual({ qtd: 2, total_centavos: 15300, incluido: false })
+    expect(rel.antes_da_abertura).toEqual({
+      qtd: 2, total_centavos: 15300, incluido: false, qtd_entregues: 2, total_entregues_centavos: 15300,
+    })
     expect(rel.qtd_pedidos).toBe(0)
     expect(rel.saldo_esperado_dinheiro_centavos).toBe(10000)
 
@@ -187,7 +189,9 @@ d('caixa: fechamento do dia com delivery, fiado e salao', () => {
     // Repetir nao muda nada.
     expect((await chamar('POST', `/${caixaId}/incluir-anteriores`)).statusCode).toBe(200)
     rel = (await chamar('GET', `/${caixaId}/relatorio`)).json()
-    expect(rel.antes_da_abertura).toEqual({ qtd: 0, total_centavos: 0, incluido: true })
+    expect(rel.antes_da_abertura).toEqual({
+      qtd: 0, total_centavos: 0, incluido: true, qtd_entregues: 0, total_entregues_centavos: 0,
+    })
     expect(rel.qtd_pedidos).toBe(2)
     expect(rel.por_origem.delivery).toBe(15300)
     expect(rel.saldo_esperado_dinheiro_centavos).toBe(16000)

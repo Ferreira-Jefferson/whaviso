@@ -150,7 +150,11 @@ export const CaixaRelatorioSaida = z.strictObject({
    * Pedidos entregues no mesmo dia antes de abrir o caixa. `incluido` falso: ficam fora da conta
    * e o dono pode incluir. `incluido` verdadeiro: já entram nos totais (e em `qtd_pedidos`).
    */
-  antes_da_abertura: z.strictObject({ qtd: z.number().int(), total_centavos: Centavos, incluido: z.boolean() }),
+  antes_da_abertura: z.strictObject({
+    qtd: z.number().int(), total_centavos: Centavos, incluido: z.boolean(),
+    /** Parte de `qtd`/`total_centavos` que é de pedido já entregue. O resto é sinal ou Pix de pedido ainda não entregue. */
+    qtd_entregues: z.number().int(), total_entregues_centavos: Centavos,
+  }),
   /**
    * Pedidos marcados com problema no turno. Ficam FORA de `total_recebido_centavos` e de `qtd_pedidos`.
    * `pago_online_centavos`: parte que já tinha Pix/cartão online confirmado (o dinheiro entrou; pode precisar de devolução).

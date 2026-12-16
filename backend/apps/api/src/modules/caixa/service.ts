@@ -227,7 +227,7 @@ export function criarServicoCaixa(pool: Pool) {
     // Pedidos entregues hoje antes da abertura: avisa o valor e deixa o dono incluir.
     const incluido = caixa.contar_desde !== null
     const antes = incluido
-      ? { qtd: 0, porForma: { dinheiro: 0, credito: 0, debito: 0, pix: 0, outro: 0 } }
+      ? { qtd: 0, qtdEntregues: 0, totalEntregues: 0, porForma: { dinheiro: 0, credito: 0, debito: 0, pix: 0, outro: 0 } }
       : await repo.pedidosPagosNoTurno(
           pool, a.lojaId, await repo.limiteAntesDaAbertura(pool, a.lojaId, caixa), new Date(caixa.aberto_em),
         )
@@ -244,6 +244,7 @@ export function criarServicoCaixa(pool: Pool) {
       total_recebido_centavos: totalFormas(total),
       antes_da_abertura: {
         qtd: antes.qtd, total_centavos: totalFormas(antes.porForma), incluido,
+        qtd_entregues: antes.qtdEntregues, total_entregues_centavos: antes.totalEntregues,
       },
       por_origem: {
         balcao: t.total_vendas - t.venda_salao,
