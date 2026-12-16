@@ -45,3 +45,19 @@ describe('rota /primeiros-passos (kenji-r6-p3-08)', () => {
     expect(await screen.findByText('Tela de primeiros passos')).toBeTruthy()
   })
 })
+
+describe('rota /entregas (kenji-r7v-11)', () => {
+  it('redireciona para /despacho em vez de dar 404', async () => {
+    const rota = achar(rotas, '/entregas')
+    expect(rota).toBeDefined()
+    render(
+      <MemoryRouter initialEntries={['/entregas']}>
+        <Routes>
+          <Route path="/entregas" element={rota?.element} />
+          <Route path="/despacho" element={<p>Tela de entregas</p>} />
+        </Routes>
+      </MemoryRouter>,
+    )
+    expect(await screen.findByText('Tela de entregas')).toBeTruthy()
+  })
+})
