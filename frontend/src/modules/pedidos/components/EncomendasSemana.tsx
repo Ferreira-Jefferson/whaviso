@@ -69,7 +69,7 @@ export function EncomendasSemana({ aoAbrirDetalhe }: Props) {
                         <span className="block tabular-nums">{formatarCentavos(c.total_centavos)}</span>
                         <span className="block text-tinta-2">
                           {c.sinal_centavos > 0
-                            ? `Sinal ${formatarCentavos(c.sinal_centavos)} · saldo ${formatarCentavos(saldoDoPedido(c.total_centavos, c.sinal_centavos))}`
+                            ? `Sinal ${formatarCentavos(c.sinal_centavos)} · Falta receber ${formatarCentavos(saldoDoPedido(c.total_centavos, c.sinal_centavos))}`
                             : 'Sem sinal'}
                         </span>
                       </button>

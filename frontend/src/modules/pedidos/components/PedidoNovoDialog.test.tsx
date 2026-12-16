@@ -179,6 +179,18 @@ describe('PedidoNovoDialog', () => {
     await waitFor(() => expect(screen.queryByText(/O troco é para menos que o total/)).toBeNull())
   })
 
+  it('encomenda com sinal: diz "Falta receber" e pergunta a forma do sinal (patricia-l8)', async () => {
+    zonas = []
+    await abrirNoFormulario()
+    await screen.findByRole('option', { name: /Marmita/ })
+    fireEvent.change(screen.getByRole('combobox', { name: 'Item' }), { target: { value: U(2) } })
+    fireEvent.click(screen.getByLabelText(/É uma encomenda/))
+    fireEvent.change(await screen.findByLabelText('Sinal recebido'), { target: { value: '10' } })
+    expect(await screen.findByText(/Falta receber: R\$ 12,00/)).toBeTruthy()
+    expect(screen.queryByText(/Saldo na entrega/)).toBeNull()
+    expect((screen.getByLabelText('Forma do sinal') as HTMLSelectElement).value).toBe('dinheiro')
+  })
+
   it('Adicionar item não cria segunda linha vazia (cida-r5)', async () => {
     zonas = []
     await abrirNoFormulario()
