@@ -9,11 +9,11 @@ const rota = (caminho: string) => {
 
 describe('podeVerRota (gate de menu por permissao)', () => {
   it('rota sem gate aparece sempre, com qualquer grade', () => {
-    const cozinha = rota('cozinha')
-    expect(cozinha.permissao).toBeUndefined()
-    expect(podeVerRota(cozinha, null)).toBe(true)
-    expect(podeVerRota(cozinha, new Set())).toBe(true)
-    expect(podeVerRota(cozinha, new Set(['qualquer:coisa']))).toBe(true)
+    const semGate = rota('lojas')
+    expect(semGate.permissao).toBeUndefined()
+    expect(podeVerRota(semGate, null)).toBe(true)
+    expect(podeVerRota(semGate, new Set())).toBe(true)
+    expect(podeVerRota(semGate, new Set(['qualquer:coisa']))).toBe(true)
   })
 
   it('rota com gate aparece enquanto a grade ainda nao chegou (granted null)', () => {

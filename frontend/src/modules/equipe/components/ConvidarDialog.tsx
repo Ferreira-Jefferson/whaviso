@@ -13,6 +13,7 @@ export interface LojaOpcao {
 const OPCOES_CARGO: ReadonlyArray<SelectOption<CargoConvite>> = [
   { value: 'gerente', label: 'Gerente da loja' },
   { value: 'atendente', label: 'Atendente' },
+  { value: 'financeiro', label: 'Financeiro' },
 ]
 
 const EMAIL_VALIDO = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
@@ -24,20 +25,22 @@ interface Props {
   erro: string | null
   /** Link do convite criado; quando presente, o dialog mostra o link em vez do formulário. */
   link: string | null
+  /** Só o dono convida gerente. Sem isto, o gerente vê só os cargos abaixo dele. */
+  podeConvidarGerente?: boolean
   onConfirmar: (dados: { email: string; papel: CargoConvite; lojaIds: string[] }) => void
   onFechar: () => void
 }
 
-export function ConvidarDialog({ aberto, lojas, carregando, erro, link, onConfirmar, onFechar }: Props) {
+export function ConvidarDialog({ aberto, lojas, carregando, erro, link, podeConvidarGerente = true, onConfirmar, onFechar }: Props) {
   const [email, setEmail] = useState('')
-  const [cargo, setCargo] = useState<CargoConvite>('gerente')
+  const [cargo, setCargo] = useState<CargoConvite>(podeConvidarGerente ? 'gerente' : 'atendente')
   const [marcadas, setMarcadas] = useState<ReadonlySet<string>>(new Set())
   const [tentou, setTentou] = useState(false)
 
   useEffect(() => {
     if (aberto) {
       setEmail('')
-      setCargo('gerente')
+      setCargo(podeConvidarGerente ? 'gerente' : 'atendente')
       // Conta com uma loja só: a loja já vem marcada (não há o que escolher).
       setMarcadas(new Set(lojas.length === 1 ? [lojas[0]!.id] : []))
       setTentou(false)
@@ -46,6 +49,7 @@ export function ConvidarDialog({ aberto, lojas, carregando, erro, link, onConfir
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aberto])
 
+  const opcoesCargo = podeConvidarGerente ? OPCOES_CARGO : OPCOES_CARGO.filter((o) => o.value !== 'gerente')
   const emailLimpo = email.trim().toLowerCase()
   const emailOk = EMAIL_VALIDO.test(emailLimpo)
   const resumo = RESUMO_CARGOS.find((r) => r.cargo === cargo)!
@@ -127,7 +131,7 @@ export function ConvidarDialog({ aberto, lojas, carregando, erro, link, onConfir
         </Field>
 
         <Field label="Cargo">
-          <Select value={cargo} onChange={setCargo} options={OPCOES_CARGO} ariaLabel="Cargo" />
+          <Select value={cargo} onChange={setCargo} options={opcoesCargo} ariaLabel="Cargo" />
         </Field>
 
         <fieldset className="flex flex-col gap-2">

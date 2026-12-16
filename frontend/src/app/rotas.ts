@@ -64,9 +64,9 @@ export const ROTAS: readonly RotaModulo[] = [
   // Operação (o dia a dia ao vivo)
   { caminho: 'pedidos', rotulo: 'Pedidos', descricao: 'Acompanhe os pedidos ao vivo.', icone: ClipboardList, grupo: 'operacao', fixoNoMobile: true, permissao: 'pedidos:ver', pagina: lazy(() => import('@/modules/pedidos')) },
   { caminho: 'conversas', rotulo: 'Conversas', descricao: 'Atendimento pelo WhatsApp.', icone: MessageCircle, grupo: 'operacao', fixoNoMobile: true, permissao: 'conversas:ver', pagina: lazy(() => import('@/modules/conversas')) },
-  // Cozinha e despacho sao visoes dos pedidos; nao ha chave ':ver' propria, entao ficam sem gate.
-  { caminho: 'cozinha', rotulo: 'Cozinha', descricao: 'Tela da cozinha: prepare e marque pronto.', icone: ChefHat, grupo: 'operacao', pagina: lazy(() => import('@/modules/kds')) },
-  { caminho: 'despacho', rotulo: 'Entregas', descricao: 'Pedidos prontos para sair com o motoboy.', icone: Bike, grupo: 'operacao', pagina: lazy(() => import('@/modules/despacho')) },
+  // Cozinha e despacho sao visoes dos pedidos: usam `pedidos:ver` (o cargo financeiro nao as abre).
+  { caminho: 'cozinha', rotulo: 'Cozinha', descricao: 'Tela da cozinha: prepare e marque pronto.', icone: ChefHat, grupo: 'operacao', permissao: 'pedidos:ver', pagina: lazy(() => import('@/modules/kds')) },
+  { caminho: 'despacho', rotulo: 'Entregas', descricao: 'Pedidos prontos para sair com o motoboy.', icone: Bike, grupo: 'operacao', permissao: 'pedidos:ver', pagina: lazy(() => import('@/modules/despacho')) },
   { caminho: 'salao', rotulo: 'Salão', descricao: 'Mesas e comandas do salão.', icone: LayoutGrid, grupo: 'operacao', permissao: 'salao:ver', pagina: lazy(() => import('@/modules/salao')) },
   { caminho: 'caixa', rotulo: 'Caixa', descricao: 'Abra, registre e feche o caixa do dia.', icone: Wallet, grupo: 'operacao', permissao: 'caixa:ver', pagina: lazy(() => import('@/modules/caixa')) },
   // Cardápio (o que você vende)
@@ -82,9 +82,9 @@ export const ROTAS: readonly RotaModulo[] = [
   { caminho: 'promocoes', rotulo: 'Promoções', descricao: 'Cupons e combos para vender mais.', icone: TicketPercent, grupo: 'clientes', permissao: 'promocoes:ver', pagina: lazy(() => import('@/modules/promocoes')) },
   { caminho: 'fidelidade', rotulo: 'Clientes fiéis', descricao: 'Pontos ou cashback para quem volta.', icone: Gift, grupo: 'clientes', permissao: 'fidelidade:ver', pagina: lazy(() => import('@/modules/fidelidade')) },
   // Avaliacoes nao tem chave ':ver' propria (guarda por pedidos); sem gate.
-  { caminho: 'avaliacoes', rotulo: 'Avaliações', descricao: 'O que os clientes acharam dos pedidos.', icone: Star, grupo: 'clientes', pagina: lazy(() => import('@/modules/avaliacoes')) },
+  { caminho: 'avaliacoes', rotulo: 'Avaliações', descricao: 'O que os clientes acharam dos pedidos.', icone: Star, grupo: 'clientes', permissao: 'pedidos:ver', pagina: lazy(() => import('@/modules/avaliacoes')) },
   // Análise (os números). Dashboard nao tem chave ':ver' inequivoca (guarda por pedidos); sem gate.
-  { caminho: 'dashboard', rotulo: 'Dashboard', descricao: 'Números do dia e do período.', icone: BarChart3, grupo: 'analise', fixoNoMobile: true, pagina: lazy(() => import('@/modules/dashboard')) },
+  { caminho: 'dashboard', rotulo: 'Dashboard', descricao: 'Números do dia e do período.', icone: BarChart3, grupo: 'analise', fixoNoMobile: true, permissao: 'pedidos:ver', pagina: lazy(() => import('@/modules/dashboard')) },
   { caminho: 'relatorios', rotulo: 'Relatórios', descricao: 'Vendas, pagamentos, problemas e retenção.', icone: FileBarChart, grupo: 'analise', permissao: 'relatorios:ver', pagina: lazy(() => import('@/modules/relatorios')) },
   // Financeiro (o dinheiro)
   { caminho: 'pagamentos', rotulo: 'Pagamentos', descricao: 'Pix dos pedidos e chave Pix.', icone: QrCode, grupo: 'financeiro', permissao: 'pagamentos:ver', pagina: lazy(() => import('@/modules/pagamentos')) },

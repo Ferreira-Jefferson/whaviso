@@ -7,7 +7,7 @@ import { z } from 'zod'
 // reúne os que têm contrapartida no banco, para a paridade.
 
 // --- Conta, loja, número ---
-export const papelMembro = z.enum(['dono', 'gerente', 'atendente', 'convidado'])
+export const papelMembro = z.enum(['dono', 'gerente', 'atendente', 'convidado', 'financeiro'])
 export type PapelMembro = z.infer<typeof papelMembro>
 
 export const statusNumero = z.enum(['conectado', 'pausado', 'removido'])

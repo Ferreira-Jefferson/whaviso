@@ -132,6 +132,10 @@ export async function alterarMembro(
       if (alvo.papel === 'dono' || papel === 'dono') {
         throw new Proibido('Apenas dono altera ou promove dono', 'apenas_dono')
       }
+      // Mesma regra do convite: só o dono promove alguém a gerente.
+      if (papel === 'gerente' && alvo.papel !== 'gerente') {
+        throw new Proibido('Apenas o dono promove a gerente', 'apenas_dono')
+      }
       if (!alcanca(ator, alvo.loja_id)) throw new Proibido()
     }
     if (papel === 'dono' && alvo.loja_id !== null) {

@@ -10,4 +10,4 @@ export type {
 } from '@whaviso/shared/contracts'
 
 /** Identidade do operador (fato: vinculo ativo em `operadores`), independente da grade editavel. */
-export const OperadorEu = z.object({ operador: z.boolean(), papel: z.string() })
+export const OperadorEu = z.object({ operador: z.boolean(), papel: z.string(), permissoes: z.array(z.string()) })

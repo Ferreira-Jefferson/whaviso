@@ -8,7 +8,8 @@ Conta (tenant), membros e papéis, convite e aceite.
 - **Auth:** só `app.autenticar`; a conta e o papel vêm de `membros` pelo `sub` do JWT (`contexto.ts`), nunca do corpo.
   Não usa `escopoLoja` porque conta recém-criada ainda não tem loja.
 - **Papéis:** dono = tudo; gerente lista/gere membros e convites só dentro do seu alcance de lojas, nunca toca
-  em dono; atendente sem acesso. Ninguém altera o próprio papel; a conta mantém ao menos um dono.
+  em dono; convida e promove só cargos abaixo dele (atendente, financeiro): gerente e dono só o dono cria (403 `apenas_dono`);
+  atendente sem acesso. Ninguém altera o próprio papel; a conta mantém ao menos um dono.
 - **Convite:** token de 32 bytes, só o sha256 no banco, validade de 7 dias, `link` devolvido uma única vez.
   Aceite atômico (`UPDATE ... WHERE aceito_em IS NULL`); sem DELETE (revogar = `revogado_em`).
 - **Auditoria** (`eventos`, sem PII): `conta.criada`, `membro.convidado`, `membro.aceito`, `membro.papel_alterado`, `membro.removido`.
