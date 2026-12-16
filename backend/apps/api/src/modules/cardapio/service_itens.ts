@@ -74,6 +74,7 @@ export async function criarItem(
     preco_centavos: number
     imagem_url: string | null
     sugerivel: boolean
+    so_encomenda?: boolean
     programacao?: Programacao | null | undefined
     ordem?: number | undefined
   },
@@ -105,6 +106,7 @@ export async function atualizarItem(
       preco_centavos: p.preco_centavos ?? atual.preco_centavos,
       imagem_url: p.imagem_url === undefined ? atual.imagem_url : p.imagem_url,
       sugerivel: p.sugerivel ?? atual.sugerivel,
+      so_encomenda: p.so_encomenda ?? atual.so_encomenda ?? false,
       programacao: p.programacao === undefined ? (atual.programacao ?? null) : p.programacao,
       ativo: p.ativo ?? atual.ativo,
       ordem: p.ordem ?? atual.ordem,

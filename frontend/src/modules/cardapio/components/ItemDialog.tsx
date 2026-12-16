@@ -43,6 +43,7 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
   const [preco, setPreco] = useState<number | null>(0)
   const [categoriaId, setCategoriaId] = useState('')
   const [sugerivel, setSugerivel] = useState(false)
+  const [soEncomenda, setSoEncomenda] = useState(false)
   const [gruposMarcados, setGruposMarcados] = useState<Set<string>>(new Set())
   const [dias, setDias] = useState<number[]>([])
   const [erro, setErro] = useState<string | null>(null)
@@ -58,6 +59,7 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
     setPreco(item?.preco_centavos ?? 0)
     setCategoriaId(item?.categoria_id ?? categoriaIdInicial)
     setSugerivel(item?.sugerivel ?? false)
+    setSoEncomenda(item?.so_encomenda ?? false)
     setGruposMarcados(new Set(item ? gruposDoItem(item) : []))
     setDias(item ? (diasDaProgramacao(item.programacao) ?? []) : [])
     setErro(null)
@@ -82,7 +84,7 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
       if (item) {
         await atualizar.mutateAsync({
           id: item.id,
-          body: { nome: n, descricao: desc, preco_centavos, categoria_id: categoriaId, sugerivel, programacao },
+          body: { nome: n, descricao: desc, preco_centavos, categoria_id: categoriaId, sugerivel, so_encomenda: soEncomenda, programacao },
         })
         id = item.id
       } else {
@@ -92,6 +94,7 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
           descricao: desc,
           preco_centavos,
           sugerivel,
+          so_encomenda: soEncomenda,
           programacao: programacao ?? null,
         })
         id = criado.id
@@ -152,6 +155,12 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
           </Field>
         </div>
         <CampoCheck checked={sugerivel} onChange={setSugerivel} titulo="O atendente pode sugerir este item no WhatsApp" />
+        <CampoCheck
+          checked={soEncomenda}
+          onChange={setSoEncomenda}
+          titulo="Só por encomenda"
+          dica="O cliente só consegue pedir este item para outro dia, escolhendo a data. Não sai para agora."
+        />
         <Field
           label="Escolhas do cliente"
           dica="Marque os grupos de opções que o cliente deve responder neste item (tamanho, borda, adicionais)."

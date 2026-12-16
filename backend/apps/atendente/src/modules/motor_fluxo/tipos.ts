@@ -114,6 +114,8 @@ export interface ItemCtx {
   readonly categoria_id: string
   readonly nome: string
   readonly preco_centavos: number
+  /** true = o item só sai por encomenda com data: o pedido não pode ser para agora. */
+  readonly so_encomenda?: boolean
 }
 export interface CategoriaCtx {
   readonly id: string

@@ -240,7 +240,7 @@ function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoLanc
   const [forma, setForma] = useState<Forma>('dinheiro')
   const [trocoPara, setTrocoPara] = useState<number | null>(null)
   const [observacao, setObservacao] = useState('')
-  const [encomenda, setEncomenda] = useState(false)
+  const [encomendaMarcada, setEncomendaMarcada] = useState(false)
   const [dia, setDia] = useState('')
   const [hora, setHora] = useState('')
   const [sinal, setSinal] = useState<number | null>(null)
@@ -253,6 +253,13 @@ function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoLanc
     for (const c of cardapio.data?.categorias ?? []) for (const i of c.itens) if (i.pedivel) mapa.set(i.id, i)
     return mapa
   }, [cardapio.data])
+  // Item "só por encomenda" no pedido: abre direto como encomenda e a dona não consegue desmarcar.
+  const nomesSoEncomenda = linhas
+    .map((l) => itens.get(l.itemId))
+    .filter((i): i is ItemResolvido => i?.so_encomenda === true)
+    .map((i) => i.nome)
+  const forcaEncomenda = nomesSoEncomenda.length > 0
+  const encomenda = encomendaMarcada || forcaEncomenda
   const bloqueados = useMemo(() => {
     const lista: Array<{ id: string; nome: string; motivo: string }> = []
     for (const c of cardapio.data?.categorias ?? []) {
@@ -548,9 +555,19 @@ function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoLanc
 
       <section className="grid gap-2">
         <label className="flex min-h-11 items-center gap-2 font-bold">
-          <input type="checkbox" checked={encomenda} onChange={(e) => setEncomenda(e.target.checked)} />
+          <input
+            type="checkbox"
+            checked={encomenda}
+            disabled={forcaEncomenda}
+            onChange={(e) => setEncomendaMarcada(e.target.checked)}
+          />
           É uma encomenda (entrega em outra data)
         </label>
+        {forcaEncomenda && (
+          <p className="text-tinta-2">
+            {[...new Set(nomesSoEncomenda)].join(', ')} só sai por encomenda. Informe o dia e a hora da entrega.
+          </p>
+        )}
         {encomenda && (
           <>
             {antecedencia != null && antecedencia > 0 && (
