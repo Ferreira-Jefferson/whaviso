@@ -30,6 +30,7 @@ function pedido(sinal: number, extra: Partial<PedidoDetalheSaida> = {}): PedidoD
 
 describe('SinalEncomenda', () => {
   let percentual: number | null = 50
+  let pixModo: 'chave_propria' | 'intermediado' = 'chave_propria'
   let corpos: unknown[] = []
   let respostaPix: Response
   let corposSinal: unknown[] = []
@@ -37,6 +38,7 @@ describe('SinalEncomenda', () => {
   beforeEach(() => {
     localStorage.clear()
     percentual = 50
+    pixModo = 'chave_propria'
     corpos = []
     corposSinal = []
     respostaPix = json({
@@ -49,6 +51,9 @@ describe('SinalEncomenda', () => {
         if (url.endsWith('/v1/lojas')) return json(LOJAS)
         if (url.includes('/disponibilidade/agendamento')) {
           return json({ agendamento: { modo: 'desligado', inicio: null, fim: null, dias: [], antecedencia_min_horas: null, sinal_percentual: percentual, atualizado_em: AGORA } })
+        }
+        if (url.endsWith('/v1/pagamentos/config')) {
+          return json({ pix_modo: pixModo, encargo_modo: 'absorve', cartao_habilitado: false, atualizado_em: null })
         }
         if (url.includes('/v1/pedidos/') && url.endsWith('/sinal')) {
           corposSinal.push(JSON.parse(String(init?.body ?? '{}')))
@@ -89,6 +94,20 @@ describe('SinalEncomenda', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Cobrar sinal de R\$ 100,00 por Pix/ }))
     await waitFor(() => expect(corpos).toEqual([{ modo: 'automatico' }]))
     expect(await screen.findByDisplayValue('000201BRCODE')).toBeTruthy()
+  })
+
+  it('Pix pela chave da loja: manda marcar como pago em Pagamentos', async () => {
+    abrir(0)
+    fireEvent.click(await screen.findByRole('button', { name: /Cobrar sinal de R\$ 100,00 por Pix/ }))
+    expect(await screen.findByText(/marque como pago em Pagamentos/)).toBeTruthy()
+  })
+
+  it('Pix intermediado pelo Asaas: diz que concilia sozinho e não manda marcar à mão', async () => {
+    pixModo = 'intermediado'
+    abrir(0)
+    fireEvent.click(await screen.findByRole('button', { name: /Cobrar sinal de R\$ 100,00 por Pix/ }))
+    expect(await screen.findByText(/concilia sozinho/)).toBeTruthy()
+    expect(screen.queryByText(/marque como pago/)).toBeNull()
   })
 
   it('com o sinal já pago, mostra "Sinal pago" e "Falta receber" e oferece cobrar o restante', async () => {

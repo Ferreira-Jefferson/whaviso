@@ -19,6 +19,7 @@ export interface ResumoLinha {
   saiu_entrega: number
   entregue: number
   problema: number
+  cancelado: number
   whatsapp: number
   ifood: number
   outro: number
@@ -42,7 +43,8 @@ export async function resumo(exec: Executor, j: Janela): Promise<ResumoLinha> {
                (count(*) filter (where status = 'pronto'))::int as pronto,
                (count(*) filter (where status = 'saiu_entrega'))::int as saiu_entrega,
                (count(*) filter (where status = 'entregue'))::int as entregue,
-               (count(*) filter (where status = 'problema'))::int as problema,
+               (count(*) filter (where status = 'problema' and problema_tipo is distinct from 'cancelamento'))::int as problema,
+               (count(*) filter (where status = 'problema' and problema_tipo = 'cancelamento'))::int as cancelado,
                (count(*) filter (where origem = 'whatsapp'))::int as whatsapp,
                (count(*) filter (where origem = 'ifood'))::int as ifood,
                (count(*) filter (where origem = 'manual'))::int as manual,

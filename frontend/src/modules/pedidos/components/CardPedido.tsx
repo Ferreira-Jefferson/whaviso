@@ -11,7 +11,8 @@ interface Props {
   /** Card recem chegado ou alterado ao vivo. */
   destacado: boolean
   ocupado: boolean
-  aoMarcarProblema: (card: PedidoCard) => void
+  /** Sem a função, o botão some (o cargo não tem `pedidos:gerir`). */
+  aoMarcarProblema?: (card: PedidoCard) => void
   aoCancelarPedido?: (card: PedidoCard) => void
   /** Abre o seletor de destino (avancar ou voltar). Caminho do mobile e alternativa ao arrastar. */
   aoAbrirMover: (card: PedidoCard) => void
@@ -94,6 +95,12 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
           {entrega ? <Bike className="size-[15px]" aria-hidden /> : <ShoppingBag className="size-[15px]" aria-hidden />}
           {entrega ? rotuloEntregador(card) : 'Retirada'}
         </span>
+        {card.status === 'problema' && card.problema_tipo === 'cancelamento' && (
+          <span className="inline-flex items-center gap-1 rounded-pill bg-barro/15 px-2.5 py-0.5 text-xs font-bold text-barro">
+            <Ban className="size-[13px]" aria-hidden />
+            Cancelado
+          </span>
+        )}
         <span>{itens}</span>
         <span>{ROTULO_ORIGEM[card.origem]}</span>
       </div>
@@ -192,7 +199,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
               <Ban className="size-5" aria-hidden />
             </button>
           )}
-          {acoes.problema && (
+          {acoes.problema && aoMarcarProblema && (
             <button
               type="button"
               disabled={ocupado}

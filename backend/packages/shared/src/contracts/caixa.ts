@@ -163,6 +163,10 @@ export const CaixaRelatorioSaida = z.strictObject({
   pedidos_com_problema: z.strictObject({
     qtd: z.number().int(), total_centavos: Centavos, pago_online_centavos: Centavos, sinal_pago_centavos: Centavos,
   }),
+  /** Pedidos cancelados no turno (status problema com tipo cancelamento). Mesma regra e mesmos campos de `pedidos_com_problema`. */
+  pedidos_cancelados: z.strictObject({
+    qtd: z.number().int(), total_centavos: Centavos, pago_online_centavos: Centavos, sinal_pago_centavos: Centavos,
+  }),
   /** Fiado marcado no turno (ainda a receber) e fiado total em aberto da loja. */
   fiado_marcado_centavos: Centavos,
   fiado_em_aberto_centavos: Centavos,

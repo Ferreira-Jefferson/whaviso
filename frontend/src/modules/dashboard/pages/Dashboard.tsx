@@ -27,6 +27,7 @@ const ROTULO_STATUS = {
   saiu_entrega: 'Saiu para entrega',
   entregue: 'Entregues',
   problema: 'Com problema',
+  cancelado: 'Cancelados',
 } as const
 
 const ROTULO_ORIGEM = { whatsapp: 'WhatsApp', ifood: 'iFood', manual: 'Balcão e manual', outro: 'Outra plataforma' } as const

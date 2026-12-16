@@ -34,6 +34,7 @@ export const DashboardResumo = z.strictObject({
   total_pedidos: Contagem,
   por_status: z.strictObject({
     novo: Contagem, em_preparo: Contagem, pronto: Contagem, saiu_entrega: Contagem, entregue: Contagem, problema: Contagem,
+    cancelado: Contagem,
   }),
   por_origem: z.strictObject({ whatsapp: Contagem, ifood: Contagem, manual: Contagem, outro: Contagem }),
   por_modalidade: z.strictObject({ entrega: Contagem, retirada: Contagem }),

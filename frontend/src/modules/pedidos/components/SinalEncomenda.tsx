@@ -4,7 +4,7 @@ import { formatarCentavos } from '@/shared/format'
 import { Button, MoneyInput, Select, useToast } from '@/shared/ui'
 import type { PedidoDetalheSaida } from '@/shared/contracts/_generated/pedidos'
 import type { PagamentoSaida } from '@/shared/contracts/_generated/pagamentos'
-import { useCobrarPixDoPedido, useRegistrarSinal } from '../api'
+import { useCobrarPixDoPedido, useModoPix, useRegistrarSinal } from '../api'
 import { useRegrasEncomenda } from '../api_manual'
 import { ROTULO_PAGAMENTO, saldoDoPedido, sinalDaEncomenda } from '../estados'
 
@@ -20,6 +20,7 @@ export function SinalEncomenda({ p }: { p: PedidoDetalheSaida }) {
   const registrar = useRegistrarSinal()
   const cobrar = useCobrarPixDoPedido()
   const regras = useRegrasEncomenda(true)
+  const modoPix = useModoPix().data
   const { mostrarToast } = useToast()
   const [valor, setValor] = useState<number | null>(p.sinal_centavos > 0 ? p.sinal_centavos : null)
   const [forma, setForma] = useState<FormaSinal>('dinheiro')
@@ -113,7 +114,13 @@ export function SinalEncomenda({ p }: { p: PedidoDetalheSaida }) {
           <Button variante="secondary" onClick={() => void copiar()}>
             Copiar código
           </Button>
-          <p className="text-tinta-2">Quando o Pix cair, marque como pago em Pagamentos. O valor entra como sinal.</p>
+          <p className="text-tinta-2">
+            {modoPix === 'intermediado'
+              ? 'O Whaviso concilia sozinho: quando o cliente pagar, o valor entra como sinal. Não precisa marcar como pago.'
+              : modoPix === 'chave_propria'
+                ? 'Quando o Pix cair, marque como pago em Pagamentos. O valor entra como sinal.'
+                : 'Acompanhe o pagamento em Pagamentos. O valor entra como sinal.'}
+          </p>
         </div>
       )}
 

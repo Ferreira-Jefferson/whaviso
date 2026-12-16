@@ -290,12 +290,17 @@ export async function pedidosPagosNoTurno(exec: Executor, lojaId: string, inicio
 }
 
 /**
- * Pedidos marcados como `problema` no turno: ficam FORA do total recebido (o dinheiro não é contado
+ * Pedidos marcados como `problema` (ou cancelados, com `tipo`) no turno: ficam FORA do total recebido (o dinheiro não é contado
  * como venda). Aparecem à parte para o dono saber que o pedido existe. `pago_online` é a parte que já
  * tinha pagamento online confirmado (Pix pago): esse dinheiro entrou de verdade e pode precisar de devolução.
  * Mesma janela de data dos pedidos pagos (pagamento, entrega ou última atualização).
  */
-export async function problemasNoTurno(exec: Executor, lojaId: string, inicio: Date, fim: Date) {
+export async function problemasNoTurno(
+  exec: Executor, lojaId: string, inicio: Date, fim: Date, tipo: 'problema' | 'cancelamento' = 'problema',
+) {
+  const filtroTipo = tipo === 'cancelamento'
+    ? sql`p.problema_tipo = 'cancelamento'`
+    : sql`p.problema_tipo is distinct from 'cancelamento'`
   const r = await consultarUm<{ qtd: number; total: number; pago_online: number; sinal: number }>(
     exec,
     sql`select count(*)::int as qtd,
@@ -308,7 +313,7 @@ export async function problemasNoTurno(exec: Executor, lojaId: string, inicio: D
           left join lateral (
             select max(x.pago_em) as pago_em, coalesce(sum(coalesce(x.valor_pedido_centavos, x.valor_centavos)), 0) as pago from public.pagamentos x
              where x.loja_id = p.loja_id and x.pedido_id = p.id and x.status = 'pago') g on true
-         where p.loja_id = ${lojaId} and p.status = 'problema' and p.fiado_em is null
+         where p.loja_id = ${lojaId} and p.status = 'problema' and ${filtroTipo} and p.fiado_em is null
            and coalesce(g.pago_em, p.entregue_em, p.atualizado_em) >= ${inicio}
            and coalesce(g.pago_em, p.entregue_em, p.atualizado_em) < ${fim}`,
   )
