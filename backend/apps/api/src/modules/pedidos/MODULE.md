@@ -35,6 +35,12 @@ evento ao vivo.
 - Clientes: `clientes` (existencia por loja, nome, `telefone_cifrado` so para MASCARAR) e `enderecos` (ativo e do cliente).
 
 ## Regras
+- **Avisos de status (migration 0150):** o trigger `trg_pedido_enfileira_avisos` enfileira em `envios` quando o
+  status muda, por qualquer caminho (tela, lote, despacho). Cliente: `em_preparo`, `pronto` (so retirada),
+  `saiu_entrega`, `entregue`, `problema`. Dentro da janela de 24h da conversa sai texto livre; fora dela, template
+  `pedido.<status>` so se ativo (senao nao enfileira). Dedupe `pedido_status:<pedido>:<status>`. Motoboy: ao sair
+  para entrega, template `corrida.motoboy` (endereco, referencia, pagamento/troco, valor) em `envios.motoboy_id`,
+  so com telefone cadastrado.
 - **Preco do servidor:** o corpo nao aceita preco; o montador (`montador.ts`, puro) valida item pedivel agora,
   opcoes dos grupos efetivos, `obrigatorio`/`min`/`max`, add-on com `aplica_a_opcao_id` e disponibilidade, e
   calcula `(base + opcoes) x quantidade`. `total = subtotal + taxa` (taxa digitada pelo operador; retirada exige 0).
