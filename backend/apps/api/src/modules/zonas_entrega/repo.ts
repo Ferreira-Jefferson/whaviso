@@ -61,6 +61,11 @@ export function listarAtivas(ex: Executor, lojaId: string) {
   )
 }
 
+/** Grava como a loja cobra a entrega (coluna lojas.zona_cobranca, escolha da loja). */
+export async function definirModoCobranca(ex: Executor, lojaId: string, modo: 'bairro' | 'distancia') {
+  await consultar(ex, sql`update public.lojas set zona_cobranca = ${modo} where id = ${lojaId}`)
+}
+
 /** Serializa escritas de zona por loja (unicidade logica de bairro checada no service). */
 export async function travarLoja(ex: Executor, lojaId: string): Promise<void> {
   await consultar(ex, sql`select pg_advisory_xact_lock(hashtext(${'zonas:' + lojaId}))`)
