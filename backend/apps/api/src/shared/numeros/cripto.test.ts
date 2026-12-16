@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { criarCripto, ErroCifra } from './cripto'
-import { criarMetaOnboardingHttp, ErroMeta } from './meta_onboarding'
+import { criarMetaOnboardingHttp, ErroDescoberta, ErroMeta } from './meta_onboarding'
 
 // MASTER_KEY de teste (min 32 chars), injetada sem env.
 const MK = 'master-key-de-teste-numeros-0123456789-ab'
@@ -93,6 +93,40 @@ describe('porta Meta: host allowlist e sem redirect (SEC-070)', () => {
     const fetchFn = (async () => new Response(JSON.stringify({}), { status: 200 })) as typeof fetch
     const porta = criarMetaOnboardingHttp({ appId: 'a', appSecret: 's', fetchFn })
     await expect(porta.trocarCodigo('x')).rejects.toBeInstanceOf(ErroMeta)
+  })
+})
+
+describe('porta Meta: descoberta do numero pelo token (popup sem os IDs)', () => {
+  /** fetch por caminho: `debug_token` devolve os escopos; `phone_numbers` devolve a lista. */
+  function fetchDescoberta(wabas: string[], numeros: string[]): { fetchFn: typeof fetch; vistas: Array<{ caminho: string; auth: string }> } {
+    const vistas: Array<{ caminho: string; auth: string }> = []
+    const fetchFn = (async (url: URL | string, opc?: RequestInit) => {
+      const u = new URL(String(url))
+      vistas.push({ caminho: u.pathname, auth: String((opc?.headers as Record<string, string>)?.authorization ?? '') })
+      if (u.pathname.endsWith('/debug_token')) {
+        const corpo = { data: { granular_scopes: [{ scope: 'whatsapp_business_management', target_ids: wabas }, { scope: 'business_management' }] } }
+        return new Response(JSON.stringify(corpo), { status: 200 })
+      }
+      return new Response(JSON.stringify({ data: numeros.map((id) => ({ id })) }), { status: 200 })
+    }) as typeof fetch
+    return { fetchFn, vistas }
+  }
+
+  it('uma WABA com um numero: devolve os dois IDs e autentica o debug_token com o token do app', async () => {
+    const { fetchFn, vistas } = fetchDescoberta(['waba-1'], ['num-1'])
+    const porta = criarMetaOnboardingHttp({ appId: 'app', appSecret: 'seg', fetchFn })
+    await expect(porta.descobrirNumero?.('tok-usuario')).resolves.toEqual({ wabaId: 'waba-1', phoneNumberId: 'num-1' })
+    expect(vistas[0]?.auth).toBe('Bearer app|seg')
+    expect(vistas[1]?.caminho).toContain('/waba-1/phone_numbers')
+    expect(vistas[1]?.auth).toBe('Bearer tok-usuario')
+  })
+
+  it('varias WABAs, nenhuma WABA ou varios numeros: ErroDescoberta (nao chuta)', async () => {
+    for (const [wabas, numeros] of [[['a', 'b'], ['n']], [[], ['n']], [['a'], ['n1', 'n2']], [['a'], []]] as const) {
+      const { fetchFn } = fetchDescoberta([...wabas], [...numeros])
+      const porta = criarMetaOnboardingHttp({ appId: 'a', appSecret: 's', fetchFn })
+      await expect(porta.descobrirNumero?.('t')).rejects.toBeInstanceOf(ErroDescoberta)
+    }
   })
 })
 

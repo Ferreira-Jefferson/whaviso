@@ -13,7 +13,7 @@ import { HttpError, NaoEncontrado } from '../http_errors'
 import { sha256Hex } from '../tokens'
 import type { Cripto } from './cripto'
 import type { MetaOnboarding } from './meta_onboarding'
-import { ErroMeta } from './meta_onboarding'
+import { ErroDescoberta, ErroMeta } from './meta_onboarding'
 import * as repo from './repo'
 
 export interface DepsNumeros {
@@ -26,6 +26,15 @@ const log = criarLogger('numeros')
 /** Erro padronizado para qualquer falha de integracao com a Meta (sem vazar detalhe). */
 function erroMeta(): HttpError {
   return new HttpError(502, 'meta_indisponivel', 'Não foi possível concluir com a Meta. Confira o código e os dois IDs, ou gere um código novo, e tente de novo.')
+}
+
+/** A Meta nao mandou os IDs e o token nao aponta para um unico numero. */
+function erroNaoIdentificado(): HttpError {
+  return new HttpError(
+    422,
+    'numero_nao_identificado',
+    'Não deu para identificar o número sozinho. Na janela da Meta, toque em "Editar configurações" e escolha o número, ou use o passo a passo manual.',
+  )
 }
 
 /**
@@ -52,8 +61,9 @@ async function registrarBestEffort(
 export interface EntradaConectar {
   lojaId: string
   codigo: string
-  wabaId: string
-  phoneNumberId: string
+  /** Ausentes quando o popup nao mandou os IDs: o kernel descobre pelo token. */
+  wabaId?: string
+  phoneNumberId?: string
 }
 
 /**
@@ -69,25 +79,36 @@ export async function conectar(
   let tokenCifrado: Buffer
   let numeroHash: string
   let verificado: boolean
+  let wabaId: string
+  let phoneNumberId: string
   try {
     const { token } = await deps.onboarding.trocarCodigo(e.codigo)
-    const tel = await deps.onboarding.lerTelefone(token, e.phoneNumberId)
-    await deps.onboarding.assinarWebhook(token, e.wabaId)
+    if (e.wabaId && e.phoneNumberId) {
+      wabaId = e.wabaId
+      phoneNumberId = e.phoneNumberId
+    } else {
+      // Quem ja autorizou o app antes recebe o code sem o aviso do popup com os IDs.
+      if (!deps.onboarding.descobrirNumero) throw new ErroDescoberta()
+      ;({ wabaId, phoneNumberId } = await deps.onboarding.descobrirNumero(token))
+    }
+    const tel = await deps.onboarding.lerTelefone(token, phoneNumberId)
+    await deps.onboarding.assinarWebhook(token, wabaId)
     // Register best-effort (pulado sem PIN): nunca falha a conexao, por isso roda antes de cifrar.
-    await registrarBestEffort(deps, token, e.phoneNumberId, e.lojaId)
+    await registrarBestEffort(deps, token, phoneNumberId, e.lojaId)
     numeroHash = sha256Hex(tel.numero_e164)
     verificado = tel.verificado
     tokenCifrado = deps.cripto.cifrar(token)
     // token (claro) sai de escopo aqui; nada alem do cifrado segue adiante.
   } catch (err) {
+    if (err instanceof ErroDescoberta) throw erroNaoIdentificado()
     if (err instanceof ErroMeta) throw erroMeta()
     throw err
   }
 
   return repo.inserir(exec, {
     lojaId: e.lojaId,
-    phoneNumberId: e.phoneNumberId,
-    wabaId: e.wabaId,
+    phoneNumberId,
+    wabaId,
     numeroHash,
     tokenCifrado,
     verificado,

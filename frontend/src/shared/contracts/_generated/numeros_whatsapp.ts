@@ -15,11 +15,15 @@ import { statusNumero } from './enums'
 
 const TEXTO_META = z.string().min(1).max(200)
 
-/** Corpo de POST /numeros: conclusao do Embedded Signup. Sem `loja_id` (vem do escopo). */
+/**
+ * Corpo de POST /numeros: conclusao do Embedded Signup. Sem `loja_id` (vem do escopo).
+ * Os dois IDs sao opcionais: quem ja autorizou o app antes recebe o `code` sem o aviso do popup
+ * com os IDs. Sem eles, a api descobre o numero pelo token (so aceita se houver um unico numero).
+ */
 export const numeroConectarEntrada = z.strictObject({
   codigo: z.string().min(1).max(2048), // code do Embedded Signup; nunca logado
-  waba_id: TEXTO_META,
-  phone_number_id: TEXTO_META,
+  waba_id: TEXTO_META.optional(),
+  phone_number_id: TEXTO_META.optional(),
 })
 export type NumeroConectarEntrada = z.infer<typeof numeroConectarEntrada>
 

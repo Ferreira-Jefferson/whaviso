@@ -29,6 +29,8 @@ const LIMITE_LOGIN_MS = 180_000
 // A janela que nunca abriu (popup bloqueado, SDK sem efeito em http) não pode deixar o dono 3 minutos
 // esperando: sem sinal de que ela abriu, o aviso vem em 20 s (patricia-r7v-13).
 const LIMITE_ABRIR_MS = 20_000
+// Tempo para o aviso com os IDs chegar depois do callback do login, antes de seguir só com o código.
+const ESPERA_IDS_MS = 2_000
 export const MSG_SDK_FALHOU =
   'Não deu para abrir a janela da Meta. Confira a internet, desligue bloqueadores de anúncio e tente de novo, ou use o passo a passo manual.'
 export const MSG_LOGIN_DEMOROU =
@@ -45,8 +47,9 @@ export class ConexaoCanceladaError extends Error {
 
 export interface ResultadoSignup {
   codigo: string
-  phone_number_id: string
-  waba_id: string
+  /** Ausentes quando a Meta não manda o aviso do popup: a api descobre pelo token. */
+  phone_number_id?: string
+  waba_id?: string
 }
 
 // ---- Tipos minimos do SDK do Facebook (window.FB), sem `any` solto ----
@@ -243,21 +246,22 @@ export function useEmbeddedSignup() {
               reject(new Error('Não foi possível concluir o login com a Meta.'))
               return
             }
-            if (!infoSessao.phone_number_id || !infoSessao.waba_id) {
+            const concluir = () => {
               limpar()
-              reject(
-                new Error(
-                  'A Meta não retornou os identificadores do número. Tente de novo ou use o cadastro manual.',
-                ),
-              )
+              // Sem o aviso do popup (quem já autorizou o app antes), segue só com o código:
+              // a api descobre o número pelo token.
+              resolve({
+                codigo,
+                phone_number_id: infoSessao.phone_number_id ?? undefined,
+                waba_id: infoSessao.waba_id ?? undefined,
+              })
+            }
+            if (infoSessao.phone_number_id && infoSessao.waba_id) {
+              concluir()
               return
             }
-            limpar()
-            resolve({
-              codigo,
-              phone_number_id: infoSessao.phone_number_id,
-              waba_id: infoSessao.waba_id,
-            })
+            // O aviso com os IDs pode chegar logo depois do callback: espera um instante.
+            setTimeout(concluir, ESPERA_IDS_MS)
           },
           {
             config_id: CONFIG_ID,

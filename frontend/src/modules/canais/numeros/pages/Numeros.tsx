@@ -56,7 +56,7 @@ export default function Numeros() {
     setErroDialog(null)
   }
 
-  function confirmarConexao(dados: { codigo: string; phone_number_id: string; waba_id: string }) {
+  function confirmarConexao(dados: { codigo: string; phone_number_id?: string; waba_id?: string }) {
     setErroDialog(null)
     if (modo === 'reconectar' && alvoReconectar) {
       reconectar.mutate(

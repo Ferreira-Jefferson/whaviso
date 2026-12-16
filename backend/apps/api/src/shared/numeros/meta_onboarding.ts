@@ -35,11 +35,21 @@ export interface TelefoneMeta {
   numero_e164: string
   verificado: boolean
 }
+export interface NumeroDescoberto {
+  wabaId: string
+  phoneNumberId: string
+}
 
 /** Porta minima de cadastro. O `zap` tem a sua propria interface de envio. */
 export interface MetaOnboarding {
   /** Troca o `code` do Embedded Signup por um token de acesso de negocio. */
   trocarCodigo(codigo: string): Promise<TokenMeta>
+  /**
+   * Descobre a WABA e o `phone_number_id` pelo token, quando o popup nao mandou os IDs (quem ja
+   * autorizou o app antes). So devolve se houver UMA WABA com UM numero; senao lanca
+   * `ErroDescoberta`. OPCIONAL na porta: sem ele, o service trata como nao identificado.
+   */
+  descobrirNumero?(token: string): Promise<NumeroDescoberto>
   /** Le o telefone (E.164) e o status de verificacao de um `phone_number_id`. */
   lerTelefone(token: string, phoneNumberId: string): Promise<TelefoneMeta>
   /** Assina a WABA no webhook da plataforma (idempotente do lado da Meta). */
@@ -57,6 +67,14 @@ export class ErroMeta extends Error {
   constructor(message = 'falha na integração com a Meta') {
     super(message)
     this.name = 'ErroMeta'
+  }
+}
+
+/** Nao deu para achar um unico numero pelo token (zero ou varias WABAs/numeros). */
+export class ErroDescoberta extends ErroMeta {
+  constructor() {
+    super('número não identificado pelo token')
+    this.name = 'ErroDescoberta'
   }
 }
 
@@ -176,6 +194,29 @@ export function criarMetaOnboardingHttp(opcoes: OpcoesMetaHttp): MetaOnboarding 
         throw new ErroMeta('token ausente na resposta da Meta')
       }
       return { token }
+    },
+    async descobrirNumero(token) {
+      // O `debug_token` lista as WABAs que o token alcanca (granular_scopes). Autentica com o
+      // token do APP (`id|segredo`); o token do usuario vai so como `input_token`.
+      const urlDebug = urlMeta(versao, 'debug_token', { input_token: token })
+      const debug = await pedir(fetchFn, urlDebug, `${opcoes.appId}|${opcoes.appSecret}`, timeoutMs)
+      const escopos = (debug as { data?: { granular_scopes?: unknown } }).data?.granular_scopes
+      const wabas = new Set<string>()
+      if (Array.isArray(escopos)) {
+        for (const item of escopos as Array<{ scope?: unknown; target_ids?: unknown }>) {
+          if (item.scope !== 'whatsapp_business_management' || !Array.isArray(item.target_ids)) continue
+          for (const id of item.target_ids) if (typeof id === 'string' && id) wabas.add(id)
+        }
+      }
+      if (wabas.size !== 1) throw new ErroDescoberta()
+      const wabaId = [...wabas][0]!
+      const urlNumeros = urlMeta(versao, `${encodeURIComponent(wabaId)}/phone_numbers`, { fields: 'id' })
+      const lista = (await pedir(fetchFn, urlNumeros, token, timeoutMs)) as { data?: unknown }
+      const ids = Array.isArray(lista.data)
+        ? (lista.data as Array<{ id?: unknown }>).map((n) => n.id).filter((i): i is string => typeof i === 'string')
+        : []
+      if (ids.length !== 1) throw new ErroDescoberta()
+      return { wabaId, phoneNumberId: ids[0]! }
     },
     async lerTelefone(token, phoneNumberId) {
       const url = urlMeta(versao, encodeURIComponent(phoneNumberId), {
