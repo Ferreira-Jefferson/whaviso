@@ -204,6 +204,17 @@ function registrar(app: FastifyInstance, obterDeps: () => DepsPagamentos): void 
     },
   )
 
+  // DELETE /pagamentos/pix: remove a chave (só quem pode trocar: `pagamentos:pix_trocar`). Não apaga a
+  // linha (SEC-030): marca quem removeu e quando. Sem chave, a loja não gera cobrança Pix.
+  r.delete('/pix', { ...pixTrocar, schema: { response: { 200: LojaPixEstadoResposta } } }, async (req) => {
+    if (!req.usuario) throw proibido('Usuário não identificado')
+    const loja = lojaAtiva(req)
+    await service.removerPix(app.pool, loja, req.usuario.user_id)
+    // Log só com loja e quem removeu; NUNCA a chave nem o titular (SEC-024).
+    req.log.info({ loja_id: loja, acao: 'pix_removido' }, 'pix removido')
+    return { pix: null }
+  })
+
   // POST /pagamentos/pedidos/:pedidoId: cria (ou reusa) a cobrança Pix do pedido. SEC-101.
   r.post(
     '/pedidos/:pedidoId',

@@ -137,6 +137,8 @@ export interface EntradaTurno {
   readonly ultimoEnderecoBairro: string | null
   /** bairros das zonas de entrega ATIVAS da loja (area atendida). Vazio = sem restricao de area. */
   readonly zonasBairros: readonly string[]
+  /** a loja tem chave Pix ativa? Sem chave, o atendente nao oferece o botao Pix. */
+  readonly pixDisponivel: boolean
   /** status VIVO do pedido corrente da conversa (estado.pedido_id); null se nao ha pedido. */
   readonly pedidoStatus: string | null
   readonly agora: Date
