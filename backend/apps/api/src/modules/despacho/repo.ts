@@ -550,6 +550,7 @@ export interface CargaLinha {
   pedidos_em_aberto_outras_lojas: number
   ocupado_em_lojas: string[]
   lojas_atendidas: string[]
+  lojas_atendidas_ids: string[]
 }
 
 /**
@@ -558,7 +559,7 @@ export interface CargaLinha {
  * ja esta ocupado la. Os nomes das outras lojas so saem para as lojas em `lojasVisiveis` (quem tem
  * acesso a uma loja so nao ve o nome da outra); as contagens nao identificam loja.
  */
-export function motoboysComCarga(ex: Executor, lojaId: string, lojasVisiveis: string[]) {
+export function motoboysComCarga(ex: Executor, lojaId: string, lojasVisiveis: string[], lojasEscopo: string[] = [lojaId]) {
   return consultar<CargaLinha>(
     ex,
     sql`select m.id, coalesce(pe.nome, m.nome) as nome, m.veiculo,
@@ -575,8 +576,17 @@ export function motoboysComCarga(ex: Executor, lojaId: string, lojasVisiveis: st
                   from public.motoboys x2 join public.lojas l2 on l2.id = x2.loja_id
                  where x2.ativo and l2.id = any(${lojasVisiveis}::uuid[])
                    and (x2.id = m.id or (m.motoboy_conta_id is not null and x2.motoboy_conta_id = m.motoboy_conta_id))
-               ) as lojas_atendidas
-          from public.motoboys m left join public.pessoas pe on pe.id = m.pessoa_id
+               ) as lojas_atendidas,
+               (select coalesce(array_agg(x3.loja_id order by x3.loja_id), '{}'::uuid[])
+                  from public.motoboys x3
+                 where x3.ativo and x3.loja_id = any(${lojasVisiveis}::uuid[])
+                   and (x3.id = m.id or (m.motoboy_conta_id is not null and x3.motoboy_conta_id = m.motoboy_conta_id))
+               ) as lojas_atendidas_ids
+          from (select distinct on (coalesce(m0.motoboy_conta_id, m0.id)) m0.*
+                  from public.motoboys m0
+                 where m0.loja_id = any(${lojasEscopo}::uuid[]) and m0.ativo
+                 order by coalesce(m0.motoboy_conta_id, m0.id), (m0.loja_id = ${lojaId}) desc, m0.id) m
+          left join public.pessoas pe on pe.id = m.pessoa_id
           left join lateral (
             select sum((select count(*) from public.corridas c
                          where c.loja_id = x.loja_id and c.motoboy_id = x.id
@@ -597,7 +607,6 @@ export function motoboysComCarga(ex: Executor, lojaId: string, lojasVisiveis: st
               join public.lojas l on l.id = x.loja_id
              where x.motoboy_conta_id = m.motoboy_conta_id and x.id <> m.id
           ) o on true
-         where m.loja_id = ${lojaId} and m.ativo
          order by nome, m.id`,
   )
 }

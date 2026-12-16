@@ -556,7 +556,7 @@ export async function painel(pool: Pool, a0: Ator): Promise<DespachoPainelDto> {
     repo.retiradasProntas(pool, a.lojas),
     repo.pedidosNaRua(pool, a.lojas),
     repo.listarCorridasAbertas(pool, a.lojas),
-    repo.motoboysComCarga(pool, a.lojaId, a.lojasVisiveis ?? [a.lojaId]),
+    repo.motoboysComCarga(pool, a.lojaId, a.lojasVisiveis ?? [a.lojaId], a.lojas),
     zonasDasLojas(pool, a.lojas),
   ])
   const paradas = corridas.length ? await repo.paradasDasCorridas(pool, a.lojas, corridas.map((c) => c.id)) : []

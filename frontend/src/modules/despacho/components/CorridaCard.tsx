@@ -13,6 +13,7 @@ import {
   useTrocarMotoboyDaCorrida,
   type AcaoCorrida,
   type Corrida,
+  motoboysDasLojas,
   type MotoboyCarga,
 } from '../api'
 import {
@@ -138,7 +139,7 @@ export function CorridaCard({ corrida, motoboys, lojaNome, lojaPorParada = false
           disabled={ocupado}
           options={[
             { value: '', label: 'Escolher motoboy' },
-            ...motoboys.map((m) => ({ value: m.id, label: m.nome })),
+            ...motoboysDasLojas(motoboys, [...new Set(corrida.paradas.map((p) => p.loja_id))]).map((m) => ({ value: m.id, label: m.nome })),
           ]}
         />
       )}

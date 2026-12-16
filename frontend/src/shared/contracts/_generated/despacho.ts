@@ -185,6 +185,8 @@ export const MotoboyCargaSaida = z.strictObject({
   ocupado_em_lojas: z.array(z.string()).default([]),
   /** Lojas (do escopo do usuário) em que este motoboy atende, incluindo a loja ativa. */
   lojas_atendidas: z.array(z.string()).default([]),
+  /** Ids das mesmas lojas: o painel filtra, por pedido, os motoboys que atendem a loja DO PEDIDO. */
+  lojas_atendidas_ids: z.array(Uuid).default([]),
 })
 export type MotoboyCargaSaida = z.infer<typeof MotoboyCargaSaida>
 

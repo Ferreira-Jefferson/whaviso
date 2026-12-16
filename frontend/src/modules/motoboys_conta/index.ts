@@ -3,3 +3,5 @@
 export { default } from './pages/MotoboysConta'
 // A página pública do motoboy (/motoboy/:token) sai por MotoboyPublico, fora do login.
 export { default as MotoboyPublico } from './pages/MotoboyPublico'
+// O acerto do motoboy, com link próprio no menu do financeiro.
+export { default as AcertoMotoboys } from './pages/AcertoMotoboys'

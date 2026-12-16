@@ -121,6 +121,24 @@ d('despacho: esteira unica e fora da area', () => {
     expect(prontos.every((p) => p.loja_nome.length > 0)).toBe(true)
   })
 
+  it('kenji-dec-despacho: na esteira a lista traz os motoboys de todas as lojas, sem repetir quem atende duas', async () => {
+    const mSoB = await motoboy(lojaB, 'SoDaB')
+    await chamar(dono, lojaA, 'PUT', '/modo', { modo: 'esteira_unica' })
+    const r = await chamar(dono, lojaA, 'GET', '/')
+    const lista = r.corpo.motoboys as Array<{ id: string; nome: string; lojas_atendidas_ids: string[] }>
+    const porNome = (n: string) => lista.filter((m) => m.nome === n)
+    expect(porNome('Kenji')).toHaveLength(1)
+    expect(new Set(porNome('Kenji')[0]!.lojas_atendidas_ids)).toEqual(new Set([lojaA, lojaB]))
+    expect(porNome('Soloja')[0]!.lojas_atendidas_ids).toEqual([lojaA])
+    expect(porNome('SoDaB')[0]!.lojas_atendidas_ids).toEqual([lojaB])
+    expect(lista.map((m) => m.id)).toContain(mSoB)
+    // por loja, só os da loja ativa
+    await chamar(dono, lojaA, 'PUT', '/modo', { modo: 'por_loja' })
+    const p = await chamar(dono, lojaA, 'GET', '/')
+    expect((p.corpo.motoboys as Array<{ nome: string }>).map((m) => m.nome).sort()).toEqual(['Kenji', 'Soloja'])
+    await chamar(dono, lojaA, 'PUT', '/modo', { modo: 'esteira_unica' })
+  })
+
   it('kenji-r6-p3-06: saida unica com pedidos de duas lojas para o mesmo motoboy; acerto fica por loja', async () => {
     const pa = await pedido(lojaA)
     const pb = await pedido(lojaB)
