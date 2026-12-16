@@ -11,5 +11,13 @@ describe('sinal no card da encomenda', () => {
   it('encomenda entregue ou retirada diz que foi paga por inteiro', () => {
     expect(textoSinalDoCard(15000, 7500, 'entregue', brl)).toBe('Sinal R$ 75,00 · Pago por inteiro')
     expect(saldoDoPedido(15000, 7500, 'entregue')).toBe(0)
+    expect(textoSinalDoCard(15000, 7500, 'entregue', brl, 'dinheiro')).toBe('Sinal R$ 75,00 · Pago por inteiro')
+  })
+  it('entregue só com o sinal pago e sem forma do restante não diz "Pago por inteiro"', () => {
+    const t = textoSinalDoCard(15000, 7500, 'entregue', brl, null)
+    expect(t).toBe('Sinal R$ 75,00 · Restante R$ 75,00 sem forma de pagamento registrada')
+    expect(t).not.toContain('Pago por inteiro')
+    // Sinal que cobre o total: nada fica sem forma.
+    expect(textoSinalDoCard(7500, 7500, 'entregue', brl, null)).toBe('Sinal R$ 75,00 · Pago por inteiro')
   })
 })
