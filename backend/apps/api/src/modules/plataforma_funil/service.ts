@@ -141,10 +141,7 @@ export function criarServicoFunil(pool: Pool, cifra: Cifra) {
 
   async function detalhe(id: string): Promise<ProspectoDetalheDto> {
     const p = await existente(id)
-    const claro = p.contato_telefone_cifrado
-      ? cifra.decifrar(p.contato_telefone_cifrado).toString('utf8')
-      : null
-    return { ...dto(p), contato_telefone: claro }
+    return dto(p)
   }
 
   /** Pagina generica: `linhas` veio com limite+1; corta e monta o proximo cursor. */
@@ -184,6 +181,19 @@ export function criarServicoFunil(pool: Pool, cifra: Cifra) {
     },
 
     detalhe,
+
+    /** Número inteiro para o operador ligar. Cada chamada grava evento (sem o número). */
+    async revelarTelefone(a: Ator, id: string) {
+      const p = await existente(id)
+      if (!p.contato_telefone_cifrado) throw naoEncontrado('Telefone não disponível')
+      const telefone = cifra.decifrar(p.contato_telefone_cifrado).toString('utf8')
+      await registrarEvento(pool, {
+        tipo: 'prospecto.telefone_revelado',
+        prospectoId: id,
+        detalhes: { operador_id: a.operadorId },
+      })
+      return { telefone }
+    },
 
     async criar(a: Ator, e: ProspectoNovo) {
       const tel = e.contato_telefone ? prepararTelefone(e.contato_telefone) : null

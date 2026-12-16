@@ -35,7 +35,7 @@ const CLASSE_TEXTAREA =
 function Formulario({ prospecto, aoFechar, aoCriar }: Omit<Props, 'aberto'>) {
   const [nome, setNome] = useState(prospecto?.nome_restaurante ?? '')
   const [contatoNome, setContatoNome] = useState(prospecto?.contato_nome ?? '')
-  const [telefone, setTelefone] = useState(prospecto?.contato_telefone ?? '')
+  const [telefone, setTelefone] = useState('')
   const [email, setEmail] = useState(prospecto?.contato_email ?? '')
   const [cidade, setCidade] = useState(prospecto?.cidade ?? '')
   const [origem, setOrigem] = useState(prospecto?.origem ?? '')
@@ -77,7 +77,7 @@ function Formulario({ prospecto, aoFechar, aoCriar }: Omit<Props, 'aberto'>) {
     // Edicao: so o que mudou; campo esvaziado limpa (null).
     const atual: Record<string, string> = {
       contato_nome: prospecto.contato_nome ?? '',
-      contato_telefone: prospecto.contato_telefone ?? '',
+      contato_telefone: '',
       contato_email: prospecto.contato_email ?? '',
       cidade: prospecto.cidade ?? '',
       origem: prospecto.origem ?? '',
@@ -85,7 +85,12 @@ function Formulario({ prospecto, aoFechar, aoCriar }: Omit<Props, 'aberto'>) {
     }
     const patch: Record<string, string | null> = {}
     if (nomeLimpo !== prospecto.nome_restaurante) patch.nome_restaurante = nomeLimpo
-    for (const [k, v] of Object.entries(campos)) if (v !== atual[k]) patch[k] = v === '' ? null : v
+    for (const [k, v] of Object.entries(campos)) {
+      // Telefone vazio na edição = manter (a ficha só mostra o número mascarado).
+      if (k === 'contato_telefone') {
+        if (v) patch[k] = v
+      } else if (v !== atual[k]) patch[k] = v === '' ? null : v
+    }
     if (Object.keys(patch).length === 0) return aoFechar()
     atualizar.mutate(
       { id: prospecto.id, patch: patch as ProspectoAtualizacao },
@@ -114,7 +119,7 @@ function Formulario({ prospecto, aoFechar, aoCriar }: Omit<Props, 'aberto'>) {
         <Field label="Nome do contato">
           <Input value={contatoNome} onChange={(e) => setContatoNome(e.target.value)} maxLength={120} />
         </Field>
-        <Field label="Telefone do contato" dica="Com DDD. O servidor confere o número e avisa se já existe um prospecto com ele.">
+        <Field label="Telefone do contato" dica={prospecto?.contato_telefone_mascarado ? `Atual: ${prospecto.contato_telefone_mascarado}. Deixe vazio para manter.` : 'Com DDD. O servidor confere o número e avisa se já existe um prospecto com ele.'}>
           <Input type="tel" inputMode="tel" value={telefone} onChange={(e) => setTelefone(e.target.value)} maxLength={30} autoComplete="off" />
         </Field>
         <Field label="E-mail do contato">

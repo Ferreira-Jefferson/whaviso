@@ -53,7 +53,8 @@ d('plataforma_funil', () => {
       expect(r.status).toBe(201)
       expect(r.corpo.estagio).toBe('novo')
       expect(r.corpo.responsavel_operador_id).toBe(m.opAId)
-      expect(r.corpo.contato_telefone).toBe('+5511987654321')
+      expect(r.body).not.toContain('987654321')
+      expect(r.corpo.contato_telefone_mascarado).toMatch(/4321$/)
       const id = r.corpo.id as string
 
       const { rows } = await poolSuper.query<{ h: string; c: Buffer }>(
@@ -71,7 +72,18 @@ d('plataforma_funil', () => {
       expect(item.contato_telefone_mascarado).toMatch(/4321$/)
 
       const det = await chamar(m, m.opB, 'GET', `/prospectos/${id}`)
-      expect(det.corpo.contato_telefone).toBe('+5511987654321')
+      expect(det.body).not.toContain('987654321')
+      expect(det.corpo.contato_telefone_mascarado).toMatch(/4321$/)
+
+      const rev = await chamar(m, m.opB, 'POST', `/prospectos/${id}/telefone/revelar`)
+      expect(rev.status).toBe(200)
+      expect(rev.corpo.telefone).toBe('+5511987654321')
+      const { rows: ev } = await poolSuper.query<{ detalhes: string }>(
+        "select detalhes::text from public.eventos where tipo = 'prospecto.telefone_revelado' and entidade_id = $1",
+        [id],
+      )
+      expect(ev).toHaveLength(1)
+      expect(ev[0]!.detalhes).not.toContain('987654321')
     })
 
     it('duplicata por hash devolve 409 com o id existente (criar e editar)', async () => {
@@ -103,7 +115,7 @@ d('plataforma_funil', () => {
         responsavel_operador_id: m.opBId,
       })
       expect(limpo.status).toBe(200)
-      expect(limpo.corpo.contato_telefone).toBeNull()
+      expect(limpo.corpo.contato_telefone_mascarado).toBeNull()
       expect(limpo.corpo.cidade).toBeNull()
       expect(limpo.corpo.responsavel_operador_id).toBe(m.opBId)
     })

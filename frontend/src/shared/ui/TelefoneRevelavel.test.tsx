@@ -30,6 +30,15 @@ describe('TelefoneRevelavel', () => {
     expect(screen.getByText('+55 ** *****-0000')).toBeTruthy()
   })
 
+  it('usa a mensagem de 403 do chamador (console)', async () => {
+    const aoRevelar = vi.fn(async () => {
+      throw new ApiError('permissao_negada', 'x', 403)
+    })
+    render(<TelefoneRevelavel mascarado="+55 ** *****-0000" aoRevelar={aoRevelar} mensagemSemPermissao="Sem permissão para ver o número inteiro." />)
+    fireEvent.click(screen.getByRole('button', { name: /Mostrar número/ }))
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Sem permissão para ver'))
+  })
+
   it('sem telefone cadastrado, diz que não foi informado e não oferece o botão', () => {
     render(<TelefoneRevelavel mascarado={null} aoRevelar={async () => ''} />)
     expect(screen.getByText('Telefone não informado')).toBeTruthy()

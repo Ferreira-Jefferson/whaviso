@@ -12,9 +12,11 @@ interface TelefoneRevelavelProps {
   /** Busca o número em claro (POST .../telefone/revelar). */
   aoRevelar: () => Promise<string>
   className?: string
+  /** Texto do erro 403. Padrão: o das lojas (dono e gerente). */
+  mensagemSemPermissao?: string
 }
 
-export function TelefoneRevelavel({ mascarado, aoRevelar, className }: TelefoneRevelavelProps) {
+export function TelefoneRevelavel({ mascarado, aoRevelar, className, mensagemSemPermissao }: TelefoneRevelavelProps) {
   const [claro, setClaro] = useState<string | null>(null)
   const [carregando, setCarregando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
@@ -29,7 +31,7 @@ export function TelefoneRevelavel({ mascarado, aoRevelar, className }: TelefoneR
     } catch (e) {
       setErro(
         e instanceof ApiError && e.status === 403
-          ? 'Só o dono e a gerente podem ver o número inteiro.'
+          ? (mensagemSemPermissao ?? 'Só o dono e a gerente podem ver o número inteiro.')
           : 'Não foi possível mostrar o número. Tente de novo.',
       )
     } finally {
