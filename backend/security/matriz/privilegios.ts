@@ -118,6 +118,7 @@ export const TABELAS_CONHECIDAS: Readonly<Record<string, { apiDelete: Esperado }
   mensagens: { apiDelete: 'negado' },
   mesas: { apiDelete: 'negado' },
   motoboy_lancamentos: { apiDelete: 'negado' },
+  motoboy_links: { apiDelete: 'negado' },
   motoboys: { apiDelete: 'negado' },
   // Motoboy da conta, compartilhado entre lojas (0104): api e dona, sem DELETE (desativa por estado).
   motoboys_conta: { apiDelete: 'negado' },
