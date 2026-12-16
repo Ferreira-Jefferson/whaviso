@@ -153,9 +153,9 @@ export function useReconectarNumero(lojaId: string) {
 export function useMudarStatusNumero(lojaId: string) {
   const qc = useQueryClient()
   return useMutation<NumeroSaida, Error, { id: string } & NumeroStatusEntrada>({
-    mutationFn: ({ id, acao }) =>
+    mutationFn: ({ id, acao, motivo }) =>
       apiClient.patch<NumeroSaida>(`/plataforma-numeros/numeros/${id}/status`, {
-        body: { acao },
+        body: motivo ? { acao, motivo } : { acao },
         schema: numeroSaida,
         semLoja: true,
       }),

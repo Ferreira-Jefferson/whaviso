@@ -217,14 +217,33 @@ describe('operador gere numero de QUALQUER loja por params', () => {
     expect(det.json().id).toBe(numero.id)
     expect(det.body).not.toContain(TOKEN)
 
-    const pausa = await app.inject({
+    // No console o motivo da pausa e obrigatorio (422 sem ele) e nada muda no numero.
+    const semMotivo = await app.inject({
       method: 'PATCH', url: `${BASE}/numeros/${numero.id}/status`, headers: h, payload: { acao: 'pausar' },
     })
+    expect(semMotivo.statusCode).toBe(422)
+    expect((await app.inject({ method: 'GET', url: `${BASE}/numeros/${numero.id}`, headers: h })).json().status)
+      .toBe('conectado')
+
+    const pausa = await app.inject({
+      method: 'PATCH', url: `${BASE}/numeros/${numero.id}/status`, headers: h,
+      payload: { acao: 'pausar', motivo: 'Meta pediu revisão do número' },
+    })
     expect(pausa.json().status).toBe('pausado')
+    expect(pausa.json().pausado_motivo).toBe('Meta pediu revisão do número')
+    expect(typeof pausa.json().pausado_por).toBe('string')
+    expect(pausa.json().pausado_por.length).toBeGreaterThan(0)
+    expect(Date.now() - new Date(pausa.json().pausado_em).getTime()).toBeLessThan(60_000)
+    // A tela de detalhe devolve os mesmos tres campos.
+    const detPausa = await app.inject({ method: 'GET', url: `${BASE}/numeros/${numero.id}`, headers: h })
+    expect(detPausa.json().pausado_motivo).toBe('Meta pediu revisão do número')
+
     const reat = await app.inject({
       method: 'PATCH', url: `${BASE}/numeros/${numero.id}/status`, headers: h, payload: { acao: 'reativar' },
     })
     expect(reat.json().status).toBe('conectado')
+    // Reativar limpa motivo, autor e data.
+    expect(reat.json()).toMatchObject({ pausado_motivo: null, pausado_por: null, pausado_em: null })
 
     const recon = await app.inject({
       method: 'POST', url: `${BASE}/numeros/${numero.id}/reconectar`, headers: h, payload: { codigo: 'novo' },

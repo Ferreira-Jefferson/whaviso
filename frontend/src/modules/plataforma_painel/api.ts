@@ -2,10 +2,11 @@
 // crescimento da base. So agregados (SEC-003). Rotas de OPERADOR: nao enviam x-loja-id
 // (`semLoja`). Este modulo NUNCA importa outro modulo. Raiz de cache ['plataforma_painel'].
 //   GET /v1/plataforma-painel/resumo          KPIs do mes corrente
+//   GET /v1/plataforma-painel/saude           lojas paradas, inadimplentes e falhas de envio
 //   GET /v1/plataforma-painel/serie?meses=N   serie mensal (1..24)
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { apiClient } from '@/shared/api_client'
-import { PainelResumo, PainelSerie } from '@/shared/contracts/_generated/plataforma_painel'
+import { PainelResumo, PainelSaude, PainelSerie } from '@/shared/contracts/_generated/plataforma_painel'
 
 export const RAIZ = 'plataforma_painel'
 
@@ -33,5 +34,14 @@ export function usePainelSerie(meses: number) {
         signal,
         semLoja: true,
       }),
+  })
+}
+
+export function usePainelSaude() {
+  return useQuery({
+    queryKey: [RAIZ, 'saude'],
+    staleTime: STALE_MS,
+    queryFn: ({ signal }) =>
+      apiClient.get<PainelSaude>('/plataforma-painel/saude', { schema: PainelSaude, signal, semLoja: true }),
   })
 }

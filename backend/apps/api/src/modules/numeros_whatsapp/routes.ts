@@ -79,7 +79,10 @@ function registrar(app: FastifyInstance, obterDeps: () => DepsNumeros): void {
       schema: { params: numeroIdParam, body: numeroStatusEntrada, response: { 200: numeroSaida } },
     },
     async (req) => {
-      const saida = await service.mudarStatus(app.pool, lojaAtiva(req), req.params.id, req.body.acao)
+      const saida = await service.mudarStatus(app.pool, lojaAtiva(req), req.params.id, req.body.acao, {
+        motivo: req.body.motivo,
+        userId: req.usuario?.user_id ?? null,
+      })
       req.log.info({ numero_id: saida.id, loja_id: saida.loja_id, acao: req.body.acao }, 'número status')
       return saida
     },

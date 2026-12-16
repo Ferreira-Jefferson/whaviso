@@ -3,7 +3,7 @@
 // `chamados_suporte` e `chamados_suporte_mensagens`. NAO toca `acessos_suporte*` (do kernel
 // shared/acesso_suporte): fronteira feature-first. Sem DELETE (SEC-030); mensagens append-only.
 import { consultar, consultarUm, sql, sqlBruto, type Consulta, type Executor } from '@whaviso/shared/db'
-import type { ChamadoMensagem, ChamadoResumo, StatusChamado } from '@whaviso/shared/contracts'
+import type { ChamadoFilaItem, ChamadoMensagem, ChamadoResumo, StatusChamado } from '@whaviso/shared/contracts'
 
 /** Renderiza um timestamptz como ISO 8601 UTC (contrato de borda). */
 const TS = (col: string): Consulta =>
@@ -80,15 +80,23 @@ export interface FiltroFila {
   limite: number
 }
 
-/** Fila do console: todos os chamados (todas as lojas), por atualizado_em desc. `limite + 1`. */
-export function listarFila(exec: Executor, f: FiltroFila): Promise<ChamadoResumo[]> {
-  return consultar<ChamadoResumo>(
+/**
+ * Fila do console: todos os chamados (todas as lojas), por atualizado_em desc, com o nome da loja
+ * e da conta (lojas de mesmo nome se distinguem pela conta). `limite + 1`.
+ */
+export function listarFila(exec: Executor, f: FiltroFila): Promise<ChamadoFilaItem[]> {
+  return consultar<ChamadoFilaItem>(
     exec,
-    sql`select ${COLS_CHAMADO} from public.chamados_suporte
-         where (${f.status}::text is null or status::text = ${f.status})
+    sql`select ch.id, ch.loja_id, ch.assunto, ch.status,
+               ${TS('ch.criado_em')} as criado_em, ${TS('ch.atualizado_em')} as atualizado_em,
+               l.nome as loja_nome, c.nome as conta_nome
+          from public.chamados_suporte ch
+          join public.lojas l on l.id = ch.loja_id
+          join public.contas c on c.id = l.conta_id
+         where (${f.status}::text is null or ch.status::text = ${f.status})
            and (${f.apos?.instante ?? null}::timestamptz is null
-                or (atualizado_em, id) < (${f.apos?.instante ?? null}::timestamptz, ${f.apos?.id ?? null}::uuid))
-         order by atualizado_em desc, id desc
+                or (ch.atualizado_em, ch.id) < (${f.apos?.instante ?? null}::timestamptz, ${f.apos?.id ?? null}::uuid))
+         order by ch.atualizado_em desc, ch.id desc
          limit ${f.limite + 1}`,
   )
 }

@@ -42,6 +42,7 @@
     "plataforma_evals.ts",
     "plataforma_funil.ts",
     "plataforma_painel.ts",
+    "plataforma_templates.ts",
     "plataforma_usuarios.ts",
     "primitivos.ts",
     "promocoes.ts",
@@ -53,5 +54,5 @@
     "tool.ts",
     "zonas_entrega.ts"
   ],
-  "hash": "fac4d199ea92a9a67d00c4eaa2094785b7e9b9f4d5acdb94e47c8dbaadab95b9"
+  "hash": "2382c9be3c9a0dd68abec8fd6b958f7b33c2885631dc91a0189b053f644d501f"
 }

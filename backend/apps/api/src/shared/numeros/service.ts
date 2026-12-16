@@ -169,9 +169,13 @@ export async function mudarStatus(
   lojaId: string,
   id: string,
   acao: NumeroStatusEntrada['acao'],
+  pausa?: { motivo?: string | null; userId?: string | null },
 ): Promise<NumeroSaida> {
   const status = STATUS_POR_ACAO[acao]
-  const atualizado = await repo.atualizarStatus(exec, id, lojaId, status, acao === 'remover')
+  const dadosPausa = acao === 'pausar'
+    ? { motivo: pausa?.motivo?.trim() || null, userId: pausa?.userId ?? null }
+    : null
+  const atualizado = await repo.atualizarStatus(exec, id, lojaId, status, acao === 'remover', dadosPausa)
   if (!atualizado) throw new NaoEncontrado('Número não encontrado')
   return atualizado
 }

@@ -278,7 +278,7 @@ function FormCriar({ aoFechar }: { aoFechar: () => void }) {
 
 function FormEditar({ assinatura, aoFechar }: { assinatura: AssinaturaDTO; aoFechar: () => void }) {
   const [valor, setValor] = useState<number | null>(assinatura.valor_mensal_centavos)
-  const [planoId, setPlanoId] = useState('')
+  const [planoId, setPlanoId] = useState(assinatura.plano_id ?? '')
   const [dia, setDia] = useState(String(assinatura.dia_vencimento))
   const [erro, setErro] = useState<string | null>(null)
   const [transicao, setTransicao] = useState<StatusAssinatura | null>(null)
@@ -311,7 +311,7 @@ function FormEditar({ assinatura, aoFechar }: { assinatura: AssinaturaDTO; aoFec
     if (valor === null || valor <= 0) return setErro('Informe o valor mensal.')
     if (diaNum === null) return setErro('O dia de vencimento vai de 1 a 28.')
     const patch: { plano_id?: string; valor_mensal_centavos?: number; dia_vencimento?: number } = {}
-    if (planoId) patch.plano_id = planoId
+    if (planoId && planoId !== assinatura.plano_id) patch.plano_id = planoId
     if (valor !== assinatura.valor_mensal_centavos) patch.valor_mensal_centavos = valor
     if (diaNum !== assinatura.dia_vencimento) patch.dia_vencimento = diaNum
     if (Object.keys(patch).length === 0) return aoFechar()

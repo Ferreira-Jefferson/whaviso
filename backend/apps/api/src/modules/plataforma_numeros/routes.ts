@@ -9,6 +9,7 @@
 // (`numeros_plataforma:ver` / `:gerir`).
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify'
 import type { ZodTypeProvider } from 'fastify-type-provider-zod'
+import { Invalido } from '../../shared/http_errors'
 import {
   depsDeProducao,
   servicoNumeros as service,
@@ -122,7 +123,14 @@ function registrar(app: FastifyInstance, obterDeps: () => DepsNumeros): void {
     },
     async (req) => {
       const lojaId = await service.resolverLoja(app.pool, req.params.id)
-      const saida = await service.mudarStatus(app.pool, lojaId, req.params.id, req.body.acao)
+      // O console exige o motivo da pausa: a tela mostra motivo, autor e data a quem abrir depois.
+      if (req.body.acao === 'pausar' && !req.body.motivo) {
+        throw new Invalido('Informe o motivo da pausa')
+      }
+      const saida = await service.mudarStatus(app.pool, lojaId, req.params.id, req.body.acao, {
+        motivo: req.body.motivo,
+        userId: req.usuario?.user_id ?? null,
+      })
       req.log.info(
         { numero_id: saida.id, loja_id: saida.loja_id, acao: req.body.acao, via: 'console' },
         'número status (console)',

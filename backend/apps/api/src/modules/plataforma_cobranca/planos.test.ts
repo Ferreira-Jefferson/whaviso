@@ -96,6 +96,10 @@ d('plataforma_cobranca: planos (integracao)', () => {
     expect(r.statusCode, r.body).toBe(201)
     const a = r.json()
     expect(a.valor_mensal_centavos).toBe(99000)
+    // A api devolve o plano da assinatura, para a tela mostrar o plano certo ao reabrir.
+    expect(a.plano_id).toBe(planoId)
+    const lida = (await req(admin, 'GET', `/assinaturas?conta_id=${conta}`)).json() as Array<{ id: string; plano_id: string | null }>
+    expect(lida.find((x) => x.id === a.id)?.plano_id).toBe(planoId)
 
     const ed = await req(admin, 'PATCH', `/planos/${planoId}`, { valor_centavos: 150000, nome: `Plano ${sufixo} v2` })
     expect(ed.statusCode, ed.body).toBe(200)
@@ -135,6 +139,7 @@ d('plataforma_cobranca: planos (integracao)', () => {
     const r = await req(admin, 'PATCH', `/assinaturas/${a.id}`, { plano_id: planoId })
     expect(r.statusCode, r.body).toBe(200)
     expect(r.json().valor_mensal_centavos).toBe(150000)
+    expect(r.json().plano_id).toBe(planoId)
     const nf = await req(admin, 'PATCH', `/assinaturas/${a.id}`, { plano_id: '00000000-0000-4000-8000-000000000000' })
     expect(nf.statusCode).toBe(404)
     expect((await req(admin, 'PATCH', '/planos/00000000-0000-4000-8000-000000000000', { ativo: false })).statusCode).toBe(404)

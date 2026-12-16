@@ -2,7 +2,7 @@ import type { FastifyPluginAsync } from 'fastify'
 import type { ZodTypeProvider } from 'fastify-type-provider-zod'
 import { criarServicoPainel, type OpcoesPainel } from './service'
 import { CATALOGO, criarLeitorEscopoSql, garantirGradeFresca, operadorPermite } from '../../shared/tenant'
-import { OperadorEu, PainelResumo, PainelSerie, PainelSerieQuery } from './schemas'
+import { OperadorEu, PainelResumo, PainelSaude, PainelSerie, PainelSerieQuery } from './schemas'
 
 export function criarPlataformaPainelRoutes(opcoes: OpcoesPainel = {}): FastifyPluginAsync {
   return async (instancia) => {
@@ -37,6 +37,11 @@ export function criarPlataformaPainelRoutes(opcoes: OpcoesPainel = {}): FastifyP
       ...plataforma(),
       schema: { response: { 200: PainelResumo } },
     }, async () => svc.resumo())
+
+    app.get('/saude', {
+      ...plataforma(),
+      schema: { response: { 200: PainelSaude } },
+    }, async () => svc.saude())
 
     app.get('/serie', {
       ...plataforma(),

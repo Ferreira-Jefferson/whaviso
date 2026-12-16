@@ -35,6 +35,8 @@ export const AssinaturaDTO = z.strictObject({
   /** NULL = assinatura da conta inteira (vale para todas as lojas da conta). */
   loja_id: UuidSchema.nullable(),
   status: statusAssinatura,
+  /** Plano escolhido na criação; NULL = valor manual. */
+  plano_id: UuidSchema.nullable(),
   valor_mensal_centavos: Centavos,
   dia_vencimento: DiaVencimento,
   trial_ate: DataHoraIso.nullable(),

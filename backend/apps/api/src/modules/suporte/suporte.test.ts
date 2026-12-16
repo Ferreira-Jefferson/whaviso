@@ -228,6 +228,12 @@ describe('CONSOLE: operador', () => {
     expect(fila.headers['cache-control']).toBe('no-store')
     expect(fila.json().itens.map((c: { id: string }) => c.id)).toContain(chamado.id)
     expect(fila.json()).toHaveProperty('proximoCursor')
+    // A fila diz de qual loja e conta e cada chamado.
+    const item = fila.json().itens.find((c: { id: string }) => c.id === chamado.id)
+    expect(typeof item.loja_nome).toBe('string')
+    expect(item.loja_nome.length).toBeGreaterThan(0)
+    expect(typeof item.conta_nome).toBe('string')
+    expect(item.conta_nome.length).toBeGreaterThan(0)
 
     const filtro = await app.inject({ method: 'GET', url: '/v1/plataforma-suporte/chamados?status=aberto&limite=100', headers: authOp(op.userId) })
     expect(filtro.json().itens.map((c: { id: string }) => c.id)).toContain(chamado.id)

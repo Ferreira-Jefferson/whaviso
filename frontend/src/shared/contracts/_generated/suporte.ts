@@ -56,9 +56,16 @@ export type ChamadoFicha = z.infer<typeof ChamadoFicha>
 export const ListaChamados = z.strictObject({ itens: z.array(ChamadoResumo) })
 export type ListaChamados = z.infer<typeof ListaChamados>
 
+/** Item da fila do console: o chamado com a loja e a conta de quem abriu. */
+export const ChamadoFilaItem = ChamadoResumo.extend({
+  loja_nome: z.string(),
+  conta_nome: z.string(),
+})
+export type ChamadoFilaItem = z.infer<typeof ChamadoFilaItem>
+
 /** Fila paginada do console (cursor opaco). */
 export const ChamadoPagina = z.strictObject({
-  itens: z.array(ChamadoResumo),
+  itens: z.array(ChamadoFilaItem),
   proximoCursor: z.string().nullable(),
 })
 export type ChamadoPagina = z.infer<typeof ChamadoPagina>

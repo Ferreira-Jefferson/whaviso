@@ -17,11 +17,14 @@ interface LinhaNumero {
   status: StatusNumero
   verificado: boolean
   criado_em: Date | string
+  pausado_motivo: string | null
+  pausado_por_nome: string | null
+  pausado_em: Date | string | null
 }
 
 // Projecao publica unica: sem `token_cifrado`, sem `numero_hash`. Fragmento fixo do codigo.
 const COLS_PUBLICAS = sqlBruto(
-  'id, loja_id, phone_number_id, waba_id, status, verificado, criado_em',
+  'id, loja_id, phone_number_id, waba_id, status, verificado, criado_em, pausado_motivo, pausado_por_nome, pausado_em',
 )
 
 function mapear(l: LinhaNumero): NumeroSaida {
@@ -33,6 +36,9 @@ function mapear(l: LinhaNumero): NumeroSaida {
     status: l.status,
     verificado: l.verificado,
     criado_em: l.criado_em instanceof Date ? l.criado_em.toISOString() : String(l.criado_em),
+    pausado_motivo: l.pausado_motivo,
+    pausado_por: l.pausado_por_nome,
+    pausado_em: l.pausado_em instanceof Date ? l.pausado_em.toISOString() : l.pausado_em,
   }
 }
 
@@ -104,19 +110,35 @@ export async function lojaExiste(exec: Executor, lojaId: string): Promise<boolea
   return linha !== null
 }
 
-/** Atualiza so o status; `limparToken` zera `token_cifrado` (usado no remover). */
+/** Quem pausa e por que. Reativar e remover limpam o rastro da pausa. */
+export interface DadosPausa {
+  motivo: string | null
+  userId: string | null
+}
+
+/**
+ * Atualiza so o status; `limparToken` zera `token_cifrado` (usado no remover). Na pausa grava
+ * motivo, autor (nome do operador quando o autor e do console) e data; nas outras acoes zera.
+ */
 export async function atualizarStatus(
   exec: Executor,
   id: string,
   lojaId: string,
   status: StatusNumero,
   limparToken: boolean,
+  pausa: DadosPausa | null = null,
 ): Promise<NumeroSaida | null> {
   const setToken = limparToken ? sqlBruto(', token_cifrado = null') : sqlBruto('')
+  const setPausa = pausa
+    ? sql`, pausado_motivo = ${pausa.motivo}, pausado_por_user_id = ${pausa.userId},
+          pausado_por_nome = (select o.nome from public.operadores o
+                               where o.user_id = ${pausa.userId} and o.ativo limit 1),
+          pausado_em = now()`
+    : sqlBruto(', pausado_motivo = null, pausado_por_user_id = null, pausado_por_nome = null, pausado_em = null')
   const linha = await consultarUm<LinhaNumero>(
     exec,
     sql`update public.numeros_whatsapp
-           set status = ${status}${setToken}
+           set status = ${status}${setToken}${setPausa}
          where id = ${id} and loja_id = ${lojaId}
          returning ${COLS_PUBLICAS}`,
   )
