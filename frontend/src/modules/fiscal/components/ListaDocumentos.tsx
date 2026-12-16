@@ -1,7 +1,7 @@
 // Documentos fiscais da loja: status, chave de acesso, link do documento e nova tentativa para os
 // que deram erro. O erro mostrado e a mensagem curta que o servidor ja saneou ("emissor: <codigo>").
 import { useState } from 'react'
-import { Ban, ExternalLink, FileText, RotateCcw } from 'lucide-react'
+import { Ban, ExternalLink, FilePlus2, FileText, RotateCcw } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import {
   Badge,
@@ -39,14 +39,20 @@ export function ListaDocumentos() {
   const lista = consulta.data ?? []
   const [cancelando, setCancelando] = useState<DocumentoFiscalDto | null>(null)
 
-  async function tentarDeNovo(d: DocumentoFiscalDto) {
+  async function tentarDeNovo(d: DocumentoFiscalDto, substituta = false) {
     try {
       await emitir.mutateAsync({ pedido_id: d.pedido_id, tipo: d.tipo })
-      mostrarToast('Nova tentativa de emissão enviada.', { tom: 'sucesso' })
+      mostrarToast(substituta ? 'Nota substituta enviada.' : 'Nova tentativa de emissão enviada.', { tom: 'sucesso' })
     } catch (e) {
-      mostrarToast(e instanceof ApiError ? e.message : 'Não foi possível tentar de novo.', { tom: 'erro' })
+      mostrarToast(e instanceof ApiError ? e.message : 'Não foi possível emitir a nota agora.', { tom: 'erro' })
     }
   }
+
+  // Só oferece a substituta se o pedido não tem outra nota viva na lista (a api barra de qualquer jeito).
+  const podeSubstituir = (d: DocumentoFiscalDto) =>
+    d.status === 'cancelado' &&
+    d.tipo === 'nfce' &&
+    !lista.some((o) => o.pedido_id === d.pedido_id && o.tipo === d.tipo && o.status !== 'cancelado')
 
   const colunas: ColunaTabela<DocumentoFiscalDto>[] = [
     {
@@ -116,6 +122,12 @@ export function ListaDocumentos() {
                 <Button variante="secondary" onClick={() => setCancelando(d)}>
                   <Ban strokeWidth={1.75} className="size-4" aria-hidden />
                   Cancelar nota
+                </Button>
+              )}
+              {podeSubstituir(d) && (
+                <Button variante="secondary" loading={emitir.isPending} onClick={() => void tentarDeNovo(d, true)}>
+                  <FilePlus2 strokeWidth={1.75} className="size-4" aria-hidden />
+                  Emitir nota substituta
                 </Button>
               )}
               {d.status === 'erro' && (

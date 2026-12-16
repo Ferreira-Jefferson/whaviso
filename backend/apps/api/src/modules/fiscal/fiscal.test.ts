@@ -620,6 +620,32 @@ describe('cancelar nota (patricia-l8)', () => {
     await app.close()
   })
 
+  it('depois de cancelar, o mesmo pedido emite a nota substituta e o histórico guarda as duas', async () => {
+    if (!disponivel) return
+    const emissor = new FakeClienteFiscal()
+    const { f, app, doc } = await emitida(emissor)
+    const pedidoId = (await poolSuper.query(`select pedido_id from public.documentos_fiscais where id = $1`, [doc.id])).rows[0].pedido_id
+    // Com a nota viva, emitir de novo segue barrado (409).
+    const barrada = await app.inject({ method: 'POST', url: '/v1/fiscal/documentos', headers: hdr(f), payload: { pedido_id: pedidoId, tipo: 'nfce' } })
+    expect(barrada.statusCode).toBe(409)
+    expect(barrada.json().error.code).toBe('documento_ja_existe')
+
+    expect((await cancelar(app, f, doc.id, 'Cliente pediu CPF na nota depois')).statusCode).toBe(200)
+    const nova = await app.inject({ method: 'POST', url: '/v1/fiscal/documentos', headers: hdr(f), payload: { pedido_id: pedidoId, tipo: 'nfce' } })
+    expect(nova.statusCode).toBe(201)
+    expect(nova.json()).toMatchObject({ status: 'emitido', pedido_id: pedidoId })
+    expect(nova.json().id).not.toBe(doc.id)
+    // A referencia no emissor e outra: a Focus nao confunde com a nota cancelada.
+    expect(emissor.chamadas.map((e) => e.referencia)).toEqual([doc.id, nova.json().id])
+
+    const lista = await app.inject({ method: 'GET', url: `/v1/fiscal/documentos?pedido_id=${pedidoId}`, headers: hdr(f) })
+    expect(lista.json().itens.map((d: { status: string }) => d.status).sort()).toEqual(['cancelado', 'emitido'])
+    // Nao pode haver duas notas vivas para o mesmo pedido.
+    const de_novo = await app.inject({ method: 'POST', url: '/v1/fiscal/documentos', headers: hdr(f), payload: { pedido_id: pedidoId, tipo: 'nfce' } })
+    expect(de_novo.statusCode).toBe(409)
+    await app.close()
+  })
+
   it('nota com erro nao cancela; outra loja e atendente nao alcancam', async () => {
     if (!disponivel) return
     const emissor = new FakeClienteFiscal({ resposta: { status: 'erro', chave: null, link: null, erro: 'CNPJ invalido' } })

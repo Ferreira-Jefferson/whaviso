@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const cancelar = vi.fn()
+const emitirMut = vi.fn().mockResolvedValue({})
 const doc = (id: string, over: Record<string, unknown> = {}) => ({
   id, pedido_id: `p-${id}`, pedido_codigo: `P${id}`, tipo: 'nfce', status: 'emitido', chave: '1'.repeat(44), link: null,
   erro: null, valor_total_centavos: 3500, tentativas: 1, emitido_em: '2026-12-16T10:00:00.000Z',
@@ -18,7 +19,7 @@ const docs = [
 ]
 vi.mock('../api', () => ({
   useDocumentosFiscais: () => ({ isPending: false, isError: false, isSuccess: true, refetch: vi.fn(), data: docs }),
-  useEmitirDocumento: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useEmitirDocumento: () => ({ mutateAsync: emitirMut, isPending: false }),
   useCancelarDocumento: () => ({ mutate: cancelar, isPending: false }),
 }))
 vi.mock('@/shared/ui', async (orig) => ({ ...(await orig<object>()), useToast: () => ({ mostrarToast: vi.fn() }) }))
@@ -62,4 +63,12 @@ describe('ListaDocumentos: cancelar nota', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Cancelar nota' }).pop()!)
     expect(cancelar).toHaveBeenCalledWith({ id: 'a', motivo: 'Cliente desistiu do pedido' }, expect.anything())
   }, 60_000)
+
+  it('nota cancelada sem outra viva oferece a substituta e emite pelo mesmo pedido (patricia-l9-nota-substituta)', () => {
+    render(<ListaDocumentos />)
+    const botoes = screen.getAllByRole('button', { name: 'Emitir nota substituta' })
+    expect(botoes.length).toBeGreaterThan(0)
+    fireEvent.click(botoes[0]!)
+    expect(emitirMut).toHaveBeenCalledWith({ pedido_id: 'p-c', tipo: 'nfce' })
+  })
 })
