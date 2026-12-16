@@ -1,5 +1,6 @@
 import { parseEnv } from '@whaviso/shared/config'
 import { criarCifra } from '@whaviso/shared/cifra'
+import { criarWhatsLaboratorio, laboratorioLigado, recusarLaboratorioEmProducao } from '@whaviso/shared/clientes'
 import { criarPool } from '@whaviso/shared/db'
 import { criarLogger } from '@whaviso/shared/logger'
 import { envSchema } from './env'
@@ -32,11 +33,16 @@ if (!env.META_APP_SECRET || !env.META_VERIFY_TOKEN) {
 // Transporte VIVO (SEC-070): fetchSeguro com allowlist de host, sem redirect para rede interna,
 // multi-numero (token por chamada). O dreno da outbox (ZAP-enviar) envia por aqui; o webhook
 // (ZAP-webhook) usa so `verificarAssinatura` (HMAC do corpo cru com o appSecret).
-const whats = criarClienteWhatsMeta({
-  appSecret: env.META_APP_SECRET,
-  apiVersion: env.META_API_VERSION,
-  graphHost: new URL(env.META_GRAPH_URL).host,
-})
+// Laboratório das personas: só com LABORATORIO_PERSONAS=1 o zap troca a Meta por um falso (sem rede).
+// Em produção, a variável derruba o boot.
+recusarLaboratorioEmProducao()
+const whats = laboratorioLigado()
+  ? criarWhatsLaboratorio(env.META_APP_SECRET)
+  : criarClienteWhatsMeta({
+      appSecret: env.META_APP_SECRET,
+      apiVersion: env.META_API_VERSION,
+      graphHost: new URL(env.META_GRAPH_URL).host,
+    })
 
 // Cifra do processo (a MESMA MASTER_KEY da api): decifra token do numero e telefone do cliente
 // so no instante do uso. Sem MASTER_KEY o dreno nao decifra (fica inativo) e o webhook nao

@@ -12,7 +12,7 @@ for arq in "$ESTADO"/personas/*/porta; do
   ( cd "$BACKEND" && PERSONAS_ESTADO="$ESTADO" node scripts/personas/navegador.mjs "$persona" fechar >/dev/null 2>&1 || rm -f "$arq" )
 done
 
-for porta in 5173 3001 54398; do
+for porta in 5173 3001 "${PERSONAS_ZAP_PORTA:-3102}" "${PERSONAS_ATENDENTE_PORTA:-3103}" 54398; do
   pid=$(netstat -ano 2>/dev/null | grep -E "[:.]$porta .*LISTENING" | awk '{print $NF}' | head -1)
   [[ -z "$pid" || "$pid" == "0" ]] && continue
   # Só encerra node (o que o subir.sh lançou); nunca outro programa na mesma porta.

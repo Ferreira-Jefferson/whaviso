@@ -13,6 +13,7 @@
 //
 // O provedor `outro` nao tem host allowlisted (seria uma URL arbitraria = risco de SSRF), entao
 // NAO tem validador: o service recusa gravar uma chave que nao pode validar.
+import { laboratorioLigado } from '@whaviso/shared/clientes'
 import type { ProvedorLlm, ResultadoValidacaoLlm } from '../schemas'
 
 /** Contrato de um validador de provedor. Injetavel: em teste trocamos por stubs. */
@@ -95,7 +96,15 @@ function criarValidadorAnthropic(buscador: Buscador): ValidadorProvedor {
 }
 
 /** Monta o registro de validadores de PRODUCAO (fetch global). `outro` fica sem validador. */
-export function criarValidadoresProducao(buscador: Buscador = globalThis.fetch): RegistroValidadores {
+export function criarValidadoresProducao(
+  buscador: Buscador = globalThis.fetch,
+  env: Record<string, string | undefined> = process.env,
+): RegistroValidadores {
+  // Laboratório das personas: a chave é aceita sem chamar o provedor (nada de rede nem de LLM pago).
+  if (laboratorioLigado(env)) {
+    const aceita: ValidadorProvedor = { formatoPlausivel: (c) => c.trim().length >= 8, validar: async () => 'valida' }
+    return { openrouter: aceita, anthropic: aceita }
+  }
   return {
     openrouter: criarValidadorOpenRouter(buscador),
     anthropic: criarValidadorAnthropic(buscador),

@@ -1,4 +1,5 @@
 import { parseEnv } from '@whaviso/shared/config'
+import { recusarLaboratorioEmProducao } from '@whaviso/shared/clientes'
 import { consultar, criarPool, sqlBruto } from '@whaviso/shared/db'
 import { criarLogger } from '@whaviso/shared/logger'
 import { envSchema } from './env'
@@ -10,6 +11,10 @@ if (process.env.API_PORT && !process.env.PORT) process.env.PORT = process.env.AP
 if (process.env.API_HOST && !process.env.HOST) process.env.HOST = process.env.API_HOST
 if (process.env.API_DATABASE_URL && !process.env.DATABASE_URL)
   process.env.DATABASE_URL = process.env.API_DATABASE_URL
+
+// Os falsos do laboratório (Asaas, nota fiscal, mapas, LLM) só ligam por LABORATORIO_PERSONAS.
+// Em produção, a variável derruba o boot em vez de ligar falso.
+recusarLaboratorioEmProducao()
 
 const env = parseEnv(envSchema)
 const logger = criarLogger('api', env.LOG_LEVEL)
