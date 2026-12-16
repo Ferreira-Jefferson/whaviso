@@ -166,20 +166,37 @@ const PERSONAS = {
 
 // ---------- utilitários ----------
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url')
+// A api limita a taxa (429). A semente espera o tempo que a api manda (Retry-After) e tenta de novo,
+// em vez de falhar no meio e deixar a persona sem dados. Só o 429 repete; outro status volta como veio.
+const MAX_TENTATIVAS_429 = 8
+const esperar = (ms) => new Promise((r) => setTimeout(r, ms))
+export function esperaDoRetry(retryAfter, tentativa) {
+  const seg = Number(retryAfter)
+  const base = Number.isFinite(seg) && seg > 0 ? seg * 1000 : Math.min(2000 * 2 ** tentativa, 30000)
+  return Math.min(base, 65000) + 250
+}
 async function http(url, { metodo = 'GET', token, loja, corpo } = {}) {
-  const r = await fetch(url, {
-    method: metodo,
-    headers: {
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(loja ? { 'x-loja-id': loja } : {}),
-      ...(corpo !== undefined ? { 'Content-Type': 'application/json' } : {}),
-    },
-    body: corpo !== undefined ? JSON.stringify(corpo) : undefined,
-  })
-  const t = await r.text()
-  let j
-  try { j = t ? JSON.parse(t) : null } catch { j = t }
-  return { status: r.status, corpo: j }
+  for (let tentativa = 0; ; tentativa++) {
+    const r = await fetch(url, {
+      method: metodo,
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(loja ? { 'x-loja-id': loja } : {}),
+        ...(corpo !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      },
+      body: corpo !== undefined ? JSON.stringify(corpo) : undefined,
+    })
+    if (r.status === 429 && tentativa < MAX_TENTATIVAS_429) {
+      const ms = esperaDoRetry(r.headers.get('retry-after'), tentativa)
+      console.log(`[semente] 429 em ${metodo} ${new URL(url).pathname}, espero ${Math.round(ms / 1000)}s (tentativa ${tentativa + 1}/${MAX_TENTATIVAS_429})`)
+      await esperar(ms)
+      continue
+    }
+    const t = await r.text()
+    let j
+    try { j = t ? JSON.parse(t) : null } catch { j = t }
+    return { status: r.status, corpo: j }
+  }
 }
 class Sessao {
   constructor(token, loja) { this.token = token; this.loja = loja }
