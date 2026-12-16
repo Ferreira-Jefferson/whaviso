@@ -9,7 +9,7 @@ import { conflito, naoEncontrado, regraNegocio } from '../../shared/http_errors'
 import type { Cifra } from './cripto'
 import * as repo from './repo'
 import * as escrita from './repo_escrita'
-import { calcularAcerto, mesesNoPeriodo } from './calculo'
+import { calcularAPagar, calcularAcerto, mesesNoPeriodo } from './calculo'
 import type {
   AcertoAjusteNovo, AcertoContaDto, AcertoMotoboyLinhaDto, AcertoPagoDto, AcertoPeriodoDto, ContaPagarDto,
   ContaPagarNovo, ContaPagarPatch, FornecedorDto, FornecedorNovo, FornecedorPatch, PagarAcertoNovo,
@@ -338,16 +338,18 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
         const { fixo, total } = calcularAcerto(g, meses)
         const m = grupos.get(g.motoboy_conta_id) ?? {
           motoboy_conta_id: g.motoboy_conta_id, motoboy_nome: g.motoboy_nome, qtd_entregas: 0, entregas_sem_taxa: 0,
-          pedidos_com_problema: 0, total_centavos: 0, lojas: [], lancamentos: [],
+          pedidos_com_problema: 0, total_centavos: 0, a_pagar_centavos: 0, lojas: [], lancamentos: [],
         }
         m.qtd_entregas += g.qtd_entregas
         m.entregas_sem_taxa += lancs.filter((x) => x.motoboy_id === g.motoboy_id && x.tipo === 'entrega' && x.valor_centavos === 0).length
         m.pedidos_com_problema += qtdProblemas.get(g.motoboy_id) ?? 0
+        const aPagar = calcularAPagar(g, meses)
         m.total_centavos += total
+        m.a_pagar_centavos += aPagar
         m.lojas.push({
           loja_id: g.loja_id, loja_nome: g.loja_nome, motoboy_id: g.motoboy_id, regime_pagamento: g.regime_pagamento,
           qtd_entregas: g.qtd_entregas, entregas_centavos: g.entregas_centavos, fixo_centavos: fixo,
-          ajustes_centavos: g.ajustes_centavos, total_centavos: total, pago: g.pago,
+          ajustes_centavos: g.ajustes_centavos, total_centavos: total, a_pagar_centavos: aPagar, pago: g.pago,
         })
         m.lancamentos.push(...lancs.filter((x) => x.motoboy_id === g.motoboy_id).map((x) => ({
           id: x.id, data: x.data, tipo: x.tipo, pedido_id: x.pedido_id, valor_centavos: x.valor_centavos,
@@ -358,7 +360,10 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
       const motoboys = [...grupos.values()].map((m) => ({
         ...m, lancamentos: m.lancamentos.sort((x, y) => x.data.localeCompare(y.data) || x.id.localeCompare(y.id)),
       }))
-      return { de, ate, total_centavos: motoboys.reduce((s, m) => s + m.total_centavos, 0), motoboys }
+      return {
+        de, ate, total_centavos: motoboys.reduce((s, m) => s + m.total_centavos, 0),
+        a_pagar_centavos: motoboys.reduce((s, m) => s + m.a_pagar_centavos, 0), motoboys,
+      }
     },
 
     /** Ajuste manual no acerto (append-only, valor com sinal). Dia em acerto pago = 409. */

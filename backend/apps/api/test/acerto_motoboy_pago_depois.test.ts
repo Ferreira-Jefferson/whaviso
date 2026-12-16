@@ -118,6 +118,12 @@ d('acerto do motoboy: entrega depois do pago e fixo sem estorno', () => {
     expect(proximo).toMatchObject({ qtd_entregas: 1, total_centavos: 700 })
     // Ler de novo não duplica.
     expect((await acerto(porEntrega, somar(hoje, 1), somar(hoje, 3)))!.total_centavos).toBe(700)
+    // O cartão "a pagar" (acerto da conta) bate: só o que não está em acerto pago.
+    const conta = await chamar('GET', `/v1/contas-pagar/acertos/conta?de=${hoje}&ate=${somar(hoje, 1)}`)
+    expect(conta.status, JSON.stringify(conta.corpo)).toBe(200)
+    const m = conta.corpo.motoboys.find((x: { lojas: { motoboy_id: string }[] }) => x.lojas[0]!.motoboy_id === porEntrega)
+    expect(m.a_pagar_centavos).toBe(700)
+    expect(conta.corpo.a_pagar_centavos).toBeGreaterThanOrEqual(700)
     // Dá para pagar o próximo acerto com o valor.
     const pago = await chamar('POST', '/v1/contas-pagar/acertos/pagar', {
       motoboy_id: porEntrega, de: somar(hoje, 1), ate: somar(hoje, 3), total_centavos: 700,

@@ -188,6 +188,10 @@ export interface AcertoAgregadoDb {
   dias_trabalhados: number
   entregas_centavos: number
   ajustes_centavos: number
+  /** So o que NAO cai em acerto pago (o que ainda se deve): entregas, ajustes e dias com entrega. */
+  entregas_abertas_centavos: number
+  ajustes_abertos_centavos: number
+  dias_abertos: number
   pago: boolean
 }
 
@@ -202,6 +206,9 @@ const acertoAgregadoBase = (de: string, ate: string): Consulta => sql`
          coalesce(a.dias, 0)::int as dias_trabalhados,
          coalesce(a.entregas, 0)::float8 as entregas_centavos,
          coalesce(a.ajustes, 0)::float8 as ajustes_centavos,
+         coalesce(a.entregas_ab, 0)::float8 as entregas_abertas_centavos,
+         coalesce(a.ajustes_ab, 0)::float8 as ajustes_abertos_centavos,
+         coalesce(a.dias_ab, 0)::int as dias_abertos,
          coalesce(a.total_lanc, 0)::int as total_lanc,
          exists (
            select 1 from public.acertos_motoboy ac
@@ -218,12 +225,19 @@ const acertoAgregadoBase = (de: string, ate: string): Consulta => sql`
              count(distinct l.data) filter (where l.tipo = 'entrega' and l.viva) as dias,
              sum(l.valor_centavos) filter (where l.tipo = 'entrega') as entregas,
              sum(l.valor_centavos) filter (where l.tipo = 'ajuste') as ajustes,
+             sum(l.valor_centavos) filter (where l.tipo = 'entrega' and not l.coberto) as entregas_ab,
+             sum(l.valor_centavos) filter (where l.tipo = 'ajuste' and not l.coberto) as ajustes_ab,
+             count(distinct l.data) filter (where l.tipo = 'entrega' and l.viva and not l.coberto) as dias_ab,
              count(*) as total_lanc
         from (
           select x.*, (x.tipo = 'entrega' and exists (
                    select 1 from public.pedidos pe
                     where pe.id = x.pedido_id and pe.entregue_em is not null
-                      and pe.status in ('entregue', 'problema'))) as viva
+                      and pe.status in ('entregue', 'problema'))) as viva,
+                 exists (
+                   select 1 from public.acertos_motoboy ac
+                    where ac.loja_id = x.loja_id and ac.motoboy_id = x.motoboy_id and ac.status = 'pago'
+                      and x.data between ac.periodo_inicio and ac.periodo_fim) as coberto
             from public.motoboy_lancamentos x
         ) l
        where l.motoboy_id = m.id and l.loja_id = m.loja_id
