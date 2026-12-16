@@ -71,8 +71,8 @@ export const ROTAS: readonly RotaModulo[] = [
   { caminho: 'caixa', rotulo: 'Caixa', descricao: 'Abra, registre e feche o caixa do dia.', icone: Wallet, grupo: 'operacao', permissao: 'caixa:ver', pagina: lazy(() => import('@/modules/caixa')) },
   // Cardápio (o que você vende)
   { caminho: 'cardapio', rotulo: 'Cardápio', descricao: 'Categorias, itens e opções.', icone: UtensilsCrossed, grupo: 'cardapio', fixoNoMobile: true, permissao: 'cardapio:ver', pagina: lazy(() => import('@/modules/cardapio')) },
-  // Estoque cobre insumos E itens (duas chaves ':ver'); sem gate para nao esconder por engano.
-  { caminho: 'estoque', rotulo: 'Estoque', descricao: 'Insumos e fichas técnicas.', icone: Boxes, grupo: 'cardapio', pagina: lazy(() => import('@/modules/estoque')) },
+  // A tela de Estoque lê os insumos (estoque-insumos), então a chave é a de insumos, não a de itens.
+  { caminho: 'estoque', rotulo: 'Estoque', descricao: 'Insumos e fichas técnicas.', icone: Boxes, grupo: 'cardapio', permissao: 'estoque_insumos:ver', pagina: lazy(() => import('@/modules/estoque')) },
   // Entrega não tem mais rota própria: o cadastro de entregadores vive em Pessoas, o acerto em
   // Contas a pagar, as zonas no editor da loja (aba Entrega) e o despacho absorve a roteirização.
   // Clientes (relacionamento e marketing)
@@ -81,8 +81,8 @@ export const ROTAS: readonly RotaModulo[] = [
   { caminho: 'campanhas', rotulo: 'Campanhas', descricao: 'Mensagens de WhatsApp para quem já pediu.', icone: Megaphone, grupo: 'clientes', permissao: 'campanhas:ver', pagina: lazy(() => import('@/modules/campanhas')) },
   { caminho: 'promocoes', rotulo: 'Promoções', descricao: 'Cupons e combos para vender mais.', icone: TicketPercent, grupo: 'clientes', permissao: 'promocoes:ver', pagina: lazy(() => import('@/modules/promocoes')) },
   { caminho: 'fidelidade', rotulo: 'Fidelidade', descricao: 'Pontos ou cashback para quem volta.', icone: Gift, grupo: 'clientes', permissao: 'fidelidade:ver', pagina: lazy(() => import('@/modules/fidelidade')) },
-  // Avaliacoes nao tem chave ':ver' propria (guarda por pedidos); sem gate.
-  { caminho: 'avaliacoes', rotulo: 'Avaliações', descricao: 'O que os clientes acharam dos pedidos.', icone: Star, grupo: 'clientes', pagina: lazy(() => import('@/modules/avaliacoes')) },
+  // A api de avaliações lê com a chave de relatórios.
+  { caminho: 'avaliacoes', rotulo: 'Avaliações', descricao: 'O que os clientes acharam dos pedidos.', icone: Star, grupo: 'clientes', permissao: 'relatorios:ver', pagina: lazy(() => import('@/modules/avaliacoes')) },
   // Análise (os números). Dashboard nao tem chave ':ver' inequivoca (guarda por pedidos); sem gate.
   { caminho: 'dashboard', rotulo: 'Dashboard', descricao: 'Números do dia e do período.', icone: BarChart3, grupo: 'analise', fixoNoMobile: true, pagina: lazy(() => import('@/modules/dashboard')) },
   { caminho: 'relatorios', rotulo: 'Relatórios', descricao: 'Vendas, pagamentos, problemas e retenção.', icone: FileBarChart, grupo: 'analise', permissao: 'relatorios:ver', pagina: lazy(() => import('@/modules/relatorios')) },
