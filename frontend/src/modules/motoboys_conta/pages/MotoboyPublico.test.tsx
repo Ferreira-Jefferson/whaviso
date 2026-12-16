@@ -30,6 +30,7 @@ const PAGINA = {
   de: '2026-12-14',
   ate: '2026-12-20',
   expira_em: '2026-12-23T15:00:00.000Z',
+  em_andamento: [],
   entregas: [
     { codigo: 'A-101', data: '2026-12-15', hora: '19:30', bairro: 'Centro', valor_centavos: 700, conta: true },
     { codigo: 'A-102', data: '2026-12-15', hora: '20:10', bairro: null, valor_centavos: 700, conta: false },
@@ -48,6 +49,27 @@ const PAGINA = {
 }
 
 describe('MotoboyPublico', () => {
+  it('mostra a corrida em andamento com endereço, referência e troco', async () => {
+    montar(new Response(JSON.stringify({
+      ...PAGINA,
+      em_andamento: [{
+        codigo: 'A-103', bairro: 'Centro', endereco: 'Rua das Flores, 12', referencia: 'Portão azul',
+        forma_pagamento: 'dinheiro', total_centavos: 3500, troco_para_centavos: 10000,
+        troco_devolver_centavos: 6500, valor_centavos: 800,
+      }],
+    }), { status: 200 }))
+    expect(await screen.findByText('Corrida em andamento')).toBeTruthy()
+    expect(screen.getByText(/Rua das Flores, 12/)).toBeTruthy()
+    expect(screen.getByText('Referência: Portão azul')).toBeTruthy()
+    expect(screen.getByText(/troco para R\$\s?100,00: devolva R\$\s?65,00/)).toBeTruthy()
+  })
+
+  it('sem corrida em andamento, a seção não aparece', async () => {
+    montar(new Response(JSON.stringify(PAGINA), { status: 200 }))
+    expect(await screen.findByText('Olá, Diego')).toBeTruthy()
+    expect(screen.queryByText('Corrida em andamento')).toBeNull()
+  })
+
   afterEach(() => {
     cleanup()
     vi.unstubAllGlobals()

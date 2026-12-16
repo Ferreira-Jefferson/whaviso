@@ -11,6 +11,7 @@ export interface EnvioReivindicado {
   loja_id: string
   numero_whatsapp_id: string
   cliente_id: string | null
+  motoboy_id: string | null
   template_chave: string | null
   payload: unknown
   conversa_id: string | null
@@ -42,6 +43,7 @@ export async function reivindicar(pool: Pool, tamanhoLote: number): Promise<Envi
           and n.loja_id = e.loja_id
           and (e.cliente_id is null or c.loja_id = e.loja_id)
           and (e.conversa_id is null or conv.loja_id = e.loja_id)
+          and (e.motoboy_id is null or public.motoboy_da_loja(e.motoboy_id, e.loja_id))
         order by e.agendado_para
         for update of e skip locked
         limit ${tamanhoLote}
@@ -50,7 +52,7 @@ export async function reivindicar(pool: Pool, tamanhoLote: number): Promise<Envi
       set status = 'processando'
       from devidos d
       where e.id = d.id
-      returning e.id, e.loja_id, e.numero_whatsapp_id, e.cliente_id,
+      returning e.id, e.loja_id, e.numero_whatsapp_id, e.cliente_id, e.motoboy_id,
                 e.template_chave, e.payload, e.conversa_id, e.tentativas, e.wamid`,
   )
 }
@@ -135,6 +137,15 @@ export async function lerTelefoneCliente(exec: Executor, clienteId: string): Pro
     sql`select telefone_cifrado from public.clientes where id = ${clienteId}`,
   )
   return linha?.telefone_cifrado ?? null
+}
+
+/** Telefone cifrado do motoboy (funcao definer: o zap nao le pessoas/motoboys direto). */
+export async function lerTelefoneMotoboy(exec: Executor, motoboyId: string): Promise<Buffer | null> {
+  const linha = await consultarUm<{ telefone: Buffer | null }>(
+    exec,
+    sql`select public.telefone_cifrado_motoboy(${motoboyId}) as telefone`,
+  )
+  return linha?.telefone ?? null
 }
 
 /** Marca de ultima mensagem de ENTRADA da conversa (base da janela de 24h; so leitura). */

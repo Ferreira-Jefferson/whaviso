@@ -87,6 +87,39 @@ d('link só de leitura do motoboy', () => {
     }
   })
 
+  it('corrida em andamento mostra endereço, referência e troco; depois da entrega some (diego-r8v-36)', async () => {
+    const ze = await semearMotoboy(m.A.loja, 'Zé da Corrida', { regime: 'por_entrega' })
+    const cliente = (await poolSuper.query<{ id: string }>(
+      `insert into public.clientes (loja_id, telefone_hash, nome) values ($1, $2, 'Cliente da Corrida') returning id`,
+      [m.A.loja, createHash('sha256').update(randomUUID()).digest('hex')])).rows[0]!.id
+    const end = (await poolSuper.query<{ id: string }>(
+      `insert into public.enderecos (loja_id, cliente_id, logradouro, numero, complemento, bairro, referencia)
+       values ($1, $2, 'Rua da Corrida', '77', 'apto 3', 'Jardim', 'Casa verde') returning id`, [m.A.loja, cliente])).rows[0]!.id
+    const ped = (await poolSuper.query<{ id: string }>(
+      `insert into public.pedidos (loja_id, cliente_id, endereco_id, zona_id, motoboy_id, codigo, status, modalidade,
+                                   subtotal_centavos, taxa_entrega_centavos, total_centavos, forma_pagamento, troco_para_centavos)
+       values ($1,$2,$3,$4,$5,'CORR-1','saiu_entrega','entrega',3000,500,3500,'dinheiro',10000) returning id`,
+      [m.A.loja, cliente, end, zona, ze])).rows[0]!.id
+    const link = await criar(ze)
+
+    const durante = await publico(link.token)
+    expect(durante.status, durante.body).toBe(200)
+    expect(durante.corpo.em_andamento).toEqual([{
+      codigo: 'CORR-1', bairro: 'Jardim', endereco: 'Rua da Corrida 77, apto 3', referencia: 'Casa verde',
+      forma_pagamento: 'dinheiro', total_centavos: 3500, troco_para_centavos: 10000,
+      troco_devolver_centavos: 6500, valor_centavos: 700,
+    }])
+    // Telefone e nome do cliente continuam fora da página.
+    expect(durante.body).not.toContain('Cliente da Corrida')
+
+    await poolSuper.query("update public.pedidos set status = 'entregue', entregue_em = now() where id = $1", [ped])
+    const depois = await publico(link.token)
+    expect(depois.corpo.em_andamento).toEqual([])
+    for (const some of ['Rua da Corrida', 'Casa verde', 'apto 3']) {
+      expect(depois.body, `depois da entrega a página ainda mostra "${some}"`).not.toContain(some)
+    }
+  })
+
   it('o link de um motoboy não mostra as entregas de outro (nem de outra loja)', async () => {
     const link = await criar(outro)
     const r = await publico(link.token)
