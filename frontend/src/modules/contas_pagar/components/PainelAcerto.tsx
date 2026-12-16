@@ -21,7 +21,7 @@ import {
   useToast,
 } from '@/shared/ui'
 import { useAcertoPeriodo, usePagarAcerto, type AcertoLinha } from '../api'
-import { dataBr, hojeSaoPaulo, primeiroDiaDoMesSaoPaulo, rotuloRegime } from '../estados'
+import { dataBr, hojeSaoPaulo, primeiroDiaDoMesSaoPaulo, rotuloRegime, somarDias } from '../estados'
 import { SeletorAlcance, type Alcance } from '@/shared/tenant'
 import { AcertoSomado } from './AcertoSomado'
 import { AjusteAcertoDialog } from './AjusteAcertoDialog'
@@ -124,6 +124,7 @@ export function PainelAcerto() {
                 <LinhaAcerto
                   linha={l}
                   aoAjustar={() => setAjustando(l)}
+                  aoVerOQueFalta={(dia) => setDe(dia)}
                   aoPagar={() => {
                     setErroPagar(null)
                     setPagando(l)
@@ -168,11 +169,16 @@ function LinhaAcerto({
   linha,
   aoAjustar,
   aoPagar,
+  aoVerOQueFalta,
 }: {
   linha: AcertoLinha
   aoAjustar: () => void
   aoPagar: () => void
+  aoVerOQueFalta: (dia: string) => void
 }) {
+  // Parte do período já foi paga e parte não: não é "Pago". O que falta começa no dia depois do pago.
+  const parcial = !linha.pago && linha.pago_centavos > 0
+  const inicioDoQueFalta = linha.pago_ate ? somarDias(linha.pago_ate, 1) : null
   const incluiFixo = linha.regime_pagamento !== 'por_entrega'
   const incluiEntrega = linha.regime_pagamento !== 'fixo'
   return (
@@ -189,6 +195,13 @@ function LinhaAcerto({
           {formatarCentavos(linha.total_centavos)}
         </span>
       </div>
+
+      {parcial && (
+        <Banner tom="atencao">
+          Pago {formatarCentavos(linha.pago_centavos)} · Falta {formatarCentavos(linha.a_pagar_centavos)}.
+          {inicioDoQueFalta ? ` O que falta começa em ${dataBr(inicioDoQueFalta)}.` : ''}
+        </Banner>
+      )}
 
       <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-4">
         {incluiEntrega && (
@@ -235,7 +248,11 @@ function LinhaAcerto({
             <Plus className="size-4" aria-hidden />
             Lançar ajuste
           </Button>
-          <Button onClick={aoPagar}>Marcar como pago</Button>
+          {parcial && inicioDoQueFalta ? (
+            <Button onClick={() => aoVerOQueFalta(inicioDoQueFalta)}>Ver o que falta pagar</Button>
+          ) : (
+            <Button onClick={aoPagar}>Marcar como pago</Button>
+          )}
         </div>
       )}
     </Card>

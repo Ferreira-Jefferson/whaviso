@@ -188,10 +188,20 @@ export const saldoDoPedido = (total: number, sinal: number, status?: string): nu
   status === 'entregue' ? 0 : Math.max(0, total - sinal)
 
 /** Linha de sinal do card: "Falta receber" some quando o pedido já foi entregue. */
-export function textoSinalDoCard(total: number, sinal: number, status: string, formatar: (c: number) => string): string {
-  return status === 'entregue'
-    ? `Sinal ${formatar(sinal)} · Pago por inteiro`
-    : `Sinal ${formatar(sinal)} · Falta receber ${formatar(saldoDoPedido(total, sinal))}`
+export function textoSinalDoCard(
+  total: number, sinal: number, status: string, formatar: (c: number) => string,
+  formaDoRestante?: string | null,
+): string {
+  if (status !== 'entregue') {
+    return `Sinal ${formatar(sinal)} · Falta receber ${formatar(saldoDoPedido(total, sinal))}`
+  }
+  // "Pago por inteiro" só vale quando o restante tem forma de pagamento. Sem forma, o dono ainda
+  // não disse como recebeu o restante: o card diz isso em vez de afirmar que está tudo pago.
+  const resto = Math.max(0, total - sinal)
+  if (resto > 0 && formaDoRestante === null) {
+    return `Sinal ${formatar(sinal)} · Restante ${formatar(resto)} sem forma de pagamento registrada`
+  }
+  return `Sinal ${formatar(sinal)} · Pago por inteiro`
 }
 
 export function somarDias(dia: string, n: number): string {

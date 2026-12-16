@@ -45,7 +45,7 @@ export function ResumoAvaliacoes({ resumo, carregando, notaAtiva, aoEscolher }: 
               <button
                 type="button"
                 aria-pressed={ativo}
-                aria-label={`${n} estrelas: ${qtd} ${qtd === 1 ? 'avaliação' : 'avaliações'} (${pct}%). Filtrar por esta nota`}
+                aria-label={`${n} ${n === 1 ? 'estrela' : 'estrelas'}: ${qtd} ${qtd === 1 ? 'avaliação' : 'avaliações'} (${pct}%). Filtrar por esta nota`}
                 onClick={() => aoEscolher(ativo ? null : n)}
                 className={cn(
                   'flex min-h-9 w-full items-center gap-3 rounded-input px-2 text-sm transition-colors',

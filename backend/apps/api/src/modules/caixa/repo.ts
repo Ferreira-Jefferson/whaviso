@@ -237,7 +237,9 @@ export async function pedidosPagosNoTurno(exec: Executor, lojaId: string, inicio
   //    por Pix online, no dia em que registrou e na forma em que entrou;
   //  - parcela do restante: total menos as duas parcelas acima, na data da entrega, na forma do pedido.
   // Assim o sinal entra uma vez só, no dia e na forma certos, e o restante entra na entrega.
-  const linhas = await consultar<{ forma: FormaPagamento; valor: number; qtd: number }>(
+  // `status` separa o que vale de pedido ja entregue do sinal/Pix de pedido ainda nao entregue
+  // (encomenda): o aviso do caixa nao pode dizer "entregues" para o segundo.
+  const linhas = await consultar<{ forma: FormaPagamento; valor: number; qtd: number; valor_ent: number | null; qtd_ent: number | null }>(
     exec,
     sql`with base as (
           select p.total_centavos as total, p.status, p.forma_pagamento, p.entregue_em, p.atualizado_em,
@@ -254,17 +256,20 @@ export async function pedidosPagosNoTurno(exec: Executor, lojaId: string, inicio
              and not exists (select 1 from public.movimentos_caixa m
                               where m.loja_id = p.loja_id and m.pedido_id = p.id and m.tipo = 'venda')
         )
-        select forma, sum(valor)::float8 as valor, sum(qtd)::int as qtd from (
-          select 'pix' as forma, pago as valor, 1 as qtd
+        select forma, sum(valor)::float8 as valor, sum(qtd)::int as qtd,
+               sum(valor) filter (where status = 'entregue')::float8 as valor_ent,
+               sum(qtd) filter (where status = 'entregue')::int as qtd_ent
+          from (
+          select 'pix' as forma, pago as valor, 1 as qtd, status
             from base
            where pago > 0 and pago_em >= ${inicio} and pago_em < ${fim}
           union all
-          select sinal_forma as forma, sinal_mao as valor, case when pago = 0 then 1 else 0 end as qtd
+          select sinal_forma as forma, sinal_mao as valor, case when pago = 0 then 1 else 0 end as qtd, status
             from base
            where sinal_mao > 0 and sinal_em >= ${inicio} and sinal_em < ${fim}
           union all
           select coalesce(forma_pagamento, 'outro') as forma, total - pago - sinal_mao as valor,
-                 case when pago = 0 and sinal_mao = 0 then 1 else 0 end as qtd
+                 case when pago = 0 and sinal_mao = 0 then 1 else 0 end as qtd, status
             from base
            where status = 'entregue' and total - pago - sinal_mao > 0
              and coalesce(entregue_em, atualizado_em) >= ${inicio}
@@ -273,11 +278,15 @@ export async function pedidosPagosNoTurno(exec: Executor, lojaId: string, inicio
   )
   const porForma = FORMAS_ZERO()
   let qtd = 0
+  let qtdEntregues = 0
+  let totalEntregues = 0
   for (const l of linhas) {
     porForma[l.forma] += l.valor
     qtd += l.qtd
+    qtdEntregues += l.qtd_ent ?? 0
+    totalEntregues += l.valor_ent ?? 0
   }
-  return { porForma, qtd }
+  return { porForma, qtd, qtdEntregues, totalEntregues }
 }
 
 /**

@@ -271,6 +271,9 @@ export function useAcertoConta(de: string, ate: string, ligado: boolean) {
   return useQuery({
     queryKey: [RAIZ, 'acertos', 'conta', de, ate],
     enabled: ligado,
+    // O pagamento de uma loja muda o "a pagar" da visão somada: nunca mostre o cache velho ao voltar.
+    staleTime: 0,
+    refetchOnMount: 'always',
     queryFn: ({ signal }) =>
       apiClient.get<AcertoContaDto>('/contas-pagar/acertos/conta', {
         query: { de, ate },

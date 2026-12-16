@@ -27,11 +27,10 @@ export function AcertoDevido() {
   const [periodo, setPeriodo] = useState<Periodo>('hoje')
   const hoje = hojeSaoPaulo()
   const de = periodo === 'hoje' ? hoje : `${hoje.slice(0, 7)}-01`
-  // A entrega concluída depois de um acerto pago cai no dia seguinte ao fim do pago (o próximo acerto
-  // aberto). Por isso a consulta vai até amanhã, quando amanhã ainda é do mesmo mês (o fixo por mês
-  // não pode contar um mês a mais).
-  const amanha = diaSeguinte(hoje)
-  const ate = amanha.slice(0, 7) === hoje.slice(0, 7) ? amanha : hoje
+  // A entrega concluída depois de um acerto pago cai no dia seguinte ao fim do pago. Por isso a consulta
+  // vai sempre até amanhã. A api não conta dia futuro como dia trabalhado (o fixo por mês não ganha um
+  // mês a mais na virada), então o limite não precisa mais depender do mês.
+  const ate = diaSeguinte(hoje)
   const acerto = useAcertoDevido(de, ate)
 
   // Sem permissão de contas a pagar: o bloco some, o resto da tela segue valendo.
@@ -69,7 +68,8 @@ export function AcertoDevido() {
                 <div className="flex items-center gap-2">
                   <span className="min-w-0 flex-1 truncate font-medium text-tinta">{m.motoboy_nome}</span>
                   <span className="text-xs text-tinta-2">
-                    {m.qtd_entregas} {m.qtd_entregas === 1 ? 'entrega concluída' : 'entregas concluídas'}
+                    {m.qtd_entregas_a_pagar} {m.qtd_entregas_a_pagar === 1 ? 'entrega a pagar' : 'entregas a pagar'}
+                    {m.qtd_entregas > m.qtd_entregas_a_pagar && ` (${m.qtd_entregas - m.qtd_entregas_a_pagar} já paga${m.qtd_entregas - m.qtd_entregas_a_pagar === 1 ? '' : 's'})`}
                   </span>
                   <span className="tabular font-semibold text-tinta">{formatarCentavos(m.a_pagar_centavos)}</span>
                 </div>

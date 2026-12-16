@@ -18,11 +18,12 @@ const L1 = '11111111-1111-4111-8111-111111111111'
 const M1 = '22222222-2222-4222-8222-222222222222'
 const G1 = '33333333-3333-4333-8333-333333333333'
 
-function motoboy(extra: Partial<{ entregas_sem_taxa: number; pedidos_com_problema: number; qtd_entregas: number; a_pagar_centavos: number }> = {}) {
+function motoboy(extra: Partial<{ entregas_sem_taxa: number; pedidos_com_problema: number; qtd_entregas: number; qtd_entregas_a_pagar: number; a_pagar_centavos: number }> = {}) {
   return {
     motoboy_conta_id: G1,
     motoboy_nome: 'Diego',
     qtd_entregas: 4,
+    qtd_entregas_a_pagar: 4,
     entregas_sem_taxa: 0,
     pedidos_com_problema: 0,
     total_centavos: 1500,
@@ -58,7 +59,7 @@ describe('AcertoDevido', () => {
   it('mostra entregas concluídas, total e a regra da conta', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => resposta([motoboy()])))
     montar()
-    expect(await screen.findByText('4 entregas concluídas')).toBeTruthy()
+    expect(await screen.findByText('4 entregas a pagar')).toBeTruthy()
     expect(screen.getAllByText(/R\$\s*15,00/).length).toBeGreaterThan(0)
     expect(screen.getByText(/Regra da conta: o motoboy recebe pela taxa da zona/)).toBeTruthy()
     expect(screen.queryByText(/não tem taxa/)).toBeNull()
@@ -85,7 +86,7 @@ describe('AcertoDevido', () => {
     const pago = motoboy({ a_pagar_centavos: 0 })
     vi.stubGlobal('fetch', vi.fn(async () => resposta([pago], 0)))
     montar()
-    expect(await screen.findByText('4 entregas concluídas')).toBeTruthy()
+    expect(await screen.findByText('4 entregas a pagar')).toBeTruthy()
     expect(screen.queryByText(/R\$\s*15,00/)).toBeNull()
     expect(screen.getByText(/Total a pagar:/).textContent).toMatch(/R\$\s*0,00/)
   })

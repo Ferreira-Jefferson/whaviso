@@ -192,8 +192,19 @@ export interface AcertoAgregadoDb {
   entregas_abertas_centavos: number
   ajustes_abertos_centavos: number
   dias_abertos: number
+  /** Entregas que ainda valem e nao estao em acerto pago (o que ainda se deve em quantidade). */
+  qtd_abertas: number
+  /** Ultimo dia de um acerto PAGO que sobrepoe o periodo (null se nenhum). */
+  pago_ate: string | null
   pago: boolean
 }
+
+// Estorno de entrega (ajuste ligado a um pedido) de motoboy em regime FIXO puro: o fixo nao paga por
+// entrega, entao o estorno nao desconta nada. Registros antigos (de antes de a regra existir) seguem no
+// ledger append-only, mas ficam fora da soma e das listas.
+const ESTORNO_FIXO = (lanc: string): Consulta =>
+  sqlBruto(`(${lanc}.tipo = 'ajuste' and ${lanc}.pedido_id is not null and
+    (select mb.regime_pagamento::text from public.motoboys mb where mb.id = ${lanc}.motoboy_id) = 'fixo')`)
 
 // Totais sempre DERIVADOS do ledger (float8 evita overflow de int4 na soma). A parcela fixa e o total
 // sao calculados no service (regime). `pago` = o periodo sobrepoe um acerto ja PAGO do motoboy.
@@ -209,6 +220,10 @@ const acertoAgregadoBase = (de: string, ate: string): Consulta => sql`
          coalesce(a.entregas_ab, 0)::float8 as entregas_abertas_centavos,
          coalesce(a.ajustes_ab, 0)::float8 as ajustes_abertos_centavos,
          coalesce(a.dias_ab, 0)::int as dias_abertos,
+         coalesce(a.qtd_ab, 0)::int as qtd_abertas,
+         (select to_char(max(ac.periodo_fim), 'YYYY-MM-DD') from public.acertos_motoboy ac
+           where ac.loja_id = m.loja_id and ac.motoboy_id = m.id and ac.status = 'pago'
+             and not (ac.periodo_fim < ${de}::date or ac.periodo_inicio > ${ate}::date)) as pago_ate,
          coalesce(a.total_lanc, 0)::int as total_lanc,
          exists (
            select 1 from public.acertos_motoboy ac
@@ -224,9 +239,10 @@ const acertoAgregadoBase = (de: string, ate: string): Consulta => sql`
              -- entregas do dia tira o dia (o fixo por dia não paga dia sem entrega).
              count(distinct l.data) filter (where l.tipo = 'entrega' and l.viva) as dias,
              sum(l.valor_centavos) filter (where l.tipo = 'entrega') as entregas,
-             sum(l.valor_centavos) filter (where l.tipo = 'ajuste') as ajustes,
+             sum(l.valor_centavos) filter (where l.tipo = 'ajuste' and not l.estorno_fixo) as ajustes,
              sum(l.valor_centavos) filter (where l.tipo = 'entrega' and not l.coberto) as entregas_ab,
-             sum(l.valor_centavos) filter (where l.tipo = 'ajuste' and not l.coberto) as ajustes_ab,
+             sum(l.valor_centavos) filter (where l.tipo = 'ajuste' and not l.coberto and not l.estorno_fixo) as ajustes_ab,
+             count(*) filter (where l.tipo = 'entrega' and l.viva and not l.coberto) as qtd_ab,
              count(distinct l.data) filter (where l.tipo = 'entrega' and l.viva and not l.coberto) as dias_ab,
              count(*) as total_lanc
         from (
@@ -237,7 +253,8 @@ const acertoAgregadoBase = (de: string, ate: string): Consulta => sql`
                  exists (
                    select 1 from public.acertos_motoboy ac
                     where ac.loja_id = x.loja_id and ac.motoboy_id = x.motoboy_id and ac.status = 'pago'
-                      and x.data between ac.periodo_inicio and ac.periodo_fim) as coberto
+                      and x.data between ac.periodo_inicio and ac.periodo_fim) as coberto,
+                 ${ESTORNO_FIXO('x')} as estorno_fixo
             from public.motoboy_lancamentos x
         ) l
        where l.motoboy_id = m.id and l.loja_id = m.loja_id
@@ -301,6 +318,7 @@ export function lancamentosDasLojas(exec: Executor, lojaIds: string[], de: strin
           from public.motoboy_lancamentos l
           join public.lojas lj on lj.id = l.loja_id
          where l.loja_id = any(${lojaIds}::uuid[]) and l.data between ${de}::date and ${ate}::date
+           and not ${ESTORNO_FIXO('l')}
          order by l.data, l.id`,
   )
 }
@@ -313,6 +331,7 @@ export function lancamentosDoPeriodo(exec: Executor, lojaId: string, de: string,
                l.valor_centavos, l.descricao, ${TS('l.criado_em')} as criado_em
           from public.motoboy_lancamentos l
          where l.loja_id = ${lojaId} and l.data between ${de}::date and ${ate}::date
+           and not ${ESTORNO_FIXO('l')}
          order by l.motoboy_id, l.id`,
   )
 }
