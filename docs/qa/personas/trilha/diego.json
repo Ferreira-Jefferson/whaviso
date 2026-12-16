@@ -204,8 +204,15 @@
           "id": "diego-l11-um-aviso-corrida",
           "sev": "P3",
           "titulo": "A corrida com vários pedidos manda um aviso por pedido ao motoboy",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 12",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "97678e54",
+              "texto": "A corrida manda um aviso só ao motoboy, com os códigos, endereços e a soma do valor. Migration 0153."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -238,7 +245,23 @@
         "ver o próprio saldo sem o painel (r8)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [
+        {
+          "rodada": 8,
+          "id": "diego-l12-contador-cancelado",
+          "sev": "P3",
+          "titulo": "O contador \"com problema\" do acerto do motoboy ainda soma o pedido cancelado",
+          "estado": "aberto",
+          "historico": [
+            {
+              "quando": "Leva 12",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Contas a pagar conta pedidos_com_problema com os cancelados juntos. Falta um campo à parte para cancelado."
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "isolamento",

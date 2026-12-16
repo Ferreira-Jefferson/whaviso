@@ -213,8 +213,15 @@
           "id": "joana-l11-cancelar-sem-cargo",
           "sev": "P3",
           "titulo": "Botão Cancelar e aba Itens do estoque aparecem para cargo sem permissão",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 12",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "8eb8511d",
+              "texto": "Cancelar e Marcar problema exigem pedidos:gerir; a aba Itens exige estoque_itens:ver. Sem a permissão, somem."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",

@@ -1474,8 +1474,15 @@
           "id": "patricia-l11-sinal-asaas-texto",
           "sev": "P3",
           "titulo": "O texto do sinal manda marcar como pago à mão mesmo com o Pix pelo Asaas",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 12",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "b16d4852",
+              "texto": "Com o Pix pelo Asaas, o texto diz que o whaviso concilia sozinho. Com chave própria, segue o texto antigo."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",

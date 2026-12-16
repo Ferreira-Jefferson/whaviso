@@ -345,8 +345,15 @@
           "id": "helena-l11-cobranca-403",
           "sev": "P3",
           "titulo": "Cobrança sem permissão mostra título próprio, não Sem permissão",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 12",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "b5c78239",
+              "texto": "O 403 da cobrança mostra Sem permissão com o texto padrão, igual às outras telas do console."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -440,13 +447,35 @@
           "id": "helena-l11-lgpd-conversas",
           "sev": "P2",
           "titulo": "Anonimizar o cliente não apaga o texto das conversas nem a observação do pedido",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 12",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "891d3065",
+              "texto": "Anonimizar troca o texto que o cliente digitou nas mensagens, limpa o contexto das conversas e a observação dos pedidos. Migration 0155."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
               "tipo": "achado",
               "texto": "Nome e endereço que o cliente digitou no WhatsApp ficam em mensagens. A observação livre do pedido também fica."
+            }
+          ]
+        },
+        {
+          "rodada": 8,
+          "id": "helena-l12-lgpd-saida",
+          "sev": "P3",
+          "titulo": "Anonimizar não limpa a mensagem de saída que cita o nome ou o endereço do cliente",
+          "estado": "aberto",
+          "historico": [
+            {
+              "quando": "Leva 12",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "Mensagens da loja ou da IA e snapshots do pedido que repetem nome ou endereço ficam como estão. Está documentado no MODULE.md como fora do escopo."
             }
           ]
         }

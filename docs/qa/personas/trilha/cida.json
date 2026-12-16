@@ -1306,8 +1306,15 @@
           "id": "cida-l11-aviso-conversa",
           "sev": "P3",
           "titulo": "O aviso de status ao cliente não aparece no histórico da conversa do painel",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 12",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "97678e54",
+              "texto": "O trigger do aviso grava também em mensagens (saída, autor ia). A conversa do painel mostra o aviso como mensagem da loja. Migration 0153."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -1321,13 +1328,35 @@
           "id": "cida-l11-mista-area",
           "sev": "P2",
           "titulo": "Loja com bairro e raio em Por distância: o atendente não barra endereço fora da área",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 12",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "9b1b10ca",
+              "texto": "O atendente casa o último endereço com todas as zonas (bairro e raio) e barra o que fica fora de toda área."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
               "tipo": "achado",
               "texto": "Na loja mista, zonasBairros vai vazio e o bloqueio do último endereço fora da área não age. A taxa certa ainda vem de resolverZona ao criar o pedido."
+            }
+          ]
+        },
+        {
+          "rodada": 8,
+          "id": "cida-l12-geocodifica-duas-vezes",
+          "sev": "P3",
+          "titulo": "Com \"Último endereço\", o atendente geocodifica o mesmo endereço 2 vezes",
+          "estado": "aberto",
+          "historico": [
+            {
+              "quando": "Leva 12",
+              "data": "16/12/2026",
+              "tipo": "achado",
+              "texto": "O endereço do cliente não guarda lat/lng. A checagem de área e a criação do pedido chamam o geocodificador cada uma."
             }
           ]
         }

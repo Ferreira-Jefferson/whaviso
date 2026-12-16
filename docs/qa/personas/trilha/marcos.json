@@ -287,8 +287,15 @@
           "id": "marcos-l11-cancelado-misturado",
           "sev": "P2",
           "titulo": "Pedido cancelado conta como Problema nos relatórios e contagens",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 12",
+              "data": "16/12/2026",
+              "tipo": "correcao",
+              "commit": "344b2d19",
+              "texto": "Relatórios, painel e caixa contam cancelado à parte de problema. O quadro e o detalhe mostram o selo Cancelado."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
