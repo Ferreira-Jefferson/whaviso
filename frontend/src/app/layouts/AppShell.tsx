@@ -11,7 +11,7 @@ import { useEstadoRealtime } from '@/shared/realtime'
 import { BellLogo, Button, EmptyState, ErrorState, Skeleton, cn } from '@/shared/ui'
 import { GRUPOS_NAV, PERMISSAO_DONO, ROTAS, ROTAS_SEM_LOJA, podeVerRota, type GrupoNav, type RotaModulo } from '../rotas'
 import { useEhOperador } from '../sonda_operador'
-import { useMinhasPermissoes } from '@/modules/lojas/api'
+import { usePermissoesLojaAtiva } from '../permissoes_loja'
 import { useOnboarding } from '@/modules/onboarding/api'
 
 const FOCO = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia'
@@ -20,19 +20,6 @@ const FOCO = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visib
 function useGrupoAtivo(): GrupoNav | undefined {
   const { pathname } = useLocation()
   return ROTAS.find((r) => pathname === `/${r.caminho}` || pathname.startsWith(`/${r.caminho}/`))?.grupo
-}
-
-/** Permissoes ':ver' do usuario na loja ativa. Devolve null enquanto a grade ainda nao chegou:
- *  nesse caso o menu mostra tudo, para nao esconder itens antes de saber. O servidor segue sendo a
- *  autoridade do acesso (nega com 403); isto so adapta o menu ao papel. */
-function usePermissoesLojaAtiva(): Set<string> | null {
-  const { lojaAtiva, lojas } = useTenant()
-  const { data } = useMinhasPermissoes(lojaAtiva != null)
-  if (!data || !lojaAtiva) return null
-  const grade = new Set(data[lojaAtiva.id] ?? [])
-  // Chave sintética: itens que são só do dono da conta (ex.: Minha fatura). A api também nega (403).
-  if (lojas.some((l) => l.papel === 'dono')) grade.add(PERMISSAO_DONO)
-  return grade
 }
 
 /** Conta que ainda nao tem loja: o menu mostra so o cadastro da loja, sem o resto do painel. */
