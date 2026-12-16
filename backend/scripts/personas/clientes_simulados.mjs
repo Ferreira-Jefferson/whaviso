@@ -16,6 +16,8 @@
 //        [--troco 10000] [--obs "sem cebola"] \
 //        [--data 18/12/2026 --hora 10:00 [--sinal 7500]]
 //   node scripts/personas/clientes_simulados.mjs conversa --loja X --texto "..." [--telefone ...] [--nome ...] [--espera seg]
+//   node scripts/personas/clientes_simulados.mjs botao --loja X --id <id do botão> [--titulo "Rótulo"] [--telefone ...] [--espera seg]
+//   (o mesmo clique sai com: conversa --loja X --botao <id>)
 //   node scripts/personas/clientes_simulados.mjs asaas-preparar --loja X
 //   node scripts/personas/clientes_simulados.mjs pix-cobrar --loja X --pedido CODIGO
 //   node scripts/personas/clientes_simulados.mjs pix-confirmar --loja X --pedido CODIGO [--valor centavos]
@@ -158,11 +160,12 @@ async function main() {
     return
   }
   if (cmd === 'conversa') return conversa()
+  if (cmd === 'botao') return conversa({ botao: opt('id') ?? opt('botao') })
   if (cmd === 'asaas-preparar') return asaasPreparar()
   if (cmd === 'pix-cobrar') return pixCobrar()
   if (cmd === 'pix-confirmar') return pixConfirmar()
   if (cmd !== 'pedido') {
-    console.log('comandos: lojas | cardapio --loja X | pedido --loja X ... | conversa --loja X --texto "..." | asaas-preparar --loja X | pix-cobrar --loja X --pedido COD | pix-confirmar --loja X --pedido COD [--valor centavos] (ver cabeçalho do arquivo)')
+    console.log('comandos: lojas | cardapio --loja X | pedido --loja X ... | conversa --loja X --texto "..." | botao --loja X --id <botão> | asaas-preparar --loja X | pix-cobrar --loja X --pedido COD | pix-confirmar --loja X --pedido COD [--valor centavos] (ver cabeçalho do arquivo)')
     return
   }
 
@@ -247,10 +250,11 @@ async function main() {
 // ---- conversa: o cliente fala com o atendente (LLM falso) pelo zap, como se fosse o WhatsApp ----------------
 // Posta no webhook do zap uma mensagem assinada (HMAC com o segredo do laboratório) e espera as respostas
 // que o atendente grava em `mensagens`. Mesmo caminho do WhatsApp real, só que sem a Meta.
-async function conversa() {
+// Com `botao` (id), manda o clique de um botão de resposta (interactive.button_reply) em vez de texto.
+async function conversa({ botao = opt('botao') } = {}) {
   const loja = await acharLoja(opt('loja'))
   const texto = opt('texto')
-  if (!texto) throw new Error('informe --texto "mensagem do cliente"')
+  if (!texto && !botao) throw new Error('informe --texto "mensagem do cliente" ou --botao <id do botão>')
   const telefone = opt('telefone') ?? '+5511988887001'
   const espera = Number(opt('espera') ?? 25) * 1000
   const numero = await garantirNumero(loja)
@@ -265,13 +269,15 @@ async function conversa() {
       messaging_product: 'whatsapp',
       metadata: { phone_number_id: numero.phone_number_id, display_phone_number: '5511900000000' },
       contacts: [{ profile: { name: opt('nome') ?? 'Cliente' }, wa_id: e164.slice(1) }],
-      messages: [{ from: e164.slice(1), id: `wamid.lab.in.${randomUUID()}`, timestamp: String(Math.floor(Date.now() / 1000)), type: 'text', text: { body: texto } }],
+      messages: [{ from: e164.slice(1), id: `wamid.lab.in.${randomUUID()}`, timestamp: String(Math.floor(Date.now() / 1000)), ...(botao
+        ? { type: 'interactive', interactive: { type: 'button_reply', button_reply: { id: botao, title: opt('titulo') ?? botao } } }
+        : { type: 'text', text: { body: texto } }) }],
     } }] }],
   })
   const assinatura = `sha256=${createHmac('sha256', META_SEGREDO).update(corpo).digest('hex')}`
   const resp = await fetch(`${ZAP}/webhook/whatsapp`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-hub-signature-256': assinatura }, body: corpo })
   if (!resp.ok) throw new Error(`o zap recusou o webhook (${resp.status}): ${await resp.text()}`)
-  console.log(`cliente (${cifra.mascararTelefone(e164)}) -> "${loja.nome}": ${texto}`)
+  console.log(`cliente (${cifra.mascararTelefone(e164)}) -> "${loja.nome}": ${botao ? `[botão ${botao}]` : texto}`)
 
   const hash = cifra.hashTelefone(e164)
   const lidas = new Set()

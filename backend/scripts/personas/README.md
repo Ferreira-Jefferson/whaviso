@@ -42,6 +42,9 @@ Rode de dentro de `backend/`, no Git Bash.
    - Converse com o atendente como cliente do WhatsApp (zap e atendente no ar):
      `node scripts/personas/clientes_simulados.mjs conversa --loja <loja> --telefone "+5511988887001" --texto "oi, tem bolo?" [--nome Ana] [--espera 25]`.
      O comando cria o número de WhatsApp falso da loja, assina o webhook e imprime as respostas.
+   - Clique de botão do WhatsApp (resposta rápida, `interactive.button_reply`):
+     `... botao --loja <loja> --id <id do botão> [--titulo "Rótulo"] [--telefone "+5511988887001"] [--espera 25]`.
+     Use o mesmo `--telefone` da conversa. O id é o do botão que o atendente enviou. Equivale a `conversa --botao <id>`.
    - Pix do Asaas falso:
      `... asaas-preparar --loja <loja>` (Pix intermediado, credencial e subconta aprovada),
      `... pix-cobrar --loja <loja> --pedido <código>` (gera a cobrança) e
