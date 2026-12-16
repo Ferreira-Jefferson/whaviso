@@ -26,10 +26,15 @@ const ORIGENS_META = ['https://www.facebook.com', 'https://web.facebook.com']
 // sem internet, página em http) e a janela que fecha sem avisar acabam em mensagem clara.
 const LIMITE_SDK_MS = 15_000
 const LIMITE_LOGIN_MS = 180_000
+// A janela que nunca abriu (popup bloqueado, SDK sem efeito em http) não pode deixar o dono 3 minutos
+// esperando: sem sinal de que ela abriu, o aviso vem em 20 s (patricia-r7v-13).
+const LIMITE_ABRIR_MS = 20_000
 export const MSG_SDK_FALHOU =
   'Não deu para abrir a janela da Meta. Confira a internet, desligue bloqueadores de anúncio e tente de novo, ou use o passo a passo manual.'
 export const MSG_LOGIN_DEMOROU =
   'A janela da Meta não respondeu. Feche a janela da Meta e tente de novo, ou use o passo a passo manual.'
+export const MSG_JANELA_NAO_ABRIU =
+  'A janela da Meta não abriu. Libere pop-ups para este site e tente de novo, ou use o passo a passo manual.'
 /** Erro lançado quando o dono cancela de propósito: a tela não mostra mensagem. */
 export class ConexaoCanceladaError extends Error {
   constructor() {
@@ -184,13 +189,28 @@ export function useEmbeddedSignup() {
           phone_number_id: null,
         }
 
+        // Sinal de que a janela da Meta abriu: a página perde o foco ou a Meta manda mensagem.
+        let abriu = false
+        const marcarAbriu = () => {
+          abriu = true
+        }
+
         function limpar() {
           window.removeEventListener('message', aoReceberMensagem)
+          window.removeEventListener('blur', marcarAbriu)
+          clearTimeout(timerAbrir)
         }
+
+        const timerAbrir = setTimeout(() => {
+          if (abriu) return
+          limpar()
+          reject(new Error(MSG_JANELA_NAO_ABRIU))
+        }, LIMITE_ABRIR_MS)
 
         function aoReceberMensagem(event: MessageEvent) {
           // Checagem estrita de origem: so aceitamos mensagens do proprio fluxo da Meta.
           if (!ORIGENS_META.includes(event.origin)) return
+          abriu = true
           if (typeof event.data !== 'string') return
           let payload: SignupMessage
           try {
@@ -213,6 +233,7 @@ export function useEmbeddedSignup() {
         }
 
         window.addEventListener('message', aoReceberMensagem)
+        window.addEventListener('blur', marcarAbriu)
 
         fb.login(
           (response) => {

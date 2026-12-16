@@ -144,7 +144,7 @@ export function OperadorShell() {
               Ver loja
             </NavLink>
           )}
-          <BotaoSair aoAbrir={undefined} className="shrink-0" />
+          <BotaoSair className="shrink-0" />
         </nav>
         <main className="w-full px-4 pb-12 pt-5 md:px-[5%] md:pt-7">
           <Outlet />

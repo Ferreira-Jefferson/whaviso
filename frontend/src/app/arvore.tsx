@@ -56,6 +56,8 @@ export const rotas: RouteObject[] = [
       { path: '/acessos', element: <Navigate to="/equipe" replace /> },
       // O menu chama a tela de "Primeiros passos": quem digita esse nome cai em /onboarding.
       { path: '/primeiros-passos', element: <Navigate to="/onboarding" replace /> },
+      // O menu chama a tela de "Entregas": quem digita /entregas cai em /despacho.
+      { path: '/entregas', element: <Navigate to="/despacho" replace /> },
       { path: '/convite/:token', element: <AceitarConvite /> },
       // Página só de leitura do motoboy: o link é o acesso, sem login.
       { path: '/motoboy/:token', element: <MotoboyPublico /> },

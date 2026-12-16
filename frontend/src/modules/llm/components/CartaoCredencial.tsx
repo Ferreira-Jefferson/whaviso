@@ -6,7 +6,6 @@ import { ApiError } from '@/shared/api_client'
 import { Badge, Banner, Button, Field, Input, SecretField, cn, useToast } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
 import { useAjustarCredencial, type Estado } from '../api'
-import { ROTULO_PROVEDOR } from '../estados'
 
 export function CartaoCredencial({ estado, podeAlterar = true }: { estado: Estado; podeAlterar?: boolean }) {
   const { mostrarToast } = useToast()
@@ -40,7 +39,7 @@ export function CartaoCredencial({ estado, podeAlterar = true }: { estado: Estad
           <KeyRound className="size-5" strokeWidth={1.75} aria-hidden />
         </span>
         <div className="min-w-0">
-          <h3 className="font-display text-lg font-semibold text-tinta">Nenhuma chave cadastrada</h3>
+          <h3 className="font-display text-lg font-semibold text-tinta">Nenhuma senha cadastrada</h3>
           <p className="mt-1 text-sm text-tinta-2">
             {podeAlterar
               ? 'Sem a senha de acesso ao serviço de IA, o atendente não responde. Cole a senha no formulário abaixo.'
@@ -61,7 +60,7 @@ export function CartaoCredencial({ estado, podeAlterar = true }: { estado: Estad
             <KeyRound className="size-5" strokeWidth={1.75} aria-hidden />
           </span>
           <span className="font-display text-lg font-semibold text-tinta">
-            {estado.provedor ? ROTULO_PROVEDOR[estado.provedor] : 'Serviço de IA'}
+            Serviço de IA
           </span>
         </div>
         <Badge tom={estado.configurada ? 'sucesso' : 'neutro'}>
@@ -144,8 +143,8 @@ export function CartaoCredencial({ estado, podeAlterar = true }: { estado: Estad
       <p className="flex items-start gap-2 border-t border-linha pt-4 text-xs text-tinta-2">
         <ShieldCheck className="mt-0.5 size-4 flex-none text-salvia" strokeWidth={1.75} aria-hidden />
         {podeAlterar
-          ? 'Por segurança, a chave guardada nunca é exibida de novo, nem para você. Para alterar, cadastre uma nova.'
-          : 'Por segurança, a chave guardada nunca é exibida por inteiro.'}
+          ? 'Por segurança, a senha guardada nunca é exibida de novo, nem para você. Para alterar, cadastre uma nova.'
+          : 'Por segurança, a senha guardada nunca é exibida por inteiro.'}
       </p>
     </div>
   )

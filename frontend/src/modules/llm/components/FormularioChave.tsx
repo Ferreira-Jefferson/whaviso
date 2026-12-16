@@ -1,13 +1,13 @@
-// Cadastro/troca da chave. WRITE-ONLY: o valor digitado vive so neste estado local, e e apagado assim
+// Cadastro/troca da senha de acesso. WRITE-ONLY: o valor digitado vive so neste estado local, e e apagado assim
 // que a chamada termina (sucesso ou falha). Nunca vai para storage, URL, log ou cache.
 import { useState, type FormEvent } from 'react'
 import { ShieldCheck } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { Banner, Button, Field, Input, Select, useToast } from '@/shared/ui'
+import { Banner, Button, Field, Input, useToast } from '@/shared/ui'
 import type { ProvedorLlm } from '@/shared/contracts/_generated/enums'
 import { ChaveLlm, type ResultadoValidacaoLlm } from '@/shared/contracts/_generated/configuracoes_llm'
 import { useDefinirCredencial, useTestarChave } from '../api'
-import { MENSAGEM_TESTE, OPCOES_PROVEDOR } from '../estados'
+import { MENSAGEM_TESTE } from '../estados'
 
 export function FormularioChave({
   configurada,
@@ -19,7 +19,8 @@ export function FormularioChave({
   const { mostrarToast } = useToast()
   const definir = useDefinirCredencial()
   const testar = useTestarChave()
-  const [provedor, setProvedor] = useState<ProvedorLlm>(provedorAtual ?? 'openrouter')
+  // O dono não escolhe o serviço: a api precisa do provedor, e o padrão vale quando ainda não há um.
+  const provedor: ProvedorLlm = provedorAtual ?? 'openrouter'
   const [chave, setChave] = useState('')
   const [modelo, setModelo] = useState('')
   const [erro, setErro] = useState<string | null>(null)
@@ -27,7 +28,7 @@ export function FormularioChave({
 
   function validar(): string | null {
     const r = ChaveLlm.safeParse(chave)
-    return r.success ? null : (r.error.issues[0]?.message ?? 'chave inválida')
+    return r.success ? null : ((r.error.issues[0]?.message ?? 'senha inválida').replace(/chave/g, 'senha'))
   }
 
   async function salvar(e: FormEvent) {
@@ -36,7 +37,7 @@ export function FormularioChave({
     setTeste(null)
     const problema = validar()
     if (problema) {
-      setErro(`Chave inválida (${problema}).`)
+      setErro(`Senha inválida (${problema}).`)
       return
     }
     try {
@@ -59,7 +60,7 @@ export function FormularioChave({
     setTeste(null)
     const problema = validar()
     if (problema) {
-      setErro(`Chave inválida (${problema}).`)
+      setErro(`Senha inválida (${problema}).`)
       return
     }
     try {
@@ -87,16 +88,13 @@ export function FormularioChave({
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Serviço de IA" dica="Onde você criou a conta. Sem preferência, deixe o primeiro da lista: ele junta vários modelos em uma conta só e é o mais simples para começar.">
-          <Select value={provedor} onChange={setProvedor} options={OPCOES_PROVEDOR} ariaLabel="Serviço de IA" disabled={ocupado} />
-        </Field>
+      <div className="grid gap-4">
         <Field label="Modelo de IA (opcional)" dica="Deixe vazio para o serviço escolher.">
           <Input value={modelo} maxLength={120} onChange={(e) => setModelo(e.target.value)} disabled={ocupado} />
         </Field>
       </div>
 
-      <Field label={configurada ? 'Nova senha de acesso' : 'Senha de acesso (chave) do serviço'}>
+      <Field label={configurada ? 'Nova senha de acesso' : 'Senha de acesso do serviço'}>
         <Input
           type="password"
           value={chave}
@@ -110,11 +108,6 @@ export function FormularioChave({
         />
       </Field>
 
-      {provedor === 'outro' && (
-        <Banner tom="info">
-          Este serviço não tem conferência automática, então o cadastro pode ser recusado. Prefira um serviço da lista.
-        </Banner>
-      )}
       {msg && <Banner tom={msg.tom}>{msg.texto}</Banner>}
       {erro && <Banner tom="erro">{erro}</Banner>}
 

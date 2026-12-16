@@ -55,4 +55,36 @@ describe('useEmbeddedSignup', () => {
     expect(erro).toBeInstanceOf(ConexaoCanceladaError)
     expect(result.current.carregando).toBe(false)
   })
+
+  it('janela que não abre: em 20 s para de carregar e avisa (patricia-r7v-13)', async () => {
+    ;(window as { FB?: unknown }).FB = { init: () => undefined, login: () => undefined }
+    const { useEmbeddedSignup, MSG_JANELA_NAO_ABRIU } = await carregarHook()
+    const { result } = renderHook(() => useEmbeddedSignup())
+    let erro: unknown
+    const p = result.current.lancar().catch((e: unknown) => (erro = e))
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(20_001)
+    })
+    await p
+    expect((erro as Error).message).toBe(MSG_JANELA_NAO_ABRIU)
+    expect(result.current.carregando).toBe(false)
+  })
+
+  it('janela que abriu (a página perde o foco): não dispara o aviso de 20 s', async () => {
+    ;(window as { FB?: unknown }).FB = { init: () => undefined, login: () => undefined }
+    const { useEmbeddedSignup } = await carregarHook()
+    const { result } = renderHook(() => useEmbeddedSignup())
+    let erro: unknown
+    void result.current.lancar().catch((e: unknown) => (erro = e))
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1_000)
+      window.dispatchEvent(new Event('blur'))
+      await vi.advanceTimersByTimeAsync(30_000)
+    })
+    expect(erro).toBeUndefined()
+    expect(result.current.carregando).toBe(true)
+    await act(async () => {
+      result.current.cancelar()
+    })
+  })
 })

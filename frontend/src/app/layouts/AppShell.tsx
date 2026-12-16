@@ -388,7 +388,7 @@ function BarraInferior() {
               )
             })}
             <LinkConsole onNavegar={() => setAberto(false)} />
-            <BotaoSair aoAbrir={() => setAberto(false)} className="mt-2 w-full border-t border-linha pt-3" />
+            <BotaoSair className="mt-2 w-full border-t border-linha pt-3" />
           </div>
         </div>
       )}

@@ -18,14 +18,14 @@ import { ToastProvider } from '@/shared/ui'
 import { criarQueryClient } from '@/app/query_client'
 import { FormularioLoja } from './FormularioLoja'
 
-function montar(onFechar: () => void) {
+function montar(onFechar: () => void, loja: Parameters<typeof FormularioLoja>[0]['loja'] = null) {
   return render(
     <QueryClientProvider client={criarQueryClient()}>
       <AuthProvider>
         <TenantProvider>
           <ToastProvider>
             <MemoryRouter>
-              <FormularioLoja loja={null} onFechar={onFechar} />
+              <FormularioLoja loja={loja} onFechar={onFechar} />
             </MemoryRouter>
           </ToastProvider>
         </TenantProvider>
@@ -74,6 +74,14 @@ describe('FormularioLoja: descarte', () => {
     expect(onFechar).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
     fireEvent.click(screen.getByRole('button', { name: 'Descartar' }))
+    expect(onFechar).toHaveBeenCalledTimes(1)
+  })
+
+  it('patricia-r7v-14: editar sem mudar nada fecha direto, mesmo com espaço sobrando no nome salvo', async () => {
+    const onFechar = vi.fn()
+    const loja = { id: '11111111-1111-4111-8111-111111111111', nome: 'Fornada T17 ', sigla: 'FOR', endereco: null } as never
+    montar(onFechar, loja)
+    fireEvent.click(await screen.findByRole('button', { name: 'Fechar' }))
     expect(onFechar).toHaveBeenCalledTimes(1)
   })
 })

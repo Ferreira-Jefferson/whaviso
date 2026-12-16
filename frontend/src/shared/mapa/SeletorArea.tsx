@@ -124,8 +124,14 @@ function SeletorRaio({
   // A loja pode geocodificar depois de montar: centra nela enquanto nao houve interacao nem valor.
   useEffect(() => {
     if (!interagiu.current && !valor && centroLoja) {
-      setArea((a) => ({ ...a, centro: centroLoja }))
+      // O centro já aparece em texto ao dono: o pai precisa recebê-lo, senão "Criar zona" exige
+      // tocar no mapa (cida-r7v-03, kenji-r7v-09).
+      const proxima: AreaRaio = { ...area, centro: centroLoja }
+      setArea(proxima)
+      onChange(proxima)
     }
+    // `area` e `onChange` são lidos como snapshot: só a chegada do centro da loja dispara.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [centroLoja, valor])
 
   // Reflete no campo de km as mudancas de raio vindas do mapa, sem atropelar a digitacao em curso.
