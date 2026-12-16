@@ -69,13 +69,13 @@ export function useCriarEndereco() {
   })
 }
 
-/** GET /v1/cardapio/publico-resolvido: so o que e pedivel agora. */
+/** GET /v1/cardapio: a árvore inteira com o flag `pedivel`; a tela separa o que dá para pedir do que está bloqueado. */
 export function useCardapioPedivel(ativo: boolean) {
   return useQuery({
     queryKey: [RAIZ, 'cardapio'],
     enabled: ativo,
     queryFn: ({ signal }) =>
-      apiClient.get<z.infer<typeof CardapioResolvidoSaida>>('/cardapio/publico-resolvido', { schema: CardapioResolvidoSaida, signal }),
+      apiClient.get<z.infer<typeof CardapioResolvidoSaida>>('/cardapio', { schema: CardapioResolvidoSaida, signal }),
   })
 }
 

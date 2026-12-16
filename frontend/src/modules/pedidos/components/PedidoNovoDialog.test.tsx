@@ -47,6 +47,7 @@ describe('PedidoNovoDialog', () => {
   let zonas: unknown[] = []
   let resolucao: unknown = { fora_da_area: true }
   let corposResolver: unknown[] = []
+  let cardapio: unknown = CARDAPIO
 
   beforeAll(() => {
     HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
@@ -62,6 +63,7 @@ describe('PedidoNovoDialog', () => {
     zonas = [ZONA]
     resolucao = { fora_da_area: true }
     corposResolver = []
+    cardapio = CARDAPIO
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string, init?: RequestInit) => {
@@ -74,7 +76,7 @@ describe('PedidoNovoDialog', () => {
           return json({ itens: [{ id: U(3), nome: 'Ana', telefone_mascarado: '(11) *****-1234', pedidos_total: 1, ultima_atividade: AGORA }], proximoCursor: null })
         }
         if (url.includes('/enderecos')) return json({ itens: [] })
-        if (url.includes('/cardapio/publico-resolvido')) return json(CARDAPIO)
+        if (url.endsWith('/v1/cardapio')) return json(cardapio)
         if (url.endsWith('/v1/zonas')) return json({ itens: zonas })
         if (url.includes('/disponibilidade/agendamento')) return json({ antecedencia_min_horas: 0, sinal_percentual: 0 })
         return new Response('{}', { status: 404 })
@@ -129,6 +131,31 @@ describe('PedidoNovoDialog', () => {
     expect(rodape.className).toContain('bottom-0')
     expect(rodape.contains(screen.getByRole('button', { name: 'Lançar pedido' }))).toBe(true)
     expect(rodape.textContent).toContain('Total:')
+  })
+
+  it('item bloqueado não some calado: aparece com o motivo (kenji-l7)', async () => {
+    const base = CARDAPIO.categorias[0]!.itens[0]!
+    const grupo = { id: U(7), nome: 'Molho', tipo: 'adicional', obrigatorio: true, min_escolhas: 1, max_escolhas: 1, aplica_a_opcao_id: null, ordem: 1, origem: 'item', opcoes: [] }
+    cardapio = {
+      ...CARDAPIO,
+      categorias: [
+        {
+          ...CARDAPIO.categorias[0]!,
+          itens: [
+            base,
+            { ...base, id: U(8), nome: 'Pizza', pedivel: false, grupos: [grupo] },
+            { ...base, id: U(9), nome: 'Suco', pedivel: false, ativo: true, disponivel: false, esgotado_ate: '2026-12-16T02:00:00.000Z' },
+          ],
+        },
+      ],
+    }
+    await abrirNoFormulario()
+    const lista = await screen.findByRole('list', { name: 'Itens fora de venda' }, ESPERA)
+    expect(lista.textContent).toContain('Pizza')
+    expect(lista.textContent).toContain('grupo obrigatório "Molho" está sem opção disponível')
+    expect(lista.textContent).toContain('Suco')
+    expect(lista.textContent).toContain('esgotado')
+    expect(lista.textContent).not.toContain('Marmita')
   })
 
   it('lembra a última escolha da dona', async () => {
