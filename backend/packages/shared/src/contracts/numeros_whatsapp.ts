@@ -29,6 +29,8 @@ export type NumeroReconectarEntrada = z.infer<typeof numeroReconectarEntrada>
 /** Corpo de PATCH /numeros/:id/status. */
 export const numeroStatusEntrada = z.strictObject({
   acao: z.enum(['pausar', 'reativar', 'remover']),
+  /** Por que o número pausa. O console exige na pausa; reativar e remover ignoram. */
+  motivo: z.string().trim().min(3).max(200).optional(),
 })
 export type NumeroStatusEntrada = z.infer<typeof numeroStatusEntrada>
 
@@ -41,6 +43,10 @@ export const numeroSaida = z.strictObject({
   status: statusNumero,
   verificado: z.boolean(),
   criado_em: z.string(), // ISO (timestamptz serializado)
+  /** Rastro da pausa; todos nulos enquanto o número não está pausado. */
+  pausado_motivo: z.string().nullable(),
+  pausado_por: z.string().nullable(),
+  pausado_em: z.string().nullable(), // ISO
 })
 export type NumeroSaida = z.infer<typeof numeroSaida>
 

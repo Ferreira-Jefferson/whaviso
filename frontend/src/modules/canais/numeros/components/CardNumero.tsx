@@ -69,6 +69,15 @@ export function CardNumero({ numero, ocupado, onPausar, onReativar, onReconectar
         </div>
       </dl>
 
+      {numero.status === 'pausado' && numero.pausado_em && (
+        <div className="flex flex-col gap-1 rounded-input border border-ambar/30 bg-ambar/10 px-3.5 py-3 text-sm">
+          <p className="font-medium text-tinta">Motivo: {numero.pausado_motivo ?? 'não informado'}</p>
+          <p className="text-xs text-tinta-2">
+            Pausado por {numero.pausado_por ?? 'equipe da loja'} em {dataHoraPtBR(numero.pausado_em)}
+          </p>
+        </div>
+      )}
+
       {!removido && (
         <div className="flex flex-col gap-2 border-t border-linha pt-4 sm:flex-row sm:flex-wrap">
           {numero.status === 'conectado' ? (

@@ -28,6 +28,7 @@ import { CardNumero } from '../components/CardNumero'
 import { AnexarNumeroDialog } from '../components/AnexarNumeroDialog'
 import { ConectarNumeroDialog, type ModoConexao } from '../components/ConectarNumeroDialog'
 import { AreaErro } from '../components/AreaErro'
+import { PausarNumeroDialog } from '../components/PausarNumeroDialog'
 import { SeletorLoja, type LojaAlvo } from '../components/SeletorLoja'
 
 export default function Numeros() {
@@ -68,6 +69,8 @@ function GestaoNumeros({ alvo, aoTrocarLoja }: { alvo: LojaAlvo; aoTrocarLoja: (
   const [erroAnexar, setErroAnexar] = useState<string | null>(null)
   // Confirmacao de remocao (pessimista).
   const [aRemover, setARemover] = useState<NumeroSaida | null>(null)
+  // Pausa pede o motivo num dialog.
+  const [aPausar, setAPausar] = useState<NumeroSaida | null>(null)
 
   const salvandoConexao = conectar.isPending || reconectar.isPending
 
@@ -132,11 +135,14 @@ function GestaoNumeros({ alvo, aoTrocarLoja }: { alvo: LojaAlvo; aoTrocarLoja: (
     )
   }
 
-  function alterarStatus(numero: NumeroSaida, acao: 'pausar' | 'reativar', sucesso: string) {
+  function alterarStatus(numero: NumeroSaida, acao: 'pausar' | 'reativar', sucesso: string, motivo?: string) {
     mudarStatus.mutate(
-      { id: numero.id, acao },
+      { id: numero.id, acao, motivo },
       {
-        onSuccess: () => mostrarToast(sucesso),
+        onSuccess: () => {
+          setAPausar(null)
+          mostrarToast(sucesso)
+        },
         onError: (e) =>
           mostrarToast(e instanceof ApiError ? e.message : 'Não foi possível atualizar o número.', { tom: 'erro' }),
       },
@@ -238,7 +244,7 @@ function GestaoNumeros({ alvo, aoTrocarLoja }: { alvo: LojaAlvo; aoTrocarLoja: (
               key={numero.id}
               numero={numero}
               ocupado={idOcupado === numero.id}
-              onPausar={() => alterarStatus(numero, 'pausar', 'Número pausado.')}
+              onPausar={() => setAPausar(numero)}
               onReativar={() => alterarStatus(numero, 'reativar', 'Número reativado.')}
               onReconectar={() => abrirReconectar(numero)}
               onRemover={() => setARemover(numero)}
@@ -272,6 +278,13 @@ function GestaoNumeros({ alvo, aoTrocarLoja }: { alvo: LojaAlvo; aoTrocarLoja: (
           setAnexarAberto(false)
           setErroAnexar(null)
         }}
+      />
+
+      <PausarNumeroDialog
+        aberto={aPausar != null}
+        carregando={mudarStatus.isPending && mudarStatus.variables?.acao === 'pausar'}
+        onConfirmar={(motivo) => aPausar && alterarStatus(aPausar, 'pausar', 'Número pausado.', motivo)}
+        onFechar={() => setAPausar(null)}
       />
 
       <ConfirmDialog
