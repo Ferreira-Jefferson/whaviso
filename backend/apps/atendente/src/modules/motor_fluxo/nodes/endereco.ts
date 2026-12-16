@@ -34,7 +34,7 @@ function decidir(entrada: EntradaTurno): SaidaNode {
   const sinal = sinalDaConversa(entrada)
 
   if (botaoIgual(evento, BOTAO_END_ULTIMO) && ultimoEnderecoId) {
-    if (foraDaArea(zonasBairros, ultimoEnderecoBairro)) {
+    if (entrada.ultimoEnderecoForaDaArea || foraDaArea(zonasBairros, ultimoEnderecoBairro)) {
       const inicio = iniciarEnderecoNovo(estado, zonasBairros)
       return saida(inicio.proximo, [texto(`${FORA_DA_AREA} Vamos tentar outro endereço.`), ...inicio.mensagens], inicio.efeitos)
     }

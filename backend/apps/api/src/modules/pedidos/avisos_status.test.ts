@@ -46,16 +46,16 @@ d('avisos de status do pedido na outbox envios', () => {
 
   async function pedido(o: {
     status?: string; modalidade?: string; conversa?: string | null; motoboy?: string | null
-    pagamento?: string | null; troco?: number | null; semNumero?: boolean
+    pagamento?: string | null; troco?: number | null; semNumero?: boolean; corrida?: string | null; ordem?: number | null
   } = {}): Promise<string> {
     return (await um<{ id: string }>(
       `insert into public.pedidos (loja_id, cliente_id, conversa_id, numero_whatsapp_id, codigo, status, modalidade,
                                    subtotal_centavos, taxa_entrega_centavos, total_centavos, zona_id, endereco_id,
-                                   motoboy_id, forma_pagamento, troco_para_centavos)
-       values ($1,$2,$3,$4,$5,$6::status_pedido,$7::modalidade_pedido,3000,500,3500,$8,$9,$10,$11,$12) returning id`,
+                                   motoboy_id, forma_pagamento, troco_para_centavos, corrida_id, ordem_parada)
+       values ($1,$2,$3,$4,$5,$6::status_pedido,$7::modalidade_pedido,3000,500,3500,$8,$9,$10,$11,$12,$13,$14) returning id`,
       [loja, (o.conversa && clienteDaConversa.get(o.conversa)) || cliente, o.conversa ?? null, o.semNumero ? null : numero, `A${randomUUID().slice(0, 6)}`,
         o.status ?? 'novo', o.modalidade ?? 'entrega', zona, endereco, o.motoboy ?? null,
-        o.pagamento ?? null, o.troco ?? null],
+        o.pagamento ?? null, o.troco ?? null, o.corrida ?? null, o.ordem ?? null],
     )).id
   }
 
@@ -207,6 +207,47 @@ d('avisos de status do pedido na outbox envios', () => {
     await mudar(b, 'saiu_entrega')
     expect((await envios(a)).filter((l) => l.motoboy_id)).toHaveLength(0)
     expect((await envios(b)).filter((l) => l.motoboy_id)).toHaveLength(0)
+  })
+
+it('o aviso de status ao cliente aparece na conversa como mensagem da loja', async () => {
+    const conv = await conversa(new Date())
+    const id = await pedido({ conversa: conv })
+    await mudar(id, 'em_preparo')
+    await mudar(id, 'em_preparo')
+    const m = (await poolSuper.query(
+      "select direcao, autor, tipo, conteudo from public.mensagens where conversa_id = $1", [conv])).rows
+    expect(m).toHaveLength(1)
+    expect(m[0]).toMatchObject({ direcao: 'saida', autor: 'ia', tipo: 'texto' })
+    expect(m[0].conteudo).toMatch(/em preparo/)
+    expect(m[0].conteudo).not.toContain('{{')
+  })
+
+  it('fora da janela sem template ativo: nada enfileirado, nada na conversa', async () => {
+    const velha = await conversa(new Date(Date.now() - 30 * 3600_000))
+    await ativarTemplate('pedido.em_preparo', false)
+    const id = await pedido({ conversa: velha })
+    await mudar(id, 'em_preparo')
+    const m = await poolSuper.query('select 1 from public.mensagens where conversa_id = $1', [velha])
+    expect(m.rows).toHaveLength(0)
+  })
+
+  it('corrida com vários pedidos: um aviso só ao motoboy, com a lista dos pedidos', async () => {
+    const mb = await motoboy(true)
+    const corrida = (await um<{ id: string }>(
+      "insert into public.corridas (loja_id, motoboy_id, status) values ($1,$2,'despachada') returning id", [loja, mb])).id
+    const a = await pedido({ status: 'pronto', motoboy: mb, corrida, ordem: 1, pagamento: 'pix' })
+    const b = await pedido({ status: 'pronto', motoboy: mb, corrida, ordem: 2, pagamento: 'dinheiro', troco: 10000 })
+    await poolApi.query("update public.pedidos set status = 'saiu_entrega' where corrida_id = $1", [corrida])
+    const todos = (await poolSuper.query(
+      "select pedido_id, payload from public.envios where motoboy_id = $1", [mb])).rows
+    expect(todos).toHaveLength(1)
+    const cods = (await poolSuper.query('select id, codigo from public.pedidos where id = any($1)', [[a, b]])).rows
+    const cod = (id: string) => cods.find((r) => r.id === id).codigo as string
+    const v = todos[0].payload.variaveis
+    expect(v.pedido_codigo).toBe(cod(a) + ', ' + cod(b))
+    expect(v.pagamento).toContain(cod(a) + ': Pix')
+    expect(v.pagamento).toContain(cod(b) + ': Dinheiro, troco para R$ 100,00')
+    expect(v.valor_motoboy).toBe('R$ 16,00')
   })
 
   it('o zap lê o telefone do motoboy pela função, sem acesso às tabelas', async () => {
