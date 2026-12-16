@@ -16,6 +16,8 @@
 //        [--troco 10000] [--obs "sem cebola"] \
 //        [--data 18/12/2026 --hora 10:00 [--sinal 7500]]
 //   node scripts/personas/clientes_simulados.mjs conversa --loja X --texto "..." [--telefone ...] [--nome ...] [--espera seg]
+//   node scripts/personas/clientes_simulados.mjs botao --loja X --id <id do botão> [--titulo "Rótulo"] [--telefone ...] [--espera seg]
+//   (o mesmo clique sai com: conversa --loja X --botao <id>)
 //   node scripts/personas/clientes_simulados.mjs asaas-preparar --loja X
 //   node scripts/personas/clientes_simulados.mjs pix-cobrar --loja X --pedido CODIGO
 //   node scripts/personas/clientes_simulados.mjs pix-confirmar --loja X --pedido CODIGO [--valor centavos]
@@ -158,11 +160,12 @@ async function main() {
     return
   }
   if (cmd === 'conversa') return conversa()
+  if (cmd === 'botao') return conversa({ botao: opt('id') ?? opt('botao') })
   if (cmd === 'asaas-preparar') return asaasPreparar()
   if (cmd === 'pix-cobrar') return pixCobrar()
   if (cmd === 'pix-confirmar') return pixConfirmar()
   if (cmd !== 'pedido') {
-    console.log('comandos: lojas | cardapio --loja X | pedido --loja X ... | conversa --loja X --texto "..." | asaas-preparar --loja X | pix-cobrar --loja X --pedido COD | pix-confirmar --loja X --pedido COD [--valor centavos] (ver cabeçalho do arquivo)')
+    console.log('comandos: lojas | cardapio --loja X | pedido --loja X ... | conversa --loja X --texto "..." | botao --loja X --id <botão> | asaas-preparar --loja X | pix-cobrar --loja X --pedido COD | pix-confirmar --loja X --pedido COD [--valor centavos] (ver cabeçalho do arquivo)')
     return
   }
 
@@ -247,10 +250,11 @@ async function main() {
 // ---- conversa: o cliente fala com o atendente (LLM falso) pelo zap, como se fosse o WhatsApp ----------------
 // Posta no webhook do zap uma mensagem assinada (HMAC com o segredo do laboratório) e espera as respostas
 // que o atendente grava em `mensagens`. Mesmo caminho do WhatsApp real, só que sem a Meta.
-async function conversa() {
+// Com `botao` (id), manda o clique de um botão de resposta (interactive.button_reply) em vez de texto.
+async function conversa({ botao = opt('botao') } = {}) {
   const loja = await acharLoja(opt('loja'))
   const texto = opt('texto')
-  if (!texto) throw new Error('informe --texto "mensagem do cliente"')
+  if (!texto && !botao) throw new Error('informe --texto "mensagem do cliente" ou --botao <id do botão>')
   const telefone = opt('telefone') ?? '+5511988887001'
   const espera = Number(opt('espera') ?? 25) * 1000
   const numero = await garantirNumero(loja)
@@ -265,13 +269,15 @@ async function conversa() {
       messaging_product: 'whatsapp',
       metadata: { phone_number_id: numero.phone_number_id, display_phone_number: '5511900000000' },
       contacts: [{ profile: { name: opt('nome') ?? 'Cliente' }, wa_id: e164.slice(1) }],
-      messages: [{ from: e164.slice(1), id: `wamid.lab.in.${randomUUID()}`, timestamp: String(Math.floor(Date.now() / 1000)), type: 'text', text: { body: texto } }],
+      messages: [{ from: e164.slice(1), id: `wamid.lab.in.${randomUUID()}`, timestamp: String(Math.floor(Date.now() / 1000)), ...(botao
+        ? { type: 'interactive', interactive: { type: 'button_reply', button_reply: { id: botao, title: opt('titulo') ?? botao } } }
+        : { type: 'text', text: { body: texto } }) }],
     } }] }],
   })
   const assinatura = `sha256=${createHmac('sha256', META_SEGREDO).update(corpo).digest('hex')}`
   const resp = await fetch(`${ZAP}/webhook/whatsapp`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-hub-signature-256': assinatura }, body: corpo })
   if (!resp.ok) throw new Error(`o zap recusou o webhook (${resp.status}): ${await resp.text()}`)
-  console.log(`cliente (${cifra.mascararTelefone(e164)}) -> "${loja.nome}": ${texto}`)
+  console.log(`cliente (${cifra.mascararTelefone(e164)}) -> "${loja.nome}": ${botao ? `[botão ${botao}]` : texto}`)
 
   const hash = cifra.hashTelefone(e164)
   const lidas = new Set()
@@ -326,14 +332,19 @@ async function pixCobrar() {
 async function pixConfirmar() {
   const loja = await acharLoja(opt('loja'))
   const pedido = await acharPedido(loja, opt('pedido') ?? '')
-  let p = (await q(`select id, valor_centavos, charge_ref from public.pagamentos where pedido_id = $1 and provider = 'asaas' and status = 'pendente' order by criado_em desc limit 1`, [pedido.id]))[0]
-  if (!p) { await pixCobrar(); p = (await q(`select id, valor_centavos, charge_ref from public.pagamentos where pedido_id = $1 and provider = 'asaas' and status = 'pendente' order by criado_em desc limit 1`, [pedido.id]))[0] }
+  let p = (await q(`select id, valor_centavos, valor_pedido_centavos, charge_ref from public.pagamentos where pedido_id = $1 and provider = 'asaas' and status = 'pendente' order by criado_em desc limit 1`, [pedido.id]))[0]
+  if (!p) { await pixCobrar(); p = (await q(`select id, valor_centavos, valor_pedido_centavos, charge_ref from public.pagamentos where pedido_id = $1 and provider = 'asaas' and status = 'pendente' order by criado_em desc limit 1`, [pedido.id]))[0] }
   if (!p) throw new Error('não há cobrança pendente do Asaas neste pedido')
   const valor = opt('valor') ? Number(opt('valor')) : p.valor_centavos
   if (!Number.isInteger(valor) || valor <= 0 || valor > p.valor_centavos) throw new Error(`--valor deve ser um inteiro de centavos entre 1 e ${p.valor_centavos}`)
   // O webhook do Asaas não traz o quanto o cliente pagou além do value da cobrança. Para o pagamento parcial, o
   // laboratório reduz o valor da cobrança pendente no banco antes de confirmar (mesmo truque do `origem` do pedido).
-  if (valor !== p.valor_centavos) await q('update public.pagamentos set valor_centavos = $2 where id = $1', [p.id, valor])
+  // O sinal e o caixa somam `coalesce(valor_pedido_centavos, valor_centavos)` (migration 0144): a parte do pedido
+  // acompanha o parcial na mesma proporção, senão o sinal contaria o valor cheio e a taxa repassada ficaria inteira.
+  if (valor !== p.valor_centavos) {
+    const parteDoPedido = p.valor_pedido_centavos == null ? null : Math.min(valor, Math.max(1, Math.round(p.valor_pedido_centavos * valor / p.valor_centavos)))
+    await q('update public.pagamentos set valor_centavos = $2, valor_pedido_centavos = $3 where id = $1', [p.id, valor, parteDoPedido])
+  }
   const corpo = JSON.stringify({ event: 'PAYMENT_RECEIVED', payment: { id: p.charge_ref, value: valor / 100, netValue: valor / 100 - 0.99 } })
   const resp = await fetch(`${API}/v1/pagamentos/webhooks/psp/asaas`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'asaas-access-token': ASAAS_TOKEN }, body: corpo })
   if (!resp.ok) throw new Error(`webhook do PSP recusado (${resp.status}): ${await resp.text()}`)
