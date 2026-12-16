@@ -186,6 +186,10 @@ export function criarServicoSalao(pool: Pool) {
       // Mesmas regras do pedido de delivery: dia/horário do item e da categoria, grupos de opções
       // obrigatórios, máximo por grupo. O preço das opções entra no preço unitário da linha.
       const cardapio = await lerCardapio(pool, a.lojaId, [item.id])
+      // Comanda do salão é consumo na hora: item só por encomenda não entra.
+      if (cardapio.itens.get(item.id)?.so_encomenda) {
+        throw regraNegocio('item_so_encomenda', `${item.nome} só sai por encomenda e não pode ser lançado na comanda.`)
+      }
       const linha = montarLinha(cardapio, { item_id: item.id, quantidade: b.quantidade, opcoes_ids: b.opcoes_ids }, agora)
       const opcoes = linha.opcoes.map((o) => ({
         opcao_id: o.opcao_id, grupo: o.grupo_nome_snapshot, nome: o.nome_snapshot, preco_centavos: o.preco_centavos,
