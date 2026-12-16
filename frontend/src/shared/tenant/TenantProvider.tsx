@@ -60,6 +60,14 @@ export function TenantProvider({ children }: { children: ReactNode }) {
     }
   }, [consulta.isSuccess, lojaAtivaId, qc])
 
+  // Loja ativa escolhida por padrão (a primeira da lista) também fica salva. Sem isso, uma loja nova
+  // que passa a vir primeiro na lista trocaria a loja do dono sozinha (patricia-r7v-17).
+  useEffect(() => {
+    if (!lojaAtiva || !userId || !consulta.isSuccess) return
+    const salva = lerLojaSalva(userId)
+    if (salva == null || !lojas.some((l) => l.id === salva)) salvarLoja(userId, lojaAtiva.id)
+  }, [lojaAtiva, lojas, userId, consulta.isSuccess])
+
   useEffect(() => {
     aplicarBranding(calcularBranding(lojaAtiva?.cores))
     return () => aplicarBranding(null)
