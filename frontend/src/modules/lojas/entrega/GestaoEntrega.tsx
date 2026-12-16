@@ -21,6 +21,7 @@ import { useZonas, type Zona } from './api'
 import { ROTULO_TIPO, resumoDaArea } from './estados'
 import { CobrancaZona } from './CobrancaZona'
 import { LoteDialog } from './LoteDialog'
+import { useAcessoZonas } from './permissoes'
 import { ZonaDialog } from './ZonaDialog'
 
 const ICONE_TIPO: Record<Zona['tipo'], ReactNode> = {
@@ -155,6 +156,7 @@ export function GestaoEntrega() {
   const [criando, setCriando] = useState(false)
   const [importando, setImportando] = useState(false)
 
+  const acesso = useAcessoZonas()
   const lista = useZonas(incluirInativas)
   const itens = lista.data?.itens ?? []
   const vazio = lista.isSuccess && itens.length === 0
@@ -164,16 +166,20 @@ export function GestaoEntrega() {
     setCriando(false)
   }
 
+  if (!acesso.ver) return <ErrorState titulo="Sem permissão" descricao="Seu acesso não inclui as zonas de entrega desta loja." />
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="font-display text-lg font-semibold text-tinta">Zonas de entrega</h3>
           <p className="mt-0.5 text-sm text-tinta-2">
-            Defina onde a loja entrega e quanto o cliente paga. Se tem motoboy próprio, defina também quanto ele recebe.
+            {acesso.gerir
+              ? 'Defina onde a loja entrega e quanto o cliente paga. Se tem motoboy próprio, defina também quanto ele recebe.'
+              : 'Veja onde a loja entrega e quanto o cliente paga. Só o gerente muda as zonas.'}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        {acesso.gerir && <div className="flex flex-wrap gap-2">
           <Button variante="secondary" onClick={() => setImportando(true)}>
             <ListPlus className="size-4" aria-hidden />
             Importar bairros
@@ -182,7 +188,7 @@ export function GestaoEntrega() {
             <Plus className="size-4" aria-hidden />
             Nova zona
           </Button>
-        </div>
+        </div>}
       </div>
 
       <SegmentedControl
@@ -206,18 +212,24 @@ export function GestaoEntrega() {
 
       {lista.isSuccess && itens.length > 0 && <Resumo itens={itens} incluirInativas={incluirInativas} />}
 
-      {lista.isSuccess && <CobrancaZona zonas={itens} />}
+      {lista.isSuccess && acesso.gerir && <CobrancaZona zonas={itens} />}
 
       {vazio && (
         <EmptyState
           icone={<MapPinned className="size-7" aria-hidden />}
           titulo={incluirInativas ? 'Nenhuma zona cadastrada' : 'Ainda sem zonas ativas'}
-          descricao="Cadastre as zonas de entrega para cobrar a taxa certa. O valor do motoboy é opcional."
+          descricao={
+            acesso.gerir
+              ? 'Cadastre as zonas de entrega para cobrar a taxa certa. O valor do motoboy é opcional.'
+              : 'O gerente ainda não cadastrou as zonas de entrega desta loja.'
+          }
           acao={
-            <Button onClick={() => setCriando(true)}>
-              <Plus className="size-4" aria-hidden />
-              Nova zona
-            </Button>
+            acesso.gerir ? (
+              <Button onClick={() => setCriando(true)}>
+                <Plus className="size-4" aria-hidden />
+                Nova zona
+              </Button>
+            ) : undefined
           }
         />
       )}
@@ -227,7 +239,7 @@ export function GestaoEntrega() {
           colunas={COLUNAS}
           linhas={itens}
           chaveLinha={(z) => z.id}
-          onRowClick={(z) => setEditando(z)}
+          onRowClick={acesso.gerir ? (z) => setEditando(z) : undefined}
           legenda="Zonas de entrega"
         />
       )}
