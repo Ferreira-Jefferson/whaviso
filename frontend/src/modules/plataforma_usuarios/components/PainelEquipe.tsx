@@ -95,7 +95,7 @@ export function PainelEquipe() {
           ))}
         </div>
       )}
-      {lista.isError && <AreaErro exigeAdmin erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />}
+      {lista.isError && <AreaErro erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />}
 
       {lista.isSuccess && itens.length === 0 && (
         <EmptyState icone={<UserCog className="size-7" aria-hidden />} titulo="Equipe vazia" descricao="Adicione quem vai operar o console." />
