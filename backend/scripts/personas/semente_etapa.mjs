@@ -70,7 +70,7 @@ const PERSONAS = {
         },
       },
     ],
-    equipe: [],
+    equipe: [{ local: 'joana', nome: 'Joana Pereira', papel: 'atendente', lojas: ['cida'], aceitar: true }],
   },
   kenji: {
     nome: 'Kenji Moreira',
@@ -121,7 +121,11 @@ const PERSONAS = {
         },
       },
     ],
-    equipe: [{ local: 'larissa', nome: 'Larissa', papel: 'gerente', lojas: ['sushi'] }],
+    equipe: [
+      { local: 'larissa', nome: 'Larissa', papel: 'gerente', lojas: ['sushi'] },
+      // Tânia é o financeiro: o sistema não tem papel financeiro na loja, então entra como gerente nas duas lojas.
+      { local: 'tania', nome: 'Tânia Ribeiro', papel: 'gerente', lojas: ['sushi', 'vo'], aceitar: true },
+    ],
   },
   patricia: {
     nome: 'Patrícia Rocha',
@@ -152,7 +156,10 @@ const PERSONAS = {
         },
       },
     ],
-    equipe: [{ local: 'atendente', nome: 'Atendente de balcão', papel: 'atendente', lojas: ['fornada'] }],
+    equipe: [
+      { local: 'atendente', nome: 'Atendente de balcão', papel: 'atendente', lojas: ['fornada'] },
+      { local: 'marcos', nome: 'Marcos Lima', papel: 'gerente', lojas: ['fornada'], aceitar: true },
+    ],
     pessoas: [{ nome: 'Confeiteira', cargo: 'Confeiteira' }, { nome: 'Atendente de balcão', cargo: 'Atendente' }],
   },
 }
@@ -350,11 +357,26 @@ async function pix(s, def) {
   log(`${def.nome}: Pix (${def.pix.tipo})`)
 }
 
+// O convidado já é membro de todas as lojas do convite? (rodar a semente de novo não duplica convite)
+async function jaAceitou(email, nome, destinos) {
+  await aprovarAcesso(email).catch(() => null)
+  try {
+    const convidado = await entrarComGoogle(email, nome)
+    const visiveis = (await convidado.get('/lojas')).itens.map((l) => l.id)
+    return destinos.every((d) => visiveis.includes(d.id))
+  } catch {
+    return false
+  }
+}
+
 async function equipe(dono, P, lojas, trecho) {
   const sufixo = trecho ? `-t${trecho}` : ''
   for (const m of P.equipe) {
     const emailConvidado = `${m.local}${sufixo}@${P.dominio}`
     const destinos = m.lojas.map((c) => lojas[c]).filter(Boolean)
+    // Quem tem `aceitar` entra já com o convite aceito: a persona de equipe abre o painel direto.
+    if (m.aceitar && await jaAceitou(emailConvidado, m.nome, destinos)) { log(`${emailConvidado} já é membro (${m.papel})`); continue }
+    const tokens = []
     for (const d of destinos) {
       const s = dono.naLoja(d.id)
       const ja = (await s.get('/conta/convites')).convites.find((c) => c.email === emailConvidado && c.loja_id === d.id)
@@ -366,6 +388,13 @@ async function equipe(dono, P, lojas, trecho) {
       mkdirSync(dir, { recursive: true })
       writeFileSync(join(dir, `${m.local}${sufixo}.txt`), `${c.link}\n`)
       log(`convite de ${m.nome} (${m.papel}) para ${emailConvidado}; link em caixa-postal/${m.local}${sufixo}.txt`)
+      tokens.push(c.link.split('/convite/')[1])
+    }
+    if (m.aceitar && tokens.length) {
+      // Um aceite leva todos os convites pendentes do e-mail (um por loja).
+      const convidado = await entrarComGoogle(emailConvidado, m.nome)
+      const r = await convidado.post('/conta/convites/aceitar', { token: tokens[0] })
+      log(`${m.nome} aceitou o convite (${r.papel}); entre como ${emailConvidado}`)
     }
   }
   if (P.pessoas) {
@@ -383,10 +412,43 @@ async function equipe(dono, P, lojas, trecho) {
   }
 }
 
+// ---------- admin da plataforma e outros papéis do console ----------
+// Helena é a admin (persona). Os outros usuários servem à fase "papéis do console" da trilha dela.
+const CONSOLE = [
+  { local: 'helena', nome: 'Helena Duarte', papel: 'admin' },
+  { local: 'suporte', nome: 'Sofia Suporte', papel: 'suporte' },
+  { local: 'financeiro', nome: 'Fábio Financeiro', papel: 'financeiro' },
+  { local: 'operador', nome: 'Olívia Operadora', papel: 'operador' },
+  { local: 'convidado', nome: 'Caio Convidado', papel: 'convidado' },
+]
+
+function idDoToken(token) {
+  return JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8')).sub
+}
+
+async function semearConsole() {
+  console.log('>> console da plataforma: admin e os outros papéis')
+  const op = await sessaoOperadora()
+  const existentes = (await op.get('/plataforma-usuarios/operadores')).itens
+  for (const u of CONSOLE) {
+    const email = `${u.local}@whaviso.lab`
+    await aprovarAcesso(email)
+    // O login cria o usuário no auth local; o admin da plataforma o vincula à equipe pelo e-mail.
+    const sessao = await entrarComGoogle(email, u.nome)
+    const userId = idDoToken(sessao.token)
+    const ja = existentes.find((o) => o.user_id === userId)
+    if (ja) { log(`${email} já está na equipe (${ja.papel})`); continue }
+    await op.post('/plataforma-usuarios/operadores', { email, nome: u.nome, papel: u.papel }, { esperado: [200, 201] })
+    log(`${email}: ${u.papel}`)
+  }
+  console.log('>> pronto: entre como helena@whaviso.lab (admin)')
+}
+
 // ---------- linha de comando ----------
 const args = process.argv.slice(2)
 const opt = (n) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : undefined }
 const uso = `uso: node scripts/personas/semente_etapa.mjs <cida|kenji|patricia> --ate <etapa> [--trecho <n>] [--email <e-mail>] [--nome "<nome>"]
+     node scripts/personas/semente_etapa.mjs admin        # admin da plataforma (Helena) e os outros papéis do console
      node scripts/personas/semente_etapa.mjs etapas`
 
 if (!args[0] || args[0] === 'ajuda' || args[0] === '--help') { console.log(uso); process.exit(0) }
@@ -395,6 +457,14 @@ if (args[0] === 'etapas') {
   process.exit(0)
 }
 const chave = args[0]
+if (chave === 'admin' || chave === 'helena') {
+  try { await semearConsole() } catch (e) { console.error(`!! falhou: ${e.message}`); process.exit(1) }
+  process.exit(0)
+}
+if (chave === 'diego') {
+  console.log('Diego é motoboy: não tem login nem convite. Rode "cida --ate motoboys" para cadastrar o Diego na loja e abra o navegador com diego@marmitariadacida.lab só para conferir que o acesso é barrado.')
+  process.exit(0)
+}
 if (!PERSONAS[chave]) { console.error(`persona desconhecida: ${chave}\n${uso}`); process.exit(1) }
 const ate = opt('ate')
 if (!ate) { console.error(`falta --ate <etapa>\n${uso}`); process.exit(1) }

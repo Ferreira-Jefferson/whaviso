@@ -93,6 +93,24 @@ caixa...) semeia a configuração inteira, porque a persona faz o resto pela tel
 A fase 8 de Cida (celular) vale para os 3 trechos. A semente de Patrícia não cria ficha técnica
 nem estoque (fase 3). No trecho 2, quem quiser o custo do bolo cadastra pela tela.
 
+### Equipe e admin da plataforma
+
+As personas de equipe entram na semente da loja onde trabalham, já com o convite aceito:
+
+| Persona | Perfil | Semente que cria | E-mail |
+| --- | --- | --- | --- |
+| Joana | atendente | `cida --ate equipe` | `joana@marmitariadacida.lab` |
+| Marcos | gerente | `patricia --ate equipe` | `marcos@fornadadoceria.lab` |
+| Tânia | financeiro (papel gerente nas 2 lojas) | `kenji --ate equipe` | `tania@grupokenji.lab` |
+| Diego | motoboy (sem login) | `cida --ate motoboys` cadastra o Diego | `diego@marmitariadacida.lab` (deve ser barrado) |
+
+Com `--trecho <n>`, o e-mail leva o sufixo (`joana-t2@marmitariadacida.lab`). Rodar de novo não duplica convite.
+
+O admin da plataforma tem semente própria, sem etapa: `node scripts/personas/semente_etapa.mjs admin`.
+Ela cria `helena@whaviso.lab` (admin) e um usuário por papel do console, para a fase "papéis do console":
+`suporte@`, `financeiro@`, `operador@` e `convidado@whaviso.lab`. A semente do laboratório já traz
+`operadora@whaviso.lab` (admin), que aprova os e-mails.
+
 ### O que a semente cria
 
 Tudo pela api, como o navegador faz:
