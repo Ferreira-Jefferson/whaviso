@@ -145,6 +145,7 @@ function entrada(
     ultimoEnderecoId: 'end1',
     ultimoEnderecoBairro: 'Centro',
     zonasBairros: ['Centro'],
+    pixDisponivel: true,
     pedidoStatus: null,
     agora: HOJE,
   }

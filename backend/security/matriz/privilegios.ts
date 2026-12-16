@@ -233,6 +233,7 @@ export const CASOS_ESPECIFICOS: readonly LinhaMatriz[] = [
   { role: 'whaviso_atendente', tabela: 'loja_pix', coluna: 'chave_cifrada', operacao: 'select', esperado: 'permitido', sec: 'SEC-032', nota: 'le a cifra p/ montar o BR Code na conversa' },
   { role: 'whaviso_atendente', tabela: 'loja_pix', coluna: 'titular', operacao: 'select', esperado: 'permitido', sec: 'SEC-032', nota: 'campo 59 do BR Code' },
   { role: 'whaviso_atendente', tabela: 'loja_pix', coluna: 'cidade', operacao: 'select', esperado: 'permitido', sec: 'SEC-032', nota: 'campo 60 do BR Code' },
+  { role: 'whaviso_atendente', tabela: 'loja_pix', coluna: 'removida_em', operacao: 'select', esperado: 'permitido', sec: 'SEC-032', nota: 'sabe se a chave foi removida (0137)' },
   { role: 'whaviso_atendente', tabela: 'loja_pix', coluna: 'chave_hash', operacao: 'select', esperado: 'negado', sec: 'SEC-032', nota: 'so a api precisa do hash (idempotencia de cadastro)' },
   { role: 'whaviso_atendente', tabela: 'loja_pix', coluna: 'chave_cifrada', operacao: 'update', esperado: 'negado', sec: 'SEC-032', nota: 'atendente so le; a chave e escrita pela api' },
   { role: 'whaviso_atendente', tabela: 'loja_pix', operacao: 'insert', esperado: 'negado', sec: 'SEC-032', nota: 'atendente nao cadastra chave' },

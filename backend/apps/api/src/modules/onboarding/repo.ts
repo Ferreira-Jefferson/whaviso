@@ -33,7 +33,7 @@ export function sinais(ex: Executor, lojaId: string) {
                   where pe.loja_id = l.id and pe.ativo and c.chave = 'motoboy'
                ) as motoboy_ok,
                exists (
-                 select 1 from public.loja_pix lp where lp.loja_id = l.id
+                 select 1 from public.loja_pix lp where lp.loja_id = l.id and lp.removida_em is null
                ) as pix_ok,
                (select min(w.criado_em) from public.numeros_whatsapp w
                  where w.loja_id = l.id and w.status = 'conectado') as numero_em,

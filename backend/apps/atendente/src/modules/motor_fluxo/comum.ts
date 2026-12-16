@@ -61,9 +61,9 @@ export function iniciarEnderecoNovo(estado: EstadoFluxo, zonasBairros: readonly 
 }
 
 /** Pergunta da forma de pagamento (botoes). Reusada ao chegar na etapa `pagamento`. */
-export function promptPagamento(): MensagemProposta {
+export function promptPagamento(pixDisponivel = true): MensagemProposta {
   return botoes('Como você prefere pagar?', [
-    { id: BOTAO_PAG_PIX, rotulo: 'Pix' },
+    ...(pixDisponivel ? [{ id: BOTAO_PAG_PIX, rotulo: 'Pix' }] : []),
     { id: BOTAO_PAG_DINHEIRO, rotulo: 'Dinheiro' },
     { id: BOTAO_PAG_CARTAO, rotulo: 'Cartão na entrega' },
   ])

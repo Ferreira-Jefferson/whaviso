@@ -18,10 +18,11 @@ export const pagamentoNode: NodeContract<ConfigVazia, EntradaTurno> = {
   usaLlm: false,
   configSchema: ConfigVazia,
   async executar(entrada) {
-    const { evento, estado } = entrada
+    const { evento, estado, pixDisponivel } = entrada
     const metodo = evento.botaoId ? POR_BOTAO[evento.botaoId] : undefined
-    if (!metodo) {
-      return reapresentar(estado, promptPagamento())
+    // Sem chave Pix ativa (nunca cadastrada ou removida no meio da conversa), Pix nao e aceito.
+    if (!metodo || (metodo === 'pix' && !pixDisponivel)) {
+      return reapresentar(estado, promptPagamento(pixDisponivel))
     }
     const proximo: EstadoFluxo = { ...estado, etapa: 'acompanhar', pagamento: metodo, apresentados: [], falhas: 0 }
     // O motor efetiva: cria o pedido `novo` (preco/taxa no servidor) e avisa com o codigo. No Pix,

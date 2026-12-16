@@ -195,11 +195,21 @@ export interface PixLoja {
 export async function lerPixLoja(tx: Executor, lojaId: string): Promise<PixLoja | null> {
   const linha = await consultarUm<{ tipo: TipoChavePix; chave_cifrada: Buffer; titular: string; cidade: string | null }>(
     tx,
-    sql`select tipo, chave_cifrada, titular, cidade from public.loja_pix where loja_id = ${lojaId}`,
+    sql`select tipo, chave_cifrada, titular, cidade from public.loja_pix
+         where loja_id = ${lojaId} and removida_em is null`,
   )
   return linha
     ? { tipo: linha.tipo, chaveCifrada: linha.chave_cifrada, titular: linha.titular, cidade: linha.cidade }
     : null
+}
+
+/** A loja tem chave Pix ativa (cadastrada e não removida)? Decide se o atendente oferece Pix. */
+export async function lojaTemPix(tx: Executor, lojaId: string): Promise<boolean> {
+  const linha = await consultarUm<{ ok: boolean }>(
+    tx,
+    sql`select exists (select 1 from public.loja_pix where loja_id = ${lojaId} and removida_em is null) as ok`,
+  )
+  return linha?.ok === true
 }
 
 // --- Cardapio vivo (seis leituras simples por loja; a montagem pura fica em montar_cardapio.ts) ---

@@ -29,7 +29,7 @@ export const enderecoNode: NodeContract<ConfigVazia, EntradaTurno> = {
 
 /** Decisao inicial: usar o ultimo endereco (com gate de area) ou informar um novo. */
 function decidir(entrada: EntradaTurno): SaidaNode {
-  const { evento, estado, ultimoEnderecoId, ultimoEnderecoBairro, zonasBairros } = entrada
+  const { evento, estado, ultimoEnderecoId, ultimoEnderecoBairro, zonasBairros, pixDisponivel } = entrada
 
   if (botaoIgual(evento, BOTAO_END_ULTIMO) && ultimoEnderecoId) {
     if (foraDaArea(zonasBairros, ultimoEnderecoBairro)) {
@@ -37,7 +37,7 @@ function decidir(entrada: EntradaTurno): SaidaNode {
       return saida(inicio.proximo, [texto(`${FORA_DA_AREA} Vamos tentar outro endereço.`), ...inicio.mensagens], inicio.efeitos)
     }
     const proximo: EstadoFluxo = { ...estado, etapa: 'pagamento', endereco_id: ultimoEnderecoId, aguardando: null, falhas: 0 }
-    return saida('pagamento', [promptPagamento()], [efeitoEstado(proximo)])
+    return saida('pagamento', [promptPagamento(pixDisponivel)], [efeitoEstado(proximo)])
   }
 
   if (botaoIgual(evento, BOTAO_END_NOVO)) return iniciarEnderecoNovo(estado, zonasBairros)
@@ -59,14 +59,14 @@ function escolherBairro(entrada: EntradaTurno): SaidaNode {
 
 /** Recebe a rua/numero por texto e cria o endereco (com o bairro ja escolhido, se houve). */
 function informarRua(entrada: EntradaTurno): SaidaNode {
-  const { evento, estado } = entrada
+  const { evento, estado, pixDisponivel } = entrada
   const rua = evento.texto
   if (!rua || rua.length < 4) {
     return reapresentar(estado, texto('Não entendi. Informe a rua e o número:'))
   }
   const proximo: EstadoFluxo = { ...estado, etapa: 'pagamento', aguardando: null, apresentados: [], falhas: 0 }
   // criar_endereco seta estado.endereco_id no motor (merge sobre o estado acima).
-  return saida('pagamento', [promptPagamento()], [efeitoEstado(proximo), efeitoCriarEndereco(rua, estado.bairro_rascunho)])
+  return saida('pagamento', [promptPagamento(pixDisponivel)], [efeitoEstado(proximo), efeitoCriarEndereco(rua, estado.bairro_rascunho)])
 }
 
 /** Fora da area: a loja tem zonas E o bairro nao esta entre elas (bairro vazio = nao bloqueia aqui). */

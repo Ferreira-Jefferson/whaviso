@@ -65,7 +65,16 @@ export async function definirPix(
   })
 }
 
-/** Estado (metadado) da chave Pix da loja, ou null se ainda não cadastrada. */
+/**
+ * Remove a chave Pix da loja (muda o estado, não apaga a linha). Sem chave ativa devolve erro claro,
+ * para o dono não achar que removeu algo que já não existia.
+ */
+export async function removerPix(exec: Executor, lojaId: string, userId: string): Promise<void> {
+  const removeu = await repo.removerPix(exec, lojaId, userId)
+  if (!removeu) throw regraNegocio('pix_nao_configurado', 'A loja não tem chave Pix para remover')
+}
+
+/** Estado (metadado) da chave Pix da loja, ou null se ainda não cadastrada ou removida. */
 export async function estadoPix(exec: Executor, lojaId: string): Promise<LojaPixEstado | null> {
   return repo.buscarPixEstado(exec, lojaId)
 }

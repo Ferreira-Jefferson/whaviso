@@ -60,7 +60,9 @@ export async function upsertPix(exec: Executor, d: DadosPix): Promise<LojaPixEst
               chave_cifrada = excluded.chave_cifrada,
               ultimos4 = excluded.ultimos4,
               titular = excluded.titular,
-              cidade = excluded.cidade
+              cidade = excluded.cidade,
+              removida_em = null,
+              removida_por = null
         returning ${COLS_PIX_PUBLICAS}`,
   )
   // RETURNING sempre devolve a linha; null seria impossível.
@@ -71,9 +73,24 @@ export async function upsertPix(exec: Executor, d: DadosPix): Promise<LojaPixEst
 export async function buscarPixEstado(exec: Executor, lojaId: string): Promise<LojaPixEstado | null> {
   const linha = await consultarUm<LinhaPix>(
     exec,
-    sql`select ${COLS_PIX_PUBLICAS} from public.loja_pix where loja_id = ${lojaId}`,
+    sql`select ${COLS_PIX_PUBLICAS} from public.loja_pix where loja_id = ${lojaId} and removida_em is null`,
   )
   return linha ? mapearPix(linha) : null
+}
+
+/**
+ * Remove a chave Pix da loja SEM apagar a linha (SEC-030): marca `removida_em` e `removida_por`.
+ * Devolve true se havia chave ativa; false se não havia nada a remover.
+ */
+export async function removerPix(exec: Executor, lojaId: string, userId: string): Promise<boolean> {
+  const linha = await consultarUm<{ loja_id: string }>(
+    exec,
+    sql`update public.loja_pix
+           set removida_em = now(), removida_por = ${userId}
+         where loja_id = ${lojaId} and removida_em is null
+     returning loja_id`,
+  )
+  return linha !== null
 }
 
 export interface ChaveParaBrCode {
@@ -97,7 +114,8 @@ export async function lerChaveParaBrCode(
     chave_cifrada: Buffer
     titular: string
     cidade: string | null
-  }>(exec, sql`select tipo, chave_cifrada, titular, cidade from public.loja_pix where loja_id = ${lojaId}`)
+  }>(exec, sql`select tipo, chave_cifrada, titular, cidade from public.loja_pix
+      where loja_id = ${lojaId} and removida_em is null`)
   return linha
     ? { tipo: linha.tipo, chaveCifrada: linha.chave_cifrada, titular: linha.titular, cidade: linha.cidade }
     : null
