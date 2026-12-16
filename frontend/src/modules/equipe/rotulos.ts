@@ -56,3 +56,30 @@ export const RESUMO_CARGOS: readonly ResumoCargo[] = [
     ],
   },
 ]
+
+import type { Convite } from './api'
+
+/** Convites pendentes da mesma pessoa e do mesmo cargo viram uma linha só, com todas as lojas dela. */
+export interface GrupoConvite {
+  chave: string
+  email: string | null
+  papel: Convite['papel']
+  convites: Convite[]
+  /** Menor data de validade do grupo. */
+  expira_em: string
+}
+
+export function agruparConvites(convites: readonly Convite[]): GrupoConvite[] {
+  const grupos = new Map<string, GrupoConvite>()
+  for (const c of convites) {
+    // Convite por link (sem e-mail) nunca junta com outro: cada link é de uma pessoa diferente.
+    const chave = c.email ? `${c.email.toLowerCase()}|${c.papel}` : c.id
+    const g = grupos.get(chave)
+    if (!g) grupos.set(chave, { chave, email: c.email, papel: c.papel, convites: [c], expira_em: c.expira_em })
+    else {
+      g.convites.push(c)
+      if (c.expira_em < g.expira_em) g.expira_em = c.expira_em
+    }
+  }
+  return [...grupos.values()]
+}
