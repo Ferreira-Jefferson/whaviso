@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { formatarCentavos } from '@/shared/format'
+import { formatarCentavos, rotuloPrecoItem } from '@/shared/format'
 import { Banner, Button, Dialog, Field, Input, MoneyInput, PhoneInput, SegmentedControl, Select, Textarea, useToast } from '@/shared/ui'
 import type { CategoriaResolvida, ItemResolvido } from '@/shared/contracts/_generated/cardapio'
 import type { PedidoCriarManualEntrada } from '@/shared/contracts/_generated/pedidos'
@@ -382,7 +382,7 @@ function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoLanc
 
   const opcoesItem = [
     { value: '', label: 'Escolha o item' },
-    ...[...itens.values()].map((i) => ({ value: i.id, label: `${i.nome} (${formatarCentavos(i.preco_centavos)})` })),
+    ...[...itens.values()].map((i) => ({ value: i.id, label: `${i.nome} (${rotuloPrecoItem(i)})` })),
   ]
 
   return (

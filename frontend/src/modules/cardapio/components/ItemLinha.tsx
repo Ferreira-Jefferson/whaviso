@@ -1,6 +1,6 @@
 // Uma linha de item dentro da categoria: nome, preco, estado e acoes (ligar/desligar, editar).
 import { Copy, Pencil } from 'lucide-react'
-import { formatarCentavos } from '@/shared/format'
+import { rotuloPrecoItem } from '@/shared/format'
 import { Badge, Button, Switch, cn } from '@/shared/ui'
 import type { ItemResolvido } from '@/shared/contracts/_generated/cardapio'
 import { rotuloProgramacao } from '../ligacoes'
@@ -36,7 +36,7 @@ export function ItemLinha({ item, ocupado, aoAlternar, aoEditar, aoCopiar }: Pro
           </p>
         )}
       </div>
-      <span className="flex-none tabular-nums text-sm font-semibold text-tinta">{formatarCentavos(item.preco_centavos)}</span>
+      <span className="flex-none tabular-nums text-sm font-semibold text-tinta">{rotuloPrecoItem(item)}</span>
       <Switch
         ligado={item.ativo}
         carregando={ocupado}

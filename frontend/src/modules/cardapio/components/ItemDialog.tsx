@@ -56,7 +56,8 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
     if (!aberto) return
     setNome(item?.nome ?? '')
     setDescricao(item?.descricao ?? '')
-    setPreco(item?.preco_centavos ?? 0)
+    // Item novo abre sem preço: R$ 0,00 pré-preenchido deixava salvar sem o dono olhar (cida-r7v-02).
+    setPreco(item ? item.preco_centavos : null)
     setCategoriaId(item?.categoria_id ?? categoriaIdInicial)
     setSugerivel(item?.sugerivel ?? false)
     setSoEncomenda(item?.so_encomenda ?? false)
@@ -73,6 +74,14 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
     }
     if (!categoriaId) {
       setErro('Escolha a categoria do item.')
+      return
+    }
+    // O preço pode ficar vazio só quando ele vem dos tamanhos (cada tamanho acrescenta o seu valor).
+    const precoDosTamanhos = gruposAtivos.some(
+      (g) => gruposMarcados.has(g.id) && g.tipo === 'tamanho' && g.aplica_a_opcao_id === null && g.opcoes.some((o) => o.preco_centavos > 0),
+    )
+    if (preco === null && !precoDosTamanhos) {
+      setErro('Informe o preço do item. Se o preço muda por tamanho, marque o grupo de tamanhos em "Escolhas do cliente".')
       return
     }
     setErro(null)
