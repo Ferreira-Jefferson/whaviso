@@ -22,8 +22,9 @@ export function AjustarEntregaDialog({ pedido, salvando, erro, aoSalvar, aoFecha
 }
 
 function Formulario({ pedido, salvando, erro, aoSalvar, aoFechar }: Omit<Props, 'pedido'> & { pedido: PedidoPronto }) {
-  const [taxa, setTaxa] = useState<number | null>(pedido.taxa_entrega_centavos)
-  const [valor, setValor] = useState<number | null>(pedido.valor_motoboy_centavos)
+  // Zero entra como campo vazio (placeholder R$ 0,00): o campo com foco mostraria "0" e o outro "R$ 0,00".
+  const [taxa, setTaxa] = useState<number | null>(pedido.taxa_entrega_centavos || null)
+  const [valor, setValor] = useState<number | null>(pedido.valor_motoboy_centavos || null)
   const subtotal = pedido.total_centavos - pedido.taxa_entrega_centavos
   return (
     <form
