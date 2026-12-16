@@ -10,8 +10,16 @@ const conta = (id: string, repete: boolean) => ({
   pago_em: null, criado_em: '2026-12-15T12:00:00.000Z', repete_mensal: repete,
   proxima_vencimento: repete ? '2027-02-05' : null, proxima_aparece_em: repete ? '2027-01-06' : null,
 })
+// Gás já pago: some da lista "A pagar", mas a próxima ainda não entrou (patricia-l7-aviso-proxima).
+const gasPago = {
+  ...conta('g', true), credor_nome: 'Gás Center', descricao: 'Gás', vencimento: '2026-12-20', status: 'pago', pago_em: '2026-12-16T12:00:00.000Z',
+  proxima_vencimento: '2027-01-20', proxima_aparece_em: '2026-12-21',
+}
 vi.mock('../api', () => ({
-  useContas: () => ({ isPending: false, isError: false, isSuccess: true, data: { itens: [conta('a', true), conta('b', false)] }, refetch: vi.fn() }),
+  useContas: (f: { status?: string }) => ({
+    isPending: false, isError: false, isSuccess: true, refetch: vi.fn(),
+    data: { itens: f.status === 'pago' ? [gasPago] : [conta('a', true), conta('b', false)] },
+  }),
   usePagarConta: () => ({ mutate: vi.fn(), isPending: false }),
   usePararRepeticao: () => ({ mutate: parar, isPending: false }),
 }))
@@ -40,6 +48,13 @@ describe('PainelContas', () => {
     render(<PainelContas />)
     expect(screen.getAllByText('Repete todo mês')).toHaveLength(1)
     expect(screen.getAllByText(/A próxima, de .*05\/02\/2027, entra na lista em .*06\/01\/2027/)).toHaveLength(1)
+  })
+
+  it('em "A pagar" avisa quando entra a próxima de uma fixa já paga (patricia-l7)', () => {
+    render(<PainelContas />)
+    const aviso = screen.getByRole('note', { name: 'Contas fixas que ainda vão entrar' })
+    expect(aviso.textContent).toContain('Gás Center')
+    expect(aviso.textContent).toMatch(/20\/01\/2027, entra em .*21\/12\/2026/)
   })
 
   it('"Parar de repetir" pede confirmação e só para depois de confirmar', () => {

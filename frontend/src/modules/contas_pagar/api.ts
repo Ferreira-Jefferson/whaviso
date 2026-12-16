@@ -146,8 +146,9 @@ export interface FiltroContas {
 }
 
 /** GET /v1/contas-pagar/contas: lancamentos da loja, com filtro por credor e status. */
-export function useContas(filtro: FiltroContas) {
+export function useContas(filtro: FiltroContas, habilitado = true) {
   return useQuery({
+    enabled: habilitado,
     queryKey: [RAIZ, 'contas', filtro.credorTipo ?? 'todos', filtro.status ?? 'todos'],
     queryFn: ({ signal }) =>
       apiClient.get<ContaLista>('/contas-pagar/contas', {
