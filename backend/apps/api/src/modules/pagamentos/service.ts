@@ -211,7 +211,7 @@ export async function conciliar(
   const pago = await comTransacao(pool, async (tx) => {
     const marcado = await repo.marcarPago(tx, id, lojaId, pagoEm)
     // Encomenda: o Pix pago vira sinal recebido. Só na transição, então não conta duas vezes.
-    if (marcado) await repo.somarAoSinalDaEncomenda(tx, marcado.pedido_id, lojaId, marcado.valor_centavos)
+    if (marcado) await repo.somarAoSinalDaEncomenda(tx, marcado.pedido_id, lojaId, marcado.id)
     return marcado
   })
   if (!pago) {
@@ -426,6 +426,7 @@ export async function criarCobrancaIntermediada(
         pedidoId,
         valorCobradoCentavos: comp.valorCobradoCentavos,
         encargoCentavos: comp.encargoWhavisoCentavos,
+        valorPedidoCentavos: baseCentavos,
         meio,
         chargeRef: cobranca.chargeRef,
         payload: cobranca.payload,
@@ -464,7 +465,7 @@ export async function processarWebhookPsp(
     const chargeRef = evento.chargeRef
     await comTransacao(pool, async (tx) => {
       const pago = await repo.marcarPagoPorCharge(tx, PROVIDER_PSP, chargeRef, evento.taxaPspCentavos)
-      if (pago) await repo.somarAoSinalDaEncomenda(tx, pago.pedido_id, pago.loja_id, pago.valor_centavos)
+      if (pago) await repo.somarAoSinalDaEncomenda(tx, pago.pedido_id, pago.loja_id, pago.id)
     })
   }
 }

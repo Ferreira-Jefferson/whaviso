@@ -283,7 +283,7 @@ export async function lerSinalPercentual(exec: Executor, lojaId: string): Promis
 export async function somaPagaDoPedido(exec: Executor, pedidoId: string, lojaId: string): Promise<number> {
   const r = await consultarUm<{ soma: number }>(
     exec,
-    sql`select coalesce(sum(valor_centavos), 0)::int as soma from public.pagamentos
+    sql`select coalesce(sum(coalesce(valor_pedido_centavos, valor_centavos)), 0)::int as soma from public.pagamentos
          where pedido_id = ${pedidoId} and loja_id = ${lojaId} and status = 'pago'`,
   )
   return r?.soma ?? 0
@@ -294,11 +294,14 @@ export async function somaPagaDoPedido(exec: Executor, pedidoId: string, lojaId:
  * Só roda na transição pendente -> pago, que acontece uma vez por cobrança: não conta o Pix duas vezes.
  */
 export async function somarAoSinalDaEncomenda(
-  exec: Executor, pedidoId: string, lojaId: string, valorCentavos: number,
+  exec: Executor, pedidoId: string, lojaId: string, pagamentoId: string,
 ): Promise<void> {
+  // Soma a parte do pedido, sem a taxa que o cliente pagou a mais quando ela é repassada.
   await consultar(
     exec,
-    sql`update public.pedidos set sinal_centavos = least(total_centavos, sinal_centavos + ${valorCentavos})
+    sql`update public.pedidos set sinal_centavos = least(total_centavos, sinal_centavos + (
+           select coalesce(valor_pedido_centavos, valor_centavos) from public.pagamentos
+            where id = ${pagamentoId} and loja_id = ${lojaId}))
          where id = ${pedidoId} and loja_id = ${lojaId} and agendado_para is not null`,
   )
 }
@@ -543,6 +546,8 @@ export interface DadosCobrancaIntermediada {
   pedidoId: string
   valorCobradoCentavos: number
   encargoCentavos: number
+  /** Parte que quita o pedido (valor cobrado menos a taxa repassada). */
+  valorPedidoCentavos: number
   meio: 'pix' | 'cartao'
   chargeRef: string
   payload: string
@@ -558,9 +563,9 @@ export async function inserirCobrancaIntermediada(
     exec,
     sql`insert into public.pagamentos
           (loja_id, pedido_id, status, valor_centavos, br_code, expira_em,
-           provider, meio, charge_ref, encargo_centavos)
+           provider, meio, charge_ref, encargo_centavos, valor_pedido_centavos)
         values (${d.lojaId}, ${d.pedidoId}, 'pendente', ${d.valorCobradoCentavos}, ${d.payload}, ${d.expiraEm},
-                'asaas', ${d.meio}, ${d.chargeRef}, ${d.encargoCentavos})
+                'asaas', ${d.meio}, ${d.chargeRef}, ${d.encargoCentavos}, ${d.valorPedidoCentavos})
         returning ${COLS_PAG}`,
   )
   return mapearPag(linha!)

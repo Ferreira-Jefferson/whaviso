@@ -24,8 +24,8 @@ const LOJAS = [{ id: L1, nome: 'Doces da Patrícia', logo_url: null, cores: { pr
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status })
 const AGORA = '2026-12-15T12:00:00.000Z'
 
-function pedido(sinal: number): PedidoDetalheSaida {
-  return { id: '22222222-2222-4222-8222-222222222222', total_centavos: 20000, sinal_centavos: sinal, agendado_para: AGORA } as PedidoDetalheSaida
+function pedido(sinal: number, extra: Partial<PedidoDetalheSaida> = {}): PedidoDetalheSaida {
+  return { id: '22222222-2222-4222-8222-222222222222', total_centavos: 20000, sinal_centavos: sinal, agendado_para: AGORA, ...extra } as PedidoDetalheSaida
 }
 
 describe('SinalEncomenda', () => {
@@ -68,13 +68,13 @@ describe('SinalEncomenda', () => {
     vi.unstubAllGlobals()
   })
 
-  function abrir(sinal: number) {
+  function abrir(sinal: number, extra: Partial<PedidoDetalheSaida> = {}) {
     return render(
       <QueryClientProvider client={criarQueryClient()}>
         <AuthProvider>
           <TenantProvider>
             <ToastProvider>
-              <SinalEncomenda p={pedido(sinal)} />
+              <SinalEncomenda p={pedido(sinal, extra)} />
             </ToastProvider>
           </TenantProvider>
         </AuthProvider>
@@ -123,5 +123,27 @@ describe('SinalEncomenda', () => {
     fireEvent.change(select, { target: { value: 'pix' } })
     fireEvent.click(screen.getByRole('button', { name: 'Salvar sinal' }))
     await waitFor(() => expect(corposSinal).toEqual([{ sinal_centavos: 5000, sinal_forma: 'pix' }]))
+  })
+
+  it('sinal de R$ 110 num pedido de R$ 227 com 50%: cobra só os R$ 3,50 que faltam do sinal', async () => {
+    abrir(11000, { total_centavos: 22700 })
+    expect(await screen.findByText(/A loja pede 50% de sinal \(R\$ 113,50\)/)).toBeTruthy()
+    expect(await screen.findByRole('button', { name: /Cobrar sinal de R\$ 3,50 por Pix/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Cobrar tudo \(R\$ 117,00\) por Pix/ })).toBeTruthy()
+  })
+
+  it('pedido entregue ou retirado não diz que falta receber (patricia-r7v-15)', async () => {
+    abrir(7500, { total_centavos: 15000, status: 'entregue' })
+    expect((await screen.findByText(/Sinal pago:/)).textContent).toContain('Falta receber: R$ 0,00')
+    expect(screen.queryByRole('button', { name: /Cobrar/ })).toBeNull()
+  })
+
+  it('o botão Salvar sinal não tira o foco do campo ao apertar, para o primeiro clique salvar (patricia-r7v-16)', async () => {
+    abrir(0)
+    fireEvent.change(await screen.findByLabelText('Valor do sinal recebido'), { target: { value: '50' } })
+    const botao = screen.getByRole('button', { name: 'Salvar sinal' })
+    expect(fireEvent.mouseDown(botao)).toBe(false) // preventDefault: o campo mantém o foco
+    fireEvent.click(botao)
+    await waitFor(() => expect(corposSinal).toEqual([{ sinal_centavos: 5000, sinal_forma: 'dinheiro' }]))
   })
 })

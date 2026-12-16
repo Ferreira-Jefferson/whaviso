@@ -25,7 +25,7 @@ export function SinalEncomenda({ p }: { p: PedidoDetalheSaida }) {
   const [forma, setForma] = useState<FormaSinal>('dinheiro')
   const [erro, setErro] = useState<string | null>(null)
   const [pix, setPix] = useState<PagamentoSaida | null>(null)
-  const falta = saldoDoPedido(p.total_centavos, p.sinal_centavos)
+  const falta = saldoDoPedido(p.total_centavos, p.sinal_centavos, p.status)
   const pct = regras.data?.agendamento.sinal_percentual ?? null
   const pedeSinal = pct != null && pct > 0
   const sinalAlvo = pedeSinal ? sinalDaEncomenda(p.total_centavos, pct) : 0
@@ -126,7 +126,9 @@ export function SinalEncomenda({ p }: { p: PedidoDetalheSaida }) {
           Forma do sinal
           <Select ariaLabel="Forma do sinal" value={forma} onChange={setForma} options={OPCOES_FORMA_SINAL} />
         </label>
-        <Button variante="secondary" loading={registrar.isPending} onClick={salvar}>
+        {/* Sem o mousedown, o clique tira o foco do campo: o eco "Vale R$" some, a linha encolhe, o botão
+            sobe e o primeiro clique se perde (patricia-r7v-16). */}
+        <Button variante="secondary" loading={registrar.isPending} onMouseDown={(e) => e.preventDefault()} onClick={salvar}>
           Salvar sinal
         </Button>
       </div>
