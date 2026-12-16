@@ -1,0 +1,121 @@
+// Integracao do painel do console: "Lojas ativas" conta lojas em trial e o /saude lista lojas
+// paradas (sem pedido ha 7 dias), contas inadimplentes e falhas de envio. Por DELTA/id, pois o
+// banco de teste e compartilhado.
+import { describe, it, expect, beforeAll, afterAll } from 'vitest'
+import { randomUUID } from 'node:crypto'
+import { criarLogger } from '@whaviso/shared/logger'
+import {
+  bancoAcessivel, criarConta, criarLoja, criarMembro, criarOperador, criarUsuario, fecharPools, limpar,
+  novoCenario, poolApi, poolSuper, type Cenario,
+} from '../../../test/db'
+import { verificadorFake } from '../../../test/app'
+import { construirApp } from '../../app'
+import { envSchema } from '../../env'
+import { criarPlataformaPainelRoutes } from './routes'
+
+const online = await bancoAcessivel()
+const d = online ? describe : describe.skip
+
+type App = Awaited<ReturnType<typeof construirApp>>
+
+d('plataforma_painel: saude das lojas', () => {
+  const cenario: Cenario = novoCenario()
+  let app: App
+  let dono: string
+  let operador: string
+  let conta: string
+  let lojaParada: string
+  let lojaViva: string
+  let lojaNova: string
+  let lojaFalha: string
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- corpo JSON livre nos testes
+  async function get(user: string, url: string): Promise<{ status: number; corpo: any }> {
+    const res = await app.inject({
+      method: 'GET', url: `/v1/plataforma-painel${url}`, headers: { authorization: `Bearer ${user}` },
+    })
+    return { status: res.statusCode, corpo: res.json() }
+  }
+
+  async function pedido(lojaId: string, quando: string): Promise<void> {
+    await poolSuper.query(
+      `insert into public.pedidos (loja_id, codigo, status, subtotal_centavos, total_centavos, criado_em)
+       values ($1, $2, 'novo', 1000, 1000, ${quando})`, [lojaId, randomUUID().slice(0, 6)])
+  }
+
+  beforeAll(async () => {
+    const env = envSchema.parse({
+      DATABASE_URL: 'postgres://ignorado', SUPABASE_URL: 'https://exemplo.supabase.co',
+      APP_URL: 'http://localhost:5173', RATE_LIMIT_MAX: '100000',
+    })
+    dono = await criarUsuario(cenario)
+    operador = await criarUsuario(cenario)
+    conta = await criarConta(cenario, dono)
+    await criarMembro(conta, dono, 'dono', null)
+    await criarOperador(operador, 'operador')
+    lojaParada = await criarLoja(conta)
+    lojaViva = await criarLoja(conta)
+    lojaNova = await criarLoja(conta)
+    lojaFalha = await criarLoja(conta)
+    // Cadastro antigo para as lojas que podem parar; a lojaNova fica com o cadastro de agora.
+    await poolSuper.query(
+      "update public.lojas set criado_em = now() - interval '30 days' where id = any($1)",
+      [[lojaParada, lojaViva, lojaFalha]])
+    await pedido(lojaParada, "now() - interval '10 days'")
+    await pedido(lojaViva, "now() - interval '1 day'")
+    await pedido(lojaFalha, "now() - interval '1 day'")
+    // Conta em trial: as 4 lojas contam como ativas.
+    const a = await poolSuper.query<{ id: string }>(
+      `insert into public.assinaturas (conta_id, status, valor_mensal_centavos, trial_ate)
+       values ($1, 'trial', 8990, now() + interval '5 days') returning id`, [conta])
+    await poolSuper.query(
+      `insert into public.faturas (assinatura_id, conta_id, competencia, valor_centavos, vencimento, status)
+       values ($1, $2, '2000-01-01', 8990, '2000-01-10', 'atrasada')`, [a.rows[0]!.id, conta])
+    const num = await poolSuper.query<{ id: string }>(
+      `insert into public.numeros_whatsapp (loja_id, phone_number_id, waba_id, status)
+       values ($1, $2, 'waba', 'conectado') returning id`, [lojaFalha, `pn-${randomUUID()}`])
+    await poolSuper.query(
+      `insert into public.envios (loja_id, numero_whatsapp_id, payload, status, erro)
+       values ($1, $2, '{}'::jsonb, 'falhou', 'x'), ($1, $2, '{}'::jsonb, 'falhou', 'y')`,
+      [lojaFalha, num.rows[0]!.id])
+    app = await construirApp({
+      env, pool: poolApi, logger: criarLogger('plataforma-painel-saude', 'silent'),
+      verificador: verificadorFake,
+      modulos: [{ prefixo: 'plataforma-painel', plugin: criarPlataformaPainelRoutes({ ttlMs: 0 }) }],
+    })
+    await app.ready()
+  })
+
+  afterAll(async () => {
+    if (app) await app.close()
+    await poolSuper.query('delete from public.faturas where conta_id = $1', [conta])
+    await poolSuper.query('delete from public.assinaturas where conta_id = $1', [conta])
+    await limpar(cenario)
+    await fecharPools()
+  })
+
+  it('membro de loja recebe 403 em /saude', async () => {
+    expect((await get(dono, '/saude')).status).toBe(403)
+  })
+
+  it('lojas em trial contam como ativas', async () => {
+    const r = await get(operador, '/resumo')
+    expect(r.status).toBe(200)
+    expect(r.corpo.lojas_ativas).toBeGreaterThanOrEqual(4)
+  })
+
+  it('lista loja parada, conta inadimplente e falhas de envio', async () => {
+    const r = await get(operador, '/saude')
+    expect(r.status, JSON.stringify(r.corpo)).toBe(200)
+    expect(r.corpo.dias_parada).toBe(7)
+    const paradas = r.corpo.lojas_paradas.map((l: { loja_id: string }) => l.loja_id)
+    expect(paradas).toContain(lojaParada)
+    expect(paradas).not.toContain(lojaViva) // pedido ontem
+    expect(paradas).not.toContain(lojaNova) // cadastro de agora: ainda nao teve tempo de parar
+    const inad = r.corpo.inadimplentes.find((c: { conta_id: string }) => c.conta_id === conta)
+    expect(inad).toMatchObject({ valor_centavos: 8990, faturas: 1, vencida_desde: '2000-01-10' })
+    const falha = r.corpo.falhas_envio.find((l: { loja_id: string }) => l.loja_id === lojaFalha)
+    expect(falha.falhas_envio_7d).toBe(2)
+    expect(r.corpo.falhas_envio.map((l: { loja_id: string }) => l.loja_id)).not.toContain(lojaViva)
+  })
+})

@@ -1,13 +1,15 @@
 // Painel de crescimento da plataforma (operador Whaviso): MRR, base ativa, churn, inadimplencia e
 // conversao. So agregados: nunca conteudo nem volume de uso de loja. Numeros do servidor
 // (cache de 60 s); `calculado_em` mostra a idade do dado.
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import {
   Banknote,
   BarChart3,
   Clock,
   Filter,
   Hourglass,
+  MessageSquareWarning,
+  PauseCircle,
   Receipt,
   Store,
   Target,
@@ -27,9 +29,9 @@ import {
   cn,
   type ColunaTabela,
 } from '@/shared/ui'
-import { brl, formatarDataHora, formatarHora } from '@/shared/format'
+import { brl, formatarData, formatarDataHora, formatarHora } from '@/shared/format'
 import type { PainelSerieMes } from '@/shared/contracts/_generated/plataforma_painel'
-import { usePainelResumo, usePainelSerie } from '../api'
+import { usePainelResumo, usePainelSaude, usePainelSerie } from '../api'
 import { mesCurto, mesLongo, percentual } from '../formato'
 import { AreaErro } from '../components/AreaErro'
 import { GraficoSerie } from '../components/GraficoSerie'
@@ -51,10 +53,42 @@ const COLUNAS: ReadonlyArray<ColunaTabela<PainelSerieMes>> = [
   { chave: 'receita', titulo: 'Receita realizada', alinhar: 'direita', render: (m) => <MoneyText centavos={m.receita_realizada_centavos} /> },
 ]
 
+interface ItemAtencao { chave: string; titulo: string; detalhe: string }
+
+function ListaAtencao({ titulo, icone, vazio, itens }: {
+  titulo: string
+  icone: ReactNode
+  vazio: string
+  itens: ItemAtencao[]
+}) {
+  return (
+    <Card className="flex flex-col gap-3">
+      <h3 className="flex items-center gap-1.5 text-sm text-tinta-2">
+        {icone}
+        {titulo}
+        <span className="tabular ml-auto font-semibold text-tinta">{itens.length}</span>
+      </h3>
+      {itens.length === 0 ? (
+        <p className="text-sm text-tinta-2">{vazio}</p>
+      ) : (
+        <ul className="flex max-h-56 flex-col gap-2 overflow-y-auto text-sm">
+          {itens.map((i) => (
+            <li key={i.chave} className="flex flex-col">
+              <span className="font-medium text-tinta">{i.titulo}</span>
+              <span className="text-xs text-tinta-2">{i.detalhe}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  )
+}
+
 export default function Painel() {
   const [meses, setMeses] = useState('12')
   const resumo = usePainelResumo()
   const serie = usePainelSerie(Number(meses))
+  const saude = usePainelSaude()
   const r = resumo.data
 
   return (
@@ -79,6 +113,48 @@ export default function Painel() {
         <AreaErro erro={resumo.error} aoTentarDeNovo={() => void resumo.refetch()} />
       ) : (
         <div className="flex flex-col gap-8">
+          <section aria-labelledby="sec-atencao" className="flex flex-col gap-3">
+            <h2 id="sec-atencao" className="text-lg text-salvia">Lojas que pedem atenção</h2>
+            {saude.isError ? (
+              <AreaErro erro={saude.error} aoTentarDeNovo={() => void saude.refetch()} />
+            ) : saude.isPending ? (
+              <Skeleton className="h-28 w-full" />
+            ) : (
+              <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+                <ListaAtencao
+                  titulo={`Lojas paradas (sem pedido há ${saude.data.dias_parada} dias)`}
+                  icone={<PauseCircle className="size-4" aria-hidden />}
+                  vazio="Nenhuma loja parada."
+                  itens={saude.data.lojas_paradas.map((l) => ({
+                    chave: l.loja_id,
+                    titulo: l.loja_nome,
+                    detalhe: `${l.conta_nome} · ${l.ultimo_pedido_em ? `último pedido em ${formatarData(l.ultimo_pedido_em)}` : 'nunca recebeu pedido'}`,
+                  }))}
+                />
+                <ListaAtencao
+                  titulo="Contas inadimplentes"
+                  icone={<Hourglass className="size-4" aria-hidden />}
+                  vazio="Nenhuma conta com fatura atrasada."
+                  itens={saude.data.inadimplentes.map((c) => ({
+                    chave: c.conta_id,
+                    titulo: c.conta_nome,
+                    detalhe: `${brl(c.valor_centavos)} em ${c.faturas} ${c.faturas === 1 ? 'fatura' : 'faturas'} · vencida desde ${formatarData(`${c.vencida_desde}T12:00:00-03:00`)}`,
+                  }))}
+                />
+                <ListaAtencao
+                  titulo="Falhas de envio (7 dias)"
+                  icone={<MessageSquareWarning className="size-4" aria-hidden />}
+                  vazio="Nenhuma falha de envio."
+                  itens={saude.data.falhas_envio.map((l) => ({
+                    chave: l.loja_id,
+                    titulo: l.loja_nome,
+                    detalhe: `${l.conta_nome} · ${l.falhas_envio_7d} ${l.falhas_envio_7d === 1 ? 'falha' : 'falhas'}`,
+                  }))}
+                />
+              </div>
+            )}
+          </section>
+
           <section aria-labelledby="sec-indicadores" className="flex flex-col gap-3">
             <h2 id="sec-indicadores" className="text-lg text-salvia">Indicadores do mês</h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">

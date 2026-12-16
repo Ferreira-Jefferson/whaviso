@@ -60,7 +60,10 @@ export async function agregarAssinaturas(exec: Executor): Promise<AssinaturasAgg
   return r
 }
 
-/** Lojas ativas: ativa no cadastro, nao suspensa pela plataforma e coberta por assinatura 'ativa'. */
+/**
+ * Lojas ativas: ativa no cadastro, nao suspensa pela plataforma e coberta por assinatura 'ativa'
+ * ou 'trial' (loja em teste gratis ja e uma loja em uso; so 'ativa' dava 0 com 9 lojas no ar).
+ */
 export async function contarLojasAtivas(exec: Executor): Promise<number> {
   const r = await consultarUm<{ n: number }>(
     exec,
@@ -68,7 +71,7 @@ export async function contarLojasAtivas(exec: Executor): Promise<number> {
           from public.lojas l
          where l.ativo and not l.suspensa
            and exists (select 1 from public.assinaturas a
-                        where a.conta_id = l.conta_id and a.status = 'ativa'
+                        where a.conta_id = l.conta_id and a.status in ('ativa', 'trial')
                           and (a.loja_id is null or a.loja_id = l.id))`,
   )
   return r?.n ?? 0
@@ -186,5 +189,51 @@ export async function serieMensal(exec: Executor, n: number): Promise<SerieLinha
           join ctx on ctx.mes = lim.mes
           join ftx on ftx.mes = lim.mes
          order by lim.ini`,
+  )
+}
+
+export interface LojaSaudeLinha {
+  loja_id: string
+  loja_nome: string
+  conta_nome: string
+  criada_em: Date
+  ultimo_pedido_em: Date | null
+  falhas_envio_7d: number
+}
+
+/**
+ * Sinais por loja ativa e nao suspensa: data do ultimo pedido e falhas de envio dos ultimos 7
+ * dias. Vem da funcao `painel_saude_lojas()` (migration 0148), que roda como dono e devolve so
+ * data e contagem: a guarda desta pasta continua valendo (nenhuma tabela de uso citada aqui).
+ */
+export async function lerSaudeLojas(exec: Executor): Promise<LojaSaudeLinha[]> {
+  return consultar<LojaSaudeLinha>(
+    exec,
+    sql`select loja_id, loja_nome, conta_nome, criada_em, ultimo_pedido_em, falhas_envio_7d
+          from public.painel_saude_lojas()`,
+  )
+}
+
+export interface InadimplenteLinha {
+  conta_id: string
+  conta_nome: string
+  valor_centavos: number
+  faturas: number
+  vencida_desde: string
+}
+
+/** Contas com fatura atrasada, da maior divida para a menor. */
+export async function listarInadimplentes(exec: Executor): Promise<InadimplenteLinha[]> {
+  return consultar<InadimplenteLinha>(
+    exec,
+    sql`select c.id as conta_id, c.nome as conta_nome,
+               sum(f.valor_centavos)::float8 as valor_centavos,
+               count(f.id)::int as faturas,
+               to_char(min(f.vencimento), 'YYYY-MM-DD') as vencida_desde
+          from public.faturas f
+          join public.contas c on c.id = f.conta_id
+         where f.status = 'atrasada'
+         group by c.id, c.nome
+         order by sum(f.valor_centavos) desc, c.nome`,
   )
 }

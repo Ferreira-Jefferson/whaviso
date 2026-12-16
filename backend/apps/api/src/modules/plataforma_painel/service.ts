@@ -4,9 +4,13 @@
 import type { Pool } from '@whaviso/shared/db'
 import * as m from './metricas'
 import * as repo from './repo'
-import type { Resumo, Serie } from './schemas'
+import type { Resumo, Saude, Serie } from './schemas'
 
 export const TTL_CACHE_MS = 60_000
+/** Dias sem pedido para uma loja ativa contar como parada. */
+export const DIAS_LOJA_PARADA = 7
+/** Teto de linhas por lista do painel (a lista serve para agir, nao para auditar). */
+const LIMITE_LISTA = 50
 
 export interface OpcoesPainel {
   /** TTL do cache em ms (testes usam 0 para sempre recalcular). */
@@ -56,6 +60,38 @@ export function criarServicoPainel(pool: Pool, opcoes: OpcoesPainel = {}) {
           receita_realizada_centavos: fat.receita_mes_centavos,
           conversao_funil: m.conversaoFunil(funil.ativos, funil.criados),
           conversao_trial: m.conversaoTrial(ass.trials_convertidos, ass.trials_encerrados),
+        }
+      })
+    },
+
+    saude(): Promise<Saude> {
+      return comCache('saude', async () => {
+        const agoraMs = agora()
+        const corte = agoraMs - DIAS_LOJA_PARADA * 86_400_000
+        const [lojas, inad] = await Promise.all([repo.lerSaudeLojas(pool), repo.listarInadimplentes(pool)])
+        const iso = (d: Date | null) => (d ? new Date(d).toISOString() : null)
+        const alerta = (l: repo.LojaSaudeLinha) => ({
+          loja_id: l.loja_id,
+          loja_nome: l.loja_nome,
+          conta_nome: l.conta_nome,
+          ultimo_pedido_em: iso(l.ultimo_pedido_em),
+          falhas_envio_7d: l.falhas_envio_7d,
+        })
+        // Loja criada ha menos de 7 dias ainda nao teve tempo de parar.
+        const paradas = lojas
+          .filter((l) => new Date(l.criada_em).getTime() < corte
+            && (!l.ultimo_pedido_em || new Date(l.ultimo_pedido_em).getTime() < corte))
+          .sort((a, b) => (a.ultimo_pedido_em ? new Date(a.ultimo_pedido_em).getTime() : 0)
+            - (b.ultimo_pedido_em ? new Date(b.ultimo_pedido_em).getTime() : 0))
+        const falhas = lojas
+          .filter((l) => l.falhas_envio_7d > 0)
+          .sort((a, b) => b.falhas_envio_7d - a.falhas_envio_7d)
+        return {
+          calculado_em: new Date(agoraMs).toISOString(),
+          dias_parada: DIAS_LOJA_PARADA,
+          lojas_paradas: paradas.slice(0, LIMITE_LISTA).map(alerta),
+          inadimplentes: inad.slice(0, LIMITE_LISTA),
+          falhas_envio: falhas.slice(0, LIMITE_LISTA).map(alerta),
         }
       })
     },

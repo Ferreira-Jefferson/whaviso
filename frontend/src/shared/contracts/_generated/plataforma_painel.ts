@@ -63,3 +63,35 @@ export const PainelSerie = z.strictObject({
   meses: z.array(PainelSerieMes),
 })
 export type PainelSerie = z.infer<typeof PainelSerie>
+
+/** Loja ativa que precisa de atenção do operador. Só identificação e datas, nunca conteúdo. */
+export const PainelLojaAlerta = z.strictObject({
+  loja_id: z.uuid(),
+  loja_nome: z.string(),
+  conta_nome: z.string(),
+  /** Último pedido da loja; `null` = nunca recebeu pedido. */
+  ultimo_pedido_em: DataHoraIso.nullable(),
+  /** Falhas de envio nos últimos 7 dias (0 na lista de lojas paradas). */
+  falhas_envio_7d: Contagem,
+})
+export type PainelLojaAlerta = z.infer<typeof PainelLojaAlerta>
+
+export const PainelContaInadimplente = z.strictObject({
+  conta_id: z.uuid(),
+  conta_nome: z.string(),
+  valor_centavos: Centavos,
+  faturas: Contagem,
+  /** Vencimento mais antigo entre as faturas atrasadas (`YYYY-MM-DD`). */
+  vencida_desde: z.string(),
+})
+export type PainelContaInadimplente = z.infer<typeof PainelContaInadimplente>
+
+export const PainelSaude = z.strictObject({
+  calculado_em: DataHoraIso,
+  /** Dias sem pedido para a loja contar como parada. */
+  dias_parada: Contagem,
+  lojas_paradas: z.array(PainelLojaAlerta),
+  inadimplentes: z.array(PainelContaInadimplente),
+  falhas_envio: z.array(PainelLojaAlerta),
+})
+export type PainelSaude = z.infer<typeof PainelSaude>

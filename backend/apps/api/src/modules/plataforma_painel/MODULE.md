@@ -7,7 +7,7 @@ uso de loja (SEC-003). Sem migration, sem escrita.
 
 ## Entry points
 - `index.ts`: `plataformaPainelRoutes` (registry) e `criarPlataformaPainelRoutes()` (teste).
-- Rotas (`/v1/plataforma-painel`): `GET /eu` (identidade do operador, so `escopoOperador`, sem permissao da grade), `GET /resumo`, `GET /serie?meses=1..24` (default 12; ambas exigem `painel:ver`).
+- Rotas (`/v1/plataforma-painel`): `GET /eu` (identidade do operador, so `escopoOperador`, sem permissao da grade), `GET /saude` (lojas paradas, contas inadimplentes e falhas de envio; exige `painel:ver`), `GET /resumo`, `GET /serie?meses=1..24` (default 12; ambas exigem `painel:ver`).
 
 ## Escopo / permissoes
 - Toda rota: `config.acesso = 'plataforma'` + `preHandler [autenticar, escopoOperador]`. Membro de
@@ -21,7 +21,8 @@ uso de loja (SEC-003). Sem migration, sem escrita.
 
 ## Definicoes (fonte unica em `metricas.ts`, divisao por zero = `null`)
 - MRR = soma de `valor_mensal_centavos` das assinaturas `ativa` (trial e suspensa fora).
-- Lojas ativas = `lojas.ativo` e nao `suspensa`, cobertas por assinatura `ativa` (da conta ou da loja).
+- Lojas ativas = `lojas.ativo` e nao `suspensa`, cobertas por assinatura `ativa` ou `trial` (da conta ou da loja).
+- Loja parada = criada ha mais de 7 dias e sem pedido nos ultimos 7 dias. Os dados de pedido e envio vem da funcao `public.painel_saude_lojas()` (migration 0148, so data e contagem), para o modulo nao citar tabela de loja em SQL.
 - Churn de contas = cancelamentos no mes de assinaturas ja iniciadas antes do mes / ativas no 1o dia
   do mes (ativa = `inicio_em < ini` e sem `cancelada_em` ate `ini`). Churn de MRR analogo em centavos.
 - Inadimplencia = soma de faturas `atrasada` e contas distintas afetadas.
