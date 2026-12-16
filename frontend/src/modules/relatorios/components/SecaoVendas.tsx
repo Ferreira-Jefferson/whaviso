@@ -253,6 +253,11 @@ export function SecaoVendas({ periodo }: { periodo: Periodo }) {
               detalhe={d ? detalheLucro(d) : undefined}
             />
           </div>
+          <p className="text-xs text-tinta-2" data-testid="nota-diferenca-caixa">
+            Este total não é o do caixa. Aqui entram só os itens dos pedidos entregues, sem a taxa de entrega e
+            sem as vendas lançadas direto no caixa. O caixa soma tudo o que entrou no turno, por isso o total
+            dele costuma ser maior.
+          </p>
           <div className="grid gap-3">
             <SectionHeader
               titulo="Resultado"
