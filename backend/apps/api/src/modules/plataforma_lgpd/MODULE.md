@@ -14,6 +14,11 @@ Fluxo de LGPD do console: a operadora anonimiza o cliente final (titular) a pedi
   Nunca grava telefone, nome nem endereço.
 - **Escrita em tabelas de outro módulo:** este módulo escreve em `clientes` e `enderecos` por SQL, só para anonimizar
   (precedente: `plataforma_cobranca` escreve `acessos_permitidos`). Não importa o módulo `clientes`.
-- **Fora do escopo:** mensagens de WhatsApp e conversas podem conter texto do titular, e snapshots de pedido podem
-  guardar nome ou endereço. Esta rota não trata esses textos.
+- **Texto digitado pelo cliente (migration 0155):** as mensagens de entrada da conversa dele perdem `conteudo`
+  (vira "[removido (LGPD)]"), `transcricao` e `midia_ref`; o `contexto` das conversas vira `{}`; a `observacao`
+  livre dos pedidos vira "Observação removida (LGPD)". As linhas ficam. A api não tem UPDATE em `mensagens`
+  (registro imutável): a limpeza passa pela função `public.anonimizar_mensagens_cliente(loja, cliente)`
+  (security definer, execute só para `whaviso_api`, mexe só em mensagens de entrada). Registrada na matriz de
+  privilégios (a api segue sem UPDATE direto em `mensagens.conteudo`).
+- **Fora do escopo:** mensagens de saída (da loja ou da IA) e snapshots de pedido que citem nome ou endereço.
 - **Testes:** `lgpd.test.ts` (banco real, role `whaviso_api`).

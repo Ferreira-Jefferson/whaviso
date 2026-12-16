@@ -274,6 +274,9 @@ export const CASOS_ESPECIFICOS: readonly LinhaMatriz[] = [
   { role: 'whaviso_atendente', tabela: 'mensagens', coluna: 'processada_em', operacao: 'update', esperado: 'permitido', sec: 'SEC-033', nota: 'claim do inbound (0015)' },
   { role: 'whaviso_atendente', tabela: 'mensagens', coluna: 'conteudo', operacao: 'update', esperado: 'negado', sec: 'SEC-033', nota: 'conteudo imutavel' },
   { role: 'whaviso_atendente', tabela: 'mensagens', operacao: 'delete', esperado: 'negado', sec: 'SEC-030' },
+  // 0155: a api limpa o texto do cliente (LGPD) só pela função anonimizar_mensagens_cliente (security definer,
+  // execute só para whaviso_api). Sem UPDATE direto em mensagens.
+  { role: 'whaviso_api', tabela: 'mensagens', coluna: 'conteudo', operacao: 'update', esperado: 'negado', sec: 'SEC-033', nota: 'LGPD só pela função 0155' },
 
   // estoque_itens (0023): api e dona do painel; atendente decrementa na venda (UPDATE so de
   // quantidade_disponivel em itens + append no diario). Diario append-only (trigger).
