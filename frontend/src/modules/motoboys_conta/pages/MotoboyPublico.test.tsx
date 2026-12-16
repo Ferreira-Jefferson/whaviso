@@ -84,6 +84,13 @@ describe('MotoboyPublico', () => {
     expect(screen.getByText(/Pago .*700|Pago R\$/)).toBeTruthy()
   })
 
+  it('entrega fora da área (R$ 0,00) explica por que não tem taxa', async () => {
+    const fora = { ...PAGINA, entregas: [{ codigo: 'A-103', data: '2026-12-15', hora: '21:00', bairro: 'Sítio', valor_centavos: 0, conta: true }] }
+    montar(new Response(JSON.stringify(fora), { status: 200 }))
+    expect(await screen.findByText('Pedido A-103')).toBeTruthy()
+    expect(screen.getByText(/Sem taxa: esta entrega ficou fora da área da loja/)).toBeTruthy()
+  })
+
   it('link inválido, expirado ou cancelado mostra a mesma mensagem', async () => {
     montar(new Response(JSON.stringify({ error: { code: 'link_invalido', message: 'Link inválido' } }), { status: 404 }))
     expect(await screen.findByText('Este link não funciona mais. Peça um link novo para a loja.')).toBeTruthy()

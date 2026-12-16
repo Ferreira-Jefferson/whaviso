@@ -67,6 +67,7 @@ describe('LinkMotoboy', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Gerar link' }))
     expect(await screen.findByText(/Copie agora e envie ao motoboy/)).toBeTruthy()
     expect(await screen.findByDisplayValue(new RegExp(`/motoboy/${TOKEN}$`))).toBeTruthy()
+    expect(screen.getByRole('textbox', { name: 'Link do motoboy' })).toBeTruthy()
 
     const criar = chamadas.find((c) => c.metodo === 'POST' && c.url.endsWith('/motoboy-links'))!
     expect(criar.corpo).toEqual({ motoboy_id: PESSOA, validade_dias: 7 })

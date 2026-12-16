@@ -8,10 +8,12 @@ import { cn } from './cn'
 interface CopyLinkButtonProps {
   /** O link a ser copiado e exibido. */
   link: string
+  /** Nome do campo para leitor de tela. Padrão: convite. */
+  rotulo?: string
   className?: string
 }
 
-export function CopyLinkButton({ link, className }: CopyLinkButtonProps) {
+export function CopyLinkButton({ link, rotulo = 'Link de aceite', className }: CopyLinkButtonProps) {
   const [copiado, setCopiado] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -34,7 +36,7 @@ export function CopyLinkButton({ link, className }: CopyLinkButtonProps) {
         readOnly
         value={link}
         onFocus={(e) => e.currentTarget.select()}
-        aria-label="Link de aceite"
+        aria-label={rotulo}
         className="min-w-0 flex-1 rounded-input border border-linha bg-papel-2 px-3 py-2.5 text-sm text-tinta-2"
       />
       <Button
