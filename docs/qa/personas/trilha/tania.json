@@ -1,0 +1,169 @@
+{
+  "persona": "tania",
+  "nome": "Tânia Ribeiro",
+  "resumo": "Financeiro do Grupo Kenji, papel gerente nas duas lojas, confere caixa, contas e acerto",
+  "atualizado_em": "2026-12-16",
+  "rodada_atual": 0,
+  "estacoes": [
+    {
+      "id": "conta",
+      "nome": "Entrar pelos dois convites (Google)",
+      "fase": 1,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "um convite por loja, mesmo e-mail",
+        "aceitar os dois e ver as duas lojas"
+      ],
+      "itens": []
+    },
+    {
+      "id": "loja2",
+      "nome": "Troca de loja",
+      "fase": 1,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "sempre saber de qual loja são os números",
+        "trocar de loja não mistura tela aberta"
+      ],
+      "itens": []
+    },
+    {
+      "id": "equipe",
+      "nome": "O que o financeiro consegue além do necessário",
+      "fase": 1,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "listar o que vê além do financeiro (achado 1 de perfis.md)",
+        "convidar, remover membro e assinatura negados",
+        "credencial fiscal negada"
+      ],
+      "itens": []
+    },
+    {
+      "id": "pedido_whatsapp",
+      "nome": "Pedidos para conferir",
+      "fase": 2,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "ver pedido sem precisar do telefone do cliente"
+      ],
+      "itens": []
+    },
+    {
+      "id": "clientes_fiado",
+      "nome": "Fiado e dados sensíveis",
+      "fase": 2,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "saldo de fiado por loja",
+        "telefone de cliente não é necessário",
+        "revelar telefone de fornecedor grava evento"
+      ],
+      "itens": []
+    },
+    {
+      "id": "caixa",
+      "nome": "Caixa e fechamento das duas lojas",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "fechamento por loja bate com os pedidos",
+        "Pix, dinheiro e cartão separados"
+      ],
+      "itens": []
+    },
+    {
+      "id": "acerto_motoboy",
+      "nome": "Acerto do motoboy",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "Bruno acertado por loja",
+        "visão somada das duas lojas",
+        "ver Pix do motoboy só mascarado"
+      ],
+      "itens": []
+    },
+    {
+      "id": "contas_pagar",
+      "nome": "Contas a pagar e fornecedores",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "conta da Sushi não aparece na Vó Lurdes",
+        "pagar e conferir no caixa",
+        "fornecedor por loja"
+      ],
+      "itens": []
+    },
+    {
+      "id": "fiscal",
+      "nome": "Fiscal",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "ver notas",
+        "emitir e cancelar nota",
+        "credencial do emissor é só do dono"
+      ],
+      "itens": []
+    },
+    {
+      "id": "relatorios",
+      "nome": "Relatórios e custos",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "relatório por loja",
+        "custos da loja"
+      ],
+      "itens": []
+    },
+    {
+      "id": "multiloja",
+      "nome": "Visão das lojas juntas",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "comparar as duas lojas",
+        "números somados sem misturar lojas"
+      ],
+      "itens": []
+    },
+    {
+      "id": "isolamento",
+      "nome": "Isolamento entre lojas e contas",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "só as duas lojas do Kenji",
+        "sonda-api com loja de outra conta é negada",
+        "convidado de loja só lê"
+      ],
+      "itens": []
+    },
+    {
+      "id": "fim",
+      "nome": "Fechamento do mês",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "ciclo completo do financeiro"
+      ],
+      "itens": []
+    }
+  ]
+}

@@ -1,0 +1,249 @@
+{
+  "persona": "marcos",
+  "nome": "Marcos Lima",
+  "resumo": "Gerente da Fornada (loja da Patrícia), convidado por link, opera a loja e fecha o dia",
+  "atualizado_em": "2026-12-16",
+  "rodada_atual": 0,
+  "estacoes": [
+    {
+      "id": "conta",
+      "nome": "Entrar pelo convite (Google)",
+      "fase": 1,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "aceitar o convite e abrir a loja certa",
+        "convite de outro e-mail é recusado",
+        "link de convite usado duas vezes"
+      ],
+      "itens": []
+    },
+    {
+      "id": "primeiros_passos",
+      "nome": "Primeiros passos do convidado",
+      "fase": 1,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "o guia de primeiros passos não pede o que só o dono faz"
+      ],
+      "itens": []
+    },
+    {
+      "id": "equipe",
+      "nome": "O que o gerente pode e não pode",
+      "fase": 1,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "menu só com as áreas do gerente",
+        "convidar, remover membro e mexer na assinatura negados",
+        "trocar chave Pix, conectar WhatsApp e canais negados com mensagem clara",
+        "tela de console negada",
+        "grade de acessos negada"
+      ],
+      "itens": []
+    },
+    {
+      "id": "horarios",
+      "nome": "Horários e pausa da loja",
+      "fase": 1,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "pausar a loja em feriado",
+        "mudar horário e ver o efeito no atendente"
+      ],
+      "itens": []
+    },
+    {
+      "id": "zonas",
+      "nome": "Zonas e taxas de entrega",
+      "fase": 1,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "ajustar taxa de bairro"
+      ],
+      "itens": []
+    },
+    {
+      "id": "cardapio",
+      "nome": "Cardápio: ligar e desligar item",
+      "fase": 1,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "desligar item e o pedido deixar de oferecer",
+        "editar preço e grupo"
+      ],
+      "itens": []
+    },
+    {
+      "id": "atendente",
+      "nome": "Conversas e atendente automático",
+      "fase": 2,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "assumir uma conversa que o atendente automático passou",
+        "editar fluxo do atendente"
+      ],
+      "itens": []
+    },
+    {
+      "id": "pedido_whatsapp",
+      "nome": "Pedido pelo WhatsApp",
+      "fase": 2,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "tratar pedido do aceite à entrega"
+      ],
+      "itens": []
+    },
+    {
+      "id": "pedido_mao",
+      "nome": "Pedido lançado à mão",
+      "fase": 2,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "lançar pedido de balcão"
+      ],
+      "itens": []
+    },
+    {
+      "id": "encomenda",
+      "nome": "Encomenda com prazo e sinal",
+      "fase": 2,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "acompanhar prazo de 48 h",
+        "cobrar o sinal de 50%"
+      ],
+      "itens": []
+    },
+    {
+      "id": "pedido_problema",
+      "nome": "Pedido com problema e cancelamento",
+      "fase": 2,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "cancelar pedido com motivo",
+        "ver quem cancelou"
+      ],
+      "itens": []
+    },
+    {
+      "id": "cozinha",
+      "nome": "Cozinha",
+      "fase": 2,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "mandar para a cozinha e acompanhar"
+      ],
+      "itens": []
+    },
+    {
+      "id": "salao",
+      "nome": "Salão e comandas",
+      "fase": 2,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "abrir e fechar comanda de mesa"
+      ],
+      "itens": []
+    },
+    {
+      "id": "estoque",
+      "nome": "Estoque",
+      "fase": 2,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "baixar insumo",
+        "estoque por item"
+      ],
+      "itens": []
+    },
+    {
+      "id": "clientes_fiado",
+      "nome": "Clientes e dados sensíveis",
+      "fase": 2,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "revelar telefone grava evento e mostra aviso",
+        "limite de 10 revelações por minuto",
+        "endereço e histórico do cliente"
+      ],
+      "itens": []
+    },
+    {
+      "id": "caixa",
+      "nome": "Caixa e fechamento",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "abrir, movimentar e fechar o caixa",
+        "relatório de fechamento"
+      ],
+      "itens": []
+    },
+    {
+      "id": "contas_pagar",
+      "nome": "Contas a pagar",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "lançar e pagar conta",
+        "cadastrar fornecedor"
+      ],
+      "itens": []
+    },
+    {
+      "id": "relatorios",
+      "nome": "Relatórios",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "relatório do dia bate com o caixa"
+      ],
+      "itens": []
+    },
+    {
+      "id": "isolamento",
+      "nome": "Isolamento entre lojas e contas",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "só vê a Fornada",
+        "id de pedido de outra conta dá 404",
+        "sonda-api com outra loja é negada"
+      ],
+      "itens": []
+    },
+    {
+      "id": "fim",
+      "nome": "Mudança de papel e saída da equipe",
+      "fase": 3,
+      "rodadas": [],
+      "verificado": [],
+      "nao_testado": [
+        "rebaixar a atendente e o menu acompanha sem novo login",
+        "remover o membro e o acesso cai",
+        "ciclo completo do gerente"
+      ],
+      "itens": []
+    }
+  ]
+}
