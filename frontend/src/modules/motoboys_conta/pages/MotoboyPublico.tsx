@@ -1,4 +1,5 @@
-// Página pública do motoboy (/motoboy/:token): as entregas da semana e o acerto. Sem login: o link
+// Página pública do motoboy (/motoboy/:token): a corrida em andamento (endereço, referência e troco), as
+// entregas da semana e o acerto. Depois da entrega, o endereço e o troco somem. Sem login: o link
 // é o acesso. Feita para o celular. Link errado, expirado ou cancelado mostra a mesma mensagem.
 import { useParams } from 'react-router'
 import { ApiError } from '@/shared/api_client'
@@ -37,6 +38,32 @@ export default function MotoboyPublico() {
           Semana de {dataPtBR(d.de)} a {dataPtBR(d.ate)}
         </p>
       </header>
+
+      {d.em_andamento.length > 0 && (
+        <section aria-label="Corrida em andamento" className="flex flex-col gap-2">
+          <h2 className="text-sm font-semibold text-tinta">Corrida em andamento</h2>
+          <ul className="flex flex-col gap-2">
+            {d.em_andamento.map((c) => (
+              <li key={c.codigo}>
+                <Card className="flex flex-col gap-1 p-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-sm font-medium text-tinta">Pedido {c.codigo}</p>
+                    {c.valor_centavos !== null && (
+                      <p className="text-sm font-semibold text-tinta">{brl(c.valor_centavos)}</p>
+                    )}
+                  </div>
+                  <p className="text-sm text-tinta">
+                    {c.endereco ?? 'Sem endereço'}
+                    {c.bairro ? ` · ${c.bairro}` : ''}
+                  </p>
+                  {c.referencia && <p className="text-xs text-tinta-2">Referência: {c.referencia}</p>}
+                  <p className="text-xs text-tinta-2">{pagamentoDaCorrida(c)}</p>
+                </Card>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <Card className="flex flex-col gap-2 p-4" aria-label="Acerto da semana">
         <h2 className="text-sm font-semibold text-tinta">Acerto da semana</h2>
@@ -96,6 +123,23 @@ export default function MotoboyPublico() {
       <p className="text-xs text-tinta-2">Este link vale até {dataHoraPtBR(d.expira_em)}.</p>
     </Tela>
   )
+}
+
+const FORMAS: Record<string, string> = {
+  credito: 'Cartão de crédito na entrega',
+  debito: 'Cartão de débito na entrega',
+  pix: 'Pix',
+  outro: 'Combine com a loja',
+}
+
+function pagamentoDaCorrida(c: { forma_pagamento: string | null; total_centavos: number; troco_para_centavos: number | null; troco_devolver_centavos: number | null }): string {
+  if (c.forma_pagamento === 'dinheiro') {
+    if (c.troco_para_centavos !== null && c.troco_devolver_centavos !== null) {
+      return `Dinheiro, troco para ${brl(c.troco_para_centavos)}: devolva ${brl(c.troco_devolver_centavos)}.`
+    }
+    return `Dinheiro, sem troco: cobre ${brl(c.total_centavos)}.`
+  }
+  return c.forma_pagamento ? FORMAS[c.forma_pagamento] ?? 'Combine com a loja' : 'Combine com a loja'
 }
 
 function Linha({ rotulo, valor, forte }: { rotulo: string; valor: string; forte?: boolean }) {

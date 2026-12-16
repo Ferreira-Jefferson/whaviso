@@ -238,12 +238,33 @@ export const MotoboyLinkEntrega = z.strictObject({
   /** false quando a entrega foi estornada (o pedido saiu de Entregue). */
   conta: z.boolean(),
 })
+/**
+ * Corrida em andamento: pedido que saiu para entrega com este motoboy e ainda não foi entregue. Traz o
+ * endereço, a referência e o troco para ele rodar. Some da resposta quando o pedido é entregue; o
+ * telefone do cliente nunca vai aqui.
+ */
+export const MotoboyLinkCorridaAtiva = z.strictObject({
+  codigo: z.string(),
+  bairro: z.string().nullable(),
+  /** Rua, número e complemento. */
+  endereco: z.string().nullable(),
+  referencia: z.string().nullable(),
+  forma_pagamento: z.enum(['dinheiro', 'credito', 'debito', 'pix', 'outro']).nullable(),
+  total_centavos: z.number().int(),
+  /** Valor em dinheiro que o cliente vai entregar; só com pagamento em dinheiro. */
+  troco_para_centavos: z.number().int().nullable(),
+  /** Quanto o motoboy devolve (troco_para - total); null sem troco. */
+  troco_devolver_centavos: z.number().int().nullable(),
+  /** Valor da zona para o motoboy; null quando o pedido não tem zona. */
+  valor_centavos: z.number().int().nullable(),
+})
 export const MotoboyLinkPublicoSaida = z.strictObject({
   motoboy_nome: z.string(),
   loja_nome: z.string(),
   de: Dia,
   ate: Dia,
   expira_em: z.string().min(1),
+  em_andamento: z.array(MotoboyLinkCorridaAtiva),
   entregas: z.array(MotoboyLinkEntrega),
   acerto: z.strictObject({
     regime_pagamento: regimePagamento,

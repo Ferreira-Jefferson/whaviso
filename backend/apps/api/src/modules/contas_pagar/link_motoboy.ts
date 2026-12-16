@@ -1,7 +1,8 @@
 // Link só de leitura do motoboy (ele não tem login). O dono gera, lista e revoga; o motoboy abre a
 // página pública com o token. Token claro só na criação: o banco guarda o hash sha256. A leitura
-// pública é sempre escopada ao motoboy do link (o token resolve loja e motoboy; nada vem do cliente) e
-// nunca devolve telefone nem endereço completo do cliente: só código, bairro, dia e hora.
+// pública é sempre escopada ao motoboy do link (o token resolve loja e motoboy; nada vem do cliente).
+// Nunca devolve telefone do cliente. O endereço, a referência e o troco aparecem só na corrida em
+// andamento (pedido em `saiu_entrega`); depois da entrega, a lista da semana mostra só código, bairro, dia e hora.
 import { comTransacao, consultar, consultarUm, sql, sqlBruto, type Executor, type Pool } from '@whaviso/shared/db'
 import { hojeSp, TZ } from '@whaviso/shared/datas'
 import { naoEncontrado, HttpError } from '../../shared/http_errors'
@@ -149,6 +150,22 @@ export function criarServicoLinkMotoboy(pool: Pool) {
                and lc.data between ${de}::date and ${ate}::date
              order by lc.data desc, hora desc, p.codigo`,
       )
+      const emAndamento = await consultar<MotoboyLinkPublicoDto['em_andamento'][number]>(
+        pool,
+        sql`select p.codigo, e.bairro,
+                   nullif(trim(concat_ws(', ', nullif(trim(concat_ws(' ', e.logradouro, e.numero)), ''), nullif(trim(e.complemento), ''))), '') as endereco,
+                   nullif(trim(e.referencia), '') as referencia,
+                   p.forma_pagamento, p.total_centavos,
+                   case when p.forma_pagamento = 'dinheiro' then p.troco_para_centavos end as troco_para_centavos,
+                   case when p.forma_pagamento = 'dinheiro' and p.troco_para_centavos > p.total_centavos
+                        then p.troco_para_centavos - p.total_centavos end as troco_devolver_centavos,
+                   z.valor_motoboy_centavos as valor_centavos
+              from public.pedidos p
+              left join public.enderecos e on e.id = p.endereco_id and e.loja_id = p.loja_id
+              left join public.zonas_entrega z on z.id = p.zona_id and z.loja_id = p.loja_id
+             where p.loja_id = ${l.loja_id} and p.motoboy_id = ${l.motoboy_id} and p.status = 'saiu_entrega'
+             order by p.corrida_id nulls last, p.ordem_parada nulls last, p.criado_em`,
+      )
       const pagamentos = await consultar<{ periodo_inicio: string; periodo_fim: string; total_pago_centavos: number; pago_em: string }>(
         pool,
         sql`select to_char(periodo_inicio, 'YYYY-MM-DD') as periodo_inicio, to_char(periodo_fim, 'YYYY-MM-DD') as periodo_fim,
@@ -168,6 +185,7 @@ export function criarServicoLinkMotoboy(pool: Pool) {
         de,
         ate,
         expira_em: l.expira_em,
+        em_andamento: emAndamento,
         entregas: entregas.map((x) => ({
           codigo: x.codigo, data: x.data, hora: x.hora, bairro: x.bairro, valor_centavos: x.valor_centavos, conta: x.conta,
         })),

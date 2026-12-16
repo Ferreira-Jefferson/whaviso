@@ -95,9 +95,11 @@ async function processarEnvio(
     return falhar(new Permanente('sem token', { codigo: 'credencial_invalida' }))
   }
 
-  // Destino: telefone do cliente, decifrado so aqui.
-  if (!envio.cliente_id) return falhar(new Permanente('sem destino', { codigo: 'sem_destino' }))
-  const cifrado = await repo.lerTelefoneCliente(pool, envio.cliente_id)
+  // Destino: telefone do cliente (ou do motoboy, na corrida), decifrado so aqui.
+  if (!envio.cliente_id && !envio.motoboy_id) return falhar(new Permanente('sem destino', { codigo: 'sem_destino' }))
+  const cifrado = envio.cliente_id
+    ? await repo.lerTelefoneCliente(pool, envio.cliente_id)
+    : await repo.lerTelefoneMotoboy(pool, envio.motoboy_id!)
   const para = resolverDestino(cifrado, deps.cifra)
   if (!para) return falhar(new Permanente('sem destino', { codigo: 'sem_destino' }))
 
