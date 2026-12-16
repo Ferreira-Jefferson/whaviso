@@ -15,6 +15,8 @@ interface Props {
   aoNovaOpcao: (grupoId: string) => void
   aoEditarOpcao: (opcao: OpcaoSaida) => void
   aoAlternarOpcao: (opcao: OpcaoSaida, ligado: boolean) => void
+  /** Sem `cardapio:gerir` a edição some; os interruptores de disponibilidade ficam. */
+  podeEditar?: boolean
 }
 
 export function GrupoCard({
@@ -25,6 +27,7 @@ export function GrupoCard({
   aoNovaOpcao,
   aoEditarOpcao,
   aoAlternarOpcao,
+  podeEditar = true,
 }: Props) {
   // Obrigatório sem nenhuma opção ligada: o item que usa o grupo sai da venda (kenji-r6-001).
   const bloqueiaVenda =
@@ -45,14 +48,14 @@ export function GrupoCard({
             {grupo.obrigatorio ? ' · obrigatório' : ''}
           </p>
         </div>
-        <Button
+        {podeEditar && <Button
           variante="ghost"
           aria-label={`Editar grupo ${grupo.nome}`}
           onClick={() => aoEditarGrupo(grupo)}
           className="flex-none px-2.5"
         >
           <Pencil strokeWidth={1.75} className="size-4" aria-hidden />
-        </Button>
+        </Button>}
       </header>
 
       {grupo.opcoes.length > 0 ? (
@@ -63,7 +66,7 @@ export function GrupoCard({
               opcao={opcao}
               ocupado={ocupadoOpcaoId === opcao.id}
               aoAlternar={aoAlternarOpcao}
-              aoEditar={aoEditarOpcao}
+              aoEditar={podeEditar ? aoEditarOpcao : undefined}
             />
           ))}
         </div>
@@ -74,12 +77,14 @@ export function GrupoCard({
         </p>
       )}
 
-      <div className="border-t border-linha p-3">
-        <Button variante="secondary" onClick={() => aoNovaOpcao(grupo.id)} className="w-full">
-          <Plus strokeWidth={1.75} className="size-4" aria-hidden />
-          Adicionar opção
-        </Button>
-      </div>
+      {podeEditar && (
+        <div className="border-t border-linha p-3">
+          <Button variante="secondary" onClick={() => aoNovaOpcao(grupo.id)} className="w-full">
+            <Plus strokeWidth={1.75} className="size-4" aria-hidden />
+            Adicionar opção
+          </Button>
+        </div>
+      )}
     </section>
   )
 }

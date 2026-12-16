@@ -4,7 +4,7 @@
 import { useCallback, useState } from 'react'
 import { FileUp, Plus, UtensilsCrossed, SlidersHorizontal } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { useTenant, useTituloComLoja } from '@/shared/tenant'
+import { usePodeNaLojaAtiva, useTenant, useTituloComLoja } from '@/shared/tenant'
 import { Button, EmptyState, ErrorState, SegmentedControl, Skeleton, useToast } from '@/shared/ui'
 import type {
   CategoriaResolvida,
@@ -37,6 +37,8 @@ const ABAS = [
 export default function Cardapio() {
   const [aba, setAba] = useState<Aba>('cardapio')
   const { mostrarToast } = useToast()
+  // A api nega a edição sem `cardapio:gerir` (403); o botão some junto. Ligar/desligar é outra permissão.
+  const podeEditar = usePodeNaLojaAtiva('cardapio:gerir')
 
   const arvore = useCardapio()
   const grupos = useGrupos()
@@ -90,7 +92,7 @@ export default function Cardapio() {
           <h1 className="text-2xl text-salvia md:text-3xl">{titulo}</h1>
           <p className="mt-1 text-sm text-tinta-2">Categorias, itens e grupos de opções. Ligue e desligue o que está disponível na hora.</p>
         </div>
-        {aba === 'cardapio' ? (
+        {!podeEditar ? null : aba === 'cardapio' ? (
           <div className="flex flex-wrap gap-2 max-md:w-full">
             <Button variante="secondary" onClick={() => setImportarAberto(true)} className="max-md:flex-1">
               <FileUp strokeWidth={1.75} className="size-4" aria-hidden />
@@ -123,7 +125,7 @@ export default function Cardapio() {
               titulo="Seu cardápio está vazio"
               descricao="Crie a primeira categoria (ex.: Pizzas, Bebidas) e comece a adicionar itens."
               acao={
-                <Button onClick={() => setDlgCategoria({ aberto: true, categoria: null })}>
+                !podeEditar ? undefined : <Button onClick={() => setDlgCategoria({ aberto: true, categoria: null })}>
                   <Plus strokeWidth={1.75} className="size-4" aria-hidden />
                   Nova categoria
                 </Button>
@@ -137,6 +139,7 @@ export default function Cardapio() {
                   key={categoria.id}
                   categoria={categoria}
                   ocupadoItemId={ocupadoItemId}
+                  podeEditar={podeEditar}
                   aoEditarCategoria={(c) => setDlgCategoria({ aberto: true, categoria: c })}
                   aoNovoItem={(categoriaId) => setDlgItem({ aberto: true, item: null, categoriaId })}
                   aoEditarItem={(item) => setDlgItem({ aberto: true, item, categoriaId: item.categoria_id })}
@@ -157,7 +160,7 @@ export default function Cardapio() {
               titulo="Nenhum grupo de opções"
               descricao="Grupos deixam o cliente escolher tamanho, adicionais e variações de um item."
               acao={
-                <Button onClick={() => setDlgGrupo({ aberto: true, grupo: null })}>
+                !podeEditar ? undefined : <Button onClick={() => setDlgGrupo({ aberto: true, grupo: null })}>
                   <Plus strokeWidth={1.75} className="size-4" aria-hidden />
                   Novo grupo
                 </Button>
@@ -172,6 +175,7 @@ export default function Cardapio() {
                   grupo={grupo}
                   semItem={arvore.isSuccess && !gruposEmUso.has(grupo.id)}
                   ocupadoOpcaoId={ocupadoOpcaoId}
+                  podeEditar={podeEditar}
                   aoEditarGrupo={(g) => setDlgGrupo({ aberto: true, grupo: g })}
                   aoNovaOpcao={(grupoId) => setDlgOpcao({ aberto: true, opcao: null, grupoId })}
                   aoEditarOpcao={(opcao) => setDlgOpcao({ aberto: true, opcao, grupoId: '' })}
@@ -183,6 +187,8 @@ export default function Cardapio() {
         </>
       )}
 
+      {podeEditar && (
+      <>
       <CategoriaDialog
         aberto={dlgCategoria.aberto}
         categoria={dlgCategoria.categoria}
@@ -213,6 +219,8 @@ export default function Cardapio() {
         onFechar={() => setDlgOpcao((s) => ({ ...s, aberto: false }))}
       />
       <ImportarCardapioDialog aberto={importarAberto} onFechar={() => setImportarAberto(false)} />
+      </>
+      )}
     </div>
   )
 }

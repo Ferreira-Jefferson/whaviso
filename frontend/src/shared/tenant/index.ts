@@ -6,3 +6,4 @@ export { calcularBranding, aplicarBranding, primariaDe, type BrandingLoja } from
 export { LojaResumo, ListaLojas } from './contratos'
 export { SeletorAlcance, type Alcance } from './SeletorAlcance'
 export { salvarLoja } from './armazenamento'
+export { usePodeNaLojaAtiva } from './permissoes'
