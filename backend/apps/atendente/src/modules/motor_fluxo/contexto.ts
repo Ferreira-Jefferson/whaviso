@@ -57,9 +57,10 @@ export async function montarContexto(
       ? cardapioPreCarregado
       : await leitura.lerCardapioRaw(tx, conversa.loja_id)
   const ultimoEndereco = await leitura.lerUltimoEndereco(tx, conversa.loja_id, conversa.cliente_id)
-  const zonasBairros = await leitura.lerZonasBairros(tx, conversa.loja_id)
   const pixDisponivel = await leitura.lojaTemPix(tx, conversa.loja_id)
   const pedeCidadeOuCep = await leitura.lojaSoTemZonaDeArea(tx, conversa.loja_id)
+  // Loja que resolve por área (inclui a mista em "Por distância"): sem menu de bairros.
+  const zonasBairros = pedeCidadeOuCep ? [] : await leitura.lerZonasBairros(tx, conversa.loja_id)
   const encomenda = await leitura.lerEncomenda(tx, conversa.loja_id)
   const pedidoStatus = estado.pedido_id
     ? await leitura.lerStatusPedido(tx, conversa.loja_id, estado.pedido_id)
