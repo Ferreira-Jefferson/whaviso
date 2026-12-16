@@ -332,14 +332,19 @@ async function pixCobrar() {
 async function pixConfirmar() {
   const loja = await acharLoja(opt('loja'))
   const pedido = await acharPedido(loja, opt('pedido') ?? '')
-  let p = (await q(`select id, valor_centavos, charge_ref from public.pagamentos where pedido_id = $1 and provider = 'asaas' and status = 'pendente' order by criado_em desc limit 1`, [pedido.id]))[0]
-  if (!p) { await pixCobrar(); p = (await q(`select id, valor_centavos, charge_ref from public.pagamentos where pedido_id = $1 and provider = 'asaas' and status = 'pendente' order by criado_em desc limit 1`, [pedido.id]))[0] }
+  let p = (await q(`select id, valor_centavos, valor_pedido_centavos, charge_ref from public.pagamentos where pedido_id = $1 and provider = 'asaas' and status = 'pendente' order by criado_em desc limit 1`, [pedido.id]))[0]
+  if (!p) { await pixCobrar(); p = (await q(`select id, valor_centavos, valor_pedido_centavos, charge_ref from public.pagamentos where pedido_id = $1 and provider = 'asaas' and status = 'pendente' order by criado_em desc limit 1`, [pedido.id]))[0] }
   if (!p) throw new Error('não há cobrança pendente do Asaas neste pedido')
   const valor = opt('valor') ? Number(opt('valor')) : p.valor_centavos
   if (!Number.isInteger(valor) || valor <= 0 || valor > p.valor_centavos) throw new Error(`--valor deve ser um inteiro de centavos entre 1 e ${p.valor_centavos}`)
   // O webhook do Asaas não traz o quanto o cliente pagou além do value da cobrança. Para o pagamento parcial, o
   // laboratório reduz o valor da cobrança pendente no banco antes de confirmar (mesmo truque do `origem` do pedido).
-  if (valor !== p.valor_centavos) await q('update public.pagamentos set valor_centavos = $2 where id = $1', [p.id, valor])
+  // O sinal e o caixa somam `coalesce(valor_pedido_centavos, valor_centavos)` (migration 0144): a parte do pedido
+  // acompanha o parcial na mesma proporção, senão o sinal contaria o valor cheio e a taxa repassada ficaria inteira.
+  if (valor !== p.valor_centavos) {
+    const parteDoPedido = p.valor_pedido_centavos == null ? null : Math.min(valor, Math.max(1, Math.round(p.valor_pedido_centavos * valor / p.valor_centavos)))
+    await q('update public.pagamentos set valor_centavos = $2, valor_pedido_centavos = $3 where id = $1', [p.id, valor, parteDoPedido])
+  }
   const corpo = JSON.stringify({ event: 'PAYMENT_RECEIVED', payment: { id: p.charge_ref, value: valor / 100, netValue: valor / 100 - 0.99 } })
   const resp = await fetch(`${API}/v1/pagamentos/webhooks/psp/asaas`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'asaas-access-token': ASAAS_TOKEN }, body: corpo })
   if (!resp.ok) throw new Error(`webhook do PSP recusado (${resp.status}): ${await resp.text()}`)
