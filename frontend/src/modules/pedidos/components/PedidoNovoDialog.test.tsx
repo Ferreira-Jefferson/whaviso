@@ -191,6 +191,27 @@ describe('PedidoNovoDialog', () => {
     expect((screen.getByLabelText('Forma do sinal') as HTMLSelectElement).value).toBe('dinheiro')
   })
 
+  it('item só por encomenda abre direto como encomenda e pede a data (patricia-l9)', async () => {
+    const base = CARDAPIO.categorias[0]!.itens[0]!
+    cardapio = {
+      ...CARDAPIO,
+      categorias: [{ ...CARDAPIO.categorias[0]!, itens: [base, { ...base, id: U(8), nome: 'Bolo de festa', so_encomenda: true }] }],
+    }
+    zonas = []
+    await abrirNoFormulario()
+    await screen.findByRole('option', { name: /Bolo de festa/ })
+    const encomenda = screen.getByLabelText(/É uma encomenda/) as HTMLInputElement
+    fireEvent.change(screen.getByRole('combobox', { name: 'Item' }), { target: { value: U(2) } })
+    expect(encomenda.checked).toBe(false)
+    fireEvent.change(screen.getByRole('combobox', { name: 'Item' }), { target: { value: U(8) } })
+    await waitFor(() => expect(encomenda.checked).toBe(true))
+    expect(encomenda.disabled).toBe(true)
+    expect(screen.getByText(/Bolo de festa só sai por encomenda/)).toBeTruthy()
+    expect(screen.getByText('Dia')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Lançar pedido' }))
+    expect(await screen.findByText('Informe o dia e a hora da encomenda.')).toBeTruthy()
+  })
+
   it('Adicionar item não cria segunda linha vazia (cida-r5)', async () => {
     zonas = []
     await abrirNoFormulario()
