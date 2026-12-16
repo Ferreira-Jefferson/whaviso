@@ -25,6 +25,7 @@ vi.mock('./api', () => ({
 }))
 vi.mock('./ZonaDialog', () => ({ ZonaDialog: () => null }))
 vi.mock('./LoteDialog', () => ({ LoteDialog: () => null }))
+vi.mock('./CobrancaZona', () => ({ CobrancaZona: () => null }))
 
 import { GestaoEntrega } from './GestaoEntrega'
 

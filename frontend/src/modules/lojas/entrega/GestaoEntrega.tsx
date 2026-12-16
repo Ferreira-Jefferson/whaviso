@@ -19,6 +19,7 @@ import {
 import { formatarCentavos } from '@/shared/format'
 import { useZonas, type Zona } from './api'
 import { ROTULO_TIPO, resumoDaArea } from './estados'
+import { CobrancaZona } from './CobrancaZona'
 import { LoteDialog } from './LoteDialog'
 import { ZonaDialog } from './ZonaDialog'
 
@@ -204,6 +205,8 @@ export function GestaoEntrega() {
       {lista.isError && <ErrorState aoTentarDeNovo={() => void lista.refetch()} />}
 
       {lista.isSuccess && itens.length > 0 && <Resumo itens={itens} incluirInativas={incluirInativas} />}
+
+      {lista.isSuccess && <CobrancaZona zonas={itens} />}
 
       {vazio && (
         <EmptyState
