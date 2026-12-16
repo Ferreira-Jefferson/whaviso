@@ -11,8 +11,9 @@
 // e comparar, em tempo constante, o token recebido com o `ASAAS_WEBHOOK_TOKEN` configurado.
 import { timingSafeEqual } from 'node:crypto'
 import type { EnvApiTipado as EnvApi } from '@whaviso/shared/config'
-import { fetchSeguro, type ResolverDns } from '@whaviso/shared/clientes'
+import { fetchSeguro, laboratorioLigado, type ResolverDns } from '@whaviso/shared/clientes'
 import { HttpError } from '../../shared/http_errors'
+import { criarFetchAsaasLaboratorio, dnsLaboratorio, TOKEN_WEBHOOK_LABORATORIO } from './psp_laboratorio'
 
 /** Credencial da subconta da loja no PSP (API key em claro; so em memoria, o tempo minimo de uma chamada). */
 export interface CredencialPsp {
@@ -187,7 +188,21 @@ class ClienteAsaas implements ClientePagamento {
  * `ASAAS_WEBHOOK_TOKEN` junto, lanca erro de config (ativacao parcial e perigosa, falha claro).
  * `fetchImpl` permite injetar fetch nos testes.
  */
-export function criarAsaasDoAmbiente(env: EnvApi, inj: InjecaoPsp = {}): ClientePagamento | null {
+export function criarAsaasDoAmbiente(
+  env: EnvApi,
+  inj: InjecaoPsp = {},
+  ambiente: Record<string, string | undefined> = process.env,
+): ClientePagamento | null {
+  // Laboratório das personas: o mesmo cliente, mas com o transporte trocado por um Asaas na memória.
+  // Sem LABORATORIO_PERSONAS=1 (ou em produção) esta linha nunca roda e vale só o provedor real.
+  if (laboratorioLigado(ambiente)) {
+    return new ClienteAsaas(
+      BASE_URL.sandbox,
+      env.ASAAS_WALLET_ID ?? 'wallet-laboratorio',
+      env.ASAAS_WEBHOOK_TOKEN ?? TOKEN_WEBHOOK_LABORATORIO,
+      { fetchImpl: criarFetchAsaasLaboratorio(), resolverDns: dnsLaboratorio },
+    )
+  }
   if (!env.ASAAS_AMBIENTE) return null
   if (!env.ASAAS_WALLET_ID || !env.ASAAS_WEBHOOK_TOKEN) {
     throw new Error('ASAAS_AMBIENTE definido sem ASAAS_WALLET_ID/ASAAS_WEBHOOK_TOKEN: config incompleta do PSP')

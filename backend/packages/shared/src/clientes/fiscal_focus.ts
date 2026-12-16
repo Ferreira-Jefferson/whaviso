@@ -9,6 +9,8 @@ import {
   type HostPermitido,
   type Resultado,
 } from './erros'
+import { laboratorioLigado } from './laboratorio'
+import { FakeClienteFiscal } from './fakes/fiscal'
 import { fetchSeguro, type ResolverDns } from './fetch_seguro'
 import { comTimeout, Disjuntor, type Agendar, type Relogio } from './resiliencia'
 import type {
@@ -331,6 +333,8 @@ export function criarFiscalFocus(cfg: ConfigFiscalFocus = {}): ClienteFiscal {
 export function criarFiscalFocusDoAmbiente(
   env: Record<string, string | undefined> = process.env,
 ): ClienteFiscal | null {
+  // Laboratório das personas: emissor falso, sem SEFAZ. Fora dele, só o Focus real.
+  if (laboratorioLigado(env)) return new FakeClienteFiscal()
   if ((env.API_FISCAL_PROVEDOR ?? '').trim().toLowerCase() !== 'focusnfe') return null
   const inteiro = (v: string | undefined) => {
     const n = v?.trim() ? Number(v.trim()) : NaN

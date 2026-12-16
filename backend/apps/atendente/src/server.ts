@@ -3,7 +3,7 @@
 // o laco do tick: drena o inbound (motor por botao/regra; so o texto livre passa pelo harness de
 // LLM, que propoe e o motor efetiva), a fila de importacao de cardapio e a ingestao de conhecimento.
 // SEM Meta: o envio e do zap.
-import { criarMapasOsmDoAmbiente } from '@whaviso/shared/clientes'
+import { criarMapasOsmDoAmbiente, recusarLaboratorioEmProducao } from '@whaviso/shared/clientes'
 import { parseEnv } from '@whaviso/shared/config'
 import { criarPool } from '@whaviso/shared/db'
 import { criarLogger } from '@whaviso/shared/logger'
@@ -25,6 +25,9 @@ if (process.env.ATENDENTE_PORT && !process.env.PORT) process.env.PORT = process.
 if (process.env.ATENDENTE_HOST && !process.env.HOST) process.env.HOST = process.env.ATENDENTE_HOST
 if (process.env.ATENDENTE_DATABASE_URL && !process.env.DATABASE_URL)
   process.env.DATABASE_URL = process.env.ATENDENTE_DATABASE_URL
+
+// Falsos do laboratório (LLM, mapas) só ligam por LABORATORIO_PERSONAS; em produção o boot recusa a variável.
+recusarLaboratorioEmProducao()
 
 const env = parseEnv(envSchema)
 const logger = criarLogger('atendente', env.LOG_LEVEL)
