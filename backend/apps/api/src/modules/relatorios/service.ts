@@ -197,9 +197,10 @@ export function criarServicoRelatorios(pool: Pool) {
     async cancelamentos(a: Ator, f: CancelamentosFiltro): Promise<CancelamentosSaida> {
       const p = periodoDe(f)
       const j = janela(a, p)
-      const [t, motivos] = await Promise.all([
+      const [t, motivos, motivosCanc] = await Promise.all([
         repo.cancelamentoTotais(pool, j),
         repo.motivosProblema(pool, j, f.limite),
+        repo.motivosProblema(pool, j, f.limite, 'cancelamento'),
       ])
       return {
         periodo: saidaPeriodo(p),
@@ -208,6 +209,10 @@ export function criarServicoRelatorios(pool: Pool) {
         taxa_problema: razao(t.problemas, t.pedidos),
         valor_perdido_centavos: t.valor_perdido,
         motivos: motivos.map((m) => ({ motivo: m.motivo, pedidos: m.pedidos, valor_centavos: m.valor })),
+        total_cancelados: t.cancelados,
+        taxa_cancelamento: razao(t.cancelados, t.pedidos),
+        valor_cancelado_centavos: t.valor_cancelado,
+        motivos_cancelamento: motivosCanc.map((m) => ({ motivo: m.motivo, pedidos: m.pedidos, valor_centavos: m.valor })),
       }
     },
 

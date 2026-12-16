@@ -112,6 +112,7 @@ export function ResumoSessao({ relatorio }: ResumoSessaoProps) {
       </Card>
 
       <AvisoProblemas problemas={relatorio.pedidos_com_problema} />
+      <AvisoProblemas problemas={relatorio.pedidos_cancelados} cancelados />
 
       <Card className="flex flex-col gap-3">
         <div className="flex items-center gap-2">
@@ -188,16 +189,16 @@ function textoJaPago(p: CaixaRelatorioSaida['pedidos_com_problema']): string {
   return `Já pago: ${partes.join(' e ')}. Esse valor precisa ser devolvido ao cliente.`
 }
 
-export function AvisoProblemas({ problemas }: { problemas: CaixaRelatorioSaida['pedidos_com_problema'] }) {
+export function AvisoProblemas({ problemas, cancelados = false }: { problemas: CaixaRelatorioSaida['pedidos_com_problema']; cancelados?: boolean }) {
   if (problemas.qtd === 0) return null
   const um = problemas.qtd === 1
   return (
     <Card className="flex flex-col gap-1 border-ambar/40 bg-ambar/5">
       <h3 className="font-display text-base font-semibold text-tinta">
-        Pedidos com problema fora da conta: {problemas.qtd} ({formatarCentavos(problemas.total_centavos)})
+        {cancelados ? 'Pedidos cancelados fora da conta' : 'Pedidos com problema fora da conta'}: {problemas.qtd} ({formatarCentavos(problemas.total_centavos)})
       </h3>
       <p className="text-sm text-tinta-2">
-        {um ? 'Este pedido foi marcado' : 'Estes pedidos foram marcados'} como problema e não {um ? 'entra' : 'entram'} no
+        {um ? 'Este pedido foi' : 'Estes pedidos foram'} {cancelados ? (um ? 'cancelado' : 'cancelados') : (um ? 'marcado como problema' : 'marcados como problema')} e não {um ? 'entra' : 'entram'} no
         total recebido nem nos pedidos pagos. Se o cliente pagou antes, o dinheiro precisa ser devolvido ou o pedido
         voltar a entregue.
       </p>

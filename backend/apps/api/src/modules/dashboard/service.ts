@@ -45,7 +45,7 @@ export function criarServicoDashboard(pool: Pool) {
         total_pedidos: r.total,
         por_status: {
           novo: r.novo, em_preparo: r.em_preparo, pronto: r.pronto, saiu_entrega: r.saiu_entrega, entregue: r.entregue,
-          problema: r.problema,
+          problema: r.problema, cancelado: r.cancelado,
         },
         por_origem: { whatsapp: r.whatsapp, ifood: r.ifood, manual: r.manual, outro: r.outro },
         por_modalidade: { entrega: r.entrega, retirada: r.retirada },

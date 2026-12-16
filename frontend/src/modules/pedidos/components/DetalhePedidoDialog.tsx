@@ -164,7 +164,12 @@ function Ficha({ p }: { p: PedidoDetalheSaida }) {
 
       {p.status === 'problema' && p.problema_motivo && (
         <Banner tom="erro">
-          <b>{p.problema_tipo === 'cancelamento' ? 'Pedido cancelado' : 'Motivo do problema'}:</b> {p.problema_motivo}
+          {p.problema_tipo === 'cancelamento' && (
+            <span className="mr-2 inline-flex items-center rounded-pill bg-barro/15 px-2.5 py-0.5 text-xs font-bold text-barro">
+              Cancelado
+            </span>
+          )}
+          <b>{p.problema_tipo === 'cancelamento' ? 'Motivo do cancelamento' : 'Motivo do problema'}:</b> {p.problema_motivo}
           {(p.problema_por || p.problema_em) && (
             <span className="mt-1 block text-[13px]">
               {p.problema_tipo === 'cancelamento' ? 'Cancelado' : 'Marcado'}

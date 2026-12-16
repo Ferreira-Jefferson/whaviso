@@ -154,7 +154,7 @@ export const CancelamentosFiltro = RelatorioPeriodo.extend({
 })
 export type CancelamentosFiltro = z.infer<typeof CancelamentosFiltro>
 
-/** Pedidos em `problema` (motivo obrigatorio no banco) agrupados pelo motivo normalizado. */
+/** Pedidos em `problema` e cancelados (motivo obrigatorio no banco), cada tipo agrupado pelo motivo normalizado. */
 export const CancelamentosSaida = z.strictObject({
   periodo: PeriodoRelatorio,
   total_pedidos: Contagem,
@@ -163,6 +163,15 @@ export const CancelamentosSaida = z.strictObject({
   taxa_problema: z.number().min(0).max(1).nullable(),
   valor_perdido_centavos: Centavos,
   motivos: z.array(z.strictObject({
+    motivo: z.string(),
+    pedidos: Contagem,
+    valor_centavos: Centavos,
+  })),
+  /** Pedidos cancelados (status problema com tipo cancelamento): separados de `total_problemas`. */
+  total_cancelados: Contagem,
+  taxa_cancelamento: z.number().min(0).max(1).nullable(),
+  valor_cancelado_centavos: Centavos,
+  motivos_cancelamento: z.array(z.strictObject({
     motivo: z.string(),
     pedidos: Contagem,
     valor_centavos: Centavos,

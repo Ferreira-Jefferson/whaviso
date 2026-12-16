@@ -278,6 +278,24 @@ d('modulo relatorios', () => {
     expect(j.taxa_problema).toBeCloseTo(2 / 6)
     expect(j.valor_perdido_centavos).toBe(1000)
     expect(j.motivos).toEqual([{ motivo: 'sem entregador', pedidos: 2, valor_centavos: 1000 }])
+    expect(j.total_cancelados).toBe(0)
+  })
+
+  it('cancelamentos: pedido cancelado fica separado de problema', async () => {
+    const id = await pedido(lojaA, { status: 'problema', total: 450, criado: '2026-03-12T16:00:00Z', motivo: 'Cliente desistiu' })
+    await poolSuper.query(`update public.pedidos set problema_tipo = 'cancelamento' where id = $1`, [id])
+    try {
+      const j = (await chamar(donoA, lojaA, `/cancelamentos?${Q}`)).json()
+      expect(j.total_problemas).toBe(2)
+      expect(j.valor_perdido_centavos).toBe(1000)
+      expect(j.total_cancelados).toBe(1)
+      expect(j.valor_cancelado_centavos).toBe(450)
+      expect(j.taxa_cancelamento).toBeCloseTo(1 / 7)
+      expect(j.motivos).toEqual([{ motivo: 'sem entregador', pedidos: 2, valor_centavos: 1000 }])
+      expect(j.motivos_cancelamento).toEqual([{ motivo: 'cliente desistiu', pedidos: 1, valor_centavos: 450 }])
+    } finally {
+      await poolSuper.query(`delete from public.pedidos where id = $1`, [id])
+    }
   })
 
   it('coortes: estreia por mes SP e retencao por offset, sem expor cliente', async () => {

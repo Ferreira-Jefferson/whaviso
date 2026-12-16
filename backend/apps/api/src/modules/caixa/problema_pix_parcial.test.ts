@@ -97,4 +97,17 @@ d('caixa: problema com Pix parcial', () => {
     expect(rel.pedidos_com_problema.sinal_pago_centavos).toBe(10650)
     await chamar('POST', `/${caixa}/fechar`, { saldo_informado_centavos: 0 })
   })
+
+  it('pedido cancelado fica em pedidos_cancelados, fora de pedidos_com_problema', async () => {
+    const caixa = (await chamar('POST', '/abrir', { saldo_inicial_centavos: 0 })).json().id as string
+    const enc = await encomenda('PP3', 8000, 'pix', 'problema')
+    await pagarPix(enc, 2000)
+    await poolSuper.query(`update public.pedidos set problema_tipo = 'cancelamento' where id = $1`, [enc])
+    const rel = (await chamar('GET', `/${caixa}/relatorio`)).json()
+    expect(rel.pedidos_com_problema.qtd).toBe(0)
+    expect(rel.pedidos_cancelados.qtd).toBe(1)
+    expect(rel.pedidos_cancelados.total_centavos).toBe(8000)
+    expect(rel.pedidos_cancelados.pago_online_centavos).toBe(2000)
+    await chamar('POST', `/${caixa}/fechar`, { saldo_informado_centavos: 0 })
+  })
 })

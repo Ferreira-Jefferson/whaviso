@@ -156,13 +156,25 @@ d('modulo dashboard', () => {
 
   const Q = '?de=2026-03-10&ate=2026-03-10'
 
+  it('resumo: pedido cancelado conta em cancelado, não em problema', async () => {
+    const id = await pedido(lojaA, { status: 'problema', total: 500, criado: '2026-03-10T17:00:00Z' })
+    await poolSuper.query(`update public.pedidos set problema_tipo = 'cancelamento' where id = $1`, [id])
+    try {
+      const j = (await chamar(donoA, lojaA, `/resumo${Q}`)).json()
+      expect(j.por_status.problema).toBe(1)
+      expect(j.por_status.cancelado).toBe(1)
+    } finally {
+      await poolSuper.query(`delete from public.pedidos where id = $1`, [id])
+    }
+  })
+
   it('resumo: contagens, faturamento em centavos, ticket e tempo medio; rascunho fora; fuso SP', async () => {
     const r = await chamar(donoA, lojaA, `/resumo${Q}`)
     expect(r.statusCode).toBe(200)
     const j = r.json()
     // p1 (23:59 de 09/03 em SP) fica FORA do dia 10; p2, p3 e problema ficam dentro.
     expect(j.total_pedidos).toBe(3)
-    expect(j.por_status).toEqual({ novo: 1, em_preparo: 0, pronto: 0, saiu_entrega: 0, entregue: 1, problema: 1 })
+    expect(j.por_status).toEqual({ novo: 1, em_preparo: 0, pronto: 0, saiu_entrega: 0, entregue: 1, problema: 1, cancelado: 0 })
     expect(j.por_origem).toEqual({ whatsapp: 2, ifood: 1, manual: 0, outro: 0 })
     expect(j.faturamento_realizado_centavos).toBe(3001)
     expect(j.faturamento_em_andamento_centavos).toBe(1000)
