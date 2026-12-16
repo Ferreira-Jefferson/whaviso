@@ -300,7 +300,7 @@ describe('POST /numeros (conectar via Embedded Signup)', () => {
     expect(r2.body).not.toContain(f.lojaId)
   })
 
-  it('falha da Meta NAO grava registro parcial (502, zero linhas)', async () => {
+  it('falha da Meta NAO grava registro parcial (424, zero linhas)', async () => {
     if (!disponivel) return
     const f = registrar(await seedLojaComMembro('dono'))
     const app = await montarApp(stubFalha)
@@ -311,7 +311,7 @@ describe('POST /numeros (conectar via Embedded Signup)', () => {
       payload: { codigo: 'ruim', waba_id: 'W', phone_number_id: 'PN_FALHA' },
     })
     await app.close()
-    expect(res.statusCode).toBe(502)
+    expect(res.statusCode).toBe(424)
     const { rows } = await poolApi.query(
       'select count(*)::int n from public.numeros_whatsapp where loja_id=$1',
       [f.lojaId],

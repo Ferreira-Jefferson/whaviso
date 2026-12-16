@@ -341,7 +341,7 @@ describe('alvo invalido e corpo malicioso', () => {
     expect(res.statusCode).toBe(400)
   })
 
-  it('falha da Meta nao grava registro parcial (502, zero linhas)', async () => {
+  it('falha da Meta nao grava registro parcial (424, zero linhas)', async () => {
     if (!disponivel) return
     const f = registrar(await seed())
     const app = await montarApp(stubFalha)
@@ -350,7 +350,7 @@ describe('alvo invalido e corpo malicioso', () => {
       payload: { codigo: 'ruim', waba_id: 'W', phone_number_id: 'PN_FALHA' },
     })
     await app.close()
-    expect(res.statusCode).toBe(502)
+    expect(res.statusCode).toBe(424)
     const { rows } = await poolApi.query(
       'select count(*)::int n from public.numeros_whatsapp where loja_id=$1', [f.lojaId],
     )
@@ -443,7 +443,7 @@ describe('anexar WABA existente (sem Embedded Signup)', () => {
     expect(res.statusCode).toBe(404)
   })
 
-  it('falha da Meta nao grava registro parcial (502, zero linhas)', async () => {
+  it('falha da Meta nao grava registro parcial (424, zero linhas)', async () => {
     if (!disponivel) return
     const f = registrar(await seed())
     const onboarding: MetaOnboarding = {
@@ -457,7 +457,7 @@ describe('anexar WABA existente (sem Embedded Signup)', () => {
       payload: { waba_id: 'W', phone_number_id: 'PN_AX_FALHA', access_token: 'tok' },
     })
     await app.close()
-    expect(res.statusCode).toBe(502)
+    expect(res.statusCode).toBe(424)
     const { rows } = await poolApi.query(
       'select count(*)::int n from public.numeros_whatsapp where loja_id=$1', [f.lojaId],
     )

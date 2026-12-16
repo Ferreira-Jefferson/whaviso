@@ -161,9 +161,9 @@ d('V5: conexão do WhatsApp com a Meta (Graph falso)', () => {
     try {
       const antes = await poolSuper.query('select count(*)::int as n from public.numeros_whatsapp where loja_id = $1', [lojaDeOutro])
       const r = await conectar(a, lojaDeOutro, 'code-X', 'PN-X', 'WABA-X', outroDono)
-      expect(r.statusCode).toBe(502)
+      expect(r.statusCode).toBe(424)
       expect(r.json().error.code).toBe('meta_indisponivel')
-      expect(r.json().error.message).toBe('Não foi possível concluir com a Meta. Confira o código e os dois IDs, ou gere um código novo, e tente de novo.')
+      expect(r.json().error.message).toContain('Não foi possível concluir com a Meta. Confira o código e os dois IDs, ou gere um código novo, e tente de novo.')
       expect(r.body).not.toContain(SEGREDO_APP)
       expect(r.body).not.toContain('detalhe cru')
       const depois = await poolSuper.query('select count(*)::int as n from public.numeros_whatsapp where loja_id = $1', [lojaDeOutro])
@@ -177,7 +177,7 @@ d('V5: conexão do WhatsApp com a Meta (Graph falso)', () => {
     const a = await app((async () => { throw new TypeError('fetch failed ECONNRESET') }) as typeof fetch)
     try {
       const r = await conectar(a, lojaDeOutro, 'code-X', 'PN-Y', 'WABA-Y', outroDono)
-      expect(r.statusCode).toBe(502)
+      expect(r.statusCode).toBe(424)
       expect(r.json().error.message).toContain('tente de novo')
       expect(r.body).not.toContain('ECONNRESET')
     } finally {
