@@ -19,7 +19,7 @@ import {
   useToast,
 } from '@/shared/ui'
 import {
-  useAdicionarPedidos, useAjustarEntrega, useAtribuirMotoboy, useDefinirModo, useCriarCorrida, useDespachoPainel, useMarcarEntregue, useMarcarRetirado, useSairPedido,
+  motoboysDasLojas, useAdicionarPedidos, useAjustarEntrega, useAtribuirMotoboy, useDefinirModo, useCriarCorrida, useDespachoPainel, useMarcarEntregue, useMarcarRetirado, useSairPedido,
 } from '../api'
 import type { PedidoPronto } from '../api'
 import { AjustarEntregaDialog } from '../components/AjustarEntregaDialog'
@@ -237,7 +237,7 @@ export default function Despacho() {
                       onChange={setMotoboyNova}
                       options={[
                         { value: '', label: 'Motoboy ' },
-                        ...motoboys.map((m) => ({ value: m.id, label: m.nome })),
+                        ...motoboysDasLojas(motoboys, [...new Set(prontos.filter((p) => selecionados.has(p.pedido_id)).map((p) => p.loja_id))]).map((m) => ({ value: m.id, label: m.nome })),
                       ]}
                     />
                     <Button loading={criar.isPending} onClick={novaCorrida}>

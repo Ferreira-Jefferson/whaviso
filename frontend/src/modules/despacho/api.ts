@@ -190,3 +190,14 @@ export function useAcaoCorrida() {
     onSuccess: invalidar,
   })
 }
+
+/**
+ * Motoboys que atendem TODAS as lojas dadas. Na esteira única o painel traz os motoboys de todas as
+ * lojas; cada pedido só oferece quem atende a loja dele. Sem lojas ou sem o dado, não filtra.
+ */
+export function motoboysDasLojas(motoboys: ReadonlyArray<MotoboyCarga>, lojaIds: ReadonlyArray<string>): MotoboyCarga[] {
+  if (lojaIds.length === 0) return [...motoboys]
+  return motoboys.filter(
+    (m) => m.lojas_atendidas_ids.length === 0 || lojaIds.every((id) => m.lojas_atendidas_ids.includes(id)),
+  )
+}

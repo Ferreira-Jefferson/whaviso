@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { Banknote, MapPin, ShoppingBag } from 'lucide-react'
 import { formatarCentavos, formatarHora } from '@/shared/format'
 import { Badge, Button, Card, Select, cn } from '@/shared/ui'
-import type { MotoboyCarga, PedidoPronto } from '../api'
+import { motoboysDasLojas, type MotoboyCarga, type PedidoPronto } from '../api'
 import { ROTULO_ORIGEM, ROTULO_STATUS_PEDIDO, exigeConfirmarForaDaArea, textoPagamento, trocoALevar } from '../estados'
 
 interface Props {
@@ -116,7 +116,7 @@ export function PedidoProntoCard({ pedido, motoboys, selecionado, aoAlternar, ao
               onChange={setMotoboyId}
               options={[
                 { value: '', label: temMotoboy ? 'Trocar motoboy' : 'Escolher motoboy' },
-                ...motoboys.map((m) => ({ value: m.id, label: m.nome })),
+                ...motoboysDasLojas(motoboys, [pedido.loja_id]).map((m) => ({ value: m.id, label: m.nome })),
               ]}
             />
             <Button variante="secondary" disabled={motoboyId === ''} loading={atribuindo} onClick={() => aoAtribuir(motoboyId)}>
