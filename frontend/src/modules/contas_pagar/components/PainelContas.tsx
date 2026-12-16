@@ -38,6 +38,18 @@ export function PainelContas() {
     status: status === 'todos' ? undefined : status,
     credorTipo: credor === 'todos' ? undefined : credor,
   })
+  // Em "A pagar" a conta fixa já paga não aparece na lista, e é nela que mora o aviso da próxima.
+  // Busca as pagas à parte (mesma chave do filtro "Pagos": o cache é um só) para avisar aqui também.
+  const pagas = useContas({ status: 'pago', credorTipo: credor === 'todos' ? undefined : credor }, status === 'a_pagar')
+  const fixasAguardando = useMemo(
+    () =>
+      status !== 'a_pagar'
+        ? []
+        : (pagas.data?.itens ?? []).filter(
+            (c) => c.status === 'pago' && c.repete_mensal && c.proxima_vencimento && c.proxima_aparece_em,
+          ),
+    [status, pagas.data],
+  )
   const pagar = usePagarConta()
   const parar = usePararRepeticao()
   const { mostrarToast } = useToast()
@@ -127,6 +139,20 @@ export function PainelContas() {
             </Button>
           }
         />
+      )}
+
+      {fixasAguardando.length > 0 && (
+        <Card className="flex flex-col gap-1 bg-papel-2" role="note" aria-label="Contas fixas que ainda vão entrar">
+          <span className="text-sm font-medium text-tinta">Contas fixas que ainda vão entrar na lista</span>
+          <ul className="flex flex-col gap-0.5 text-sm text-tinta-2">
+            {fixasAguardando.map((c) => (
+              <li key={c.id}>
+                <b>{c.credor_nome}</b> ({c.descricao}): a próxima, de {dataBr(c.proxima_vencimento!)}, entra em{' '}
+                {dataBr(c.proxima_aparece_em!)} (30 dias antes do vencimento).
+              </li>
+            ))}
+          </ul>
+        </Card>
       )}
 
       {contas.isSuccess && itens.length > 0 && (

@@ -3,7 +3,7 @@ import { Plus, Trash2 } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { formatarCentavos } from '@/shared/format'
 import { Banner, Button, Dialog, Field, Input, MoneyInput, PhoneInput, SegmentedControl, Select, Textarea, useToast } from '@/shared/ui'
-import type { ItemResolvido } from '@/shared/contracts/_generated/cardapio'
+import type { CategoriaResolvida, ItemResolvido } from '@/shared/contracts/_generated/cardapio'
 import type { PedidoCriarManualEntrada } from '@/shared/contracts/_generated/pedidos'
 import { useCriarPedido } from '../api'
 import {
@@ -75,6 +75,20 @@ const OPCOES_PAGAMENTO: ReadonlyArray<{ value: Forma; label: string }> = [
   { value: 'fiado', label: 'Fiado (paga depois)' },
   { value: 'outro', label: ROTULO_PAGAMENTO.outro },
 ]
+
+/** Por que o item não aparece na lista do pedido. Texto curto para a dona saber onde resolver. */
+function motivoDoBloqueio(item: ItemResolvido, categoria: Pick<CategoriaResolvida, 'disponivel_agora'>): string | null {
+  if (item.pedivel) return null
+  if (!item.ativo) return 'desligado no Cardápio'
+  if (item.esgotado_ate) return 'esgotado (volta a vender quando você liberar no Cardápio)'
+  if (!categoria.disponivel_agora) return 'a categoria está pausada ou fora do horário'
+  const grupo = item.grupos.find(
+    (g) => g.obrigatorio && g.aplica_a_opcao_id === null && g.opcoes.filter((o) => o.disponivel).length < Math.max(g.min_escolhas, 1),
+  )
+  if (grupo) return `o grupo obrigatório "${grupo.nome}" está sem opção disponível: cadastre ou libere uma opção no Cardápio`
+  if (!item.disponivel) return 'indisponível no Cardápio'
+  return 'fora do horário do item'
+}
 
 /** Sao Paulo nao tem horario de verao desde 2019: o offset fixo -03:00 vale para a data de negocio. */
 const paraIsoSaoPaulo = (dia: string, hora: string): string => `${dia}T${hora}:00-03:00`
@@ -235,6 +249,16 @@ function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoLanc
     const mapa = new Map<string, ItemResolvido>()
     for (const c of cardapio.data?.categorias ?? []) for (const i of c.itens) if (i.pedivel) mapa.set(i.id, i)
     return mapa
+  }, [cardapio.data])
+  const bloqueados = useMemo(() => {
+    const lista: Array<{ id: string; nome: string; motivo: string }> = []
+    for (const c of cardapio.data?.categorias ?? []) {
+      for (const i of c.itens) {
+        const motivo = motivoDoBloqueio(i, c)
+        if (motivo) lista.push({ id: i.id, nome: i.nome, motivo })
+      }
+    }
+    return lista
   }, [cardapio.data])
 
   // Endereco salvo: o servidor resolve pelo id. Endereco digitado: espera a pessoa parar de digitar
@@ -476,6 +500,20 @@ function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoLanc
             </div>
           )
         })}
+        {bloqueados.length > 0 && (
+          <Banner tom="atencao">
+            <p className="font-bold">
+              {bloqueados.length === 1 ? '1 item não aparece na lista' : `${bloqueados.length} itens não aparecem na lista`} porque não dá para vender agora:
+            </p>
+            <ul className="mt-1 grid gap-0.5" aria-label="Itens fora de venda">
+              {bloqueados.map((b) => (
+                <li key={b.id}>
+                  <b>{b.nome}</b>: {b.motivo}.
+                </li>
+              ))}
+            </ul>
+          </Banner>
+        )}
         <Button
           variante="secondary"
           onClick={() => setLinhas((ls) => (ls[ls.length - 1]?.itemId === '' ? ls : [...ls, { chave: Date.now(), itemId: '', quantidade: 1, opcoes: new Set(), observacao: '' }]))}
