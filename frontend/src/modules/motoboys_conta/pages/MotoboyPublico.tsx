@@ -77,6 +77,11 @@ export default function MotoboyPublico() {
                       {e.bairro ? ` · ${e.bairro}` : ''}
                     </p>
                     {!e.conta && <p className="text-xs text-barro">Estornada: não entra no acerto.</p>}
+                    {e.conta && e.valor_centavos === 0 && a.regime_pagamento !== 'fixo' && (
+                      <p className="text-xs text-tinta-2">
+                        Sem taxa: esta entrega ficou fora da área da loja. Fale com a loja se ela deve pagar.
+                      </p>
+                    )}
                   </div>
                   <p className={e.conta ? 'text-sm font-semibold text-tinta' : 'text-sm text-tinta-2 line-through'}>
                     {brl(e.valor_centavos)}

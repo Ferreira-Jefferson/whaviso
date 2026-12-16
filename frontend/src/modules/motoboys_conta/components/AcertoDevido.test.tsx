@@ -18,7 +18,7 @@ const L1 = '11111111-1111-4111-8111-111111111111'
 const M1 = '22222222-2222-4222-8222-222222222222'
 const G1 = '33333333-3333-4333-8333-333333333333'
 
-function motoboy(extra: Partial<{ entregas_sem_taxa: number; pedidos_com_problema: number; qtd_entregas: number }> = {}) {
+function motoboy(extra: Partial<{ entregas_sem_taxa: number; pedidos_com_problema: number; qtd_entregas: number; a_pagar_centavos: number }> = {}) {
   return {
     motoboy_conta_id: G1,
     motoboy_nome: 'Diego',
@@ -26,9 +26,10 @@ function motoboy(extra: Partial<{ entregas_sem_taxa: number; pedidos_com_problem
     entregas_sem_taxa: 0,
     pedidos_com_problema: 0,
     total_centavos: 1500,
+    a_pagar_centavos: 1500,
     lojas: [{
       loja_id: L1, loja_nome: 'Marmitaria', motoboy_id: M1, regime_pagamento: 'por_entrega', qtd_entregas: 4,
-      entregas_centavos: 1500, fixo_centavos: 0, ajustes_centavos: 0, total_centavos: 1500, pago: false,
+      entregas_centavos: 1500, fixo_centavos: 0, ajustes_centavos: 0, total_centavos: 1500, a_pagar_centavos: 1500, pago: false,
     }],
     lancamentos: [],
     ...extra,
@@ -36,7 +37,7 @@ function motoboy(extra: Partial<{ entregas_sem_taxa: number; pedidos_com_problem
 }
 
 function resposta(motoboys: unknown[], total = 1500) {
-  return new Response(JSON.stringify({ de: '2026-12-15', ate: '2026-12-15', total_centavos: total, motoboys }), { status: 200 })
+  return new Response(JSON.stringify({ de: '2026-12-15', ate: '2026-12-15', total_centavos: total, a_pagar_centavos: total, motoboys }), { status: 200 })
 }
 
 function montar() {
@@ -78,6 +79,26 @@ describe('AcertoDevido', () => {
     montar()
     expect(await screen.findByText(/2 dessas entregas não têm taxa/)).toBeTruthy()
     expect(screen.getByText(/3 pedidos com problema ficaram fora da conta/)).toBeTruthy()
+  })
+
+  it('o que já foi pago não aparece como a pagar', async () => {
+    const pago = motoboy({ a_pagar_centavos: 0 })
+    vi.stubGlobal('fetch', vi.fn(async () => resposta([pago], 0)))
+    montar()
+    expect(await screen.findByText('4 entregas concluídas')).toBeTruthy()
+    expect(screen.queryByText(/R\$\s*15,00/)).toBeNull()
+    expect(screen.getByText(/Total a pagar:/).textContent).toMatch(/R\$\s*0,00/)
+  })
+
+  it('pede até amanhã para incluir a entrega que caiu no próximo acerto aberto', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-16T15:00:00Z') })
+    const f = vi.fn<(url: string) => Promise<Response>>(async () => resposta([], 0))
+    vi.stubGlobal('fetch', f)
+    montar()
+    await screen.findByText('Nenhuma entrega feita hoje.')
+    expect(f.mock.calls[0]![0]).toContain('de=2026-12-16')
+    expect(f.mock.calls[0]![0]).toContain('ate=2026-12-17')
+    vi.useRealTimers()
   })
 
   it('sem entrega no período, avisa; trocar para o mês pede o mês', async () => {

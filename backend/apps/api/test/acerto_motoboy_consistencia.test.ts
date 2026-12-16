@@ -138,7 +138,8 @@ d('acerto do motoboy: mesma regra em qualquer hora', () => {
     expect(await acerto(fixoDia)).toMatchObject({ qtd_entregas: 1, dias_trabalhados: 1, total_centavos: 5000 })
     expect((await status(g, 'pronto', { confirmar_voltar_entregue: true })).status).toBe(200)
     const depois = await acerto(fixoDia)
-    expect(depois).toMatchObject({ qtd_entregas: 0, dias_trabalhados: 0, ajustes_centavos: -700 })
-    expect(depois!.total_centavos).toBe(-700)
+    expect(depois).toMatchObject({ qtd_entregas: 0, dias_trabalhados: 0, ajustes_centavos: 0 })
+    // Fixo não paga por entrega: o estorno não gera ajuste negativo (L10C).
+    expect(depois!.total_centavos).toBe(0)
   })
 })

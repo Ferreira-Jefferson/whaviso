@@ -233,9 +233,10 @@ function useInvalidarAcertos() {
 }
 
 /** GET /v1/contas-pagar/acertos?de=&ate=: acerto do periodo (total derivado do regime + ledger). */
-export function useAcertoPeriodo(de: string, ate: string) {
+export function useAcertoPeriodo(de: string, ate: string, ligado = true) {
   return useQuery({
     queryKey: [RAIZ, 'acertos', de, ate],
+    enabled: ligado,
     queryFn: ({ signal }) =>
       apiClient.get<AcertoPeriodoDto>('/contas-pagar/acertos', {
         query: { de, ate },

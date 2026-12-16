@@ -194,15 +194,19 @@ export async function ajustarAcertoDoPedido(
   exec: Executor,
   l: { lojaId: string; pedidoId: string; codigo: string; para: StatusPedido; userId: string },
 ): Promise<void> {
-  const ent = await consultarUm<{ motoboy_id: string; valor: number; saldo: number }>(
+  const ent = await consultarUm<{ motoboy_id: string; valor: number; saldo: number; regime: string }>(
     exec,
     sql`select e.motoboy_id::text as motoboy_id, e.valor_centavos as valor,
+               (select m.regime_pagamento::text from public.motoboys m where m.id = e.motoboy_id) as regime,
                (select coalesce(sum(valor_centavos), 0)::int from public.motoboy_lancamentos
                  where loja_id = ${l.lojaId} and pedido_id = ${l.pedidoId}) as saldo
           from public.motoboy_lancamentos e
          where e.loja_id = ${l.lojaId} and e.pedido_id = ${l.pedidoId} and e.tipo = 'entrega'`,
   )
   if (!ent || ent.valor === 0) return
+  // Fixo puro não paga por entrega: o estorno não vira ajuste negativo. O dia sem entrega já sai do
+  // fixo porque o acerto só conta dia com entrega que ainda vale.
+  if (ent.regime === 'fixo') return
   const entregue = l.para === 'entregue'
   if (!entregue && ent.saldo > 0) {
     await inserirAjusteDoPedido(exec, l, ent.motoboy_id, -ent.saldo, `Entrega ${l.codigo} desfeita: o pedido saiu de Entregue`)

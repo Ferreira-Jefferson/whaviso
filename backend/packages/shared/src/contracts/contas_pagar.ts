@@ -134,6 +134,8 @@ export const AcertoContaLoja = z.strictObject({
   fixo_centavos: z.number().int(),
   ajustes_centavos: z.number().int(),
   total_centavos: z.number().int(),
+  /** O que ainda se deve (fora de acerto pago). */
+  a_pagar_centavos: z.number().int(),
   pago: z.boolean(),
 })
 
@@ -152,6 +154,7 @@ export const AcertoContaMotoboy = z.strictObject({
   /** Pedidos do motoboy marcados com problema no período: ficam fora da conta (nao sao entrega concluida). */
   pedidos_com_problema: z.number().int(),
   total_centavos: z.number().int(),
+  a_pagar_centavos: z.number().int(),
   lojas: z.array(AcertoContaLoja),
   lancamentos: z.array(AcertoContaLancamento),
 })
@@ -160,6 +163,7 @@ export const AcertoContaSaida = z.strictObject({
   de: Dia,
   ate: Dia,
   total_centavos: z.number().int(),
+  a_pagar_centavos: z.number().int(),
   motoboys: z.array(AcertoContaMotoboy),
 })
 export type AcertoContaDto = z.infer<typeof AcertoContaSaida>

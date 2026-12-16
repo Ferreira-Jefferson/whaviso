@@ -20,3 +20,18 @@ export function calcularAcerto(g: repo.AcertoAgregadoDb, meses: number): { fixo:
   const total = (temFixo ? fixo : 0) + (temEntrega ? g.entregas_centavos : 0) + g.ajustes_centavos
   return { fixo, total }
 }
+
+/**
+ * O que ainda se deve no periodo: só lançamentos fora de acerto pago. O fixo por mês já pago some;
+ * o fixo por dia conta só os dias com entrega que ainda não foram pagos.
+ */
+export function calcularAPagar(g: repo.AcertoAgregadoDb, meses: number): number {
+  const temFixo = g.regime_pagamento === 'fixo' || g.regime_pagamento === 'fixo_mais_entrega'
+  const temEntrega = g.regime_pagamento === 'por_entrega' || g.regime_pagamento === 'fixo_mais_entrega'
+  const fixo = !temFixo
+    ? 0
+    : g.periodicidade_fixo === 'dia'
+      ? g.valor_fixo_centavos * g.dias_abertos
+      : g.pago ? 0 : g.valor_fixo_centavos * meses
+  return Math.max(fixo + (temEntrega ? g.entregas_abertas_centavos : 0) + g.ajustes_abertos_centavos, 0)
+}

@@ -64,7 +64,7 @@ export function LinkMotoboy({ pessoaId, lojaId }: { pessoaId: string; lojaId: st
         <Banner tom="sucesso">
           <div className="flex flex-col gap-2">
             <span>Link gerado. Copie agora e envie ao motoboy: ele não aparece de novo.</span>
-            <CopyLinkButton link={novo} />
+            <CopyLinkButton link={novo} rotulo="Link do motoboy" />
           </div>
         </Banner>
       )}

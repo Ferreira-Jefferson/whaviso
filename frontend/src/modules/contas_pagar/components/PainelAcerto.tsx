@@ -34,7 +34,7 @@ export function PainelAcerto() {
   const [pagando, setPagando] = useState<AcertoLinha | null>(null)
   const [erroPagar, setErroPagar] = useState<string | null>(null)
 
-  const acerto = useAcertoPeriodo(de, ate)
+  const acerto = useAcertoPeriodo(de, ate, de <= ate)
   const pagar = usePagarAcerto()
   const { mostrarToast } = useToast()
   const linhas = acerto.data?.linhas ?? []
@@ -81,15 +81,24 @@ export function PainelAcerto() {
 
       {alcance === 'todas' && !periodoInvalido && <AcertoSomado de={de} ate={ate} />}
 
-      {alcance === 'ativa' && acerto.isPending && (
+      {alcance === 'ativa' && !periodoInvalido && acerto.isPending && (
         <div aria-busy="true" aria-label="Carregando acerto" className="flex flex-col gap-3">
           <Skeleton className="h-24 w-full" />
           <Skeleton className="h-24 w-full" />
         </div>
       )}
-      {alcance === 'ativa' && acerto.isError && <ErrorState aoTentarDeNovo={() => void acerto.refetch()} />}
+      {alcance === 'ativa' && !periodoInvalido && acerto.isError && (
+        <ErrorState
+          descricao={
+            acerto.error instanceof ApiError && acerto.error.status >= 400 && acerto.error.status < 500
+              ? acerto.error.message
+              : undefined
+          }
+          aoTentarDeNovo={() => void acerto.refetch()}
+        />
+      )}
 
-      {alcance === 'ativa' && acerto.isSuccess && linhas.length === 0 && (
+      {alcance === 'ativa' && !periodoInvalido && acerto.isSuccess && linhas.length === 0 && (
         <EmptyState
           icone={<Bike className="size-7" aria-hidden />}
           titulo="Nada a acertar neste período"
@@ -97,7 +106,7 @@ export function PainelAcerto() {
         />
       )}
 
-      {alcance === 'ativa' && acerto.isSuccess && linhas.length > 0 && (
+      {alcance === 'ativa' && !periodoInvalido && acerto.isSuccess && linhas.length > 0 && (
         <>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <StatCard
