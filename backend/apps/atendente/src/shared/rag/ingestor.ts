@@ -12,7 +12,7 @@ import { chunkPorUnidadeLogica } from './chunking'
 import type { ClienteEmbeddings } from './embeddings'
 import { vetorDisponivel } from './retriever'
 import { comTx } from './tx'
-import { validarConteudoConhecimento } from './validador'
+import { validarConteudoAprovado } from './validador'
 import type { ChunkBruto, DocumentoParaIngestao } from './tipos'
 
 /** Gera a linha de contexto do Contextual Retrieval para um chunk, ou null se nao houver como. */
@@ -67,7 +67,7 @@ export async function ingerirDocumento(deps: DepsIngestor, documentoId: string):
   if (doc.status !== 'aprovado') return { documentoId, chunks: 0, comVetor: false, pulado: 'nao_aprovado' }
 
   // Trava: nao indexa documento que cheire a dado vivo/PII/segredo (defesa mesmo apos aprovacao).
-  const validacao = validarConteudoConhecimento(doc.conteudo)
+  const validacao = validarConteudoAprovado(doc.conteudo)
   if (!validacao.ok) {
     deps.logger.warn({ documento_id: documentoId, motivos: validacao.motivos }, 'ingestão barrada: dado vivo/sensivel')
     return { documentoId, chunks: 0, comVetor: false, pulado: 'dado_vivo' }

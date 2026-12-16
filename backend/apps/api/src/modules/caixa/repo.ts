@@ -302,7 +302,7 @@ export async function fiadoResumo(exec: Executor, lojaId: string, inicio: Date, 
   const r = await consultarUm<{ marcado: number; em_aberto: number }>(
     exec,
     sql`select coalesce(sum(total_centavos) filter (where fiado_em >= ${inicio} and fiado_em < ${fim}), 0)::float8 as marcado,
-               coalesce(sum(total_centavos) filter (where fiado_baixa_em is null), 0)::float8 as em_aberto
+               coalesce(sum(total_centavos) filter (where fiado_baixa_em is null and status <> 'problema'), 0)::float8 as em_aberto
           from public.pedidos
          where loja_id = ${lojaId} and fiado_em is not null`,
   )
@@ -318,7 +318,10 @@ export interface FiadoLinha {
   fiado_em: string
 }
 
-/** Quem deve: pedidos fiado sem baixa, do mais antigo ao mais novo. Nome do cliente so para exibir. */
+/**
+ * Quem deve: pedidos fiado sem baixa, do mais antigo ao mais novo. Nome do cliente so para exibir.
+ * Pedido em `problema` (entrega que falhou) nao e divida: sai da lista e volta se o dono o reabrir.
+ */
 export async function listarFiado(exec: Executor, lojaId: string) {
   return consultar<FiadoLinha>(
     exec,
@@ -327,6 +330,7 @@ export async function listarFiado(exec: Executor, lojaId: string) {
           from public.pedidos p
           left join public.clientes c on c.id = p.cliente_id and c.loja_id = p.loja_id
          where p.loja_id = ${lojaId} and p.fiado_em is not null and p.fiado_baixa_em is null
+           and p.status <> 'problema'
          order by p.fiado_em, p.id
          limit 500`,
   )
@@ -398,6 +402,7 @@ export async function baixarFiado(
     exec,
     sql`update public.pedidos set fiado_baixa_em = now(), fiado_baixa_forma = ${forma}
          where id = ${pedidoId} and loja_id = ${lojaId} and fiado_em is not null and fiado_baixa_em is null
+           and status <> 'problema'
         returning ${TS('fiado_em')} as fiado_em, ${TS('fiado_baixa_em')} as fiado_baixa_em`,
   )
   if (r) return { ok: true, ...r }
