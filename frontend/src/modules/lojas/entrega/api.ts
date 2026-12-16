@@ -12,8 +12,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiClient } from '@/shared/api_client'
 import {
+  ZonaCobrancaSaida,
   ZonaListaSaida,
   ZonaSaida,
+  type ZonaCobrancaDto,
   type ZonaDto,
   type ZonaLote,
   type ZonaNova,
@@ -66,6 +68,25 @@ export function useAlternarZona() {
   return useMutation<Zona, Error, { id: string; ativar: boolean }>({
     mutationFn: ({ id, ativar }) =>
       apiClient.post<Zona>(`/zonas/${id}/${ativar ? 'ativar' : 'desativar'}`, { schema: ZonaSaida }),
+    onSuccess: invalidar,
+  })
+}
+
+export type ModoCobranca = ZonaCobrancaDto['modo']
+
+/** GET /v1/zonas/cobranca: como a loja cobra a entrega (bairro ou distância). */
+export function useCobrancaZonas() {
+  return useQuery({
+    queryKey: [RAIZ, 'cobranca'],
+    queryFn: ({ signal }) => apiClient.get<ZonaCobrancaDto>('/zonas/cobranca', { schema: ZonaCobrancaSaida, signal }),
+  })
+}
+
+/** PUT /v1/zonas/cobranca: a loja escolhe cobrar pelo bairro ou pela distância. */
+export function useDefinirCobrancaZonas() {
+  const invalidar = useInvalidar()
+  return useMutation<ZonaCobrancaDto, Error, ModoCobranca>({
+    mutationFn: (modo) => apiClient.put<ZonaCobrancaDto>('/zonas/cobranca', { body: { modo }, schema: ZonaCobrancaSaida }),
     onSuccess: invalidar,
   })
 }

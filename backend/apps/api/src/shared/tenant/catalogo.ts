@@ -11,7 +11,7 @@ export type EscopoAcesso = 'console' | 'loja'
 
 /** Ordem de privilegio crescente (so para exibicao na grade). */
 export const PAPEIS_CONSOLE = ['convidado', 'suporte', 'financeiro', 'operador', 'admin'] as const satisfies readonly PapelOperador[]
-export const PAPEIS_LOJA = ['convidado', 'atendente', 'gerente', 'dono'] as const satisfies readonly PapelMembro[]
+export const PAPEIS_LOJA = ['convidado', 'atendente', 'financeiro', 'gerente', 'dono'] as const satisfies readonly PapelMembro[]
 
 /** Papel que e sempre tudo em cada escopo e nao pode ser editado. */
 export const PAPEL_FIXO: Record<EscopoAcesso, string> = { console: 'admin', loja: 'dono' }
@@ -58,18 +58,18 @@ const LOJA = [
   { chave: 'pedidos:ver', rotulo: 'Ver pedidos', padrao: ['convidado', 'atendente', 'gerente'] },
   { chave: 'pedidos:gerir', rotulo: 'Gerir pedidos', padrao: ['atendente', 'gerente'] },
   { chave: 'conversas:atender', rotulo: 'Atender conversas', padrao: ['atendente', 'gerente'] },
-  { chave: 'relatorios:ver', rotulo: 'Ver relatórios e métricas', padrao: ['convidado', 'gerente'] },
+  { chave: 'relatorios:ver', rotulo: 'Ver relatórios e métricas', padrao: ['convidado', 'gerente', 'financeiro'] },
   { chave: 'clientes:ver', rotulo: 'Ver clientes', padrao: ['convidado', 'atendente', 'gerente'] },
   { chave: 'clientes:gerir', rotulo: 'Gerir clientes e endereços', padrao: ['atendente', 'gerente'] },
   { chave: 'dados_sensiveis:revelar', rotulo: 'Revelar telefone e Pix em claro', padrao: ['gerente'] },
   { chave: 'pessoas:ver', rotulo: 'Ver equipe da loja (pessoas)', padrao: ['gerente'] },
   { chave: 'pessoas:gerir', rotulo: 'Gerir equipe da loja (pessoas)', padrao: ['gerente'] },
-  { chave: 'fiscal:ver', rotulo: 'Ver notas fiscais', padrao: ['gerente'] },
-  { chave: 'fiscal:gerir', rotulo: 'Emitir e cancelar notas fiscais', padrao: ['gerente'] },
+  { chave: 'fiscal:ver', rotulo: 'Ver notas fiscais', padrao: ['gerente', 'financeiro'] },
+  { chave: 'fiscal:gerir', rotulo: 'Emitir e cancelar notas fiscais', padrao: ['gerente', 'financeiro'] },
   { chave: 'fiscal:configurar', rotulo: 'Configurar credencial do emissor fiscal', padrao: [] },
-  { chave: 'custos:ver', rotulo: 'Ver custos da loja', padrao: ['gerente'] },
-  { chave: 'contas_pagar:ver', rotulo: 'Ver contas a pagar', padrao: ['gerente'] },
-  { chave: 'contas_pagar:gerir', rotulo: 'Gerir contas a pagar e fornecedores', padrao: ['gerente'] },
+  { chave: 'custos:ver', rotulo: 'Ver custos da loja', padrao: ['gerente', 'financeiro'] },
+  { chave: 'contas_pagar:ver', rotulo: 'Ver contas a pagar', padrao: ['gerente', 'financeiro'] },
+  { chave: 'contas_pagar:gerir', rotulo: 'Gerir contas a pagar e fornecedores', padrao: ['gerente', 'financeiro'] },
   { chave: 'promocoes:ver', rotulo: 'Ver promoções', padrao: ['gerente'] },
   { chave: 'promocoes:gerir', rotulo: 'Gerir promoções', padrao: ['gerente'] },
   // Granularidade por modulo (0073): substitui o guard grosso `loja:gerir` / `pedidos:gerir`.
@@ -90,8 +90,8 @@ const LOJA = [
   { chave: 'salao:ver', rotulo: 'Ver mesas e comandas', padrao: ['atendente', 'gerente'] },
   { chave: 'salao:operar', rotulo: 'Operar comandas (abrir, lançar, fechar)', padrao: ['atendente', 'gerente'] },
   { chave: 'salao:gerir', rotulo: 'Gerir mesas do salão', padrao: ['gerente'] },
-  { chave: 'caixa:ver', rotulo: 'Ver caixa e relatório de fechamento', padrao: ['atendente', 'gerente'] },
-  { chave: 'caixa:gerir', rotulo: 'Operar caixa (abrir, movimentar, fechar)', padrao: ['atendente', 'gerente'] },
+  { chave: 'caixa:ver', rotulo: 'Ver caixa e relatório de fechamento', padrao: ['atendente', 'gerente', 'financeiro'] },
+  { chave: 'caixa:gerir', rotulo: 'Operar caixa (abrir, movimentar, fechar)', padrao: ['atendente', 'gerente', 'financeiro'] },
   { chave: 'estoque_insumos:ver', rotulo: 'Ver estoque de insumos', padrao: ['convidado', 'gerente'] },
   { chave: 'estoque_insumos:gerir', rotulo: 'Gerir estoque de insumos e movimentos', padrao: ['gerente'] },
   { chave: 'estoque_itens:ver', rotulo: 'Ver estoque por item', padrao: ['convidado', 'atendente', 'gerente'] },

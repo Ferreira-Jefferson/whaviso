@@ -30,13 +30,13 @@ export default function ConfiguracoesLlm() {
   const itens: TabItem[] = [
     {
       id: 'chave',
-      rotulo: 'Chave',
+      rotulo: 'Senha de acesso',
       conteudo: (
         <section className="flex flex-col gap-4">
           <SecaoTitulo
             icone={<KeyRound className="size-5" strokeWidth={1.75} aria-hidden />}
             titulo="Senha de acesso ao serviço de IA"
-            descricao="O atendente responde seus clientes usando um serviço de inteligência artificial. Você cria uma conta nesse serviço, copia a senha de acesso (chamada de chave) e cola aqui. O gasto aparece na sua conta nele."
+            descricao="O atendente responde seus clientes usando um serviço de inteligência artificial. Você cria uma conta nesse serviço, copia a senha de acesso e cola aqui. O gasto aparece na sua conta nele."
           />
           {credencial.isPending && <Esqueleto />}
           {credencial.isError && <ErrorState aoTentarDeNovo={() => void credencial.refetch()} />}
@@ -86,7 +86,7 @@ export default function ConfiguracoesLlm() {
   return (
     <div>
       <PageHeader titulo="Atendente" descricao="Ligue o serviço de IA que responde seus clientes e acompanhe o gasto." />
-      <Tabs itens={itens} ativa={aba} aoMudar={(id) => setAba(id as Aba)} ariaLabel="Seções da chave do atendente" />
+      <Tabs itens={itens} ativa={aba} aoMudar={(id) => setAba(id as Aba)} ariaLabel="Seções do serviço de IA" />
     </div>
   )
 }

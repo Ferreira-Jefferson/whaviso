@@ -28,3 +28,13 @@ export function useTenant(): TenantState {
 export function useLojaAtiva(): LojaResumo | null {
   return useTenant().lojaAtiva
 }
+
+/**
+ * Título da tela com o nome da loja ("Cardápio · Kenji Sushi Bar") quando a conta tem mais de
+ * uma loja: o dono precisa saber de qual loja é a tela. Com uma loja só, o título fica puro.
+ * Passe `mostrar: false` para telas que estão somando todas as lojas.
+ */
+export function useTituloComLoja(base: string, mostrar = true): string {
+  const { lojas, lojaAtiva } = useTenant()
+  return mostrar && lojas.length > 1 && lojaAtiva ? `${base} · ${lojaAtiva.nome}` : base
+}

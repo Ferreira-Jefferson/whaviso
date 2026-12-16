@@ -14,6 +14,10 @@ vi.mock('../api', () => ({
     data: [
       { id: 'a', nome: 'PF', categoria: 'Pratos', preco_centavos: 2500, pedivel: true, grupos: [] },
       { id: 'b', nome: 'Feijoada', categoria: 'Pratos', preco_centavos: 4000, pedivel: false, grupos: [] },
+      {
+        id: 'c', nome: 'Escondidinho', categoria: 'Pratos', preco_centavos: 3800, pedivel: false,
+        grupos: [{ id: 'g1', nome: 'Molho', obrigatorio: true, min_escolhas: 1, max_escolhas: 1, aplica_a_opcao_id: null, opcoes: [] }],
+      },
     ],
   }),
 }))
@@ -41,5 +45,14 @@ describe('LancarItemDialog', () => {
 
     fireEvent.change(screen.getByLabelText('Item do cardápio'), { target: { value: 'a' } })
     expect((screen.getByRole('button', { name: 'Lançar' }) as HTMLButtonElement).disabled).toBe(false)
+  })
+
+  it('grupo obrigatório sem opção: diz o motivo certo, não "dia ou horário" (kenji-r6-001)', () => {
+    render(<LancarItemDialog aberto comandaId="c1" onFechar={() => {}} />)
+    expect(screen.getByText(/Escondidinho.*grupo obrigatório sem opções/)).toBeTruthy()
+    fireEvent.change(screen.getByLabelText('Item do cardápio'), { target: { value: 'c' } })
+    expect(screen.getByText(/grupo obrigatório "Molho" não tem opções/)).toBeTruthy()
+    expect(screen.queryByText(/Escondidinho não é vendido neste dia ou horário/)).toBeNull()
+    expect((screen.getByRole('button', { name: 'Lançar' }) as HTMLButtonElement).disabled).toBe(true)
   })
 })

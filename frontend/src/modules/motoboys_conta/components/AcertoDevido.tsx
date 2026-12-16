@@ -16,11 +16,23 @@ function hojeSaoPaulo(): string {
   }).format(new Date())
 }
 
+/** Dia seguinte a `dia` ('YYYY-MM-DD'). */
+function diaSeguinte(dia: string): string {
+  const t = new Date(`${dia}T12:00:00Z`)
+  t.setUTCDate(t.getUTCDate() + 1)
+  return t.toISOString().slice(0, 10)
+}
+
 export function AcertoDevido() {
   const [periodo, setPeriodo] = useState<Periodo>('hoje')
   const hoje = hojeSaoPaulo()
   const de = periodo === 'hoje' ? hoje : `${hoje.slice(0, 7)}-01`
-  const acerto = useAcertoDevido(de, hoje)
+  // A entrega concluída depois de um acerto pago cai no dia seguinte ao fim do pago (o próximo acerto
+  // aberto). Por isso a consulta vai até amanhã, quando amanhã ainda é do mesmo mês (o fixo por mês
+  // não pode contar um mês a mais).
+  const amanha = diaSeguinte(hoje)
+  const ate = amanha.slice(0, 7) === hoje.slice(0, 7) ? amanha : hoje
+  const acerto = useAcertoDevido(de, ate)
 
   // Sem permissão de contas a pagar: o bloco some, o resto da tela segue valendo.
   if (acerto.error instanceof ApiError && acerto.error.status === 403) return null
@@ -59,7 +71,7 @@ export function AcertoDevido() {
                   <span className="text-xs text-tinta-2">
                     {m.qtd_entregas} {m.qtd_entregas === 1 ? 'entrega concluída' : 'entregas concluídas'}
                   </span>
-                  <span className="tabular font-semibold text-tinta">{formatarCentavos(m.total_centavos)}</span>
+                  <span className="tabular font-semibold text-tinta">{formatarCentavos(m.a_pagar_centavos)}</span>
                 </div>
                 {m.entregas_sem_taxa > 0 && (
                   <p className="text-xs text-tinta-2">
@@ -85,7 +97,7 @@ export function AcertoDevido() {
                       <li key={l.motoboy_id} className="flex items-center gap-2">
                         <span className="min-w-0 flex-1 truncate">{l.loja_nome}</span>
                         {l.pago && <Badge tom="sucesso">Pago</Badge>}
-                        <span className="tabular">{formatarCentavos(l.total_centavos)}</span>
+                        <span className="tabular">{formatarCentavos(l.a_pagar_centavos)}</span>
                       </li>
                     ))}
                   </ul>
@@ -94,12 +106,13 @@ export function AcertoDevido() {
             ))}
           </ul>
           <p className="text-xs text-tinta-2">
-            Regra da conta: o motoboy recebe pela taxa da zona de cada entrega concluída. Pedido com problema não
-            conta, e entrega fora da área vale R$ 0,00.
+            Regra da conta: o motoboy recebe pela taxa da zona de cada entrega concluída. Pedido que deu problema
+            depois de entregue conta. Pedido com problema que o motoboy não chegou a entregar não conta. Entrega
+            fora da área vale R$ 0,00. O que já foi pago em um acerto não aparece como a pagar.
           </p>
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-linha pt-3">
             <span className="text-sm text-tinta">
-              Total a pagar: <strong className="tabular">{formatarCentavos(acerto.data.total_centavos)}</strong>
+              Total a pagar: <strong className="tabular">{formatarCentavos(acerto.data.a_pagar_centavos)}</strong>
             </span>
             <Link to="/contas-a-pagar" className="text-sm font-medium text-salvia underline underline-offset-2">
               Pagar ou ajustar em Contas a pagar

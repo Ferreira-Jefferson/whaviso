@@ -30,6 +30,12 @@ export const Endereco = z.strictObject({
 export type Endereco = z.infer<typeof Endereco>
 
 const NomeLoja = z.string().trim().min(2).max(100)
+/** Sigla que abre o código do pedido (KEN-261215-001). Única na conta; o servidor sugere uma pelo nome. */
+export const SiglaLoja = z
+  .string()
+  .trim()
+  .transform((v) => v.toUpperCase())
+  .pipe(z.string().regex(/^[A-Z0-9]{2,5}$/, 'A sigla leva de 2 a 5 letras ou números, sem espaço'))
 // Esquema https e tamanho aqui; host allowlisted e checado no service.
 export const LogoUrl = z.url({ protocol: /^https$/ }).max(500)
 
@@ -42,6 +48,7 @@ export type LojaCriarEntrada = z.infer<typeof LojaCriarEntrada>
 export const LojaAtualizarEntrada = z
   .strictObject({
     nome: NomeLoja.optional(),
+    sigla: SiglaLoja.optional(),
     endereco: Endereco.nullable().optional(),
   })
   .refine((v) => Object.keys(v).length > 0, { message: 'nenhum campo informado' })
@@ -62,6 +69,7 @@ export const NumerosResumo = z.strictObject({
 export const LojaSaida = z.strictObject({
   id: z.uuid(),
   nome: z.string(),
+  sigla: z.string(),
   logo_url: z.string().nullable(),
   cores: Cores,
   endereco: Endereco.nullable(),

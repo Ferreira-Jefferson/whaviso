@@ -47,3 +47,37 @@ export function validarConteudoConhecimento(texto: string): ResultadoValidacao {
 export function podeCachear(pergunta: string, resposta: string): boolean {
   return validarConteudoConhecimento(pergunta).ok && validarConteudoConhecimento(resposta).ok
 }
+
+// Trava da INGESTAO de documento ja aprovado no painel. Espelho da regra do validador da api
+// (apps/api/src/modules/conhecimento/validador.ts; cada app tem a sua copia, apps nao se importam).
+// Precisa casar com a da api: o que o painel aceita, a ingestao nao pode descartar em silencio
+// (Patricia: "bolo so com 48 horas, sinal de 50% no Pix" salvava no painel e nunca chegava ao indice).
+// Palavra solta ("hoje", "Pix") nao e dado vivo; afirmar estado ("hoje temos") e a chave Pix sao.
+const VIVO_DOCUMENTO: ReadonlyArray<readonly [string, RegExp]> = [
+  ['preco', /r\$\s*\d/i],
+  ['preco', /\b\d{1,4}[.,]\d{2}\s*(reais|conto)\b/i],
+  ['temporal', /\b(aberto|aberta|fechado|fechada|abrimos|fechamos|temos|tem|estamos|vendemos|fazemos|entregamos|funcionando)\s+(hoje|agora)\b/i],
+  ['temporal', /\b(hoje|agora)\s+(temos|tem|estamos|est[a\u00e1]|est[a\u00e3]o|abrimos|fechamos|vendemos|fazemos|entregamos)(?=[\s,.!?;:]|$)/i],
+  ['temporal', /\bneste momento\b/i],
+  ['temporal', /\bno momento\s+(estamos|temos|tem|n[a\u00e3]o|sem|s[o\u00f3]|a loja)(?=[\s,.!?;:]|$)/i],
+  ['disponibilidade', /\b(esgotad[oa]s?|indispon[i\u00ed]ve(l|is)|dispon[i\u00ed]ve(l|is)|em estoque|fora de estoque|acabou)\b/i],
+  ['status_pedido', /\b(status do pedido|pedido\s*#?\s*\d|saiu para entrega|a caminho|pedido pronto)\b/i],
+  ['telefone', /(\+?55\s*)?\(?\d{2}\)?\s*9?\d{4}[-\s]?\d{4}/],
+  ['pix', /\bchave\s+pix\s*(?:[:=-]|\u00e9)\s*\S*[\d@]\S{3,}/i],
+  ['pix', /\bpix\b[^\n]{0,40}[\w.+-]+@[\w-]+\.[\w.]+/i],
+  ['pix', /\bpix\b[^\n]{0,30}\b\d{11}(\d{3})?\b/i],
+  ['pix', /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i],
+  ['pix', /\b00020126[0-9A-Za-z]{10,}/],
+  ['documento', /\b\d{3}\.\d{3}\.\d{3}-\d{2}\b/],
+  ['segredo', /\b(sk-[a-z0-9-]{8,}|bearer\s+[a-z0-9._-]{8,}|api[_\s-]?key|token\s*[:=])/i],
+  ['segredo', /\b[A-Za-z0-9_-]{40,}\b/],
+]
+
+/** Valida o conteudo de um documento aprovado antes de indexar (mesma regra do painel). */
+export function validarConteudoAprovado(texto: string): ResultadoValidacao {
+  const motivos: string[] = []
+  for (const [categoria, re] of VIVO_DOCUMENTO) {
+    if (re.test(texto) && !motivos.includes(categoria)) motivos.push(categoria)
+  }
+  return { ok: motivos.length === 0, motivos }
+}

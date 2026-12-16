@@ -147,6 +147,12 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
     >
       <div className="flex flex-col gap-4">
         {erro && <Banner tom="erro">{erro}</Banner>}
+        {obrigatorio && !(grupo?.opcoes ?? []).some((o) => o.ativo) && (
+          <Banner tom="atencao">
+            Este grupo é obrigatório e ainda não tem opções: os itens que usam o grupo ficam sem poder ser vendidos até
+            você cadastrar ao menos uma opção. Salve o grupo e toque em &quot;Adicionar opção&quot;.
+          </Banner>
+        )}
         {avisoSemItem && !erro && (
           <Banner tom="atencao">
             Nenhum item marcado: este grupo não vale para nada e o cliente não vai vê-lo. Marque ao menos um item em

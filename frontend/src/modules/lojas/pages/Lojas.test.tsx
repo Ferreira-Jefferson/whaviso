@@ -25,7 +25,7 @@ const L_ATENDENTE = '33333333-3333-4333-8333-333333333333'
 
 function loja(id: string, nome: string, papel: string) {
   return {
-    id, nome, logo_url: null, cores: { primaria: '#b4532a' }, endereco: null, ativo: true, pausada: false,
+    id, nome, sigla: nome.split(' ').map((p) => p[0]).join('').toUpperCase(), logo_url: null, cores: { primaria: '#b4532a' }, endereco: null, ativo: true, pausada: false,
     pausada_motivo: null, pausada_ate: null, capacidade_por_janela: null, capacidade_janela_minutos: 60, papel,
     aberta_agora: true, numeros_whatsapp: { total: 0, conectados: 0 },
     criado_em: '2026-01-01T00:00:00.000Z', atualizado_em: '2026-01-01T00:00:00.000Z',

@@ -4,6 +4,7 @@
 // Reexporta o resto do modulo real para nao mudar o contrato de import de ninguem.
 export { criarApiClient, retryTransitorio, corpoSemLojaId } from '@/shared/api_client/client'
 export type { ApiClient, DepsApiClient, OpcoesRequisicao } from '@/shared/api_client/client'
+export { mensagemDeErro } from '@/shared/api_client/mensagens'
 export { ApiError } from '@/shared/api_client/errors'
 export { definirLojaAtiva, lerLojaAtiva } from '@/shared/api_client/loja_ativa'
 

@@ -15,6 +15,8 @@ export function montar(s: repo.SinaisLinha): OnboardingSaida {
     { chave: 'zona', opcional: false, concluida: s.zona_ok, concluida_em: null },
     // Opcional: quem entrega por aplicativo (ou retirada) nao tem motoboy proprio.
     { chave: 'motoboy', opcional: true, concluida: s.motoboy_ok, concluida_em: null },
+    // Opcional: sem a chave Pix da loja o pedido nao gera Pix de copia e cola, mas a loja abre.
+    { chave: 'pix', opcional: true, concluida: s.pix_ok, concluida_em: null },
     { chave: 'numero', opcional: false, concluida: s.numero_em !== null, concluida_em: iso(s.numero_em) },
     {
       chave: 'primeiro_pedido',

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trilha das personas</title>
+<meta name="claude:search" content="Mapa em trilha, no estilo do mapa de fases de um jogo, que mostra o progresso de cada persona de teste pelo ciclo completo de uso de um sistema de restaurante. Cada etapa é uma bolinha colorida na estrada: verde verificada, amarela corrigida e sem reverificação, vermelha com problema aberto, cinza ainda não percorrida. Clicar na bolinha mostra o que foi conferido, os problemas e o que falta verificar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--sky:light-dark(#8fd6ff,#0f2238);--sky2:light-dark(#d9f3ff,#183553);
+--land:light-dark(#bfe59a,#1c3a2a);--land2:light-dark(#a6d97a,#163222);
+--road:light-dark(#fbe3ad,#6d5a35);--edge:light-dark(#e0b766,#4a3c22);
+--ink:light-dark(#1f2a1c,#eef5ea);--soft:light-dark(#4b5a45,#b8c7b2);
+--card:light-dark(#ffffff,#13241b);--line:light-dark(#e4ead9,#2a4234);
+--ok:#21a846;--warn:#f2ad00;--bad:#e2343a;--none:light-dark(#b7bdc4,#5d6670);
+--candy:#ff5a8a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--land);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+header{background:linear-gradient(var(--sky),var(--sky2));padding:28px max(5vw,16px) 22px}
+header h1{font-size:clamp(32px,5vw,48px);font-weight:700}
+header p{margin:8px 0 0;color:var(--soft);max-width:70ch}
+#tabs{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+#tabs button{flex:1 1 220px;display:flex;gap:12px;align-items:center;text-align:start;border:3px solid transparent;border-radius:20px;background:var(--card);color:var(--ink);padding:12px 14px;font:inherit;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.12);min-height:44px}
+#tabs button[aria-selected=true]{border-color:var(--candy)}
+#tabs button:focus-visible,.no:focus-visible,#fechar:focus-visible{outline:3px solid var(--candy);outline-offset:3px}
+.av{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:700 22px Fredoka,sans-serif;color:#fff;background:var(--candy)}
+#tabs b{display:block;font-family:Fredoka,sans-serif;font-size:19px;font-weight:600}
+#tabs small{color:var(--soft);font-size:14px}
+.barra{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:6px;background:var(--line)}
+.barra i{display:block;height:100%}
+#resumo{display:flex;flex-wrap:wrap;gap:8px 18px;padding:14px max(5vw,16px);background:var(--land2);font-weight:700}
+#resumo span{display:flex;align-items:center;gap:8px}
+.pt{width:16px;height:16px;border-radius:50%;display:inline-block;border:2px solid #fff;flex:none}
+main{position:relative}
+#mapa{display:block;width:100%}
+#painel{position:fixed;right:16px;top:16px;bottom:16px;width:min(440px,calc(100% - 32px));background:var(--card);border-radius:24px;box-shadow:0 18px 50px rgba(0,0,0,.3);padding:22px;overflow:auto;transform:translateX(120%);transition:transform .25s;z-index:5}
+#painel.on{transform:none}
+#painel:not(.on){visibility:hidden}
+@media(max-width:700px){#painel{top:auto;left:8px;right:8px;width:auto;max-height:78vh;bottom:8px;transform:translateY(110%)}}
+@media(prefers-reduced-motion:reduce){#painel{transition:none}}
+#fechar{float:right;width:44px;height:44px;border-radius:50%;border:0;background:var(--line);color:var(--ink);font:700 22px Fredoka,sans-serif;cursor:pointer}
+#painel h2{font-size:28px;margin:4px 0 6px}
+.pill{display:inline-block;padding:3px 12px;border-radius:999px;color:#fff;font-weight:800;font-size:14px}
+#painel h3{font-size:18px;margin:20px 0 8px}
+#painel ul{margin:0;padding-left:20px}
+#painel li{margin:4px 0}
+.it{border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0}
+.it>summary{list-style:none;cursor:pointer}
+.it>summary::-webkit-details-marker{display:none}
+.it>summary::after{content:'Ver detalhes ▾';display:block;margin-top:6px;font-size:13px;font-weight:700;color:var(--soft)}
+.it[open]>summary::after{content:'Fechar ▴'}
+.it .top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--soft)}
+.it .tit{margin:6px 0 0;font-weight:800;font-size:17px;line-height:1.35}
+.hist{list-style:none;margin:12px 0 0;padding:0 0 0 18px;border-left:3px solid var(--line)}
+#painel .hist li{position:relative;margin:0 0 14px}
+.hist li::before{content:'';position:absolute;left:-26px;top:4px;width:13px;height:13px;border-radius:50%;background:var(--dot);border:2px solid var(--card)}
+.hist .cab{font-size:13px;font-weight:800;color:var(--soft);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.hist .cab b{color:var(--dot)}
+.hist .txt{margin:4px 0 0}
+.hist .txt ul{margin:4px 0 0;padding-left:18px}
+#painel .hist .txt li{margin:3px 0}
+.hist .txt li::before{display:none}
+.antigos{margin-top:2px}
+.antigos>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--soft);margin-bottom:10px}
+.lst>summary{cursor:pointer;font:700 18px Fredoka,Nunito,sans-serif;margin:20px 0 8px}
+.chip{padding:1px 9px;border-radius:999px;font-weight:800;font-size:13px;color:#fff}
+.meta{font-size:14px;color:var(--soft);margin-top:4px;overflow-wrap:anywhere}
+footer{padding:18px max(5vw,16px) 28px;background:var(--land2);color:var(--soft);font-size:14px}
+svg text{font-family:Fredoka,Nunito,sans-serif}
+svg path,svg ellipse{pointer-events:none}
+.no{cursor:pointer}
+.no:hover circle.bola{filter:brightness(1.08)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Trilha das personas</h1>
+  <p id="sub">Cada bolinha é uma etapa do ciclo do dono. Toque numa bolinha para ver o que foi conferido, os problemas e o que falta.</p>
+  <div id="tabs" role="tablist" aria-label="Persona"></div>
+</header>
+<div id="resumo" aria-live="polite"></div>
+<main><svg id="mapa" role="img" aria-label="Mapa da trilha"></svg></main>
+<aside id="painel" aria-live="polite"><button id="fechar" aria-label="Fechar">×</button><div id="conteudo"></div></aside>
+<footer id="rodape"></footer>
+<script>
+{
+const DADOS = /*__DADOS__*/null;
+const COR = {verde:'var(--ok)', amarelo:'var(--warn)', vermelho:'var(--bad)', cinza:'var(--none)'};
+const NOME = {verde:'Verificada', amarelo:'Falta reverificar', vermelho:'Problema aberto', cinza:'Não percorrida'};
+const EST = {aberto:['Aberto','var(--bad)'], parcial:['Parcial','var(--bad)'], decisao:['Decisão a fazer','var(--warn)'], corrigido:['Corrigido, falta reverificar','var(--warn)'], verificado:['Verificado','var(--ok)'], laboratorio:['Limite do laboratório','#6b7c93']};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cor = e => {
+  const it = e.itens || [];
+  if (!(e.rodadas || []).length && !it.length) return 'cinza';
+  if (it.some(i => i.estado === 'aberto' || i.estado === 'parcial')) return 'vermelho';
+  if (it.some(i => i.estado === 'corrigido' || i.estado === 'decisao') || (e.nao_testado || []).length) return 'amarelo';
+  if (!(e.rodadas || []).length) return 'cinza';
+  return 'verde';
+};
+const ps = (DADOS && DADOS.personas) || [];
+const svg = document.getElementById('mapa');
+const painel = document.getElementById('painel');
+let atual = ps[0] ? ps[0].persona : null;
+
+const contar = p => {
+  const c = {verde:0, amarelo:0, vermelho:0, cinza:0};
+  for (const e of p.estacoes) c[cor(e)]++;
+  return c;
+};
+const barra = c => {
+  const t = Object.values(c).reduce((a, b) => a + b, 0) || 1;
+  return '<span class="barra">' + ['verde','amarelo','vermelho','cinza'].map(k => `<i style="width:${c[k] / t * 100}%;background:${COR[k]}"></i>`).join('') + '</span>';
+};
+
+function abas() {
+  document.getElementById('tabs').innerHTML = ps.map(p => {
+    const c = contar(p);
+    return `<button role="tab" id="t-${esc(p.persona)}" data-p="${esc(p.persona)}" aria-selected="${p.persona === atual}">
+      <span class="av">${esc(p.nome.replace(/^Dona /, '')[0])}</span>
+      <span style="flex:1"><b>${esc(p.nome)}</b><small>${esc(p.resumo || '')}</small>
+      <small style="display:block">${c.verde} de ${p.estacoes.length} etapas verdes</small>${barra(c)}</span></button>`;
+  }).join('');
+}
+
+function resumo(p) {
+  const c = contar(p);
+  document.getElementById('resumo').innerHTML = ['verde','amarelo','vermelho','cinza'].map(k =>
+    `<span><i class="pt" style="background:${COR[k]}"></i>${c[k]} ${esc(NOME[k].toLowerCase())}</span>`).join('');
+  document.getElementById('rodape').textContent = `Atualizado em ${p.atualizado_em || ''}, depois da rodada ${p.rodada_atual || ''}. Fonte: docs/qa/personas/trilha/${p.persona}.json.`;
+}
+
+// Quebra o nome da etapa em linhas que cabem no espaço ao lado da bolinha.
+function quebrar(t, max) {
+  const ls = [];
+  for (const w of String(t).split(' ')) {
+    const u = ls[ls.length - 1];
+    if (u && (u + ' ' + w).length <= max) ls[ls.length - 1] = u + ' ' + w; else ls.push(w);
+  }
+  return ls;
+}
+
+function desenhar() {
+  const p = ps.find(x => x.persona === atual);
+  if (!p) { svg.innerHTML = ''; return; }
+  const W = svg.clientWidth || 700, n = p.estacoes.length, passo = 132, topo = 90;
+  const H = topo + (n - 1) * passo + 150;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('height', H);
+  const amp = Math.min(W * 0.3, 260);
+  const pts = p.estacoes.map((e, i) => [W / 2 + amp * Math.sin(i * 1.05), topo + i * passo]);
+  let d = `M${pts[0][0]},${pts[0][1] - 70} L${pts[0][0]},${pts[0][1]}`;
+  for (let i = 0; i < n - 1; i++) {
+    const a = pts[Math.max(i - 1, 0)], b = pts[i], c = pts[i + 1], e = pts[Math.min(i + 2, n - 1)];
+    d += ` C${b[0] + (c[0] - a[0]) / 6},${b[1] + (c[1] - a[1]) / 6} ${c[0] - (e[0] - b[0]) / 6},${c[1] - (e[1] - b[1]) / 6} ${c[0]},${c[1]}`;
+  }
+  // até onde a persona já chegou: a última etapa percorrida
+  let ult = -1;
+  p.estacoes.forEach((e, i) => { if ((e.rodadas || []).length) ult = i; });
+  let deco = '';
+  for (let i = 0; i < n; i++) {
+    const y = topo + i * passo + passo / 2, lado = Math.sin(i * 1.05 + 0.5) > 0 ? 0.1 : 0.9;
+    const x = W * lado + (i % 2 ? 10 : -10);
+    deco += `<g opacity=".9"><ellipse cx="${x}" cy="${y + 26}" rx="22" ry="6" fill="rgba(0,0,0,.12)"/><rect x="${x - 4}" y="${y}" width="8" height="24" rx="3" fill="#8a5a2b"/><circle cx="${x}" cy="${y - 6}" r="22" fill="var(--land2)"/><circle cx="${x - 7}" cy="${y - 12}" r="9" fill="rgba(255,255,255,.25)"/></g>`;
+  }
+  const nos = p.estacoes.map((e, i) => {
+    const [x, y] = pts[i], k = cor(e), esq = x > W / 2;
+    const lx = esq ? x - 44 : x + 44, anc = esq ? 'end' : 'start';
+    const linhas = quebrar(e.nome, Math.max(8, Math.floor((esq ? lx : W - lx) - 10) / 8.6));
+    const probl = (e.itens || []).filter(t => t.estado === 'aberto' || t.estado === 'parcial').length;
+    return `<g class="no" tabindex="0" role="button" data-i="${i}" aria-label="${esc(e.nome)}: ${esc(NOME[k])}">
+      <ellipse cx="${x}" cy="${y + 30}" rx="30" ry="8" fill="rgba(0,0,0,.18)"/>
+      <circle class="bola" cx="${x}" cy="${y}" r="30" fill="${COR[k]}" stroke="#fff" stroke-width="5"/>
+      <circle cx="${x - 9}" cy="${y - 10}" r="9" fill="rgba(255,255,255,.45)"/>
+      <text x="${x}" y="${y + 8}" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">${i + 1}</text>
+      ${probl ? `<circle cx="${x + 24}" cy="${y - 24}" r="13" fill="#fff"/><text x="${x + 24}" y="${y - 19}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--bad)">${probl}</text>` : ''}
+      <text x="${lx}" y="${y + 6 - (linhas.length - 1) * 10}" text-anchor="${anc}" font-size="17" font-weight="600" fill="var(--ink)" paint-order="stroke" stroke="var(--land)" stroke-width="5">${linhas.map((l, k) => `<tspan x="${lx}" dy="${k ? 20 : 0}">${esc(l)}</tspan>`).join('')}</text>
+    </g>`;
+  }).join('');
+  let pino = '';
+  if (ult >= 0) {
+    const [x, y] = pts[ult];
+    pino = `<g transform="translate(${x},${y - 46})"><path d="M0,14 L-10,-2 A13,13 0 1 1 10,-2 Z" fill="var(--candy)" stroke="#fff" stroke-width="3"/><text y="-3" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${esc(p.nome.replace(/^Dona /, '')[0])}</text></g>`;
+  }
+  const fim = pts[n - 1];
+  svg.innerHTML = `${deco}
+    <path d="${d}" fill="none" stroke="var(--edge)" stroke-width="46" stroke-linecap="round"/>
+    <path d="${d}" fill="none" stroke="var(--road)" stroke-width="34" stroke-linecap="round"/>
+    <path d="${d}" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="3" stroke-dasharray="10 14"/>
+    <text x="${pts[0][0]}" y="${pts[0][1] - 52}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">Início</text>
+    <g transform="translate(${fim[0]},${fim[1] + 44})"><rect x="-2" y="0" width="4" height="56" fill="#6b4a2b"/><path d="M2,2 L46,14 L2,26 Z" fill="var(--candy)"/><text x="12" y="76" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">Ciclo completo</text></g>
+    ${nos}${pino}`;
+}
+
+// Histórico do item, do mais novo ao mais antigo. Itens antigos só têm `nota`: vira uma entrada.
+const historico = t => t.historico || (t.nota ? [{tipo: 'registro', texto: t.nota}] : []);
+const TIPO = {achado:['Problema visto','var(--bad)'], correcao:['Correção','#2f7de1'], decisao:['Decisão','var(--warn)'], registro:['Registro','var(--none)']};
+const VER = {verificado:['Conferido: funcionou','var(--ok)'], reaberto:['Conferido: voltou a falhar','var(--bad)'], so_producao:['Só dá para provar em produção','#6b7c93'], bloqueado:['Não deu para conferir','var(--warn)']};
+// Texto longo vira lista de frases; "Passos:" e "Limite:" abrem linha própria.
+function texto(t) {
+  t = String(t || '').replace(/^\p{Ll}/u, c => c.toUpperCase());
+  const fr = String(t || '').split(/(?<=[.!?;])\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ"'(])|\s+(?=(?:Passos|Limite|Esperado|Obtido|Causa|Teste):)/).map(x => x.trim()).filter(Boolean);
+  if (fr.length < 2 && String(t).length < 220) return '<p class="txt">' + esc(t) + '</p>';
+  return '<div class="txt"><ul>' + fr.map(x => '<li>' + esc(x).replace(/^(Passos|Limite|Esperado|Obtido|Causa|Teste):/, '<b>$1:</b>') + '</li>').join('') + '</ul></div>';
+}
+// Rodadas da etapa: as anotadas na etapa e as que aparecem no histórico dos itens.
+function rodadas(e) {
+  const r = new Set((e.rodadas || []).map(Number));
+  for (const t of e.itens || []) for (const h of historico(t)) { const m = /^Rodada (\d+)/.exec(h.quando || ''); if (m) r.add(+m[1]); }
+  return [...r].sort((x, y) => x - y);
+}
+function entrada(h) {
+  const [rot, c] = h.tipo === 'verificacao' ? (VER[h.veredito] || ['Conferido', 'var(--ok)']) : (TIPO[h.tipo] || TIPO.registro);
+  const cab = [h.quando, h.data].filter(Boolean).map(esc).join(' · ');
+  return `<li style="--dot:${c}"><div class="cab">${cab ? '<span>' + cab + '</span>' : ''}<b>${esc(rot)}</b>${h.commit ? '<span>commit ' + esc(h.commit) + '</span>' : ''}</div>${texto(h.texto)}</li>`;
+}
+
+function detalhe(i) {
+  const p = ps.find(x => x.persona === atual), e = p.estacoes[i], k = cor(e);
+  const lista = a => a && a.length ? '<ul>' + a.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>' : '<p class="meta">Nada registrado.</p>';
+  const ordem = {aberto:0, parcial:1, decisao:2, corrigido:3, laboratorio:4, verificado:5};
+  const itens = (e.itens || []).slice().sort((a, b) => (ordem[a.estado] ?? 9) - (ordem[b.estado] ?? 9));
+  const its = itens.length ? itens.map(t => {
+    const [nm, c] = EST[t.estado] || [t.estado, 'var(--none)'];
+    const hist = historico(t);
+    const vivo = ['aberto', 'parcial', 'decisao', 'corrigido'].includes(t.estado);
+    const corpo = hist.length ? '<ol class="hist">' + entrada(hist[0]) + '</ol>' +
+      (hist.length > 1 ? `<details class="antigos"><summary>Rodadas anteriores (${hist.length - 1})</summary><ol class="hist">${hist.slice(1).map(entrada).join('')}</ol></details>` : '') : '';
+    return `<details class="it"${vivo ? ' open' : ''}><summary><div class="top"><span class="chip" style="background:${c}">${esc(nm)}</span><span>${esc(t.sev || '')}</span><span>desde a rodada ${esc(t.rodada)}</span></div>
+      <p class="tit">${esc(t.titulo)}</p></summary>${corpo}
+      <div class="meta">${esc(t.id)}${t.correcao ? ' · último commit ' + esc(t.correcao) : ''}${t.relatorio ? ' · ' + esc(t.relatorio) : ''}</div></details>`;
+  }).join('') : '<p class="meta">Nenhum problema registrado nesta etapa.</p>';
+  document.getElementById('conteudo').innerHTML = `
+    <span class="pill" style="background:${COR[k]}">${esc(NOME[k])}</span>
+    <h2>${i + 1}. ${esc(e.nome)}</h2>
+    <div class="meta">${rodadas(e).length ? 'Percorrida nas rodadas ' + esc(rodadas(e).join(', ')) : 'Nenhuma rodada passou por aqui ainda.'}</div>
+    <h3>Problemas e correções (${itens.length})</h3>${its}
+    <details class="lst"${(e.verificado || []).length <= 4 ? ' open' : ''}><summary>Conferido e certo (${(e.verificado || []).length})</summary>${lista(e.verificado)}</details>
+    <h3>Falta verificar</h3>${lista(e.nao_testado)}`;
+  painel.classList.add('on');
+  document.getElementById('fechar').focus();
+}
+
+function trocar(id) {
+  if (!ps.some(p => p.persona === id)) id = ps[0] && ps[0].persona;
+  atual = id;
+  painel.classList.remove('on');
+  abas();
+  resumo(ps.find(p => p.persona === atual));
+  desenhar();
+}
+
+document.getElementById('tabs').addEventListener('click', ev => {
+  const b = ev.target.closest('button[data-p]');
+  if (b) { location.hash = b.dataset.p; trocar(b.dataset.p); }
+});
+svg.addEventListener('click', ev => { const g = ev.target.closest('.no'); if (g) detalhe(+g.dataset.i); });
+svg.addEventListener('keydown', ev => { const g = ev.target.closest('.no'); if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); detalhe(+g.dataset.i); } });
+document.getElementById('fechar').addEventListener('click', () => painel.classList.remove('on'));
+// Clicar fora do painel fecha o painel, como o X. O clique numa bolinha abre outra etapa.
+document.addEventListener('click', ev => {
+  if (painel.classList.contains('on') && !painel.contains(ev.target) && !ev.target.closest('.no')) painel.classList.remove('on');
+});
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') painel.classList.remove('on'); });
+window.addEventListener('hashchange', () => trocar(location.hash.slice(1)));
+const obs = new ResizeObserver(() => desenhar());
+obs.observe(svg);
+if (ps.length) trocar(location.hash.slice(1)); else document.getElementById('sub').textContent = 'A trilha ainda não tem dados.';
+}
+</script>
+</body>
+</html>

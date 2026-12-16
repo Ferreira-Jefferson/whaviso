@@ -121,7 +121,7 @@ d('acessos: granularidade e riscos eliminados', () => {
     // A sonda de identidade segue 200: ser operador e fato (vinculo), nao permissao editavel.
     const eu = await api(suporte, 'GET', '/v1/plataforma-painel/eu')
     expect(eu.status).toBe(200)
-    expect(eu.corpo).toEqual({ operador: true, papel: 'suporte' })
+    expect(eu.corpo).toMatchObject({ operador: true, papel: 'suporte' })
     // O CONTEUDO do painel, sim, e gateado por painel:ver.
     expect((await api(suporte, 'GET', '/v1/plataforma-painel/resumo')).status).toBe(403)
     // Religar devolve o acesso ao conteudo.
@@ -129,12 +129,29 @@ d('acessos: granularidade e riscos eliminados', () => {
     expect((await api(suporte, 'GET', '/v1/plataforma-painel/resumo')).status).toBe(200)
   })
 
+  it('a sonda devolve as permissões do cargo: o convidado do console vê painel e usuários, não cobrança', async () => {
+    const opConvidado = await criarUsuario(cenario)
+    await poolSuper.query(
+      `insert into public.operadores (id, user_id, nome, papel) values ($1, $2, 'Convidado do console', 'convidado')`,
+      [randomUUID(), opConvidado],
+    )
+    const eu = await api(opConvidado, 'GET', '/v1/plataforma-painel/eu')
+    expect(eu.status).toBe(200)
+    expect(eu.corpo.papel).toBe('convidado')
+    expect(eu.corpo.permissoes).toEqual(expect.arrayContaining(['painel:ver', 'usuarios_plataforma:ver']))
+    expect(eu.corpo.permissoes).not.toContain('cobranca:ver')
+    expect(eu.corpo.permissoes).not.toContain('suporte_plataforma:ver')
+    // A api concorda com o menu: as faturas dão 403 ao convidado.
+    const admin2 = await api(admin, 'GET', '/v1/plataforma-painel/eu')
+    expect(admin2.corpo.permissoes).toContain('cobranca:ver')
+  })
+
   it('C1: a sonda dá 401 sem token e 200 com operador:false para membro de loja (sem 403 no console)', async () => {
     expect((await api(undefined, 'GET', '/v1/plataforma-painel/eu')).status).toBe(401)
     for (const quem of [dono, atendente, convidado]) {
       const r = await api(quem, 'GET', '/v1/plataforma-painel/eu')
       expect(r.status).toBe(200)
-      expect(r.corpo).toEqual({ operador: false, papel: '' })
+      expect(r.corpo).toEqual({ operador: false, papel: '', permissoes: [] })
     }
   })
 

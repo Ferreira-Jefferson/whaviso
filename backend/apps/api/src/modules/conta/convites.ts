@@ -60,6 +60,8 @@ export async function criarConvite(
     exigirGestor(ator)
     if (!ator.ehDono) {
       if (papel === 'dono') throw new Proibido('Apenas dono convida dono', 'apenas_dono')
+      // O gerente convida só cargos abaixo dele: gerente novo só o dono cria.
+      if (papel === 'gerente') throw new Proibido('Apenas o dono convida gerente', 'apenas_dono')
       if (!alcanca(ator, lojaId)) throw new Proibido('Loja fora do seu alcance', 'loja_fora_do_alcance')
     }
     if (papel === 'dono' && lojaId !== null) {

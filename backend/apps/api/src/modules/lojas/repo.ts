@@ -11,6 +11,7 @@ export interface LojaLinha {
   id: string
   conta_id: string
   nome: string
+  sigla: string
   logo_url: string | null
   cores: Cores
   endereco: Endereco | null
@@ -27,7 +28,7 @@ export interface LojaLinha {
 }
 
 const COLUNAS = sql`
-  l.id, l.conta_id, l.nome, l.logo_url, l.cores, l.endereco,
+  l.id, l.conta_id, l.nome, l.sigla, l.logo_url, l.cores, l.endereco,
   l.ativo, l.pausada, l.pausada_motivo, l.pausada_ate,
   l.capacidade_por_janela, l.capacidade_janela_minutos, l.criado_em, l.atualizado_em,
   coalesce(n.total, 0)::int as numeros_total, coalesce(n.conectados, 0)::int as numeros_conectados
@@ -114,6 +115,7 @@ export async function inserir(ex: Executor, contaId: string, n: NovaLoja): Promi
 
 export interface Parcial {
   nome?: string | undefined
+  sigla?: string | undefined
   endereco?: Endereco | null | undefined
   cores?: Cores | undefined
   logo_url?: string | null | undefined
@@ -126,6 +128,7 @@ export async function atualizar(ex: Executor, id: string, contaId: string, p: Pa
     ex,
     sql`update public.lojas set
           nome = case when ${tem('nome')}::boolean then ${p.nome ?? null} else nome end,
+          sigla = case when ${tem('sigla')}::boolean then ${p.sigla ?? null} else sigla end,
           endereco = case when ${tem('endereco')}::boolean then ${json(p.endereco)}::jsonb else endereco end,
           cores = case when ${tem('cores')}::boolean then ${json(p.cores) ?? '{}'}::jsonb else cores end,
           logo_url = case when ${tem('logo_url')}::boolean then ${p.logo_url ?? null} else logo_url end

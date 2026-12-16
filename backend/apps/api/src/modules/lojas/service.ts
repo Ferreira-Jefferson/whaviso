@@ -1,5 +1,5 @@
 // Regras do modulo lojas. Sem Fastify aqui: recebe pool e dados ja validados na borda.
-import { comTransacao, type Pool } from '@whaviso/shared/db'
+import { comTransacao, ErroBanco, type Pool } from '@whaviso/shared/db'
 import type { EscopoLoja, PapelMembro } from '@whaviso/shared/contracts'
 import { lojaAceitandoAgora, momentoSp } from '@whaviso/shared/disponibilidade'
 import { Conflito, NaoEncontrado, Proibido, regraNegocio } from '../../shared/http_errors'
@@ -65,6 +65,7 @@ export function paraSaida(
   return {
     id: l.id,
     nome: l.nome,
+    sigla: l.sigla,
     logo_url: l.logo_url,
     cores: ler<Cores>(Cores, l.cores) ?? {},
     endereco: l.endereco ? ler<Endereco>(Endereco, l.endereco) : null,
@@ -159,10 +160,17 @@ async function aplicar(
 ): Promise<LojaSaida> {
   const papel = exigirGestor(escopo, id)
   const campos = Object.keys(parcial).filter((k) => parcial[k as keyof repo.Parcial] !== undefined)
-  await comTransacao(pool, async (tx) => {
-    await repo.atualizar(tx, id, escopo.conta_id, parcial)
-    await repo.registrarEvento(tx, id, 'loja.atualizada', campos)
-  })
+  try {
+    await comTransacao(pool, async (tx) => {
+      await repo.atualizar(tx, id, escopo.conta_id, parcial)
+      await repo.registrarEvento(tx, id, 'loja.atualizada', campos)
+    })
+  } catch (e) {
+    if (e instanceof ErroBanco && e.tipo === 'unique' && e.constraint === 'lojas_conta_sigla') {
+      throw regraNegocio('sigla_em_uso', 'Outra loja da conta já usa essa sigla. Escolha outra.')
+    }
+    throw e
+  }
   const l = await repo.buscar(pool, id, escopo.conta_id)
   if (!l) throw new NaoEncontrado()
   return saidaDeUma(pool, l, papel)

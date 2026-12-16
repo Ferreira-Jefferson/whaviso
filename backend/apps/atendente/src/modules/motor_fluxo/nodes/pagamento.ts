@@ -3,7 +3,7 @@
 // com o codigo gerado; a geracao do BR Code do Pix e do modulo pagamentos, onda 3). SEM LLM.
 import type { EfeitoProposto, NodeContract } from '@whaviso/shared/contracts'
 import { efeitoCobrancaPix, efeitoCriarPedido, efeitoEstado, saida } from '../acoes'
-import { promptPagamento, reapresentar } from '../comum'
+import { promptPagamento, reapresentar, sinalDaConversa } from '../comum'
 import { BOTAO_PAG_CARTAO, BOTAO_PAG_DINHEIRO, BOTAO_PAG_PIX } from '../ids'
 import { ConfigVazia, type EntradaTurno, type EstadoFluxo } from '../tipos'
 
@@ -18,10 +18,11 @@ export const pagamentoNode: NodeContract<ConfigVazia, EntradaTurno> = {
   usaLlm: false,
   configSchema: ConfigVazia,
   async executar(entrada) {
-    const { evento, estado } = entrada
+    const { evento, estado, pixDisponivel } = entrada
     const metodo = evento.botaoId ? POR_BOTAO[evento.botaoId] : undefined
-    if (!metodo) {
-      return reapresentar(estado, promptPagamento())
+    // Sem chave Pix ativa (nunca cadastrada ou removida no meio da conversa), Pix nao e aceito.
+    if (!metodo || (metodo === 'pix' && !pixDisponivel)) {
+      return reapresentar(estado, promptPagamento(pixDisponivel, sinalDaConversa(entrada)))
     }
     const proximo: EstadoFluxo = { ...estado, etapa: 'acompanhar', pagamento: metodo, apresentados: [], falhas: 0 }
     // O motor efetiva: cria o pedido `novo` (preco/taxa no servidor) e avisa com o codigo. No Pix,

@@ -153,7 +153,7 @@ d('conta e membros (integracao)', () => {
       expect((await chamar(ger, 'PATCH', `/membros/${t.donoMembro}`, { ativo: false })).statusCode).toBe(409)
       expect((await chamar(ger, 'PATCH', `/membros/${atA}`, { papel: 'dono' })).statusCode).toBe(403)
       expect((await chamar(ger, 'PATCH', `/membros/${atB}`, { ativo: false })).statusCode).toBe(403)
-      expect((await chamar(ger, 'PATCH', `/membros/${atA}`, { papel: 'gerente' })).statusCode).toBe(200)
+      expect((await chamar(ger, 'PATCH', `/membros/${atA}`, { papel: 'financeiro' })).statusCode).toBe(200)
       const ids = (await chamar(ger, 'GET', '/membros')).json().membros.map((m: { id: string }) => m.id)
       expect(ids).toContain(atA)
       expect(ids).not.toContain(atB)
@@ -170,10 +170,10 @@ d('conta e membros (integracao)', () => {
       expect(r.json().error.code).toBe('apenas_dono')
     })
 
-    // Trava do comportamento INTENCIONAL: gestao de membros e de dono E gerente; gerente promove
-    // ate gerente, nunca a dono.
+    // Trava do comportamento INTENCIONAL: gestao de membros e de dono E gerente; gerente so promove
+    // para cargos abaixo dele (atendente, financeiro), nunca a gerente nem a dono.
     // Em conjunto, confirma que a authz do service e aplicada chamando a rota direto (B3).
-    it('gerente (alcance todas) gere e promove ate gerente, nunca a dono; atendente nao gere', async () => {
+    it('gerente (alcance todas) gere e promove so abaixo dele, nunca a gerente nem a dono; atendente nao gere', async () => {
       const t = await montar(c)
       const ger = await criarUsuario(c)
       await criarMembro(t.contaId, ger, 'gerente', null)
@@ -181,9 +181,13 @@ d('conta e membros (integracao)', () => {
       const at = await criarUsuario(c)
       await criarMembro(t.contaId, at, 'atendente', t.lojaA)
 
-      // historia etapa 7: gerente PODE promover a gerente...
-      expect((await chamar(ger, 'PATCH', `/membros/${alvo}`, { papel: 'gerente' })).statusCode).toBe(200)
-      // ...mas nunca a dono.
+      // Leva 9: gerente promove a financeiro, mas nao a gerente (so o dono cria gerente)...
+      expect((await chamar(ger, 'PATCH', `/membros/${alvo}`, { papel: 'financeiro' })).statusCode).toBe(200)
+      const aGerente = await chamar(ger, 'PATCH', `/membros/${alvo}`, { papel: 'gerente' })
+      expect(aGerente.statusCode).toBe(403)
+      expect(aGerente.json().error.code).toBe('apenas_dono')
+      expect((await chamar(t.dono, 'PATCH', `/membros/${alvo}`, { papel: 'gerente' })).statusCode).toBe(200)
+      // ...e nunca a dono.
       const aDono = await chamar(ger, 'PATCH', `/membros/${alvo}`, { papel: 'dono' })
       expect(aDono.statusCode).toBe(403)
       expect(aDono.json().error.code).toBe('apenas_dono')

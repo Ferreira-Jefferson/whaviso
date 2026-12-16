@@ -95,6 +95,31 @@ d('salao: estoque e caixa no fechamento (historia 07)', () => {
     expect(Number(movDepois.n)).toBe(1)
   })
 
+  it('fechar a comanda avisa o caixa em tempo real (caixa.atualizado, so referencia) - patricia-r6-001', async () => {
+    const item = (await uma(
+      `insert into public.itens (loja_id, categoria_id, nome, preco_centavos) values ($1,$2,'Cafe',800) returning id`,
+      [m.A.loja, categoria])).id
+    const comandaId = await abrirComandaEm('Mesa realtime')
+    await comoDono('POST', `/comandas/${comandaId}/itens`, { item_id: item, quantidade: 1 })
+    const cli = await poolSuper.connect()
+    const recebidas: string[] = []
+    cli.on('notification', (n) => { if (n.payload) recebidas.push(n.payload) })
+    await cli.query('LISTEN whaviso_eventos')
+    try {
+      const fechar = await comoDono('POST', `/comandas/${comandaId}/fechar`, { forma_pagamento: 'dinheiro' })
+      expect(fechar.status, JSON.stringify(fechar.corpo)).toBe(200)
+      await new Promise((r) => setTimeout(r, 300))
+      const evs = recebidas
+        .map((x) => JSON.parse(x) as { tipo: string; loja_id: string; payload: Record<string, string> })
+        .filter((e) => e.tipo === 'caixa.atualizado' && e.loja_id === m.A.loja)
+      expect(evs.length).toBeGreaterThanOrEqual(1)
+      expect(Object.keys(evs[0]!.payload).sort()).toEqual(['caixa_id', 'loja_id'])
+      expect(evs[0]!.payload['caixa_id']).toBe(m.caixaA)
+    } finally {
+      cli.release()
+    }
+  })
+
   it('sem caixa aberto o fechamento e barrado (409 caixa_fechado)', async () => {
     // Fecha o caixa de A; abrir comanda e tentar fechar deve recusar.
     await poolSuper.query(

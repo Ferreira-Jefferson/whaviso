@@ -146,8 +146,9 @@ export interface FiltroContas {
 }
 
 /** GET /v1/contas-pagar/contas: lancamentos da loja, com filtro por credor e status. */
-export function useContas(filtro: FiltroContas) {
+export function useContas(filtro: FiltroContas, habilitado = true) {
   return useQuery({
+    enabled: habilitado,
     queryKey: [RAIZ, 'contas', filtro.credorTipo ?? 'todos', filtro.status ?? 'todos'],
     queryFn: ({ signal }) =>
       apiClient.get<ContaLista>('/contas-pagar/contas', {
@@ -232,9 +233,10 @@ function useInvalidarAcertos() {
 }
 
 /** GET /v1/contas-pagar/acertos?de=&ate=: acerto do periodo (total derivado do regime + ledger). */
-export function useAcertoPeriodo(de: string, ate: string) {
+export function useAcertoPeriodo(de: string, ate: string, ligado = true) {
   return useQuery({
     queryKey: [RAIZ, 'acertos', de, ate],
+    enabled: ligado,
     queryFn: ({ signal }) =>
       apiClient.get<AcertoPeriodoDto>('/contas-pagar/acertos', {
         query: { de, ate },

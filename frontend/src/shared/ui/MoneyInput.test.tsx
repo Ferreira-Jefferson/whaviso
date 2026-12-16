@@ -60,6 +60,75 @@ describe('MoneyInput', () => {
   })
 })
 
+// Pai que guarda `c ?? 0` (Fidelidade, "Valor do brinde"): vazio e R$ 0,00 viram o mesmo número.
+function CampoQueGuardaZero({ inicial }: { inicial: number }) {
+  const [v, setV] = useState<number>(inicial)
+  return (
+    <>
+      <MoneyInput value={v} onChange={(c) => setV(c ?? 0)} aria-label="valor" />
+      <output data-testid="saida">{v}</output>
+    </>
+  )
+}
+
+describe('MoneyInput: um comportamento só (leva 7)', () => {
+  it('patricia-r6-p3-02: campo preenchido, apagar tudo e digitar não gruda "0,00" no que vem depois', () => {
+    render(<CampoQueGuardaZero inicial={1500} />)
+    const campo = screen.getByLabelText('valor') as HTMLInputElement
+    fireEvent.focus(campo)
+    fireEvent.change(campo, { target: { value: '' } })
+    expect(campo.value).toBe('')
+    fireEvent.change(campo, { target: { value: '1' } })
+    fireEvent.change(campo, { target: { value: '14' } })
+    expect(campo.value).toBe('14')
+    expect(screen.getByTestId('saida').textContent).toBe('1400')
+    fireEvent.blur(campo)
+    expect(campo.value.replace(/\s/g, ' ')).toMatch(/14,00/)
+  })
+
+  it('cida-r3-p3-preco1800: ao digitar "1800" o campo diz na hora "Vale R$ 1.800,00"', () => {
+    render(<Campo />)
+    const campo = screen.getByLabelText('valor')
+    fireEvent.focus(campo)
+    fireEvent.change(campo, { target: { value: '1800' } })
+    expect(screen.getByText(/^Vale R\$\s1\.800,00$/)).toBeTruthy()
+    fireEvent.change(campo, { target: { value: '18' } })
+    expect(screen.getByText(/^Vale R\$\s18,00$/)).toBeTruthy()
+    fireEvent.blur(campo)
+    expect(screen.queryByText(/^Vale /)).toBeNull()
+  })
+
+  it('kenji-r1-p3-10: "100" no saldo do caixa vale R$ 100,00, nunca R$ 1,00', () => {
+    render(<Campo />)
+    const campo = screen.getByLabelText('valor') as HTMLInputElement
+    fireEvent.focus(campo)
+    fireEvent.change(campo, { target: { value: '100' } })
+    expect(screen.getByTestId('saida').textContent).toBe('10000')
+    fireEvent.blur(campo)
+    expect(campo.value.replace(/\s/g, ' ')).toMatch(/R\$ 100,00/)
+  })
+
+  it('colar "R$ 1.234,56" vale R$ 1.234,56; colar texto sem número deixa o campo vazio', () => {
+    render(<Campo />)
+    const campo = screen.getByLabelText('valor') as HTMLInputElement
+    fireEvent.focus(campo)
+    fireEvent.change(campo, { target: { value: 'R$ 1.234,56' } })
+    expect(screen.getByTestId('saida').textContent).toBe('123456')
+    fireEvent.change(campo, { target: { value: 'abc' } })
+    expect(screen.getByTestId('saida').textContent).toBe('nulo')
+    expect(screen.queryByText(/^Vale /)).toBeNull()
+  })
+
+  it('apagar tudo num campo vazio-por-padrão (null) deixa vazio, sem "0,00"', () => {
+    render(<Campo inicial={2500} />)
+    const campo = screen.getByLabelText('valor') as HTMLInputElement
+    fireEvent.focus(campo)
+    fireEvent.change(campo, { target: { value: '' } })
+    expect(campo.value).toBe('')
+    expect(screen.getByTestId('saida').textContent).toBe('nulo')
+  })
+})
+
 describe('MoneyInput: proteção contra erro de digitação', () => {
   it('seleciona o texto todo ao focar, para a digitação substituir o valor', async () => {
     const select = vi.spyOn(HTMLInputElement.prototype, 'select')
@@ -107,6 +176,26 @@ describe('MoneyInput: proteção contra erro de digitação', () => {
     fireEvent.focus(c2)
     fireEvent.change(c2, { target: { value: '1514' } })
     expect(screen.getByText(/Confira/)).toBeTruthy()
+  })
+
+  it('o aviso do valor anterior some quando o pai troca o valor (outro item no mesmo formulário)', () => {
+    function Pai() {
+      const [v, setV] = useState<number | null>(1800)
+      return (
+        <>
+          <MoneyInput value={v} onChange={setV} aria-label="valor" />
+          <button onClick={() => setV(null)}>zerar</button>
+        </>
+      )
+    }
+    render(<Pai />)
+    const campo = screen.getByLabelText('valor')
+    fireEvent.focus(campo)
+    fireEvent.change(campo, { target: { value: '1800' } })
+    expect(screen.getByText(/Confira/)).toBeTruthy()
+    fireEvent.blur(campo)
+    fireEvent.click(screen.getByText('zerar'))
+    expect(screen.queryByText(/Confira/)).toBeNull()
   })
 
   it('avisoDeValor: regras de borda', () => {

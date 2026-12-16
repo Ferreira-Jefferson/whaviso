@@ -1,1 +1,1 @@
-export { zonasEntregaRoutes } from './routes'
+export { zonasEntregaRoutes, criarZonasEntregaRoutes } from './routes'

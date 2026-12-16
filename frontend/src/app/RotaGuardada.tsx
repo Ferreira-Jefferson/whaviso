@@ -9,7 +9,7 @@ import { SemPermissao } from './SemPermissao'
 
 export function RotaGuardada({ rota, children }: { rota: RotaModulo; children: ReactNode }) {
   const { granted, carregando } = usePermissoesLoja()
-  if (!rota.permissao) return <>{children}</>
+  if (!rota.permissao && !rota.permissaoQualquer) return <>{children}</>
   if (carregando) {
     return (
       <div className="flex justify-center py-16 text-salvia">

@@ -11,13 +11,20 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiClient } from '@/shared/api_client'
 import {
   AcertoContaSaida,
+  MotoboyLinkCriadoSaida,
+  MotoboyLinkListaSaida,
+  MotoboyLinkPublicoSaida,
   type AcertoContaDto,
+  type MotoboyLinkCriadoDto,
+  type MotoboyLinkItemDto,
+  type MotoboyLinkPublicoDto,
 } from '@/shared/contracts/_generated/contas_pagar'
 import {
   CargoListaSaida,
   PessoaDetalheSaida,
   PessoaEntregaSaida,
   PessoaSaida,
+  PessoaTelefoneSaida,
   
 } from '@/shared/contracts/_generated/pessoas'
 import type { TipoVeiculo } from '@/shared/contracts/_generated/enums'
@@ -127,6 +134,15 @@ export function useDetalheMotoboy(pessoaId: string | null, lojaId: string | null
   })
 }
 
+/** POST /pessoas/:id/telefone/revelar na loja informada: telefone em claro (dono/gerente). Fora do cache. */
+export async function revelarTelefoneMotoboy(pessoaId: string, lojaId: string): Promise<string> {
+  const r = await apiClient.post<z.infer<typeof PessoaTelefoneSaida>>(`/pessoas/${pessoaId}/telefone/revelar`, {
+    schema: PessoaTelefoneSaida,
+    lojaId,
+  })
+  return r.telefone
+}
+
 export type PessoaDetalheDto = z.infer<typeof PessoaDetalheSaida>
 
 export interface MotoboyForm {
@@ -188,5 +204,62 @@ export function useSalvarMotoboy() {
       void qc.invalidateQueries({ queryKey: ['despacho'] })
       void qc.invalidateQueries({ queryKey: ['pessoas'] })
     },
+  })
+}
+
+// ---------------------------------------------------------------------------------------------
+// Link só de leitura do motoboy (ele não tem login). O token claro só vem na criação.
+// ---------------------------------------------------------------------------------------------
+
+export type { MotoboyLinkCriadoDto, MotoboyLinkItemDto, MotoboyLinkPublicoDto }
+
+/** GET /contas-pagar/motoboy-links: links do motoboy (a pessoa) na loja informada. Sem o token. */
+export function useLinksMotoboy(pessoaId: string, lojaId: string) {
+  return useQuery({
+    queryKey: [RAIZ, 'links', pessoaId, lojaId],
+    queryFn: ({ signal }) =>
+      apiClient.get<z.infer<typeof MotoboyLinkListaSaida>>('/contas-pagar/motoboy-links', {
+        query: { motoboy_id: pessoaId },
+        schema: MotoboyLinkListaSaida,
+        lojaId,
+        signal,
+      }),
+  })
+}
+
+/** POST /contas-pagar/motoboy-links: gera um link novo. O token volta só nesta resposta. */
+export function useGerarLinkMotoboy(pessoaId: string, lojaId: string) {
+  const qc = useQueryClient()
+  return useMutation<MotoboyLinkCriadoDto, Error, { validadeDias: number }>({
+    mutationFn: ({ validadeDias }) =>
+      apiClient.post<MotoboyLinkCriadoDto>('/contas-pagar/motoboy-links', {
+        body: { motoboy_id: pessoaId, validade_dias: validadeDias },
+        schema: MotoboyLinkCriadoSaida,
+        lojaId,
+      }),
+    onSettled: () => void qc.invalidateQueries({ queryKey: [RAIZ, 'links', pessoaId, lojaId] }),
+  })
+}
+
+/** POST /contas-pagar/motoboy-links/:id/revogar: o link deixa de abrir. */
+export function useRevogarLinkMotoboy(pessoaId: string, lojaId: string) {
+  const qc = useQueryClient()
+  return useMutation<unknown, Error, string>({
+    mutationFn: (id) => apiClient.post(`/contas-pagar/motoboy-links/${id}/revogar`, { lojaId }),
+    onSettled: () => void qc.invalidateQueries({ queryKey: [RAIZ, 'links', pessoaId, lojaId] }),
+  })
+}
+
+/** GET /contas-pagar/motoboy-publico/:token: página do motoboy. Rota pública (sem login nem loja). */
+export function useLinkPublico(token: string) {
+  return useQuery({
+    queryKey: ['motoboy-publico', token],
+    retry: false,
+    queryFn: ({ signal }) =>
+      apiClient.get<MotoboyLinkPublicoDto>(`/contas-pagar/motoboy-publico/${encodeURIComponent(token)}`, {
+        schema: MotoboyLinkPublicoSaida,
+        publico: true,
+        signal,
+      }),
   })
 }

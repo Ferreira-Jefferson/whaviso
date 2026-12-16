@@ -341,7 +341,7 @@ export async function formasPagamento(exec: Executor, j: Janela): Promise<FormaL
              where m.loja_id = any(${j.lojaIds}::uuid[]) and m.tipo = 'venda'
                and m.criado_em >= ${j.inicio} and m.criado_em < ${j.fim}
             union all
-            select 'pix', g.valor_centavos
+            select 'pix', coalesce(g.valor_pedido_centavos, g.valor_centavos)
               from public.pagamentos g
              where g.loja_id = any(${j.lojaIds}::uuid[]) and g.status = 'pago'
                and g.pago_em >= ${j.inicio} and g.pago_em < ${j.fim}

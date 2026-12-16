@@ -54,7 +54,21 @@ const MESA_COMANDA = sql`left join lateral (
    where c.mesa_id = m.id and c.loja_id = m.loja_id and c.status = 'aberta' limit 1
 ) ca on true`
 
+/** Ordem natural: "Mesa 2" vem antes de "Mesa 10" (o order by do banco compara texto). Ativas primeiro. */
+export function ordenarMesas<T extends { nome: string; ativo: boolean; id: string }>(mesas: T[]): T[] {
+  return [...mesas].sort(
+    (a, b) =>
+      Number(b.ativo) - Number(a.ativo) ||
+      a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true, sensitivity: 'base' }) ||
+      a.id.localeCompare(b.id),
+  )
+}
+
 export async function listarMesas(exec: Executor, lojaId: string): Promise<MesaLinha[]> {
+  return ordenarMesas(await consultarMesas(exec, lojaId))
+}
+
+async function consultarMesas(exec: Executor, lojaId: string): Promise<MesaLinha[]> {
   return consultar<MesaLinha>(
     exec,
     sql`select m.id, m.nome, m.capacidade::int as capacidade, m.ativo,

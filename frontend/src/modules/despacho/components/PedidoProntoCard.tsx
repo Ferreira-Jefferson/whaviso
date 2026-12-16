@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { Banknote, MapPin, ShoppingBag } from 'lucide-react'
 import { formatarCentavos, formatarHora } from '@/shared/format'
 import { Badge, Button, Card, Select, cn } from '@/shared/ui'
-import type { MotoboyCarga, PedidoPronto } from '../api'
+import { motoboysDasLojas, type MotoboyCarga, type PedidoPronto } from '../api'
 import { ROTULO_ORIGEM, ROTULO_STATUS_PEDIDO, exigeConfirmarForaDaArea, textoPagamento, trocoALevar } from '../estados'
 
 interface Props {
@@ -23,9 +23,11 @@ interface Props {
   retirada?: boolean
   /** Nome da loja, mostrado só quando a conta tem mais de uma (os códigos repetem entre lojas). */
   lojaNome?: string
+  /** Abre o ajuste de taxa e valor do motoboy (só para entrega fora da área). */
+  aoAjustarEntrega?: () => void
 }
 
-export function PedidoProntoCard({ pedido, motoboys, selecionado, aoAlternar, aoAtribuir, atribuindo, aoSair, aoSairPorAplicativo, saindo, retirada = false, lojaNome }: Props) {
+export function PedidoProntoCard({ pedido, motoboys, selecionado, aoAlternar, aoAtribuir, atribuindo, aoSair, aoSairPorAplicativo, saindo, retirada = false, lojaNome, aoAjustarEntrega }: Props) {
   const [motoboyId, setMotoboyId] = useState('')
   const temMotoboy = pedido.motoboy_id !== null
   const destino = [pedido.endereco.resumo, pedido.endereco.bairro].filter(Boolean).join(' · ')
@@ -80,7 +82,7 @@ export function PedidoProntoCard({ pedido, motoboys, selecionado, aoAlternar, ao
       <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-tinta-2">
         {!retirada && <span>Zona: {pedido.zona_nome ?? 'sem zona'}</span>}
         {!retirada && <span className="tabular">Taxa de entrega: {formatarCentavos(pedido.taxa_entrega_centavos)}</span>}
-        {!retirada && <span className="tabular">Motoboy recebe: {formatarCentavos(pedido.valor_motoboy_centavos)}</span>}
+        {!retirada && pedido.valor_motoboy_centavos > 0 && <span className="tabular">Motoboy recebe: {formatarCentavos(pedido.valor_motoboy_centavos)}</span>}
         <span>Pedido às {formatarHora(pedido.criado_em)}</span>
       </p>
 
@@ -90,6 +92,11 @@ export function PedidoProntoCard({ pedido, motoboys, selecionado, aoAlternar, ao
             ? 'Fora da área de entrega e sem taxa. Combine a taxa com o cliente ou confirme ao sair.'
             : 'Fora da área de entrega, com taxa definida.'}
         </p>
+      )}
+      {!retirada && pedido.fora_da_area && aoAjustarEntrega && (
+        <div className="flex">
+          <Button variante="secondary" onClick={aoAjustarEntrega}>Definir taxa e valor do motoboy</Button>
+        </div>
       )}
 
       {retirada ? (
@@ -109,7 +116,7 @@ export function PedidoProntoCard({ pedido, motoboys, selecionado, aoAlternar, ao
               onChange={setMotoboyId}
               options={[
                 { value: '', label: temMotoboy ? 'Trocar motoboy' : 'Escolher motoboy' },
-                ...motoboys.map((m) => ({ value: m.id, label: m.nome })),
+                ...motoboysDasLojas(motoboys, [pedido.loja_id]).map((m) => ({ value: m.id, label: m.nome })),
               ]}
             />
             <Button variante="secondary" disabled={motoboyId === ''} loading={atribuindo} onClick={() => aoAtribuir(motoboyId)}>

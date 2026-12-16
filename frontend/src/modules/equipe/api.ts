@@ -22,10 +22,19 @@ export const RAIZ = 'equipe'
 
 export type Membro = z.infer<typeof MembroSaida>
 export type Convite = z.infer<typeof ConviteSaida>
-export type CargoConvite = 'gerente' | 'atendente'
+export type CargoConvite = 'gerente' | 'atendente' | 'financeiro'
+
+// Quem aceita o convite faz isso em outra sessão, e nenhum evento avisa a tela da dona. Por isso
+// as duas listas se refrescam sozinhas: a cada 15 s com a aba aberta e ao voltar para a aba.
+const REFRESCO_EQUIPE = {
+  staleTime: 0,
+  refetchInterval: 15_000,
+  refetchOnWindowFocus: true,
+} as const
 
 export function useMembros() {
   return useQuery({
+    ...REFRESCO_EQUIPE,
     queryKey: [RAIZ, 'membros'],
     queryFn: ({ signal }) => apiClient.get<z.infer<typeof MembrosSaida>>('/conta/membros', { schema: MembrosSaida, signal }),
     select: (d) => d.membros,
@@ -34,6 +43,7 @@ export function useMembros() {
 
 export function useConvites() {
   return useQuery({
+    ...REFRESCO_EQUIPE,
     queryKey: [RAIZ, 'convites'],
     queryFn: ({ signal }) => apiClient.get<z.infer<typeof ConvitesSaida>>('/conta/convites', { schema: ConvitesSaida, signal }),
     select: (d) => d.convites,
@@ -64,8 +74,11 @@ export function useConvidar() {
 
 export function useCancelarConvite() {
   const qc = useQueryClient()
-  return useMutation<void, Error, string>({
-    mutationFn: (id) => apiClient.post(`/conta/convites/${id}/revogar`),
+  return useMutation<void, Error, string[]>({
+    // Uma pessoa convidada para várias lojas tem um convite por loja: cancela todos.
+    mutationFn: async (ids) => {
+      for (const id of ids) await apiClient.post(`/conta/convites/${id}/revogar`)
+    },
     onSuccess: () => void qc.invalidateQueries({ queryKey: [RAIZ] }),
   })
 }
@@ -77,16 +90,21 @@ export function useCancelarConvite() {
  */
 export function useGerarNovoLink() {
   const qc = useQueryClient()
-  return useMutation<string, Error, Convite>({
-    mutationFn: async (c) => {
-      // Com e-mail, a api troca sozinha o convite pendente do mesmo e-mail e loja. Revogar antes
-      // tiraria a liberacao de login do e-mail, e a criacao seguinte recusaria (acesso_revogado).
-      if (!c.email) await apiClient.post(`/conta/convites/${c.id}/revogar`)
-      const novo = await apiClient.post<Convite>('/conta/convites', {
-        body: { ...(c.email ? { email: c.email } : {}), papel: c.papel, loja_destino_id: c.loja_id },
-        schema: ConviteSaida,
-      })
-      return novo.link ?? ''
+  return useMutation<string, Error, Convite[]>({
+    mutationFn: async (convites) => {
+      let link = ''
+      for (const c of convites) {
+        // Com e-mail, a api troca sozinha o convite pendente do mesmo e-mail e loja. Revogar antes
+        // tiraria a liberacao de login do e-mail, e a criacao seguinte recusaria (acesso_revogado).
+        if (!c.email) await apiClient.post(`/conta/convites/${c.id}/revogar`)
+        const novo = await apiClient.post<Convite>('/conta/convites', {
+          body: { ...(c.email ? { email: c.email } : {}), papel: c.papel, loja_destino_id: c.loja_id },
+          schema: ConviteSaida,
+        })
+        // Um aceite leva todos os convites do e-mail: um link só basta para as lojas todas.
+        if (!link) link = novo.link ?? ''
+      }
+      return link
     },
     onSettled: () => void qc.invalidateQueries({ queryKey: [RAIZ] }),
   })

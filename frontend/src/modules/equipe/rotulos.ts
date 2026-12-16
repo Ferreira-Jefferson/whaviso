@@ -7,10 +7,11 @@ export const ROTULO_CARGO: Record<PapelMembro, string> = {
   gerente: 'Gerente',
   atendente: 'Atendente',
   convidado: 'Convidado',
+  financeiro: 'Financeiro',
 }
 
 export interface ResumoCargo {
-  cargo: 'gerente' | 'atendente'
+  cargo: 'gerente' | 'atendente' | 'financeiro'
   titulo: string
   pode: string[]
   naoPode: string[]
@@ -30,7 +31,7 @@ export const RESUMO_CARGOS: readonly ResumoCargo[] = [
       'Ver o faturamento ou os dados das outras lojas',
       'Mexer na conta, no plano ou na fatura',
       'Cadastrar ou trocar as chaves da IA, do WhatsApp e do Pix',
-      'Convidar alguém para outra loja ou como dono',
+      'Convidar alguém para outra loja, como gerente ou como dono',
     ],
   },
   {
@@ -39,4 +40,46 @@ export const RESUMO_CARGOS: readonly ResumoCargo[] = [
     pode: ['Ver e atender pedidos e conversas das lojas liberadas', 'Ver e cadastrar clientes'],
     naoPode: ['Ver relatórios e custos', 'Mexer na conta, no plano ou na loja', 'Convidar pessoas'],
   },
+  {
+    cargo: 'financeiro',
+    titulo: 'Financeiro',
+    pode: [
+      'Abrir e fechar o caixa e ver os relatórios das lojas liberadas',
+      'Cuidar das contas a pagar, dos fornecedores e do acerto do motoboy',
+      'Ver os custos e emitir notas fiscais',
+    ],
+    naoPode: [
+      'Mexer no cardápio, na equipe, nos canais e no atendente',
+      'Ver ou trocar a chave Pix',
+      'Ver o telefone dos clientes',
+      'Convidar pessoas',
+    ],
+  },
 ]
+
+import type { Convite } from './api'
+
+/** Convites pendentes da mesma pessoa e do mesmo cargo viram uma linha só, com todas as lojas dela. */
+export interface GrupoConvite {
+  chave: string
+  email: string | null
+  papel: Convite['papel']
+  convites: Convite[]
+  /** Menor data de validade do grupo. */
+  expira_em: string
+}
+
+export function agruparConvites(convites: readonly Convite[]): GrupoConvite[] {
+  const grupos = new Map<string, GrupoConvite>()
+  for (const c of convites) {
+    // Convite por link (sem e-mail) nunca junta com outro: cada link é de uma pessoa diferente.
+    const chave = c.email ? `${c.email.toLowerCase()}|${c.papel}` : c.id
+    const g = grupos.get(chave)
+    if (!g) grupos.set(chave, { chave, email: c.email, papel: c.papel, convites: [c], expira_em: c.expira_em })
+    else {
+      g.convites.push(c)
+      if (c.expira_em < g.expira_em) g.expira_em = c.expira_em
+    }
+  }
+  return [...grupos.values()]
+}

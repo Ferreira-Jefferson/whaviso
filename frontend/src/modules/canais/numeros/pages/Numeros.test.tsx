@@ -18,7 +18,7 @@ vi.mock('@/shared/tenant', () => ({
 // O texto do estado vazio depende da janela da Meta (VITE_META_*). O teste fixa "sem janela"
 // para não depender do frontend/.env da máquina que roda a suíte.
 vi.mock('@/shared/meta_signup', () => ({
-  useEmbeddedSignup: () => ({ disponivel: false, carregando: false, lancar: vi.fn() }),
+  useEmbeddedSignup: () => ({ disponivel: false, carregando: false, lancar: vi.fn(), cancelar: vi.fn() }),
 }))
 
 import { ToastProvider } from '@/shared/ui'

@@ -155,6 +155,27 @@ export function useTrocarMotoboyDaCorrida() {
   })
 }
 
+/** PUT /v1/despacho/modo: o dono escolhe uma fila por loja ou a esteira única. */
+export function useDefinirModo() {
+  const invalidar = useInvalidar()
+  return useMutation<unknown, Error, { modo: 'por_loja' | 'esteira_unica' }>({
+    mutationFn: ({ modo }) => apiClient.put<unknown>('/despacho/modo', { body: { modo } }),
+    onSuccess: invalidar,
+  })
+}
+
+/** PUT /v1/despacho/pedidos/:id/entrega: taxa e valor do motoboy de uma entrega fora da área. */
+export function useAjustarEntrega() {
+  const invalidar = useInvalidar()
+  return useMutation<unknown, Error, { pedidoId: string; taxaCentavos: number; valorMotoboyCentavos: number }>({
+    mutationFn: ({ pedidoId, taxaCentavos, valorMotoboyCentavos }) =>
+      apiClient.put<unknown>(`/despacho/pedidos/${pedidoId}/entrega`, {
+        body: { taxa_entrega_centavos: taxaCentavos, valor_motoboy_centavos: valorMotoboyCentavos },
+      }),
+    onSuccess: invalidar,
+  })
+}
+
 export type AcaoCorrida = 'despachar' | 'concluir' | 'cancelar'
 
 /** POST /v1/despacho/corridas/:id/despachar|concluir|cancelar. */
@@ -168,4 +189,15 @@ export function useAcaoCorrida() {
       ),
     onSuccess: invalidar,
   })
+}
+
+/**
+ * Motoboys que atendem TODAS as lojas dadas. Na esteira única o painel traz os motoboys de todas as
+ * lojas; cada pedido só oferece quem atende a loja dele. Sem lojas ou sem o dado, não filtra.
+ */
+export function motoboysDasLojas(motoboys: ReadonlyArray<MotoboyCarga>, lojaIds: ReadonlyArray<string>): MotoboyCarga[] {
+  if (lojaIds.length === 0) return [...motoboys]
+  return motoboys.filter(
+    (m) => m.lojas_atendidas_ids.length === 0 || lojaIds.every((id) => m.lojas_atendidas_ids.includes(id)),
+  )
 }

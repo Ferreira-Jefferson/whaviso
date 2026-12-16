@@ -49,6 +49,21 @@ export function useDefinirPix() {
   })
 }
 
+/** DELETE /v1/pagamentos/pix: remove a chave (so o dono). A linha nao some no servidor: ganha a marca de removida. */
+export function useRemoverPix() {
+  const qc = useQueryClient()
+  return useMutation<z.infer<typeof LojaPixEstadoResposta>, Error, void>({
+    mutationFn: () =>
+      apiClient.delete<z.infer<typeof LojaPixEstadoResposta>>('/pagamentos/pix', { schema: LojaPixEstadoResposta }),
+    onSuccess: (resp) => qc.setQueryData([RAIZ, 'pix'], resp),
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: [RAIZ, 'pix'] })
+      // O passo "Chave Pix" dos primeiros passos deixa de contar como feito.
+      void qc.invalidateQueries({ queryKey: ['onboarding'] })
+    },
+  })
+}
+
 /** GET /v1/pagamentos: cobrancas da loja, opcionalmente por status. */
 export function usePagamentos(status: StatusPagamento | null) {
   return useQuery({

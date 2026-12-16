@@ -9,7 +9,9 @@ import {
   type ColunaKanban,
   type PedidoStatusEntrada,
 } from '@/shared/contracts/_generated/pedidos'
+import { PagamentoSaida } from '@/shared/contracts/_generated/pagamentos'
 import type { ModalidadePedido, OrigemPedido } from '@/shared/contracts/_generated/enums'
+import type { FormaPagamento } from '@/shared/contracts/_generated/caixa'
 
 export interface FiltrosKanban {
   modalidade?: ModalidadePedido
@@ -33,16 +35,17 @@ export function useKanban(filtros: FiltrosKanban) {
   })
 }
 
-/** POST /v1/pedidos/:id/status: avanca (ou marca problema, com motivo). */
+/** POST /v1/pedidos/:id/status: leva o pedido a qualquer etapa (problema leva motivo). */
 export function useMudarStatus() {
   const qc = useQueryClient()
   return useMutation<PedidoDetalheSaida, Error, { id: string } & PedidoStatusEntrada>({
-    mutationFn: ({ id, para, motivo, confirmar_fora_da_area }) =>
+    mutationFn: ({ id, para, motivo, confirmar_fora_da_area, confirmar_voltar_entregue }) =>
       apiClient.post<PedidoDetalheSaida>(`/pedidos/${id}/status`, {
         body: {
           para,
           ...(motivo ? { motivo } : {}),
           ...(confirmar_fora_da_area ? { confirmar_fora_da_area: true } : {}),
+          ...(confirmar_voltar_entregue ? { confirmar_voltar_entregue: true } : {}),
         },
         schema: PedidoDetalheSaida,
       }),
@@ -78,12 +81,27 @@ export function useEncomendas(de: string, ate: string) {
 /** POST /v1/pedidos/:id/sinal: registra o sinal ja recebido. */
 export function useRegistrarSinal() {
   const qc = useQueryClient()
-  return useMutation<PedidoDetalheSaida, Error, { id: string; sinal_centavos: number }>({
-    mutationFn: ({ id, sinal_centavos }) =>
+  return useMutation<PedidoDetalheSaida, Error, { id: string; sinal_centavos: number; sinal_forma?: FormaPagamento }>({
+    mutationFn: ({ id, sinal_centavos, sinal_forma }) =>
       apiClient.post<PedidoDetalheSaida>(`/pedidos/${id}/sinal`, {
-        body: { sinal_centavos },
+        body: { sinal_centavos, ...(sinal_forma ? { sinal_forma } : {}) },
         schema: PedidoDetalheSaida,
       }),
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: [RAIZ] })
+    },
+  })
+}
+
+/**
+ * POST /v1/pagamentos/pedidos/:id: gera o Pix do pedido. `automatico` cobra o sinal na encomenda de loja
+ * que pede sinal; `total` cobra o que falta do total. O valor sai da api, nunca do cliente.
+ */
+export function useCobrarPixDoPedido() {
+  const qc = useQueryClient()
+  return useMutation<PagamentoSaida, Error, { id: string; modo: 'automatico' | 'total' }>({
+    mutationFn: ({ id, modo }) =>
+      apiClient.post<PagamentoSaida>(`/pagamentos/pedidos/${id}`, { body: { modo }, schema: PagamentoSaida }),
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: [RAIZ] })
     },

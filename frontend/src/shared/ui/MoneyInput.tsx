@@ -42,10 +42,19 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(
     // Valor de quando o campo ganhou foco: base do aviso de salto.
     const anterior = useRef<number | null>(null)
     const [aviso, setAviso] = useState<string | null>(null)
+    // Último valor que o próprio campo emitiu: se o pai troca o valor por outro (outro item no mesmo
+    // formulário), o aviso do valor anterior não vale mais (cida-r7v-01).
+    const emitido = useRef<number | null>(value)
 
     // O pai trocou o valor (ex.: dialog zerou o campo): descarta o texto em edição que não bate mais.
+    // Campo vazio e R$ 0,00 são o mesmo valor: o pai que guarda `c ?? 0` não pode reescrever o campo
+    // no meio da digitação (patricia-r6-p3-02: apagar tudo deixava "0,00" e o que se digitava grudava).
     useEffect(() => {
-      setEditando((atual) => (atual !== null && centavosDeTexto(atual) !== value ? null : atual))
+      if (value !== emitido.current) {
+        emitido.current = value
+        setAviso(null)
+      }
+      setEditando((atual) => (atual !== null && (centavosDeTexto(atual) ?? 0) !== (value ?? 0) ? null : atual))
     }, [value])
 
     const texto = editando ?? (value === null ? '' : brl(value))
@@ -55,6 +64,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(
         const limpo = e.target.value.replace(/[^\d.,]/g, '')
         setEditando(limpo)
         const novo = centavosDeTexto(limpo)
+        emitido.current = novo
         setAviso(avisoDeValor(anterior.current, novo, avisarValorAlto))
         onChange(novo)
       },
@@ -94,10 +104,20 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(
         )}
         {...rest}
       />
-      {aviso && (
+      {aviso ? (
         <p role="status" className="mt-1 text-xs font-medium text-ambar">
           {aviso}
         </p>
+      ) : (
+        // Eco do valor enquanto digita: quem digita "1800" vê "Vale R$ 1.800,00" na hora, antes de salvar
+        // (cida-r3-p3-preco1800). Um comportamento só: o número digitado é em reais.
+        editando !== null &&
+        value !== null &&
+        centavosDeTexto(editando) !== null && (
+          <p aria-live="polite" className="mt-1 text-xs text-tinta-2">
+            Vale {brl(value)}
+          </p>
+        )
       )}
       </>
     )

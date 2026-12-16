@@ -3,7 +3,7 @@ import type { ZodTypeProvider } from 'fastify-type-provider-zod'
 import { HttpError } from '../../shared/http_errors'
 import {
   AdicionarPedidosEntrada, AtribuirMotoboyEntrada, CorridaEntrada, CorridaPedidoParams, CorridaSaida,
-  DespachoPainelSaida, IdParams, MotoboySeletorListaSaida, PedidoDespachoSaida, ReordenarParadasEntrada, SaidaEntrada,
+  DespachoModoEntrada, DespachoModoSaida, DespachoPainelSaida, EntregaAjusteEntrada, EntregaAjusteSaida, IdParams, MotoboySeletorListaSaida, PedidoDespachoSaida, ReordenarParadasEntrada, SaidaEntrada,
 } from './schemas'
 import * as service from './service'
 
@@ -36,6 +36,21 @@ export const despachoRoutes: FastifyPluginAsync = async (instancia) => {
   // Seletor leve de motoboys para montar a corrida (so id, nome, veiculo, ativo; sem PII).
   app.get('/seletor', { ...operar, schema: { response: { 200: MotoboySeletorListaSaida } } },
     async (req) => service.seletorMotoboys(app.pool, ator(req)))
+
+  // Modo do despacho da conta: ler e quem opera; mudar e de quem gerencia lojas (dono, gerente).
+  app.get('/modo', { ...operar, schema: { response: { 200: DespachoModoSaida } } },
+    async (req) => service.obterModo(app.pool, ator(req)))
+
+  app.put('/modo', {
+    config, preHandler: [app.autenticar, app.escopoLoja, app.exigirPermissao('lojas:gerir')],
+    schema: { body: DespachoModoEntrada, response: { 200: DespachoModoSaida } },
+  }, async (req) => service.definirModo(app.pool, ator(req), req.body.modo))
+
+  // Entrega fora da area: o dono define a taxa e o valor do motoboy antes de o pedido sair.
+  app.put('/pedidos/:id/entrega', {
+    ...operar, schema: { params: IdParams, body: EntregaAjusteEntrada, response: { 200: EntregaAjusteSaida } },
+  }, async (req) => service.ajustarEntregaPedido(
+    app.pool, ator(req), req.params.id, req.body.taxa_entrega_centavos, req.body.valor_motoboy_centavos))
 
   // --- Motoboy do pedido ---
   app.post('/pedidos/:id/motoboy', {

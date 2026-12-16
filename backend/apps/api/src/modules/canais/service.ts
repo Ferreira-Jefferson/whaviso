@@ -11,6 +11,7 @@ import { comTransacao, ErroBanco, type Pool } from '@whaviso/shared/db'
 import { HttpError, naoEncontrado, regraNegocio } from '../../shared/http_errors'
 import { CredencialResolvida } from './cliente'
 import type { DepsCanais } from './config'
+import { zonaDoEndereco } from '../../shared/area_entrega/casamento'
 import * as repo from './repo'
 import {
   PedidoExterno,
@@ -21,8 +22,8 @@ import {
 
 export type { DepsCanais }
 
-/** Origem do pedido por canal: 'ifood' tem valor proprio no enum; 'outro' entra como 'manual'. */
-const ORIGEM: Record<CanalTipo, 'ifood' | 'manual'> = { ifood: 'ifood', outro: 'manual' }
+/** Origem do pedido por canal: cada canal tem valor proprio no enum (`ifood`, `outro`). */
+const ORIGEM: Record<CanalTipo, 'ifood' | 'outro'> = { ifood: 'ifood', outro: 'outro' }
 const PREFIXO: Record<CanalTipo, string> = { ifood: 'IF', outro: 'EX' }
 
 const ultimos4 = (s: string) => s.replace(/[^0-9A-Za-z]/g, '').slice(-4)
@@ -93,10 +94,16 @@ async function importarUm(pool: Pool, lojaId: string, canalLojaId: string, canal
   for (let tentativa = 0; tentativa < 5; tentativa++) {
     try {
       await comTransacao(pool, async (tx) => {
+        // Mesma regra de zona do pedido do WhatsApp e do lancado a mao: a zona paga o motoboy.
+        const l = p.modalidade === 'entrega' ? p.local_entrega : undefined
+        const zona = l
+          ? await zonaDoEndereco(tx, lojaId, { bairro: l.bairro ?? null, lat: l.latitude ?? null, lng: l.longitude ?? null })
+          : null
         const pedidoId = await repo.criarPedido(tx, {
           lojaId,
           codigo: codigoAleatorio(canal),
           origem: ORIGEM[canal],
+          zonaId: zona?.id ?? null,
           modalidade: p.modalidade,
           subtotal: p.subtotal_centavos,
           taxa: p.taxa_entrega_centavos,

@@ -71,6 +71,7 @@ export function itemSaida(
     preco_centavos: i.preco_centavos,
     imagem_url: i.imagem_url,
     sugerivel: i.sugerivel,
+    so_encomenda: i.so_encomenda ?? false,
     programacao: i.programacao ?? null,
     ativo: i.ativo,
     esgotado_ate: iso(i.esgotado_ate),

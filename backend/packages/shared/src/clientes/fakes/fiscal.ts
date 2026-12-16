@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto'
 import { ok, falha, type ErroProvedor } from '../erros'
-import type { ClienteFiscal, EmitirFiscalEntrada, EmitirFiscalResposta } from '../fiscal'
+import type {
+  CancelarFiscalEntrada, CancelarFiscalResposta, ClienteFiscal, EmitirFiscalEntrada, EmitirFiscalResposta,
+} from '../fiscal'
 
 /** Chave deterministica de 44 digitos a partir da referencia (so para teste/stub). */
 export function chaveFiscalFake(referencia: string): string {
@@ -17,6 +19,9 @@ export interface OpcoesFakeFiscal {
 export class FakeClienteFiscal implements ClienteFiscal {
   /** Entradas recebidas (a credencial e opaca: nao vaza por serializacao). */
   readonly chamadas: EmitirFiscalEntrada[] = []
+  /** Cancelamentos recebidos. */
+  readonly cancelamentos: CancelarFiscalEntrada[] = []
+  #respostaCancelamento: CancelarFiscalResposta | undefined
   readonly #resposta: EmitirFiscalResposta | undefined
   #erro: ErroProvedor | undefined
 
@@ -27,6 +32,18 @@ export class FakeClienteFiscal implements ClienteFiscal {
   falharSempre(erro: ErroProvedor | undefined): this {
     this.#erro = erro
     return this
+  }
+
+  /** Programa a resposta do proximo cancelamentos (ex.: recusa do emissor). */
+  cancelarComo(r: CancelarFiscalResposta | undefined): this {
+    this.#respostaCancelamento = r
+    return this
+  }
+
+  async cancelar(entrada: CancelarFiscalEntrada) {
+    this.cancelamentos.push(entrada)
+    if (this.#erro) return falha(this.#erro)
+    return ok<CancelarFiscalResposta>(this.#respostaCancelamento ?? { status: 'cancelado', erro: null })
   }
 
   async emitir(entrada: EmitirFiscalEntrada) {

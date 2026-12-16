@@ -89,8 +89,36 @@ export interface EmitirFiscalResposta {
   erro: string | null
 }
 
+/** Pedido de cancelamento de uma nota ja autorizada. O motivo (justificativa) tem de 15 a 255 caracteres (regra da SEFAZ). */
+export const CancelarFiscalEntrada = z
+  .object({
+    /** A mesma referencia usada na emissao. */
+    referencia: z.string().min(1).max(64),
+    tipo: TipoFiscal,
+    /** Chave de acesso da nota, como o emissor devolveu na emissao. */
+    chave: z.string().min(1).max(120),
+    motivo: z.string().min(15).max(255),
+    emitente: z
+      .object({
+        cnpj: z.string().regex(/^[0-9]{14}$/),
+        ambiente: AmbienteFiscal,
+        credencial: CredencialResolvidaSchema,
+      })
+      .strict(),
+  })
+  .strict()
+export type CancelarFiscalEntrada = z.infer<typeof CancelarFiscalEntrada>
+
+export interface CancelarFiscalResposta {
+  /** `cancelado`: o emissor confirmou; `erro`: o emissor recusou (ex.: fora do prazo), com o motivo curto. */
+  status: 'cancelado' | 'erro'
+  erro: string | null
+}
+
 type R<T> = Promise<Resultado<T, ErroProvedor>>
 
 export interface ClienteFiscal {
   emitir(entrada: EmitirFiscalEntrada): R<EmitirFiscalResposta>
+  /** Cancela nota autorizada (NFC-e: ate 24h depois da emissao; o prazo e conferido pela api antes de chamar). */
+  cancelar(entrada: CancelarFiscalEntrada): R<CancelarFiscalResposta>
 }

@@ -40,6 +40,8 @@ export function PainelEquipe() {
   const [alvo, setAlvo] = useState<OperadorDTO | null>(null)
 
   const itens = lista.data?.itens ?? []
+  // A lista só abre para admin (a api nega o resto com 403): quem não é admin nem vê o botão.
+  const podeAdicionar = lista.isSuccess
 
   const colunas: ReadonlyArray<ColunaTabela<OperadorDTO>> = [
     {
@@ -78,10 +80,12 @@ export function PainelEquipe() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-tinta-2">Quem opera o console da plataforma. A gestão é restrita a administradores.</p>
-        <Button onClick={() => setConvidando(true)}>
-          <Plus className="size-4" aria-hidden />
-          Adicionar à equipe
-        </Button>
+        {podeAdicionar && (
+          <Button onClick={() => setConvidando(true)}>
+            <Plus className="size-4" aria-hidden />
+            Adicionar à equipe
+          </Button>
+        )}
       </div>
 
       {lista.isPending && (

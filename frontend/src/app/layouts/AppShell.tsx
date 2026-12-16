@@ -9,7 +9,7 @@ import { BotaoSair } from './BotaoSair'
 import { SeletorLoja, useTenant } from '@/shared/tenant'
 import { useEstadoRealtime } from '@/shared/realtime'
 import { BellLogo, Button, EmptyState, ErrorState, Skeleton, cn } from '@/shared/ui'
-import { GRUPOS_NAV, PERMISSAO_DONO, ROTAS, ROTAS_SEM_LOJA, podeVerRota, type GrupoNav, type RotaModulo } from '../rotas'
+import { GRUPOS_NAV, PERMISSAO_DONO, ROTA_INICIAL, ROTAS, ROTAS_SEM_LOJA, podeVerRota, type GrupoNav, type RotaModulo } from '../rotas'
 import { useEhOperador } from '../sonda_operador'
 import { usePermissoesLojaAtiva } from '../permissoes_loja'
 import { useOnboarding } from '@/modules/onboarding/api'
@@ -375,7 +375,7 @@ function BarraInferior() {
               )
             })}
             <LinkConsole onNavegar={() => setAberto(false)} />
-            <BotaoSair aoAbrir={() => setAberto(false)} className="mt-2 w-full border-t border-linha pt-3" />
+            <BotaoSair className="mt-2 w-full border-t border-linha pt-3" />
           </div>
         </div>
       )}
@@ -446,6 +446,15 @@ function ConteudoComLoja() {
   const { status, lojaAtiva, lojas, erro, recarregar, lojaSemeada, perdeuAcesso } = useTenant()
   const { pathname } = useLocation()
   const navegar = useNavigate()
+  const granted = usePermissoesLojaAtiva()
+
+  // Cargo sem acesso a Pedidos (ex.: financeiro) nao pode cair numa tela que responde 403:
+  // a entrada leva para a primeira area que o cargo abre.
+  useEffect(() => {
+    if (!granted || pathname !== ROTA_INICIAL || granted.has('pedidos:ver')) return
+    const primeira = rotasDoMenu(granted, false)[0]
+    if (primeira) navegar(`/${primeira.caminho}`, { replace: true })
+  }, [granted, pathname, navegar])
 
   // Loja salva semeia o x-loja-id: monta a pagina ja, em paralelo com /lojas.
   if (status === 'carregando' && lojaSemeada) return <Outlet />

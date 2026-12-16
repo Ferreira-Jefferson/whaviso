@@ -38,6 +38,26 @@ export function useEhOperador() {
   })
 }
 
+/**
+ * Permissoes do cargo do operador no console (grade viva, vinda de GET /plataforma-painel/eu).
+ * O menu esconde o que a api negaria. `null` = ainda carregando ou sem resposta: o menu mostra tudo
+ * e a api segue como a barreira real (mesma regra do menu da loja).
+ */
+export function usePermissoesOperador(): ReadonlySet<string> | null {
+  const { status, userId } = useSessao()
+  const { data } = useQuery({
+    queryKey: ['operador', 'permissoes', userId],
+    enabled: status === 'logado' && userId != null,
+    staleTime: 60_000,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      const eu = await apiClient.get<{ operador: boolean; permissoes?: string[] }>('/plataforma-painel/eu', { semLoja: true, signal })
+      return eu.operador && eu.permissoes ? new Set(eu.permissoes) : null
+    },
+  })
+  return data ?? null
+}
+
 function lembraNaoOperador(chave: string): boolean {
   try {
     return sessionStorage.getItem(chave) === '1'

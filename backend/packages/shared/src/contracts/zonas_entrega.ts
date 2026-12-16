@@ -108,18 +108,33 @@ export const ZonaListaSaida = z.strictObject({ itens: z.array(ZonaSaida) })
 
 export const ZonaListaQuery = z.strictObject({ incluir_inativas: z.enum(['true', 'false']).optional() })
 
-/** Resolver: por bairro e/ou coordenadas (lat e lng juntos). */
+/** Endereço em texto: o servidor acha a coordenada quando a loja tem zona por raio ou polígono. */
+export const ResolverEnderecoTexto = z.strictObject({
+  logradouro: texto(200),
+  numero: texto(20).optional(),
+  bairro: texto(100).optional(),
+  cidade: texto(100).optional(),
+  uf: texto(2).optional(),
+  cep: texto(20).optional(),
+})
+
+/**
+ * Resolver: por bairro, por coordenadas (lat e lng juntos), por endereço salvo (`endereco_id`) ou
+ * por endereço em texto. Sem coordenada, o servidor geocodifica o endereço quando precisa.
+ */
 export const ResolverZonaEntrada = z
   .strictObject({
     bairro: texto(80).optional(),
     lat: Lat.optional(),
     lng: Lng.optional(),
+    endereco_id: Uuid.optional(),
+    endereco: ResolverEnderecoTexto.optional(),
   })
   .refine((o) => (o.lat === undefined) === (o.lng === undefined), {
     message: 'informe lat e lng juntos',
   })
-  .refine((o) => o.bairro !== undefined || o.lat !== undefined, {
-    message: 'informe bairro ou lat/lng',
+  .refine((o) => o.bairro !== undefined || o.lat !== undefined || o.endereco_id !== undefined || o.endereco !== undefined, {
+    message: 'informe bairro, lat/lng ou endereço',
   })
 
 export const ResolverZonaSaida = z.union([
@@ -132,13 +147,25 @@ export const ResolverZonaSaida = z.union([
     pedido_minimo_centavos: z.number().int().nullable(),
     frete_gratis_acima_centavos: z.number().int().nullable(),
   }),
-  z.strictObject({ fora_da_area: z.literal(true) }),
+  // `sem_coordenada`: a loja tem zona por raio ou polígono e o servidor não achou o ponto do endereço.
+  // Não é "fora da área": a tela pede para escolher a zona ou digitar a taxa.
+  z.strictObject({ fora_da_area: z.literal(true), sem_coordenada: z.boolean().optional() }),
 ])
+
+/**
+ * Como a loja cobra a entrega quando tem zona por bairro e zona por raio ou polígono.
+ * `bairro` (padrão): o bairro cadastrado vence a área. `distancia`: o raio e o polígono vencem o bairro.
+ */
+export const ZonaCobrancaModo = z.enum(['bairro', 'distancia'])
+export const ZonaCobrancaEntrada = z.strictObject({ modo: ZonaCobrancaModo })
+export const ZonaCobrancaSaida = z.strictObject({ modo: ZonaCobrancaModo })
+export type ZonaCobrancaDto = z.infer<typeof ZonaCobrancaSaida>
 
 export type ZonaNova = z.infer<typeof ZonaEntrada>
 export type ZonaPatch = z.infer<typeof ZonaAtualizarEntrada>
 export type ZonaLote = z.infer<typeof ZonaLoteEntrada>
 export type ZonaDto = z.infer<typeof ZonaSaida>
+export type ResolverZonaEntradaDto = z.infer<typeof ResolverZonaEntrada>
 export type ResolverZonaDto = z.infer<typeof ResolverZonaSaida>
 export type ZonaAreaPoligonoDto = z.infer<typeof ZonaAreaPoligono>
 export type ZonaAreaRaioDto = z.infer<typeof ZonaAreaRaio>

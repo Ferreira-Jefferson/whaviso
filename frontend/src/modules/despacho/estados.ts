@@ -36,7 +36,7 @@ export const ROTULO_ESTADO_CORRIDA: Record<EstadoCorrida, string> = {
   cancelada: 'Cancelada',
 }
 
-export const ROTULO_ORIGEM: Record<OrigemPedido, string> = { whatsapp: 'WhatsApp', ifood: 'iFood', manual: 'Manual' }
+export const ROTULO_ORIGEM: Record<OrigemPedido, string> = { whatsapp: 'WhatsApp', ifood: 'iFood', manual: 'Manual', outro: 'Outra plataforma' }
 
 const ROTULO_PAGAMENTO: Record<FormaPagamento, string> = {
   dinheiro: 'Dinheiro',

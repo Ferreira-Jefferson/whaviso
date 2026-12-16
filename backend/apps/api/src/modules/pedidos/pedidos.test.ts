@@ -46,14 +46,14 @@ d('modulo pedidos (integracao)', () => {
   }
 
   describe('criacao manual', () => {
-    it('cria pedido novo com snapshot, totais em centavos e codigo AAMMDD-NNN', async () => {
+    it('cria pedido novo com snapshot, totais em centavos e codigo SIGLA-AAMMDD-NNN', async () => {
       const p = await criar()
       const r = await chamar(m, m.dono, m.A.loja, 'GET', `/${p.id}`)
       expect(r.status).toBe(200)
       const c = r.corpo
       expect(c.status).toBe('novo')
       expect(c.origem).toBe('manual')
-      expect(c.codigo).toMatch(/^\d{6}-\d{3}$/)
+      expect(c.codigo).toMatch(/^[A-Z0-9]{2,5}-\d{6}-\d{3}$/)
       // (2000 + 500 grande + 300 bacon) x 2 = 5600; taxa 500
       expect(c.subtotal_centavos).toBe(5600)
       expect(c.total_centavos).toBe(5600 + 500)
@@ -62,7 +62,7 @@ d('modulo pedidos (integracao)', () => {
       expect(c.itens[0].opcoes.map((o: { nome_snapshot: string }) => o.nome_snapshot).sort()).toEqual(['Bacon', 'Grande'])
       expect(c.cliente.telefone_mascarado).toMatch(/1234$/)
       expect(JSON.stringify(c)).not.toContain(TELEFONE)
-      expect(c.destinos).toEqual(['em_preparo', 'problema'])
+      expect(c.destinos).toEqual(['em_preparo', 'pronto', 'entregue', 'problema'])
     })
 
     it('pedido de entrega casa a zona pelo bairro do endereço (cida-r5-002)', async () => {
@@ -84,7 +84,20 @@ d('modulo pedidos (integracao)', () => {
     it('codigos do dia sao sequenciais e unicos', async () => {
       const a = await criar()
       const b = await criar()
-      expect(Number(b.codigo.slice(7))).toBe(Number(a.codigo.slice(7)) + 1)
+      expect(Number(b.codigo.split('-')[2])).toBe(Number(a.codigo.split('-')[2]) + 1)
+    })
+
+    it('o código leva a sigla da loja e não repete entre lojas da mesma conta', async () => {
+      const a = await criar()
+      const sigla = (await poolSuper.query('select sigla from public.lojas where id = $1', [m.A.loja])).rows[0].sigla
+      expect(a.codigo.startsWith(`${sigla}-`)).toBe(true)
+      // Pedido antigo (AAMMDD-NNN, sem sigla) continua legível e não atrapalha a sequência.
+      await poolSuper.query(
+        `insert into public.pedidos (loja_id, codigo, status, origem, subtotal_centavos, total_centavos)
+         values ($1, '200101-007', 'entregue', 'manual', 100, 100)`, [m.A.loja])
+      const b = await criar()
+      expect(b.codigo.startsWith(`${sigla}-`)).toBe(true)
+      expect(b.codigo).not.toBe(a.codigo)
     })
 
     it('criacoes simultaneas nao colidem no codigo (retry)', async () => {
@@ -205,7 +218,7 @@ d('modulo pedidos (integracao)', () => {
       }
       // Sem motoboy atribuido, o pedido nao sai (regra do despacho) e o destino nem e oferecido.
       const pronto = (await chamar(m, m.dono, m.A.loja, 'GET', `/${p.id}`)).corpo
-      expect(pronto.destinos).toEqual(['problema'])
+      expect(pronto.destinos).toEqual(['novo', 'em_preparo', 'entregue', 'problema'])
       const sem = await mover(p.id, 'saiu_entrega')
       expect(sem.status).toBe(422)
       expect(sem.corpo.error.code).toBe('motoboy_obrigatorio')
@@ -218,7 +231,7 @@ d('modulo pedidos (integracao)', () => {
       const f = (await chamar(m, m.dono, m.A.loja, 'GET', `/${p.id}`)).corpo
       expect(f.entregue_em).not.toBeNull()
       // Entregue ainda aceita "problema" (refeicao errada, item faltando).
-      expect(f.destinos).toEqual(['problema'])
+      expect(f.destinos).toEqual(['novo', 'em_preparo', 'pronto', 'saiu_entrega', 'problema'])
     })
 
     it('kanban: entrega fora da área e sem taxa só sai com confirmação, mesmo com zona de raio ativa', async () => {
@@ -246,35 +259,89 @@ d('modulo pedidos (integracao)', () => {
       }
     })
 
-    it('cozinha nao pula o pronto: em_preparo -> saiu_entrega/entregue dao 409', async () => {
+    it('mover livre: em_preparo vai direto a saiu_entrega (com motoboy) e a entregue', async () => {
       const p = await criar()
       await mover(p.id, 'em_preparo')
+      expect((await mover(p.id, 'saiu_entrega')).status).toBe(422) // sem motoboy
       await atribuirMotoboy(p.id)
-      expect((await mover(p.id, 'saiu_entrega')).status).toBe(409)
-      expect((await mover(p.id, 'entregue')).status).toBe(409)
-      expect((await mover(p.id, 'pronto')).status).toBe(200)
+      expect((await mover(p.id, 'saiu_entrega')).status).toBe(200)
+      const q = await criar()
+      await mover(q.id, 'em_preparo')
+      expect((await mover(q.id, 'entregue')).status).toBe(200)
     })
 
-    it('retirada vai de pronto a entregue sem saiu_entrega; entrega pronta nao vai direto a entregue', async () => {
+    it('retirada nao tem saiu_entrega; entrega pronta vai direto a entregue', async () => {
       const ret = (await chamar(m, m.dono, m.A.loja, 'POST', '/', corpoPadrao(m.A, { modalidade: 'retirada', endereco_id: undefined, taxa_entrega_centavos: 0 }))).corpo
       await deixarPronto(ret.id, false)
       expect((await mover(ret.id, 'saiu_entrega')).status).toBe(409)
       expect((await mover(ret.id, 'entregue')).status).toBe(200)
       const ent = await criar()
       await deixarPronto(ent.id)
-      const r = await mover(ent.id, 'entregue')
-      expect(r.status).toBe(409)
-      expect(r.corpo.error.code).toBe('transicao_invalida')
+      expect((await mover(ent.id, 'entregue')).status).toBe(200)
     })
 
-    it('transicoes invalidas dao 409 (retrocesso, repetir, saltar)', async () => {
+    it('voltar etapas: cada transicao para tras funciona e nao baixa o estoque de novo', async () => {
       const p = await criar()
-      expect((await mover(p.id, 'entregue')).status).toBe(409)
-      expect((await mover(p.id, 'saiu_entrega')).status).toBe(409)
-      expect((await mover(p.id, 'novo')).status).toBe(409)
-      await mover(p.id, 'em_preparo')
+      await deixarPronto(p.id)
+      await atribuirMotoboy(p.id)
+      for (const para of ['saiu_entrega', 'pronto', 'em_preparo', 'novo', 'pronto']) {
+        const r = await mover(p.id, para)
+        expect(r.status, para).toBe(200)
+        expect(r.corpo.status).toBe(para)
+      }
+      const mov = await poolSuper.query("select count(*)::int as n from public.movimentos_item_estoque where pedido_id = $1 and tipo = 'venda'", [p.id])
+      expect(mov.rows[0].n).toBeLessThanOrEqual(1)
+      // Kanban oferece todas as etapas (menos a atual) nas duas direcoes.
+      const d = (await chamar(m, m.dono, m.A.loja, 'GET', `/${p.id}`)).corpo
+      expect([...d.destinos].sort()).toEqual(['em_preparo', 'entregue', 'novo', 'problema', 'saiu_entrega'])
+    })
+
+    it('rascunho so vira novo; ninguem volta a rascunho; repetir a mesma etapa da 409', async () => {
+      const p = await criar()
       expect((await mover(p.id, 'novo')).status).toBe(409)
       expect((await mover(p.id, 'rascunho')).status).toBe(409)
+      await mover(p.id, 'em_preparo')
+      expect((await mover(p.id, 'rascunho')).status).toBe(409)
+    })
+
+    it('voltar de entregue pede confirmacao, tira do caixa e estorna o acerto do motoboy', async () => {
+      const p = await criar()
+      await deixarPronto(p.id)
+      await mover(p.id, 'saiu_entrega')
+      await mover(p.id, 'entregue')
+      // O acerto materializa a entrega no ledger (aqui direto, como faz a tela de acerto).
+      await poolSuper.query(
+        `insert into public.motoboy_lancamentos (loja_id, motoboy_id, data, tipo, pedido_id, valor_centavos)
+         values ($1, $2, current_date, 'entrega', $3, 700)`, [m.A.loja, motoboyA!.id, p.id])
+      const barrado = await mover(p.id, 'pronto')
+      expect(barrado.status).toBe(422)
+      expect(barrado.corpo.error.code).toBe('confirmar_voltar_entregue')
+      expect(barrado.corpo.error.message).toMatch(/caixa/)
+      expect((await chamar(m, m.dono, m.A.loja, 'GET', `/${p.id}`)).corpo.status).toBe('entregue')
+      const ok = await chamar(m, m.dono, m.A.loja, 'POST', `/${p.id}/status`, { para: 'pronto', confirmar_voltar_entregue: true })
+      expect(ok.status, JSON.stringify(ok.corpo)).toBe(200)
+      expect(ok.corpo.entregue_em).toBeNull()
+      const saldo = async () => (await poolSuper.query(
+        'select coalesce(sum(valor_centavos), 0)::int as s from public.motoboy_lancamentos where pedido_id = $1', [p.id])).rows[0].s
+      expect(await saldo()).toBe(0)
+      // Entregar de novo devolve o valor ao acerto (uma vez so).
+      expect((await mover(p.id, 'saiu_entrega')).status).toBe(200)
+      expect((await mover(p.id, 'entregue')).status).toBe(200)
+      expect(await saldo()).toBe(700)
+      expect((await mover(p.id, 'problema', 'refeicao errada')).status).toBe(200)
+      expect(await saldo()).toBe(700)
+    })
+
+    it('voltar de entregue em lote tambem exige confirmacao', async () => {
+      const p = await criar()
+      await deixarPronto(p.id)
+      await mover(p.id, 'saiu_entrega')
+      await mover(p.id, 'entregue')
+      const lote = (corpo: Record<string, unknown>) => chamar(m, m.dono, m.A.loja, 'POST', '/transicao', { pedido_ids: [p.id], para: 'em_preparo', ...corpo })
+      const barrado = await lote({})
+      expect(barrado.status).toBe(422)
+      expect(barrado.corpo.error.code).toBe('confirmar_voltar_entregue')
+      expect((await lote({ confirmar_voltar_entregue: true })).status).toBe(200)
     })
 
     it('problema exige motivo (422), grava motivo e permite retomar', async () => {
@@ -295,8 +362,27 @@ d('modulo pedidos (integracao)', () => {
       const tarde = await mover(p.id, 'problema', 'refeicao errada')
       expect(tarde.status).toBe(200)
       expect(tarde.corpo.problema_motivo).toBe('refeicao errada')
-      // Problema volta a qualquer etapa ja valida, nunca a novo.
-      expect((await mover(p.id, 'novo')).status).toBe(409)
+      // Problema volta a qualquer etapa, inclusive novo (Mover livre).
+      expect((await mover(p.id, 'novo')).status).toBe(200)
+    })
+
+    it('pedido que saiu por aplicativo (sem motoboy) volta de problema direto a saiu_entrega', async () => {
+      const p = await criar()
+      await deixarPronto(p.id, false)
+      // Sem motoboy e sem aplicativo: saiu_entrega nao e oferecido nem aceito.
+      expect((await mover(p.id, 'saiu_entrega')).status).toBe(422)
+      await poolSuper.query('update public.pedidos set entrega_por_aplicativo = true where id = $1', [p.id])
+      const det = await chamar(m, m.dono, m.A.loja, 'GET', `/${p.id}`)
+      expect(det.corpo.destinos).toContain('saiu_entrega')
+      expect((await mover(p.id, 'saiu_entrega')).status).toBe(200)
+      expect((await mover(p.id, 'problema', 'entregador desistiu')).status).toBe(200)
+      const volta = await mover(p.id, 'saiu_entrega')
+      expect(volta.status).toBe(200)
+      expect(volta.corpo.status).toBe('saiu_entrega')
+      const lote = await chamar(m, m.dono, m.A.loja, 'POST', '/transicao', { pedido_ids: [p.id], para: 'problema', motivo: 'de novo' })
+      expect(lote.status).toBe(200)
+      const loteVolta = await chamar(m, m.dono, m.A.loja, 'POST', '/transicao', { pedido_ids: [p.id], para: 'saiu_entrega' })
+      expect(loteVolta.status).toBe(200)
     })
 
     it('check do banco tambem barra problema sem motivo', async () => {
@@ -306,7 +392,7 @@ d('modulo pedidos (integracao)', () => {
 
     it('corrida: duas mudancas simultaneas, so uma vence', async () => {
       const p = await criar()
-      const [a, b] = await Promise.all([mover(p.id, 'em_preparo'), mover(p.id, 'problema', 'x')])
+      const [a, b] = await Promise.all([mover(p.id, 'em_preparo'), mover(p.id, 'em_preparo')])
       expect([a.status, b.status].sort()).toEqual([200, 409])
     })
 
@@ -325,7 +411,7 @@ d('modulo pedidos (integracao)', () => {
       expect(lote.length).toBe(3)
       const card = k.corpo.colunas.novo.itens[0]
       expect(card.cliente_nome).toBe(NOME_CLIENTE)
-      expect(card.destinos).toEqual(['em_preparo', 'problema'])
+      expect(card.destinos).toEqual(['em_preparo', 'pronto', 'entregue', 'problema'])
       const ret = await chamar(m, m.dono, m.A.loja, 'GET', '/?modalidade=retirada&coluna=novo')
       expect(ret.corpo.colunas.novo.itens.every((i: { modalidade: string }) => i.modalidade === 'retirada')).toBe(true)
       const semCol = await chamar(m, m.dono, m.A.loja, 'GET', `/?cursor=${k.corpo.colunas.novo.proximoCursor}`)
@@ -415,7 +501,8 @@ d('modulo pedidos (integracao)', () => {
 
     it('transicao invalida em qualquer pedido rejeita o lote inteiro (nada aplicado)', async () => {
       const bom = await prep()
-      const ruim = await criar() // fica em novo: novo -> saiu_entrega e invalido
+      // Retirada nao tem saiu_entrega: a transicao e invalida.
+      const ruim = (await chamar(m, m.dono, m.A.loja, 'POST', '/', corpoPadrao(m.A, { modalidade: 'retirada', endereco_id: undefined, taxa_entrega_centavos: 0 }))).corpo
       const r = await chamar(m, m.dono, m.A.loja, 'POST', '/transicao', { pedido_ids: [bom, ruim.id], para: 'saiu_entrega' })
       expect(r.status).toBe(409)
       expect(r.corpo.error.code).toBe('transicao_invalida')

@@ -79,6 +79,26 @@ d('encomenda: antecedencia minima e sinal', () => {
     expect(card.agendado_para).not.toBeNull()
   })
 
+  it('guarda a forma e a data do sinal (padrão dinheiro) e limpa quando o sinal volta a zero', async () => {
+    await regra(null, null)
+    const lido = (id: string) =>
+      poolSuper.query<{ sinal_forma: string | null; sinal_em: Date | null }>(
+        'select sinal_forma, sinal_em from public.pedidos where id = $1', [id]).then((q) => q.rows[0]!)
+    const r = await criar({ agendado_para: emHoras(30), sinal_centavos: 1000 })
+    expect(r.status).toBe(201)
+    expect(await lido(r.corpo.id)).toMatchObject({ sinal_forma: 'dinheiro' })
+
+    const pix = await chamar(m, m.dono, m.A.loja, 'POST', `/${r.corpo.id}/sinal`, { sinal_centavos: 2000, sinal_forma: 'pix' })
+    expect(pix.status, JSON.stringify(pix.corpo)).toBe(200)
+    const depois = await lido(r.corpo.id)
+    expect(depois.sinal_forma).toBe('pix')
+    expect(depois.sinal_em).not.toBeNull()
+
+    const zero = await chamar(m, m.dono, m.A.loja, 'POST', `/${r.corpo.id}/sinal`, { sinal_centavos: 0 })
+    expect(zero.status).toBe(200)
+    expect(await lido(r.corpo.id)).toEqual({ sinal_forma: null, sinal_em: null })
+  })
+
   it('lista as encomendas da semana por data de entrega', async () => {
     const de = new Date().toISOString().slice(0, 10)
     const ate = emHoras(24 * 6).slice(0, 10)

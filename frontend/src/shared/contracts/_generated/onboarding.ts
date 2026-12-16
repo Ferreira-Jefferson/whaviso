@@ -7,7 +7,7 @@ import { z } from 'zod'
 import { DataHoraIso } from './primitivos'
 
 /** Etapas do checklist, na ordem em que o painel as exibe. */
-export const etapaOnboarding = z.enum(['horario', 'cardapio', 'zona', 'motoboy', 'numero', 'primeiro_pedido'])
+export const etapaOnboarding = z.enum(['horario', 'cardapio', 'zona', 'motoboy', 'pix', 'numero', 'primeiro_pedido'])
 export type EtapaOnboarding = z.infer<typeof etapaOnboarding>
 
 export const OnboardingEtapa = z.strictObject({

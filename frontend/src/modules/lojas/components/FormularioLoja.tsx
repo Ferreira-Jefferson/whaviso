@@ -8,7 +8,7 @@
 import { useEffect, useState } from 'react'
 import { ApiError } from '@/shared/api_client'
 import { useTenant } from '@/shared/tenant'
-import { Banner, Button, Dialog, Field, Input, Tabs, useToast, type TabItem } from '@/shared/ui'
+import { Banner, Button, ConfirmDialog, Dialog, Field, Input, Tabs, useToast, type TabItem } from '@/shared/ui'
 import {
   LojaAtualizarEntrada,
   LojaCriarEntrada,
@@ -23,6 +23,7 @@ import { EditorEndereco } from './EditorEndereco'
 function mensagemDeIssue(issue: { path: ReadonlyArray<PropertyKey>; message: string }): string {
   const campo = issue.path[0]
   if (campo === 'nome') return 'Informe um nome de 2 a 100 caracteres.'
+  if (campo === 'sigla') return 'A sigla leva de 2 a 5 letras ou números, sem espaço. Exemplo: KEN.'
   if (campo === 'endereco')
     return 'Revise o endereço: rua, número, bairro, cidade, UF (2 letras) e CEP (8 dígitos) são obrigatórios.'
   return 'Revise os campos destacados e tente de novo.'
@@ -55,8 +56,25 @@ export function FormularioLoja({ loja, onFechar }: { loja: Loja | null; onFechar
   const salvando = criar.isPending || criarConta.isPending || atualizar.isPending
 
   const [nome, setNome] = useState(loja?.nome ?? '')
+  const [sigla, setSigla] = useState(loja?.sigla ?? '')
   const [endereco, setEndereco] = useState<EnderecoForm>(() => enderecoParaForm(loja?.endereco ?? null))
   const [erro, setErro] = useState<string | null>(null)
+  const [confirmandoDescarte, setConfirmandoDescarte] = useState(false)
+
+  // Há dado digitado que ainda não foi salvo? Compara com a loja já salva (ou com o formulário
+  // vazio, numa loja nova). Esc, clique fora e "Cancelar" só fecham direto quando não há nada a perder.
+  const base = enderecoParaForm(lojaAtual?.endereco ?? null)
+  const temAlteracao =
+    nome.trim() !== (lojaAtual?.nome ?? '').trim() ||
+    (Object.keys(base) as Array<keyof EnderecoForm>).some(
+      (k) => String(endereco[k] ?? '').trim() !== String(base[k] ?? '').trim(),
+    )
+
+  function pedirFechar() {
+    if (salvando) return
+    if (temAlteracao) setConfirmandoDescarte(true)
+    else onFechar()
+  }
 
   function aoEnviar(e: React.FormEvent) {
     e.preventDefault()
@@ -71,7 +89,7 @@ export function FormularioLoja({ loja, onFechar }: { loja: Loja | null; onFechar
     }
 
     if (lojaAtual) {
-      const corpo = { nome: nomeLimpo, endereco: enderecoDto }
+      const corpo = { nome: nomeLimpo, sigla: sigla.trim(), endereco: enderecoDto }
       const r = LojaAtualizarEntrada.safeParse(corpo)
       if (!r.success) return setErro(mensagemDeIssue(r.error.issues[0]!))
       atualizar.mutate(
@@ -79,6 +97,7 @@ export function FormularioLoja({ loja, onFechar }: { loja: Loja | null; onFechar
         {
           onSuccess: (atualizada) => {
             setLojaAtual(atualizada)
+            setSigla(atualizada.sigla)
             mostrarToast('Perfil da loja salvo.', { tom: 'sucesso' })
           },
           onError: (e2) => setErro(e2 instanceof ApiError ? e2.message : 'Não foi possível salvar a loja.'),
@@ -100,6 +119,7 @@ export function FormularioLoja({ loja, onFechar }: { loja: Loja | null; onFechar
           // Criar-depois-configurar: passa para modo edicao, torna a nova loja ativa (quando a lista
           // do tenant a conhecer) e libera Entrega/Horarios no mesmo editor.
           setLojaAtual(nova)
+          setSigla(nova.sigla)
           setAlvoSelecao(nova.id)
           mostrarToast(
             lojas.length > 0
@@ -157,6 +177,21 @@ export function FormularioLoja({ loja, onFechar }: { loja: Loja | null; onFechar
         />
       </Field>
 
+      {lojaAtual && (
+        <Field
+          label="Sigla do código do pedido"
+          dica={`Abre o código dos pedidos desta loja, por exemplo ${sigla.trim().toUpperCase() || 'KEN'}-261215-001. Não pode repetir em outra loja da sua conta.`}
+        >
+          <Input
+            value={sigla}
+            onChange={(e) => setSigla(e.target.value.toUpperCase())}
+            maxLength={5}
+            autoComplete="off"
+            className="max-w-32 uppercase"
+          />
+        </Field>
+      )}
+
       <section className="flex flex-col gap-3 border-t border-linha pt-6">
         <div>
           <h3 className="font-display text-base font-semibold text-tinta">Endereço</h3>
@@ -166,7 +201,7 @@ export function FormularioLoja({ loja, onFechar }: { loja: Loja | null; onFechar
       </section>
 
       <div className="flex flex-col-reverse gap-2 border-t border-linha pt-6 sm:flex-row sm:justify-end">
-        <Button type="button" variante="secondary" onClick={onFechar} disabled={salvando}>
+        <Button type="button" variante="secondary" onClick={pedirFechar} disabled={salvando}>
           {lojaAtual ? 'Fechar' : 'Cancelar'}
         </Button>
         <Button type="submit" loading={salvando}>
@@ -192,13 +227,28 @@ export function FormularioLoja({ loja, onFechar }: { loja: Loja | null; onFechar
   ]
 
   return (
-    <Dialog
-      aberto
-      onFechar={salvando ? () => undefined : onFechar}
-      titulo={lojaAtual ? 'Editar loja' : 'Nova loja'}
-      className="max-h-[88vh] max-w-3xl overflow-y-auto"
-    >
-      <Tabs itens={itens} ativa={aba} aoMudar={(id) => setAba(id as Aba)} ariaLabel="Seções da loja" />
-    </Dialog>
+    <>
+      <Dialog
+        aberto
+        onFechar={pedirFechar}
+        titulo={lojaAtual ? 'Editar loja' : 'Nova loja'}
+        className="max-h-[88vh] max-w-3xl overflow-y-auto"
+      >
+        <Tabs itens={itens} ativa={aba} aoMudar={(id) => setAba(id as Aba)} ariaLabel="Seções da loja" />
+      </Dialog>
+      <ConfirmDialog
+        aberto={confirmandoDescarte}
+        titulo="Descartar o que você digitou?"
+        textoConfirmar="Descartar"
+        textoCancelar="Continuar editando"
+        variante="destructive"
+        onConfirmar={onFechar}
+        onCancelar={() => setConfirmandoDescarte(false)}
+      >
+        {lojaAtual
+          ? 'Você mudou o perfil da loja e não salvou. Se fechar agora, a mudança se perde.'
+          : 'Você começou a preencher a nova loja e não criou. Se fechar agora, o que digitou se perde.'}
+      </ConfirmDialog>
+    </>
   )
 }

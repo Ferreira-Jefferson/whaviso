@@ -111,9 +111,9 @@ export type OperadorDTO = z.infer<typeof OperadorDTO>
 
 export const OperadorListaSaida = z.strictObject({ itens: z.array(OperadorDTO) })
 
-/** Vincula um usuario do Auth ja existente a equipe (nunca promove um membro por outro caminho). */
+/** Adiciona a equipe pelo e-mail de quem ja entrou no Whaviso (o servidor resolve o usuario; nunca promove um membro por outro caminho). */
 export const OperadorConvite = z.strictObject({
-  user_id: UuidSchema,
+  email: z.string().trim().toLowerCase().email().max(254),
   nome: z.string().trim().min(1).max(120),
   papel: papelOperador.default('operador'),
 })

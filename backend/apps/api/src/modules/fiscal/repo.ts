@@ -262,19 +262,25 @@ export interface DocumentoLinha {
   pedido_id: string
   pedido_codigo: string
   tipo: 'nfce' | 'nfse'
-  status: 'pendente' | 'emitido' | 'erro'
+  status: 'pendente' | 'emitido' | 'erro' | 'cancelado'
   chave: string | null
   link: string | null
   erro: string | null
   valor_total_centavos: number
   tentativas: number
   emitido_em: string | null
+  cancelado_em: string | null
+  cancelamento_motivo: string | null
+  cancelavel_ate: string | null
   criado_em: string
   atualizado_em: string
 }
 
 const DOC_COLS = sql`${sqlBruto('d.id, d.pedido_id, p.codigo as pedido_codigo, d.tipo, d.status, d.chave, d.link, d.erro, d.valor_total_centavos, d.tentativas')},
-  ${TS('d.emitido_em')} as emitido_em, ${TS('d.criado_em')} as criado_em, ${TS('d.atualizado_em')} as atualizado_em`
+  ${TS('d.emitido_em')} as emitido_em, ${TS('d.cancelado_em')} as cancelado_em, d.cancelamento_motivo,
+  ${sqlBruto(`case when d.tipo = 'nfce' and d.status = 'emitido' and d.emitido_em + interval '24 hours' > now()
+    then to_char((d.emitido_em + interval '24 hours') at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') end`)} as cancelavel_ate,
+  ${TS('d.criado_em')} as criado_em, ${TS('d.atualizado_em')} as atualizado_em`
 
 const DOC_FROM = sqlBruto('public.documentos_fiscais d join public.pedidos p on p.id = d.pedido_id')
 
@@ -282,6 +288,7 @@ const DOC_FROM = sqlBruto('public.documentos_fiscais d join public.pedidos p on 
  * Reserva a emissao (idempotente, corrida resolvida no banco): cria o documento `pendente` ou
  * reaproveita um em `erro` (ou `pendente` parado ha mais de 5 min, ex.: queda no meio da chamada),
  * incrementando `tentativas`. Devolve null se ja ha documento emitido ou emissao em andamento.
+ * Nota `cancelada` fica de historico e nao conta: libera a nota substituta (indice parcial, 0145).
  */
 export async function reservar(
   exec: Executor,
@@ -291,7 +298,7 @@ export async function reservar(
     exec,
     sql`insert into public.documentos_fiscais (loja_id, pedido_id, tipo, status, valor_total_centavos)
         values (${d.lojaId}, ${d.pedidoId}, ${d.tipo}, 'pendente', ${d.valorTotalCentavos})
-        on conflict (pedido_id, tipo) do update set
+        on conflict (pedido_id, tipo) where status <> 'cancelado' do update set
           status = 'pendente', erro = null, tentativas = public.documentos_fiscais.tentativas + 1
         where public.documentos_fiscais.status = 'erro'
            or (public.documentos_fiscais.status = 'pendente'
@@ -349,4 +356,30 @@ export async function registrarEvento(
     sql`insert into public.eventos (loja_id, tipo, entidade, entidade_id, ator, detalhes)
         values (${e.lojaId}, ${e.tipo}, ${e.entidade}, ${e.entidadeId}, 'loja', ${JSON.stringify(e.detalhes)}::jsonb)`,
   )
+}
+
+/** Documento com a chave e a data de emissao, para conferir o prazo do cancelamento. */
+export async function documentoParaCancelar(exec: Executor, lojaId: string, id: string) {
+  return consultarUm<{
+    id: string; tipo: 'nfce' | 'nfse'; status: string; chave: string | null; pedido_codigo: string
+    dentro_do_prazo: boolean
+  }>(
+    exec,
+    sql`select d.id, d.tipo, d.status, d.chave, p.codigo as pedido_codigo,
+               (d.emitido_em is not null and d.emitido_em + interval '24 hours' > now()) as dentro_do_prazo
+          from public.documentos_fiscais d join public.pedidos p on p.id = d.pedido_id
+         where d.id = ${id} and d.loja_id = ${lojaId} for update of d`,
+  )
+}
+
+/** Marca como cancelado (so se ainda `emitido`). Devolve false se outro pedido ja mudou o estado. */
+export async function marcarCancelado(exec: Executor, lojaId: string, id: string, motivo: string): Promise<boolean> {
+  const r = await consultar<{ id: string }>(
+    exec,
+    sql`update public.documentos_fiscais
+           set status = 'cancelado', cancelado_em = now(), cancelamento_motivo = ${motivo}
+         where id = ${id} and loja_id = ${lojaId} and status = 'emitido'
+        returning id`,
+  )
+  return r.length > 0
 }

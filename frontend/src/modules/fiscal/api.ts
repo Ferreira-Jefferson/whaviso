@@ -11,6 +11,7 @@ import {
   DocumentosFiscaisSaida,
   FiscalConfigEstado,
   type AutoEmissaoResumo,
+  type DocumentoFiscalCancelarEntrada,
   type DocumentoFiscalDto,
   type DocumentoFiscalEmitirEntrada,
   FiscalConfigEntrada,
@@ -80,6 +81,16 @@ export function useEmitirDocumento() {
       void qc.invalidateQueries({ queryKey: [RAIZ, 'documentos'] })
       void qc.invalidateQueries({ queryKey: [RAIZ, 'pedidos-emissiveis'] })
     },
+  })
+}
+
+/** POST /v1/fiscal/documentos/:id/cancelar: cancela a nota emitida, com o motivo (minimo de 15 caracteres). */
+export function useCancelarDocumento() {
+  const qc = useQueryClient()
+  return useMutation<DocumentoFiscalDto, Error, { id: string } & DocumentoFiscalCancelarEntrada>({
+    mutationFn: ({ id, motivo }) =>
+      apiClient.post<DocumentoFiscalDto>(`/fiscal/documentos/${id}/cancelar`, { body: { motivo }, schema: DocumentoFiscalSaida }),
+    onSettled: () => void qc.invalidateQueries({ queryKey: [RAIZ, 'documentos'] }),
   })
 }
 

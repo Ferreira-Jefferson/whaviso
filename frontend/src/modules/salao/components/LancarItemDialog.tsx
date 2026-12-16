@@ -9,13 +9,32 @@ import { Minus, Plus } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { Banner, Button, Dialog, Field, Input, Select, Skeleton } from '@/shared/ui'
 import { formatarCentavos } from '@/shared/format'
-import { useItensCardapio, useLancarItem } from '../api'
+import { useItensCardapio, useLancarItem, type ItemCardapioResumo } from '../api'
 
 interface Props {
   aberto: boolean
   /** Comanda que recebe o item; null quando nenhuma esta selecionada. */
   comandaId: string | null
   onFechar: () => void
+}
+
+/** Grupo obrigatório sem nenhuma opção disponível: a api tira o item da venda e a tela diz o motivo certo. */
+function grupoSemOpcao(item: ItemCardapioResumo): string | null {
+  const g = item.grupos.find(
+    (x) =>
+      x.obrigatorio &&
+      x.aplica_a_opcao_id === null &&
+      x.opcoes.filter((o) => o.disponivel).length < Math.max(x.min_escolhas, 1),
+  )
+  return g ? g.nome : null
+}
+
+/** Por que o item não pode ser lançado agora (kenji-r6-001): grupo obrigatório vazio ou dia/horário. */
+function motivoIndisponivel(item: ItemCardapioResumo): string {
+  const grupo = grupoSemOpcao(item)
+  return grupo
+    ? `${item.nome} não pode ser vendido: o grupo obrigatório "${grupo}" não tem opções. Cadastre uma opção no Cardápio.`
+    : `${item.nome} não é vendido neste dia ou horário. Escolha outro item.`
 }
 
 export function LancarItemDialog({ aberto, comandaId, onFechar }: Props) {
@@ -45,7 +64,7 @@ export function LancarItemDialog({ aberto, comandaId, onFechar }: Props) {
       { value: '', label: 'Selecione um item' },
       ...ordenadas.map((item) => ({
         value: item.id,
-        label: `${item.nome} (${formatarCentavos(item.preco_centavos)})${item.pedivel ? '' : ' - indisponível agora (fora do dia ou horário)'}`,
+        label: `${item.nome} (${formatarCentavos(item.preco_centavos)})${item.pedivel ? '' : grupoSemOpcao(item) ? ' - indisponível (grupo obrigatório sem opções)' : ' - indisponível agora (fora do dia ou horário)'}`,
       })),
     ]
   }, [lista])
@@ -82,7 +101,7 @@ export function LancarItemDialog({ aberto, comandaId, onFechar }: Props) {
     }
     // Mesmo que o botão seja acionado por outro caminho, item fora do dia nunca vai para a api.
     if (item && !item.pedivel) {
-      setErro(`${item.nome} não é vendido neste dia ou horário. Escolha outro item.`)
+      setErro(motivoIndisponivel(item))
       return
     }
     setErro(null)
@@ -148,7 +167,7 @@ export function LancarItemDialog({ aberto, comandaId, onFechar }: Props) {
             </Field>
 
             {item && indisponivel && (
-              <Banner tom="atencao">{item.nome} não é vendido neste dia ou horário. Escolha outro item.</Banner>
+              <Banner tom="atencao">{motivoIndisponivel(item)}</Banner>
             )}
 
             {item?.grupos.map((g) => {

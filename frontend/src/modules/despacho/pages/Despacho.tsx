@@ -19,8 +19,10 @@ import {
   useToast,
 } from '@/shared/ui'
 import {
-  useAdicionarPedidos, useAtribuirMotoboy, useCriarCorrida, useDespachoPainel, useMarcarEntregue, useMarcarRetirado, useSairPedido,
+  motoboysDasLojas, useAdicionarPedidos, useAjustarEntrega, useAtribuirMotoboy, useDefinirModo, useCriarCorrida, useDespachoPainel, useMarcarEntregue, useMarcarRetirado, useSairPedido,
 } from '../api'
+import type { PedidoPronto } from '../api'
+import { AjustarEntregaDialog } from '../components/AjustarEntregaDialog'
 import { CorridaCard } from '../components/CorridaCard'
 import { PedidoNaRuaCard } from '../components/PedidoNaRuaCard'
 import { PedidoProntoCard } from '../components/PedidoProntoCard'
@@ -38,12 +40,17 @@ export default function Despacho() {
   const sair = useSairPedido()
   const retirado = useMarcarRetirado()
   const entregue = useMarcarEntregue()
+  const ajustar = useAjustarEntrega()
+  const definirModo = useDefinirModo()
+  const [ajustando, setAjustando] = useState<PedidoPronto | null>(null)
+  const [erroAjuste, setErroAjuste] = useState<string | null>(null)
   const { mostrarToast } = useToast()
   const tenant = useTenant()
   // Com mais de uma loja os códigos repetem: o título e os cartões dizem de qual loja é a tela.
   const lojaNome = tenant.lojas.length > 1 ? tenant.lojaAtiva?.nome : undefined
   // O título mostra a loja sempre (Pedidos já faz isso); os cartões só com mais de uma loja.
-  const lojaTitulo = tenant.lojaAtiva?.nome
+  const esteira = painel.data?.modo === 'esteira_unica' && (painel.data?.lojas.length ?? 0) > 1
+  const lojaTitulo = esteira ? 'todas as lojas' : tenant.lojaAtiva?.nome
   const [foraDaArea, setForaDaArea] = useState<{ id: string; porAplicativo: boolean } | null>(null)
 
   const [selecionados, setSelecionados] = useState<ReadonlySet<string>>(new Set())
@@ -167,6 +174,22 @@ export default function Despacho() {
               <span>Pedidos prontos, pedidos na rua e corridas. Atualiza sozinho.</span>
             </p>
           </div>
+          {tenant.lojas.length > 1 && painel.data && (
+            <Select
+              className="min-w-56"
+              ariaLabel="Modo do despacho"
+              value={painel.data.modo}
+              onChange={(modo) =>
+                definirModo.mutate(
+                  { modo: modo as 'por_loja' | 'esteira_unica' },
+                  { onError: (e) => setErro(mensagem(e, 'Não foi possível mudar o modo do despacho.')) },
+                )}
+              options={[
+                { value: 'por_loja', label: 'Uma fila por loja' },
+                { value: 'esteira_unica', label: 'Esteira única (todas as lojas)' },
+              ]}
+            />
+          )}
         </div>
       </header>
 
@@ -214,7 +237,7 @@ export default function Despacho() {
                       onChange={setMotoboyNova}
                       options={[
                         { value: '', label: 'Motoboy ' },
-                        ...motoboys.map((m) => ({ value: m.id, label: m.nome })),
+                        ...motoboysDasLojas(motoboys, [...new Set(prontos.filter((p) => selecionados.has(p.pedido_id)).map((p) => p.loja_id))]).map((m) => ({ value: m.id, label: m.nome })),
                       ]}
                     />
                     <Button loading={criar.isPending} onClick={novaCorrida}>
@@ -264,7 +287,8 @@ export default function Despacho() {
                       atribuindo={atribuindoId === p.pedido_id}
                       aoSair={() => pedirSaida(p)}
                       aoSairPorAplicativo={() => pedirSaida(p, true)}
-                      lojaNome={lojaNome}
+                      lojaNome={esteira ? p.loja_nome : lojaNome}
+                      aoAjustarEntrega={() => { setErroAjuste(null); setAjustando(p) }}
                       saindo={saindoId === p.pedido_id}
                     />
                   </li>
@@ -286,7 +310,7 @@ export default function Despacho() {
                       pedido={p}
                       motoboys={motoboys}
                       retirada
-                      lojaNome={lojaNome}
+                      lojaNome={esteira ? p.loja_nome : lojaNome}
                       selecionado={false}
                       aoAlternar={() => undefined}
                       aoAtribuir={() => undefined}
@@ -315,7 +339,7 @@ export default function Despacho() {
               <ul className="grid grid-cols-1 gap-3 xl:grid-cols-2">
                 {naRua.map((p) => (
                   <li key={p.pedido_id}>
-                    <PedidoNaRuaCard pedido={p} lojaNome={lojaNome} aoEntregue={() => marcarEntregue(p.pedido_id)} entregando={saindoId === p.pedido_id} />
+                    <PedidoNaRuaCard pedido={p} lojaNome={esteira ? p.loja_nome : lojaNome} aoEntregue={() => marcarEntregue(p.pedido_id)} entregando={saindoId === p.pedido_id} />
                   </li>
                 ))}
               </ul>
@@ -337,7 +361,7 @@ export default function Despacho() {
               <ul className="grid grid-cols-1 gap-3 xl:grid-cols-2">
                 {corridas.map((c) => (
                   <li key={c.id}>
-                    <CorridaCard corrida={c} motoboys={motoboys} lojaNome={lojaNome} />
+                    <CorridaCard corrida={c} motoboys={motoboys} lojaNome={lojaNome} lojaPorParada={esteira} />
                   </li>
                 ))}
               </ul>
@@ -404,6 +428,22 @@ export default function Despacho() {
           </section>
         </div>
       )}
+
+      <AjustarEntregaDialog
+        pedido={ajustando}
+        salvando={ajustar.isPending}
+        erro={erroAjuste}
+        aoFechar={() => setAjustando(null)}
+        aoSalvar={(taxaCentavos, valorMotoboyCentavos) =>
+          ajustando &&
+          ajustar.mutate(
+            { pedidoId: ajustando.pedido_id, taxaCentavos, valorMotoboyCentavos },
+            {
+              onSuccess: () => { setAjustando(null); mostrarToast('Taxa e valor do motoboy salvos.') },
+              onError: (e) => setErroAjuste(mensagem(e, 'Não foi possível salvar. Tente de novo.')),
+            },
+          )}
+      />
 
       <ConfirmDialog
         aberto={foraDaArea !== null}

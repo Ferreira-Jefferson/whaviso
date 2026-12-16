@@ -1,79 +1,58 @@
 import { describe, it, expect } from 'vitest'
-import { statusPedido, modalidadePedido } from '@whaviso/shared/contracts'
-import { destinosDoPedido, destinosValidos, exigeMotoboy, motivoObrigatorio, permiteCancelarLinha, podeTransicionar } from './estados'
+import { statusPedido } from '@whaviso/shared/contracts'
+import { desfazEntrega, destinosDoPedido, destinosValidos, exigeMotoboy, motivoObrigatorio, permiteCancelarLinha, podeTransicionar, temEntregador } from './estados'
 
-// Matriz esperada. Todo pedido passa por `pronto`. Retirada difere: sem saiu_entrega, e
-// pronto -> entregue ("cliente retirou"). Entrega: pronto -> saiu_entrega (so com motoboy).
-// `entregue -> problema` vale nas duas (reclamacao depois da entrega).
-const ENTREGA: Record<string, string[]> = {
-  rascunho: ['novo'],
-  novo: ['em_preparo', 'problema'],
-  em_preparo: ['pronto', 'problema'],
-  pronto: ['saiu_entrega', 'problema'],
-  saiu_entrega: ['entregue', 'problema'],
-  entregue: ['problema'],
-  problema: ['em_preparo', 'pronto', 'saiu_entrega', 'entregue'],
-}
-const RETIRADA: Record<string, string[]> = {
-  rascunho: ['novo'],
-  novo: ['em_preparo', 'problema'],
-  em_preparo: ['pronto', 'problema'],
-  pronto: ['entregue', 'problema'],
-  saiu_entrega: ['entregue', 'problema'], // legado: retirada que ja estava em saiu_entrega
-  entregue: ['problema'],
-  problema: ['em_preparo', 'pronto', 'entregue'],
-}
+// Mover e livre, como kanban (decisao de 15/12/2026): qualquer etapa para qualquer outra, nas duas
+// direcoes. Rascunho so vira novo; retirada nao tem saiu_entrega.
+const ETAPAS = ['novo', 'em_preparo', 'pronto', 'saiu_entrega', 'entregue', 'problema']
 
 describe('maquina de estados do pedido', () => {
-  for (const [modalidade, matriz] of [['entrega', ENTREGA], ['retirada', RETIRADA]] as const) {
+  for (const modalidade of ['entrega', 'retirada'] as const) {
     it(`matriz completa (${modalidade}): toda combinacao de->para`, () => {
       for (const de of statusPedido.options) {
         for (const para of statusPedido.options) {
-          const esperado = matriz[de]!.includes(para)
+          let esperado = de !== para && ETAPAS.includes(para)
+          if (de === 'rascunho') esperado = para === 'novo'
+          if (modalidade === 'retirada' && para === 'saiu_entrega') esperado = false
           expect(podeTransicionar(de, para, modalidade), `${modalidade} ${de}->${para}`).toBe(esperado)
         }
       }
     })
   }
 
-  it('nao ha retrocesso fora de problema', () => {
-    expect(podeTransicionar('em_preparo', 'novo', 'entrega')).toBe(false)
-    expect(podeTransicionar('entregue', 'em_preparo', 'entrega')).toBe(false)
-    expect(podeTransicionar('saiu_entrega', 'em_preparo', 'entrega')).toBe(false)
+  it('o dono volta o pedido em qualquer etapa', () => {
+    expect(podeTransicionar('em_preparo', 'novo', 'entrega')).toBe(true)
+    expect(podeTransicionar('entregue', 'em_preparo', 'entrega')).toBe(true)
+    expect(podeTransicionar('saiu_entrega', 'em_preparo', 'entrega')).toBe(true)
+    expect(podeTransicionar('pronto', 'novo', 'retirada')).toBe(true)
   })
 
-  it('destinosValidos acompanha a matriz', () => {
-    for (const m of modalidadePedido.options) {
-      for (const de of statusPedido.options) {
-        const esperado = [...(m === 'entrega' ? ENTREGA : RETIRADA)[de]!].sort()
-        expect(destinosValidos(de, m).sort()).toEqual(esperado)
-      }
-    }
-  })
-
-  it('a cozinha nao pula o pronto: em_preparo nao vai a saiu_entrega nem a entregue', () => {
+  it('pular etapas para frente tambem vale', () => {
     for (const m of ['entrega', 'retirada'] as const) {
-      expect(podeTransicionar('em_preparo', 'saiu_entrega', m)).toBe(false)
-      expect(podeTransicionar('em_preparo', 'entregue', m)).toBe(false)
+      expect(podeTransicionar('novo', 'pronto', m)).toBe(true)
+      expect(podeTransicionar('em_preparo', 'entregue', m)).toBe(true)
     }
+    expect(podeTransicionar('pronto', 'entregue', 'entrega')).toBe(true)
   })
 
-  it('entrega pronta nao vai a entregue sem sair; retirada pronta vai direto', () => {
-    expect(podeTransicionar('pronto', 'entregue', 'entrega')).toBe(false)
-    expect(podeTransicionar('pronto', 'entregue', 'retirada')).toBe(true)
-    expect(podeTransicionar('pronto', 'saiu_entrega', 'retirada')).toBe(false)
+  it('destinosValidos lista todas as outras etapas', () => {
+    expect(destinosValidos('em_preparo', 'entrega').sort()).toEqual(['entregue', 'novo', 'pronto', 'problema', 'saiu_entrega'].sort())
+    expect(destinosValidos('em_preparo', 'retirada').sort()).toEqual(['entregue', 'novo', 'pronto', 'problema'].sort())
+    expect(destinosValidos('rascunho', 'entrega')).toEqual(['novo'])
   })
 
-  it('pedido entregue aceita problema e nada alem disso', () => {
-    expect(destinosValidos('entregue', 'entrega')).toEqual(['problema'])
-    expect(destinosValidos('entregue', 'retirada')).toEqual(['problema'])
+  it('desfazer a entrega so conta voltar ao fluxo; problema nao desfaz', () => {
+    expect(desfazEntrega('entregue', 'pronto')).toBe(true)
+    expect(desfazEntrega('entregue', 'novo')).toBe(true)
+    expect(desfazEntrega('entregue', 'problema')).toBe(false)
+    expect(desfazEntrega('pronto', 'novo')).toBe(false)
     expect(motivoObrigatorio('problema')).toBe(true)
   })
 
   it('o painel so oferece saiu_entrega com motoboy atribuido', () => {
-    expect(destinosDoPedido('pronto', 'entrega', false)).toEqual(['problema'])
-    expect(destinosDoPedido('pronto', 'entrega', true).sort()).toEqual(['problema', 'saiu_entrega'])
-    expect(destinosDoPedido('pronto', 'retirada', false).sort()).toEqual(['entregue', 'problema'])
+    expect(destinosDoPedido('pronto', 'entrega', false)).not.toContain('saiu_entrega')
+    expect(destinosDoPedido('pronto', 'entrega', true)).toContain('saiu_entrega')
+    expect(destinosDoPedido('pronto', 'retirada', false).sort()).toEqual(['em_preparo', 'entregue', 'novo', 'problema'])
     expect(exigeMotoboy('saiu_entrega')).toBe(true)
     expect(exigeMotoboy('entregue')).toBe(false)
   })
@@ -82,5 +61,13 @@ describe('maquina de estados do pedido', () => {
     expect(motivoObrigatorio('problema')).toBe(true)
     expect(motivoObrigatorio('entregue')).toBe(false)
     expect(statusPedido.options.filter(permiteCancelarLinha)).toEqual(['novo', 'em_preparo'])
+  })
+})
+
+describe('temEntregador', () => {
+  it('motoboy atribuído ou entrega por aplicativo contam como entregador', () => {
+    expect(temEntregador({ motoboy_id: 'm1', entrega_por_aplicativo: false })).toBe(true)
+    expect(temEntregador({ motoboy_id: null, entrega_por_aplicativo: true })).toBe(true)
+    expect(temEntregador({ motoboy_id: null, entrega_por_aplicativo: false })).toBe(false)
   })
 })

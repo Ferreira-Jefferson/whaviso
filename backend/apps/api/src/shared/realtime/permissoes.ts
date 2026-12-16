@@ -7,6 +7,7 @@ export const PERMISSAO_POR_TIPO: Record<TipoEvento, Permissao> = {
   'pedido.atualizado': 'pedidos:gerir',
   'conversa.mensagem': 'conversas:atender',
   'conversa.handoff': 'conversas:atender',
+  'caixa.atualizado': 'caixa:ver',
 }
 
 /** true se o papel do usuario NA LOJA do evento permite ver aquele tipo. Fail closed. */

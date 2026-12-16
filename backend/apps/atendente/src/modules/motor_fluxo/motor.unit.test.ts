@@ -136,7 +136,7 @@ function entrada(
     estado: {
       etapa: 'confirmar', carrinho: [{ item_id: 'i1', quantidade: 1, opcoes_ids: [] }], apresentados: [],
       categoria_id: null, item_id: null, grupos_pendentes: [], opcoes_grupo: [], opcoes_ids: [], endereco_id: null,
-      aguardando: null, bairro_rascunho: null, pagamento: null, pedido_id: null, codigo: null, falhas: 0,
+      aguardando: null, agendado_para: null, rua_rascunho: null, bairro_rascunho: null, pagamento: null, pedido_id: null, codigo: null, falhas: 0,
       fluxo_versao_id: null, ...estado,
     },
     loja: { id: 'l1', nome: 'Loja', modo: 'atendimento', pausada_agora: false, ...loja },
@@ -145,6 +145,9 @@ function entrada(
     ultimoEnderecoId: 'end1',
     ultimoEnderecoBairro: 'Centro',
     zonasBairros: ['Centro'],
+    encomenda: null,
+    pedeCidadeOuCep: false,
+    pixDisponivel: true,
     pedidoStatus: null,
     agora: HOJE,
   }

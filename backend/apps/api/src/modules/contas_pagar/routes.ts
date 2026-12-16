@@ -4,12 +4,14 @@ import { HttpError } from '../../shared/http_errors'
 import { lojasComPermissao } from '../../shared/tenant'
 import { cifraPadrao, type Cifra } from './cripto'
 import { criarServicoContasPagar, type Ator } from './service'
+import { criarServicoLinkMotoboy } from './link_motoboy'
 import {
   AcertoAjusteEntrada, AcertoContaSaida, AcertoLancamento, AcertoPagoSaida, AcertoPeriodoQuery, AcertoPeriodoSaida,
   ContaPagarAtualizarEntrada, ContaPagarEntrada, ContaPagarListaQuery, ContaPagarListaSaida,
   ContaPagarSaida, FornecedorAtualizarEntrada, FornecedorEntrada, FornecedorListaQuery,
   FornecedorListaSaida, FornecedorSaida, FornecedorTelefoneSaida, IdParams, PagarAcertoEntrada,
-  PagarContaEntrada,
+  PagarContaEntrada, MotoboyLinkCriarEntrada, MotoboyLinkCriadoSaida, MotoboyLinkItem, MotoboyLinkListaQuery,
+  MotoboyLinkListaSaida, MotoboyLinkPublicoSaida, MotoboyLinkTokenParams,
 } from './schemas'
 
 /** Loja efetiva = SO a do escopo resolvido (nunca corpo/query). */
@@ -24,6 +26,7 @@ export function criarContasPagarRoutes(cifra?: Cifra): FastifyPluginAsync {
   return async (instancia) => {
     const app = instancia.withTypeProvider<ZodTypeProvider>()
     const svc = criarServicoContasPagar(app.pool, cifra ?? cifraPadrao())
+    const links = criarServicoLinkMotoboy(app.pool)
     const loja = (extra: object = {}) => ({ config: { acesso: 'conteudo_de_loja' as const, ...extra } })
     // Grade editavel: ver x gerir contas a pagar (padrao dono/gerente); revelar PII e permissao propria.
     const ver = [app.autenticar, app.escopoLoja, app.exigirPermissao('contas_pagar:ver')]
@@ -96,6 +99,37 @@ export function criarContasPagarRoutes(cifra?: Cifra): FastifyPluginAsync {
       ...loja({ rateLimit: { max: 60, timeWindow: '1 minute' } }), preHandler: gerir,
       schema: { body: PagarAcertoEntrada, response: { 200: AcertoPagoSaida } },
     }, async (req) => svc.pagarAcerto(ator(req), req.body))
+
+    // --- Link só de leitura do motoboy (ele não tem login) ---
+    // O dono gera, lista e revoga (contas_pagar:gerir). Rotas estáticas: não colidem com `/:id`.
+    app.post('/motoboy-links', {
+      ...loja({ rateLimit: { max: 30, timeWindow: '1 minute' } }), preHandler: gerir,
+      schema: { body: MotoboyLinkCriarEntrada, response: { 201: MotoboyLinkCriadoSaida } },
+    }, async (req, reply) => {
+      void reply.header('cache-control', 'no-store')
+      const a = ator(req)
+      return reply.status(201).send(await links.criar(a, req.body.motoboy_id, req.body.validade_dias))
+    })
+
+    app.get('/motoboy-links', {
+      ...loja(), preHandler: gerir,
+      schema: { querystring: MotoboyLinkListaQuery, response: { 200: MotoboyLinkListaSaida } },
+    }, async (req) => links.listar(ator(req), req.query.motoboy_id))
+
+    app.post('/motoboy-links/:id/revogar', {
+      ...loja({ rateLimit: { max: 30, timeWindow: '1 minute' } }), preHandler: gerir,
+      schema: { params: IdParams, response: { 200: MotoboyLinkItem } },
+    }, async (req) => links.revogar(ator(req), req.params.id))
+
+    // Página pública do motoboy: SEM login. O token (hash no banco) é a única credencial; vale só para o
+    // motoboy do link. Rate limit por IP e sem cache. Token errado, expirado ou revogado: 404 igual.
+    app.get('/motoboy-publico/:token', {
+      config: { rateLimit: { max: 30, timeWindow: '1 minute' } },
+      schema: { params: MotoboyLinkTokenParams, response: { 200: MotoboyLinkPublicoSaida } },
+    }, async (req, reply) => {
+      void reply.header('cache-control', 'no-store')
+      return links.lerPublico(req.params.token)
+    })
 
     // --- Fornecedor por id ---
     app.get('/:id', {

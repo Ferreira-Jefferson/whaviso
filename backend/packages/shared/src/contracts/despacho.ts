@@ -36,6 +36,31 @@ export const SaidaEntrada = z.strictObject({
 })
 export type SaidaEntrada = z.infer<typeof SaidaEntrada>
 
+/** Modo do despacho da conta: uma fila por loja, ou uma esteira única com os pedidos de várias lojas. */
+export const DespachoModo = z.enum(['por_loja', 'esteira_unica'])
+export type DespachoModo = z.infer<typeof DespachoModo>
+
+export const DespachoModoEntrada = z.strictObject({ modo: DespachoModo })
+export type DespachoModoEntrada = z.infer<typeof DespachoModoEntrada>
+
+/**
+ * Pedido de entrega fora da área (sem zona): o dono define a taxa que o cliente paga e o valor que o
+ * motoboy recebe. O total do pedido passa a ser subtotal mais a taxa. Só antes de o pedido sair.
+ */
+export const EntregaAjusteEntrada = z.strictObject({
+  taxa_entrega_centavos: Centavos,
+  valor_motoboy_centavos: Centavos,
+})
+export type EntregaAjusteEntrada = z.infer<typeof EntregaAjusteEntrada>
+
+export const EntregaAjusteSaida = z.strictObject({
+  pedido_id: Uuid,
+  taxa_entrega_centavos: Centavos,
+  valor_motoboy_centavos: Centavos,
+  total_centavos: Centavos,
+})
+export type EntregaAjusteSaida = z.infer<typeof EntregaAjusteSaida>
+
 export const CorridaEntrada = z.strictObject({
   motoboy_id: Uuid.optional(),
   pedido_ids: ListaPedidos.optional(),
@@ -70,6 +95,9 @@ export const EnderecoParada = z.strictObject({
 
 export const ParadaSaida = z.strictObject({
   pedido_id: Uuid,
+  /** Loja do pedido: na esteira única o cartão diz de qual loja é. */
+  loja_id: Uuid,
+  loja_nome: z.string(),
   codigo: z.string(),
   status: statusPedido,
   ordem_parada: z.number().int().nullable(),
@@ -111,6 +139,9 @@ export type CorridaSaida = z.infer<typeof CorridaSaida>
 
 export const PedidoProntoSaida = z.strictObject({
   pedido_id: Uuid,
+  /** Loja do pedido: na esteira única o cartão diz de qual loja é. */
+  loja_id: Uuid,
+  loja_nome: z.string(),
   codigo: z.string(),
   status: statusPedido,
   total_centavos: Centavos,
@@ -149,10 +180,17 @@ export const MotoboyCargaSaida = z.strictObject({
   pedidos_em_aberto_outras_lojas: z.number().int().default(0),
   /** Nomes das outras lojas onde ele esta ocupado (so as que o usuario enxerga). */
   ocupado_em_lojas: z.array(z.string()).default([]),
+  /** Lojas (do escopo do usuário) em que este motoboy atende, incluindo a loja ativa. */
+  lojas_atendidas: z.array(z.string()).default([]),
+  /** Ids das mesmas lojas: o painel filtra, por pedido, os motoboys que atendem a loja DO PEDIDO. */
+  lojas_atendidas_ids: z.array(Uuid).default([]),
 })
 export type MotoboyCargaSaida = z.infer<typeof MotoboyCargaSaida>
 
 export const DespachoPainelSaida = z.strictObject({
+  /** Modo da conta e as lojas que o painel cobre (mais de uma só na esteira única). */
+  modo: DespachoModo.default('por_loja'),
+  lojas: z.array(z.strictObject({ id: Uuid, nome: z.string() })).default([]),
   pedidos_prontos: z.array(PedidoProntoSaida),
   /** Retiradas prontas: o dono marca "Cliente retirou" quando o cliente busca. */
   retiradas_prontas: z.array(PedidoProntoSaida),
@@ -162,6 +200,9 @@ export const DespachoPainelSaida = z.strictObject({
   motoboys: z.array(MotoboyCargaSaida),
 })
 export type DespachoPainelSaida = z.infer<typeof DespachoPainelSaida>
+
+export const DespachoModoSaida = z.strictObject({ modo: DespachoModo })
+export type DespachoModoSaida = z.infer<typeof DespachoModoSaida>
 
 /** Listagem leve de motoboys para o seletor do despacho: so id, nome, veiculo e ativo (sem PII). */
 export const MotoboySeletorSaida = z.strictObject({

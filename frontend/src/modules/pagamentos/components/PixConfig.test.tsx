@@ -1,6 +1,6 @@
 // Trocar a chave Pix é do dono (kenji-r4-002): a gerente vê a chave mascarada e o aviso, sem o
 // formulário. O servidor continua sendo a autoridade (403); a tela não oferece o que a api nega.
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -74,5 +74,87 @@ describe('Chave Pix: trocar é do dono', () => {
     await screen.findByText('Trocar a chave')
     expect(screen.getByRole('button', { name: /Salvar chave/ })).toBeTruthy()
     expect(screen.queryByText('Só o dono troca a chave')).toBeNull()
+  })
+
+  it('diz que a chave vale só para a loja ativa e mostra o nome dela (kenji-r6-002)', async () => {
+    stubApi(['pagamentos:ver', 'pagamentos:gerir', 'pagamentos:pix_trocar'])
+    renderizar()
+    await screen.findByText('Trocar a chave')
+    const aviso = screen.getByText(/A chave Pix vale só para/)
+    expect(aviso.textContent).toContain('Loja 1')
+    expect(aviso.textContent).toMatch(/Cada loja tem a sua chave/)
+  })
+})
+
+describe('Chave Pix: remover (patricia-l7-apagar-pix)', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    // jsdom não implementa <dialog>.showModal/close.
+    HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute('open', '')
+    }
+    HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+      this.removeAttribute('open')
+    }
+  })
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+  })
+
+  /** Api com estado: o DELETE zera a chave e o GET seguinte devolve pix null. */
+  function stubComRemocao(permissoes: string[]) {
+    let pix: typeof PIX | null = PIX
+    const chamadas: string[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        if (url.includes('/v1/acessos/minhas')) {
+          return new Response(JSON.stringify({ por_loja: { 'loja-1': permissoes } }), { status: 200 })
+        }
+        if (url.includes('/v1/pagamentos/pix')) {
+          chamadas.push(init?.method ?? 'GET')
+          if (init?.method === 'DELETE') pix = null
+          return new Response(JSON.stringify({ pix }), { status: 200 })
+        }
+        return new Response('{}', { status: 404 })
+      }),
+    )
+    return chamadas
+  }
+
+  it('gerente não vê o botão Remover chave Pix', async () => {
+    stubComRemocao(['pagamentos:ver', 'pagamentos:gerir'])
+    renderizar()
+    await screen.findByText('Loja do Kenji')
+    await waitFor(() => expect(screen.getByText('Só o dono troca a chave')).toBeTruthy())
+    expect(screen.queryByRole('button', { name: /Remover chave Pix/ })).toBeNull()
+  })
+
+  it('o dono confirma o efeito e a chave some; a tela passa a oferecer cadastrar outra', async () => {
+    const chamadas = stubComRemocao(['pagamentos:ver', 'pagamentos:gerir', 'pagamentos:pix_trocar'])
+    renderizar()
+    await screen.findByText('Loja do Kenji')
+    fireEvent.click(await screen.findByRole('button', { name: /Remover chave Pix/ }))
+    const aviso = await screen.findByText(/não gera cobrança Pix e o atendente não oferece Pix ao cliente\. Os pedidos/)
+    expect(aviso.textContent).toMatch(/cadastrar outra chave/)
+    // Nada foi removido antes de confirmar.
+    expect(chamadas).not.toContain('DELETE')
+    fireEvent.click(screen.getByRole('button', { name: 'Remover chave' }))
+    await screen.findByText('Sem chave')
+    expect(chamadas).toContain('DELETE')
+    expect(screen.queryByText('Loja do Kenji')).toBeNull()
+    expect(screen.getByText('Cadastrar a chave')).toBeTruthy()
+  })
+
+  it('Voltar no diálogo não remove nada', async () => {
+    const chamadas = stubComRemocao(['pagamentos:ver', 'pagamentos:gerir', 'pagamentos:pix_trocar'])
+    renderizar()
+    await screen.findByText('Loja do Kenji')
+    fireEvent.click(await screen.findByRole('button', { name: /Remover chave Pix/ }))
+    await screen.findByText(/não gera cobrança Pix e o atendente não oferece Pix ao cliente\. Os pedidos/)
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar' }))
+    expect(chamadas).not.toContain('DELETE')
+    expect(screen.getByText('Loja do Kenji')).toBeTruthy()
   })
 })

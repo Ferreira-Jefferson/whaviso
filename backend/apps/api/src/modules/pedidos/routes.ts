@@ -2,7 +2,9 @@ import type { FastifyPluginAsync, FastifyRequest } from 'fastify'
 import type { ZodTypeProvider } from 'fastify-type-provider-zod'
 import type { Cifra } from '@whaviso/shared/cifra'
 import { cifraPadrao } from '@whaviso/shared/cifra'
+import type { ClienteMapas } from '@whaviso/shared/clientes'
 import { HttpError } from '../../shared/http_errors'
+import { mapasPadraoDeZona } from '../../shared/area_entrega/coordenadas'
 import { criarServicoPedidos, type Ator } from './service'
 import {
   EncomendasQuery, IdParams, ImpressaoQuery, PedidoEncomendasSaida, PedidoSinalEntrada, ItemParams, KanbanQuery, PedidoCriarManualEntrada, PedidoDetalheSaida,
@@ -17,11 +19,11 @@ function ator(req: FastifyRequest): Ator {
   return { lojaId: e.loja_ativa, userId: e.user_id }
 }
 
-/** Fabrica do plugin; `cifra` injetavel (testes). Padrao: cifra da MASTER_KEY (lazy). */
-export function criarPedidosRoutes(cifra?: Cifra): FastifyPluginAsync {
+/** Fabrica do plugin; `cifra` e `mapas` injetaveis (testes). Padrao: cifra da MASTER_KEY (lazy) e mapas do ambiente. */
+export function criarPedidosRoutes(cifra?: Cifra, mapas: ClienteMapas = mapasPadraoDeZona()): FastifyPluginAsync {
   return async (instancia) => {
     const app = instancia.withTypeProvider<ZodTypeProvider>()
-    const svc = criarServicoPedidos(app.pool, () => cifra ?? cifraPadrao())
+    const svc = criarServicoPedidos(app.pool, () => cifra ?? cifraPadrao(), mapas)
     const loja = (extra: object = {}) => ({ config: { acesso: 'conteudo_de_loja' as const, ...extra } })
     // Ver (kanban, detalhe, impressao) e gerir (criar, transicionar, cancelar) sao permissoes separadas da grade.
     const ver = [app.autenticar, app.escopoLoja, app.exigirPermissao('pedidos:ver')]

@@ -163,7 +163,7 @@ d('modulo dashboard', () => {
     // p1 (23:59 de 09/03 em SP) fica FORA do dia 10; p2, p3 e problema ficam dentro.
     expect(j.total_pedidos).toBe(3)
     expect(j.por_status).toEqual({ novo: 1, em_preparo: 0, pronto: 0, saiu_entrega: 0, entregue: 1, problema: 1 })
-    expect(j.por_origem).toEqual({ whatsapp: 2, ifood: 1, manual: 0 })
+    expect(j.por_origem).toEqual({ whatsapp: 2, ifood: 1, manual: 0, outro: 0 })
     expect(j.faturamento_realizado_centavos).toBe(3001)
     expect(j.faturamento_em_andamento_centavos).toBe(1000)
     expect(j.ticket_medio_centavos).toBe(3001)

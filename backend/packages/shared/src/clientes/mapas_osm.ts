@@ -9,6 +9,7 @@ import {
   type HostPermitido,
   type Resultado,
 } from './erros'
+import { laboratorioLigado, criarMapasLaboratorio } from './laboratorio'
 import { fetchSeguro, type ResolverDns } from './fetch_seguro'
 import { comTimeout, Disjuntor, LimitadorTaxa, type Agendar, type Dormir, type Relogio } from './resiliencia'
 import type { ClienteMapas, Geocodificado, MatrizResposta, Ponto, PrecisaoGeo, RotaResposta } from './mapas'
@@ -259,6 +260,8 @@ export function criarMapasOsm(cfg: ConfigMapasOsm): ClienteMapas {
  *   API_MAPAS_INTERVALO_MS   opcional: intervalo minimo do Nominatim (default 1000)
  */
 export function criarMapasOsmDoAmbiente(env: Record<string, string | undefined> = process.env): ClienteMapas | null {
+  // Laboratório das personas: geocodificador falso, sem rede. Fora dele, só o provedor real.
+  if (laboratorioLigado(env)) return criarMapasLaboratorio()
   const nominatim = env.API_MAPAS_NOMINATIM_URL?.trim()
   const osrm = env.API_MAPAS_OSRM_URL?.trim()
   const contato = env.API_MAPAS_CONTATO?.trim()
