@@ -4,7 +4,7 @@ import type { ModalidadePedido, OrigemPedido, StatusPedido } from '@/shared/cont
 import { ApiError } from '@/shared/api_client'
 import { diaSaoPaulo, formatarData } from '@/shared/format'
 import { useRealtime } from '@/shared/realtime'
-import { useLojaAtiva } from '@/shared/tenant'
+import { useLojaAtiva, usePodeNaLojaAtiva } from '@/shared/tenant'
 import { Button, cn, ConfirmDialog, EmptyState, ErrorState, SegmentedControl, Skeleton, useToast } from '@/shared/ui'
 import { ClipboardList, Plus } from 'lucide-react'
 import { useKanban, useMudarStatus } from '../api'
@@ -52,6 +52,8 @@ function useAgora(intervaloMs = 30000): number {
 }
 
 export default function Pedidos() {
+  // Cancelar e marcar problema exigem `pedidos:gerir` na api; sem a permissão o botão não aparece.
+  const podeGerir = usePodeNaLojaAtiva('pedidos:gerir')
   const [modalidade, setModalidade] = useState<FiltroModalidade>('todas')
   const [origem, setOrigem] = useState<FiltroOrigem>('todas')
   const [colunaAtiva, setColunaAtiva] = useState<Coluna>('novo')
@@ -321,16 +323,16 @@ export default function Pedidos() {
                   aoAbrirDetalhe={(card) => setDetalheId(card.id)}
                   aoArrastarInicio={setArrastando}
                   aoArrastarFim={() => setArrastando(null)}
-                  aoMarcarProblema={(card) => {
+                  aoMarcarProblema={podeGerir ? (card) => {
                     setErroProblema(null)
                     setCancelando(false)
                     setParaProblema(card)
-                  }}
-                  aoCancelarPedido={(card) => {
+                  } : undefined}
+                  aoCancelarPedido={podeGerir ? (card) => {
                     setErroProblema(null)
                     setCancelando(true)
                     setParaProblema(card)
-                  }}
+                  } : undefined}
                 />
               )
             })}

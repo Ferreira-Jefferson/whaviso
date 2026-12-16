@@ -12,6 +12,7 @@ import { InsumoLinha } from '../components/InsumoLinha'
 import { InsumoDialog } from '../components/InsumoDialog'
 import { MovimentoDialog } from '../components/MovimentoDialog'
 import { FichaTecnicaEditor } from '../components/FichaTecnicaEditor'
+import { usePodeNaLojaAtiva } from '@/shared/tenant'
 import { ItensEstoque } from '../components/ItensEstoque'
 
 type Aba = 'insumos' | 'itens' | 'fichas'
@@ -23,6 +24,9 @@ const ABAS = [
 ] as const
 
 export default function Estoque() {
+  // A aba Itens lê `estoque_itens:ver`; sem a permissão a aba não aparece (a api nega com 403).
+  const podeItens = usePodeNaLojaAtiva('estoque_itens:ver')
+  const abas = ABAS.filter((a) => a.value !== 'itens' || podeItens)
   const [aba, setAba] = useState<Aba>('insumos')
   const insumos = useInsumos(true)
 
@@ -50,7 +54,7 @@ export default function Estoque() {
       </header>
 
       <div className="mb-4 mt-3.5 flex flex-wrap items-center gap-3">
-        <SegmentedControl ariaLabel="Seção do estoque" value={aba} onChange={setAba} options={ABAS} />
+        <SegmentedControl ariaLabel="Seção do estoque" value={aba} onChange={setAba} options={abas} />
         {aba === 'insumos' && baixo > 0 && (
           <Badge tom="atencao">
             {baixo === 1 ? '1 insumo com estoque baixo' : `${baixo} insumos com estoque baixo`}

@@ -205,7 +205,23 @@ describe('Pedidos: aviso de pedido novo', () => {
     expect(posts[1]).toMatchObject({ para: 'pronto', confirmar_voltar_entregue: true })
   })
 
+  it('cargo sem pedidos:gerir não vê Cancelar nem Marcar como problema', async () => {
+    cards = [{ ...card(1, 'novo', 'Ana'), destinos: ['em_preparo', 'problema'] } as unknown as ReturnType<typeof card>]
+    montar()
+    await screen.findByRole('article', { name: 'Pedido 261215-001' })
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Cancelar 261215-001' })).toBeNull())
+    expect(screen.queryByRole('button', { name: 'Marcar 261215-001 como problema' })).toBeNull()
+  })
+
+  it('pedido cancelado mostra o selo Cancelado no quadro', async () => {
+    cards = [{ ...card(1, 'problema', 'Ana'), problema_motivo: 'Cliente desistiu', problema_tipo: 'cancelamento' } as unknown as ReturnType<typeof card>]
+    montar()
+    const art = await screen.findByRole('article', { name: 'Pedido 261215-001' })
+    expect(within(art).getAllByText('Cancelado').length).toBeGreaterThan(0)
+  })
+
   it('Cancelar pede o motivo e envia o cancelamento ao servidor', async () => {
+    grade = ['pedidos:ver', 'pedidos:gerir']
     const novo = { ...card(1, 'novo', 'Ana'), destinos: ['em_preparo', 'problema'] } as unknown as ReturnType<typeof card>
     cards = [novo]
     const posts: unknown[] = []

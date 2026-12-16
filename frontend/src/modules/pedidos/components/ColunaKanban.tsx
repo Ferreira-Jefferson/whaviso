@@ -29,7 +29,7 @@ interface Props {
   aoAbrirDetalhe: (card: PedidoCard) => void
   aoArrastarInicio: (card: PedidoCard) => void
   aoArrastarFim: () => void
-  aoMarcarProblema: (card: PedidoCard) => void
+  aoMarcarProblema?: (card: PedidoCard) => void
   aoCancelarPedido?: (card: PedidoCard) => void
 }
 
