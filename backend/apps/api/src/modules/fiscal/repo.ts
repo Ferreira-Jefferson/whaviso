@@ -288,6 +288,7 @@ const DOC_FROM = sqlBruto('public.documentos_fiscais d join public.pedidos p on 
  * Reserva a emissao (idempotente, corrida resolvida no banco): cria o documento `pendente` ou
  * reaproveita um em `erro` (ou `pendente` parado ha mais de 5 min, ex.: queda no meio da chamada),
  * incrementando `tentativas`. Devolve null se ja ha documento emitido ou emissao em andamento.
+ * Nota `cancelada` fica de historico e nao conta: libera a nota substituta (indice parcial, 0145).
  */
 export async function reservar(
   exec: Executor,
@@ -297,7 +298,7 @@ export async function reservar(
     exec,
     sql`insert into public.documentos_fiscais (loja_id, pedido_id, tipo, status, valor_total_centavos)
         values (${d.lojaId}, ${d.pedidoId}, ${d.tipo}, 'pendente', ${d.valorTotalCentavos})
-        on conflict (pedido_id, tipo) do update set
+        on conflict (pedido_id, tipo) where status <> 'cancelado' do update set
           status = 'pendente', erro = null, tentativas = public.documentos_fiscais.tentativas + 1
         where public.documentos_fiscais.status = 'erro'
            or (public.documentos_fiscais.status = 'pendente'
