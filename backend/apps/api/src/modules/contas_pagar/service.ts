@@ -58,6 +58,7 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
     pago_em: c.pago_em,
     criado_em: c.criado_em,
     repete_mensal: c.repete_mensal,
+    repete: c.repete,
     proxima_vencimento: c.proxima_vencimento,
     proxima_aparece_em: c.proxima_aparece_em,
   })
@@ -243,13 +244,13 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
         if (!p) throw naoEncontrado('Pessoa não encontrada')
       }
       if (e.repetir && !e.vencimento) {
-        throw regraNegocio('vencimento_obrigatorio', 'Para repetir todo mês, informe a data do primeiro vencimento.')
+        throw regraNegocio('vencimento_obrigatorio', 'Para repetir a conta, informe a data do primeiro vencimento.')
       }
       const id = await comTransacao(pool, async (tx) => {
         const recorrenciaId = e.repetir && e.vencimento
           ? await escrita.inserirRecorrencia(tx, {
               lojaId: a.lojaId, credorTipo: e.credor_tipo, credorId: e.credor_id, descricao: e.descricao,
-              valorCentavos: e.valor_centavos, vencimento: e.vencimento, userId: a.userId,
+              valorCentavos: e.valor_centavos, vencimento: e.vencimento, userId: a.userId, periodo: e.repetir,
             })
           : null
         const { id, criado } = await escrita.inserirConta(tx, {
@@ -263,7 +264,7 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
           competencia: e.competencia ?? null,
           userId: a.userId,
           chaveIdempotencia: recorrenciaId && e.vencimento
-            ? escrita.chaveRepeticao(recorrenciaId, e.vencimento)
+            ? escrita.chaveRepeticao(recorrenciaId, e.vencimento, e.repetir)
             : (e.chave_idempotencia ?? null),
         })
         // Reenvio com a mesma chave (duplo-clique/retry): nada de novo gravado, nao registra evento.
@@ -300,7 +301,7 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
         const c = await escrita.travarConta(tx, a.lojaId, id)
         if (!c) throw naoEncontrado('Conta não encontrada')
         const parou = await escrita.pararRecorrencia(tx, a.lojaId, id)
-        if (!parou) throw regraNegocio('conta_sem_repeticao', 'Esta conta não repete todo mês.')
+        if (!parou) throw regraNegocio('conta_sem_repeticao', 'Esta conta não tem repetição ativa.')
         await evento(tx, a, 'conta_pagar.repeticao_parada', 'conta_pagar', id)
       })
       return contaPorId(a, id)
