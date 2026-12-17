@@ -177,7 +177,9 @@ describe.skipIf(!online)('SEC-024: PII e conteudo de conversa fora do LLM, do ra
     for (const alvo of [prompt, feed, log]) {
       expect(alvo).not.toContain('ZZSENTINELA')
       expect(alvo).not.toContain('97777')
-      expect(alvo).not.toContain('6666')
+      // O telefone inteiro: so os 4 digitos finais (6666) aparecem por acaso em UUIDs aleatorios.
+      expect(alvo).not.toContain('97777-6666')
+      expect(alvo).not.toContain('977776666')
       expect(alvo).not.toContain('Sentinelas')
     }
     // o sinal foi anonimizado com as marcas genericas
