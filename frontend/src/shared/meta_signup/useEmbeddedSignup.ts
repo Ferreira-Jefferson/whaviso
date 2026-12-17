@@ -47,6 +47,11 @@ export class ConexaoCanceladaError extends Error {
 
 export interface ResultadoSignup {
   codigo: string
+  /**
+   * redirect_uri que o SDK pôs na URL do popup (o xd_arbiter da Meta). A troca do code no servidor
+   * precisa do valor idêntico, senão a Meta recusa com o erro 36008.
+   */
+  redirect_uri?: string
   /** Ausentes quando a Meta não manda o aviso do popup: a api descobre pelo token. */
   phone_number_id?: string
   waba_id?: string
@@ -65,8 +70,8 @@ interface FbLoginOptions {
   override_default_response_type: boolean
   extras: {
     setup: Record<string, unknown>
-    featureType: string
-    sessionInfoVersion: string
+    featureType?: string
+    sessionInfoVersion?: string
   }
 }
 
@@ -145,6 +150,18 @@ function carregarSdk(): Promise<FbSdk> {
  *  - `lancar()`: abre o popup e resolve com { codigo, phone_number_id, waba_id }; rejeita com
  *    mensagem clara em cancelamento, erro da Meta ou se os identificadores nao vierem.
  */
+/** Lê o redirect_uri da URL do diálogo da Meta, sem mudar nenhum caractere do valor. */
+export function lerRedirectUri(url: string | URL | undefined): string | undefined {
+  if (!url) return undefined
+  try {
+    const u = new URL(String(url), window.location.href)
+    if (!u.hostname.endsWith('facebook.com')) return undefined
+    return u.searchParams.get('redirect_uri') ?? undefined
+  } catch {
+    return undefined
+  }
+}
+
 export function useEmbeddedSignup() {
   const [carregando, setCarregando] = useState(false)
   // Interrompe a tentativa em andamento (Cancelar, fechar a janela, voltar ao manual).
@@ -238,6 +255,15 @@ export function useEmbeddedSignup() {
         window.addEventListener('message', aoReceberMensagem)
         window.addEventListener('blur', marcarAbriu)
 
+        // O SDK abre o popup com window.open; lemos dali o redirect_uri exato do diálogo.
+        let redirectUri: string | undefined
+        const abrirOriginal = window.open
+        window.open = function (this: Window, ...args: Parameters<typeof window.open>) {
+          redirectUri = lerRedirectUri(args[0]) ?? redirectUri
+          return abrirOriginal.apply(this, args)
+        } as typeof window.open
+
+        try {
         fb.login(
           (response) => {
             const codigo = response?.authResponse?.code
@@ -252,6 +278,7 @@ export function useEmbeddedSignup() {
               // a api descobre o número pelo token.
               resolve({
                 codigo,
+                redirect_uri: redirectUri,
                 phone_number_id: infoSessao.phone_number_id ?? undefined,
                 waba_id: infoSessao.waba_id ?? undefined,
               })
@@ -267,9 +294,12 @@ export function useEmbeddedSignup() {
             config_id: CONFIG_ID,
             response_type: 'code',
             override_default_response_type: true,
-            extras: { setup: {}, featureType: '', sessionInfoVersion: '3' },
+            extras: { setup: {} },
           },
         )
+        } finally {
+          window.open = abrirOriginal
+        }
       })
       return await Promise.race([
         login,

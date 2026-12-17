@@ -39,8 +39,8 @@ export function useConectarNumero() {
 export function useReconectarNumero() {
   const qc = useQueryClient()
   return useMutation<NumeroSaida, Error, { id: string } & NumeroReconectarEntrada>({
-    mutationFn: ({ id, codigo }) =>
-      apiClient.post<NumeroSaida>(`/numeros/${id}/reconectar`, { body: { codigo }, schema: numeroSaida }),
+    mutationFn: ({ id, ...corpo }) =>
+      apiClient.post<NumeroSaida>(`/numeros/${id}/reconectar`, { body: corpo, schema: numeroSaida }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: [RAIZ] })
     },

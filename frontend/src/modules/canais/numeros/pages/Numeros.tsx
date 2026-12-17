@@ -56,11 +56,11 @@ export default function Numeros() {
     setErroDialog(null)
   }
 
-  function confirmarConexao(dados: { codigo: string; phone_number_id?: string; waba_id?: string }) {
+  function confirmarConexao(dados: { codigo: string; redirect_uri?: string; phone_number_id?: string; waba_id?: string }) {
     setErroDialog(null)
     if (modo === 'reconectar' && alvoReconectar) {
       reconectar.mutate(
-        { id: alvoReconectar, codigo: dados.codigo },
+        { id: alvoReconectar, codigo: dados.codigo, redirect_uri: dados.redirect_uri },
         {
           onSuccess: () => {
             fecharDialog()
@@ -72,7 +72,7 @@ export default function Numeros() {
       return
     }
     conectar.mutate(
-      { codigo: dados.codigo, phone_number_id: dados.phone_number_id, waba_id: dados.waba_id },
+      { codigo: dados.codigo, redirect_uri: dados.redirect_uri, phone_number_id: dados.phone_number_id, waba_id: dados.waba_id },
       {
         onSuccess: () => {
           fecharDialog()

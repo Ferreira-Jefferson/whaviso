@@ -20,7 +20,7 @@ interface ConectarNumeroDialogProps {
   modo: ModoConexao
   carregando: boolean
   erro: string | null
-  onConfirmar: (dados: { codigo: string; phone_number_id?: string; waba_id?: string }) => void
+  onConfirmar: (dados: { codigo: string; redirect_uri?: string; phone_number_id?: string; waba_id?: string }) => void
   onFechar: () => void
 }
 
