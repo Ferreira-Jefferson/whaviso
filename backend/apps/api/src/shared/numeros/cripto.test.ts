@@ -163,7 +163,10 @@ describe('porta Meta: troca do code com erro 36008 (redirect_uri)', () => {
 
 describe('porta Meta: descoberta do numero pelo token (popup sem os IDs)', () => {
   /** fetch por caminho: `debug_token` devolve os escopos; `phone_numbers` devolve a lista. */
-  function fetchDescoberta(wabas: string[], numeros: string[]): { fetchFn: typeof fetch; vistas: Array<{ caminho: string; auth: string }> } {
+  function fetchDescoberta(
+    wabas: string[],
+    numeros: string[] | Record<string, string[]>,
+  ): { fetchFn: typeof fetch; vistas: Array<{ caminho: string; auth: string }> } {
     const vistas: Array<{ caminho: string; auth: string }> = []
     const fetchFn = (async (url: URL | string, opc?: RequestInit) => {
       const u = new URL(String(url))
@@ -172,7 +175,9 @@ describe('porta Meta: descoberta do numero pelo token (popup sem os IDs)', () =>
         const corpo = { data: { granular_scopes: [{ scope: 'whatsapp_business_management', target_ids: wabas }, { scope: 'business_management' }] } }
         return new Response(JSON.stringify(corpo), { status: 200 })
       }
-      return new Response(JSON.stringify({ data: numeros.map((id) => ({ id })) }), { status: 200 })
+      const waba = decodeURIComponent(u.pathname.split('/').at(-2) ?? '')
+      const lista = Array.isArray(numeros) ? numeros : (numeros[waba] ?? [])
+      return new Response(JSON.stringify({ data: lista.map((id) => ({ id })) }), { status: 200 })
     }) as typeof fetch
     return { fetchFn, vistas }
   }
@@ -186,7 +191,13 @@ describe('porta Meta: descoberta do numero pelo token (popup sem os IDs)', () =>
     expect(vistas[1]?.auth).toBe('Bearer tok-usuario')
   })
 
-  it('varias WABAs, nenhuma WABA ou varios numeros: ErroDescoberta (nao chuta)', async () => {
+  it('varias WABAs com um numero no total: devolve a WABA que tem o numero', async () => {
+    const { fetchFn } = fetchDescoberta(['vazia', 'cheia'], { vazia: [], cheia: ['num-9'] })
+    const porta = criarMetaOnboardingHttp({ appId: 'a', appSecret: 's', fetchFn })
+    await expect(porta.descobrirNumero?.('t')).resolves.toEqual({ wabaId: 'cheia', phoneNumberId: 'num-9' })
+  })
+
+  it('nenhuma WABA, nenhum numero ou dois numeros no total: ErroDescoberta (nao chuta)', async () => {
     for (const [wabas, numeros] of [[['a', 'b'], ['n']], [[], ['n']], [['a'], ['n1', 'n2']], [['a'], []]] as const) {
       const { fetchFn } = fetchDescoberta([...wabas], [...numeros])
       const porta = criarMetaOnboardingHttp({ appId: 'a', appSecret: 's', fetchFn })

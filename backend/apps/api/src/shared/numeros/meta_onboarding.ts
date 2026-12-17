@@ -49,7 +49,8 @@ export interface MetaOnboarding {
   trocarCodigo(codigo: string, redirectUri?: string): Promise<TokenMeta>
   /**
    * Descobre a WABA e o `phone_number_id` pelo token, quando o popup nao mandou os IDs (quem ja
-   * autorizou o app antes). So devolve se houver UMA WABA com UM numero; senao lanca
+   * autorizou o app antes). Soma os numeros de todas as WABAs do token e so devolve se o total
+   * for UM; senao lanca
    * `ErroDescoberta`. OPCIONAL na porta: sem ele, o service trata como nao identificado.
    */
   descobrirNumero?(token: string): Promise<NumeroDescoberto>
@@ -269,15 +270,21 @@ export function criarMetaOnboardingHttp(opcoes: OpcoesMetaHttp): MetaOnboarding 
           for (const id of item.target_ids) if (typeof id === 'string' && id) wabas.add(id)
         }
       }
-      if (wabas.size !== 1) throw new ErroDescoberta()
-      const wabaId = [...wabas][0]!
-      const urlNumeros = urlMeta(versao, `${encodeURIComponent(wabaId)}/phone_numbers`, { fields: 'id' })
-      const lista = (await pedir(fetchFn, urlNumeros, token, timeoutMs)) as { data?: unknown }
-      const ids = Array.isArray(lista.data)
-        ? (lista.data as Array<{ id?: unknown }>).map((n) => n.id).filter((i): i is string => typeof i === 'string')
-        : []
-      if (ids.length !== 1) throw new ErroDescoberta()
-      return { wabaId, phoneNumberId: ids[0]! }
+      // O dono pode dar acesso a mais de uma WABA (ex.: uma criada vazia numa tentativa anterior).
+      // Soma os numeros de todas e so conecta quando o total e UM: com dois ou mais, nao chuta.
+      if (wabas.size === 0 || wabas.size > 10) throw new ErroDescoberta()
+      const achados: NumeroDescoberto[] = []
+      for (const wabaId of wabas) {
+        const urlNumeros = urlMeta(versao, `${encodeURIComponent(wabaId)}/phone_numbers`, { fields: 'id' })
+        const lista = (await pedir(fetchFn, urlNumeros, token, timeoutMs)) as { data?: unknown }
+        if (!Array.isArray(lista.data)) continue
+        for (const n of lista.data as Array<{ id?: unknown }>) {
+          if (typeof n.id === 'string' && n.id) achados.push({ wabaId, phoneNumberId: n.id })
+        }
+        if (achados.length > 1) throw new ErroDescoberta()
+      }
+      if (achados.length !== 1) throw new ErroDescoberta()
+      return achados[0]!
     },
     async lerTelefone(token, phoneNumberId) {
       const url = urlMeta(versao, encodeURIComponent(phoneNumberId), {
