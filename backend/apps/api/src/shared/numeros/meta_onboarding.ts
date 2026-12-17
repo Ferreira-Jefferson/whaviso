@@ -138,7 +138,8 @@ async function pedir(
       method: 'GET',
       redirect: 'error', // nunca segue redirect (p/ 169.254.169.254, localhost, etc.)
       signal: ctrl.signal,
-      headers: token ? { authorization: `Bearer ${token}` } : {},
+      // pt-BR: sem isso a Meta escolhe o idioma da mensagem de erro pelo IP do servidor.
+      headers: token ? { authorization: `Bearer ${token}`, 'accept-language': 'pt-BR' } : { 'accept-language': 'pt-BR' },
     })
   } catch {
     // Timeout, abort, erro de rede OU redirect barrado por `redirect: 'error'`.
@@ -166,7 +167,7 @@ async function postar(
   if (url.host !== HOST_META) throw new ErroMeta('host não permitido')
   const ctrl = new AbortController()
   const t = setTimeout(() => ctrl.abort(), timeoutMs)
-  const headers: Record<string, string> = { authorization: `Bearer ${token}` }
+  const headers: Record<string, string> = { authorization: `Bearer ${token}`, 'accept-language': 'pt-BR' }
   let body: string | undefined
   if (corpoJson !== undefined) {
     headers['content-type'] = 'application/json'
@@ -227,7 +228,8 @@ export function criarMetaOnboardingHttp(opcoes: OpcoesMetaHttp): MetaOnboarding 
           return { token }
         } catch (e) {
           ultimo = e
-          if (!(e instanceof ErroMeta) || !e.detalhe?.includes('36008')) throw e
+          // 36008: redirect_uri diferente; 191: dominio do redirect_uri recusado (ex.: URI vazia).
+          if (!(e instanceof ErroMeta) || !/\b(36008|191)\b/.test(e.detalhe ?? '')) throw e
         }
       }
       // O ID do app e publico; ajuda a ver se o servidor usa o mesmo app que gerou o code.
