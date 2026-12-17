@@ -44,7 +44,7 @@ jobs:
         # Imagem com a extensao pgvector: a migration 0018_rag so cria a coluna `embedding` + indice
         # HNSW quando a extensao `vector` existe. Com ela, os testes de RAG vetorial (RAG-ISO-001,
         # cache SEC-062, hit@k RAG-EVAL-001) exercitam o caminho VETORIAL no CI, nao so o fallback BM25.
-        image: pgvector/pgvector:pg18
+        image: mirror.gcr.io/pgvector/pgvector:pg18  # espelho do Docker Hub: evita o 429 (limite de pulls) nos runners
         env:
           POSTGRES_PASSWORD: postgres
         ports:
