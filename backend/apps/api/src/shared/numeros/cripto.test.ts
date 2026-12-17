@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { criarCripto, ErroCifra } from './cripto'
-import { criarMetaOnboardingHttp, ErroDescoberta, ErroMeta } from './meta_onboarding'
+import { criarMetaOnboardingHttp, ErroDescoberta, ErroMeta, redirectUriAceito } from './meta_onboarding'
 
 // MASTER_KEY de teste (min 32 chars), injetada sem env.
 const MK = 'master-key-de-teste-numeros-0123456789-ab'
@@ -118,17 +118,38 @@ describe('porta Meta: motivo do erro da Meta chega em ErroMeta.detalhe', () => {
 })
 
 describe('porta Meta: troca do code com erro 36008 (redirect_uri)', () => {
-  it('tenta sem redirect_uri, vazio e com a origem do app, e aceita a que funcionar', async () => {
+  const ARBITER = 'https://staticxx.facebook.com/x/connect/xd_arbiter/?version=46#cb=f1&domain=app.exemplo&origin=https%3A%2F%2Fapp.exemplo%2Ff2&relation=opener'
+
+  it('envia primeiro o redirect_uri exato do popup, sem mudar nenhum byte', async () => {
+    const vistos: Array<string | null> = []
+    const fetchFn = (async (u: URL) => {
+      vistos.push(u.searchParams.get('redirect_uri'))
+      return new Response(JSON.stringify({ access_token: 'tok' }), { status: 200 })
+    }) as unknown as typeof fetch
+    const porta = criarMetaOnboardingHttp({ appId: 'a', appSecret: 's', fetchFn, redirectUri: 'https://app.exemplo' })
+    expect(await porta.trocarCodigo('x', ARBITER)).toEqual({ token: 'tok' })
+    expect(vistos).toEqual([ARBITER])
+  })
+
+  it('ignora redirect_uri fora da Meta e do app; cai para sem o parametro e a origem', async () => {
     const urls: string[] = []
     const fetchFn = (async (u: URL) => {
       urls.push(u.searchParams.has('redirect_uri') ? `ru=${u.searchParams.get('redirect_uri')}` : 'sem')
-      if (u.searchParams.get('redirect_uri') === 'https://app.exemplo/canais') return new Response(JSON.stringify({ access_token: 'tok' }), { status: 200 })
-      if (u.searchParams.get('redirect_uri') === '') return new Response(JSON.stringify({ error: { message: 'dominio', code: 191 } }), { status: 400 })
+      if (u.searchParams.get('redirect_uri') === 'https://app.exemplo/') return new Response(JSON.stringify({ access_token: 'tok' }), { status: 200 })
       return new Response(JSON.stringify({ error: { message: 'redirect_uri', code: 100, error_subcode: 36008 } }), { status: 400 })
     }) as unknown as typeof fetch
     const porta = criarMetaOnboardingHttp({ appId: 'a', appSecret: 's', fetchFn, redirectUri: 'https://app.exemplo' })
-    expect(await porta.trocarCodigo('x')).toEqual({ token: 'tok' })
-    expect(urls).toEqual(['sem', 'ru=', 'ru=https://app.exemplo/', 'ru=https://app.exemplo/canais'])
+    expect(await porta.trocarCodigo('x', 'https://evil.exemplo/cb')).toEqual({ token: 'tok' })
+    expect(urls).toEqual(['sem', 'ru=https://app.exemplo/'])
+  })
+
+  it('redirectUriAceito: so https da Meta ou da origem do app', () => {
+    expect(redirectUriAceito(ARBITER)).toBe(true)
+    expect(redirectUriAceito('https://www.facebook.com/x')).toBe(true)
+    expect(redirectUriAceito('https://app.exemplo/canais', 'https://app.exemplo')).toBe(true)
+    expect(redirectUriAceito('http://staticxx.facebook.com/x')).toBe(false)
+    expect(redirectUriAceito('https://facebook.com.evil.exemplo/x')).toBe(false)
+    expect(redirectUriAceito('https://app.exemplo/canais')).toBe(false)
   })
 
   it('outro erro da Meta não repete', async () => {

@@ -61,6 +61,7 @@ function registrar(app: FastifyInstance, obterDeps: () => DepsNumeros): void {
       const saida = await service.conectar(app.pool, obterDeps(), {
         lojaId: req.params.lojaId,
         codigo: b.codigo,
+        redirectUri: b.redirect_uri,
         wabaId: b.waba_id,
         phoneNumberId: b.phone_number_id,
       })
@@ -149,7 +150,7 @@ function registrar(app: FastifyInstance, obterDeps: () => DepsNumeros): void {
     },
     async (req) => {
       const lojaId = await service.resolverLoja(app.pool, req.params.id)
-      const saida = await service.reconectar(app.pool, obterDeps(), lojaId, req.params.id, req.body.codigo)
+      const saida = await service.reconectar(app.pool, obterDeps(), lojaId, req.params.id, req.body.codigo, req.body.redirect_uri)
       req.log.info(
         { numero_id: saida.id, loja_id: saida.loja_id, acao: 'reconectado', via: 'console' },
         'número reconectado (console)',

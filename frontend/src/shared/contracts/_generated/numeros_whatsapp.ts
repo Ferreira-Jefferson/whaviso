@@ -24,12 +24,18 @@ export const numeroConectarEntrada = z.strictObject({
   codigo: z.string().min(1).max(2048), // code do Embedded Signup; nunca logado
   waba_id: TEXTO_META.optional(),
   phone_number_id: TEXTO_META.optional(),
+  // redirect_uri que o popup do SDK usou (URL do xd_arbiter da Meta, com query e fragmento).
+  // A troca do code precisa do valor identico; a api so aceita host da Meta ou do proprio app.
+  redirect_uri: z.string().url().max(2048).optional(),
 })
 export type NumeroConectarEntrada = z.infer<typeof numeroConectarEntrada>
 
 /** Corpo de POST /numeros/:id/reconectar: novo code para rotacionar o token. */
 export const numeroReconectarEntrada = z.strictObject({
   codigo: z.string().min(1).max(2048),
+  // redirect_uri que o popup do SDK usou (URL do xd_arbiter da Meta, com query e fragmento).
+  // A troca do code precisa do valor identico; a api so aceita host da Meta ou do proprio app.
+  redirect_uri: z.string().url().max(2048).optional(),
 })
 export type NumeroReconectarEntrada = z.infer<typeof numeroReconectarEntrada>
 

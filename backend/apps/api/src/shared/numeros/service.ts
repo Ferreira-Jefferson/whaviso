@@ -64,6 +64,8 @@ async function registrarBestEffort(
 export interface EntradaConectar {
   lojaId: string
   codigo: string
+  /** redirect_uri exato do popup do SDK (ver `trocarCodigo`). */
+  redirectUri?: string
   /** Ausentes quando o popup nao mandou os IDs: o kernel descobre pelo token. */
   wabaId?: string
   phoneNumberId?: string
@@ -85,7 +87,7 @@ export async function conectar(
   let wabaId: string
   let phoneNumberId: string
   try {
-    const { token } = await deps.onboarding.trocarCodigo(e.codigo)
+    const { token } = await deps.onboarding.trocarCodigo(e.codigo, e.redirectUri)
     if (e.wabaId && e.phoneNumberId) {
       wabaId = e.wabaId
       phoneNumberId = e.phoneNumberId
@@ -211,6 +213,7 @@ export async function reconectar(
   lojaId: string,
   id: string,
   codigo: string,
+  redirectUri?: string,
 ): Promise<NumeroSaida> {
   const atual = await repo.buscarPorId(exec, id, lojaId)
   if (!atual) throw new NaoEncontrado('Número não encontrado')
@@ -219,7 +222,7 @@ export async function reconectar(
   let numeroHash: string
   let verificado: boolean
   try {
-    const { token } = await deps.onboarding.trocarCodigo(codigo)
+    const { token } = await deps.onboarding.trocarCodigo(codigo, redirectUri)
     const tel = await deps.onboarding.lerTelefone(token, atual.phone_number_id)
     await deps.onboarding.assinarWebhook(token, atual.waba_id)
     // Register best-effort tambem na rotacao do token (pulado sem PIN; nunca falha a reconexao).

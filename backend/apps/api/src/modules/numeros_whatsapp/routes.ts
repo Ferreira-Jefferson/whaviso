@@ -49,6 +49,7 @@ function registrar(app: FastifyInstance, obterDeps: () => DepsNumeros): void {
       const saida = await service.conectar(app.pool, obterDeps(), {
         lojaId: lojaAtiva(req),
         codigo: b.codigo,
+        redirectUri: b.redirect_uri,
         wabaId: b.waba_id,
         phoneNumberId: b.phone_number_id,
       })
@@ -106,6 +107,7 @@ function registrar(app: FastifyInstance, obterDeps: () => DepsNumeros): void {
         lojaAtiva(req),
         req.params.id,
         req.body.codigo,
+        req.body.redirect_uri,
       )
       req.log.info({ numero_id: saida.id, loja_id: saida.loja_id, acao: 'reconectado' }, 'número reconectado')
       return saida

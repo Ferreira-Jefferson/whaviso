@@ -42,8 +42,11 @@ export interface NumeroDescoberto {
 
 /** Porta minima de cadastro. O `zap` tem a sua propria interface de envio. */
 export interface MetaOnboarding {
-  /** Troca o `code` do Embedded Signup por um token de acesso de negocio. */
-  trocarCodigo(codigo: string): Promise<TokenMeta>
+  /**
+   * Troca o `code` do Embedded Signup por um token de acesso de negocio. `redirectUri` e o valor
+   * exato que o popup do SDK usou; a Meta recusa a troca (36008) se ele nao bater byte a byte.
+   */
+  trocarCodigo(codigo: string, redirectUri?: string): Promise<TokenMeta>
   /**
    * Descobre a WABA e o `phone_number_id` pelo token, quando o popup nao mandou os IDs (quem ja
    * autorizou o app antes). So devolve se houver UMA WABA com UM numero; senao lanca
@@ -191,6 +194,22 @@ async function postar(
 }
 
 /** Implementacao HTTP real contra `graph.facebook.com`. */
+/**
+ * So aceita redirect_uri https da Meta (*.facebook.com) ou da origem do proprio app. Assim o
+ * cliente nao usa a api para mandar um valor arbitrario a Meta.
+ */
+export function redirectUriAceito(uri: string, urlApp?: string): boolean {
+  let u: URL
+  try {
+    u = new URL(uri)
+  } catch {
+    return false
+  }
+  if (u.protocol !== 'https:' || uri.length > 2048) return false
+  if (u.hostname === 'facebook.com' || u.hostname.endsWith('.facebook.com')) return true
+  return Boolean(urlApp) && u.origin === new URL(urlApp as string).origin
+}
+
 export function criarMetaOnboardingHttp(opcoes: OpcoesMetaHttp): MetaOnboarding {
   const fetchFn = opcoes.fetchFn ?? globalThis.fetch
   const timeoutMs = opcoes.timeoutMs ?? TIMEOUT_PADRAO_MS
@@ -202,15 +221,16 @@ export function criarMetaOnboardingHttp(opcoes: OpcoesMetaHttp): MetaOnboarding 
   if (pin !== undefined && !FORMATO_PIN.test(pin)) throw new ErroMeta('PIN de registro inválido')
 
   const porta: MetaOnboarding = {
-    async trocarCodigo(codigo) {
-      // O code do popup do SDK JS pode exigir um redirect_uri especifico (erro 36008 da Meta).
-      // Tenta sem ele, depois vazio e depois a origem do app; o code nao e consumido se falhar.
-      const variantes: Array<Record<string, string>> = [{}, { redirect_uri: '' }]
-      if (opcoes.redirectUri) {
-        // O SDK pode usar a URL da pagina (/canais) ou a raiz com barra como redirect_uri.
-        const origem = new URL(opcoes.redirectUri).origin
-        for (const uri of new Set([`${origem}/`, `${origem}/canais`, origem])) variantes.push({ redirect_uri: uri })
+    async trocarCodigo(codigo, redirectUri) {
+      // O code do popup do SDK JS fica ligado ao redirect_uri do dialogo (o xd_arbiter da Meta,
+      // com query e fragmento). A troca precisa desse valor identico, senao a Meta da 36008.
+      // Sem ele, tenta sem o parametro e com a origem do app (fluxos sem o SDK).
+      const variantes: Array<Record<string, string>> = []
+      if (redirectUri && redirectUriAceito(redirectUri, opcoes.redirectUri)) {
+        variantes.push({ redirect_uri: redirectUri })
       }
+      variantes.push({})
+      if (opcoes.redirectUri) variantes.push({ redirect_uri: `${new URL(opcoes.redirectUri).origin}/` })
       let ultimo: unknown
       for (const extra of variantes) {
         const url = urlMeta(versao, 'oauth/access_token', {
