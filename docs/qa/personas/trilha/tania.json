@@ -2,17 +2,21 @@
   "persona": "tania",
   "nome": "Tânia Ribeiro",
   "resumo": "Financeiro do Grupo Kenji, papel gerente nas duas lojas, confere caixa, contas e acerto",
-  "atualizado_em": "2026-12-16",
-  "rodada_atual": 0,
+  "atualizado_em": "2026-12-19",
+  "rodada_atual": 9,
   "estacoes": [
     {
       "id": "conta",
       "nome": "Entrar pelos dois convites (Google)",
       "fase": 1,
-      "rodadas": [],
+      "rodadas": [
+        9
+      ],
       "verificado": [
         "um convite por loja, mesmo e-mail (r8)",
-        "aceitar os dois e ver as duas lojas (r8)"
+        "aceitar os dois e ver as duas lojas (r8)",
+        "entrar pela conta Google com o convite já aceito e cair em Caixa, menu enxuto (r9)",
+        "reabrir o link de convite já usado leva ao Caixa sem erro (r9)"
       ],
       "nao_testado": [],
       "itens": []
@@ -21,10 +25,13 @@
       "id": "loja2",
       "nome": "Troca de loja",
       "fase": 1,
-      "rodadas": [],
+      "rodadas": [
+        9
+      ],
       "verificado": [
         "sempre saber de qual loja são os números (r8)",
-        "trocar de loja não mistura tela aberta (r8)"
+        "trocar de loja não mistura tela aberta (r8)",
+        "trocar de loja pelo seletor muda o título \"Caixa · <loja>\" e a tela (r9)"
       ],
       "nao_testado": [],
       "itens": []
@@ -33,10 +40,13 @@
       "id": "equipe",
       "nome": "O que o financeiro consegue além do necessário",
       "fase": 1,
-      "rodadas": [],
+      "rodadas": [
+        9
+      ],
       "verificado": [
         "assinatura e renomear a conta negados (r8)",
-        "credencial fiscal negada (r8)"
+        "credencial fiscal negada (r8)",
+        "/equipe nega o financeiro igual nas duas lojas e o dono lista Financeiro nas duas (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -195,8 +205,15 @@
           "id": "tania-r8v-29",
           "sev": "P3",
           "titulo": "Financeiro abre /equipe e vê o botão Convidar e o texto \"Convide atendentes e o financeiro\"; as duas áreas mostram avisos diferentes",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Entrei como tania-t9 e abri /equipe na Vó Lurdes e na Sushi: as duas mostram o mesmo aviso \"Sem permissão\" (O seu cargo não dá acesso a esta tela), sem botão Convidar nem texto de convite. O menu dela não tem Equipe."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -210,15 +227,23 @@
               "tipo": "achado",
               "texto": "Passos: Entrar como tania-t27, ir a /equipe: botão Convidar visível; \"Convites pendentes\" diz \"Seu cargo não dá acesso\" e \"Quem tem acesso\" diz \"Só o dono e o gerente veem a equipe\" com Tentar de novo."
             }
-          ]
+          ],
+          "verificado_na": 9
         },
         {
           "rodada": 8,
           "id": "tania-r8v-34",
           "sev": "P3",
           "titulo": "O cargo convidado não pode ser criado pela tela (cargo só pela api)",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Na tela do dono (kenji-t9), Equipe > Quem tem acesso lista a Tânia como Financeiro nas duas lojas. Convidar > Cargo oferece Gerente da loja, Atendente, Financeiro e Convidado (só leitura): o cargo certo se dá pela tela."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -231,6 +256,24 @@
               "data": "16/12/2026",
               "tipo": "achado",
               "texto": "Passos: Dono > Equipe > Convidar: cargos Gerente, Atendente, Financeiro. POST /conta/convites com papel convidado funciona."
+            }
+          ],
+          "verificado_na": 9
+        },
+        {
+          "id": "tania-r9-p3-ir-pedidos",
+          "rodada": 9,
+          "sev": "P3",
+          "titulo": "Tela \"Sem permissão\" oferece \"Ir para Pedidos\", mas leva ao Caixa (financeiro não tem Pedidos)",
+          "estado": "aberto",
+          "correcao": "",
+          "relatorio": "docs/qa/reports/personas-20261219-rodada9/tania/_INDEX.md",
+          "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: entrar como financeiro, abrir /equipe. Esperado: o botão diz para onde leva. Obtido: o botão diz \"Ir para Pedidos\" e abre o Caixa."
             }
           ]
         }
