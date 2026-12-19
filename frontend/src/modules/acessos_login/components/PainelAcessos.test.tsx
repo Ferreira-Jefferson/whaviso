@@ -1,0 +1,103 @@
+// Logins do console: sem a permissão não há formulário e a mensagem fala do console (helena-r9-002);
+// revogar pede confirmação (helena-r9-003).
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('@/shared/supabase', () => ({
+  getSession: async () => ({ access_token: 'tok-1', user: { id: 'user-1' } }),
+  onAuthStateChange: () => () => undefined,
+  getAccessToken: async () => 'tok-1',
+  renovarSessao: async () => 'tok-2',
+  signOut: vi.fn(async () => undefined),
+}))
+
+import { AuthProvider } from '@/shared/auth'
+import { ToastProvider } from '@/shared/ui'
+import { criarQueryClient } from '@/app/query_client'
+import { PainelAcessos } from './PainelAcessos'
+
+let permissoes: string[] = []
+const chamadas: string[] = []
+const ACESSO = {
+  id: '11111111-1111-4111-8111-111111111111',
+  email: 'ana@restaurante.com',
+  status: 'aprovado',
+  origem: 'admin',
+  aprovado_em: '2026-12-01T12:00:00.000Z',
+  boas_vindas_enviado_em: null,
+  observacao: null,
+  conta_id: null,
+  criado_em: '2026-12-01T12:00:00.000Z',
+  atualizado_em: '2026-12-01T12:00:00.000Z',
+}
+
+function montar() {
+  render(
+    <QueryClientProvider client={criarQueryClient()}>
+      <AuthProvider>
+        <ToastProvider>
+          <PainelAcessos />
+        </ToastProvider>
+      </AuthProvider>
+    </QueryClientProvider>,
+  )
+}
+
+describe('PainelAcessos', () => {
+  beforeAll(() => {
+    HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute('open', '')
+    }
+    HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+      this.removeAttribute('open')
+    }
+  })
+  beforeEach(() => {
+    localStorage.clear()
+    chamadas.length = 0
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        if (url.endsWith('/plataforma-painel/eu')) {
+          return new Response(JSON.stringify({ operador: true, papel: 'x', permissoes }), { status: 200 })
+        }
+        if (init?.method === 'POST') {
+          chamadas.push(url)
+          return new Response(JSON.stringify({ ...ACESSO, status: 'revogado' }), { status: 200 })
+        }
+        if (permissoes.includes('acessos_login:gerir')) return new Response(JSON.stringify([ACESSO]), { status: 200 })
+        return new Response(JSON.stringify({ error: { code: 'forbidden', message: 'Sem permissão' } }), { status: 403 })
+      }),
+    )
+  })
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+  })
+
+  it('sem acessos_login:gerir: sem formulário e sem falar de dono de loja', async () => {
+    permissoes = ['painel:ver']
+    montar()
+    expect(await screen.findByText('Sem permissão')).toBeTruthy()
+    expect(screen.getByText(/administrador da operadora/)).toBeTruthy()
+    expect(screen.queryByText(/dono da loja/)).toBeNull()
+    expect(screen.queryByLabelText('Adicionar e-mail')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Adicionar' })).toBeNull()
+  })
+
+  it('revogar abre a confirmação e só revoga ao confirmar', async () => {
+    permissoes = ['acessos_login:gerir']
+    montar()
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Revogar' }))[0]!)
+    const dialogo = await screen.findByRole('dialog')
+    expect(within(dialogo).getByText('Revogar este acesso?')).toBeTruthy()
+    expect(chamadas).toHaveLength(0)
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Cancelar' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(chamadas).toHaveLength(0)
+    fireEvent.click(screen.getAllByRole('button', { name: 'Revogar' })[0]!)
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Revogar' }))
+    await waitFor(() => expect(chamadas.some((u) => u.endsWith(`/acessos-login/${ACESSO.id}/revogar`))).toBe(true))
+  })
+})

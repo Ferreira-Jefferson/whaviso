@@ -6,6 +6,7 @@ import { ApiError } from '@/shared/api_client'
 import {
   Badge,
   Button,
+  ConfirmDialog,
   EmptyState,
   ErrorState,
   Field,
@@ -19,7 +20,7 @@ import {
 } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
 import { acessoStatus, type AcessoDTO, type AcessoStatus } from '../contracts'
-import { useAcessos, useAdicionarAcesso, useAprovarAcesso, useRevogarAcesso } from '../api'
+import { useAcessos, useAdicionarAcesso, useAprovarAcesso, usePermissoesDoConsole, useRevogarAcesso } from '../api'
 
 type FiltroStatus = AcessoStatus | 'todos'
 
@@ -39,6 +40,8 @@ const OPCOES_STATUS: ReadonlyArray<SelectOption<FiltroStatus>> = [
   ...acessoStatus.options.map((s) => ({ value: s, label: ROTULO[s] })),
 ]
 
+const DESCRICAO_SEM_PERMISSAO = 'O seu cargo no console não permite gerenciar os acessos de login. Peça a um administrador da operadora.'
+
 function mensagem(e: unknown, padrao: string): string {
   return e instanceof ApiError ? e.message : padrao
 }
@@ -47,7 +50,10 @@ export function PainelAcessos() {
   const { mostrarToast } = useToast()
   const [filtro, setFiltro] = useState<FiltroStatus>('todos')
   const [email, setEmail] = useState('')
+  const [revogando, setRevogando] = useState<AcessoDTO | null>(null)
+  const permissoes = usePermissoesDoConsole()
 
+  const semPermissao = permissoes !== null && !permissoes.has('acessos_login:gerir')
   const lista = useAcessos(filtro === 'todos' ? undefined : filtro)
   const adicionar = useAdicionarAcesso()
   const aprovar = useAprovarAcesso()
@@ -116,12 +122,7 @@ export function PainelAcessos() {
             <Button
               variante="ghost"
               loading={revogar.isPending && revogar.variables === a.id}
-              onClick={() =>
-                revogar.mutate(a.id, {
-                  onSuccess: () => mostrarToast('Acesso revogado.'),
-                  onError: (err) => mostrarToast(mensagem(err, 'Não foi possível revogar.'), { tom: 'erro' }),
-                })
-              }
+              onClick={() => setRevogando(a)}
             >
               Revogar
             </Button>
@@ -130,6 +131,10 @@ export function PainelAcessos() {
       ),
     },
   ]
+
+  if (semPermissao) {
+    return <ErrorState titulo="Sem permissão" descricao={DESCRICAO_SEM_PERMISSAO} />
+  }
 
   return (
     <div className="flex flex-col gap-5">
@@ -167,7 +172,7 @@ export function PainelAcessos() {
       ) : lista.isError ? (
         // 403 (cargo sem a permissão): "Sem permissão" com o texto padrão, nunca "não foi possível carregar".
         lista.error instanceof ApiError && lista.error.isForbidden ? (
-          <ErrorState />
+          <ErrorState descricao={DESCRICAO_SEM_PERMISSAO} />
         ) : (
           <EmptyState titulo="Não foi possível carregar" descricao="Tente de novo em instantes." />
         )
@@ -175,6 +180,27 @@ export function PainelAcessos() {
         <EmptyState titulo="Nenhum e-mail na lista" descricao="Adicione um e-mail para liberar o primeiro acesso." />
       ) : (
         <TableResponsive colunas={colunas} linhas={itens} chaveLinha={(a) => a.id} legenda="Acessos de login" />
+      )}
+
+      {revogando && (
+        <ConfirmDialog
+          aberto
+          titulo="Revogar este acesso?"
+          textoConfirmar="Revogar"
+          textoCancelar="Cancelar"
+          variante="destructive"
+          carregando={revogar.isPending}
+          onConfirmar={() =>
+            revogar.mutate(revogando.id, {
+              onSuccess: () => mostrarToast('Acesso revogado.'),
+              onError: (err) => mostrarToast(mensagem(err, 'Não foi possível revogar.'), { tom: 'erro' }),
+              onSettled: () => setRevogando(null),
+            })
+          }
+          onCancelar={() => setRevogando(null)}
+        >
+          {revogando.email} deixa de poder criar conta e entrar no Whaviso.
+        </ConfirmDialog>
       )}
     </div>
   )
