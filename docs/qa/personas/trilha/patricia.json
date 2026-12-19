@@ -24,7 +24,9 @@
         "dono, gerente e atendente na mesma loja, cada um com os próprios acessos (teste gerente_visao.test.ts, e1af6a9); o login real do Google só a produção prova (leva 7)",
         "Login novo, aprovação da operadora e entrada sem 403 nem erro (r9). A conta não se cria pela tela: ver patricia-r9-001"
       ],
-      "nao_testado": [],
+      "nao_testado": [
+        "criar a conta pela tela no primeiro acesso (r9 contornou pela api: bloqueado por patricia-r9-001)"
+      ],
       "itens": [
         {
           "id": "patricia-r1-p3-01",
