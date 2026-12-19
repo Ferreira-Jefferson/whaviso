@@ -192,7 +192,7 @@ d('avisos de status do pedido na outbox envios', () => {
     expect(corrida.payload.variaveis).toMatchObject({
       endereco: 'Rua das Flores 12, Centro',
       referencia: 'Portão azul',
-      pagamento: 'Dinheiro, troco para R$ 100,00 (devolver R$ 65,00)',
+      pagamento: 'Dinheiro, cobrar R$ 35,00, troco para R$ 100,00 (devolver R$ 65,00)',
       valor_motoboy: 'R$ 8,00',
     })
     // O telefone nunca vai na linha da outbox.
@@ -245,9 +245,19 @@ it('o aviso de status ao cliente aparece na conversa como mensagem da loja', asy
     const cod = (id: string) => cods.find((r) => r.id === id).codigo as string
     const v = todos[0].payload.variaveis
     expect(v.pedido_codigo).toBe(cod(a) + ', ' + cod(b))
-    expect(v.pagamento).toContain(cod(a) + ': Pix')
-    expect(v.pagamento).toContain(cod(b) + ': Dinheiro, troco para R$ 100,00')
+    expect(v.pagamento).toContain(cod(a) + ': Pix (total R$ 35,00)')
+    expect(v.pagamento).toContain(cod(b) + ': Dinheiro, cobrar R$ 35,00, troco para R$ 100,00')
+    // Soma do dinheiro que ele devolve à loja: só o pedido em dinheiro (total, o troco fica de fora).
+    expect(v.pagamento).toContain('Dinheiro a devolver à loja no fim: R$ 35,00')
     expect(v.valor_motoboy).toBe('R$ 16,00')
+  })
+
+  it('corrida com cartão: o aviso diz quanto cobrar e não soma dinheiro', async () => {
+    const mb = await motoboy(true)
+    const id = await pedido({ status: 'pronto', motoboy: mb, pagamento: 'credito' })
+    await mudar(id, 'saiu_entrega')
+    const v = (await envios(id)).find((l) => l.motoboy_id === mb)!.payload.variaveis as { pagamento: string }
+    expect(v.pagamento).toBe('Cartão de crédito na entrega, cobrar R$ 35,00')
   })
 
   it('o zap lê o telefone do motoboy pela função, sem acesso às tabelas', async () => {
