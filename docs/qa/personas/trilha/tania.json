@@ -265,10 +265,17 @@
           "rodada": 9,
           "sev": "P3",
           "titulo": "Tela \"Sem permissão\" oferece \"Ir para Pedidos\", mas leva ao Caixa (financeiro não tem Pedidos)",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "878a6063",
           "relatorio": "docs/qa/reports/personas-20261219-rodada9/tania/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 13",
+              "data": "19/12/2026",
+              "tipo": "correcao",
+              "commit": "878a6063",
+              "texto": "O botão da tela Sem permissão diz o destino real, a primeira tela que o cargo abre (o financeiro vê 'Ir para Caixa'). A ligação na RotaGuardada voltou no b4bb1a95. Testes: sem_permissao.test.tsx e rota_guardada.test.tsx."
+            },
             {
               "quando": "Rodada 9",
               "data": "19/12/2026",

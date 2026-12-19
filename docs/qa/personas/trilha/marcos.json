@@ -88,16 +88,24 @@
           "id": "marcos-r9-002",
           "sev": "P3",
           "titulo": "A tela Sem permissão manda o gerente pedir ao dono ou ao gerente",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261219-rodada9/marcos/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 13",
+              "data": "19/12/2026",
+              "tipo": "correcao",
+              "commit": "878a6063",
+              "texto": "A tela Sem permissão não manda o gerente pedir ao gerente: para o gerente, o texto pede só ao dono. A ligação do cargo na RotaGuardada voltou no b4bb1a95. Teste: sem_permissao.test.tsx."
+            },
             {
               "quando": "Rodada 9",
               "data": "19/12/2026",
               "tipo": "achado",
               "texto": "Passos: Entrar como gerente, abrir /plataforma. Esperado: texto que leva a alguém que resolve. Obtido: \"Peça ao dono ou ao gerente da loja\", e o gerente já é o gerente."
             }
-          ]
+          ],
+          "correcao": "878a6063"
         },
         {
           "rodada": 8,

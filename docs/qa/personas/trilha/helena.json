@@ -24,16 +24,24 @@
           "id": "helena-r9-001",
           "sev": "P2",
           "titulo": "Depois do login, a admin cai em \"Nenhuma loja definida\" com \"Criar loja\"",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261219-rodada9/helena/001-entrada-cai-em-pedidos-sem-loja.md",
           "historico": [
+            {
+              "quando": "Leva 13",
+              "data": "19/12/2026",
+              "tipo": "correcao",
+              "commit": "b4bb1a95",
+              "texto": "Corrigido no AppShell: conta da equipe da plataforma sem loja vai direto para /plataforma, em vez de Criar loja. Dono sem loja continua em /lojas. Teste: frontend/src/app/perdeu_acesso.test.tsx."
+            },
             {
               "quando": "Rodada 9",
               "data": "19/12/2026",
               "tipo": "achado",
               "texto": "Passos: entrar como helena@ pelo Google local: abre /pedidos com Nenhuma loja definida e Criar loja; o console fica no link do rodapé."
             }
-          ]
+          ],
+          "correcao": "b4bb1a95"
         }
       ]
     },
@@ -55,8 +63,15 @@
           "id": "helena-r8v-41",
           "sev": "P2",
           "titulo": "Painel sem lojas paradas, inadimplentes, cadastro incompleto, pedidos e falhas; 'Lojas ativas 0' engana",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 13",
+              "data": "19/12/2026",
+              "tipo": "correcao",
+              "commit": "e8902a72",
+              "texto": "Lojas ativas agora conta lojas ativas e não suspensas, igual à tela Usuários (não exige mais assinatura). O painel ganhou Pedidos hoje (com os últimos 7 dias) e a lista Cadastro incompleto. Migration 0156. Teste: plataforma_painel/saude.test.ts."
+            },
             {
               "quando": "Rodada 9",
               "data": "19/12/2026",
@@ -77,7 +92,8 @@
               "tipo": "achado",
               "texto": "Passos: Abra /plataforma/painel com 9 contas de lojas ativas: mostra Lojas ativas 0 (só conta assinatura ativa) e nenhuma lista de lojas para agir."
             }
-          ]
+          ],
+          "correcao": "e8902a72"
         }
       ]
     },
