@@ -49,7 +49,7 @@ export function LinkMotoboy({ pessoaId, lojaId }: { pessoaId: string; lojaId: st
       <div>
         <h3 className="text-sm font-semibold text-tinta">Link do motoboy</h3>
         <p className="text-xs text-tinta-2">
-          O motoboy abre pelo celular e vê as entregas da semana e o acerto, sem senha. Ele não vê telefone nem endereço do cliente.
+          O motoboy abre pelo celular e vê as entregas da semana e o acerto, sem senha. Ele vê o endereço da entrega, o pagamento e o troco da corrida em andamento. Não vê o telefone nem o nome do cliente.
         </p>
       </div>
       <div className="flex flex-wrap items-end gap-2">

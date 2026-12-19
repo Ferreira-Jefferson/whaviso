@@ -62,6 +62,13 @@ describe('LinkMotoboy', () => {
     )
   }
 
+  it('o texto diz a verdade: vê o endereço, não vê telefone nem nome do cliente', async () => {
+    montar()
+    const texto = (await screen.findByText(/Ele vê o endereço da entrega/)).textContent ?? ''
+    expect(texto).toContain('Não vê o telefone nem o nome do cliente.')
+    expect(texto).not.toContain('nem endereço')
+  })
+
   it('gera o link, mostra a URL com o token e depois cancela', async () => {
     montar()
     fireEvent.click(await screen.findByRole('button', { name: 'Gerar link' }))
