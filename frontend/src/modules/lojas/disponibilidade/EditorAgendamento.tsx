@@ -36,6 +36,7 @@ export function EditorAgendamento({ agendamento }: { agendamento: Agendamento })
   const [antecedencia, setAntecedencia] = useState<string>(String(agendamento.antecedencia_min_horas ?? ''))
   const [sinal, setSinal] = useState<string>(String(agendamento.sinal_percentual ?? ''))
   const [erro, setErro] = useState<string | null>(null)
+  const [salvo, setSalvo] = useState(false)
 
   // Resseta o formulario quando o servidor devolve um agendamento diferente (ex.: apos recarregar).
   useEffect(() => {
@@ -54,6 +55,7 @@ export function EditorAgendamento({ agendamento }: { agendamento: Agendamento })
 
   function salvar() {
     setErro(null)
+    setSalvo(false)
     const horas = antecedencia.trim() === '' ? null : Number(antecedencia)
     const pct = sinal.trim() === '' ? null : Number(sinal)
     if (horas !== null && (!Number.isInteger(horas) || horas < 0 || horas > 720)) {
@@ -84,7 +86,12 @@ export function EditorAgendamento({ agendamento }: { agendamento: Agendamento })
       corpo = { modo, ...regras }
     }
     definir.mutate(corpo, {
-      onSuccess: () => mostrarToast('Agendamento salvo.', { tom: 'sucesso' }),
+      // O toast fica atrás do diálogo da loja (camada superior do <dialog>): o aviso na tela é o fixo
+      // (patricia-r9-002).
+      onSuccess: () => {
+        setSalvo(true)
+        mostrarToast('Agendamento salvo.', { tom: 'sucesso' })
+      },
       onError: (e) =>
         setErro(e instanceof ApiError ? e.message : 'Não foi possível salvar o agendamento.'),
     })
@@ -192,6 +199,11 @@ export function EditorAgendamento({ agendamento }: { agendamento: Agendamento })
       </fieldset>
 
       {erro && <Banner tom="erro">{erro}</Banner>}
+      {salvo && !erro && (
+        <p role="status" className="text-sm font-medium text-folha">
+          Salvo: o agendamento da loja foi atualizado.
+        </p>
+      )}
 
       <div className="flex items-center justify-between gap-3">
         <Badge tom={agendamento.modo === 'desligado' ? 'neutro' : 'sucesso'}>
