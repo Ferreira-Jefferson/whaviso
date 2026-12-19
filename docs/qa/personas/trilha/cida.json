@@ -2,8 +2,8 @@
   "persona": "cida",
   "nome": "Dona Cida",
   "resumo": "Marmitaria só WhatsApp, 1 loja, 1 motoboy",
-  "atualizado_em": "2026-12-16",
-  "rodada_atual": 6,
+  "atualizado_em": "2026-12-19",
+  "rodada_atual": 9,
   "estacoes": [
     {
       "id": "conta",
@@ -14,11 +14,13 @@
         3,
         4,
         5,
-        6
+        6,
+        9
       ],
       "verificado": [
         "Entrou com o Google e caiu em \"Criar loja\" sem pedir CNPJ nem fuso (r6)",
-        "Sem 403 no console no primeiro acesso (r4)"
+        "Sem 403 no console no primeiro acesso (r4)",
+        "E-mail sem aprovação vê \"Acesso não permitido. Se você deveria ter acesso, entre em contato com o suporte.\"; depois da aprovação da operadora o login entra (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -182,6 +184,24 @@
             }
           ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r9-003",
+          "rodada": 9,
+          "sev": "P3",
+          "titulo": "Primeiro acesso sem conta: GET /v1/conta responde 403 sem_conta e aparece erro no console",
+          "estado": "aberto",
+          "correcao": "",
+          "verificado_na": null,
+          "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: conta nova, abrir /cardapio ou /lojas. Obtido: console.error 403 em GET /v1/conta (sem_conta). A linha \"Sem 403 no console no primeiro acesso\" da r4 não vale mais para esta ordem."
+            }
+          ],
+          "relatorio": "docs/qa/reports/personas-20261219-rodada9/cida/_INDEX.md"
         }
       ]
     },
@@ -194,11 +214,13 @@
         3,
         4,
         5,
-        6
+        6,
+        9
       ],
       "verificado": [
         "Formulário só pede nome e endereço, sem CNPJ, fuso ou slug (r1 a r6)",
-        "Mostrar lojas inativas some quando não há loja inativa (r3)"
+        "Mostrar lojas inativas some quando não há loja inativa (r3)",
+        "Loja só com nome e endereço, sem CNPJ, fuso ou slug, mas o botão Criar loja não abre o cadastro: tela de Carregando sem fim (cida-r9-001, r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -218,6 +240,24 @@
             }
           ],
           "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r9-001",
+          "rodada": 9,
+          "sev": "P1",
+          "titulo": "Criar loja de conta nova fica em \"Carregando\" para sempre (guarda de rota espera permissões de uma loja que não existe)",
+          "estado": "aberto",
+          "correcao": "",
+          "verificado_na": null,
+          "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: conta aprovada pela operadora, login, Criar loja leva a /lojas?novo=1: só o spinner, sem erro. Esperado: cadastro da primeira loja. Obtido: spinner infinito; /lojas direto e Mais > Configuração > Lojas dão o mesmo. Segui criando a loja pela api (POST /conta e /lojas) só para continuar a rodada."
+            }
+          ],
+          "relatorio": "docs/qa/reports/personas-20261219-rodada9/cida/001-lojas-carregando-sem-fim-conta-nova.md"
         }
       ]
     },
@@ -230,12 +270,14 @@
         3,
         4,
         5,
-        6
+        6,
+        9
       ],
       "verificado": [
         "Faixa de primeiros passos atualiza sozinha: 2 de 5, 3 de 5, 4 de 5 (r6)",
         "Faixa de uma linha no celular, com \"Ver passos\" (r6)",
-        "5 etapas obrigatórias e motoboy opcional, contagem bate com a lista (r4)"
+        "5 etapas obrigatórias e motoboy opcional, contagem bate com a lista (r4)",
+        "Faixa \"0 de 5 passos\" no início e \"4 de 5 etapas obrigatórias\" no fim, com Pix e Motoboy opcionais e concluídos na lista (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -313,6 +355,24 @@
             }
           ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r9-006",
+          "rodada": 9,
+          "sev": "P3",
+          "titulo": "Definir horário nos primeiros passos leva a Lojas sem abrir a aba Horários",
+          "estado": "aberto",
+          "correcao": "",
+          "verificado_na": null,
+          "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Primeiros passos > Definir horário. Obtido: tela Lojas; preciso achar Editar e a aba Horários."
+            }
+          ],
+          "relatorio": "docs/qa/reports/personas-20261219-rodada9/cida/_INDEX.md"
         }
       ]
     },
@@ -325,11 +385,13 @@
         3,
         4,
         5,
-        6
+        6,
+        9
       ],
       "verificado": [
         "Segunda a sábado 10:30 às 14:30, salva por dia com \"Salvo: ...\" e persiste ao recarregar (r6)",
-        "\"Abrir neste dia\" em cada dia (r2)"
+        "\"Abrir neste dia\" em cada dia (r2)",
+        "Segunda a sábado 10:30 às 14:30 salvo por dia com \"Salvo: ...\", domingo fechado, persiste ao recarregar (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -366,14 +428,16 @@
         3,
         4,
         5,
-        6
+        6,
+        9
       ],
       "verificado": [
         "3 bairros com taxa e R$ 5,00 do motoboy cadastrados sem dificuldade (r6)",
         "Zona Limão casa o endereço e preenche a taxa R$ 6,00 sozinha no pedido à mão (r6)",
         "Pedido de Santana mostra \"Fora da área de entrega\" e pede \"Sair mesmo assim\" (r6)",
         "zona por raio: taxa, motoboy e fora da área (teste zonas_area.test.ts, aab5e09) (leva 7)",
-        "zona por polígono: cadastro e cobrança (testes zonas_area.test.ts e ZonaDialogArea.test.tsx, aab5e09) (leva 7)"
+        "zona por polígono: cadastro e cobrança (testes zonas_area.test.ts e ZonaDialogArea.test.tsx, aab5e09) (leva 7)",
+        "3 bairros com taxa R$ 4,00, R$ 6,00, R$ 8,00 e R$ 5,00 do motoboy; zona por raio sem tocar no mapa; Desativar zona pede confirmação (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -492,8 +556,15 @@
           "id": "cida-r7v-03",
           "sev": "P3",
           "titulo": "Zona por raio mostra Centro do raio ja preenchido mas Criar zona exige tocar no mapa",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Com o endereço real da Cida (Vila Nova Cachoeirinha, agora geocodificado), Nova zona > Raio mostra \"Centro do raio: endereço da loja\" e Criar zona salva \"Até 3 km\" sem tocar no mapa. Vale também na loja criada do zero."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -522,7 +593,8 @@
               "texto": "Passos: Nova zona > Raio, preencher nome e valores, Criar zona: alerta Defina o centro e o raio no mapa, embora o texto ja mostre o centro."
             }
           ],
-          "correcao": "b9bbc279"
+          "correcao": "b9bbc279",
+          "verificado_na": 9
         },
         {
           "rodada": 7,
@@ -559,8 +631,15 @@
           "id": "cida-r8v-04",
           "sev": "P3",
           "titulo": "Loja com zona de bairro e de distância: o atendente só oferece o menu de bairros, mesmo no modo Por distância",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Loja com 3 bairros e 1 raio em \"Cobrar pela distância\": no simulador o atendente pede a rua, depois \"Qual é o CEP da entrega? Se não souber, informe a cidade\", sem o menu de bairros. Voltei para \"Cobrar pelo bairro\" e desativei o raio."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -574,7 +653,26 @@
               "tipo": "achado",
               "texto": "Passos: Cadastre 3 zonas de bairro e 1 Raio, ponha a cobrança em Por distância e converse com o atendente até o endereço: ele pergunta 'Para qual bairro é a entrega?' só com os bairros. 'Rua Augusta 500, Consolação' não casa e a pergunta repete. Desativar os bairros no meio da conversa deixa o menu de bairro vazio."
             }
-          ]
+          ],
+          "verificado_na": 9
+        },
+        {
+          "id": "cida-r9-002",
+          "rodada": 9,
+          "sev": "P2",
+          "titulo": "Nova zona: Criar zona logo depois de digitar o motoboy fecha a janela sem salvar",
+          "estado": "aberto",
+          "correcao": "",
+          "verificado_na": null,
+          "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Lojas > Editar > Entrega > Nova zona (já com 1 zona), preencher e tocar Criar zona sem sair do campo do motoboy. Esperado: zona criada ou aviso. Obtido: janela fecha, zona não existe (3 vezes). Com Tab antes do toque, salvou."
+            }
+          ],
+          "relatorio": "docs/qa/reports/personas-20261219-rodada9/cida/002-nova-zona-fecha-sem-salvar.md"
         }
       ]
     },
@@ -587,12 +685,14 @@
         3,
         4,
         5,
-        6
+        6,
+        9
       ],
       "verificado": [
         "Novo motoboy cadastrado pela tela Motoboys, \"Diego 1 loja\" (r4)",
         "Avisa falta de telefone, nome repetido e confirma \"Desativar\" (r6)",
-        "Motoboys vazio aponta para a tela Entregas (r4)"
+        "Motoboys vazio aponta para a tela Entregas (r4)",
+        "Diego cadastrado com telefone e veículo Moto; nome repetido avisa \"Já existe um motoboy chamado Diego\"; Desativar pede confirmação e Escape cancela (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -657,13 +757,15 @@
         3,
         4,
         5,
-        6
+        6,
+        9
       ],
       "verificado": [
         "Grupo \"Mistura do dia\" obrigatória, máximo 1, ligado às marmitas, salvou sem item (r6)",
         "\"Adicionais\" com Ovo frito R$ 3,00 e 4 itens (r6)",
         "Enter no Nome da categoria salva (r5)",
-        "Importar cardápio por texto fecha o diálogo e o item entra (r3)"
+        "Importar cardápio por texto fecha o diálogo e o item entra (r3)",
+        "Mistura do dia obrigatória (máx. 1) com 3 opções, Adicionais com Ovo frito R$ 3,00, Marmita P R$ 18,00, G R$ 24,00, Suco R$ 8,00, Refrigerante R$ 6,00; Enter salva a categoria; preço 0 recusado na tela (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -835,8 +937,15 @@
           "id": "cida-l10-api-preco-zero",
           "sev": "P3",
           "titulo": "A api ainda aceita item com preço 0 (a regra nova vale só na tela, a importação passa)",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Item com preço 0 recusado fora da tela: POST /cardapio/itens com 0 dá 422 preco_obrigatorio, com -5 dá 400; a importação por texto mostra \"Falta o preço de Item gratis\" e não cria o item."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -850,15 +959,23 @@
               "tipo": "correcao",
               "texto": "achado da L10D"
             }
-          ]
+          ],
+          "verificado_na": 9
         },
         {
           "rodada": 10,
           "id": "cida-l10-grupos-categoria",
           "sev": "P3",
           "titulo": "Item novo não vem com os grupos que a categoria já dá ao item marcados",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Depois de ligar o grupo \"Mistura do dia\" à categoria Marmitas (pela api, porque a tela não oferece esse vínculo), \"Adicionar item\" já abre com a Mistura marcada, e Marmita G entrou com ela. Na tela só dá para ligar o grupo item a item."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -872,7 +989,44 @@
               "tipo": "correcao",
               "texto": "achado da L10D"
             }
-          ]
+          ],
+          "verificado_na": 9
+        },
+        {
+          "id": "cida-r9-004",
+          "rodada": 9,
+          "sev": "P3",
+          "titulo": "Cardápio: a tela não deixa ligar um grupo à categoria inteira, só item a item",
+          "estado": "aberto",
+          "correcao": "",
+          "verificado_na": null,
+          "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Grupos de opções > Editar grupo: só lista itens. Esperado: opção de valer para a categoria. Obtido: o vínculo por categoria só existe na api (PUT /cardapio/categorias/:id/grupos)."
+            }
+          ],
+          "relatorio": "docs/qa/reports/personas-20261219-rodada9/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r9-005",
+          "rodada": 9,
+          "sev": "P3",
+          "titulo": "Importação por texto com preço 0 diz \"2 itens prontos\" e \"Falta o preço\" ao mesmo tempo",
+          "estado": "aberto",
+          "correcao": "",
+          "verificado_na": null,
+          "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Importar, colar \"Item gratis; 0; Bebidas\" e \"Farofa; 5,00; Marmitas\". Obtido: alerta de preço e \"2 itens prontos em 2 categorias\"."
+            }
+          ],
+          "relatorio": "docs/qa/reports/personas-20261219-rodada9/cida/_INDEX.md"
         }
       ]
     },
@@ -885,11 +1039,13 @@
         3,
         4,
         5,
-        6
+        6,
+        9
       ],
       "verificado": [
         "Pix da loja salvo e a chave fica escondida (r6)",
-        "Tela de recebimento diz que o Pix cai direto na chave, sem taxa ao Whaviso (r2)"
+        "Tela de recebimento diz que o Pix cai direto na chave, sem taxa ao Whaviso (r2)",
+        "Chave Pix salva e mostrada só como \"•••• 4000\"; Recebimento diz \"o Pix cai direto na sua chave, sem taxa ao Whaviso\" (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -912,13 +1068,15 @@
       "rodadas": [
         4,
         5,
-        6
+        6,
+        9
       ],
       "verificado": [
         "Convite, \"Gerar novo link\", cancelar e convidar o mesmo e-mail funcionam; Lu entrou como gerente (r6)",
         "Cargos de cozinha existem no catálogo (r6)",
         "Tela do Atendente diz \"Só o dono troca a senha\" (r6)",
-        "Loja única já vem marcada no convite (r5)"
+        "Loja única já vem marcada no convite (r5)",
+        "Convite de gerente criado, link mostrado uma vez, \"Gerar novo link\" e lista de pendentes com validade; loja única já vem marcada (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1014,13 +1172,15 @@
         3,
         4,
         5,
-        6
+        6,
+        9
       ],
       "verificado": [
         "Mensagem final clara, sem erro cru: \"Este recurso ainda não foi ativado na sua conta. Fale com o suporte do Whaviso\" (r2 a r5)",
         "Tela valida o tamanho do código (\"O código parece curto demais\") (r3)",
         "iFood diz \"Este canal vai ficar na loja Marmitaria da Cida\" (r6)",
-        "conexão com a Meta até a fronteira, número da loja certa (testes v5_conexao_meta.test.ts e enviar_numero_da_loja.integracao.test.ts, de5742f); a Meta real só a produção prova (leva 7)"
+        "conexão com a Meta até a fronteira, número da loja certa (testes v5_conexao_meta.test.ts e enviar_numero_da_loja.integracao.test.ts, de5742f); a Meta real só a produção prova (leva 7)",
+        "Conectar com a Meta fica em \"Aguardando a janela da Meta\"; manual valida e termina em \"Este recurso ainda não foi ativado na sua conta. Fale com o suporte do Whaviso\" (r9)"
       ],
       "nao_testado": [],
       "itens": [
