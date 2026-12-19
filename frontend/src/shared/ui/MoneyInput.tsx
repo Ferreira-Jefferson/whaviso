@@ -104,21 +104,26 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(
         )}
         {...rest}
       />
-      {aviso ? (
-        <p role="status" className="mt-1 text-xs font-medium text-ambar">
-          {aviso}
-        </p>
-      ) : (
-        // Eco do valor enquanto digita: quem digita "1800" vê "Vale R$ 1.800,00" na hora, antes de salvar
-        // (cida-r3-p3-preco1800). Um comportamento só: o número digitado é em reais.
-        editando !== null &&
-        value !== null &&
-        centavosDeTexto(editando) !== null && (
-          <p aria-live="polite" className="mt-1 text-xs text-tinta-2">
-            Vale {brl(value)}
+      {/* A linha de baixo tem altura fixa: o eco some ao sair do campo, e se ela sumisse junto o botão
+          embaixo subiria entre o mousedown e o mouseup e o primeiro clique se perderia
+          (marcos-r9-001, cida-r9-002). */}
+      <div data-testid="money-rodape" className="mt-1 min-h-4 text-xs">
+        {aviso ? (
+          <p role="status" className="font-medium text-ambar">
+            {aviso}
           </p>
-        )
-      )}
+        ) : (
+          // Eco do valor enquanto digita: quem digita "1800" vê "Vale R$ 1.800,00" na hora, antes de salvar
+          // (cida-r3-p3-preco1800). Um comportamento só: o número digitado é em reais.
+          editando !== null &&
+          value !== null &&
+          centavosDeTexto(editando) !== null && (
+            <p aria-live="polite" className="text-tinta-2">
+              Vale {brl(value)}
+            </p>
+          )
+        )}
+      </div>
       </>
     )
   },

@@ -198,6 +198,19 @@ describe('MoneyInput: proteção contra erro de digitação', () => {
     expect(screen.queryByText(/Confira/)).toBeNull()
   })
 
+  it('a linha de baixo mantém a altura ao sair do campo (o botão não sobe entre mousedown e mouseup)', () => {
+    render(<MoneyInput value={900} onChange={() => {}} aria-label="valor" />)
+    const campo = screen.getByLabelText('valor')
+    fireEvent.focus(campo)
+    const rodape = screen.getByTestId('money-rodape')
+    expect(rodape.textContent).toMatch(/Vale/)
+    expect(rodape.className).toMatch(/min-h-4/)
+    fireEvent.blur(campo)
+    expect(screen.getByTestId('money-rodape')).toBe(rodape)
+    expect(rodape.textContent).toBe('')
+    expect(rodape.className).toMatch(/min-h-4/)
+  })
+
   it('avisoDeValor: regras de borda', () => {
     expect(avisoDeValor(1500, 15000)).toMatch(/Confira/)
     expect(avisoDeValor(1500, 14999)).toBeNull()
