@@ -3,7 +3,9 @@
 //   { quando: "Rodada 8" | "Leva 10" | "Decisão", data: "16/12/2026", tipo, veredito?, texto, commit? }
 // tipo: "achado" (problema visto), "correcao" (leva que mexeu no código), "verificacao" (laboratório
 // conferiu), "decisao" (escolha de produto) ou "registro" (texto antigo, sem cabeçalho).
-// Uso numa rodada nova: registrar(item, { quando: "Rodada 9", data, tipo: "verificacao", veredito, texto }).
+// Uso numa rodada nova: registrarNaEtapa(persona, etapaId, item, { quando: "Rodada 9", data, tipo: "verificacao", veredito, texto }).
+// registrarNaEtapa e marcarRodada recusam etapa de fase bloqueada (fases.mjs).
+import { exigirLiberada } from './fases.mjs'
 
 // Converte a `nota` antiga (rodadas empilhadas com "Antes:") em entradas do histórico.
 export function notaParaHistorico(nota, item = {}) {
@@ -39,4 +41,20 @@ export function notaParaHistorico(nota, item = {}) {
 export function registrar(item, entrada) {
   item.historico = [entrada, ...(item.historico || [])]
   return item
+}
+
+// Registro com a trava de fase: a verificação só entra numa etapa da fase aberta ou de fase já
+// fechada (regressão). Etapa de fase bloqueada recusa. Ver fases.mjs.
+//   persona: o JSON da trilha; etapaId: id da etapa; item: o item da etapa (ou null).
+export function registrarNaEtapa(persona, etapaId, item, entrada) {
+  exigirLiberada(persona, etapaId)
+  return item ? registrar(item, entrada) : null
+}
+
+// Anota que a rodada passou pela etapa. Recusa etapa de fase bloqueada.
+export function marcarRodada(persona, etapaId, rodada) {
+  exigirLiberada(persona, etapaId)
+  const e = persona.estacoes.find((x) => x.id === etapaId)
+  if (!(e.rodadas || []).map(Number).includes(rodada)) e.rodadas = [...(e.rodadas || []), rodada].sort((a, b) => a - b)
+  return e
 }

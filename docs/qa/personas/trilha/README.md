@@ -17,8 +17,24 @@ e cada achado já visto, com o estado atual. O mapa visual lê estes arquivos.
 
 ## Fases
 
-O ciclo fecha por fases, em ordem. A fase seguinte só começa quando a anterior está toda verde nas 3 personas donas. As personas de equipe e o admin seguem as mesmas fases, com as etapas do perfil (ver abaixo).
-Cada rodada reverifica as fases já fechadas, para pegar a correção que quebrou outra coisa.
+Cada persona fecha as fases em ordem. A fase N só abre quando a fase N-1 da mesma persona fechou:
+todas as etapas verdes e o fechamento gravado. A persona não chega à operação do dia sem ter configurado a loja.
+
+- A regra mora em `backend/scripts/personas/trilha-mapa/fases.mjs`. O mapa, o registro e o orquestrador usam a mesma regra.
+- `node backend/scripts/personas/trilha-mapa/fases.mjs` mostra a fase aberta de cada persona.
+  Com o nome da persona, mostra também o que falta na fase aberta.
+- Para fechar: `node backend/scripts/personas/trilha-mapa/fases.mjs fechar <persona> <fase> --rodada <n>`.
+  O comando grava `"fases_fechadas": { "1": 9 }` no JSON. Ele recusa a fase com etapa fora do verde
+  e a fase em que a rodada não passou por todas as etapas.
+- Etapa de fase bloqueada não recebe verificação. Use `registrarNaEtapa()` e `marcarRodada()`, de
+  `historico.mjs`: as duas recusam etapa bloqueada.
+- Um verde da fase N conferido antes de a fase N-1 fechar não vale. Ao abrir a fase, a rodada percorre
+  todas as etapas dela de novo. Até lá, a etapa fica amarela.
+- Se um item de fase fechada volta a `aberto`, a fase reabre e as fases seguintes voltam a bloquear.
+- Cada rodada reverifica as fases já fechadas, para pegar a correção que quebrou outra coisa.
+- O paralelo é entre personas, não entre fases: cada persona anda na própria fase aberta.
+
+As personas de equipe e o admin seguem as mesmas fases, com as etapas do perfil (ver abaixo).
 
 | Fase | Etapas |
 | --- | --- |
@@ -64,6 +80,9 @@ As etapas do admin (`painel`, `usuarios`, `acessos_login`, `numeros`, `suporte`,
 | Vermelho | Há item `aberto` ou `parcial`. |
 | Amarelo | Há item `corrigido` ou `decisao`, ou a lista `nao_testado` tem algo. |
 | Verde | A etapa foi percorrida, e todo item está `verificado` ou `laboratorio`. |
+| Cinza-escuro, com cadeado | Bloqueada: a fase anterior da persona ainda não fechou. A cor própria da etapa não conta. |
+
+A trava de fase vem antes da cor própria. Uma etapa verde de fase bloqueada aparece com cadeado.
 
 ## Formato
 
@@ -74,6 +93,7 @@ As etapas do admin (`painel`, `usuarios`, `acessos_login`, `numeros`, `suporte`,
   "resumo": "Marmitaria só WhatsApp, 1 loja, 1 motoboy",
   "atualizado_em": "2026-12-15",
   "rodada_atual": 6,
+  "fases_fechadas": { "1": 9 },
   "estacoes": [
     {
       "id": "zonas",
@@ -103,6 +123,7 @@ As etapas do admin (`painel`, `usuarios`, `acessos_login`, `numeros`, `suporte`,
 }
 ```
 
+- `fases_fechadas`: fase e rodada em que fechou. Só `fases.mjs fechar` grava este campo.
 - `rodadas`: as rodadas que passaram pela etapa.
 - `verificado`: o que a persona conferiu e passou, uma linha curta por item, com a rodada.
 - `nao_testado`: o que a etapa ainda pede e nenhuma rodada conferiu.
@@ -111,7 +132,7 @@ As etapas do admin (`painel`, `usuarios`, `acessos_login`, `numeros`, `suporte`,
   - `tipo`: `achado` (problema visto), `correcao` (leva que mudou o código), `verificacao` (laboratório conferiu), `decisao` ou `registro`.
   - `veredito`, só na verificação: `verificado`, `reaberto`, `so_producao` ou `bloqueado`.
   - `texto`: frases curtas. Use `Passos:`, `Esperado:`, `Obtido:` e `Teste:` para abrir linha própria no mapa.
-  - Ponha a entrada nova no topo com `registrar()`, de `backend/scripts/personas/trilha-mapa/historico.mjs`. Não junte texto de rodadas diferentes numa entrada só.
+  - Ponha a entrada nova no topo com `registrarNaEtapa()`, de `backend/scripts/personas/trilha-mapa/historico.mjs`. Não junte texto de rodadas diferentes numa entrada só.
 
 ## Etapas (catálogo)
 

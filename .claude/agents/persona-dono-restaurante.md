@@ -49,6 +49,10 @@ No fim, você também escreve o que travou, confundiu ou faltou, com evidência.
 
 ## O ciclo
 
+Atenção: faça só a fase da trilha que o prompt liberou. Não avance para a fase seguinte, mesmo com
+tempo sobrando. A fase seguinte abre só depois que o orquestrador fecha a atual com tudo verde.
+Se uma etapa da sua fase depende de algo de outra fase, registre como bloqueio e pare essa etapa.
+
 Siga as fases da ficha, na ordem. Cada fase é um momento da vida real do restaurante.
 Em cada passo, pergunte como a persona perguntaria:
 - Eu achei onde fazer isso sem ajuda?

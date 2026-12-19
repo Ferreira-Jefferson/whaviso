@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trilha das personas</title>
-<meta name="claude:search" content="Mapa em trilha, no estilo do mapa de fases de um jogo, que mostra o progresso de cada persona de teste pelo ciclo completo de uso de um sistema de restaurante. Cada etapa é uma bolinha colorida na estrada: verde verificada, amarela corrigida e sem reverificação, vermelha com problema aberto, cinza ainda não percorrida. Clicar na bolinha mostra o que foi conferido, os problemas e o que falta verificar.">
+<meta name="claude:search" content="Mapa em trilha, no estilo do mapa de fases de um jogo, que mostra o progresso de cada persona de teste pelo ciclo completo de uso de um sistema de restaurante. Cada etapa é uma bolinha colorida na estrada: verde verificada, amarela corrigida e sem reverificação, vermelha com problema aberto, cinza ainda não percorrida, cinza-escura com cadeado bloqueada até a fase anterior da persona fechar. Clicar na bolinha mostra o que foi conferido, os problemas e o que falta verificar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@
 --road:light-dark(#fbe3ad,#6d5a35);--edge:light-dark(#e0b766,#4a3c22);
 --ink:light-dark(#1f2a1c,#eef5ea);--soft:light-dark(#4b5a45,#b8c7b2);
 --card:light-dark(#ffffff,#13241b);--line:light-dark(#e4ead9,#2a4234);
---ok:#21a846;--warn:#f2ad00;--bad:#e2343a;--none:light-dark(#b7bdc4,#5d6670);
+--ok:#21a846;--warn:#f2ad00;--bad:#e2343a;--none:light-dark(#b7bdc4,#5d6670);--lock:light-dark(#8d96a3,#434b55);
 --candy:#ff5a8a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -91,11 +91,13 @@ svg path,svg ellipse{pointer-events:none}
 <script>
 {
 const DADOS = /*__DADOS__*/null;
-const COR = {verde:'var(--ok)', amarelo:'var(--warn)', vermelho:'var(--bad)', cinza:'var(--none)'};
-const NOME = {verde:'Verificada', amarelo:'Falta reverificar', vermelho:'Problema aberto', cinza:'Não percorrida'};
+const COR = {verde:'var(--ok)', amarelo:'var(--warn)', vermelho:'var(--bad)', cinza:'var(--none)', bloqueada:'var(--lock)'};
+const NOME = {verde:'Verificada', amarelo:'Falta reverificar', vermelho:'Problema aberto', cinza:'Não percorrida', bloqueada:'Bloqueada'};
+const CORES = ['verde','amarelo','vermelho','cinza','bloqueada'];
 const EST = {aberto:['Aberto','var(--bad)'], parcial:['Parcial','var(--bad)'], decisao:['Decisão a fazer','var(--warn)'], corrigido:['Corrigido, falta reverificar','var(--warn)'], verificado:['Verificado','var(--ok)'], laboratorio:['Limite do laboratório','#6b7c93']};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cor = e => {
+  if (e.cor) return e.cor;
   const it = e.itens || [];
   if (!(e.rodadas || []).length && !it.length) return 'cinza';
   if (it.some(i => i.estado === 'aberto' || i.estado === 'parcial')) return 'vermelho';
@@ -109,13 +111,13 @@ const painel = document.getElementById('painel');
 let atual = ps[0] ? ps[0].persona : null;
 
 const contar = p => {
-  const c = {verde:0, amarelo:0, vermelho:0, cinza:0};
+  const c = {verde:0, amarelo:0, vermelho:0, cinza:0, bloqueada:0};
   for (const e of p.estacoes) c[cor(e)]++;
   return c;
 };
 const barra = c => {
   const t = Object.values(c).reduce((a, b) => a + b, 0) || 1;
-  return '<span class="barra">' + ['verde','amarelo','vermelho','cinza'].map(k => `<i style="width:${c[k] / t * 100}%;background:${COR[k]}"></i>`).join('') + '</span>';
+  return '<span class="barra">' + CORES.map(k => `<i style="width:${c[k] / t * 100}%;background:${COR[k]}"></i>`).join('') + '</span>';
 };
 
 function abas() {
@@ -130,7 +132,7 @@ function abas() {
 
 function resumo(p) {
   const c = contar(p);
-  document.getElementById('resumo').innerHTML = ['verde','amarelo','vermelho','cinza'].map(k =>
+  document.getElementById('resumo').innerHTML = CORES.map(k =>
     `<span><i class="pt" style="background:${COR[k]}"></i>${c[k]} ${esc(NOME[k].toLowerCase())}</span>`).join('');
   document.getElementById('rodape').textContent = `Atualizado em ${p.atualizado_em || ''}, depois da rodada ${p.rodada_atual || ''}. Fonte: docs/qa/personas/trilha/${p.persona}.json.`;
 }
@@ -159,9 +161,9 @@ function desenhar() {
     const a = pts[Math.max(i - 1, 0)], b = pts[i], c = pts[i + 1], e = pts[Math.min(i + 2, n - 1)];
     d += ` C${b[0] + (c[0] - a[0]) / 6},${b[1] + (c[1] - a[1]) / 6} ${c[0] - (e[0] - b[0]) / 6},${c[1] - (e[1] - b[1]) / 6} ${c[0]},${c[1]}`;
   }
-  // até onde a persona já chegou: a última etapa percorrida
+  // até onde a persona já chegou: a última etapa percorrida fora das fases bloqueadas
   let ult = -1;
-  p.estacoes.forEach((e, i) => { if ((e.rodadas || []).length) ult = i; });
+  p.estacoes.forEach((e, i) => { if ((e.rodadas || []).length && cor(e) !== 'bloqueada') ult = i; });
   let deco = '';
   for (let i = 0; i < n; i++) {
     const y = topo + i * passo + passo / 2, lado = Math.sin(i * 1.05 + 0.5) > 0 ? 0.1 : 0.9;
@@ -177,7 +179,7 @@ function desenhar() {
       <ellipse cx="${x}" cy="${y + 30}" rx="30" ry="8" fill="rgba(0,0,0,.18)"/>
       <circle class="bola" cx="${x}" cy="${y}" r="30" fill="${COR[k]}" stroke="#fff" stroke-width="5"/>
       <circle cx="${x - 9}" cy="${y - 10}" r="9" fill="rgba(255,255,255,.45)"/>
-      <text x="${x}" y="${y + 8}" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">${i + 1}</text>
+      <text x="${x}" y="${y + 8}" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">${k === 'bloqueada' ? '🔒' : i + 1}</text>
       ${probl ? `<circle cx="${x + 24}" cy="${y - 24}" r="13" fill="#fff"/><text x="${x + 24}" y="${y - 19}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--bad)">${probl}</text>` : ''}
       <text x="${lx}" y="${y + 6 - (linhas.length - 1) * 10}" text-anchor="${anc}" font-size="17" font-weight="600" fill="var(--ink)" paint-order="stroke" stroke="var(--land)" stroke-width="5">${linhas.map((l, k) => `<tspan x="${lx}" dy="${k ? 20 : 0}">${esc(l)}</tspan>`).join('')}</text>
     </g>`;
@@ -238,6 +240,8 @@ function detalhe(i) {
   document.getElementById('conteudo').innerHTML = `
     <span class="pill" style="background:${COR[k]}">${esc(NOME[k])}</span>
     <h2>${i + 1}. ${esc(e.nome)}</h2>
+    <div class="meta">Fase ${esc(e.fase)}${p.fase_aberta <= 3 ? ' · a persona está na fase ' + esc(p.fase_aberta) : ' · ciclo completo'}</div>
+    ${e.motivo ? '<p class="tit">' + esc(e.motivo) + '</p>' : ''}
     <div class="meta">${rodadas(e).length ? 'Percorrida nas rodadas ' + esc(rodadas(e).join(', ')) : 'Nenhuma rodada passou por aqui ainda.'}</div>
     <h3>Problemas e correções (${itens.length})</h3>${its}
     <details class="lst"${(e.verificado || []).length <= 4 ? ' open' : ''}><summary>Conferido e certo (${(e.verificado || []).length})</summary>${lista(e.verificado)}</details>

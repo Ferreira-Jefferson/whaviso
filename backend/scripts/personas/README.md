@@ -52,23 +52,33 @@ Rode de dentro de `backend/`, no Git Bash.
      Um `--valor` menor que a cobrança confirma Pix parcial.
 5. Pare tudo: `bash scripts/personas/descer.sh` (o banco continua; `--banco` para o container).
 
-## Rodar uma persona em 3 trechos paralelos
+## Rodar uma persona em 3 trechos, um depois do outro
 
-Uma persona que percorre o ciclo inteiro numa conta só leva horas. Divida cada persona em 3 trechos
-que rodam ao mesmo tempo, cada um com a sua conta. Os trechos 2 e 3 não repetem a configuração: a
-semente por etapa (`semente_etapa.mjs`) cria o estado pela api, e a persona continua dali.
+Cada trecho cobre uma fase da trilha (`docs/qa/personas/trilha/README.md`). Os trechos andam em ordem:
+o trecho 2 só começa quando a fase 1 da persona fechou, e o trecho 3 só quando a fase 2 fechou.
+Motivo: a persona não chega à operação do dia sem ter configurado a loja. Até 19/12/2026 os trechos
+rodavam ao mesmo tempo, e a fase 2 e a fase 3 ficavam verdes com a fase 1 aberta.
 
-| Trecho | O que a persona faz | Semente |
-| --- | --- | --- |
-| 1. Configuração | Cria a conta e a loja pela tela, depois configura tudo | Nenhuma |
-| 2. Operação do dia | Canais, pedidos, cozinha, despacho, entrega | `--ate equipe` |
-| 3. Fechamento e relatórios | Caixa, acerto, contas, relatórios, isolamento | `--ate pix` |
+- Atenção: não abra o trecho de uma fase bloqueada. Confira antes com
+  `node scripts/personas/trilha-mapa/fases.mjs <persona>`: a saída diz a fase aberta e o que falta nela.
+- Para fechar a fase, rode `node scripts/personas/trilha-mapa/fases.mjs fechar <persona> <fase> --rodada <n>`.
+  O comando recusa a fase com etapa fora do verde ou sem a passagem da rodada.
+- O paralelo continua entre personas: a Cida na fase 1 e o Kenji na fase 3 rodam ao mesmo tempo.
+
+A semente por etapa (`semente_etapa.mjs`) recria pela api o estado da fase já fechada. Assim, o trecho
+seguinte não repete a configuração pela tela.
+
+| Trecho | O que a persona faz | Semente | Começa quando |
+| --- | --- | --- | --- |
+| 1. Configuração (fase 1) | Cria a conta e a loja pela tela, depois configura tudo | Nenhuma | sempre |
+| 2. Operação do dia (fase 2) | Canais, pedidos, cozinha, despacho, entrega | `--ate equipe` | a fase 1 fechou |
+| 3. Fechamento e relatórios (fase 3) | Caixa, acerto, contas, relatórios, isolamento | `--ate pix` | a fase 2 fechou |
 
 Regras dos trechos:
 - O trecho 1 não usa semente. Ele passa pela criação real da conta e da loja pela tela, com a
   aprovação da operadora. É o único que testa o primeiro acesso do dono. Use o e-mail da ficha.
 - Os trechos 2 e 3 usam um e-mail próprio (`--trecho 2` ou `--trecho 3`). O e-mail de cada trecho
-  fica distinto do da ficha, então duas contas nunca se misturam e nenhum trecho espera outro.
+  fica distinto do da ficha, então duas contas nunca se misturam.
 - Cada trecho abre o próprio navegador, com o nome `<persona>-t<n>` (ex.: `cida-t2`).
 - Rode a semente antes de abrir o navegador do trecho.
 - A semente traz a configuração completa. O trecho 2 já tem loja aberta, cardápio, zonas, motoboys,
