@@ -267,48 +267,72 @@
           "id": "helena-r9-002",
           "sev": "P2",
           "titulo": "Logins: quem não pode aprovar vê o formulário e a mensagem \"peça ao dono da loja\"",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261219-rodada9/helena/002-logins-formulario-e-mensagem-de-dono.md",
           "historico": [
+            {
+              "quando": "Leva 13",
+              "data": "19/12/2026",
+              "tipo": "correcao",
+              "commit": "f4f920c6",
+              "texto": "Sem a permissão de gerenciar logins, o console esconde o formulário e a lista e mostra uma mensagem do console (peça a um administrador da operadora), sem citar dono de loja. Teste: frontend/src/modules/acessos_login/components/PainelAcessos.test.tsx."
+            },
             {
               "quando": "Rodada 9",
               "data": "19/12/2026",
               "tipo": "achado",
               "texto": "Passos: financeiro@ abre /plataforma/acessos-login por link direto: formulário ativo e alerta com peça ao dono da loja; Adicionar dá 403."
             }
-          ]
+          ],
+          "correcao": "f4f920c6"
         },
         {
           "rodada": 9,
           "id": "helena-r9-003",
           "sev": "P3",
           "titulo": "Revogar acesso de login não pede confirmação",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261219-rodada9/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 13",
+              "data": "19/12/2026",
+              "tipo": "correcao",
+              "commit": "5ac21a82",
+              "texto": "Revogar em Logins agora pede confirmação antes de chamar a api. Teste: PainelAcessos.test.tsx."
+            },
             {
               "quando": "Rodada 9",
               "data": "19/12/2026",
               "tipo": "achado",
               "texto": "Passos: Logins > Revogar em uma linha aprovada: revoga na hora, sem confirmar."
             }
-          ]
+          ],
+          "correcao": "5ac21a82"
         },
         {
           "rodada": 9,
           "id": "helena-r9-004",
           "sev": "P3",
           "titulo": "O título da aba em Logins é \"Pedido não se perde\", diferente das outras telas",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261219-rodada9/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 13",
+              "data": "19/12/2026",
+              "tipo": "correcao",
+              "commit": "a7b06ac2",
+              "texto": "O título padrão do index.html era 'Pedido não se perde'. Agora é 'Whaviso | Pedidos de restaurante por WhatsApp', igual ao das outras telas. Teste: frontend/src/app/titulo_aba.test.ts."
+            },
             {
               "quando": "Rodada 9",
               "data": "19/12/2026",
               "tipo": "achado",
               "texto": "Passos: abrir /plataforma/acessos-login: título \"Whaviso | Pedido não se perde\"; as outras telas usam \"Pedidos de restaurante por WhatsApp\"."
             }
-          ]
+          ],
+          "correcao": "a7b06ac2"
         }
       ]
     },
