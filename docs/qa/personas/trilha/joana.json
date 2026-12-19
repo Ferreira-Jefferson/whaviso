@@ -2,17 +2,20 @@
   "persona": "joana",
   "nome": "Joana Pereira",
   "resumo": "Atendente da Marmitaria da Cida, só celular, trata pedidos e caixa, sem dado sensível",
-  "atualizado_em": "2026-12-16",
-  "rodada_atual": 0,
+  "atualizado_em": "2026-12-19",
+  "rodada_atual": 9,
   "estacoes": [
     {
       "id": "conta",
       "nome": "Entrar pelo convite (Google)",
       "fase": 1,
-      "rodadas": [],
+      "rodadas": [
+        9
+      ],
       "verificado": [
         "entrar no celular com a conta Google (r8)",
-        "só a Marmitaria da Cida abre (r8)"
+        "só a Marmitaria da Cida abre (r8)",
+        "convite abre /entrar, login Google falso e cai em /pedidos só com a Marmitaria da Cida (r9)"
       ],
       "nao_testado": [],
       "itens": []
@@ -21,10 +24,13 @@
       "id": "equipe",
       "nome": "O que a atendente pode e não pode",
       "fase": 1,
-      "rodadas": [],
+      "rodadas": [
+        9
+      ],
       "verificado": [
         "cada área negada responde com mensagem clara (r8)",
-        "console negado (r8)"
+        "console negado (r8)",
+        "menu sem Estoque/Avaliações, Agenda abre, acerto-motoboy negado com mensagem (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -33,8 +39,15 @@
           "id": "joana-r8v-22",
           "sev": "P2",
           "titulo": "Menu da atendente tem Estoque e Avaliações, que abrem 'Sem permissão'; Agenda abre 404 por /agenda",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Menu da atendente sem Estoque e Avaliações; Agenda abre em /agendamento. /estoque e /avaliacoes dizem Sem permissão com botão Ir para Pedidos."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -48,15 +61,23 @@
               "tipo": "achado",
               "texto": "Passos: Entrar como atendente > Mais > Cardápio e estoque > Estoque; Clientes e marketing > Avaliações. Estoque usa estoque_itens:ver mas a página chama estoque-insumos (403); Avaliações usa pedidos:ver mas a API nega."
             }
-          ]
+          ],
+          "verificado_na": 9
         },
         {
           "rodada": 8,
           "id": "joana-r8v-26",
           "sev": "P3",
           "titulo": "/acerto-motoboy abre em branco para a atendente, sem mensagem de negado",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "/acerto-motoboy mostra Sem permissão com botão Ir para Pedidos, não fica em branco."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -70,7 +91,8 @@
               "tipo": "achado",
               "texto": "Passos: Entrar como atendente > ir /acerto-motoboy: só título e subtítulo; API dá 403. Outras telas negadas mostram Sem permissão."
             }
-          ]
+          ],
+          "verificado_na": 9
         }
       ]
     },
@@ -78,9 +100,12 @@
       "id": "cardapio",
       "nome": "Cardápio: só ligar e desligar",
       "fase": 1,
-      "rodadas": [],
+      "rodadas": [
+        9
+      ],
       "verificado": [
-        "desligar a linguiça (r8)"
+        "desligar a linguiça (r8)",
+        "só ligar e desligar, sem botões de estrutura (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -89,8 +114,15 @@
           "id": "joana-r8v-23",
           "sev": "P2",
           "titulo": "Cardápio mostra Editar, Nova categoria, Novo grupo, Adicionar e Importar para a atendente",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Cardápio e Grupos de opções só com interruptores de ligar e desligar; sem Editar, Nova categoria, Novo grupo, Adicionar nem Importar."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -104,7 +136,8 @@
               "tipo": "achado",
               "texto": "Passos: Entrar como atendente > Cardápio. A API nega com 403 e a tela mostra Sem permissão no diálogo, mas os botões não deveriam aparecer. Importar também gera 403 em GET /cardapio-importacao ao abrir a tela."
             }
-          ]
+          ],
+          "verificado_na": 9
         }
       ]
     },
@@ -112,19 +145,28 @@
       "id": "zonas",
       "nome": "Zonas de entrega (só ver)",
       "fase": 1,
-      "rodadas": [],
+      "rodadas": [
+        9
+      ],
       "verificado": [
         "editar zona é negado (r8)"
       ],
       "nao_testado": [],
       "itens": [
         {
-          "rodada": 8,
+          "rodada": 9,
           "id": "joana-r8v-24",
           "sev": "P3",
           "titulo": "Atendente não tem tela para ver as zonas e taxas",
-          "estado": "corrigido",
+          "estado": "aberto",
           "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "reaberto",
+              "texto": "Passos: entrar como Joana (celular) > Mais > Configuração > Lojas > tocar no cartão; tentar /zonas, /lojas/zonas, /lojas/<id>. Esperado: tela só leitura de zonas e taxas. Obtido: cartão sem ação, rotas 404; o botão Editar exige lojas:gerir (CardLoja.tsx:68-71), então a aba Entrega só leitura não é alcançável. Relatório: docs/qa/reports/personas-20261219-rodada9/joana/001-zonas-sem-caminho-para-atendente.md"
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -138,7 +180,8 @@
               "tipo": "achado",
               "texto": "Passos: Entrar como atendente > Lojas: só há o cartão, sem detalhe. GET /zonas dá 200, mas a tela não mostra. A taxa só aparece no Entregas."
             }
-          ]
+          ],
+          "relatorio": "docs/qa/reports/personas-20261219-rodada9/joana/001-zonas-sem-caminho-para-atendente.md"
         }
       ]
     },
