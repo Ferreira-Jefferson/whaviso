@@ -246,10 +246,17 @@
           "rodada": 9,
           "sev": "P1",
           "titulo": "Criar loja de conta nova fica em \"Carregando\" para sempre (guarda de rota espera permissões de uma loja que não existe)",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "db0cf72c",
           "verificado_na": null,
           "historico": [
+            {
+              "quando": "Leva 13",
+              "data": "19/12/2026",
+              "tipo": "correcao",
+              "commit": "db0cf72c",
+              "texto": "Mesma causa do patricia-r9-001. Conta sem loja abre /lojas direto (RotaGuardada); outras rotas guardadas voltam para /lojas. Teste: frontend/src/app/rota_guardada.test.tsx."
+            },
             {
               "quando": "Rodada 9",
               "data": "19/12/2026",
