@@ -1242,10 +1242,16 @@
           "rodada": 9,
           "sev": "P2",
           "titulo": "Conectar iFood: a tela recarrega e a mensagem de canal não liberado some em 1 s",
-          "estado": "aberto",
+          "estado": "laboratorio",
           "correcao": null,
           "verificado_na": null,
           "historico": [
+            {
+              "quando": "Leva 13",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "texto": "Não reproduzido: em 2 tentativas, o aviso de canal não liberado ficou na janela por mais de 6 s. O reload vinha do HMR do Vite do laboratório, que recarrega a página quando outros agentes editam o front. O cliente HTTP só desloga em 401; o 503 vira erro na janela. Repetir na reverificação, sem edição do front em andamento."
+            },
             {
               "quando": "Rodada 9",
               "data": "19/12/2026",
