@@ -21,12 +21,13 @@ import { criarQueryClient } from './query_client'
 
 const L1 = '11111111-1111-4111-8111-111111111111'
 
-function montar(papel: string, grade: string[], caminho: string) {
+function montar(papel: string, grade: string[], caminho: string, semLoja = false) {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
       if (url.endsWith('/realtime/stream')) return new Response(new ReadableStream<Uint8Array>(), { status: 200 })
       if (url.endsWith('/v1/lojas')) {
+        if (semLoja) return new Response('[]', { status: 200 })
         return new Response(JSON.stringify([{ id: L1, nome: 'Loja', logo_url: null, cores: null, papel }]), { status: 200 })
       }
       if (url.includes('/v1/acessos/minhas')) return new Response(JSON.stringify({ por_loja: { [L1]: grade } }), { status: 200 })
@@ -34,7 +35,10 @@ function montar(papel: string, grade: string[], caminho: string) {
     }),
   )
   const rota = ROTAS.find((r) => r.caminho === caminho)!
-  const router = createMemoryRouter([{ path: '/x', element: <RotaGuardada rota={rota}><p>Conteúdo da tela</p></RotaGuardada> }], {
+  const router = createMemoryRouter([
+    { path: '/x', element: <RotaGuardada rota={rota}><p>Conteúdo da tela</p></RotaGuardada> },
+    { path: '/lojas', element: <p>Cadastro da loja</p> },
+  ], {
     initialEntries: ['/x'],
   })
   render(
@@ -72,6 +76,18 @@ describe('RotaGuardada', () => {
   it('atendente em Estoque (sem insumos) vê Sem permissão', async () => {
     montar('atendente', ['pedidos:ver', 'estoque_itens:ver'], 'estoque')
     expect(await screen.findByText('Sem permissão', {}, { timeout: 8000 })).toBeTruthy()
+  })
+
+  it('conta sem loja abre /lojas direto, sem spinner (patricia-r9-001)', async () => {
+    montar('dono', [], 'lojas', true)
+    expect(await screen.findByText('Conteúdo da tela', {}, { timeout: 8000 })).toBeTruthy()
+    expect(screen.queryByRole('status')).toBeNull()
+  })
+
+  it('conta sem loja em /equipe volta para /lojas, sem spinner', async () => {
+    montar('dono', [], 'equipe', true)
+    expect(await screen.findByText('Cadastro da loja', {}, { timeout: 8000 })).toBeTruthy()
+    expect(screen.queryByText('Conteúdo da tela')).toBeNull()
   })
 
   it('gerente com a permissão abre a tela', async () => {
