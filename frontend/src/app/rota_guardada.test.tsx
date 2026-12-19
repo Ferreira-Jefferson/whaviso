@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createMemoryRouter, RouterProvider } from 'react-router'
+import { MemoryRouter, Route, Routes } from 'react-router'
 
 vi.mock('@/shared/supabase', () => ({
   getSession: async () => ({ access_token: 'tok-1', user: { id: 'user-1' } }),
@@ -35,18 +35,17 @@ function montar(papel: string, grade: string[], caminho: string, semLoja = false
     }),
   )
   const rota = ROTAS.find((r) => r.caminho === caminho)!
-  const router = createMemoryRouter([
-    { path: '/x', element: <RotaGuardada rota={rota}><p>Conteúdo da tela</p></RotaGuardada> },
-    { path: '/lojas', element: <p>Cadastro da loja</p> },
-  ], {
-    initialEntries: ['/x'],
-  })
   render(
     <QueryClientProvider client={criarQueryClient()}>
       <AuthProvider>
         <TenantProvider>
           <RealtimeProvider urlBase="http://api.test">
-            <RouterProvider router={router} />
+            <MemoryRouter initialEntries={['/x']}>
+              <Routes>
+                <Route path="/x" element={<RotaGuardada rota={rota}><p>Conteúdo da tela</p></RotaGuardada>} />
+                <Route path="/lojas" element={<p>Cadastro da loja</p>} />
+              </Routes>
+            </MemoryRouter>
           </RealtimeProvider>
         </TenantProvider>
       </AuthProvider>
