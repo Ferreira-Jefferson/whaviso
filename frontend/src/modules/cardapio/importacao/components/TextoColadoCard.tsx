@@ -22,11 +22,13 @@ export function TextoColadoCard({ aoConcluir }: { aoConcluir?: () => void } = {}
 
   const lido = useMemo(() => lerTexto(texto), [texto])
   const total = totalDeItens(lido.lote)
+  const semPreco = itensSemPreco(lido.lote)
+  // Item sem preço não conta como pronto: a api recusa (cida-r9-005).
+  const prontos = total - semPreco.length
   const ocupado = feitos !== null
 
   async function importar() {
     setErro(null)
-    const semPreco = itensSemPreco(lido.lote)
     if (semPreco.length > 0) {
       setErro(avisoItensSemPreco(semPreco))
       return
@@ -77,8 +79,11 @@ export function TextoColadoCard({ aoConcluir }: { aoConcluir?: () => void } = {}
           <p className="text-tinta">
             {total === 0
               ? 'Nenhum item válido ainda.'
-              : `${total} ${total === 1 ? 'item pronto' : 'itens prontos'} em ${lido.lote.categorias.length} ${lido.lote.categorias.length === 1 ? 'categoria' : 'categorias'}.`}
+              : prontos === 0
+                ? 'Nenhum item pronto ainda.'
+                : `${prontos} ${prontos === 1 ? 'item pronto' : 'itens prontos'} em ${lido.lote.categorias.length} ${lido.lote.categorias.length === 1 ? 'categoria' : 'categorias'}.`}
           </p>
+          {semPreco.length > 0 && erro !== avisoItensSemPreco(semPreco) && <Banner tom="atencao">{avisoItensSemPreco(semPreco)}</Banner>}
           {lido.avisos.length > 0 && (
             <Banner tom="atencao">
               <ul className="list-disc pl-4">

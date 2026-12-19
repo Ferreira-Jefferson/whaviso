@@ -32,4 +32,20 @@ describe('TextoColadoCard', () => {
     expect(concluir).toHaveBeenCalledTimes(1)
     expect(caixa.value).toBe('')
   })
+
+  it('item com preço 0 não conta como pronto e o aviso de preço aparece na hora (cida-r9-005)', () => {
+    render(
+      <QueryClientProvider client={criarQueryClient()}>
+        <ToastProvider>
+          <TextoColadoCard />
+        </ToastProvider>
+      </QueryClientProvider>,
+    )
+    const caixa = screen.getByLabelText('Lista de itens do cardápio')
+    fireEvent.change(caixa, { target: { value: 'X-Burger; 25,90; Lanches\nPudim; 0; Sobremesas' } })
+    expect(screen.getByText(/^1 item pronto em/)).toBeTruthy()
+    expect(screen.getByText(/Falta o preço de Pudim/)).toBeTruthy()
+    fireEvent.change(caixa, { target: { value: 'Pudim; 0; Sobremesas' } })
+    expect(screen.getByText('Nenhum item pronto ainda.')).toBeTruthy()
+  })
 })
