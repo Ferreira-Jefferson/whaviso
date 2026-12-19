@@ -1003,16 +1003,24 @@
           "rodada": 9,
           "sev": "P2",
           "titulo": "\"Salvar agendamento\" (antecedência e sinal da encomenda) não mostra aviso de que salvou",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261219-rodada9/patricia/002-agendamento-salva-sem-aviso.md",
           "historico": [
+            {
+              "quando": "Leva 13",
+              "data": "19/12/2026",
+              "tipo": "correcao",
+              "commit": "9ea781c1",
+              "texto": "O aviso de salvar ficava só num toast, que o diálogo da loja cobre. Agora aparece uma linha 'Salvo' dentro do editor. Teste: frontend/src/modules/lojas/disponibilidade/EditorAgendamento.test.tsx."
+            },
             {
               "quando": "Rodada 9",
               "data": "19/12/2026",
               "tipo": "achado",
               "texto": "Passos: Editar loja, aba Horários, aba Agendamento, antecedência 48 e sinal 50, \"Salvar agendamento\". Esperado: aviso de salvo. Obtido: nada muda na tela; os valores só se confirmam recarregando."
             }
-          ]
+          ],
+          "correcao": "9ea781c1"
         }
       ]
     },

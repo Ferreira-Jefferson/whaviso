@@ -239,16 +239,24 @@
           "id": "marcos-r9-001",
           "sev": "P2",
           "titulo": "O primeiro clique em Salvar do novo item não salva",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261219-rodada9/marcos/001-salvar-item-primeiro-clique-nao-salva.md",
           "historico": [
+            {
+              "quando": "Leva 13",
+              "data": "19/12/2026",
+              "tipo": "correcao",
+              "commit": "41f58a76",
+              "texto": "Causa: a linha 'Vale R$' do campo de dinheiro sumia ao sair do campo, e o botão subia entre o mousedown e o mouseup, perdendo o clique. Agora a linha tem altura fixa. Teste: frontend/src/shared/ui/MoneyInput.test.tsx."
+            },
             {
               "quando": "Rodada 9",
               "data": "19/12/2026",
               "tipo": "achado",
               "texto": "Passos: Entrar como gerente, /cardapio, Adicionar item, preencher Nome e Preço, clicar Salvar. Esperado: o item é salvo e o diálogo fecha. Obtido: o diálogo continua aberto sem aviso; o segundo clique salva. Com Tab depois do Preço, o primeiro clique salva."
             }
-          ]
+          ],
+          "correcao": "41f58a76"
         }
       ]
     },

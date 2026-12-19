@@ -368,10 +368,17 @@
           "rodada": 9,
           "sev": "P3",
           "titulo": "Definir horário nos primeiros passos leva a Lojas sem abrir a aba Horários",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "4f4b521c",
           "verificado_na": null,
           "historico": [
+            {
+              "quando": "Leva 13",
+              "data": "19/12/2026",
+              "tipo": "correcao",
+              "commit": "4f4b521c",
+              "texto": "'Definir horário' agora leva a /lojas?editar=horarios, que abre a loja já na aba Horários, para quem pode gerir a loja. Teste: frontend/src/modules/lojas/pages/Lojas.test.tsx."
+            },
             {
               "quando": "Rodada 9",
               "data": "19/12/2026",
@@ -668,10 +675,17 @@
           "rodada": 9,
           "sev": "P2",
           "titulo": "Nova zona: Criar zona logo depois de digitar o motoboy fecha a janela sem salvar",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "41f58a76",
           "verificado_na": null,
           "historico": [
+            {
+              "quando": "Leva 13",
+              "data": "19/12/2026",
+              "tipo": "correcao",
+              "commit": "41f58a76",
+              "texto": "Mesma causa do marcos-r9-001: ao sair do campo do motoboy, a linha 'Vale R$' sumia, e o clique caía no fundo do diálogo, que fechava. Agora a linha tem altura fixa. Teste: frontend/src/shared/ui/MoneyInput.test.tsx."
+            },
             {
               "quando": "Rodada 9",
               "data": "19/12/2026",
@@ -1022,10 +1036,17 @@
           "rodada": 9,
           "sev": "P3",
           "titulo": "Importação por texto com preço 0 diz \"2 itens prontos\" e \"Falta o preço\" ao mesmo tempo",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "9a8841d8",
           "verificado_na": null,
           "historico": [
+            {
+              "quando": "Leva 13",
+              "data": "19/12/2026",
+              "tipo": "correcao",
+              "commit": "9a8841d8",
+              "texto": "A importação por texto contava item de preço 0 como pronto. Agora só conta item com preço e avisa na hora quais itens faltam. Teste: frontend/src/modules/cardapio/importacao/components/TextoColadoCard.test.tsx."
+            },
             {
               "quando": "Rodada 9",
               "data": "19/12/2026",

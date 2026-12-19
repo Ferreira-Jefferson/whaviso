@@ -903,10 +903,17 @@
           "rodada": 9,
           "sev": "P2",
           "titulo": "Salvar do item perde o primeiro clique quando o foco está no preço",
-          "estado": "aberto",
-          "correcao": null,
+          "estado": "corrigido",
+          "correcao": "41f58a76",
           "verificado_na": null,
           "historico": [
+            {
+              "quando": "Leva 13",
+              "data": "19/12/2026",
+              "tipo": "correcao",
+              "commit": "41f58a76",
+              "texto": "Mesma causa do marcos-r9-001: a linha 'Vale R$' sumia ao sair do campo de preço, e o 1º clique em Salvar se perdia. Agora a linha tem altura fixa. Teste: frontend/src/shared/ui/MoneyInput.test.tsx."
+            },
             {
               "quando": "Rodada 9",
               "data": "19/12/2026",
