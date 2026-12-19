@@ -21,7 +21,7 @@ import { criarQueryClient } from './query_client'
 
 const L1 = '11111111-1111-4111-8111-111111111111'
 
-function montar(papel: string, grade: string[], caminho: string, semLoja = false) {
+function montar(papel: string, grade: string[], caminho: string, semLoja = false, operador = false) {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
@@ -30,6 +30,7 @@ function montar(papel: string, grade: string[], caminho: string, semLoja = false
         if (semLoja) return new Response('[]', { status: 200 })
         return new Response(JSON.stringify([{ id: L1, nome: 'Loja', logo_url: null, cores: null, papel }]), { status: 200 })
       }
+      if (url.endsWith('/plataforma-painel/eu')) return new Response(JSON.stringify({ operador }), { status: operador ? 200 : 403 })
       if (url.includes('/v1/acessos/minhas')) return new Response(JSON.stringify({ por_loja: { [L1]: grade } }), { status: 200 })
       return new Response('{}', { status: 404 })
     }),
@@ -44,6 +45,7 @@ function montar(papel: string, grade: string[], caminho: string, semLoja = false
               <Routes>
                 <Route path="/x" element={<RotaGuardada rota={rota}><p>Conteúdo da tela</p></RotaGuardada>} />
                 <Route path="/lojas" element={<p>Cadastro da loja</p>} />
+                <Route path="/plataforma" element={<p>Console da operadora</p>} />
               </Routes>
             </MemoryRouter>
           </RealtimeProvider>
@@ -56,6 +58,7 @@ function montar(papel: string, grade: string[], caminho: string, semLoja = false
 describe('RotaGuardada', () => {
   afterEach(() => {
     cleanup()
+    sessionStorage.clear()
     vi.unstubAllGlobals()
   })
 
@@ -87,6 +90,12 @@ describe('RotaGuardada', () => {
     montar('dono', [], 'equipe', true)
     expect(await screen.findByText('Cadastro da loja', {}, { timeout: 8000 })).toBeTruthy()
     expect(screen.queryByText('Conteúdo da tela')).toBeNull()
+  })
+
+  it('operadora sem loja em /equipe vai para o console, não para /lojas (helena-r9-001)', async () => {
+    montar('dono', [], 'equipe', true, true)
+    expect(await screen.findByText('Console da operadora', {}, { timeout: 8000 })).toBeTruthy()
+    expect(screen.queryByText('Cadastro da loja')).toBeNull()
   })
 
   it('gerente com a permissão abre a tela', async () => {
