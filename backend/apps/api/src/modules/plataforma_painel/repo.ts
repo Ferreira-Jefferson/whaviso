@@ -61,18 +61,14 @@ export async function agregarAssinaturas(exec: Executor): Promise<AssinaturasAgg
 }
 
 /**
- * Lojas ativas: ativa no cadastro, nao suspensa pela plataforma e coberta por assinatura 'ativa'
- * ou 'trial' (loja em teste gratis ja e uma loja em uso; so 'ativa' dava 0 com 9 lojas no ar).
+ * Lojas ativas: ativa no cadastro e nao suspensa pela plataforma, igual a coluna "Lojas ativas" da
+ * tela Usuarios. Nao exige assinatura: conta sem assinatura (ainda sem plano) tem loja no ar e
+ * antes o painel mostrava 0 contra 2 de 2 na lista de contas.
  */
 export async function contarLojasAtivas(exec: Executor): Promise<number> {
   const r = await consultarUm<{ n: number }>(
     exec,
-    sql`select count(*)::int as n
-          from public.lojas l
-         where l.ativo and not l.suspensa
-           and exists (select 1 from public.assinaturas a
-                        where a.conta_id = l.conta_id and a.status in ('ativa', 'trial')
-                          and (a.loja_id is null or a.loja_id = l.id))`,
+    sql`select count(*)::int as n from public.lojas l where l.ativo and not l.suspensa`,
   )
   return r?.n ?? 0
 }
@@ -236,4 +232,31 @@ export async function listarInadimplentes(exec: Executor): Promise<InadimplenteL
          group by c.id, c.nome
          order by sum(f.valor_centavos) desc, c.nome`,
   )
+}
+
+export interface CadastroLojaLinha {
+  loja_id: string
+  loja_nome: string
+  conta_nome: string
+  criada_em: Date
+  faltando: string[]
+}
+
+/** Lojas ativas com etapa obrigatoria do onboarding por fazer (funcao `painel_cadastro_lojas()`, migration 0156). */
+export async function lerCadastroLojas(exec: Executor): Promise<CadastroLojaLinha[]> {
+  return consultar<CadastroLojaLinha>(
+    exec,
+    sql`select loja_id, loja_nome, conta_nome, criada_em, faltando from public.painel_cadastro_lojas()`,
+  )
+}
+
+export interface PedidosAgg {
+  hoje: number
+  ultimos_7_dias: number
+}
+
+/** Contagem de pedidos da plataforma (funcao `painel_pedidos()`, migration 0156): so numeros. */
+export async function contarPedidos(exec: Executor): Promise<PedidosAgg> {
+  const r = await consultarUm<PedidosAgg>(exec, sql`select hoje, ultimos_7_dias from public.painel_pedidos()`)
+  return r ?? { hoje: 0, ultimos_7_dias: 0 }
 }

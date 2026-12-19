@@ -34,12 +34,13 @@ export function criarServicoPainel(pool: Pool, opcoes: OpcoesPainel = {}) {
   return {
     resumo(): Promise<Resumo> {
       return comCache('resumo', async () => {
-        const [ass, lojasAtivas, novasContas, fat, funil] = await Promise.all([
+        const [ass, lojasAtivas, novasContas, fat, funil, pedidos] = await Promise.all([
           repo.agregarAssinaturas(pool),
           repo.contarLojasAtivas(pool),
           repo.contarNovasContasMes(pool),
           repo.agregarFaturas(pool),
           repo.agregarFunil(pool),
+          repo.contarPedidos(pool),
         ])
         return {
           calculado_em: new Date(agora()).toISOString(),
@@ -51,6 +52,7 @@ export function criarServicoPainel(pool: Pool, opcoes: OpcoesPainel = {}) {
           assinaturas: {
             trial: ass.trial, ativa: ass.ativa, suspensa: ass.suspensa, cancelada: ass.cancelada,
           },
+          pedidos: { hoje: pedidos.hoje, ultimos_7_dias: pedidos.ultimos_7_dias },
           novas_contas_mes: novasContas,
           churn_contas: m.churnContas(ass.cancel_mes, ass.ativas_inicio),
           churn_mrr: m.churnMrr(ass.mrr_cancel_mes_centavos, ass.mrr_inicio_centavos),
@@ -68,7 +70,9 @@ export function criarServicoPainel(pool: Pool, opcoes: OpcoesPainel = {}) {
       return comCache('saude', async () => {
         const agoraMs = agora()
         const corte = agoraMs - DIAS_LOJA_PARADA * 86_400_000
-        const [lojas, inad] = await Promise.all([repo.lerSaudeLojas(pool), repo.listarInadimplentes(pool)])
+        const [lojas, inad, cadastro] = await Promise.all([
+          repo.lerSaudeLojas(pool), repo.listarInadimplentes(pool), repo.lerCadastroLojas(pool),
+        ])
         const iso = (d: Date | null) => (d ? new Date(d).toISOString() : null)
         const alerta = (l: repo.LojaSaudeLinha) => ({
           loja_id: l.loja_id,
@@ -92,6 +96,10 @@ export function criarServicoPainel(pool: Pool, opcoes: OpcoesPainel = {}) {
           lojas_paradas: paradas.slice(0, LIMITE_LISTA).map(alerta),
           inadimplentes: inad.slice(0, LIMITE_LISTA),
           falhas_envio: falhas.slice(0, LIMITE_LISTA).map(alerta),
+          cadastro_incompleto: cadastro
+            .sort((a, b) => new Date(a.criada_em).getTime() - new Date(b.criada_em).getTime())
+            .slice(0, LIMITE_LISTA)
+            .map((l) => ({ loja_id: l.loja_id, loja_nome: l.loja_nome, conta_nome: l.conta_nome, faltando: l.faltando })),
         }
       })
     },

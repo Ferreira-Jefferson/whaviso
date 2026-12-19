@@ -5,12 +5,14 @@ import { useState, type ReactNode } from 'react'
 import {
   Banknote,
   BarChart3,
+  ClipboardList,
   Clock,
   Filter,
   Hourglass,
   MessageSquareWarning,
   PauseCircle,
   Receipt,
+  ShoppingBag,
   Store,
   Target,
   TrendingDown,
@@ -52,6 +54,13 @@ const COLUNAS: ReadonlyArray<ColunaTabela<PainelSerieMes>> = [
   { chave: 'churn', titulo: 'Churn', alinhar: 'direita', render: (m) => <span className="tabular">{percentual(m.churn_contas)}</span> },
   { chave: 'receita', titulo: 'Receita realizada', alinhar: 'direita', render: (m) => <MoneyText centavos={m.receita_realizada_centavos} /> },
 ]
+
+const ETAPA_FALTANDO: Record<string, string> = {
+  horario: 'horário',
+  cardapio: 'cardápio',
+  zona: 'zona de entrega',
+  numero: 'número de WhatsApp',
+}
 
 interface ItemAtencao { chave: string; titulo: string; detalhe: string }
 
@@ -120,7 +129,7 @@ export default function Painel() {
             ) : saude.isPending ? (
               <Skeleton className="h-28 w-full" />
             ) : (
-              <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
                 <ListaAtencao
                   titulo={`Lojas paradas (sem pedido há ${saude.data.dias_parada} dias)`}
                   icone={<PauseCircle className="size-4" aria-hidden />}
@@ -151,6 +160,16 @@ export default function Painel() {
                     detalhe: `${l.conta_nome} · ${l.falhas_envio_7d} ${l.falhas_envio_7d === 1 ? 'falha' : 'falhas'}`,
                   }))}
                 />
+                <ListaAtencao
+                  titulo="Cadastro incompleto"
+                  icone={<ClipboardList className="size-4" aria-hidden />}
+                  vazio="Nenhuma loja com cadastro incompleto."
+                  itens={saude.data.cadastro_incompleto.map((l) => ({
+                    chave: l.loja_id,
+                    titulo: l.loja_nome,
+                    detalhe: `${l.conta_nome} · falta ${l.faltando.map((f) => ETAPA_FALTANDO[f] ?? f).join(', ')}`,
+                  }))}
+                />
               </div>
             )}
           </section>
@@ -160,7 +179,14 @@ export default function Painel() {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <Kpi rotulo="MRR" tom="salvia" destaque icone={<Wallet className="size-4" aria-hidden />} carregando={resumo.isPending} valor={r && brl(r.mrr_centavos)} detalhe="Assinaturas ativas (trial e suspensas ficam de fora)" />
               <Kpi rotulo="Ticket médio (ARPA)" icone={<Receipt className="size-4" aria-hidden />} carregando={resumo.isPending} valor={r && (r.arpa_centavos === null ? 'Sem base' : brl(r.arpa_centavos))} detalhe="MRR por conta ativa" />
-              <Kpi rotulo="Lojas ativas" tom="folha" icone={<Store className="size-4" aria-hidden />} carregando={resumo.isPending} valor={r?.lojas_ativas} detalhe={r ? `${r.contas_ativas} contas ativas` : undefined} />
+              <Kpi rotulo="Lojas ativas" tom="folha" icone={<Store className="size-4" aria-hidden />} carregando={resumo.isPending} valor={r?.lojas_ativas} detalhe={r ? 'Cadastradas e não suspensas' : undefined} />
+              <Kpi
+                rotulo="Pedidos hoje"
+                icone={<ShoppingBag className="size-4" aria-hidden />}
+                carregando={resumo.isPending}
+                valor={r?.pedidos.hoje}
+                detalhe={r ? `${r.pedidos.ultimos_7_dias} nos últimos 7 dias` : undefined}
+              />
               <Kpi rotulo="Novas contas no mês" icone={<UserPlus className="size-4" aria-hidden />} carregando={resumo.isPending} valor={r?.novas_contas_mes} />
               <Kpi rotulo="Churn de contas" tom="ambar" icone={<UserMinus className="size-4" aria-hidden />} carregando={resumo.isPending} valor={r && percentual(r.churn_contas)} detalhe="Cancelamentos do mês sobre a base inicial" />
               <Kpi rotulo="Churn de MRR" tom="ambar" icone={<TrendingDown className="size-4" aria-hidden />} carregando={resumo.isPending} valor={r && percentual(r.churn_mrr)} detalhe="Mesma conta, em valor" />

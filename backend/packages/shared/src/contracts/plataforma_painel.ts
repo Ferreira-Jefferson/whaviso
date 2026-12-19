@@ -29,6 +29,8 @@ export const PainelResumo = z.strictObject({
     suspensa: Contagem,
     cancelada: Contagem,
   }),
+  /** Pedidos reais (fora de rascunho) da plataforma: hoje e nos ultimos 7 dias. */
+  pedidos: z.strictObject({ hoje: Contagem, ultimos_7_dias: Contagem }),
   novas_contas_mes: Contagem,
   churn_contas: Razao,
   churn_mrr: Razao,
@@ -83,6 +85,15 @@ export const PainelContaInadimplente = z.strictObject({
 })
 export type PainelContaInadimplente = z.infer<typeof PainelContaInadimplente>
 
+/** Loja ativa com etapa obrigatoria do onboarding por fazer. */
+export const PainelLojaCadastro = z.strictObject({
+  loja_id: z.uuid(),
+  loja_nome: z.string(),
+  conta_nome: z.string(),
+  faltando: z.array(z.enum(['horario', 'cardapio', 'zona', 'numero'])),
+})
+export type PainelLojaCadastro = z.infer<typeof PainelLojaCadastro>
+
 export const PainelSaude = z.strictObject({
   calculado_em: DataHoraIso,
   /** Dias sem pedido para a loja contar como parada. */
@@ -90,5 +101,6 @@ export const PainelSaude = z.strictObject({
   lojas_paradas: z.array(PainelLojaAlerta),
   inadimplentes: z.array(PainelContaInadimplente),
   falhas_envio: z.array(PainelLojaAlerta),
+  cadastro_incompleto: z.array(PainelLojaCadastro),
 })
 export type PainelSaude = z.infer<typeof PainelSaude>

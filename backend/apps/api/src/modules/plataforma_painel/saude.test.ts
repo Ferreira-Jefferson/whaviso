@@ -99,6 +99,46 @@ d('plataforma_painel: saude das lojas', () => {
     expect((await get(dono, '/saude')).status).toBe(403)
   })
 
+  it('loja sem assinatura conta como ativa, igual a tela Usuarios (helena-r8v-41)', async () => {
+    const semAssinatura = await criarConta(cenario, dono)
+    const lojaSem = await criarLoja(semAssinatura)
+    const antes = (await get(operador, '/resumo')).corpo.lojas_ativas
+    const outra = await criarLoja(semAssinatura)
+    await poolSuper.query('update public.lojas set suspensa = true where id = $1', [outra])
+    const depois = (await get(operador, '/resumo')).corpo.lojas_ativas
+    expect(lojaSem).toBeTruthy()
+    expect(depois).toBe(antes) // suspensa nao conta
+    const conta2 = await poolSuper.query<{ n: number }>(
+      'select count(*)::int as n from public.lojas where ativo and not suspensa')
+    expect(depois).toBe(conta2.rows[0]!.n)
+  })
+
+  it('resumo traz pedidos de hoje e dos ultimos 7 dias, sem rascunho', async () => {
+    const antes = (await get(operador, '/resumo')).corpo.pedidos
+    await pedido(lojaViva, 0)
+    await pedido(lojaViva, 3)
+    await pedido(lojaViva, 9) // fora da janela
+    await poolSuper.query(
+      `insert into public.pedidos (loja_id, codigo, status, subtotal_centavos, total_centavos)
+       values ($1, $2, 'rascunho', 1000, 1000)`, [lojaViva, randomUUID().slice(0, 6)])
+    const depois = (await get(operador, '/resumo')).corpo.pedidos
+    expect(depois.hoje - antes.hoje).toBe(1)
+    expect(depois.ultimos_7_dias - antes.ultimos_7_dias).toBe(2)
+  })
+
+  it('lista lojas com cadastro incompleto e o que falta', async () => {
+    await poolSuper.query(
+      `insert into public.horarios_funcionamento (loja_id, dia_semana, abre, fecha, ativo)
+       values ($1, 1, '10:00', '22:00', true)`, [lojaViva])
+    const r = await get(operador, '/saude')
+    expect(r.status, JSON.stringify(r.corpo)).toBe(200)
+    const item = r.corpo.cadastro_incompleto.find((l: { loja_id: string }) => l.loja_id === lojaViva)
+    expect(item.faltando).toEqual(['cardapio', 'zona', 'numero'])
+    const falha = r.corpo.cadastro_incompleto.find((l: { loja_id: string }) => l.loja_id === lojaFalha)
+    expect(falha.faltando).toEqual(expect.arrayContaining(['horario', 'cardapio', 'zona']))
+    expect(falha.faltando).not.toContain('numero') // lojaFalha tem numero conectado
+  })
+
   it('lojas em trial contam como ativas', async () => {
     const r = await get(operador, '/resumo')
     expect(r.status).toBe(200)

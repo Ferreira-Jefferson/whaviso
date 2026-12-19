@@ -20,7 +20,7 @@ const d = online ? describe : describe.skip
 const CHAVES_RESUMO = [
   'arpa_centavos', 'assinaturas', 'calculado_em', 'churn_contas', 'churn_mrr', 'contas_ativas',
   'conversao_funil', 'conversao_trial', 'inadimplencia', 'lojas_ativas', 'mes', 'mrr_centavos',
-  'novas_contas_mes', 'receita_realizada_centavos',
+  'novas_contas_mes', 'pedidos', 'receita_realizada_centavos',
 ]
 const CHAVES_MES = [
   'assinaturas_ativas', 'cancelamentos', 'churn_contas', 'mes', 'mrr_centavos', 'novas_contas',
@@ -131,7 +131,7 @@ d('modulo plataforma_painel', () => {
     expect(depois.assinaturas.trial - antes.assinaturas.trial).toBe(1)
     expect(depois.assinaturas.cancelada - antes.assinaturas.cancelada).toBe(1)
     expect(depois.contas_ativas - antes.contas_ativas).toBe(1)
-    expect(depois.lojas_ativas - antes.lojas_ativas).toBe(1) // lojaA coberta por assinatura ativa
+    expect(depois.lojas_ativas - antes.lojas_ativas).toBe(0) // lojaA ja existia em `antes`: a assinatura nao muda a contagem
     expect(depois.novas_contas_mes).toBeGreaterThanOrEqual(2) // contaA e contaB criadas neste mes
     expect(depois.inadimplencia.valor_centavos - antes.inadimplencia.valor_centavos).toBe(10000)
     expect(depois.inadimplencia.contas - antes.inadimplencia.contas).toBe(1)

@@ -21,7 +21,9 @@ uso de loja (SEC-003). Sem migration, sem escrita.
 
 ## Definicoes (fonte unica em `metricas.ts`, divisao por zero = `null`)
 - MRR = soma de `valor_mensal_centavos` das assinaturas `ativa` (trial e suspensa fora).
-- Lojas ativas = `lojas.ativo` e nao `suspensa`, cobertas por assinatura `ativa` ou `trial` (da conta ou da loja).
+- Lojas ativas = `lojas.ativo` e nao `suspensa`, com ou sem assinatura (mesma conta da tela Usuarios).
+- Cadastro incompleto = loja ativa sem horario, cardapio, zona de entrega ou numero de WhatsApp conectado (funcao `public.painel_cadastro_lojas()`, migration 0156).
+- Pedidos = pedidos fora de rascunho de hoje (America/Sao_Paulo) e dos ultimos 7 dias (funcao `public.painel_pedidos()`, migration 0156, so contagem).
 - Loja parada = criada ha mais de 7 dias e sem pedido nos ultimos 7 dias. Os dados de pedido e envio vem da funcao `public.painel_saude_lojas()` (migration 0148, so data e contagem), para o modulo nao citar tabela de loja em SQL.
 - Churn de contas = cancelamentos no mes de assinaturas ja iniciadas antes do mes / ativas no 1o dia
   do mes (ativa = `inicio_em < ini` e sem `cancelada_em` ate `ini`). Churn de MRR analogo em centavos.
