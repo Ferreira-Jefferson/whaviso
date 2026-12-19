@@ -42,6 +42,11 @@ export default function MotoboyPublico() {
       {d.em_andamento.length > 0 && (
         <section aria-label="Corrida em andamento" className="flex flex-col gap-2">
           <h2 className="text-sm font-semibold text-tinta">Corrida em andamento</h2>
+          {dinheiroAvoltar(d.em_andamento) > 0 && (
+            <p className="text-sm font-medium text-tinta">
+              Dinheiro a devolver à loja no fim: {brl(dinheiroAvoltar(d.em_andamento))}
+            </p>
+          )}
           <ul className="flex flex-col gap-2">
             {d.em_andamento.map((c) => (
               <li key={c.codigo}>
@@ -57,6 +62,7 @@ export default function MotoboyPublico() {
                     {c.bairro ? ` · ${c.bairro}` : ''}
                   </p>
                   {c.referencia && <p className="text-xs text-tinta-2">Referência: {c.referencia}</p>}
+                  <p className="text-xs text-tinta-2">Total do pedido: {brl(c.total_centavos)}</p>
                   <p className="text-xs text-tinta-2">{pagamentoDaCorrida(c)}</p>
                 </Card>
               </li>
@@ -135,11 +141,19 @@ const FORMAS: Record<string, string> = {
 function pagamentoDaCorrida(c: { forma_pagamento: string | null; total_centavos: number; troco_para_centavos: number | null; troco_devolver_centavos: number | null }): string {
   if (c.forma_pagamento === 'dinheiro') {
     if (c.troco_para_centavos !== null && c.troco_devolver_centavos !== null) {
-      return `Dinheiro, troco para ${brl(c.troco_para_centavos)}: devolva ${brl(c.troco_devolver_centavos)}.`
+      return `Dinheiro, troco para ${brl(c.troco_para_centavos)}: cobre ${brl(c.total_centavos)} e devolva ${brl(c.troco_devolver_centavos)} de troco.`
     }
     return `Dinheiro, sem troco: cobre ${brl(c.total_centavos)}.`
   }
+  if (c.forma_pagamento === 'credito' || c.forma_pagamento === 'debito') {
+    return `${FORMAS[c.forma_pagamento]}: cobre ${brl(c.total_centavos)} na maquininha.`
+  }
   return c.forma_pagamento ? FORMAS[c.forma_pagamento] ?? 'Combine com a loja' : 'Combine com a loja'
+}
+
+/** Soma do dinheiro que o motoboy recebe nas paradas e devolve à loja (o troco já fica de fora). */
+function dinheiroAvoltar(paradas: { forma_pagamento: string | null; total_centavos: number }[]): number {
+  return paradas.reduce((s, c) => (c.forma_pagamento === 'dinheiro' ? s + c.total_centavos : s), 0)
 }
 
 function Linha({ rotulo, valor, forte }: { rotulo: string; valor: string; forte?: boolean }) {

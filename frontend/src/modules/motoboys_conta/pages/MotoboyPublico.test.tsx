@@ -61,7 +61,24 @@ describe('MotoboyPublico', () => {
     expect(await screen.findByText('Corrida em andamento')).toBeTruthy()
     expect(screen.getByText(/Rua das Flores, 12/)).toBeTruthy()
     expect(screen.getByText('Referência: Portão azul')).toBeTruthy()
-    expect(screen.getByText(/troco para R\$\s?100,00: devolva R\$\s?65,00/)).toBeTruthy()
+    expect(screen.getByText(/troco para R\$\s?100,00: cobre R\$\s?35,00 e devolva R\$\s?65,00/)).toBeTruthy()
+  })
+
+  it('mostra o total de cada pedido, quanto cobrar e a soma do dinheiro a devolver à loja', async () => {
+    const base = { bairro: 'Centro', endereco: 'Rua A, 1', referencia: null, troco_para_centavos: null, troco_devolver_centavos: null, valor_centavos: 500 }
+    montar(new Response(JSON.stringify({
+      ...PAGINA,
+      em_andamento: [
+        { ...base, codigo: 'A-1', forma_pagamento: 'pix', total_centavos: 2800 },
+        { ...base, codigo: 'A-2', forma_pagamento: 'dinheiro', total_centavos: 3000, troco_para_centavos: 5000, troco_devolver_centavos: 2000 },
+        { ...base, codigo: 'A-3', forma_pagamento: 'credito', total_centavos: 3400 },
+        { ...base, codigo: 'A-4', forma_pagamento: 'dinheiro', total_centavos: 2000 },
+      ],
+    }), { status: 200 }))
+    expect(await screen.findByText(/Dinheiro a devolver à loja no fim: R\$\s?50,00/)).toBeTruthy()
+    expect(screen.getByText(/Total do pedido: R\$\s?34,00/)).toBeTruthy()
+    expect(screen.getByText(/Cartão de crédito na entrega: cobre R\$\s?34,00 na maquininha/)).toBeTruthy()
+    expect(screen.getByText(/troco para R\$\s?50,00: cobre R\$\s?30,00 e devolva R\$\s?20,00/)).toBeTruthy()
   })
 
   it('sem corrida em andamento, a seção não aparece', async () => {
