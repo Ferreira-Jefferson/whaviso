@@ -90,6 +90,16 @@ export function useAtualizarCategoria() {
   })
 }
 
+/** PUT /v1/cardapio/categorias/:id/grupos: liga grupos de opcoes a categoria inteira (a api nao remove vinculo). */
+export function useDefinirGruposDaCategoria() {
+  const invalidar = useInvalidarRaiz()
+  return useMutation<Categoria, Error, { id: string; grupos: Array<{ grupo_id: string; ordem: number }> }>({
+    mutationFn: ({ id, grupos }) =>
+      apiClient.put<Categoria>(`/cardapio/categorias/${id}/grupos`, { body: { grupos }, schema: CategoriaSaida }),
+    onSettled: invalidar,
+  })
+}
+
 // -------------------------------------------------------------------- itens
 export function useCriarItem() {
   const invalidar = useInvalidarRaiz()

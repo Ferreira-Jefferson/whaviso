@@ -7,12 +7,14 @@ import { GrupoDialog } from './GrupoDialog'
 
 const criar = vi.fn(async (body?: unknown) => ({ id: body ? 'g1' : 'g1' }))
 let semItens = false
+const definirCategoria = vi.fn(async () => ({}))
 const apagar = vi.fn(async (arg: { id: string }) => ({ ok: !!arg.id }))
 vi.mock('../api', () => ({
   useCriarGrupo: () => ({ mutateAsync: criar, isPending: false }),
   useApagarGrupo: () => ({ mutateAsync: apagar, isPending: false }),
   useAtualizarGrupo: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useDefinirGruposDoItem: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useDefinirGruposDaCategoria: () => ({ mutateAsync: definirCategoria, isPending: false }),
   useCardapio: () => ({
     data: {
       categorias: [
@@ -37,6 +39,7 @@ describe('GrupoDialog sem item', () => {
     semItens = false
     criar.mockClear()
     apagar.mockClear()
+    definirCategoria.mockClear()
   })
 
   it('avisa no primeiro toque e só salva no segundo', async () => {
@@ -55,6 +58,15 @@ describe('GrupoDialog sem item', () => {
     fireEvent.click(screen.getByLabelText('Marmita P'))
     fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
     await waitFor(() => expect(criar).toHaveBeenCalledTimes(1))
+    expect(screen.queryByText(/Nenhum item marcado/)).toBeNull()
+  })
+
+  it('categoria inteira: liga o grupo à categoria (cida-r9-004) e não mexe nos itens', async () => {
+    render(<GrupoDialog aberto grupo={null} onFechar={() => {}} />)
+    fireEvent.change(screen.getByPlaceholderText(/Tamanho, Adicionais/), { target: { value: 'Mistura' } })
+    fireEvent.click(screen.getByLabelText(/Categoria inteira: Marmitas/))
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+    await waitFor(() => expect(definirCategoria).toHaveBeenCalledWith({ id: 'c1', grupos: [{ grupo_id: 'g1', ordem: 0 }] }))
     expect(screen.queryByText(/Nenhum item marcado/)).toBeNull()
   })
 

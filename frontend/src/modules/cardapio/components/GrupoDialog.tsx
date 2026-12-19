@@ -5,7 +5,7 @@ import { ApiError } from '@/shared/api_client'
 import { Banner, Button, ConfirmDialog, Dialog, Field, Input, Select } from '@/shared/ui'
 import type { TipoGrupo } from '@/shared/contracts/_generated/enums'
 import type { GrupoSaida } from '@/shared/contracts/_generated/cardapio'
-import { useApagarGrupo, useAtualizarGrupo, useCardapio, useCriarGrupo, useDefinirGruposDoItem } from '../api'
+import { useApagarGrupo, useAtualizarGrupo, useCardapio, useCriarGrupo, useDefinirGruposDaCategoria, useDefinirGruposDoItem } from '../api'
 import { calcularExcecoes, excecoesAtuais } from '../ligacoes'
 import { CampoCheck } from './CampoCheck'
 import { OPCOES_TIPO_GRUPO } from '../estados'
@@ -29,11 +29,14 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
   const criar = useCriarGrupo()
   const atualizar = useAtualizarGrupo()
   const definirGrupos = useDefinirGruposDoItem()
+  const definirGruposCategoria = useDefinirGruposDaCategoria()
   const apagar = useApagarGrupo()
   const [confirmaApagar, setConfirmaApagar] = useState(false)
   const [ligado, setLigado] = useState(true)
   const arvore = useCardapio()
   const [itensMarcados, setItensMarcados] = useState<Set<string>>(new Set())
+  // Categorias que passam a usar o grupo neste salvamento (o vínculo existente não sai pela api).
+  const [categoriasMarcadas, setCategoriasMarcadas] = useState<Set<string>>(new Set())
   const categorias = arvore.data?.categorias ?? []
   const [nome, setNome] = useState('')
   const [tipo, setTipo] = useState<TipoGrupo>('customizado')
@@ -43,7 +46,7 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
   const [erro, setErro] = useState<string | null>(null)
   // Grupo sem item não vale para nada: o 1º toque em Salvar avisa, o 2º confirma.
   const [avisoSemItem, setAvisoSemItem] = useState(false)
-  const salvando = criar.isPending || atualizar.isPending || definirGrupos.isPending
+  const salvando = criar.isPending || atualizar.isPending || definirGrupos.isPending || definirGruposCategoria.isPending
 
   useEffect(() => {
     if (!aberto) return
@@ -63,6 +66,7 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
           : [],
       ),
     )
+    setCategoriasMarcadas(new Set())
     setErro(null)
     setAvisoSemItem(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -86,7 +90,7 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
     const valeParaCategoria = !!grupo && categorias.some((c) => c.grupos.some((g) => g.grupo_id === grupo.id))
     // Cardápio sem nenhum item ainda: não há o que marcar, então salva direto (liga aos itens depois).
     const existeItem = categorias.some((c) => c.itens.length > 0)
-    if (existeItem && itensMarcados.size === 0 && !valeParaCategoria && !avisoSemItem) {
+    if (existeItem && itensMarcados.size === 0 && !valeParaCategoria && categoriasMarcadas.size === 0 && !avisoSemItem) {
       setAvisoSemItem(true)
       return
     }
@@ -94,8 +98,18 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
     try {
       const grupoId = grupo ? grupo.id : (await criar.mutateAsync(body)).id
       if (grupo) await atualizar.mutateAsync({ id: grupo.id, body: { ...body, ativo: ligado } })
+      // Categoria marcada: um PUT liga o grupo a ela inteira; os itens herdam e não precisam de exceção.
+      for (const c of categorias) {
+        if (!categoriasMarcadas.has(c.id)) continue
+        const proxima = c.grupos.reduce((m, g) => Math.max(m, g.ordem + 1), 0)
+        await definirGruposCategoria.mutateAsync({
+          id: c.id,
+          grupos: [...c.grupos.map((g) => ({ grupo_id: g.grupo_id, ordem: g.ordem })), { grupo_id: grupoId, ordem: proxima }],
+        })
+      }
       // Liga ou desliga o grupo so nos itens cuja marcacao mudou (um PUT por item).
       for (const c of categorias) {
+        if (categoriasMarcadas.has(c.id)) continue
         const herdados = c.grupos.map((g) => g.grupo_id)
         for (const i of c.itens) {
           const tinha = i.grupos.some((x) => x.id === grupoId)
@@ -200,7 +214,7 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
           titulo="Escolha obrigatória"
         />
         <Field label="Vale para estes itens" dica="O cliente responde este grupo ao pedir os itens marcados.">
-          {itensMarcados.size === 0 && categorias.some((c) => c.itens.length > 0) && (
+          {itensMarcados.size === 0 && categoriasMarcadas.size === 0 && categorias.some((c) => c.itens.length > 0) && (
             <p className="mb-2 text-sm text-tinta-2">
               Marque os itens que vão pedir este grupo: sem item marcado, o cliente não vê o grupo.
             </p>
@@ -214,13 +228,36 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
             <div className="flex max-h-56 flex-col gap-3 overflow-y-auto pr-1">
               {categorias
                 .filter((c) => c.itens.length > 0)
-                .map((c) => (
+                .map((c) => {
+                  const jaLigada = !!grupo && c.grupos.some((g) => g.grupo_id === grupo.id)
+                  const categoriaToda = jaLigada || categoriasMarcadas.has(c.id)
+                  return (
                   <fieldset key={c.id} className="flex flex-col gap-1.5">
                     <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-tinta-2">{c.nome}</legend>
+                    <CampoCheck
+                      checked={categoriaToda}
+                      disabled={jaLigada}
+                      onChange={(v) => {
+                        setAvisoSemItem(false)
+                        setCategoriasMarcadas((atual) => {
+                          const novo = new Set(atual)
+                          if (v) novo.add(c.id)
+                          else novo.delete(c.id)
+                          return novo
+                        })
+                      }}
+                      titulo={`Categoria inteira: ${c.nome}`}
+                      dica={
+                        jaLigada
+                          ? 'O grupo já vale para a categoria. Para tirar de um item, desmarque o item abaixo.'
+                          : 'Vale para todos os itens da categoria, inclusive os que você criar depois.'
+                      }
+                    />
                     {c.itens.map((i) => (
                       <CampoCheck
                         key={i.id}
-                        checked={itensMarcados.has(i.id)}
+                        checked={(!jaLigada && categoriasMarcadas.has(c.id)) || itensMarcados.has(i.id)}
+                        disabled={!jaLigada && categoriasMarcadas.has(c.id)}
                         onChange={(v) => {
                           setAvisoSemItem(false)
                           setItensMarcados((atual) => {
@@ -234,7 +271,8 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
                       />
                     ))}
                   </fieldset>
-                ))}
+                  )
+                })}
             </div>
           )}
         </Field>

@@ -10,13 +10,15 @@ interface Props {
   titulo: string
   /** Linha de ajuda sob o título. */
   dica?: string
+  disabled?: boolean
 }
 
-export function CampoCheck({ checked, onChange, titulo, dica }: Props) {
+export function CampoCheck({ checked, onChange, titulo, dica, disabled = false }: Props) {
   return (
     <label
       className={cn(
-        'flex min-h-11 cursor-pointer select-none items-center gap-3 rounded-input border px-3 py-2.5',
+        'flex min-h-11 select-none items-center gap-3 rounded-input border px-3 py-2.5',
+        disabled ? 'cursor-not-allowed opacity-70' : 'cursor-pointer',
         'text-sm font-medium text-tinta transition-colors',
         checked ? 'border-salvia bg-salvia-claro/40' : 'border-linha hover:bg-papel-2',
       )}
@@ -24,6 +26,7 @@ export function CampoCheck({ checked, onChange, titulo, dica }: Props) {
       <input
         type="checkbox"
         checked={checked}
+        disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
         className="size-4 flex-none rounded border-linha text-salvia focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
       />
