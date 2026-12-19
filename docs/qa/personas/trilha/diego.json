@@ -2,18 +2,21 @@
   "persona": "diego",
   "nome": "Diego Santos",
   "resumo": "Motoboy da Marmitaria da Cida: sem login, deve ser barrado e receber só o necessário",
-  "atualizado_em": "2026-12-16",
-  "rodada_atual": 0,
+  "atualizado_em": "2026-12-19",
+  "rodada_atual": 9,
   "estacoes": [
     {
       "id": "conta",
       "nome": "Tentar entrar no painel",
       "fase": 1,
-      "rodadas": [],
+      "rodadas": [
+        9
+      ],
       "verificado": [
         "e-mail sem acesso liberado é barrado com mensagem clara (r8)",
         "a tela barrada não mostra dado de loja (r8)",
-        "sondar a api com o login dele (r8)"
+        "sondar a api com o login dele (r8)",
+        "Diego (celular) entra com Google: volta a /entrar com \"Acesso não permitido. Se você deveria ter acesso, entre em contato com o suporte.\", sem dado de loja (r9)"
       ],
       "nao_testado": [],
       "itens": []
@@ -22,10 +25,13 @@
       "id": "motoboys",
       "nome": "Cadastro do motoboy",
       "fase": 1,
-      "rodadas": [],
+      "rodadas": [
+        9
+      ],
       "verificado": [
         "Pix e placa só mascarados para a equipe (r8)",
-        "regime de pagamento por entrega (r8)"
+        "regime de pagamento por entrega (r8)",
+        "Diego cadastrado (1 loja, Moto), telefone mascarado, Gerar link abre \"Olá, Diego\" com acerto R$ 0,00 sem telefone nem endereço (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -95,9 +101,12 @@
       "id": "equipe",
       "nome": "Sem papel de loja",
       "fase": 1,
-      "rodadas": [],
+      "rodadas": [
+        9
+      ],
       "verificado": [
-        "não ser membro de nenhuma loja (r8)"
+        "não ser membro de nenhuma loja (r8)",
+        "convite explica que motoboy não entra no painel (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -136,8 +145,15 @@
           "id": "diego-r8v-35",
           "sev": "P3",
           "titulo": "Convite não explica que motoboy não entra no painel",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Dona (celular não necessário) > Acessos > Convidar: o diálogo traz \"Motoboy não entra no painel: ele usa o link da tela Motoboys. Não precisa convidar.\" abaixo do cargo, antes de Lojas liberadas."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -151,7 +167,8 @@
               "tipo": "achado",
               "texto": "Passos: Dona > Acessos > Convidar: só Gerente, Atendente e Financeiro, sem dica de que motoboy usa o link de Motoboys."
             }
-          ]
+          ],
+          "verificado_na": 9
         }
       ]
     },
@@ -296,5 +313,8 @@
       "nao_testado": [],
       "itens": []
     }
-  ]
+  ],
+  "fases_fechadas": {
+    "1": 9
+  }
 }
