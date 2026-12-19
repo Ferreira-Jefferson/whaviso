@@ -83,6 +83,28 @@ describe('Lojas: Editar reflete a permissao real (lojas:gerir)', () => {
     expect(card('Loja Convidado').textContent).not.toContain('Editar')
     expect(card('Loja Atendente').textContent).not.toContain('Editar')
   })
+
+  it('/lojas?editar=horarios abre a loja ativa já na aba Horários (cida-r9-006)', async () => {
+    HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute('open', '')
+    }
+    localStorage.setItem('whaviso:loja-ativa:user-1', L_GERENTE)
+    render(
+      <QueryClientProvider client={criarQueryClient()}>
+        <AuthProvider>
+          <TenantProvider>
+            <ToastProvider>
+              <MemoryRouter initialEntries={['/lojas?editar=horarios']}>
+                <Lojas />
+              </MemoryRouter>
+            </ToastProvider>
+          </TenantProvider>
+        </AuthProvider>
+      </QueryClientProvider>,
+    )
+    const aba = await screen.findByRole('tab', { name: 'Horários' })
+    expect(aba.getAttribute('aria-selected')).toBe('true')
+  })
 })
 
 describe('Lojas: primeiro acesso, sem nenhuma loja', () => {

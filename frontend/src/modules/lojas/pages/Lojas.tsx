@@ -23,7 +23,7 @@ import { ZonasLojaDialog } from '../components/ZonasLojaDialog'
 
 export default function Lojas() {
   const [incluirInativas, setIncluirInativas] = useState(false)
-  const [form, setForm] = useState<{ loja: Loja | null } | null>(null)
+  const [form, setForm] = useState<{ loja: Loja | null; aba?: 'horarios' } | null>(null)
   const [zonasDe, setZonasDe] = useState<Loja | null>(null)
   const [paraDesativar, setParaDesativar] = useState<Loja | null>(null)
   const [params, setParams] = useSearchParams()
@@ -45,6 +45,16 @@ export default function Lojas() {
   const minhas = useMinhasPermissoes((consulta.data?.length ?? 0) > 0)
 
   const todas = useMemo(() => consulta.data ?? [], [consulta.data])
+  // Chegou de /lojas?editar=horarios (link "Definir horário" dos primeiros passos): abre a loja ativa
+  // já na aba Horários e limpa o parâmetro (cida-r9-006).
+  useEffect(() => {
+    if (params.get('editar') !== 'horarios' || !lojaAtiva || !minhas.data) return
+    const alvo = todas.find((l) => l.id === lojaAtiva.id)
+    if (!alvo) return
+    if (minhas.data[alvo.id]?.includes('lojas:gerir')) setForm({ loja: alvo, aba: 'horarios' })
+    params.delete('editar')
+    setParams(params, { replace: true })
+  }, [params, setParams, todas, lojaAtiva, minhas.data])
   const temInativas = todas.some((l) => !l.ativo)
   const lojas = useMemo(() => (incluirInativas ? todas : todas.filter((l) => l.ativo)), [todas, incluirInativas])
   // 403 raro (ex.: escopo de conta ambiguo). Sem loja NAO e 403: a api devolve lista vazia e o
@@ -161,7 +171,7 @@ export default function Lojas() {
         </ul>
       )}
 
-      {form && <FormularioLoja key={form.loja?.id ?? 'nova'} loja={form.loja} onFechar={() => setForm(null)} />}
+      {form && <FormularioLoja key={form.loja?.id ?? 'nova'} loja={form.loja} abaInicial={form.aba} onFechar={() => setForm(null)} />}
 
       {zonasDe && <ZonasLojaDialog key={zonasDe.id} loja={zonasDe} onFechar={() => setZonasDe(null)} />}
 

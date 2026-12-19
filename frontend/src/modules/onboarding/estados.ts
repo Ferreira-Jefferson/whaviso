@@ -15,7 +15,7 @@ export const INFO_ETAPA: Record<EtapaOnboarding, InfoEtapa> = {
   horario: {
     titulo: 'Horário de atendimento',
     descricao: 'Diga em que dias e horas a loja abre. Em Lojas, toque em Editar e abra a aba Horários.',
-    destino: '/lojas',
+    destino: '/lojas?editar=horarios',
     acao: 'Definir horário',
   },
   cardapio: {

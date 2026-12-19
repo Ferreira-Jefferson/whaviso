@@ -31,13 +31,22 @@ function mensagemDeIssue(issue: { path: ReadonlyArray<PropertyKey>; message: str
 
 type Aba = 'perfil' | 'entrega' | 'horarios'
 
-export function FormularioLoja({ loja, onFechar }: { loja: Loja | null; onFechar: () => void }) {
+export function FormularioLoja({
+  loja,
+  onFechar,
+  abaInicial = 'perfil',
+}: {
+  loja: Loja | null
+  onFechar: () => void
+  /** Aba aberta de início (ex.: o link "Definir horário" dos primeiros passos abre em Horários). */
+  abaInicial?: Aba
+}) {
   const { lojas, lojaAtiva, selecionarLoja } = useTenant()
   const { mostrarToast } = useToast()
 
   // Loja em edicao: a loja do prop; numa loja nova, null ate ser criada (criar-depois-configurar).
   const [lojaAtual, setLojaAtual] = useState<Loja | null>(loja)
-  const [aba, setAba] = useState<Aba>('perfil')
+  const [aba, setAba] = useState<Aba>(abaInicial)
   // Loja que deve virar ativa (para Entrega/Horarios operarem nela). A selecao so acontece quando
   // a lista de lojas do tenant ja a conhece (apos criar, ela chega pela invalidacao de ['lojas']).
   const [alvoSelecao, setAlvoSelecao] = useState<string | null>(loja?.id ?? null)
