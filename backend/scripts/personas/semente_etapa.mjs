@@ -336,8 +336,13 @@ async function mesas(s, def) {
 }
 
 async function cardapio(s, def) {
+  // Retomável: uma execução que parou no meio deixa categoria sem item. Cria só o que falta.
   const atual = await s.get('/cardapio')
-  if (atual.categorias.length) return log(`${def.nome}: cardápio já existe (${atual.categorias.length} categorias)`)
+  const faltam = def.cardapio.categorias.some((cat) => {
+    const ja = atual.categorias.find((x) => x.nome === cat.nome)
+    return !ja || cat.itens.some(([n]) => !ja.itens.some((i) => i.nome === n))
+  })
+  if (!faltam) return log(`${def.nome}: cardápio já existe (${atual.categorias.length} categorias)`)
   const gruposExistentes = (await s.get('/cardapio/grupos')).grupos
   const idGrupo = {}
   for (const g of def.cardapio.grupos) {
@@ -351,11 +356,15 @@ async function cardapio(s, def) {
   }
   let itens = 0
   for (const cat of def.cardapio.categorias) {
-    const c = await s.post('/cardapio/categorias', { nome: cat.nome }, { esperado: [201] })
-    if (cat.grupos?.length) await s.put(`/cardapio/categorias/${c.id}/grupos`, { grupos: cat.grupos.map((n, i) => ({ grupo_id: idGrupo[n], ordem: i })) })
+    const existente = atual.categorias.find((x) => x.nome === cat.nome)
+    const c = existente ?? await s.post('/cardapio/categorias', { nome: cat.nome }, { esperado: [201] })
+    if (!existente && cat.grupos?.length) await s.put(`/cardapio/categorias/${c.id}/grupos`, { grupos: cat.grupos.map((n, i) => ({ grupo_id: idGrupo[n], ordem: i })) })
     for (const [nomeItem, preco, extra] of cat.itens) {
+      if (existente?.itens.some((i) => i.nome === nomeItem)) continue
       const item = await s.post('/cardapio/itens', {
         categoria_id: c.id, nome: nomeItem, preco_centavos: R(preco),
+        // Preço 0 só passa com o preço vindo do grupo de tamanhos (regra da api desde a leva 10).
+        ...(preco === 0 && extra?.excecoes?.length ? { preco_por_tamanho: true } : {}),
         ...(extra?.programacao ? { programacao: extra.programacao } : {}),
       }, { esperado: [201] })
       if (extra?.excecoes?.length) {
