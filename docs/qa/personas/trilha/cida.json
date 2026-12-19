@@ -190,10 +190,16 @@
           "rodada": 9,
           "sev": "P3",
           "titulo": "Primeiro acesso sem conta: GET /v1/conta responde 403 sem_conta e aparece erro no console",
-          "estado": "aberto",
+          "estado": "laboratorio",
           "correcao": "",
           "verificado_na": null,
           "historico": [
+            {
+              "quando": "Leva 13",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "texto": "Não é defeito do app: o front nunca chama GET /v1/conta. O 403 no console veio da sonda-api da persona. No primeiro acesso real de uma conta nova, o console ficou sem erro em /pedidos, /cardapio, /lojas e /equipe."
+            },
             {
               "quando": "Rodada 9",
               "data": "19/12/2026",
@@ -1018,10 +1024,17 @@
           "rodada": 9,
           "sev": "P3",
           "titulo": "Cardápio: a tela não deixa ligar um grupo à categoria inteira, só item a item",
-          "estado": "aberto",
-          "correcao": "",
+          "estado": "corrigido",
+          "correcao": "051132ae",
           "verificado_na": null,
           "historico": [
+            {
+              "quando": "Leva 13",
+              "data": "19/12/2026",
+              "tipo": "correcao",
+              "commit": "051132ae",
+              "texto": "O diálogo do grupo ganhou a caixa 'Categoria inteira' em cada categoria, que liga o grupo à categoria pela api existente. Vínculo já existente fica fixo, porque a api não remove vínculo. Teste: GrupoDialog.test.tsx."
+            },
             {
               "quando": "Rodada 9",
               "data": "19/12/2026",
