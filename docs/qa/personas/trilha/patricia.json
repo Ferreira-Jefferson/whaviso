@@ -2,8 +2,8 @@
   "persona": "patricia",
   "nome": "Patrícia Rocha",
   "resumo": "Doceria e café, 1 loja em Moema, forte em encomenda com sinal, entrega por aplicativo e salão com 4 mesas",
-  "atualizado_em": "2026-12-16",
-  "rodada_atual": 6,
+  "atualizado_em": "2026-12-19",
+  "rodada_atual": 9,
   "estacoes": [
     {
       "id": "conta",
@@ -14,13 +14,15 @@
         3,
         4,
         5,
-        6
+        6,
+        9
       ],
       "verificado": [
         "Login e primeiro acesso sem 403 no console (r4)",
         "Janelas com nome certo, sem \"Sair da conta?\" (r2)",
         "Selo Offline some antes da 1ª loja (r2)",
-        "dono, gerente e atendente na mesma loja, cada um com os próprios acessos (teste gerente_visao.test.ts, e1af6a9); o login real do Google só a produção prova (leva 7)"
+        "dono, gerente e atendente na mesma loja, cada um com os próprios acessos (teste gerente_visao.test.ts, e1af6a9); o login real do Google só a produção prova (leva 7)",
+        "Login novo, aprovação da operadora e entrada sem 403 nem erro (r9). A conta não se cria pela tela: ver patricia-r9-001"
       ],
       "nao_testado": [],
       "itens": [
@@ -33,6 +35,13 @@
           "correcao": "c89a7cd",
           "verificado_na": 4,
           "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: entrar com o Google como conta nova. Esperado: sem 403. Obtido: sem erro no console nem HTTP >= 400 ao entrar (r9)."
+            },
             {
               "quando": "Rodada 1",
               "tipo": "achado",
@@ -67,6 +76,13 @@
           "correcao": "215a8d8",
           "verificado_na": null,
           "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: entrar sem loja. Esperado: sem selo \"Offline\". Obtido: nenhum selo Offline antes da 1ª loja; \"Ao vivo\" depois (r9)."
+            },
             {
               "quando": "Rodada 7",
               "data": "16/12/2026",
@@ -124,12 +140,14 @@
         3,
         4,
         5,
-        6
+        6,
+        9
       ],
       "verificado": [
         "Erro diz quais campos faltam no endereço (r2)",
         "Loja criada com endereço completo em todas as rodadas (r2 a r6)",
-        "Nome da loja aparece no título de Salão e Caixa (r6)"
+        "Nome da loja aparece no título de Salão e Caixa (r6)",
+        "Editar loja mostra o endereço completo e a sigla FDC; Fechar sem mudar não avisa (r9). Criar a 1ª loja pela tela não foi possível (patricia-r9-001)"
       ],
       "nao_testado": [],
       "itens": [
@@ -151,6 +169,13 @@
           "titulo": "Fechar o Editar loja sem mudar nada avisa que o perfil mudou e não foi salvo",
           "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: Editar loja, Fechar sem mudar. Esperado: sem aviso de perfil mudado. Obtido: fechou sem aviso (r9)."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -203,6 +228,22 @@
             }
           ],
           "correcao": "87c0d650"
+        },
+        {
+          "id": "patricia-r9-001",
+          "rodada": 9,
+          "sev": "P1",
+          "titulo": "A tela Lojas fica em \"Carregando\" para sempre quando a conta ainda não tem loja",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261219-rodada9/patricia/001-lojas-carregando-para-sempre-sem-loja.md",
+          "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: conta nova aprovada pela operadora, \"Criar loja\" (/lojas?novo=1). Esperado: formulário da 1ª loja. Obtido: círculo \"Carregando\" sem fim, sem erro. Causa provável: permissoes_loja.ts:19 deixa carregando=true sem loja ativa e a RotaGuardada da rota lojas mostra o spinner (regressão do fe340fff). Conta e loja foram criadas pela sonda-api só para seguir a fase."
+            }
+          ]
         }
       ]
     },
@@ -213,12 +254,14 @@
         2,
         3,
         5,
-        6
+        6,
+        9
       ],
       "verificado": [
         "Faixa compacta \"4 de 5 passos\" no celular (r6)",
         "\"Cadastrar motoboy\" leva a /motoboys (r6)",
-        "Contagem dos passos bate com a lista (r2)"
+        "Contagem dos passos bate com a lista (r2)",
+        "Contagem 0, 2 e 3 de 5 acompanhou horário, cardápio e bairros; etapas concluídas sem link; faixa \"3 de 5 passos\" no celular (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -231,6 +274,13 @@
           "correcao": "2442dee",
           "verificado_na": null,
           "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: abrir Primeiros passos. Esperado: Motoboy opcional para quem usa app. Obtido: \"Etapa opcional: Motoboy\", contagem \"3 de 5\" só das obrigatórias (r9)."
+            },
             {
               "quando": "Rodada 7",
               "data": "16/12/2026",
@@ -261,7 +311,15 @@
           "estado": "verificado",
           "correcao": "4c7b82e",
           "verificado_na": 6,
-          "historico": [],
+          "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: \"Cadastrar motoboy\". Esperado: /motoboys. Obtido: abriu /motoboys (r9)."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/_INDEX.md"
         },
         {
@@ -299,11 +357,13 @@
         3,
         4,
         5,
-        6
+        6,
+        9
       ],
       "verificado": [
         "\"Abrir neste dia\" guarda 09:00 às 18:00 após recarregar (r2, r3)",
-        "Aviso \"Salvo: 09:00 às 14:00\" ao editar o dia (r5)"
+        "Aviso \"Salvo: 09:00 às 14:00\" ao editar o dia (r5)",
+        "\"Abrir neste dia\" e edição de segunda a sábado guardam após recarregar (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -315,7 +375,15 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 2,
-          "historico": [],
+          "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: Editar loja, aba Horários, abrir os dias, editar segunda. Esperado: horário salvo. Obtido: 08:00 às 19:00 na segunda e 09:00 às 18:00 nos outros dias, tudo igual após recarregar (r9)."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261214/patricia/004-horario-de-atendimento-impossivel-de-cadastrar.md"
         },
         {
@@ -326,7 +394,15 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 5,
-          "historico": [],
+          "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: mudar o horário da segunda e sair do campo. Esperado: aviso. Obtido: \"Salvo: 08:00 às 19:00\" (r9)."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md"
         }
       ]
@@ -340,14 +416,16 @@
         3,
         4,
         5,
-        6
+        6,
+        9
       ],
       "verificado": [
         "3 zonas (Moema R$ 7, Vila Olímpia R$ 10, Campo Belo R$ 10) criadas em todas as rodadas",
         "Criar zona não fecha mais a janela da loja (r2)",
         "Zona sem valor do motoboy mostra \"Motoboy recebe R$ 0,00\" (r5)",
         "Pedido à mão em Campo Belo casa taxa R$ 10,00 pelo bairro (r6)",
-        "zona por raio e raios concêntricos por distância (teste zonas_area.test.ts, aab5e09) (leva 7)"
+        "zona por raio e raios concêntricos por distância (teste zonas_area.test.ts, aab5e09) (leva 7)",
+        "3 zonas (Moema R$ 7,00, Vila Olímpia R$ 10,00, Campo Belo R$ 10,00) criadas pela tela; \"Motoboy recebe: Sem repasse\" (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -359,7 +437,15 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 2,
-          "historico": [],
+          "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: Nova zona, Criar zona 3 vezes. Esperado: janela da loja continua aberta. Obtido: continuou aberta (r9)."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md"
         },
         {
@@ -370,7 +456,15 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 5,
-          "historico": [],
+          "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: Nova zona sem valor do motoboy. Esperado: criar. Obtido: criou e mostra \"Sem repasse\" (r9)."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md"
         }
       ]
@@ -382,7 +476,8 @@
         3,
         4,
         5,
-        6
+        6,
+        9
       ],
       "verificado": [
         "Cadastro de motoboy abre direto em /motoboys sem 403 (r4)",
@@ -390,7 +485,8 @@
         "Desativar pede confirmação (r6)",
         "Aviso de nome repetido e de falta de telefone (r6)",
         "unir motoboys preserva entregas e acerto (testes unir_historico.test.ts e MotoboysConta.unir.test.tsx, 58fac04) (leva 7)",
-        "semana só com entregador de aplicativo, sem motoboy (teste semana_sem_motoboy.test.ts, bd0d91c) (leva 7)"
+        "semana só com entregador de aplicativo, sem motoboy (teste semana_sem_motoboy.test.ts, bd0d91c) (leva 7)",
+        "Cadastro, aviso de falta de telefone, aviso de nome repetido e desativar com confirmação (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -402,7 +498,15 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 4,
-          "historico": [],
+          "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: abrir /motoboys direto, Novo motoboy. Esperado: mostra a loja. Obtido: \"Loja do cadastro: Fornada Doceria & Café\" (r9)."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada3/patricia/001-motoboy-recarregar-pagina-sem-loja.md"
         },
         {
@@ -413,7 +517,15 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 5,
-          "historico": [],
+          "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: Novo motoboy com 1 loja. Esperado: diz em qual loja. Obtido: \"Loja do cadastro\" aparece (r9)."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md"
         },
         {
@@ -424,7 +536,15 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 6,
-          "historico": [],
+          "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: Desativar. Esperado: confirmação. Obtido: \"Desativar Rafael Teste?\" com Voltar; depois Reativar (r9)."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/_INDEX.md"
         },
         {
@@ -435,6 +555,13 @@
           "estado": "verificado",
           "correcao": "aca4c1d",
           "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: zona sem repasse. Esperado: não mostrar R$ 0,00. Obtido: \"Sem repasse\" na lista de zonas (r9)."
+            },
             {
               "quando": "Rodada 7",
               "data": "16/12/2026",
@@ -462,7 +589,8 @@
         3,
         4,
         5,
-        6
+        6,
+        9
       ],
       "verificado": [
         "Importar por lista de texto cria 4 categorias e 6 itens (r2)",
@@ -471,7 +599,8 @@
         "Apagar grupo pede confirmação (r4, r5)",
         "Grupo com mínimo 1 aparece obrigatório; aviso se nenhum item marcado (r6)",
         "Aviso \"Confira: era R$ 120,00 e agora vale R$ 12.000,00\" (r5)",
-        "importação por foto com IA falsa e aviso sem chave (testes v5_importacao_por_foto.test.ts e aplicarLote.test.ts, 9d94190); a leitura real da foto só a produção prova (leva 7)"
+        "importação por foto com IA falsa e aviso sem chave (testes v5_importacao_por_foto.test.ts e aplicarLote.test.ts, 9d94190); a leitura real da foto só a produção prova (leva 7)",
+        "Bolo com preço pelo grupo Tamanho (1 kg R$ 120,00, 2 kg R$ 220,00) e Recheio (ninho com morango +R$ 15,00): \"a partir de R$ 120,00\", \"Só encomenda\"; aviso \"Confira: era R$ 120,00 e agora vale R$ 1.200,00\" (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -484,6 +613,13 @@
           "correcao": "",
           "verificado_na": 2,
           "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: Importar, colar a lista. Esperado: itens criados sem IA. Obtido: 4 categorias e 6 itens (r9)."
+            },
             {
               "quando": "Rodada 1",
               "tipo": "achado",
@@ -500,7 +636,15 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 2,
-          "historico": [],
+          "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: criar grupos Tamanho e Recheio ligados ao bolo. Esperado: o item mostra as escolhas. Obtido: \"Escolhas: Tamanho, Recheio\" (r9)."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261214/patricia/003-grupo-de-opcoes-sem-vinculo-ao-item.md"
         },
         {
@@ -511,7 +655,15 @@
           "estado": "verificado",
           "correcao": "d9f2eb0",
           "verificado_na": 5,
-          "historico": [],
+          "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: grupo tipo Tamanho. Esperado: máximo fixo em 1. Obtido: \"Máximo de escolhas (fixo em 1 no tipo Tamanho)\" desligado (r9)."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/002-grupo-tamanho-aceita-dois-tamanhos.md"
         },
         {
@@ -555,6 +707,13 @@
           "verificado_na": null,
           "historico": [
             {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: Nova opção. Esperado: dizer que soma ao preço. Obtido: \"O preço da opção soma ao preço do item\" (r9)."
+            },
+            {
               "quando": "Rodada 7",
               "data": "16/12/2026",
               "tipo": "verificacao",
@@ -586,6 +745,13 @@
           "verificado_na": 3,
           "historico": [
             {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: marcar Escolha obrigatória com Mínimo vazio, Salvar. Esperado: sem 422. Obtido: salvou \"Escolha 1 · obrigatório\" (r9)."
+            },
+            {
               "quando": "Rodada 1",
               "tipo": "achado",
               "texto": "Visto também no P3 da r2."
@@ -602,6 +768,13 @@
           "correcao": "6ce197c",
           "verificado_na": null,
           "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: Importar por texto. Esperado: modal fecha. Obtido: fechou e os itens aparecem (r9)."
+            },
             {
               "quando": "Rodada 7",
               "data": "16/12/2026",
@@ -684,7 +857,15 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 6,
-          "historico": [],
+          "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: Novo grupo. Esperado: itens desmarcados e aviso se obrigatória sem item. Obtido: itens desmarcados; grupo vazio mostra aviso de que os itens ficam sem poder ser vendidos (r9)."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/_INDEX.md"
         },
         {
@@ -695,6 +876,13 @@
           "estado": "verificado",
           "correcao": "901c1963",
           "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: Editar bolo, \"Só por encomenda\". Esperado: marcar. Obtido: o item mostra \"Só encomenda\" (r9)."
+            },
             {
               "quando": "Rodada 7",
               "data": "16/12/2026",
@@ -718,6 +906,13 @@
           "titulo": "Bolo de aniversário aparece como 'R$ 0,00' na lista do cardápio e no seletor de Novo pedido ('Bolo de aniversário (R$ 0,00)'), porque o preço vem dos tamanhos",
           "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: bolo com preço R$ 0,00 e preço pelos tamanhos. Esperado: não mostrar R$ 0,00. Obtido: \"a partir de R$ 120,00\" na lista do cardápio (o seletor de Novo pedido fica para a fase 2) (r9)."
+            },
             {
               "quando": "Rodada 8",
               "data": "16/12/2026",
@@ -746,10 +941,13 @@
     {
       "id": "pix",
       "nome": "Pix e pagamentos",
-      "rodadas": [],
+      "rodadas": [
+        9
+      ],
       "verificado": [
         "criar e trocar a chave Pix da loja (teste pix_loja.test.ts, 2743179) (leva 7)",
-        "encomenda paga por Pix simulado entra uma vez no caixa da loja (testes pix_sinal.test.ts e sinal_pix.test.ts, cd09a70); cobrar só 50%: ver item patricia-l7-sinal50 (leva 7)"
+        "encomenda paga por Pix simulado entra uma vez no caixa da loja (testes pix_sinal.test.ts e sinal_pix.test.ts, cd09a70); cobrar só 50%: ver item patricia-l7-sinal50 (leva 7)",
+        "Chave Pix: cadastrar (e-mail), trocar (telefone), erro \"A chave não confere com o tipo CPF\", \"Escolha o tipo da chave\", remover com confirmação e cadastrar de novo; sinal opcional (vazio salva); 48 h e 50% guardam (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -760,6 +958,13 @@
           "titulo": "Não há como apagar a chave Pix da loja",
           "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: Pagamentos, Chave Pix, cadastrar e-mail, trocar por telefone, \"Remover chave Pix\", recarregar, cadastrar de novo. Esperado: remover muda o estado. Obtido: \"Sem chave\" após recarregar e o cadastro volta a funcionar; o banco não foi aberto para provar que a linha não some (r9)."
+            },
             {
               "quando": "Rodada 7",
               "data": "16/12/2026",
@@ -782,6 +987,22 @@
             }
           ],
           "correcao": "d6bd2c5"
+        },
+        {
+          "id": "patricia-r9-002",
+          "rodada": 9,
+          "sev": "P2",
+          "titulo": "\"Salvar agendamento\" (antecedência e sinal da encomenda) não mostra aviso de que salvou",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261219-rodada9/patricia/002-agendamento-salva-sem-aviso.md",
+          "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Editar loja, aba Horários, aba Agendamento, antecedência 48 e sinal 50, \"Salvar agendamento\". Esperado: aviso de salvo. Obtido: nada muda na tela; os valores só se confirmam recarregando."
+            }
+          ]
         }
       ]
     },
@@ -790,7 +1011,8 @@
       "nome": "Equipe, convites e troca de conta",
       "rodadas": [
         5,
-        6
+        6,
+        9
       ],
       "verificado": [
         "Cancelar convite e convidar o mesmo e-mail de novo funciona (r6)",
@@ -798,7 +1020,8 @@
         "Cargo Confeiteira existe; Júlia Prado cadastrada (r6)",
         "Texto \"Não pode\" cita chaves da IA, do WhatsApp e do Pix (r6)",
         "a gerente faz só o que o cargo permite (testes gerente_visao.test.ts e menu_cargo.test.tsx, e1af6a9, 0d88fd4) (leva 7)",
-        "a gerente não troca a chave da IA (testes gerente_visao.test.ts e ConfiguracoesLlm.test.tsx, e1af6a9) (leva 7)"
+        "a gerente não troca a chave da IA (testes gerente_visao.test.ts e ConfiguracoesLlm.test.tsx, e1af6a9) (leva 7)",
+        "Convite de gerente criado, cancelado e criado de novo para o mesmo e-mail; link aparece uma vez e avisa; Júlia Prado Confeiteira (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -810,7 +1033,15 @@
           "estado": "verificado",
           "correcao": "",
           "verificado_na": 6,
-          "historico": [],
+          "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: Pessoas, Nova pessoa. Esperado: cargo Confeiteira. Obtido: existe; Júlia Prado cadastrada (r9)."
+            }
+          ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/_INDEX.md"
         }
       ]
@@ -820,14 +1051,16 @@
       "nome": "Canais (WhatsApp e plataformas)",
       "rodadas": [
         3,
-        6
+        6,
+        9
       ],
       "verificado": [
         "Conectar número no WhatsApp: 503 claro \"Este recurso ainda não foi ativado\" (r3)",
         "Diálogo do iFood diz em qual loja o canal fica (r6)",
         "Diálogo do WhatsApp: \"Não precisa de QR code\", janela da Meta (r6)",
         "conexão com a Meta até a fronteira (teste v5_conexao_meta.test.ts, de5742f); a Meta real só a produção prova (leva 7)",
-        "iFood de ponta a ponta com o iFood falso, na loja certa, sem vazar credencial (teste v5_ifood_ponta_a_ponta.test.ts, 40145b5) (leva 7)"
+        "iFood de ponta a ponta com o iFood falso, na loja certa, sem vazar credencial (teste v5_ifood_ponta_a_ponta.test.ts, 40145b5) (leva 7)",
+        "WhatsApp: aguardando a janela da Meta e Cancelar; passo a passo manual valida os campos; iFood: \"Este canal ainda não foi liberado para a sua conta\" e diz a loja (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -840,6 +1073,13 @@
           "correcao": "ce63ba6",
           "verificado_na": null,
           "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: Conectar número, Conectar com a Meta, Cancelar. Esperado: Cancelar sai. Obtido: janela fecha (r9)."
+            },
             {
               "quando": "Rodada 7",
               "data": "16/12/2026",
