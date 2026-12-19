@@ -19,10 +19,12 @@ import type { LojaSaida as Loja } from '@/shared/contracts/_generated/lojas'
 import { useAlterarAtivo, useLojas, useMinhasPermissoes } from '../api'
 import { CardLoja } from '../components/CardLoja'
 import { FormularioLoja } from '../components/FormularioLoja'
+import { ZonasLojaDialog } from '../components/ZonasLojaDialog'
 
 export default function Lojas() {
   const [incluirInativas, setIncluirInativas] = useState(false)
   const [form, setForm] = useState<{ loja: Loja | null } | null>(null)
+  const [zonasDe, setZonasDe] = useState<Loja | null>(null)
   const [paraDesativar, setParaDesativar] = useState<Loja | null>(null)
   const [params, setParams] = useSearchParams()
 
@@ -145,9 +147,11 @@ export default function Lojas() {
                   loja={loja}
                   ativaNoShell={ativaNoShell}
                   podeGerir={minhas.data?.[loja.id]?.includes('lojas:gerir') ?? false}
+                  podeVerZonas={minhas.data?.[loja.id]?.includes('zonas_entrega:ver') ?? false}
                   ehDono={loja.papel === 'dono'}
                   alterandoAtivo={ocupadoId === loja.id}
                   onEditar={() => setForm({ loja })}
+                  onVerZonas={() => setZonasDe(loja)}
                   onUsar={loja.ativo && !ativaNoShell ? () => selecionarLoja(loja.id) : undefined}
                   onAlternarAtivo={() => alternarAtivo(loja)}
                 />
@@ -158,6 +162,8 @@ export default function Lojas() {
       )}
 
       {form && <FormularioLoja key={form.loja?.id ?? 'nova'} loja={form.loja} onFechar={() => setForm(null)} />}
+
+      {zonasDe && <ZonasLojaDialog key={zonasDe.id} loja={zonasDe} onFechar={() => setZonasDe(null)} />}
 
       <ConfirmDialog
         aberto={paraDesativar != null}

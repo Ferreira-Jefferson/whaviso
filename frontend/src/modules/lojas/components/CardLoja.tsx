@@ -1,7 +1,7 @@
 // Card de uma loja na lista de gestao. Mostra identidade (avatar/nome), situacao (aberta agora,
 // ativa/inativa, loja ativa no shell), resumo de endereco/entrega/numeros e acoes.
 // Numeros de WhatsApp aqui sao so a CONTAGEM (o cadastro vive no modulo Numeros).
-import { MapPin, Pencil, Smartphone } from 'lucide-react'
+import { MapPin, Pencil, Smartphone, Truck } from 'lucide-react'
 import { AvatarLoja } from '@/shared/tenant'
 import { Badge, Button, Card, cn } from '@/shared/ui'
 import type { LojaSaida as Loja } from '@/shared/contracts/_generated/lojas'
@@ -16,21 +16,27 @@ export function CardLoja({
   loja,
   ativaNoShell,
   podeGerir,
+  podeVerZonas = false,
   ehDono,
   alterandoAtivo,
   onEditar,
+  onVerZonas,
   onUsar,
   onAlternarAtivo,
 }: {
   loja: Loja
   ativaNoShell: boolean
   podeGerir: boolean
+  podeVerZonas?: boolean
   ehDono: boolean
   alterandoAtivo: boolean
   onEditar: () => void
+  onVerZonas?: () => void
   onUsar?: () => void
   onAlternarAtivo: () => void
 }) {
+  // Quem gerencia vê as zonas pelo Editar; os demais com a permissão de ver ganham a visão de leitura.
+  const verZonas = !podeGerir && podeVerZonas && onVerZonas != null
   return (
     <Card className={cn('flex flex-col gap-4', !loja.ativo && 'opacity-70')}>
       <div className="flex items-start gap-3">
@@ -65,12 +71,18 @@ export function CardLoja({
         </div>
       </dl>
 
-      {(podeGerir || onUsar || ehDono) && (
+      {(podeGerir || verZonas || onUsar || ehDono) && (
         <div className="mt-auto flex flex-wrap gap-2 border-t border-linha pt-4">
           {podeGerir && (
             <Button type="button" variante="secondary" onClick={onEditar}>
               <Pencil aria-hidden strokeWidth={1.75} className="size-4" />
               Editar
+            </Button>
+          )}
+          {verZonas && (
+            <Button type="button" variante="secondary" onClick={onVerZonas}>
+              <Truck aria-hidden strokeWidth={1.75} className="size-4" />
+              Ver zonas e taxas
             </Button>
           )}
           {onUsar && (
