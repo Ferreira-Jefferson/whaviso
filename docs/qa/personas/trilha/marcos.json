@@ -2,18 +2,21 @@
   "persona": "marcos",
   "nome": "Marcos Lima",
   "resumo": "Gerente da Fornada (loja da Patrícia), convidado por link, opera a loja e fecha o dia",
-  "atualizado_em": "2026-12-16",
-  "rodada_atual": 0,
+  "atualizado_em": "2026-12-19",
+  "rodada_atual": 9,
   "estacoes": [
     {
       "id": "conta",
       "nome": "Entrar pelo convite (Google)",
       "fase": 1,
-      "rodadas": [],
+      "rodadas": [
+        9
+      ],
       "verificado": [
         "aceitar o convite e abrir a loja certa (r8)",
         "convite de outro e-mail é recusado (r8)",
-        "link de convite usado duas vezes (r8)"
+        "link de convite usado duas vezes (r8)",
+        "entrar como gerente abre a Fornada certa, menu do gerente sem console, /conta não existe (r9)"
       ],
       "nao_testado": [],
       "itens": []
@@ -22,8 +25,12 @@
       "id": "primeiros_passos",
       "nome": "Primeiros passos do convidado",
       "fase": 1,
-      "rodadas": [],
-      "verificado": [],
+      "rodadas": [
+        9
+      ],
+      "verificado": [
+        "Etapa Número de WhatsApp mostra \"Peça ao dono\" ao gerente (r9)"
+      ],
       "nao_testado": [],
       "itens": [
         {
@@ -31,8 +38,15 @@
           "id": "marcos-r8v-12",
           "sev": "P3",
           "titulo": "Primeiros passos pede ao gerente a etapa 'Conectar número', que só o dono faz",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Entrei como gerente e abri /onboarding: a Etapa 4 Número de WhatsApp mostra \"Peça ao dono\" no lugar de Conectar número. O Próximo passo pula para a Etapa 5, Primeiro pedido."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -46,7 +60,8 @@
               "tipo": "achado",
               "texto": "Passos: Entrar como gerente, abrir /onboarding: o Próximo passo é 'Etapa 4: Número de WhatsApp' com link Conectar número. Em Canais a tela diz 'Peça ao dono'."
             }
-          ]
+          ],
+          "verificado_na": 9
         }
       ]
     },
@@ -54,17 +69,36 @@
       "id": "equipe",
       "nome": "O que o gerente pode e não pode",
       "fase": 1,
-      "rodadas": [],
+      "rodadas": [
+        9
+      ],
       "verificado": [
         "menu só com as áreas do gerente (r8)",
         "convidar e remover membro só dentro das suas lojas, nunca tocar no dono (r8)",
         "renomear a conta, assinatura e desativar loja negados (r8)",
         "trocar chave Pix, conectar WhatsApp e canais negados com mensagem clara (r8)",
         "tela de console negada (r8)",
-        "grade de acessos negada (r8)"
+        "grade de acessos negada (r8)",
+        "convidar financeiro com link único e cancelar convite com confirmação; /plataforma com mensagem Sem permissão (r9)"
       ],
       "nao_testado": [],
       "itens": [
+        {
+          "rodada": 9,
+          "id": "marcos-r9-002",
+          "sev": "P3",
+          "titulo": "A tela Sem permissão manda o gerente pedir ao dono ou ao gerente",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261219-rodada9/marcos/_INDEX.md",
+          "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Entrar como gerente, abrir /plataforma. Esperado: texto que leva a alguém que resolve. Obtido: \"Peça ao dono ou ao gerente da loja\", e o gerente já é o gerente."
+            }
+          ]
+        },
         {
           "rodada": 8,
           "id": "marcos-l8-gerente-convida-gerente",
@@ -130,8 +164,15 @@
           "id": "marcos-r8v-17",
           "sev": "P3",
           "titulo": "Rota /plataforma redireciona o gerente para Pedidos sem mensagem",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Entrei como gerente e abri /plataforma: a tela mostra \"Sem permissão\", \"O seu cargo não dá acesso a esta tela\" e o botão Ir para Pedidos. Sem redirecionamento mudo."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -145,7 +186,8 @@
               "tipo": "achado",
               "texto": "Passos: Logado como gerente, abrir /plataforma ou /plataforma/acessos-login: a tela volta para /pedidos sem dizer 'Sem permissão'."
             }
-          ]
+          ],
+          "verificado_na": 9
         }
       ]
     },
@@ -153,10 +195,13 @@
       "id": "horarios",
       "nome": "Horários e pausa da loja",
       "fase": 1,
-      "rodadas": [],
+      "rodadas": [
+        9
+      ],
       "verificado": [
         "pausar a loja em feriado (r8)",
-        "mudar horário e ver o efeito no atendente (r8)"
+        "mudar horário e ver o efeito no atendente (r8)",
+        "editar horário (salva sozinho), exceções e feriados acessíveis ao gerente (r9)"
       ],
       "nao_testado": [],
       "itens": []
@@ -165,9 +210,12 @@
       "id": "zonas",
       "nome": "Zonas e taxas de entrega",
       "fase": 1,
-      "rodadas": [],
+      "rodadas": [
+        9
+      ],
       "verificado": [
-        "ajustar taxa de bairro (r8)"
+        "ajustar taxa de bairro (r8)",
+        "criar, editar e desativar zona (com confirmação) pelo gerente (r9)"
       ],
       "nao_testado": [],
       "itens": []
@@ -176,13 +224,33 @@
       "id": "cardapio",
       "nome": "Cardápio: ligar e desligar item",
       "fase": 1,
-      "rodadas": [],
+      "rodadas": [
+        9
+      ],
       "verificado": [
         "desligar item e o pedido deixar de oferecer (r8)",
-        "editar preço e grupo (r8)"
+        "editar preço e grupo (r8)",
+        "ligar e desligar item e criar item pelo gerente (r9)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [
+        {
+          "rodada": 9,
+          "id": "marcos-r9-001",
+          "sev": "P2",
+          "titulo": "O primeiro clique em Salvar do novo item não salva",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261219-rodada9/marcos/001-salvar-item-primeiro-clique-nao-salva.md",
+          "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Entrar como gerente, /cardapio, Adicionar item, preencher Nome e Preço, clicar Salvar. Esperado: o item é salvo e o diálogo fecha. Obtido: o diálogo continua aberto sem aviso; o segundo clique salva. Com Tab depois do Preço, o primeiro clique salva."
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "atendente",
