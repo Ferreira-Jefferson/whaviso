@@ -2,8 +2,8 @@
   "persona": "kenji",
   "nome": "Kenji Moreira",
   "resumo": "Duas lojas (sushi e comida brasileira), sócios diferentes, Bruno compartilhado, gerente Larissa",
-  "atualizado_em": "2026-12-16",
-  "rodada_atual": 6,
+  "atualizado_em": "2026-12-19",
+  "rodada_atual": 9,
   "estacoes": [
     {
       "id": "conta",
@@ -14,12 +14,14 @@
         3,
         4,
         5,
-        6
+        6,
+        9
       ],
       "verificado": [
         "Entrada pelo Google e tela \"Criar loja\" clara (r5, r6)",
         "Menu enxuto antes da primeira loja (r2)",
-        "tela de entrada no celular e tratamento do token do Google (teste Entrar.test.tsx, 0cce03a); o login real do Google só a produção prova (leva 7)"
+        "tela de entrada no celular e tratamento do token do Google (teste Entrar.test.tsx, 0cce03a); o login real do Google só a produção prova (leva 7)",
+        "Entrada pelo Google com a aprovação da operadora; menu enxuto antes da loja; janela Sair abre com Sair/Ficar e Escape fecha; sem 403 no console (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -161,10 +163,12 @@
         3,
         4,
         5,
-        6
+        6,
+        9
       ],
       "verificado": [
-        "Sushi criado com nome e endereço (r1 a r6)"
+        "Sushi criado com nome e endereço (r1 a r6)",
+        "Aviso \"Descartar o que você digitou?\" ao apertar Esc no formulário Nova loja; cartão \"Você está vendo esta loja\" (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -260,6 +264,31 @@
             }
           ],
           "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
+        },
+        {
+          "id": "kenji-r9-001",
+          "rodada": 9,
+          "sev": "P1",
+          "titulo": "Criar a primeira loja trava no \"Carregando\" (Criar loja leva a /lojas, que não sai do spinner)",
+          "estado": "corrigido",
+          "correcao": "db0cf72c",
+          "verificado_na": null,
+          "historico": [
+            {
+              "quando": "Leva 13",
+              "data": "19/12/2026",
+              "tipo": "correcao",
+              "commit": "db0cf72c",
+              "texto": "Mesma causa do patricia-r9-001 e do cida-r9-001. Conta sem loja abre /lojas direto (RotaGuardada); outras rotas guardadas voltam para /lojas. Teste: frontend/src/app/rota_guardada.test.tsx."
+            },
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: entrar como dono novo, ver \"Nenhuma loja definida\", clicar em \"Criar loja\" (/lojas?novo=1). Esperado: formulário Nova loja. Obtido: só o círculo de carregando, sem erro, nem em /lojas direto; a api responde 200. Causa provável: RotaGuardada segura o spinner porque a grade de permissões só liga com loja ativa (frontend/src/app/RotaGuardada.tsx:12, permissoes_loja.ts:19). Contornei com POST /conta e POST /lojas pela api para seguir."
+            }
+          ],
+          "relatorio": "docs/qa/reports/personas-20261219-rodada9/kenji/001-criar-primeira-loja-trava-no-carregando.md"
         }
       ]
     },
@@ -272,11 +301,13 @@
         3,
         4,
         5,
-        6
+        6,
+        9
       ],
       "verificado": [
         "Duas abas, cada uma na sua loja, F5 mantém (r2, r5, r6)",
-        "Aviso \"Esta aba agora mostra Tempero da Vó Lurdes\" ao criar (r3, r5, r6)"
+        "Aviso \"Esta aba agora mostra Tempero da Vó Lurdes\" ao criar (r3, r5, r6)",
+        "Segunda loja criada pela tela com aviso de que a aba passa a mostrar a nova loja; F5 mantém a loja de cada aba (aba 1 sushi, aba 2 Vó); títulos com o nome da loja em Pedidos, Cardápio, Pagamentos, Dashboard e Relatórios (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -349,11 +380,13 @@
         3,
         4,
         5,
-        6
+        6,
+        9
       ],
       "verificado": [
         "\"4 de 5 etapas obrigatórias\" com opcionais marcados (r4, r5)",
-        "Passo do motoboy leva à tela Motoboys (r6)"
+        "Passo do motoboy leva à tela Motoboys (r6)",
+        "5 etapas obrigatórias e 2 opcionais, contagem \"N de 5\"; passo do motoboy cita a tela Motoboys; /primeiros-passos leva a /onboarding (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -421,11 +454,13 @@
         3,
         4,
         5,
-        6
+        6,
+        9
       ],
       "verificado": [
         "Sushi 18h às 23h30 e Vó 11h-15h e 18h-22h, \"Salvo\" em cada período (r5, r6)",
-        "Sobreposição de período avisa (r4, r5)"
+        "Sobreposição de período avisa (r4, r5)",
+        "Abrir o dia, aviso \"Salvo: 18:00 às 23:30\", dois períodos por dia na Vó (11h-15h e 18h-22h), aviso de sobreposição some depois de edição válida (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -505,12 +540,14 @@
         3,
         4,
         5,
-        6
+        6,
+        9
       ],
       "verificado": [
         "Bairros do sushi e da Vó com taxa certa (r3, r5, r6)",
         "Zona \"Raio 4 km\" salva e cobrada: total R$ 24,00 no simulador (r6)",
-        "raios concêntricos cobram por distância (teste zonas_area.test.ts, aab5e09); bairro cadastrado vence o raio: ver item kenji-l7-bairro-raio (leva 7)"
+        "raios concêntricos cobram por distância (teste zonas_area.test.ts, aab5e09); bairro cadastrado vence o raio: ver item kenji-l7-bairro-raio (leva 7)",
+        "Zonas por bairro nas duas lojas com taxas da ficha; zona por raio de 4 km criada sem tocar no mapa, com centro em texto; a janela fica aberta entre zonas (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -639,12 +676,14 @@
         3,
         4,
         5,
-        6
+        6,
+        9
       ],
       "verificado": [
         "Rafa, Thiago e Bruno em 2 lojas por \"Atende também em\" (r3, r6)",
         "Aviso de nome repetido e \"Unir\" com a loja (r6)",
-        "Desativar pede confirmação (r6)"
+        "Desativar pede confirmação (r6)",
+        "Rafa, Thiago e Bruno; Bruno em \"Atende também em\" vira 1 cadastro com 2 lojas; aviso de cadastro duplicado; select Loja escolhe a loja certa (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -737,12 +776,14 @@
         3,
         4,
         5,
-        6
+        6,
+        9
       ],
       "verificado": [
         "Grupos Arroz, Retirar, Acompanhamento e Molho; Feijoada só sábado (r6)",
         "Copiar categoria Bebidas para a outra loja: \"2 itens copiados\" (r5, r6)",
-        "Importar lista colando texto (r2, r3)"
+        "Importar lista colando texto (r2, r3)",
+        "Grupo obrigatório Arroz e Acompanhamento, grupo opcional, item só sábado, copiar categoria Bebidas para a Vó (2 itens), importar lista com confirmação, ficha técnica com Insumo escolhido (r9). Achado novo: kenji-r9-002"
       ],
       "nao_testado": [],
       "itens": [
@@ -856,6 +897,24 @@
             }
           ],
           "correcao": "59d4b298"
+        },
+        {
+          "id": "kenji-r9-002",
+          "rodada": 9,
+          "sev": "P2",
+          "titulo": "Salvar do item perde o primeiro clique quando o foco está no preço",
+          "estado": "aberto",
+          "correcao": null,
+          "verificado_na": null,
+          "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Adicionar item, digitar nome e preço, clicar em Salvar. Esperado: salva. Obtido: a janela fica aberta; o segundo clique salva. Encadeado, o item seguinte soma o preço (Missoshiru R$ 3.612,00, Água R$ 75,00). Com Tab antes, salva."
+            }
+          ],
+          "relatorio": "docs/qa/reports/personas-20261219-rodada9/kenji/002-salvar-item-perde-o-primeiro-clique.md"
         }
       ]
     },
@@ -866,12 +925,14 @@
         1,
         4,
         5,
-        6
+        6,
+        9
       ],
       "verificado": [
         "Pix do sushi salvo e mascarado (r5, r6)",
         "Gerente não troca a chave Pix (r5)",
-        "cada loja usa e mostra só a própria chave Pix (teste pix_loja.test.ts, 2743179) (leva 7)"
+        "cada loja usa e mostra só a própria chave Pix (teste pix_loja.test.ts, 2743179) (leva 7)",
+        "Chave Pix por loja, texto diz \"vale só para <loja>\", título com o nome da loja, chave mascarada depois de salvar (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -912,13 +973,15 @@
         3,
         4,
         5,
-        6
+        6,
+        9
       ],
       "verificado": [
         "Larissa entra pelo convite e vê só o sushi (r4, r5, r6)",
         "Gerente sem formulário de chave da IA e com Pix protegido (r6)",
         "Cancelar e convidar de novo funciona (r6)",
-        "Fatura recusa a gerente com mensagem clara (r3)"
+        "Fatura recusa a gerente com mensagem clara (r3)",
+        "Convite da Larissa só para o sushi, link gerado e aceito; a gerente vê só o sushi, não vê \"Trocar a chave\" Pix, nem a chave da IA, nem \"Minha fatura\"; /acessos abre a tela de equipe; Conectar número avisa que é do dono (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1055,13 +1118,15 @@
         3,
         4,
         5,
-        6
+        6,
+        9
       ],
       "verificado": [
         "WhatsApp: modal padrão só com \"Conectar com a Meta\" (r6)",
         "iFood: mensagem \"ainda não foi liberado\", nada guardado, loja citada (r6)",
         "Gerente não conecta número (r5)",
-        "WhatsApp e iFood até a fronteira, com serviço falso (testes v5_conexao_meta.test.ts e v5_ifood_ponta_a_ponta.test.ts, de5742f, 40145b5); a conexão real só a produção prova (leva 7)"
+        "WhatsApp e iFood até a fronteira, com serviço falso (testes v5_conexao_meta.test.ts e v5_ifood_ponta_a_ponta.test.ts, de5742f, 40145b5); a conexão real só a produção prova (leva 7)",
+        "Conectar iFood nomeia a loja no diálogo; credencial curta mostra aviso na janela; \"Conectar com a Meta\" abre a janela da Meta (login do Facebook, sem completar no laboratório); mensagem de canal não liberado aparece mas some em 1 s (kenji-r9-003) (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1164,6 +1229,24 @@
             }
           ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md"
+        },
+        {
+          "id": "kenji-r9-003",
+          "rodada": 9,
+          "sev": "P2",
+          "titulo": "Conectar iFood: a tela recarrega e a mensagem de canal não liberado some em 1 s",
+          "estado": "aberto",
+          "correcao": null,
+          "verificado_na": null,
+          "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Canais, Conectar do iFood, credencial de 25 caracteres, Conectar. Esperado: o aviso fica na janela. Obtido: o aviso aparece e, em cerca de 1 s, o app inteiro recarrega e volta na aba Números de WhatsApp com a janela fechada."
+            }
+          ],
+          "relatorio": "docs/qa/reports/personas-20261219-rodada9/kenji/003-conectar-ifood-recarrega-a-tela-e-some-a-mensagem.md"
         }
       ]
     },
