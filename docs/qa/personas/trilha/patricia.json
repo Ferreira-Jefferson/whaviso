@@ -236,16 +236,24 @@
           "rodada": 9,
           "sev": "P1",
           "titulo": "A tela Lojas fica em \"Carregando\" para sempre quando a conta ainda não tem loja",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261219-rodada9/patricia/001-lojas-carregando-para-sempre-sem-loja.md",
           "historico": [
+            {
+              "quando": "Leva 13",
+              "data": "19/12/2026",
+              "tipo": "correcao",
+              "commit": "db0cf72c",
+              "texto": "Conta sem loja abre /lojas direto (RotaGuardada), sem esperar a grade que nunca chega; outras rotas guardadas voltam para /lojas. Conferido na tela do laboratório: conta nova criou a loja pelo botão Criar loja. Teste: frontend/src/app/rota_guardada.test.tsx."
+            },
             {
               "quando": "Rodada 9",
               "data": "19/12/2026",
               "tipo": "achado",
               "texto": "Passos: conta nova aprovada pela operadora, \"Criar loja\" (/lojas?novo=1). Esperado: formulário da 1ª loja. Obtido: círculo \"Carregando\" sem fim, sem erro. Causa provável: permissoes_loja.ts:19 deixa carregando=true sem loja ativa e a RotaGuardada da rota lojas mostra o spinner (regressão do fe340fff). Conta e loja foram criadas pela sonda-api só para seguir a fase."
             }
-          ]
+          ],
+          "correcao": "db0cf72c"
         }
       ]
     },
