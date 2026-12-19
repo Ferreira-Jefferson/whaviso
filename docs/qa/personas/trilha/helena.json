@@ -2,28 +2,51 @@
   "persona": "helena",
   "nome": "Helena Duarte",
   "resumo": "Admin da plataforma: monitora todas as lojas, dá suporte e confere a LGPD (mínimo necessário e auditoria)",
-  "atualizado_em": "2026-12-16",
-  "rodada_atual": 0,
+  "atualizado_em": "2026-12-19",
+  "rodada_atual": 9,
   "estacoes": [
     {
       "id": "conta",
       "nome": "Entrar no console",
       "fase": 1,
-      "rodadas": [],
+      "rodadas": [
+        9
+      ],
       "verificado": [
         "menu só do console, sem loja ativa (r8)",
-        "dono de loja não entra no console (r8)"
+        "dono de loja não entra no console (r8)",
+        "login do console, 13 links do menu, sem erro no console (r9)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [
+        {
+          "rodada": 9,
+          "id": "helena-r9-001",
+          "sev": "P2",
+          "titulo": "Depois do login, a admin cai em \"Nenhuma loja definida\" com \"Criar loja\"",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261219-rodada9/helena/001-entrada-cai-em-pedidos-sem-loja.md",
+          "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: entrar como helena@ pelo Google local: abre /pedidos com Nenhuma loja definida e Criar loja; o console fica no link do rodapé."
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "painel",
       "nome": "Painel de métricas",
       "fase": 1,
-      "rodadas": [],
+      "rodadas": [
+        9
+      ],
       "verificado": [
-        "convidado do console vê o painel (r8)"
+        "convidado do console vê o painel (r8)",
+        "cartões de lojas paradas, inadimplentes e falhas de envio presentes (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -32,8 +55,15 @@
           "id": "helena-r8v-41",
           "sev": "P2",
           "titulo": "Painel sem lojas paradas, inadimplentes, cadastro incompleto, pedidos e falhas; 'Lojas ativas 0' engana",
-          "estado": "corrigido",
+          "estado": "aberto",
           "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "reaberto",
+              "texto": "Passos: Helena abre /plataforma/painel e depois /plataforma/usuarios com 4 contas sem assinatura. Esperado: o painel não contradiz a lista de contas e mostra cadastro incompleto e pedidos. Obtido: os cartões de atenção (paradas, inadimplentes, falhas) existem, mas \"Lojas ativas 0 / 0 contas ativas\" enquanto Usuários mostra 2 de 2, 1 de 1, 1 de 1 e 1 de 1 lojas ativas; sem cadastro incompleto nem pedidos."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -55,11 +85,14 @@
       "id": "usuarios",
       "nome": "Usuários e contas",
       "fase": 1,
-      "rodadas": [],
+      "rodadas": [
+        9
+      ],
       "verificado": [
         "ficha da conta sem contato dos membros (r8)",
         "cadastrar usuário e vincular a loja existente (r8)",
-        "busca por conta ou loja (r8)"
+        "busca por conta ou loja (r8)",
+        "Novo usuário só para quem pode criar, ficha da conta sem contato (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -158,8 +191,15 @@
           "id": "helena-r8v-37",
           "sev": "P3",
           "titulo": "Botão 'Novo usuário' aparece para quem não pode cadastrar (convidado, suporte, financeiro, operador)",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "suporte@, financeiro@, operador@ e convidado@ abrem Usuários sem o botão Novo usuário; Helena (admin) vê o botão."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -173,7 +213,8 @@
               "tipo": "achado",
               "texto": "Passos: Entre como convidado@whaviso.lab > Usuários: o botão está lá e abre o formulário. A api nega com 403 (usuarios_plataforma:criar). Mesmo problema do item r7v-25, em outro botão."
             }
-          ]
+          ],
+          "verificado_na": 9
         }
       ]
     },
@@ -181,10 +222,13 @@
       "id": "acessos_login",
       "nome": "Acessos de login",
       "fase": 1,
-      "rodadas": [],
+      "rodadas": [
+        9
+      ],
       "verificado": [
         "aprovar e revogar e-mail (r8)",
-        "revogar derruba o login na sessão aberta (r8)"
+        "revogar derruba o login na sessão aberta (r8)",
+        "adicionar, aprovar e revogar e-mail; 403 nos outros papéis (r9)"
       ],
       "nao_testado": [],
       "itens": [
@@ -193,8 +237,15 @@
           "id": "helena-r8v-43",
           "sev": "P3",
           "titulo": "Financeiro e operador aprovam logins (cobranca:gerir), fora do mapa de papéis",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "POST /acessos-login dá 403 para financeiro, operador, suporte e convidado; o menu de financeiro e operador não tem Logins. Helena adiciona, aprova e revoga. Resta a tela mostrar o formulário e a mensagem de dono (helena-r9-002)."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -207,6 +258,55 @@
               "data": "16/12/2026",
               "tipo": "achado",
               "texto": "Passos: Entre como financeiro@ > Logins: lista e POST /acessos-login dá 201. O mapa de perfis não lista essa tela para esses papéis e quem aprova decide quem cria conta."
+            }
+          ],
+          "verificado_na": 9
+        },
+        {
+          "rodada": 9,
+          "id": "helena-r9-002",
+          "sev": "P2",
+          "titulo": "Logins: quem não pode aprovar vê o formulário e a mensagem \"peça ao dono da loja\"",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261219-rodada9/helena/002-logins-formulario-e-mensagem-de-dono.md",
+          "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: financeiro@ abre /plataforma/acessos-login por link direto: formulário ativo e alerta com peça ao dono da loja; Adicionar dá 403."
+            }
+          ]
+        },
+        {
+          "rodada": 9,
+          "id": "helena-r9-003",
+          "sev": "P3",
+          "titulo": "Revogar acesso de login não pede confirmação",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261219-rodada9/helena/_INDEX.md",
+          "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Logins > Revogar em uma linha aprovada: revoga na hora, sem confirmar."
+            }
+          ]
+        },
+        {
+          "rodada": 9,
+          "id": "helena-r9-004",
+          "sev": "P3",
+          "titulo": "O título da aba em Logins é \"Pedido não se perde\", diferente das outras telas",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261219-rodada9/helena/_INDEX.md",
+          "historico": [
+            {
+              "quando": "Rodada 9",
+              "data": "19/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: abrir /plataforma/acessos-login: título \"Whaviso | Pedido não se perde\"; as outras telas usam \"Pedidos de restaurante por WhatsApp\"."
             }
           ]
         }
