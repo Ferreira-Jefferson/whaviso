@@ -2,7 +2,8 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createMemoryRouter, RouterProvider } from 'react-router'
+// MemoryRouter (não data router): o jsdom quebra o navigate() do data router com AbortSignal.
+import { MemoryRouter, Route, Routes } from 'react-router'
 
 vi.mock('@/shared/supabase', () => ({
   getSession: async () => ({ access_token: 'tok-1', user: { id: 'user-1' } }),
@@ -18,24 +19,29 @@ import { TenantProvider } from '@/shared/tenant'
 import { AppShell } from './layouts/AppShell'
 import { criarQueryClient } from './query_client'
 
-function montar() {
+function montar(operador = false) {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
       if (url.endsWith('/realtime/stream')) return new Response(new ReadableStream<Uint8Array>(), { status: 200 })
       if (url.endsWith('/v1/lojas')) return new Response('[]', { status: 200 })
+      if (url.endsWith('/plataforma-painel/eu')) return new Response(JSON.stringify({ operador }), { status: operador ? 200 : 403 })
       return new Response('{}', { status: 404 })
     }),
   )
-  const router = createMemoryRouter([{ element: <AppShell />, children: [{ path: 'pedidos', element: <p>Tela</p> }] }], {
-    initialEntries: ['/pedidos'],
-  })
   render(
     <QueryClientProvider client={criarQueryClient()}>
       <AuthProvider>
         <TenantProvider>
           <RealtimeProvider urlBase="http://api.test">
-            <RouterProvider router={router} />
+            <MemoryRouter initialEntries={['/pedidos']}>
+              <Routes>
+                <Route element={<AppShell />}>
+                  <Route path="pedidos" element={<p>Tela</p>} />
+                </Route>
+                <Route path="plataforma" element={<p>Console da operadora</p>} />
+              </Routes>
+            </MemoryRouter>
           </RealtimeProvider>
         </TenantProvider>
       </AuthProvider>
@@ -63,5 +69,11 @@ describe('conta sem loja no painel', () => {
   it('sem loja salva: segue o cadastro da primeira loja', async () => {
     montar()
     expect(await screen.findByText('Nenhuma loja definida', {}, { timeout: 8000 })).toBeTruthy()
+  })
+
+  it('equipe da plataforma sem loja cai no console, não em Criar loja (helena-r9-001)', async () => {
+    montar(true)
+    expect(await screen.findByText('Console da operadora', {}, { timeout: 8000 })).toBeTruthy()
+    expect(screen.queryByText('Nenhuma loja definida')).toBeNull()
   })
 })

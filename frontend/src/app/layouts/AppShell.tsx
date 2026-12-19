@@ -3,7 +3,7 @@
 // com 4 areas fixas e "Mais". O conteudo (Outlet) so aparece com loja ativa; antes disso o shell
 // mostra carregando, erro ou o estado "sem loja".
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { ArrowRight, ChevronRight, LayoutDashboard, MoreHorizontal, Plus, Rocket, Store } from 'lucide-react'
 import { BotaoSair } from './BotaoSair'
 import { SeletorLoja, useTenant } from '@/shared/tenant'
@@ -447,6 +447,7 @@ function ConteudoComLoja() {
   const { pathname } = useLocation()
   const navegar = useNavigate()
   const granted = usePermissoesLojaAtiva()
+  const operador = useEhOperador()
 
   // Cargo sem acesso a Pedidos (ex.: financeiro) nao pode cair numa tela que responde 403:
   // a entrada leva para a primeira area que o cargo abre.
@@ -479,6 +480,12 @@ function ConteudoComLoja() {
     // A tela de Lojas gere o proprio estado "sem loja" (cadastro da 1a loja, com o modal). As demais
     // telas exigem loja: mostram o vazio e levam o dono para /lojas com o cadastro ja aberto.
     if (pathname === '/lojas' || pathname.startsWith('/lojas/')) return <Outlet />
+    // Equipe da plataforma sem loja não tem restaurante para cadastrar: o console é a casa dela
+    // (helena-r9-001). Quem já teve loja e perdeu o acesso segue para o aviso abaixo.
+    if (!perdeuAcesso) {
+      if (operador.isPending) return <div aria-busy="true" aria-label="Carregando"><Skeleton className="h-24" /></div>
+      if (operador.data === true) return <Navigate to="/plataforma" replace />
+    }
     // Quem já teve loja e perdeu o acesso: diz o que houve, em vez de empurrar "Criar loja".
     if (perdeuAcesso) {
       return (

@@ -5,13 +5,13 @@ import type { ReactNode } from 'react'
 import { Navigate } from 'react-router'
 import { Spinner } from '@/shared/ui'
 import { useTenant } from '@/shared/tenant'
-import { podeVerRota, ROTAS_SEM_LOJA, type RotaModulo } from './rotas'
+import { podeVerRota, ROTAS, ROTAS_SEM_LOJA, type RotaModulo } from './rotas'
 import { usePermissoesLoja } from './permissoes_loja'
 import { SemPermissao } from './SemPermissao'
 
 export function RotaGuardada({ rota, children }: { rota: RotaModulo; children: ReactNode }) {
   const { granted, carregando } = usePermissoesLoja()
-  const { status, lojas } = useTenant()
+  const { status, lojas, lojaAtiva } = useTenant()
   if (!rota.permissao && !rota.permissaoQualquer) return <>{children}</>
   // Conta sem loja não tem grade para esperar: o cadastro da 1ª loja abre direto e o resto volta para ele.
   if (status === 'ok' && lojas.length === 0) {
@@ -25,6 +25,10 @@ export function RotaGuardada({ rota, children }: { rota: RotaModulo; children: R
     )
   }
   // Grade que falhou (granted nulo sem carregar): deixa abrir, o servidor decide.
-  if (!podeVerRota(rota, granted)) return <SemPermissao />
+  if (!podeVerRota(rota, granted)) {
+    // O botão leva à primeira tela que o cargo realmente abre.
+    const primeira = ROTAS.find((r) => r.pagina && !r.ocultoNoMenu && podeVerRota(r, granted))
+    return <SemPermissao destino={primeira && { caminho: primeira.caminho, rotulo: primeira.rotulo }} papel={lojaAtiva?.papel} />
+  }
   return <>{children}</>
 }
