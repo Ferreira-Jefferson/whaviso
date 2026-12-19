@@ -29,7 +29,7 @@ export const PainelResumo = z.strictObject({
     suspensa: Contagem,
     cancelada: Contagem,
   }),
-  /** Pedidos reais (fora de rascunho) da plataforma: hoje e nos ultimos 7 dias. */
+  /** Pedidos reais (fora de rascunho) da plataforma: hoje e nos últimos 7 dias. */
   pedidos: z.strictObject({ hoje: Contagem, ultimos_7_dias: Contagem }),
   novas_contas_mes: Contagem,
   churn_contas: Razao,
@@ -85,7 +85,7 @@ export const PainelContaInadimplente = z.strictObject({
 })
 export type PainelContaInadimplente = z.infer<typeof PainelContaInadimplente>
 
-/** Loja ativa com etapa obrigatoria do onboarding por fazer. */
+/** Loja ativa com etapa obrigatória do onboarding por fazer. */
 export const PainelLojaCadastro = z.strictObject({
   loja_id: z.uuid(),
   loja_nome: z.string(),
