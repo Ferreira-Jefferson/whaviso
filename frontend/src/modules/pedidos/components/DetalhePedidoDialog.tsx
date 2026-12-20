@@ -43,6 +43,8 @@ export function DetalhePedidoDialog({ pedidoId, aoFechar }: Props) {
 
 function Ficha({ p }: { p: PedidoDetalheSaida }) {
   const podeRevelar = usePodeNaLojaAtiva('dados_sensiveis:revelar')
+  // A tela /fiscal exige fiscal:ver; sem a permissão o atalho levaria a "Sem permissão".
+  const podeFiscal = usePodeNaLojaAtiva('fiscal:ver')
   const troco = trocoADevolver(p)
   const entrega = p.modalidade === 'entrega'
   const ativos = p.itens.filter((i) => !i.cancelado)
@@ -125,7 +127,7 @@ function Ficha({ p }: { p: PedidoDetalheSaida }) {
         </Secao>
       )}
 
-      {p.status !== 'rascunho' && (
+      {p.status !== 'rascunho' && podeFiscal && (
         <Secao titulo="Nota fiscal">
           <p className="text-sm text-tinta-2">
             Para pôr o CPF ou o CNPJ do comprador na nota, informe o documento no cadastro do cliente ou digite na hora de emitir.

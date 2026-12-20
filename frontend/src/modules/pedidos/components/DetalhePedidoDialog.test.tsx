@@ -22,7 +22,8 @@ vi.mock('../api', () => ({
   useRegistrarSinal: () => ({ mutate: vi.fn(), isPending: false }),
 }))
 vi.mock('../api_manual', () => ({ revelarTelefoneDoCliente: (id: string) => revelar(id) }))
-vi.mock('@/shared/tenant', () => ({ useLojaAtiva: () => ({ nome: 'Loja' }), usePodeNaLojaAtiva: () => true }))
+let sem: string[] = []
+vi.mock('@/shared/tenant', () => ({ useLojaAtiva: () => ({ nome: 'Loja' }), usePodeNaLojaAtiva: (c: string) => !sem.includes(c) }))
 
 import { ToastProvider } from '@/shared/ui'
 import { DetalhePedidoDialog } from './DetalhePedidoDialog'
@@ -39,6 +40,7 @@ describe('DetalhePedidoDialog: telefone', () => {
   afterEach(() => {
     cleanup()
     extra = {}
+    sem = []
   })
 
   it('entrega em bairro sem zona avisa que a taxa não veio de uma zona (joana-r8v-25)', () => {
@@ -78,5 +80,28 @@ describe('DetalhePedidoDialog: telefone', () => {
     fireEvent.click(screen.getByRole('button', { name: /Mostrar número/ }))
     await waitFor(() => expect(screen.getByText('+5511966660000')).toBeTruthy())
     expect(revelar).toHaveBeenCalledWith('c-1')
+  })
+
+  it('atalho "Emitir nota deste pedido" some para cargo sem fiscal:ver (joana-r10-001)', () => {
+    sem = ['fiscal:ver']
+    render(
+      <MemoryRouter>
+        <ToastProvider>
+          <DetalhePedidoDialog pedidoId="p-1" aoFechar={() => undefined} />
+        </ToastProvider>
+      </MemoryRouter>,
+    )
+    expect(screen.queryByText('Emitir nota deste pedido')).toBeNull()
+  })
+
+  it('atalho "Emitir nota deste pedido" aparece com fiscal:ver', () => {
+    render(
+      <MemoryRouter>
+        <ToastProvider>
+          <DetalhePedidoDialog pedidoId="p-1" aoFechar={() => undefined} />
+        </ToastProvider>
+      </MemoryRouter>,
+    )
+    expect(screen.getByText('Emitir nota deste pedido')).toBeTruthy()
   })
 })
