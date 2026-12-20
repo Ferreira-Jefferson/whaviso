@@ -8,3 +8,7 @@ Nenhum achado novo. tania-r11-001 verificado (42 de 42).
 ## Fase 2
 
 Nenhum achado novo. tania-r8v-30 sem veredito: as duas lojas não têm fornecedor, então não há botão Revelar para conferir (fica para a fase 3, ao cadastrar um fornecedor).
+
+## Fase 2, segunda passada
+
+Nenhum achado novo. Com 3 pedidos entregues, fiado e fornecedor semeados na kenji-t12: Relatórios batem (Vendas R$ 93,00, Pagamentos R$ 81,00 sem fiado), Fiado no Caixa R$ 12,00, tania-r8v-30 verificado (telefone "final 1234", sem Revelar). Aviso de preparação: o prompt citava kenji-r12, mas a Tânia só existe na kenji-t12.

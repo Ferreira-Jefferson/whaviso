@@ -480,11 +480,9 @@
       ],
       "verificado": [
         "ver pedido sem precisar do telefone do cliente (r8)",
-        "/pedidos é Sem permissão; confere por Relatórios sem telefone (r14, laboratório sem pedido entregue: relatórios vazios)"
+        "conferiu 3 pedidos entregues (Pix R$ 69,00, dinheiro R$ 12,00, fiado R$ 12,00) pelos Relatórios: Vendas R$ 93,00 e 3 pedidos, Pagamentos R$ 81,00 sem o fiado, Retenção sem dado pessoal; /pedidos Sem permissão (r14)"
       ],
-      "nao_testado": [
-        "conferir um pedido real: nenhuma venda entregue no laboratório nas duas lojas"
-      ],
+      "nao_testado": [],
       "itens": []
     },
     {
@@ -497,19 +495,25 @@
       "verificado": [
         "saldo de fiado por loja (r8)",
         "telefone de cliente não é necessário (r8)",
-        "saldo de fiado no Caixa de cada loja, R$ 0,00; /clientes Sem permissão (r14)"
+        "Caixa mostra \"Fiado: quem deve\" com R$ 12,00 em aberto, cliente e pedido, sem telefone; /clientes Sem permissão (r14)",
+        "tania-r8v-30: fornecedor com telefone aparece só como \"final 1234\", sem botão Revelar (r14)"
       ],
-      "nao_testado": [
-        "tania-r8v-30: sem fornecedor cadastrado, não há botão Revelar para conferir (cadastro é da fase 3)"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "rodada": 8,
           "id": "tania-r8v-30",
           "sev": "P3",
           "titulo": "Botão Revelar do telefone do fornecedor aparece para o financeiro e responde 403",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Com o fornecedor Peixaria Mar Azul cadastrado (telefone), Contas a pagar > Fornecedores mostra só \"final 1234\" para a Tânia (financeiro). Nenhum botão Revelar na linha. Sem 403."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -523,7 +527,8 @@
               "tipo": "achado",
               "texto": "Passos: Contas a pagar > Fornecedores > abrir um fornecedor > Revelar: o alerta \"Sem permissão para esta ação\". Grade diz que o financeiro não revela; esconder o botão ou liberar."
             }
-          ]
+          ],
+          "verificado_na": 14
         }
       ]
     },
