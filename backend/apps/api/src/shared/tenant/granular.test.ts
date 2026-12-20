@@ -83,6 +83,8 @@ describe('granularidade: padroes reproduzem o guard antigo', () => {
       'numeros_whatsapp:conectar',
       // Trocar a chave Pix: só o dono por padrão (rodada 4, kenji-r4-002).
       'pagamentos:pix_trocar',
+      // Rodada 10: configuração de recebimento só do dono; avaliações com chave própria.
+      'pagamentos:configurar', 'avaliacoes:ver',
     ])
     const novas = CATALOGO.filter((d) => d.escopo === 'loja' && !antigas.has(d.chave)).map((d) => d.chave as string)
     expect(novas.sort()).toEqual(Object.keys(NOVA_DE_ANTIGO).sort())

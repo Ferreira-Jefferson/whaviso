@@ -135,7 +135,7 @@ d('visao da gerente e segundo perfil (integracao)', () => {
     const esperado = CATALOGO.filter((p) => p.escopo === 'loja' && padraoPermite('loja', 'gerente', p.chave)).map((p) => p.chave)
     expect([...dela].sort()).toEqual([...esperado].sort())
     // O que o menu e as telas usam para esconder o que e do dono.
-    for (const soDono of ['ia:configurar', 'canais:configurar', 'numeros_whatsapp:conectar', 'pagamentos:pix_trocar', 'fiscal:configurar', 'acessos:gerir']) {
+    for (const soDono of ['ia:configurar', 'canais:configurar', 'numeros_whatsapp:conectar', 'pagamentos:pix_trocar', 'pagamentos:configurar', 'fiscal:configurar', 'acessos:gerir']) {
       expect(dela, soDono).not.toContain(soDono)
     }
     for (const dela1 of ['pedidos:gerir', 'cardapio:gerir', 'relatorios:ver', 'ia:ver', 'pagamentos:ver']) {
@@ -163,6 +163,15 @@ d('visao da gerente e segundo perfil (integracao)', () => {
       const r = await chamar(gerente.id, 'GET', url, undefined, lojaA)
       expect(r.statusCode, `${url}: ${r.body}`).toBe(200)
     }
+  })
+
+  it('a gerente le a configuração de recebimento, mas só o dono muda (marcos-r10-p3-gerente-recebimento)', async () => {
+    const corpo = { pix_modo: 'intermediado', encargo_modo: 'absorve', cartao_habilitado: true }
+    expect((await chamar(gerente.id, 'GET', '/v1/pagamentos/config', undefined, lojaA)).statusCode).toBe(200)
+    const g = await chamar(gerente.id, 'PUT', '/v1/pagamentos/config', corpo, lojaA)
+    expect(g.statusCode, g.body).toBe(403)
+    const d = await chamar(dono, 'PUT', '/v1/pagamentos/config', corpo, lojaA)
+    expect(d.statusCode, d.body).toBe(200)
   })
 
   it('o que a gerente NAO pode: rotas de dono respondem 403 e a loja de fora 404', async () => {

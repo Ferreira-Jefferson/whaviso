@@ -64,7 +64,7 @@ describe('loja: padroes reproduzem o comportamento anterior', () => {
     const tem = chavesLoja.filter((c) => papelPermite('convidado', c))
     // Leitura apenas: as 3 chaves originais + os `:ver` dos modulos granulares (ver granular.test.ts).
     expect(tem.sort()).toEqual([
-      'cardapio:ver', 'clientes:ver', 'disponibilidade:ver', 'estoque_insumos:ver', 'estoque_itens:ver',
+      'avaliacoes:ver', 'cardapio:ver', 'clientes:ver', 'disponibilidade:ver', 'estoque_insumos:ver', 'estoque_itens:ver',
       'pedidos:ver', 'relatorios:ver', 'zonas_entrega:ver',
     ])
     for (const c of tem) expect(c).toMatch(/:ver$/)

@@ -119,6 +119,10 @@ const LOJA = [
   { chave: 'numeros_whatsapp:conectar', rotulo: 'Conectar e reconectar o número de WhatsApp da loja', padrao: [] },
   // Trocar a chave Pix desvia o dinheiro da loja: padrão só do dono (rodada 4, kenji-r4-002).
   { chave: 'pagamentos:pix_trocar', rotulo: 'Cadastrar ou trocar a chave Pix da loja', padrao: [] },
+  // Ligar cartão e mudar o modo do Pix geram taxa na conta do dono: padrão só do dono (rodada 10, marcos-r10-p3-gerente-recebimento).
+  { chave: 'pagamentos:configurar', rotulo: 'Mudar a configuração de recebimento (modo do Pix, taxa e cartão)', padrao: [] },
+  // Avaliações têm chave própria: o financeiro lia com `relatorios:ver` (rodada 10, tania-r10-p3-avaliacoes).
+  { chave: 'avaliacoes:ver', rotulo: 'Ver avaliações dos clientes', padrao: ['convidado', 'gerente'] },
 ] as const satisfies readonly Def<PapelMembro>[]
 
 export type PermissaoConsole = (typeof CONSOLE)[number]['chave']

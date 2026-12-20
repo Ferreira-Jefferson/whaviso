@@ -56,6 +56,11 @@ function guardaGerir(app: FastifyInstance) {
   return [app.autenticar, app.escopoLoja, app.exigirPermissao('pagamentos:gerir')]
 }
 
+/** Mudar a config de recebimento (modo do Pix, taxa, cartão): `pagamentos:configurar` (padrão só o dono). */
+function guardaConfigurar(app: FastifyInstance) {
+  return [app.autenticar, app.escopoLoja, app.exigirPermissao('pagamentos:configurar')]
+}
+
 /** Cadastrar ou trocar a chave Pix: `pagamentos:pix_trocar` (padrão só o dono). */
 function guardaTrocarPix(app: FastifyInstance) {
   return [app.autenticar, app.escopoLoja, app.exigirPermissao('pagamentos:pix_trocar')]
@@ -93,8 +98,8 @@ function registrar(app: FastifyInstance, obterDeps: () => DepsPagamentos): void 
   r.get('/config', { ...loja, schema: { response: { 200: PagamentoConfigDTO } } },
     async (req) => service.obterConfigPagamento(app.pool, lojaAtiva(req)))
 
-  // PUT /pagamentos/config: salva a config de pagamento da loja (dono/gerente).
-  r.put('/config', { ...lojaGerir, schema: { body: PagamentoConfigPatch, response: { 200: PagamentoConfigDTO } } },
+  // PUT /pagamentos/config: salva a config de pagamento da loja (só o dono; o gerente lê).
+  r.put('/config', { config: { acesso: ACESSO_LOJA }, preHandler: guardaConfigurar(app), schema: { body: PagamentoConfigPatch, response: { 200: PagamentoConfigDTO } } },
     async (req) => {
       const cfg = await service.definirConfigPagamento(app.pool, lojaAtiva(req), req.body)
       req.log.info(

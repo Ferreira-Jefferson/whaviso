@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 import { CreditCard, Landmark, Receipt } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { Banner, Button, Card, ErrorState, SegmentedControl, Skeleton, Switch, useToast } from '@/shared/ui'
-import { useConfigPagamento, useSalvarConfigPagamento, type PagamentoConfig as Config } from '../api'
+import { useConfigPagamento, usePodeNaLojaAtiva, useSalvarConfigPagamento, type PagamentoConfig as Config } from '../api'
 
 const PIX_MODO = [
   { value: 'chave_propria', label: 'Minha chave Pix' },
@@ -22,6 +22,8 @@ export function PagamentoConfig() {
   const estado = useConfigPagamento()
   const salvar = useSalvarConfigPagamento()
   const { mostrarToast } = useToast()
+  // Só o dono muda o recebimento (a api devolve 403 para a gerente): ela vê, mas os controles ficam desabilitados.
+  const somenteLeitura = usePodeNaLojaAtiva('pagamentos:configurar') === false
 
   const [pixModo, setPixModo] = useState<Config['pix_modo']>('chave_propria')
   const [encargo, setEncargo] = useState<Config['encargo_modo']>('absorve')
@@ -58,7 +60,14 @@ export function PagamentoConfig() {
   const propria = pixModo === 'chave_propria'
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-2">
+    <fieldset disabled={somenteLeitura} className="m-0 grid min-w-0 items-start gap-4 border-0 p-0 lg:grid-cols-2">
+      {somenteLeitura && (
+        <div className="lg:col-span-2">
+          <Banner tom="info">
+            Só o dono muda a configuração de recebimento. Você pode ver como está, mas não alterar. Se precisar mudar, peça ao dono.
+          </Banner>
+        </div>
+      )}
       <div className="lg:col-span-2">
         <Banner tom={propria ? 'sucesso' : 'info'}>
           {propria
@@ -120,15 +129,17 @@ export function PagamentoConfig() {
 
       <div className="flex flex-col gap-3 lg:col-span-2">
         {erro && <Banner tom="erro">{erro}</Banner>}
-        <Button
-          onClick={() => void enviar()}
-          loading={salvar.isPending}
-          disabled={!mudou}
-          className="max-md:w-full md:self-start"
-        >
-          Salvar configuração
-        </Button>
+        {!somenteLeitura && (
+          <Button
+            onClick={() => void enviar()}
+            loading={salvar.isPending}
+            disabled={!mudou}
+            className="max-md:w-full md:self-start"
+          >
+            Salvar configuração
+          </Button>
+        )}
       </div>
-    </div>
+    </fieldset>
   )
 }
