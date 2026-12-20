@@ -1,10 +1,10 @@
 // Cadastro e edição do motoboy na própria tela Motoboys. Pede o essencial: nome, telefone,
 // veículo e placa. Pix, regime de pagamento e escala ficam na tela Pessoas (o aviso diz onde).
 // O telefone atual aparece mascarado (dono/gerente tocam em "Mostrar número"); para trocar, digite um número novo.
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { ApiError, lerLojaAtiva } from '@/shared/api_client'
-import { Banner, Button, Dialog, ErrorState, Field, Input, PhoneInput, Select, Skeleton, TelefoneRevelavel, useToast } from '@/shared/ui'
+import { Banner, Button, ConfirmDialog, Dialog, ErrorState, Field, Input, PhoneInput, Select, Skeleton, TelefoneRevelavel, useToast } from '@/shared/ui'
 import type { TipoVeiculo } from '@/shared/contracts/_generated/enums'
 import { LinkMotoboy } from './LinkMotoboy'
 import { revelarTelefoneMotoboy, useDetalheMotoboy, useMotoboysConta, useSalvarMotoboy } from '../api'
@@ -34,30 +34,65 @@ interface Props {
 
 export function MotoboyDialog({ aberto, aoFechar, lojas, editar }: Props) {
   const detalhe = useDetalheMotoboy(editar?.pessoaId ?? null, editar?.lojaId ?? null)
+  // O formulário avisa se há dado digitado e não salvo. Esc, clique fora e "Cancelar" perguntam antes
+  // de descartar, como em "Nova loja"; sem nada digitado, fecham direto.
+  const sujo = useRef(false)
+  const [confirmandoDescarte, setConfirmandoDescarte] = useState(false)
+  function pedirFechar() {
+    if (sujo.current) setConfirmandoDescarte(true)
+    else aoFechar()
+  }
+  function fecharSemPerguntar() {
+    sujo.current = false
+    setConfirmandoDescarte(false)
+    aoFechar()
+  }
   return (
+    <>
     <Dialog
       aberto={aberto}
-      onFechar={aoFechar}
+      onFechar={pedirFechar}
       titulo={editar ? `Editar motoboy (${editar.lojaNome})` : 'Novo motoboy'}
       className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto"
     >
       {/* O <dialog> fica montado mesmo fechado: sem o `aberto`, o formulário nascia com a lista de
           lojas ainda vazia (carga direta da página) e guardava a loja em branco. */}
-      {aberto && !editar && <Formulario key="novo" lojas={lojas} editar={null} atual={null} aoFechar={aoFechar} />}
+      {aberto && !editar && <Formulario key="novo" lojas={lojas} editar={null} atual={null} aoFechar={fecharSemPerguntar} aoPedirFechar={pedirFechar} sujo={sujo} />}
       {editar && detalhe.isPending && <Skeleton className="h-40 w-full" />}
       {editar && detalhe.isError && <ErrorState aoTentarDeNovo={() => void detalhe.refetch()} />}
       {editar && detalhe.data && (
-        <Formulario key={detalhe.data.id} lojas={lojas} editar={editar} atual={detalhe.data} aoFechar={aoFechar} />
+        <Formulario key={detalhe.data.id} lojas={lojas} editar={editar} atual={detalhe.data} aoFechar={fecharSemPerguntar} aoPedirFechar={pedirFechar} sujo={sujo} />
       )}
     </Dialog>
+    <ConfirmDialog
+      aberto={confirmandoDescarte}
+      titulo="Descartar o que você digitou?"
+      textoConfirmar="Descartar"
+      textoCancelar="Continuar editando"
+      variante="destructive"
+      onConfirmar={fecharSemPerguntar}
+      onCancelar={() => setConfirmandoDescarte(false)}
+    >
+      {editar
+        ? 'Você mudou o cadastro do motoboy e não salvou. Se fechar agora, a mudança se perde.'
+        : 'Você começou a preencher o novo motoboy e não cadastrou. Se fechar agora, o que digitou se perde.'}
+    </ConfirmDialog>
+    </>
   )
 }
 
 type DetalheAtual = NonNullable<ReturnType<typeof useDetalheMotoboy>['data']>
 
 function Formulario({
-  lojas, editar, atual, aoFechar,
-}: { lojas: ReadonlyArray<LojaOpcao>; editar: Props['editar']; atual: DetalheAtual | null; aoFechar: () => void }) {
+  lojas, editar, atual, aoFechar, aoPedirFechar, sujo,
+}: {
+  lojas: ReadonlyArray<LojaOpcao>
+  editar: Props['editar']
+  atual: DetalheAtual | null
+  aoFechar: () => void
+  aoPedirFechar: () => void
+  sujo: { current: boolean }
+}) {
   // Só guarda a escolha explícita do dono. A loja valendo é derivada: a escolhida, senão a loja
   // ativa do painel, senão a primeira. Assim o campo nunca mostra uma loja que o estado não tem.
   const [escolhida, setEscolhida] = useState<string | null>(null)
@@ -80,6 +115,16 @@ function Formulario({
   const emOutras = parecidos.filter((m) => !nestaLoja.includes(m))
   const precisaConfirmar = nestaLoja.length > 0 && !confirmouRepetido
   const { mostrarToast } = useToast()
+
+  const temAlteracao =
+    nome.trim() !== (atual?.nome ?? '').trim() ||
+    telefone != null ||
+    veiculo !== (atual?.entrega?.veiculo ?? 'moto') ||
+    placa.trim() !== (atual?.entrega?.placa ?? '').trim()
+  useEffect(() => {
+    sujo.current = temAlteracao
+    return () => { sujo.current = false }
+  }, [temAlteracao, sujo])
 
   function enviar() {
     const nomeLimpo = nome.trim()
@@ -183,7 +228,7 @@ function Formulario({
       {erro && <p role="alert" className="text-sm text-barro">{erro}</p>}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" loading={salvar.isPending} disabled={precisaConfirmar}>{editar ? 'Salvar' : 'Cadastrar'}</Button>
-        <Button type="button" variante="secondary" disabled={salvar.isPending} onClick={aoFechar}>Cancelar</Button>
+        <Button type="button" variante="secondary" disabled={salvar.isPending} onClick={aoPedirFechar}>Cancelar</Button>
       </div>
     </form>
   )

@@ -226,4 +226,29 @@ describe('MotoboysConta: nome repetido', () => {
     await abrirCadastro()
     expect(screen.getByText(/Sem telefone, o motoboy não recebe os avisos/)).toBeTruthy()
   })
+
+  it('Esc com nome digitado pergunta "Descartar?" e só fecha ao confirmar (kenji-r11-001)', async () => {
+    montar([{ id: L1, nome: 'Loja' }], Promise.resolve())
+    await abrirCadastro()
+    const dialogo = screen.getByPlaceholderText('Nome do motoboy').closest('dialog')!
+    fireEvent(dialogo, new Event('cancel', { cancelable: true }))
+    const pergunta = screen.getByText('Descartar o que você digitou?').closest('dialog')!
+    expect(pergunta.hasAttribute('open')).toBe(true)
+    expect(screen.getByPlaceholderText('Nome do motoboy')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar editando' }))
+    expect((screen.getByPlaceholderText('Nome do motoboy') as HTMLInputElement).value).toBe('Diego')
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Descartar' }))
+    await waitFor(() => expect(dialogo.hasAttribute('open')).toBe(false))
+  })
+
+  it('Esc sem nada digitado fecha direto, sem pergunta', async () => {
+    montar([{ id: L1, nome: 'Loja' }], Promise.resolve())
+    const botoes = await screen.findAllByRole('button', { name: /Novo motoboy/ })
+    fireEvent.click(botoes[0]!)
+    const dialogo = (await screen.findByPlaceholderText('Nome do motoboy')).closest('dialog')!
+    fireEvent(dialogo, new Event('cancel', { cancelable: true }))
+    expect(screen.getByText('Descartar o que você digitou?').closest('dialog')!.hasAttribute('open')).toBe(false)
+    expect(dialogo.hasAttribute('open')).toBe(false)
+  })
 })
