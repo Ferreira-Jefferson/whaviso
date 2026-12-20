@@ -14,3 +14,18 @@ Itens reverificados: marcos-r12-009 verificado, marcos-r12-004 verificado, salã
 ## Complemento (encomenda, estoque, clientes_fiado)
 
 Sem achado P0, P1 ou P2. Itens reverificados: marcos-r12-001 (encomenda retirada com confirmação do saldo), marcos-r12-005 (aba Itens e controle por item), marcos-r12-003 (limite de revelações com tempo), todos verificados na rodada 14.
+
+## Fase 3
+
+| id | sev | fase | rota | título |
+| --- | --- | --- | --- | --- |
+| marcos-r14-001 | P2 | fim | /pedidos | Menu e aviso de acesso só mudam depois de recarregar a página |
+| marcos-r14-002 | P2 | fim | /acessos | Não existe como rebaixar um cargo pela tela, só "Tirar acesso" |
+
+Itens reverificados: marcos-r8v-16, marcos-r8v-18 (após F5) e marcos-r8v-19 verificados. Isolamento sem vazamento.
+
+P3:
+- Fechamento do caixa diz "2 pedidos com problema (R$ 24,00)", o quadro de Pedidos mostra 1 problema.
+- Gerente não vê "Gerar novo link" nos convites pendentes, a dona vê.
+- Na tela de caixa, após "Incluir no caixa", aparece falha de rede ERR_ABORTED no console (consulta cancelada ao recarregar, sem efeito na tela).
+- Conta apoio-r14@ (atendente) vê "Caixa" e "Dashboard" no menu. Conferir com a ficha da Joana.

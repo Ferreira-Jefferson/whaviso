@@ -1322,10 +1322,13 @@
       "id": "caixa",
       "nome": "Caixa e fechamento",
       "fase": 3,
-      "rodadas": [],
+      "rodadas": [
+        14
+      ],
       "verificado": [
         "abrir, movimentar e fechar o caixa (r8)",
-        "relatório de fechamento (r8)"
+        "relatório de fechamento (r8)",
+        "abrir com troco, suprimento, sangria e venda; fechar contando R$ 260 de R$ 265 mostra diferença de -R$ 5,00 com observação; relatório de fechamento com origem e forma de pagamento (r14)"
       ],
       "nao_testado": [],
       "itens": []
@@ -1334,10 +1337,13 @@
       "id": "contas_pagar",
       "nome": "Contas a pagar",
       "fase": 3,
-      "rodadas": [],
+      "rodadas": [
+        14
+      ],
       "verificado": [
         "lançar e pagar conta (r8)",
-        "cadastrar fornecedor (r8)"
+        "cadastrar fornecedor (r8)",
+        "fornecedor Moinho Paulista, lançamento de R$ 180,50 e pagamento com confirmação; totais A pagar e Pago certos (r14)"
       ],
       "nao_testado": [],
       "itens": []
@@ -1346,8 +1352,12 @@
       "id": "relatorios",
       "nome": "Relatórios",
       "fase": 3,
-      "rodadas": [],
-      "verificado": [],
+      "rodadas": [
+        14
+      ],
+      "verificado": [
+        "vendas com aviso de que o total não é o do caixa; bloco do salão separado (r14)"
+      ],
       "nao_testado": [],
       "itens": [
         {
@@ -1355,8 +1365,15 @@
           "id": "marcos-r8v-16",
           "sev": "P3",
           "titulo": "Relatório de vendas e fechamento do caixa mostram totais diferentes sem explicar",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Relatório de Vendas mostra Faturamento R$ 120,00 e o texto \"Este total não é o do caixa...\" explica a diferença; o caixa fechou com Total recebido R$ 155,00. O aviso está na tela."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -1370,7 +1387,8 @@
               "tipo": "achado",
               "texto": "Passos: Lançar uma venda de caixa de R$ 40,00, entregar um pedido de R$ 33,00 (R$ 26,00 de itens), fechar o caixa e abrir Relatórios: faturamento R$ 26,00 contra R$ 40,00 no caixa."
             }
-          ]
+          ],
+          "verificado_na": 14
         }
       ]
     },
@@ -1378,11 +1396,14 @@
       "id": "isolamento",
       "nome": "Isolamento entre lojas e contas",
       "fase": 3,
-      "rodadas": [],
+      "rodadas": [
+        14
+      ],
       "verificado": [
         "só vê a Fornada (r8)",
         "id de pedido de outra conta dá 404 (r8)",
-        "sonda-api com outra loja é negada (r8)"
+        "sonda-api com outra loja é negada (r8)",
+        "GET com a loja ativa e id de pedido, cliente e zona de Cida e Kenji dá 404; --loja de Cida e Kenji dá 404 em pedidos, clientes, caixa, zonas, contas, motoboys-conta e relatórios (r14)"
       ],
       "nao_testado": [],
       "itens": []
@@ -1391,10 +1412,14 @@
       "id": "fim",
       "nome": "Mudança de papel e saída da equipe",
       "fase": 3,
-      "rodadas": [],
+      "rodadas": [
+        14
+      ],
       "verificado": [
         "rebaixar a atendente e o menu acompanha sem novo login (r8)",
-        "ciclo completo do gerente (r8)"
+        "ciclo completo do gerente (r8)",
+        "dono tira acesso: confirmação clara, Marcos vê aviso \"Você não tem mais acesso a esta loja\" (após recarregar) (r14)",
+        "rebaixado a atendente: menu muda só após recarregar a página, ver marcos-r14-001 (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1403,8 +1428,15 @@
           "id": "marcos-r8v-18",
           "sev": "P3",
           "titulo": "Quem perdeu o acesso vê 'Nenhuma loja definida' e 'Criar loja', sem aviso de remoção",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Após a dona tirar o acesso e a página recarregar, aparece \"Você não tem mais acesso a esta loja. O dono da loja removeu o seu acesso\" com \"Criar loja própria\". Sem recarregar, as telas mostram \"Sem permissão: o seu cargo...\" (marcos-r14-001)."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -1418,15 +1450,23 @@
               "tipo": "achado",
               "texto": "Passos: Dona remove o gerente em Tirar acesso; o gerente recarrega /pedidos e vê Nenhuma loja definida com o botão Criar loja."
             }
-          ]
+          ],
+          "verificado_na": 14
         },
         {
           "rodada": 8,
           "id": "marcos-r8v-19",
           "sev": "P3",
           "titulo": "Atendente que abre /equipe vê a tela com botão Convidar e dois alertas 'Sem permissão'",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Atendente em /equipe vê \"Sem permissão\" limpo, com \"Ir para Pedidos\", sem botão Convidar e sem alertas duplicados."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -1439,6 +1479,39 @@
               "data": "16/12/2026",
               "tipo": "achado",
               "texto": "Passos: Rebaixar o gerente a atendente e abrir /equipe pela barra de endereço: a página carrega o título, o botão Convidar e os alertas, em vez de bloquear a tela inteira."
+            }
+          ],
+          "verificado_na": 14
+        },
+        {
+          "id": "marcos-r14-001",
+          "estado": "aberto",
+          "sev": "P2",
+          "titulo": "Menu e aviso de acesso só mudam depois de recarregar a página",
+          "rodada": 14,
+          "relatorio": "docs/qa/reports/personas-20261220-rodada14/marcos/001-menu-nao-acompanha-mudanca-de-papel.md",
+          "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: dona rebaixa o Marcos com a página aberta; Marcos espera e clica em Relatórios. Esperado: menu e aviso acompanham. Obtido: menu de gerente, \"Relatórios restritos\" e 403 no console até F5."
+            }
+          ]
+        },
+        {
+          "id": "marcos-r14-002",
+          "estado": "aberto",
+          "sev": "P2",
+          "titulo": "Não existe como rebaixar um cargo pela tela, só \"Tirar acesso\"",
+          "rodada": 14,
+          "relatorio": "docs/qa/reports/personas-20261220-rodada14/marcos/002-tela-acessos-sem-trocar-cargo.md",
+          "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: abrir /acessos como dona. Esperado: trocar cargo da pessoa. Obtido: só \"Tirar acesso\"; a api aceita PATCH de papel."
             }
           ]
         }
