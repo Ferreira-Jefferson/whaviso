@@ -323,6 +323,30 @@ export function lancamentosDasLojas(exec: Executor, lojaIds: string[], de: strin
   )
 }
 
+/**
+ * O que as lojas ainda devem em lancamentos DEPOIS do periodo (data > ate) e fora de acerto pago.
+ * Entrega concluida num dia ja coberto por acerto pago vai para o dia seguinte ao fim desse acerto
+ * (pode ser amanha): sem este aviso, o periodo padrao mostra R$ 0,00 enquanto o motoboy ainda recebe.
+ */
+export async function pendenteDepoisDoPeriodo(exec: Executor, lojaIds: string[], ate: string) {
+  const r = await consultarUm<{ centavos: number; a_partir_de: string | null }>(
+    exec,
+    sql`select coalesce(sum(l.valor_centavos), 0)::float8 as centavos,
+               to_char(min(l.data), 'YYYY-MM-DD') as a_partir_de
+          from public.motoboy_lancamentos l
+         where l.loja_id = any(${lojaIds}::uuid[]) and l.data > ${ate}::date
+           and not ${ESTORNO_FIXO('l')}
+           and (l.tipo <> 'entrega' or exists (
+                 select 1 from public.pedidos pe
+                  where pe.id = l.pedido_id and pe.entregue_em is not null and pe.status in ('entregue', 'problema')))
+           and not exists (
+                 select 1 from public.acertos_motoboy ac
+                  where ac.loja_id = l.loja_id and ac.motoboy_id = l.motoboy_id and ac.status = 'pago'
+                    and l.data between ac.periodo_inicio and ac.periodo_fim)`,
+  )
+  return { centavos: r?.centavos ?? 0, aPartirDe: r?.a_partir_de ?? null }
+}
+
 /** Lancamentos (entrega + ajuste) de todos os motoboys da loja no periodo, para anexar por motoboy. */
 export function lancamentosDoPeriodo(exec: Executor, lojaId: string, de: string, ate: string) {
   return consultar<AcertoLancamentoDb>(

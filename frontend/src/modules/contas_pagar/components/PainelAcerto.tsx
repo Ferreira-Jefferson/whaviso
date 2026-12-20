@@ -79,7 +79,7 @@ export function PainelAcerto() {
 
       {periodoInvalido && <Banner tom="atencao">A data inicial não pode ser depois da final.</Banner>}
 
-      {alcance === 'todas' && !periodoInvalido && <AcertoSomado de={de} ate={ate} />}
+      {alcance === 'todas' && !periodoInvalido && <AcertoSomado de={de} ate={ate} aoEstender={setAte} />}
 
       {alcance === 'ativa' && !periodoInvalido && acerto.isPending && (
         <div aria-busy="true" aria-label="Carregando acerto" className="flex flex-col gap-3">

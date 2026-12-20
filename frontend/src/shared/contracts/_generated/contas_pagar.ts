@@ -185,6 +185,10 @@ export const AcertoContaSaida = z.strictObject({
   ate: Dia,
   total_centavos: z.number().int(),
   a_pagar_centavos: z.number().int(),
+  /** Lançamentos em aberto depois de `ate` (ex.: entrega de um dia já pago vai para o dia seguinte ao acerto). */
+  depois_centavos: z.number().int(),
+  /** Primeiro dia desses lançamentos; null se não há nenhum. */
+  depois_a_partir_de: Dia.nullable(),
   motoboys: z.array(AcertoContaMotoboy),
 })
 export type AcertoContaDto = z.infer<typeof AcertoContaSaida>

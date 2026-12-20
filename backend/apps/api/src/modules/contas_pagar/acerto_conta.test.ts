@@ -102,6 +102,37 @@ d('contas a pagar: acerto somado da conta', () => {
     }
   })
 
+  it('avisa a entrega que caiu depois do período por já haver acerto pago no dia (tania-r15-001)', async () => {
+    const dia = hojeSp()
+    const amanha = new Date(Date.parse(`${dia}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10)
+    const lojaD = await criarLoja((await poolSuper.query<{ conta_id: string }>('select conta_id from public.lojas where id = $1', [m.A.loja])).rows[0]!.conta_id)
+    try {
+      const zona = await semearZona(lojaD, 500)
+      const bruno = await semearMotoboy(lojaD, 'Bruno', { regime: 'por_entrega' })
+      await poolSuper.query(
+        `insert into public.acertos_motoboy (loja_id, motoboy_id, periodo_inicio, periodo_fim, status, total_pago_centavos, pago_em, pago_por_user_id)
+         values ($1, $2, $3::date, $3::date, 'pago', 0, now(), $4)`,
+        [lojaD, bruno, dia, m.dono],
+      )
+      await semearPedidoEntregue(lojaD, { motoboyId: bruno, zonaId: zona, entregueEmUtc: `${dia}T15:00:00Z` })
+      const r = await chamar(m, m.dono, lojaD, 'GET', `/acertos/conta?de=${dia}&ate=${dia}`)
+      expect(r.status, r.body).toBe(200)
+      const brunoDe = (c: { motoboys: { motoboy_nome: string; a_pagar_centavos: number }[] }) => c.motoboys.find((x) => x.motoboy_nome === 'Bruno')
+      expect(brunoDe(r.corpo)?.a_pagar_centavos ?? 0).toBe(0)
+      expect(r.corpo.depois_centavos).toBe(500)
+      expect(r.corpo.depois_a_partir_de).toBe(amanha)
+      const estendido = await chamar(m, m.dono, lojaD, 'GET', `/acertos/conta?de=${dia}&ate=${amanha}`)
+      expect(brunoDe(estendido.corpo)?.a_pagar_centavos).toBe(500)
+      expect(estendido.corpo.depois_centavos).toBe(0)
+      expect(estendido.corpo.depois_a_partir_de).toBeNull()
+    } finally {
+      await poolSuper.query('delete from public.pedidos where loja_id = $1', [lojaD]).catch(() => {})
+      await poolSuper.query('delete from public.motoboy_lancamentos where loja_id = $1', [lojaD]).catch(() => {})
+      await poolSuper.query('delete from public.acertos_motoboy where loja_id = $1', [lojaD]).catch(() => {})
+      await poolSuper.query('delete from public.motoboys where loja_id = $1', [lojaD]).catch(() => {})
+    }
+  })
+
   it('acerto por loja lista os pedidos cancelados do motoboy, fora do total (diego-r12-003)', async () => {
     const dia = hojeSp()
     const lojaC = await criarLoja((await poolSuper.query<{ conta_id: string }>('select conta_id from public.lojas where id = $1', [m.A.loja])).rows[0]!.conta_id)

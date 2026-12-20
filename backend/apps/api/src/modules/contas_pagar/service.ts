@@ -335,10 +335,11 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
     async acertoConta(lojaIds: string[], de: string, ate: string): Promise<AcertoContaDto> {
       validarPeriodoAcerto(de, ate)
       for (const lojaId of lojaIds) await comTransacao(pool, (tx) => escrita.materializarEntregasPeriodo(tx, lojaId, de, ate))
-      const [agregados, lancs, problemas] = await Promise.all([
+      const [agregados, lancs, problemas, depois] = await Promise.all([
         repo.acertosDasLojas(pool, lojaIds, de, ate),
         repo.lancamentosDasLojas(pool, lojaIds, de, ate),
         repo.problemasDasLojas(pool, lojaIds, de, ate),
+        repo.pendenteDepoisDoPeriodo(pool, lojaIds, ate),
       ])
       const qtdProblemas = new Map(problemas.map((x) => [x.motoboy_id, x.qtd]))
       const meses = mesesDoPeriodo(de, ate, hojeSp())
@@ -373,7 +374,8 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
       }))
       return {
         de, ate, total_centavos: motoboys.reduce((s, m) => s + m.total_centavos, 0),
-        a_pagar_centavos: motoboys.reduce((s, m) => s + m.a_pagar_centavos, 0), motoboys,
+        a_pagar_centavos: motoboys.reduce((s, m) => s + m.a_pagar_centavos, 0),
+        depois_centavos: depois.centavos, depois_a_partir_de: depois.aPartirDe, motoboys,
       }
     },
 

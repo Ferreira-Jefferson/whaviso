@@ -5,16 +5,18 @@ import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { formatarCentavos } from '@/shared/format'
-import { Badge, Card, cn, EmptyState, ErrorState, Skeleton, StatCard } from '@/shared/ui'
+import { Badge, Banner, Button, Card, cn, EmptyState, ErrorState, Skeleton, StatCard } from '@/shared/ui'
 import { useAcertoConta } from '../api'
 import { dataBr } from '../estados'
 
 interface Props {
   de: string
   ate: string
+  /** Estende o "Até" do período até este dia (atalho do aviso de valor depois do período). */
+  aoEstender?: (dia: string) => void
 }
 
-export function AcertoSomado({ de, ate }: Props) {
+export function AcertoSomado({ de, ate, aoEstender }: Props) {
   const acerto = useAcertoConta(de, ate, de <= ate)
   const [aberto, setAberto] = useState<string | null>(null)
 
@@ -25,12 +27,31 @@ export function AcertoSomado({ de, ate }: Props) {
     return <ErrorState descricao={motivo} aoTentarDeNovo={() => void acerto.refetch()} />
   }
   const motoboys = acerto.data.motoboys
+  const depoisCentavos = acerto.data.depois_centavos ?? 0
+  const depoisDia = acerto.data.depois_a_partir_de ?? null
+  const avisoDepois = depoisCentavos !== 0 && depoisDia ? (
+    <Banner tom="atencao">
+      <span className="flex flex-wrap items-center gap-2">
+        <span>
+          Há {formatarCentavos(depoisCentavos)} em entregas depois deste período (a partir de {dataBr(depoisDia)}).
+          Elas entram no próximo acerto.
+        </span>
+        {aoEstender && (
+          <Button type="button" variante="secondary" onClick={() => aoEstender(depoisDia)}>
+            Incluir até {dataBr(depoisDia)}
+          </Button>
+        )}
+      </span>
+    </Banner>
+  ) : null
+  if (motoboys.length === 0 && avisoDepois) return avisoDepois
   if (motoboys.length === 0) {
     return <EmptyState titulo="Nenhuma entrega no período" descricao="Quando houver entregas nas suas lojas, o acerto somado aparece aqui." />
   }
 
   return (
     <div className="flex flex-col gap-4">
+      {avisoDepois}
       <StatCard rotulo="Total a pagar nas lojas" centavos={acerto.data.a_pagar_centavos} tom="salvia" destaque />
       <ul className="flex flex-col gap-3">
         {motoboys.map((m) => {
