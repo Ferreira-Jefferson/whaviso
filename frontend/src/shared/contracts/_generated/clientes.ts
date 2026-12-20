@@ -36,12 +36,16 @@ export const ClienteAtualizarEntrada = z
   .strictObject({
     nome: z.string().trim().min(1).max(120).optional(),
     documento: DocumentoComprador.nullable().optional(),
-    /** Marca de cliente suspeito (golpe). Desmarcar zera o motivo. */
+    /** Marca ou desmarca o cliente suspeito (tentativa de golpe). Desmarcar zera o motivo. */
     suspeito: z.boolean().optional(),
     suspeito_motivo: z.string().trim().max(280).nullable().optional(),
   })
   .refine(
-    (o) => o.nome !== undefined || o.documento !== undefined || o.suspeito !== undefined || o.suspeito_motivo !== undefined,
+    (o) =>
+      o.nome !== undefined ||
+      o.documento !== undefined ||
+      o.suspeito !== undefined ||
+      o.suspeito_motivo !== undefined,
     { message: 'informe ao menos um campo' },
   )
 
@@ -51,9 +55,9 @@ export const ClienteListaItem = z.strictObject({
   telefone_mascarado: z.string().nullable(),
   pedidos_total: z.number().int(),
   ultima_atividade: DataHora,
-  suspeito: z.boolean().optional(),
-  suspeito_motivo: z.string().nullable().optional(),
-  suspeito_em: DataHora.nullable().optional(),
+  suspeito: z.boolean(),
+  suspeito_motivo: z.string().nullable(),
+  suspeito_em: DataHora.nullable(),
 })
 export const ClienteListaSaida = z.strictObject({
   itens: z.array(ClienteListaItem),
@@ -133,6 +137,9 @@ export const ClienteDetalheSaida = z.strictObject({
   /** "CPF final 4725" ou "CNPJ final 0182": o número inteiro nunca sai da api. Null = sem documento. */
   documento_resumo: z.string().nullable(),
   criado_em: DataHora,
+  suspeito: z.boolean(),
+  suspeito_motivo: z.string().nullable(),
+  suspeito_em: DataHora.nullable(),
   enderecos: z.array(EnderecoSaida),
   resumo_pedidos: z.strictObject({
     total: z.number().int(),
@@ -141,9 +148,6 @@ export const ClienteDetalheSaida = z.strictObject({
     /** Fiado sem baixa, sem contar pedido cancelado. */
     fiado_em_aberto_centavos: z.number().int(),
   }),
-  suspeito: z.boolean().optional(),
-  suspeito_motivo: z.string().nullable().optional(),
-  suspeito_em: DataHora.nullable().optional(),
 })
 
 /** Cliente sem agregados (resposta de criar/editar). */
@@ -153,9 +157,9 @@ export const ClienteSaida = z.strictObject({
   telefone_mascarado: z.string().nullable(),
   documento_resumo: z.string().nullable(),
   criado_em: DataHora,
-  suspeito: z.boolean().optional(),
-  suspeito_motivo: z.string().nullable().optional(),
-  suspeito_em: DataHora.nullable().optional(),
+  suspeito: z.boolean(),
+  suspeito_motivo: z.string().nullable(),
+  suspeito_em: DataHora.nullable(),
 })
 
 export const TelefoneRevelarSaida = z.strictObject({ telefone: z.string() })
