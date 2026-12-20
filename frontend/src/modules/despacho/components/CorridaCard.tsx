@@ -54,11 +54,6 @@ export function CorridaCard({ corrida, motoboys, lojaNome, lojaPorParada = false
   const estado = estadoDaCorrida(corrida)
   const editavel = estado === 'montando'
   const paradas = [...corrida.paradas].sort((a, b) => (a.ordem_parada ?? 0) - (b.ordem_parada ?? 0))
-  // Pedido cancelado continua na lista (marcado), mas não entra em contagem, repasse nem dinheiro:
-  // o link do motoboy também não o soma (diego-r12-001).
-  const vivas = paradas.filter((p) => p.status !== 'cancelado')
-  const repasseTotal = vivas.reduce((s, p) => s + p.valor_motoboy_centavos, 0)
-  const dinheiro = dinheiroAvoltar(vivas)
 
   const [erro, setErro] = useState<string | null>(null)
   const [confirmarCancelar, setConfirmarCancelar] = useState(false)
@@ -131,21 +126,20 @@ export function CorridaCard({ corrida, motoboys, lojaNome, lojaPorParada = false
             {corrida.sugerida && <Badge tom="marca">Sugerida</Badge>}
           </span>
           <span className="text-xs text-tinta-2">
-            {vivas.length} {vivas.length === 1 ? 'parada' : 'paradas'}
-            {paradas.length > vivas.length ? ` (${paradas.length - vivas.length} cancelado${paradas.length - vivas.length === 1 ? '' : 's'})` : ''}
+            {paradas.length} {paradas.length === 1 ? 'parada' : 'paradas'}
             {corrida.despachada_em ? ` · saiu às ${formatarHora(corrida.despachada_em)}` : ''}
           </span>
         </div>
-        {repasseTotal > 0 && (
+        {corrida.valor_motoboy_total_centavos > 0 && (
           <span className="tabular text-sm text-tinta-2">
-            Motoboy recebe <strong className="text-tinta">{formatarCentavos(repasseTotal)}</strong>
+            Motoboy recebe <strong className="text-tinta">{formatarCentavos(corrida.valor_motoboy_total_centavos)}</strong>
           </span>
         )}
       </div>
 
-      {dinheiro > 0 && (
+      {dinheiroAvoltar(paradas) > 0 && (
         <p className="tabular text-sm text-tinta-2">
-          Dinheiro com o motoboy: <strong className="text-tinta">{formatarCentavos(dinheiro)}</strong>
+          Dinheiro com o motoboy: <strong className="text-tinta">{formatarCentavos(dinheiroAvoltar(paradas))}</strong>
         </p>
       )}
 
@@ -169,7 +163,7 @@ export function CorridaCard({ corrida, motoboys, lojaNome, lojaPorParada = false
       ) : (
         <ol className="flex flex-col divide-y divide-linha rounded-input border border-linha">
           {paradas.map((p, i) => (
-            <li key={p.pedido_id} className={`flex items-center gap-3 px-3 py-2${p.status === 'cancelado' ? ' opacity-60' : ''}`}>
+            <li key={p.pedido_id} className="flex items-center gap-3 px-3 py-2">
               <span className="tabular flex size-7 flex-none items-center justify-center rounded-pill bg-salvia-claro text-xs font-bold text-salvia">
                 {i + 1}
               </span>
@@ -177,8 +171,7 @@ export function CorridaCard({ corrida, motoboys, lojaNome, lojaPorParada = false
                 <span className="flex flex-wrap items-center gap-2 text-sm font-medium text-tinta">
                   Pedido {p.codigo}
                   <Badge tom="neutro">{ROTULO_ORIGEM[p.origem]}</Badge>
-                  {p.status === 'cancelado' && <Badge tom="neutro">Cancelado</Badge>}
-                  {p.fora_da_area && p.status !== 'cancelado' && <Badge tom="atencao">Fora da área</Badge>}
+                  {p.fora_da_area && <Badge tom="atencao">Fora da área</Badge>}
                 </span>
                 {(lojaPorParada || lojaNome || p.cliente_nome) && (
                   <span className="truncate text-xs text-tinta-2">{[lojaPorParada ? p.loja_nome : lojaNome, p.cliente_nome].filter(Boolean).join(' · ')}</span>
