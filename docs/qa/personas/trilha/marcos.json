@@ -327,10 +327,16 @@
           "id": "marcos-r10-p3-excecao-sem-confirmar",
           "sev": "P3",
           "titulo": "Desativar exceção de feriado não pede confirmação",
-          "estado": "aberto",
+          "estado": "corrigido",
           "rodada": 10,
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/marcos/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 14",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O X da exceção abre Desativar exceção? e só desativa ao confirmar; teste EditorExcecoes.test.tsx (commit 0607b118)"
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",

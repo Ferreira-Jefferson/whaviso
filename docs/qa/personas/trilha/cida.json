@@ -495,10 +495,16 @@
           "id": "cida-r10-p3-abrir-neste-dia",
           "sev": "P3",
           "titulo": "\"Abrir neste dia\" grava 09:00 às 18:00 antes de a dona escolher o horário",
-          "estado": "aberto",
+          "estado": "corrigido",
           "rodada": 10,
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/cida/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 14",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Abrir neste dia abre o formulário com abre e fecha sugeridos; só grava em Confirmar horário; teste EditorHorarioAtendimento.test.tsx (commit 1b23b33f)"
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",
@@ -784,10 +790,16 @@
           "id": "cida-r10-p3-zona-nome-bairro",
           "sev": "P3",
           "titulo": "Nova zona por bairro pede Nome da zona e Bairro com o mesmo valor",
-          "estado": "aberto",
+          "estado": "corrigido",
           "rodada": 10,
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/cida/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 14",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Na zona por bairro o nome é opcional; vazio usa o nome do bairro; teste ZonaDialog.test.tsx (commit da81cdf7)"
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",
