@@ -3,7 +3,7 @@
   "nome": "Diego Santos",
   "resumo": "Motoboy da Marmitaria da Cida: sem login, deve ser barrado e receber só o necessário",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 12,
+  "rodada_atual": 13,
   "estacoes": [
     {
       "id": "conta",
@@ -415,14 +415,17 @@
       "nome": "Acerto",
       "fase": 3,
       "rodadas": [
-        12
+        12,
+        13
       ],
       "verificado": [
         "valor de R$ 5,00 por entrega bate (r8)",
         "comprovante do acerto para o motoboy (r8)",
         "ver o próprio saldo sem o painel (r8)",
         "contador com problema ignora cancelado; acerto 11 entregas e R$ 55,00 igual ao link do Diego (r12)",
-        "o fechamento do caixa e o dinheiro com o motoboy: conferido, o caixa não mostra nada dele (diego-r12-002) (r12)"
+        "o fechamento do caixa e o dinheiro com o motoboy: conferido, o caixa não mostra nada dele (diego-r12-002) (r12)",
+        "corrida com cancelado: cartão, link e contador batem; Acerto com \"Cancelados (N)\"; caixa com \"Com motoboys\" e aviso de sem forma de pagamento (r13)",
+        "valor de R$ 5,00 por entrega e acerto do link igual ao da dona: 5 entregas, R$ 25,00 (r13)"
       ],
       "nao_testado": [],
       "itens": [
@@ -460,9 +463,16 @@
           "id": "diego-r12-001",
           "sev": "P2",
           "titulo": "O cartão da corrida da dona ainda soma o pedido cancelado (R$ 96,00 e R$ 20,00 contra R$ 64,00 no link do Diego)",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/diego/001-corrida-soma-cancelado.md",
           "historico": [
+            {
+              "quando": "Rodada 13",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Corrida de 4 pedidos, cancelei o 010: cartão da dona e link do Diego mostram 3 paradas, R$ 15,00 de repasse e R$ 54,00 em dinheiro, sem o cancelado. Lista de Motoboys: \"1 corrida 3 pedidos\"."
+            },
             {
               "quando": "Leva 16",
               "data": "20/12/2026",
@@ -475,16 +485,24 @@
               "tipo": "achado",
               "texto": "Passos: pedido cancelado dentro de corrida despachada; ler o cartão em Entregas. Esperado: sem o cancelado, R$ 64,00 e R$ 15,00. Obtido: lista com o cancelado e totais antigos."
             }
-          ]
+          ],
+          "verificado_na": 13
         },
         {
           "rodada": 12,
           "id": "diego-r12-002",
           "sev": "P2",
           "titulo": "O fechamento do caixa não mostra o dinheiro que está com o motoboy nem confirma a devolução",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/diego/002-caixa-nao-mostra-dinheiro-motoboy.md",
           "historico": [
+            {
+              "quando": "Rodada 13",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Caixa fechado mostra \"Com motoboys: dinheiro de 1 entrega feita por motoboy: R$ 44,00\" (só o 009 era dinheiro; 011 Pix, 012 fiado). Com a corrida na rua: \"Ainda na rua: 1 corrida, R$ 44,00 em dinheiro a receber\". Sem botão \"o motoboy devolveu\": não pesa."
+            },
             {
               "quando": "Leva 16",
               "data": "20/12/2026",
@@ -497,16 +515,24 @@
               "tipo": "achado",
               "texto": "Passos: abrir caixa, concluir corrida do Diego, fechar caixa. Esperado: linha de dinheiro com motoboys. Obtido: só Esperado R$ 164,00, sem Diego."
             }
-          ]
+          ],
+          "verificado_na": 13
         },
         {
           "rodada": 12,
           "id": "diego-r12-003",
           "sev": "P3",
           "titulo": "O acerto do motoboy não tem lista separada dos pedidos cancelados",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/diego/003-acerto-sem-lista-de-cancelados.md",
           "historico": [
+            {
+              "quando": "Rodada 13",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Contas a pagar > Acerto de motoboys: \"Cancelados (1)\" com \"Pedido MC-261220-010: cliente desistiu R$ 30,00\", fora do total (5 entregas, R$ 25,00)."
+            },
             {
               "quando": "Leva 16",
               "data": "20/12/2026",
@@ -519,16 +545,24 @@
               "tipo": "achado",
               "texto": "Passos: Motoboys e Contas a pagar, Acerto de motoboys, Ver lançamentos. Esperado: lista de cancelados da corrida. Obtido: só os entregues."
             }
-          ]
+          ],
+          "verificado_na": 13
         },
         {
           "rodada": 12,
           "id": "diego-r12-005",
           "sev": "P3",
           "titulo": "Pedido sem forma de pagamento entra em \"Total recebido\" como Outro",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/diego/005-caixa-recebido-sem-forma-pagamento.md",
           "historico": [
+            {
+              "quando": "Rodada 13",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Pedido entregue sem forma de pagamento: aviso \"Sem forma de pagamento informada: 1 (R$ 18,00)\" e Total recebido R$ 0,00."
+            },
             {
               "quando": "Leva 16",
               "data": "20/12/2026",
@@ -541,6 +575,23 @@
               "tipo": "achado",
               "texto": "Passos: entregar pedido sem forma de pagamento e fechar o caixa. Esperado: fora de recebido. Obtido: Outro R$ 30,00 em Total recebido."
             }
+          ],
+          "verificado_na": 13
+        },
+        {
+          "rodada": 13,
+          "id": "diego-r13-001",
+          "sev": "P2",
+          "titulo": "O link do motoboy manda cobrar na porta um pedido marcado como fiado depois do despacho",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada13/diego/001-link-nao-sabe-do-fiado.md",
+          "historico": [
+            {
+              "quando": "Rodada 13",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: despachar corrida com pedido em dinheiro; marcar o pedido como fiado no caixa; recarregar o link. Esperado: \"Fiado, não cobrar\" e devolução sem o pedido. Obtido: \"Dinheiro, sem troco: cobre R$ 10,00\" e devolver R$ 54,00, enquanto o cartão da dona e o caixa já tratam como fiado."
+            }
           ]
         }
       ]
@@ -550,11 +601,13 @@
       "nome": "Isolamento",
       "fase": 3,
       "rodadas": [
-        12
+        12,
+        13
       ],
       "verificado": [
         "nenhum dado de loja por nenhum caminho (r8)",
-        "link adulterado, curto, com aspas, com ../ e revogado dão erro claro sem dado; sem login, telas da loja vão para Entrar; api com e sem token 401 ou 404; JSON do link sem telefone e sem Pix (r12)"
+        "link adulterado, curto, com aspas, com ../ e revogado dão erro claro sem dado; sem login, telas da loja vão para Entrar; api com e sem token 401 ou 404; JSON do link sem telefone e sem Pix (r12)",
+        "api sem token 401 em /v1/pedidos e /v1/lojas; link adulterado 404, curto 400 (r13, passada rápida)"
       ],
       "nao_testado": [],
       "itens": []
@@ -564,11 +617,13 @@
       "nome": "Uso no celular",
       "fase": 3,
       "rodadas": [
-        12
+        12,
+        13
       ],
       "verificado": [
         "Não se aplica: aviso no WhatsApp legível no celular (r8). O produto não manda WhatsApp ao motoboy. O equivalente é o link, que no celular (foto) está legível: fonte grande, cartões por entrega e frase de fora da área sem corte.",
-        "link no celular legível (corrida, acerto, entregas e mensagem de link inválido); falta só a corrida com pedido com problema (diego-r12-004) (r12)"
+        "link no celular legível (corrida, acerto, entregas e mensagem de link inválido); falta só a corrida com pedido com problema (diego-r12-004) (r12)",
+        "link no celular com corrida com problema legível (r13)"
       ],
       "nao_testado": [],
       "itens": [
@@ -577,9 +632,16 @@
           "id": "diego-r12-004",
           "sev": "P3",
           "titulo": "O link do motoboy some a corrida quando o único pedido dela está como problema",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/diego/004-link-some-corrida-com-problema.md",
           "historico": [
+            {
+              "quando": "Rodada 13",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Corrida só com o 014 marcado como problema: o link mostra a corrida com \"Com problema, fale com a loja\" (foto no celular legível)."
+            },
             {
               "quando": "Leva 16",
               "data": "20/12/2026",
@@ -592,7 +654,8 @@
               "tipo": "achado",
               "texto": "Passos: corrida em rota com 1 cancelado e 1 problema; abrir o link. Esperado: pedido com a marca de problema. Obtido: sem \"Corrida em andamento\"."
             }
-          ]
+          ],
+          "verificado_na": 13
         }
       ]
     },
@@ -601,11 +664,13 @@
       "nome": "Fim do dia de entrega",
       "fase": 3,
       "rodadas": [
-        12
+        12,
+        13
       ],
       "verificado": [
         "ciclo completo do motoboy (r8)",
-        "corrida concluída: motoboy Livre, link com acerto da semana de 11 entregas e R$ 55,00 (r12)"
+        "corrida concluída: motoboy Livre, link com acerto da semana de 11 entregas e R$ 55,00 (r12)",
+        "corrida concluída: motoboy Livre e link com acerto da semana de 5 entregas e R$ 25,00 (r13)"
       ],
       "nao_testado": [],
       "itens": []
