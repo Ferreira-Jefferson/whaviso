@@ -56,6 +56,22 @@ describe('MotoboyDialog', () => {
   })
   afterEach(cleanup)
 
+  it('Esc com nome digitado + "Continuar editando" reabre a janela com o nome (kenji-r12-001)', () => {
+    const aoFechar = montar()
+    fireEvent.change(screen.getByPlaceholderText('Nome do motoboy'), { target: { value: 'Thiago' } })
+    const janela = screen.getByRole('dialog', { name: 'Novo motoboy', hidden: true }) as HTMLDialogElement
+    // O navegador fecha o <dialog> nativo no Esc; o jsdom não faz isso sozinho.
+    fireEvent(janela, new Event('cancel', { cancelable: true }))
+    janela.removeAttribute('open')
+    fireEvent(janela, new Event('close'))
+    expect(screen.getByText('Descartar o que você digitou?')).toBeTruthy()
+    expect(janela.open).toBe(false)
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar editando' }))
+    expect(janela.open).toBe(true)
+    expect((screen.getByPlaceholderText('Nome do motoboy') as HTMLInputElement).value).toBe('Thiago')
+    expect(aoFechar).not.toHaveBeenCalled()
+  })
+
   it('nome em branco: pede o nome e não salva', () => {
     montar()
     fireEvent.click(screen.getByRole('button', { name: 'Cadastrar' }))

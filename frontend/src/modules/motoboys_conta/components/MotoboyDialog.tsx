@@ -42,6 +42,14 @@ export function MotoboyDialog({ aberto, aoFechar, lojas, editar }: Props) {
     if (sujo.current) setConfirmandoDescarte(true)
     else aoFechar()
   }
+  // O Esc fecha o <dialog> nativo antes da pergunta. Ao continuar editando, reabre o mesmo elemento:
+  // o formulário continua montado dentro dele e mantém o que foi digitado.
+  const raiz = useRef<HTMLDivElement>(null)
+  function continuarEditando() {
+    setConfirmandoDescarte(false)
+    const el = raiz.current?.closest('dialog')
+    if (el && !el.open) el.showModal()
+  }
   function fecharSemPerguntar() {
     sujo.current = false
     setConfirmandoDescarte(false)
@@ -55,6 +63,7 @@ export function MotoboyDialog({ aberto, aoFechar, lojas, editar }: Props) {
       titulo={editar ? `Editar motoboy (${editar.lojaNome})` : 'Novo motoboy'}
       className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto"
     >
+      <div ref={raiz} hidden aria-hidden="true" />
       {/* O <dialog> fica montado mesmo fechado: sem o `aberto`, o formulário nascia com a lista de
           lojas ainda vazia (carga direta da página) e guardava a loja em branco. */}
       {aberto && !editar && <Formulario key="novo" lojas={lojas} editar={null} atual={null} aoFechar={fecharSemPerguntar} aoPedirFechar={pedirFechar} sujo={sujo} />}
@@ -71,7 +80,7 @@ export function MotoboyDialog({ aberto, aoFechar, lojas, editar }: Props) {
       textoCancelar="Continuar editando"
       variante="destructive"
       onConfirmar={fecharSemPerguntar}
-      onCancelar={() => setConfirmandoDescarte(false)}
+      onCancelar={continuarEditando}
     >
       {editar
         ? 'Você mudou o cadastro do motoboy e não salvou. Se fechar agora, a mudança se perde.'
