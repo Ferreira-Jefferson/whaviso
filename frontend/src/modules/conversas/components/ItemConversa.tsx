@@ -1,5 +1,5 @@
 import type { ConversaListaItem } from '@/shared/contracts/_generated/conversas'
-import { cn } from '@/shared/ui'
+import { cn, SeloSuspeito } from '@/shared/ui'
 import { formatarHora } from '@/shared/format'
 import { previaLista, ROTULO_STATUS, TOM_STATUS } from '../estados'
 
@@ -47,6 +47,7 @@ export function ItemConversa({ item, selecionada, aoSelecionar }: Props) {
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline gap-2">
           <span className="min-w-0 flex-1 truncate font-bold text-tinta">{nome}</span>
+          {item.cliente_suspeito && <SeloSuspeito className="flex-none" />}
           <span className={cn('flex-none text-xs tabular-nums', temNaoLidas ? 'text-salvia' : 'text-tinta-2')}>
             {ultima ? formatarHora(ultima.criado_em) : ''}
           </span>

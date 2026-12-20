@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, CircleCheck, Clock, PackageCheck, Undo2, UserPlus } from 'lucide-react'
 import type { ConversaDetalheSaida } from '@/shared/contracts/_generated/conversas'
 import { ApiError } from '@/shared/api_client'
-import { cn, ConfirmDialog, ErrorState, Spinner, useToast } from '@/shared/ui'
+import { AlertaClienteSuspeito, cn, ConfirmDialog, ErrorState, SeloSuspeito, Spinner, useToast } from '@/shared/ui'
 import { formatarData } from '@/shared/format'
 import { useRealtime } from '@/shared/realtime'
 import {
@@ -133,6 +133,9 @@ export function PainelConversa({ conversaId, aoVoltar, className }: Props) {
         aoDevolver={aoDevolver}
         devolvendo={devolver.isPending}
       />
+      {d?.cliente_suspeito && (
+        <AlertaClienteSuspeito motivo={d.cliente_suspeito_motivo} className="mx-3 mt-2 flex-none" />
+      )}
 
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
         {mensagens.isPending && (
@@ -239,7 +242,10 @@ function Cabecalho({ d, carregando, aoVoltar, aoEncerrar, encerrando, aoAssumir,
       )}
 
       <div className="min-w-0 flex-1">
-        <p className="truncate font-bold text-tinta">{nome}</p>
+        <p className="flex items-center gap-2 font-bold text-tinta">
+          <span className="truncate">{nome}</span>
+          {d?.cliente_suspeito && <SeloSuspeito className="flex-none" />}
+        </p>
         {d && (
           <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px]">
             <span className={cn('inline-flex items-center rounded-pill px-2 py-0.5 font-bold', TOM_BADGE[TOM_STATUS[d.status]])}>
