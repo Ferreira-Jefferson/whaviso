@@ -54,6 +54,7 @@ export default function Equipe() {
   const nomeLoja = useMemo(() => new Map(lojas.map((l) => [l.id, l.nome])), [lojas])
   const rotuloLoja = (id: string | null) => (id === null ? 'Todas as lojas' : (nomeLoja.get(id) ?? 'Loja'))
   const lojasAtivas = lojas.filter((l) => l.ativo !== false)
+  const souDono = lojas.some((l) => l.papel === 'dono')
 
   function abrir() {
     setErroConvite(null)
@@ -149,9 +150,12 @@ export default function Equipe() {
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <Button variante="secondary" loading={novoLink.isPending && novoLink.variables?.[0]?.id === c.convites[0]?.id} onClick={() => gerarNovoLink(c)}>
-                      Gerar novo link
-                    </Button>
+                    {/* Gerar novo link cria outro convite igual: o gerente só recria cargos que ele pode convidar (a api nega gerente). */}
+                    {(souDono || c.papel !== 'gerente') && (
+                      <Button variante="secondary" loading={novoLink.isPending && novoLink.variables?.[0]?.id === c.convites[0]?.id} onClick={() => gerarNovoLink(c)}>
+                        Gerar novo link
+                      </Button>
+                    )}
                     <Button variante="secondary" onClick={() => setACancelar(c)}>
                       Cancelar convite
                     </Button>
@@ -227,7 +231,7 @@ export default function Equipe() {
       <ConvidarDialog
         aberto={abrirConvite}
         lojas={lojasAtivas.map((l) => ({ id: l.id, nome: l.nome }))}
-        podeConvidarGerente={lojas.some((l) => l.papel === 'dono')}
+        podeConvidarGerente={souDono}
         carregando={convidar.isPending}
         erro={erroConvite}
         link={linkCriado}

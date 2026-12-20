@@ -257,3 +257,57 @@ describe('Equipe: convite aceito em outra sessão', () => {
     await waitFor(() => expect(screen.queryByText('lu@x.lab')).toBeNull(), { timeout: 15000 })
   })
 })
+
+describe('Equipe: gerente e convites pendentes (marcos-r14 P3)', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        if (url.endsWith('/v1/lojas')) {
+          return new Response(JSON.stringify([{ id: L1, nome: 'Fornada', logo_url: null, cores: null, papel: 'gerente' }]), { status: 200 })
+        }
+        if (url.endsWith('/v1/conta/membros')) return new Response(JSON.stringify({ membros: [] }), { status: 200 })
+        if (url.endsWith('/v1/conta/convites')) {
+          const base = { loja_id: L1, expira_em: '2026-12-22T00:00:00.000Z', criado_em: '2026-12-15T00:00:00.000Z' }
+          return new Response(
+            JSON.stringify({
+              convites: [
+                { id: '88888888-8888-4888-8888-888888888881', email: 'ana@x.lab', papel: 'atendente', ...base },
+                { id: '88888888-8888-4888-8888-888888888882', email: 'gil@x.lab', papel: 'gerente', ...base },
+              ],
+            }),
+            { status: 200 },
+          )
+        }
+        return new Response('{}', { status: 404 })
+      }),
+    )
+  })
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+  })
+
+  it('o gerente gera novo link do convite de atendente, mas não do de gerente (a api nega)', async () => {
+    render(
+      <QueryClientProvider client={criarQueryClient()}>
+        <AuthProvider>
+          <TenantProvider>
+            <ToastProvider>
+              <MemoryRouter>
+                <Equipe />
+              </MemoryRouter>
+            </ToastProvider>
+          </TenantProvider>
+        </AuthProvider>
+      </QueryClientProvider>,
+    )
+    await screen.findByText('ana@x.lab', {}, { timeout: 8000 })
+    const linhaAna = screen.getByText('ana@x.lab').closest('li')!
+    const linhaGil = screen.getByText('gil@x.lab').closest('li')!
+    expect(linhaAna.textContent).toContain('Gerar novo link')
+    expect(linhaGil.textContent).not.toContain('Gerar novo link')
+    expect(linhaGil.textContent).toContain('Cancelar convite')
+  })
+})
