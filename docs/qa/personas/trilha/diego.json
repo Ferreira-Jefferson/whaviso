@@ -264,30 +264,46 @@
           "id": "diego-r9-001",
           "sev": "P2",
           "titulo": "O motoboy não vê o total do pedido nem quanto devolver à loja",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 13",
+              "data": "19/12/2026",
+              "tipo": "correcao",
+              "commit": "01efddf3",
+              "texto": "O link do motoboy mostra o total de cada pedido e o dinheiro a devolver à loja (01efddf3). O aviso da corrida traz os mesmos valores (d43cab73, migration 0157)."
+            },
             {
               "quando": "Rodada 9",
               "data": "19/12/2026",
               "tipo": "achado",
               "texto": "Passos: corrida de 3 pedidos (Pix, dinheiro, cartão); o link e o aviso mostram pagamento e troco, mas não o total para cobrar nem a soma do dinheiro a devolver. Relatório 001."
             }
-          ]
+          ],
+          "correcao": "01efddf3"
         },
         {
           "rodada": 9,
           "id": "diego-r9-002",
           "sev": "P2",
           "titulo": "Texto do link diz que o motoboy não vê endereço, mas o link mostra rua e bairro da corrida",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 13",
+              "data": "19/12/2026",
+              "tipo": "correcao",
+              "commit": "fb8a492c",
+              "texto": "O texto da tela Motoboys diz que ele vê o endereço da entrega, mas não vê o telefone nem o nome do cliente."
+            },
             {
               "quando": "Rodada 9",
               "data": "19/12/2026",
               "tipo": "achado",
               "texto": "Passos: Motoboys > Editar > Link do motoboy (texto) e abrir o link com corrida em andamento. Relatório 002."
             }
-          ]
+          ],
+          "correcao": "fb8a492c"
         },
         {
           "rodada": 9,
