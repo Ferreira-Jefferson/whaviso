@@ -1,10 +1,13 @@
 import { useState } from 'react'
+import { formatarCentavos } from '@/shared/format'
 import { Button, Dialog } from '@/shared/ui'
 
 interface Props {
   codigo: string | null
   /** Cancelar o pedido em vez de marcar problema. */
   cancelamento?: boolean
+  /** Sinal já recebido da encomenda. Ao cancelar, o dono precisa devolver esse valor. */
+  sinalPagoCentavos?: number
   carregando: boolean
   erro: string | null
   aoConfirmar: (motivo: string) => void
@@ -12,7 +15,7 @@ interface Props {
 }
 
 /** Motivo e obrigatorio para marcar problema (regra do servidor e do banco). */
-export function MotivoProblemaDialog({ codigo, cancelamento = false, carregando, erro, aoConfirmar, aoCancelar }: Props) {
+export function MotivoProblemaDialog({ codigo, cancelamento = false, sinalPagoCentavos = 0, carregando, erro, aoConfirmar, aoCancelar }: Props) {
   // O conteudo e remontado a cada abertura (key = codigo), entao o texto sempre comeca vazio.
   return (
     <Dialog
@@ -21,13 +24,13 @@ export function MotivoProblemaDialog({ codigo, cancelamento = false, carregando,
       titulo={cancelamento ? `Cancelar ${codigo ?? ''}` : `Marcar ${codigo ?? ''} como problema`}
     >
       {codigo !== null && (
-        <Formulario key={codigo} cancelamento={cancelamento} carregando={carregando} erro={erro} aoConfirmar={aoConfirmar} aoCancelar={aoCancelar} />
+        <Formulario key={codigo} cancelamento={cancelamento} sinalPagoCentavos={sinalPagoCentavos} carregando={carregando} erro={erro} aoConfirmar={aoConfirmar} aoCancelar={aoCancelar} />
       )}
     </Dialog>
   )
 }
 
-function Formulario({ cancelamento = false, carregando, erro, aoConfirmar, aoCancelar }: Omit<Props, 'codigo'>) {
+function Formulario({ cancelamento = false, sinalPagoCentavos = 0, carregando, erro, aoConfirmar, aoCancelar }: Omit<Props, 'codigo'>) {
   const [motivo, setMotivo] = useState('')
   const limpo = motivo.trim()
   return (
@@ -37,6 +40,11 @@ function Formulario({ cancelamento = false, carregando, erro, aoConfirmar, aoCan
           ? 'Conte por que o pedido foi cancelado. O motivo, quem cancelou e a hora ficam no pedido.'
           : 'Conte o que aconteceu. O motivo fica visível para quem cuida do pedido.'}
       </p>
+      {cancelamento && sinalPagoCentavos > 0 && (
+        <p role="note" className="mt-2 rounded-input border border-ambar/40 bg-ambar/5 p-2.5 text-tinta">
+          O cliente já pagou {formatarCentavos(sinalPagoCentavos)} de sinal. Esse valor precisa ser devolvido.
+        </p>
+      )}
       <textarea
         aria-label={cancelamento ? 'Motivo do cancelamento' : 'Motivo do problema'}
         value={motivo}

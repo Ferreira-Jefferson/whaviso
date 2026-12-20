@@ -425,6 +425,7 @@ export default function Pedidos() {
       <MotivoProblemaDialog
         codigo={paraProblema?.codigo ?? null}
         cancelamento={cancelando}
+        sinalPagoCentavos={paraProblema?.sinal_centavos ?? 0}
         carregando={mudar.isPending}
         erro={erroProblema}
         aoConfirmar={confirmarProblema}
