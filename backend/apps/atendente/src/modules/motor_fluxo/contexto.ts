@@ -53,7 +53,7 @@ export async function montarContexto(
   // Grafo que dirige este turno: a versao fixada na conversa, ou a publicada vigente (que o motor
   // fixa agora, se a conversa ainda nao fixou). Conversa termina na versao em que comecou.
   const fonte = await resolverFonte(tx, conversa.loja_id, estadoLido.fluxo_versao_id, logger)
-  const estado: EstadoFluxo = { ...estadoLido, fluxo_versao_id: fonte.versaoId }
+  let estado: EstadoFluxo = { ...estadoLido, fluxo_versao_id: fonte.versaoId }
 
   // Pre-carregado (fora do lock da conversa) so vale se a loja do claim e a da conversa; senao le agora.
   const cardapioRaw =
@@ -71,9 +71,15 @@ export async function montarContexto(
     ? await enderecoForaDeTodaZona(tx, conversa.loja_id, ultimoEndereco.id, mapas)
     : false
   const encomenda = await leitura.lerEncomenda(tx, conversa.loja_id)
-  const pedidoStatus = estado.pedido_id
+  let pedidoStatus = estado.pedido_id
     ? await leitura.lerStatusPedido(tx, conversa.loja_id, estado.pedido_id)
     : null
+  // Pedido entregue não prende a conversa: a próxima mensagem começa um pedido novo, do início do
+  // fluxo (cida-r15-002). Mantém a versão do fluxo e a marca de suspeito já tratado.
+  if (pedidoStatus === 'entregue') {
+    estado = { ...estadoInicial(), fluxo_versao_id: estado.fluxo_versao_id, ...(estado.suspeito_tratado ? { suspeito_tratado: true } : {}) }
+    pedidoStatus = null
+  }
 
   // Modo do atendente derivado da disponibilidade da loja (fonte unica, regras-negocio/05): o motor
   // nao tem horario proprio. atendimento|agendamento|fechado guia a comunicacao dos nodes.
