@@ -3,7 +3,7 @@
   "nome": "Tânia Ribeiro",
   "resumo": "Financeiro do Grupo Kenji, papel gerente nas duas lojas, confere caixa, contas e acerto",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 15,
+  "rodada_atual": 16,
   "estacoes": [
     {
       "id": "conta",
@@ -538,14 +538,16 @@
       "fase": 3,
       "rodadas": [
         14,
-        15
+        15,
+        16
       ],
       "verificado": [
         "fechamento por loja bate com os pedidos (r8)",
         "Pix, dinheiro e cartão separados (r8)",
         "abrir, vender no crédito, dar baixa no fiado e fechar: Pix R$ 69, dinheiro R$ 24, crédito R$ 20, total R$ 113, diferença R$ 0 (r14)",
         "Incluir no caixa traz os 2 pedidos entregues (R$ 81) (r14)",
-        "último caixa fechado R$ 113, esperado R$ 74, contado R$ 74, diferença 0; Pix, dinheiro e crédito separados (r15)"
+        "último caixa fechado R$ 113, esperado R$ 74, contado R$ 74, diferença 0; Pix, dinheiro e crédito separados (r15)",
+        "total recebido R$ 113 = balcão + entrega + fiado, formas somam R$ 113 (r16)"
       ],
       "nao_testado": [],
       "itens": [
@@ -587,7 +589,8 @@
       "fase": 3,
       "rodadas": [
         14,
-        15
+        15,
+        16
       ],
       "verificado": [
         "Bruno acertado por loja (r8)",
@@ -595,7 +598,9 @@
         "Bruno acertado por loja: Kenji R$ 5,00 pago, Vó Lurdes R$ 4,00; sem Pix do motoboy na tela (r14)",
         "/acerto-motoboy (Hoje) atualiza para R$ 4,00 depois de pagar a Kenji (r14)",
         "acerto somado: pagar uma loja derruba o total a pagar e a linha do Bruno; \"de R$ X no período\" como referência (r15)",
-        "diálogo Marcar como pago? repete o aviso do caixa no acerto e em contas (r15)"
+        "diálogo Marcar como pago? repete o aviso do caixa no acerto e em contas (r15)",
+        "aviso \"Incluir até dd/mm\" em Todas as lojas e total igual ao Acerto do motoboy (r16)",
+        "dialogo do acerto traz aviso do caixa (r16)"
       ],
       "nao_testado": [],
       "itens": [
@@ -603,10 +608,17 @@
           "id": "tania-r15-001",
           "sev": "P2",
           "titulo": "Acerto do motoboy mostra R$ 5,00 a pagar, mas Contas a pagar (período até hoje) fecha em R$ 0,00",
-          "estado": "corrigido",
+          "estado": "verificado",
           "rodada": 15,
           "relatorio": "docs/qa/reports/personas-20261220-rodada15/tania/001-acerto-pendente-fora-do-periodo-padrao.md",
           "historico": [
+            {
+              "quando": "Rodada 16",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Acerto pago até hoje e entrega nova hoje (KSB-261220-006): Contas a pagar, Todas as lojas, mostra \"Há R$ 10,00 em entregas depois deste período (a partir de 21/12/2026)\" com o botão \"Incluir até 21/12/2026\". Depois de incluir, o total é R$ 10,00 (Bruno, 5 entregas em 2 lojas) e bate com Acerto do motoboy (Kenji R$ 10,00, Vó paga)."
+            },
             {
               "quando": "Leva 19",
               "data": "20/12/2026",
@@ -619,7 +631,8 @@
               "tipo": "achado",
               "texto": "Passos: entrega nova da Kenji (KSB-261220-005) depois de acerto pago; Acerto do motoboy mostra Kenji R$ 5,00 a pagar; Contas a pagar, Todas as lojas, 01/12 a 20/12 mostra R$ 0,00 a pagar (a entrega cai em 21/12). Com Até 21/12 aparece R$ 5,00 de R$ 18,00. Sem aviso na tela."
             }
-          ]
+          ],
+          "verificado_na": 16
         },
         {
           "rodada": 8,
@@ -628,6 +641,13 @@
           "titulo": "Acerto somado (Todas as lojas) não atualiza depois de pagar uma loja",
           "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 16",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Reconferido na rodada 16."
+            },
             {
               "quando": "Rodada 15",
               "data": "20/12/2026",
@@ -663,7 +683,7 @@
               "texto": "Passos: Contas a pagar > Acerto de motoboys > Todas as lojas (ver R$ 14,00); voltar para Esta loja e Marcar como pago (R$ 10,00); abrir Todas as lojas: segue R$ 14,00 até recarregar; a api já dá R$ 4,00."
             }
           ],
-          "verificado_na": 15
+          "verificado_na": 16
         },
         {
           "id": "tania-l18-aviso-caixa-dialogo",
@@ -672,8 +692,15 @@
           "titulo": "O diálogo Marcar como pago? não repete o aviso de que pagar aqui não mexe no caixa",
           "estado": "verificado",
           "correcao": "20ee3ac7",
-          "verificado_na": 15,
+          "verificado_na": 16,
           "historico": [
+            {
+              "quando": "Rodada 16",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Reconferido na rodada 16."
+            },
             {
               "quando": "Rodada 15",
               "data": "20/12/2026",
@@ -695,6 +722,21 @@
             }
           ],
           "relatorio": ""
+        },
+        {
+          "id": "tania-r16-001",
+          "sev": "P3",
+          "titulo": "Detalhe do acerto data em 21/12 as entregas feitas hoje; o aviso diz \"depois deste período\" para entrega de hoje",
+          "estado": "aberto",
+          "rodada": 16,
+          "historico": [
+            {
+              "quando": "Rodada 16",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Contas a pagar, Acerto de motoboys, Todas as lojas, Incluir até 21/12, abrir o Bruno. Esperado: entregas de hoje datadas 20/12. Obtido: duas entregas da Kenji aparecem como 21/12/2026."
+            }
+          ]
         }
       ]
     },
@@ -704,13 +746,15 @@
       "fase": 3,
       "rodadas": [
         14,
-        15
+        15,
+        16
       ],
       "verificado": [
         "conta da Sushi não aparece na Vó Lurdes (r8)",
         "fornecedor por loja (r8)",
         "lançamento R$ 150 do fornecedor Peixaria só na Kenji; Vó Lurdes sem conta e sem fornecedor (r14)",
-        "lançar R$ 80 na Kenji e pagar tira da lista A pagar; diálogo com aviso do caixa (r15)"
+        "lançar R$ 80 na Kenji e pagar tira da lista A pagar; diálogo com aviso do caixa (r15)",
+        "fornecedor, lançamento e pagamento na Vó com aviso do caixa; conta da Vó não aparece na Kenji (r16)"
       ],
       "nao_testado": [],
       "itens": [
@@ -752,13 +796,15 @@
       "fase": 3,
       "rodadas": [
         14,
-        15
+        15,
+        16
       ],
       "verificado": [
         "ver notas (r8)",
         "emitir e cancelar nota (r8)",
         "Documentos, Itens e Emissor abrem para o financeiro (r14)",
-        "Notas fiscais só leitura, \"Só o dono cadastra\", sem formulário (r15)"
+        "Notas fiscais só leitura, \"Só o dono cadastra\", sem formulário (r15)",
+        "só leitura, \"Só o dono cadastra\" (r16)"
       ],
       "nao_testado": [],
       "itens": [
@@ -800,14 +846,16 @@
       "fase": 3,
       "rodadas": [
         14,
-        15
+        15,
+        16
       ],
       "verificado": [
         "relatório por loja (r8)",
         "custos da loja (r8)",
         "Vendas Todas as lojas R$ 129 = 110 + 19; Pagamentos R$ 160 (Pix 116, dinheiro 24, crédito 20) (r14)",
         "Custos do Whaviso abre sem erro (r14)",
-        "Kenji R$ 122 (5 pedidos), Todas as lojas R$ 155 (7), Pagamentos R$ 197, Custos R$ 0,00 (r15)"
+        "Kenji R$ 122 (5 pedidos), Todas as lojas R$ 155 (7), Pagamentos R$ 197, Custos R$ 0,00 (r15)",
+        "Todas as lojas 30 dias: R$ 219, 8 pedidos, aviso de que não é o total do caixa (r16)"
       ],
       "nao_testado": [],
       "itens": []
@@ -818,13 +866,15 @@
       "fase": 3,
       "rodadas": [
         14,
-        15
+        15,
+        16
       ],
       "verificado": [
         "comparar as duas lojas (r8)",
         "números somados sem misturar lojas (r8)",
         "Agrupar vendas por Loja: Kenji R$ 110,00 (85%) e Vó Lurdes R$ 19,00 (r14)",
-        "troca entre as duas lojas muda título e dados (r15)"
+        "troca entre as duas lojas muda título e dados (r15)",
+        "troca de loja muda título e dados (r16)"
       ],
       "nao_testado": [],
       "itens": []
@@ -835,14 +885,16 @@
       "fase": 3,
       "rodadas": [
         14,
-        15
+        15,
+        16
       ],
       "verificado": [
         "só as duas lojas do Kenji (r8)",
         "sonda-api com loja de outra conta é negada (r8)",
         "convidado de loja só lê (r8)",
         "sonda-api com lojas de cida, joana, kenji, marcos e kenji-r13 devolve 404; pedido de outra loja com a minha loja ativa devolve 403; só GET (r14)",
-        "GET em caixa, contas, acertos e relatórios com lojas de outras contas dá 404; motoboys-conta 403 (r15)"
+        "GET em caixa, contas, acertos e relatórios com lojas de outras contas dá 404; motoboys-conta 403 (r15)",
+        "própria loja 200; 4 lojas alheias 404 em contas, caixa e relatórios (r16)"
       ],
       "nao_testado": [],
       "itens": []
@@ -853,12 +905,14 @@
       "fase": 3,
       "rodadas": [
         14,
-        15
+        15,
+        16
       ],
       "verificado": [
         "ciclo completo do financeiro (r8)",
         "ciclo: caixa, fiado, conta paga, acerto do motoboy e relatórios fecham com os mesmos números (r14)",
-        "fase percorrida, navegadores fechados (r15)"
+        "fase percorrida, navegadores fechados (r15)",
+        "fase 3 percorrida inteira (r16)"
       ],
       "nao_testado": [],
       "itens": []
