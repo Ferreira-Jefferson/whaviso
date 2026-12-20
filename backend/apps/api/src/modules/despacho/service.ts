@@ -148,7 +148,9 @@ function paraParada(p: repo.ParadaLinha, zonas: Zonas): ParadaDto {
   }
 }
 
-function paraCorrida(c: repo.CorridaLinha, paradas: repo.ParadaLinha[], zonas: Zonas): CorridaDto {
+function paraCorrida(c: repo.CorridaLinha, todas: repo.ParadaLinha[], zonas: Zonas): CorridaDto {
+  // Pedido cancelado sai do cartão: contagem, repasse e dinheiro batem com o link do motoboy (diego-r12-001).
+  const paradas = todas.filter((p) => p.problema_tipo !== 'cancelamento')
   return {
     id: c.id,
     status: c.status,

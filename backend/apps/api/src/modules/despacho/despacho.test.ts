@@ -494,4 +494,22 @@ d('modulo despacho', () => {
     )
     expect(n.n).toBe(1)
   })
+
+  it('o cartão da corrida deixa o pedido cancelado de fora das paradas e do repasse (diego-r12-001)', async () => {
+    const p1 = await pedido(lojaA, { zona: zonaA, status: 'pronto', pagamento: 'dinheiro' })
+    const p2 = await pedido(lojaA, { zona: zonaA, status: 'pronto', pagamento: 'dinheiro' })
+    const p3 = await pedido(lojaA, { zona: zonaA, status: 'pronto', pagamento: 'dinheiro' })
+    const c = await A('POST', '/corridas', { motoboy_id: motoboyA, pedido_ids: [p1, p2, p3] })
+    expect(c.status, c.body).toBe(201)
+    expect(c.corpo.paradas).toHaveLength(3)
+    await q("update public.pedidos set status = 'saiu_entrega' where corrida_id = $1 returning id", [c.corpo.id])
+    await q("update public.pedidos set status = 'problema', problema_tipo = 'cancelamento', problema_motivo = 'cliente desistiu' where id = $1", [p3])
+    // Pedido com problema (não cancelado) continua na corrida: o motoboy ainda o carrega.
+    await q("update public.pedidos set status = 'problema', problema_tipo = 'problema', problema_motivo = 'ninguém atendeu' where id = $1", [p2])
+    const r = await A('GET', `/corridas/${c.corpo.id}`)
+    expect(r.status, r.body).toBe(200)
+    expect(r.corpo.paradas.map((x: { pedido_id: string }) => x.pedido_id).sort()).toEqual([p1, p2].sort())
+    expect(r.corpo.valor_motoboy_total_centavos).toBe(r.corpo.paradas.reduce((s: number, x: { valor_motoboy_centavos: number }) => s + x.valor_motoboy_centavos, 0))
+    expect(r.corpo.valor_motoboy_total_centavos).toBe(1400)
+  })
 })

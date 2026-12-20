@@ -481,6 +481,8 @@ export interface ParadaLinha {
   forma_pagamento: 'dinheiro' | 'credito' | 'debito' | 'pix' | 'outro' | null
   troco_para_centavos: number | null
   fiado: boolean
+  /** `cancelamento` = pedido cancelado (fica em `problema` com este tipo); `problema` = deu problema. */
+  problema_tipo: string | null
   origem: 'whatsapp' | 'ifood' | 'manual' | 'outro'
   cliente_nome: string | null
   endereco_resumo: string | null
@@ -495,7 +497,7 @@ const COLUNAS_PARADA = sql`
   p.zona_id, z.nome as zona_nome,
   coalesce(p.valor_motoboy_centavos, z.valor_motoboy_centavos, 0)::int as valor_motoboy_centavos,
   p.motoboy_id, p.motoboy_nome, p.entrega_por_aplicativo, p.modalidade,
-  p.taxa_entrega_centavos, p.forma_pagamento, p.troco_para_centavos, (p.fiado_em is not null) as fiado, p.origem, cl.nome as cliente_nome,
+  p.taxa_entrega_centavos, p.forma_pagamento, p.troco_para_centavos, (p.fiado_em is not null) as fiado, p.problema_tipo, p.origem, cl.nome as cliente_nome,
   nullif(concat_ws(', ', e.logradouro, e.numero), '') as endereco_resumo, e.bairro,
   e.lat::float8 as lat, e.lng::float8 as lng, ${TS('p.criado_em')} as criado_em`
 
