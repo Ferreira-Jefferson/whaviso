@@ -1,8 +1,10 @@
 // Mapa único de permissão do painel: o que o cargo de quem entrou pode ver na loja ativa. A fonte é
 // a grade viva do servidor (/acessos/minhas), que já traz o cargo. Menu, guarda de rota e telas leem
 // daqui, então nenhuma tela compara `cargo === ...`. O servidor segue decidindo o acesso real (403).
+import { useEffect, useRef } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useTenant } from '@/shared/tenant'
-import { useMinhasPermissoes } from '@/modules/lojas/api'
+import { RAIZ, useMinhasPermissoes } from '@/modules/lojas/api'
 import { PERMISSAO_DONO } from './rotas'
 
 /** Estado da grade: `carregando` até a primeira resposta; `granted` é null nesse período. */
@@ -32,4 +34,29 @@ export function usePermissoesLojaAtiva(): Set<string> | null {
 export function usePode(permissao: string): boolean {
   const { granted } = usePermissoesLoja()
   return granted?.has(permissao) ?? false
+}
+
+/**
+ * Mantém o acesso em dia sem F5, mesmo quando a api responde 200 (marcos-r15-001).
+ * - Grade sem a loja ativa: o acesso foi removido (a api responde 200 com a grade vazia, sem 403).
+ *   Reconsulta as lojas para sair do cabeçalho e mostrar o aviso de acesso removido.
+ * Chame uma vez só, no shell.
+ */
+export function useAcessoEmDia(): void {
+  const qc = useQueryClient()
+  const { lojaAtiva } = useTenant()
+  const { data } = useMinhasPermissoes(lojaAtiva != null)
+  const lojaId = lojaAtiva?.id ?? null
+  const reconsultadaPara = useRef<string | null>(null)
+  useEffect(() => {
+    if (!data || !lojaId) return
+    if (lojaId in data) {
+      reconsultadaPara.current = null
+      return
+    }
+    // Uma vez por loja: se as lojas ainda a trouxerem, não entra em laço.
+    if (reconsultadaPara.current === lojaId) return
+    reconsultadaPara.current = lojaId
+    void qc.invalidateQueries({ queryKey: [RAIZ] })
+  }, [data, lojaId, qc])
 }

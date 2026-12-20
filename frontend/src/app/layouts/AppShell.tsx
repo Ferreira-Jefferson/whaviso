@@ -12,7 +12,7 @@ import { useEstadoRealtime } from '@/shared/realtime'
 import { BellLogo, Button, EmptyState, ErrorState, Skeleton, cn } from '@/shared/ui'
 import { GRUPOS_NAV, PERMISSAO_DONO, ROTA_INICIAL, ROTAS, ROTAS_SEM_LOJA, podeVerRota, rotaDisponivelNaLoja, type GrupoNav, type RotaModulo } from '../rotas'
 import { useEhOperador } from '../sonda_operador'
-import { usePermissoesLojaAtiva } from '../permissoes_loja'
+import { useAcessoEmDia, usePermissoesLojaAtiva } from '../permissoes_loja'
 import { useOnboarding } from '@/modules/onboarding/api'
 
 const FOCO = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia'
@@ -451,6 +451,7 @@ function ConteudoComLoja() {
   const { pathname, state } = useLocation()
   const navegar = useNavigate()
   const granted = usePermissoesLojaAtiva()
+  useAcessoEmDia()
   const operador = useEhOperador()
 
   // Cargo sem acesso a Pedidos (ex.: financeiro) nao pode cair numa tela que responde 403:
