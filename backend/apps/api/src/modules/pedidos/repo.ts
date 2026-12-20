@@ -191,7 +191,7 @@ export async function listarColuna(exec: Executor, lojaId: string, f: FiltroColu
   )
 }
 
-/** Encomendas (pedidos com data de entrega) entre dois dias de negocio, mais cedo primeiro. */
+/** Encomendas (pedidos com data de entrega) entre dois dias de negocio, mais cedo primeiro. Cancelados ficam de fora: a semana planeja a producao. */
 export async function listarEncomendas(exec: Executor, lojaId: string, de: string, ate: string) {
   return consultar<CardLinha>(
     exec,
@@ -208,6 +208,7 @@ export async function listarEncomendas(exec: Executor, lojaId: string, de: strin
           from public.pedidos p left join public.clientes c on c.id = p.cliente_id
           left join public.enderecos e on e.id = p.endereco_id and e.loja_id = p.loja_id
          where p.loja_id = ${lojaId} and p.status <> 'rascunho' and p.agendado_para is not null
+           and p.problema_tipo is distinct from 'cancelamento'
            and p.agendado_para >= (${de}::date)::timestamp at time zone ${TZ}
            and p.agendado_para < ((${ate}::date) + 1)::timestamp at time zone ${TZ}
          order by p.agendado_para asc, p.id asc

@@ -99,6 +99,20 @@ d('encomenda: antecedencia minima e sinal', () => {
     expect(await lido(r.corpo.id)).toEqual({ sinal_forma: null, sinal_em: null })
   })
 
+  it('a encomenda cancelada sai da lista da semana (patricia-r15-001)', async () => {
+    await regra(null, null)
+    const r = await criar({ agendado_para: emHoras(30), sinal_centavos: 1000 })
+    expect(r.status, JSON.stringify(r.corpo)).toBe(201)
+    const de = new Date().toISOString().slice(0, 10)
+    const ate = emHoras(24 * 6).slice(0, 10)
+    const ids = async () =>
+      (await chamar(m, m.dono, m.A.loja, 'GET', `/encomendas?de=${de}&ate=${ate}`)).corpo.itens.map((c: { id: string }) => c.id)
+    expect(await ids()).toContain(r.corpo.id)
+    const c = await chamar(m, m.dono, m.A.loja, 'POST', `/${r.corpo.id}/status`, { para: 'problema', cancelamento: true, motivo: 'Cliente desistiu' })
+    expect(c.status, JSON.stringify(c.corpo)).toBe(200)
+    expect(await ids()).not.toContain(r.corpo.id)
+  })
+
   it('lista as encomendas da semana por data de entrega', async () => {
     const de = new Date().toISOString().slice(0, 10)
     const ate = emHoras(24 * 6).slice(0, 10)
