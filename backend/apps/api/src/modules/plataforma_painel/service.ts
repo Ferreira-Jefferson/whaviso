@@ -76,6 +76,7 @@ export function criarServicoPainel(pool: Pool, opcoes: OpcoesPainel = {}) {
           repo.lerSaudeLojas(pool), repo.listarInadimplentes(pool), repo.lerCadastroLojas(pool),
           repo.lerNumerosProblema(pool), repo.lerTrialsVencendo(pool),
         ])
+        const pausadas = new Set(numeros.map((n) => n.loja_id))
         const iso = (d: Date | null) => (d ? new Date(d).toISOString() : null)
         const alerta = (l: repo.LojaSaudeLinha) => ({
           loja_id: l.loja_id,
@@ -100,6 +101,9 @@ export function criarServicoPainel(pool: Pool, opcoes: OpcoesPainel = {}) {
           inadimplentes: inad.slice(0, LIMITE_LISTA),
           falhas_envio: falhas.slice(0, LIMITE_LISTA).map(alerta),
           cadastro_incompleto: cadastro
+            // Número pausado não é cadastro incompleto: a loja já aparece em "Número pausado" (helena-r11-002).
+            .map((l) => (pausadas.has(l.loja_id) ? { ...l, faltando: l.faltando.filter((f) => f !== 'numero') } : l))
+            .filter((l) => l.faltando.length > 0)
             .sort((a, b) => new Date(a.criada_em).getTime() - new Date(b.criada_em).getTime())
             .slice(0, LIMITE_LISTA)
             .map((l) => ({

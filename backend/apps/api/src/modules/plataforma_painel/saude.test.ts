@@ -169,6 +169,9 @@ d('plataforma_painel: saude das lojas', () => {
     expect(r.status, JSON.stringify(r.corpo)).toBe(200)
     const num = r.corpo.numeros_com_problema.find((n: { loja_id: string }) => n.loja_id === lojaViva)
     expect(num).toMatchObject({ conta_id: conta, status: 'pausado' })
+    // helena-r11-002: a mesma loja não conta também como cadastro incompleto por falta de número.
+    const incompleto = r.corpo.cadastro_incompleto.find((l: { loja_id: string }) => l.loja_id === lojaViva)
+    expect(incompleto.faltando).toEqual(['cardapio', 'zona'])
     expect(r.corpo.numeros_com_problema.map((n: { loja_id: string }) => n.loja_id)).not.toContain(lojaFalha) // conectado
     expect(r.corpo.dias_trial_vencendo).toBe(7)
     const trial = r.corpo.trials_vencendo.find((t: { conta_id: string }) => t.conta_id === conta)
