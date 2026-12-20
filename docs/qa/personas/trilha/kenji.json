@@ -424,10 +424,16 @@
           "rodada": 10,
           "sev": "P3",
           "titulo": "Aviso \"Esta aba agora mostra ...\" não aparece ao criar a segunda loja nem ao trocar",
-          "estado": "aberto",
+          "estado": "corrigido",
           "correcao": null,
           "verificado_na": null,
           "historico": [
+            {
+              "quando": "Leva 14",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O seletor de loja avisa por 8 s, sob o seletor, quando a loja ativa muda (troca, criação ou usar); teste multiloja.test.tsx (commit 8b2afe30)"
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",
@@ -1533,10 +1539,16 @@
           "rodada": 10,
           "sev": "P3",
           "titulo": "Tela Canais e Números sem o nome da loja no título",
-          "estado": "aberto",
+          "estado": "corrigido",
           "correcao": null,
           "verificado_na": null,
           "historico": [
+            {
+              "quando": "Leva 14",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Canais e Números usam useTituloComLoja (Canais de pedidos · Loja); testes Canais.test.tsx e Numeros.test.tsx (commit f0666915)"
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",

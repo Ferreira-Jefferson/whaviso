@@ -289,10 +289,16 @@
           "id": "marcos-r10-p3-acesso-sem-dono",
           "sev": "P3",
           "titulo": "A lista Quem tem acesso não mostra o dono",
-          "estado": "aberto",
+          "estado": "corrigido",
           "rodada": 10,
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/marcos/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 14",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "A lista Quem tem acesso inclui sempre o dono ativo, sem ações; conta.test.ts e Equipe.test.tsx (commit da6c0a8f)"
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",

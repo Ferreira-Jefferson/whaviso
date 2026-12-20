@@ -1243,10 +1243,16 @@
           "id": "patricia-r10-p3-cancelar-meta",
           "sev": "P3",
           "titulo": "Cancelar em \"Aguardando a janela da Meta\" deixa a janela do Facebook aberta",
-          "estado": "aberto",
+          "estado": "corrigido",
           "rodada": 10,
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/patricia/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 14",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "useEmbeddedSignup guarda o popup e fecha ao cancelar, em erro e no limite de tempo; teste useEmbeddedSignup.test.ts (commit f7e7c74d)"
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",
