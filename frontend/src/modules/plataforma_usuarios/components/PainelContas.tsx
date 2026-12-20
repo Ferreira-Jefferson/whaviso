@@ -77,7 +77,10 @@ function useDebounce<T>(valor: T, ms: number): T {
   return atual
 }
 
-export function PainelContas({ contaInicial = null }: { contaInicial?: string | null } = {}) {
+export function PainelContas({
+  contaInicial = null,
+  aoFecharConta,
+}: { contaInicial?: string | null; aoFecharConta?: () => void } = {}) {
   const [texto, setTexto] = useState('')
   const [situacao, setSituacao] = useState<FiltroSituacao>('todas')
   const [aberta, setAberta] = useState<string | null>(contaInicial)
@@ -153,7 +156,10 @@ export function PainelContas({ contaInicial = null }: { contaInicial?: string | 
       )}
 
       <NovoUsuarioDialog aberto={criando} aoFechar={() => setCriando(false)} />
-      <FichaContaDialog contaId={aberta} aoFechar={() => setAberta(null)} />
+      <FichaContaDialog contaId={aberta} aoFechar={() => {
+          setAberta(null)
+          aoFecharConta?.()
+        }} />
     </div>
   )
 }

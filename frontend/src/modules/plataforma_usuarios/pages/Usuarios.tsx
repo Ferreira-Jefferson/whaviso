@@ -10,10 +10,20 @@ import { PainelEquipe } from '../components/PainelEquipe'
 export default function Usuarios() {
   const [aba, setAba] = useState('contas')
   // O painel abre a conta por `?conta=<id>` (cadastro incompleto, trial e número com problema).
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
   const contaInicial = params.get('conta')
+  // Fechar a ficha tira `?conta=` da URL; senão a ficha reabre ao trocar de aba e voltar (helena-r11-003).
+  const limparConta = () =>
+    setParams(
+      (atual) => {
+        const novo = new URLSearchParams(atual)
+        novo.delete('conta')
+        return novo
+      },
+      { replace: true },
+    )
   const abas: ReadonlyArray<TabItem> = [
-    { id: 'contas', rotulo: 'Contas', conteudo: <PainelContas contaInicial={contaInicial} /> },
+    { id: 'contas', rotulo: 'Contas', conteudo: <PainelContas contaInicial={contaInicial} aoFecharConta={limparConta} /> },
     { id: 'equipe', rotulo: 'Equipe Whaviso', conteudo: <PainelEquipe /> },
   ]
   return (
