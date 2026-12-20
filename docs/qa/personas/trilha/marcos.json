@@ -1485,12 +1485,18 @@
         },
         {
           "id": "marcos-r14-001",
-          "estado": "aberto",
+          "estado": "corrigido",
           "sev": "P2",
           "titulo": "Menu e aviso de acesso só mudam depois de recarregar a página",
           "rodada": 14,
           "relatorio": "docs/qa/reports/personas-20261220-rodada14/marcos/001-menu-nao-acompanha-mudanca-de-papel.md",
           "historico": [
+            {
+              "quando": "Leva 18",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Um 403 de qualquer consulta ou gravação invalida a raiz lojas (lista e grade de permissões), e o menu e o aviso se atualizam sem F5 (commit 3bc22435)"
+            },
             {
               "quando": "Rodada 14",
               "data": "20/12/2026",
@@ -1501,12 +1507,18 @@
         },
         {
           "id": "marcos-r14-002",
-          "estado": "aberto",
+          "estado": "corrigido",
           "sev": "P2",
           "titulo": "Não existe como rebaixar um cargo pela tela, só \"Tirar acesso\"",
           "rodada": 14,
           "relatorio": "docs/qa/reports/personas-20261220-rodada14/marcos/002-tela-acessos-sem-trocar-cargo.md",
           "historico": [
+            {
+              "quando": "Leva 18",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Cada linha de /acessos ganha um seletor de cargo com confirmação; Gerente só aparece para o dono (commit 1ccc0248)"
+            },
             {
               "quando": "Rodada 14",
               "data": "20/12/2026",
@@ -1529,6 +1541,54 @@
               "data": "20/12/2026",
               "tipo": "correcao",
               "texto": "Container com tamanho, fitView com minZoom 0.5 e setas com aria-label em português com os nomes das etapas (commit 2c18de03)"
+            },
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Visto no índice da rodada 14 (P3, sem relatório próprio)."
+            }
+          ],
+          "relatorio": ""
+        },
+        {
+          "id": "marcos-l18-gerar-link-gerente",
+          "rodada": 14,
+          "sev": "P3",
+          "titulo": "O gerente não vê Gerar novo link nos convites pendentes",
+          "estado": "corrigido",
+          "correcao": "03bd430a",
+          "verificado_na": null,
+          "historico": [
+            {
+              "quando": "Leva 18",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O botão aparece ao gerente nos convites que ele pode criar e some só nos convites de gerente (commit 03bd430a)"
+            },
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Visto no índice da rodada 14 (P3, sem relatório próprio)."
+            }
+          ],
+          "relatorio": ""
+        },
+        {
+          "id": "marcos-l18-menu-dashboard",
+          "rodada": 14,
+          "sev": "P3",
+          "titulo": "O atendente vê Caixa e Dashboard no menu",
+          "estado": "corrigido",
+          "correcao": "d1028191",
+          "verificado_na": null,
+          "historico": [
+            {
+              "quando": "Leva 18",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O menu do Dashboard exige pedidos:gerir, como a api; o Caixa continua para o atendente porque a grade dá caixa:ver (migration 0073) (commit d1028191)"
             },
             {
               "quando": "Rodada 14",
