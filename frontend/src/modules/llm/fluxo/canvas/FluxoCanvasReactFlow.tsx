@@ -17,7 +17,7 @@ import type { FluxoGrafo, FluxoProblema } from '@/shared/contracts/_generated/fl
 import type { ItemCatalogo } from '../api'
 import { ROTULO_HANDLE, rotuloNode } from '../estados'
 import { montarEdges } from './edges'
-import { ZOOM_MINIMO_LEGIVEL, posicoesDoMapa } from './layout'
+import { MINIMAPA, ZOOM_MINIMO_LEGIVEL, posicoesDoMapa } from './layout'
 import { NodeFluxo, type FluxoNodeData, type FluxoRFNode } from './NodeFluxo'
 
 interface Props {
@@ -119,6 +119,7 @@ export default function FluxoCanvasReactFlow({
       <Background variant={BackgroundVariant.Dots} gap={18} size={1} color="#e5decf" />
       <Controls showInteractive={false} />
       <MiniMap
+        style={MINIMAPA}
         pannable
         zoomable
         nodeColor={(n) => ((n.data as FluxoNodeData)?.inicial ? '#1e4d3b' : '#c9c0ac')}

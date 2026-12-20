@@ -20,6 +20,22 @@ describe('id técnico da etapa', () => {
     expect(screen.queryByText('pedir_categoria')).toBeNull()
   })
 
+  it('nome comprido quebra em até 2 linhas em vez de cortar com reticências', () => {
+    const props = {
+      id: 'x',
+      selected: false,
+      data: { tipo: 'pedir_endereco', rotulo: 'Endereço de entrega', indice: 3, inicial: false, obrigatorio: false, irreversivel: false, erros: 0, handles: [] },
+    } as unknown as Parameters<typeof NodeFluxo>[0]
+    render(
+      <ReactFlowProvider>
+        <NodeFluxo {...(props as Parameters<typeof NodeFluxo>[0])} />
+      </ReactFlowProvider>,
+    )
+    const nome = screen.getByText('Endereço de entrega')
+    expect(nome.className).toContain('line-clamp-2')
+    expect(nome.className).not.toContain('truncate')
+  })
+
   it('não aparece na lista, só o nome', () => {
     const node = { id: 'pedir_categoria', tipo: 'pedir_categoria', config: {}, posicao: { x: 0, y: 0 } }
     render(

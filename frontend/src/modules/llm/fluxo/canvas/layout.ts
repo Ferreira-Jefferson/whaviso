@@ -25,3 +25,8 @@ export function posicoesDoMapa(nodes: PosicaoNode[]): Map<string, { x: number; y
   })
   return mapa
 }
+
+// Rótulo das setas (Seguir, Repetir, Encerrar) em corpo legível quando o mapa abre com zoom ~0.7.
+export const TAMANHO_ROTULO_SAIDA = 14
+// Minimapa pequeno: o padrão do React Flow (200x150) cobria os nós da fileira de baixo.
+export const MINIMAPA = { width: 110, height: 70 }

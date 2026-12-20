@@ -42,7 +42,7 @@ function NodeFluxoBase({ data, selected }: NodeProps<FluxoRFNode>) {
           <Icone strokeWidth={1.75} className="size-4" aria-hidden />
         </IconChip>
         <div className="min-w-0 flex-1">
-          <div className="truncate font-display text-sm font-semibold text-tinta">{data.rotulo}</div>
+          <div title={data.rotulo} className="line-clamp-2 break-words font-display text-sm font-semibold leading-tight text-tinta">{data.rotulo}</div>
         </div>
         <span className="tabular flex size-5 flex-none items-center justify-center rounded-full bg-papel-2 text-[10px] font-bold text-tinta-2">
           {data.indice}
@@ -61,7 +61,7 @@ function NodeFluxoBase({ data, selected }: NodeProps<FluxoRFNode>) {
       {n > 0 ? (
         <div className="mt-2 flex flex-col gap-1.5 border-t border-linha pt-2">
           {data.handles.map((h) => (
-            <div key={h.id} className="flex items-center justify-end gap-1.5 text-[11px] text-tinta-2">
+            <div key={h.id} className="flex items-center justify-end gap-1.5 text-xs text-tinta-2">
               <span className="truncate">{h.rotulo}</span>
               <Handle
                 id={h.id}

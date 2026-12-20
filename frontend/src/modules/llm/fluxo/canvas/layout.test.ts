@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { COLUNAS, ZOOM_MINIMO_LEGIVEL, posicoesDoMapa } from './layout'
+import { COLUNAS, MINIMAPA, TAMANHO_ROTULO_SAIDA, ZOOM_MINIMO_LEGIVEL, posicoesDoMapa } from './layout'
 
 const linha = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `n${i}`, posicao: { x: i * 220, y: 0 } }))
 
@@ -22,5 +22,10 @@ describe('posicoesDoMapa', () => {
   })
   it('zoom mínimo do fit é legível', () => {
     expect(ZOOM_MINIMO_LEGIVEL).toBeGreaterThanOrEqual(0.7)
+  })
+  it('rótulo das saídas e minimapa não ficam ilegíveis nem cobrem os nós', () => {
+    expect(TAMANHO_ROTULO_SAIDA).toBeGreaterThanOrEqual(13)
+    expect(MINIMAPA.width).toBeLessThanOrEqual(120)
+    expect(MINIMAPA.height).toBeLessThanOrEqual(80)
   })
 })
