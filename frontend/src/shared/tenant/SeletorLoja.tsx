@@ -32,6 +32,21 @@ export function SeletorLoja() {
   const [aberto, setAberto] = useState(false)
   const raiz = useRef<HTMLDivElement>(null)
   const menuId = useId()
+  const [avisoLoja, setAvisoLoja] = useState<string | null>(null)
+  const idAnterior = useRef<string | null>(null)
+  const idAtual = lojaAtiva?.id ?? null
+  const nomeAtual = lojaAtiva?.nome ?? null
+
+  // Avisa a troca de loja (pelo seletor, pela criação de uma loja ou pelo "usar" da lista de lojas):
+  // cada aba tem a sua loja ativa e o dono precisa ver qual ficou nesta aba.
+  useEffect(() => {
+    const anterior = idAnterior.current
+    idAnterior.current = idAtual
+    if (anterior === null || idAtual === null || anterior === idAtual) return
+    setAvisoLoja(nomeAtual)
+    const t = window.setTimeout(() => setAvisoLoja(null), 8000)
+    return () => window.clearTimeout(t)
+  }, [idAtual, nomeAtual])
 
   useEffect(() => {
     if (!aberto) return
@@ -78,6 +93,15 @@ export function SeletorLoja() {
         </span>
         {lojas.length > 1 && <ChevronDown className="size-5 flex-none text-tinta-2" strokeWidth={1.75} aria-hidden />}
       </button>
+
+      {avisoLoja && (
+        <div
+          role="status"
+          className="absolute left-0 top-[calc(100%+6px)] z-20 w-[min(340px,calc(100vw-32px))] rounded-input border border-linha bg-cartao px-3 py-2 text-xs text-tinta-2 shadow-lg"
+        >
+          Esta aba agora mostra "{avisoLoja}". As outras abas continuam na loja em que estavam.
+        </div>
+      )}
 
       {aberto && lojas.length > 1 && (
         <div

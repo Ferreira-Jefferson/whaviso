@@ -89,6 +89,18 @@ describe('várias lojas', () => {
     expect(ultima?.loja).toBe(VO)
   })
 
+  it('ao trocar de loja, o seletor avisa qual loja esta aba passa a mostrar (kenji-r10-p3-01)', async () => {
+    montar([loja(SUSHI, 'Kenji Sushi Bar'), loja(VO, 'Tempero da Vó Lurdes')])
+    await screen.findByText('Kenji Sushi Bar', undefined, { timeout: 15000 })
+    expect(screen.queryByText(/Esta aba agora mostra/)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /Kenji Sushi Bar/ }))
+    const menu = await screen.findByRole('menu', { name: 'Lojas' })
+    fireEvent.click(within(menu).getAllByRole('menuitemradio')[1]!)
+    const aviso = await screen.findByText(/Esta aba agora mostra/)
+    expect(aviso.textContent).toContain('Tempero da Vó Lurdes')
+    expect(aviso.closest('[role=status]')).not.toBeNull()
+  })
+
   it('com 2 ou mais lojas o dono vê "Esta loja" e "Todas as lojas" e escolhe o alcance', async () => {
     const onAlcance = montar([loja(SUSHI, 'Kenji Sushi Bar'), loja(VO, 'Tempero da Vó Lurdes')])
     const todas = await screen.findByRole('radio', { name: 'Todas as lojas' }, { timeout: 15000 })
