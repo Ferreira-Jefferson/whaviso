@@ -33,8 +33,8 @@ export function AcertoSomado({ de, ate, aoEstender }: Props) {
     <Banner tom="atencao">
       <span className="flex flex-wrap items-center gap-2">
         <span>
-          Há {formatarCentavos(depoisCentavos)} em entregas depois deste período (a partir de {dataBr(depoisDia)}).
-          Elas entram no próximo acerto.
+          Há {formatarCentavos(depoisCentavos)} em entregas que entram no próximo acerto (a partir de {dataBr(depoisDia)}).
+          O acerto até {dataBr(ate)} já foi pago, então essas entregas ficam para o dia seguinte.
         </span>
         {aoEstender && (
           <Button type="button" variante="secondary" onClick={() => aoEstender(depoisDia)}>

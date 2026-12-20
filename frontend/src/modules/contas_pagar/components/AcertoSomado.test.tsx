@@ -36,7 +36,8 @@ describe('AcertoSomado', () => {
   it('avisa o valor em aberto depois do período e estende o "Até" pelo atalho (tania-r15-001)', () => {
     const aoEstender = vi.fn()
     render(<AcertoSomado de="2026-12-01" ate="2026-12-20" aoEstender={aoEstender} />)
-    expect(screen.getByText(/R\$\s*5,00 em entregas depois deste período/)).toBeTruthy()
+    expect(screen.getByText(/R\$\s*5,00 em entregas que entram no próximo acerto \(a partir de 21\/12\/2026\)/)).toBeTruthy()
+    expect(screen.getByText(/O acerto até 20\/12\/2026 já foi pago, então essas entregas ficam para o dia seguinte/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /Incluir até 21\/12/ }))
     expect(aoEstender).toHaveBeenCalledWith('2026-12-21')
   })

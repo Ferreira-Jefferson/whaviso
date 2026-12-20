@@ -242,6 +242,9 @@ function LinhaAcerto({
               </li>
             ))}
           </ul>
+          <p className="mt-2 text-xs text-tinta-2">
+            Entrega feita num dia que já foi pago entra no dia seguinte, porque o acerto pago fica fechado.
+          </p>
         </details>
       )}
 

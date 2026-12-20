@@ -59,6 +59,14 @@ describe('PainelAcerto: período parcialmente pago', () => {
     expect(screen.getByText(/Pedido MC-016: cliente desistiu/)).toBeTruthy()
   })
 
+  it('explica no detalhe que entrega de dia já pago entra no dia seguinte (tania-r16-001)', () => {
+    estado.linhas = [linha({
+      lancamentos: [{ id: 'l1', tipo: 'entrega', data: '2026-12-21', descricao: null, valor_centavos: 500 }],
+    })]
+    render(<PainelAcerto />)
+    expect(screen.getByText(/Entrega feita num dia que já foi pago entra no dia seguinte/)).toBeTruthy()
+  })
+
   it('período sem nada pago mantém o botão "Marcar como pago"', () => {
     estado.linhas = [linha({ pago_centavos: 0, a_pagar_centavos: 2100, pago_ate: null })]
     render(<PainelAcerto />)
