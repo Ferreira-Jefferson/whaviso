@@ -358,6 +358,30 @@
             }
           ],
           "relatorio": "docs/qa/reports/personas-20261220-rodada14/kenji/001-continuar-editando-fecha-nova-loja.md"
+        },
+        {
+          "id": "kenji-l18-salao-menu",
+          "rodada": 14,
+          "sev": "P3",
+          "titulo": "O menu mostra Salão numa loja sem salão (visto pela Cida na rodada 14)",
+          "estado": "corrigido",
+          "correcao": "5f4a3100",
+          "verificado_na": null,
+          "historico": [
+            {
+              "quando": "Leva 18",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Coluna lojas.atende_salao (migration 0163, 042b4f43), interruptor Atende no salão na edição da loja, e o menu esconde Salão quando a flag está desligada (commit 5f4a3100)"
+            },
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Visto no índice da rodada 14 (P3, sem relatório próprio)."
+            }
+          ],
+          "relatorio": ""
         }
       ]
     },
