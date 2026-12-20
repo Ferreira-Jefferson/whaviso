@@ -9,6 +9,52 @@ function comStatus(s: Record<string, unknown>): PayloadWebhook {
   return { entry: [{ changes: [{ value: { metadata: { phone_number_id: 'pn1' }, statuses: [s] } }] }] }
 }
 
+describe('extrairEventos: nome do perfil', () => {
+  function comContatos(contacts: unknown): PayloadWebhook {
+    return {
+      entry: [
+        {
+          changes: [
+            {
+              value: {
+                metadata: { phone_number_id: 'pn1' },
+                contacts: contacts as never,
+                messages: [{ id: 'w1', from: '55119999', type: 'text', text: { body: 'oi' } }],
+              },
+            },
+          ],
+        },
+      ],
+    }
+  }
+
+  it('lê contacts[].profile.name aparado', () => {
+    const { mensagens } = extrairEventos(comContatos([{ wa_id: '55119999', profile: { name: '  Maria Souza ' } }]))
+    expect(mensagens[0]!.nomePerfil).toBe('Maria Souza')
+  })
+
+  it('sem contacts ou sem nome: nomePerfil ausente', () => {
+    expect(extrairEventos(comContatos(undefined)).mensagens[0]!.nomePerfil).toBeUndefined()
+    expect(extrairEventos(comContatos([{ wa_id: '55119999', profile: { name: '   ' } }])).mensagens[0]!.nomePerfil).toBeUndefined()
+    expect(extrairEventos(comContatos([{ wa_id: '55119999' }])).mensagens[0]!.nomePerfil).toBeUndefined()
+  })
+
+  it('casa o contato pelo wa_id quando vêm vários', () => {
+    const { mensagens } = extrairEventos(
+      comContatos([
+        { wa_id: '5500000', profile: { name: 'Outro' } },
+        { wa_id: '55119999', profile: { name: 'Certo' } },
+      ]),
+    )
+    expect(mensagens[0]!.nomePerfil).toBe('Certo')
+  })
+
+  it('limita o nome a 120 caracteres', () => {
+    const { mensagens } = extrairEventos(comContatos([{ wa_id: '55119999', profile: { name: 'a'.repeat(300) } }]))
+    expect(mensagens[0]!.nomePerfil).toHaveLength(120)
+  })
+})
+
 describe('extrairEventos: mensagens', () => {
   it('texto', () => {
     const { mensagens } = extrairEventos(comMensagem({ id: 'w1', from: '55119999', type: 'text', text: { body: ' oi ' } }))

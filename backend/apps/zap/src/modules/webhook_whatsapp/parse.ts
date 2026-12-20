@@ -19,6 +19,8 @@ export interface MensagemEntrada {
   conteudo: string | null
   /** id da midia na Meta (nunca o binario; o download fica no atendente). */
   midiaRef: string | null
+  /** nome do perfil do WhatsApp (contacts[].profile.name); ausente quando a Meta não manda. */
+  nomePerfil?: string
 }
 
 /** Recibo de status de uma mensagem que ENVIAMOS (Meta statuses[]); casa por wamid em envios. */
@@ -35,6 +37,8 @@ export interface EventosWebhook {
 }
 
 const STATUS_VALIDOS = new Set(['sent', 'delivered', 'read', 'failed'])
+/** Limite do nome gravado em clientes.nome (o contrato da api aceita até 120). */
+const NOME_PERFIL_MAX = 120
 const soDigitos = (s: string | undefined): string => (s ?? '').replace(/\D/g, '')
 
 // Estruturas minimas do payload da Meta que lemos (campos opcionais e defensivos).
@@ -63,8 +67,13 @@ interface StatusWebhook {
   status?: string
   errors?: Array<{ code?: number; message?: string }>
 }
+interface ContatoWebhook {
+  wa_id?: string
+  profile?: { name?: string }
+}
 interface ValorWebhook {
   metadata?: { phone_number_id?: string }
+  contacts?: ContatoWebhook[]
   messages?: MensagemWebhook[]
   statuses?: StatusWebhook[]
 }
@@ -74,6 +83,17 @@ interface MudancaWebhook {
 }
 export interface PayloadWebhook {
   entry?: Array<{ changes?: MudancaWebhook[] }>
+}
+
+/** Nome do perfil do remetente: contacts[] casado por wa_id (ou o único contato), aparado e limitado. */
+function nomePerfilDe(contatos: ContatoWebhook[] | undefined, telefone: string): string | undefined {
+  if (!contatos?.length) return undefined
+  const contato = contatos.find((c) => soDigitos(c.wa_id) === telefone) ?? (contatos.length === 1 ? contatos[0] : undefined)
+  const nome = contato?.profile?.name
+  if (typeof nome !== 'string') return undefined
+  // Remove caracteres de controle e espaços repetidos antes de limitar.
+  const limpo = nome.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, NOME_PERFIL_MAX).trim()
+  return limpo || undefined
 }
 
 /** Normaliza uma mensagem do webhook; null se nao tem o minimo (wamid + remetente). */
@@ -127,7 +147,9 @@ export function extrairEventos(payload: PayloadWebhook): EventosWebhook {
       if (phoneNumberId) {
         for (const m of valor.messages ?? []) {
           const normal = mensagemDe(phoneNumberId, m)
-          if (normal) mensagens.push(normal)
+          if (!normal) continue
+          const nomePerfil = nomePerfilDe(valor.contacts, normal.telefone)
+          mensagens.push(nomePerfil ? { ...normal, nomePerfil } : normal)
         }
       }
       for (const s of valor.statuses ?? []) {
