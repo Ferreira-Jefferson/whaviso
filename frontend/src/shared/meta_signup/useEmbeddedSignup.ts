@@ -185,6 +185,9 @@ export function useEmbeddedSignup() {
     }
     setCarregando(true)
     let timer: ReturnType<typeof setTimeout> | undefined
+    // Popup que o SDK abriu: o app fecha ao terminar a tentativa (Cancelar, erro ou limite de tempo),
+    // senão a janela da Meta fica solta na tela (patricia-r10-p3-cancelar-meta).
+    let popup = null as Window | null
     const aborto = new Promise<never>((_, reject) => {
       interromper.current = () => reject(new ConexaoCanceladaError())
     })
@@ -260,7 +263,9 @@ export function useEmbeddedSignup() {
         const abrirOriginal = window.open
         window.open = function (this: Window, ...args: Parameters<typeof window.open>) {
           redirectUri = lerRedirectUri(args[0]) ?? redirectUri
-          return abrirOriginal.apply(this, args)
+          const aberta = abrirOriginal.apply(this, args)
+          if (aberta) popup = aberta
+          return aberta
         } as typeof window.open
 
         try {
@@ -310,6 +315,11 @@ export function useEmbeddedSignup() {
       ])
     } finally {
       clearTimeout(timer)
+      try {
+        if (popup && !popup.closed) popup.close()
+      } catch {
+        // Janela de outra origem pode recusar o acesso: nada a fazer.
+      }
       interromper.current = null
       setCarregando(false)
     }

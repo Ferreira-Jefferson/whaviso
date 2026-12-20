@@ -87,4 +87,30 @@ describe('useEmbeddedSignup', () => {
       result.current.cancelar()
     })
   })
+
+  it('cancelar() fecha o popup da Meta que o app abriu (patricia-r10-p3-cancelar-meta)', async () => {
+    const popup = { closed: false, close: vi.fn() }
+    const abrirReal = window.open
+    const abrir = vi.fn(() => popup as unknown as Window)
+    window.open = abrir as unknown as typeof window.open
+    ;(window as { FB?: unknown }).FB = {
+      init: () => undefined,
+      login: () => {
+        window.open('https://www.facebook.com/dialog/oauth?redirect_uri=x')
+      },
+    }
+    const { useEmbeddedSignup, ConexaoCanceladaError } = await carregarHook()
+    const { result } = renderHook(() => useEmbeddedSignup())
+    let erro: unknown
+    const p = result.current.lancar().catch((e: unknown) => (erro = e))
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1_000)
+      result.current.cancelar()
+      await p
+    })
+    expect(erro).toBeInstanceOf(ConexaoCanceladaError)
+    expect(abrir).toHaveBeenCalled()
+    expect(popup.close).toHaveBeenCalledTimes(1)
+    window.open = abrirReal
+  })
 })
