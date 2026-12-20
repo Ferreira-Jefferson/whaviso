@@ -91,6 +91,8 @@ export interface CardLinha {
   endereco_resumo: string | null
   agendado_para: string | null
   sinal_centavos: number
+  /** Existe pagamento online (Pix) confirmado para o pedido. */
+  pago_online: boolean
   /** Bairro do endereco (so para calcular o aviso de fora da area; nao sai no DTO). */
   bairro: string | null
   criado_em: string
@@ -163,6 +165,7 @@ export async function listarColuna(exec: Executor, lojaId: string, f: FiltroColu
                  ${TS('p.entregue_em')} as entregue_em, p.corrida_id,
                  p.ordem_parada::int as ordem_parada, p.zona_id, e.bairro, p.criado_em as criado_ts,
                  p.forma_pagamento, p.troco_para_centavos, (p.fiado_em is not null) as fiado, p.observacao, p.sinal_centavos,
+                 exists (select 1 from public.pagamentos pgt where pgt.pedido_id = p.id and pgt.loja_id = p.loja_id and pgt.status = 'pago') as pago_online,
                  ${RESUMO_ENDERECO} as endereco_resumo, ${TS('p.agendado_para')} as agendado_para
             from public.pedidos p left join public.clientes c on c.id = p.cliente_id
             left join public.enderecos e on e.id = p.endereco_id and e.loja_id = p.loja_id
@@ -180,7 +183,7 @@ export async function listarColuna(exec: Executor, lojaId: string, f: FiltroColu
                coalesce(q.n, 0) as qtd_itens,
                pg.cliente_nome, pg.cliente_suspeito, pg.cliente_suspeito_motivo, pg.problema_motivo, pg.problema_tipo, pg.problema_em, pg.motoboy_nome, pg.entrega_por_aplicativo, pg.entregue_em, pg.corrida_id,
                pg.ordem_parada, pg.zona_id, pg.bairro, pg.forma_pagamento, pg.troco_para_centavos, pg.fiado, pg.observacao,
-               pg.sinal_centavos, pg.endereco_resumo, pg.agendado_para, t.ts as criado_em, t.ts as cursor_ts
+               pg.sinal_centavos, pg.pago_online, pg.endereco_resumo, pg.agendado_para, t.ts as criado_em, t.ts as cursor_ts
           from pagina pg
           left join qtd q on q.pedido_id = pg.id
           cross join lateral (select ${TS('pg.criado_ts')} as ts) t
@@ -199,6 +202,7 @@ export async function listarEncomendas(exec: Executor, lojaId: string, de: strin
                ${TS('p.entregue_em')} as entregue_em, p.corrida_id,
                p.ordem_parada::int as ordem_parada, p.zona_id, e.bairro,
                p.forma_pagamento, p.troco_para_centavos, (p.fiado_em is not null) as fiado, p.observacao, p.sinal_centavos,
+               exists (select 1 from public.pagamentos pgt where pgt.pedido_id = p.id and pgt.loja_id = p.loja_id and pgt.status = 'pago') as pago_online,
                ${RESUMO_ENDERECO} as endereco_resumo, ${TS('p.agendado_para')} as agendado_para,
                ${TS('p.criado_em')} as criado_em, ${TS('p.criado_em')} as cursor_ts
           from public.pedidos p left join public.clientes c on c.id = p.cliente_id

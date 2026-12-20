@@ -168,6 +168,8 @@ export const PedidoCard = z.strictObject({
   /** Encomenda: quando o cliente quer receber/retirar. Null = pedido imediato. */
   agendado_para: DataHoraIso.nullable(),
   sinal_centavos: Centavos,
+  /** Existe pagamento online (Pix) confirmado: o cartão mostra "Pix pago" ou "Pix a confirmar". */
+  pago_online: z.boolean(),
   itens: z.array(PedidoCardItem),
   /** Entrega sem zona e fora das zonas de bairro cadastradas: o dono decide antes de despachar. */
   fora_da_area: z.boolean(),

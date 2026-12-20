@@ -123,6 +123,8 @@ export const ParadaSaida = z.strictObject({
   troco_para_centavos: Centavos.nullable(),
   /** Fiado: o cliente paga depois, o motoboy nao cobra na porta. */
   fiado: z.boolean(),
+  /** Existe pagamento online (Pix) confirmado: o cartão mostra "Pix pago" ou "Pix a confirmar". */
+  pago_online: z.boolean().optional(),
   /** Canal de origem do pedido e nome do cliente (sem telefone), para o cartao dizer de quem e. */
   origem: origemPedido,
   cliente_nome: z.string().nullable(),
@@ -167,6 +169,8 @@ export const PedidoProntoSaida = z.strictObject({
   troco_para_centavos: Centavos.nullable(),
   /** Fiado: o cliente paga depois, o motoboy nao cobra na porta. */
   fiado: z.boolean(),
+  /** Existe pagamento online (Pix) confirmado: o cartão mostra "Pix pago" ou "Pix a confirmar". */
+  pago_online: z.boolean(),
   /** Canal de origem do pedido e nome do cliente (sem telefone), para o cartao dizer de quem e. */
   origem: origemPedido,
   cliente_nome: z.string().nullable(),

@@ -126,6 +126,7 @@ const camposPagamento = (p: repo.ParadaLinha) => ({
   forma_pagamento: p.forma_pagamento,
   troco_para_centavos: p.troco_para_centavos,
   fiado: p.fiado,
+  pago_online: p.pago_online,
   origem: p.origem,
   cliente_nome: p.cliente_nome,
 })

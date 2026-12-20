@@ -485,6 +485,8 @@ export interface ParadaLinha {
   problema_tipo: string | null
   agendado_para: string | null
   sinal_centavos: number
+  /** Existe pagamento online (Pix) confirmado para o pedido. */
+  pago_online: boolean
   origem: 'whatsapp' | 'ifood' | 'manual' | 'outro'
   cliente_nome: string | null
   endereco_resumo: string | null
@@ -499,7 +501,9 @@ const COLUNAS_PARADA = sql`
   p.zona_id, z.nome as zona_nome,
   coalesce(p.valor_motoboy_centavos, z.valor_motoboy_centavos, 0)::int as valor_motoboy_centavos,
   p.motoboy_id, p.motoboy_nome, p.entrega_por_aplicativo, p.modalidade,
-  p.taxa_entrega_centavos, p.forma_pagamento, p.troco_para_centavos, (p.fiado_em is not null) as fiado, p.problema_tipo, p.sinal_centavos, ${TS('p.agendado_para')} as agendado_para, p.origem, cl.nome as cliente_nome,
+  p.taxa_entrega_centavos, p.forma_pagamento, p.troco_para_centavos, (p.fiado_em is not null) as fiado, p.problema_tipo, p.sinal_centavos,
+  exists (select 1 from public.pagamentos pgt where pgt.pedido_id = p.id and pgt.loja_id = p.loja_id and pgt.status = 'pago') as pago_online,
+  ${TS('p.agendado_para')} as agendado_para, p.origem, cl.nome as cliente_nome,
   nullif(concat_ws(', ', e.logradouro, e.numero), '') as endereco_resumo, e.bairro,
   e.lat::float8 as lat, e.lng::float8 as lng, ${TS('p.criado_em')} as criado_em`
 
