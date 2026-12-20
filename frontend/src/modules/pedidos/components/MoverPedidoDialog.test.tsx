@@ -61,4 +61,11 @@ describe('MoverPedidoDialog', () => {
     expect(screen.getAllByText('Voltar')).toHaveLength(4)
     expect(screen.queryByText('Avançar')).toBeNull()
   })
+
+  it('pedido com problema tem botão Fechar que sai do diálogo (cida-r14, P3)', () => {
+    let fechou = 0
+    renderDialog(<MoverPedidoDialog card={card('problema', ['em_preparo'])} ocupado={false} aoEscolher={() => undefined} aoCancelar={() => { fechou += 1 }} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Fechar' }))
+    expect(fechou).toBe(1)
+  })
 })

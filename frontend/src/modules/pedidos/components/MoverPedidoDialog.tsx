@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react'
 import type { ColunaKanban, PedidoCard } from '@/shared/contracts/_generated/pedidos'
 import { Link } from 'react-router'
-import { cn, Dialog } from '@/shared/ui'
+import { Button, cn, Dialog } from '@/shared/ui'
 import { aguardaMotoboy, destinosMover } from '../estados'
 
 interface Props {
@@ -71,6 +71,9 @@ export function MoverPedidoDialog({ card, ocupado, aoEscolher, aoCancelar }: Pro
               </button>
             )
           })}
+          <Button variante="secondary" className="mt-2" onClick={aoCancelar}>
+            Fechar
+          </Button>
         </div>
       )}
     </Dialog>
