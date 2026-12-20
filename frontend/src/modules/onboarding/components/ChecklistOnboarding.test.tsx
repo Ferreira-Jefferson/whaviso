@@ -45,7 +45,9 @@ describe('ChecklistOnboarding', () => {
     expect(screen.getByText(/Etapa 4:/)).toBeTruthy()
     expect(screen.getByText(/Etapa 5:/)).toBeTruthy()
     expect(screen.queryByText(/Etapa 6:/)).toBeNull()
-    expect(screen.getByText(/Etapa opcional:/)).toBeTruthy()
+    // O título já diz "(opcional)": sem o prefixo repetido (marcos-r10-p3-opcional-repetido).
+    expect(screen.queryByText(/Etapa opcional:/)).toBeNull()
+    expect(screen.getByText(/Motoboy \(opcional\)/)).toBeTruthy()
     expect(screen.getByText(/marcadas com \+ são opcionais/)).toBeTruthy()
   })
 

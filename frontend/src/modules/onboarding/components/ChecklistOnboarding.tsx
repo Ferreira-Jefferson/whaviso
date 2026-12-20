@@ -94,7 +94,8 @@ export function ChecklistOnboarding({ dados, ehDono = true }: { dados: Onboardin
                   <p className="text-[0.7rem] font-bold uppercase tracking-wide text-salvia">Próximo passo</p>
                 )}
                 <p className="text-sm font-medium text-tinta">
-                  <span className="sr-only">{etapa.opcional ? 'Etapa opcional: ' : `Etapa ${i + 1}: `}</span>
+                  {/* O título da etapa opcional já diz "(opcional)": não repete o aviso para o leitor de tela. */}
+                  {!etapa.opcional && <span className="sr-only">{`Etapa ${i + 1}: `}</span>}
                   {info.titulo}
                   <span className="sr-only">{etapa.concluida ? ' (concluída)' : ' (pendente)'}</span>
                 </p>
