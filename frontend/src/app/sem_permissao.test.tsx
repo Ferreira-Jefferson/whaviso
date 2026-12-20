@@ -1,6 +1,6 @@
 // A tela "Sem permissão" diz o destino real do botão e não manda ninguém pedir a ela mesma
 // (tania-r9-p3-ir-pedidos, marcos-r9-002).
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter, Route, Routes } from 'react-router'
@@ -43,6 +43,7 @@ function montar(papel: string, grade: string[], caminho: string) {
           <RealtimeProvider urlBase="http://api.test">
             <MemoryRouter initialEntries={['/x']}>
               <Routes>
+                <Route path="/caixa" element={<p>Rota /caixa</p>} />
                 <Route path="/x" element={<RotaGuardada rota={rota}><p>Conteúdo da tela</p></RotaGuardada>} />
               </Routes>
             </MemoryRouter>
@@ -62,7 +63,10 @@ describe('SemPermissao', () => {
   it('financeiro: o botão leva à primeira tela que o cargo abre (Caixa), não a Pedidos', async () => {
     montar('financeiro', ['caixa:ver', 'relatorios:ver', 'contas_pagar:ver'], 'equipe')
     const botao = await screen.findByRole('button', { name: 'Ir para Caixa' }, { timeout: 8000 })
-    expect(botao.closest('a')?.getAttribute('href')).toBe('/caixa')
+    expect(botao.closest('a')).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Ir para Caixa' })).toBeNull()
+    fireEvent.click(botao)
+    expect(await screen.findByText('Rota /caixa')).toBeTruthy()
     expect(screen.queryByText('Ir para Pedidos')).toBeNull()
   })
 
@@ -83,7 +87,8 @@ describe('SemPermissao', () => {
         <SemPermissao />
       </MemoryRouter>,
     )
-    expect(screen.getByRole('button', { name: 'Ir para o painel' }).closest('a')?.getAttribute('href')).toBe('/pedidos')
+    expect(screen.getByRole('button', { name: 'Ir para o painel' }).closest('a')).toBeNull()
+    expect(screen.queryByRole('link')).toBeNull()
   })
 
   it('área do console: diz que é da equipe da plataforma e leva ao painel da loja', () => {
@@ -94,6 +99,7 @@ describe('SemPermissao', () => {
     )
     expect(screen.getByText(/equipe da plataforma Whaviso \(console\)/)).toBeTruthy()
     expect(screen.queryByText(/Peça ao dono/)).toBeNull()
-    expect(screen.getByRole('button', { name: 'Ir para o painel da loja' }).closest('a')?.getAttribute('href')).toBe('/')
+    expect(screen.getByRole('button', { name: 'Ir para o painel da loja' }).closest('a')).toBeNull()
+    expect(screen.queryByRole('link')).toBeNull()
   })
 })

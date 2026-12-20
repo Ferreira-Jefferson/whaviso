@@ -1,6 +1,6 @@
 // Tela padrão de acesso negado: a mesma para toda rota que o cargo de quem entrou não pode abrir.
 // O botão diz o destino real (a 1ª tela que o cargo abre) e o texto nunca manda a pessoa pedir a ela mesma.
-import { Link } from 'react-router'
+import { useNavigate } from 'react-router'
 import { Lock } from 'lucide-react'
 import { Button, EmptyState } from '@/shared/ui'
 import { ROTA_INICIAL } from './rotas'
@@ -25,6 +25,8 @@ function textoSemPermissao(papel?: string): string {
 }
 
 export function SemPermissao({ destino, papel, area }: Props = {}) {
+  // Um só elemento interativo: o botão navega. Botão dentro de link dava dois alvos com o mesmo nome.
+  const navegar = useNavigate()
   if (area === 'console') {
     return (
       <EmptyState
@@ -32,9 +34,7 @@ export function SemPermissao({ destino, papel, area }: Props = {}) {
         titulo="Sem permissão"
         descricao="Esta área é da equipe da plataforma Whaviso (console). Ela não faz parte do painel da sua loja."
         acao={
-          <Link to="/">
-            <Button type="button">Ir para o painel da loja</Button>
-          </Link>
+          <Button type="button" onClick={() => navegar('/')}>Ir para o painel da loja</Button>
         }
       />
     )
@@ -45,9 +45,9 @@ export function SemPermissao({ destino, papel, area }: Props = {}) {
       titulo="Sem permissão"
       descricao={textoSemPermissao(papel)}
       acao={
-        <Link to={destino ? `/${destino.caminho}` : ROTA_INICIAL}>
-          <Button type="button">{destino ? `Ir para ${destino.rotulo}` : 'Ir para o painel'}</Button>
-        </Link>
+        <Button type="button" onClick={() => navegar(destino ? `/${destino.caminho}` : ROTA_INICIAL)}>
+          {destino ? `Ir para ${destino.rotulo}` : 'Ir para o painel'}
+        </Button>
       }
     />
   )
