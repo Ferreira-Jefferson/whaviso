@@ -17,6 +17,8 @@ import {
   MoneyText,
   Skeleton,
   TelefoneRevelavel,
+  Textarea,
+  AlertaClienteSuspeito,
   useToast,
 } from '@/shared/ui'
 import { FiadoEmAberto } from './FiadoEmAberto'
@@ -58,6 +60,13 @@ function Corpo({ cliente }: { cliente: ClienteDetalhe }) {
       <div className="flex items-center gap-2 rounded-input border border-linha bg-papel-2 px-3 py-2 text-sm">
         <TelefoneRevelavel mascarado={cliente.telefone_mascarado} aoRevelar={() => revelarTelefoneCliente(cliente.id)} podeRevelar={podeRevelar} />
       </div>
+
+      <MarcaSuspeito
+        id={cliente.id}
+        suspeito={cliente.suspeito ?? false}
+        motivo={cliente.suspeito_motivo ?? null}
+        desde={cliente.suspeito_em ?? null}
+      />
 
       <EditarDocumento id={cliente.id} resumo={cliente.documento_resumo} />
 
@@ -273,6 +282,118 @@ function EditarDocumento({ id, resumo }: { id: string; resumo: string | null }) 
           onClick={() => {
             setEditando(false)
             setValor('')
+            setErro(null)
+          }}
+        >
+          Cancelar
+        </Button>
+      </div>
+    </form>
+  )
+}
+
+/** Marca de cliente suspeito (golpe): aparece como alerta para toda a equipe; só quem gerencia clientes muda. */
+function MarcaSuspeito({
+  id,
+  suspeito,
+  motivo,
+  desde,
+}: {
+  id: string
+  suspeito: boolean
+  motivo: string | null
+  desde: string | null
+}) {
+  const podeGerir = usePodeNaLojaAtiva('clientes:gerir')
+  const [marcando, setMarcando] = useState(false)
+  const [texto, setTexto] = useState('')
+  const [erro, setErro] = useState<string | null>(null)
+  const atualizar = useAtualizarCliente()
+  const { mostrarToast } = useToast()
+
+  useEffect(() => {
+    setMarcando(false)
+    setTexto('')
+    setErro(null)
+  }, [id])
+
+  const aoFalhar = (e: Error) => setErro(e instanceof ApiError ? e.message : 'Não foi possível salvar a marca.')
+
+  const marcar = () => {
+    setErro(null)
+    const limpo = texto.trim()
+    atualizar.mutate(
+      { id, suspeito: true, suspeito_motivo: limpo.length > 0 ? limpo : null },
+      {
+        onSuccess: () => {
+          setMarcando(false)
+          setTexto('')
+          mostrarToast('Cliente marcado como suspeito.', { tom: 'sucesso' })
+        },
+        onError: aoFalhar,
+      },
+    )
+  }
+
+  const remover = () => {
+    setErro(null)
+    atualizar.mutate(
+      { id, suspeito: false },
+      { onSuccess: () => mostrarToast('Marca de suspeito removida.', { tom: 'sucesso' }), onError: aoFalhar },
+    )
+  }
+
+  if (suspeito) {
+    return (
+      <div className="flex flex-col gap-2">
+        <AlertaClienteSuspeito motivo={motivo} compacto />
+        {desde && <p className="text-xs text-tinta-2">Marcado em {formatarData(desde)}</p>}
+        {podeGerir && (
+          <div>
+            <Button variante="secondary" loading={atualizar.isPending} onClick={remover}>
+              Remover marca
+            </Button>
+          </div>
+        )}
+        {erro && <p className="text-sm text-barro">{erro}</p>}
+      </div>
+    )
+  }
+
+  if (!podeGerir) return null
+
+  if (!marcando) {
+    return (
+      <div>
+        <Button variante="secondary" onClick={() => setMarcando(true)}>
+          Marcar como suspeito
+        </Button>
+      </div>
+    )
+  }
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        marcar()
+      }}
+      className="flex flex-col gap-3 rounded-input border border-linha p-3"
+    >
+      <Field label="Motivo (opcional)" erro={erro ?? undefined} dica="Ex.: mandou comprovante de Pix de outro dia. A equipe vê este texto no pedido e na conversa.">
+        <Textarea value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={280} rows={3} autoFocus />
+      </Field>
+      <div className="flex gap-2">
+        <Button type="submit" loading={atualizar.isPending}>
+          Marcar como suspeito
+        </Button>
+        <Button
+          type="button"
+          variante="secondary"
+          disabled={atualizar.isPending}
+          onClick={() => {
+            setMarcando(false)
+            setTexto('')
             setErro(null)
           }}
         >

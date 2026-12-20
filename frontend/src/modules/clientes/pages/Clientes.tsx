@@ -3,6 +3,7 @@ import { Search, Users } from 'lucide-react'
 import { formatarData } from '@/shared/format'
 import {
   Avatar,
+  SeloSuspeito,
   Button,
   cn,
   EmptyState,
@@ -27,6 +28,7 @@ const COLUNAS: ReadonlyArray<ColunaTabela<ClienteItem>> = [
         <span className={cn('min-w-0 truncate font-medium', c.nome ? 'text-tinta' : 'italic text-tinta-2')}>
           {c.nome ?? 'Cliente sem nome'}
         </span>
+        {c.suspeito && <SeloSuspeito className="flex-none" />}
       </span>
     ),
   },

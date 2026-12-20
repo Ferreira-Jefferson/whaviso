@@ -24,3 +24,4 @@ Cadastro de quem pede na loja ativa. Lista com busca (nome ou telefone), detalhe
 - Paginacao por cursor via `useInfiniteQuery` + botao "Ver mais".
 - Primitivos novos locais: `useDebounce` (pages/Clientes.tsx) e o `Tile` de metrica
   (components/DetalheClienteDialog.tsx). Candidatos a promover ao design system se reusados.
+- Cliente suspeito: a ficha marca e remove (`PATCH` com `suspeito` e `suspeito_motivo`, permissão `clientes:gerir`); a lista e a ficha mostram o selo de `@/shared/ui`.

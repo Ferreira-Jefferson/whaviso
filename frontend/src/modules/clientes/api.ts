@@ -63,10 +63,10 @@ export async function revelarTelefoneCliente(id: string): Promise<string> {
   return r.telefone
 }
 
-/** PATCH /v1/clientes/:id: edita o nome e/ou o CPF/CNPJ da nota (null apaga). Invalida lista e detalhe. */
+/** PATCH /v1/clientes/:id: edita o nome, o CPF/CNPJ da nota (null apaga) e a marca de cliente suspeito. Invalida lista e detalhe. */
 export function useAtualizarCliente() {
   const qc = useQueryClient()
-  return useMutation<Cliente, Error, { id: string; nome?: string; documento?: string | null }>({
+  return useMutation<Cliente, Error, { id: string; nome?: string; documento?: string | null; suspeito?: boolean; suspeito_motivo?: string | null }>({
     mutationFn: ({ id, ...corpo }) =>
       apiClient.patch<Cliente>(`/clientes/${id}`, { body: corpo, schema: ClienteSaida }),
     onSettled: () => {
