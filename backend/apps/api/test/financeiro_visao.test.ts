@@ -18,6 +18,7 @@ import { contasPagarRoutes } from '../src/modules/contas_pagar'
 import { relatoriosRoutes } from '../src/modules/relatorios'
 import { custosRoutes } from '../src/modules/custos'
 import { fiscalRoutes } from '../src/modules/fiscal'
+import { avaliacoesRoutes } from '../src/modules/avaliacoes'
 import { pagamentosRoutes } from '../src/modules/pagamentos'
 import { canaisRoutes } from '../src/modules/canais'
 import { pessoasRoutes } from '../src/modules/pessoas'
@@ -53,6 +54,7 @@ async function montarApp() {
       { prefixo: 'relatorios', plugin: relatoriosRoutes },
       { prefixo: 'custos', plugin: custosRoutes },
       { prefixo: 'fiscal', plugin: fiscalRoutes },
+      { prefixo: 'avaliacoes', plugin: avaliacoesRoutes },
       { prefixo: 'pagamentos', plugin: pagamentosRoutes },
       { prefixo: 'canais', plugin: canaisRoutes },
       { prefixo: 'pessoas', plugin: pessoasRoutes },
@@ -170,6 +172,10 @@ d('cargo financeiro da loja (integracao)', () => {
       ['GET', '/v1/cardapio', undefined],
       ['GET', '/v1/pessoas', undefined],
       ['GET', '/v1/pagamentos/pix', undefined],
+      // tania-r10-p3-avaliacoes: avaliações não são do financeiro, mesmo com `relatorios:ver`.
+      ['GET', '/v1/avaliacoes', undefined],
+      ['GET', '/v1/avaliacoes/resumo', undefined],
+      ['PUT', '/v1/pagamentos/config', { pix_modo: 'intermediado', encargo_modo: 'absorve', cartao_habilitado: true }],
       ['PUT', '/v1/pagamentos/pix', { tipo: 'email', chave: 'x@exemplo.com', titular: 'Fulano', cidade: 'Sao Paulo' }],
       ['GET', '/v1/canais', undefined],
       ['GET', '/v1/clientes', undefined],

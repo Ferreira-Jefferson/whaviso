@@ -17,8 +17,8 @@ export const avaliacoesRoutes: FastifyPluginAsync = async (instancia) => {
   const app = instancia.withTypeProvider<ZodTypeProvider>()
   const svc = criarServicoAvaliacoes(app.pool)
   const loja = (extra: object = {}) => ({ config: { acesso: 'conteudo_de_loja' as const, ...extra } })
-  // Leitura e agregados sao relatorio (dono/gerente). Registro interno: quem opera o turno.
-  const ler = [app.autenticar, app.escopoLoja, app.exigirPermissao('relatorios:ver')]
+  // Leitura e agregados: `avaliacoes:ver` (dono/gerente; o financeiro nao ve). Registro interno: quem opera o turno.
+  const ler = [app.autenticar, app.escopoLoja, app.exigirPermissao('avaliacoes:ver')]
   const operar = [app.autenticar, app.escopoLoja, app.exigirPermissao('pedidos:gerir')]
 
   app.get('/', {

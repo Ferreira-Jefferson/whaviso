@@ -83,8 +83,8 @@ export const ROTAS: readonly RotaModulo[] = [
   { caminho: 'campanhas', rotulo: 'Campanhas', descricao: 'Mensagens de WhatsApp para quem já pediu.', icone: Megaphone, grupo: 'clientes', permissao: 'campanhas:ver', pagina: lazy(() => import('@/modules/campanhas')) },
   { caminho: 'promocoes', rotulo: 'Promoções', descricao: 'Cupons e combos para vender mais.', icone: TicketPercent, grupo: 'clientes', permissao: 'promocoes:ver', pagina: lazy(() => import('@/modules/promocoes')) },
   { caminho: 'fidelidade', rotulo: 'Clientes fiéis', descricao: 'Pontos ou cashback para quem volta.', icone: Gift, grupo: 'clientes', permissao: 'fidelidade:ver', pagina: lazy(() => import('@/modules/fidelidade')) },
-  // A api de avaliações lê com a chave de relatórios.
-  { caminho: 'avaliacoes', rotulo: 'Avaliações', descricao: 'O que os clientes acharam dos pedidos.', icone: Star, grupo: 'clientes', permissao: 'relatorios:ver', pagina: lazy(() => import('@/modules/avaliacoes')) },
+  // A api de avaliações lê com a chave própria `avaliacoes:ver` (o financeiro não tem).
+  { caminho: 'avaliacoes', rotulo: 'Avaliações', descricao: 'O que os clientes acharam dos pedidos.', icone: Star, grupo: 'clientes', permissao: 'avaliacoes:ver', pagina: lazy(() => import('@/modules/avaliacoes')) },
   // Análise (os números). Dashboard nao tem chave ':ver' inequivoca (guarda por pedidos); sem gate.
   { caminho: 'dashboard', rotulo: 'Dashboard', descricao: 'Números do dia e do período.', icone: BarChart3, grupo: 'analise', fixoNoMobile: true, permissao: 'pedidos:ver', pagina: lazy(() => import('@/modules/dashboard')) },
   { caminho: 'relatorios', rotulo: 'Relatórios', descricao: 'Vendas, pagamentos, problemas e retenção.', icone: FileBarChart, grupo: 'analise', permissao: 'relatorios:ver', pagina: lazy(() => import('@/modules/relatorios')) },
