@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 const linha = (o: Record<string, unknown>) => ({
   motoboy_id: 'm1', motoboy_nome: 'Diego', regime_pagamento: 'por_entrega', periodicidade_fixo: 'mensal',
   qtd_entregas: 3, entregas_centavos: 2100, dias_trabalhados: 0, fixo_centavos: 0, ajustes_centavos: 0,
-  total_centavos: 2100, pago: false, pago_centavos: 1400, a_pagar_centavos: 700, pago_ate: '2026-12-10', lancamentos: [], ...o,
+  total_centavos: 2100, pago: false, pago_centavos: 1400, a_pagar_centavos: 700, pago_ate: '2026-12-10', lancamentos: [], cancelados: [], ...o,
 })
 const estado = vi.hoisted(() => ({ linhas: [] as unknown[], desDe: [] as string[] }))
 
@@ -48,6 +48,15 @@ describe('PainelAcerto: período parcialmente pago', () => {
     render(<PainelAcerto />)
     expect(screen.getByText('Pago')).toBeTruthy()
     expect(screen.queryByText('Marcar como pago')).toBeNull()
+  })
+
+  it('lista os pedidos cancelados numa seção própria, fora do total (diego-r12-003)', () => {
+    estado.linhas = [linha({
+      cancelados: [{ pedido_id: 'p1', codigo: 'MC-016', total_centavos: 3200, motivo: 'cliente desistiu' }],
+    })]
+    render(<PainelAcerto />)
+    expect(screen.getByText('Cancelados (1)')).toBeTruthy()
+    expect(screen.getByText(/Pedido MC-016: cliente desistiu/)).toBeTruthy()
   })
 
   it('período sem nada pago mantém o botão "Marcar como pago"', () => {

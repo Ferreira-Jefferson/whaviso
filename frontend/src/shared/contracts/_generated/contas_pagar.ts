@@ -98,6 +98,14 @@ export const AcertoLancamento = z.strictObject({
   criado_em: z.string().min(1),
 })
 
+/** Pedido cancelado que estava na corrida do motoboy: fica fora do total, só para a dona saber e decidir um ajuste. */
+export const AcertoCancelado = z.strictObject({
+  pedido_id: UuidSchema,
+  codigo: z.string(),
+  total_centavos: z.number().int(),
+  motivo: z.string().nullable(),
+})
+
 /** O acerto de UM motoboy no periodo, com o breakdown por regime. */
 export const AcertoMotoboyLinha = z.strictObject({
   motoboy_id: UuidSchema,
@@ -122,6 +130,8 @@ export const AcertoMotoboyLinha = z.strictObject({
   /** Ultimo dia de acerto pago que toca o periodo (o que falta comeca no dia seguinte); null se nenhum. */
   pago_ate: Dia.nullable(),
   lancamentos: z.array(AcertoLancamento),
+  /** Pedidos cancelados do motoboy no período. Não entram em nenhum total. */
+  cancelados: z.array(AcertoCancelado),
 })
 
 export const AcertoPeriodoSaida = z.strictObject({

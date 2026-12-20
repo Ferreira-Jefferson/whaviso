@@ -242,6 +242,27 @@ function LinhaAcerto({
         </details>
       )}
 
+      {linha.cancelados.length > 0 && (
+        <details className="group text-sm">
+          <summary className="flex cursor-pointer list-none items-center gap-1.5 font-medium text-tinta-2 [&::-webkit-details-marker]:hidden">
+            <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
+            Cancelados ({linha.cancelados.length})
+          </summary>
+          <p className="mt-2 text-xs text-tinta-2">Estes pedidos não entram no total. Se o motoboy foi até o cliente, lance um ajuste.</p>
+          <ul className="mt-2 flex flex-col divide-y divide-linha rounded-input border border-linha">
+            {linha.cancelados.map((c) => (
+              <li key={c.pedido_id} className="flex items-center justify-between gap-3 px-3 py-2">
+                <span className="min-w-0 text-tinta-2">
+                  Pedido {c.codigo}
+                  {c.motivo ? `: ${c.motivo}` : ''}
+                </span>
+                <span className="tabular flex-none text-tinta-2">{formatarCentavos(c.total_centavos)}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
       {!linha.pago && (
         <div className="flex flex-wrap gap-2">
           <Button variante="secondary" onClick={aoAjustar}>

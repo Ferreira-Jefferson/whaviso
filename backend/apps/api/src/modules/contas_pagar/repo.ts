@@ -336,6 +336,28 @@ export function lancamentosDoPeriodo(exec: Executor, lojaId: string, de: string,
   )
 }
 
+export interface AcertoCanceladoDb {
+  motoboy_id: string
+  pedido_id: string
+  codigo: string
+  total_centavos: number
+  motivo: string | null
+}
+
+/** Pedidos cancelados que tinham motoboy, no periodo (dia de negocio em SP, pela ultima atualizacao). Fora de todo total. */
+export function canceladosDoPeriodo(exec: Executor, lojaId: string, de: string, ate: string) {
+  return consultar<AcertoCanceladoDb>(
+    exec,
+    sql`select p.motoboy_id::text as motoboy_id, p.id::text as pedido_id, p.codigo, p.total_centavos::int as total_centavos,
+               p.problema_motivo as motivo
+          from public.pedidos p
+         where p.loja_id = ${lojaId} and p.status = 'problema' and p.problema_tipo = 'cancelamento'
+           and p.motoboy_id is not null
+           and (p.atualizado_em at time zone 'America/Sao_Paulo')::date between ${de}::date and ${ate}::date
+         order by p.atualizado_em, p.id`,
+  )
+}
+
 /**
  * Pedidos com problema que tinham motoboy, por motoboy, no periodo (dia de negocio em Sao Paulo, pela
  * ultima atualizacao). Nao entram na conta (so entrega concluida paga); o acerto da conta os mostra. Problema depois de

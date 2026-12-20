@@ -108,6 +108,7 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
 
   function montarLinhaAcerto(
     g: repo.AcertoAgregadoDb, meses: number, lancs: repo.AcertoLancamentoDb[],
+    cancelados: repo.AcertoCanceladoDb[] = [],
   ): AcertoMotoboyLinhaDto {
     const { fixo, total } = calcularAcerto(g, meses)
     const sit = situacaoPagamento(g, meses)
@@ -133,6 +134,9 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
           id: x.id, data: x.data, tipo: x.tipo, pedido_id: x.pedido_id,
           valor_centavos: x.valor_centavos, descricao: x.descricao, criado_em: x.criado_em,
         })),
+      cancelados: cancelados
+        .filter((x) => x.motoboy_id === g.motoboy_id)
+        .map((x) => ({ pedido_id: x.pedido_id, codigo: x.codigo, total_centavos: x.total_centavos, motivo: x.motivo })),
     }
   }
 
@@ -313,12 +317,13 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
     async acertoPeriodo(a: Ator, de: string, ate: string): Promise<AcertoPeriodoDto> {
       validarPeriodoAcerto(de, ate)
       await comTransacao(pool, (tx) => escrita.materializarEntregasPeriodo(tx, a.lojaId, de, ate))
-      const [agregados, lancs] = await Promise.all([
+      const [agregados, lancs, cancelados] = await Promise.all([
         repo.acertosDoPeriodo(pool, a.lojaId, de, ate),
         repo.lancamentosDoPeriodo(pool, a.lojaId, de, ate),
+        repo.canceladosDoPeriodo(pool, a.lojaId, de, ate),
       ])
       const meses = mesesDoPeriodo(de, ate, hojeSp())
-      const linhas = agregados.map((g) => montarLinhaAcerto(g, meses, lancs))
+      const linhas = agregados.map((g) => montarLinhaAcerto(g, meses, lancs, cancelados))
       return { de, ate, total_centavos: linhas.reduce((s, l) => s + l.total_centavos, 0), linhas }
     },
 

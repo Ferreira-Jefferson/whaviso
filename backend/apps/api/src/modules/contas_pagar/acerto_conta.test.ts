@@ -102,6 +102,32 @@ d('contas a pagar: acerto somado da conta', () => {
     }
   })
 
+  it('acerto por loja lista os pedidos cancelados do motoboy, fora do total (diego-r12-003)', async () => {
+    const dia = hojeSp()
+    const lojaC = await criarLoja((await poolSuper.query<{ conta_id: string }>('select conta_id from public.lojas where id = $1', [m.A.loja])).rows[0]!.conta_id)
+    try {
+      const zona = await semearZona(lojaC, 800)
+      const diego = await semearMotoboy(lojaC, 'Diego', { regime: 'por_entrega' })
+      await semearPedidoEntregue(lojaC, { motoboyId: diego, zonaId: zona, entregueEmUtc: `${dia}T15:00:00Z` })
+      const cancelado = await semearPedidoEntregue(lojaC, { motoboyId: diego, zonaId: zona, entregueEmUtc: `${dia}T16:00:00Z` })
+      await poolSuper.query(
+        "update public.pedidos set status = 'problema', problema_tipo = 'cancelamento', problema_motivo = 'cliente desistiu', entregue_em = null, atualizado_em = now() where id = $1",
+        [cancelado],
+      )
+      const r = await chamar(m, m.dono, lojaC, 'GET', `/acertos?de=${dia}&ate=${dia}`)
+      expect(r.status, r.body).toBe(200)
+      const l = r.corpo.linhas.find((x: { motoboy_nome: string }) => x.motoboy_nome === 'Diego')
+      expect(l.total_centavos).toBe(800)
+      expect(l.cancelados).toHaveLength(1)
+      expect(l.cancelados[0]).toMatchObject({ pedido_id: cancelado, motivo: 'cliente desistiu' })
+      expect(typeof l.cancelados[0].codigo).toBe('string')
+    } finally {
+      await poolSuper.query('delete from public.pedidos where loja_id = $1', [lojaC]).catch(() => {})
+      await poolSuper.query('delete from public.motoboy_lancamentos where loja_id = $1', [lojaC]).catch(() => {})
+      await poolSuper.query('delete from public.motoboys where loja_id = $1', [lojaC]).catch(() => {})
+    }
+  })
+
   it('gerente de uma loja so: ve so a loja dele, sem a parte da outra', async () => {
     const r = await get(gerenteA2, lojaA2)
     expect(r.status).toBe(200)
