@@ -3,7 +3,7 @@
   "nome": "Joana Pereira",
   "resumo": "Atendente da Marmitaria da Cida, só celular, trata pedidos e caixa, sem dado sensível",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 11,
+  "rodada_atual": 12,
   "estacoes": [
     {
       "id": "conta",
@@ -236,12 +236,14 @@
       "fase": 2,
       "rodadas": [
         10,
-        11
+        11,
+        12
       ],
       "verificado": [
         "assumir conversa que o atendente automático passou (r8)",
         "conversa passada para a Joana: Assumir atendimento, mandar mensagem e Devolver sem erro (r10)",
-        "falar com atendente, quero uma pessoa e humano passam à equipe na 1ª vez com confirmação (r11)"
+        "falar com atendente, quero uma pessoa e humano passam à equipe na 1ª vez com confirmação (r11)",
+        "conversas sem nome com final do número distinguem uma da outra (r12)"
       ],
       "nao_testado": [],
       "itens": [
@@ -310,9 +312,16 @@
           "id": "joana-r11-001",
           "sev": "P3",
           "titulo": "Conversas sem nome iguais, sem final do número",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada11/joana/001-conversas-sem-nome-iguais.md",
           "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Celular, loja trecho 13. As conversas sem nome mostram \"Cliente sem nome · final 0003\", \"final 0002\" e \"final 0001\": consigo diferenciar uma da outra."
+            },
             {
               "quando": "Leva 15",
               "data": "20/12/2026",
@@ -325,7 +334,8 @@
               "tipo": "achado",
               "texto": "Passos: 3 conversas de números novos pedem humano > Conversas. Esperado: distinguir uma da outra. Obtido: 3 \"Cliente sem nome\" idênticos, sem final do número."
             }
-          ]
+          ],
+          "verificado_na": 12
         }
       ]
     },
@@ -335,13 +345,15 @@
       "fase": 2,
       "rodadas": [
         10,
-        11
+        11,
+        12
       ],
       "verificado": [
         "aceitar e tratar 6 pedidos (r8)",
         "ver o troco na entrega (r8)",
         "5 pedidos do simulador tratados do Novo ao Entregue/Retirou; troco (levar R$ 14,00 e R$ 68,00), totais e taxas por zona conferem (r10)",
-        "3 pedidos do simulador tratados; troco levar R$ 40,00, total R$ 60,00 e fora da área conferem; sem Emitir nota (r11)"
+        "3 pedidos do simulador tratados; troco levar R$ 40,00, total R$ 60,00 e fora da área conferem; sem Emitir nota (r11)",
+        "2 pedidos do simulador (entrega com troco levar R$ 14,00, total R$ 36,00 com taxa Limão R$ 6,00; retirada Pix) tratados até Entregue e Retirou (r12)"
       ],
       "nao_testado": [],
       "itens": [
@@ -383,12 +395,14 @@
       "fase": 2,
       "rodadas": [
         10,
-        11
+        11,
+        12
       ],
       "verificado": [
         "lançar pedido de cliente que liga (r8)",
         "pedido à mão: entrega com taxa automática da zona (Limão R$ 6,00), retirada, adicional, fiado; \"Informe o endereço da entrega\" claro (r10)",
-        "retirada com fiado e retirada simples lançadas à mão pelo celular (r11)"
+        "retirada com fiado e retirada simples lançadas à mão pelo celular (r11)",
+        "pedido à mão com fiado para cliente existente, R$ 24,00 (r12)"
       ],
       "nao_testado": [],
       "itens": []
@@ -399,12 +413,14 @@
       "fase": 2,
       "rodadas": [
         10,
-        11
+        11,
+        12
       ],
       "verificado": [
         "marmita veio errada (r8)",
         "marcar problema com motivo e cancelar com motivo; aviso de bairro sem zona (r10)",
-        "marcar problema e cancelar com motivo; Cancelar some para cargo sem pedidos:gerir (r11)"
+        "marcar problema e cancelar com motivo; Cancelar some para cargo sem pedidos:gerir (r11)",
+        "aba Problema sem cancelado, seção Cancelados recolhível, convidado sem Novo pedido, Mover e Cancelar (r12)"
       ],
       "nao_testado": [],
       "itens": [
@@ -516,9 +532,16 @@
           "id": "joana-r11-002",
           "sev": "P3",
           "titulo": "Aba Problema conta o pedido cancelado (2) e o topo diz Problemas 1",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada11/joana/002-aba-problema-conta-cancelado.md",
           "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Celular, Joana. Topo: Problemas 1 e Cancelados 1; aba Problema 1. O cancelado fica em \"Cancelados (1)\", recolhido, na coluna Problema, com motivo. Topo e aba batem. A seção serve para quem atende: acho o cancelado sem misturar com o problema."
+            },
             {
               "quando": "Leva 15",
               "data": "20/12/2026",
@@ -531,16 +554,24 @@
               "tipo": "achado",
               "texto": "Passos: cancelar um pedido e marcar outro como problema > Pedidos. Esperado: aba Problema 1. Obtido: aba Problema 2, topo Problemas 1."
             }
-          ]
+          ],
+          "verificado_na": 12
         },
         {
           "rodada": 11,
           "id": "joana-r11-003",
           "sev": "P2",
           "titulo": "Convidado vê Mover e Novo pedido, e o Mover não faz nada nem avisa",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada11/joana/003-convidado-ve-mover-e-novo-pedido.md",
           "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Convidado leitor-t13 (celular): Pedidos sem Novo pedido, sem Mover, sem Cancelar e sem Marcar problema, nas colunas e na seção Cancelados. O arrastar não aparece na árvore (sem alça nem draggable); não consegui exercitar o gesto pelo navegador."
+            },
             {
               "quando": "Leva 15",
               "data": "20/12/2026",
@@ -553,7 +584,8 @@
               "tipo": "achado",
               "texto": "Passos: entrar como Convidado > Pedidos > Mover > Em preparo Voltar. Esperado: botão escondido ou aviso de permissão. Obtido: nada muda, sem mensagem."
             }
-          ]
+          ],
+          "verificado_na": 12
         }
       ]
     },
@@ -563,12 +595,14 @@
       "fase": 2,
       "rodadas": [
         10,
-        11
+        11,
+        12
       ],
       "verificado": [
         "mandar para a cozinha (r8)",
         "fila, Iniciar preparo, Pronto, observação do pedido aparece no cartão (r10)",
-        "Iniciar preparo e Pronto na fila (r11)"
+        "Iniciar preparo e Pronto na fila (r11)",
+        "Iniciar preparo e Pronto na fila (r12)"
       ],
       "nao_testado": [],
       "itens": []
@@ -579,14 +613,16 @@
       "fase": 2,
       "rodadas": [
         10,
-        11
+        11,
+        12
       ],
       "verificado": [
         "chamar o Diego (r8)",
         "conferir o valor do motoboy (r8)",
         "marcar entregue (r8)",
         "atribuir Diego, Saiu para entrega, Entregue, corrida com 2 paradas (Motoboy recebe R$ 10,00), Concluir corrida, Cliente retirou, definir taxa fora da área (r10)",
-        "atribuir Diego, Saiu para entrega, Entregue e Cliente retirou (r11)"
+        "atribuir Diego, Saiu para entrega, Entregue e Cliente retirou (r11)",
+        "atribuir Diego, Saiu para entrega, Entregue e Cliente retirou (r12)"
       ],
       "nao_testado": [],
       "itens": []
@@ -597,13 +633,15 @@
       "fase": 2,
       "rodadas": [
         10,
-        11
+        11,
+        12
       ],
       "verificado": [
         "revelar pela api é negado (r8)",
         "registrar fiado (r8)",
         "lista e detalhe do cliente só com número mascarado; revelar pela api dá 403 sem 429 (r10)",
-        "ficha só com número mascarado; Pedidos e Gasto sem cancelado (r11)"
+        "ficha só com número mascarado; Pedidos e Gasto sem cancelado (r11)",
+        "ficha com fiado em aberto, sem seletor CRM, número mascarado (r12)"
       ],
       "nao_testado": [],
       "itens": [
@@ -702,9 +740,16 @@
           "id": "joana-r11-004",
           "sev": "P2",
           "titulo": "Seletor CRM em Clientes leva a \"Sem permissão\"",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada11/joana/004-crm-atalho-sem-permissao.md",
           "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Celular, Joana. Em Clientes não há seletor CRM nem \"Sem permissão\": só busca e lista, com número mascarado."
+            },
             {
               "quando": "Leva 15",
               "data": "20/12/2026",
@@ -717,16 +762,24 @@
               "tipo": "achado",
               "texto": "Passos: Joana > Clientes > CRM. Esperado: sem o atalho. Obtido: duas faixas \"Sem permissão\"."
             }
-          ]
+          ],
+          "verificado_na": 12
         },
         {
           "rodada": 11,
           "id": "joana-r11-005",
           "sev": "P3",
           "titulo": "Ficha do cliente não mostra fiado em aberto",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada11/joana/005-cliente-nao-mostra-fiado.md",
           "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Ficha da Dona Rita: Pedidos 2, Gasto R$ 48,00, Fiado em aberto R$ 48,00 (pedido em problema R$ 24,00 + fiado novo R$ 24,00); o cancelado em dinheiro de R$ 8,00 não entra. Baixa não testada: a atendente não tem tela para baixar fiado."
+            },
             {
               "quando": "Leva 15",
               "data": "20/12/2026",
@@ -739,7 +792,8 @@
               "tipo": "achado",
               "texto": "Passos: pedido fiado de R$ 24,00 > Clientes > abrir o cliente. Esperado: saldo fiado. Obtido: só Pedidos, Gasto e Último pedido."
             }
-          ]
+          ],
+          "verificado_na": 12
         }
       ]
     },
