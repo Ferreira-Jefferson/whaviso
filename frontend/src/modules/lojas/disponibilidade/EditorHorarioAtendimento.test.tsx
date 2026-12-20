@@ -48,6 +48,9 @@ describe('EditorHorarioAtendimento', () => {
     const botoes = screen.getAllByRole('button', { name: 'Abrir neste dia' })
     expect(botoes).toHaveLength(7)
     fireEvent.click(botoes[0]!)
+    // Só abre a escolha do horário: nada é gravado até a dona confirmar.
+    expect(criarMutate).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar horário' }))
     expect(criarMutate).toHaveBeenCalledTimes(1)
     expect(criarMutate.mock.calls[0]![0]).toMatchObject({ dia_semana: expect.any(Number), abre: '09:00', fecha: '18:00' })
   })

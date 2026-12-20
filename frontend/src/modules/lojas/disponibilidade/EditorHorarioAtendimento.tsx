@@ -145,6 +145,38 @@ export function EditorHorarioAtendimento({ itens }: { itens: Horario[] }) {
   }, [salvarFaixa])
 
 
+  // "Abrir neste dia" só grava depois que a dona confirma o horário escolhido.
+  const [abrindoDia, setAbrindoDia] = useState<number | null>(null)
+  const [novaFaixa, setNovaFaixa] = useState({ abre: '09:00', fecha: '18:00' })
+  const [erroNova, setErroNova] = useState<string | null>(null)
+
+  function iniciarAbertura(dia: number) {
+    const ativas = itens.filter((h) => h.dia_semana === dia && h.ativo)
+    limparErroDia(dia)
+    setErroNova(null)
+    setNovaFaixa(sugerirProximaFaixa(ativas))
+    setAbrindoDia(dia)
+  }
+
+  function confirmarAbertura(dia: number) {
+    if (!HHMM.test(novaFaixa.abre) || !HHMM.test(novaFaixa.fecha)) {
+      setErroNova('Informe o horário de abertura e de fechamento.')
+      return
+    }
+    if (novaFaixa.abre === novaFaixa.fecha) {
+      setErroNova('Abre e fecha não podem ser iguais.')
+      return
+    }
+    setErroNova(null)
+    criar.mutate(
+      { dia_semana: dia, ...novaFaixa },
+      {
+        onSuccess: () => setAbrindoDia(null),
+        onError: (e) => setErroNova(msgErro(e, 'Não foi possível adicionar o período.')),
+      },
+    )
+  }
+
   function adicionar(dia: number) {
     // O período novo nasce depois do último do dia, para não sobrepor; o dono só ajusta.
     const ativas = itens.filter((h) => h.dia_semana === dia && h.ativo)
@@ -195,19 +227,49 @@ export function EditorHorarioAtendimento({ itens }: { itens: Horario[] }) {
 
             <div className="min-w-0 flex-1">
               {ativas.length === 0 && inativas.length === 0 ? (
+                abrindoDia === dia ? (
+                  <div className="flex flex-col gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Input
+                        type="time"
+                        aria-label={`${rotulo}: abre`}
+                        value={novaFaixa.abre}
+                        onChange={(e) => setNovaFaixa((f) => ({ ...f, abre: e.target.value }))}
+                        className="min-h-11 w-32 px-2.5 tabular-nums [color-scheme:light]"
+                      />
+                      <span className="text-sm text-tinta-2">às</span>
+                      <Input
+                        type="time"
+                        aria-label={`${rotulo}: fecha`}
+                        value={novaFaixa.fecha}
+                        onChange={(e) => setNovaFaixa((f) => ({ ...f, fecha: e.target.value }))}
+                        className="min-h-11 w-32 px-2.5 tabular-nums [color-scheme:light]"
+                      />
+                    </div>
+                    {erroNova && <p role="alert" className="text-sm text-barro">{erroNova}</p>}
+                    <div className="flex gap-2">
+                      <Button type="button" loading={criar.isPending} onClick={() => confirmarAbertura(dia)} className="min-h-9 px-3 text-sm">
+                        Confirmar horário
+                      </Button>
+                      <Button type="button" variante="secondary" disabled={criar.isPending} onClick={() => setAbrindoDia(null)} className="min-h-9 px-3 text-sm">
+                        Cancelar
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="py-2 text-sm text-tinta-2">Sem horário cadastrado.</p>
                   <Button
                     type="button"
                     variante="ghost"
-                    loading={criar.isPending && criar.variables?.dia_semana === dia}
-                    onClick={() => adicionar(dia)}
+                    onClick={() => iniciarAbertura(dia)}
                     className="min-h-9 px-2 text-sm"
                   >
                     <Plus strokeWidth={1.75} className="size-4" />
                     Abrir neste dia
                   </Button>
                 </div>
+                )
               ) : (
                 <div className="flex flex-col gap-2">
                   {ativas.map((h) => {
