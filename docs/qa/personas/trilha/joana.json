@@ -801,22 +801,59 @@
       "id": "caixa",
       "nome": "Caixa",
       "fase": 3,
-      "rodadas": [],
+      "rodadas": [
+        12
+      ],
       "verificado": [
-        "abrir o caixa e registrar movimentação (r8)",
-        "o que a tela mostra do total do dia (r8)"
+        "abrir caixa, suprimento, venda, sangria e fechar pela atendente; recebido, dinheiro e esperado batem (r12)",
+        "o que a tela mostra do total do dia: confere, exceto o texto do fiado (r12)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [
+        {
+          "rodada": 12,
+          "id": "joana-r12-001",
+          "sev": "P2",
+          "titulo": "Caixa diz \"Fiado marcado neste turno: R$ 48,00\" com só R$ 24,00 de fiado em aberto",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada12/joana/001-fiado-marcado-48-com-24-em-aberto.md",
+          "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: abrir caixa (50), suprimento 20, venda 15, Incluir no caixa. Esperado: fiado do turno igual ao fiado existente (24). Obtido: R$ 48,00 contra R$ 24,00 em aberto; o resto da conta bate."
+            }
+          ]
+        },
+        {
+          "rodada": 12,
+          "id": "joana-r12-002",
+          "sev": "P2",
+          "titulo": "O resumo do caixa fechado some quando a atendente sai da tela",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada12/joana/002-fechamento-some-ao-sair-da-tela.md",
+          "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: fechar caixa com 150 (esperado 151), ir a Pedidos e voltar a /caixa. Esperado: ver o último fechamento. Obtido: só \"Nenhum caixa aberto\"."
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "isolamento",
       "nome": "Isolamento entre lojas e contas",
       "fase": 3,
-      "rodadas": [],
+      "rodadas": [
+        12
+      ],
       "verificado": [
-        "só vê a Marmitaria da Cida (r8)",
-        "sonda-api com outra loja é negada (r8)"
+        "só vê a Marmitaria da Cida; /plataforma, /equipe e /relatorios dizem Sem permissão (r12)",
+        "sonda-api com loja de cida e kenji, e pedido ou cliente de outra loja por id, dão 404 sem vazar dado (r12)"
       ],
       "nao_testado": [],
       "itens": []
@@ -825,24 +862,78 @@
       "id": "celular",
       "nome": "Uso no celular",
       "fase": 3,
-      "rodadas": [],
+      "rodadas": [
+        12
+      ],
       "verificado": [
-        "botão pequeno e texto cortado (r8)",
-        "menu escondido (r8)"
+        "botões de pedido e de caixa tocáveis, texto grande, só o filtro de origem cortado (r12)",
+        "menu Mais sem área negada (r12)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [
+        {
+          "rodada": 12,
+          "id": "joana-r12-003",
+          "sev": "P3",
+          "titulo": "Filtro de origem cortado na borda no celular e dois \"Abrir caixa\" na tela vazia",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada12/joana/003-celular-filtro-cortado-e-botao-duplo.md",
+          "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: /pedidos no celular, olhar a linha de filtros; /caixa sem caixa aberto. Obtido: \"Toda origem\" cortado sem pista de rolagem; dois botões iguais."
+            }
+          ]
+        },
+        {
+          "rodada": 12,
+          "id": "joana-r12-004",
+          "sev": "P3",
+          "titulo": "Dashboard da atendente abre com dois cartões vazios \"Disponível para dono e gerente\"",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada12/joana/_INDEX.md",
+          "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Dashboard no celular. Obtido: Faturamento e Em andamento sem número ocupam a primeira dobra."
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "fim",
       "nome": "Fim do expediente",
       "fase": 3,
-      "rodadas": [],
+      "rodadas": [
+        12
+      ],
       "verificado": [
-        "ciclo completo da atendente (r8)"
+        "percurso do fim do dia: caixa fecha, fiado listado; falta passagem de turno (r12)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [
+        {
+          "rodada": 12,
+          "id": "joana-r12-005",
+          "sev": "P3",
+          "titulo": "Sem passagem de turno: nada diz à atendente o que fica para o dia seguinte",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada12/joana/diario-fase3.md",
+          "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: fechar o caixa com pedidos prontos, fiado e problema abertos. Obtido: nenhuma tela ou nota de passagem; o que fica vai no papel."
+            }
+          ]
+        }
+      ]
     }
   ],
   "fases_fechadas": {
