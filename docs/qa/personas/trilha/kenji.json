@@ -1119,10 +1119,16 @@
           "rodada": 12,
           "sev": "P2",
           "titulo": "Continuar editando fecha o formulário Novo motoboy, perde o nome e o botão Novo motoboy não reabre",
-          "estado": "aberto",
+          "estado": "corrigido",
           "correcao": null,
           "verificado_na": null,
           "historico": [
+            {
+              "quando": "Leva 17",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Descartar fecha o formulário do motoboy inteiro e o botão Novo motoboy reabre o formulário vazio (commit 6eaffeaa)"
+            },
             {
               "quando": "Rodada 13",
               "data": "20/12/2026",

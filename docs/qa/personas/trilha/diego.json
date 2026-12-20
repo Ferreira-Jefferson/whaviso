@@ -583,9 +583,15 @@
           "id": "diego-r13-001",
           "sev": "P2",
           "titulo": "O link do motoboy manda cobrar na porta um pedido marcado como fiado depois do despacho",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada13/diego/001-link-nao-sabe-do-fiado.md",
           "historico": [
+            {
+              "quando": "Leva 17",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O link do motoboy sabe do fiado: não manda cobrar na porta e tira o pedido do dinheiro a devolver (commit 79d9fd64)"
+            },
             {
               "quando": "Rodada 13",
               "data": "20/12/2026",
