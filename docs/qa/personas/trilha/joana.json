@@ -270,9 +270,15 @@
           "id": "joana-r10-005",
           "sev": "P3",
           "titulo": "Conversa aparece como \"Cliente c4c0\" e em Clientes o mesmo contato é \"Cliente sem nome\"",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/joana/005-nome-da-conversa-sem-relacao-com-clientes.md",
           "historico": [
+            {
+              "quando": "Leva 14",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "A conversa sem nome usa Cliente sem nome, o mesmo rótulo de Clientes; teste conversas.leitura.test.ts (commit 0cc852a0)"
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",
@@ -546,9 +552,15 @@
           "id": "joana-r10-002",
           "sev": "P1",
           "titulo": "Cliente mostra Pedidos e Gasto contando pedido cancelado (Gasto R$ 51,00 com R$ 21,00 válidos)",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/joana/002-cliente-gasto-conta-pedido-cancelado.md",
           "historico": [
+            {
+              "quando": "Leva 14",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Migration 0158: recálculo de pedidos_total e último pedido exclui cancelado, trigger dispara ao cancelar e descancelar, backfill; soma do gasto em repo.ts com o mesmo filtro; teste clientes.test.ts (commit 6c482024)"
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",
