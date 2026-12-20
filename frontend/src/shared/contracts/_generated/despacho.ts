@@ -178,6 +178,9 @@ export const PedidoProntoSaida = z.strictObject({
   motoboy_nome: z.string().nullable(),
   /** Saiu por entregador de aplicativo (sem motoboy da loja). */
   por_aplicativo: z.boolean(),
+  /** Encomenda: quando o cliente vai buscar (nulo em pedido comum) e quanto já pagou de sinal. */
+  agendado_para: DataHora.nullable(),
+  sinal_centavos: Centavos,
   endereco: EnderecoParada,
   criado_em: DataHora,
 })

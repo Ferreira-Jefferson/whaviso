@@ -2,6 +2,7 @@
 // corridas abertas (sequenciar, despachar, concluir) e a carga de cada motoboy. O painel se
 // atualiza sozinho. Todas as regras (pedido em corrida, corrida imutavel etc.) sao da api.
 import { useMemo, useState } from 'react'
+import { diaSaoPaulo, formatarCentavos } from '@/shared/format'
 import { Bike, PackageCheck, Route } from 'lucide-react'
 import { Link } from 'react-router'
 import { ApiError } from '@/shared/api_client'
@@ -26,7 +27,7 @@ import { AjustarEntregaDialog } from '../components/AjustarEntregaDialog'
 import { CorridaCard } from '../components/CorridaCard'
 import { PedidoNaRuaCard } from '../components/PedidoNaRuaCard'
 import { PedidoProntoCard } from '../components/PedidoProntoCard'
-import { ROTULO_VEICULO, estadoDaCorrida, exigeConfirmarForaDaArea, motivoSemAviso, textoSemAviso, type MotivoSemAviso } from '../estados'
+import { ROTULO_VEICULO, estadoDaCorrida, avisoRetiradaEncomenda, exigeConfirmarForaDaArea, motivoSemAviso, textoSemAviso, type MotivoSemAviso } from '../estados'
 
 function mensagem(e: unknown, padrao: string): string {
   return e instanceof ApiError ? e.message : padrao
@@ -51,6 +52,8 @@ export default function Despacho() {
   // O título mostra a loja sempre (Pedidos já faz isso); os cartões só com mais de uma loja.
   const esteira = painel.data?.modo === 'esteira_unica' && (painel.data?.lojas.length ?? 0) > 1
   const lojaTitulo = esteira ? 'todas as lojas' : tenant.lojaAtiva?.nome
+  // Retirar encomenda com saldo em aberto ou de data futura pede confirmação (marcos-r12-001).
+  const [retirando, setRetirando] = useState<{ id: string; texto: string } | null>(null)
   const [foraDaArea, setForaDaArea] = useState<{ id: string; porAplicativo: boolean } | null>(null)
 
   const [selecionados, setSelecionados] = useState<ReadonlySet<string>>(new Set())
@@ -130,6 +133,13 @@ export default function Despacho() {
   function pedirSaida(pedido: (typeof prontos)[number], porAplicativo = false) {
     if (exigeConfirmarForaDaArea(pedido)) setForaDaArea({ id: pedido.pedido_id, porAplicativo })
     else sairPedido(pedido.pedido_id, false, false, porAplicativo)
+  }
+
+  function pedirRetirada(pedido: PedidoPronto) {
+    const dia = pedido.agendado_para ? diaSaoPaulo(pedido.agendado_para) : null
+    const texto = avisoRetiradaEncomenda(pedido, diaSaoPaulo(new Date().toISOString()), dia, formatarCentavos)
+    if (texto) setRetirando({ id: pedido.pedido_id, texto })
+    else sairPedido(pedido.pedido_id, true)
   }
 
   function novaCorrida() {
@@ -335,7 +345,7 @@ export default function Despacho() {
                       aoAlternar={() => undefined}
                       aoAtribuir={() => undefined}
                       atribuindo={false}
-                      aoSair={() => sairPedido(p.pedido_id, true)}
+                      aoSair={() => pedirRetirada(p)}
                       saindo={saindoId === p.pedido_id}
                     />
                   </li>
@@ -464,6 +474,22 @@ export default function Despacho() {
             },
           )}
       />
+
+      <ConfirmDialog
+        aberto={retirando !== null}
+        titulo="Concluir a encomenda"
+        textoConfirmar="Concluir"
+        textoCancelar="Voltar"
+        carregando={saindoId !== null}
+        onConfirmar={() => {
+          const r = retirando
+          setRetirando(null)
+          if (r) sairPedido(r.id, true)
+        }}
+        onCancelar={() => setRetirando(null)}
+      >
+        {retirando?.texto}
+      </ConfirmDialog>
 
       <ConfirmDialog
         aberto={foraDaArea !== null}

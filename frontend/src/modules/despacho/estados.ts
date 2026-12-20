@@ -46,6 +46,29 @@ const ROTULO_PAGAMENTO: Record<FormaPagamento, string> = {
   outro: 'Outra forma',
 }
 
+/**
+ * Texto de confirmação ao entregar a encomenda no balcão; null quando não precisa de pergunta.
+ * Mesma regra do quadro de Pedidos (copiada: módulo não importa módulo). marcos-r12-001.
+ */
+export function avisoRetiradaEncomenda(
+  p: { agendado_para: string | null; total_centavos: number; sinal_centavos: number; forma_pagamento: FormaPagamento | null },
+  diaHoje: string,
+  diaDaEncomenda: string | null,
+  formatar: (c: number) => string,
+): string | null {
+  if (!p.agendado_para) return null
+  const saldo = Math.max(0, p.total_centavos - p.sinal_centavos)
+  const futura = diaDaEncomenda != null && diaDaEncomenda > diaHoje
+  if (saldo === 0 && !futura) return null
+  const partes: string[] = []
+  if (futura) partes.push('A data desta encomenda ainda não chegou.')
+  if (saldo > 0) {
+    const forma = p.forma_pagamento ? ROTULO_PAGAMENTO[p.forma_pagamento] : 'forma não informada'
+    partes.push(`Você recebeu os ${formatar(saldo)} que faltam (${forma})? Ao concluir, o saldo entra no caixa como pago. Se ainda não recebeu, deixe o pedido onde está.`)
+  }
+  return partes.join(' ')
+}
+
 interface DadosPagamento {
   fiado?: boolean
   forma_pagamento: FormaPagamento | null

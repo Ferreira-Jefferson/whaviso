@@ -25,7 +25,7 @@ const base: PedidoPronto = {
   cliente_nome: 'Mariana',
   motoboy_id: null,
   motoboy_nome: null,
-  por_aplicativo: false,
+  por_aplicativo: false, agendado_para: null, sinal_centavos: 0,
   endereco: { resumo: 'Rua A, 10', bairro: 'Centro', lat: null, lng: null },
   criado_em: '2026-12-15T15:00:00.000Z',
 }

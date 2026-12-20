@@ -549,6 +549,8 @@ function paraPronto(p: repo.ParadaLinha, zonas: Zonas): PedidoProntoDto {
     motoboy_id: p.motoboy_id,
     motoboy_nome: p.motoboy_nome,
     por_aplicativo: p.entrega_por_aplicativo,
+    agendado_para: p.agendado_para,
+    sinal_centavos: p.sinal_centavos,
     endereco: { resumo: p.endereco_resumo, bairro: p.bairro, lat: p.lat, lng: p.lng },
     criado_em: p.criado_em,
   }
