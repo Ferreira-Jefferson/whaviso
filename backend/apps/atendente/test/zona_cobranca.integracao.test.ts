@@ -176,4 +176,38 @@ describe.skipIf(!online)('atendente: zona por bairro, raio e polígono', () => {
     const [p] = await lerPedidos(c.lojaId)
     expect(p!.taxa_entrega_centavos).toBe(1100)
   }, 30000)
+
+  /** Dialogo até o endereço digitado (rua e cidade). Devolve os textos que a loja mandou após a cidade. */
+  async function ateEnderecoDigitado(c: Cenario, mapas: FakeClienteMapas | null): Promise<string> {
+    for (const [tipo, txt] of [['texto', 'oi'], ['texto', '1'], ['texto', '1'], ['texto', '2'], ['texto', '0'], ['interativo', 'conf:ok'], ['interativo', 'end:novo'], ['texto', 'Rua Maracatins, 100']] as const) {
+      await turno(c, tipo, txt, mapas)
+    }
+    const { rows: antes } = await poolSuper.query("select count(*)::int as n from public.mensagens where conversa_id = $1 and direcao = 'saida'", [c.conversaId])
+    await turno(c, 'texto', 'São Paulo', mapas)
+    const { rows } = await poolSuper.query(
+      "select conteudo from public.mensagens where conversa_id = $1 and direcao = 'saida' order by criado_em offset $2",
+      [c.conversaId, antes[0].n],
+    )
+    return rows.map((r: { conteudo: string }) => r.conteudo).join(' | ')
+  }
+
+  it('loja mista em distância: o endereço digitado fora de toda zona é barrado (cida-r15-001)', async () => {
+    const mapas = new FakeClienteMapas({ padrao: longe })
+    const c = await cenario({ bairro: 'Sítio Novo', modo: 'distancia', zonas: [zBairro, zRaio] })
+    const msg = await ateEnderecoDigitado(c, mapas)
+    expect(msg).toContain('ainda não entregamos nesse endereço')
+    expect(msg).toContain('Informe o endereço de entrega')
+    expect(msg).not.toContain('Como você prefere pagar')
+    expect(await lerPedidos(c.lojaId)).toHaveLength(0)
+  }, 30000)
+
+  it('loja mista em distância: o endereço digitado dentro do raio segue e cobra a taxa do raio', async () => {
+    const mapas = new FakeClienteMapas({ padrao: dentro })
+    const c = await cenario({ bairro: 'Sítio Novo', modo: 'distancia', zonas: [zBairro, zRaio] })
+    const msg = await ateEnderecoDigitado(c, mapas)
+    expect(msg).toContain('Como você prefere pagar')
+    await turno(c, 'interativo', 'pag:pix', mapas)
+    const [p] = await lerPedidos(c.lojaId)
+    expect(p!.taxa_entrega_centavos).toBe(1100)
+  }, 30000)
 })

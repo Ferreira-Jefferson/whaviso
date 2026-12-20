@@ -35,9 +35,9 @@ export function efeitoEstado(estado: EstadoFluxo): EfeitoProposto {
 export function efeitoCriarEndereco(
   logradouro: string,
   bairro: string | null,
-  local: { cep?: string | null; cidade?: string | null } = {},
+  local: { cep?: string | null; cidade?: string | null; conferirArea?: boolean } = {},
 ): EfeitoProposto {
-  return { tipo: EFEITO.criarEndereco, dados: { logradouro, bairro, cep: local.cep ?? null, cidade: local.cidade ?? null } }
+  return { tipo: EFEITO.criarEndereco, dados: { logradouro, bairro, cep: local.cep ?? null, cidade: local.cidade ?? null, conferirArea: local.conferirArea === true } }
 }
 
 export function efeitoCriarPedido(): EfeitoProposto {

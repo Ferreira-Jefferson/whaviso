@@ -46,6 +46,9 @@ export function menuBairros(zonasBairros: readonly string[]): { texto: string; i
  * resolve a zona/taxa e restringe a area); sem zonas, pede o endereco por texto (sem restricao de
  * area, taxa 0). O node de endereco segue a partir de `aguardando`.
  */
+export const FORA_DA_AREA = 'Infelizmente ainda não entregamos nesse endereço.'
+export const PEDIR_RUA = 'Informe o endereço de entrega (rua e número):'
+
 export function iniciarEnderecoNovo(estado: EstadoFluxo, zonasBairros: readonly string[]): SaidaNode {
   if (zonasBairros.length > 0) {
     const menu = menuBairros(zonasBairros)
@@ -57,7 +60,7 @@ export function iniciarEnderecoNovo(estado: EstadoFluxo, zonasBairros: readonly 
   const proximo: EstadoFluxo = {
     ...estado, etapa: 'endereco', aguardando: 'endereco_rua', bairro_rascunho: null, apresentados: [], falhas: 0,
   }
-  return saida('endereco', [texto('Informe o endereço de entrega (rua e número):')], [efeitoEstado(proximo)])
+  return saida('endereco', [texto(PEDIR_RUA)], [efeitoEstado(proximo)])
 }
 
 /** Pergunta da forma de pagamento (botoes). Reusada ao chegar na etapa `pagamento`. */

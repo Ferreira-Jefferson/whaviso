@@ -199,7 +199,7 @@ async function rodarTurno(deps: DepsMotor, tx: PoolClient, ctx: ContextoTurno, m
     await passarParaHumano(tx, ctx)
   }
 
-  const mensagens = [...saida.mensagens, ...resultado.mensagensExtra]
+  const mensagens = [...(resultado.substituirMensagens ?? saida.mensagens), ...resultado.mensagensExtra]
   for (let i = 0; i < mensagens.length; i++) {
     await enfileirar(tx, ctx, mensagens[i]!, `${mensagemId}:${i}`)
   }

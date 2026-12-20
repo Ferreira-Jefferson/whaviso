@@ -8,12 +8,11 @@
 // A taxa e calculada no motor na criacao do pedido (zona por bairro). SEM LLM.
 import type { NodeContract, SaidaNode } from '@whaviso/shared/contracts'
 import { efeitoCriarEndereco, efeitoEstado, saida, texto } from '../acoes'
-import { iniciarEnderecoNovo, menuBairros, promptPagamento, reapresentar, sinalDaConversa } from '../comum'
+import { FORA_DA_AREA, iniciarEnderecoNovo, menuBairros, promptPagamento, reapresentar, sinalDaConversa } from '../comum'
 import { botaoIgual, escolherDaLista } from '../entrada'
 import { BOTAO_END_NOVO, BOTAO_END_ULTIMO } from '../ids'
 import { ConfigVazia, type EntradaTurno, type EstadoFluxo } from '../tipos'
 
-const FORA_DA_AREA = 'Infelizmente ainda não entregamos nesse endereço.'
 
 export const enderecoNode: NodeContract<ConfigVazia, EntradaTurno> = {
   tipo: 'endereco',
@@ -92,7 +91,7 @@ function informarCidadeOuCep(entrada: EntradaTurno): SaidaNode {
     return reapresentar(estado, texto(`Não entendi. ${PEDIR_CEP}`))
   }
   const proximo: EstadoFluxo = { ...estado, etapa: 'pagamento', aguardando: null, rua_rascunho: null, apresentados: [], falhas: 0 }
-  return saida('pagamento', [promptPagamento(pixDisponivel, sinalDaConversa(entrada))], [efeitoEstado(proximo), efeitoCriarEndereco(rua, estado.bairro_rascunho, local)])
+  return saida('pagamento', [promptPagamento(pixDisponivel, sinalDaConversa(entrada))], [efeitoEstado(proximo), efeitoCriarEndereco(rua, estado.bairro_rascunho, { ...local, conferirArea: entrada.pedeCidadeOuCep })])
 }
 
 /** Fora da area: a loja tem zonas E o bairro nao esta entre elas (bairro vazio = nao bloqueia aqui). */

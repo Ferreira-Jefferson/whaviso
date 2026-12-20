@@ -16,7 +16,8 @@ import { escolherZona, normalizarBairro } from '@whaviso/shared/zonas'
 import type { ModoAtendente } from '@whaviso/shared/disponibilidade'
 import { botoes, EFEITO, texto } from './acoes'
 import { formatarQuando } from './encomenda'
-import { formatarPreco, menuCategorias } from './comum'
+import { FORA_DA_AREA, PEDIR_RUA, formatarPreco, menuCategorias } from './comum'
+import { enderecoForaDeTodaZona } from './area'
 import { ErroMontagem, montarLinha, type LinhaSnapshot } from './cardapio'
 import { resumoCarrinho } from './resumo'
 import { BOTAO_CANCELAR, BOTAO_CONFIRMAR, BOTAO_MAIS } from './ids'
@@ -49,6 +50,8 @@ export interface ResultadoEfeitos {
   encerrar: boolean
   /** Mensagens geradas pelo motor (aviso de pedido recebido, ou degradacao de carrinho). */
   mensagensExtra: MensagemProposta[]
+  /** Endereço digitado fora de toda zona: estas mensagens trocam as do node (recusa e nova pergunta). */
+  substituirMensagens?: MensagemProposta[]
 }
 
 const fmtData = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: '2-digit', month: '2-digit', day: '2-digit' })
@@ -85,12 +88,20 @@ export async function aplicarEfeitos(
   let handoff = false
   let encerrar = false
   const mensagensExtra: MensagemProposta[] = []
+  let substituirMensagens: MensagemProposta[] | undefined
 
   for (const efeito of efeitos) {
     if (efeito.tipo === EFEITO.estado) {
       estado = EstadoFluxo.parse((efeito.dados as { estado: unknown }).estado)
     } else if (efeito.tipo === EFEITO.criarEndereco) {
+      const anterior = estado
       estado = await efetivarEndereco(deps, estado, efeito.dados)
+      // Loja que resolve por área: o endereço digitado só segue se alguma zona o cobre.
+      if (efeito.dados['conferirArea'] === true && estado.endereco_id && estado.endereco_id !== anterior.endereco_id
+        && (await enderecoForaDeTodaZona(deps.tx, deps.lojaId, estado.endereco_id, deps.mapas))) {
+        estado = { ...estado, etapa: 'endereco', aguardando: 'endereco_rua', endereco_id: null, rua_rascunho: null, bairro_rascunho: null, apresentados: [], falhas: 0 }
+        substituirMensagens = [texto(`${FORA_DA_AREA} Vamos tentar outro endereço.`), texto(PEDIR_RUA)]
+      }
     } else if (efeito.tipo === EFEITO.criarPedido) {
       estado = await criarPedido(deps, estado, mensagensExtra)
     } else if (efeito.tipo === EFEITO.cobrancaPix) {
@@ -103,7 +114,7 @@ export async function aplicarEfeitos(
     }
   }
 
-  return { estado, handoff, encerrar, mensagensExtra }
+  return { estado, handoff, encerrar, mensagensExtra, substituirMensagens }
 }
 
 async function efetivarEndereco(deps: DepsEfeito, estado: EstadoFluxo, dados: Record<string, unknown>): Promise<EstadoFluxo> {
