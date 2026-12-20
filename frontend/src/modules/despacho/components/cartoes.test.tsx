@@ -176,4 +176,9 @@ describe('PedidoProntoCard: selo do Pix (cida r14, P3)', () => {
     ver({ pago_online: false })
     expect(screen.getByText('Pix a confirmar')).toBeTruthy()
   })
+  it('Pix com sinal recebido fala do saldo (patricia-r15-003)', () => {
+    ver({ pago_online: false, sinal_centavos: 500, total_centavos: 3000 })
+    expect(screen.queryByText('Pix a confirmar')).toBeNull()
+    expect(screen.getByText('Pix do saldo a confirmar')).toBeTruthy()
+  })
 })

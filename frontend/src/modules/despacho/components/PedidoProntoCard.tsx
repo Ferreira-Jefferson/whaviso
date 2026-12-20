@@ -6,7 +6,7 @@ import { Banknote, MapPin, ShoppingBag } from 'lucide-react'
 import { formatarCentavos, formatarHora } from '@/shared/format'
 import { Badge, Button, Card, Select, cn } from '@/shared/ui'
 import { motoboysDasLojas, type MotoboyCarga, type PedidoPronto } from '../api'
-import { ROTULO_ORIGEM, ROTULO_STATUS_PEDIDO, exigeConfirmarForaDaArea, textoPagamento, trocoALevar } from '../estados'
+import { ROTULO_ORIGEM, ROTULO_STATUS_PEDIDO, exigeConfirmarForaDaArea, seloDoPix, textoPagamento, trocoALevar } from '../estados'
 
 interface Props {
   pedido: PedidoPronto
@@ -33,7 +33,7 @@ export function PedidoProntoCard({ pedido, motoboys, selecionado, aoAlternar, ao
   const destino = [pedido.endereco.resumo, pedido.endereco.bairro].filter(Boolean).join(' · ')
   const troco = trocoALevar(pedido)
   const semTaxa = exigeConfirmarForaDaArea(pedido)
-  const seloPix = pedido.pago_online ? 'Pix pago' : pedido.forma_pagamento === 'pix' ? 'Pix a confirmar' : null
+  const seloPix = seloDoPix(pedido)
 
   return (
     <Card className={cn('flex flex-col gap-3 p-4', selecionado && 'border-salvia ring-1 ring-salvia')}>

@@ -3,7 +3,7 @@ import type { PedidoCard } from '@/shared/contracts/_generated/pedidos'
 import { useTenant } from '@/shared/tenant'
 import { AlertaClienteSuspeito, cn, Spinner } from '@/shared/ui'
 import { formatarCentavos, formatarData, formatarHora } from '@/shared/format'
-import { acoesDoCard, aguardaMotoboy, destinosMover, minutosDesde, ROTULO_ORIGEM, rotuloEntregador, rotuloTempo, textoPagamento, textoSinalDoCard, temMover, textoRetirada, tomDoTempo, trocoADevolver, trocoInsuficiente } from '../estados'
+import { acoesDoCard, aguardaMotoboy, destinosMover, minutosDesde, ROTULO_ORIGEM, rotuloEntregador, rotuloTempo, seloDoPix, textoPagamento, textoSinalDoCard, temMover, textoRetirada, tomDoTempo, trocoADevolver, trocoInsuficiente } from '../estados'
 
 interface Props {
   card: PedidoCard
@@ -45,7 +45,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
   const pagamento = textoPagamento(card, formatarCentavos)
   const troco = trocoADevolver(card)
   // Pix pago confirmado pelo banco; Pix sem pagamento confirmado ainda espera o cliente.
-  const seloPix = card.pago_online ? 'Pix pago' : card.forma_pagamento === 'pix' ? 'Pix a confirmar' : null
+  const seloPix = seloDoPix(card)
   const maisItens = Math.max(0, card.itens.length - 4)
 
   return (

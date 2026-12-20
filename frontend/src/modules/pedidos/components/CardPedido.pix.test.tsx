@@ -35,6 +35,15 @@ describe('CardPedido: selo do Pix', () => {
     ver({ pago_online: false })
     expect(screen.getByText('Pix a confirmar')).toBeTruthy()
   })
+  it('Pix com sinal recebido e saldo pendente não diz "Pix a confirmar" (patricia-r15-003)', () => {
+    ver({ sinal_centavos: 1000, total_centavos: 3000 })
+    expect(screen.queryByText('Pix a confirmar')).toBeNull()
+    expect(screen.getByText('Pix do saldo a confirmar')).toBeTruthy()
+  })
+  it('sinal que cobre o total não leva selo de Pix pendente', () => {
+    ver({ sinal_centavos: 3000, total_centavos: 3000 })
+    expect(screen.queryByText(/a confirmar/)).toBeNull()
+  })
   it('dinheiro sem pagamento online não mostra selo', () => {
     ver({ forma_pagamento: 'dinheiro' })
     expect(screen.queryByText(/Pix/)).toBeNull()

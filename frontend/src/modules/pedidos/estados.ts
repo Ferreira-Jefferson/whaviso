@@ -247,3 +247,16 @@ export function semanaDe(dia: string): { de: string; ate: string } {
   const de = somarDias(dia, -dow)
   return { de, ate: somarDias(de, 6) }
 }
+
+/**
+ * Selo do Pix no cartão. "Pix pago" só quando o banco confirmou. Com sinal recebido, o selo fala do
+ * saldo: o sinal já entrou. Sinal que cobre o total não leva selo.
+ */
+export function seloDoPix(
+  p: { pago_online: boolean; forma_pagamento: string | null; sinal_centavos: number; total_centavos: number },
+): string | null {
+  if (p.pago_online) return 'Pix pago'
+  if (p.forma_pagamento !== 'pix') return null
+  if (p.sinal_centavos <= 0) return 'Pix a confirmar'
+  return p.sinal_centavos >= p.total_centavos ? null : 'Pix do saldo a confirmar'
+}
