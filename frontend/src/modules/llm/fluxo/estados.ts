@@ -24,9 +24,10 @@ export function rotulosEtapas(
 ): { id: string; rotulo: string }[] {
   const vistos: Record<string, number> = {}
   return nodes.map((n) => {
-    vistos[n.tipo] = (vistos[n.tipo] ?? 0) + 1
+    const ordem = (vistos[n.tipo] ?? 0) + 1
+    vistos[n.tipo] = ordem
     const base = rotuloNode(n.tipo, catalogo.find((c) => c.tipo === n.tipo)?.rotulo)
-    return { id: n.id, rotulo: vistos[n.tipo] > 1 ? `${base} ${vistos[n.tipo]}` : base }
+    return { id: n.id, rotulo: ordem > 1 ? `${base} ${ordem}` : base }
   })
 }
 
