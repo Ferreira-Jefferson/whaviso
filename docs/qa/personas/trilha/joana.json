@@ -302,9 +302,15 @@
           "id": "joana-r10-001",
           "sev": "P2",
           "titulo": "Detalhe do pedido oferece \"Emitir nota deste pedido\", que leva a /fiscal com \"Sem permissão\"",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/joana/001-atalho-emitir-nota-leva-a-sem-permissao.md",
           "historico": [
+            {
+              "quando": "Leva 14",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O detalhe do pedido mostra Emitir nota só com fiscal:ver; teste DetalhePedidoDialog.test.tsx (commit 69ea0143)"
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",
@@ -380,6 +386,12 @@
           "estado": "corrigido",
           "historico": [
             {
+              "quando": "Leva 14",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Prova: front já testado em Pedidos.test.tsx; api com teste novo em pedidos/seguranca.test.ts (convidado lê 200, cancela 403) (commit 03066a25)"
+            },
+            {
               "quando": "Rodada 10",
               "data": "20/12/2026",
               "tipo": "verificacao",
@@ -406,9 +418,15 @@
           "id": "joana-r10-004",
           "sev": "P3",
           "titulo": "Pedido cancelado conta como \"Problema\" no topo e na coluna, junto com o pedido marcado como problema",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/joana/004-cancelado-conta-como-problema.md",
           "historico": [
+            {
+              "quando": "Leva 14",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Problemas no topo exclui cancelados; contador Cancelados novo; selo vermelho só com problema real; teste Pedidos.test.tsx (commit 47654616)"
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",
