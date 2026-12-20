@@ -2105,10 +2105,16 @@
           "rodada": 14,
           "sev": "P1",
           "titulo": "Pagamento escolhido no WhatsApp não chega ao pedido (cartão e detalhe dizem \"Pagamento não informado\"; sem pergunta de troco)",
-          "estado": "aberto",
+          "estado": "corrigido",
           "correcao": "",
           "verificado_na": null,
           "historico": [
+            {
+              "quando": "Leva 18",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O código perdia o campo: o pedido passa a gravar forma_pagamento e troco; Dinheiro pergunta o troco antes de criar o pedido. Na rodada 15, depois de pag:dinheiro, mande um turno com o valor (ex.: 50) ou sem troco (commit a95f88d4)"
+            },
             {
               "quando": "Rodada 14",
               "data": "20/12/2026",
