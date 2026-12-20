@@ -2,8 +2,8 @@
   "persona": "diego",
   "nome": "Diego Santos",
   "resumo": "Motoboy da Marmitaria da Cida: sem login, deve ser barrado e receber só o necessário",
-  "atualizado_em": "2026-12-19",
-  "rodada_atual": 9,
+  "atualizado_em": "2026-12-20",
+  "rodada_atual": 10,
   "estacoes": [
     {
       "id": "conta",
@@ -177,11 +177,13 @@
       "nome": "Pedido que vira entrega",
       "fase": 2,
       "rodadas": [
-        9
+        9,
+        10
       ],
       "verificado": [
         "entrega com troco mostra o valor certo para ele (r8)",
-        "5 pedidos de WhatsApp na loja cida-t9: total, taxa da zona (R$ 4, 6 e 8) e troco (\"levar R$ 40,00 de troco\") batem no quadro e na fila do despacho (r9)"
+        "5 pedidos de WhatsApp na loja cida-t9: total, taxa da zona (R$ 4, 6 e 8) e troco (\"levar R$ 40,00 de troco\") batem no quadro e na fila do despacho (r9)",
+        "pedidos de WhatsApp (dinheiro com troco, cartão, Pix, sem zona): total, taxa e \"levar R$ 46,00 de troco\" batem no quadro e na fila do despacho (r10)"
       ],
       "nao_testado": [],
       "itens": []
@@ -191,11 +193,13 @@
       "nome": "Receber a corrida",
       "fase": 2,
       "rodadas": [
-        9
+        9,
+        10
       ],
       "verificado": [
         "telefone do cliente não chega além do necessário (r8)",
-        "pedido fora da área não é despachado (r8)"
+        "pedido fora da área não é despachado (r8)",
+        "corrida em aberto mostra total, troco e dinheiro a devolver no link e no aviso; aviso único para 3 pedidos sem telefone nem nome; dona vê banner quando o aviso não sai, nos 2 casos; pedido fora da área pede confirmação (r10)"
       ],
       "nao_testado": [],
       "itens": [
@@ -264,8 +268,15 @@
           "id": "diego-r9-001",
           "sev": "P2",
           "titulo": "O motoboy não vê o total do pedido nem quanto devolver à loja",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 10",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Corrida de 2 pedidos (dinheiro com troco, cartão) e depois de 3 (dinheiro com troco, dinheiro sem troco, Pix). O link mostra \"Total do pedido\" em cada parada, \"cobre R$ 54,00 e devolva R$ 46,00 de troco\", \"cobre R$ 34,00 na maquininha\" e \"Dinheiro a devolver à loja no fim\" (R$ 54,00 e R$ 74,00, somas certas). O aviso corrida.motoboy traz \"cobrar R$ 30,00\", \"(devolver R$ 20,00)\" e \"Dinheiro a devolver à loja no fim: R$ 74,00\"."
+            },
             {
               "quando": "Leva 13",
               "data": "19/12/2026",
@@ -280,15 +291,23 @@
               "texto": "Passos: corrida de 3 pedidos (Pix, dinheiro, cartão); o link e o aviso mostram pagamento e troco, mas não o total para cobrar nem a soma do dinheiro a devolver. Relatório 001."
             }
           ],
-          "correcao": "01efddf3"
+          "correcao": "01efddf3",
+          "verificado_na": 10
         },
         {
           "rodada": 9,
           "id": "diego-r9-002",
           "sev": "P2",
           "titulo": "Texto do link diz que o motoboy não vê endereço, mas o link mostra rua e bairro da corrida",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 10",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Motoboys > Editar > Link do motoboy diz \"Ele vê o endereço da entrega, o pagamento e o troco da corrida em andamento. Não vê o telefone nem o nome do cliente.\" Bate com o link, que mostra rua e bairro e nenhum telefone ou nome."
+            },
             {
               "quando": "Leva 13",
               "data": "19/12/2026",
@@ -303,15 +322,23 @@
               "texto": "Passos: Motoboys > Editar > Link do motoboy (texto) e abrir o link com corrida em andamento. Relatório 002."
             }
           ],
-          "correcao": "fb8a492c"
+          "correcao": "fb8a492c",
+          "verificado_na": 10
         },
         {
           "rodada": 9,
           "id": "diego-r9-003",
           "sev": "P2",
           "titulo": "Despachar sem número conectado (ou motoboy sem telefone) não avisa a dona que o motoboy ficou sem aviso",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 10",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Caso 1, loja sem número conectado: Despachar mostra o banner \"O despacho foi feito, mas o motoboy não recebeu o aviso no WhatsApp: a loja não tem número de WhatsApp conectado. Mande o link do motoboy a ele pelo celular.\", com Abrir Motoboys e Entendi; fila de envios com 0 avisos. Caso 2, número conectado e motoboy sem telefone: banner \"o motoboy não tem telefone cadastrado\". Com número e telefone, nenhum banner e 1 aviso enviado."
+            },
             {
               "quando": "Leva 13",
               "data": "19/12/2026",
@@ -326,7 +353,24 @@
               "texto": "Passos: loja sem número conectado, montar corrida, Despachar: nenhum envio e nenhum alerta na tela. Relatório 003."
             }
           ],
-          "correcao": "5c8dc6ff"
+          "correcao": "5c8dc6ff",
+          "verificado_na": 10
+        },
+        {
+          "rodada": 10,
+          "id": "diego-r10-001",
+          "sev": "P3",
+          "titulo": "A tela de Entregas da dona não soma o dinheiro que o motoboy devolve (o link dele soma)",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada10/diego/001-entregas-nao-soma-dinheiro-do-motoboy.md",
+          "historico": [
+            {
+              "quando": "Rodada 10",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: corrida do Diego com 3 pedidos (2 em dinheiro), Despachar, abrir Entregas. Esperado: soma do dinheiro a devolver no cartão da corrida, como no link. Obtido: só o Total de cada parada."
+            }
+          ]
         }
       ]
     },
@@ -335,15 +379,15 @@
       "nome": "Dinheiro que ele leva",
       "fase": 2,
       "rodadas": [
-        9
+        9,
+        10
       ],
       "verificado": [
         "troco que ele leva bate com o pedido (r8)",
-        "troco que ele leva bate em 4 pedidos em dinheiro: 100-60=40, 50-26=24, 50-30=20 (r9)"
+        "troco que ele leva bate em 4 pedidos em dinheiro: 100-60=40, 50-26=24, 50-30=20 (r9)",
+        "dinheiro a devolver à loja no fim da corrida aparece no link do Diego (R$ 54,00 e R$ 74,00) e bate com os pedidos em dinheiro; troco 100-54=46 e 50-30=20 batem (r10)"
       ],
-      "nao_testado": [
-        "Dinheiro que ele devolve à loja no fim da corrida não aparece no link nem na tela de Caixa (ver diego-r9-001); abrir e fechar o caixa é fechamento da dona (fase 3)"
-      ],
+      "nao_testado": [],
       "itens": []
     },
     {
@@ -356,7 +400,9 @@
         "comprovante do acerto para o motoboy (r8)",
         "ver o próprio saldo sem o painel (r8)"
       ],
-      "nao_testado": [],
+      "nao_testado": [
+        "O que o fechamento do caixa mostra do dinheiro que está com o motoboy: sem caixa aberto a tela de Caixa não traz nada dele; abrir e fechar o caixa é da dona (fase 3) [veio do caixa da fase 2, r10]"
+      ],
       "itens": [
         {
           "rodada": 8,
