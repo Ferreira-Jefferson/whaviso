@@ -240,7 +240,7 @@ export interface CadastroLojaLinha {
   conta_id: string
   conta_nome: string
   criada_em: Date
-  faltando: string[]
+  faltando: Array<'horario' | 'cardapio' | 'zona' | 'numero'>
 }
 
 /** Lojas ativas com etapa obrigatoria do onboarding por fazer (funcao `painel_cadastro_lojas()`, migration 0156). */
