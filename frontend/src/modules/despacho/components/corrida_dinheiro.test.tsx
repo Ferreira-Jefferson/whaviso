@@ -67,4 +67,13 @@ describe('CorridaCard: dinheiro com o motoboy', () => {
     montar({ ...corrida, paradas: [parada(1, 'pix', 3000)] } as Corrida)
     expect(screen.queryByText(/Dinheiro com o motoboy/)).toBeNull()
   })
+
+  it('pedido cancelado fica marcado e fora da contagem, do repasse e do dinheiro (diego-r12-001)', () => {
+    const cancelada = { ...parada(4, 'dinheiro', 3200), status: 'cancelado' } as Parada
+    montar({ ...corrida, paradas: [parada(1, 'dinheiro', 3200), parada(2, 'dinheiro', 3200), cancelada] } as Corrida)
+    expect(screen.getByText(/2 paradas/).textContent).toMatch(/1 cancelado/)
+    expect(screen.getByText(/Dinheiro com o motoboy/).textContent).toMatch(/R\$\s64,00/)
+    expect(screen.getByText(/Motoboy recebe/).textContent).toMatch(/R\$\s10,00/)
+    expect(screen.getByText('Cancelado')).toBeTruthy()
+  })
 })
