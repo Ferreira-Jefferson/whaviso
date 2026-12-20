@@ -515,9 +515,15 @@
           "rodada": 13,
           "sev": "P2",
           "titulo": "Trocar de loja pelo seletor não mostra o aviso \"Esta aba agora mostra ...\"",
-          "estado": "aberto",
+          "estado": "corrigido",
           "correcao": "",
           "historico": [
+            {
+              "quando": "Leva 17",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O aviso de troca de loja dura 30 s em vez de 8 s e ganhou o botão Entendi; antes vencia em telas pesadas antes de a pessoa olhar (commit 64af4246)"
+            },
             {
               "quando": "Rodada 13",
               "data": "20/12/2026",
