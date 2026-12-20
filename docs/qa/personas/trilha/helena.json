@@ -3,7 +3,7 @@
   "nome": "Helena Duarte",
   "resumo": "Admin da plataforma: monitora todas as lojas, dá suporte e confere a LGPD (mínimo necessário e auditoria)",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 14,
+  "rodada_atual": 15,
   "estacoes": [
     {
       "id": "conta",
@@ -844,13 +844,15 @@
       "nome": "Números de WhatsApp de todas as lojas",
       "fase": 2,
       "rodadas": [
-        14
+        14,
+        15
       ],
       "verificado": [
         "pausar e reconectar (r8)",
         "número da loja não sai em claro sem necessidade (r8)",
         "pausar com motivo, reativar e reconectar visíveis (r14)",
-        "tela diz que mostra só metadados, sem o número (r14)"
+        "tela diz que mostra só metadados, sem o número (r14)",
+        "lista de contas mostra o código curto de cada conta; loja abre com metadados, Pausar, Reconectar, sem o número (r15)"
       ],
       "nao_testado": [],
       "itens": [
@@ -891,7 +893,8 @@
       "nome": "Suporte e acesso assistido",
       "fase": 2,
       "rodadas": [
-        14
+        14,
+        15
       ],
       "verificado": [
         "responder chamado (r8)",
@@ -899,7 +902,8 @@
         "prazo máximo de 7 dias e queda no fim (r8)",
         "cada leitura grava acessos_suporte_log (r8)",
         "responder chamado; concessão de 1 dia com prazo; revogar e a equipe perde o acesso (r14)",
-        "cada leitura vira registro visível ao dono (r14)"
+        "cada leitura vira registro visível ao dono (r14)",
+        "fila de chamados com loja e conta, filtro por status, mensagem para escolher chamado (r15)"
       ],
       "nao_testado": [],
       "itens": [
@@ -970,13 +974,16 @@
       "nome": "Assinaturas, faturas e planos",
       "fase": 2,
       "rodadas": [
-        14
+        14,
+        15
       ],
       "verificado": [
         "dar baixa e gerar fatura (r8)",
         "catálogo de planos (r8)",
         "suspender e reativar (r8)",
-        "criar assinatura com plano e cancelar a de teste (r14)"
+        "criar assinatura com plano e cancelar a de teste (r14)",
+        "abas Faturas, Assinaturas e Rotinas com filtros abrem na conta admin (r15)",
+        "conta da equipe sem permissão vê só o cabeçalho e \"Sem permissão\", sem abas nem filtros (r15)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1045,8 +1052,15 @@
           "id": "helena-r14-003",
           "sev": "P3",
           "titulo": "Cobrança sem permissão mantém abas e filtros acima do aviso",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 15",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Conta convidado@ (equipe sem cobrança) em /plataforma/cobranca vê só o título, o texto de apoio e \"Sem permissão\"; sem abas nem filtros."
+            },
             {
               "quando": "Leva 18",
               "data": "20/12/2026",
@@ -1059,7 +1073,8 @@
               "tipo": "achado",
               "texto": "Passos: convidado abre /plataforma/cobranca. Obtido: abas e filtros aparecem acima do Sem permissão."
             }
-          ]
+          ],
+          "verificado_na": 15
         }
       ]
     },
@@ -1068,10 +1083,12 @@
       "nome": "Funil e prospectos",
       "fase": 2,
       "rodadas": [
-        14
+        14,
+        15
       ],
       "verificado": [
-        "quadro, lista e agenda abrem; novo prospecto cadastra (r14)"
+        "quadro, lista e agenda abrem; novo prospecto cadastra (r14)",
+        "quadro com contadores e prospecto, abas Lista e Agenda (r15)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1112,23 +1129,49 @@
       "nome": "Central de evals",
       "fase": 2,
       "rodadas": [
-        14
+        14,
+        15
       ],
       "verificado": [
         "suites e execuções sem conversa real de cliente (r8)",
         "suites, execuções, comparar e progressão abrem com estado vazio claro (r14)",
-        "nova execução fica na fila e pode ser cancelada (r14)"
+        "nova execução fica na fila e pode ser cancelada (r14)",
+        "suite nova ganha casos pelo botão Casos; executar sem casos mostra orientação, não suite_sem_casos (r15)",
+        "Loja-alvo mostra Nome (código X); switch anunciado como \"Suite <nome> ativa\" (r15)"
       ],
       "nao_testado": [],
       "itens": [
+        {
+          "rodada": 15,
+          "id": "helena-r15-001",
+          "sev": "P3",
+          "titulo": "Evals: botão Executar da linha da suite não diz de qual suite é",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada15/helena/_INDEX.md",
+          "historico": [
+            {
+              "quando": "Rodada 15",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Evals > Suites. Esperado: Executar anunciado com o nome da suite, como Editar e Casos. Obtido: botão \"Executar\" sem nome, repetido em cada linha."
+            }
+          ]
+        },
         {
           "rodada": 14,
           "id": "helena-r14-001",
           "sev": "P2",
           "titulo": "Evals: suite nova sem como adicionar casos; execução falha com suite_sem_casos cru",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada14/helena/001-evals-suite-sem-casos-erro-cru.md",
           "historico": [
+            {
+              "quando": "Rodada 15",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Nova suite, Executar sem casos: falhou com o aviso \"Esta suite ainda não tem casos. Abra a suite pelo botão Casos...\". Casos > Novo caso criou o caso."
+            },
             {
               "quando": "Leva 18",
               "data": "20/12/2026",
@@ -1141,15 +1184,23 @@
               "tipo": "achado",
               "texto": "Passos: Evals > Nova suite > Executar. Esperado: aviso claro ou caminho para cadastrar casos. Obtido: Falhou com o código suite_sem_casos e nenhuma tela para casos."
             }
-          ]
+          ],
+          "verificado_na": 15
         },
         {
           "rodada": 14,
           "id": "helena-r14-002",
           "sev": "P3",
           "titulo": "Seletores de loja e conta repetem nomes iguais sem dono",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 15",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Loja-alvo lista \"Nome (código X)\" e as contas de Números mostram \"código xxxxxxxx\"; nomes iguais ficam distinguíveis."
+            },
             {
               "quando": "Leva 18",
               "data": "20/12/2026",
@@ -1162,15 +1213,23 @@
               "tipo": "achado",
               "texto": "Passos: Evals > Executar (Loja-alvo) e Números (lista de contas). Obtido: Fornada Doceria & Café e Marmitaria da Cida repetidos sem dono ao lado."
             }
-          ]
+          ],
+          "verificado_na": 15
         },
         {
           "rodada": 14,
           "id": "helena-r14-004",
           "sev": "P3",
           "titulo": "Rótulo \"Suite Suite ... ativa\" repete a palavra Suite na tabela de suites",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 15",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Árvore de acessibilidade: switch \"Suite r15 Helena ativa\", sem \"Suite Suite\"."
+            },
             {
               "quando": "Leva 18",
               "data": "20/12/2026",
@@ -1183,7 +1242,8 @@
               "tipo": "achado",
               "texto": "Passos: Evals > Suites. Obtido: switch anunciado como Suite Suite <nome> ativa."
             }
-          ]
+          ],
+          "verificado_na": 15
         }
       ]
     },
