@@ -86,6 +86,7 @@ export default function Despacho() {
 
   function atribuirMotoboy(pedidoId: string, motoboyId: string) {
     setErro(null)
+    setSemAviso(null) // o aviso é de um despacho só: outra ação o tira da tela
     setAtribuindoId(pedidoId)
     atribuir.mutate(
       { pedidoId, motoboyId },
@@ -99,6 +100,7 @@ export default function Despacho() {
 
   function sairPedido(pedidoId: string, retirada: boolean, confirmarForaDaArea = false, porAplicativo = false) {
     setErro(null)
+    setSemAviso(null) // o aviso é de um despacho só: outra ação o tira da tela
     setSaindoId(pedidoId)
     const opcoes = {
       onSuccess: (resposta: unknown) => {
@@ -118,6 +120,7 @@ export default function Despacho() {
 
   function marcarEntregue(pedidoId: string) {
     setErro(null)
+    setSemAviso(null) // o aviso é de um despacho só: outra ação o tira da tela
     setSaindoId(pedidoId)
     entregue.mutate(
       { pedidoId },
@@ -144,6 +147,7 @@ export default function Despacho() {
 
   function novaCorrida() {
     setErro(null)
+    setSemAviso(null) // o aviso é de um despacho só: outra ação o tira da tela
     criar.mutate(
       { motoboyId: motoboyNova || undefined, pedidoIds: idsSelecionados },
       {
@@ -160,6 +164,7 @@ export default function Despacho() {
   function adicionarAFila() {
     if (!alvoValido) return
     setErro(null)
+    setSemAviso(null) // o aviso é de um despacho só: outra ação o tira da tela
     adicionar.mutate(
       { corridaId: alvoValido, pedidoIds: idsSelecionados },
       {

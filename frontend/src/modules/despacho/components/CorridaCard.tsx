@@ -35,7 +35,8 @@ interface Props {
   /** Esteira única: cada parada mostra a loja do próprio pedido. */
   lojaPorParada?: boolean
   /** Despachou, mas o aviso ao motoboy não saiu: a página mostra o alerta com o motivo. */
-  aoSemAviso?: (motivo: MotivoSemAviso) => void
+  /** Chamada no início de toda ação da corrida com null (limpa o aviso antigo) e, se o despacho não avisou o motoboy, com o motivo. */
+  aoSemAviso?: (motivo: MotivoSemAviso | null) => void
 }
 
 const TOM = { montando: 'atencao', despachada: 'marca', concluida: 'sucesso', cancelada: 'neutro' } as const
@@ -68,6 +69,7 @@ export function CorridaCard({ corrida, motoboys, lojaNome, lojaPorParada = false
 
   function executar(a: AcaoCorrida, confirmarForaDaArea = false) {
     setErro(null)
+    aoSemAviso?.(null)
     acao.mutate(
       { corridaId: corrida.id, acao: a, confirmarForaDaArea },
       {

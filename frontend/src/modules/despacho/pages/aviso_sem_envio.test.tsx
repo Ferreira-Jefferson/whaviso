@@ -104,4 +104,15 @@ describe('Despacho: alerta de aviso ao motoboy', () => {
     await screen.findByText('Pedido saiu para entrega.')
     expect(screen.queryByText(/não recebeu o aviso/)).toBeNull()
   })
+
+  it('outra ação de despacho tira o aviso antigo da tela (kenji-r15-001)', async () => {
+    resposta = { pedido_id: PEDIDO, motoboy_id: MOTOBOY, motoboy_nome: 'Diego', corrida_id: null, aviso_motoboy_sem_envio: 'sem_numero' }
+    montar()
+    fireEvent.click(await screen.findByRole('button', { name: 'Saiu para entrega' }))
+    await screen.findByText(/a loja não tem número de WhatsApp conectado/)
+    resposta = { pedido_id: PEDIDO, motoboy_id: MOTOBOY, motoboy_nome: 'Diego', corrida_id: null }
+    fireEvent.click(screen.getByRole('button', { name: 'Saiu para entrega' }))
+    await screen.findAllByText('Pedido saiu para entrega.')
+    expect(screen.queryByText(/não recebeu o aviso/)).toBeNull()
+  })
 })
