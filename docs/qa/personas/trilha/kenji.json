@@ -3,7 +3,7 @@
   "nome": "Kenji Moreira",
   "resumo": "Duas lojas (sushi e comida brasileira), sócios diferentes, Bruno compartilhado, gerente Larissa",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 15,
+  "rodada_atual": 16,
   "estacoes": [
     {
       "id": "conta",
@@ -2040,12 +2040,14 @@
         4,
         5,
         6,
-        15
+        15,
+        16
       ],
       "verificado": [
         "Pedidos pelo simulador nas duas lojas com taxa certa (r3, r5, r6)",
         "Aviso de pedido novo sem recarregar (r5)",
-        "Pedidos do WhatsApp (--nome) chegam sem recarregar, com taxa certa: Pinheiros R$ 6,00 e Vila Madalena R$ 8,00 (r15)"
+        "Pedidos do WhatsApp (--nome) chegam sem recarregar, com taxa certa: Pinheiros R$ 6,00 e Vila Madalena R$ 8,00 (r15)",
+        "Pedidos do WhatsApp (--nome) chegam na coluna Novo com o cliente nomeado, taxa Pinheiros R$ 6,00, retirada R$ 36,00 (r16)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2093,12 +2095,14 @@
       "nome": "Pedido lançado à mão",
       "rodadas": [
         6,
-        15
+        15,
+        16
       ],
       "verificado": [
         "1 pedido manual com zona certa (r6)",
         "pedido à mão nas duas lojas; a api barra troco menor que o total (etapas_pedido_v6.test.ts, f253dd7) (leva 8)",
-        "Pedido manual: grupo Arroz obrigatório barra com aviso claro, taxa R$ 15,00 de Raio 4 km, Pix com selo \"Pix a confirmar\" (r15)"
+        "Pedido manual: grupo Arroz obrigatório barra com aviso claro, taxa R$ 15,00 de Raio 4 km, Pix com selo \"Pix a confirmar\" (r15)",
+        "Pedido à mão retirada com Hot roll, total R$ 36,00, lançado no quadro (r16); busca por telefone falha (kenji-r16-001)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2185,6 +2189,25 @@
             }
           ],
           "correcao": "de38f757"
+        },
+        {
+          "id": "kenji-r16-001",
+          "rodada": 16,
+          "sev": "P2",
+          "titulo": "Novo pedido: buscar cliente por telefone volta lista vazia (422 busca_telefone_use_post)",
+          "estado": "aberto",
+          "correcao": "",
+          "verificado_na": null,
+          "historico": [
+            {
+              "quando": "Rodada 16",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "veredito": "",
+              "texto": "Novo pedido, campo \"Buscar cliente por nome ou telefone\": o telefone de um cliente cadastrado não acha ninguém (HTTP 422); o nome acha."
+            }
+          ],
+          "relatorio": "docs/qa/reports/personas-20261220-rodada16/kenji/001-busca-cliente-por-telefone-pedido-manual.md"
         }
       ]
     },
@@ -2196,13 +2219,15 @@
         3,
         5,
         6,
-        15
+        15,
+        16
       ],
       "verificado": [
         "Cartões mostram loja e canal (r3)",
         "iFood de ponta a ponta com o iFood falso (v5_ifood_ponta_a_ponta.test.ts); o serviço real só a produção prova (leva 8)",
         "WhatsApp e iFood juntos na coluna Novo, filtro por origem, Mover livre e isolamento (etapas_pedido_v6.test.ts, f253dd7) (leva 8)",
-        "iFood com origem e canal no cartão, Sumaré sem taxa do app, Mover livre para Em preparo e Pronto (r15)"
+        "iFood com origem e canal no cartão, Sumaré sem taxa do app, Mover livre para Em preparo e Pronto (r15)",
+        "Pedido iFood com origem no cartão, taxa só do app e filtro por origem (r16)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2262,12 +2287,14 @@
         3,
         5,
         6,
-        15
+        15,
+        16
       ],
       "verificado": [
         "Fora da área: aviso, \"Sair mesmo assim\" e taxa cobrada (r3, r6)",
         "cancelar pede motivo, o Pix pago aparece no caixa e retomar devolve a venda (etapas_pedido_v6.test.ts, f253dd7) (leva 8)",
-        "Cancelar e Marcar problema pedem motivo; o motivo aparece no cartão e os totais do topo acompanham (r15)"
+        "Cancelar e Marcar problema pedem motivo; o motivo aparece no cartão e os totais do topo acompanham (r15)",
+        "Cancelar pede motivo (botão desligado até digitar) e os totais do topo acompanham: cancelados de 1 para 2 (r16)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2330,13 +2357,15 @@
         4,
         5,
         6,
-        15
+        15,
+        16
       ],
       "verificado": [
         "Cozinha do sushi só com pedido do sushi (r2, r3, r5)",
         "Título \"Cozinha · loja\" e cartão com canal, pagamento e troco (r3)",
         "Opções e grupo aparecem no cartão (r2)",
-        "Cozinha do sushi só com pedido do sushi, opção do Temaki no cartão, Iniciar preparo e Pronto (r15)"
+        "Cozinha do sushi só com pedido do sushi, opção do Temaki no cartão, Iniciar preparo e Pronto (r15)",
+        "Cozinha só com pedidos do sushi, Iniciar preparo e Pronto andam e o pedido vai ao Despacho (r16)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2400,14 +2429,16 @@
         4,
         5,
         6,
-        15
+        15,
+        16
       ],
       "verificado": [
         "Bruno \"Ocupado em outra loja\" e deixa atribuir (r2, r3)",
         "Concluir corrida leva o pedido a \"Entregue ou retirado\" e libera o motoboy (r6)",
         "Pronto só sai com motoboy; retirada vai a \"Cliente retirou\" (r2)",
         "corrida mista das duas lojas com acerto por loja (despacho_esteira.test.ts) (leva 8)",
-        "Atribuir Bruno, Saiu para entrega, corrida do Rafa (Nova corrida, Despachar, Concluir) libera o motoboy; aviso claro de motoboy sem WhatsApp; selo Pix no cartão pronto (r15)"
+        "Atribuir Bruno, Saiu para entrega, corrida do Rafa (Nova corrida, Despachar, Concluir) libera o motoboy; aviso claro de motoboy sem WhatsApp; selo Pix no cartão pronto (r15)",
+        "Aviso de motoboy sem WhatsApp some na próxima ação (atribuir, entregue, concluir corrida); Atribuir, Saiu, Entregue, Nova corrida, Despachar e Concluir andam (r16)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2522,12 +2553,19 @@
         },
         {
           "id": "kenji-r15-001",
-          "estado": "corrigido",
+          "estado": "verificado",
           "sev": "P3",
           "titulo": "O aviso \"O despacho foi feito, mas o motoboy não recebeu o aviso no WhatsApp\" fica na tela depois de outras ações (montar e despachar corrida), parecendo aviso novo",
           "rodada": 15,
           "relatorio": "docs/qa/reports/personas-20261220-rodada15/kenji/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 16",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Motoboy Bruno sem WhatsApp: atribuir e Saiu para entrega mostram o aviso; atribuir outro pedido ao Rafa fez o aviso sumir sem clicar em Entendi; novo aviso em Saiu, sumiu ao clicar Entregue; novo aviso ao Despachar corrida, sumiu ao Concluir corrida."
+            },
             {
               "quando": "Leva 19",
               "data": "20/12/2026",
@@ -2540,7 +2578,8 @@
               "tipo": "achado",
               "texto": "Passos: Entregas, atribuir Bruno e Saiu para entrega (aviso aparece), depois Nova corrida e Despachar com o Rafa. Esperado: cada despacho mostra o seu aviso, ou o aviso antigo some. Obtido: o aviso do primeiro despacho continua na tela até clicar em Entendi, então parece repetido para a corrida."
             }
-          ]
+          ],
+          "verificado_na": 16
         }
       ]
     },
@@ -2554,13 +2593,15 @@
         4,
         5,
         6,
-        15
+        15,
+        16
       ],
       "verificado": [
         "6 mesas na Vó e 10 no sushi em um formulário (r6)",
         "Salão recusa Feijoada fora do dia e exige grupo obrigatório (r5)",
         "Título \"Salão · loja\" (r6)",
-        "Interruptor ligado, 10 mesas em um formulário, comanda com 2 itens (R$ 108,00), aviso \"Abrir o caixa\" quando sem caixa, fechamento entra no caixa (r15)"
+        "Interruptor ligado, 10 mesas em um formulário, comanda com 2 itens (R$ 108,00), aviso \"Abrir o caixa\" quando sem caixa, fechamento entra no caixa (r15)",
+        "10 mesas, Mesa 2 com comanda, Lançar item (R$ 36,00), Fechar comanda no débito libera a mesa (r16)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2642,12 +2683,14 @@
       "nome": "Clientes e fiado",
       "rodadas": [
         6,
-        15
+        15,
+        16
       ],
       "verificado": [
         "1 pedido fiado e baixa de R$ 172 no caixa da Vó (r6)",
         "o cadastro de clientes é separado por loja, por desenho (clientes.test.ts) (leva 8)",
-        "Baixa do fiado de R$ 12,00 sobe o esperado em dinheiro de R$ 100,00 para R$ 112,00; lista de clientes com os nomes do perfil e total certo (r15)"
+        "Baixa do fiado de R$ 12,00 sobe o esperado em dinheiro de R$ 100,00 para R$ 112,00; lista de clientes com os nomes do perfil e total certo (r15)",
+        "Lista com 12 clientes, nomes e pedidos certos (cancelado vira \"Sem pedido\"); baixa de fiado não repetida (sem fiado em aberto) (r16)"
       ],
       "nao_testado": [],
       "itens": []
