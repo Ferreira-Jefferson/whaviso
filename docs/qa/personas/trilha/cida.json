@@ -2507,6 +2507,30 @@
             }
           ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-l18-pix-pago",
+          "rodada": 14,
+          "sev": "P3",
+          "titulo": "O pedido Pix não diz se foi pago, no cartão nem no despacho",
+          "estado": "corrigido",
+          "correcao": "1b02f50b",
+          "verificado_na": null,
+          "historico": [
+            {
+              "quando": "Leva 18",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Campo pago_online no card e no despacho (d488f93c) e selo Pix pago ou Pix a confirmar no cartão do kanban e no cartão pronto do despacho (commit 1b02f50b)"
+            },
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Visto no índice da rodada 14 (P3, sem relatório próprio)."
+            }
+          ],
+          "relatorio": ""
         }
       ]
     },
