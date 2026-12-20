@@ -177,6 +177,16 @@ describe('Pedidos: aviso de pedido novo', () => {
     expect(urlsPedidos.some((u) => u.includes('origem=ifood'))).toBe(true)
   })
 
+  it('no celular a linha de filtros quebra em vez de cortar "Toda origem" (joana-r12-003)', async () => {
+    cards = [card(1, 'novo', 'Ana')]
+    montar()
+    await screen.findByText('261215-001')
+    const filtros = screen.getByTestId('filtros-quadro')
+    expect(filtros.className).toContain('flex-wrap')
+    expect(filtros.className).not.toContain('overflow-x-auto')
+    expect(within(screen.getByRole('radiogroup', { name: 'Origem' })).getByRole('radio', { name: 'Toda origem' })).toBeTruthy()
+  })
+
   it('voltar um pedido entregue: o servidor pede confirmação e a tela explica o efeito', async () => {
     grade = ['pedidos:ver', 'pedidos:gerir']
     const entregue = { ...card(1, 'entregue', 'Ana'), destinos: ['novo', 'em_preparo', 'pronto', 'problema'] } as unknown as ReturnType<typeof card>

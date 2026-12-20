@@ -274,9 +274,9 @@ export default function Pedidos() {
       <SegmentedControl ariaLabel="Visão dos pedidos" value={visao} onChange={setVisao} options={OPCOES_VISAO} className="mt-3" />
       {visao === 'encomendas' && <EncomendasSemana aoAbrirDetalhe={(c) => setDetalheId(c.id)} />}
 
-      <div hidden={visao !== 'quadro'} className="-mx-4 mb-1 mt-3 flex gap-2.5 overflow-x-auto px-4 md:mx-0 md:mb-4 md:mt-3.5 md:flex-wrap md:overflow-visible md:px-0 [&>*]:flex-none">
-        <SegmentedControl ariaLabel="Modalidade" value={modalidade} onChange={setModalidade} options={OPCOES_MODALIDADE} className="flex-nowrap" />
-        <SegmentedControl ariaLabel="Origem" value={origem} onChange={setOrigem} options={OPCOES_ORIGEM} className="flex-nowrap" />
+      <div hidden={visao !== 'quadro'} data-testid="filtros-quadro" className="mb-1 mt-3 flex flex-wrap gap-2.5 md:mb-4 md:mt-3.5">
+        <SegmentedControl ariaLabel="Modalidade" value={modalidade} onChange={setModalidade} options={OPCOES_MODALIDADE} />
+        <SegmentedControl ariaLabel="Origem" value={origem} onChange={setOrigem} options={OPCOES_ORIGEM} />
       </div>
 
       {visao === 'quadro' && kanban.isPending && <EsqueletoQuadro />}
