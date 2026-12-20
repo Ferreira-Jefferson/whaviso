@@ -30,6 +30,16 @@ describe('TelefoneRevelavel', () => {
     expect(screen.getByText('+55 ** *****-0000')).toBeTruthy()
   })
 
+  it('limite de revelações (429) diz que o limite foi atingido e quando tentar de novo (marcos-r12-003)', async () => {
+    const aoRevelar = vi.fn(async () => {
+      throw new ApiError('limite_requisicoes', 'x', 429, 42)
+    })
+    render(<TelefoneRevelavel mascarado="+55 ** *****-0000" aoRevelar={aoRevelar} />)
+    fireEvent.click(screen.getByRole('button', { name: /Mostrar número/ }))
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('atingiu o limite'))
+    expect(screen.getByRole('alert').textContent).toContain('em 42 segundos')
+  })
+
   it('avisa que o acesso fica registrado', () => {
     render(<TelefoneRevelavel mascarado="+55 ** *****-0000" aoRevelar={async () => ''} />)
     expect(screen.getByText('Este acesso fica registrado.')).toBeTruthy()

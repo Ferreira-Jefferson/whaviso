@@ -18,6 +18,19 @@ interface TelefoneRevelavelProps {
   mensagemSemPermissao?: string
 }
 
+/** 429: diz que o limite de números por minuto foi atingido e quando tentar de novo (marcos-r12-003). */
+function mensagemDeErro(e: unknown, mensagemSemPermissao?: string): string {
+  if (e instanceof ApiError && e.status === 403) {
+    return mensagemSemPermissao ?? 'Só o dono e a gerente podem ver o número inteiro.'
+  }
+  if (e instanceof ApiError && e.isRateLimited) {
+    const s = e.retryAfterSegundos
+    const quando = s && s > 0 ? `em ${s} ${s === 1 ? 'segundo' : 'segundos'}` : 'em cerca de 1 minuto'
+    return `Você atingiu o limite de números mostrados por minuto. Tente de novo ${quando}.`
+  }
+  return 'Não foi possível mostrar o número. Tente de novo.'
+}
+
 export function TelefoneRevelavel({ mascarado, aoRevelar, podeRevelar = true, className, mensagemSemPermissao }: TelefoneRevelavelProps) {
   const [claro, setClaro] = useState<string | null>(null)
   const [carregando, setCarregando] = useState(false)
@@ -39,11 +52,7 @@ export function TelefoneRevelavel({ mascarado, aoRevelar, podeRevelar = true, cl
     try {
       setClaro(await aoRevelar())
     } catch (e) {
-      setErro(
-        e instanceof ApiError && e.status === 403
-          ? (mensagemSemPermissao ?? 'Só o dono e a gerente podem ver o número inteiro.')
-          : 'Não foi possível mostrar o número. Tente de novo.',
-      )
+      setErro(mensagemDeErro(e, mensagemSemPermissao))
     } finally {
       setCarregando(false)
     }
