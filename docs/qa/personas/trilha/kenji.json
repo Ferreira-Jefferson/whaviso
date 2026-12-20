@@ -341,9 +341,15 @@
           "rodada": 14,
           "sev": "P1",
           "titulo": "\"Continuar editando\" fecha o formulário Nova loja e o botão Nova loja não reabre",
-          "estado": "aberto",
+          "estado": "corrigido",
           "verificado_na": null,
           "historico": [
+            {
+              "quando": "Leva 18",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Continuar editando reabre o formulário Nova loja com o texto digitado (o Esc fechava o dialog nativo e o estado aberto ficava true) (commit d215a3df)"
+            },
             {
               "quando": "Rodada 14",
               "data": "20/12/2026",
@@ -841,6 +847,30 @@
             }
           ],
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/kenji/_INDEX.md"
+        },
+        {
+          "id": "kenji-l18-desativar-excecao",
+          "rodada": 14,
+          "sev": "P3",
+          "titulo": "O aviso Desativar exceção? abre dentro do diálogo Editar loja e o clique bate no fundo (visto pela Patrícia na rodada 14)",
+          "estado": "corrigido",
+          "correcao": "c16483dc",
+          "verificado_na": null,
+          "historico": [
+            {
+              "quando": "Leva 18",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O aviso passa a abrir por portal no body, por cima do diálogo (commit c16483dc)"
+            },
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Visto no índice da rodada 14 (P3, sem relatório próprio)."
+            }
+          ],
+          "relatorio": ""
         }
       ]
     },

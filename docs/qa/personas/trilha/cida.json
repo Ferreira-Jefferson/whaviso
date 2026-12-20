@@ -2117,6 +2117,30 @@
             }
           ],
           "relatorio": "docs/qa/reports/personas-20261220-rodada14/cida/001-pagamento-do-atendente-nao-chega-ao-pedido.md"
+        },
+        {
+          "id": "cida-l18-rotulo-automacao",
+          "rodada": 14,
+          "sev": "P3",
+          "titulo": "O aviso de status na conversa não tem o rótulo Automação",
+          "estado": "corrigido",
+          "correcao": "70433a97",
+          "verificado_na": null,
+          "historico": [
+            {
+              "quando": "Leva 18",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Todo aviso de autor sistema mostra Automação antes do texto (commit 70433a97)"
+            },
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Visto no índice da rodada 14 (P3, sem relatório próprio)."
+            }
+          ],
+          "relatorio": ""
         }
       ]
     },

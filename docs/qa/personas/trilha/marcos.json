@@ -1514,6 +1514,30 @@
               "texto": "Passos: abrir /acessos como dona. Esperado: trocar cargo da pessoa. Obtido: só \"Tirar acesso\"; a api aceita PATCH de papel."
             }
           ]
+        },
+        {
+          "id": "marcos-l18-mapa-fluxo",
+          "rodada": 14,
+          "sev": "P3",
+          "titulo": "O mapa do fluxo abre minúsculo e as setas têm aria-label em inglês com id técnico",
+          "estado": "corrigido",
+          "correcao": "2c18de03",
+          "verificado_na": null,
+          "historico": [
+            {
+              "quando": "Leva 18",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Container com tamanho, fitView com minZoom 0.5 e setas com aria-label em português com os nomes das etapas (commit 2c18de03)"
+            },
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Visto no índice da rodada 14 (P3, sem relatório próprio)."
+            }
+          ],
+          "relatorio": ""
         }
       ]
     }

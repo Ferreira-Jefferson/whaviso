@@ -2959,6 +2959,30 @@
               "texto": "Passos: ver patricia-r8v-08. Esperado: template cadastrado. Obtido: alerta genérico \"Tente de novo em alguns minutos\"; pela api o cadastro funciona."
             }
           ]
+        },
+        {
+          "id": "patricia-l18-combo-zero",
+          "rodada": 14,
+          "sev": "P3",
+          "titulo": "O combo aceita item de R$ 0,00",
+          "estado": "corrigido",
+          "correcao": "c2cbe576",
+          "verificado_na": null,
+          "historico": [
+            {
+              "quando": "Leva 18",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "A tela não oferece item de preço zero e a api recusa com 422 item_sem_preco (commit c2cbe576)"
+            },
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Visto no índice da rodada 14 (P3, sem relatório próprio)."
+            }
+          ],
+          "relatorio": ""
         }
       ]
     },
