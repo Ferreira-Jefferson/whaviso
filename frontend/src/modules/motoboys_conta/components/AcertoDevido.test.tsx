@@ -38,7 +38,7 @@ function motoboy(extra: Partial<{ entregas_sem_taxa: number; pedidos_com_problem
 }
 
 function resposta(motoboys: unknown[], total = 1500) {
-  return new Response(JSON.stringify({ de: '2026-12-15', ate: '2026-12-15', total_centavos: total, a_pagar_centavos: total, motoboys }), { status: 200 })
+  return new Response(JSON.stringify({ de: '2026-12-15', ate: '2026-12-15', total_centavos: total, a_pagar_centavos: total, depois_centavos: 0, depois_a_partir_de: null, motoboys }), { status: 200 })
 }
 
 function montar() {
