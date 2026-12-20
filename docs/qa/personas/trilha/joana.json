@@ -248,9 +248,15 @@
           "id": "joana-r10-003",
           "sev": "P2",
           "titulo": "Cliente pede humano 3 vezes no menu do atendente e a conversa só chega à atendente depois de uma mensagem sem sentido",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/joana/003-cliente-pede-humano-e-o-atendente-nao-passa.md",
           "historico": [
+            {
+              "quando": "Leva 14",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Pedir humano por texto (humano, atendente, falar com uma pessoa) passa a conversa à equipe na primeira vez e confirma ao cliente, em qualquer etapa fora de texto aguardado; teste pedir_humano.integracao.test.ts (commit 10d904ef)"
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",
