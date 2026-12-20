@@ -3,6 +3,7 @@
 // Rota /clientes.
 import { useState } from 'react'
 import { SegmentedControl } from '@/shared/ui'
+import { usePodeNaLojaAtiva } from '@/shared/tenant'
 import Clientes from './Clientes'
 import Crm from '../crm/pages/Crm'
 
@@ -15,12 +16,17 @@ const ABAS = [
 
 export default function ClientesHub() {
   const [aba, setAba] = useState<Aba>('lista')
+  // A api do CRM exige relatorios:ver. Sem ela, o atalho some e a tela só mostra a lista.
+  const podeCrm = usePodeNaLojaAtiva('relatorios:ver')
+  const abaValida = podeCrm ? aba : 'lista'
   return (
     <div>
-      <div className="mb-4">
-        <SegmentedControl ariaLabel="Seção de clientes" value={aba} onChange={setAba} options={ABAS} />
-      </div>
-      {aba === 'lista' ? <Clientes /> : <Crm />}
+      {podeCrm && (
+        <div className="mb-4">
+          <SegmentedControl ariaLabel="Seção de clientes" value={abaValida} onChange={setAba} options={ABAS} />
+        </div>
+      )}
+      {abaValida === 'lista' ? <Clientes /> : <Crm />}
     </div>
   )
 }
