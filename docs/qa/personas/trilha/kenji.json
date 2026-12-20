@@ -191,14 +191,16 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "Sushi criado com nome e endereço (r1 a r6)",
         "Aviso \"Descartar o que você digitou?\" ao apertar Esc no formulário Nova loja; cartão \"Você está vendo esta loja\" (r9)",
         "Criar loja de uma conta sem loja abre /lojas e a janela Nova loja na hora; sushi criado com endereço (r10)",
         "Rodada 11: Criar loja abre /lojas?novo=1 e a janela Nova loja; sushi criado com endereço (r11)",
-        "Rodada 12: Criar loja abre a janela Nova loja; Esc com nome pergunta \"Descartar o que você digitou?\" e \"Continuar editando\" mantém o formulário; sushi criado com endereço, cartão \"Você está vendo esta loja\" (r12)"
+        "Rodada 12: Criar loja abre a janela Nova loja; Esc com nome pergunta \"Descartar o que você digitou?\" e \"Continuar editando\" mantém o formulário; sushi criado com endereço, cartão \"Você está vendo esta loja\" (r12)",
+        "Rodada 14: Lojas lista o sushi com endereço; Nova loja abre a janela; Esc com nome pergunta \"Descartar o que você digitou?\"; Descartar fecha e reabre vazio (r14). FALHA: \"Continuar editando\" fecha o formulário (kenji-r14-001)"
       ],
       "nao_testado": [],
       "itens": [
@@ -333,6 +335,23 @@
             }
           ],
           "relatorio": "docs/qa/reports/personas-20261219-rodada9/kenji/001-criar-primeira-loja-trava-no-carregando.md"
+        },
+        {
+          "id": "kenji-r14-001",
+          "rodada": 14,
+          "sev": "P1",
+          "titulo": "\"Continuar editando\" fecha o formulário Nova loja e o botão Nova loja não reabre",
+          "estado": "aberto",
+          "verificado_na": null,
+          "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Nova loja, digitar nome, Esc, clicar Continuar editando. Esperado: formulário segue aberto com o texto. Obtido: a janela some, Nova loja não reabre até recarregar (4 de 4)."
+            }
+          ],
+          "relatorio": "docs/qa/reports/personas-20261220-rodada14/kenji/001-continuar-editando-fecha-nova-loja.md"
         }
       ]
     },
