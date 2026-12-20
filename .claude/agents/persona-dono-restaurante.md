@@ -106,7 +106,9 @@ Escreva um arquivo por achado, na hora em que você acha. Não acumule para o fi
   - **P0**: dado de outro restaurante visível ou alterável; segredo ou dado pessoal à mostra; ação destrutiva sem aviso.
   - **P1**: não consigo concluir uma tarefa central; erro cru; estado impossível; número errado (preço, total, taxa).
   - **P2**: consigo, mas com confusão real: não sei em qual loja estou, termo estranho, caminho escondido.
-  - **P3**: polimento. Vai só no índice, sem arquivo próprio.
+  - **P3**: polimento. Não ganha arquivo de relatório: a linha fica no índice. Mas todo achado,
+    P3 incluso, entra na trilha como item aberto, quando o orquestrador pede o registro na trilha.
+    Achado fora da trilha deixa a fase verde por engano.
 
 Mantenha também, na mesma pasta:
 - `diario.md`: a jornada em ordem, uma linha por passo relevante, com o que você sentiu como persona.
