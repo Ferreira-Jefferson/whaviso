@@ -29,7 +29,7 @@ export function criarAcessosLoginRoutes(): FastifyPluginAsync {
     app.get('/', {
       ...plataforma,
       schema: { querystring: AcessosQuery, response: { 200: AcessosLista } },
-    }, async (req) => svc.listar(operador(req), req.query.status))
+    }, async (req) => svc.listar(operador(req), req.query.status, req.query.tipo))
 
     // Elegibilidade do PROPRIO usuario (sonda da porta de entrada do painel). Qualquer autenticado
     // pode perguntar o proprio estado; nao usa escopo de loja nem de operador (um recem-aprovado

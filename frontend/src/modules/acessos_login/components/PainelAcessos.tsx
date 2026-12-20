@@ -19,10 +19,11 @@ import {
   type SelectOption,
 } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
-import { acessoStatus, type AcessoDTO, type AcessoStatus } from '../contracts'
+import { acessoStatus, type AcessoDTO, type AcessoStatus, type AcessoTipo } from '../contracts'
 import { useAcessos, useAdicionarAcesso, useAprovarAcesso, usePermissoesDoConsole, useRevogarAcesso } from '../api'
 
 type FiltroStatus = AcessoStatus | 'todos'
+type FiltroTipo = AcessoTipo | 'todos'
 
 const ROTULO: Record<AcessoStatus, string> = {
   pendente: 'Pendente',
@@ -40,6 +41,17 @@ const OPCOES_STATUS: ReadonlyArray<SelectOption<FiltroStatus>> = [
   ...acessoStatus.options.map((s) => ({ value: s, label: ROTULO[s] })),
 ]
 
+const OPCOES_TIPO: ReadonlyArray<SelectOption<FiltroTipo>> = [
+  { value: 'todos', label: 'Todas as origens' },
+  { value: 'tentativa', label: 'Tentaram entrar' },
+  { value: 'manual', label: 'Cadastros e pagamentos' },
+]
+
+function rotuloOrigem(a: AcessoDTO): string {
+  if (a.tentativa) return 'Tentou entrar'
+  return a.origem === 'pagamento' ? 'Pagamento' : 'Manual'
+}
+
 const DESCRICAO_SEM_PERMISSAO = 'O seu cargo no console não permite gerenciar os acessos de login. Peça a um administrador da operadora.'
 
 function mensagem(e: unknown, padrao: string): string {
@@ -49,12 +61,13 @@ function mensagem(e: unknown, padrao: string): string {
 export function PainelAcessos() {
   const { mostrarToast } = useToast()
   const [filtro, setFiltro] = useState<FiltroStatus>('todos')
+  const [tipo, setTipo] = useState<FiltroTipo>('todos')
   const [email, setEmail] = useState('')
   const [revogando, setRevogando] = useState<AcessoDTO | null>(null)
   const permissoes = usePermissoesDoConsole()
 
   const semPermissao = permissoes !== null && !permissoes.has('acessos_login:gerir')
-  const lista = useAcessos(filtro === 'todos' ? undefined : filtro)
+  const lista = useAcessos(filtro === 'todos' ? undefined : filtro, tipo === 'todos' ? undefined : tipo)
   const adicionar = useAdicionarAcesso()
   const aprovar = useAprovarAcesso()
   const revogar = useRevogarAcesso()
@@ -90,7 +103,13 @@ export function PainelAcessos() {
         <span className="text-tinta-2">{a.aprovado_em ? formatarDataHora(a.aprovado_em) : 'Ainda não'}</span>
       ),
     },
-    { chave: 'origem', titulo: 'Origem', render: (a) => <span className="text-tinta-2">{a.origem === 'pagamento' ? 'Pagamento' : 'Manual'}</span> },
+    { chave: 'origem', titulo: 'Origem', render: (a) => (
+        <div className="flex flex-col">
+          <span className="text-tinta-2">{rotuloOrigem(a)}</span>
+          {a.tentativa && a.observacao && <span className="text-xs text-tinta-2">{a.observacao}</span>}
+        </div>
+      ),
+    },
     {
       chave: 'boas_vindas',
       titulo: 'Boas-vindas',
@@ -165,6 +184,7 @@ export function PainelAcessos() {
           onChange={(v) => setFiltro(v)}
           options={OPCOES_STATUS}
         />
+        <Select ariaLabel="Filtrar por origem" value={tipo} onChange={(v) => setTipo(v)} options={OPCOES_TIPO} />
       </div>
 
       {lista.isPending ? (

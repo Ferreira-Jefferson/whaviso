@@ -18,6 +18,7 @@ import { criarQueryClient } from '@/app/query_client'
 import { PainelAcessos } from './PainelAcessos'
 
 let permissoes: string[] = []
+let linhas: Array<Record<string, unknown>> = []
 const chamadas: string[] = []
 const ACESSO = {
   id: '11111111-1111-4111-8111-111111111111',
@@ -56,6 +57,7 @@ describe('PainelAcessos', () => {
   beforeEach(() => {
     localStorage.clear()
     chamadas.length = 0
+    linhas = [ACESSO]
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string, init?: RequestInit) => {
@@ -66,7 +68,7 @@ describe('PainelAcessos', () => {
           chamadas.push(url)
           return new Response(JSON.stringify({ ...ACESSO, status: 'revogado' }), { status: 200 })
         }
-        if (permissoes.includes('acessos_login:gerir')) return new Response(JSON.stringify([ACESSO]), { status: 200 })
+        if (permissoes.includes('acessos_login:gerir')) return new Response(JSON.stringify(linhas), { status: 200 })
         return new Response(JSON.stringify({ error: { code: 'forbidden', message: 'Sem permissão' } }), { status: 403 })
       }),
     )
@@ -99,5 +101,18 @@ describe('PainelAcessos', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Revogar' })[0]!)
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Revogar' }))
     await waitFor(() => expect(chamadas.some((u) => u.endsWith(`/acessos-login/${ACESSO.id}/revogar`))).toBe(true))
+  })
+
+  it('tentativa de login mostra origem própria e a observação (helena-r11-001)', async () => {
+    permissoes = ['acessos_login:gerir']
+    linhas = [
+      { ...ACESSO, id: '22222222-2222-4222-8222-222222222222', email: 'quem@tentou.com', status: 'pendente', origem: 'admin', tentativa: true, observacao: 'Tentou entrar sem acesso', aprovado_em: null },
+      ACESSO,
+    ]
+    montar()
+    expect((await screen.findAllByText('Tentou entrar')).length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Tentou entrar sem acesso').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Manual').length).toBeGreaterThan(0)
+    expect(screen.getByLabelText('Filtrar por origem')).toBeTruthy()
   })
 })

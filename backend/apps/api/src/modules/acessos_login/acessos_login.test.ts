@@ -169,11 +169,40 @@ d('acessos_login: allowlist pelo operador (integracao)', () => {
     expect((await chamar(uNao, 'GET', '/eu')).json()).toEqual({ estado: 'nao_cadastrado' })
     const lista = (await chamar(operador, 'GET', '/?status=pendente')).json() as Array<{ email: string; status: string }>
     expect(lista.filter((a) => a.email === eNao)).toHaveLength(1)
+    // helena-r11-001/004: a tentativa vem marcada e o filtro `tipo` separa tentativa de cadastro manual.
+    const doNao = lista.find((a) => a.email === eNao)
+    expect(doNao).toMatchObject({ tentativa: true, observacao: 'Tentou entrar sem acesso' })
+    const tentativas = (await chamar(operador, 'GET', '/?tipo=tentativa')).json() as Array<{ email: string }>
+    const manuais = (await chamar(operador, 'GET', '/?tipo=manual')).json() as Array<{ email: string }>
+    expect(tentativas.some((a) => a.email === eNao)).toBe(true)
+    expect(manuais.some((a) => a.email === eNao)).toBe(false)
+    expect(tentativas.every((a) => (a as { tentativa?: boolean }).tentativa === true)).toBe(true)
+    expect(manuais.every((a) => (a as { tentativa?: boolean }).tentativa === false)).toBe(true)
     // Membro de conta não vira pendente.
     const eMembro = `eu.membro.${randomUUID().slice(0, 8)}@exemplo.com`
     await poolSuper.query('update auth.users set email = $2 where id = $1', [membroLoja, eMembro])
     await chamar(membroLoja, 'GET', '/eu')
     const n = await poolSuper.query('select 1 from public.acessos_permitidos where lower(email) = $1', [eMembro])
     expect(n.rowCount).toBe(0)
+  })
+
+  it('limite contra enxurrada: sem tentativa nova quando já há 20 na última hora (helena-r11-004)', async () => {
+    const marca = `enxurrada.${randomUUID().slice(0, 8)}`
+    try {
+      await poolSuper.query(
+        `insert into public.acessos_permitidos (email, observacao, origem)
+         select $1 || '.' || g || '@exemplo.com', 'Tentou entrar sem acesso', 'admin' from generate_series(1, 20) g`,
+        [marca],
+      )
+      const u = await criarUsuario(c)
+      const e = `eu.limite.${randomUUID().slice(0, 8)}@exemplo.com`
+      emails.push(e)
+      await poolSuper.query('update auth.users set email = $2 where id = $1', [u, e])
+      expect((await chamar(u, 'GET', '/eu')).json()).toEqual({ estado: 'nao_cadastrado' })
+      const n = await poolSuper.query('select 1 from public.acessos_permitidos where lower(email) = $1', [e])
+      expect(n.rowCount).toBe(0)
+    } finally {
+      await poolSuper.query('delete from public.acessos_permitidos where email like $1', [`${marca}.%`])
+    }
   })
 })

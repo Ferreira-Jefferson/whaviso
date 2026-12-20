@@ -13,6 +13,8 @@ export const AcessoDTO = z.object({
   email: z.string(),
   status: acessoStatus,
   origem: acessoOrigem,
+  // Ausente em respostas antigas: nesse caso vale como cadastro manual.
+  tentativa: z.boolean().default(false),
   conta_id: z.string().nullable(),
   observacao: z.string().nullable(),
   aprovado_em: z.string().nullable(),
@@ -21,6 +23,9 @@ export const AcessoDTO = z.object({
   atualizado_em: z.string(),
 })
 export type AcessoDTO = z.infer<typeof AcessoDTO>
+
+export const acessoTipo = z.enum(['tentativa', 'manual'])
+export type AcessoTipo = z.infer<typeof acessoTipo>
 
 export const AcessosLista = z.array(AcessoDTO)
 

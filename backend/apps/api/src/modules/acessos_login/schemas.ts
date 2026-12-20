@@ -14,6 +14,8 @@ export const AcessoDTO = z.strictObject({
   email: z.string(),
   status: acessoStatus,
   origem: acessoOrigem,
+  /** true quando a linha nasceu de alguém que tentou entrar sem acesso (não de um cadastro manual). */
+  tentativa: z.boolean(),
   conta_id: z.uuid().nullable(),
   observacao: z.string().nullable(),
   aprovado_em: z.string().nullable(),
@@ -25,7 +27,10 @@ export type AcessoDTO = z.infer<typeof AcessoDTO>
 
 export const AcessosLista = z.array(AcessoDTO)
 
-export const AcessosQuery = z.strictObject({ status: acessoStatus.optional() })
+export const acessoTipo = z.enum(['tentativa', 'manual'])
+export type AcessoTipo = z.infer<typeof acessoTipo>
+
+export const AcessosQuery = z.strictObject({ status: acessoStatus.optional(), tipo: acessoTipo.optional() })
 export type AcessosQuery = z.infer<typeof AcessosQuery>
 
 export const AcessoAdicionar = z.strictObject({

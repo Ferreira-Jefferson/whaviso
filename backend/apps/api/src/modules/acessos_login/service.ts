@@ -6,7 +6,7 @@ import { conflito, naoEncontrado } from '../../shared/http_errors'
 import { enfileirarBoasVindas } from '../../shared/emails_outbox'
 import * as repo from './repo'
 import type { AcessoLinha } from './repo'
-import type { AcessoAdicionar, AcessoDTO, AcessoStatus, MinhaElegibilidade } from './schemas'
+import type { AcessoAdicionar, AcessoDTO, AcessoStatus, AcessoTipo, MinhaElegibilidade } from './schemas'
 
 /** Ator = operador autenticado (equipe Whaviso). Nunca recebe o e-mail do corpo como identidade. */
 export interface Ator {
@@ -19,6 +19,7 @@ function paraDTO(l: AcessoLinha): AcessoDTO {
     email: l.email,
     status: l.status,
     origem: l.origem,
+    tentativa: l.tentativa,
     conta_id: l.conta_id,
     observacao: l.observacao,
     aprovado_em: l.aprovado_em,
@@ -29,8 +30,8 @@ function paraDTO(l: AcessoLinha): AcessoDTO {
 }
 
 export function criarServicoAcessosLogin(pool: Pool) {
-  async function listar(_a: Ator, status?: AcessoStatus): Promise<AcessoDTO[]> {
-    return (await repo.listar(pool, status)).map(paraDTO)
+  async function listar(_a: Ator, status?: AcessoStatus, tipo?: AcessoTipo): Promise<AcessoDTO[]> {
+    return (await repo.listar(pool, status, tipo)).map(paraDTO)
   }
 
   async function adicionar(a: Ator, b: AcessoAdicionar): Promise<AcessoDTO> {

@@ -1,21 +1,21 @@
 // Camada de dados da allowlist de login (console do operador). Rotas de plataforma: `semLoja`
 // (nao enviam x-loja-id). Este modulo NUNCA importa outro modulo. Raiz de cache ['acessos_login'].
-//   GET  /v1/acessos-login?status
+//   GET  /v1/acessos-login?status&tipo
 //   POST /v1/acessos-login                 { email, observacao? }
 //   POST /v1/acessos-login/:id/aprovar
 //   POST /v1/acessos-login/:id/revogar
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiClient } from '@/shared/api_client'
-import { AcessoDTO, AcessosLista, type AcessoAdicionar, type AcessoStatus } from './contracts'
+import { AcessoDTO, AcessosLista, type AcessoAdicionar, type AcessoStatus, type AcessoTipo } from './contracts'
 
 export const RAIZ = 'acessos_login'
 const OP = { semLoja: true } as const
 
-export function useAcessos(status: AcessoStatus | undefined) {
+export function useAcessos(status: AcessoStatus | undefined, tipo?: AcessoTipo) {
   return useQuery({
-    queryKey: [RAIZ, status ?? ''],
+    queryKey: [RAIZ, status ?? '', tipo ?? ''],
     queryFn: ({ signal }) =>
-      apiClient.get<AcessoDTO[]>('/acessos-login', { query: { status }, schema: AcessosLista, signal, ...OP }),
+      apiClient.get<AcessoDTO[]>('/acessos-login', { query: { status, tipo }, schema: AcessosLista, signal, ...OP }),
   })
 }
 

@@ -44,3 +44,9 @@ Operador (equipe Whaviso), `config.acesso: 'plataforma'` + `escopoOperador` + pe
   quem tenta entrar sem estar na lista, para a operadora aprovar (patricia-r10-p3-pendente-operadora).
   Ignora operador e membro de conta. A pessoa continua vendo `nao_cadastrado` enquanto a linha for só
   tentativa, para a tela de entrada não falar de pagamento.
+- A lista devolve `tentativa` (linha criada pelo sistema com a observação de tentativa) e aceita o
+  filtro `?tipo=tentativa|manual`, para a operadora separar tentativa de cadastro manual
+  (helena-r11-001, helena-r11-004).
+- Limite contra enxurrada: `registrarTentativa` não grava tentativa nova quando já há 20 tentativas
+  criadas na última hora (`LIMITE_TENTATIVAS_HORA`). A pessoa segue vendo `nao_cadastrado` e a próxima
+  sonda, depois da janela, grava a linha. Um e-mail nunca duplica (índice único).

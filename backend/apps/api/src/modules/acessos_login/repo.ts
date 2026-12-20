@@ -3,7 +3,7 @@
 // (listar/adicionar/aprovar/revogar). Sem DELETE (negocio: revogar e mudanca de status).
 // Datas: timestamptz -> ISO UTC. O e-mail e dado da allowlist (vai no DTO ao operador), nunca em log.
 import { consultar, consultarUm, sql, sqlBruto, type Consulta, type Executor } from '@whaviso/shared/db'
-import type { AcessoStatus } from './schemas'
+import type { AcessoStatus, AcessoTipo } from './schemas'
 
 const TS = (col: string): Consulta =>
   sqlBruto(`to_char(${col} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`)
@@ -13,6 +13,7 @@ export interface AcessoLinha {
   email: string
   status: AcessoStatus
   origem: 'pagamento' | 'admin'
+  tentativa: boolean
   conta_id: string | null
   observacao: string | null
   aprovado_em: string | null
@@ -21,8 +22,17 @@ export interface AcessoLinha {
   atualizado_em: string
 }
 
+/** Marca da linha criada quando alguem tenta entrar sem estar na lista (patricia-r10-p3-pendente-operadora). */
+export const OBSERVACAO_TENTATIVA = 'Tentou entrar sem acesso'
+
+/** Limite contra enxurrada: tentativas novas gravadas na ultima hora (helena-r11-004). */
+export const LIMITE_TENTATIVAS_HORA = 20
+
+// Tentativa = linha criada pelo sistema (sem criado_por) com a observacao de tentativa.
+const E_TENTATIVA = sql`(criado_por is null and origem = 'admin' and observacao = ${OBSERVACAO_TENTATIVA}::text)`
+
 const SAIDA = sql`
-  id, email, status, origem, conta_id, observacao,
+  id, email, status, origem, ${E_TENTATIVA} as tentativa, conta_id, observacao,
   ${TS('aprovado_em')} as aprovado_em, ${TS('boas_vindas_enviado_em')} as boas_vindas_enviado_em,
   ${TS('criado_em')} as criado_em, ${TS('atualizado_em')} as atualizado_em`
 
@@ -47,9 +57,6 @@ export async function statusDoEmail(exec: Executor, email: string): Promise<Aces
   return r?.status ?? null
 }
 
-/** Marca da linha criada quando alguem tenta entrar sem estar na lista (patricia-r10-p3-pendente-operadora). */
-export const OBSERVACAO_TENTATIVA = 'Tentou entrar sem acesso'
-
 /** Diz se a linha do e-mail nasceu de uma tentativa de login (e nao de um cadastro do operador). */
 export async function ehTentativa(exec: Executor, email: string): Promise<boolean> {
   const r = await consultarUm<{ ok: number }>(
@@ -73,16 +80,21 @@ export async function registrarTentativa(exec: Executor, userId: string, email: 
         select ${email}, ${OBSERVACAO_TENTATIVA}, 'admin'
          where not exists (select 1 from public.operadores o where o.user_id = ${userId})
            and not exists (select 1 from public.membros m where m.user_id = ${userId})
+           and (select count(*) from public.acessos_permitidos t
+                 where t.criado_por is null and t.origem = 'admin' and t.observacao = ${OBSERVACAO_TENTATIVA}::text
+                   and t.criado_em > now() - interval '1 hour') < ${LIMITE_TENTATIVAS_HORA}
         on conflict (lower(email)) do nothing`,
   )
 }
 
-export async function listar(exec: Executor, status?: AcessoStatus): Promise<AcessoLinha[]> {
+export async function listar(exec: Executor, status?: AcessoStatus, tipo?: AcessoTipo): Promise<AcessoLinha[]> {
   const s = status ?? null
+  const t = tipo ?? null
   return consultar<AcessoLinha>(
     exec,
     sql`select ${SAIDA} from public.acessos_permitidos
          where (${s}::acesso_status is null or status = ${s}::acesso_status)
+           and (${t}::text is null or (${t}::text = 'tentativa') = ${E_TENTATIVA})
          order by criado_em desc, id
          limit 200`,
   )
