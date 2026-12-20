@@ -1,6 +1,6 @@
 // Seguranca do modulo pedidos (SEC-001/002/003/024/030/080) contra o Postgres local.
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
-import { poolApi } from '../../../test/db'
+import { criarMembro, criarUsuario, poolApi, poolSuper } from '../../../test/db'
 import {
   LOGRADOURO, NOME_CLIENTE, TELEFONE, chamar, corpoPadrao, encerrar, logs, montarMundo, novoId, online, type Mundo,
 } from './tests/harness'
@@ -30,6 +30,18 @@ d('modulo pedidos (seguranca)', () => {
     const ids = Object.values(k.corpo.colunas as Record<string, { itens: { id: string }[] }>).flatMap((c) => c.itens.map((i) => i.id))
     expect(ids).not.toContain(p.id)
     // e o pedido segue intacto
+    expect((await chamar(m, m.dono, m.A.loja, 'GET', `/${p.id}`)).corpo.status).toBe('novo')
+  })
+
+  it('cargo sem pedidos:gerir (convidado) le o kanban mas a api recusa cancelar e mover (403) (joana-l11-cancelar-sem-cargo)', async () => {
+    const p = await criar()
+    const conta = (await poolSuper.query<{ conta_id: string }>('select conta_id from public.lojas where id = $1', [m.A.loja])).rows[0]!.conta_id
+    const convidado = await criarUsuario(m.cenario)
+    await criarMembro(conta, convidado, 'convidado', m.A.loja)
+    expect((await chamar(m, convidado, m.A.loja, 'GET', '/')).status).toBe(200)
+    const cancelar = await chamar(m, convidado, m.A.loja, 'POST', `/${p.id}/status`, { para: 'problema', motivo: 'Desistiu', cancelamento: true })
+    expect(cancelar.status).toBe(403)
+    expect((await chamar(m, convidado, m.A.loja, 'POST', `/${p.id}/status`, { para: 'em_preparo' })).status).toBe(403)
     expect((await chamar(m, m.dono, m.A.loja, 'GET', `/${p.id}`)).corpo.status).toBe('novo')
   })
 
