@@ -33,11 +33,17 @@
           "rodada": 11,
           "sev": "P3",
           "titulo": "Sem permissão: o botão \"Ir para o painel da loja\" fica dentro de um link (dois alvos com o mesmo nome)",
-          "estado": "aberto",
+          "estado": "corrigido",
           "correcao": "",
           "verificado_na": null,
           "relatorio": "docs/qa/reports/personas-20261220-rodada11/cida/004-link-com-botao-sem-permissao.md",
           "historico": [
+            {
+              "quando": "Leva 15",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Sem permissão tem um só botão que navega, sem link em volta (commit 5bff0760)"
+            },
             {
               "quando": "Rodada 11",
               "data": "20/12/2026",

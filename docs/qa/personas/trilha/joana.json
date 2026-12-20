@@ -684,9 +684,15 @@
           "id": "joana-r11-004",
           "sev": "P2",
           "titulo": "Seletor CRM em Clientes leva a \"Sem permissão\"",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada11/joana/004-crm-atalho-sem-permissao.md",
           "historico": [
+            {
+              "quando": "Leva 15",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Seletor CRM só aparece com relatorios:ver; sem ele a tela fica na Lista (commit 78ea781e)"
+            },
             {
               "quando": "Rodada 11",
               "data": "20/12/2026",

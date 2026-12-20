@@ -414,9 +414,15 @@
           "id": "marcos-r11-001",
           "sev": "P3",
           "titulo": "Notas fiscais, aba Documentos: manda o gerente cadastrar os dados do emissor, que só o dono cadastra",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada11/marcos/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 15",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Aba Documentos diz ao gerente que só o dono cadastra o emissor e esconde Ir para o Emissor (commit f5753980)"
+            },
             {
               "quando": "Rodada 11",
               "data": "20/12/2026",
