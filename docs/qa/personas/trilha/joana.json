@@ -234,32 +234,91 @@
       "id": "atendente",
       "nome": "Conversas",
       "fase": 2,
-      "rodadas": [],
+      "rodadas": [
+        10
+      ],
       "verificado": [
-        "assumir conversa que o atendente automático passou (r8)"
+        "assumir conversa que o atendente automático passou (r8)",
+        "conversa passada para a Joana: Assumir atendimento, mandar mensagem e Devolver sem erro (r10)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [
+        {
+          "rodada": 10,
+          "id": "joana-r10-003",
+          "sev": "P2",
+          "titulo": "Cliente pede humano 3 vezes no menu do atendente e a conversa só chega à atendente depois de uma mensagem sem sentido",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada10/joana/003-cliente-pede-humano-e-o-atendente-nao-passa.md",
+          "historico": [
+            {
+              "quando": "Rodada 10",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: conversa de cliente com a loja aberta > \"quero falar com uma atendente humana\", \"quero falar com um humano por favor\", \"falar com atendente\" > \"blablabla\". Esperado: transferir na primeira vez. Obtido: \"Não reconheci a categoria\" duas vezes; transferência só depois de \"blablabla\"."
+            }
+          ]
+        },
+        {
+          "rodada": 10,
+          "id": "joana-r10-005",
+          "sev": "P3",
+          "titulo": "Conversa aparece como \"Cliente c4c0\" e em Clientes o mesmo contato é \"Cliente sem nome\"",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada10/joana/005-nome-da-conversa-sem-relacao-com-clientes.md",
+          "historico": [
+            {
+              "quando": "Rodada 10",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: simular conversa de número novo > comparar /conversas e /clientes. Esperado: mesmo nome ou final do número nas duas. Obtido: código sem relação com o número em Conversas, \"Cliente sem nome\" (final 0011) em Clientes."
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "pedido_whatsapp",
       "nome": "Pedido pelo WhatsApp",
       "fase": 2,
-      "rodadas": [],
+      "rodadas": [
+        10
+      ],
       "verificado": [
         "aceitar e tratar 6 pedidos (r8)",
-        "ver o troco na entrega (r8)"
+        "ver o troco na entrega (r8)",
+        "5 pedidos do simulador tratados do Novo ao Entregue/Retirou; troco (levar R$ 14,00 e R$ 68,00), totais e taxas por zona conferem (r10)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [
+        {
+          "rodada": 10,
+          "id": "joana-r10-001",
+          "sev": "P2",
+          "titulo": "Detalhe do pedido oferece \"Emitir nota deste pedido\", que leva a /fiscal com \"Sem permissão\"",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada10/joana/001-atalho-emitir-nota-leva-a-sem-permissao.md",
+          "historico": [
+            {
+              "quando": "Rodada 10",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Entrar como atendente > Pedidos > abrir um pedido > Nota fiscal > Emitir nota deste pedido. Esperado: a seção não aparecer para quem não tem Fiscal. Obtido: abre /fiscal com \"Sem permissão. O seu cargo não dá acesso a esta tela.\""
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "pedido_mao",
       "nome": "Pedido lançado à mão",
       "fase": 2,
-      "rodadas": [],
+      "rodadas": [
+        10
+      ],
       "verificado": [
-        "lançar pedido de cliente que liga (r8)"
+        "lançar pedido de cliente que liga (r8)",
+        "pedido à mão: entrega com taxa automática da zona (Limão R$ 6,00), retirada, adicional, fiado; \"Informe o endereço da entrega\" claro (r10)"
       ],
       "nao_testado": [],
       "itens": []
@@ -268,9 +327,12 @@
       "id": "pedido_problema",
       "nome": "Pedido com problema e cancelamento",
       "fase": 2,
-      "rodadas": [],
+      "rodadas": [
+        10
+      ],
       "verificado": [
-        "marmita veio errada (r8)"
+        "marmita veio errada (r8)",
+        "marcar problema com motivo e cancelar com motivo; aviso de bairro sem zona (r10)"
       ],
       "nao_testado": [],
       "itens": [
@@ -279,8 +341,15 @@
           "id": "joana-r8v-25",
           "sev": "P3",
           "titulo": "Pedido com bairro sem zona entra com taxa R$ 0,00 sem aviso para a atendente",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 10",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Celular, Joana. Pedido de entrega do bairro Centro (sem zona): o cartão e o detalhe dizem \"Fora da área de entrega\" e \"A taxa de R$ 0,00 não veio de uma zona. Confira o endereço e combine a taxa com o cliente\". No despacho, o botão \"Definir taxa e valor do motoboy\" deixou pôr R$ 7,00 e R$ 5,00 e o total foi a R$ 25,00."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -294,7 +363,8 @@
               "tipo": "achado",
               "texto": "Passos: Simulador: pedido entrega bairro 'Bairro Distante'. Cartão e detalhe mostram Taxa R$ 0,00 sem alerta de fora da área."
             }
-          ]
+          ],
+          "verificado_na": 10
         },
         {
           "rodada": 8,
@@ -303,6 +373,13 @@
           "titulo": "Botão Cancelar e aba Itens do estoque aparecem para cargo sem permissão",
           "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Rodada 10",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "bloqueado",
+              "texto": "A atendente tem pedidos:gerir e estoque_itens:ver na grade (conferido em /acessos/minhas), então Cancelar e Marcar problema aparecem e funcionam (motivo obrigatório, cartão vai para a coluna Problema). Não consegui provar o lado \"sem permissão\": a grade só muda pelo console da plataforma e a Joana não troca de cargo. Precisa de um cargo sem pedidos:gerir (Tânia, financeiro) ou da grade alterada pelo admin."
+            },
             {
               "quando": "Leva 12",
               "data": "16/12/2026",
@@ -317,6 +394,22 @@
               "texto": "A tela não confere o cargo. Só a api barra, com 403 depois do clique."
             }
           ]
+        },
+        {
+          "rodada": 10,
+          "id": "joana-r10-004",
+          "sev": "P3",
+          "titulo": "Pedido cancelado conta como \"Problema\" no topo e na coluna, junto com o pedido marcado como problema",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada10/joana/004-cancelado-conta-como-problema.md",
+          "historico": [
+            {
+              "quando": "Rodada 10",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: marcar 1 pedido como problema e cancelar 1 > /pedidos. Esperado: Problemas 1. Obtido: Problemas 2 e aba Problema 2 com os dois cartões."
+            }
+          ]
         }
       ]
     },
@@ -324,9 +417,12 @@
       "id": "cozinha",
       "nome": "Cozinha",
       "fase": 2,
-      "rodadas": [],
+      "rodadas": [
+        10
+      ],
       "verificado": [
-        "mandar para a cozinha (r8)"
+        "mandar para a cozinha (r8)",
+        "fila, Iniciar preparo, Pronto, observação do pedido aparece no cartão (r10)"
       ],
       "nao_testado": [],
       "itens": []
@@ -335,11 +431,14 @@
       "id": "despacho",
       "nome": "Despacho e entrega",
       "fase": 2,
-      "rodadas": [],
+      "rodadas": [
+        10
+      ],
       "verificado": [
         "chamar o Diego (r8)",
         "conferir o valor do motoboy (r8)",
-        "marcar entregue (r8)"
+        "marcar entregue (r8)",
+        "atribuir Diego, Saiu para entrega, Entregue, corrida com 2 paradas (Motoboy recebe R$ 10,00), Concluir corrida, Cliente retirou, definir taxa fora da área (r10)"
       ],
       "nao_testado": [],
       "itens": []
@@ -348,10 +447,13 @@
       "id": "clientes_fiado",
       "nome": "Clientes e dados sensíveis",
       "fase": 2,
-      "rodadas": [],
+      "rodadas": [
+        10
+      ],
       "verificado": [
         "revelar pela api é negado (r8)",
-        "registrar fiado (r8)"
+        "registrar fiado (r8)",
+        "lista e detalhe do cliente só com número mascarado; revelar pela api dá 403 sem 429 (r10)"
       ],
       "nao_testado": [],
       "itens": [
@@ -360,8 +462,15 @@
           "id": "joana-r8v-21",
           "sev": "P2",
           "titulo": "Atendente vê o botão Mostrar número, que termina em erro genérico",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 10",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Cliente aberto no celular só com o número mascarado (+55 ** *****-0001), sem botão Mostrar número. O detalhe do pedido também traz o número mascarado."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -375,15 +484,23 @@
               "tipo": "achado",
               "texto": "Passos: Entrar como atendente > Clientes > abrir cliente (ou detalhe do pedido) > Mostrar número: 'Não foi possível mostrar o número. Tente de novo.' A API dá 403. Esconder o botão e mostrar Sem permissão."
             }
-          ]
+          ],
+          "verificado_na": 10
         },
         {
           "rodada": 8,
           "id": "joana-r8v-27",
           "sev": "P3",
           "titulo": "Revelar telefone responde 429 antes de 403 numa sequência de chamadas",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 10",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "14 chamadas seguidas de POST /clientes/{id}/telefone/revelar com a sessão da Joana: as 14 deram 403 \"Sem permissão para esta ação\", nenhuma 429."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -396,6 +513,23 @@
               "data": "16/12/2026",
               "tipo": "achado",
               "texto": "Passos: Clicar Mostrar número e logo depois sonda-api POST /clientes/:id/telefone/revelar: 429 'Muitas requisições'; depois de 20 s volta o 403 correto."
+            }
+          ],
+          "verificado_na": 10
+        },
+        {
+          "rodada": 10,
+          "id": "joana-r10-002",
+          "sev": "P1",
+          "titulo": "Cliente mostra Pedidos e Gasto contando pedido cancelado (Gasto R$ 51,00 com R$ 21,00 válidos)",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada10/joana/002-cliente-gasto-conta-pedido-cancelado.md",
+          "historico": [
+            {
+              "quando": "Rodada 10",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: lançar pedido manual de R$ 30,00 para um cliente > cancelar > lançar outro de R$ 21,00 (fiado) > Clientes > abrir o cliente. Esperado: Pedidos 1, Gasto R$ 21,00. Obtido: Pedidos 2, Gasto R$ 51,00."
             }
           ]
         }
