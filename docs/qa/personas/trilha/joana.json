@@ -1017,8 +1017,14 @@
           "id": "joana-r13-001",
           "sev": "P3",
           "titulo": "\"Fica para o próximo turno\" não cita o pedido com problema que continua aberto",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 17",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Fica para o próximo turno ganhou a linha dos pedidos com problema abertos, com quantidade e total (commit 501bc671)"
+            },
             {
               "quando": "Rodada 13",
               "data": "20/12/2026",
