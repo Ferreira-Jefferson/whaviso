@@ -1557,10 +1557,16 @@
           "rodada": 14,
           "sev": "P3",
           "titulo": "O mapa do fluxo abre minúsculo e as setas têm aria-label em inglês com id técnico",
-          "estado": "aberto",
+          "estado": "corrigido",
           "correcao": "2c18de03",
           "verificado_na": null,
           "historico": [
+            {
+              "quando": "Leva 19",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Mapa com mais de 3 etapas na mesma linha quebra em fileiras de 3 colunas; zoom mínimo do fit sobe para 0.7; posições salvas são respeitadas. (commit 914a584b)"
+            },
             {
               "quando": "Rodada 15",
               "data": "20/12/2026",
@@ -1666,9 +1672,15 @@
           "id": "marcos-r15-002",
           "sev": "P2",
           "titulo": "Mapa do fluxo ainda abre minúsculo, texto ilegível",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada15/marcos/002-mapa-do-fluxo-continua-minusculo.md",
           "historico": [
+            {
+              "quando": "Leva 19",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Mapa com mais de 3 etapas na mesma linha quebra em fileiras de 3 colunas; zoom mínimo do fit sobe para 0.7; posições salvas são respeitadas. (commit 914a584b)"
+            },
             {
               "quando": "Rodada 15",
               "data": "20/12/2026",

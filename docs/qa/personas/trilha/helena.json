@@ -1146,9 +1146,15 @@
           "id": "helena-r15-001",
           "sev": "P3",
           "titulo": "Evals: botão Executar da linha da suite não diz de qual suite é",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada15/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 19",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O botão Executar da linha tem aria-label Executar com o nome da suite (também no painel de casos). (commit 7758754c)"
+            },
             {
               "quando": "Rodada 15",
               "data": "20/12/2026",

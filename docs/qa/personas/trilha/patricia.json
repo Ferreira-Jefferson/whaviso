@@ -3134,9 +3134,15 @@
           "rodada": 15,
           "sev": "P3",
           "titulo": "Nome do template em Nova campanha perde o acento (\"Terca doce r15\")",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada15/patricia/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 19",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O nome do template em Nova campanha recupera o acento das palavras comuns (terca vira Terça); palavra fora do mapa fica como na chave. (commit 826e5d2b)"
+            },
             {
               "quando": "Rodada 15",
               "data": "20/12/2026",
