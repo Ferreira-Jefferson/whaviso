@@ -17,6 +17,7 @@ import {
   EmptyState,
   ErrorState,
   PageHeader,
+  Select,
   Skeleton,
   useToast,
 } from '@/shared/ui'
@@ -32,6 +33,13 @@ import {
 } from '../api'
 import { ConvidarDialog } from '../components/ConvidarDialog'
 import { ROTULO_CARGO, agruparConvites, type GrupoConvite } from '../rotulos'
+
+const OPCOES_CARGO: ReadonlyArray<{ value: CargoConvite; label: string }> = [
+  { value: 'gerente', label: 'Gerente' },
+  { value: 'atendente', label: 'Atendente' },
+  { value: 'financeiro', label: 'Financeiro' },
+  { value: 'convidado', label: 'Convidado' },
+]
 
 export default function Equipe() {
   const { lojas } = useTenant()
@@ -50,6 +58,7 @@ export default function Equipe() {
   const [linkCriado, setLinkCriado] = useState<string | null>(null)
   const [aCancelar, setACancelar] = useState<GrupoConvite | null>(null)
   const [aRemover, setARemover] = useState<Membro | null>(null)
+  const [aTrocar, setATrocar] = useState<{ membro: Membro; papel: CargoConvite } | null>(null)
 
   const nomeLoja = useMemo(() => new Map(lojas.map((l) => [l.id, l.nome])), [lojas])
   const rotuloLoja = (id: string | null) => (id === null ? 'Todas as lojas' : (nomeLoja.get(id) ?? 'Loja'))
@@ -106,6 +115,27 @@ export default function Equipe() {
           mostrarToast(e instanceof ApiError ? e.message : 'Não foi possível remover o acesso.', { tom: 'erro' }),
       },
     )
+  }
+
+  function confirmarTroca() {
+    const t = aTrocar
+    if (!t) return
+    alterar.mutate(
+      { id: t.membro.id, papel: t.papel },
+      {
+        onSuccess: () => {
+          setATrocar(null)
+          mostrarToast('Cargo atualizado.', { tom: 'sucesso' })
+        },
+        onError: (e) =>
+          mostrarToast(e instanceof ApiError ? e.message : 'Não foi possível trocar o cargo.', { tom: 'erro' }),
+      },
+    )
+  }
+
+  // Só o dono promove a gerente (a api nega ao gerente). Quem já é gerente mantém a opção na lista.
+  function opcoesCargo(m: Membro): Array<{ value: CargoConvite; label: string }> {
+    return OPCOES_CARGO.filter((o) => o.value !== 'gerente' || souDono || m.papel === 'gerente')
   }
 
   const ativos = (membros.data ?? []).filter((m) => m.ativo)
@@ -200,9 +230,18 @@ export default function Equipe() {
                     </div>
                   </div>
                   {m.papel !== 'dono' && m.user_id !== userId && (
-                    <Button variante="secondary" onClick={() => setARemover(m)}>
-                      Tirar acesso
-                    </Button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Select
+                        className="w-48"
+                        ariaLabel={`Cargo de ${m.email ?? 'sem e-mail'} em ${rotuloLoja(m.loja_id)}`}
+                        value={m.papel as CargoConvite}
+                        options={opcoesCargo(m)}
+                        onChange={(papel) => papel !== m.papel && setATrocar({ membro: m, papel })}
+                      />
+                      <Button variante="secondary" onClick={() => setARemover(m)}>
+                        Tirar acesso
+                      </Button>
+                    </div>
                   )}
                 </Card>
               </li>
@@ -270,6 +309,19 @@ export default function Equipe() {
         onCancelar={() => setACancelar(null)}
       >
         O link deixa de funcionar na hora. Você pode convidar de novo quando quiser.
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        aberto={aTrocar != null}
+        titulo="Trocar o cargo?"
+        textoConfirmar="Trocar cargo"
+        textoCancelar="Voltar"
+        carregando={alterar.isPending}
+        onConfirmar={confirmarTroca}
+        onCancelar={() => setATrocar(null)}
+      >
+        {aTrocar?.membro.email ?? 'A pessoa'} passa de {aTrocar ? ROTULO_CARGO[aTrocar.membro.papel] : ''} para{' '}
+        {aTrocar ? ROTULO_CARGO[aTrocar.papel] : ''} em {rotuloLoja(aTrocar?.membro.loja_id ?? null)}. A mudança vale na hora.
       </ConfirmDialog>
 
       <ConfirmDialog

@@ -110,12 +110,12 @@ export function useGerarNovoLink() {
   })
 }
 
-/** Tira (ativo=false) ou devolve (ativo=true) o acesso de um membro. */
+/** Tira (ativo=false) ou devolve (ativo=true) o acesso de um membro, ou troca o cargo dele (papel). */
 export function useAlterarAcesso() {
   const qc = useQueryClient()
-  return useMutation<Membro, Error, { id: string; ativo: boolean }>({
-    mutationFn: ({ id, ativo }) =>
-      apiClient.patch<Membro>(`/conta/membros/${id}`, { body: { ativo }, schema: MembroSaida }),
+  return useMutation<Membro, Error, { id: string; ativo?: boolean; papel?: CargoConvite }>({
+    mutationFn: ({ id, ...corpo }) =>
+      apiClient.patch<Membro>(`/conta/membros/${id}`, { body: corpo, schema: MembroSaida }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: [RAIZ] }),
   })
 }

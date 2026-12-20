@@ -311,3 +311,66 @@ describe('Equipe: gerente e convites pendentes (marcos-r14 P3)', () => {
     expect(linhaGil.textContent).toContain('Cancelar convite')
   })
 })
+
+describe('Equipe: trocar o cargo (marcos-r14-002)', () => {
+  const patches: Array<{ url: string; corpo: unknown }> = []
+  beforeAll(() => {
+    HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute('open', '')
+    }
+    HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+      this.removeAttribute('open')
+    }
+  })
+  beforeEach(() => {
+    localStorage.clear()
+    patches.length = 0
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        if (url.endsWith('/v1/lojas')) {
+          return new Response(JSON.stringify([{ id: L1, nome: 'Fornada', logo_url: null, cores: null, papel: 'dono' }]), { status: 200 })
+        }
+        if (init?.method === 'PATCH') {
+          patches.push({ url: url.replace(/^.*\/v1/, ''), corpo: JSON.parse(String(init.body)) })
+          return new Response(JSON.stringify(membro('77777777-7777-4777-8777-777777777777', OUTRA, 'bruno@x.lab', 'atendente')), { status: 200 })
+        }
+        if (url.endsWith('/v1/conta/membros')) {
+          return new Response(
+            JSON.stringify({ membros: [membro('77777777-7777-4777-8777-777777777777', OUTRA, 'bruno@x.lab', 'gerente')] }),
+            { status: 200 },
+          )
+        }
+        if (url.endsWith('/v1/conta/convites')) return new Response(JSON.stringify({ convites: [] }), { status: 200 })
+        return new Response('{}', { status: 404 })
+      }),
+    )
+  })
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+  })
+
+  it('o dono troca gerente por atendente na linha, confirma e a tela manda só o papel', async () => {
+    render(
+      <QueryClientProvider client={criarQueryClient()}>
+        <AuthProvider>
+          <TenantProvider>
+            <ToastProvider>
+              <MemoryRouter>
+                <Equipe />
+              </MemoryRouter>
+            </ToastProvider>
+          </TenantProvider>
+        </AuthProvider>
+      </QueryClientProvider>,
+    )
+    await screen.findByText('bruno@x.lab', {}, { timeout: 8000 })
+    fireEvent.change(await screen.findByLabelText('Cargo de bruno@x.lab em Fornada'), { target: { value: 'atendente' } })
+    await screen.findByText('Trocar o cargo?')
+    expect(patches).toHaveLength(0)
+    fireEvent.click(screen.getByRole('button', { name: 'Trocar cargo' }))
+    await waitFor(() => expect(patches).toHaveLength(1))
+    expect(patches[0]).toEqual({ url: '/conta/membros/77777777-7777-4777-8777-777777777777', corpo: { papel: 'atendente' } })
+  })
+})
