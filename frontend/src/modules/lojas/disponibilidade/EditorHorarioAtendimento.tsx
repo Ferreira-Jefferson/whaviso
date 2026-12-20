@@ -89,7 +89,10 @@ export function EditorHorarioAtendimento({ itens }: { itens: Horario[] }) {
       const h = itensRef.current.find((x) => x.id === id)
       if (!atual || !h) return
       if (atual.abre === h.abre && atual.fecha === h.fecha) {
+        // O dono voltou ao valor que já está salvo (ex.: desfez uma edição que deu "Não salvo"):
+        // o período mostra "Salvo", senão o alerta some e fica sem confirmação (kenji-r12-003).
         limparRascunho(id)
+        marcarAviso(id, { tipo: 'salvo', texto: `Salvo: ${rotuloFaixa(h.abre, h.fecha)}` })
         return
       }
       if (!HHMM.test(atual.abre) || !HHMM.test(atual.fecha)) {

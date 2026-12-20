@@ -112,6 +112,19 @@ describe('EditorHorarioAtendimento', () => {
     expect(screen.queryAllByRole('alert').filter((el) => /se sobrepõe/.test(el.textContent ?? ''))).toHaveLength(0)
   })
 
+  it('desfazer uma edição que deu "Não salvo" mostra "Salvo" no período corrigido (kenji-r12-003)', async () => {
+    atualizarAsync.mockRejectedValueOnce(new ApiError('horario_sobreposto', 'sobrepõe', 422))
+    montar()
+    const fecha = screen.getByLabelText('Sábado: fecha')
+    fireEvent.change(fecha, { target: { value: '23:45' } })
+    fireEvent.blur(fecha)
+    await waitFor(() => expect(screen.getByText(/Não salvo/)).toBeTruthy())
+    fireEvent.change(fecha, { target: { value: '23:30' } })
+    fireEvent.blur(fecha)
+    await waitFor(() => expect(screen.getByText('Salvo: 09:00 às 23:30')).toBeTruthy())
+    expect(screen.queryByText(/Não salvo/)).toBeNull()
+  })
+
   it('confirmar horário de dia novo mostra "Salvo" na faixa criada (cida-r11-002)', async () => {
     const { rerender } = render(
       <ToastProvider>
