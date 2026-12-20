@@ -25,12 +25,14 @@ interface Props {
   /** Card sendo arrastado (desktop); define se esta coluna aceita o drop. */
   arrastando: PedidoCard | null
   aoSoltar: (chave: Coluna) => void
-  aoAbrirMover: (card: PedidoCard) => void
+  aoAbrirMover?: (card: PedidoCard) => void
   aoAbrirDetalhe: (card: PedidoCard) => void
   aoArrastarInicio: (card: PedidoCard) => void
   aoArrastarFim: () => void
   aoMarcarProblema?: (card: PedidoCard) => void
   aoCancelarPedido?: (card: PedidoCard) => void
+  /** Só na coluna Problema: pedidos cancelados ficam à parte, fora da contagem de problemas. */
+  cancelados?: readonly PedidoCard[]
 }
 
 export function ColunaKanban({
@@ -50,11 +52,28 @@ export function ColunaKanban({
   aoArrastarFim,
   aoMarcarProblema,
   aoCancelarPedido,
+  cancelados = [],
 }: Props) {
   const problema = chave === 'problema'
   const [sobre, setSobre] = useState(false)
   // So aceita o drop se o servidor permite esta transicao para o card arrastado (e nao e a mesma coluna).
   const aceita = arrastando != null && arrastando.status !== chave && arrastando.destinos.includes(chave)
+
+  const renderCard = (c: PedidoCard) => (
+      <CardPedido
+        key={c.id}
+        card={c}
+        agora={agora}
+        destacado={destacados.has(c.id)}
+        ocupado={ocupadoId === c.id}
+        aoMarcarProblema={aoMarcarProblema}
+        aoCancelarPedido={aoCancelarPedido}
+        aoAbrirMover={aoAbrirMover}
+        aoAbrirDetalhe={aoAbrirDetalhe}
+        aoArrastarInicio={aoArrastarInicio}
+        aoArrastarFim={aoArrastarFim}
+      />
+    )
 
   return (
     <section
@@ -101,21 +120,13 @@ export function ColunaKanban({
             {sobre ? 'Solte aqui' : 'Nenhum pedido aqui'}
           </p>
         )}
-        {itens.map((c) => (
-          <CardPedido
-            key={c.id}
-            card={c}
-            agora={agora}
-            destacado={destacados.has(c.id)}
-            ocupado={ocupadoId === c.id}
-            aoMarcarProblema={aoMarcarProblema}
-            aoCancelarPedido={aoCancelarPedido}
-            aoAbrirMover={aoAbrirMover}
-            aoAbrirDetalhe={aoAbrirDetalhe}
-            aoArrastarInicio={aoArrastarInicio}
-            aoArrastarFim={aoArrastarFim}
-          />
-        ))}
+        {itens.map(renderCard)}
+        {cancelados.length > 0 && (
+          <details className="rounded-card border border-linha bg-cartao/60 p-2">
+            <summary className="min-h-11 cursor-pointer py-2.5 text-sm font-bold text-tinta-2">Cancelados ({cancelados.length})</summary>
+            <div className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-2.5">{cancelados.map(renderCard)}</div>
+          </details>
+        )}
         {temMais && <p className="px-2 py-2 text-center text-sm text-tinta-2">Mostrando os mais recentes</p>}
       </div>
     </section>

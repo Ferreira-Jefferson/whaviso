@@ -176,7 +176,7 @@ export default function Pedidos() {
   const colunas = kanban.data?.colunas
   const total = COLUNAS.reduce((s, c) => s + (colunas?.[c.chave]?.itens.length ?? 0), 0)
   const abertos = (['novo', 'em_preparo', 'pronto', 'saiu_entrega'] as const).reduce((s, k) => s + (colunas?.[k]?.itens.length ?? 0), 0)
-  // Cancelado fica na coluna Problema (status `problema`), mas não é problema: conta à parte.
+  // Cancelado vem na coluna Problema (status `problema`), mas não é problema: conta e aparece à parte.
   const cancelados = colunas?.problema?.itens.filter((c) => c.problema_tipo === 'cancelamento').length ?? 0
   const problemas = (colunas?.problema?.itens.length ?? 0) - cancelados
   // Pedido novo chegando: avisa em qualquer aba, inclusive em "Novo" (a dona cozinha de costas para a tela e
@@ -241,9 +241,11 @@ export default function Pedidos() {
             <span>Hoje, {formatarData(new Date(agora).toISOString())}. Atualiza sozinho quando um pedido muda.</span>
           </p>
         </div>
-        <Button onClick={() => setNovoAberto(true)}>
-          <Plus className="size-4" aria-hidden /> Novo pedido
-        </Button>
+        {podeGerir && (
+          <Button onClick={() => setNovoAberto(true)}>
+            <Plus className="size-4" aria-hidden /> Novo pedido
+          </Button>
+        )}
         <dl className="flex w-full items-stretch divide-x divide-linha overflow-hidden rounded-card border border-linha bg-cartao md:w-auto" aria-label="Resumo do dia">
           <Numero valor={total} rotulo="Pedidos" />
           <Numero valor={abertos} rotulo="Abertos" />
@@ -299,7 +301,7 @@ export default function Pedidos() {
                       ativa ? 'bg-sobre-marca/20 text-sobre-marca' : c.chave === 'problema' && problemas > 0 ? 'bg-barro/10 text-barro' : 'bg-papel-2 text-tinta-2',
                     )}
                   >
-                    {colunas?.[c.chave]?.itens.length ?? 0}
+                    {c.chave === 'problema' ? problemas : (colunas?.[c.chave]?.itens.length ?? 0)}
                   </span>
                 </button>
               )
@@ -314,7 +316,8 @@ export default function Pedidos() {
                   key={c.chave}
                   chave={c.chave}
                   titulo={c.chave === 'entregue' ? 'Entregue ou retirado' : c.titulo}
-                  itens={col?.itens ?? []}
+                  itens={c.chave === 'problema' ? (col?.itens ?? []).filter((i) => i.problema_tipo !== 'cancelamento') : (col?.itens ?? [])}
+                  cancelados={c.chave === 'problema' ? (col?.itens ?? []).filter((i) => i.problema_tipo === 'cancelamento') : undefined}
                   temMais={col?.proximoCursor != null}
                   ativaNoMobile={colunaAtiva === c.chave}
                   agora={agora}
@@ -322,7 +325,7 @@ export default function Pedidos() {
                   ocupadoId={ocupadoId}
                   arrastando={arrastando}
                   aoSoltar={aoSoltar}
-                  aoAbrirMover={setParaMover}
+                  aoAbrirMover={podeGerir ? setParaMover : undefined}
                   aoAbrirDetalhe={(card) => setDetalheId(card.id)}
                   aoArrastarInicio={setArrastando}
                   aoArrastarFim={() => setArrastando(null)}

@@ -14,8 +14,8 @@ interface Props {
   /** Sem a função, o botão some (o cargo não tem `pedidos:gerir`). */
   aoMarcarProblema?: (card: PedidoCard) => void
   aoCancelarPedido?: (card: PedidoCard) => void
-  /** Abre o seletor de destino (avancar ou voltar). Caminho do mobile e alternativa ao arrastar. */
-  aoAbrirMover: (card: PedidoCard) => void
+  /** Abre o seletor de destino (avancar ou voltar). Sem a função, Mover e o arrastar somem (sem `pedidos:gerir`). */
+  aoAbrirMover?: (card: PedidoCard) => void
   /** Abre a ficha completa do pedido (cliente, endereco, itens com opcoes, pagamento e troco). */
   aoAbrirDetalhe: (card: PedidoCard) => void
   aoArrastarInicio: (card: PedidoCard) => void
@@ -40,8 +40,8 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
   const tom = tomDoTempo(card.status, minutos)
   const entrega = card.modalidade === 'entrega'
   const itens = `${card.qtd_itens} ${card.qtd_itens === 1 ? 'item' : 'itens'}`
-  const podeMover = temMover(card)
-  const arrastavel = destinosMover(card).length > 0
+  const podeMover = aoAbrirMover != null && temMover(card)
+  const arrastavel = aoAbrirMover != null && destinosMover(card).length > 0
   const pagamento = textoPagamento(card, formatarCentavos)
   const troco = trocoADevolver(card)
   const maisItens = Math.max(0, card.itens.length - 4)
@@ -214,7 +214,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
             <button
               type="button"
               disabled={ocupado}
-              onClick={() => aoAbrirMover(card)}
+              onClick={() => aoAbrirMover?.(card)}
               aria-label={`Mover pedido ${card.codigo}`}
               className={cn(BTN, 'gap-1.5 px-3')}
             >

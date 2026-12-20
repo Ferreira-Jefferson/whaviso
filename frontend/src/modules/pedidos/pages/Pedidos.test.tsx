@@ -155,6 +155,7 @@ describe('Pedidos: aviso de pedido novo', () => {
   })
 
   it('botão Novo pedido existe (a tela montou inteira)', async () => {
+    grade = ['pedidos:ver', 'pedidos:gerir']
     cards = []
     montar()
     expect(await screen.findAllByRole('button', { name: /Novo pedido/ })).toBeTruthy()
@@ -177,6 +178,7 @@ describe('Pedidos: aviso de pedido novo', () => {
   })
 
   it('voltar um pedido entregue: o servidor pede confirmação e a tela explica o efeito', async () => {
+    grade = ['pedidos:ver', 'pedidos:gerir']
     const entregue = { ...card(1, 'entregue', 'Ana'), destinos: ['novo', 'em_preparo', 'pronto', 'problema'] } as unknown as ReturnType<typeof card>
     cards = [entregue]
     const posts: unknown[] = []
@@ -255,5 +257,37 @@ describe('Pedidos: aviso de pedido novo', () => {
     await waitFor(() => expect(valorDe('Cancelados')).toContain('1'))
     expect(valorDe('Problemas')).toContain('1')
     expect(valorDe('Problemas')).not.toContain('2')
+  })
+
+  it('a aba e a coluna Problema listam só o problema; o cancelado fica em Cancelados (joana-r11-002)', async () => {
+    cards = [
+      { ...card(1, 'problema', 'Ana'), problema_motivo: 'Veio errado', problema_tipo: 'problema' } as unknown as ReturnType<typeof card>,
+      { ...card(2, 'problema', 'Bia'), problema_motivo: 'Desistiu', problema_tipo: 'cancelamento' } as unknown as ReturnType<typeof card>,
+    ]
+    montar()
+    await screen.findByRole('article', { name: 'Pedido 261215-001' })
+    const aba = screen.getByRole('tab', { name: /Problema/ })
+    expect(aba.textContent).toContain('1')
+    expect(aba.textContent).not.toContain('2')
+    const coluna = screen.getByRole('region', { name: 'Problema' })
+    const lista = within(coluna).getByText(/Cancelados \(1\)/).closest('details') as HTMLElement
+    expect(within(lista).getByRole('article', { name: 'Pedido 261215-002', hidden: true })).toBeTruthy()
+    expect(lista.contains(within(coluna).getByRole('article', { name: 'Pedido 261215-001' }))).toBe(false)
+  })
+
+  it('cargo sem pedidos:gerir não vê Novo pedido nem Mover (joana-r11-003)', async () => {
+    cards = [{ ...card(1, 'novo', 'Ana'), destinos: ['em_preparo', 'problema'] } as unknown as ReturnType<typeof card>]
+    montar()
+    await screen.findByRole('article', { name: 'Pedido 261215-001' })
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Mover pedido 261215-001' })).toBeNull())
+    expect(screen.queryByRole('button', { name: /Novo pedido/ })).toBeNull()
+  })
+
+  it('cargo com pedidos:gerir vê Novo pedido e Mover (joana-r11-003)', async () => {
+    grade = ['pedidos:ver', 'pedidos:gerir']
+    cards = [{ ...card(1, 'novo', 'Ana'), destinos: ['em_preparo', 'problema'] } as unknown as ReturnType<typeof card>]
+    montar()
+    expect(await screen.findByRole('button', { name: 'Mover pedido 261215-001' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Novo pedido/ })).toBeTruthy()
   })
 })
