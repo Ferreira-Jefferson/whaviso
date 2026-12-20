@@ -3,7 +3,7 @@
   "nome": "Diego Santos",
   "resumo": "Motoboy da Marmitaria da Cida: sem login, deve ser barrado e receber só o necessário",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 10,
+  "rodada_atual": 11,
   "estacoes": [
     {
       "id": "conta",
@@ -178,12 +178,14 @@
       "fase": 2,
       "rodadas": [
         9,
-        10
+        10,
+        11
       ],
       "verificado": [
         "entrega com troco mostra o valor certo para ele (r8)",
         "5 pedidos de WhatsApp na loja cida-t9: total, taxa da zona (R$ 4, 6 e 8) e troco (\"levar R$ 40,00 de troco\") batem no quadro e na fila do despacho (r9)",
-        "pedidos de WhatsApp (dinheiro com troco, cartão, Pix, sem zona): total, taxa e \"levar R$ 46,00 de troco\" batem no quadro e na fila do despacho (r10)"
+        "pedidos de WhatsApp (dinheiro com troco, cartão, Pix, sem zona): total, taxa e \"levar R$ 46,00 de troco\" batem no quadro e na fila do despacho (r10)",
+        "pedidos de WhatsApp com zona (Casa Verde R$ 8, Limão R$ 6): total, taxa e \"levar R$ 68,00 de troco\" batem no quadro; bairro sem zona mostra \"Fora da área de entrega\" (r11)"
       ],
       "nao_testado": [],
       "itens": []
@@ -194,12 +196,14 @@
       "fase": 2,
       "rodadas": [
         9,
-        10
+        10,
+        11
       ],
       "verificado": [
         "telefone do cliente não chega além do necessário (r8)",
         "pedido fora da área não é despachado (r8)",
-        "corrida em aberto mostra total, troco e dinheiro a devolver no link e no aviso; aviso único para 3 pedidos sem telefone nem nome; dona vê banner quando o aviso não sai, nos 2 casos; pedido fora da área pede confirmação (r10)"
+        "corrida em aberto mostra total, troco e dinheiro a devolver no link e no aviso; aviso único para 3 pedidos sem telefone nem nome; dona vê banner quando o aviso não sai, nos 2 casos; pedido fora da área pede confirmação (r10)",
+        "corrida de 4 pedidos: cartão da dona soma \"Dinheiro com o motoboy\" igual ao link (R$ 90,00 e R$ 58,00); aviso único com os 4 códigos, devolver por pedido e soma, sem telefone nem nome; banners sem número conectado e motoboy sem telefone; texto do link sobre endereço bate (r11)"
       ],
       "nao_testado": [],
       "itens": [
@@ -361,9 +365,16 @@
           "id": "diego-r10-001",
           "sev": "P3",
           "titulo": "A tela de Entregas da dona não soma o dinheiro que o motoboy devolve (o link dele soma)",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/diego/001-entregas-nao-soma-dinheiro-do-motoboy.md",
           "historico": [
+            {
+              "quando": "Rodada 11",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Corrida de 4 pedidos (2 dinheiro com troco, Pix, dinheiro sem troco): o cartão da corrida em Entregas mostra \"Dinheiro com o motoboy: R$ 90,00\" (32 + 32 + 26), antes e depois de Despachar. O link do Diego mostra \"Dinheiro a devolver à loja no fim: R$ 90,00\". Segunda corrida com cartão no meio: R$ 58,00 nos dois lugares. Pix e cartão ficam fora da soma."
+            },
             {
               "quando": "Leva 14",
               "data": "20/12/2026",
@@ -376,7 +387,8 @@
               "tipo": "achado",
               "texto": "Passos: corrida do Diego com 3 pedidos (2 em dinheiro), Despachar, abrir Entregas. Esperado: soma do dinheiro a devolver no cartão da corrida, como no link. Obtido: só o Total de cada parada."
             }
-          ]
+          ],
+          "verificado_na": 11
         }
       ]
     },
@@ -386,12 +398,14 @@
       "fase": 2,
       "rodadas": [
         9,
-        10
+        10,
+        11
       ],
       "verificado": [
         "troco que ele leva bate com o pedido (r8)",
         "troco que ele leva bate em 4 pedidos em dinheiro: 100-60=40, 50-26=24, 50-30=20 (r9)",
-        "dinheiro a devolver à loja no fim da corrida aparece no link do Diego (R$ 54,00 e R$ 74,00) e bate com os pedidos em dinheiro; troco 100-54=46 e 50-30=20 batem (r10)"
+        "dinheiro a devolver à loja no fim da corrida aparece no link do Diego (R$ 54,00 e R$ 74,00) e bate com os pedidos em dinheiro; troco 100-54=46 e 50-30=20 batem (r10)",
+        "dinheiro a devolver no link (R$ 90,00 e R$ 58,00) bate com os pedidos em dinheiro; troco 100-32=68, 50-26=24 e 50-32=18 batem (r11)"
       ],
       "nao_testado": [],
       "itens": []
