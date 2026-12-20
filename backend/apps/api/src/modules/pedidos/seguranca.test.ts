@@ -42,6 +42,11 @@ d('modulo pedidos (seguranca)', () => {
     const cancelar = await chamar(m, convidado, m.A.loja, 'POST', `/${p.id}/status`, { para: 'problema', motivo: 'Desistiu', cancelamento: true })
     expect(cancelar.status).toBe(403)
     expect((await chamar(m, convidado, m.A.loja, 'POST', `/${p.id}/status`, { para: 'em_preparo' })).status).toBe(403)
+    // Criar pedido à mão, lote, sinal e repetir também exigem pedidos:gerir (joana-r11-003).
+    expect((await chamar(m, convidado, m.A.loja, 'POST', '/', corpoPadrao(m.A))).status).toBe(403)
+    expect((await chamar(m, convidado, m.A.loja, 'POST', '/transicao', { pedido_ids: [p.id], para: 'em_preparo' })).status).toBe(403)
+    expect((await chamar(m, convidado, m.A.loja, 'POST', `/${p.id}/sinal`, { sinal_centavos: 1000 })).status).toBe(403)
+    expect((await chamar(m, convidado, m.A.loja, 'POST', `/${p.id}/repetir`, {})).status).toBe(403)
     expect((await chamar(m, m.dono, m.A.loja, 'GET', `/${p.id}`)).corpo.status).toBe('novo')
   })
 
