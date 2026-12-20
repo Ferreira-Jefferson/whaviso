@@ -78,9 +78,10 @@ function Formulario({ zona, aoFechar }: { zona: Zona | null; aoFechar: () => voi
   }
 
   function salvar() {
-    const nomeLimpo = nome.trim()
-    if (nomeLimpo.length === 0) return setErro('Informe o nome da zona.')
+    // Na zona por bairro o nome é opcional: vazio usa o próprio bairro.
     if (tipo === 'bairro' && bairro.trim().length === 0) return setErro('Informe o bairro.')
+    const nomeLimpo = nome.trim() || (tipo === 'bairro' ? bairro.trim() : '')
+    if (nomeLimpo.length === 0) return setErro('Informe o nome da zona.')
     if (taxa == null) return setErro('Informe a taxa cobrada do cliente (pode ser R$ 0,00).')
     const area = tipo === 'bairro' ? null : lerArea()
     if (area && 'erro' in area) return setErro(area.erro)
@@ -162,7 +163,7 @@ function Formulario({ zona, aoFechar }: { zona: Zona | null; aoFechar: () => voi
         )}
         {ehEdicao && <p className="text-xs text-tinta-2">Tipo: {ROTULO_TIPO[zona.tipo]} (não muda depois de criada).</p>}
 
-        <Field label="Nome da zona">
+        <Field label="Nome da zona" dica={tipo === 'bairro' ? 'Opcional. Vazio usa o nome do bairro.' : undefined}>
           <Input value={nome} onChange={(e) => setNome(e.target.value)} maxLength={80} autoFocus placeholder="Ex.: Centro" />
         </Field>
 
