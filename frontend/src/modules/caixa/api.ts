@@ -29,6 +29,16 @@ export function useSessaoAberta() {
   })
 }
 
+/** GET /v1/caixa/ultimo-fechado: o último caixa fechado da loja (ou { caixa: null }). */
+export function useUltimoFechado(ativo: boolean) {
+  return useQuery({
+    queryKey: [RAIZ, 'ultimo-fechado'],
+    enabled: ativo,
+    queryFn: ({ signal }) =>
+      apiClient.get<SessaoAbertaSaida>('/caixa/ultimo-fechado', { schema: SessaoAbertaSaida, signal }),
+  })
+}
+
 /** GET /v1/caixa/:id/relatorio: totais por forma, vendas/sangrias/suprimentos e movimentos. */
 export function useRelatorioCaixa(caixaId: string | null | undefined) {
   return useQuery({

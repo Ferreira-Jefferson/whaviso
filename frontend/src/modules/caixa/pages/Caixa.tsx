@@ -16,6 +16,7 @@ import {
   useRegistrarMovimento,
   useRelatorioCaixa,
   useSessaoAberta,
+  useUltimoFechado,
 } from '../api'
 import { AbrirCaixaDialog } from '../components/AbrirCaixaDialog'
 import { FecharCaixaDialog } from '../components/FecharCaixaDialog'
@@ -46,7 +47,10 @@ export default function Caixa() {
   const [erroDialog, setErroDialog] = useState<string | null>(null)
   // Caixa que acabou de fechar: o resumo (esperado x contado x diferença) fica na tela.
   const [fechadoId, setFechadoId] = useState<string | null>(null)
-  const relatorioFechado = useRelatorioCaixa(caixa ? null : fechadoId)
+  // Sem caixa aberto e sem fechamento nesta visita: mostra o último caixa fechado (joana-r12-002).
+  const ultimo = useUltimoFechado(sessao.isSuccess && !caixa)
+  const idFechado = caixa ? null : (fechadoId ?? ultimo.data?.caixa?.id ?? null)
+  const relatorioFechado = useRelatorioCaixa(idFechado)
 
   function abrirDialog(alvo: DialogAtivo) {
     setErroDialog(null)
@@ -215,7 +219,8 @@ export default function Caixa() {
       )}
 
       {sessao.isSuccess && !caixa && relatorioFechado.isSuccess && (
-        <div className="mb-5">
+        <div className="mb-5 grid gap-3">
+          <h2 className="font-display text-lg font-semibold text-tinta">Último caixa fechado</h2>
           <ResumoSessao relatorio={relatorioFechado.data} />
         </div>
       )}

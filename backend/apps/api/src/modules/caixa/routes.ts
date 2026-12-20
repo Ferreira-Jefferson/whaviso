@@ -33,6 +33,11 @@ export function criarCaixaRoutes(): FastifyPluginAsync {
       schema: { response: { 200: SessaoAbertaSaida } },
     }, async (req) => svc.sessaoAberta(ator(req)))
 
+    app.get('/ultimo-fechado', {
+      ...loja(), preHandler: ver,
+      schema: { response: { 200: SessaoAbertaSaida } },
+    }, async (req) => svc.ultimoFechado(ator(req)))
+
     // Fiado (cliente que paga depois). Rotas fixas antes das de :id.
     app.get('/fiado', {
       ...loja(), preHandler: ver,

@@ -63,6 +63,16 @@ export async function obterSessaoAberta(exec: Executor, lojaId: string) {
   )
 }
 
+/** Caixa fechado mais recente da loja (o último fechamento), ou null se nunca fechou um. */
+export async function obterUltimoFechado(exec: Executor, lojaId: string) {
+  return consultarUm<CaixaLinha>(
+    exec,
+    sql`select ${SAIDA_CAIXA} from public.caixas
+         where loja_id = ${lojaId} and status = 'fechado'
+         order by fechado_em desc, id limit 1`,
+  )
+}
+
 export async function obterCaixa(exec: Executor, lojaId: string, id: string) {
   return consultarUm<CaixaLinha>(
     exec,

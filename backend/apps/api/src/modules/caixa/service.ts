@@ -67,6 +67,12 @@ export function criarServicoCaixa(pool: Pool) {
     return { caixa: c ? paraCaixa(c) : null }
   }
 
+  /** Último caixa fechado: deixa a conferência consultável depois de sair da tela (joana-r12-002). */
+  async function ultimoFechado(a: Ator): Promise<{ caixa: CaixaSaida | null }> {
+    const c = await repo.obterUltimoFechado(pool, a.lojaId)
+    return { caixa: c ? paraCaixa(c) : null }
+  }
+
   async function caixaDaLoja(a: Ator, id: string): Promise<CaixaLinha> {
     const c = await repo.obterCaixa(pool, a.lojaId, id)
     if (!c) throw naoEncontrado('Caixa não encontrado')
@@ -325,7 +331,7 @@ export function criarServicoCaixa(pool: Pool) {
   }
 
   return {
-    sessaoAberta: sessaoAbertaOuNula, abrir, registrar, fechar, relatorio, incluirAnteriores,
+    sessaoAberta: sessaoAbertaOuNula, ultimoFechado, abrir, registrar, fechar, relatorio, incluirAnteriores,
     fiadoLista, fiadoCandidatos, fiadoMarcar, fiadoBaixa,
   }
 }
