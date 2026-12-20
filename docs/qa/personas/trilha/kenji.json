@@ -750,10 +750,16 @@
           "rodada": 12,
           "sev": "P3",
           "titulo": "Período corrigido depois de \"Não salvo\" não mostra \"Salvo\"",
-          "estado": "aberto",
+          "estado": "corrigido",
           "correcao": null,
           "verificado_na": null,
           "historico": [
+            {
+              "quando": "Leva 16",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Desfazer uma edição que deu Não salvo mostra Salvo no próprio período (commit d1a12a0f)"
+            },
             {
               "quando": "Rodada 12",
               "data": "20/12/2026",

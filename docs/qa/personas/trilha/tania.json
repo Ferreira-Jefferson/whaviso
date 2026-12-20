@@ -51,10 +51,16 @@
           "id": "tania-r11-001",
           "sev": "P3",
           "titulo": "O aviso \"Esta aba agora mostra ...\" não aparece ao trocar de loja como financeiro",
-          "estado": "aberto",
+          "estado": "corrigido",
           "rodada": 11,
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/tania/001-aviso-troca-loja-intermitente.md",
           "historico": [
+            {
+              "quando": "Leva 16",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O registro da troca de loja foi para o TenantProvider; o aviso aparece mesmo se o seletor remontar (commit e9494c97)"
+            },
             {
               "quando": "Rodada 12",
               "data": "20/12/2026",

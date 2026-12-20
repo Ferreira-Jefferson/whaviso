@@ -522,11 +522,17 @@
           "rodada": 12,
           "sev": "P3",
           "titulo": "\"Cadastrar bairros\" dos primeiros passos leva a Lojas sem abrir a aba Entrega (Definir horário já abre a aba Horários)",
-          "estado": "aberto",
+          "estado": "corrigido",
           "correcao": "",
           "verificado_na": null,
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/cida/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 16",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Cadastrar bairros aponta para /lojas?editar=entrega e abre a loja na aba Entrega (commit a8ef17f3)"
+            },
             {
               "quando": "Rodada 12",
               "data": "20/12/2026",
