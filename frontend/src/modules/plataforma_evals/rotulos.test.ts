@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { FORM_VAZIO, montarPayload } from './components/casoForm'
-import { deltaPp, emAndamento, mensagemErroExecucao, pct, reais, tomDelta } from './rotulos'
+import { deltaPp, emAndamento, mensagemErroExecucao, rotuloLojaAlvo, pct, reais, tomDelta } from './rotulos'
 
 describe('formatadores da Central de Evals', () => {
   it('score e razao 0..1 em percentual; null e sem dado', () => {
@@ -53,5 +53,15 @@ describe('mensagemErroExecucao (helena-r14-001)', () => {
     expect(mensagemErroExecucao('suite_sem_casos')).toMatch(/ainda não tem casos.*"Casos"/)
     expect(mensagemErroExecucao('suite_sem_casos')).not.toContain('suite_sem_casos')
     expect(mensagemErroExecucao('timeout do modelo')).toBe('timeout do modelo')
+  })
+})
+
+describe('rotuloLojaAlvo (helena-r14-002)', () => {
+  it('diferencia lojas de mesmo nome pelo código', () => {
+    const a = rotuloLojaAlvo({ nome: 'Fornada', codigo_publico: 'AB12' })
+    const b = rotuloLojaAlvo({ nome: 'Fornada', codigo_publico: 'CD34' })
+    expect(a).toBe('Fornada (código AB12)')
+    expect(a).not.toBe(b)
+    expect(rotuloLojaAlvo({ nome: 'X', codigo_publico: 'Z9' })).toBe('X (código Z9)')
   })
 })

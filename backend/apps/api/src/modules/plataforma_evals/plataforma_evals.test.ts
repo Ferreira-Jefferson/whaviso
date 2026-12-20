@@ -165,10 +165,13 @@ d('modulo plataforma_evals', () => {
     expect((await chamar(operador, 'POST', `/suites/${randomUUID()}/casos`, { nome: 'x', entrada: {} })).status).toBe(404)
   })
 
-  it('lojas-alvo: lista id e nome', async () => {
+  it('lojas-alvo: lista id, nome e código', async () => {
     const r = await chamar(operador, 'GET', '/lojas-alvo')
     expect(r.status).toBe(200)
-    expect(r.corpo.find((l: { id: string }) => l.id === lojaId)).toEqual({ id: lojaId, nome: 'Loja de teste' })
+    const achada = r.corpo.find((l: { id: string }) => l.id === lojaId)
+    expect(achada).toMatchObject({ id: lojaId, nome: 'Loja de teste' })
+    // helena-r14-002: o codigo publico diferencia lojas de mesmo nome.
+    expect(typeof achada.codigo_publico).toBe('string')
   })
 
   it('execucoes: enfileira (fila + disparada_por), valida suite/loja; cancela so da fila', async () => {

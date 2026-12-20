@@ -14,5 +14,10 @@ export const IdParam = z.strictObject({ id: UuidSchema })
 export const SuitesQuery = z.strictObject({
   ativo: z.enum(['true', 'false']).transform((v) => v === 'true').optional(),
 })
-export const LojaAlvo = z.strictObject({ id: UuidSchema, nome: z.string() })
+export const LojaAlvo = z.strictObject({
+  id: UuidSchema,
+  nome: z.string(),
+  /** Diferencia lojas de mesmo nome. */
+  codigo_publico: z.string(),
+})
 export const LojasAlvoLista = z.array(LojaAlvo)

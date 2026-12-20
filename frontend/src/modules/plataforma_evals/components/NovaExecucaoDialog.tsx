@@ -6,7 +6,7 @@ import { ApiError } from '@/shared/api_client'
 import { Banner, Button, Dialog, Field, Input, Select, Skeleton, useToast } from '@/shared/ui'
 import type { EvalExecucaoCriar } from '@/shared/contracts/_generated/plataforma_evals'
 import { useCriarExecucao, useLojasAlvo, useSuites } from '../api'
-import { ROTULO_TIPO } from '../rotulos'
+import { ROTULO_TIPO, rotuloLojaAlvo } from '../rotulos'
 import { AreaErro } from './AreaErro'
 
 export function NovaExecucaoDialog({
@@ -49,7 +49,7 @@ function FormExecucao({ suiteInicial, aoFechar, aoCriada }: { suiteInicial: stri
     { value: '', label: 'Escolha a suite' },
     ...ativas.map((s) => ({ value: s.id, label: `${s.nome} (${ROTULO_TIPO[s.tipo]})` })),
   ]
-  const opcoesLoja = [{ value: '', label: 'Escolha a loja-alvo' }, ...lojas.data.map((l) => ({ value: l.id, label: l.nome }))]
+  const opcoesLoja = [{ value: '', label: 'Escolha a loja-alvo' }, ...lojas.data.map((l) => ({ value: l.id, label: rotuloLojaAlvo(l) }))]
 
   const enfileirar = () => {
     if (suiteId === '') return setErro('Escolha a suite.')

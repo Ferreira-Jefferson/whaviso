@@ -121,3 +121,8 @@ const ERRO_EXECUCAO: Record<string, string> = {
 export function mensagemErroExecucao(erro: string): string {
   return ERRO_EXECUCAO[erro] ?? erro
 }
+
+/** Rótulo da loja-alvo: o nome sozinho se repete entre contas, então vai com o código da loja. */
+export function rotuloLojaAlvo(l: { nome: string; codigo_publico: string }): string {
+  return `${l.nome} (código ${l.codigo_publico})`
+}

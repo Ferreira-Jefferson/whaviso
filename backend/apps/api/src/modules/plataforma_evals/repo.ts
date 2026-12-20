@@ -97,8 +97,10 @@ export function atualizarCaso(
 
 // ---- Lojas alvo -----------------------------------------------------------------------------
 
-export function listarLojasAlvo(exec: Executor): Promise<{ id: string; nome: string }[]> {
-  return consultar(exec, sql`select id, nome from public.lojas order by nome, id`)
+// O codigo publico acompanha o nome: lojas de mesmo nome (varias contas) precisam de algo que as diferencie.
+// A conta nao entra aqui: este modulo nao pode citar a tabela contas (guarda de fronteira).
+export function listarLojasAlvo(exec: Executor): Promise<{ id: string; nome: string; codigo_publico: string }[]> {
+  return consultar(exec, sql`select id, nome, codigo_publico from public.lojas order by nome, id`)
 }
 
 export async function lojaExiste(exec: Executor, id: string): Promise<boolean> {

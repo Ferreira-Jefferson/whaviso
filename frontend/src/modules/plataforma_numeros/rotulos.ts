@@ -36,3 +36,8 @@ export const TOM_SAUDE: Record<PlataformaSaudeWhatsapp, TomBadge> = {
   sem_numero: 'neutro',
   pausado: 'atencao',
 }
+
+/** Contas de mesmo nome são comuns: os 8 primeiros caracteres do id as diferenciam na lista. */
+export function codigoDaConta(id: string): string {
+  return `código ${id.slice(0, 8)}`
+}
