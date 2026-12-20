@@ -110,6 +110,8 @@ export function ResumoSessao({ relatorio }: ResumoSessaoProps) {
         </p>
       </Card>
 
+      <ComMotoboys relatorio={relatorio} />
+
       {fechado && <ProximoTurno relatorio={relatorio} />}
 
       <AvisoProblemas problemas={relatorio.pedidos_com_problema} />
@@ -204,6 +206,31 @@ export function AvisoProblemas({ problemas, cancelados = false }: { problemas: C
         voltar a entregue.
       </p>
       <p className="text-sm font-medium text-tinta">{textoJaPago(problemas)}</p>
+    </Card>
+  )
+}
+
+/** Dinheiro que está com motoboys: entregue e ainda não devolvido, e o que ainda está na rua (diego-r12-002). */
+export function ComMotoboys({ relatorio }: { relatorio: CaixaRelatorioSaida }) {
+  const m = relatorio.com_motoboys
+  if (m.entregas_qtd === 0 && m.na_rua_corridas_qtd === 0 && m.na_rua_dinheiro_centavos === 0) return null
+  return (
+    <Card className="flex flex-col gap-2 border-ambar/40 bg-ambar/5">
+      <h3 className="font-display text-base font-semibold text-tinta">Com motoboys</h3>
+      <ul className="grid gap-1 text-sm text-tinta">
+        {m.entregas_qtd > 0 && (
+          <li>
+            Dinheiro de {m.entregas_qtd} entrega{m.entregas_qtd === 1 ? '' : 's'} feita{m.entregas_qtd === 1 ? '' : 's'} por motoboy:{' '}
+            {formatarCentavos(m.dinheiro_entregue_centavos)}. Já conta no esperado, mas só está na gaveta quando o motoboy devolve.
+          </li>
+        )}
+        {(m.na_rua_corridas_qtd > 0 || m.na_rua_dinheiro_centavos > 0) && (
+          <li>
+            Ainda na rua: {m.na_rua_corridas_qtd} corrida{m.na_rua_corridas_qtd === 1 ? '' : 's'}, com{' '}
+            {formatarCentavos(m.na_rua_dinheiro_centavos)} em dinheiro a receber (fora do esperado).
+          </li>
+        )}
+      </ul>
     </Card>
   )
 }

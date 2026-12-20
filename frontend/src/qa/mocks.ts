@@ -343,6 +343,7 @@ function caixaRelatorio() {
     antes_da_abertura: { qtd: 0, total_centavos: 0, incluido: false, qtd_entregues: 0, total_entregues_centavos: 0 },
     pedidos_com_problema: { qtd: 0, total_centavos: 0, pago_online_centavos: 0, sinal_pago_centavos: 0 },
     pedidos_cancelados: { qtd: 0, total_centavos: 0, pago_online_centavos: 0, sinal_pago_centavos: 0 },
+    com_motoboys: { entregas_qtd: 0, dinheiro_entregue_centavos: 0, na_rua_corridas_qtd: 0, na_rua_dinheiro_centavos: 0 },
     pedidos_abertos: { qtd: 0, total_centavos: 0 },
     fiado_marcado_centavos: 0,
     fiado_marcado_quitado_centavos: 0,

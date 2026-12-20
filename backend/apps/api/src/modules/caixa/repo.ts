@@ -376,6 +376,39 @@ export async function pedidosAbertos(exec: Executor, lojaId: string) {
   return { qtd: r!.qtd, total: r!.total }
 }
 
+/**
+ * Dinheiro que está com motoboys. `entregue`: dinheiro de entregas feitas por motoboy no turno (já conta no
+ * esperado da gaveta, mas só chega quando o motoboy devolve). `naRua`: pedidos em dinheiro ainda em corrida
+ * despachada agora, e quantas corridas estão na rua. Mesma conta do restante do pedido em pedidosPagosNoTurno.
+ */
+export async function dinheiroComMotoboys(exec: Executor, lojaId: string, inicio: Date, fim: Date) {
+  const e = await consultarUm<{ qtd: number; total: number }>(
+    exec,
+    sql`select count(*)::int as qtd,
+               coalesce(sum(p.total_centavos - least(p.total_centavos, g.pago)
+                 - case when p.sinal_forma is null then 0
+                        else greatest(0, least(p.total_centavos, p.sinal_centavos) - least(p.total_centavos, g.pago)) end), 0)::float8 as total
+          from public.pedidos p
+          left join lateral (
+            select coalesce(sum(coalesce(x.valor_pedido_centavos, x.valor_centavos)), 0) as pago
+              from public.pagamentos x
+             where x.loja_id = p.loja_id and x.pedido_id = p.id and x.status = 'pago') g on true
+         where p.loja_id = ${lojaId} and p.status = 'entregue' and p.fiado_em is null
+           and p.motoboy_id is not null and p.forma_pagamento = 'dinheiro'
+           and coalesce(p.entregue_em, p.atualizado_em) >= ${inicio} and coalesce(p.entregue_em, p.atualizado_em) < ${fim}
+           and not exists (select 1 from public.movimentos_caixa m
+                            where m.loja_id = p.loja_id and m.pedido_id = p.id and m.tipo = 'venda')`,
+  )
+  const r = await consultarUm<{ corridas: number; total: number }>(
+    exec,
+    sql`select (select count(*) from public.corridas c where c.loja_id = ${lojaId} and c.status = 'despachada')::int as corridas,
+               coalesce((select sum(p.total_centavos) from public.pedidos p
+                          where p.loja_id = ${lojaId} and p.status = 'saiu_entrega' and p.fiado_em is null
+                            and p.motoboy_id is not null and p.forma_pagamento = 'dinheiro'), 0)::float8 as total`,
+  )
+  return { entregasQtd: e!.qtd, entregueTotal: e!.total, naRuaCorridas: r!.corridas, naRuaTotal: r!.total }
+}
+
 export interface FiadoLinha {
   pedido_id: string
   codigo: string

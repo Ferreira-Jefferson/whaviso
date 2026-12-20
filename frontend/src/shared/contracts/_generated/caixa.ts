@@ -170,6 +170,15 @@ export const CaixaRelatorioSaida = z.strictObject({
   pedidos_cancelados: z.strictObject({
     qtd: z.number().int(), total_centavos: Centavos, pago_online_centavos: Centavos, sinal_pago_centavos: Centavos,
   }),
+  /**
+   * Dinheiro com motoboys: `dinheiro_entregue_centavos` é o dinheiro de `entregas_qtd` entregas feitas por motoboy no
+   * turno (já conta no esperado da gaveta, mas só chega quando o motoboy devolve). `na_rua_*`: corridas despachadas
+   * agora e o dinheiro dos pedidos em dinheiro que estão nelas.
+   */
+  com_motoboys: z.strictObject({
+    entregas_qtd: z.number().int(), dinheiro_entregue_centavos: Centavos,
+    na_rua_corridas_qtd: z.number().int(), na_rua_dinheiro_centavos: Centavos,
+  }),
   /** Pedidos ainda abertos (sem os fiados) que passam para o próximo turno. */
   pedidos_abertos: z.strictObject({ qtd: z.number().int(), total_centavos: Centavos }),
   /** Fiado marcado no turno (sem pedido com problema), a parte dele já paga (baixa) e o fiado total em aberto da loja. */
