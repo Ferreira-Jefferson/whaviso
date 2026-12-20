@@ -18,6 +18,10 @@ vi.mock('../api', () => ({
         id: 'c', nome: 'Escondidinho', categoria: 'Pratos', preco_centavos: 3800, pedivel: false,
         grupos: [{ id: 'g1', nome: 'Molho', obrigatorio: true, min_escolhas: 1, max_escolhas: 1, aplica_a_opcao_id: null, opcoes: [] }],
       },
+      {
+        id: 'd', nome: 'Bolo de aniversário', categoria: 'Bolos', preco_centavos: 0, pedivel: true,
+        grupos: [{ id: 'g2', nome: 'Tamanho', tipo: 'tamanho', obrigatorio: true, min_escolhas: 1, max_escolhas: 1, aplica_a_opcao_id: null, opcoes: [{ id: 'o1', nome: '1 kg', preco_centavos: 9000, disponivel: true }, { id: 'o2', nome: '2 kg', preco_centavos: 16000, disponivel: true }] }],
+      },
     ],
   }),
 }))
@@ -32,6 +36,11 @@ describe('LancarItemDialog', () => {
     }
   })
   afterEach(cleanup)
+
+  it('bolo com preço pelos tamanhos mostra "a partir de", não R$ 0,00 (marcos-r12-006)', () => {
+    render(<LancarItemDialog aberto comandaId="c1" onFechar={() => {}} />)
+    expect(screen.getByText(/Bolo de aniversário \(a partir de R\$\s*90,00\)/)).toBeTruthy()
+  })
 
   it('marca o item fora do dia na lista e trava o Lançar ao escolhê-lo', () => {
     render(<LancarItemDialog aberto comandaId="c1" onFechar={() => {}} />)

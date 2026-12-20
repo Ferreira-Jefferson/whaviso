@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Minus, Plus } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { Banner, Button, Dialog, Field, Input, Select, Skeleton } from '@/shared/ui'
-import { formatarCentavos } from '@/shared/format'
+import { formatarCentavos, rotuloPrecoItem } from '@/shared/format'
 import { useItensCardapio, useLancarItem, type ItemCardapioResumo } from '../api'
 
 interface Props {
@@ -64,7 +64,7 @@ export function LancarItemDialog({ aberto, comandaId, onFechar }: Props) {
       { value: '', label: 'Selecione um item' },
       ...ordenadas.map((item) => ({
         value: item.id,
-        label: `${item.nome} (${formatarCentavos(item.preco_centavos)})${item.pedivel ? '' : grupoSemOpcao(item) ? ' - indisponível (grupo obrigatório sem opções)' : ' - indisponível agora (fora do dia ou horário)'}`,
+        label: `${item.nome} (${rotuloPrecoItem(item)})${item.pedivel ? '' : grupoSemOpcao(item) ? ' - indisponível (grupo obrigatório sem opções)' : ' - indisponível agora (fora do dia ou horário)'}`,
       })),
     ]
   }, [lista])
