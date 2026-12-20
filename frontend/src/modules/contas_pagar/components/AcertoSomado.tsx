@@ -31,7 +31,7 @@ export function AcertoSomado({ de, ate }: Props) {
 
   return (
     <div className="flex flex-col gap-4">
-      <StatCard rotulo="Total a pagar nas lojas" centavos={acerto.data.total_centavos} tom="salvia" destaque />
+      <StatCard rotulo="Total a pagar nas lojas" centavos={acerto.data.a_pagar_centavos} tom="salvia" destaque />
       <ul className="flex flex-col gap-3">
         {motoboys.map((m) => {
           const expandido = aberto === m.motoboy_conta_id
@@ -51,7 +51,12 @@ export function AcertoSomado({ de, ate }: Props) {
                       {m.lojas.length === 1 ? 'loja' : 'lojas'}
                     </span>
                   </span>
-                  <span className="tabular text-tinta">{formatarCentavos(m.total_centavos)}</span>
+                  <span className="flex flex-col items-end">
+                    <span className="tabular text-tinta">{formatarCentavos(m.a_pagar_centavos)}</span>
+                    {m.a_pagar_centavos !== m.total_centavos && (
+                      <span className="tabular text-xs text-tinta-2">de {formatarCentavos(m.total_centavos)} no período</span>
+                    )}
+                  </span>
                   <ChevronDown className={cn('size-4 text-tinta-2 transition-transform', expandido && 'rotate-180')} aria-hidden />
                 </button>
                 {expandido && (
