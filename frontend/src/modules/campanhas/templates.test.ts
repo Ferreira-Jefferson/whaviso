@@ -9,4 +9,9 @@ describe('paraEscolhaDeCampanha (patricia-r14 P3)', () => {
     ])
     expect(r).toEqual([{ chave: 'camp.volta_30_dias_r14', nome: 'Volta 30 dias r14' }])
   })
+
+  it('devolve o acento das palavras comuns (patricia-r15-002)', () => {
+    const r = paraEscolhaDeCampanha([{ chave: 'camp.terca_doce_r15', nome: 'Camp terca doce r15' }])
+    expect(r[0]?.nome).toBe('Terça doce r15')
+  })
 })
