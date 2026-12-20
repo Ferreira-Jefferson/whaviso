@@ -2147,6 +2147,30 @@
             }
           ],
           "relatorio": ""
+        },
+        {
+          "id": "cida-l18-cliente-sem-nome",
+          "rodada": 14,
+          "sev": "P3",
+          "titulo": "O cliente criado pelo atendente aparece como Cliente sem nome",
+          "estado": "corrigido",
+          "correcao": "a29bb69b",
+          "verificado_na": null,
+          "historico": [
+            {
+              "quando": "Leva 18",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O zap lê o nome do perfil do WhatsApp (77628359) e o grava no cliente novo; cliente que já existia continua sem nome (commit a29bb69b)"
+            },
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Visto no índice da rodada 14 (P3, sem relatório próprio)."
+            }
+          ],
+          "relatorio": ""
         }
       ]
     },
