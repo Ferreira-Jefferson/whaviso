@@ -11,12 +11,12 @@ import {
   MiniMap,
   ReactFlow,
   useNodesState,
-  type Edge,
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import type { FluxoGrafo, FluxoProblema } from '@/shared/contracts/_generated/fluxo'
 import type { ItemCatalogo } from '../api'
 import { ROTULO_HANDLE, rotuloNode } from '../estados'
+import { montarEdges } from './edges'
 import { NodeFluxo, type FluxoNodeData, type FluxoRFNode } from './NodeFluxo'
 
 interface Props {
@@ -92,28 +92,10 @@ export default function FluxoCanvasReactFlow({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [assinatura])
 
-  const edges: Edge[] = useMemo(
-    () =>
-      grafo.edges.map((e) => {
-        const ligadaSelecao = selecionado !== null && (e.de === selecionado || e.para === selecionado)
-        return {
-          id: e.id,
-          source: e.de,
-          target: e.para,
-          sourceHandle: e.handle,
-          type: 'smoothstep',
-          label: ROTULO_HANDLE[e.handle] ?? e.handle,
-          labelBgPadding: [6, 2] as [number, number],
-          labelBgBorderRadius: 8,
-          labelBgStyle: { fill: '#faf7f0', fillOpacity: 0.9 },
-          labelStyle: { fill: '#5c6b62', fontSize: 11, fontFamily: 'Karla, system-ui, sans-serif' },
-          style: { stroke: ligadaSelecao ? '#1e4d3b' : '#c9c0ac', strokeWidth: ligadaSelecao ? 2 : 1.5 },
-        }
-      }),
-    [grafo.edges, selecionado],
-  )
+  const edges = useMemo(() => montarEdges(grafo, catalogo, selecionado), [grafo, catalogo, selecionado])
 
   return (
+    <div className="size-full" style={{ width: '100%', height: '100%' }}>
     <ReactFlow<FluxoRFNode>
       nodes={nodes}
       edges={edges}
@@ -126,7 +108,8 @@ export default function FluxoCanvasReactFlow({
       nodesConnectable={false}
       elementsSelectable
       fitView
-      fitViewOptions={{ padding: 0.2, maxZoom: 1.1 }}
+      fitViewOptions={{ padding: 0.15, minZoom: 0.5, maxZoom: 1.1 }}
+      onInit={(rf) => window.requestAnimationFrame(() => void rf.fitView({ padding: 0.15, minZoom: 0.5, maxZoom: 1.1 }))}
       minZoom={0.2}
       maxZoom={1.75}
       proOptions={{ hideAttribution: false }}
@@ -140,5 +123,6 @@ export default function FluxoCanvasReactFlow({
         maskColor="rgba(243,238,227,0.6)"
       />
     </ReactFlow>
+    </div>
   )
 }
