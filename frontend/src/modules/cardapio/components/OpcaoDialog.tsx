@@ -2,7 +2,7 @@
 // A disponibilidade (ligar/desligar) tem fluxo proprio na lista.
 import { useEffect, useState } from 'react'
 import { ApiError } from '@/shared/api_client'
-import { Banner, Button, Dialog, Field, Input, MoneyInput, Select } from '@/shared/ui'
+import { Banner, Button, Dialog, Field, Input, MoneyInput, Select, useToast } from '@/shared/ui'
 import type { GrupoSaida, OpcaoSaida } from '@/shared/contracts/_generated/cardapio'
 import { useAtualizarOpcao, useCriarOpcao, useMoverOpcao } from '../api'
 import { CampoCheck } from './CampoCheck'
@@ -22,6 +22,7 @@ export function OpcaoDialog({ aberto, opcao, grupoId, grupos = [], onFechar }: P
   const criar = useCriarOpcao()
   const atualizar = useAtualizarOpcao()
   const mover = useMoverOpcao()
+  const { mostrarToast } = useToast()
   const [nome, setNome] = useState('')
   const [preco, setPreco] = useState<number | null>(0)
   const [padrao, setPadrao] = useState(false)
@@ -53,7 +54,12 @@ export function OpcaoDialog({ aberto, opcao, grupoId, grupos = [], onFechar }: P
     try {
       if (opcao) {
         await atualizar.mutateAsync({ id: opcao.id, body: { nome: n, preco_centavos, padrao } })
-        if (podeMover && destinoId !== grupoId) await mover.mutateAsync({ id: opcao.id, grupoId: destinoId })
+        if (podeMover && destinoId !== grupoId) {
+          await mover.mutateAsync({ id: opcao.id, grupoId: destinoId })
+          // A opção passa a aparecer sob outro título: avisa para quem edita não achar que sumiu (cida-r13-001).
+          const nomeDestino = grupos.find((g) => g.id === destinoId)?.nome ?? 'outro grupo'
+          mostrarToast(`${n} agora está no grupo ${nomeDestino}.`, { tom: 'sucesso' })
+        }
       }
       else await criar.mutateAsync({ grupoId, body: { nome: n, preco_centavos, padrao } })
       onFechar()

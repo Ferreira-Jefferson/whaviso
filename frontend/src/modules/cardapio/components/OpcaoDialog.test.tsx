@@ -2,7 +2,14 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { GrupoSaida, OpcaoSaida } from '@/shared/contracts/_generated/cardapio'
-import { OpcaoDialog } from './OpcaoDialog'
+import { ToastProvider } from '@/shared/ui'
+import { OpcaoDialog as OpcaoDialogBase } from './OpcaoDialog'
+
+const OpcaoDialog = (props: Parameters<typeof OpcaoDialogBase>[0]) => (
+  <ToastProvider>
+    <OpcaoDialogBase {...props} />
+  </ToastProvider>
+)
 
 const mover = vi.fn(async () => ({}))
 const atualizar = vi.fn(async () => ({}))
@@ -60,5 +67,18 @@ describe('OpcaoDialog', () => {
     fireEvent.change(sel, { target: { value: 'g2' } })
     fireEvent.click(screen.getByRole('button', { name: /salvar/i }))
     await waitFor(() => expect(mover).toHaveBeenCalledWith({ id: 'o1', grupoId: 'g2' }))
+  })
+
+  it('trocar o grupo ao salvar avisa o grupo novo; sem trocar, não avisa (cida-r13-001)', async () => {
+    mover.mockClear()
+    const { unmount } = render(<OpcaoDialog aberto opcao={OVO} grupoId="g1" grupos={GRUPOS} onFechar={() => {}} />)
+    fireEvent.click(screen.getByRole('button', { name: /salvar/i }))
+    await waitFor(() => expect(atualizar).toHaveBeenCalled())
+    expect(screen.queryByText(/agora está no grupo/)).toBeNull()
+    unmount()
+    render(<OpcaoDialog aberto opcao={OVO} grupoId="g1" grupos={GRUPOS} onFechar={() => {}} />)
+    fireEvent.change(screen.getByLabelText('Grupo da opção'), { target: { value: 'g2' } })
+    fireEvent.click(screen.getByRole('button', { name: /salvar/i }))
+    expect(await screen.findByText('Ovo frito agora está no grupo Adicionais.')).toBeTruthy()
   })
 })
