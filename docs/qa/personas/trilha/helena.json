@@ -3,7 +3,7 @@
   "nome": "Helena Duarte",
   "resumo": "Admin da plataforma: monitora todas as lojas, dá suporte e confere a LGPD (mínimo necessário e auditoria)",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 15,
+  "rodada_atual": 16,
   "estacoes": [
     {
       "id": "conta",
@@ -845,14 +845,16 @@
       "fase": 2,
       "rodadas": [
         14,
-        15
+        15,
+        16
       ],
       "verificado": [
         "pausar e reconectar (r8)",
         "número da loja não sai em claro sem necessidade (r8)",
         "pausar com motivo, reativar e reconectar visíveis (r14)",
         "tela diz que mostra só metadados, sem o número (r14)",
-        "lista de contas mostra o código curto de cada conta; loja abre com metadados, Pausar, Reconectar, sem o número (r15)"
+        "lista de contas mostra o código curto de cada conta; loja abre com metadados, Pausar, Reconectar, sem o número (r15)",
+        "lista de contas com código; conta abre a lista de lojas; sem número em claro (r16)"
       ],
       "nao_testado": [],
       "itens": [
@@ -894,7 +896,8 @@
       "fase": 2,
       "rodadas": [
         14,
-        15
+        15,
+        16
       ],
       "verificado": [
         "responder chamado (r8)",
@@ -903,7 +906,8 @@
         "cada leitura grava acessos_suporte_log (r8)",
         "responder chamado; concessão de 1 dia com prazo; revogar e a equipe perde o acesso (r14)",
         "cada leitura vira registro visível ao dono (r14)",
-        "fila de chamados com loja e conta, filtro por status, mensagem para escolher chamado (r15)"
+        "fila de chamados com loja e conta, filtro por status, mensagem para escolher chamado (r15)",
+        "fila com filtro de status e chamado respondido listado (r16)"
       ],
       "nao_testado": [],
       "itens": [
@@ -975,7 +979,8 @@
       "fase": 2,
       "rodadas": [
         14,
-        15
+        15,
+        16
       ],
       "verificado": [
         "dar baixa e gerar fatura (r8)",
@@ -983,7 +988,8 @@
         "suspender e reativar (r8)",
         "criar assinatura com plano e cancelar a de teste (r14)",
         "abas Faturas, Assinaturas e Rotinas com filtros abrem na conta admin (r15)",
-        "conta da equipe sem permissão vê só o cabeçalho e \"Sem permissão\", sem abas nem filtros (r15)"
+        "conta da equipe sem permissão vê só o cabeçalho e \"Sem permissão\", sem abas nem filtros (r15)",
+        "abas Faturas, Assinaturas e Rotinas abrem para a conta admin (r16)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1084,11 +1090,13 @@
       "fase": 2,
       "rodadas": [
         14,
-        15
+        15,
+        16
       ],
       "verificado": [
         "quadro, lista e agenda abrem; novo prospecto cadastra (r14)",
-        "quadro com contadores e prospecto, abas Lista e Agenda (r15)"
+        "quadro com contadores e prospecto, abas Lista e Agenda (r15)",
+        "quadro de prospectos por etapa abre (r16)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1130,14 +1138,16 @@
       "fase": 2,
       "rodadas": [
         14,
-        15
+        15,
+        16
       ],
       "verificado": [
         "suites e execuções sem conversa real de cliente (r8)",
         "suites, execuções, comparar e progressão abrem com estado vazio claro (r14)",
         "nova execução fica na fila e pode ser cancelada (r14)",
         "suite nova ganha casos pelo botão Casos; executar sem casos mostra orientação, não suite_sem_casos (r15)",
-        "Loja-alvo mostra Nome (código X); switch anunciado como \"Suite <nome> ativa\" (r15)"
+        "Loja-alvo mostra Nome (código X); switch anunciado como \"Suite <nome> ativa\" (r15)",
+        "botão Executar da linha e do painel de casos anunciado com o nome da suite; Executar do painel abre Nova execução com a suite já escolhida; abas Comparar e Progressão abrem (r16)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1146,9 +1156,16 @@
           "id": "helena-r15-001",
           "sev": "P3",
           "titulo": "Evals: botão Executar da linha da suite não diz de qual suite é",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada15/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 16",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: Evals > Suites, árvore de acessibilidade. Esperado: Executar anunciado com o nome da suite. Obtido: \"Executar Suite r15 Helena\" e \"Executar Suite teste r14 Helena\" na linha; no painel de casos (Casos de Suite r15 Helena) o botão também é \"Executar Suite r15 Helena\"."
+            },
             {
               "quando": "Leva 19",
               "data": "20/12/2026",
@@ -1161,7 +1178,8 @@
               "tipo": "achado",
               "texto": "Passos: Evals > Suites. Esperado: Executar anunciado com o nome da suite, como Editar e Casos. Obtido: botão \"Executar\" sem nome, repetido em cada linha."
             }
-          ]
+          ],
+          "verificado_na": 16
         },
         {
           "rodada": 14,
