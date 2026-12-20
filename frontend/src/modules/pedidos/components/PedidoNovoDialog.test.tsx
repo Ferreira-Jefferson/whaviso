@@ -48,6 +48,8 @@ describe('PedidoNovoDialog', () => {
   let resolucao: unknown = { fora_da_area: true }
   let corposResolver: unknown[] = []
   let cardapio: unknown = CARDAPIO
+  let buscaTelefone: (() => Response) | null = null
+  let chamadas: string[] = []
 
   beforeAll(() => {
     HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
@@ -64,6 +66,8 @@ describe('PedidoNovoDialog', () => {
     resolucao = { fora_da_area: true }
     corposResolver = []
     cardapio = CARDAPIO
+    buscaTelefone = null
+    chamadas = []
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string, init?: RequestInit) => {
@@ -72,7 +76,12 @@ describe('PedidoNovoDialog', () => {
           return json(resolucao)
         }
         if (url.endsWith('/v1/lojas')) return json(LOJAS)
+        if (url.endsWith('/v1/clientes/buscar')) {
+          chamadas.push(`POST ${url} ${String(init?.body)}`)
+          return buscaTelefone ? buscaTelefone() : json({ itens: [{ id: U(3), nome: 'Ana', telefone_mascarado: '(11) *****-1234', pedidos_total: 1, ultima_atividade: AGORA, suspeito: false, suspeito_motivo: null, suspeito_em: null }], proximoCursor: null })
+        }
         if (url.includes('/v1/clientes?')) {
+          chamadas.push(`GET ${url}`)
           return json({ itens: [{ id: U(3), nome: 'Ana', telefone_mascarado: '(11) *****-1234', pedidos_total: 1, ultima_atividade: AGORA, suspeito: false, suspeito_motivo: null, suspeito_em: null }], proximoCursor: null })
         }
         if (url.includes('/enderecos')) return json({ itens: [] })
@@ -111,6 +120,41 @@ describe('PedidoNovoDialog', () => {
 
   // Na suíte cheia, a busca do cliente (com atraso) e a primeira renderização passam de 1 s; o padrão do findBy é 1 s.
   const ESPERA = { timeout: 10_000 }
+
+  async function abrirBusca() {
+    render(
+      <QueryClientProvider client={criarQueryClient()}>
+        <AuthProvider>
+          <ToastProvider>
+            <TenantProvider>
+              <PedidoNovoDialog aberto aoFechar={() => undefined} />
+            </TenantProvider>
+          </ToastProvider>
+        </AuthProvider>
+      </QueryClientProvider>,
+    )
+    return screen.findByPlaceholderText(/Ex\.: Maria/, {}, ESPERA)
+  }
+
+  it('busca por telefone completo usa POST e nunca põe o número na URL (kenji-r16-001)', async () => {
+    fireEvent.change(await abrirBusca(), { target: { value: '(11) 98765-1234' } })
+    await screen.findByRole('button', { name: /Ana/ }, ESPERA)
+    expect(chamadas.some((c) => c.startsWith('POST') && c.includes('"telefone":"(11) 98765-1234"'))).toBe(true)
+    expect(chamadas.some((c) => c.startsWith('GET'))).toBe(false)
+  })
+
+  it('telefone incompleto avisa que falta número, sem consultar a api (kenji-r16-001)', async () => {
+    fireEvent.change(await abrirBusca(), { target: { value: '11 99999' } })
+    await screen.findByText(/número completo com DDD/, {}, ESPERA)
+    expect(chamadas).toEqual([])
+  })
+
+  it('falha na busca mostra mensagem em vez de lista vazia muda (kenji-r16-001)', async () => {
+    buscaTelefone = () => new Response(JSON.stringify({ error: { code: 'telefone_invalido', message: 'x' } }), { status: 422 })
+    fireEvent.change(await abrirBusca(), { target: { value: '11987651234' } })
+    await screen.findByText(/Não foi possível buscar o cliente/, {}, ESPERA)
+    expect(screen.queryByText(/Nenhum cliente encontrado/)).toBeNull()
+  })
 
   it('abre em Entrega quando a loja tem zona de entrega', async () => {
     await abrirNoFormulario()

@@ -7,6 +7,8 @@ import type { CategoriaResolvida, ItemResolvido } from '@/shared/contracts/_gene
 import type { PedidoCriarManualEntrada } from '@/shared/contracts/_generated/pedidos'
 import { useCriarPedido } from '../api'
 import {
+  pareceTelefone,
+  telefoneCompleto,
   useBuscarClientes,
   useCardapioPedivel,
   useCriarEndereco,
@@ -172,6 +174,12 @@ function EtapaCliente({ aoEscolher, aoFechar }: { aoEscolher: (id: string, nome:
         <Field label="Buscar cliente por nome ou telefone">
           <Input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Ex.: Maria ou 11 99999" />
         </Field>
+        {busca.trim().length >= 2 && pareceTelefone(busca) && !telefoneCompleto(busca) && (
+          <p className="text-sm text-tinta-2">Para buscar por telefone, digite o número completo com DDD.</p>
+        )}
+        {achados.isError && (
+          <p role="alert" className="text-sm text-barro">Não foi possível buscar o cliente. Tente de novo.</p>
+        )}
         {achados.data && achados.data.itens.length === 0 && busca.trim().length >= 2 && (
           <p className="text-sm text-tinta-2">Nenhum cliente encontrado. Cadastre abaixo.</p>
         )}

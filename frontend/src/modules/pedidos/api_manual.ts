@@ -18,14 +18,31 @@ import { ResolverZonaSaida, ZonaListaSaida } from '@/shared/contracts/_generated
 const RAIZ = 'pedido_manual'
 
 
-/** GET /v1/clientes?q=: busca por nome ou telefone (so com 2+ caracteres). */
+/** Mesma regra da api: termo só com dígitos e pontuação de telefone vai por POST (o número não pode ir na URL). */
+const PARECE_TELEFONE = /^[\d\s()+\-.]+$/
+
+export const pareceTelefone = (q: string): boolean => PARECE_TELEFONE.test(q.trim())
+
+/** Telefone completo com DDD tem 10 dígitos ou mais; abaixo disso a api não busca por número. */
+export const telefoneCompleto = (q: string): boolean => q.replace(/\D/g, '').length >= 10
+
+/**
+ * Busca por nome (GET /v1/clientes?q=) ou por telefone completo (POST /v1/clientes/buscar), com 2+ caracteres.
+ * Telefone incompleto não consulta: a tela avisa que falta número.
+ */
 export function useBuscarClientes(q: string) {
   const termo = q.trim()
+  const porTelefone = pareceTelefone(termo)
   return useQuery({
-    queryKey: [RAIZ, 'clientes', termo],
-    enabled: termo.length >= 2,
+    queryKey: [RAIZ, 'clientes', porTelefone ? 'telefone' : 'nome', termo],
+    enabled: termo.length >= 2 && (!porTelefone || telefoneCompleto(termo)),
+    retry: false,
     queryFn: ({ signal }) =>
-      apiClient.get<z.infer<typeof ClienteListaSaida>>('/clientes', { query: { q: termo, limite: 6 }, schema: ClienteListaSaida, signal }),
+      porTelefone
+        ? apiClient.post<z.infer<typeof ClienteListaSaida>>('/clientes/buscar', {
+            body: { telefone: termo, limite: 6 }, schema: ClienteListaSaida, signal,
+          })
+        : apiClient.get<z.infer<typeof ClienteListaSaida>>('/clientes', { query: { q: termo, limite: 6 }, schema: ClienteListaSaida, signal }),
   })
 }
 
