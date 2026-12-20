@@ -84,4 +84,14 @@ describe('FormularioLoja: descarte', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Fechar' }))
     expect(onFechar).toHaveBeenCalledTimes(1)
   })
+
+  it('as abas Entrega e Horários têm botão Fechar (marcos-r11-002)', async () => {
+    const onFechar = vi.fn()
+    montar(onFechar)
+    for (const aba of ['Entrega', 'Horários']) {
+      fireEvent.click(await screen.findByRole('tab', { name: aba }))
+      fireEvent.click(screen.getByRole('button', { name: 'Fechar' }))
+    }
+    expect(onFechar).toHaveBeenCalledTimes(2)
+  })
 })

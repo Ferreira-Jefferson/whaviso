@@ -244,6 +244,14 @@ export function FormularioLoja({
         className="max-h-[88vh] max-w-3xl overflow-y-auto"
       >
         <Tabs itens={itens} ativa={aba} aoMudar={(id) => setAba(id as Aba)} ariaLabel="Seções da loja" />
+        {/* Entrega e Horários não têm o rodapé do Perfil: sem este botão só o Esc fechava a janela. */}
+        {aba !== 'perfil' && (
+          <div className="mt-6 flex justify-end border-t border-linha pt-4">
+            <Button type="button" variante="secondary" onClick={pedirFechar}>
+              Fechar
+            </Button>
+          </div>
+        )}
       </Dialog>
       <ConfirmDialog
         aberto={confirmandoDescarte}
