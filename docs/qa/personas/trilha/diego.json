@@ -460,9 +460,15 @@
           "id": "diego-r12-001",
           "sev": "P2",
           "titulo": "O cartão da corrida da dona ainda soma o pedido cancelado (R$ 96,00 e R$ 20,00 contra R$ 64,00 no link do Diego)",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/diego/001-corrida-soma-cancelado.md",
           "historico": [
+            {
+              "quando": "Leva 16",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "A corrida tira o pedido cancelado da contagem, do repasse e do dinheiro com o motoboy (commit 64c3cc8a)"
+            },
             {
               "quando": "Rodada 12",
               "data": "20/12/2026",
@@ -492,9 +498,15 @@
           "id": "diego-r12-003",
           "sev": "P3",
           "titulo": "O acerto do motoboy não tem lista separada dos pedidos cancelados",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/diego/003-acerto-sem-lista-de-cancelados.md",
           "historico": [
+            {
+              "quando": "Leva 16",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O acerto em Contas a pagar mostra a seção Cancelados (N), fora do total (commit 6071ff0c)"
+            },
             {
               "quando": "Rodada 12",
               "data": "20/12/2026",
@@ -553,9 +565,15 @@
           "id": "diego-r12-004",
           "sev": "P3",
           "titulo": "O link do motoboy some a corrida quando o único pedido dela está como problema",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/diego/004-link-some-corrida-com-problema.md",
           "historico": [
+            {
+              "quando": "Leva 16",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O link mantém a corrida com o pedido em problema e mostra Com problema, fale com a loja (commit 2e217c79)"
+            },
             {
               "quando": "Rodada 12",
               "data": "20/12/2026",

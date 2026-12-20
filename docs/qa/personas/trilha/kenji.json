@@ -1084,10 +1084,16 @@
           "rodada": 12,
           "sev": "P1",
           "titulo": "Continuar editando fecha o formulário Novo motoboy, perde o nome e o botão Novo motoboy não reabre",
-          "estado": "aberto",
+          "estado": "corrigido",
           "correcao": null,
           "verificado_na": null,
           "historico": [
+            {
+              "quando": "Leva 16",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Continuar editando reabre o mesmo dialog com showModal; o nome fica e o botão Novo motoboy volta a abrir (commit dae7fa12)"
+            },
             {
               "quando": "Rodada 12",
               "data": "20/12/2026",

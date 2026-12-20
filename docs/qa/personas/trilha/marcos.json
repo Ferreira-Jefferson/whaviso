@@ -795,9 +795,15 @@
           "id": "marcos-r12-001",
           "sev": "P2",
           "titulo": "Encomenda retirada vira \"Pago por inteiro\" sem confirmar o saldo nem a data",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/marcos/001-encomenda-saldo-pago-sem-confirmar.md",
           "historico": [
+            {
+              "quando": "Leva 16",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Concluir encomenda com saldo em aberto ou data futura pede confirmação no quadro de Pedidos e no Cliente retirou da tela Entregas (commit 975fcc78 e 0297a277)"
+            },
             {
               "quando": "Rodada 12",
               "data": "20/12/2026",
