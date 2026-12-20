@@ -146,7 +146,9 @@ export function FiscalConfig() {
         {config.isError && <ErrorState aoTentarDeNovo={() => void config.refetch()} />}
         {config.isSuccess && !estado?.configurada && (
           <p className="border-t border-linha pt-4 text-sm text-tinta-2">
-            Nenhum emissor configurado. Cadastre os dados ao lado para poder emitir notas fiscais dos pedidos.
+            {podeConfigurar
+              ? 'Nenhum emissor configurado. Cadastre os dados ao lado para poder emitir notas fiscais dos pedidos.'
+              : 'Nenhum emissor configurado. Só o dono cadastra os dados do emissor. Peça a ele para cadastrar, para poder emitir notas fiscais dos pedidos.'}
           </p>
         )}
         {config.isSuccess && estado?.configurada && (
