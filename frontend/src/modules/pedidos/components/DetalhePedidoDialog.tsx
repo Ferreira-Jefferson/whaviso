@@ -6,7 +6,7 @@ import type { PedidoDetalheSaida } from '@/shared/contracts/_generated/pedidos'
 import { usePedido } from '../api'
 import { revelarTelefoneDoCliente } from '../api_manual'
 import { BotaoImprimirComanda } from './BotaoImprimirComanda'
-import { ROTULO_ORIGEM, textoPagamento, trocoADevolver } from '../estados'
+import { nomeDeQuemMarcou, ROTULO_ORIGEM, textoPagamento, trocoADevolver } from '../estados'
 import { SinalEncomenda } from './SinalEncomenda'
 
 interface Props {
@@ -175,7 +175,7 @@ function Ficha({ p }: { p: PedidoDetalheSaida }) {
           {(p.problema_por || p.problema_em) && (
             <span className="mt-1 block text-[13px]">
               {p.problema_tipo === 'cancelamento' ? 'Cancelado' : 'Marcado'}
-              {p.problema_por ? ` por ${p.problema_por}` : ''}
+              {p.problema_por ? ` por ${nomeDeQuemMarcou(p.problema_por)}` : ''}
               {p.problema_em ? ` em ${formatarData(p.problema_em)} às ${formatarHora(p.problema_em)}` : ''}
             </span>
           )}

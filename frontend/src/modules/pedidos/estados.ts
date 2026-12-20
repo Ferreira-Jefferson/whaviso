@@ -204,6 +204,19 @@ export function textoSinalDoCard(
   return `Sinal ${formatar(sinal)} · Pago por inteiro`
 }
 
+/**
+ * Nome de quem marcou o pedido, a partir do e-mail (o cadastro de membros não guarda nome).
+ * "ana.souza@x.com" vira "Ana Souza". Parte local com número ou sinal estranho: devolve o e-mail.
+ */
+export function nomeDeQuemMarcou(email: string): string {
+  const local = email.split('@')[0] ?? ''
+  if (!/^[a-zà-ú]+([._-][a-zà-ú]+)*$/i.test(local)) return email
+  return local
+    .split(/[._-]/)
+    .map((t) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase())
+    .join(' ')
+}
+
 /** Texto de confirmação ao concluir encomenda; null quando concluir não exige pergunta. */
 export function avisoConclusaoEncomenda(
   card: { agendado_para?: string | null; total_centavos: number; sinal_centavos: number; forma_pagamento: keyof typeof ROTULO_PAGAMENTO | null },

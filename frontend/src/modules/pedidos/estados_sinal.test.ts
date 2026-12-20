@@ -1,6 +1,6 @@
 // Patrícia (L10A): o card da encomenda entregue não diz que falta receber.
 import { describe, expect, it } from 'vitest'
-import { avisoConclusaoEncomenda, saldoDoPedido, textoSinalDoCard } from './estados'
+import { avisoConclusaoEncomenda, nomeDeQuemMarcou, saldoDoPedido, textoSinalDoCard } from './estados'
 
 const brl = (c: number) => `R$ ${(c / 100).toFixed(2).replace('.', ',')}`
 
@@ -34,5 +34,13 @@ describe('conclusão de encomenda (marcos-r12-001)', () => {
   it('sem saldo e data de hoje não pergunta; pedido comum não pergunta', () => {
     expect(avisoConclusaoEncomenda({ ...card, sinal_centavos: 22000 }, '2026-12-23', '2026-12-23', brl)).toBeNull()
     expect(avisoConclusaoEncomenda({ ...card, agendado_para: null }, '2026-12-20', null, brl)).toBeNull()
+  })
+})
+
+describe('nome de quem marcou (marcos-r12-004)', () => {
+  it('mostra o nome e não o e-mail; sem nome legível, usa o e-mail', () => {
+    expect(nomeDeQuemMarcou('marcos.silva@fornada.com')).toBe('Marcos Silva')
+    expect(nomeDeQuemMarcou('marcos@fornada.com')).toBe('Marcos')
+    expect(nomeDeQuemMarcou('loja123@fornada.com')).toBe('loja123@fornada.com')
   })
 })
