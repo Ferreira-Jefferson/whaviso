@@ -37,7 +37,7 @@ export const EstadoFluxo = z
     endereco_id: z.string().uuid().nullable().default(null),
     /** sub-passo de texto livre aguardado no cadastro de endereco novo. */
     aguardando: z
-      .enum(['endereco_bairro', 'endereco_rua', 'endereco_cidade', 'encomenda_tipo', 'encomenda_data'])
+      .enum(['endereco_bairro', 'endereco_rua', 'endereco_cidade', 'encomenda_tipo', 'encomenda_data', 'pagamento_troco'])
       .nullable()
       .default(null),
     /** rua e número já informados, enquanto o atendente pede o CEP ou a cidade. */
@@ -47,6 +47,8 @@ export const EstadoFluxo = z
     /** bairro ja escolhido do endereco novo em construcao (resolve a zona/taxa). */
     bairro_rascunho: z.string().max(120).nullable().default(null),
     pagamento: z.enum(['pix', 'dinheiro', 'cartao']).nullable().default(null),
+    /** Valor da nota que o cliente entrega no pagamento em dinheiro (centavos). Null/ausente = sem troco. */
+    troco_para_centavos: z.number().int().min(1).max(100_000_00).nullable().optional(),
     pedido_id: z.string().uuid().nullable().default(null),
     codigo: z.string().nullable().default(null),
     falhas: z.number().int().min(0).default(0),

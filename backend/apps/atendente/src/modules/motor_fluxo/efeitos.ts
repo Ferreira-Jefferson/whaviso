@@ -158,6 +158,12 @@ function reprecificar(cardapio: CardapioCtx, carrinho: readonly LinhaCarrinho[])
   return { linhas, subtotal, invalidas, carrinhoValido }
 }
 
+/** Forma do chat no vocabulário do pedido: cartão na entrega não distingue crédito de débito, vai como `outro`. */
+function formaDoEstado(p: EstadoFluxo['pagamento']): 'pix' | 'dinheiro' | 'outro' | null {
+  if (p === 'cartao') return 'outro'
+  return p
+}
+
 /** Cria o pedido `novo` do carrinho (preco/taxa no servidor). Degrada sem criar se houver divergencia. */
 async function criarPedido(deps: DepsEfeito, estado: EstadoFluxo, mensagensExtra: MensagemProposta[]): Promise<EstadoFluxo> {
   if (estado.pedido_id) return estado // ja criado nesta conversa: no-op
@@ -169,7 +175,7 @@ async function criarPedido(deps: DepsEfeito, estado: EstadoFluxo, mensagensExtra
 
   const { taxa, zonaId } = await resolverZona(deps, estado.endereco_id)
   const total = subtotal + taxa
-  const { pedidoId, codigo } = await inserirComCodigo(deps, estado, { subtotal, taxa, total, zonaId, agendadoPara: estado.agendado_para }, linhas)
+  const { pedidoId, codigo } = await inserirComCodigo(deps, estado, { subtotal, taxa, total, zonaId, agendadoPara: estado.agendado_para, formaPagamento: formaDoEstado(estado.pagamento), trocoPara: estado.troco_para_centavos ?? null }, linhas)
   if (estado.endereco_id) await escrita.marcarUsoEndereco(deps.tx, deps.lojaId, estado.endereco_id)
 
   await notificar(deps.tx, {
@@ -261,7 +267,7 @@ export function montarConsulta(e: { logradouro: string; numero: string | null; b
 async function inserirComCodigo(
   deps: DepsEfeito,
   estado: EstadoFluxo,
-  valores: { subtotal: number; taxa: number; total: number; zonaId: string | null; agendadoPara: string | null },
+  valores: { subtotal: number; taxa: number; total: number; zonaId: string | null; agendadoPara: string | null; formaPagamento: 'pix' | 'dinheiro' | 'outro' | null; trocoPara: number | null },
   linhas: LinhaSnapshot[],
 ): Promise<{ pedidoId: string; codigo: string }> {
   const dia = aammdd(deps.agora)

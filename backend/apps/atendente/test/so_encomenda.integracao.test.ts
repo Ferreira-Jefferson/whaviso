@@ -86,7 +86,7 @@ describe.skipIf(!online)('atendente: item só por encomenda', () => {
     expect(await ultimaResposta(c)).toContain('Para qual dia e horário')
     await turno(c, 'texto', '22/12 às 10h')
     await turno(c, 'interativo', 'end:ultimo')
-    await turno(c, 'interativo', 'pag:dinheiro')
+    await turno(c, 'interativo', 'pag:cartao')
     const [p] = await lerPedidos(c.lojaId)
     const { rows } = await poolSuper.query('select agendado_para from public.pedidos where id = $1', [p!.id])
     expect(new Date(rows[0].agendado_para).toISOString()).toBe('2026-12-22T13:00:00.000Z')

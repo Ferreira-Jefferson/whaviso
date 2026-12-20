@@ -128,15 +128,20 @@ export interface PedidoNovo {
   total: number
   /** Encomenda combinada no chat (ISO, UTC). Null = pedido para agora. */
   agendadoPara?: string | null
+  /** Forma escolhida no chat (vocabulário de pedidos.forma_pagamento). Null = não informada. */
+  formaPagamento?: 'pix' | 'dinheiro' | 'outro' | null
+  /** Valor da nota em dinheiro (centavos); só vale com formaPagamento 'dinheiro'. */
+  trocoPara?: number | null
 }
 export async function inserirPedido(tx: Executor, p: PedidoNovo): Promise<string> {
   const r = await consultarUm<{ id: string }>(
     tx,
     sql`insert into public.pedidos
           (loja_id, cliente_id, conversa_id, numero_whatsapp_id, endereco_id, zona_id, codigo, status, origem,
-           modalidade, subtotal_centavos, taxa_entrega_centavos, total_centavos, agendado_para)
+           modalidade, subtotal_centavos, taxa_entrega_centavos, total_centavos, agendado_para, forma_pagamento, troco_para_centavos)
         values (${p.lojaId}, ${p.clienteId}, ${p.conversaId}, ${p.numeroId}, ${p.enderecoId}, ${p.zonaId}, ${p.codigo},
-                'novo', 'whatsapp', 'entrega', ${p.subtotal}, ${p.taxa}, ${p.total}, ${p.agendadoPara ?? null}::timestamptz)
+                'novo', 'whatsapp', 'entrega', ${p.subtotal}, ${p.taxa}, ${p.total}, ${p.agendadoPara ?? null}::timestamptz,
+                ${p.formaPagamento ?? null}, ${p.formaPagamento === 'dinheiro' ? (p.trocoPara ?? null) : null})
         returning id`,
   )
   if (!r) throw new Error('insert de pedido sem retorno')

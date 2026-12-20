@@ -55,8 +55,8 @@ describe('pagamento sem chave Pix', () => {
     expect(saida.efeitos.some((e) => e.tipo === EFEITO.cobrancaPix)).toBe(true)
   })
 
-  it('sem chave, dinheiro segue normal', async () => {
-    const saida = await pagamentoNode.executar(entrada('pag:dinheiro', false), {}, NODE_CTX)
+  it('sem chave, cartão segue normal', async () => {
+    const saida = await pagamentoNode.executar(entrada('pag:cartao', false), {}, NODE_CTX)
     expect(saida.efeitos.some((e) => e.tipo === EFEITO.criarPedido)).toBe(true)
   })
 })
