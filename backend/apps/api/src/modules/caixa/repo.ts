@@ -361,6 +361,21 @@ export async function fiadoResumo(exec: Executor, lojaId: string, inicio: Date, 
   return r!
 }
 
+/**
+ * Pedidos ainda abertos agora (novo, em preparo, pronto, saiu para entrega), sem os fiados: o fiado
+ * já aparece à parte. É o que passa para o próximo turno (joana-r12-005).
+ */
+export async function pedidosAbertos(exec: Executor, lojaId: string) {
+  const r = await consultarUm<{ qtd: number; total: number }>(
+    exec,
+    sql`select count(*)::int as qtd, coalesce(sum(total_centavos), 0)::float8 as total
+          from public.pedidos
+         where loja_id = ${lojaId} and fiado_em is null
+           and status in ('novo', 'em_preparo', 'pronto', 'saiu_entrega')`,
+  )
+  return { qtd: r!.qtd, total: r!.total }
+}
+
 export interface FiadoLinha {
   pedido_id: string
   codigo: string

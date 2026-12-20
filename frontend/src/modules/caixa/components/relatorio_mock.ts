@@ -18,6 +18,7 @@ export function relatorioMock(extra: Partial<CaixaRelatorioSaida> = {}): CaixaRe
     antes_da_abertura: { qtd: 0, total_centavos: 0, incluido: false, qtd_entregues: 0, total_entregues_centavos: 0 },
     pedidos_com_problema: { qtd: 0, total_centavos: 0, pago_online_centavos: 0, sinal_pago_centavos: 0 },
     pedidos_cancelados: { qtd: 0, total_centavos: 0, pago_online_centavos: 0, sinal_pago_centavos: 0 },
+    pedidos_abertos: { qtd: 0, total_centavos: 0 },
     fiado_marcado_centavos: 0, fiado_marcado_quitado_centavos: 0, fiado_em_aberto_centavos: 0, fiado_em_aberto_qtd: 0,
     total_vendas_centavos: 0, total_suprimentos_centavos: 0, total_sangrias_centavos: 0, total_ajustes_centavos: 0,
     saldo_esperado_dinheiro_centavos: 15100, qtd_movimentos: 0, movimentos: [],

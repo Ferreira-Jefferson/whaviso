@@ -1,0 +1,24 @@
+// joana-r12-005: o resumo do caixa fechado diz o que fica para o próximo turno.
+import { cleanup, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it } from 'vitest'
+import { ResumoSessao } from './ResumoSessao'
+import { relatorioMock } from './relatorio_mock'
+
+describe('Fica para o próximo turno', () => {
+  afterEach(cleanup)
+
+  it('no caixa fechado mostra pedidos abertos e fiado em aberto com contagem e valor', () => {
+    render(<ResumoSessao relatorio={relatorioMock({
+      pedidos_abertos: { qtd: 2, total_centavos: 5000 }, fiado_em_aberto_qtd: 1, fiado_em_aberto_centavos: 2400,
+    })} />)
+    expect(screen.getByText('Fica para o próximo turno')).toBeTruthy()
+    expect(screen.getByText(/Pedidos ainda abertos: 2 pedidos \(R\$\s*50,00\)/)).toBeTruthy()
+    expect(screen.getByText(/Fiado em aberto: 1 pedido \(R\$\s*24,00\)/)).toBeTruthy()
+  })
+
+  it('no caixa aberto não mostra a passagem de turno', () => {
+    const r = relatorioMock()
+    render(<ResumoSessao relatorio={{ ...r, caixa: { ...r.caixa, status: 'aberto', fechado_em: null } }} />)
+    expect(screen.queryByText('Fica para o próximo turno')).toBeNull()
+  })
+})
