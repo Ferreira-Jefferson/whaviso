@@ -33,10 +33,12 @@ type MoneyInputProps = Omit<
   invalido?: boolean
   /** Avisa quando o campo vazio recebe mais de R$ 1.000. Só para preço de item e opção (aluguel e saldo são altos de verdade). */
   avisarValorAlto?: boolean
+  /** Valor gravado no banco. Quando existe, é sempre o "era" do aviso, mesmo depois de sair e voltar ao campo (patricia-r12-001). */
+  valorSalvo?: number | null
 }
 
 export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(
-  ({ value, onChange, className, invalido, avisarValorAlto = false, onFocus, onBlur, ...rest }, ref) => {
+  ({ value, onChange, className, invalido, avisarValorAlto = false, valorSalvo, onFocus, onBlur, ...rest }, ref) => {
     // Texto em edição (só enquanto o campo tem foco); fora disso mostra o valor formatado.
     const [editando, setEditando] = useState<string | null>(null)
     // Valor de quando o campo ganhou foco: base do aviso de salto.
@@ -81,7 +83,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(
         onChange={handleChange}
         onFocus={(e) => {
           const campo = e.currentTarget
-          anterior.current = value
+          anterior.current = valorSalvo !== undefined ? valorSalvo : value
           setAviso(null)
           setEditando(value === null ? '' : textoDeCentavos(value))
           // Seleciona tudo depois da troca de texto: digitar substitui o valor em vez de emendar.

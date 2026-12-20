@@ -211,6 +211,22 @@ describe('MoneyInput: proteção contra erro de digitação', () => {
     expect(rodape.className).toMatch(/min-h-4/)
   })
 
+  it('com valorSalvo, o "era" do aviso é o preço salvo mesmo ao voltar ao campo (patricia-r12-001)', () => {
+    function Pai() {
+      const [v, setV] = useState<number | null>(1200)
+      return <MoneyInput value={v} onChange={setV} valorSalvo={1200} aria-label="valor" />
+    }
+    render(<Pai />)
+    const campo = screen.getByLabelText('valor')
+    fireEvent.focus(campo)
+    fireEvent.change(campo, { target: { value: '1200' } })
+    expect(screen.getByText(/era R\$\s*12,00 e agora vale R\$\s*1\.200,00/)).toBeTruthy()
+    fireEvent.blur(campo)
+    fireEvent.focus(campo)
+    fireEvent.change(campo, { target: { value: '12000' } })
+    expect(screen.getByText(/era R\$\s*12,00 e agora vale R\$\s*12\.000,00/)).toBeTruthy()
+  })
+
   it('avisoDeValor: regras de borda', () => {
     expect(avisoDeValor(1500, 15000)).toMatch(/Confira/)
     expect(avisoDeValor(1500, 14999)).toBeNull()

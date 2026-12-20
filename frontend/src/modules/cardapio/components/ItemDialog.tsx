@@ -181,6 +181,7 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
                 setPreco(v)
               }}
               avisarValorAlto
+              valorSalvo={item ? item.preco_centavos : undefined}
             />
           </Field>
           <Field label="Categoria">
