@@ -37,7 +37,7 @@ d('conversas: leitura, isolamento e seguranca', () => {
     expect(i2.janela_aberta).toBe(false)
     expect(i2.janela_restante_segundos).toBe(0)
     expect(i2.cliente.nome).toBeNull()
-    expect(i2.cliente.rotulo).toMatch(/^Cliente [0-9a-f]{4}$/)
+    expect(i2.cliente.rotulo).toBe('Cliente sem nome')
     expect(i2.ultima_mensagem).toBeNull()
     // sem telefone nem hash completo em nenhum lugar
     expect(r.body).not.toContain(sem.hash)

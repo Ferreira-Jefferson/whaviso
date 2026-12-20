@@ -33,8 +33,12 @@ export type Relogio = () => Date
 
 const naoAchou = () => new NaoEncontrado('Conversa não encontrada', 'conversa_nao_encontrada')
 
+// Mesmo rótulo que a tela Clientes usa quando o contato não tem nome (joana-r10-005). O sufixo do
+// hash do telefone não tem relação com o número, então não serve de identificação.
+const ROTULO_SEM_NOME = 'Cliente sem nome'
+
 function rotuloCliente(l: LinhaConversa): { id: string; nome: string | null; rotulo: string } {
-  return { id: l.cliente_id, nome: l.cliente_nome, rotulo: l.cliente_nome ?? `Cliente ${l.telefone_hash.slice(-4)}` }
+  return { id: l.cliente_id, nome: l.cliente_nome, rotulo: l.cliente_nome ?? ROTULO_SEM_NOME }
 }
 
 function paraItem(l: LinhaConversa, agora: Date): ConversaListaItem {
