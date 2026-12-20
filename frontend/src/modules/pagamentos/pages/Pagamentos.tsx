@@ -1,5 +1,6 @@
 // Pagamentos da loja (/pagamentos): cobrancas Pix e a chave Pix. Duas secoes via SegmentedControl.
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { useTituloComLoja } from '@/shared/tenant'
 import { PageHeader, SegmentedControl } from '@/shared/ui'
 import { ListaPagamentos } from '../components/ListaPagamentos'
@@ -15,7 +16,9 @@ const ABAS = [
 ] as const
 
 export default function Pagamentos() {
-  const [aba, setAba] = useState<Aba>('cobrancas')
+  // Chegou de /pagamentos?aba=pix (link "Cadastrar chave Pix" dos primeiros passos): abre a aba Chave Pix (cida-r10-002).
+  const [params] = useSearchParams()
+  const [aba, setAba] = useState<Aba>(params.get('aba') === 'pix' ? 'chave' : 'cobrancas')
   const titulo = useTituloComLoja('Pagamentos')
 
   return (
