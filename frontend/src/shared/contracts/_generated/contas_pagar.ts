@@ -278,6 +278,8 @@ export const MotoboyLinkCorridaAtiva = z.strictObject({
   troco_devolver_centavos: z.number().int().nullable(),
   /** Valor da zona para o motoboy; null quando o pedido não tem zona. */
   valor_centavos: z.number().int().nullable(),
+  /** Pedido marcado com problema que ainda está com o motoboy: continua na corrida, com a marca. */
+  problema: z.boolean(),
 })
 export const MotoboyLinkPublicoSaida = z.strictObject({
   motoboy_nome: z.string(),

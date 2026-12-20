@@ -159,11 +159,15 @@ export function criarServicoLinkMotoboy(pool: Pool) {
                    case when p.forma_pagamento = 'dinheiro' then p.troco_para_centavos end as troco_para_centavos,
                    case when p.forma_pagamento = 'dinheiro' and p.troco_para_centavos > p.total_centavos
                         then p.troco_para_centavos - p.total_centavos end as troco_devolver_centavos,
-                   z.valor_motoboy_centavos as valor_centavos
+                   z.valor_motoboy_centavos as valor_centavos,
+                   (p.status = 'problema') as problema
               from public.pedidos p
               left join public.enderecos e on e.id = p.endereco_id and e.loja_id = p.loja_id
               left join public.zonas_entrega z on z.id = p.zona_id and z.loja_id = p.loja_id
-             where p.loja_id = ${l.loja_id} and p.motoboy_id = ${l.motoboy_id} and p.status = 'saiu_entrega'
+             where p.loja_id = ${l.loja_id} and p.motoboy_id = ${l.motoboy_id}
+               and (p.status = 'saiu_entrega'
+                    or (p.status = 'problema' and p.entregue_em is null and p.problema_tipo is distinct from 'cancelamento'
+                        and exists (select 1 from public.corridas co where co.id = p.corrida_id and co.status = 'despachada')))
              order by p.corrida_id nulls last, p.ordem_parada nulls last, p.criado_em`,
       )
       const pagamentos = await consultar<{ periodo_inicio: string; periodo_fim: string; total_pago_centavos: number; pago_em: string }>(

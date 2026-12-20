@@ -55,7 +55,7 @@ describe('MotoboyPublico', () => {
       em_andamento: [{
         codigo: 'A-103', bairro: 'Centro', endereco: 'Rua das Flores, 12', referencia: 'Portão azul',
         forma_pagamento: 'dinheiro', total_centavos: 3500, troco_para_centavos: 10000,
-        troco_devolver_centavos: 6500, valor_centavos: 800,
+        troco_devolver_centavos: 6500, valor_centavos: 800, problema: false,
       }],
     }), { status: 200 }))
     expect(await screen.findByText('Corrida em andamento')).toBeTruthy()
@@ -64,8 +64,20 @@ describe('MotoboyPublico', () => {
     expect(screen.getByText(/troco para R\$\s?100,00: cobre R\$\s?35,00 e devolva R\$\s?65,00/)).toBeTruthy()
   })
 
+  it('pedido com problema continua na corrida em andamento, marcado (diego-r12-004)', async () => {
+    montar(new Response(JSON.stringify({
+      ...PAGINA,
+      em_andamento: [{
+        codigo: 'A-9', bairro: 'Centro', endereco: 'Rua B, 2', referencia: null, forma_pagamento: 'dinheiro',
+        total_centavos: 3000, troco_para_centavos: null, troco_devolver_centavos: null, valor_centavos: 500, problema: true,
+      }],
+    }), { status: 200 }))
+    expect(await screen.findByText('Corrida em andamento')).toBeTruthy()
+    expect(screen.getByText(/Com problema, fale com a loja/)).toBeTruthy()
+  })
+
   it('mostra o total de cada pedido, quanto cobrar e a soma do dinheiro a devolver à loja', async () => {
-    const base = { bairro: 'Centro', endereco: 'Rua A, 1', referencia: null, troco_para_centavos: null, troco_devolver_centavos: null, valor_centavos: 500 }
+    const base = { bairro: 'Centro', endereco: 'Rua A, 1', referencia: null, troco_para_centavos: null, troco_devolver_centavos: null, valor_centavos: 500, problema: false }
     montar(new Response(JSON.stringify({
       ...PAGINA,
       em_andamento: [

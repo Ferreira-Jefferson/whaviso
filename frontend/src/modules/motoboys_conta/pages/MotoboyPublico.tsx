@@ -52,7 +52,10 @@ export default function MotoboyPublico() {
               <li key={c.codigo}>
                 <Card className="flex flex-col gap-1 p-3">
                   <div className="flex items-center justify-between gap-3">
-                    <p className="text-sm font-medium text-tinta">Pedido {c.codigo}</p>
+                    <p className="text-sm font-medium text-tinta">
+                      Pedido {c.codigo}
+                      {c.problema && <span className="ml-2 text-xs font-semibold text-barro">Com problema, fale com a loja</span>}
+                    </p>
                     {c.valor_centavos !== null && (
                       <p className="text-sm font-semibold text-tinta">{brl(c.valor_centavos)}</p>
                     )}

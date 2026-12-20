@@ -107,7 +107,7 @@ d('link só de leitura do motoboy', () => {
     expect(durante.corpo.em_andamento).toEqual([{
       codigo: 'CORR-1', bairro: 'Jardim', endereco: 'Rua da Corrida 77, apto 3', referencia: 'Casa verde',
       forma_pagamento: 'dinheiro', total_centavos: 3500, troco_para_centavos: 10000,
-      troco_devolver_centavos: 6500, valor_centavos: 700,
+      troco_devolver_centavos: 6500, valor_centavos: 700, problema: false,
     }])
     // Telefone e nome do cliente continuam fora da página.
     expect(durante.body).not.toContain('Cliente da Corrida')
@@ -118,6 +118,26 @@ d('link só de leitura do motoboy', () => {
     for (const some of ['Rua da Corrida', 'Casa verde', 'apto 3']) {
       expect(depois.body, `depois da entrega a página ainda mostra "${some}"`).not.toContain(some)
     }
+  })
+
+  it('pedido com problema na corrida em andamento continua visível, marcado; o cancelado some (diego-r12-004)', async () => {
+    const mb = await semearMotoboy(m.A.loja, 'Zé do Problema', { regime: 'por_entrega' })
+    const corrida = (await poolSuper.query<{ id: string }>(
+      `insert into public.corridas (loja_id, motoboy_id, status, despachada_em) values ($1,$2,'despachada', now()) returning id`,
+      [m.A.loja, mb])).rows[0]!.id
+    const novo = async (codigo: string) => (await poolSuper.query<{ id: string }>(
+      `insert into public.pedidos (loja_id, zona_id, motoboy_id, corrida_id, codigo, status, modalidade,
+                                   subtotal_centavos, taxa_entrega_centavos, total_centavos, forma_pagamento)
+       values ($1,$2,$3,$4,$5,'saiu_entrega','entrega',3000,0,3000,'dinheiro') returning id`,
+      [m.A.loja, zona, mb, corrida, codigo])).rows[0]!.id
+    const comProblema = await novo('PROB-1')
+    const cancelado = await novo('CANC-1')
+    await poolSuper.query("update public.pedidos set status = 'problema', problema_tipo = 'problema', problema_motivo = 'ninguém atendeu' where id = $1", [comProblema])
+    await poolSuper.query("update public.pedidos set status = 'problema', problema_tipo = 'cancelamento', problema_motivo = 'cliente desistiu' where id = $1", [cancelado])
+    const link = await criar(mb)
+    const r = await publico(link.token)
+    expect(r.status, r.body).toBe(200)
+    expect(r.corpo.em_andamento.map((x: { codigo: string; problema: boolean }) => [x.codigo, x.problema])).toEqual([['PROB-1', true]])
   })
 
   it('o link de um motoboy não mostra as entregas de outro (nem de outra loja)', async () => {
