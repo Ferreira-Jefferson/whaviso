@@ -310,15 +310,23 @@
           "id": "diego-r9-003",
           "sev": "P2",
           "titulo": "Despachar sem número conectado (ou motoboy sem telefone) não avisa a dona que o motoboy ficou sem aviso",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 13",
+              "data": "19/12/2026",
+              "tipo": "correcao",
+              "commit": "5c8dc6ff",
+              "texto": "Ao despachar a corrida ou sair o pedido, a tela de Entregas mostra um alerta quando o aviso ao motoboy não entrou na fila, com o motivo (sem número conectado ou motoboy sem telefone) e o caminho para o link. O despacho continua liberado. Testes: despacho.test.ts e aviso_sem_envio.test.tsx."
+            },
             {
               "quando": "Rodada 9",
               "data": "19/12/2026",
               "tipo": "achado",
               "texto": "Passos: loja sem número conectado, montar corrida, Despachar: nenhum envio e nenhum alerta na tela. Relatório 003."
             }
-          ]
+          ],
+          "correcao": "5c8dc6ff"
         }
       ]
     },
