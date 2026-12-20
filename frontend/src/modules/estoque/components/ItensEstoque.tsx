@@ -1,5 +1,5 @@
 // Estoque por item: para cada item do cardápio, liga o controle e fixa a contagem de unidades.
-// Com o controle ligado, a api barra o pedido que passa do saldo.
+// Com o controle ligado, o sistema recusa o pedido que passa do saldo.
 // Contagem vazia com o controle ligado = ilimitado. Nada é decidido no cliente: a api grava.
 import { useState } from 'react'
 import { Boxes } from 'lucide-react'
@@ -24,8 +24,8 @@ export function ItensEstoque() {
   return (
     <div className="grid gap-3">
       <p className="text-sm text-tinta-2">
-        Ligue o controle para o item que acaba (bolo, torta, brownie). Com o controle ligado, cada venda baixa a contagem e a api barra o
-        pedido que passa do saldo. Contagem vazia significa sem limite.
+        Ligue o controle para o item que acaba (bolo, torta, brownie). Com o controle ligado, cada venda baixa a contagem e o sistema não
+        aceita pedido acima do saldo. Contagem vazia significa sem limite.
       </p>
       {itens.data.map((item) => (
         <LinhaItem key={item.id} item={item} />

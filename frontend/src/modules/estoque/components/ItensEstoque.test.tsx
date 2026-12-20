@@ -21,6 +21,12 @@ afterEach(() => {
 })
 
 describe('ItensEstoque', () => {
+  it('explica o controle em linguagem da loja, sem jargão de api', () => {
+    render(<ItensEstoque />)
+    expect(document.body.textContent).not.toMatch(/\bapi\b/i)
+    expect(document.body.textContent).toContain('o sistema não aceita pedido acima do saldo')
+  })
+
   it('lista os itens e mostra a contagem só de quem tem controle', () => {
     render(<ItensEstoque />)
     expect(screen.getByText('Brownie')).toBeTruthy()
