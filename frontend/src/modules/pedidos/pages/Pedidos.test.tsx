@@ -242,4 +242,18 @@ describe('Pedidos: aviso de pedido novo', () => {
     await waitFor(() => expect(posts).toHaveLength(1))
     expect(posts[0]).toMatchObject({ para: 'problema', motivo: 'Cliente desistiu', cancelamento: true })
   })
+
+  it('pedido cancelado não conta como Problema no topo nem na aba (joana-r10-004)', async () => {
+    cards = [
+      { ...card(1, 'problema', 'Ana'), problema_motivo: 'Veio errado', problema_tipo: 'problema' } as unknown as ReturnType<typeof card>,
+      { ...card(2, 'problema', 'Bia'), problema_motivo: 'Desistiu', problema_tipo: 'cancelamento' } as unknown as ReturnType<typeof card>,
+    ]
+    montar()
+    await screen.findByRole('article', { name: 'Pedido 261215-001' })
+    const resumo = screen.getByLabelText('Resumo do dia') as HTMLElement
+    const valorDe = (rotulo: string) => within(resumo).getByText(rotulo).parentElement?.textContent
+    await waitFor(() => expect(valorDe('Cancelados')).toContain('1'))
+    expect(valorDe('Problemas')).toContain('1')
+    expect(valorDe('Problemas')).not.toContain('2')
+  })
 })

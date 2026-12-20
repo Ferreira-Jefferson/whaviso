@@ -88,7 +88,7 @@ export function ColunaKanban({
         <span
           className={cn(
             'ml-auto min-w-6.5 rounded-pill border px-2 text-center text-[13px] font-bold tabular-nums',
-            problema && itens.length > 0 ? 'border-barro/25 bg-barro/10 text-barro' : 'border-linha bg-cartao text-tinta-2',
+            problema && itens.some((c) => c.problema_tipo !== 'cancelamento') ? 'border-barro/25 bg-barro/10 text-barro' : 'border-linha bg-cartao text-tinta-2',
           )}
         >
           {itens.length}

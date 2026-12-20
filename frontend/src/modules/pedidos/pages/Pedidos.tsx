@@ -176,7 +176,9 @@ export default function Pedidos() {
   const colunas = kanban.data?.colunas
   const total = COLUNAS.reduce((s, c) => s + (colunas?.[c.chave]?.itens.length ?? 0), 0)
   const abertos = (['novo', 'em_preparo', 'pronto', 'saiu_entrega'] as const).reduce((s, k) => s + (colunas?.[k]?.itens.length ?? 0), 0)
-  const problemas = colunas?.problema?.itens.length ?? 0
+  // Cancelado fica na coluna Problema (status `problema`), mas não é problema: conta à parte.
+  const cancelados = colunas?.problema?.itens.filter((c) => c.problema_tipo === 'cancelamento').length ?? 0
+  const problemas = (colunas?.problema?.itens.length ?? 0) - cancelados
   // Pedido novo chegando: avisa em qualquer aba, inclusive em "Novo" (a dona cozinha de costas para a tela e
   // só o contador subir não basta). Em outra aba, marca também a aba "Novo". Compara os ids (e não a contagem):
   // um pedido novo que chega junto com outro que sai de "Novo" também avisa.
@@ -246,6 +248,7 @@ export default function Pedidos() {
           <Numero valor={total} rotulo="Pedidos" />
           <Numero valor={abertos} rotulo="Abertos" />
           <Numero valor={problemas} rotulo="Problemas" tom={problemas > 0 ? 'erro' : undefined} />
+          <Numero valor={cancelados} rotulo="Cancelados" />
         </dl>
       </header>
 
@@ -293,7 +296,7 @@ export default function Pedidos() {
                   <span
                     className={cn(
                       'rounded-pill px-1.5 text-xs font-bold tabular-nums',
-                      ativa ? 'bg-sobre-marca/20 text-sobre-marca' : c.chave === 'problema' && (colunas?.problema?.itens.length ?? 0) > 0 ? 'bg-barro/10 text-barro' : 'bg-papel-2 text-tinta-2',
+                      ativa ? 'bg-sobre-marca/20 text-sobre-marca' : c.chave === 'problema' && problemas > 0 ? 'bg-barro/10 text-barro' : 'bg-papel-2 text-tinta-2',
                     )}
                   >
                     {colunas?.[c.chave]?.itens.length ?? 0}
