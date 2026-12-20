@@ -1,7 +1,7 @@
 // Lista de suites: tipo e familia em selos, ativar/desativar, editar, abrir os casos e disparar
 // uma execucao. O clique na linha abre os casos da suite.
 import { useState } from 'react'
-import { FlaskConical, Pencil, Play, Plus } from 'lucide-react'
+import { FlaskConical, ListChecks, Pencil, Play, Plus } from 'lucide-react'
 import {
   Badge,
   Button,
@@ -69,6 +69,10 @@ export function PainelSuites({
         <span className="flex justify-end gap-2" onClick={(e) => e.stopPropagation()}>
           <Button variante="secondary" tamanho="icone" aria-label={`Editar ${s.nome}`} onClick={() => setDialogo({ suite: s })}>
             <Pencil className="size-4" aria-hidden />
+          </Button>
+          <Button variante="secondary" aria-label={`Casos de ${s.nome}`} onClick={() => aoAbrirCasos(s)}>
+            <ListChecks className="size-4" aria-hidden />
+            Casos
           </Button>
           <Button variante="secondary" disabled={!s.ativo} onClick={() => aoExecutar(s)}>
             <Play className="size-4" aria-hidden />

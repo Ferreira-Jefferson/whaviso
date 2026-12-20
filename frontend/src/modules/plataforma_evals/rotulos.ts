@@ -111,3 +111,13 @@ export function rotuloExecucao(e: {
   const score = e.resumo ? `, ${pct(e.resumo.scoreMedio)}` : ''
   return `${e.modelo ?? 'Modelo padrão'}, ${formatarDataHora(e.criada_em)}${score}`
 }
+
+const ERRO_EXECUCAO: Record<string, string> = {
+  suite_sem_casos: 'Esta suite ainda não tem casos. Abra a suite pelo botão "Casos" e adicione casos antes de executar.',
+  golden_set_vazio: 'A loja-alvo não tem perguntas no conjunto de referência (golden set). Cadastre perguntas antes de executar.',
+}
+
+/** Traduz o código interno de falha da execução; texto livre da api passa como veio. */
+export function mensagemErroExecucao(erro: string): string {
+  return ERRO_EXECUCAO[erro] ?? erro
+}

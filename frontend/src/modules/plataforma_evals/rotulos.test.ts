@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { FORM_VAZIO, montarPayload } from './components/casoForm'
-import { deltaPp, emAndamento, pct, reais, tomDelta } from './rotulos'
+import { deltaPp, emAndamento, mensagemErroExecucao, pct, reais, tomDelta } from './rotulos'
 
 describe('formatadores da Central de Evals', () => {
   it('score e razao 0..1 em percentual; null e sem dado', () => {
@@ -45,5 +45,13 @@ describe('montarPayload (formulario de caso por tipo)', () => {
     expect(montarPayload('rag_faithfulness', { ...FORM_VAZIO, consulta: 'x' }).ok).toBe(false)
     expect(montarPayload('rag_faithfulness', { ...FORM_VAZIO, nome: 'n', consulta: 'x', peso: '0' }).ok).toBe(false)
     expect(montarPayload('rag_faithfulness', { ...FORM_VAZIO, nome: 'n', consulta: 'x' }).ok).toBe(true)
+  })
+})
+
+describe('mensagemErroExecucao (helena-r14-001)', () => {
+  it('troca o código interno por orientação e deixa texto livre como veio', () => {
+    expect(mensagemErroExecucao('suite_sem_casos')).toMatch(/ainda não tem casos.*"Casos"/)
+    expect(mensagemErroExecucao('suite_sem_casos')).not.toContain('suite_sem_casos')
+    expect(mensagemErroExecucao('timeout do modelo')).toBe('timeout do modelo')
   })
 })

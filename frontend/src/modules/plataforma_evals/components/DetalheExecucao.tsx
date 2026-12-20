@@ -22,6 +22,7 @@ import { useCancelarExecucao, useCasos, useDefinirBaseline, useExecucao, useExec
 import {
   emAndamento,
   inteiro,
+  mensagemErroExecucao,
   ms,
   pct,
   reais,
@@ -260,7 +261,7 @@ export function DetalheExecucao({
           </Button>
         </Banner>
       )}
-      {execucao.erro && <Banner tom="erro">{execucao.erro}</Banner>}
+      {execucao.erro && <Banner tom="erro">{mensagemErroExecucao(execucao.erro)}</Banner>}
 
       {execucao.resumo && <Kpis resumo={execucao.resumo} />}
       {execucao.resumo && <PorMetrica metricas={execucao.resumo.porMetrica} />}
