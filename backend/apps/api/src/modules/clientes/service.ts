@@ -75,6 +75,9 @@ export function criarServicoClientes(pool: Pool, cifra: Cifra) {
         telefone_mascarado: mascarar(l.telefone_cifrado),
         pedidos_total: l.pedidos_total,
         ultima_atividade: l.ultima,
+        suspeito: l.suspeito,
+        suspeito_motivo: l.suspeito_motivo,
+        suspeito_em: l.suspeito_em,
       })),
       proximoCursor:
         linhas.length > f.limite && ultima ? codificarCursor(ultima.ultima, ultima.id) : null,
@@ -117,6 +120,9 @@ export function criarServicoClientes(pool: Pool, cifra: Cifra) {
         telefone_mascarado: mascarar(c.telefone_cifrado),
         documento_resumo: c.documento_resumo,
         criado_em: c.criado_em,
+        suspeito: c.suspeito,
+        suspeito_motivo: c.suspeito_motivo,
+        suspeito_em: c.suspeito_em,
         enderecos,
         resumo_pedidos,
       }
@@ -146,26 +152,57 @@ export function criarServicoClientes(pool: Pool, cifra: Cifra) {
           telefone_mascarado: cifra.mascararTelefone(e164),
           documento_resumo: novo.documento_resumo,
           criado_em: novo.criado_em,
+          suspeito: novo.suspeito,
+          suspeito_motivo: novo.suspeito_motivo,
+          suspeito_em: novo.suspeito_em,
         },
       }
     },
 
-    /** PATCH parcial: nome e/ou documento (null apaga o documento). */
-    async atualizar(a: Ator, id: string, p: { nome?: string; documento?: string | null }) {
-      const c = await repo.atualizarCliente(pool, a.lojaId, id, {
-        ...(p.nome !== undefined ? { nome: p.nome } : {}),
-        ...(p.documento !== undefined
-          ? { documento: p.documento === null ? null : documentoParaGravar(p.documento) }
-          : {}),
-      })
-      if (!c) throw naoEncontrado('Cliente não encontrado')
-      await evento(a, 'cliente.atualizado', 'cliente', id)
+    /** PATCH parcial: nome, documento (null apaga) e marca de suspeito. */
+    async atualizar(
+      a: Ator,
+      id: string,
+      p: { nome?: string; documento?: string | null; suspeito?: boolean; suspeito_motivo?: string | null },
+    ) {
+      const mexeEmDados = p.nome !== undefined || p.documento !== undefined
+      let c = await existente(a, id)
+      if (mexeEmDados) {
+        const novo = await repo.atualizarCliente(pool, a.lojaId, id, {
+          ...(p.nome !== undefined ? { nome: p.nome } : {}),
+          ...(p.documento !== undefined
+            ? { documento: p.documento === null ? null : documentoParaGravar(p.documento) }
+            : {}),
+        })
+        if (!novo) throw naoEncontrado('Cliente não encontrado')
+        c = novo
+        await evento(a, 'cliente.atualizado', 'cliente', id)
+      }
+      const motivo = p.suspeito_motivo === undefined || p.suspeito_motivo === '' ? null : p.suspeito_motivo
+      if (p.suspeito === true) {
+        const m = await repo.marcarSuspeito(pool, a.lojaId, id, { suspeito: true, motivo, userId: a.userId })
+        if (!m) throw naoEncontrado('Cliente não encontrado')
+        c = m
+        await evento(a, 'cliente.suspeito_marcado', 'cliente', id)
+      } else if (p.suspeito === false) {
+        const m = await repo.marcarSuspeito(pool, a.lojaId, id, { suspeito: false })
+        if (!m) throw naoEncontrado('Cliente não encontrado')
+        c = m
+        await evento(a, 'cliente.suspeito_desmarcado', 'cliente', id)
+      } else if (p.suspeito_motivo !== undefined) {
+        const m = await repo.atualizarMotivoSuspeito(pool, a.lojaId, id, motivo)
+        if (!m) throw regraNegocio('cliente_nao_suspeito', 'Marque o cliente como suspeito antes de informar o motivo')
+        c = m
+      }
       return {
         id: c.id,
         nome: c.nome,
         telefone_mascarado: mascarar(c.telefone_cifrado),
         documento_resumo: c.documento_resumo,
         criado_em: c.criado_em,
+        suspeito: c.suspeito,
+        suspeito_motivo: c.suspeito_motivo,
+        suspeito_em: c.suspeito_em,
       }
     },
 

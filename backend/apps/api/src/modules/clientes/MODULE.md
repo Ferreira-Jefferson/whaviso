@@ -22,7 +22,7 @@ com separacao de dominio. A cifra e injetavel (`criarClientesRoutes(cifra)`) par
 ## Tabelas
 - dono de (escrita pelo painel): `clientes`, `enderecos` (sem DELETE; endereco some com `ativo = false`).
 - le de: `pedidos` (so count, max(criado_em), sum(total_centavos) por cliente, sem `rascunho`).
-- escreve: `eventos` (`cliente.criado`, `cliente.atualizado`, `cliente.telefone_revelado`, `endereco.alterado`; `detalhes` so com `user_id`).
+- escreve: `eventos` (`cliente.criado`, `cliente.atualizado`, `cliente.telefone_revelado`, `cliente.suspeito_marcado`, `cliente.suspeito_desmarcado`, `endereco.alterado`; `detalhes` so com `user_id`).
 
 ## Contratos
 - Zod em `schemas.ts` (espelhar no front): telefone em claro so na entrada e em `TelefoneRevelarSaida`.
@@ -30,6 +30,11 @@ com separacao de dominio. A cifra e injetavel (`criarClientesRoutes(cifra)`) par
 ## Contrato de uso do endereco (para API-pedidos / atendente, via SQL proprio, sem importar este modulo)
 Ao confirmar pedido com entrega: `update public.enderecos set ultimo_uso_em = now() where id = $1 and loja_id = $2`
 (grant ja existe). "Ultimo endereco" = ativo, maior `ultimo_uso_em` (desempate `criado_em`), so com uso registrado.
+
+## Cliente suspeito
+- `PATCH /:id` (`clientes:gerir`) aceita `suspeito` e `suspeito_motivo` (até 280). Marcar grava `suspeito_em` e `suspeito_por`; desmarcar zera os três campos de marca.
+- `suspeito_motivo` sozinho só vale para quem já está marcado (senão 422 `cliente_nao_suspeito`).
+- A marca sai em lista, ficha e resposta de criar/editar. `pedidos` e `conversas` leem a marca por join próprio; o atendente lê `clientes.suspeito` e passa a conversa para uma pessoa na 1ª mensagem.
 
 ## Regras
 - Telefone na URL nunca: `GET /?q=` com telefone devolve 422 `busca_telefone_use_post`.

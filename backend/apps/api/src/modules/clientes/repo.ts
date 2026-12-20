@@ -12,7 +12,17 @@ export interface ClienteLinha {
   telefone_cifrado: Buffer | null
   documento_resumo: string | null
   criado_em: string
+  suspeito: boolean
+  suspeito_motivo: string | null
+  suspeito_em: string | null
 }
+
+// Colunas de ClienteLinha (com alias opcional da tabela). Nunca inclui telefone_hash.
+const colsCliente = (a = '') =>
+  sqlBruto(`${a}id, ${a}nome, ${a}telefone_cifrado, ${a}documento_resumo,
+    ${a}suspeito, ${a}suspeito_motivo,
+    to_char(${a}criado_em at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as criado_em,
+    to_char(${a}suspeito_em at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as suspeito_em`)
 export interface ClienteListaLinha extends ClienteLinha {
   pedidos_total: number
   ultima: string
@@ -43,8 +53,7 @@ export async function listar(exec: Executor, lojaId: string, f: FiltroLista) {
     : sqlBruto('')
   return consultar<ClienteListaLinha>(
     exec,
-    sql`select c.id, c.nome, c.telefone_cifrado, c.pedidos_total,
-               ${TS('c.criado_em')} as criado_em, ${TS('c.ordenado_em')} as ultima
+    sql`select ${colsCliente('c.')}, c.pedidos_total, ${TS('c.ordenado_em')} as ultima
           from public.clientes c
          where c.loja_id = ${lojaId}${porNome}${porHash}${cursor}
          order by c.ordenado_em desc, c.id desc
@@ -55,8 +64,7 @@ export async function listar(exec: Executor, lojaId: string, f: FiltroLista) {
 export async function obter(exec: Executor, lojaId: string, id: string) {
   return consultarUm<ClienteLinha>(
     exec,
-    sql`select id, nome, telefone_cifrado, documento_resumo, ${TS('criado_em')} as criado_em
-          from public.clientes where id = ${id} and loja_id = ${lojaId}`,
+    sql`select ${colsCliente()} from public.clientes where id = ${id} and loja_id = ${lojaId}`,
   )
 }
 
@@ -77,7 +85,7 @@ export async function inserirCliente(
     sql`insert into public.clientes (loja_id, telefone_hash, telefone_cifrado, nome, documento_cifrado, documento_resumo)
         values (${lojaId}, ${d.hash}, ${d.cifrado}, ${d.nome}, ${d.documento?.cifrado ?? null}, ${d.documento?.resumo ?? null})
         on conflict (loja_id, telefone_hash) do nothing
-        returning id, nome, telefone_cifrado, documento_resumo, ${TS('criado_em')} as criado_em`,
+        returning ${colsCliente()}`,
   )
 }
 
@@ -96,7 +104,38 @@ export async function atualizarCliente(
           documento_cifrado = case when ${trocaDoc} then ${d.documento?.cifrado ?? null}::bytea else documento_cifrado end,
           documento_resumo = case when ${trocaDoc} then ${d.documento?.resumo ?? null}::text else documento_resumo end
         where id = ${id} and loja_id = ${lojaId}
-        returning id, nome, telefone_cifrado, documento_resumo, ${TS('criado_em')} as criado_em`,
+        returning ${colsCliente()}`,
+  )
+}
+
+/** Marca (motivo opcional) ou desmarca (zera motivo, em e por). Só mexe nas colunas de suspeito. */
+export async function marcarSuspeito(
+  exec: Executor,
+  lojaId: string,
+  id: string,
+  d: { suspeito: true; motivo: string | null; userId: string } | { suspeito: false },
+) {
+  return consultarUm<ClienteLinha>(
+    exec,
+    d.suspeito
+      ? sql`update public.clientes set suspeito = true, suspeito_motivo = ${d.motivo},
+                 suspeito_em = now(), suspeito_por = ${d.userId}
+              where id = ${id} and loja_id = ${lojaId}
+              returning ${colsCliente()}`
+      : sql`update public.clientes set suspeito = false, suspeito_motivo = null,
+                 suspeito_em = null, suspeito_por = null
+              where id = ${id} and loja_id = ${lojaId}
+              returning ${colsCliente()}`,
+  )
+}
+
+/** Troca só o motivo de quem já está marcado; null quando o cliente não está suspeito. */
+export async function atualizarMotivoSuspeito(exec: Executor, lojaId: string, id: string, motivo: string | null) {
+  return consultarUm<ClienteLinha>(
+    exec,
+    sql`update public.clientes set suspeito_motivo = ${motivo}
+         where id = ${id} and loja_id = ${lojaId} and suspeito
+     returning ${colsCliente()}`,
   )
 }
 
