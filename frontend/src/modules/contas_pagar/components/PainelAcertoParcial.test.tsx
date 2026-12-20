@@ -65,4 +65,15 @@ describe('PainelAcerto: período parcialmente pago', () => {
     expect(screen.getByText('Marcar como pago')).toBeTruthy()
     expect(screen.queryByText(/Falta R\$/)).toBeNull()
   })
+
+  it('o diálogo "Marcar como pago?" repete o aviso de que não mexe no caixa (tania-r14)', () => {
+    estado.linhas = [linha({ pago_centavos: 0, a_pagar_centavos: 2100, pago_ate: null })]
+    // jsdom não implementa <dialog>.showModal.
+    HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute('open', '')
+    }
+    render(<PainelAcerto />)
+    fireEvent.click(screen.getByText('Marcar como pago'))
+    expect(screen.getByText(/Pagar aqui não mexe no caixa do dia/)).toBeTruthy()
+  })
 })

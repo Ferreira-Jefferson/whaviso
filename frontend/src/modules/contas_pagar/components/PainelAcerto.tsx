@@ -153,6 +153,9 @@ export function PainelAcerto() {
               <strong className="tabular">{formatarCentavos(pagando.total_centavos)}</strong> pelo período de{' '}
               {dataBr(de)} a {dataBr(ate)}. Depois de pago, o período não aceita novos ajustes.
             </span>
+            <span className="text-xs text-tinta-2">
+              Pagar aqui não mexe no caixa do dia: o caixa só soma o dinheiro que entra e sai pelo caixa aberto.
+            </span>
             {erroPagar && (
               <span role="alert" className="text-barro">
                 {erroPagar}

@@ -80,4 +80,11 @@ describe('PainelContas', () => {
     fireEvent.click(botoes[botoes.length - 1]!)
     expect(parar).toHaveBeenCalledWith({ id: 'a' }, expect.anything())
   }, 60_000)
+
+  it('o diálogo "Marcar como pago?" repete o aviso de que não mexe no caixa (tania-r14)', () => {
+    render(<PainelContas />)
+    fireEvent.click(screen.getAllByRole('button', { name: 'Marcar como pago' })[0]!)
+    expect(screen.getByText('Marcar como pago?')).toBeTruthy()
+    expect(screen.getByText(/Pagar aqui não mexe no caixa do dia/)).toBeTruthy()
+  })
 })

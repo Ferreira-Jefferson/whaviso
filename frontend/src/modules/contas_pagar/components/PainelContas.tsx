@@ -247,6 +247,9 @@ export function PainelContas() {
               {pagando.credor_nome} recebe <strong className="tabular">{formatarCentavos(pagando.valor_centavos)}</strong> por{' '}
               {pagando.descricao}. Depois de pago, o lançamento não aceita mais edição.
             </span>
+            <span className="text-xs text-tinta-2">
+              Pagar aqui não mexe no caixa do dia: o caixa só soma o dinheiro que entra e sai pelo caixa aberto.
+            </span>
             {erroPagar && (
               <span role="alert" className="text-barro">
                 {erroPagar}
