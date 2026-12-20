@@ -26,6 +26,8 @@ export function Mensagem({ mensagem, mostrarAutor = true }: { mensagem: Mensagem
     return (
       <div className="my-1 flex justify-center">
         <span className="max-w-[90%] rounded-pill bg-papel-2 px-3 py-1 text-center text-xs text-tinta-2">
+          <span className="font-bold">Automação</span>
+          {' · '}
           {texto} · {hora}
         </span>
       </div>
