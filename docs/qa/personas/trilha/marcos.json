@@ -274,9 +274,15 @@
           "id": "marcos-r10-002",
           "sev": "P2",
           "titulo": "Notas fiscais, aba Emissor: diz \"Cadastre os dados ao lado\", mas o gerente não vê formulário nem aviso de que só o dono cadastra",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/marcos/002-emissor-fiscal-sem-formulario-nem-explicacao.md",
           "historico": [
+            {
+              "quando": "Leva 14",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Sem fiscal:configurar, a aba Emissor diz que só o dono cadastra os dados do emissor; FiscalConfig.test.tsx (commit 6e26ef60)"
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",
@@ -311,10 +317,16 @@
           "id": "marcos-r10-p3-gerente-recebimento",
           "sev": "P3",
           "titulo": "Gerente liga o cartão e muda o modo do Pix, que geram taxa na conta do dono",
-          "estado": "aberto",
+          "estado": "corrigido",
           "rodada": 10,
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/marcos/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 14",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Nova permissão pagamentos:configurar só do dono (migration 0159); o gerente lê a config com os controles desabilitados e o aviso Só o dono muda; gerente_visao.test.ts e PagamentoConfig.test.tsx (commit 1d20e5dd)"
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",

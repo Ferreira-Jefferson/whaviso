@@ -438,12 +438,18 @@
         },
         {
           "id": "cida-r10-002",
-          "estado": "aberto",
+          "estado": "corrigido",
           "sev": "P2",
           "titulo": "\"Cadastrar chave Pix\" nos primeiros passos abre Pagamentos na aba Cobranças",
           "rodada": 10,
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/cida/002-primeiros-passos-pix-abre-aba-errada.md",
           "historico": [
+            {
+              "quando": "Leva 14",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O passo aponta para /pagamentos?aba=pix e a página abre a aba Chave Pix; ChecklistOnboarding.test.tsx e Pagamentos.test.tsx (commit c166116d e 6ae6465b)"
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",

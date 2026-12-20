@@ -302,10 +302,16 @@
           "id": "tania-r10-p3-avaliacoes",
           "sev": "P3",
           "titulo": "O menu do financeiro lista Avaliações, e a api devolve 200",
-          "estado": "aberto",
+          "estado": "corrigido",
           "rodada": 10,
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/tania/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 14",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Nova permissão avaliacoes:ver (convidado, gerente, dono); a api e o menu usam a chave; financeiro recebe 403; financeiro_visao.test.ts e rotas.test.ts (commit 5cd113ef)"
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",
