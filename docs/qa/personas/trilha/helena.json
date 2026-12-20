@@ -843,10 +843,14 @@
       "id": "numeros",
       "nome": "Números de WhatsApp de todas as lojas",
       "fase": 2,
-      "rodadas": [],
+      "rodadas": [
+        14
+      ],
       "verificado": [
         "pausar e reconectar (r8)",
-        "número da loja não sai em claro sem necessidade (r8)"
+        "número da loja não sai em claro sem necessidade (r8)",
+        "pausar com motivo, reativar e reconectar visíveis (r14)",
+        "tela diz que mostra só metadados, sem o número (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -855,8 +859,15 @@
           "id": "helena-r8v-42",
           "sev": "P2",
           "titulo": "Número pausado ou com problema não mostra o motivo",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: Números > Conta Exemplo > Pizzaria Exemplo > Pausar. Esperado: pedir motivo e mostrar motivo, autor e data. Obtido: sem motivo o botão fica travado; depois da pausa o cartão mostra Motivo, Pausado por Helena Duarte e a hora. Reativado no fim."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -870,7 +881,8 @@
               "tipo": "achado",
               "texto": "Passos: Em Números > loja, Pausar: aparece só 'Pausado'. Falta motivo, quem pausou e quando."
             }
-          ]
+          ],
+          "verificado_na": 14
         }
       ]
     },
@@ -878,12 +890,16 @@
       "id": "suporte",
       "nome": "Suporte e acesso assistido",
       "fase": 2,
-      "rodadas": [],
+      "rodadas": [
+        14
+      ],
       "verificado": [
         "responder chamado (r8)",
         "acesso assistido só com consentimento da loja (r8)",
         "prazo máximo de 7 dias e queda no fim (r8)",
-        "cada leitura grava acessos_suporte_log (r8)"
+        "cada leitura grava acessos_suporte_log (r8)",
+        "responder chamado; concessão de 1 dia com prazo; revogar e a equipe perde o acesso (r14)",
+        "cada leitura vira registro visível ao dono (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -892,8 +908,15 @@
           "id": "helena-r8v-39",
           "sev": "P2",
           "titulo": "A loja não vê qual operador leu as conversas, nem quando",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: dono concede acesso por 1 dia, Helena abre Ver conversas da loja, dono abre Acesso da equipe. Esperado: ver quem leu e quando. Obtido: O que a equipe leu mostra Helena Duarte, Leu as conversas, 20/12/2026 17:20."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -907,15 +930,23 @@
               "tipo": "achado",
               "texto": "Passos: Dono concede acesso, Helena abre as conversas; GET /suporte/acessos da loja devolve só a concessão. A tabela acessos_suporte_log tem as 3 leituras, mas nenhuma rota ou tela da loja as mostra."
             }
-          ]
+          ],
+          "verificado_na": 14
         },
         {
           "rodada": 8,
           "id": "helena-r8v-45",
           "sev": "P3",
           "titulo": "Fila de chamados não mostra a loja nem a conta",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: dono abre chamado, Helena abre Suporte. Esperado: loja e conta na fila. Obtido: Pizzaria Exemplo · Conta Exemplo."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -929,7 +960,8 @@
               "tipo": "achado",
               "texto": "Passos: Em Suporte, a fila lista 'V8 teste Aberto Atualizado em...' sem nome de loja; com lojas de mesmo nome, o operador não sabe de quem é."
             }
-          ]
+          ],
+          "verificado_na": 14
         }
       ]
     },
@@ -937,11 +969,14 @@
       "id": "cobranca",
       "nome": "Assinaturas, faturas e planos",
       "fase": 2,
-      "rodadas": [],
+      "rodadas": [
+        14
+      ],
       "verificado": [
         "dar baixa e gerar fatura (r8)",
         "catálogo de planos (r8)",
-        "suspender e reativar (r8)"
+        "suspender e reativar (r8)",
+        "criar assinatura com plano e cancelar a de teste (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -950,8 +985,15 @@
           "id": "helena-r8v-46",
           "sev": "P3",
           "titulo": "Assinatura criada com plano aparece como 'Sem plano' ao reabrir",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: Nova assinatura com Essencial, reabrir a ficha. Esperado: plano atual. Obtido: Plano Essencial (R$ 89,90) selecionado."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -965,15 +1007,23 @@
               "tipo": "achado",
               "texto": "Passos: Nova assinatura com plano Essencial (R$ 89,90), abra a ficha: o campo Plano mostra 'Sem plano (valor manual)'; a api não devolve plano_id."
             }
-          ]
+          ],
+          "verificado_na": 14
         },
         {
           "rodada": 8,
           "id": "helena-l11-cobranca-403",
           "sev": "P3",
           "titulo": "Cobrança sem permissão mostra título próprio, não Sem permissão",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: entrar como convidado@whaviso.lab e abrir /plataforma/cobranca. Esperado: Sem permissão padrão. Obtido: título Sem permissão e texto padrão do console nas abas Faturas e Assinaturas."
+            },
             {
               "quando": "Leva 12",
               "data": "16/12/2026",
@@ -987,6 +1037,22 @@
               "tipo": "achado",
               "texto": "O AreaErro de plataforma_cobranca não segue o padrão das outras telas do console no 403."
             }
+          ],
+          "verificado_na": 14
+        },
+        {
+          "rodada": 14,
+          "id": "helena-r14-003",
+          "sev": "P3",
+          "titulo": "Cobrança sem permissão mantém abas e filtros acima do aviso",
+          "estado": "aberto",
+          "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: convidado abre /plataforma/cobranca. Obtido: abas e filtros aparecem acima do Sem permissão."
+            }
           ]
         }
       ]
@@ -995,8 +1061,12 @@
       "id": "funil",
       "nome": "Funil e prospectos",
       "fase": 2,
-      "rodadas": [],
-      "verificado": [],
+      "rodadas": [
+        14
+      ],
+      "verificado": [
+        "quadro, lista e agenda abrem; novo prospecto cadastra (r14)"
+      ],
       "nao_testado": [],
       "itens": [
         {
@@ -1004,8 +1074,15 @@
           "id": "helena-r8v-40",
           "sev": "P2",
           "titulo": "Ficha do prospecto mostra o telefone inteiro, sem máscara",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: Novo prospecto com telefone, abrir a ficha. Esperado: telefone mascarado. Obtido: +55 ** *****-4321, com Mostrar número e aviso de registro; a lista também mascara."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -1019,7 +1096,8 @@
               "tipo": "achado",
               "texto": "Passos: Crie um prospecto com telefone; a lista traz máscara, mas GET /plataforma-funil/prospectos/:id e a ficha mostram '+55 (11) 98765-4321'."
             }
-          ]
+          ],
+          "verificado_na": 14
         }
       ]
     },
@@ -1027,12 +1105,63 @@
       "id": "evals",
       "nome": "Central de evals",
       "fase": 2,
-      "rodadas": [],
+      "rodadas": [
+        14
+      ],
       "verificado": [
-        "suites e execuções sem conversa real de cliente (r8)"
+        "suites e execuções sem conversa real de cliente (r8)",
+        "suites, execuções, comparar e progressão abrem com estado vazio claro (r14)",
+        "nova execução fica na fila e pode ser cancelada (r14)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [
+        {
+          "rodada": 14,
+          "id": "helena-r14-001",
+          "sev": "P2",
+          "titulo": "Evals: suite nova sem como adicionar casos; execução falha com suite_sem_casos cru",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada14/helena/001-evals-suite-sem-casos-erro-cru.md",
+          "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Evals > Nova suite > Executar. Esperado: aviso claro ou caminho para cadastrar casos. Obtido: Falhou com o código suite_sem_casos e nenhuma tela para casos."
+            }
+          ]
+        },
+        {
+          "rodada": 14,
+          "id": "helena-r14-002",
+          "sev": "P3",
+          "titulo": "Seletores de loja e conta repetem nomes iguais sem dono",
+          "estado": "aberto",
+          "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Evals > Executar (Loja-alvo) e Números (lista de contas). Obtido: Fornada Doceria & Café e Marmitaria da Cida repetidos sem dono ao lado."
+            }
+          ]
+        },
+        {
+          "rodada": 14,
+          "id": "helena-r14-004",
+          "sev": "P3",
+          "titulo": "Rótulo \"Suite Suite ... ativa\" repete a palavra Suite na tabela de suites",
+          "estado": "aberto",
+          "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Evals > Suites. Obtido: switch anunciado como Suite Suite <nome> ativa."
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "lgpd",
