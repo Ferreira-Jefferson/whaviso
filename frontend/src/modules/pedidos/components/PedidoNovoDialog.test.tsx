@@ -73,7 +73,7 @@ describe('PedidoNovoDialog', () => {
         }
         if (url.endsWith('/v1/lojas')) return json(LOJAS)
         if (url.includes('/v1/clientes?')) {
-          return json({ itens: [{ id: U(3), nome: 'Ana', telefone_mascarado: '(11) *****-1234', pedidos_total: 1, ultima_atividade: AGORA }], proximoCursor: null })
+          return json({ itens: [{ id: U(3), nome: 'Ana', telefone_mascarado: '(11) *****-1234', pedidos_total: 1, ultima_atividade: AGORA, suspeito: false, suspeito_motivo: null, suspeito_em: null }], proximoCursor: null })
         }
         if (url.includes('/enderecos')) return json({ itens: [] })
         if (url.endsWith('/v1/cardapio')) return json(cardapio)
