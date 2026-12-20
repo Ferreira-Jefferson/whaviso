@@ -3,7 +3,7 @@
   "nome": "Tânia Ribeiro",
   "resumo": "Financeiro do Grupo Kenji, papel gerente nas duas lojas, confere caixa, contas e acerto",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 10,
+  "rodada_atual": 11,
   "estacoes": [
     {
       "id": "conta",
@@ -11,14 +11,16 @@
       "fase": 1,
       "rodadas": [
         9,
-        10
+        10,
+        11
       ],
       "verificado": [
         "um convite por loja, mesmo e-mail (r8)",
         "aceitar os dois e ver as duas lojas (r8)",
         "entrar pela conta Google com o convite já aceito e cair em Caixa, menu enxuto (r9)",
         "reabrir o link de convite já usado leva ao Caixa sem erro (r9)",
-        "entrada pelo convite aceito (Google) cai em Caixa; reabrir o link do convite leva ao Caixa sem erro (r10)"
+        "entrada pelo convite aceito (Google) cai em Caixa; reabrir o link do convite leva ao Caixa sem erro (r10)",
+        "entrada pelo Google com o convite aceito cai em Caixa, menu enxuto; link do convite já usado leva ao Caixa sem erro (r11)"
       ],
       "nao_testado": [],
       "itens": []
@@ -29,16 +31,35 @@
       "fase": 1,
       "rodadas": [
         9,
-        10
+        10,
+        11
       ],
       "verificado": [
         "sempre saber de qual loja são os números (r8)",
         "trocar de loja não mistura tela aberta (r8)",
         "trocar de loja pelo seletor muda o título \"Caixa · <loja>\" e a tela (r9)",
-        "troca entre as duas lojas muda o título \"Caixa · <loja>\" e os dados, sem mistura (r10)"
+        "troca entre as duas lojas muda o título \"Caixa · <loja>\" e os dados, sem mistura (r10)",
+        "troca entre as duas lojas em /caixa e /contas-a-pagar muda o título e os dados, sem mistura (r11)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [
+        {
+          "id": "tania-r11-001",
+          "sev": "P3",
+          "titulo": "O aviso \"Esta aba agora mostra ...\" não aparece ao trocar de loja como financeiro",
+          "estado": "aberto",
+          "rodada": 11,
+          "relatorio": "docs/qa/reports/personas-20261220-rodada11/tania/_INDEX.md",
+          "historico": [
+            {
+              "quando": "Rodada 11",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: entrar como tania-t12, abrir /caixa ou /contas-a-pagar, clicar em \"Trocar de loja\" e escolher a outra loja; olhar sob o seletor e tirar foto logo em seguida. Esperado: o aviso \"Esta aba agora mostra <loja>\" (leva 14, 8b2afe30) por 8 segundos. Obtido: nenhum aviso; só o título muda. Repetido 4 vezes, nas duas direções, com recarga da página. Hipótese: frontend/src/shared/tenant/SeletorLoja.tsx, o efeito que zera idAnterior se o componente remonta ou lojaAtiva passa por null na troca."
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "equipe",
@@ -46,13 +67,16 @@
       "fase": 1,
       "rodadas": [
         9,
-        10
+        10,
+        11
       ],
       "verificado": [
         "assinatura e renomear a conta negados (r8)",
         "credencial fiscal negada (r8)",
         "/equipe nega o financeiro igual nas duas lojas e o dono lista Financeiro nas duas (r9)",
-        "botão da tela Sem permissão diz \"Ir para Caixa\" em seis rotas negadas, nas duas lojas (r10)"
+        "botão da tela Sem permissão diz \"Ir para Caixa\" em seis rotas negadas, nas duas lojas (r10)",
+        "menu do financeiro sem Avaliações; /avaliacoes e /pedidos mostram Sem permissão com Ir para Caixa; / e login vão ao Caixa; 11 rotas negadas iguais nas duas lojas (r11)",
+        "tela Equipe sem Convidar: /equipe nega o financeiro (r11)"
       ],
       "nao_testado": [],
       "itens": [
@@ -302,10 +326,17 @@
           "id": "tania-r10-p3-avaliacoes",
           "sev": "P3",
           "titulo": "O menu do financeiro lista Avaliações, e a api devolve 200",
-          "estado": "corrigido",
+          "estado": "verificado",
           "rodada": 10,
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/tania/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 11",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Como tania-t12, o menu do financeiro (Operação, Números e relatórios, Financeiro) não lista Avaliações. /avaliacoes mostra Sem permissão com \"Ir para Caixa\" nas duas lojas. Api com a loja ativa: GET /avaliacoes 403 nas duas, contas a pagar e caixa 200."
+            },
             {
               "quando": "Leva 14",
               "data": "20/12/2026",
@@ -318,16 +349,24 @@
               "tipo": "achado",
               "texto": "Passos: entrar como tania-t10 (financeiro) e abrir o menu. Esperado: o menu do financeiro só tem as telas da função dele. Obtido: o grupo Clientes e marketing lista Avaliações, e a api devolve 200."
             }
-          ]
+          ],
+          "verificado_na": 11
         },
         {
           "id": "tania-r10-p3-pedidos",
           "sev": "P3",
           "titulo": "/pedidos manda o financeiro ao Caixa sem explicar",
-          "estado": "corrigido",
+          "estado": "verificado",
           "rodada": 10,
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/tania/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 11",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Entrar pelo Google e abrir / levam ao Caixa. /pedidos digitado mostra Sem permissão com \"Ir para Caixa\" (Sushi e Vó Lurdes); o botão abre o Caixa da loja ativa. Também negadas com a mesma tela: equipe, cardapio, canais, clientes, pagamentos, promocoes, campanhas, motoboys, estoque. Api: GET /pedidos 403 nas duas lojas."
+            },
             {
               "quando": "Leva 14",
               "data": "20/12/2026",
@@ -340,7 +379,8 @@
               "tipo": "achado",
               "texto": "Passos: como financeiro, abrir /pedidos. Esperado: a mesma tela Sem permissão das outras rotas negadas, com Ir para Caixa. Obtido: o app manda direto ao Caixa, sem explicar."
             }
-          ]
+          ],
+          "verificado_na": 11
         }
       ]
     },
