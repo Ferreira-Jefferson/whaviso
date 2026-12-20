@@ -6,7 +6,7 @@ import { Select } from '@/shared/ui'
 import type { FluxoGrafo, FluxoNode, FluxoProblema } from '@/shared/contracts/_generated/fluxo'
 import type { ItemCatalogo } from '../api'
 import { arestaDe } from '../grafo'
-import { ROTULO_HANDLE, rotuloNode } from '../estados'
+import { ROTULO_HANDLE, rotuloNode, rotulosEtapas } from '../estados'
 import { CampoConfig } from './CampoConfig'
 
 const FIM = '__fim__'
@@ -40,10 +40,7 @@ export function ConfigNode({
   const inicial = grafo.inicial === node.id
   const destinos = [
     { value: FIM, label: 'Encerra o atendimento aqui' },
-    ...grafo.nodes.map((n) => ({
-      value: n.id,
-      label: `${rotuloNode(n.tipo, catalogo.find((c) => c.tipo === n.tipo)?.rotulo)} (${n.id})`,
-    })),
+    ...rotulosEtapas(grafo.nodes, catalogo).map((e) => ({ value: e.id, label: e.rotulo })),
   ]
   const tipos = catalogo.map((c) => ({ value: c.tipo, label: rotuloNode(c.tipo, c.rotulo) }))
 

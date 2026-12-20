@@ -36,7 +36,7 @@ import {
   removerNode,
   trocarTipo,
 } from '../grafo'
-import { mensagemErro, rotuloNode } from '../estados'
+import { mensagemErro, rotuloNode, rotulosEtapas } from '../estados'
 import { CartaoNode } from './CartaoNode'
 import { ConfigNode } from './ConfigNode'
 import { DialogVersoes } from './DialogVersoes'
@@ -279,10 +279,7 @@ function Corpo({
           <Select
             value={grafo.inicial}
             onChange={(v) => editar((g) => ({ ...g, inicial: v }))}
-            options={grafo.nodes.map((n) => ({
-              value: n.id,
-              label: `${rotuloNode(n.tipo, catalogo.find((c) => c.tipo === n.tipo)?.rotulo)} (${n.id})`,
-            }))}
+            options={rotulosEtapas(grafo.nodes, catalogo).map((e) => ({ value: e.id, label: e.rotulo }))}
             ariaLabel="Etapa inicial"
             className="mt-1 sm:max-w-sm"
           />

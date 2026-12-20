@@ -17,6 +17,19 @@ export function rotuloNode(tipo: string, rotuloServidor?: string): string {
   return ROTULO_TIPO_NODE[tipo] ?? rotuloServidor ?? tipo
 }
 
+/** Nome legível de cada etapa do grafo, sem id técnico. Etapas do mesmo tipo ganham número (2, 3...). */
+export function rotulosEtapas(
+  nodes: { id: string; tipo: string }[],
+  catalogo: { tipo: string; rotulo?: string }[],
+): { id: string; rotulo: string }[] {
+  const vistos: Record<string, number> = {}
+  return nodes.map((n) => {
+    vistos[n.tipo] = (vistos[n.tipo] ?? 0) + 1
+    const base = rotuloNode(n.tipo, catalogo.find((c) => c.tipo === n.tipo)?.rotulo)
+    return { id: n.id, rotulo: vistos[n.tipo] > 1 ? `${base} ${vistos[n.tipo]}` : base }
+  })
+}
+
 export const ROTULO_HANDLE: Record<string, string> = {
   proximo: 'Seguir',
   repetir: 'Repetir',
