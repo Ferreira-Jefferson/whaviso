@@ -6,7 +6,7 @@
 import { useState, type ReactNode } from 'react'
 import { CalendarOff, CalendarClock, Plus, X } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { Badge, Banner, Button, DateInput, EmptyState, Field, Input, cn, useToast } from '@/shared/ui'
+import { Badge, Banner, Button, ConfirmDialog, DateInput, EmptyState, Field, Input, cn, useToast } from '@/shared/ui'
 import { dataPtBR, hojeIso } from '@/shared/format'
 import { useCriarExcecao, useDesativarExcecao, type Excecao } from './api'
 import { rotuloFaixa } from './estados'
@@ -61,10 +61,15 @@ export function EditorExcecoes({ itens }: { itens: Excecao[] }) {
     })
   }
 
+  const [paraDesativar, setParaDesativar] = useState<Excecao | null>(null)
+
   function remover(ex: Excecao) {
     desativar.mutate(
       { id: ex.id },
-      { onError: (e) => mostrarToast(e instanceof ApiError ? e.message : 'Não foi possível desativar a exceção.', { tom: 'erro' }) },
+      {
+        onSettled: () => setParaDesativar(null),
+        onError: (e) => mostrarToast(e instanceof ApiError ? e.message : 'Não foi possível desativar a exceção.', { tom: 'erro' }),
+      },
     )
   }
 
@@ -165,7 +170,7 @@ export function EditorExcecoes({ itens }: { itens: Excecao[] }) {
                   variante="ghost"
                   loading={idOcupado === ex.id}
                   aria-label={`Desativar exceção de ${dataPtBR(ex.data)}`}
-                  onClick={() => remover(ex)}
+                  onClick={() => setParaDesativar(ex)}
                   className="min-h-11 flex-none px-2"
                 >
                   <X strokeWidth={1.75} className="size-4" />
@@ -175,6 +180,20 @@ export function EditorExcecoes({ itens }: { itens: Excecao[] }) {
           ))}
         </ul>
       )}
+
+      <ConfirmDialog
+        aberto={paraDesativar != null}
+        titulo="Desativar exceção?"
+        textoConfirmar="Desativar"
+        variante="destructive"
+        carregando={desativar.isPending}
+        onConfirmar={() => paraDesativar && remover(paraDesativar)}
+        onCancelar={() => setParaDesativar(null)}
+      >
+        {paraDesativar
+          ? `A loja volta a seguir o horário normal em ${dataPtBR(paraDesativar.data)}.`
+          : ''}
+      </ConfirmDialog>
     </div>
   )
 }
