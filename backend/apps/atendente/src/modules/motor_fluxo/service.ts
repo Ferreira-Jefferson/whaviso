@@ -16,6 +16,7 @@ import { botoes, texto } from './acoes'
 import { mensagemPausada } from './comum'
 import { montarContexto, type ContextoTurno } from './contexto'
 import { aplicarEfeitos } from './efeitos'
+import { comLogGeocodificador } from './geocache'
 import { configDaEtapa } from './fluxo_fonte'
 import { BOTAO_CANCELAR, BOTAO_CONFIRMAR, BOTAO_MAIS } from './ids'
 import { claimMensagem, lerCardapioRaw, lockConversa } from './repo_leitura'
@@ -68,7 +69,7 @@ export async function processarProximaMensagem(deps: DepsMotor): Promise<Desfech
       return 'suprimida'
     }
 
-    const ctx = await montarContexto(tx, claim, conversa, agora, deps.logger, cardapioRaw, deps.mapas ?? null)
+    const ctx = await montarContexto(tx, claim, conversa, agora, deps.logger, cardapioRaw, comLogGeocodificador(deps.mapas ?? null, deps.logger, conversa.loja_id, conversa.id))
     if (!ctx) {
       await escrita.marcarProcessada(tx, claim.id)
       return 'descartada'
@@ -184,7 +185,7 @@ async function rodarTurno(deps: DepsMotor, tx: PoolClient, ctx: ContextoTurno, m
       agora: entrada.agora,
       modo: entrada.loja.modo,
       pixDecifra: deps.pixDecifra,
-      mapas: deps.mapas ?? null,
+      mapas: comLogGeocodificador(deps.mapas ?? null, deps.logger, ctx.lojaId, ctx.conversaId),
     },
     entrada.estado,
     saida.efeitos,

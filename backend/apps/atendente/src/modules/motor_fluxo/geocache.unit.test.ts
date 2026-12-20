@@ -1,7 +1,8 @@
 // cida-l12-geocodifica-duas-vezes: o mesmo endereço na mesma conversa chama o geocodificador uma vez.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ClienteMapas } from '@whaviso/shared/clientes'
-import { geocodificarComCache, limparGeocache } from './geocache'
+import type { Logger } from '@whaviso/shared/logger'
+import { comLogGeocodificador, geocodificarComCache, limparGeocache } from './geocache'
 
 const ok = { ok: true, valor: { lat: -23.5, lng: -46.6 } }
 
@@ -47,5 +48,23 @@ describe('geocodificarComCache', () => {
     await geocodificarComCache('l1', mapas, 'Rua A, 10', 0)
     await geocodificarComCache('l1', mapas, 'Rua A, 10', 31 * 60 * 1000)
     expect(geocodificar).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('comLogGeocodificador', () => {
+  it('loga cada chamada real só com ids, sem endereço nem coordenada', async () => {
+    limparGeocache()
+    const { mapas, geocodificar } = mapasCom(ok)
+    const info = vi.fn()
+    const envolvido = comLogGeocodificador(mapas, { info } as unknown as Logger, 'loja1', 'conv1')
+    await geocodificarComCache('loja1', envolvido, 'Rua Secreta, 10')
+    await geocodificarComCache('loja1', envolvido, 'Rua Secreta, 10') // cache: não chama
+    expect(geocodificar).toHaveBeenCalledTimes(1)
+    expect(info).toHaveBeenCalledTimes(1)
+    const registro = JSON.stringify(info.mock.calls[0])
+    expect(registro).toContain('geocodificador.chamada')
+    expect(registro).toContain('conv1')
+    expect(registro).not.toContain('Secreta')
+    expect(registro).not.toContain('-23.5')
   })
 })
