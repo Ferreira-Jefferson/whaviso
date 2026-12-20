@@ -76,7 +76,7 @@ export function PedidoProntoCard({ pedido, motoboys, selecionado, aoAlternar, ao
         <Banknote className="mt-0.5 size-3.5 flex-none text-tinta-2" aria-hidden />
         <span>
           {textoPagamento(pedido, formatarCentavos)}
-          {seloPix && <Badge tom={pedido.pago_online ? 'sucesso' : 'atencao'} className="ml-1.5">{seloPix}</Badge>}
+          {seloPix && <Badge tom={seloPix === 'Pix pago' ? 'sucesso' : 'atencao'} className="ml-1.5">{seloPix}</Badge>}
           {troco != null && <span className="font-bold text-ambar"> (levar {formatarCentavos(troco)} de troco)</span>}
         </span>
       </p>

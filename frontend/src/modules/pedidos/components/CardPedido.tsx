@@ -142,7 +142,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
         <span>
           {pagamento}
           {seloPix && (
-            <span className={cn('ml-1.5 rounded-pill px-2 py-0.5 text-xs font-bold', card.pago_online ? 'bg-folha/15 text-folha' : 'bg-ambar-claro text-[#8a5d14]')}>
+            <span className={cn('ml-1.5 rounded-pill px-2 py-0.5 text-xs font-bold', seloPix === 'Pix pago' ? 'bg-folha/15 text-folha' : 'bg-ambar-claro text-[#8a5d14]')}>
               {seloPix}
             </span>
           )}
