@@ -3,7 +3,7 @@
   "nome": "Tânia Ribeiro",
   "resumo": "Financeiro do Grupo Kenji, papel gerente nas duas lojas, confere caixa, contas e acerto",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 12,
+  "rodada_atual": 13,
   "estacoes": [
     {
       "id": "conta",
@@ -13,7 +13,8 @@
         9,
         10,
         11,
-        12
+        12,
+        13
       ],
       "verificado": [
         "um convite por loja, mesmo e-mail (r8)",
@@ -22,7 +23,8 @@
         "reabrir o link de convite já usado leva ao Caixa sem erro (r9)",
         "entrada pelo convite aceito (Google) cai em Caixa; reabrir o link do convite leva ao Caixa sem erro (r10)",
         "entrada pelo Google com o convite aceito cai em Caixa, menu enxuto; link do convite já usado leva ao Caixa sem erro (r11)",
-        "entrada como tania-t12 cai em Caixa (Vó Lurdes), menu enxuto: Caixa, Relatórios, Custos, Contas a pagar, Acerto, Notas fiscais (r12)"
+        "entrada como tania-t12 cai em Caixa (Vó Lurdes), menu enxuto: Caixa, Relatórios, Custos, Contas a pagar, Acerto, Notas fiscais (r12)",
+        "\"/\" cai em Caixa da Kenji, menu enxuto: Caixa, Relatórios, Custos, Contas a pagar, Acerto, Notas fiscais (r13)"
       ],
       "nao_testado": [],
       "itens": []
@@ -35,7 +37,8 @@
         9,
         10,
         11,
-        12
+        12,
+        13
       ],
       "verificado": [
         "sempre saber de qual loja são os números (r8)",
@@ -43,7 +46,8 @@
         "trocar de loja pelo seletor muda o título \"Caixa · <loja>\" e a tela (r9)",
         "troca entre as duas lojas muda o título \"Caixa · <loja>\" e os dados, sem mistura (r10)",
         "troca entre as duas lojas em /caixa e /contas-a-pagar muda o título e os dados, sem mistura (r11)",
-        "troca nos dois sentidos em Caixa, Contas a pagar, Relatórios, Acerto, Notas fiscais e Custos muda título e dados, sem mistura (r12)"
+        "troca nos dois sentidos em Caixa, Contas a pagar, Relatórios, Acerto, Notas fiscais e Custos muda título e dados, sem mistura (r12)",
+        "troca nos dois sentidos muda título e dados, sem mistura (r13)"
       ],
       "nao_testado": [],
       "itens": [
@@ -51,10 +55,17 @@
           "id": "tania-r11-001",
           "sev": "P3",
           "titulo": "O aviso \"Esta aba agora mostra ...\" não aparece ao trocar de loja como financeiro",
-          "estado": "corrigido",
+          "estado": "aberto",
           "rodada": 11,
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/tania/001-aviso-troca-loja-intermitente.md",
           "historico": [
+            {
+              "quando": "Rodada 13",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "reaberto",
+              "texto": "Passos: entrar como tania-t12, ir /, Trocar de loja e escolher a outra, rodar ver; repetir após recarregar, logo após carregar e em Relatórios, Dashboard, Custos, Acerto, Pagamentos, Contas a pagar. Esperado: o aviso \"Esta aba agora mostra <loja>\" em toda troca. Obtido: 13 de 29 trocas (45%); faltou em \"/\" (6 de 8 com aviso), após recarregar (1 de 4), logo após carregar (2 de 4), e 0 de 2 em Relatórios, Dashboard, Custos e Acerto. Foto: .claude/personas-qa/estado/personas/tania-t12/fotos/5121559-r13-sem-aviso.png. Relatório: docs/qa/reports/personas-20261220-rodada13/tania/001-aviso-troca-loja-ainda-falha.md"
+            },
             {
               "quando": "Leva 16",
               "data": "20/12/2026",
@@ -93,7 +104,8 @@
         9,
         10,
         11,
-        12
+        12,
+        13
       ],
       "verificado": [
         "assinatura e renomear a conta negados (r8)",
@@ -102,7 +114,8 @@
         "botão da tela Sem permissão diz \"Ir para Caixa\" em seis rotas negadas, nas duas lojas (r10)",
         "menu do financeiro sem Avaliações; /avaliacoes e /pedidos mostram Sem permissão com Ir para Caixa; / e login vão ao Caixa; 11 rotas negadas iguais nas duas lojas (r11)",
         "tela Equipe sem Convidar: /equipe nega o financeiro (r11)",
-        "13 rotas negadas (equipe, pedidos, avaliações, cardápio, canais, clientes, pagamentos, promoções, campanhas, motoboys, estoque, lojas) mostram Sem permissão com Ir para Caixa nas duas lojas; /equipe sem Convidar; /plataforma nega; GET /pedidos 403 (r12)"
+        "13 rotas negadas (equipe, pedidos, avaliações, cardápio, canais, clientes, pagamentos, promoções, campanhas, motoboys, estoque, lojas) mostram Sem permissão com Ir para Caixa nas duas lojas; /equipe sem Convidar; /plataforma nega; GET /pedidos 403 (r12)",
+        "/equipe e /pedidos mostram \"Sem permissão\" com \"Ir para Caixa\"; api /pedidos dá 403 (r13)"
       ],
       "nao_testado": [],
       "itens": [
