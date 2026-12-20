@@ -560,7 +560,7 @@ describe('GET/PUT /pagamentos/config (modo do Pix + encargo)', () => {
 
   it('PUT parcial preserva os demais campos (upsert por coalesce)', async () => {
     if (!disponivel) return
-    const f = registrar(await seedLojaComMembro('gerente'))
+    const f = registrar(await seedLojaComMembro('dono'))
     const app = await montarApp()
     const h = auth(f.userId, f.lojaId)
     await app.inject({
