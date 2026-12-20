@@ -110,6 +110,19 @@ export function ResumoSessao({ relatorio }: ResumoSessaoProps) {
         </p>
       </Card>
 
+      {relatorio.sem_forma_informada.qtd > 0 && (
+        <Card className="flex flex-col gap-1 border-ambar/40 bg-ambar/5">
+          <h3 className="font-display text-base font-semibold text-tinta">
+            Sem forma de pagamento informada: {relatorio.sem_forma_informada.qtd} ({formatarCentavos(relatorio.sem_forma_informada.total_centavos)})
+          </h3>
+          <p className="text-sm text-tinta-2">
+            Não se sabe se {relatorio.sem_forma_informada.qtd === 1 ? 'este pedido foi pago' : 'estes pedidos foram pagos'}, então
+            {relatorio.sem_forma_informada.qtd === 1 ? ' ele fica' : ' eles ficam'} fora do total recebido. Informe a forma de pagamento no pedido
+            ou confirme o valor com o cliente.
+          </p>
+        </Card>
+      )}
+
       <ComMotoboys relatorio={relatorio} />
 
       {fechado && <ProximoTurno relatorio={relatorio} />}

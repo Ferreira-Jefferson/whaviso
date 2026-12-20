@@ -238,7 +238,7 @@ const FORMAS_ZERO = (): TotaisFormas => ({ dinheiro: 0, credito: 0, debito: 0, p
  * Pedidos de delivery/retirada pagos dentro do turno e ainda NAO lancados no caixa (sem dupla
  * contagem com movimentos_caixa.pedido_id). Pago = entregue (data da entrega) ou pagamento online
  * confirmado (data do pagamento). Pedido fiado fica de fora: entra pela baixa. Forma ausente =
- * 'pix' se pagou online, senao 'outro'.
+ * 'pix' se pagou online; entregue sem forma e sem pagamento fica FORA do recebido (`semForma`).
  */
 export async function pedidosPagosNoTurno(exec: Executor, lojaId: string, inicio: Date, fim: Date) {
   // Cada pedido entra em até três parcelas, e a soma delas é o total, nunca mais:
@@ -249,7 +249,7 @@ export async function pedidosPagosNoTurno(exec: Executor, lojaId: string, inicio
   // Assim o sinal entra uma vez só, no dia e na forma certos, e o restante entra na entrega.
   // `status` separa o que vale de pedido ja entregue do sinal/Pix de pedido ainda nao entregue
   // (encomenda): o aviso do caixa nao pode dizer "entregues" para o segundo.
-  const linhas = await consultar<{ forma: FormaPagamento; valor: number; qtd: number; valor_ent: number | null; qtd_ent: number | null }>(
+  const linhas = await consultar<{ forma: FormaPagamento | 'sem_forma'; valor: number; qtd: number; valor_ent: number | null; qtd_ent: number | null }>(
     exec,
     sql`with base as (
           select p.total_centavos as total, p.status, p.forma_pagamento, p.entregue_em, p.atualizado_em,
@@ -278,7 +278,7 @@ export async function pedidosPagosNoTurno(exec: Executor, lojaId: string, inicio
             from base
            where sinal_mao > 0 and sinal_em >= ${inicio} and sinal_em < ${fim}
           union all
-          select coalesce(forma_pagamento, 'outro') as forma, total - pago - sinal_mao as valor,
+          select coalesce(forma_pagamento, 'sem_forma') as forma, total - pago - sinal_mao as valor,
                  case when pago = 0 and sinal_mao = 0 then 1 else 0 end as qtd, status
             from base
            where status = 'entregue' and total - pago - sinal_mao > 0
@@ -290,13 +290,20 @@ export async function pedidosPagosNoTurno(exec: Executor, lojaId: string, inicio
   let qtd = 0
   let qtdEntregues = 0
   let totalEntregues = 0
+  const semForma = { qtd: 0, total: 0 }
   for (const l of linhas) {
+    // Entregue sem forma de pagamento e sem pagamento online: ninguém sabe se foi pago, então não é "recebido".
+    if (l.forma === 'sem_forma') {
+      semForma.qtd += l.qtd
+      semForma.total += l.valor
+      continue
+    }
     porForma[l.forma] += l.valor
     qtd += l.qtd
     qtdEntregues += l.qtd_ent ?? 0
     totalEntregues += l.valor_ent ?? 0
   }
-  return { porForma, qtd, qtdEntregues, totalEntregues }
+  return { porForma, qtd, qtdEntregues, totalEntregues, semForma }
 }
 
 /**

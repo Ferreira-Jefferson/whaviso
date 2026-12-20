@@ -273,6 +273,7 @@ export function criarServicoCaixa(pool: Pool) {
         entregas_qtd: tr.motoboys.entregasQtd, dinheiro_entregue_centavos: tr.motoboys.entregueTotal,
         na_rua_corridas_qtd: tr.motoboys.naRuaCorridas, na_rua_dinheiro_centavos: tr.motoboys.naRuaTotal,
       },
+      sem_forma_informada: { qtd: tr.pedidos.semForma.qtd, total_centavos: tr.pedidos.semForma.total },
       pedidos_abertos: { qtd: tr.abertos.qtd, total_centavos: tr.abertos.total },
       fiado_marcado_centavos: tr.fiado.marcado,
       fiado_marcado_quitado_centavos: tr.fiado.quitado,

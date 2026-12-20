@@ -167,6 +167,8 @@ export const CaixaRelatorioSaida = z.strictObject({
   pedidos_cancelados: z.strictObject({
     qtd: z.number().int(), total_centavos: Centavos, pago_online_centavos: Centavos, sinal_pago_centavos: Centavos,
   }),
+  /** Pedidos entregues sem forma de pagamento e sem pagamento online: fora de `total_recebido_centavos` até alguém informar a forma. */
+  sem_forma_informada: z.strictObject({ qtd: z.number().int(), total_centavos: Centavos }),
   /**
    * Dinheiro com motoboys: `dinheiro_entregue_centavos` é o dinheiro de `entregas_qtd` entregas feitas por motoboy no
    * turno (já conta no esperado da gaveta, mas só chega quando o motoboy devolve). `na_rua_*`: corridas despachadas
