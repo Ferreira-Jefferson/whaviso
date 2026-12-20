@@ -2,20 +2,22 @@
   "persona": "helena",
   "nome": "Helena Duarte",
   "resumo": "Admin da plataforma: monitora todas as lojas, dá suporte e confere a LGPD (mínimo necessário e auditoria)",
-  "atualizado_em": "2026-12-19",
-  "rodada_atual": 9,
+  "atualizado_em": "2026-12-20",
+  "rodada_atual": 10,
   "estacoes": [
     {
       "id": "conta",
       "nome": "Entrar no console",
       "fase": 1,
       "rodadas": [
-        9
+        9,
+        10
       ],
       "verificado": [
         "menu só do console, sem loja ativa (r8)",
         "dono de loja não entra no console (r8)",
-        "login do console, 13 links do menu, sem erro no console (r9)"
+        "login do console, 13 links do menu, sem erro no console (r9)",
+        "login cai em /plataforma/painel, 13 links, dono vê Sem permissão no console (r10)"
       ],
       "nao_testado": [],
       "itens": [
@@ -24,9 +26,16 @@
           "id": "helena-r9-001",
           "sev": "P2",
           "titulo": "Depois do login, a admin cai em \"Nenhuma loja definida\" com \"Criar loja\"",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261219-rodada9/helena/001-entrada-cai-em-pedidos-sem-loja.md",
           "historico": [
+            {
+              "quando": "Rodada 10",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Login como helena@ cai em /plataforma/painel, sem \"Nenhuma loja definida\" nem \"Criar loja\". Menu com 13 links."
+            },
             {
               "quando": "Leva 13",
               "data": "19/12/2026",
@@ -41,7 +50,8 @@
               "texto": "Passos: entrar como helena@ pelo Google local: abre /pedidos com Nenhuma loja definida e Criar loja; o console fica no link do rodapé."
             }
           ],
-          "correcao": "b4bb1a95"
+          "correcao": "b4bb1a95",
+          "verificado_na": 10
         }
       ]
     },
@@ -50,11 +60,13 @@
       "nome": "Painel de métricas",
       "fase": 1,
       "rodadas": [
-        9
+        9,
+        10
       ],
       "verificado": [
         "convidado do console vê o painel (r8)",
-        "cartões de lojas paradas, inadimplentes e falhas de envio presentes (r9)"
+        "cartões de lojas paradas, inadimplentes e falhas de envio presentes (r9)",
+        "Lojas ativas, Pedidos hoje, Novas contas e Cadastro incompleto conferidos no banco (r10)"
       ],
       "nao_testado": [],
       "itens": [
@@ -63,8 +75,15 @@
           "id": "helena-r8v-41",
           "sev": "P2",
           "titulo": "Painel sem lojas paradas, inadimplentes, cadastro incompleto, pedidos e falhas; 'Lojas ativas 0' engana",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 10",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Lojas ativas (5, depois 10), Pedidos hoje, Novas contas e Cadastro incompleto batem com o banco (o painel tem cache de 1 min e mostra \"Atualizado às\"). Lojas paradas, inadimplentes e falhas presentes. Falta ainda: número desconectado ou pausado, trial a vencer, último pedido por loja, link da linha para a conta (P3)."
+            },
             {
               "quando": "Leva 13",
               "data": "19/12/2026",
@@ -93,7 +112,40 @@
               "texto": "Passos: Abra /plataforma/painel com 9 contas de lojas ativas: mostra Lojas ativas 0 (só conta assinatura ativa) e nenhuma lista de lojas para agir."
             }
           ],
-          "correcao": "e8902a72"
+          "correcao": "e8902a72",
+          "verificado_na": 10
+        },
+        {
+          "id": "helena-r10-p3-cadastro-incompleto",
+          "sev": "P3",
+          "titulo": "Cadastro incompleto repete o nome da loja e a linha não leva à conta",
+          "estado": "aberto",
+          "rodada": 10,
+          "relatorio": "docs/qa/reports/personas-20261220-rodada10/helena/_INDEX.md",
+          "historico": [
+            {
+              "quando": "Rodada 10",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: abrir /plataforma/painel e olhar a lista Cadastro incompleto. Esperado: o nome da loja uma vez e a linha leva à conta, para a admin agir. Obtido: \"Marmitaria da Cida Marmitaria da Cida\", e a linha não tem link."
+            }
+          ]
+        },
+        {
+          "id": "helena-r10-p3-painel-numero-trial",
+          "sev": "P3",
+          "titulo": "O painel não mostra número de WhatsApp com problema nem trial perto de vencer",
+          "estado": "aberto",
+          "rodada": 10,
+          "relatorio": "docs/qa/reports/personas-20261220-rodada10/helena/_INDEX.md",
+          "historico": [
+            {
+              "quando": "Rodada 10",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: abrir /plataforma/painel. Esperado (ficha da Helena): cartões de número desconectado ou pausado e de trial perto de vencer. Obtido: o painel não tem esses cartões; a admin precisa abrir loja por loja."
+            }
+          ]
         }
       ]
     },
@@ -102,13 +154,15 @@
       "nome": "Usuários e contas",
       "fase": 1,
       "rodadas": [
-        9
+        9,
+        10
       ],
       "verificado": [
         "ficha da conta sem contato dos membros (r8)",
         "cadastrar usuário e vincular a loja existente (r8)",
         "busca por conta ou loja (r8)",
-        "Novo usuário só para quem pode criar, ficha da conta sem contato (r9)"
+        "Novo usuário só para quem pode criar, ficha da conta sem contato (r9)",
+        "nova conta, vínculo a loja existente (422 claro para quem nunca entrou), busca, ficha sem contato, Novo usuário só admin (r10)"
       ],
       "nao_testado": [],
       "itens": [
@@ -231,6 +285,22 @@
             }
           ],
           "verificado_na": 9
+        },
+        {
+          "rodada": 10,
+          "id": "helena-r10-001",
+          "sev": "P2",
+          "titulo": "A aba \"Equipe Whaviso\" diz \"peça ao dono da loja\" para quem é da equipe do console",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada10/helena/001-equipe-whaviso-peca-ao-dono-da-loja.md",
+          "historico": [
+            {
+              "quando": "Rodada 10",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: entrar como suporte@, Usuários, aba Equipe Whaviso. Esperado: aviso falando de administrador da operadora. Obtido: \"Seu cargo não dá acesso a esta área. Se você precisa dela, peça ao dono da loja.\""
+            }
+          ]
         }
       ]
     },
@@ -239,12 +309,14 @@
       "nome": "Acessos de login",
       "fase": 1,
       "rodadas": [
-        9
+        9,
+        10
       ],
       "verificado": [
         "aprovar e revogar e-mail (r8)",
         "revogar derruba o login na sessão aberta (r8)",
-        "adicionar, aprovar e revogar e-mail; 403 nos outros papéis (r9)"
+        "adicionar, aprovar e revogar e-mail; 403 nos outros papéis (r9)",
+        "adicionar, revogar com confirmação, 4 papéis sem formulário (r10)"
       ],
       "nao_testado": [],
       "itens": [
@@ -255,6 +327,13 @@
           "titulo": "Financeiro e operador aprovam logins (cobranca:gerir), fora do mapa de papéis",
           "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 10",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Mudou: financeiro e operador agora recebem Sem permissão em Logins; só administrador aprova."
+            },
             {
               "quando": "Rodada 9",
               "data": "19/12/2026",
@@ -283,9 +362,16 @@
           "id": "helena-r9-002",
           "sev": "P2",
           "titulo": "Logins: quem não pode aprovar vê o formulário e a mensagem \"peça ao dono da loja\"",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261219-rodada9/helena/002-logins-formulario-e-mensagem-de-dono.md",
           "historico": [
+            {
+              "quando": "Rodada 10",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Suporte, financeiro, operador e convidado veem só \"Sem permissão ... Peça a um administrador da operadora\", sem formulário."
+            },
             {
               "quando": "Leva 13",
               "data": "19/12/2026",
@@ -300,16 +386,24 @@
               "texto": "Passos: financeiro@ abre /plataforma/acessos-login por link direto: formulário ativo e alerta com peça ao dono da loja; Adicionar dá 403."
             }
           ],
-          "correcao": "f4f920c6"
+          "correcao": "f4f920c6",
+          "verificado_na": 10
         },
         {
           "rodada": 9,
           "id": "helena-r9-003",
           "sev": "P3",
           "titulo": "Revogar acesso de login não pede confirmação",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261219-rodada9/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 10",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Revogar abre \"Revogar este acesso?\"; Cancelar mantém Pendente; Revogar confirma e muda para Revogado."
+            },
             {
               "quando": "Leva 13",
               "data": "19/12/2026",
@@ -324,16 +418,24 @@
               "texto": "Passos: Logins > Revogar em uma linha aprovada: revoga na hora, sem confirmar."
             }
           ],
-          "correcao": "5ac21a82"
+          "correcao": "5ac21a82",
+          "verificado_na": 10
         },
         {
           "rodada": 9,
           "id": "helena-r9-004",
           "sev": "P3",
           "titulo": "O título da aba em Logins é \"Pedido não se perde\", diferente das outras telas",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261219-rodada9/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 10",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Título da aba em Logins é igual ao de Usuários e Cobrança (Whaviso | Pedidos de restaurante por WhatsApp)."
+            },
             {
               "quando": "Leva 13",
               "data": "19/12/2026",
@@ -348,7 +450,8 @@
               "texto": "Passos: abrir /plataforma/acessos-login: título \"Whaviso | Pedido não se perde\"; as outras telas usam \"Pedidos de restaurante por WhatsApp\"."
             }
           ],
-          "correcao": "a7b06ac2"
+          "correcao": "a7b06ac2",
+          "verificado_na": 10
         }
       ]
     },
