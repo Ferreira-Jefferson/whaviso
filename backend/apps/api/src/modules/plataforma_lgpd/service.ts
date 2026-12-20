@@ -10,6 +10,8 @@ export const NOME_ANONIMIZADO = 'Cliente anonimizado'
 export const OBSERVACAO_ANONIMIZADA = 'Observação removida (LGPD)'
 export const LOGRADOURO_ANONIMIZADO = 'Endereço removido (LGPD)'
 
+export const PAYLOAD_ANONIMIZADO = '[removido (LGPD)]'
+
 export interface Ator {
   operadorId: string
 }
@@ -60,11 +62,22 @@ export function criarServicoLgpd(pool: Pool, cifra: Cifra) {
                where cliente_id = ${cliente.id}
            returning id`,
         )
-        // Texto que o cliente digitou: mensagens de entrada (via função restrita, a api não faz UPDATE em
+        // Texto que o cliente digitou: mensagens de entrada e de saída (via função restrita, a api não faz UPDATE em
         // mensagens), contexto do fluxo da conversa e observação livre dos pedidos. As linhas ficam.
         await consultar(
           tx,
           sql`select public.anonimizar_mensagens_cliente(${e.loja_alvo_id}, ${cliente.id})`,
+        )
+        // Fila de envio: o texto já enviado (ou os campos do template) pode citar nome e endereço. Mascara o
+        // payload; o que ainda não saiu é cancelado, porque o titular não recebe mais mensagem.
+        await consultar(
+          tx,
+          sql`update public.envios
+                 set payload = (payload - 'texto' - 'variaveis')
+                               || jsonb_build_object('removido_lgpd', true)
+                               || case when payload ? 'texto' then jsonb_build_object('texto', ${PAYLOAD_ANONIMIZADO}::text) else '{}'::jsonb end,
+                     status = case when status in ('agendado', 'processando') then 'cancelado'::status_envio else status end
+               where loja_id = ${e.loja_alvo_id} and cliente_id = ${cliente.id}`,
         )
         await consultar(
           tx,

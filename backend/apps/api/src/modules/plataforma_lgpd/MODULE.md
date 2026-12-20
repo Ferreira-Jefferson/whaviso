@@ -20,5 +20,8 @@ Fluxo de LGPD do console: a operadora anonimiza o cliente final (titular) a pedi
   (registro imutável): a limpeza passa pela função `public.anonimizar_mensagens_cliente(loja, cliente)`
   (security definer, execute só para `whaviso_api`, mexe só em mensagens de entrada). Registrada na matriz de
   privilégios (a api segue sem UPDATE direto em `mensagens.conteudo`).
-- **Fora do escopo:** mensagens de saída (da loja ou da IA) e snapshots de pedido que citem nome ou endereço.
+- **Mensagens de saída e fila de envio (migration 0161, helena-l12-lgpd-saida):** a mesma função agora também troca o
+  `conteudo` das mensagens de saída (loja ou IA). Em `envios`, o `payload` perde `texto` e `variaveis` (vira
+  `removido_lgpd: true`, e o texto vira "[removido (LGPD)]"), e o envio ainda não enviado passa a `cancelado`.
+- **Fora do escopo:** snapshots de pedido que citem nome ou endereço.
 - **Testes:** `lgpd.test.ts` (banco real, role `whaviso_api`).

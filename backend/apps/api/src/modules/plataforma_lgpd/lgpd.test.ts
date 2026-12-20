@@ -65,6 +65,12 @@ d('plataforma_lgpd: anonimizar cliente (integracao)', () => {
       [lojaId, conv!.id],
     )
     await poolSuper.query(
+      `insert into public.envios (loja_id, numero_whatsapp_id, cliente_id, payload, status)
+       values ($1, $3, $2, '{"tipo":"texto","texto":"Maria, vamos entregar na Rua das Flores 10"}'::jsonb, 'enviado'),
+              ($1, $3, $2, '{"tipo":"template","template":"pedido_status","variaveis":{"nome":"Maria"}}'::jsonb, 'agendado')`,
+      [lojaId, id, numId],
+    )
+    await poolSuper.query(
       "update public.pedidos set observacao = 'Entregar para Maria no portão azul' where cliente_id = $1",
       [id],
     )
@@ -154,7 +160,7 @@ d('plataforma_lgpd: anonimizar cliente (integracao)', () => {
     const { rows: pedidos } = await poolSuper.query('select id from public.pedidos where cliente_id = $1', [clienteA])
     expect(pedidos).toHaveLength(1)
 
-    // Texto digitado pelo cliente some; a mensagem da loja e as linhas ficam.
+    // Texto digitado pelo cliente e as mensagens de saída somem; as linhas ficam (helena-l12-lgpd-saida).
     const { rows: msgs } = await poolSuper.query(
       `select m.direcao, m.conteudo, m.transcricao from public.mensagens m
          join public.conversas c on c.id = m.conversa_id where c.cliente_id = $1 order by m.direcao`,
@@ -162,7 +168,18 @@ d('plataforma_lgpd: anonimizar cliente (integracao)', () => {
     )
     expect(msgs).toHaveLength(2)
     expect(msgs[0]).toMatchObject({ direcao: 'entrada', conteudo: '[removido (LGPD)]', transcricao: null })
-    expect(msgs[1]).toMatchObject({ direcao: 'saida', conteudo: 'Olá! Qual o seu pedido?' })
+    expect(msgs[1]).toMatchObject({ direcao: 'saida', conteudo: '[removido (LGPD)]' })
+    const { rows: envs } = await poolSuper.query(
+      'select payload, status from public.envios where cliente_id = $1 order by criado_em, id',
+      [clienteA],
+    )
+    expect(envs).toHaveLength(2)
+    const textoEnvios = JSON.stringify(envs.map((x) => x.payload))
+    expect(textoEnvios).not.toContain('Maria')
+    expect(textoEnvios).not.toContain('Rua das Flores')
+    expect(envs.map((x) => x.status).sort()).toEqual(['cancelado', 'enviado'])
+    const { rows: [envB] } = await poolSuper.query('select payload from public.envios where cliente_id = $1 limit 1', [clienteB])
+    expect(JSON.stringify(envB.payload)).toContain('Maria')
     const { rows: [conv] } = await poolSuper.query('select contexto from public.conversas where cliente_id = $1', [clienteA])
     expect(conv.contexto).toEqual({})
     const { rows: [ped] } = await poolSuper.query('select observacao from public.pedidos where cliente_id = $1', [clienteA])
