@@ -72,7 +72,7 @@ export function RequireOperador({ children }: { children: ReactNode }) {
   if (!data) {
     return (
       <div className="mx-auto w-full max-w-[1180px] px-4 pt-8 md:px-8">
-        <SemPermissao />
+        <SemPermissao area="console" />
       </div>
     )
   }

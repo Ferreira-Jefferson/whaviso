@@ -15,6 +15,8 @@ interface Props {
   destino?: DestinoSemPermissao
   /** Cargo de quem entrou na loja ativa. O gerente não manda pedir ao gerente. */
   papel?: string
+  /** `console`: a rota é da equipe da plataforma, não de cargo da loja. */
+  area?: 'console'
 }
 
 function textoSemPermissao(papel?: string): string {
@@ -22,7 +24,21 @@ function textoSemPermissao(papel?: string): string {
   return `O seu cargo não dá acesso a esta tela. Peça ${quem} da loja.`
 }
 
-export function SemPermissao({ destino, papel }: Props = {}) {
+export function SemPermissao({ destino, papel, area }: Props = {}) {
+  if (area === 'console') {
+    return (
+      <EmptyState
+        icone={<Lock className="size-8" strokeWidth={1.75} aria-hidden />}
+        titulo="Sem permissão"
+        descricao="Esta área é da equipe da plataforma Whaviso (console). Ela não faz parte do painel da sua loja."
+        acao={
+          <Link to="/">
+            <Button type="button">Ir para o painel da loja</Button>
+          </Link>
+        }
+      />
+    )
+  }
   return (
     <EmptyState
       icone={<Lock className="size-8" strokeWidth={1.75} aria-hidden />}

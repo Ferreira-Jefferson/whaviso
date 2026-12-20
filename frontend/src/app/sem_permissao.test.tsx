@@ -85,4 +85,15 @@ describe('SemPermissao', () => {
     )
     expect(screen.getByRole('button', { name: 'Ir para o painel' }).closest('a')?.getAttribute('href')).toBe('/pedidos')
   })
+
+  it('área do console: diz que é da equipe da plataforma e leva ao painel da loja', () => {
+    render(
+      <MemoryRouter>
+        <SemPermissao area="console" />
+      </MemoryRouter>,
+    )
+    expect(screen.getByText(/equipe da plataforma Whaviso \(console\)/)).toBeTruthy()
+    expect(screen.queryByText(/Peça ao dono/)).toBeNull()
+    expect(screen.getByRole('button', { name: 'Ir para o painel da loja' }).closest('a')?.getAttribute('href')).toBe('/')
+  })
 })

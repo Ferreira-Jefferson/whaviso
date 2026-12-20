@@ -40,5 +40,9 @@ describe('RequireOperador', () => {
     expect(await screen.findByText('Sem permissão', {}, { timeout: 8000 })).toBeTruthy()
     expect(screen.queryByText('CONSOLE')).toBeNull()
     expect(screen.queryByText('PEDIDOS')).toBeNull()
+    // A dona da loja não é mandada a pedir a ela mesma (cida-r10-p3-plataforma-dona, marcos-r9-002).
+    expect(screen.getByText(/equipe da plataforma Whaviso/)).toBeTruthy()
+    expect(screen.queryByText(/Peça ao dono/)).toBeNull()
+    expect(screen.getByRole('button', { name: 'Ir para o painel da loja' })).toBeTruthy()
   })
 })
