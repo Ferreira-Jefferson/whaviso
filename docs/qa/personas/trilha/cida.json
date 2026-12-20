@@ -3,7 +3,7 @@
   "nome": "Dona Cida",
   "resumo": "Marmitaria só WhatsApp, 1 loja, 1 motoboy",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 13,
+  "rodada_atual": 14,
   "estacoes": [
     {
       "id": "conta",
@@ -18,7 +18,8 @@
         9,
         10,
         11,
-        12
+        12,
+        14
       ],
       "verificado": [
         "Entrou com o Google e caiu em \"Criar loja\" sem pedir CNPJ nem fuso (r6)",
@@ -26,7 +27,8 @@
         "E-mail sem aprovação vê \"Acesso não permitido. Se você deveria ter acesso, entre em contato com o suporte.\"; depois da aprovação da operadora o login entra (r9)",
         "Sem aprovação: \"Acesso não permitido\"; Pendente: \"Seu pagamento ainda não foi aprovado\"; aprovada, entra (r10)",
         "Sem aprovação: \"Acesso não permitido. Se você deveria ter acesso, entre em contato com o suporte.\"; a tentativa aparece como Pendente para a operadora; aprovada em /plataforma/acessos-login, o login entra e cai em \"Nenhuma loja definida\" com \"Criar loja\" (r11)",
-        "Conta cida-r12 criada pela tela: sem aprovação \"Acesso não permitido\", a operadora aprova em /plataforma/acessos-login e o login cai em \"Nenhuma loja definida\" com \"Criar loja\" (r12)"
+        "Conta cida-r12 criada pela tela: sem aprovação \"Acesso não permitido\", a operadora aprova em /plataforma/acessos-login e o login cai em \"Nenhuma loja definida\" com \"Criar loja\" (r12)",
+        "Conta cida-r12 entra na loja Marmitaria da Cida, sem tela de erro (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -292,7 +294,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "Formulário só pede nome e endereço, sem CNPJ, fuso ou slug (r1 a r6)",
@@ -301,7 +304,8 @@
         "Conta sem loja abre /lojas e deixa criar a loja pela tela; só nome e endereço (r10)",
         "Conta nova sem loja: Criar loja abre \"Nova loja\" só com nome e endereço; loja criada com \"Loja criada. Agora configure a entrega e os horários.\"; aviso \"Ao criar, esta aba passa a mostrar a nova loja (hoje ela mostra ...)\" e depois \"As outras abas continuam na loja em que estavam\"; Trocar de loja volta para a primeira; loja inativa some da lista (r11)",
         "Criar loja pede só nome e endereço; \"Loja criada. Agora configure a entrega e os horários.\" (r12)",
-        "Criar loja pediu nome e endereço opcional e a loja nova apareceu como loja ativa (r13)"
+        "Criar loja pediu nome e endereço opcional e a loja nova apareceu como loja ativa (r13)",
+        "Lojas mostra Marmitaria da Cida como loja ativa, Perfil com zonas ativas (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -370,7 +374,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "Faixa de primeiros passos atualiza sozinha: 2 de 5, 3 de 5, 4 de 5 (r6)",
@@ -380,7 +385,8 @@
         "Faixa \"0 de 5\", depois \"2 de 5\" e \"3 de 5\"; \"Definir horário\" abre a aba Horários; \"Cadastrar chave Pix\" abre a aba Cobranças (cida-r10-002) (r10)",
         "Faixa \"0 de 5 passos\", depois \"2 de 5\" e \"3 de 5\"; lista com Motoboy e Pix opcionais concluídos e \"3 de 5 etapas obrigatórias concluídas\"; Definir horário abre a aba Horários (r11)",
         "Faixa \"0 de 5\", \"1 de 5\" e \"3 de 5\"; lista com Motoboy e Pix opcionais concluídos; \"Definir horário\" abre a aba Horários; \"Cadastrar bairros\" só leva a Lojas (cida-r12-001) (r12)",
-        "Loja nova sem zona: faixa \"0 de 5\"; \"Cadastrar bairros\" abre Editar loja da loja ativa na aba Entrega (r13)"
+        "Loja nova sem zona: faixa \"0 de 5\"; \"Cadastrar bairros\" abre Editar loja da loja ativa na aba Entrega (r13)",
+        "Faixa \"3 de 5 passos\" e link \"Ver passos\" nas telas (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -568,7 +574,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "Segunda a sábado 10:30 às 14:30, salva por dia com \"Salvo: ...\" e persiste ao recarregar (r6)",
@@ -577,7 +584,8 @@
         "Segunda a sábado 10:30 às 14:30 salvo por dia e persiste ao recarregar; domingo fechado (r10)",
         "Segunda a sábado 10:30 às 14:30 criados com Abrir neste dia e Confirmar horário, domingo Fechado, persiste ao recarregar; editar a hora de um período mostra \"Salvo: 10:30 às 14:00\" (r11)",
         "Segunda a sábado 10:30 às 14:30, cada dia novo mostra \"Salvo: 10:30 às 14:30\", domingo fechado, persiste ao recarregar (r12)",
-        "Segunda a sábado 10:30 às 14:30 persistidos (r13)"
+        "Segunda a sábado 10:30 às 14:30 persistidos (r13)",
+        "Aba Horários de Editar loja: 10:30 às 14:30 de segunda em diante (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -680,7 +688,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "3 bairros com taxa e R$ 5,00 do motoboy cadastrados sem dificuldade (r6)",
@@ -692,7 +701,8 @@
         "3 bairros R$ 4,00, R$ 6,00, R$ 8,00 e R$ 5,00 do motoboy; Criar zona logo após digitar salva; Desativar pede confirmação e Escape cancela; campo de dinheiro mostra \"Vale R$ ...\" ao digitar (r10)",
         "3 bairros R$ 4,00, R$ 6,00, R$ 8,00 e R$ 5,00 do motoboy criados pela tela; Desativar zona pede confirmação e Escape cancela (r11)",
         "Rótulo \"Nome da zona (opcional)\"; 3 bairros R$ 4,00, R$ 6,00, R$ 8,00 e R$ 5,00 do motoboy; Desativar zona pede confirmação e Escape cancela (r12)",
-        "3 zonas R$ 4,00, R$ 6,00 e R$ 8,00, motoboy R$ 5,00; loja sem zona mostra \"Ainda sem zonas ativas\" (r13)"
+        "3 zonas R$ 4,00, R$ 6,00 e R$ 8,00, motoboy R$ 5,00; loja sem zona mostra \"Ainda sem zonas ativas\" (r13)",
+        "Aba Entrega: Vila Nova Cachoeirinha R$ 4,00, Limão R$ 6,00, Casa Verde R$ 8,00, motoboy R$ 5,00 (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1020,7 +1030,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "Novo motoboy cadastrado pela tela Motoboys, \"Diego 1 loja\" (r4)",
@@ -1030,7 +1041,8 @@
         "Diego cadastrado; nome repetido avisa e bloqueia Cadastrar; Desativar pede confirmação (r10)",
         "Diego cadastrado com telefone e veículo Moto; nome repetido avisa \"Já existe um motoboy chamado Diego nesta loja...\" e bloqueia Cadastrar; Desativar pede confirmação e Escape cancela (r11)",
         "Diego com telefone e moto; nome repetido avisa e bloqueia Cadastrar; Desativar pede confirmação e Escape cancela (r12)",
-        "Diego listado com a loja e \"Atende também em\" outra loja (r13)"
+        "Diego listado com a loja e \"Atende também em\" outra loja (r13)",
+        "Motoboys da conta lista Diego, 1 loja (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1100,7 +1112,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "Grupo \"Mistura do dia\" obrigatória, máximo 1, ligado às marmitas, salvou sem item (r6)",
@@ -1111,7 +1124,8 @@
         "Marmita P R$ 18,00, G R$ 24,00, Suco R$ 8,00, Refrigerante R$ 6,00, Ovo frito R$ 3,00; Mistura do dia obrigatória máx. 1 com 3 opções; preço 0 recusado; importação por texto cria itens válidos (r10)",
         "Marmita P R$ 18,00, G R$ 24,00, Suco R$ 8,00, Refrigerante R$ 6,00 por importação de texto; Mistura do dia obrigatória máx. 1 com 3 opções ligada à categoria Marmitas; Adicionais (tipo Adicional) com Ovo frito R$ 3,00; item novo já vem com os grupos da categoria; R$ 1.800,00 pede um segundo Salvar (\"Confira o preço: R$ 1.800,00. Se está certo, clique em Salvar de novo...\") (r11)",
         "Itens por importação de texto; Mistura do dia obrigatória máx. 1 com 3 opções; Adicionais com Ovo frito R$ 3,00; \"Nova opção em <grupo>\"; Editar opção muda o grupo e mantém o preço; R$ 1.800,00 pede segundo Salvar (r12)",
-        "Mistura do dia e Adicionais com opções; trocar o grupo da opção move e volta (sem aviso de que moveu, cida-r13-001) (r13)"
+        "Mistura do dia e Adicionais com opções; trocar o grupo da opção move e volta (sem aviso de que moveu, cida-r13-001) (r13)",
+        "Trocar o grupo da opção mostra \"<opção> agora está no grupo <grupo>.\"; salvar sem trocar não avisa (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1120,11 +1134,18 @@
           "rodada": 13,
           "sev": "P3",
           "titulo": "Trocar a opção de grupo no cardápio salva sem avisar que a opção foi movida",
-          "estado": "corrigido",
+          "estado": "verificado",
           "correcao": "",
-          "verificado_na": null,
+          "verificado_na": 14,
           "relatorio": "docs/qa/reports/personas-20261220-rodada13/cida/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Trocar a Linguiça de Mistura do dia para Adicionais mostra \"Linguiça agora está no grupo Adicionais.\"; voltar mostra o aviso do grupo original; salvar sem trocar o grupo não mostra aviso. Linguiça voltou à Mistura do dia."
+            },
             {
               "quando": "Leva 17",
               "data": "20/12/2026",
@@ -1533,7 +1554,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "Pix da loja salvo e a chave fica escondida (r6)",
@@ -1542,7 +1564,8 @@
         "Chave Pix por e-mail salva e mostrada só como \"•••• .lab\"; Recebimento diz que o Pix cai direto, sem taxa (r10)",
         "Chave Pix por e-mail salva e mostrada só como \"•••• .lab\"; Recebimento diz \"Hoje o Pix cai direto na sua chave. Você não paga nenhuma taxa ao Whaviso por ele.\"; a aba Chave Pix abre a partir dos primeiros passos (r11)",
         "Chave por e-mail salva e mostrada só como \"•••• .lab\"; Recebimento diz que o Pix cai direto, sem taxa (r12)",
-        "Tela Pagamentos abre com a aba Chave Pix (só o carregamento, passada rápida) (r13)"
+        "Tela Pagamentos abre com a aba Chave Pix (só o carregamento, passada rápida) (r13)",
+        "Pagamentos abre com Cobranças, Chave Pix e Recebimento (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1570,7 +1593,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "Convite, \"Gerar novo link\", cancelar e convidar o mesmo e-mail funcionam; Lu entrou como gerente (r6)",
@@ -1581,7 +1605,8 @@
         "Convite de atendente, Gerar novo link, Cancelar convite com confirmação e novo convite funcionam (r10)",
         "Quem tem acesso mostra o dono (\"Dono Todas as lojas\"); convite de atendente com a loja única já marcada, link mostrado uma vez, Gerar novo link, Cancelar convite com confirmação e aviso \"Convite cancelado.\" (r11)",
         "Quem tem acesso mostra o dono; convite de atendente com loja única marcada, link uma vez, Gerar novo link, Cancelar convite com confirmação (r12)",
-        "Tela Acessos da equipe abre com Convidar (passada rápida) (r13)"
+        "Tela Acessos da equipe abre com Convidar (passada rápida) (r13)",
+        "Acessos da equipe: convites pendentes e quem tem acesso, dono em todas as lojas (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1682,7 +1707,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "Mensagem final clara, sem erro cru: \"Este recurso ainda não foi ativado na sua conta. Fale com o suporte do Whaviso\" (r2 a r5)",
@@ -1693,7 +1719,8 @@
         "Conectar com a Meta fica em \"Aguardando a janela da Meta\"; manual valida o código e termina em \"Este recurso ainda não foi ativado na sua conta. Fale com o suporte do Whaviso para liberar.\"; Sem permissão e 404 claros (leva 13) (r10)",
         "Conectar com a Meta abre a janela de login do Facebook e a tela fica em \"Aguardando a janela da Meta\"; manual valida \"O código parece curto demais\" e termina em \"Este recurso ainda não foi ativado na sua conta. Fale com o suporte do Whaviso para liberar.\" (503 configuracao_ausente); iFood diz \"Este canal vai ficar na loja Marmitaria da Cida\" (r11)",
         "Meta abre a janela do Facebook e fica \"Aguardando a janela da Meta\"; manual valida \"O código parece curto demais\" e termina em \"Este recurso ainda não foi ativado na sua conta. Fale com o suporte do Whaviso para liberar.\"; iFood diz \"Este canal vai ficar na loja Marmitaria da Cida\" (r12)",
-        "Tela Canais explica a janela da Meta, sem QR (passada rápida) (r13)"
+        "Tela Canais explica a janela da Meta, sem QR (passada rápida) (r13)",
+        "Números: \"Nenhum número conectado\" com explicação e botão Conectar número (r14)"
       ],
       "nao_testado": [],
       "itens": [
