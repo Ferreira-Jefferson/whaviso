@@ -456,4 +456,42 @@ d('modulo despacho', () => {
   it('whaviso_api nao tem DELETE em corridas (SEC-030)', async () => {
     await expect(poolApi.query('delete from public.corridas where false')).rejects.toThrow(/permiss(ão|ion) negada|permission denied/)
   })
+
+  it('despachar e sair avulso dizem quando o aviso ao motoboy nao sai (sem numero, sem telefone) e nao bloqueiam', async () => {
+    // Sem numero conectado e motoboy sem telefone: despacha, mas avisa o dono do motivo.
+    const p1 = await pedido(lojaA, { status: 'pronto' })
+    const c1 = await A('POST', '/corridas', { motoboy_id: motoboyA, pedido_ids: [p1] })
+    const d1 = await A('POST', `/corridas/${c1.corpo.id}/despachar`)
+    expect(d1.status, d1.body).toBe(200)
+    expect(d1.corpo.aviso_motoboy_sem_envio).toBe('sem_numero')
+    expect((await estado(p1)).status).toBe('saiu_entrega')
+
+    // Despachar de novo (idempotente) nao repete o alerta.
+    expect((await A('POST', `/corridas/${c1.corpo.id}/despachar`)).corpo.aviso_motoboy_sem_envio).toBeUndefined()
+
+    // Com numero conectado, mas motoboy sem telefone: o motivo e o telefone.
+    await q(
+      `insert into public.numeros_whatsapp (loja_id, phone_number_id, waba_id, status) values ($1,$2,'w','conectado') returning id`,
+      [lojaA, 'pn' + randomUUID().slice(0, 10)],
+    )
+    const p2 = await pedido(lojaA, { status: 'pronto' })
+    await A('POST', `/pedidos/${p2}/motoboy`, { motoboy_id: motoboyA })
+    const s2 = await A('POST', `/pedidos/${p2}/sair`)
+    expect(s2.status, s2.body).toBe(200)
+    expect(s2.corpo.aviso_motoboy_sem_envio).toBe('sem_telefone')
+
+    // Com numero e telefone, o aviso entra na fila e o alerta nao aparece.
+    await q('update public.pessoas set telefone_cifrado = $2 where loja_id = $1 and nome = $3 returning id',
+      [lojaA, Buffer.from('cifrado-de-teste'), 'Joao Entregador'])
+    const p3 = await pedido(lojaA, { status: 'pronto' })
+    const c3 = await A('POST', '/corridas', { motoboy_id: motoboyA, pedido_ids: [p3] })
+    const d3 = await A('POST', `/corridas/${c3.corpo.id}/despachar`)
+    expect(d3.status, d3.body).toBe(200)
+    expect(d3.corpo.aviso_motoboy_sem_envio).toBeUndefined()
+    const n = await q<{ n: number }>(
+      "select count(*)::int as n from public.envios where motoboy_id = $1 and template_chave = 'corrida.motoboy' and pedido_id = $2",
+      [motoboyA, p3],
+    )
+    expect(n.n).toBe(1)
+  })
 })

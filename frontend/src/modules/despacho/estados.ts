@@ -79,3 +79,17 @@ export function trocoALevar(p: DadosPagamento): number | null {
 /** Entrega fora da área e sem taxa: o dono confirma antes de sair. */
 export const exigeConfirmarForaDaArea = (p: { fora_da_area: boolean; taxa_entrega_centavos: number }): boolean =>
   p.fora_da_area && p.taxa_entrega_centavos === 0
+
+export type MotivoSemAviso = 'sem_numero' | 'sem_telefone'
+
+/** Lê, da resposta de despachar ou sair, o motivo de o aviso ao motoboy não ter saído (ou null). */
+export function motivoSemAviso(resposta: unknown): MotivoSemAviso | null {
+  const v = (resposta as { aviso_motoboy_sem_envio?: unknown } | null | undefined)?.aviso_motoboy_sem_envio
+  return v === 'sem_numero' || v === 'sem_telefone' ? v : null
+}
+
+/** Texto do alerta: o despacho valeu, mas o motoboy não foi avisado no WhatsApp. */
+export function textoSemAviso(motivo: MotivoSemAviso): string {
+  const porque = motivo === 'sem_numero' ? 'a loja não tem número de WhatsApp conectado' : 'o motoboy não tem telefone cadastrado'
+  return `O despacho foi feito, mas o motoboy não recebeu o aviso no WhatsApp: ${porque}. Mande o link do motoboy a ele pelo celular.`
+}

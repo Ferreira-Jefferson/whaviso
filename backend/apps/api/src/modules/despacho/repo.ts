@@ -273,6 +273,27 @@ export function marcarPedidosSaiuEntrega(ex: Executor, lojas: string[], corridaI
   )
 }
 
+/**
+ * Depois da saida: o aviso `corrida.motoboy` entrou na fila? O gatilho do banco so enfileira com numero
+ * de WhatsApp (do pedido ou conectado na loja) e telefone do motoboy. Devolve o motivo quando nao entrou,
+ * ou null quando entrou. So leitura; nunca le o telefone.
+ */
+export async function motivoAvisoMotoboySemEnvio(
+  ex: Executor, lojaId: string, motoboyId: string, pedidoIds: string[],
+): Promise<'sem_numero' | 'sem_telefone' | null> {
+  const r = await consultarUm<{ enviado: boolean; tem_numero: boolean }>(
+    ex,
+    sql`select exists (select 1 from public.envios e
+                        where e.loja_id = ${lojaId} and e.motoboy_id = ${motoboyId}
+                          and e.template_chave = 'corrida.motoboy' and e.pedido_id = any(${pedidoIds}::uuid[])) as enviado,
+               (exists (select 1 from public.numeros_whatsapp n where n.loja_id = ${lojaId} and n.status = 'conectado')
+                or exists (select 1 from public.pedidos p where p.loja_id = ${lojaId} and p.id = any(${pedidoIds}::uuid[])
+                              and p.numero_whatsapp_id is not null)) as tem_numero`,
+  )
+  if (!r || r.enviado) return null
+  return r.tem_numero ? 'sem_telefone' : 'sem_numero'
+}
+
 /** Concluir a corrida entrega os pedidos dela que ainda estao na rua (saiu_entrega -> entregue). */
 export function marcarPedidosEntregues(ex: Executor, lojas: string[], corridaId: string) {
   return consultar<{ id: string; status: StatusPedidoLinha; loja_id: string }>(

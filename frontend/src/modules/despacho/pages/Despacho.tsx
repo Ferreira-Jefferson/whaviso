@@ -26,7 +26,7 @@ import { AjustarEntregaDialog } from '../components/AjustarEntregaDialog'
 import { CorridaCard } from '../components/CorridaCard'
 import { PedidoNaRuaCard } from '../components/PedidoNaRuaCard'
 import { PedidoProntoCard } from '../components/PedidoProntoCard'
-import { ROTULO_VEICULO, estadoDaCorrida, exigeConfirmarForaDaArea } from '../estados'
+import { ROTULO_VEICULO, estadoDaCorrida, exigeConfirmarForaDaArea, motivoSemAviso, textoSemAviso, type MotivoSemAviso } from '../estados'
 
 function mensagem(e: unknown, padrao: string): string {
   return e instanceof ApiError ? e.message : padrao
@@ -57,6 +57,7 @@ export default function Despacho() {
   const [motoboyNova, setMotoboyNova] = useState('')
   const [corridaAlvo, setCorridaAlvo] = useState('')
   const [erro, setErro] = useState<string | null>(null)
+  const [semAviso, setSemAviso] = useState<MotivoSemAviso | null>(null)
   const [atribuindoId, setAtribuindoId] = useState<string | null>(null)
 
   const prontos = useMemo(() => painel.data?.pedidos_prontos ?? [], [painel.data])
@@ -97,7 +98,11 @@ export default function Despacho() {
     setErro(null)
     setSaindoId(pedidoId)
     const opcoes = {
-      onSuccess: () => mostrarToast(retirada ? 'Retirada registrada.' : 'Pedido saiu para entrega.', { tom: 'sucesso' }),
+      onSuccess: (resposta: unknown) => {
+        mostrarToast(retirada ? 'Retirada registrada.' : 'Pedido saiu para entrega.', { tom: 'sucesso' })
+        const motivo = retirada ? null : motivoSemAviso(resposta)
+        if (motivo) setSemAviso(motivo)
+      },
       onError: (e: Error) => setErro(mensagem(e, 'Não foi possível concluir. Tente de novo.')),
       onSettled: () => {
         setSaindoId(null)
@@ -215,6 +220,21 @@ export default function Despacho() {
           </dl>
 
           {erro && <Banner tom="erro">{erro}</Banner>}
+          {semAviso && (
+            <Banner tom="atencao">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  {textoSemAviso(semAviso)}{' '}
+                  <Link to="/motoboys" className="font-medium underline underline-offset-2">
+                    Abrir Motoboys
+                  </Link>
+                </span>
+                <button type="button" className="text-sm font-medium underline underline-offset-2" onClick={() => setSemAviso(null)}>
+                  Entendi
+                </button>
+              </div>
+            </Banner>
+          )}
 
           <section aria-labelledby="titulo-prontos" className="flex flex-col gap-3">
             <h2 id="titulo-prontos" className="flex items-baseline gap-2 text-xl text-salvia">
@@ -361,7 +381,7 @@ export default function Despacho() {
               <ul className="grid grid-cols-1 gap-3 xl:grid-cols-2">
                 {corridas.map((c) => (
                   <li key={c.id}>
-                    <CorridaCard corrida={c} motoboys={motoboys} lojaNome={lojaNome} lojaPorParada={esteira} />
+                    <CorridaCard corrida={c} motoboys={motoboys} lojaNome={lojaNome} lojaPorParada={esteira} aoSemAviso={setSemAviso} />
                   </li>
                 ))}
               </ul>

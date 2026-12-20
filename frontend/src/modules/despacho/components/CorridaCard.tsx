@@ -21,8 +21,10 @@ import {
   ROTULO_ORIGEM,
   estadoDaCorrida,
   exigeConfirmarForaDaArea,
+  motivoSemAviso,
   textoPagamento,
   trocoALevar,
+  type MotivoSemAviso,
 } from '../estados'
 
 interface Props {
@@ -32,6 +34,8 @@ interface Props {
   lojaNome?: string
   /** Esteira única: cada parada mostra a loja do próprio pedido. */
   lojaPorParada?: boolean
+  /** Despachou, mas o aviso ao motoboy não saiu: a página mostra o alerta com o motivo. */
+  aoSemAviso?: (motivo: MotivoSemAviso) => void
 }
 
 const TOM = { montando: 'atencao', despachada: 'marca', concluida: 'sucesso', cancelada: 'neutro' } as const
@@ -46,7 +50,7 @@ function mensagem(e: unknown, padrao: string): string {
   return e instanceof ApiError ? e.message : padrao
 }
 
-export function CorridaCard({ corrida, motoboys, lojaNome, lojaPorParada = false }: Props) {
+export function CorridaCard({ corrida, motoboys, lojaNome, lojaPorParada = false, aoSemAviso }: Props) {
   const estado = estadoDaCorrida(corrida)
   const editavel = estado === 'montando'
   const paradas = [...corrida.paradas].sort((a, b) => (a.ordem_parada ?? 0) - (b.ordem_parada ?? 0))
@@ -67,10 +71,12 @@ export function CorridaCard({ corrida, motoboys, lojaNome, lojaPorParada = false
     acao.mutate(
       { corridaId: corrida.id, acao: a, confirmarForaDaArea },
       {
-        onSuccess: () => {
+        onSuccess: (resposta) => {
           setConfirmarCancelar(false)
           setConfirmarForaDaArea(false)
           mostrarToast(TEXTO_SUCESSO[a], { tom: 'sucesso' })
+          const semAviso = a === 'despachar' ? motivoSemAviso(resposta) : null
+          if (semAviso) aoSemAviso?.(semAviso)
         },
         onError: (e) => {
           setConfirmarCancelar(false)

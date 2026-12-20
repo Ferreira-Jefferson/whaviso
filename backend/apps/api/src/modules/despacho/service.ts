@@ -240,7 +240,12 @@ export async function sairPedido(
     if (!linha) throw conflito('status_alterado', 'O pedido mudou de status, atualize a tela')
     await evento(tx, a, 'pedido.saiu_entrega', 'pedido', pedidoId, { motoboy_id: m?.id ?? null, por_aplicativo: porAplicativo })
     await emitir(tx, a.lojaId, pedidoId, linha.status)
-    return { pedido_id: pedidoId, motoboy_id: m?.id ?? null, motoboy_nome: m?.nome ?? null, corrida_id: null }
+    // O aviso ao motoboy nao bloqueia a saida: so diz ao dono quando ele nao foi enfileirado.
+    const semEnvio = m ? await repo.motivoAvisoMotoboySemEnvio(tx, a.lojaId, m.id, [pedidoId]) : null
+    return {
+      pedido_id: pedidoId, motoboy_id: m?.id ?? null, motoboy_nome: m?.nome ?? null, corrida_id: null,
+      ...(semEnvio ? { aviso_motoboy_sem_envio: semEnvio } : {}),
+    }
   })
 }
 
@@ -416,6 +421,7 @@ export async function atribuirMotoboyCorrida(
 export async function despachar(
   pool: Pool, a0: Ator, corridaId: string, confirmouForaDaArea = false,
 ): Promise<CorridaDto> {
+  let semEnvio: 'sem_numero' | 'sem_telefone' | null = null
   const a = await comTransacao(pool, async (tx) => {
     const a = await comEscopo(tx, a0)
     const c = await repo.travarCorrida(tx, a.lojas, corridaId)
@@ -449,9 +455,12 @@ export async function despachar(
     for (const p of afetados) estados.set(p.id, { status: p.status, loja: p.loja_id })
     for (const p of saiuEntrega) estados.set(p.id, { status: p.status, loja: p.loja_id })
     for (const [id, x] of estados) await emitir(tx, x.loja, id, x.status)
+    // O aviso ao motoboy nao bloqueia o despacho: so diz ao dono quando ele nao foi enfileirado.
+    if (saiuEntrega.length > 0) semEnvio = await repo.motivoAvisoMotoboySemEnvio(tx, c.loja_id, m.id, saiuEntrega.map((p) => p.id))
     return a
   })
-  return corridaDto(pool, a, corridaId)
+  const dto = await corridaDto(pool, a, corridaId)
+  return semEnvio ? { ...dto, aviso_motoboy_sem_envio: semEnvio } : dto
 }
 
 /** Concluir: so corrida despachada; idempotente. Entrega os pedidos que estavam na rua. Corrida em `montando` ainda nao saiu (409). */

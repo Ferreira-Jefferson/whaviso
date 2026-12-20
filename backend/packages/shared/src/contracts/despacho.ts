@@ -77,11 +77,20 @@ export type ReordenarParadasEntrada = z.infer<typeof ReordenarParadasEntrada>
 // ---------------------------------------------------------------------------------------------
 // Saidas
 // ---------------------------------------------------------------------------------------------
+/**
+ * Por que o aviso de WhatsApp da corrida não saiu para o motoboy: a loja não tem número conectado, ou o
+ * motoboy não tem telefone. O despacho segue valendo; o dono manda o link do motoboy à mão.
+ */
+export const AvisoMotoboySemEnvio = z.enum(['sem_numero', 'sem_telefone'])
+export type AvisoMotoboySemEnvio = z.infer<typeof AvisoMotoboySemEnvio>
+
 export const PedidoDespachoSaida = z.strictObject({
   pedido_id: Uuid,
   motoboy_id: Uuid.nullable(),
   motoboy_nome: z.string().nullable(),
   corrida_id: Uuid.nullable(),
+  /** Só na saída do pedido: presente quando o aviso ao motoboy não foi enfileirado. */
+  aviso_motoboy_sem_envio: AvisoMotoboySemEnvio.optional(),
 })
 export type PedidoDespachoSaida = z.infer<typeof PedidoDespachoSaida>
 
@@ -134,6 +143,8 @@ export const CorridaSaida = z.strictObject({
   criado_em: DataHora,
   valor_motoboy_total_centavos: Centavos,
   paradas: z.array(ParadaSaida),
+  /** Só ao despachar: presente quando o aviso ao motoboy não foi enfileirado. */
+  aviso_motoboy_sem_envio: AvisoMotoboySemEnvio.optional(),
 })
 export type CorridaSaida = z.infer<typeof CorridaSaida>
 
