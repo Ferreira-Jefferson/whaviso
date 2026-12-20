@@ -823,13 +823,15 @@
       "fase": 2,
       "rodadas": [
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "acompanhar prazo de 48 h (r8)",
         "cobrar o sinal de 50% (r8)",
         "2 encomendas (23/12 e 24/12) com sinal e falta receber certos no card e na semana; ao retirar, o saldo vira Pago por inteiro sem confirmar (marcos-r12-001) (r12)",
-        "Concluir encomenda com saldo e data futura pede confirmação com saldo e aviso, no Mover e em Entregas; Voltar não conclui (r13)"
+        "Concluir encomenda com saldo e data futura pede confirmação com saldo e aviso, no Mover e em Entregas; Voltar não conclui (r13)",
+        "encomenda criada pela tela com sinal de 50%, falta receber certa, retirar pede confirmação do saldo e vira Pago por inteiro (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -841,6 +843,13 @@
           "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/marcos/001-encomenda-saldo-pago-sem-confirmar.md",
           "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "(r14) Novo pedido pela tela, Retirada, Bolo 1 kg com Brigadeiro, encomenda para 23/12 10:00 com sinal de R$ 60,00 em Pix: card mostra Sinal R$ 60,00 e Falta receber R$ 60,00. Cliente retirou pede confirmação com saldo e aviso; Voltar não conclui; Concluir vira Pago por inteiro."
+            },
             {
               "quando": "Rodada 13",
               "data": "20/12/2026",
@@ -861,7 +870,7 @@
               "texto": "Passos: simular encomenda de 23/12 com sinal de metade, levar até Entregas e clicar Cliente retirou. Esperado: perguntar se recebeu o saldo e avisar que a data é depois de hoje. Obtido: o saldo de R$ 110,00 virou \"Pago por inteiro\" sem pergunta, em 20/12."
             }
           ],
-          "verificado_na": 13
+          "verificado_na": 14
         }
       ]
     },
@@ -1142,12 +1151,14 @@
       "fase": 2,
       "rodadas": [
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "baixar insumo (r8)",
         "aba Itens: controle e contagem por item; Brownie esgotado some do atendente e do pedido (r12)",
-        "aba Itens sem \"api\"; controle com 1 unidade barra pedido de 2 (r13)"
+        "aba Itens sem \"api\"; controle com 1 unidade barra pedido de 2 (r13)",
+        "insumo criado, saída 10 para 7; controle de item com 1 unidade barra pedido de 2 (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1190,6 +1201,13 @@
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/marcos/_INDEX.md",
           "historico": [
             {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "(r14) Insumo Farinha de trigo criado com saldo 10, saída de 3 vira 7 un. Aba Itens sem \"api\": liguei o controle do Brownie com 1 unidade e o pedido de 2 deu \"Sem estoque suficiente para: Brownie\" (409). Controle desligado de volta."
+            },
+            {
               "quando": "Rodada 13",
               "data": "20/12/2026",
               "tipo": "verificacao",
@@ -1209,7 +1227,7 @@
               "texto": "Passos: Estoque, aba Itens. Esperado: texto sem jargão (\"o sistema barra o pedido\"). Obtido: \"...cada venda baixa a contagem e a api barra o pedido que passa do saldo\"."
             }
           ],
-          "verificado_na": 13
+          "verificado_na": 14
         }
       ]
     },
@@ -1219,13 +1237,15 @@
       "fase": 2,
       "rodadas": [
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "limite de 10 revelações por minuto (r8)",
         "endereço e histórico do cliente (r8)",
         "lista mascarada, detalhe com fiado em aberto R$ 23,00, endereço e histórico; 12 revelações seguidas na tela sem limite (o número fica na tela), 10 pela rota e a 11ª dá 429 (r12)",
-        "limite de revelações com mensagem e tempo (r13)"
+        "limite de revelações com mensagem e tempo (r13)",
+        "fiado R$ 14,00 em aberto no detalhe do cliente; 11ª revelação dá 429 e a tela avisa o tempo (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1268,6 +1288,13 @@
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/marcos/_INDEX.md",
           "historico": [
             {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "(r14) Pedido fiado de R$ 14,00 para a Dona Lúcia: detalhe do cliente mostra Fiado em aberto R$ 14,00, Gasto R$ 134,00, aviso \"Este acesso fica registrado\". Pela rota, 10 revelações passam e a 11ª dá 429; na tela o alerta diz \"Você atingiu o limite de números mostrados por minuto. Tente de novo em cerca de 1 minuto.\""
+            },
+            {
               "quando": "Rodada 13",
               "data": "20/12/2026",
               "tipo": "verificacao",
@@ -1287,7 +1314,7 @@
               "texto": "Passos: passar de 10 revelações em 1 minuto e clicar Mostrar número. Esperado: aviso de limite e quanto esperar. Obtido: \"Não foi possível mostrar o número. Tente de novo.\" (HTTP 429 limite_excedido)."
             }
           ],
-          "verificado_na": 13
+          "verificado_na": 14
         }
       ]
     },
