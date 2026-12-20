@@ -24,6 +24,7 @@ import { lerCobrancaDaLoja, lerEnderecoParaZona, lerZonas } from './repo_leitura
 import { montarCobrancaPix, type PixDecifra } from './pix'
 import * as escrita from './repo_escrita'
 import { EstadoFluxo, type CardapioCtx, type LinhaCarrinho } from './tipos'
+import { geocodificarComCache } from './geocache'
 
 export interface DepsEfeito {
   tx: PoolClient
@@ -233,7 +234,7 @@ async function resolverZona(
   const precisaDoPonto = precisaDeArea && !(porBairro && modo === 'bairro')
   if ((lat === null || lng === null) && precisaDoPonto && deps.mapas) {
     const consulta = montarConsulta({ ...endereco, cidade: endereco.cidade ?? cidade, uf: endereco.uf ?? uf })
-    const r = consulta ? await deps.mapas.geocodificar(consulta) : null
+    const r = consulta ? await geocodificarComCache(deps.lojaId, deps.mapas, consulta) : null
     if (r?.ok) {
       lat = r.valor.lat
       lng = r.valor.lng

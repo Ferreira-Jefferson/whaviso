@@ -120,8 +120,9 @@ describe.skipIf(!online)('atendente: zona por bairro, raio e polígono', () => {
     const c = await cenario({ bairro: 'Sítio Novo', zonas: [zRaio] })
     const [p] = await pedir(c, mapas)
     expect(p!.taxa_entrega_centavos).toBe(1100)
-    // Uma consulta ao tocar em "Último endereço" (checagem de área) e outra ao criar o pedido.
-    expect(mapas.chamadas.filter((x) => x.operacao === 'geocodificar')).toHaveLength(2)
+    // Tocar em "Último endereço" geocodifica uma vez; criar o pedido reaproveita o ponto.
+    // Checagem de área e criação do pedido usam o mesmo ponto: uma consulta só (cida-l12-geocodifica-duas-vezes).
+    expect(mapas.chamadas.filter((x) => x.operacao === 'geocodificar')).toHaveLength(1)
   })
 
   it('endereço sem ponto e sem geocodificador: sem zona e taxa 0, o pedido não quebra', async () => {

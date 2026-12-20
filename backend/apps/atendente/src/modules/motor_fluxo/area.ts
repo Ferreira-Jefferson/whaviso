@@ -6,6 +6,7 @@ import type { Executor } from '@whaviso/shared/db'
 import { escolherZona, normalizarBairro } from '@whaviso/shared/zonas'
 import { montarConsulta } from './efeitos'
 import { lerCobrancaDaLoja, lerEnderecoParaZona, lerZonas } from './repo_leitura'
+import { geocodificarComCache } from './geocache'
 
 /**
  * true só quando há certeza: nenhuma zona casa com o endereço. Sem ponto (nem salvo, nem achado pelo
@@ -29,7 +30,7 @@ export async function enderecoForaDeTodaZona(
   let { lat, lng } = endereco
   if ((lat === null || lng === null) && mapas) {
     const consulta = montarConsulta({ ...endereco, cidade: endereco.cidade ?? cidade, uf: endereco.uf ?? uf })
-    const r = consulta ? await mapas.geocodificar(consulta) : null
+    const r = consulta ? await geocodificarComCache(lojaId, mapas, consulta) : null
     if (r?.ok) {
       lat = r.valor.lat
       lng = r.valor.lng
