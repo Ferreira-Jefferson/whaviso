@@ -3,7 +3,7 @@
   "nome": "Marcos Lima",
   "resumo": "Gerente da Fornada (loja da Patrícia), convidado por link, opera a loja e fecha o dia",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 15,
+  "rodada_atual": 16,
   "estacoes": [
     {
       "id": "conta",
@@ -1324,13 +1324,15 @@
       "fase": 3,
       "rodadas": [
         14,
-        15
+        15,
+        16
       ],
       "verificado": [
         "abrir, movimentar e fechar o caixa (r8)",
         "relatório de fechamento (r8)",
         "abrir com troco, suprimento, sangria e venda; fechar contando R$ 260 de R$ 265 mostra diferença de -R$ 5,00 com observação; relatório de fechamento com origem e forma de pagamento (r14)",
-        "abrir caixa R$ 100,00 e fechar contando R$ 100,00, diferença zero; fechamento anterior mostra 1 pedido com problema, igual ao quadro (r15)"
+        "abrir caixa R$ 100,00 e fechar contando R$ 100,00, diferença zero; fechamento anterior mostra 1 pedido com problema, igual ao quadro (r15)",
+        "tela do Caixa do gerente: último fechamento com diferença zero e \"1 pedido com problema\" igual ao quadro (r16)"
       ],
       "nao_testado": [],
       "itens": []
@@ -1341,13 +1343,15 @@
       "fase": 3,
       "rodadas": [
         14,
-        15
+        15,
+        16
       ],
       "verificado": [
         "lançar e pagar conta (r8)",
         "cadastrar fornecedor (r8)",
         "fornecedor Moinho Paulista, lançamento de R$ 180,50 e pagamento com confirmação; totais A pagar e Pago certos (r14)",
-        "Pagos mostra Moinho Paulista, Farinha 25 kg, Pago R$ 180,50; texto diz que não mexe no caixa (r15)"
+        "Pagos mostra Moinho Paulista, Farinha 25 kg, Pago R$ 180,50; texto diz que não mexe no caixa (r15)",
+        "Pagos mostra Moinho Paulista, Farinha 25 kg, Pago R$ 180,50 (r16)"
       ],
       "nao_testado": [],
       "itens": []
@@ -1358,11 +1362,13 @@
       "fase": 3,
       "rodadas": [
         14,
-        15
+        15,
+        16
       ],
       "verificado": [
         "vendas com aviso de que o total não é o do caixa; bloco do salão separado (r14)",
-        "Vendas: Faturamento R$ 120,00, 1 pedido (r15)"
+        "Vendas: Faturamento R$ 120,00, 1 pedido (r15)",
+        "Vendas: Faturamento R$ 120,00, 1 pedido, com aviso de que não é o total do caixa (r16)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1404,14 +1410,16 @@
       "fase": 3,
       "rodadas": [
         14,
-        15
+        15,
+        16
       ],
       "verificado": [
         "só vê a Fornada (r8)",
         "id de pedido de outra conta dá 404 (r8)",
         "sonda-api com outra loja é negada (r8)",
         "GET com a loja ativa e id de pedido, cliente e zona de Cida e Kenji dá 404; --loja de Cida e Kenji dá 404 em pedidos, clientes, caixa, zonas, contas, motoboys-conta e relatórios (r14)",
-        "pedido, cliente e zona de outras lojas dão 404 com a minha loja; --loja de Cida, Kenji, Joana e Tânia dá 404 em pedidos, clientes, caixa, zonas, motoboys, contas a pagar e relatórios; controle 200 (r15)"
+        "pedido, cliente e zona de outras lojas dão 404 com a minha loja; --loja de Cida, Kenji, Joana e Tânia dá 404 em pedidos, clientes, caixa, zonas, motoboys, contas a pagar e relatórios; controle 200 (r15)",
+        "--loja de 4 outras lojas dá 404 em pedidos, clientes, zonas, motoboys-conta e contas a pagar (r16)"
       ],
       "nao_testado": [],
       "itens": []
@@ -1422,14 +1430,19 @@
       "fase": 3,
       "rodadas": [
         14,
-        15
+        15,
+        16
       ],
       "verificado": [
         "rebaixar a atendente e o menu acompanha sem novo login (r8)",
         "ciclo completo do gerente (r8)",
         "dono tira acesso: confirmação clara, Marcos vê aviso \"Você não tem mais acesso a esta loja\" (após recarregar) (r14)",
         "rebaixado a atendente: menu muda só após recarregar a página, ver marcos-r14-001 (r14)",
-        "atendente apoio14 vê Caixa e Dashboard; gerente vê Gerar novo link só em convite de atendente; seletor de cargo com confirmação; rebaixar atualiza o menu sem F5 (r15)"
+        "atendente apoio14 vê Caixa e Dashboard; gerente vê Gerar novo link só em convite de atendente; seletor de cargo com confirmação; rebaixar atualiza o menu sem F5 (r15)",
+        "remoção com a tela aberta: no clique seguinte, aviso \"Você não tem mais acesso\" e loja fora do cabeçalho, sem F5; reconvite como gerente aceito (r16)",
+        "rebaixar e devolver gerente: primeiro clique já atualiza o menu (r16)",
+        "mapa do fluxo em fileiras de 3, legível (r16)",
+        "atendente apoio14 vê Caixa e Dashboard (r16)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1495,12 +1508,19 @@
         },
         {
           "id": "marcos-r14-001",
-          "estado": "corrigido",
+          "estado": "verificado",
           "sev": "P2",
           "titulo": "Menu e aviso de acesso só mudam depois de recarregar a página",
           "rodada": 14,
           "relatorio": "docs/qa/reports/personas-20261220-rodada15/marcos/001-aviso-de-acesso-so-atualiza-com-f5.md",
           "historico": [
+            {
+              "quando": "Rodada 16",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Com a tela do Marcos aberta em Pedidos, a dona tirou o acesso dele. No clique seguinte do Marcos (Clientes), sem F5, o cabeçalho ficou sem loja e a tela mostrou \"Você não tem mais acesso a esta loja\", com \"Criar loja própria\". O menu ficou só com Configuração/Lojas."
+            },
             {
               "quando": "Leva 19",
               "data": "20/12/2026",
@@ -1526,7 +1546,8 @@
               "tipo": "achado",
               "texto": "Passos: dona rebaixa o Marcos com a página aberta; Marcos espera e clica em Relatórios. Esperado: menu e aviso acompanham. Obtido: menu de gerente, \"Relatórios restritos\" e 403 no console até F5."
             }
-          ]
+          ],
+          "verificado_na": 16
         },
         {
           "id": "marcos-r14-002",
@@ -1563,10 +1584,17 @@
           "rodada": 14,
           "sev": "P3",
           "titulo": "O mapa do fluxo abre minúsculo e as setas têm aria-label em inglês com id técnico",
-          "estado": "corrigido",
+          "estado": "verificado",
           "correcao": "2c18de03",
-          "verificado_na": null,
+          "verificado_na": 16,
           "historico": [
+            {
+              "quando": "Rodada 16",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Atendente > Fluxo > Fluxo de domingo: o mapa de 7 etapas abre em fileiras de 3 (3+3+1), cada cartão legível sem zoom. Resta polimento (marcos-r16-001, P3)."
+            },
             {
               "quando": "Leva 19",
               "data": "20/12/2026",
@@ -1662,9 +1690,16 @@
           "id": "marcos-r15-001",
           "sev": "P2",
           "titulo": "Remoção de acesso: aviso \"Você não tem mais acesso\" só aparece com F5",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada15/marcos/001-aviso-de-acesso-so-atualiza-com-f5.md",
           "historico": [
+            {
+              "quando": "Rodada 16",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Com a tela do Marcos aberta em Pedidos, a dona tirou o acesso dele. No clique seguinte do Marcos (Clientes), sem F5, o cabeçalho ficou sem loja e a tela mostrou \"Você não tem mais acesso a esta loja\", com \"Criar loja própria\". O menu ficou só com Configuração/Lojas."
+            },
             {
               "quando": "Leva 19",
               "data": "20/12/2026",
@@ -1677,16 +1712,24 @@
               "tipo": "achado",
               "texto": "Ver o relatório."
             }
-          ]
+          ],
+          "verificado_na": 16
         },
         {
           "rodada": 15,
           "id": "marcos-r15-002",
           "sev": "P2",
           "titulo": "Mapa do fluxo ainda abre minúsculo, texto ilegível",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada15/marcos/002-mapa-do-fluxo-continua-minusculo.md",
           "historico": [
+            {
+              "quando": "Rodada 16",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Atendente > Fluxo > Fluxo de domingo: o mapa de 7 etapas abre em fileiras de 3 (3+3+1), cada cartão legível sem zoom. Resta polimento (marcos-r16-001, P3)."
+            },
             {
               "quando": "Leva 19",
               "data": "20/12/2026",
@@ -1699,16 +1742,24 @@
               "tipo": "achado",
               "texto": "Ver o relatório."
             }
-          ]
+          ],
+          "verificado_na": 16
         },
         {
           "rodada": 15,
           "id": "marcos-r15-003",
           "sev": "P3",
           "titulo": "Menu do gerente não voltou após a dona restaurar o cargo no clique em Clientes; atualizou só no clique seguinte",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada15/marcos/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 16",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "A dona rebaixou o Marcos a atendente: o clique em Conversas já encolheu o menu. Devolvida a gerente, o primeiro clique dele (Clientes) já trouxe o menu completo (Relatórios, Campanhas, Financeiro, Acessos)."
+            },
             {
               "quando": "Leva 19",
               "data": "20/12/2026",
@@ -1720,6 +1771,23 @@
               "data": "20/12/2026",
               "tipo": "achado",
               "texto": "Passos: dona volta o Marcos de atendente para gerente; Marcos clica em Clientes. Esperado: menu de gerente. Obtido: menu de atendente até o clique seguinte em Pedidos."
+            }
+          ],
+          "verificado_na": 16
+        },
+        {
+          "rodada": 16,
+          "id": "marcos-r16-001",
+          "sev": "P3",
+          "titulo": "Mapa do fluxo: títulos truncados (\"Endereço de entr...\", \"Acompanhar ped...\") e rótulos das saídas em corpo minúsculo",
+          "estado": "aberto",
+          "historico": [
+            {
+              "quando": "Rodada 16",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "veredito": "aberto",
+              "texto": "Passos: Atendente > Fluxo > Fluxo de domingo, aba Mapa do fluxo. Obtido: nomes das etapas 5 e 7 cortados com reticências, \"Seguir/Repetir/Encerrar\" em corpo muito pequeno e o minimapa cobre parte da área. Esperado: nome inteiro e saídas legíveis sem zoom."
             }
           ]
         }
