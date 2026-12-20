@@ -106,7 +106,8 @@ export async function resumoPedidos(exec: Executor, lojaId: string, id: string) 
     // total e ultimo vem do read-model em `clientes` (0083, mantido por trigger); so o gasto soma.
     sql`select c.pedidos_total as total, ${TS('c.ultimo_pedido_em')} as ultimo,
                (select coalesce(sum(p.total_centavos), 0)::int from public.pedidos p
-                 where p.cliente_id = c.id and p.loja_id = c.loja_id and p.status <> 'rascunho') as gasto
+                 where p.cliente_id = c.id and p.loja_id = c.loja_id and p.status <> 'rascunho'
+                   and not (p.status = 'problema' and p.problema_tipo is not distinct from 'cancelamento')) as gasto
           from public.clientes c
          where c.id = ${id} and c.loja_id = ${lojaId}`,
   )

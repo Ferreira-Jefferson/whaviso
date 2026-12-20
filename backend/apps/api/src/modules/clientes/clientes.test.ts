@@ -195,6 +195,34 @@ d('modulo clientes (integracao)', () => {
     expect(f.telefone_mascarado).toBe('+55 ** *****-1234')
   })
 
+  it('ficha: pedido cancelado não entra em pedidos, gasto nem último pedido (joana-r10-002)', async () => {
+    // Cliente próprio: os pedidos dos outros testes do arquivo não entram na conta.
+    const novo = await chamar(donoA, lojaA1, 'POST', '', { telefone: '(21) 97777-0158', nome: 'Osvaldo' })
+    const cid = novo.json().id as string
+    await poolSuper.query(
+      `insert into public.pedidos (loja_id, cliente_id, codigo, status, subtotal_centavos, total_centavos)
+       values ($1,$2,'C1','novo',2100,2100)`,
+      [lojaA1, cid],
+    )
+    const { rows } = await poolSuper.query(
+      `insert into public.pedidos (loja_id, cliente_id, codigo, status, subtotal_centavos, total_centavos)
+       values ($1,$2,'C2','novo',3000,3000) returning id`,
+      [lojaA1, cid],
+    )
+    await poolSuper.query(
+      `update public.pedidos set status='problema', problema_tipo='cancelamento', problema_motivo='desistiu'
+        where id=$1`,
+      [rows[0].id],
+    )
+    const f = (await chamar(donoA, lojaA1, 'GET', `/${cid}`)).json()
+    expect(f.resumo_pedidos).toMatchObject({ total: 1, total_gasto_centavos: 2100 })
+    const lista = (await chamar(donoA, lojaA1, 'GET', '')).json().itens as { id: string; pedidos_total: number }[]
+    expect(lista.find((i) => i.id === cid)?.pedidos_total).toBe(1)
+    // Limpa: o cliente extra mudaria a contagem e a paginação dos testes seguintes.
+    await poolSuper.query('delete from public.pedidos where cliente_id = $1', [cid])
+    await poolSuper.query('delete from public.clientes where id = $1', [cid])
+  })
+
   // --- listagem e busca ---
   it('lista com mascara e sem hash/cifrado (SEC-020); ordena por ultima atividade', async () => {
     await chamar(donoA, lojaA1, 'POST', '', { telefone: '(21) 98888-0000', nome: 'Joao' })
