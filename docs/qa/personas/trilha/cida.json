@@ -3,7 +3,7 @@
   "nome": "Dona Cida",
   "resumo": "Marmitaria só WhatsApp, 1 loja, 1 motoboy",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 14,
+  "rodada_atual": 15,
   "estacoes": [
     {
       "id": "conta",
@@ -1806,7 +1806,8 @@
         4,
         5,
         6,
-        14
+        14,
+        15
       ],
       "verificado": [
         "6 pedidos pelo simulador tratados na tela, com troco \"levar R$ 20,00\" e \"levar R$ 68,00\" (r6)",
@@ -1815,10 +1816,11 @@
         "Retirada: \"Cliente retirou\" (r6)",
         "botão Imprimir comanda na ficha, com Fiado (testes aceite_pagamento.test.ts e BotaoImprimirComanda.test.tsx, 05c3aa3) (leva 8)",
         "pedido pela Meta até a fronteira (webhook.integracao.test.ts e parse.test.ts); o serviço real só a produção prova (leva 8)",
-        "Atendente guia por número até o resumo; fora da área barrado; pedido com \"Último endereço\" fecha (r14)"
+        "Atendente guia por número até o resumo; fora da área barrado; pedido com \"Último endereço\" fecha (r14)",
+        "Atendente guia por número até o resumo, pergunta troco no dinheiro e o pedido fecha com a forma de pagamento (r15)"
       ],
       "nao_testado": [
-        "mista-area numa loja com bairro e raio; contagem de chamadas do geocodificador (sem log)"
+        "contagem de chamadas do geocodificador (log em warn no laboratório)"
       ],
       "itens": [
         {
@@ -2048,8 +2050,15 @@
           "id": "cida-l11-mista-area",
           "sev": "P2",
           "titulo": "Loja com bairro e raio em Por distância: o atendente não barra endereço fora da área",
-          "estado": "corrigido",
+          "estado": "aberto",
           "historico": [
+            {
+              "quando": "Rodada 15",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "reaberto",
+              "texto": "Passos: Quentinhas da Cida, zona Limão e Raio 3 km, Cobrar pela distância; simulador com \"Rua Maracatins, 100, Moema\" e \"São Paulo\". Esperado: atendente barra. Obtido: pedido QC-261220-001 entrou como Entrega, \"Fora da área de entrega\", sem taxa. Relatório cida-r15-001."
+            },
             {
               "quando": "Rodada 14",
               "data": "20/12/2026",
@@ -2070,7 +2079,8 @@
               "tipo": "achado",
               "texto": "Na loja mista, zonasBairros vai vazio e o bloqueio do último endereço fora da área não age. A taxa certa ainda vem de resolverZona ao criar o pedido."
             }
-          ]
+          ],
+          "relatorio": "docs/qa/reports/personas-20261220-rodada15/cida/001-mista-area-nao-barra-endereco-fora-do-raio.md"
         },
         {
           "rodada": 8,
@@ -2079,6 +2089,13 @@
           "titulo": "Com \"Último endereço\", o atendente geocodifica o mesmo endereço 2 vezes",
           "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Rodada 15",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "bloqueado",
+              "texto": "Sem prova: o laboratório roda com LOG_LEVEL=warn e a linha geocodificador.chamada é info (0 linhas no atendente.log). Pedido com Último endereço fechou certo (MC-261220-008)."
+            },
             {
               "quando": "Rodada 14",
               "data": "20/12/2026",
@@ -2105,10 +2122,17 @@
           "rodada": 14,
           "sev": "P1",
           "titulo": "Pagamento escolhido no WhatsApp não chega ao pedido (cartão e detalhe dizem \"Pagamento não informado\"; sem pergunta de troco)",
-          "estado": "corrigido",
+          "estado": "verificado",
           "correcao": "",
-          "verificado_na": null,
+          "verificado_na": 15,
           "historico": [
+            {
+              "quando": "Rodada 15",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Dinheiro: o atendente perguntou o troco, \"50\" gravou \"Dinheiro, troco para R$ 50,00 (levar R$ 20,00)\" no cartão, no detalhe e no despacho. Pix grava \"Pix\" (pedido MC-261220-008)."
+            },
             {
               "quando": "Leva 18",
               "data": "20/12/2026",
@@ -2129,10 +2153,17 @@
           "rodada": 14,
           "sev": "P3",
           "titulo": "O aviso de status na conversa não tem o rótulo Automação",
-          "estado": "corrigido",
+          "estado": "aberto",
           "correcao": "70433a97",
           "verificado_na": null,
           "historico": [
+            {
+              "quando": "Rodada 15",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "reaberto",
+              "texto": "Passos: pedido da Rita pelo simulador, mover para Em preparo, abrir a conversa. Esperado: o aviso de status com o rótulo Automação. Obtido: \"O pedido MC-261220-007 está em preparo. Falta pouco.\" sem rótulo; as outras mensagens da loja têm \"Automação\". Igual nos avisos antigos da Ana Paula."
+            },
             {
               "quando": "Leva 18",
               "data": "20/12/2026",
@@ -2153,10 +2184,17 @@
           "rodada": 14,
           "sev": "P3",
           "titulo": "O cliente criado pelo atendente aparece como Cliente sem nome",
-          "estado": "corrigido",
+          "estado": "verificado",
           "correcao": "a29bb69b",
-          "verificado_na": null,
+          "verificado_na": 15,
           "historico": [
+            {
+              "quando": "Rodada 15",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Telefone novo com --nome: o cliente aparece como Rita Ferraz e Marta Oliveira na lista de Conversas e no cartão."
+            },
             {
               "quando": "Leva 18",
               "data": "20/12/2026",
@@ -2171,6 +2209,42 @@
             }
           ],
           "relatorio": ""
+        },
+        {
+          "id": "cida-r15-002",
+          "rodada": 15,
+          "sev": "P2",
+          "titulo": "Cliente que já recebeu não consegue pedir de novo: o atendente repete \"consta como entregue\" até a dona encerrar a conversa",
+          "estado": "aberto",
+          "correcao": "",
+          "verificado_na": null,
+          "relatorio": "docs/qa/reports/personas-20261220-rodada15/cida/002-cliente-nao-pede-de-novo-apos-entrega.md",
+          "historico": [
+            {
+              "quando": "Rodada 15",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: entregar o pedido da Rita e mandar \"oi\" pelo simulador; depois Conversas, Encerrar, \"oi\". Esperado: abre pedido novo. Obtido: 4 respostas \"Seu pedido consta como entregue\" até encerrar a conversa."
+            }
+          ]
+        },
+        {
+          "id": "cida-r15-001",
+          "rodada": 15,
+          "sev": "P1",
+          "titulo": "Loja mista: atendente não barra endereço fora do raio (reabre l11-mista-area)",
+          "estado": "aberto",
+          "correcao": "",
+          "verificado_na": null,
+          "relatorio": "docs/qa/reports/personas-20261220-rodada15/cida/001-mista-area-nao-barra-endereco-fora-do-raio.md",
+          "historico": [
+            {
+              "quando": "Rodada 15",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Ver cida-l11-mista-area (reaberto)."
+            }
+          ]
         }
       ]
     },
@@ -2184,14 +2258,16 @@
         4,
         5,
         6,
-        14
+        14,
+        15
       ],
       "verificado": [
         "Dona Lourdes no fiado: zona Limão casou, taxa R$ 6,00, total R$ 38,00, aviso de mistura obrigatória (r6)",
         "Novo pedido abre em \"Entrega\" quando há zona (r5)",
         "Aviso de troco menor ao digitar (r5)",
         "\"Adicionar item\" cria uma linha por toque (r6)",
-        "Dona Lourdes fiado: zona Limão casou, taxa R$ 6,00, total R$ 30,00, aviso de mistura obrigatória (r14)"
+        "Dona Lourdes fiado: zona Limão casou, taxa R$ 6,00, total R$ 30,00, aviso de mistura obrigatória (r14)",
+        "Dona Lourdes, Retirada, Marmita P com mistura, Dinheiro: pedido MC-009 lançado (r15)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2315,12 +2391,14 @@
         4,
         5,
         6,
-        14
+        14,
+        15
       ],
       "verificado": [
         "\"Marcar como problema\" em pedido entregue leva à coluna Problema com motivo (r2)",
         "\"Retomar\" no pedido com problema (r6)",
-        "Marcar como problema com motivo (coluna Problema) e Mover com Retomar (r14)"
+        "Marcar como problema com motivo (coluna Problema) e Mover com Retomar (r14)",
+        "Mover pedido com problema tem Fechar e Retomar (r15)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2340,10 +2418,17 @@
           "rodada": 14,
           "sev": "P3",
           "titulo": "O diálogo Mover de pedido com problema não tem botão de sair",
-          "estado": "corrigido",
+          "estado": "verificado",
           "correcao": "a98a8620",
-          "verificado_na": null,
+          "verificado_na": 15,
           "historico": [
+            {
+              "quando": "Rodada 15",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Mover do pedido MC-004 com problema mostra \"Retomar\" nas etapas e o botão Fechar; o diálogo fecha sem mexer no pedido."
+            },
             {
               "quando": "Leva 18",
               "data": "20/12/2026",
@@ -2367,12 +2452,14 @@
       "rodadas": [
         1,
         5,
-        14
+        14,
+        15
       ],
       "verificado": [
         "Cozinha mostra o pedido novo sozinha (r5)",
         "Cozinha funciona no almoço de terça (r1)",
-        "Cozinha: Iniciar preparo e Pronto movem o pedido (r14)"
+        "Cozinha: Iniciar preparo e Pronto movem o pedido (r14)",
+        "Iniciar preparo e Pronto movem o pedido (r15)"
       ],
       "nao_testado": [],
       "itens": []
@@ -2387,7 +2474,8 @@
         4,
         5,
         6,
-        14
+        14,
+        15
       ],
       "verificado": [
         "Entregas mostra \"Na rua\" com cliente, endereço, \"Com Diego\", pagamento e troco (r4)",
@@ -2395,7 +2483,8 @@
         "Corrida com 2 paradas: concluir marca os dois entregues e libera o Diego (r6)",
         "\"Sair mesmo assim\" em entrega fora da área e sem taxa (r6)",
         "Título \"Entregas · Marmitaria da Cida\" (r4)",
-        "Atribuir, Saiu, Entregue; corrida de 2 paradas (R$ 10,00); fora da área com taxa definida; troco no despacho (r14)"
+        "Atribuir, Saiu, Entregue; corrida de 2 paradas (R$ 10,00); fora da área com taxa definida; troco no despacho (r14)",
+        "Atribuir Diego, Saiu, Entregue com troco visível; selo Pix a confirmar e Pix pago nos cartões (r15)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2513,10 +2602,17 @@
           "rodada": 14,
           "sev": "P3",
           "titulo": "O pedido Pix não diz se foi pago, no cartão nem no despacho",
-          "estado": "corrigido",
+          "estado": "verificado",
           "correcao": "1b02f50b",
-          "verificado_na": null,
+          "verificado_na": 15,
           "historico": [
+            {
+              "quando": "Rodada 15",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Cartão do pedido e cartão Prontos do despacho: \"Pix a confirmar\"; depois de pix-confirmar, \"Pix pago\"."
+            },
             {
               "quando": "Leva 18",
               "data": "20/12/2026",
@@ -2544,12 +2640,14 @@
         4,
         5,
         6,
-        14
+        14,
+        15
       ],
       "verificado": [
         "Fiado aparece em \"Quem deve\" no Caixa com \"Dar baixa\" (r3)",
         "Baixa do fiado diz \"Escolha a forma de pagamento.\" (r6)",
-        "Quem deve no Caixa (caixa fechado) com Dar baixa; ficha do cliente com Fiado em aberto (r14)"
+        "Quem deve no Caixa (caixa fechado) com Dar baixa; ficha do cliente com Fiado em aberto (r14)",
+        "Dona Lourdes com Fiado em aberto R$ 30,00 (r15)"
       ],
       "nao_testado": [],
       "itens": [
