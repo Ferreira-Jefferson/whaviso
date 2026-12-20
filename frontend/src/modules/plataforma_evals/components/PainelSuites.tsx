@@ -14,7 +14,7 @@ import {
 } from '@/shared/ui'
 import type { EvalSuite } from '@/shared/contracts/_generated/plataforma_evals'
 import { useAtualizarSuite, useSuites } from '../api'
-import { ROTULO_FAMILIA, ROTULO_TIPO, TOM_FAMILIA } from '../rotulos'
+import { ROTULO_FAMILIA, ROTULO_TIPO, rotuloSwitchSuite, TOM_FAMILIA } from '../rotulos'
 import { AreaErro } from './AreaErro'
 import { SuiteDialog } from './SuiteDialog'
 
@@ -56,7 +56,7 @@ export function PainelSuites({
       render: (s) => (
         // stopPropagation: alternar nao deve abrir os casos.
         <span onClick={(e) => e.stopPropagation()}>
-          <Switch ligado={s.ativo} rotulo={`Suite ${s.nome} ativa`} disabled={atualizar.isPending} onMudar={(v) => alternar(s, v)} />
+          <Switch ligado={s.ativo} rotulo={rotuloSwitchSuite(s.nome)} disabled={atualizar.isPending} onMudar={(v) => alternar(s, v)} />
         </span>
       ),
     },

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { FORM_VAZIO, montarPayload } from './components/casoForm'
-import { deltaPp, emAndamento, mensagemErroExecucao, rotuloLojaAlvo, pct, reais, tomDelta } from './rotulos'
+import { deltaPp, emAndamento, mensagemErroExecucao, rotuloLojaAlvo, rotuloSwitchSuite, pct, reais, tomDelta } from './rotulos'
 
 describe('formatadores da Central de Evals', () => {
   it('score e razao 0..1 em percentual; null e sem dado', () => {
@@ -63,5 +63,12 @@ describe('rotuloLojaAlvo (helena-r14-002)', () => {
     expect(a).toBe('Fornada (código AB12)')
     expect(a).not.toBe(b)
     expect(rotuloLojaAlvo({ nome: 'X', codigo_publico: 'Z9' })).toBe('X (código Z9)')
+  })
+})
+
+describe('rotuloSwitchSuite (helena-r14-004)', () => {
+  it('não repete a palavra Suite quando o nome já começa com ela', () => {
+    expect(rotuloSwitchSuite('Suite teste r14 Helena')).toBe('Suite teste r14 Helena ativa')
+    expect(rotuloSwitchSuite('Pedidos')).toBe('Suite Pedidos ativa')
   })
 })
