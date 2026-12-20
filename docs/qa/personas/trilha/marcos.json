@@ -691,32 +691,75 @@
       "id": "atendente",
       "nome": "Conversas e atendente automático",
       "fase": 2,
-      "rodadas": [],
+      "rodadas": [
+        12
+      ],
       "verificado": [
         "assumir uma conversa que o atendente automático passou (r8)",
-        "editar fluxo do atendente (r8)"
+        "editar fluxo do atendente (r8)",
+        "conversa de cliente sem item desligado ou esgotado; assumir, responder e devolver a conversa; criar, editar, salvar e validar o Fluxo de domingo, rascunho sem publicar (r12)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [
+        {
+          "rodada": 12,
+          "id": "marcos-r12-009",
+          "sev": "P3",
+          "titulo": "Lista de etapas do fluxo mostra ids técnicos",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada12/marcos/_INDEX.md",
+          "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Atendente, Fluxo, escolher a Etapa inicial. Esperado: só o nome da etapa. Obtido: \"Saudação (saudacao)\", \"Escolher categoria (pedir_categoria)\"."
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "pedido_whatsapp",
       "nome": "Pedido pelo WhatsApp",
       "fase": 2,
-      "rodadas": [],
+      "rodadas": [
+        12
+      ],
       "verificado": [
-        "tratar pedido do aceite à entrega (r8)"
+        "tratar pedido do aceite à entrega (r8)",
+        "4 pedidos do simulador (3 WhatsApp, 1 iFood) do aceite à entrega: Mover, Cozinha, Entregas (retirada, saiu por aplicativo, entregue); totais e taxa certos (r12)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [
+        {
+          "rodada": 12,
+          "id": "marcos-r12-008",
+          "sev": "P3",
+          "titulo": "Card do pedido troca \"Entrega\" por \"Aplicativo\" depois de Saiu por aplicativo",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada12/marcos/_INDEX.md",
+          "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: em Entregas, clicar Saiu por aplicativo e ver o card em Pedidos. Esperado: continuar mostrando Entrega. Obtido: \"Aplicativo 1 item iFood\", sem a palavra Entrega."
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "pedido_mao",
       "nome": "Pedido lançado à mão",
       "fase": 2,
-      "rodadas": [],
+      "rodadas": [
+        12
+      ],
       "verificado": [
-        "lançar pedido de balcão (r8)"
+        "lançar pedido de balcão (r8)",
+        "Novo pedido: cadastro de cliente novo, taxa pela zona (Moema R$ 7,00), fiado explicado, aviso de item desligado; pedido manual aparece como Manual (r12)"
       ],
       "nao_testado": [],
       "itens": []
@@ -725,19 +768,41 @@
       "id": "encomenda",
       "nome": "Encomenda com prazo e sinal",
       "fase": 2,
-      "rodadas": [],
+      "rodadas": [
+        12
+      ],
       "verificado": [
         "acompanhar prazo de 48 h (r8)",
-        "cobrar o sinal de 50% (r8)"
+        "cobrar o sinal de 50% (r8)",
+        "2 encomendas (23/12 e 24/12) com sinal e falta receber certos no card e na semana; ao retirar, o saldo vira Pago por inteiro sem confirmar (marcos-r12-001) (r12)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [
+        {
+          "rodada": 12,
+          "id": "marcos-r12-001",
+          "sev": "P2",
+          "titulo": "Encomenda retirada vira \"Pago por inteiro\" sem confirmar o saldo nem a data",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada12/marcos/001-encomenda-saldo-pago-sem-confirmar.md",
+          "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: simular encomenda de 23/12 com sinal de metade, levar até Entregas e clicar Cliente retirou. Esperado: perguntar se recebeu o saldo e avisar que a data é depois de hoje. Obtido: o saldo de R$ 110,00 virou \"Pago por inteiro\" sem pergunta, em 20/12."
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "pedido_problema",
       "nome": "Pedido com problema e cancelamento",
       "fase": 2,
-      "rodadas": [],
+      "rodadas": [
+        12
+      ],
       "verificado": [],
       "nao_testado": [],
       "itens": [
@@ -746,8 +811,15 @@
           "id": "marcos-r8v-13",
           "sev": "P3",
           "titulo": "Pedido marcado como problema não mostra quem marcou nem quando",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Marcar como problema pede o motivo; o detalhe do pedido mostra \"Marcado por <e-mail> em 20/12/2026 às 09:29\" e o card mostra o motivo com a data. Quem e quando aparecem. Ressalva: o autor vem como e-mail, não como nome (marcos-r12-004)."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -761,15 +833,23 @@
               "tipo": "achado",
               "texto": "Passos: Como gerente, Marcar pedido como problema com motivo, ver o card e o detalhe: só o motivo aparece. GET /pedidos/:id também não traz o autor."
             }
-          ]
+          ],
+          "verificado_na": 12
         },
         {
           "rodada": 8,
           "id": "marcos-r8v-20",
           "sev": "P3",
           "titulo": "Não existe ação de cancelar pedido, só marcar problema",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "O card de cada pedido tem Cancelar, Marcar como problema e Mover. Cancelar pede motivo obrigatório (botão fica desabilitado sem texto). O detalhe mostra \"Cancelado, motivo, por <e-mail> em 20/12/2026 às 09:28\"."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -783,15 +863,23 @@
               "tipo": "achado",
               "texto": "Passos: No quadro de pedidos o card só tem Marcar como problema e Mover. A api só cancela item (/pedidos/:id/itens/:itemId/cancelar)."
             }
-          ]
+          ],
+          "verificado_na": 12
         },
         {
           "rodada": 8,
           "id": "marcos-l11-cancelado-misturado",
           "sev": "P2",
           "titulo": "Pedido cancelado conta como Problema nos relatórios e contagens",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "O topo do quadro conta Problemas e Cancelados separados (1 e 1). O cancelado vai para a seção recolhível \"Cancelados (1)\", fora da coluna Problema, com o selo Cancelado. Em Clientes, o pedido cancelado não conta no total do cliente. Não conferi Relatórios, Dashboard e Caixa: ficam na fase 3."
+            },
             {
               "quando": "Leva 12",
               "data": "16/12/2026",
@@ -805,6 +893,39 @@
               "tipo": "achado",
               "texto": "Cancelar usa o status problema com problema_tipo cancelamento. Toda soma que olha o status problema mistura os dois."
             }
+          ],
+          "verificado_na": 12
+        },
+        {
+          "rodada": 12,
+          "id": "marcos-r12-002",
+          "sev": "P3",
+          "titulo": "Mover de pedido cancelado diz que o pedido está com problema",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada12/marcos/_INDEX.md",
+          "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: abrir Cancelados (1) e clicar Mover. Esperado: texto de cancelado. Obtido: \"Este pedido está com problema. Em que etapa ele volta ao fluxo?\"."
+            }
+          ]
+        },
+        {
+          "rodada": 12,
+          "id": "marcos-r12-004",
+          "sev": "P3",
+          "titulo": "Detalhe do pedido mostra o e-mail de quem marcou, não o nome",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada12/marcos/_INDEX.md",
+          "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: marcar um pedido como problema e abrir o detalhe. Esperado: \"Marcado por Marcos Lima\". Obtido: \"Marcado por <e-mail> em 20/12/2026 às 09:29\"."
+            }
           ]
         }
       ]
@@ -813,9 +934,12 @@
       "id": "cozinha",
       "nome": "Cozinha",
       "fase": 2,
-      "rodadas": [],
+      "rodadas": [
+        12
+      ],
       "verificado": [
-        "mandar para a cozinha e acompanhar (r8)"
+        "mandar para a cozinha e acompanhar (r8)",
+        "fila, preparando e pronto: Iniciar preparo e Pronto levam o pedido para Entregas; encomenda mostra data e sinal pago (r12)"
       ],
       "nao_testado": [],
       "itens": []
@@ -824,20 +948,61 @@
       "id": "salao",
       "nome": "Salão e comandas",
       "fase": 2,
-      "rodadas": [],
-      "verificado": [
-        "abrir e fechar comanda de mesa (r8)"
+      "rodadas": [
+        12
       ],
-      "nao_testado": [],
-      "itens": []
+      "verificado": [
+        "abrir e fechar comanda de mesa (r8)",
+        "abrir comanda na Mesa 1 e lançar itens (total R$ 28,00); fechar comanda sem caixa aberto dá mensagem clara com link; fechar com caixa aberto depende da fase 3, não conferi (r12)"
+      ],
+      "nao_testado": [
+        "fechar comanda com caixa aberto (depende do caixa, fase 3)"
+      ],
+      "itens": [
+        {
+          "rodada": 12,
+          "id": "marcos-r12-006",
+          "sev": "P3",
+          "titulo": "Salão lista o bolo por encomenda como R$ 0,00",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada12/marcos/_INDEX.md",
+          "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Salão, Lançar item, abrir a lista. Esperado: \"a partir de R$ 120,00\", como em Novo pedido. Obtido: \"Bolo de aniversário (R$ 0,00)\"."
+            }
+          ]
+        },
+        {
+          "rodada": 12,
+          "id": "marcos-r12-007",
+          "sev": "P3",
+          "titulo": "Formas de pagamento com nomes diferentes no Salão e no Novo pedido",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada12/marcos/_INDEX.md",
+          "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Salão, Fechar comanda; comparar com Novo pedido. Obtido: \"Crédito\", \"Débito\", \"Outro\" no Salão e \"Cartão de crédito\", \"Cartão de débito\", \"Outra forma\" em Novo pedido."
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "estoque",
       "nome": "Estoque",
       "fase": 2,
-      "rodadas": [],
+      "rodadas": [
+        12
+      ],
       "verificado": [
-        "baixar insumo (r8)"
+        "baixar insumo (r8)",
+        "aba Itens: controle e contagem por item; Brownie esgotado some do atendente e do pedido (r12)"
       ],
       "nao_testado": [],
       "itens": [
@@ -846,8 +1011,15 @@
           "id": "marcos-r8v-14",
           "sev": "P2",
           "titulo": "Estoque por item não tem tela: só a api controla a quantidade por item",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Estoque tem a aba Itens: liga o controle por item (switch), digita as unidades e Salvar. Brownie com 2 unidades: pedido de 3 barrado (409 estoque_insuficiente), de 2 passou, o seguinte deu \"Item indisponível\". A tela mostra \"Acabou\" e o atendente parou de oferecer o Brownie."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -861,6 +1033,23 @@
               "tipo": "achado",
               "texto": "Passos: Abrir Cardápio e Estoque como gerente: não há campo para controlar estoque do item. Via sonda-api, PATCH /estoque-itens/:id/controle com controla_estoque true e quantidade_disponivel 2 funciona e bloqueia o pedido de 3 unidades."
             }
+          ],
+          "verificado_na": 12
+        },
+        {
+          "rodada": 12,
+          "id": "marcos-r12-005",
+          "sev": "P3",
+          "titulo": "Texto da aba Itens usa \"a api barra o pedido\"",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada12/marcos/_INDEX.md",
+          "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Estoque, aba Itens. Esperado: texto sem jargão (\"o sistema barra o pedido\"). Obtido: \"...cada venda baixa a contagem e a api barra o pedido que passa do saldo\"."
+            }
           ]
         }
       ]
@@ -869,10 +1058,13 @@
       "id": "clientes_fiado",
       "nome": "Clientes e dados sensíveis",
       "fase": 2,
-      "rodadas": [],
+      "rodadas": [
+        12
+      ],
       "verificado": [
         "limite de 10 revelações por minuto (r8)",
-        "endereço e histórico do cliente (r8)"
+        "endereço e histórico do cliente (r8)",
+        "lista mascarada, detalhe com fiado em aberto R$ 23,00, endereço e histórico; 12 revelações seguidas na tela sem limite (o número fica na tela), 10 pela rota e a 11ª dá 429 (r12)"
       ],
       "nao_testado": [],
       "itens": [
@@ -881,8 +1073,15 @@
           "id": "marcos-r8v-15",
           "sev": "P3",
           "titulo": "Revelar telefone não avisa na tela que o ato fica registrado",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "O telefone mascarado mostra \"Este acesso fica registrado.\" ao lado de \"Mostrar número\", na lista de Clientes e no detalhe do pedido. Pela rota direta, 10 revelações seguidas passam e a 11ª dá 429 limite_excedido. Ressalva: a tela diz só \"Não foi possível mostrar o número. Tente de novo.\" (marcos-r12-003)."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -895,6 +1094,23 @@
               "data": "16/12/2026",
               "tipo": "achado",
               "texto": "Passos: Em Clientes ou no detalhe do pedido, clicar Mostrar número: o telefone aparece sem aviso de registro, embora o evento cliente.telefone_revelado seja gravado."
+            }
+          ],
+          "verificado_na": 12
+        },
+        {
+          "rodada": 12,
+          "id": "marcos-r12-003",
+          "sev": "P3",
+          "titulo": "Limite de revelações aparece como \"Tente de novo\"",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada12/marcos/_INDEX.md",
+          "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: passar de 10 revelações em 1 minuto e clicar Mostrar número. Esperado: aviso de limite e quanto esperar. Obtido: \"Não foi possível mostrar o número. Tente de novo.\" (HTTP 429 limite_excedido)."
             }
           ]
         }
