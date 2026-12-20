@@ -361,9 +361,15 @@
           "id": "diego-r10-001",
           "sev": "P3",
           "titulo": "A tela de Entregas da dona não soma o dinheiro que o motoboy devolve (o link dele soma)",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/diego/001-entregas-nao-soma-dinheiro-do-motoboy.md",
           "historico": [
+            {
+              "quando": "Leva 14",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O cartão da corrida em Entregas mostra \"Dinheiro com o motoboy: R$ X\", com a mesma regra do link do motoboy (shared/format/dinheiro_motoboy.ts); teste corrida_dinheiro.test.tsx (commit b91c3b2a)"
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",
