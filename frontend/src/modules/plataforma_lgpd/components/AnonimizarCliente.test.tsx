@@ -85,7 +85,7 @@ describe('AnonimizarCliente', () => {
     montar()
     fireEvent.change(screen.getByLabelText(/buscar a conta/i), { target: { value: 'Marm' } })
     const conta = await screen.findByRole('combobox', { name: 'Conta' }, { timeout: 4000 })
-    await screen.findByRole('option', { name: 'Marmitaria' })
+    await screen.findByRole('option', { name: /^Marmitaria \(1 loja, criada em/ })
     fireEvent.change(conta, { target: { value: CONTA } })
     const loja = await screen.findByRole('combobox', { name: 'Loja' })
     await screen.findByRole('option', { name: 'Loja Centro' })
