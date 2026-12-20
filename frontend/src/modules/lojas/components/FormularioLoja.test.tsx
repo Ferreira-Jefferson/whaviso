@@ -1,5 +1,5 @@
 // Formulário da loja: rótulo limpo, Esc/Cancelar pedem confirmação quando há dado digitado.
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter } from 'react-router'
@@ -96,6 +96,37 @@ describe('FormularioLoja: descarte', () => {
     montar(onFechar, loja)
     fireEvent.click(await screen.findByRole('button', { name: 'Fechar' }))
     expect(onFechar).toHaveBeenCalledTimes(1)
+  })
+
+  it('cida-r14: o interruptor Atende no salão manda atende_salao no PATCH e conta como alteração', async () => {
+    const corpos: unknown[] = []
+    const loja = { id: '11111111-1111-4111-8111-111111111111', nome: 'Fornada', sigla: 'FOR', endereco: null, atende_salao: false } as never
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init?: RequestInit) => {
+      if (init?.method === 'PATCH') {
+        corpos.push(JSON.parse(String(init.body)))
+        return new Response(JSON.stringify({ ...(loja as object), atende_salao: true }), { status: 200 })
+      }
+      return new Response('[]', { status: 200 })
+    }))
+    const onFechar = vi.fn()
+    montar(onFechar, loja)
+    const chave = await screen.findByRole('switch', { name: 'Atende no salão (mesas)' })
+    expect(chave.getAttribute('aria-checked')).toBe('false')
+    fireEvent.click(chave)
+    expect(chave.getAttribute('aria-checked')).toBe('true')
+    // Mudou e não salvou: Fechar pergunta antes de descartar.
+    fireEvent.click(screen.getByRole('button', { name: 'Fechar' }))
+    expect(onFechar).not.toHaveBeenCalled()
+    fireEvent.click(await screen.findByRole('button', { name: 'Continuar editando' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar perfil' }))
+    await waitFor(() => expect(corpos).toHaveLength(1))
+    expect(corpos[0]).toMatchObject({ atende_salao: true })
+  })
+
+  it('numa loja nova o interruptor não aparece (só depois de criar)', async () => {
+    montar(() => undefined)
+    await screen.findByLabelText('Nome da loja')
+    expect(screen.queryByRole('switch', { name: 'Atende no salão (mesas)' })).toBeNull()
   })
 
   it('as abas Entrega e Horários têm botão Fechar (marcos-r11-002)', async () => {

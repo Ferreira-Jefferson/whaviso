@@ -33,13 +33,13 @@ const ONBOARDING = {
   tempo_ate_primeiro_pedido_min: null,
 }
 
-function montar(papel: 'dono' | 'gerente' | 'atendente' | 'financeiro', grade: string[], rota = 'pedidos') {
+function montar(papel: 'dono' | 'gerente' | 'atendente' | 'financeiro', grade: string[], rota = 'pedidos', atendeSalao?: boolean) {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
       if (url.endsWith('/realtime/stream')) return new Response(new ReadableStream<Uint8Array>(), { status: 200 })
       if (url.endsWith('/v1/lojas')) {
-        return new Response(JSON.stringify([{ id: L1, nome: 'Kenji Sushi Bar', logo_url: null, cores: null, papel }]), { status: 200 })
+        return new Response(JSON.stringify([{ id: L1, nome: 'Kenji Sushi Bar', logo_url: null, cores: null, papel, ...(atendeSalao === undefined ? {} : { atende_salao: atendeSalao }) }]), { status: 200 })
       }
       if (url.includes('/v1/acessos/minhas')) {
         return new Response(
@@ -124,6 +124,18 @@ describe('menu por cargo', () => {
     ]) {
       expect(noMenu(rotulo), rotulo).toBe(false)
     }
+  })
+
+  it('cida-r14: o Salão só aparece no menu da loja que atende no salão', async () => {
+    montar('gerente', GRADE_GERENTE, 'pedidos', false)
+    await screen.findAllByText('Kenji Sushi Bar', {}, { timeout: 60000 })
+    await waitFor(() => expect(noMenu('Acessos')).toBe(true), { timeout: 60000 })
+    expect(noMenu('Caixa')).toBe(true)
+    expect(noMenu('Salão')).toBe(false)
+    cleanup()
+    montar('gerente', GRADE_GERENTE, 'pedidos', true)
+    await screen.findAllByText('Kenji Sushi Bar', {}, { timeout: 60000 })
+    await waitFor(() => expect(noMenu('Salão')).toBe(true), { timeout: 60000 })
   })
 
   it('a grade vazia (convidado sem acesso) não mostra nenhuma área de gestão', async () => {

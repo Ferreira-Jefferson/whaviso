@@ -10,6 +10,8 @@ export const LojaResumo = z.object({
   logo_url: z.string().nullish(),
   cores: z.record(z.string(), z.unknown()).nullish(),
   ativo: z.boolean().optional(),
+  /** A loja atende no salão (mesas)? Falso esconde o Salão do menu; ausente não esconde. */
+  atende_salao: z.boolean().optional(),
   /** Papel de quem está logado nesta loja (dono, gerente, atendente...). */
   papel: z.string().optional(),
 })

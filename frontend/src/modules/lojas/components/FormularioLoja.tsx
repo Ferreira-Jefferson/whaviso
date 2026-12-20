@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ApiError } from '@/shared/api_client'
 import { useTenant } from '@/shared/tenant'
-import { Banner, Button, ConfirmDialog, Dialog, Field, Input, Tabs, useToast, type TabItem } from '@/shared/ui'
+import { Banner, Button, ConfirmDialog, Dialog, Field, Input, Switch, Tabs, useToast, type TabItem } from '@/shared/ui'
 import {
   LojaAtualizarEntrada,
   LojaCriarEntrada,
@@ -67,6 +67,7 @@ export function FormularioLoja({
   const [nome, setNome] = useState(loja?.nome ?? '')
   const [sigla, setSigla] = useState(loja?.sigla ?? '')
   const [endereco, setEndereco] = useState<EnderecoForm>(() => enderecoParaForm(loja?.endereco ?? null))
+  const [atendeSalao, setAtendeSalao] = useState(loja?.atende_salao ?? false)
   const [erro, setErro] = useState<string | null>(null)
   const [confirmandoDescarte, setConfirmandoDescarte] = useState(false)
 
@@ -75,6 +76,7 @@ export function FormularioLoja({
   const base = enderecoParaForm(lojaAtual?.endereco ?? null)
   const temAlteracao =
     nome.trim() !== (lojaAtual?.nome ?? '').trim() ||
+    atendeSalao !== (lojaAtual?.atende_salao ?? false) ||
     (Object.keys(base) as Array<keyof EnderecoForm>).some(
       (k) => String(endereco[k] ?? '').trim() !== String(base[k] ?? '').trim(),
     )
@@ -107,7 +109,7 @@ export function FormularioLoja({
     }
 
     if (lojaAtual) {
-      const corpo = { nome: nomeLimpo, sigla: sigla.trim(), endereco: enderecoDto }
+      const corpo = { nome: nomeLimpo, sigla: sigla.trim(), endereco: enderecoDto, atende_salao: atendeSalao }
       const r = LojaAtualizarEntrada.safeParse(corpo)
       if (!r.success) return setErro(mensagemDeIssue(r.error.issues[0]!))
       atualizar.mutate(
@@ -116,6 +118,7 @@ export function FormularioLoja({
           onSuccess: (atualizada) => {
             setLojaAtual(atualizada)
             setSigla(atualizada.sigla)
+            setAtendeSalao(atualizada.atende_salao)
             mostrarToast('Perfil da loja salvo.', { tom: 'sucesso' })
           },
           onError: (e2) => setErro(e2 instanceof ApiError ? e2.message : 'Não foi possível salvar a loja.'),
@@ -203,6 +206,18 @@ export function FormularioLoja({
             className="max-w-32 uppercase"
           />
         </Field>
+      )}
+
+      {lojaAtual && (
+        <section className="flex items-center justify-between gap-4 border-t border-linha pt-6">
+          <div>
+            <h3 className="font-display text-base font-semibold text-tinta">Atende no salão (mesas)</h3>
+            <p className="mt-0.5 text-xs text-tinta-2">
+              Ligue se a loja tem mesas e comandas. Desligado, o item Salão sai do menu desta loja.
+            </p>
+          </div>
+          <Switch ligado={atendeSalao} onMudar={setAtendeSalao} rotulo="Atende no salão (mesas)" />
+        </section>
       )}
 
       <section className="flex flex-col gap-3 border-t border-linha pt-6">

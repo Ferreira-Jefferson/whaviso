@@ -10,7 +10,7 @@ import { BotaoSair } from './BotaoSair'
 import { SeletorLoja, useTenant } from '@/shared/tenant'
 import { useEstadoRealtime } from '@/shared/realtime'
 import { BellLogo, Button, EmptyState, ErrorState, Skeleton, cn } from '@/shared/ui'
-import { GRUPOS_NAV, PERMISSAO_DONO, ROTA_INICIAL, ROTAS, ROTAS_SEM_LOJA, podeVerRota, type GrupoNav, type RotaModulo } from '../rotas'
+import { GRUPOS_NAV, PERMISSAO_DONO, ROTA_INICIAL, ROTAS, ROTAS_SEM_LOJA, podeVerRota, rotaDisponivelNaLoja, type GrupoNav, type RotaModulo } from '../rotas'
 import { useEhOperador } from '../sonda_operador'
 import { usePermissoesLojaAtiva } from '../permissoes_loja'
 import { useOnboarding } from '@/modules/onboarding/api'
@@ -30,9 +30,9 @@ function useSemLoja(): boolean {
 }
 
 /** Rotas do menu: respeita a permissao e, sem loja, so deixa o cadastro da 1a loja. */
-function rotasDoMenu(granted: Set<string> | null, semLoja: boolean): RotaModulo[] {
+function rotasDoMenu(granted: Set<string> | null, semLoja: boolean, loja: { atende_salao?: boolean | undefined } | null = null): RotaModulo[] {
   return ROTAS.filter(
-    (r) => !r.ocultoNoMenu && podeVerRota(r, granted) && (!semLoja || ROTAS_SEM_LOJA.includes(r.caminho)),
+    (r) => !r.ocultoNoMenu && podeVerRota(r, granted) && rotaDisponivelNaLoja(r, loja) && (!semLoja || ROTAS_SEM_LOJA.includes(r.caminho)),
   )
 }
 
@@ -87,7 +87,8 @@ function ItemNav({ rota, onNavegar }: { rota: RotaModulo; onNavegar?: () => void
 /** Uma seção recolhível do menu lateral: cabeçalho (chevron + rótulo) + lista de itens.
  *  A seção da rota atual fica sempre aberta, para o usuário nunca "perder" onde está. */
 function GrupoSecao({ id, rotulo, aberto, ativo, onAlternar, granted, semLoja }: { id: GrupoNav; rotulo: string; aberto: boolean; ativo: boolean; onAlternar: (id: GrupoNav) => void; granted: Set<string> | null; semLoja: boolean }) {
-  const itens = rotasDoMenu(granted, semLoja).filter((r) => r.grupo === id)
+  const { lojaAtiva } = useTenant()
+  const itens = rotasDoMenu(granted, semLoja, lojaAtiva).filter((r) => r.grupo === id)
   if (itens.length === 0) return null
   const expandido = aberto || ativo
   return (
@@ -185,6 +186,7 @@ function Sidebar({ onRecolher }: { onRecolher: () => void }) {
 const CARENCIA_MS = 290
 function RailColapsado({ onExpandir }: { onExpandir: () => void }) {
   const grupoAtivo = useGrupoAtivo()
+  const { lojaAtiva } = useTenant()
   const granted = usePermissoesLojaAtiva()
   const semLoja = useSemLoja()
   const navegar = useNavigate()
@@ -205,7 +207,7 @@ function RailColapsado({ onExpandir }: { onExpandir: () => void }) {
 
   const grupos = GRUPOS_NAV.map((g) => ({
     ...g,
-    itens: rotasDoMenu(granted, semLoja).filter((r) => r.grupo === g.id),
+    itens: rotasDoMenu(granted, semLoja, lojaAtiva).filter((r) => r.grupo === g.id),
   })).filter((g) => g.itens.length > 0)
 
   return (
@@ -325,7 +327,8 @@ function BarraInferior() {
   const { pathname } = useLocation()
   const granted = usePermissoesLojaAtiva()
   const semLoja = useSemLoja()
-  const visiveis = rotasDoMenu(granted, semLoja)
+  const { lojaAtiva } = useTenant()
+  const visiveis = rotasDoMenu(granted, semLoja, lojaAtiva)
   const fixas = visiveis.filter((r) => r.fixoNoMobile).slice(0, 4)
   const resto = visiveis.filter((r) => !fixas.includes(r))
   const restoAtivo = resto.some((r) => pathname.startsWith(`/${r.caminho}`))

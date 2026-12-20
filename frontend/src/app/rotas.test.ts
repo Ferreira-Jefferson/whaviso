@@ -1,11 +1,24 @@
 import { describe, it, expect } from 'vitest'
-import { ROTAS, podeVerRota } from './rotas'
+import { ROTAS, podeVerRota, rotaDisponivelNaLoja } from './rotas'
 
 const rota = (caminho: string) => {
   const r = ROTAS.find((x) => x.caminho === caminho)
   if (!r) throw new Error(`rota ${caminho} nao existe`)
   return r
 }
+
+describe('rotaDisponivelNaLoja (cida-r14: Salão só na loja que atende no salão)', () => {
+  it('esconde o Salão quando a loja não atende no salão', () => {
+    expect(rotaDisponivelNaLoja(rota('salao'), { atende_salao: false })).toBe(false)
+    expect(rotaDisponivelNaLoja(rota('salao'), { atende_salao: true })).toBe(true)
+  })
+
+  it('não esconde sem a informação, nem outras rotas', () => {
+    expect(rotaDisponivelNaLoja(rota('salao'), {})).toBe(true)
+    expect(rotaDisponivelNaLoja(rota('salao'), null)).toBe(true)
+    expect(rotaDisponivelNaLoja(rota('pedidos'), { atende_salao: false })).toBe(true)
+  })
+})
 
 describe('podeVerRota (gate de menu por permissao)', () => {
   it('rota sem gate aparece sempre, com qualquer grade', () => {

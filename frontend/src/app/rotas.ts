@@ -55,6 +55,8 @@ export interface RotaModulo {
   permissao?: string
   /** Libera o item quando o usuário tem QUALQUER uma destas permissões (rota que cobre mais de uma área). */
   permissaoQualquer?: readonly string[]
+  /** Só aparece no menu da loja que liga o interruptor "Atende no salão" (lojas.atende_salao). */
+  exigeSalao?: boolean
   /** Pagina do modulo (lazy). Ausente = slot do shell. */
   pagina?: LazyExoticComponent<ComponentType>
 }
@@ -69,7 +71,7 @@ export const ROTAS: readonly RotaModulo[] = [
   // Cozinha e despacho sao visoes dos pedidos: usam `pedidos:ver` (o cargo financeiro nao as abre).
   { caminho: 'cozinha', rotulo: 'Cozinha', descricao: 'Tela da cozinha: prepare e marque pronto.', icone: ChefHat, grupo: 'operacao', permissao: 'pedidos:ver', pagina: lazy(() => import('@/modules/kds')) },
   { caminho: 'despacho', rotulo: 'Entregas', descricao: 'Pedidos prontos para sair com o motoboy.', icone: Bike, grupo: 'operacao', permissao: 'pedidos:ver', pagina: lazy(() => import('@/modules/despacho')) },
-  { caminho: 'salao', rotulo: 'Salão', descricao: 'Mesas e comandas do salão.', icone: LayoutGrid, grupo: 'operacao', permissao: 'salao:ver', pagina: lazy(() => import('@/modules/salao')) },
+  { caminho: 'salao', rotulo: 'Salão', descricao: 'Mesas e comandas do salão.', icone: LayoutGrid, grupo: 'operacao', permissao: 'salao:ver', exigeSalao: true, pagina: lazy(() => import('@/modules/salao')) },
   { caminho: 'caixa', rotulo: 'Caixa', descricao: 'Abra, registre e feche o caixa do dia.', icone: Wallet, grupo: 'operacao', permissao: 'caixa:ver', pagina: lazy(() => import('@/modules/caixa')) },
   // Cardápio (o que você vende)
   { caminho: 'cardapio', rotulo: 'Cardápio', descricao: 'Categorias, itens e opções.', icone: UtensilsCrossed, grupo: 'cardapio', fixoNoMobile: true, permissao: 'cardapio:ver', pagina: lazy(() => import('@/modules/cardapio')) },
@@ -145,6 +147,11 @@ export function podeVerRota(rota: RotaModulo, granted: Set<string> | null): bool
   if (granted === null) return true
   if (rota.permissaoQualquer && !rota.permissaoQualquer.some((p) => granted.has(p))) return false
   return !rota.permissao || granted.has(rota.permissao)
+}
+
+/** A loja atual libera a rota? Só o Salão depende da loja: some quando `atende_salao` é falso. */
+export function rotaDisponivelNaLoja(rota: RotaModulo, loja: { atende_salao?: boolean | undefined } | null): boolean {
+  return !(rota.exigeSalao && loja?.atende_salao === false)
 }
 
 /** Rota inicial depois do login. */
