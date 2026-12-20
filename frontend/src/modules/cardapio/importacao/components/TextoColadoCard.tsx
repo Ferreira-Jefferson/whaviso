@@ -70,7 +70,11 @@ export function TextoColadoCard({ aoConcluir }: { aoConcluir?: () => void } = {}
         rows={6}
         value={texto}
         disabled={ocupado}
-        onChange={(e) => setTexto(e.target.value)}
+        onChange={(e) => {
+          setTexto(e.target.value)
+          // O alerta do envio fala do texto antigo: some assim que o texto muda (cida-r10-001).
+          setErro(null)
+        }}
         placeholder={EXEMPLO}
         aria-label="Lista de itens do cardápio"
       />
