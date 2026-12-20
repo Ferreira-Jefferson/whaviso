@@ -5,9 +5,10 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { Dialog, ToastProvider } from '@/shared/ui'
 
 const criar = vi.fn()
+const atualizar = vi.fn()
 vi.mock('./api', () => ({
   useCriarZona: () => ({ mutate: criar, isPending: false }),
-  useAtualizarZona: () => ({ mutate: vi.fn(), isPending: false }),
+  useAtualizarZona: () => ({ mutate: atualizar, isPending: false }),
   useAlternarZona: () => ({ mutate: vi.fn(), isPending: false }),
 }))
 vi.mock('@/shared/mapa', () => ({
@@ -26,7 +27,10 @@ describe('ZonaDialog: valor do motoboy opcional', () => {
       this.removeAttribute('open')
     }
   })
-  beforeEach(() => criar.mockReset())
+  beforeEach(() => {
+    criar.mockReset()
+    atualizar.mockReset()
+  })
   afterEach(cleanup)
 
   it('salva com o valor do motoboy vazio e envia R$ 0,00 (0 centavos)', () => {
@@ -95,5 +99,26 @@ describe('ZonaDialog: valor do motoboy opcional', () => {
     expect(criar).toHaveBeenCalledTimes(1)
     expect(fecharLoja).not.toHaveBeenCalled()
     expect(screen.getByRole('heading', { name: 'Editar loja', hidden: true })).toBeTruthy()
+  })
+
+  it('editar a taxa de 7,00 para 700,00 pede confirmação e só envia depois dela (patricia-r13-001)', () => {
+    const zona = {
+      id: 'z1', tipo: 'bairro', nome: 'Centro', bairro: 'Centro', ativo: true, area: null, pedidos_em_aberto: 0,
+      taxa_cliente_centavos: 700, valor_motoboy_centavos: 0, pedido_minimo_centavos: null, frete_gratis_acima_centavos: null,
+    } as unknown as Parameters<typeof ZonaDialog>[0]['zona']
+    render(
+      <ToastProvider>
+        <ZonaDialog aberto zona={zona} aoFechar={() => undefined} />
+      </ToastProvider>,
+    )
+    const taxa = screen.getAllByPlaceholderText('R$ 0,00')[0]!
+    fireEvent.focus(taxa)
+    fireEvent.change(taxa, { target: { value: '700' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+    expect(atualizar).not.toHaveBeenCalled()
+    expect(screen.getByText(/Taxa cobrada do cliente: era/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar mesmo assim' }))
+    expect(atualizar).toHaveBeenCalledTimes(1)
+    expect(atualizar.mock.calls[0]![0].patch).toMatchObject({ taxa_cliente_centavos: 70000 })
   })
 })

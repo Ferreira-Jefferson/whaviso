@@ -36,6 +36,11 @@ export const LIMITE_AVISO_CENTAVOS = 100_000
 const FATOR_SALTO = 10
 const SALTO_MINIMO_CENTAVOS = 5_000
 
+/** Mesmo critério do aviso de salto: o novo valor é pelo menos 10 vezes o anterior e R$ 50,00 maior. */
+export function ehSaltoGrande(anterior: number | null, novo: number | null): boolean {
+  return anterior !== null && anterior > 0 && novo !== null && novo >= anterior * FATOR_SALTO && novo - anterior >= SALTO_MINIMO_CENTAVOS
+}
+
 /** Texto do aviso, ou null quando o valor digitado parece normal. */
 export function avisoDeValor(
   anterior: number | null,

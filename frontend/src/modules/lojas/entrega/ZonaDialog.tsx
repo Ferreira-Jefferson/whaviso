@@ -4,6 +4,8 @@
 import { useState } from 'react'
 import { ApiError } from '@/shared/api_client'
 import { Banner, Button, ConfirmDialog, Dialog, Field, Input, MoneyInput, SegmentedControl, useToast } from '@/shared/ui'
+import { ehSaltoGrande } from '@/shared/ui/centavosDeTexto'
+import { brl } from '@/shared/format'
 import { SeletorArea, useCentroLoja, type AreaGeo } from '@/shared/mapa'
 import type { ZonaNova, ZonaPatch } from '@/shared/contracts/_generated/zonas_entrega'
 import { useAlternarZona, useAtualizarZona, useCriarZona, type Zona } from './api'
@@ -56,6 +58,8 @@ function Formulario({ zona, aoFechar }: { zona: Zona | null; aoFechar: () => voi
   const [freteGratis, setFreteGratis] = useState<number | null>(zona?.frete_gratis_acima_centavos ?? null)
   const [erro, setErro] = useState<string | null>(null)
   const [confirmarDesativar, setConfirmarDesativar] = useState(false)
+  // Salto grande de valor na edição: pede confirmação antes de enviar (patricia-r13-001).
+  const [saltos, setSaltos] = useState<string[] | null>(null)
 
   const criar = useCriarZona()
   const atualizar = useAtualizarZona()
@@ -77,7 +81,7 @@ function Formulario({ zona, aoFechar }: { zona: Zona | null; aoFechar: () => voi
     return { poligono: { type: 'Polygon', coordinates: [area.anel] } }
   }
 
-  function salvar() {
+  function salvar(confirmado = false) {
     // Na zona por bairro o nome é opcional: vazio usa o próprio bairro.
     if (tipo === 'bairro' && bairro.trim().length === 0) return setErro('Informe o bairro.')
     const nomeLimpo = nome.trim() || (tipo === 'bairro' ? bairro.trim() : '')
@@ -86,6 +90,19 @@ function Formulario({ zona, aoFechar }: { zona: Zona | null; aoFechar: () => voi
     const area = tipo === 'bairro' ? null : lerArea()
     if (area && 'erro' in area) return setErro(area.erro)
     setErro(null)
+
+    if (ehEdicao && !confirmado) {
+      const campos: Array<[string, number | null, number | null]> = [
+        ['Taxa cobrada do cliente', zona.taxa_cliente_centavos, taxa],
+        ['Valor pago ao motoboy', zona.valor_motoboy_centavos, valorMotoboy],
+        ['Pedido mínimo', zona.pedido_minimo_centavos, minimo],
+        ['Frete grátis acima de', zona.frete_gratis_acima_centavos, freteGratis],
+      ]
+      const lista = campos
+        .filter(([, antes, novo]) => ehSaltoGrande(antes, novo))
+        .map(([rotulo, antes, novo]) => `${rotulo}: era ${brl(antes ?? 0)} e agora vale ${brl(novo ?? 0)}`)
+      if (lista.length > 0) return setSaltos(lista)
+    }
 
     const valores = {
       taxa_cliente_centavos: taxa,
@@ -151,7 +168,7 @@ function Formulario({ zona, aoFechar }: { zona: Zona | null; aoFechar: () => voi
         className="flex flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault()
-          salvar()
+          salvar(false)
         }}
       >
         {!ehEdicao && (
@@ -241,6 +258,20 @@ function Formulario({ zona, aoFechar }: { zona: Zona | null; aoFechar: () => voi
           )}
         </div>
       </form>
+
+      <ConfirmDialog
+        aberto={saltos !== null}
+        titulo="Confirmar os valores?"
+        textoConfirmar="Salvar mesmo assim"
+        onConfirmar={() => {
+          setSaltos(null)
+          salvar(true)
+        }}
+        onCancelar={() => setSaltos(null)}
+      >
+        <ul className="list-disc pl-5">{saltos?.map((l) => <li key={l}>{l}</li>)}</ul>
+        <p className="mt-2">Se faltou a vírgula, volte e corrija o valor.</p>
+      </ConfirmDialog>
 
       {ehEdicao && (
         <ConfirmDialog
