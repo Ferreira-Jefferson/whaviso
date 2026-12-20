@@ -4,7 +4,7 @@
 import { useParams } from 'react-router'
 import { ApiError } from '@/shared/api_client'
 import { Banner, Card, Skeleton } from '@/shared/ui'
-import { brl, dataHoraPtBR, dataPtBR } from '@/shared/format'
+import { brl, dataHoraPtBR, dataPtBR, dinheiroAvoltar } from '@/shared/format'
 import { useLinkPublico } from '../api'
 
 export default function MotoboyPublico() {
@@ -149,11 +149,6 @@ function pagamentoDaCorrida(c: { forma_pagamento: string | null; total_centavos:
     return `${FORMAS[c.forma_pagamento]}: cobre ${brl(c.total_centavos)} na maquininha.`
   }
   return c.forma_pagamento ? FORMAS[c.forma_pagamento] ?? 'Combine com a loja' : 'Combine com a loja'
-}
-
-/** Soma do dinheiro que o motoboy recebe nas paradas e devolve à loja (o troco já fica de fora). */
-function dinheiroAvoltar(paradas: { forma_pagamento: string | null; total_centavos: number }[]): number {
-  return paradas.reduce((s, c) => (c.forma_pagamento === 'dinheiro' ? s + c.total_centavos : s), 0)
 }
 
 function Linha({ rotulo, valor, forte }: { rotulo: string; valor: string; forte?: boolean }) {

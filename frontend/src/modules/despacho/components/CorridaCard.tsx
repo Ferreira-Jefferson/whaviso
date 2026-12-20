@@ -4,7 +4,7 @@
 import { useState } from 'react'
 import { ArrowDown, ArrowUp, X } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { formatarCentavos, formatarHora } from '@/shared/format'
+import { dinheiroAvoltar, formatarCentavos, formatarHora } from '@/shared/format'
 import { Badge, Banner, Button, Card, ConfirmDialog, Select, useToast } from '@/shared/ui'
 import {
   useAcaoCorrida,
@@ -136,6 +136,12 @@ export function CorridaCard({ corrida, motoboys, lojaNome, lojaPorParada = false
           </span>
         )}
       </div>
+
+      {dinheiroAvoltar(paradas) > 0 && (
+        <p className="tabular text-sm text-tinta-2">
+          Dinheiro com o motoboy: <strong className="text-tinta">{formatarCentavos(dinheiroAvoltar(paradas))}</strong>
+        </p>
+      )}
 
       {editavel && (
         <Select
