@@ -3,7 +3,7 @@
   "nome": "Patrícia Rocha",
   "resumo": "Doceria e café, 1 loja em Moema, forte em encomenda com sinal, entrega por aplicativo e salão com 4 mesas",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 13,
+  "rodada_atual": 14,
   "estacoes": [
     {
       "id": "conta",
@@ -18,7 +18,8 @@
         9,
         10,
         11,
-        12
+        12,
+        14
       ],
       "verificado": [
         "Login e primeiro acesso sem 403 no console (r4)",
@@ -254,7 +255,8 @@
         9,
         10,
         11,
-        12
+        12,
+        14
       ],
       "verificado": [
         "Erro diz quais campos faltam no endereço (r2)",
@@ -398,7 +400,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "Faixa compacta \"4 de 5 passos\" no celular (r6)",
@@ -576,7 +579,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "\"Abrir neste dia\" guarda 09:00 às 18:00 após recarregar (r2, r3)",
@@ -650,7 +654,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "3 zonas (Moema R$ 7, Vila Olímpia R$ 10, Campo Belo R$ 10) criadas em todas as rodadas",
@@ -662,7 +667,8 @@
         "Moema R$ 7,00 (digitado \"7\" e \",00\"), Vila Olímpia e Campo Belo R$ 10,00 (digitado \"10\") no campo de dinheiro novo; \"Sem repasse\" (r10)",
         "Moema R$ 7,00, Vila Olímpia e Campo Belo R$ 10,00 pelo campo de dinheiro; \"Sem repasse\"; criar zona não fecha a janela da loja (r11)",
         "Moema R$ 7,00, Vila Olímpia e Campo Belo R$ 10,00 pelo campo de dinheiro; \"Sem repasse\" (r12)",
-        "Aviso \"Confira: era R$ 7,00 e agora vale R$ 700,00\" na taxa da zona; 3 zonas listadas (r13)"
+        "Aviso \"Confira: era R$ 7,00 e agora vale R$ 700,00\" na taxa da zona; 3 zonas listadas (r13)",
+        "Taxa, motoboy e pedido mínimo com salto grande pedem confirmação; Voltar/Cancelar não salvam; mudança pequena salva direto (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -709,9 +715,16 @@
           "rodada": 13,
           "sev": "P3",
           "titulo": "Taxa da zona 100 vezes maior (R$ 700,00) salva sem pedir confirmação, só com o aviso \"Confira\"",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada13/patricia/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: Editar loja, Entrega, Moema, taxa 700,00 e Salvar; motoboy 5.000,00 e mínimo 300.000,00 idem. Esperado: confirmação. Obtido: abre \"Confirmar os valores?\" com \"era R$ 7,00 e agora vale R$ 700,00\" e \"Salvar mesmo assim\"; Voltar e Cancelar não salvam; mudança 7 para 8 salva direto (r14)."
+            },
             {
               "quando": "Leva 17",
               "data": "20/12/2026",
@@ -724,7 +737,8 @@
               "tipo": "achado",
               "texto": "Passos: Lojas, Editar, Entrega, abrir Moema, digitar 00 na taxa, Salvar. Esperado: pedir confirmação como no preço do item. Obtido: salvou R$ 700,00 direto (corrigido por mim em seguida)."
             }
-          ]
+          ],
+          "verificado_na": 14
         }
       ]
     },
@@ -740,7 +754,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "Cadastro de motoboy abre direto em /motoboys sem 403 (r4)",
@@ -868,7 +883,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "Importar por lista de texto cria 4 categorias e 6 itens (r2)",
@@ -1342,7 +1358,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "criar e trocar a chave Pix da loja (teste pix_loja.test.ts, 2743179) (leva 7)",
@@ -1450,7 +1467,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "Cancelar convite e convidar o mesmo e-mail de novo funciona (r6)",
@@ -1498,7 +1516,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "Conectar número no WhatsApp: 503 claro \"Este recurso ainda não foi ativado\" (r3)",
