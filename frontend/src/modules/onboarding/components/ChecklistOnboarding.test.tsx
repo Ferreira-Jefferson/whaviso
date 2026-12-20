@@ -94,7 +94,7 @@ describe('ChecklistOnboarding', () => {
     )
     expect(screen.getByText(/Chave Pix \(opcional\)/)).toBeTruthy()
     expect(screen.getByText(/Cada loja tem a sua chave/)).toBeTruthy()
-    expect(screen.getByRole('link', { name: /Cadastrar chave Pix/ }).getAttribute('href')).toBe('/pagamentos')
+    expect(screen.getByRole('link', { name: /Cadastrar chave Pix/ }).getAttribute('href')).toBe('/pagamentos?aba=pix')
     expect(screen.getByText(/4 de 5 etapas obrigatórias concluídas/)).toBeTruthy()
   })
 })

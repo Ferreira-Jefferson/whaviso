@@ -39,7 +39,7 @@ export const INFO_ETAPA: Record<EtapaOnboarding, InfoEtapa> = {
   pix: {
     titulo: 'Chave Pix (opcional)',
     descricao: 'Para receber por Pix, cadastre a chave desta loja em Financeiro, Pagamentos, aba Chave Pix. Cada loja tem a sua chave. Se você só recebe na entrega, pule esta etapa.',
-    destino: '/pagamentos',
+    destino: '/pagamentos?aba=pix',
     acao: 'Cadastrar chave Pix',
   },
   numero: {
