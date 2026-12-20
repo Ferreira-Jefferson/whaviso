@@ -3,7 +3,7 @@
   "nome": "Kenji Moreira",
   "resumo": "Duas lojas (sushi e comida brasileira), sócios diferentes, Bruno compartilhado, gerente Larissa",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 13,
+  "rodada_atual": 14,
   "estacoes": [
     {
       "id": "conta",
@@ -19,7 +19,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "Entrada pelo Google e tela \"Criar loja\" clara (r5, r6)",
@@ -28,7 +29,8 @@
         "Entrada pelo Google com a aprovação da operadora; menu enxuto antes da loja; janela Sair abre com Sair/Ficar e Escape fecha; sem 403 no console (r9)",
         "Rodada 10: entrada pelo Google com a aprovação da operadora (sem aprovação: \"Acesso não permitido\"); menu enxuto antes da loja; sem 403 de /acessos/minhas (r10)",
         "Rodada 11: entrada pelo Google sem aprovação mostra \"Acesso não permitido\"; a tentativa deixa o e-mail Pendente para a operadora, que aprova pela tela; depois cai em \"Nenhuma loja definida\" (r11)",
-        "Rodada 12: conta kenji-r12 nova; sem aprovação \"Acesso não permitido\", e-mail Pendente, a operadora aprova pela tela, depois \"Nenhuma loja definida\" (r12)"
+        "Rodada 12: conta kenji-r12 nova; sem aprovação \"Acesso não permitido\", e-mail Pendente, a operadora aprova pela tela, depois \"Nenhuma loja definida\" (r12)",
+        "Conta kenji-r12 logada, sem conta antiga (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -348,7 +350,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "Duas abas, cada uma na sua loja, F5 mantém (r2, r5, r6)",
@@ -357,7 +360,8 @@
         "Vó criada pela tela; duas abas, cada uma na sua loja, F5 mantém e a troca de uma aba não mexe na outra; títulos com a loja (r10). O aviso \"Esta aba agora mostra\" não apareceu em 2,5 s (P3 kenji-r10-p3-01)",
         "Rodada 11: Vó criada pela tela com 1 aviso na criação (sem repetição); duas abas, cada uma na sua loja, F5 mantém e uma aba não mexe na outra. O aviso sob o seletor não aparece na troca (item kenji-r10-p3-01 reaberto) (r11)",
         "Rodada 12: Vó criada pela tela; aviso \"Esta aba agora mostra\" na criação (uns 8 s) e na troca pelo seletor; duas abas, F5 mantém a loja de cada aba, uma não mexe na outra; títulos com a loja em Pedidos, Cardápio, Pagamentos, Dashboard, Relatórios e Números (r12)",
-        "Troca de loja muda título e loja da aba, mas sem o aviso (r13, kenji-r13-002)"
+        "Troca de loja muda título e loja da aba, mas sem o aviso (r13, kenji-r13-002)",
+        "Rodada 14: aviso \"Esta aba agora mostra\" nas 6 trocas, Entendi fecha, some sozinho em ~25 s (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -515,9 +519,16 @@
           "rodada": 13,
           "sev": "P2",
           "titulo": "Trocar de loja pelo seletor não mostra o aviso \"Esta aba agora mostra ...\"",
-          "estado": "corrigido",
+          "estado": "verificado",
           "correcao": "",
           "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "6 trocas (seletor e Usar esta loja, em Relatórios, Dashboard e Lojas): o aviso \"Esta aba agora mostra ...\" aparece em todas; Entendi fecha na hora; some sozinho entre 20 e 28 s."
+            },
             {
               "quando": "Leva 17",
               "data": "20/12/2026",
@@ -531,7 +542,8 @@
               "texto": "Passos: /cardapio, Trocar de loja, escolher a outra loja, ver e foto na hora. Esperado: aviso \"Esta aba agora mostra ...\" por ~8 s. Obtido: nenhum aviso, 5 trocas (seletor e \"Usar esta loja\"); a loja troca. Na r12 aparecia."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261220-rodada13/kenji/002-aviso-troca-loja-nao-aparece.md"
+          "relatorio": "docs/qa/reports/personas-20261220-rodada13/kenji/002-aviso-troca-loja-nao-aparece.md",
+          "verificado_na": 14
         }
       ]
     },
@@ -548,7 +560,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "\"4 de 5 etapas obrigatórias\" com opcionais marcados (r4, r5)",
@@ -557,7 +570,8 @@
         "5 obrigatórias e 2 opcionais, contagem 0, 2 e 3 de 5 coerente com o configurado (r10)",
         "Rodada 11: 5 obrigatórias e 2 opcionais; a contagem 0, 1, 2 e 3 de 5 acompanha o que foi configurado (r11)",
         "Rodada 12: 5 obrigatórias e 2 opcionais; contagem 0, 2 e 3 de 5 acompanha o configurado; Motoboy e Chave Pix viram concluída; passo do motoboy cita a tela Motoboys (r12)",
-        "3 de 5 obrigatórias, Motoboy e Pix concluídas (r13)"
+        "3 de 5 obrigatórias, Motoboy e Pix concluídas (r13)",
+        "Primeiros passos: 3 de 5 obrigatórias, motoboy e Pix opcionais concluídos (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -645,7 +659,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "Sushi 18h às 23h30 e Vó 11h-15h e 18h-22h, \"Salvo\" em cada período (r5, r6)",
@@ -654,7 +669,8 @@
         "Sushi 18:00 às 23:30 e Vó 11:00 às 15:00 e 18:00 às 22:00 nos 7 dias, \"Salvo\" em cada período; aviso de sobreposição some na edição válida (r10)",
         "Rodada 11: sushi 18:00 às 23:30 e Vó 11:00 às 15:00 e 18:00 às 22:00 nos 7 dias; aviso de sobreposição aparece e some na edição válida (r11)",
         "Rodada 12: sushi 18:00 às 23:30 e Vó 11:00 às 15:00 e 18:00 às 22:00 nos 7 dias, \"Salvo\" em cada período; alerta de sobreposição aparece e some na edição válida (r12). Achado P3 kenji-r12-003",
-        "Sobreposição vira \"Não salvo\" e a correção mostra \"Salvo\" no período (r13)"
+        "Sobreposição vira \"Não salvo\" e a correção mostra \"Salvo\" no período (r13)",
+        "Horários do sushi 18:00 a 23:30 intactos em Lojas, Horários (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -823,7 +839,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "Bairros do sushi e da Vó com taxa certa (r3, r5, r6)",
@@ -832,7 +849,8 @@
         "Zonas por bairro nas duas lojas com taxas da ficha; zona por raio de 4 km criada sem tocar no mapa, com centro em texto; a janela fica aberta entre zonas (r9)",
         "Sushi: Pinheiros 6, Vila Madalena 8, Jardim Paulista 12 e raio 4 km sem mapa; Vó: Vila Madalena 5, Pinheiros 7, Sumaré 9; campo de dinheiro formata \"R$ 6,00\" (r10)",
         "Rodada 11: sushi Pinheiros 6, Vila Madalena 8, Jardim Paulista 12 e raio 4 km sem mapa; Vó Vila Madalena 5, Pinheiros 7, Sumaré 9 (r11)",
-        "Rodada 12: sushi Pinheiros 6, Vila Madalena 8, Jardim Paulista 12 e raio 4 km sem mapa; Vó Vila Madalena 5, Pinheiros 7, Sumaré 9 (r12)"
+        "Rodada 12: sushi Pinheiros 6, Vila Madalena 8, Jardim Paulista 12 e raio 4 km sem mapa; Vó Vila Madalena 5, Pinheiros 7, Sumaré 9 (r12)",
+        "Zonas do sushi: Pinheiros R$ 6,00 e Vila Madalena R$ 8,00, escolha de cobrança por bairro (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -982,7 +1000,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "Rafa, Thiago e Bruno em 2 lojas por \"Atende também em\" (r3, r6)",
@@ -992,7 +1011,8 @@
         "Rafa, Thiago, Bruno com 2 lojas em um cadastro; aviso de duplicado; Larissa vê só Bruno do sushi (r10)",
         "Rodada 11: Rafa, Thiago e Bruno; Bruno em \"Atende também em\" vira 1 cadastro com 2 lojas; aviso de nome repetido com \"É outra pessoa\"; Larissa vê só Bruno e Rafa do sushi (r11)",
         "Rodada 12: Rafa, Thiago e Bruno; Bruno em \"Atende também em\" vira 1 cadastro com 2 lojas; aviso de nome repetido com \"É outra pessoa\"; Larissa vê só Bruno e Rafa do sushi; Esc pergunta \"Descartar?\", mas \"Continuar editando\" perde o formulário (P1 kenji-r12-001) (r12)",
-        "Continuar editando mantém a janela e o nome digitados (r13)"
+        "Continuar editando mantém a janela e o nome digitados (r13)",
+        "Rodada 14: Descartar fecha o formulário inteiro (Novo e Editar), Novo motoboy reabre vazio, Continuar editando mantém o nome, 3 ciclos (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1125,10 +1145,17 @@
           "rodada": 12,
           "sev": "P2",
           "titulo": "Continuar editando fecha o formulário Novo motoboy, perde o nome e o botão Novo motoboy não reabre",
-          "estado": "corrigido",
+          "estado": "verificado",
           "correcao": null,
-          "verificado_na": null,
+          "verificado_na": 14,
           "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Conta kenji-r12 conferida. Novo motoboy e Editar: digitar, Esc, Descartar fecha tudo; Novo motoboy reabre vazio; Continuar editando mantém o nome. 3 ciclos em cada, sem janela vazia."
+            },
             {
               "quando": "Leva 17",
               "data": "20/12/2026",
@@ -1173,7 +1200,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "Grupos Arroz, Retirar, Acompanhamento e Molho; Feijoada só sábado (r6)",
@@ -1183,7 +1211,8 @@
         "Sushi e Vó completos com Arroz obrigatório, Retirar livre, Acompanhamento obrigatório, feijoada só sábado, cópia de Bebidas, importação por lista e ficha com \"Escolha o insumo\"; Salvar com o foco no preço salva no 1º clique (r10)",
         "Rodada 11: sushi e Vó completos; preço 3200 pede confirmação no 1º Salvar e grava no 2º, 32 grava direto; Arroz e Acompanhamento obrigatórios, Retirar livre, feijoada só sábado, cópia de Bebidas (2 itens) e importação por lista (r11)",
         "Rodada 12: sushi e Vó completos (importação por lista, cópia de Bebidas com 2 itens, Arroz obrigatório com +R$ 4,00, Retirar livre, Acompanhamento obrigatório só no PF, feijoada só sábado); preço digitado grande pede confirmação (r12)",
-        "Cardápio da Vó com Bebidas, Pratos e Sobremesas, título com a loja (r13)"
+        "Cardápio da Vó com Bebidas, Pratos e Sobremesas, título com a loja (r13)",
+        "Cardápio da Vó Lurdes com bebidas e Feijoada só sábado, botões Copiar para outra loja (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1399,7 +1428,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "Pix do sushi salvo e mascarado (r5, r6)",
@@ -1409,7 +1439,8 @@
         "Uma chave por loja, texto \"vale só para <loja>\", chave mascarada, salvou de primeira nas duas (r10)",
         "Rodada 11: uma chave por loja, texto \"vale só para <loja>\", chave mascarada; Larissa vê Pix e Recebimento só em leitura com \"Só o dono\" (r11)",
         "Rodada 12: uma chave por loja, texto \"vale só para <loja>\", chave mascarada; Larissa vê só leitura com \"Só o dono troca a chave\" (r12)",
-        "Pagamentos · loja, aba Chave Pix (r13)"
+        "Pagamentos · loja, aba Chave Pix (r13)",
+        "Pagamentos com Cobranças, Chave Pix e Recebimento (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1462,7 +1493,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "Larissa entra pelo convite e vê só o sushi (r4, r5, r6)",
@@ -1473,7 +1505,8 @@
         "Convite da Larissa só para o sushi, link em caixa-postal, ela aceita e vê só o sushi; sem Minha fatura, sem form da chave Pix e da IA; /fatura e /plataforma dão Sem permissão (r10)",
         "Rodada 11: \"Quem tem acesso\" mostra o dono; convite da Larissa só no sushi, aceito; ela vê só o sushi, /fatura e /plataforma dão Sem permissão com texto claro (r11)",
         "Rodada 12: convite da Larissa só no sushi, aceito (com e-mail novo larissa-r12); ela vê só o sushi, /fatura e /plataforma dão Sem permissão. P3 kenji-r12-002 (r12)",
-        "Convite para e-mail de outra conta é recusado na hora e não cria convite (r13)"
+        "Convite para e-mail de outra conta é recusado na hora e não cria convite (r13)",
+        "Acessos: dono e larissa-r12 gerente do sushi (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1693,7 +1726,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "WhatsApp: modal padrão só com \"Conectar com a Meta\" (r6)",
@@ -1704,7 +1738,8 @@
         "Meta abre o login do Facebook (sem completar); iFood nomeia a loja, credencial curta avisa, canal não liberado fica 4 s na janela nas duas lojas (r10)",
         "Rodada 11: títulos \"Números · <loja>\" e \"Canais de pedidos · <loja>\" nas duas lojas; iFood nomeia a loja, credencial curta avisa, \"canal não liberado\" fica mais de 4 s; Meta abre o login do Facebook (r11)",
         "Rodada 12: títulos \"Números · <loja>\" e \"Canais de pedidos · <loja>\" nas duas lojas; iFood nomeia a loja, credencial curta avisa, \"ainda não foi liberado\" fica mais de 40 s na janela; Meta abre o login do Facebook (r12)",
-        "Números · loja, \"Nenhum número conectado\" (r13)"
+        "Números · loja, \"Nenhum número conectado\" (r13)",
+        "Canais: Nenhum número conectado, Conectar número (r14)"
       ],
       "nao_testado": [],
       "itens": [
