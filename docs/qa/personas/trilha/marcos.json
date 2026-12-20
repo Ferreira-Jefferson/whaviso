@@ -706,9 +706,15 @@
           "id": "marcos-r12-009",
           "sev": "P3",
           "titulo": "Lista de etapas do fluxo mostra ids técnicos",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/marcos/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 16",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "As etapas do fluxo mostram só o nome; etapas do mesmo tipo ganham número (commit d67dda52 e 25bc6c73)"
+            },
             {
               "quando": "Rodada 12",
               "data": "20/12/2026",
@@ -1071,9 +1077,15 @@
           "id": "marcos-r12-005",
           "sev": "P3",
           "titulo": "Texto da aba Itens usa \"a api barra o pedido\"",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/marcos/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 16",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O texto diz o sistema não aceita pedido acima do saldo (commit 99a93bb9)"
+            },
             {
               "quando": "Rodada 12",
               "data": "20/12/2026",

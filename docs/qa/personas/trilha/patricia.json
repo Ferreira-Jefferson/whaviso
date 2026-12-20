@@ -1236,10 +1236,16 @@
           "id": "patricia-r12-001",
           "sev": "P3",
           "titulo": "O \"era\" do aviso de preço passa a mostrar o valor digitado, não o preço salvo",
-          "estado": "aberto",
+          "estado": "corrigido",
           "rodada": 12,
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/patricia/001-aviso-era-muda-depois-do-salvar.md",
           "historico": [
+            {
+              "quando": "Leva 16",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O era do aviso de preço é sempre o preço salvo (MoneyInput com valorSalvo) (commit 7b7081b4)"
+            },
             {
               "quando": "Rodada 12",
               "data": "20/12/2026",
@@ -1252,10 +1258,16 @@
           "id": "patricia-r12-003",
           "sev": "P3",
           "titulo": "O item do bolo não mostra o preço final por tamanho quando o item também tem preço",
-          "estado": "aberto",
+          "estado": "corrigido",
           "rodada": 12,
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/patricia/003-preco-final-do-bolo-por-tamanho.md",
           "historico": [
+            {
+              "quando": "Leva 16",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "A lista mostra Total por tamanho quando o item tem preço e o grupo de tamanho soma (commit 74ec8e69)"
+            },
             {
               "quando": "Rodada 12",
               "data": "20/12/2026",
