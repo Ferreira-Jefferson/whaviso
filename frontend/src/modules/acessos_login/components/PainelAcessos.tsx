@@ -44,12 +44,20 @@ const OPCOES_STATUS: ReadonlyArray<SelectOption<FiltroStatus>> = [
 const OPCOES_TIPO: ReadonlyArray<SelectOption<FiltroTipo>> = [
   { value: 'todos', label: 'Todas as origens' },
   { value: 'tentativa', label: 'Tentaram entrar' },
-  { value: 'manual', label: 'Cadastros e pagamentos' },
+  { value: 'manual', label: 'Manual e pagamento' },
 ]
 
 function rotuloOrigem(a: AcessoDTO): string {
   if (a.tentativa) return 'Tentou entrar'
   return a.origem === 'pagamento' ? 'Pagamento' : 'Manual'
+}
+
+/** Espelha LIMITE_TENTATIVAS_HORA da api: acima disso as tentativas novas não viram linha. */
+const LIMITE_TENTATIVAS_HORA = 20
+
+function limiteDeTentativasAtingido(itens: ReadonlyArray<AcessoDTO>): boolean {
+  const corte = Date.now() - 60 * 60 * 1000
+  return itens.filter((a) => a.tentativa && new Date(a.criado_em).getTime() > corte).length >= LIMITE_TENTATIVAS_HORA
 }
 
 const DESCRICAO_SEM_PERMISSAO = 'O seu cargo no console não permite gerenciar os acessos de login. Peça a um administrador da operadora.'
@@ -106,7 +114,7 @@ export function PainelAcessos() {
     { chave: 'origem', titulo: 'Origem', render: (a) => (
         <div className="flex flex-col">
           <span className="text-tinta-2">{rotuloOrigem(a)}</span>
-          {a.tentativa && a.observacao && <span className="text-xs text-tinta-2">{a.observacao}</span>}
+          {!a.tentativa && a.observacao && <span className="text-xs text-tinta-2">{a.observacao}</span>}
         </div>
       ),
     },
@@ -186,6 +194,13 @@ export function PainelAcessos() {
         />
         <Select ariaLabel="Filtrar por origem" value={tipo} onChange={(v) => setTipo(v)} options={OPCOES_TIPO} />
       </div>
+
+      {limiteDeTentativasAtingido(itens) && (
+        <p role="status" className="rounded-card border border-linha bg-cartao p-3 text-sm text-tinta-2">
+          Limite de {LIMITE_TENTATIVAS_HORA} tentativas de login por hora atingido. Novas tentativas não aparecem na lista
+          até a próxima hora.
+        </p>
+      )}
 
       {lista.isPending ? (
         <Skeleton className="h-40 w-full" />

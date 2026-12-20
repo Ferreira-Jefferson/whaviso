@@ -111,8 +111,35 @@ describe('PainelAcessos', () => {
     ]
     montar()
     expect((await screen.findAllByText('Tentou entrar')).length).toBeGreaterThan(0)
-    expect(screen.getAllByText('Tentou entrar sem acesso').length).toBeGreaterThan(0)
+    expect(screen.queryByText('Tentou entrar sem acesso')).toBeNull()
     expect(screen.getAllByText('Manual').length).toBeGreaterThan(0)
     expect(screen.getByLabelText('Filtrar por origem')).toBeTruthy()
+  })
+
+  it('avisa quando o limite de tentativas por hora é atingido (helena-r12-001)', async () => {
+    permissoes = ['acessos_login:gerir']
+    const agora = new Date().toISOString()
+    linhas = Array.from({ length: 20 }, (_, i) => ({
+      ...ACESSO,
+      id: `33333333-3333-4333-8333-${String(i).padStart(12, '0')}`,
+      email: `t${i}@tentou.com`,
+      status: 'pendente',
+      tentativa: true,
+      observacao: 'Tentou entrar sem acesso',
+      aprovado_em: null,
+      criado_em: agora,
+    }))
+    montar()
+    expect(await screen.findByText(/Limite de 20 tentativas de login por hora atingido/)).toBeTruthy()
+  })
+
+  it('o filtro de origem usa os mesmos nomes da coluna (helena-r12-002)', async () => {
+    permissoes = ['acessos_login:gerir']
+    linhas = [ACESSO]
+    montar()
+    await screen.findAllByText('ana@restaurante.com')
+    fireEvent.click(screen.getByLabelText('Filtrar por origem'))
+    expect(await screen.findByText('Manual e pagamento')).toBeTruthy()
+    expect(screen.queryByText('Cadastros e pagamentos')).toBeNull()
   })
 })
