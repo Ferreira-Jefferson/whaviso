@@ -708,9 +708,15 @@
           "id": "marcos-r12-009",
           "sev": "P3",
           "titulo": "Lista de etapas do fluxo mostra ids técnicos",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/marcos/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 17",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O id técnico saiu do cartão da lista, do nó do mapa e do cabeçalho da etapa no fluxo (commit 9aede8ce)"
+            },
             {
               "quando": "Rodada 13",
               "data": "20/12/2026",

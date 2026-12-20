@@ -804,9 +804,15 @@
           "id": "helena-r13-001",
           "sev": "P3",
           "titulo": "Origem mostra \"convite:<uuid>\" cru nas linhas de convite de equipe",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada13/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 17",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "A Origem do convite mostra Convite de equipe ou Convite retirado, sem o uuid (commit 21ba8269)"
+            },
             {
               "quando": "Rodada 13",
               "data": "20/12/2026",
