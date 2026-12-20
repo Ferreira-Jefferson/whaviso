@@ -3,7 +3,7 @@
   "nome": "Tânia Ribeiro",
   "resumo": "Financeiro do Grupo Kenji, papel gerente nas duas lojas, confere caixa, contas e acerto",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 13,
+  "rodada_atual": 14,
   "estacoes": [
     {
       "id": "conta",
@@ -14,7 +14,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "um convite por loja, mesmo e-mail (r8)",
@@ -24,7 +25,8 @@
         "entrada pelo convite aceito (Google) cai em Caixa; reabrir o link do convite leva ao Caixa sem erro (r10)",
         "entrada pelo Google com o convite aceito cai em Caixa, menu enxuto; link do convite já usado leva ao Caixa sem erro (r11)",
         "entrada como tania-t12 cai em Caixa (Vó Lurdes), menu enxuto: Caixa, Relatórios, Custos, Contas a pagar, Acerto, Notas fiscais (r12)",
-        "\"/\" cai em Caixa da Kenji, menu enxuto: Caixa, Relatórios, Custos, Contas a pagar, Acerto, Notas fiscais (r13)"
+        "\"/\" cai em Caixa da Kenji, menu enxuto: Caixa, Relatórios, Custos, Contas a pagar, Acerto, Notas fiscais (r13)",
+        "\"/\" cai em Caixa (Vó Lurdes), menu enxuto: Caixa, Relatórios, Custos, Contas a pagar, Acerto, Notas fiscais (r14)"
       ],
       "nao_testado": [],
       "itens": []
@@ -38,7 +40,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "sempre saber de qual loja são os números (r8)",
@@ -47,7 +50,8 @@
         "troca entre as duas lojas muda o título \"Caixa · <loja>\" e os dados, sem mistura (r10)",
         "troca entre as duas lojas em /caixa e /contas-a-pagar muda o título e os dados, sem mistura (r11)",
         "troca nos dois sentidos em Caixa, Contas a pagar, Relatórios, Acerto, Notas fiscais e Custos muda título e dados, sem mistura (r12)",
-        "troca nos dois sentidos muda título e dados, sem mistura (r13)"
+        "troca nos dois sentidos muda título e dados, sem mistura (r13)",
+        "troca nos dois sentidos muda título e dados; aviso \"Esta aba agora mostra\" em 42 de 42 trocas nas 7 telas, Entendi fecha (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -55,10 +59,17 @@
           "id": "tania-r11-001",
           "sev": "P3",
           "titulo": "O aviso \"Esta aba agora mostra ...\" não aparece ao trocar de loja como financeiro",
-          "estado": "corrigido",
+          "estado": "verificado",
           "rodada": 11,
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/tania/001-aviso-troca-loja-intermitente.md",
           "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "tania-t12, desktop: 42 de 42 trocas válidas mostraram \"Esta aba agora mostra <loja>\" com o botão Entendi (Caixa, Pagamentos, Contas a pagar, Relatórios, Dashboard, Custos, Acerto do motoboy: 6 de 6 em cada). Entendi fecha o aviso. Sem clique, o aviso seguia na tela aos 22 s e saiu antes de 35 s. Na rodada 13 eram 13 de 29."
+            },
             {
               "quando": "Leva 17",
               "data": "20/12/2026",
@@ -98,7 +109,8 @@
               "texto": "Passos: entrar como tania-t12, abrir /caixa ou /contas-a-pagar, clicar em \"Trocar de loja\" e escolher a outra loja; olhar sob o seletor e tirar foto logo em seguida. Esperado: o aviso \"Esta aba agora mostra <loja>\" (leva 14, 8b2afe30) por 8 segundos. Obtido: nenhum aviso; só o título muda. Repetido 4 vezes, nas duas direções, com recarga da página. Hipótese: frontend/src/shared/tenant/SeletorLoja.tsx, o efeito que zera idAnterior se o componente remonta ou lojaAtiva passa por null na troca."
             }
           ],
-          "rodada_reaberta": 12
+          "rodada_reaberta": 12,
+          "verificado_na": 14
         }
       ]
     },
@@ -111,7 +123,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "assinatura e renomear a conta negados (r8)",
@@ -121,7 +134,8 @@
         "menu do financeiro sem Avaliações; /avaliacoes e /pedidos mostram Sem permissão com Ir para Caixa; / e login vão ao Caixa; 11 rotas negadas iguais nas duas lojas (r11)",
         "tela Equipe sem Convidar: /equipe nega o financeiro (r11)",
         "13 rotas negadas (equipe, pedidos, avaliações, cardápio, canais, clientes, pagamentos, promoções, campanhas, motoboys, estoque, lojas) mostram Sem permissão com Ir para Caixa nas duas lojas; /equipe sem Convidar; /plataforma nega; GET /pedidos 403 (r12)",
-        "/equipe e /pedidos mostram \"Sem permissão\" com \"Ir para Caixa\"; api /pedidos dá 403 (r13)"
+        "/equipe e /pedidos mostram \"Sem permissão\" com \"Ir para Caixa\"; api /pedidos dá 403 (r13)",
+        "/equipe e /pedidos mostram \"Sem permissão\" com \"Ir para Caixa\"; api /pedidos sem loja ativa dá 403 (r14)"
       ],
       "nao_testado": [],
       "itens": [
