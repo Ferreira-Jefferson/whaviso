@@ -55,7 +55,7 @@ describe('MotoboyPublico', () => {
       em_andamento: [{
         codigo: 'A-103', bairro: 'Centro', endereco: 'Rua das Flores, 12', referencia: 'Portão azul',
         forma_pagamento: 'dinheiro', total_centavos: 3500, troco_para_centavos: 10000,
-        troco_devolver_centavos: 6500, valor_centavos: 800, problema: false,
+        troco_devolver_centavos: 6500, valor_centavos: 800, problema: false, fiado: false,
       }],
     }), { status: 200 }))
     expect(await screen.findByText('Corrida em andamento')).toBeTruthy()
@@ -69,15 +69,29 @@ describe('MotoboyPublico', () => {
       ...PAGINA,
       em_andamento: [{
         codigo: 'A-9', bairro: 'Centro', endereco: 'Rua B, 2', referencia: null, forma_pagamento: 'dinheiro',
-        total_centavos: 3000, troco_para_centavos: null, troco_devolver_centavos: null, valor_centavos: 500, problema: true,
+        total_centavos: 3000, troco_para_centavos: null, troco_devolver_centavos: null, valor_centavos: 500, problema: true, fiado: false,
       }],
     }), { status: 200 }))
     expect(await screen.findByText('Corrida em andamento')).toBeTruthy()
     expect(screen.getByText(/Com problema, fale com a loja/)).toBeTruthy()
   })
 
-  it('mostra o total de cada pedido, quanto cobrar e a soma do dinheiro a devolver à loja', async () => {
+  it('pedido fiado: não manda cobrar e fica fora do dinheiro a devolver (diego-r13-001)', async () => {
     const base = { bairro: 'Centro', endereco: 'Rua A, 1', referencia: null, troco_para_centavos: null, troco_devolver_centavos: null, valor_centavos: 500, problema: false }
+    montar(new Response(JSON.stringify({
+      ...PAGINA,
+      em_andamento: [
+        { ...base, codigo: 'F-1', forma_pagamento: 'dinheiro', total_centavos: 4400, fiado: false },
+        { ...base, codigo: 'F-2', forma_pagamento: 'dinheiro', total_centavos: 1000, fiado: true },
+      ],
+    }), { status: 200 }))
+    expect(await screen.findByText(/Dinheiro a devolver à loja no fim: R\$\s?44,00/)).toBeTruthy()
+    expect(screen.getByText(/Fiado \(paga depois\): não cobrar na porta/)).toBeTruthy()
+    expect(screen.queryByText(/cobre R\$\s?10,00/)).toBeNull()
+  })
+
+  it('mostra o total de cada pedido, quanto cobrar e a soma do dinheiro a devolver à loja', async () => {
+    const base = { bairro: 'Centro', endereco: 'Rua A, 1', referencia: null, troco_para_centavos: null, troco_devolver_centavos: null, valor_centavos: 500, problema: false, fiado: false }
     montar(new Response(JSON.stringify({
       ...PAGINA,
       em_andamento: [

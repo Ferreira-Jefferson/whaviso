@@ -156,11 +156,12 @@ export function criarServicoLinkMotoboy(pool: Pool) {
                    nullif(trim(concat_ws(', ', nullif(trim(concat_ws(' ', e.logradouro, e.numero)), ''), nullif(trim(e.complemento), ''))), '') as endereco,
                    nullif(trim(e.referencia), '') as referencia,
                    p.forma_pagamento, p.total_centavos,
-                   case when p.forma_pagamento = 'dinheiro' then p.troco_para_centavos end as troco_para_centavos,
-                   case when p.forma_pagamento = 'dinheiro' and p.troco_para_centavos > p.total_centavos
+                   case when p.forma_pagamento = 'dinheiro' and p.fiado_em is null then p.troco_para_centavos end as troco_para_centavos,
+                   case when p.forma_pagamento = 'dinheiro' and p.fiado_em is null and p.troco_para_centavos > p.total_centavos
                         then p.troco_para_centavos - p.total_centavos end as troco_devolver_centavos,
                    z.valor_motoboy_centavos as valor_centavos,
-                   (p.status = 'problema') as problema
+                   (p.status = 'problema') as problema,
+                   (p.fiado_em is not null) as fiado
               from public.pedidos p
               left join public.enderecos e on e.id = p.endereco_id and e.loja_id = p.loja_id
               left join public.zonas_entrega z on z.id = p.zona_id and z.loja_id = p.loja_id

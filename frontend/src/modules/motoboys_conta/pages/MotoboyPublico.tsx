@@ -141,7 +141,8 @@ const FORMAS: Record<string, string> = {
   outro: 'Combine com a loja',
 }
 
-function pagamentoDaCorrida(c: { forma_pagamento: string | null; total_centavos: number; troco_para_centavos: number | null; troco_devolver_centavos: number | null }): string {
+function pagamentoDaCorrida(c: { fiado?: boolean; forma_pagamento: string | null; total_centavos: number; troco_para_centavos: number | null; troco_devolver_centavos: number | null }): string {
+  if (c.fiado) return 'Fiado (paga depois): não cobrar na porta.'
   if (c.forma_pagamento === 'dinheiro') {
     if (c.troco_para_centavos !== null && c.troco_devolver_centavos !== null) {
       return `Dinheiro, troco para ${brl(c.troco_para_centavos)}: cobre ${brl(c.total_centavos)} e devolva ${brl(c.troco_devolver_centavos)} de troco.`

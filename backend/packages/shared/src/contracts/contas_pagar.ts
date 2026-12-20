@@ -277,6 +277,8 @@ export const MotoboyLinkCorridaAtiva = z.strictObject({
   valor_centavos: z.number().int().nullable(),
   /** Pedido marcado com problema que ainda está com o motoboy: continua na corrida, com a marca. */
   problema: z.boolean(),
+  /** Pedido marcado como fiado: não se cobra na porta e não entra no dinheiro a devolver. */
+  fiado: z.boolean(),
 })
 export const MotoboyLinkPublicoSaida = z.strictObject({
   motoboy_nome: z.string(),
