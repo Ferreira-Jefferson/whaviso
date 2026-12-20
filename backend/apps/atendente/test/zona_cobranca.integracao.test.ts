@@ -175,6 +175,8 @@ describe.skipIf(!online)('atendente: zona por bairro, raio e polígono', () => {
     await turno(c, 'interativo', 'pag:pix', mapas)
     const [p] = await lerPedidos(c.lojaId)
     expect(p!.taxa_entrega_centavos).toBe(1100)
+    // Gate de área e criação do pedido dividem o mesmo ponto: 1 chamada só (cida-l12-geocodifica-duas-vezes).
+    expect(mapas.chamadas.filter((x) => x.operacao === 'geocodificar')).toHaveLength(1)
   }, 30000)
 
   /** Dialogo até o endereço digitado (rua e cidade). Devolve os textos que a loja mandou após a cidade. */

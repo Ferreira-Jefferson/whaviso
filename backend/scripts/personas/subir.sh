@@ -114,7 +114,7 @@ echo ">> atendente (:$ATENDENTE_PORTA, LLM falso)"
 ( cd "$BACKEND/apps/atendente" && \
   NODE_ENV=development PORT="$ATENDENTE_PORTA" HOST=127.0.0.1 \
   DATABASE_URL="postgresql://whaviso_atendente:whaviso_atendente_dev@127.0.0.1:54399/$DB" \
-  MASTER_KEY="$MASTER" LLM_MASTER_KEY="$LLM_MASTER" ATENDENTE_INTERVALO_MS=1500 LOG_LEVEL=warn \
+  MASTER_KEY="$MASTER" LLM_MASTER_KEY="$LLM_MASTER" ATENDENTE_INTERVALO_MS=1500 LOG_LEVEL=info \
   nohup node --import tsx src/server.ts </dev/null >"$LOGS/atendente.log" 2>&1 & )
 
 echo ">> front (:5173)"
