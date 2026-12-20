@@ -4,6 +4,7 @@
 import { useState } from 'react'
 import { FileCheck2, Zap } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
+import { usePodeNaLojaAtiva } from '@/shared/tenant'
 import { Button, Card, Input, MoneyText, Skeleton, useToast } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
 import type { PedidoEmissivelDto } from '@/shared/contracts/_generated/fiscal'
@@ -11,6 +12,7 @@ import { useEmitirAuto, useEmitirDocumento, useFiscalConfig, usePedidosEmissivei
 
 export function PedidosEmitir({ aoConfigurar }: { aoConfigurar?: () => void } = {}) {
   const config = useFiscalConfig()
+  const podeConfigurar = usePodeNaLojaAtiva('fiscal:configurar')
   const emissiveis = usePedidosEmissiveis()
   const emitir = useEmitirDocumento()
   const auto = useEmitirAuto()
@@ -25,11 +27,13 @@ export function PedidosEmitir({ aoConfigurar }: { aoConfigurar?: () => void } = 
       <Card className="mb-4 flex flex-col gap-2">
         <h2 className="text-lg text-salvia">Antes de emitir uma nota</h2>
         <p className="text-sm text-tinta-2">
-          A nota fiscal sai por um serviço emissor contratado pela sua loja. Cadastre os dados dele (e o CNPJ da sua loja)
-          na aba Emissor. Depois disso, os pedidos entregues aparecem aqui para você emitir a nota, com o CPF ou o CNPJ do
-          comprador.
+          A nota fiscal sai por um serviço emissor contratado pela sua loja.{' '}
+          {podeConfigurar
+            ? 'Cadastre os dados dele (e o CNPJ da sua loja) na aba Emissor.'
+            : 'Só o dono cadastra os dados do emissor. Peça ao dono para cadastrar.'}{' '}
+          Depois disso, os pedidos entregues aparecem aqui para você emitir a nota, com o CPF ou o CNPJ do comprador.
         </p>
-        {aoConfigurar && (
+        {aoConfigurar && podeConfigurar && (
           <div>
             <Button variante="secondary" onClick={aoConfigurar}>
               Ir para o Emissor
