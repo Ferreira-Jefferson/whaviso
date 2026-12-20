@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { textoAntesDaAbertura } from './estados'
+import { textoAntesDaAbertura, textoFiado } from './estados'
 
 const brl = (c: number) => `R$ ${(c / 100).toFixed(2).replace('.', ',')}`
 
@@ -22,5 +22,18 @@ describe('textoAntesDaAbertura', () => {
     const t = textoAntesDaAbertura({ qtd: 1, total_centavos: 7500, qtd_entregues: 0, total_entregues_centavos: 0 }, brl)
     expect(t).toBe('Hoje, antes de abrir o caixa, foi recebido o sinal de 1 pedido ainda não entregue (R$ 75,00).')
     expect(t).not.toContain('foi entregue')
+  })
+})
+
+describe('textoFiado (joana-r12-001)', () => {
+  it('mostra quanto do fiado marcado já foi pago e quanto ainda devem', () => {
+    expect(
+      textoFiado({ fiado_marcado_centavos: 4800, fiado_marcado_quitado_centavos: 2400, fiado_em_aberto_centavos: 2400, fiado_em_aberto_qtd: 1 }, brl),
+    ).toBe('Fiado marcado neste turno: R$ 48,00 (R$ 24,00 já pagos). Total que ainda devem: R$ 24,00 (1 pedido). O fiado só entra no recebido na baixa.')
+  })
+  it('sem baixa, não fala de pagos', () => {
+    expect(
+      textoFiado({ fiado_marcado_centavos: 2400, fiado_marcado_quitado_centavos: 0, fiado_em_aberto_centavos: 2400, fiado_em_aberto_qtd: 1 }, brl),
+    ).not.toContain('já pagos')
   })
 })

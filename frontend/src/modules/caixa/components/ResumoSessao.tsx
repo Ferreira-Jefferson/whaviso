@@ -5,7 +5,7 @@ import { Badge, Card, MoneyText, StatCard, cn } from '@/shared/ui'
 import { dataHoraPtBR, formatarCentavos } from '@/shared/format'
 import type { CaixaRelatorioSaida, MovimentoSaida } from '@/shared/contracts/_generated/caixa'
 import {
-  DIRECAO_MOVIMENTO, FORMAS_PAGAMENTO, ROTULO_DIFERENCA, ROTULO_FORMA, ROTULO_TIPO_MOVIMENTO, tomDaDiferenca,
+  DIRECAO_MOVIMENTO, FORMAS_PAGAMENTO, ROTULO_DIFERENCA, ROTULO_FORMA, ROTULO_TIPO_MOVIMENTO, textoFiado, tomDaDiferenca,
 } from '../estados'
 import type { TipoMovimentoCaixa } from '@/shared/contracts/_generated/caixa'
 
@@ -106,8 +106,7 @@ export function ResumoSessao({ relatorio }: ResumoSessaoProps) {
           <Origem rotulo="Fiado recebido" centavos={relatorio.por_origem.fiado_recebido} />
         </dl>
         <p className="text-xs text-tinta-2">
-          Fiado marcado neste turno: {formatarCentavos(relatorio.fiado_marcado_centavos)}. Total que ainda devem:{' '}
-          {formatarCentavos(relatorio.fiado_em_aberto_centavos)}. O fiado só entra no recebido na baixa.
+          {textoFiado(relatorio, formatarCentavos)}
         </p>
       </Card>
 

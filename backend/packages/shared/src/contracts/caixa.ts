@@ -167,9 +167,11 @@ export const CaixaRelatorioSaida = z.strictObject({
   pedidos_cancelados: z.strictObject({
     qtd: z.number().int(), total_centavos: Centavos, pago_online_centavos: Centavos, sinal_pago_centavos: Centavos,
   }),
-  /** Fiado marcado no turno (ainda a receber) e fiado total em aberto da loja. */
+  /** Fiado marcado no turno (sem pedido com problema), a parte dele já paga (baixa) e o fiado total em aberto da loja. */
   fiado_marcado_centavos: Centavos,
+  fiado_marcado_quitado_centavos: Centavos,
   fiado_em_aberto_centavos: Centavos,
+  fiado_em_aberto_qtd: z.number().int(),
   total_vendas_centavos: Centavos,
   total_suprimentos_centavos: Centavos,
   total_sangrias_centavos: Centavos,

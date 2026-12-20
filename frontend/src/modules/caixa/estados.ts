@@ -106,3 +106,14 @@ export function textoAntesDaAbertura(
   }
   return `Hoje, antes de abrir o caixa, ${partes.join(' e ')}.`
 }
+
+/** Texto do fiado no resumo: o que foi marcado no turno, quanto disso já foi pago e o que ainda devem. */
+export function textoFiado(
+  r: { fiado_marcado_centavos: number; fiado_marcado_quitado_centavos: number; fiado_em_aberto_centavos: number; fiado_em_aberto_qtd: number },
+  fmt: (c: number) => string,
+): string {
+  const quitado = r.fiado_marcado_quitado_centavos > 0 ? ` (${fmt(r.fiado_marcado_quitado_centavos)} já pagos)` : ''
+  const n = r.fiado_em_aberto_qtd
+  const qtd = n > 0 ? ` (${n} pedido${n === 1 ? '' : 's'})` : ''
+  return `Fiado marcado neste turno: ${fmt(r.fiado_marcado_centavos)}${quitado}. Total que ainda devem: ${fmt(r.fiado_em_aberto_centavos)}${qtd}. O fiado só entra no recebido na baixa.`
+}

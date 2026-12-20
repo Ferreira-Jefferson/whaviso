@@ -334,12 +334,17 @@ export async function fiadoRecebidoNoTurno(exec: Executor, lojaId: string, inici
   return porForma
 }
 
-/** Fiado marcado no turno e fiado total em aberto (quem ainda deve). */
+/**
+ * Fiado marcado no turno (sem pedido com problema, que não é dívida), a parte dele que já foi paga
+ * (baixa) e o fiado total em aberto da loja, com a contagem.
+ */
 export async function fiadoResumo(exec: Executor, lojaId: string, inicio: Date, fim: Date) {
-  const r = await consultarUm<{ marcado: number; em_aberto: number }>(
+  const r = await consultarUm<{ marcado: number; quitado: number; em_aberto: number; qtd_aberto: number }>(
     exec,
-    sql`select coalesce(sum(total_centavos) filter (where fiado_em >= ${inicio} and fiado_em < ${fim}), 0)::float8 as marcado,
-               coalesce(sum(total_centavos) filter (where fiado_baixa_em is null and status <> 'problema'), 0)::float8 as em_aberto
+    sql`select coalesce(sum(total_centavos) filter (where fiado_em >= ${inicio} and fiado_em < ${fim} and status <> 'problema'), 0)::float8 as marcado,
+               coalesce(sum(total_centavos) filter (where fiado_em >= ${inicio} and fiado_em < ${fim} and status <> 'problema' and fiado_baixa_em is not null), 0)::float8 as quitado,
+               coalesce(sum(total_centavos) filter (where fiado_baixa_em is null and status <> 'problema'), 0)::float8 as em_aberto,
+               (count(*) filter (where fiado_baixa_em is null and status <> 'problema'))::int as qtd_aberto
           from public.pedidos
          where loja_id = ${lojaId} and fiado_em is not null`,
   )
