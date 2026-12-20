@@ -3,7 +3,7 @@
   "nome": "Joana Pereira",
   "resumo": "Atendente da Marmitaria da Cida, só celular, trata pedidos e caixa, sem dado sensível",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 12,
+  "rodada_atual": 13,
   "estacoes": [
     {
       "id": "conta",
@@ -802,11 +802,14 @@
       "nome": "Caixa",
       "fase": 3,
       "rodadas": [
-        12
+        12,
+        13
       ],
       "verificado": [
         "abrir caixa, suprimento, venda, sangria e fechar pela atendente; recebido, dinheiro e esperado batem (r12)",
-        "o que a tela mostra do total do dia: confere, exceto o texto do fiado (r12)"
+        "o que a tela mostra do total do dia: confere, exceto o texto do fiado (r12)",
+        "fiado marcado, pago e ainda devem batem com a lista quem deve (r13)",
+        "último caixa fechado reaparece ao voltar a /caixa (r13)"
       ],
       "nao_testado": [],
       "itens": [
@@ -815,9 +818,16 @@
           "id": "joana-r12-001",
           "sev": "P2",
           "titulo": "Caixa diz \"Fiado marcado neste turno: R$ 48,00\" com só R$ 24,00 de fiado em aberto",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/joana/001-fiado-marcado-48-com-24-em-aberto.md",
           "historico": [
+            {
+              "quando": "Rodada 13",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Fiado marcado no turno (18 e depois 10), um com baixa: \"Fiado marcado neste turno: R$ 28,00 (R$ 18,00 já pagos). Total que ainda devem: R$ 34,00 (2 pedidos)\", igual à lista Fiado: quem deve (24 + 10). Antes da baixa: 18, devem 42. Sem dobro."
+            },
             {
               "quando": "Leva 16",
               "data": "20/12/2026",
@@ -830,16 +840,24 @@
               "tipo": "achado",
               "texto": "Passos: abrir caixa (50), suprimento 20, venda 15, Incluir no caixa. Esperado: fiado do turno igual ao fiado existente (24). Obtido: R$ 48,00 contra R$ 24,00 em aberto; o resto da conta bate."
             }
-          ]
+          ],
+          "verificado_na": 13
         },
         {
           "rodada": 12,
           "id": "joana-r12-002",
           "sev": "P2",
           "titulo": "O resumo do caixa fechado some quando a atendente sai da tela",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/joana/002-fechamento-some-ao-sair-da-tela.md",
           "historico": [
+            {
+              "quando": "Rodada 13",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Depois de fechar o caixa, saí para /pedidos e /dashboard e voltei a /caixa: aparece \"Último caixa fechado\" com conferência, de onde veio, com motoboys, fica para o próximo turno, formas e movimentos."
+            },
             {
               "quando": "Leva 16",
               "data": "20/12/2026",
@@ -852,7 +870,8 @@
               "tipo": "achado",
               "texto": "Passos: fechar caixa com 150 (esperado 151), ir a Pedidos e voltar a /caixa. Esperado: ver o último fechamento. Obtido: só \"Nenhum caixa aberto\"."
             }
-          ]
+          ],
+          "verificado_na": 13
         }
       ]
     },
@@ -861,7 +880,8 @@
       "nome": "Isolamento entre lojas e contas",
       "fase": 3,
       "rodadas": [
-        12
+        12,
+        13
       ],
       "verificado": [
         "só vê a Marmitaria da Cida; /plataforma, /equipe e /relatorios dizem Sem permissão (r12)",
@@ -875,11 +895,14 @@
       "nome": "Uso no celular",
       "fase": 3,
       "rodadas": [
-        12
+        12,
+        13
       ],
       "verificado": [
         "botões de pedido e de caixa tocáveis, texto grande, só o filtro de origem cortado (r12)",
-        "menu Mais sem área negada (r12)"
+        "menu Mais sem área negada (r12)",
+        "filtros de /pedidos quebram linha e /caixa vazio tem um só Abrir caixa (r13)",
+        "dashboard da atendente sem cartões vazios (r13)"
       ],
       "nao_testado": [],
       "itens": [
@@ -888,9 +911,16 @@
           "id": "joana-r12-003",
           "sev": "P3",
           "titulo": "Filtro de origem cortado na borda no celular e dois \"Abrir caixa\" na tela vazia",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/joana/003-celular-filtro-cortado-e-botao-duplo.md",
           "historico": [
+            {
+              "quando": "Rodada 13",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "No celular os filtros de /pedidos quebram linha e \"Toda origem\" aparece inteiro; /caixa sem caixa aberto tem um só \"Abrir caixa\"."
+            },
             {
               "quando": "Leva 16",
               "data": "20/12/2026",
@@ -903,16 +933,24 @@
               "tipo": "achado",
               "texto": "Passos: /pedidos no celular, olhar a linha de filtros; /caixa sem caixa aberto. Obtido: \"Toda origem\" cortado sem pista de rolagem; dois botões iguais."
             }
-          ]
+          ],
+          "verificado_na": 13
         },
         {
           "rodada": 12,
           "id": "joana-r12-004",
           "sev": "P3",
           "titulo": "Dashboard da atendente abre com dois cartões vazios \"Disponível para dono e gerente\"",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/joana/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 13",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Dashboard da atendente sem cartões vazios \"Disponível para dono e gerente\": abre com Pedidos, gráficos e situação."
+            },
             {
               "quando": "Leva 16",
               "data": "20/12/2026",
@@ -925,7 +963,8 @@
               "tipo": "achado",
               "texto": "Passos: Dashboard no celular. Obtido: Faturamento e Em andamento sem número ocupam a primeira dobra."
             }
-          ]
+          ],
+          "verificado_na": 13
         }
       ]
     },
@@ -934,10 +973,12 @@
       "nome": "Fim do expediente",
       "fase": 3,
       "rodadas": [
-        12
+        12,
+        13
       ],
       "verificado": [
-        "percurso do fim do dia: caixa fecha, fiado listado; falta passagem de turno (r12)"
+        "percurso do fim do dia: caixa fecha, fiado listado; falta passagem de turno (r12)",
+        "resumo fechado mostra Fica para o próximo turno e bate com pedidos (r13)"
       ],
       "nao_testado": [],
       "itens": [
@@ -946,9 +987,16 @@
           "id": "joana-r12-005",
           "sev": "P3",
           "titulo": "Sem passagem de turno: nada diz à atendente o que fica para o dia seguinte",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/joana/diario-fase3.md",
           "historico": [
+            {
+              "quando": "Rodada 13",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Resumo do fechado mostra \"Fica para o próximo turno\": pedidos abertos 1 (R$ 18,00, o MC-003 pronto) e fiado em aberto 2 (R$ 34,00). Bate com /pedidos (Pronto: MC-003 e o fiado MC-008) e com a lista de fiado."
+            },
             {
               "quando": "Leva 16",
               "data": "20/12/2026",
@@ -960,6 +1008,22 @@
               "data": "20/12/2026",
               "tipo": "achado",
               "texto": "Passos: fechar o caixa com pedidos prontos, fiado e problema abertos. Obtido: nenhuma tela ou nota de passagem; o que fica vai no papel."
+            }
+          ],
+          "verificado_na": 13
+        },
+        {
+          "rodada": 13,
+          "id": "joana-r13-001",
+          "sev": "P3",
+          "titulo": "\"Fica para o próximo turno\" não cita o pedido com problema que continua aberto",
+          "estado": "aberto",
+          "historico": [
+            {
+              "quando": "Rodada 13",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: fechar o caixa com 1 pedido em Problema (/pedidos mostra Problemas 1) > ler \"Fica para o próximo turno\". Esperado: citar o pedido com problema. Obtido: só \"Pedidos ainda abertos: 1 pedido (R$ 18,00)\" e fiado; o pedido com problema não aparece."
             }
           ]
         }
