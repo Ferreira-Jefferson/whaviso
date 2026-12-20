@@ -2195,10 +2195,16 @@
           "rodada": 16,
           "sev": "P2",
           "titulo": "Novo pedido: buscar cliente por telefone volta lista vazia (422 busca_telefone_use_post)",
-          "estado": "aberto",
+          "estado": "corrigido",
           "correcao": "",
           "verificado_na": null,
           "historico": [
+            {
+              "quando": "Leva 20",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "A busca por telefone em Novo pedido agora usa POST /clientes/buscar. Telefone incompleto avisa para digitar com DDD, e erro da busca mostra mensagem em vez da lista vazia. (commit 52cc8598)"
+            },
             {
               "quando": "Rodada 16",
               "data": "20/12/2026",
