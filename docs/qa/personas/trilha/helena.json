@@ -3,7 +3,7 @@
   "nome": "Helena Duarte",
   "resumo": "Admin da plataforma: monitora todas as lojas, dá suporte e confere a LGPD (mínimo necessário e auditoria)",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 13,
+  "rodada_atual": 14,
   "estacoes": [
     {
       "id": "conta",
@@ -14,7 +14,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "menu só do console, sem loja ativa (r8)",
@@ -23,7 +24,8 @@
         "login cai em /plataforma/painel, 13 links, dono vê Sem permissão no console (r10)",
         "login cai em /plataforma/painel, 13 links no menu, dono vê \"Sem permissão\" com botão para o painel da loja (r11)",
         "login cai em /plataforma/painel, 13 links, sem loja ativa (r12)",
-        "login cai em /plataforma/painel, 13 links, sem loja ativa (r13)"
+        "login cai em /plataforma/painel, 13 links, sem loja ativa (r13)",
+        "login cai em /plataforma/painel, 13 links, sem loja ativa (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -77,7 +79,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "convidado do console vê o painel (r8)",
@@ -85,7 +88,8 @@
         "Lojas ativas, Pedidos hoje, Novas contas e Cadastro incompleto conferidos no banco (r10)",
         "cartões de número pausado e trial perto de vencer com dados de teste, cadastro incompleto leva à conta, pedidos hoje e lojas ativas conferidos no banco (r11)",
         "Pedidos hoje, Lojas ativas, Novas contas e Cadastro incompleto batem com o banco; cartão Número pausado com dado de teste (r12)",
-        "cartão Número de WhatsApp pausado lista a loja com o número pausado; Lojas ativas 14, Pedidos hoje 37 (r13)"
+        "cartão Número de WhatsApp pausado lista a loja com o número pausado; Lojas ativas 14, Pedidos hoje 37 (r13)",
+        "Lojas ativas 16, Pedidos hoje 48, Cadastro incompleto 12, cartões de atenção presentes (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -226,7 +230,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "ficha da conta sem contato dos membros (r8)",
@@ -236,7 +241,8 @@
         "nova conta, vínculo a loja existente (422 claro para quem nunca entrou), busca, ficha sem contato, Novo usuário só admin (r10)",
         "Equipe Whaviso por papel, Novo usuário só admin, nova conta, vínculo a loja existente (422 claro para quem nunca entrou), busca e ficha sem contato (r11)",
         "Número pausado na lista e na ficha, Fechar limpa ?conta=, nova conta, vínculo (422 claro), busca, Novo usuário só admin, Equipe por papel (r12)",
-        "número pausado aparece como \"Número pausado\" na lista e na ficha da conta, \"Pausado\" na loja; Fechar limpa ?conta= (r13)"
+        "número pausado aparece como \"Número pausado\" na lista e na ficha da conta, \"Pausado\" na loja; Fechar limpa ?conta= (r13)",
+        "13 contas na lista e 6 pessoas na aba Equipe Whaviso (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -475,7 +481,8 @@
         10,
         11,
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "aprovar e revogar e-mail (r8)",
@@ -484,7 +491,8 @@
         "adicionar, revogar com confirmação, 4 papéis sem formulário (r10)",
         "adicionar, aprovar, revogar com confirmação (Cancelar mantém), tentativa sem acesso vira pendente (r11)",
         "tentativa com origem e observação, filtro, e-mail repetido = 1 linha, limite de 20 por hora, adicionar, aprovar, revogar com confirmação, 4 papéis sem formulário (r12)",
-        "aviso de limite de 20 tentativas por hora, filtro \"Manual e pagamento\", observação sem repetir a origem, adicionar, duplicado, revogar com Cancelar, aprovar (r13)"
+        "aviso de limite de 20 tentativas por hora, filtro \"Manual e pagamento\", observação sem repetir a origem, adicionar, duplicado, revogar com Cancelar, aprovar (r13)",
+        "filtros Tentaram entrar e Manual e pagamento, linhas Tentou entrar, convites de equipe sem uuid (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -804,9 +812,16 @@
           "id": "helena-r13-001",
           "sev": "P3",
           "titulo": "Origem mostra \"convite:<uuid>\" cru nas linhas de convite de equipe",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada13/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Coluna Origem mostra \"Convite de equipe\" (5 linhas) e \"Convite retirado\" (3), sem convite:<uuid>. Origem \"Manual semente por etapa\" aparece em 15 linhas (dado de semente, P3)."
+            },
             {
               "quando": "Leva 17",
               "data": "20/12/2026",
@@ -819,7 +834,8 @@
               "tipo": "achado",
               "texto": "Passos: entrar como helena@ > Logins. Esperado: Origem legível. Obtido: \"Manual\" e, embaixo, \"convite:<uuid>\" ou \"convite_retirado:<uuid>\" nos convites de equipe."
             }
-          ]
+          ],
+          "verificado_na": 14
         }
       ]
     },
