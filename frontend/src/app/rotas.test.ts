@@ -25,6 +25,12 @@ describe('podeVerRota (gate de menu por permissao)', () => {
     expect(visiveis.sort()).toEqual(['acerto-motoboy', 'caixa', 'contas-a-pagar', 'custos', 'fiscal', 'relatorios'])
   })
 
+  it('marcos-r14: o Dashboard segue a chave que a api exige (pedidos:gerir), não só pedidos:ver', () => {
+    expect(podeVerRota(rota('dashboard'), new Set(['pedidos:ver']))).toBe(false)
+    // O atendente tem pedidos:gerir e a api abre o Dashboard e o Caixa para ele.
+    expect(podeVerRota(rota('dashboard'), new Set(['pedidos:ver', 'pedidos:gerir']))).toBe(true)
+  })
+
   it('o acerto do motoboy tem link próprio, ligado a contas a pagar', () => {
     expect(rota('acerto-motoboy').permissao).toBe('contas_pagar:ver')
     expect(rota('acerto-motoboy').grupo).toBe('financeiro')

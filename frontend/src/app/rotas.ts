@@ -86,7 +86,7 @@ export const ROTAS: readonly RotaModulo[] = [
   // A api de avaliações lê com a chave própria `avaliacoes:ver` (o financeiro não tem).
   { caminho: 'avaliacoes', rotulo: 'Avaliações', descricao: 'O que os clientes acharam dos pedidos.', icone: Star, grupo: 'clientes', permissao: 'avaliacoes:ver', pagina: lazy(() => import('@/modules/avaliacoes')) },
   // Análise (os números). Dashboard nao tem chave ':ver' inequivoca (guarda por pedidos); sem gate.
-  { caminho: 'dashboard', rotulo: 'Dashboard', descricao: 'Números do dia e do período.', icone: BarChart3, grupo: 'analise', fixoNoMobile: true, permissao: 'pedidos:ver', pagina: lazy(() => import('@/modules/dashboard')) },
+  { caminho: 'dashboard', rotulo: 'Dashboard', descricao: 'Números do dia e do período.', icone: BarChart3, grupo: 'analise', fixoNoMobile: true, permissao: 'pedidos:gerir', pagina: lazy(() => import('@/modules/dashboard')) },
   { caminho: 'relatorios', rotulo: 'Relatórios', descricao: 'Vendas, pagamentos, problemas e retenção.', icone: FileBarChart, grupo: 'analise', permissao: 'relatorios:ver', pagina: lazy(() => import('@/modules/relatorios')) },
   // Financeiro (o dinheiro)
   { caminho: 'pagamentos', rotulo: 'Pagamentos', descricao: 'Pix dos pedidos e chave Pix.', icone: QrCode, grupo: 'financeiro', permissao: 'pagamentos:ver', pagina: lazy(() => import('@/modules/pagamentos')) },
