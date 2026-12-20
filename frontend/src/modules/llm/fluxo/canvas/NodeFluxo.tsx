@@ -19,7 +19,7 @@ export interface FluxoNodeData extends Record<string, unknown> {
 
 export type FluxoRFNode = Node<FluxoNodeData, 'fluxo'>
 
-function NodeFluxoBase({ id, data, selected }: NodeProps<FluxoRFNode>) {
+function NodeFluxoBase({ data, selected }: NodeProps<FluxoRFNode>) {
   const Icone = iconeDoTipo(data.tipo)
   const temErro = data.erros > 0
   const n = data.handles.length
@@ -43,7 +43,6 @@ function NodeFluxoBase({ id, data, selected }: NodeProps<FluxoRFNode>) {
         </IconChip>
         <div className="min-w-0 flex-1">
           <div className="truncate font-display text-sm font-semibold text-tinta">{data.rotulo}</div>
-          <div className="truncate font-mono text-[11px] text-tinta-2">{id}</div>
         </div>
         <span className="tabular flex size-5 flex-none items-center justify-center rounded-full bg-papel-2 text-[10px] font-bold text-tinta-2">
           {data.indice}

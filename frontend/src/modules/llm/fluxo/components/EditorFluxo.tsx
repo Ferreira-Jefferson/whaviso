@@ -303,7 +303,6 @@ function Corpo({
                     <span className="font-display text-base font-semibold text-tinta">
                       {rotuloNode(nodeSel.tipo, catalogo.find((c) => c.tipo === nodeSel.tipo)?.rotulo)}
                     </span>
-                    <span className="font-mono text-xs text-tinta-2">{nodeSel.id}</span>
                   </div>
                   <ConfigNode
                     node={nodeSel}

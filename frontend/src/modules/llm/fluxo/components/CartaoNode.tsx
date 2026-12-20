@@ -1,4 +1,4 @@
-// Uma etapa do fluxo na visão em lista: cabeçalho (tipo, id, selos) que expande para a edição
+// Uma etapa do fluxo na visão em lista: cabeçalho (tipo, selos) que expande para a edição
 // completa (ConfigNode). Handle sem ligação = o atendimento termina naquele ponto (fim do turno).
 import { ChevronDown } from 'lucide-react'
 import { useState } from 'react'
@@ -79,7 +79,6 @@ export function CartaoNode({
           <span className="block truncate font-display text-base font-semibold text-tinta">
             {rotuloNode(node.tipo, item?.rotulo)}
           </span>
-          <span className="block truncate font-mono text-xs text-tinta-2">{node.id}</span>
         </span>
         <span className="flex flex-wrap items-center justify-end gap-1.5">
           {inicial && <Badge tom="marca">Início</Badge>}
