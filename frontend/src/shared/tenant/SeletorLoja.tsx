@@ -27,7 +27,9 @@ export function AvatarLoja({ loja, className }: { loja: LojaResumo; className?: 
   )
 }
 
-const DURACAO_AVISO_MS = 8000
+// Tempo longo de propósito: em tela pesada a pessoa (ou a ferramenta de teste) só olha o seletor alguns
+// segundos depois do clique, e 8 s já tinham vencido (kenji-r13-002, tania-r11-001). O botão fecha antes.
+const DURACAO_AVISO_MS = 30_000
 
 export function SeletorLoja() {
   const { lojas, lojaAtiva, trocaLoja, selecionarLoja } = useTenant()
@@ -100,6 +102,13 @@ export function SeletorLoja() {
           className="absolute left-0 top-[calc(100%+6px)] z-20 w-[min(340px,calc(100vw-32px))] rounded-input border border-linha bg-cartao px-3 py-2 text-xs text-tinta-2 shadow-lg"
         >
           Esta aba agora mostra "{avisoLoja}". As outras abas continuam na loja em que estavam.
+          <button
+            type="button"
+            onClick={() => setAvisoLoja(null)}
+            className="ml-2 font-bold text-salvia underline focus-visible:outline-2 focus-visible:outline-salvia"
+          >
+            Entendi
+          </button>
         </div>
       )}
 

@@ -2,7 +2,7 @@
 // porta de acesso (RequireAcessoApp) que lê as sondas ['elegibilidade'] e ['operador']. Trocar de loja
 // zerava essas sondas, a porta mostrava o splash e o seletor remontava sem lembrar a loja anterior
 // (kenji-r10-p3-01, tania-r11-001).
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -119,5 +119,40 @@ describe('aviso de troca de loja no caminho real', () => {
     fireEvent.click(screen.getByRole('button', { name: 'remontar' }))
     const aviso = await screen.findByText(/Esta aba agora mostra/, undefined, { timeout: 15000 })
     expect(aviso.textContent).toContain('Tempero da Vó Lurdes')
+  })
+
+  it('o aviso continua na tela 12 s depois da troca e some ao clicar em Entendi (kenji-r13-002, tania-r11-001)', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        if (String(url).endsWith('/v1/lojas')) return new Response(JSON.stringify([loja(A, 'Kenji Sushi Bar'), loja(B, 'Tempero da Vó Lurdes')]), { status: 200 })
+        return new Response('{}', { status: 200 })
+      }),
+    )
+    render(
+      <QueryClientProvider client={criarQueryClient()}>
+        <AuthProvider>
+          <TenantProvider>
+            <SeletorLoja />
+          </TenantProvider>
+        </AuthProvider>
+      </QueryClientProvider>,
+    )
+    fireEvent.click(await screen.findByRole('button', { name: /Kenji Sushi Bar/ }, { timeout: 15000 }))
+    const menu = await screen.findByRole('menu', { name: 'Lojas' })
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      fireEvent.click(within(menu).getAllByRole('menuitemradio')[1]!)
+      await screen.findByText(/Esta aba agora mostra/, undefined, { timeout: 15000 })
+      // Tela pesada: o primeiro olhar depois da troca acontece depois de 8 s.
+      await act(async () => {
+        vi.advanceTimersByTime(12_000)
+      })
+      expect(screen.getByText(/Esta aba agora mostra/)).toBeTruthy()
+      fireEvent.click(screen.getByRole('button', { name: 'Entendi' }))
+      expect(screen.queryByText(/Esta aba agora mostra/)).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
