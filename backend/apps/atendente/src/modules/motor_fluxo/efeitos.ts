@@ -17,7 +17,7 @@ import type { ModoAtendente } from '@whaviso/shared/disponibilidade'
 import { botoes, EFEITO, texto } from './acoes'
 import { formatarQuando } from './encomenda'
 import { FORA_DA_AREA, PEDIR_RUA, formatarPreco, menuCategorias } from './comum'
-import { enderecoForaDeTodaZona } from './area'
+import { bairroDeZonaNoTexto, enderecoForaDeTodaZona } from './area'
 import { ErroMontagem, montarLinha, type LinhaSnapshot } from './cardapio'
 import { resumoCarrinho } from './resumo'
 import { BOTAO_CANCELAR, BOTAO_CONFIRMAR, BOTAO_MAIS } from './ids'
@@ -98,7 +98,7 @@ export async function aplicarEfeitos(
       estado = await efetivarEndereco(deps, estado, efeito.dados)
       // Loja que resolve por área: o endereço digitado só segue se alguma zona o cobre.
       if (efeito.dados['conferirArea'] === true && estado.endereco_id && estado.endereco_id !== anterior.endereco_id
-        && (await enderecoForaDeTodaZona(deps.tx, deps.lojaId, estado.endereco_id, deps.mapas))) {
+        && (await enderecoForaDeTodaZona(deps.tx, deps.lojaId, estado.endereco_id, deps.mapas, true))) {
         estado = { ...estado, etapa: 'endereco', aguardando: 'endereco_rua', endereco_id: null, rua_rascunho: null, bairro_rascunho: null, apresentados: [], falhas: 0 }
         substituirMensagens = [texto(`${FORA_DA_AREA} Vamos tentar outro endereço.`), texto(PEDIR_RUA)]
       }
@@ -120,8 +120,10 @@ export async function aplicarEfeitos(
 async function efetivarEndereco(deps: DepsEfeito, estado: EstadoFluxo, dados: Record<string, unknown>): Promise<EstadoFluxo> {
   const logradouro = String(dados['logradouro'] ?? '').trim()
   const bruto = dados['bairro']
-  const bairro = typeof bruto === 'string' && bruto.trim() ? bruto.trim() : null
+  let bairro = typeof bruto === 'string' && bruto.trim() ? bruto.trim() : null
   if (logradouro.length < 4) return estado
+  // Loja mista não pergunta o bairro: se o texto da rua cita um bairro de zona, ele vale.
+  if (!bairro && dados['conferirArea'] === true) bairro = bairroDeZonaNoTexto(await lerZonas(deps.tx, deps.lojaId), logradouro)
   const texto = (k: string): string | null => {
     const v = dados[k]
     return typeof v === 'string' && v.trim() ? v.trim() : null

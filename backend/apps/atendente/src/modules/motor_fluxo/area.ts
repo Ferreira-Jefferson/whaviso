@@ -18,6 +18,7 @@ export async function enderecoForaDeTodaZona(
   lojaId: string,
   enderecoId: string,
   mapas: ClienteMapas | null | undefined,
+  digitado = false,
 ): Promise<boolean> {
   const endereco = await lerEnderecoParaZona(tx, lojaId, enderecoId)
   if (!endereco) return false
@@ -37,6 +38,23 @@ export async function enderecoForaDeTodaZona(
     }
   }
   const temPonto = lat !== null && lng !== null
-  if (!temPonto && !porBairro) return false
+  // Endereço digitado com geocodificador ativo: sem ponto e sem bairro de zona não dá para cobrar,
+  // então não segue com taxa zero (cida-r16-002). O último endereço continua só sem certeza (false).
+  if (!temPonto && !porBairro) return digitado && !!mapas
   return escolherZona(zonas, { bairro: endereco.bairro, lat, lng }, modo) === null
+}
+
+/**
+ * Loja mista: o cliente digita o bairro dentro da rua ("Rua Doutor Zuquim 100, Limão"), e a loja
+ * não pergunta o bairro. Devolve o bairro de zona por bairro citado no texto, ou null (cida-r16-001).
+ */
+export function bairroDeZonaNoTexto(zonas: ReadonlyArray<{ tipo: string; bairro: string | null }>, textoRua: string): string | null {
+  const alvo = ` ${normalizarBairro(textoRua).replace(/[^\p{L}\p{N}]+/gu, ' ')} `
+  let achado: string | null = null
+  for (const z of zonas) {
+    if (z.tipo !== 'bairro' || !z.bairro) continue
+    const nome = normalizarBairro(z.bairro).replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+    if (nome && alvo.includes(` ${nome} `) && (achado === null || z.bairro.length > achado.length)) achado = z.bairro
+  }
+  return achado
 }

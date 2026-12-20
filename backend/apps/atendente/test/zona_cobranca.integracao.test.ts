@@ -180,8 +180,8 @@ describe.skipIf(!online)('atendente: zona por bairro, raio e polígono', () => {
   }, 30000)
 
   /** Dialogo até o endereço digitado (rua e cidade). Devolve os textos que a loja mandou após a cidade. */
-  async function ateEnderecoDigitado(c: Cenario, mapas: FakeClienteMapas | null): Promise<string> {
-    for (const [tipo, txt] of [['texto', 'oi'], ['texto', '1'], ['texto', '1'], ['texto', '2'], ['texto', '0'], ['interativo', 'conf:ok'], ['interativo', 'end:novo'], ['texto', 'Rua Maracatins, 100']] as const) {
+  async function ateEnderecoDigitado(c: Cenario, mapas: FakeClienteMapas | null, rua = 'Rua Maracatins, 100'): Promise<string> {
+    for (const [tipo, txt] of [['texto', 'oi'], ['texto', '1'], ['texto', '1'], ['texto', '2'], ['texto', '0'], ['interativo', 'conf:ok'], ['interativo', 'end:novo'], ['texto', rua]] as const) {
       await turno(c, tipo, txt, mapas)
     }
     const { rows: antes } = await poolSuper.query("select count(*)::int as n from public.mensagens where conversa_id = $1 and direcao = 'saida'", [c.conversaId])
@@ -211,5 +211,25 @@ describe.skipIf(!online)('atendente: zona por bairro, raio e polígono', () => {
     await turno(c, 'interativo', 'pag:pix', mapas)
     const [p] = await lerPedidos(c.lojaId)
     expect(p!.taxa_entrega_centavos).toBe(1100)
+  }, 30000)
+
+  it('loja mista em distância: bairro de zona citado na rua vale quando nenhum raio cobre (cida-r16-001)', async () => {
+    const mapas = new FakeClienteMapas({ padrao: longe })
+    const zLimao = { nome: 'Limão', tipo: 'bairro', bairro: 'Limão', taxa: 600 }
+    const c = await cenario({ bairro: 'Sítio Novo', modo: 'distancia', zonas: [zLimao, zRaio] })
+    const msg = await ateEnderecoDigitado(c, mapas, 'Rua Doutor Zuquim 100, Limão')
+    expect(msg).not.toContain('ainda não entregamos')
+    expect(msg).toContain('Como você prefere pagar')
+    await turno(c, 'interativo', 'pag:pix', mapas)
+    const [p] = await lerPedidos(c.lojaId)
+    expect(p!.taxa_entrega_centavos).toBe(600)
+  }, 30000)
+
+  it('loja mista em distância: sem ponto e sem bairro de zona, o endereço digitado é barrado (cida-r16-002)', async () => {
+    const mapas = new FakeClienteMapas()
+    const c = await cenario({ bairro: 'Sítio Novo', modo: 'distancia', zonas: [zBairro, zRaio] })
+    const msg = await ateEnderecoDigitado(c, mapas)
+    expect(msg).toContain('ainda não entregamos nesse endereço')
+    expect(await lerPedidos(c.lojaId)).toHaveLength(0)
   }, 30000)
 })
