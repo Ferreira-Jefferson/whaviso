@@ -3,6 +3,7 @@
 // com 4 areas fixas e "Mais". O conteudo (Outlet) so aparece com loja ativa; antes disso o shell
 // mostra carregando, erro ou o estado "sem loja".
 import { useEffect, useRef, useState } from 'react'
+import { ENTRADA_ESTADO } from '../guards'
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { ArrowRight, ChevronRight, LayoutDashboard, MoreHorizontal, Plus, Rocket, Store } from 'lucide-react'
 import { BotaoSair } from './BotaoSair'
@@ -444,18 +445,20 @@ function AvisoPrimeirosPassos() {
 
 function ConteudoComLoja() {
   const { status, lojaAtiva, lojas, erro, recarregar, lojaSemeada, perdeuAcesso } = useTenant()
-  const { pathname } = useLocation()
+  const { pathname, state } = useLocation()
   const navegar = useNavigate()
   const granted = usePermissoesLojaAtiva()
   const operador = useEhOperador()
 
   // Cargo sem acesso a Pedidos (ex.: financeiro) nao pode cair numa tela que responde 403:
-  // a entrada leva para a primeira area que o cargo abre.
+  // a ENTRADA (login ou "/") leva para a primeira area que o cargo abre. Quem digita /pedidos a mao
+  // ve "Sem permissao" (RotaGuardada), nunca um redirecionamento mudo.
+  const entrada = (state as Record<string, unknown> | null)?.[ENTRADA_ESTADO] === true
   useEffect(() => {
-    if (!granted || pathname !== ROTA_INICIAL || granted.has('pedidos:ver')) return
+    if (!entrada || !granted || pathname !== ROTA_INICIAL || granted.has('pedidos:ver')) return
     const primeira = rotasDoMenu(granted, false)[0]
     if (primeira) navegar(`/${primeira.caminho}`, { replace: true })
-  }, [granted, pathname, navegar])
+  }, [entrada, granted, pathname, navegar])
 
   // Loja salva semeia o x-loja-id: monta a pagina ja, em paralelo com /lojas.
   if (status === 'carregando' && lojaSemeada) return <Outlet />

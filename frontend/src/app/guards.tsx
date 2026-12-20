@@ -11,6 +11,9 @@ import { useEhOperador } from './sonda_operador'
 import { SemPermissao } from './SemPermissao'
 import { marcarBarrado, useDecisaoAcesso } from './sonda_acesso'
 
+/** Marca a navegação de entrada (login ou "/"): só ela redireciona o cargo sem Pedidos para a 1ª tela dele. */
+export const ENTRADA_ESTADO = 'entradaPosLogin'
+
 function Splash() {
   return (
     <div className="flex min-h-dvh items-center justify-center text-salvia">
@@ -48,7 +51,13 @@ export function RedirectSeLogado({ children }: { children: ReactNode }) {
     // Convite guardado antes do login: volta para o aceite em vez de ir ao painel.
     const convite = lerConvitePendente()
     if (convite) return <Navigate to={`/convite/${convite}`} replace />
-    return <Navigate to={decisao.operador && !decisao.ativo ? '/plataforma' : ROTA_INICIAL} replace />
+    return (
+      <Navigate
+        to={decisao.operador && !decisao.ativo ? '/plataforma' : ROTA_INICIAL}
+        replace
+        state={{ [ENTRADA_ESTADO]: true }}
+      />
+    )
   }
   // Logado: aguarda a decisao (carregando/erro/barrado-deslogando) sem redirecionar para rota protegida.
   return <Splash />
