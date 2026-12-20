@@ -11,6 +11,11 @@ export interface TenantState {
   /** O usuário já teve loja neste aparelho (há loja salva) e agora a lista veio vazia: o acesso foi removido. */
   perdeuAcesso?: boolean
   erro: Error | null
+  /**
+   * Última troca de loja feita depois do carregamento (null antes de qualquer troca). Fica no provider,
+   * que não remonta, para o aviso do seletor sobreviver à remontagem do shell (tania-r11-001).
+   */
+  trocaLoja?: { nome: string; em: number } | null
   /** Troca a loja ativa e limpa o cache de queries (exceto a lista de lojas). */
   selecionarLoja: (id: string) => void
   recarregar: () => void

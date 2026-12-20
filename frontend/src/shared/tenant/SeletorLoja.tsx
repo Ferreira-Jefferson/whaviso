@@ -27,26 +27,26 @@ export function AvatarLoja({ loja, className }: { loja: LojaResumo; className?: 
   )
 }
 
+const DURACAO_AVISO_MS = 8000
+
 export function SeletorLoja() {
-  const { lojas, lojaAtiva, selecionarLoja } = useTenant()
+  const { lojas, lojaAtiva, trocaLoja, selecionarLoja } = useTenant()
   const [aberto, setAberto] = useState(false)
   const raiz = useRef<HTMLDivElement>(null)
   const menuId = useId()
   const [avisoLoja, setAvisoLoja] = useState<string | null>(null)
-  const idAnterior = useRef<string | null>(null)
-  const idAtual = lojaAtiva?.id ?? null
-  const nomeAtual = lojaAtiva?.nome ?? null
 
-  // Avisa a troca de loja (pelo seletor, pela criação de uma loja ou pelo "usar" da lista de lojas):
-  // cada aba tem a sua loja ativa e o dono precisa ver qual ficou nesta aba.
+  // Mostra o aviso da última troca de loja (pelo seletor, pela criação de uma loja ou pelo "usar" da lista
+  // de lojas): cada aba tem a sua loja ativa e o dono precisa ver qual ficou nesta aba. A troca vem do
+  // provider; assim o aviso aparece mesmo se este componente remontou entre a troca e a tela.
   useEffect(() => {
-    const anterior = idAnterior.current
-    idAnterior.current = idAtual
-    if (anterior === null || idAtual === null || anterior === idAtual) return
-    setAvisoLoja(nomeAtual)
-    const t = window.setTimeout(() => setAvisoLoja(null), 8000)
+    if (!trocaLoja) return
+    const restante = DURACAO_AVISO_MS - (Date.now() - trocaLoja.em)
+    if (restante <= 0) return
+    setAvisoLoja(trocaLoja.nome)
+    const t = window.setTimeout(() => setAvisoLoja(null), restante)
     return () => window.clearTimeout(t)
-  }, [idAtual, nomeAtual])
+  }, [trocaLoja])
 
   useEffect(() => {
     if (!aberto) return

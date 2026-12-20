@@ -4,6 +4,7 @@
 // (kenji-r10-p3-01, tania-r11-001).
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { QueryClientProvider, useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/shared/supabase', () => ({
@@ -82,6 +83,40 @@ describe('aviso de troca de loja no caminho real', () => {
     // A porta pode mostrar o splash por um instante; o aviso tem de estar de pé quando o shell volta.
     await waitFor(() => expect(screen.queryByText('splash')).toBeNull(), { timeout: 15000 })
     await screen.findByRole('button', { name: /Tempero da Vó Lurdes/ })
+    const aviso = await screen.findByText(/Esta aba agora mostra/, undefined, { timeout: 15000 })
+    expect(aviso.textContent).toContain('Tempero da Vó Lurdes')
+  })
+
+  it('o aviso aparece mesmo se o seletor remontar logo depois da troca (tania-r11-001)', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        if (String(url).endsWith('/v1/lojas')) return new Response(JSON.stringify([loja(A, 'Kenji Sushi Bar'), loja(B, 'Tempero da Vó Lurdes')]), { status: 200 })
+        return new Response('{}', { status: 200 })
+      }),
+    )
+    function Casca() {
+      const [chave, setChave] = useState(0)
+      return (
+        <>
+          <button type="button" onClick={() => setChave((c) => c + 1)}>remontar</button>
+          <SeletorLoja key={chave} />
+        </>
+      )
+    }
+    render(
+      <QueryClientProvider client={criarQueryClient()}>
+        <AuthProvider>
+          <TenantProvider>
+            <Casca />
+          </TenantProvider>
+        </AuthProvider>
+      </QueryClientProvider>,
+    )
+    fireEvent.click(await screen.findByRole('button', { name: /Kenji Sushi Bar/ }, { timeout: 15000 }))
+    const menu = await screen.findByRole('menu', { name: 'Lojas' })
+    fireEvent.click(within(menu).getAllByRole('menuitemradio')[1]!)
+    fireEvent.click(screen.getByRole('button', { name: 'remontar' }))
     const aviso = await screen.findByText(/Esta aba agora mostra/, undefined, { timeout: 15000 })
     expect(aviso.textContent).toContain('Tempero da Vó Lurdes')
   })
