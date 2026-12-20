@@ -348,6 +348,7 @@ export function problemasDasLojas(exec: Executor, lojaIds: string[], de: string,
           from public.pedidos p
          where p.loja_id = any(${lojaIds}::uuid[]) and p.status = 'problema' and p.motoboy_id is not null
            and p.entregue_em is null
+           and p.problema_tipo is distinct from 'cancelamento'
            and (p.atualizado_em at time zone 'America/Sao_Paulo')::date between ${de}::date and ${ate}::date
          group by p.motoboy_id`,
   )

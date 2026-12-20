@@ -79,6 +79,12 @@ d('contas a pagar: acerto somado da conta', () => {
         "update public.pedidos set status = 'problema', problema_motivo = 'cliente ausente', entregue_em = null, atualizado_em = now() where id = $1",
         [problema],
       )
+      // Pedido cancelado não é "com problema": fica fora do contador.
+      const cancelado = await semearPedidoEntregue(lojaC, { motoboyId: diego, zonaId: zona, entregueEmUtc: hojeUtc(18) })
+      await poolSuper.query(
+        "update public.pedidos set status = 'problema', problema_tipo = 'cancelamento', problema_motivo = 'cliente desistiu', entregue_em = null, atualizado_em = now() where id = $1",
+        [cancelado],
+      )
       const r = await chamar(m, m.dono, lojaC, 'GET', `/acertos/conta?de=${dia}&ate=${dia}`)
       expect(r.status, r.body).toBe(200)
       const d = r.corpo.motoboys.find((x: { motoboy_nome: string }) => x.motoboy_nome === 'Diego')
