@@ -475,23 +475,33 @@
       "id": "pedido_whatsapp",
       "nome": "Pedidos para conferir",
       "fase": 2,
-      "rodadas": [],
-      "verificado": [
-        "ver pedido sem precisar do telefone do cliente (r8)"
+      "rodadas": [
+        14
       ],
-      "nao_testado": [],
+      "verificado": [
+        "ver pedido sem precisar do telefone do cliente (r8)",
+        "/pedidos é Sem permissão; confere por Relatórios sem telefone (r14, laboratório sem pedido entregue: relatórios vazios)"
+      ],
+      "nao_testado": [
+        "conferir um pedido real: nenhuma venda entregue no laboratório nas duas lojas"
+      ],
       "itens": []
     },
     {
       "id": "clientes_fiado",
       "nome": "Fiado e dados sensíveis",
       "fase": 2,
-      "rodadas": [],
+      "rodadas": [
+        14
+      ],
       "verificado": [
         "saldo de fiado por loja (r8)",
-        "telefone de cliente não é necessário (r8)"
+        "telefone de cliente não é necessário (r8)",
+        "saldo de fiado no Caixa de cada loja, R$ 0,00; /clientes Sem permissão (r14)"
       ],
-      "nao_testado": [],
+      "nao_testado": [
+        "tania-r8v-30: sem fornecedor cadastrado, não há botão Revelar para conferir (cadastro é da fase 3)"
+      ],
       "itens": [
         {
           "rodada": 8,
