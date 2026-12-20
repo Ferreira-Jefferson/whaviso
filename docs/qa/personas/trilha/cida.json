@@ -2050,8 +2050,14 @@
           "id": "cida-l12-geocodifica-duas-vezes",
           "sev": "P3",
           "titulo": "Com \"Último endereço\", o atendente geocodifica o mesmo endereço 2 vezes",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 16",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O atendente geocodifica o mesmo endereço uma vez só por conversa (commit c82ad28e)"
+            },
             {
               "quando": "Leva 12",
               "data": "16/12/2026",
@@ -3142,5 +3148,8 @@
         }
       ]
     }
-  ]
+  ],
+  "fases_fechadas": {
+    "1": 14
+  }
 }
