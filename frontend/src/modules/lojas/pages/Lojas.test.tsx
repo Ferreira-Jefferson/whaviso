@@ -105,6 +105,28 @@ describe('Lojas: Editar reflete a permissao real (lojas:gerir)', () => {
     const aba = await screen.findByRole('tab', { name: 'Horários' })
     expect(aba.getAttribute('aria-selected')).toBe('true')
   })
+
+  it('/lojas?editar=entrega abre a loja ativa já na aba Entrega (cida-r12-001, patricia-r12-002)', async () => {
+    HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute('open', '')
+    }
+    localStorage.setItem('whaviso:loja-ativa:user-1', L_GERENTE)
+    render(
+      <QueryClientProvider client={criarQueryClient()}>
+        <AuthProvider>
+          <TenantProvider>
+            <ToastProvider>
+              <MemoryRouter initialEntries={['/lojas?editar=entrega']}>
+                <Lojas />
+              </MemoryRouter>
+            </ToastProvider>
+          </TenantProvider>
+        </AuthProvider>
+      </QueryClientProvider>,
+    )
+    const aba = await screen.findByRole('tab', { name: 'Entrega' })
+    expect(aba.getAttribute('aria-selected')).toBe('true')
+  })
 })
 
 describe('Lojas: primeiro acesso, sem nenhuma loja', () => {

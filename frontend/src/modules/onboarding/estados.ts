@@ -27,7 +27,7 @@ export const INFO_ETAPA: Record<EtapaOnboarding, InfoEtapa> = {
   zona: {
     titulo: 'Bairros de entrega',
     descricao: 'Cadastre onde você entrega e quanto cobra. Em Lojas, toque em Editar e abra a aba Entrega.',
-    destino: '/lojas',
+    destino: '/lojas?editar=entrega',
     acao: 'Cadastrar bairros',
   },
   motoboy: {
