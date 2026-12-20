@@ -1,6 +1,6 @@
 // Uma linha de item dentro da categoria: nome, preco, estado e acoes (ligar/desligar, editar).
 import { Copy, Pencil } from 'lucide-react'
-import { rotuloPrecoItem } from '@/shared/format'
+import { formatarCentavos, rotuloPrecoItem } from '@/shared/format'
 import { Badge, Button, Switch, cn } from '@/shared/ui'
 import type { ItemResolvido } from '@/shared/contracts/_generated/cardapio'
 import { rotuloProgramacao } from '../ligacoes'
@@ -13,6 +13,16 @@ interface Props {
   aoEditar?: (item: ItemResolvido) => void
   /** Ausente quando a conta tem uma loja so (nao ha para onde copiar). */
   aoCopiar?: (item: ItemResolvido) => void
+}
+
+/** Item com preço próprio e tamanhos que somam: lista o total de cada tamanho (patricia-r12-003). Vazio nos demais casos. */
+export function totaisPorTamanho(item: ItemResolvido): string[] {
+  if (item.preco_centavos <= 0) return []
+  const grupo = item.grupos.find((g) => g.tipo === 'tamanho' && g.aplica_a_opcao_id === null && g.opcoes.some((o) => o.preco_centavos > 0))
+  if (!grupo) return []
+  return grupo.opcoes
+    .filter((o) => o.disponivel !== false)
+    .map((o) => `${o.nome} ${formatarCentavos(item.preco_centavos + o.preco_centavos)}`)
 }
 
 export function ItemLinha({ item, ocupado, aoAlternar, aoEditar, aoCopiar }: Props) {
@@ -31,6 +41,9 @@ export function ItemLinha({ item, ocupado, aoAlternar, aoEditar, aoCopiar }: Pro
           {dias && <Badge tom="atencao" className="shrink-0">{dias}</Badge>}
         </div>
         {item.descricao && <p className="mt-0.5 truncate text-xs text-tinta-2">{item.descricao}</p>}
+        {totaisPorTamanho(item).length > 0 && (
+          <p className="mt-0.5 truncate text-xs text-tinta-2">Total por tamanho: {totaisPorTamanho(item).join(' · ')}</p>
+        )}
         {item.grupos.length > 0 && (
           <p className="mt-0.5 truncate text-xs text-tinta-2">
             Escolhas: {item.grupos.map((g) => g.nome).join(', ')}
