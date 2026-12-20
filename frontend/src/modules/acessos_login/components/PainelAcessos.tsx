@@ -52,6 +52,13 @@ function rotuloOrigem(a: AcessoDTO): string {
   return a.origem === 'pagamento' ? 'Pagamento' : 'Manual'
 }
 
+/** A api grava `convite:<id>` e `convite_retirado:<id>` na observação; o id da conta não vai para a tela. */
+function rotuloObservacao(obs: string): string {
+  if (obs.startsWith('convite_retirado:')) return 'Convite retirado'
+  if (obs.startsWith('convite:')) return 'Convite de equipe'
+  return obs
+}
+
 /** Espelha LIMITE_TENTATIVAS_HORA da api: acima disso as tentativas novas não viram linha. */
 const LIMITE_TENTATIVAS_HORA = 20
 
@@ -114,7 +121,7 @@ export function PainelAcessos() {
     { chave: 'origem', titulo: 'Origem', render: (a) => (
         <div className="flex flex-col">
           <span className="text-tinta-2">{rotuloOrigem(a)}</span>
-          {!a.tentativa && a.observacao && <span className="text-xs text-tinta-2">{a.observacao}</span>}
+          {!a.tentativa && a.observacao && <span className="text-xs text-tinta-2">{rotuloObservacao(a.observacao)}</span>}
         </div>
       ),
     },

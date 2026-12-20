@@ -103,6 +103,20 @@ describe('PainelAcessos', () => {
     await waitFor(() => expect(chamadas.some((u) => u.endsWith(`/acessos-login/${ACESSO.id}/revogar`))).toBe(true))
   })
 
+  it('convite de equipe mostra o rótulo e não o id da conta (helena-r13-001)', async () => {
+    permissoes = ['acessos_login:gerir']
+    const uuid = '33333333-3333-4333-8333-333333333333'
+    linhas = [
+      { ...ACESSO, observacao: `convite:${uuid}` },
+      { ...ACESSO, id: '44444444-4444-4444-8444-444444444444', email: 'rev@x.com', status: 'revogado', observacao: `convite_retirado:${uuid}` },
+    ]
+    montar()
+    expect((await screen.findAllByText('Convite de equipe')).length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Convite retirado').length).toBeGreaterThan(0)
+    expect(document.body.textContent).not.toContain(uuid)
+    expect(document.body.textContent).not.toContain('convite:')
+  })
+
   it('tentativa de login mostra origem própria e a observação (helena-r11-001)', async () => {
     permissoes = ['acessos_login:gerir']
     linhas = [
