@@ -23,6 +23,7 @@ d('caixa: passagem de turno (joana-r12-005)', () => {
     await c.pedido({ total: 2400, status: 'pronto', fiado: true })
     const rel = (await c.chamar('GET', `/${caixaId}/relatorio`)).json()
     expect(rel.pedidos_abertos).toEqual({ qtd: 2, total_centavos: 5000 })
+    expect(rel.pedidos_problema_abertos).toEqual({ qtd: 1, total_centavos: 8888 })
     expect(rel.fiado_em_aberto_qtd).toBe(1)
     expect(rel.fiado_em_aberto_centavos).toBe(2400)
   })

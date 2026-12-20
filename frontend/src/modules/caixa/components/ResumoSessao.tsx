@@ -250,18 +250,23 @@ export function ComMotoboys({ relatorio }: { relatorio: CaixaRelatorioSaida }) {
 
 /** Passagem de turno: o que continua aberto quando o caixa fecha (joana-r12-005). */
 export function ProximoTurno({ relatorio }: { relatorio: CaixaRelatorioSaida }) {
-  const { pedidos_abertos: abertos, fiado_em_aberto_qtd: qtdFiado, fiado_em_aberto_centavos: fiado } = relatorio
+  const { pedidos_abertos: abertos, pedidos_problema_abertos: problema, fiado_em_aberto_qtd: qtdFiado, fiado_em_aberto_centavos: fiado } = relatorio
   const plural = (n: number, s: string, p: string) => `${n} ${n === 1 ? s : p}`
   return (
     <Card className="flex flex-col gap-2">
       <h3 className="font-display text-base font-semibold text-tinta">Fica para o próximo turno</h3>
-      {abertos.qtd === 0 && qtdFiado === 0 ? (
+      {abertos.qtd === 0 && problema.qtd === 0 && qtdFiado === 0 ? (
         <p className="text-sm text-tinta-2">Nenhum pedido aberto nem fiado em aberto.</p>
       ) : (
         <ul className="grid gap-1 text-sm text-tinta">
           <li>
             Pedidos ainda abertos: {abertos.qtd === 0 ? 'nenhum' : `${plural(abertos.qtd, 'pedido', 'pedidos')} (${formatarCentavos(abertos.total_centavos)})`}
           </li>
+          {problema.qtd > 0 && (
+            <li>
+              {plural(problema.qtd, 'pedido com problema', 'pedidos com problema')} ({formatarCentavos(problema.total_centavos)})
+            </li>
+          )}
           <li>
             Fiado em aberto: {qtdFiado === 0 ? 'nenhum' : `${plural(qtdFiado, 'pedido', 'pedidos')} (${formatarCentavos(fiado)})`}
           </li>

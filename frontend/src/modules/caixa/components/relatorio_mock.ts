@@ -21,6 +21,7 @@ export function relatorioMock(extra: Partial<CaixaRelatorioSaida> = {}): CaixaRe
     sem_forma_informada: { qtd: 0, total_centavos: 0 },
     com_motoboys: { entregas_qtd: 0, dinheiro_entregue_centavos: 0, na_rua_corridas_qtd: 0, na_rua_dinheiro_centavos: 0 },
     pedidos_abertos: { qtd: 0, total_centavos: 0 },
+    pedidos_problema_abertos: { qtd: 0, total_centavos: 0 },
     fiado_marcado_centavos: 0, fiado_marcado_quitado_centavos: 0, fiado_em_aberto_centavos: 0, fiado_em_aberto_qtd: 0,
     total_vendas_centavos: 0, total_suprimentos_centavos: 0, total_sangrias_centavos: 0, total_ajustes_centavos: 0,
     saldo_esperado_dinheiro_centavos: 15100, qtd_movimentos: 0, movimentos: [],

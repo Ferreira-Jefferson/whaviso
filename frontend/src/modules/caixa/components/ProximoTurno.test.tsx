@@ -16,6 +16,11 @@ describe('Fica para o próximo turno', () => {
     expect(screen.getByText(/Fiado em aberto: 1 pedido \(R\$\s*24,00\)/)).toBeTruthy()
   })
 
+  it('cita o pedido com problema em linha própria', () => {
+    render(<ResumoSessao relatorio={relatorioMock({ pedidos_problema_abertos: { qtd: 1, total_centavos: 2500 } })} />)
+    expect(screen.getByText(/1 pedido com problema \(R\$\s*25,00\)/)).toBeTruthy()
+  })
+
   it('no caixa aberto não mostra a passagem de turno', () => {
     const r = relatorioMock()
     render(<ResumoSessao relatorio={{ ...r, caixa: { ...r.caixa, status: 'aberto', fechado_em: null } }} />)

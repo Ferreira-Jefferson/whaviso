@@ -82,16 +82,17 @@ export function criarServicoCaixa(pool: Pool) {
   /** Tudo que entrou no turno fora do lançamento manual: pedidos pagos e fiado recebido. */
   async function turno(a: Ator, caixa: CaixaLinha, fim: Date) {
     const inicio = new Date(caixa.contar_desde ?? caixa.aberto_em)
-    const [pedidos, fiadoRecebido, fiado, problemas, cancelados, abertos, motoboys] = await Promise.all([
+    const [pedidos, fiadoRecebido, fiado, problemas, cancelados, abertos, problemaAberto, motoboys] = await Promise.all([
       repo.pedidosPagosNoTurno(pool, a.lojaId, inicio, fim),
       repo.fiadoRecebidoNoTurno(pool, a.lojaId, inicio, fim),
       repo.fiadoResumo(pool, a.lojaId, inicio, fim),
       repo.problemasNoTurno(pool, a.lojaId, inicio, fim),
       repo.problemasNoTurno(pool, a.lojaId, inicio, fim, 'cancelamento'),
       repo.pedidosAbertos(pool, a.lojaId),
+      repo.pedidosProblemaAbertos(pool, a.lojaId),
       repo.dinheiroComMotoboys(pool, a.lojaId, inicio, fim),
     ])
-    return { pedidos, fiadoRecebido, fiado, problemas, cancelados, abertos, motoboys }
+    return { pedidos, fiadoRecebido, fiado, problemas, cancelados, abertos, problemaAberto, motoboys }
   }
 
   async function abrir(a: Ator, b: CaixaAbrirEntrada): Promise<CaixaSaida> {
@@ -275,6 +276,7 @@ export function criarServicoCaixa(pool: Pool) {
       },
       sem_forma_informada: { qtd: tr.pedidos.semForma.qtd, total_centavos: tr.pedidos.semForma.total },
       pedidos_abertos: { qtd: tr.abertos.qtd, total_centavos: tr.abertos.total },
+      pedidos_problema_abertos: { qtd: tr.problemaAberto.qtd, total_centavos: tr.problemaAberto.total },
       fiado_marcado_centavos: tr.fiado.marcado,
       fiado_marcado_quitado_centavos: tr.fiado.quitado,
       fiado_em_aberto_centavos: tr.fiado.em_aberto,

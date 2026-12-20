@@ -346,6 +346,7 @@ function caixaRelatorio() {
     sem_forma_informada: { qtd: 0, total_centavos: 0 },
     com_motoboys: { entregas_qtd: 0, dinheiro_entregue_centavos: 0, na_rua_corridas_qtd: 0, na_rua_dinheiro_centavos: 0 },
     pedidos_abertos: { qtd: 0, total_centavos: 0 },
+    pedidos_problema_abertos: { qtd: 0, total_centavos: 0 },
     fiado_marcado_centavos: 0,
     fiado_marcado_quitado_centavos: 0,
     fiado_em_aberto_centavos: 0,

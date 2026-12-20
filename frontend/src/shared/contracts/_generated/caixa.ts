@@ -183,6 +183,8 @@ export const CaixaRelatorioSaida = z.strictObject({
   }),
   /** Pedidos ainda abertos (sem os fiados) que passam para o próximo turno. */
   pedidos_abertos: z.strictObject({ qtd: z.number().int(), total_centavos: Centavos }),
+  /** Pedidos com problema ainda sem solução (fora de `pedidos_abertos`; cancelados não entram). */
+  pedidos_problema_abertos: z.strictObject({ qtd: z.number().int(), total_centavos: Centavos }),
   /** Fiado marcado no turno (sem pedido com problema), a parte dele já paga (baixa) e o fiado total em aberto da loja. */
   fiado_marcado_centavos: Centavos,
   fiado_marcado_quitado_centavos: Centavos,
