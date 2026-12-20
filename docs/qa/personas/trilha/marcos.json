@@ -3,7 +3,7 @@
   "nome": "Marcos Lima",
   "resumo": "Gerente da Fornada (loja da Patrícia), convidado por link, opera a loja e fecha o dia",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 10,
+  "rodada_atual": 11,
   "estacoes": [
     {
       "id": "conta",
@@ -11,14 +11,16 @@
       "fase": 1,
       "rodadas": [
         9,
-        10
+        10,
+        11
       ],
       "verificado": [
         "aceitar o convite e abrir a loja certa (r8)",
         "convite de outro e-mail é recusado (r8)",
         "link de convite usado duas vezes (r8)",
         "entrar como gerente abre a Fornada certa, menu do gerente sem console, /conta não existe (r9)",
-        "entrar como gerente abre a Fornada certa, menu sem console, /conta e /assinatura dão página não encontrada (r10)"
+        "entrar como gerente abre a Fornada certa, menu sem console, /conta e /assinatura dão página não encontrada (r10)",
+        "entrar como gerente (conta marcos-t12) abre a Fornada certa, menu sem console, /conta e /assinatura dão \"Não encontramos esta página\" (r11)"
       ],
       "nao_testado": [],
       "itens": []
@@ -29,11 +31,13 @@
       "fase": 1,
       "rodadas": [
         9,
-        10
+        10,
+        11
       ],
       "verificado": [
         "Etapa Número de WhatsApp mostra \"Peça ao dono\" ao gerente (r9)",
-        "Etapa 4 mostra \"Peça ao dono\" ao gerente (r10)"
+        "Etapa 4 mostra \"Peça ao dono\" ao gerente (r10)",
+        "Primeiros passos: título sem \"opcional\" repetido, \"Peça ao dono\" no número de WhatsApp (r11)"
       ],
       "nao_testado": [],
       "itens": [
@@ -44,6 +48,13 @@
           "titulo": "Primeiros passos pede ao gerente a etapa 'Conectar número', que só o dono faz",
           "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 11",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Etapa 4 (Número de WhatsApp) mostra \"Peça ao dono\" ao gerente, sem botão de conectar."
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",
@@ -72,16 +83,23 @@
               "texto": "Passos: Entrar como gerente, abrir /onboarding: o Próximo passo é 'Etapa 4: Número de WhatsApp' com link Conectar número. Em Canais a tela diz 'Peça ao dono'."
             }
           ],
-          "verificado_na": 10
+          "verificado_na": 11
         },
         {
           "id": "marcos-r10-p3-opcional-repetido",
           "sev": "P3",
           "titulo": "Título \"Etapa opcional: Motoboy (opcional)\" repete opcional",
-          "estado": "corrigido",
+          "estado": "verificado",
           "rodada": 10,
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/marcos/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 11",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Primeiros passos do gerente: o item aparece como \"Motoboy (opcional)\" e \"Chave Pix (opcional)\", com \"+\" no marcador; o título não repete \"opcional\". \"Número de WhatsApp\" mostra \"Peça ao dono\"."
+            },
             {
               "quando": "Leva 14",
               "data": "20/12/2026",
@@ -94,7 +112,8 @@
               "tipo": "achado",
               "texto": "Passos: abrir Primeiros passos como gerente. Esperado: o título diz opcional uma vez. Obtido: \"Etapa opcional: Motoboy (opcional)\"."
             }
-          ]
+          ],
+          "verificado_na": 11
         }
       ]
     },
@@ -104,7 +123,8 @@
       "fase": 1,
       "rodadas": [
         9,
-        10
+        10,
+        11
       ],
       "verificado": [
         "menu só com as áreas do gerente (r8)",
@@ -115,7 +135,8 @@
         "grade de acessos negada (r8)",
         "convidar financeiro com link único e cancelar convite com confirmação; /plataforma com mensagem Sem permissão (r9)",
         "convidar financeiro com link único e cancelar convite com confirmação; PATCH /conta e GET /conta dão 403 (r10)",
-        "Chave Pix, Canais, Atendente (senha de IA) mostram \"Só o dono\"; /plataforma/acessos-login dá 403 na api (r10)"
+        "Chave Pix, Canais, Atendente (senha de IA) mostram \"Só o dono\"; /plataforma/acessos-login dá 403 na api (r10)",
+        "Sem permissão do /plataforma com texto da equipe Whaviso; Emissor \"Só o dono cadastra\"; Quem tem acesso mostra o dono; Recebimento desabilitado e PUT /pagamentos/config 403; PATCH /conta 403, desativar loja \"Apenas o dono\"; Chave Pix, Canais e Atendente \"Só o dono\"; convidar financeiro e cancelar convite com confirmação (r11)"
       ],
       "nao_testado": [],
       "itens": [
@@ -124,9 +145,16 @@
           "id": "marcos-r9-002",
           "sev": "P3",
           "titulo": "A tela Sem permissão manda o gerente pedir ao dono ou ao gerente",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/marcos/001-sem-permissao-plataforma-ainda-pede-ao-gerente.md",
           "historico": [
+            {
+              "quando": "Rodada 11",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Em /plataforma o gerente lê \"Esta área é da equipe da plataforma Whaviso (console). Ela não faz parte do painel da sua loja.\" e o botão \"Ir para o painel da loja\" volta ao painel. Não manda mais pedir ao dono."
+            },
             {
               "quando": "Leva 14",
               "data": "20/12/2026",
@@ -154,7 +182,8 @@
               "texto": "Passos: Entrar como gerente, abrir /plataforma. Esperado: texto que leva a alguém que resolve. Obtido: \"Peça ao dono ou ao gerente da loja\", e o gerente já é o gerente."
             }
           ],
-          "correcao": "878a6063"
+          "correcao": "878a6063",
+          "verificado_na": 11
         },
         {
           "rodada": 8,
@@ -163,6 +192,13 @@
           "titulo": "Conferir se o gerente pode convidar outro gerente",
           "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 11",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Convidar: o Cargo só oferece Atendente, Financeiro e Convidado (só leitura); não há Gerente."
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",
@@ -192,7 +228,7 @@
             }
           ],
           "correcao": "40da5473",
-          "verificado_na": 10
+          "verificado_na": 11
         },
         {
           "rodada": 7,
@@ -201,6 +237,13 @@
           "titulo": "Subtítulo de Acessos diz 'Convide gerentes, atendentes e o financeiro' também para o gerente, que só convida atendente e financeiro",
           "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 11",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Subtítulo de Acessos: \"Convide atendentes e o financeiro e escolha em quais das suas lojas cada um entra.\""
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",
@@ -230,7 +273,7 @@
             }
           ],
           "correcao": "9c670142",
-          "verificado_na": 10
+          "verificado_na": 11
         },
         {
           "rodada": 8,
@@ -239,6 +282,13 @@
           "titulo": "Rota /plataforma redireciona o gerente para Pedidos sem mensagem",
           "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 11",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "/plataforma mostra a tela Sem permissão com mensagem e botão para o painel (não é redirecionamento mudo)."
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",
@@ -267,16 +317,23 @@
               "texto": "Passos: Logado como gerente, abrir /plataforma ou /plataforma/acessos-login: a tela volta para /pedidos sem dizer 'Sem permissão'."
             }
           ],
-          "verificado_na": 10
+          "verificado_na": 11
         },
         {
           "rodada": 10,
           "id": "marcos-r10-002",
           "sev": "P2",
           "titulo": "Notas fiscais, aba Emissor: diz \"Cadastre os dados ao lado\", mas o gerente não vê formulário nem aviso de que só o dono cadastra",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/marcos/002-emissor-fiscal-sem-formulario-nem-explicacao.md",
           "historico": [
+            {
+              "quando": "Rodada 11",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Notas fiscais, aba Emissor: \"Nenhum emissor configurado. Só o dono cadastra os dados do emissor. Peça a ele para cadastrar...\". Sem formulário. (A aba Documentos ainda manda cadastrar na aba Emissor: ver marcos-r11-001.)"
+            },
             {
               "quando": "Leva 14",
               "data": "20/12/2026",
@@ -289,16 +346,24 @@
               "tipo": "achado",
               "texto": "Passos: Entrar como gerente, Financeiro, Notas fiscais, aba Emissor. Esperado: formulário ou aviso \"Só o dono cadastra\". Obtido: \"Nenhum emissor configurado. Cadastre os dados ao lado\" sem nada ao lado."
             }
-          ]
+          ],
+          "verificado_na": 11
         },
         {
           "id": "marcos-r10-p3-acesso-sem-dono",
           "sev": "P3",
           "titulo": "A lista Quem tem acesso não mostra o dono",
-          "estado": "corrigido",
+          "estado": "verificado",
           "rodada": 10,
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/marcos/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 11",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Acessos: \"Quem tem acesso\" lista o dono (Dono, Todas as lojas) e o próprio gerente (Gerente, Fornada Doceria & Café), sem botão de ação nas duas linhas."
+            },
             {
               "quando": "Leva 14",
               "data": "20/12/2026",
@@ -311,16 +376,24 @@
               "tipo": "achado",
               "texto": "Passos: abrir Equipe como gerente. Esperado: a lista de quem tem acesso inclui o dono da loja. Obtido: o dono não aparece."
             }
-          ]
+          ],
+          "verificado_na": 11
         },
         {
           "id": "marcos-r10-p3-gerente-recebimento",
           "sev": "P3",
           "titulo": "Gerente liga o cartão e muda o modo do Pix, que geram taxa na conta do dono",
-          "estado": "corrigido",
+          "estado": "verificado",
           "rodada": 10,
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/marcos/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 11",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Pagamentos, Recebimento: aviso \"Só o dono muda a configuração de recebimento...\" e os controles (Minha chave Pix, Pelo Whaviso, Aceitar cartão) desabilitados. PUT /pagamentos/config com pix_modo intermediado, cartão ligado e corpo completo: 403 \"Sem permissão para esta ação\"; GET mostra a config intacta."
+            },
             {
               "quando": "Leva 14",
               "data": "20/12/2026",
@@ -333,6 +406,23 @@
               "tipo": "achado",
               "texto": "Passos: como gerente, Pagamentos > Recebimento, ligar o cartão e mudar o modo do Pix. Esperado: só o dono muda, como a chave Pix ao lado (\"Só o dono troca\"). Obtido: a tela e a api (PUT /pagamentos/config) aceitam o gerente. Decisão do orquestrador em 20/12/2026: recebimento que gera taxa é só do dono."
             }
+          ],
+          "verificado_na": 11
+        },
+        {
+          "rodada": 11,
+          "id": "marcos-r11-001",
+          "sev": "P3",
+          "titulo": "Notas fiscais, aba Documentos: manda o gerente cadastrar os dados do emissor, que só o dono cadastra",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada11/marcos/_INDEX.md",
+          "historico": [
+            {
+              "quando": "Rodada 11",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: entrar como gerente, menu Notas fiscais, aba Documentos. Esperado: o texto avisa que só o dono cadastra, como a aba Emissor. Obtido: \"Antes de emitir uma nota... Cadastre os dados dele (e o CNPJ da sua loja) na aba Emissor\" com botão \"Ir para o Emissor\"; na aba Emissor o gerente lê \"Só o dono cadastra\". O primeiro texto leva o gerente a um beco."
+            }
           ]
         }
       ]
@@ -343,13 +433,15 @@
       "fase": 1,
       "rodadas": [
         9,
-        10
+        10,
+        11
       ],
       "verificado": [
         "pausar a loja em feriado (r8)",
         "mudar horário e ver o efeito no atendente (r8)",
         "editar horário (salva sozinho), exceções e feriados acessíveis ao gerente (r9)",
-        "mudar fecha de segunda para 19:30 salva sozinho e persiste ao recarregar; exceção de 25/12 criada e desativada (r10)"
+        "mudar fecha de segunda para 19:30 salva sozinho e persiste ao recarregar; exceção de 25/12 criada e desativada (r10)",
+        "mudar fecha de segunda para 19:30 salva sozinho e persiste; exceção de 25/12 criada e desativada com confirmação (r11)"
       ],
       "nao_testado": [],
       "itens": [
@@ -357,10 +449,17 @@
           "id": "marcos-r10-p3-excecao-sem-confirmar",
           "sev": "P3",
           "titulo": "Desativar exceção de feriado não pede confirmação",
-          "estado": "corrigido",
+          "estado": "verificado",
           "rodada": 10,
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/marcos/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 11",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Lojas, Editar, Horários, Exceções: criei Natal (25/12/2026, fechado o dia todo). \"Desativar exceção\" abre \"Desativar exceção?\" com Desativar e Voltar. Voltar mantém; Desativar remove."
+            },
             {
               "quando": "Leva 14",
               "data": "20/12/2026",
@@ -373,6 +472,23 @@
               "tipo": "achado",
               "texto": "Passos: Lojas > Horários > exceção de 25/12 > desativar. Esperado: confirmação, como no desativar zona. Obtido: desativa direto."
             }
+          ],
+          "verificado_na": 11
+        },
+        {
+          "rodada": 11,
+          "id": "marcos-r11-002",
+          "sev": "P3",
+          "titulo": "Editar loja: as abas Entrega e Horários não têm botão Fechar nem X, só o Esc",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada11/marcos/_INDEX.md",
+          "historico": [
+            {
+              "quando": "Rodada 11",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Lojas, Editar, aba Entrega (ou Horários). Esperado: um botão Fechar visível, como na aba Perfil. Obtido: o diálogo não mostra Fechar; só o Esc fecha (a aba Perfil tem Fechar). O gerente do balcão que só quer sair não acha o caminho."
+            }
           ]
         }
       ]
@@ -383,12 +499,14 @@
       "fase": 1,
       "rodadas": [
         9,
-        10
+        10,
+        11
       ],
       "verificado": [
         "ajustar taxa de bairro (r8)",
         "criar, editar e desativar zona (com confirmação) pelo gerente (r9)",
-        "editar taxa de Campo Belo, criar zona Itaim e desativar com confirmação pelo gerente (r10)"
+        "editar taxa de Campo Belo, criar zona Itaim e desativar com confirmação pelo gerente (r10)",
+        "criar zona Itaim, editar taxa e desativar com confirmação (r11)"
       ],
       "nao_testado": [],
       "itens": []
@@ -399,13 +517,15 @@
       "fase": 1,
       "rodadas": [
         9,
-        10
+        10,
+        11
       ],
       "verificado": [
         "desligar item e o pedido deixar de oferecer (r8)",
         "editar preço e grupo (r8)",
         "ligar e desligar item e criar item pelo gerente (r9)",
-        "criar item com um clique em Salvar, ligar e desligar item, editar preço do Brownie e voltar (r10)"
+        "criar item com um clique em Salvar, ligar e desligar item, editar preço do Brownie e voltar (r10)",
+        "ligar e desligar Brownie, criar item com um clique em Salvar, editar preço do Brownie e voltar (r11)"
       ],
       "nao_testado": [],
       "itens": [
@@ -417,6 +537,13 @@
           "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261219-rodada9/marcos/001-salvar-item-primeiro-clique-nao-salva.md",
           "historico": [
+            {
+              "quando": "Rodada 11",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Novo item com Nome e Preço \"8\": um clique em Salvar salvou e fechou o diálogo (Cookie R11, depois desligado)."
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",
@@ -439,7 +566,7 @@
             }
           ],
           "correcao": "41f58a76",
-          "verificado_na": 10
+          "verificado_na": 11
         }
       ]
     },
