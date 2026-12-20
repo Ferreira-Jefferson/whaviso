@@ -3,7 +3,7 @@
   "nome": "Marcos Lima",
   "resumo": "Gerente da Fornada (loja da Patrícia), convidado por link, opera a loja e fecha o dia",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 13,
+  "rodada_atual": 14,
   "estacoes": [
     {
       "id": "conta",
@@ -693,13 +693,15 @@
       "fase": 2,
       "rodadas": [
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "assumir uma conversa que o atendente automático passou (r8)",
         "editar fluxo do atendente (r8)",
         "conversa de cliente sem item desligado ou esgotado; assumir, responder e devolver a conversa; criar, editar, salvar e validar o Fluxo de domingo, rascunho sem publicar (r12)",
-        "Fluxo de domingo abre; lista e mapa mostram 7 etapas com o nome (id técnico ainda aparece, marcos-r12-009 reaberto) (r13)"
+        "Fluxo de domingo abre; lista e mapa mostram 7 etapas com o nome (id técnico ainda aparece, marcos-r12-009 reaberto) (r13)",
+        "Fluxo de domingo: lista, mapa e cabeçalho da etapa só com o nome, sem id técnico (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -708,9 +710,16 @@
           "id": "marcos-r12-009",
           "sev": "P3",
           "titulo": "Lista de etapas do fluxo mostra ids técnicos",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/marcos/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Atendente > Fluxo > Fluxo de domingo (conta marcos@, Fornada): Lista de etapas, Mapa do fluxo e cabeçalho da etapa selecionada mostram só o nome (Saudação, Escolher categoria...). Nenhum id técnico visível. O rótulo interno \"Edge from saudacao to pedir_categoria\" existe só na árvore de acessibilidade do mapa (leitor de tela), não na tela."
+            },
             {
               "quando": "Leva 17",
               "data": "20/12/2026",
@@ -736,7 +745,8 @@
               "tipo": "achado",
               "texto": "Passos: Atendente, Fluxo, escolher a Etapa inicial. Esperado: só o nome da etapa. Obtido: \"Saudação (saudacao)\", \"Escolher categoria (pedir_categoria)\"."
             }
-          ]
+          ],
+          "verificado_na": 14
         }
       ]
     },
@@ -746,12 +756,14 @@
       "fase": 2,
       "rodadas": [
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "tratar pedido do aceite à entrega (r8)",
         "4 pedidos do simulador (3 WhatsApp, 1 iFood) do aceite à entrega: Mover, Cozinha, Entregas (retirada, saiu por aplicativo, entregue); totais e taxa certos (r12)",
-        "Entrega: card mostra \"Entrega por aplicativo\" depois de Saiu por aplicativo (r13)"
+        "Entrega: card mostra \"Entrega por aplicativo\" depois de Saiu por aplicativo (r13)",
+        "pedidos do simulador chegam ao quadro; Mover para Em preparo leva à Cozinha (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -793,12 +805,14 @@
       "fase": 2,
       "rodadas": [
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "lançar pedido de balcão (r8)",
         "Novo pedido: cadastro de cliente novo, taxa pela zona (Moema R$ 7,00), fiado explicado, aviso de item desligado; pedido manual aparece como Manual (r12)",
-        "Novo pedido abre com busca de cliente e cliente novo (r13)"
+        "Novo pedido abre com busca de cliente e cliente novo (r13)",
+        "Novo pedido abre com busca de cliente (r14)"
       ],
       "nao_testado": [],
       "itens": []
@@ -857,10 +871,12 @@
       "fase": 2,
       "rodadas": [
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
-        "Cancelar com motivo; Cancelados recolhível; Mover de cancelado diz que está cancelado; detalhe mostra e-mail com número como e-mail (r13)"
+        "Cancelar com motivo; Cancelados recolhível; Mover de cancelado diz que está cancelado; detalhe mostra e-mail com número como e-mail (r13)",
+        "e-mail só de letras mostra o nome tirado do e-mail em Marcado por e Cancelado por; o ramo do e-mail com número já tinha sido visto (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -989,9 +1005,16 @@
           "id": "marcos-r12-004",
           "sev": "P3",
           "titulo": "Detalhe do pedido mostra o e-mail de quem marcou, não o nome",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/marcos/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Conta marcos@fornadadoceria.lab (só letras), pedido de teste: \"Marcado por Marcos em 20/12/2026 às 17:16\" e \"Cancelado por Marcos em 20/12/2026 às 17:17\". O ramo do nome tirado do e-mail funciona."
+            },
             {
               "quando": "Rodada 13",
               "data": "20/12/2026",
@@ -1011,7 +1034,8 @@
               "tipo": "achado",
               "texto": "Passos: marcar um pedido como problema e abrir o detalhe. Esperado: \"Marcado por Marcos Lima\". Obtido: \"Marcado por <e-mail> em 20/12/2026 às 09:29\"."
             }
-          ]
+          ],
+          "verificado_na": 14
         }
       ]
     },
@@ -1021,12 +1045,14 @@
       "fase": 2,
       "rodadas": [
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "mandar para a cozinha e acompanhar (r8)",
         "fila, preparando e pronto: Iniciar preparo e Pronto levam o pedido para Entregas; encomenda mostra data e sinal pago (r12)",
-        "Fila mostra pedidos com origem e itens, Iniciar preparo presente (r13)"
+        "Fila mostra pedidos com origem e itens, Iniciar preparo presente (r13)",
+        "Fila, Iniciar preparo e Pronto na Cozinha (r14)"
       ],
       "nao_testado": [],
       "itens": []
@@ -1037,16 +1063,16 @@
       "fase": 2,
       "rodadas": [
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "abrir e fechar comanda de mesa (r8)",
         "abrir comanda na Mesa 1 e lançar itens (total R$ 28,00); fechar comanda sem caixa aberto dá mensagem clara com link; fechar com caixa aberto depende da fase 3, não conferi (r12)",
-        "Mesa 1 com comanda de R$ 28,00; lançar item com \"a partir de\"; fechar comanda com formas de pagamento iguais às do Novo pedido (r13)"
+        "Mesa 1 com comanda de R$ 28,00; lançar item com \"a partir de\"; fechar comanda com formas de pagamento iguais às do Novo pedido (r13)",
+        "gerente abre o caixa (saldo inicial R$ 100,00), lança 2 Cappuccino na comanda da Mesa 1, fecha a comanda com Pix: mesa volta a Livre, Caixa mostra Salão R$ 28,00 e Pix R$ 28,00 sem mexer no esperado em dinheiro; gerente fecha o caixa com diferença R$ 0,00 (r14)"
       ],
-      "nao_testado": [
-        "fechar comanda com caixa aberto (depende do caixa, fase 3)"
-      ],
+      "nao_testado": [],
       "itens": [
         {
           "rodada": 12,
