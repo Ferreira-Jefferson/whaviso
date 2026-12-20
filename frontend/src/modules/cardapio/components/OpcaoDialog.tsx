@@ -68,7 +68,10 @@ export function OpcaoDialog({ aberto, opcao, grupoId, onFechar }: Props) {
     >
       <div className="flex flex-col gap-4">
         {erro && <Banner tom="erro">{erro}</Banner>}
-        <Field label="Nome">
+        <Field
+          label="Nome"
+          dica="A opção é uma escolha dentro do grupo, como Ovo frito em Adicionais. Ela não aparece sozinha no cardápio. Não cadastre o mesmo adicional de novo como item."
+        >
           <Input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: Borda recheada" maxLength={80} autoFocus />
         </Field>
         <Field label="Preço" dica="O preço da opção soma ao preço do item. Ex.: item R$ 20,00 e opção R$ 5,00 fica R$ 25,00. Deixe R$ 0,00 se não cobra a mais.">

@@ -30,4 +30,11 @@ describe('OpcaoDialog', () => {
     expect(dica).toMatch(/soma ao preço do item/)
     expect(dica).toMatch(/R\$ 20,00.*R\$ 5,00.*R\$ 25,00/)
   })
+
+  it('a dica do nome diz que a opção não aparece sozinha e que não se cadastra de novo como item (cida-r10-p3-adicional-duplicado)', () => {
+    render(<OpcaoDialog aberto opcao={null} grupoId="g1" onFechar={() => {}} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Sobre: Nome' }))
+    const dica = screen.getByRole('tooltip').textContent ?? ''
+    expect(dica).toMatch(/Não cadastre o mesmo adicional de novo como item/)
+  })
 })
