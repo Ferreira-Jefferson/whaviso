@@ -106,6 +106,18 @@ d('convites (integracao)', () => {
     expect(rows[0].aceito_em).toBeNull()
   })
 
+  it('convite para e-mail que já é de outra conta é recusado na criação (kenji-r12-002)', async () => {
+    const t = await montar(c)
+    const x = await montar(c)
+    const email = `de-outra-conta-${Date.now()}@teste.dev`
+    await poolSuper.query('update auth.users set email = $2 where id = $1', [x.dono, email])
+    const r = await chamar(t.dono, 'POST', '/convites', { papel: 'atendente', email })
+    expect(r.statusCode).toBe(409)
+    expect(r.json().error).toMatchObject({ code: 'membro_de_outra_conta', message: 'Este e-mail já faz parte de outra conta' })
+    const { rows } = await poolSuper.query('select count(*)::int as n from public.convites where conta_id = $1', [t.contaId])
+    expect(rows[0].n).toBe(0)
+  })
+
   it('duplo aceite concorrente: so um ganha', async () => {
     const t = await montar(c)
     const conv = (await chamar(t.dono, 'POST', '/convites', { papel: 'atendente' })).json()

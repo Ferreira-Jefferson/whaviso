@@ -62,6 +62,20 @@ export async function vinculosAtivos(exec: Executor, userId: string): Promise<Vi
   )
 }
 
+/**
+ * Diz se o e-mail já tem usuário com vínculo ativo em OUTRA conta (via função definer 0069).
+ * Serve a criação do convite: o dono vê o erro na hora, não só no aceite (kenji-r12-002).
+ */
+export async function emailPertenceAOutraConta(exec: Executor, email: string, contaId: string): Promise<boolean> {
+  const r = await consultarUm<{ ok: number }>(
+    exec,
+    sql`select 1 as ok from public.membros m
+         where m.ativo and m.conta_id <> ${contaId}
+           and m.user_id = public.plataforma_user_id_por_email(${email})`,
+  )
+  return r !== null
+}
+
 // ---------- gate de allowlist de login (migration 0082) ----------
 
 /** E-mail do usuario no Auth, via funcao SECURITY DEFINER (0069). null se nunca teve e-mail. */

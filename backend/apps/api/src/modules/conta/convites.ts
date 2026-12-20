@@ -12,6 +12,7 @@ import {
   contarPendentesDoEmail,
   convitesIrmaos,
   emailDoUsuario,
+  emailPertenceAOutraConta,
   liberarEmailConvidado,
   retirarLiberacaoDeConvite,
   revogarPendentesDoAlvo,
@@ -72,6 +73,10 @@ export async function criarConvite(
       throw new NaoEncontrado('Loja não encontrada', 'loja_nao_encontrada')
     }
     if (email) {
+      // O usuário já está em outra conta: o aceite falharia, então recusa já na criação (mesma mensagem da tela).
+      if (await emailPertenceAOutraConta(tx, email, ator.contaId)) {
+        throw new Conflito('Este e-mail já faz parte de outra conta', 'membro_de_outra_conta')
+      }
       // O convite libera o login do e-mail (allowlist). Acesso revogado pelo operador nao reabre.
       if (!(await liberarEmailConvidado(tx, email, ator.contaId))) {
         throw regraNegocio('acesso_revogado', 'O acesso deste e-mail foi revogado pela Whaviso')
