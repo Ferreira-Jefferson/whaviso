@@ -73,6 +73,8 @@ export interface CardLinha {
   total_centavos: number
   qtd_itens: number
   cliente_nome: string | null
+  cliente_suspeito: boolean
+  cliente_suspeito_motivo: string | null
   problema_motivo: string | null
   problema_tipo: 'problema' | 'cancelamento' | null
   problema_em: string | null
@@ -157,7 +159,7 @@ export async function listarColuna(exec: Executor, lojaId: string, f: FiltroColu
     // Pagina primeiro (CTE), depois conta os itens so dos pedidos da pagina numa agregacao unica.
     sql`with pagina as (
           select p.id, p.codigo, p.status, p.origem, p.modalidade, p.total_centavos,
-                 c.nome as cliente_nome, p.problema_motivo, p.problema_tipo, ${TS('p.problema_em')} as problema_em, p.motoboy_nome, p.entrega_por_aplicativo,
+                 c.nome as cliente_nome, coalesce(c.suspeito, false) as cliente_suspeito, c.suspeito_motivo as cliente_suspeito_motivo, p.problema_motivo, p.problema_tipo, ${TS('p.problema_em')} as problema_em, p.motoboy_nome, p.entrega_por_aplicativo,
                  ${TS('p.entregue_em')} as entregue_em, p.corrida_id,
                  p.ordem_parada::int as ordem_parada, p.zona_id, e.bairro, p.criado_em as criado_ts,
                  p.forma_pagamento, p.troco_para_centavos, (p.fiado_em is not null) as fiado, p.observacao, p.sinal_centavos,
@@ -176,7 +178,7 @@ export async function listarColuna(exec: Executor, lojaId: string, f: FiltroColu
         )
         select pg.id, pg.codigo, pg.status, pg.origem, pg.modalidade, pg.total_centavos,
                coalesce(q.n, 0) as qtd_itens,
-               pg.cliente_nome, pg.problema_motivo, pg.problema_tipo, pg.problema_em, pg.motoboy_nome, pg.entrega_por_aplicativo, pg.entregue_em, pg.corrida_id,
+               pg.cliente_nome, pg.cliente_suspeito, pg.cliente_suspeito_motivo, pg.problema_motivo, pg.problema_tipo, pg.problema_em, pg.motoboy_nome, pg.entrega_por_aplicativo, pg.entregue_em, pg.corrida_id,
                pg.ordem_parada, pg.zona_id, pg.bairro, pg.forma_pagamento, pg.troco_para_centavos, pg.fiado, pg.observacao,
                pg.sinal_centavos, pg.endereco_resumo, pg.agendado_para, t.ts as criado_em, t.ts as cursor_ts
           from pagina pg
@@ -193,7 +195,7 @@ export async function listarEncomendas(exec: Executor, lojaId: string, de: strin
     sql`select p.id, p.codigo, p.status, p.origem, p.modalidade, p.total_centavos,
                (select count(*)::int from public.itens_pedido ip
                  where ip.pedido_id = p.id and ip.loja_id = ${lojaId} and not ip.cancelado) as qtd_itens,
-               c.nome as cliente_nome, p.problema_motivo, p.problema_tipo, ${TS('p.problema_em')} as problema_em, p.motoboy_nome, p.entrega_por_aplicativo,
+               c.nome as cliente_nome, coalesce(c.suspeito, false) as cliente_suspeito, c.suspeito_motivo as cliente_suspeito_motivo, p.problema_motivo, p.problema_tipo, ${TS('p.problema_em')} as problema_em, p.motoboy_nome, p.entrega_por_aplicativo,
                ${TS('p.entregue_em')} as entregue_em, p.corrida_id,
                p.ordem_parada::int as ordem_parada, p.zona_id, e.bairro,
                p.forma_pagamento, p.troco_para_centavos, (p.fiado_em is not null) as fiado, p.observacao, p.sinal_centavos,
@@ -253,6 +255,8 @@ export interface PedidoLinha {
   entrega_por_aplicativo: boolean
   cliente_id: string | null
   cliente_nome: string | null
+  cliente_suspeito: boolean
+  cliente_suspeito_motivo: string | null
   telefone_cifrado: Buffer | null
   endereco_id: string | null
 }
@@ -269,7 +273,7 @@ export async function obterPedido(exec: Executor, lojaId: string, id: string) {
                p.sinal_centavos, ${TS('p.criado_em')} as criado_em,
                ${TS('p.atualizado_em')} as atualizado_em, p.conversa_id, p.zona_id, p.corrida_id,
                p.ordem_parada::int as ordem_parada, p.motoboy_id, p.motoboy_nome, p.entrega_por_aplicativo,
-               p.cliente_id, c.nome as cliente_nome, c.telefone_cifrado, p.endereco_id
+               p.cliente_id, c.nome as cliente_nome, coalesce(c.suspeito, false) as cliente_suspeito, c.suspeito_motivo as cliente_suspeito_motivo, c.telefone_cifrado, p.endereco_id
           from public.pedidos p left join public.clientes c on c.id = p.cliente_id
          where p.id = ${id} and p.loja_id = ${lojaId}`,
   )

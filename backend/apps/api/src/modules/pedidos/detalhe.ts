@@ -55,6 +55,8 @@ export async function carregarDetalhe(
     motoboy_id: p.motoboy_id,
     motoboy_nome: p.motoboy_nome,
     entrega_por_aplicativo: p.entrega_por_aplicativo,
+    cliente_suspeito: p.cliente_suspeito,
+    cliente_suspeito_motivo: p.cliente_suspeito_motivo,
     cliente: p.cliente_id
       ? {
           id: p.cliente_id,

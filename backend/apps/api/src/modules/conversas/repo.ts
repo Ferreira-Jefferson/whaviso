@@ -32,6 +32,8 @@ export interface LinhaConversa {
   atendido_por_membro_id: string | null
   cliente_id: string
   cliente_nome: string | null
+  cliente_suspeito: boolean
+  cliente_suspeito_motivo: string | null
   telefone_hash: string
   telefone_cifrado: Buffer | null
   nao_lidas: number
@@ -45,7 +47,8 @@ export interface LinhaConversa {
 }
 
 const COLUNAS = `c.id, c.status, c.ultima_entrada_em, c.atualizado_em, c.criado_em, c.humano_desde,
-  c.atendido_por_membro_id, c.cliente_id, cl.nome as cliente_nome, cl.telefone_hash, cl.telefone_cifrado, ${NAO_LIDAS} as nao_lidas,
+  c.atendido_por_membro_id, c.cliente_id, cl.nome as cliente_nome, cl.suspeito as cliente_suspeito,
+  cl.suspeito_motivo as cliente_suspeito_motivo, cl.telefone_hash, cl.telefone_cifrado, ${NAO_LIDAS} as nao_lidas,
   ${TS_PRECISO('c.atualizado_em')} as cursor_t, nw.id as numero_id, nw.status as numero_status,
   lm.previa as prev_previa, lm.direcao as prev_direcao, lm.tipo as prev_tipo, lm.criado_em as prev_criado_em`
 

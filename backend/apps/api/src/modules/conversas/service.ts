@@ -61,6 +61,8 @@ function paraItem(l: LinhaConversa, agora: Date): ConversaListaItem {
     id: l.id,
     status: l.status,
     cliente: rotuloCliente(l),
+    cliente_suspeito: l.cliente_suspeito,
+    cliente_suspeito_motivo: l.cliente_suspeito_motivo,
     ultima_mensagem:
       l.prev_direcao && l.prev_tipo && l.prev_criado_em
         ? { previa: l.prev_previa, direcao: l.prev_direcao, tipo: l.prev_tipo, criado_em: l.prev_criado_em.toISOString() }
@@ -124,6 +126,8 @@ export async function abrir(
     id: l.id,
     status: l.status,
     cliente: rotuloCliente(l),
+    cliente_suspeito: l.cliente_suspeito,
+    cliente_suspeito_motivo: l.cliente_suspeito_motivo,
     numero_whatsapp: { id: l.numero_id, status: l.numero_status },
     humano_desde: l.humano_desde ? l.humano_desde.toISOString() : null,
     tem_atendente: temAtendente,

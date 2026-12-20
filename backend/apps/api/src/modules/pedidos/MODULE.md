@@ -35,6 +35,7 @@ evento ao vivo.
 - Clientes: `clientes` (existencia por loja, nome, `telefone_cifrado` so para MASCARAR) e `enderecos` (ativo e do cliente).
 
 ## Regras
+- Cliente suspeito: card (quadro e encomendas) e detalhe trazem `cliente_suspeito` e `cliente_suspeito_motivo`, lidos de `clientes` no join que já existe. O motivo é só para a equipe.
 - **Avisos de status (migration 0150):** o trigger `trg_pedido_enfileira_avisos` enfileira em `envios` quando o
   status muda, por qualquer caminho (tela, lote, despacho). Cliente: `em_preparo`, `pronto` (so retirada),
   `saiu_entrega`, `entregue`, `problema`. Dentro da janela de 24h da conversa sai texto livre; fora dela, template

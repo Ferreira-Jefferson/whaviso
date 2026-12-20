@@ -141,6 +141,9 @@ export const PedidoCard = z.strictObject({
   total_centavos: Centavos,
   qtd_itens: z.number().int(),
   cliente_nome: z.string().nullable(),
+  /** Cliente marcado como suspeito pela loja (tentativa de golpe). O motivo é só para a equipe. */
+  cliente_suspeito: z.boolean(),
+  cliente_suspeito_motivo: z.string().nullable(),
   problema_motivo: z.string().nullable(),
   problema_tipo: z.enum(['problema', 'cancelamento']).nullable().optional(),
   problema_em: DataHoraIso.nullable().optional(),
@@ -264,6 +267,8 @@ export const PedidoDetalheSaida = z.strictObject({
   motoboy_id: UuidSchema.nullable(),
   motoboy_nome: z.string().nullable(),
   entrega_por_aplicativo: z.boolean().optional(),
+  cliente_suspeito: z.boolean(),
+  cliente_suspeito_motivo: z.string().nullable(),
   cliente: ClientePedidoSaida.nullable(),
   endereco: EnderecoPedidoSaida.nullable(),
   itens: z.array(ItemPedidoSaida),

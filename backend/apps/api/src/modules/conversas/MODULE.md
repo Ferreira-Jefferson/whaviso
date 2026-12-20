@@ -20,6 +20,7 @@ O modulo e dono unico do estado da conversa (`status`, `atendido_por_membro_id`,
 - escreve auditoria em `eventos` (sem PII): `conversa.resposta_enviada`, `conversa.handoff_assumido`, `conversa.handoff_devolvido`, `conversa.encerrada`
 
 ## Contratos
+- Lista e detalhe trazem `cliente_suspeito` e `cliente_suspeito_motivo` (join com `clientes`, só leitura). O robô passa a conversa de cliente suspeito para uma pessoa na 1ª mensagem.
 - Realtime (NOTIFY na transacao, so referencia): `conversa.mensagem` (resposta humana), `conversa.handoff` (assumir=`humano`, devolver=`ia`, encerrar=`encerrada`).
 - Regra: janela aberta se `agora < ultima_entrada_em + 24h`; sem entrada = fechada. "Nao lida" derivada (entrada mais nova que a ultima saida).
 - Erros 409: `janela_fechada`, `conversa_com_ia`, `conversa_nao_assumida`, `conversa_encerrada`, `numero_indisponivel`. Erro 422 do handoff: `transicao_invalida`. Erro 403: `nao_e_o_atendente`.

@@ -63,6 +63,9 @@ export const ConversaListaItem = z.strictObject({
   id: Uuid,
   status: statusConversa,
   cliente: ClienteResumo,
+  /** Cliente marcado como suspeito pela loja. O motivo é só para a equipe. */
+  cliente_suspeito: z.boolean(),
+  cliente_suspeito_motivo: z.string().nullable(),
   ultima_mensagem: z
     .strictObject({
       previa: z.string().nullable(),
@@ -92,6 +95,9 @@ export const ConversaDetalheSaida = z.strictObject({
   id: Uuid,
   status: statusConversa,
   cliente: ClienteResumo,
+  /** Cliente marcado como suspeito pela loja. O motivo é só para a equipe. */
+  cliente_suspeito: z.boolean(),
+  cliente_suspeito_motivo: z.string().nullable(),
   numero_whatsapp: z.strictObject({ id: Uuid, status: statusNumero }),
   humano_desde: DataHora.nullable(),
   // Handoff: alguem segura a conversa (atendido_por_membro_id preenchido) e se e o proprio
