@@ -882,9 +882,15 @@
           "id": "joana-r15-001",
           "sev": "P3",
           "titulo": "Fechamento do caixa: a linha de pedidos com problema não cita os códigos dos pedidos",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada15/joana/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 19",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O fechamento cita os códigos dos pedidos com problema (até 10, depois e mais N). (commit 97e1bff7)"
+            },
             {
               "quando": "Rodada 15",
               "data": "20/12/2026",

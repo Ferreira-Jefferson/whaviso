@@ -603,10 +603,16 @@
           "id": "tania-r15-001",
           "sev": "P2",
           "titulo": "Acerto do motoboy mostra R$ 5,00 a pagar, mas Contas a pagar (período até hoje) fecha em R$ 0,00",
-          "estado": "aberto",
+          "estado": "corrigido",
           "rodada": 15,
           "relatorio": "docs/qa/reports/personas-20261220-rodada15/tania/001-acerto-pendente-fora-do-periodo-padrao.md",
           "historico": [
+            {
+              "quando": "Leva 19",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Contas a pagar (Todas as lojas) avisa: Há R$ X em entregas depois deste período (a partir de dd/mm), com o botão Incluir até dd/mm. A data de corte não muda: entrega em período pago sumiria do a pagar. (commit 6633f1af)"
+            },
             {
               "quando": "Rodada 15",
               "data": "20/12/2026",
