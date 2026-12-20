@@ -2355,6 +2355,22 @@
             }
           ],
           "verificado_na": 16
+        },
+        {
+          "rodada": 16,
+          "id": "patricia-r16-001",
+          "sev": "P3",
+          "titulo": "Selo \"Pix pago\" num pedido que ainda tem saldo a receber",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada16/patricia/_INDEX.md",
+          "historico": [
+            {
+              "quando": "Rodada 16",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "O selo \"Pix pago\" aparece junto de \"Falta receber R$ 75,00\" no pedido 012 (Pix parcial de R$ 25,00). Lido sozinho, o selo diz que o pedido está pago."
+            }
+          ]
         }
       ]
     },
