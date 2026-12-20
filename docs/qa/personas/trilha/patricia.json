@@ -3,7 +3,7 @@
   "nome": "Patrícia Rocha",
   "resumo": "Doceria e café, 1 loja em Moema, forte em encomenda com sinal, entrega por aplicativo e salão com 4 mesas",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 11,
+  "rodada_atual": 12,
   "estacoes": [
     {
       "id": "conta",
@@ -17,7 +17,8 @@
         6,
         9,
         10,
-        11
+        11,
+        12
       ],
       "verificado": [
         "Login e primeiro acesso sem 403 no console (r4)",
@@ -26,7 +27,8 @@
         "dono, gerente e atendente na mesma loja, cada um com os próprios acessos (teste gerente_visao.test.ts, e1af6a9); o login real do Google só a produção prova (leva 7)",
         "Login novo, aprovação da operadora e entrada sem 403 nem erro (r9). A conta não se cria pela tela: ver patricia-r9-001",
         "Conta criada pela tela no primeiro acesso: e-mail da ficha, aprovação da operadora pela tela Acessos, \"Nenhuma loja definida\" e Criar loja, sem semente e sem api (r10)",
-        "Entrada antes da aprovação bloqueada, pendente na tela da operadora, aprovação, \"Nenhuma loja definida\" e Criar loja; /plataforma diz que é da equipe Whaviso com \"Ir para o painel da loja\" (r11)"
+        "Entrada antes da aprovação bloqueada, pendente na tela da operadora, aprovação, \"Nenhuma loja definida\" e Criar loja; /plataforma diz que é da equipe Whaviso com \"Ir para o painel da loja\" (r11)",
+        "Conta criada pela tela (patricia-r12): \"Acesso não permitido\" antes da aprovação; a operadora vê Pendente, \"Tentou entrar\" e a observação, com filtro por origem; depois da aprovação, \"Nenhuma loja definida\" e Criar loja (r12)"
       ],
       "nao_testado": [],
       "itens": [
@@ -142,6 +144,13 @@
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/patricia/_INDEX.md",
           "historico": [
             {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "/plataforma mostra \"Sem permissão\" com o texto da equipe Whaviso à dona (r12)."
+            },
+            {
               "quando": "Rodada 11",
               "data": "20/12/2026",
               "tipo": "verificacao",
@@ -161,7 +170,7 @@
               "texto": "Passos: como dona, abrir /plataforma. Esperado: Sem permissão com texto certo para o papel e o menu da loja. Obtido: \"Peça ao dono ou ao gerente\" e a tela sem menu. Mesma causa do marcos-r9-002 (RequireOperador sem papel nem destino)."
             }
           ],
-          "verificado_na": 11
+          "verificado_na": 12
         },
         {
           "id": "patricia-r10-p3-pendente-operadora",
@@ -171,6 +180,13 @@
           "rodada": 10,
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/patricia/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Quem tenta entrar antes da aprovação aparece como Pendente para a operadora (r12)."
+            },
             {
               "quando": "Rodada 11",
               "data": "20/12/2026",
@@ -191,16 +207,23 @@
               "texto": "Passos: entrar com e-mail novo antes da aprovação, depois abrir Acessos como operadora. Esperado: o e-mail aparece como pendente, para a operadora aprovar. Obtido: a pessoa vê Acesso não permitido, e a lista da operadora não mostra o pedido."
             }
           ],
-          "verificado_na": 11
+          "verificado_na": 12
         },
         {
           "id": "patricia-r11-001",
           "sev": "P3",
           "titulo": "A tela da operadora não mostra a observação \"Tentou entrar sem acesso\" nem diferencia tentativa de cadastro manual",
-          "estado": "corrigido",
+          "estado": "verificado",
           "rodada": 11,
           "relatorio": "docs/qa/reports/personas-20261220-rodada11/patricia/001-observacao-tentativa-nao-aparece.md",
           "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Entrei com patricia-r12 sem acesso (\"Acesso não permitido\"). A tela Acessos de login da operadora mostrou o e-mail Pendente, origem \"Tentou entrar\" com a observação \"Tentou entrar sem acesso\", diferente do cadastro \"Manual\"; o filtro \"Tentaram entrar\" lista só as tentativas e \"Cadastros e pagamentos\" não lista nenhuma."
+            },
             {
               "quando": "Leva 15",
               "data": "20/12/2026",
@@ -213,7 +236,8 @@
               "tipo": "achado",
               "texto": "Passos: tentar entrar sem aprovação; abrir Logins como operadora. Esperado: ver que foi tentativa. Obtido: linha Pendente com Origem \"Manual\"; a observação só vem na api."
             }
-          ]
+          ],
+          "verificado_na": 12
         }
       ]
     },
@@ -229,7 +253,8 @@
         6,
         9,
         10,
-        11
+        11,
+        12
       ],
       "verificado": [
         "Erro diz quais campos faltam no endereço (r2)",
@@ -237,7 +262,8 @@
         "Nome da loja aparece no título de Salão e Caixa (r6)",
         "Editar loja mostra o endereço completo e a sigla FDC; Fechar sem mudar não avisa (r9). Criar a 1ª loja pela tela não foi possível (patricia-r9-001)",
         "Criar loja abre o formulário na hora; loja com endereço de Moema criada pela tela; Editar mostra o endereço e a sigla FDC; Sem permissão em /plataforma e Página não encontrada em rota inexistente (r10)",
-        "Loja com endereço de Moema criada pela tela; Editar mostra endereço e sigla FDC; Escape sem mudar não avisa (r11)"
+        "Loja com endereço de Moema criada pela tela; Editar mostra endereço e sigla FDC; Escape sem mudar não avisa (r11)",
+        "Loja de Moema criada pela tela; Editar mostra endereço e sigla FDC; Escape sem mudar não avisa (r12)"
       ],
       "nao_testado": [],
       "itens": [
@@ -328,6 +354,13 @@
           "relatorio": "docs/qa/reports/personas-20261219-rodada9/patricia/001-lojas-carregando-para-sempre-sem-loja.md",
           "historico": [
             {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Tela Lojas abre com \"Nenhuma loja definida\" e Criar loja em conta nova (r12)."
+            },
+            {
               "quando": "Rodada 10",
               "data": "20/12/2026",
               "tipo": "verificacao",
@@ -349,7 +382,7 @@
             }
           ],
           "correcao": "db0cf72c",
-          "verificado_na": 10
+          "verificado_na": 12
         }
       ]
     },
@@ -363,7 +396,8 @@
         6,
         9,
         10,
-        11
+        11,
+        12
       ],
       "verificado": [
         "Faixa compacta \"4 de 5 passos\" no celular (r6)",
@@ -371,7 +405,8 @@
         "Contagem dos passos bate com a lista (r2)",
         "Contagem 0, 2 e 3 de 5 acompanhou horário, cardápio e bairros; etapas concluídas sem link; faixa \"3 de 5 passos\" no celular (r9)",
         "Faixa e lista em 0, 2 e 3 de 5; etapas concluídas sem link; \"3 de 5 passos\" no celular. A faixa do topo só atualizou depois de recarregar (P3 no índice) (r10)",
-        "0, 2 e 3 de 5 acompanham horário, bairros e cardápio; a faixa mudou na hora após importar o cardápio; etapas concluídas sem link (r11)"
+        "0, 2 e 3 de 5 acompanham horário, bairros e cardápio; a faixa mudou na hora após importar o cardápio; etapas concluídas sem link (r11)",
+        "Faixa e lista em 0, 1, 2 e 3 de 5 com horário, bairros e cardápio; faixa muda na hora; etapas concluídas sem link; o link \"Cadastrar bairros\" não abriu a aba Entrega uma vez (patricia-r12-002) (r12)"
       ],
       "nao_testado": [],
       "itens": [
@@ -465,6 +500,13 @@
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/patricia/_INDEX.md",
           "historico": [
             {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "A faixa mudou na hora ao importar o cardápio (3 de 5), sem recarregar (r12)."
+            },
+            {
               "quando": "Rodada 11",
               "data": "20/12/2026",
               "tipo": "verificacao",
@@ -484,7 +526,23 @@
               "texto": "Passos: com 2 de 5 passos feitos, importar o cardápio. Esperado: a faixa do topo vira 3 de 5 na hora. Obtido: fica em 2 de 5 até recarregar a página."
             }
           ],
-          "verificado_na": 11
+          "verificado_na": 12
+        },
+        {
+          "id": "patricia-r12-002",
+          "sev": "P3",
+          "titulo": "\"Cadastrar bairros\" leva a Lojas sem abrir a aba Entrega (visto uma vez)",
+          "estado": "aberto",
+          "rodada": 12,
+          "relatorio": "docs/qa/reports/personas-20261220-rodada12/patricia/002-cadastrar-bairros-nao-abre-entrega.md",
+          "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: loja nova com horários, Primeiros passos, clicar \"Cadastrar bairros\". Esperado: janela da loja na aba Entrega, como \"Definir horário\" faz na aba Horários. Obtido: só a lista de lojas, sem janela. Não repetido depois das zonas (o link some)."
+            }
+          ]
         }
       ]
     },
@@ -500,14 +558,16 @@
         6,
         9,
         10,
-        11
+        11,
+        12
       ],
       "verificado": [
         "\"Abrir neste dia\" guarda 09:00 às 18:00 após recarregar (r2, r3)",
         "Aviso \"Salvo: 09:00 às 14:00\" ao editar o dia (r5)",
         "\"Abrir neste dia\" e edição de segunda a sábado guardam após recarregar (r9)",
         "\"Abrir neste dia\" de segunda a sábado; segunda 08:00 às 19:00 com aviso \"Salvo\"; guardou depois de recarregar (r10)",
-        "Segunda a sábado 09:00 às 18:00; segunda 08:00 às 19:00 com \"Salvo: 08:00 às 19:00\"; guardou após recarregar (r11)"
+        "Segunda a sábado 09:00 às 18:00; segunda 08:00 às 19:00 com \"Salvo: 08:00 às 19:00\"; guardou após recarregar (r11)",
+        "Segunda a sábado 09:00 às 18:00; segunda 08:00 às 19:00 com \"Salvo\"; guardou depois de recarregar (r12)"
       ],
       "nao_testado": [],
       "itens": [
@@ -518,8 +578,15 @@
           "titulo": "Horário de atendimento impossível de cadastrar",
           "estado": "verificado",
           "correcao": "",
-          "verificado_na": 2,
+          "verificado_na": 12,
           "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Segunda a sábado 09:00 às 18:00 guardados; segunda 08:00 às 19:00 com \"Salvo\" (r12)."
+            },
             {
               "quando": "Rodada 9",
               "data": "19/12/2026",
@@ -563,7 +630,8 @@
         6,
         9,
         10,
-        11
+        11,
+        12
       ],
       "verificado": [
         "3 zonas (Moema R$ 7, Vila Olímpia R$ 10, Campo Belo R$ 10) criadas em todas as rodadas",
@@ -573,7 +641,8 @@
         "zona por raio e raios concêntricos por distância (teste zonas_area.test.ts, aab5e09) (leva 7)",
         "3 zonas (Moema R$ 7,00, Vila Olímpia R$ 10,00, Campo Belo R$ 10,00) criadas pela tela; \"Motoboy recebe: Sem repasse\" (r9)",
         "Moema R$ 7,00 (digitado \"7\" e \",00\"), Vila Olímpia e Campo Belo R$ 10,00 (digitado \"10\") no campo de dinheiro novo; \"Sem repasse\" (r10)",
-        "Moema R$ 7,00, Vila Olímpia e Campo Belo R$ 10,00 pelo campo de dinheiro; \"Sem repasse\"; criar zona não fecha a janela da loja (r11)"
+        "Moema R$ 7,00, Vila Olímpia e Campo Belo R$ 10,00 pelo campo de dinheiro; \"Sem repasse\"; criar zona não fecha a janela da loja (r11)",
+        "Moema R$ 7,00, Vila Olímpia e Campo Belo R$ 10,00 pelo campo de dinheiro; \"Sem repasse\" (r12)"
       ],
       "nao_testado": [],
       "itens": [
@@ -627,7 +696,8 @@
         6,
         9,
         10,
-        11
+        11,
+        12
       ],
       "verificado": [
         "Cadastro de motoboy abre direto em /motoboys sem 403 (r4)",
@@ -638,7 +708,8 @@
         "semana só com entregador de aplicativo, sem motoboy (teste semana_sem_motoboy.test.ts, bd0d91c) (leva 7)",
         "Cadastro, aviso de falta de telefone, aviso de nome repetido e desativar com confirmação (r9)",
         "Cadastro sem telefone, aviso de nome repetido com \"É outra pessoa\", desativar com confirmação e Reativar (r10)",
-        "Cadastro sem telefone, aviso de nome repetido, desativar com confirmação e Reativar (r11)"
+        "Cadastro sem telefone, aviso de nome repetido, desativar com confirmação e Reativar (r11)",
+        "Cadastro sem telefone, aviso de nome repetido, desativar com confirmação e Reativar (r12)"
       ],
       "nao_testado": [],
       "itens": [
@@ -687,8 +758,15 @@
           "titulo": "\"Desativar\" motoboy não pede confirmação",
           "estado": "verificado",
           "correcao": "",
-          "verificado_na": 6,
+          "verificado_na": 12,
           "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Desativar pede confirmação e Reativar volta (r12)."
+            },
             {
               "quando": "Rodada 9",
               "data": "19/12/2026",
@@ -744,7 +822,8 @@
         6,
         9,
         10,
-        11
+        11,
+        12
       ],
       "verificado": [
         "Importar por lista de texto cria 4 categorias e 6 itens (r2)",
@@ -756,7 +835,8 @@
         "importação por foto com IA falsa e aviso sem chave (testes v5_importacao_por_foto.test.ts e aplicarLote.test.ts, 9d94190); a leitura real da foto só a produção prova (leva 7)",
         "Bolo com preço pelo grupo Tamanho (1 kg R$ 120,00, 2 kg R$ 220,00) e Recheio (ninho com morango +R$ 15,00): \"a partir de R$ 120,00\", \"Só encomenda\"; aviso \"Confira: era R$ 120,00 e agora vale R$ 1.200,00\" (r9)",
         "Importação por lista (4 categorias, 6 itens); Tamanho (1 kg R$ 120,00, 2 kg R$ 220,00) e Recheio (+R$ 15,00); \"Confira: era R$ 120,00 e agora vale R$ 1.200,00\"; bolo \"a partir de R$ 120,00\" e \"Só encomenda\"; grupo sem item avisa; apagar grupo pede confirmação (r10)",
-        "Importação por lista (4 categorias, 6 itens); Tamanho e Recheio obrigatório (ninho +R$ 15,00); bolo \"a partir de R$ 120,00\" e \"Só encomenda\"; preço a partir de R$ 1.000,00 pede segundo Salvar; grupo sem item avisa; apagar grupo pede confirmação (r11)"
+        "Importação por lista (4 categorias, 6 itens); Tamanho e Recheio obrigatório (ninho +R$ 15,00); bolo \"a partir de R$ 120,00\" e \"Só encomenda\"; preço a partir de R$ 1.000,00 pede segundo Salvar; grupo sem item avisa; apagar grupo pede confirmação (r11)",
+        "Importação por lista (4 categorias, 6 itens); Tamanho (1 kg, 2 kg) e Recheio (ninho +R$ 15,00); bolo \"a partir de R$ 120,00\" e \"Só encomenda\"; aviso de preço alto some ao corrigir; grupo sem item avisa; apagar grupo pede confirmação (r12)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1041,6 +1121,13 @@
           "correcao": "901c1963",
           "historico": [
             {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Bolo marcado \"Só por encomenda\" mostra \"Só encomenda\" na lista (r12)."
+            },
+            {
               "quando": "Rodada 9",
               "data": "19/12/2026",
               "tipo": "verificacao",
@@ -1061,7 +1148,8 @@
               "texto": "achado da L9E e corrigido pela L9G (migration 0142): switch no item, api recusa pedido para agora, novo pedido abre como encomenda e o atendente pula o Para agora; testes so_encomenda.test.ts (cardápio, pedidos, salão, atendente) e ItemDialog.test.tsx",
               "commit": "901c1963"
             }
-          ]
+          ],
+          "verificado_na": 12
         },
         {
           "rodada": 7,
@@ -1112,10 +1200,17 @@
           "id": "patricia-r11-002",
           "sev": "P3",
           "titulo": "O aviso de preço alto fica com o valor antigo depois de corrigir o campo",
-          "estado": "corrigido",
+          "estado": "verificado",
           "rodada": 11,
           "relatorio": "docs/qa/reports/personas-20261220-rodada11/patricia/002-alerta-de-preco-alto-fica-velho.md",
           "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Item com preço 1.200 pediu segundo Salvar (\"Confira o preço\"); ao mexer no campo o alerta sumiu e o aviso \"Confira: era ... agora vale ...\" acompanhou o valor; com 12,00 os dois sumiram. Ver patricia-r12-001 sobre o \"era\"."
+            },
             {
               "quando": "Leva 15",
               "data": "20/12/2026",
@@ -1128,6 +1223,39 @@
               "tipo": "achado",
               "texto": "Passos: Editar item, preço 1000, Salvar (aviso); trocar para 150. Esperado: o aviso some. Obtido: o aviso com R$ 1.000,00 continua visível."
             }
+          ],
+          "verificado_na": 12
+        },
+        {
+          "id": "patricia-r12-001",
+          "sev": "P3",
+          "titulo": "O \"era\" do aviso de preço passa a mostrar o valor digitado, não o preço salvo",
+          "estado": "aberto",
+          "rodada": 12,
+          "relatorio": "docs/qa/reports/personas-20261220-rodada12/patricia/001-aviso-era-muda-depois-do-salvar.md",
+          "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Editar Brownie (R$ 12,00), digitar 00, Salvar (alerta), digitar mais um 0. Esperado: \"era R$ 12,00\". Obtido: \"era R$ 1.200,00 e agora vale R$ 12.000,00\" com o preço salvo em R$ 12,00."
+            }
+          ]
+        },
+        {
+          "id": "patricia-r12-003",
+          "sev": "P3",
+          "titulo": "O item do bolo não mostra o preço final por tamanho quando o item também tem preço",
+          "estado": "aberto",
+          "rodada": 12,
+          "relatorio": "docs/qa/reports/personas-20261220-rodada12/patricia/003-preco-final-do-bolo-por-tamanho.md",
+          "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: bolo em R$ 120,00 com Tamanho 1 kg (+R$ 120,00) e 2 kg (+R$ 220,00). Esperado: aviso ou faixa final. Obtido: lista mostra \"R$ 120,00\"; com item em R$ 0,00 mostra \"a partir de R$ 120,00\"."
+            }
           ]
         }
       ]
@@ -1138,14 +1266,16 @@
       "rodadas": [
         9,
         10,
-        11
+        11,
+        12
       ],
       "verificado": [
         "criar e trocar a chave Pix da loja (teste pix_loja.test.ts, 2743179) (leva 7)",
         "encomenda paga por Pix simulado entra uma vez no caixa da loja (testes pix_sinal.test.ts e sinal_pix.test.ts, cd09a70); cobrar só 50%: ver item patricia-l7-sinal50 (leva 7)",
         "Chave Pix: cadastrar (e-mail), trocar (telefone), erro \"A chave não confere com o tipo CPF\", \"Escolha o tipo da chave\", remover com confirmação e cadastrar de novo; sinal opcional (vazio salva); 48 h e 50% guardam (r9)",
         "Chave por e-mail, \"Escolha o tipo da chave\", \"A chave não confere com o tipo CPF\", troca por telefone, remover com confirmação e cadastrar de novo; \"Salvar agendamento\" com 48 h e 50% mostra \"Salvo: o agendamento da loja foi atualizado.\" e guarda; sinal vazio salva (r10)",
-        "Chave Pix abre por /pagamentos?aba=pix: erros de tipo e CPF, e-mail, troca por telefone, remover com confirmação, cadastrar de novo; Recebimento: o dono muda e o Salvar liga; Salvar agendamento 48 h e 50% guarda (r11)"
+        "Chave Pix abre por /pagamentos?aba=pix: erros de tipo e CPF, e-mail, troca por telefone, remover com confirmação, cadastrar de novo; Recebimento: o dono muda e o Salvar liga; Salvar agendamento 48 h e 50% guarda (r11)",
+        "Chave Pix: erros de tipo e CPF, e-mail, troca por telefone, remover com confirmação, cadastrar de novo; Recebimento liga o Salvar; agendamento 48 h e 50% guarda (r12)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1195,6 +1325,13 @@
           "relatorio": "docs/qa/reports/personas-20261219-rodada9/patricia/002-agendamento-salva-sem-aviso.md",
           "historico": [
             {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "\"Salvar agendamento\" com 48 h e 50% mostra \"Salvo: o agendamento da loja foi atualizado.\" e guarda (r12)."
+            },
+            {
               "quando": "Rodada 11",
               "data": "20/12/2026",
               "tipo": "verificacao",
@@ -1223,7 +1360,7 @@
             }
           ],
           "correcao": "9ea781c1",
-          "verificado_na": 11
+          "verificado_na": 12
         }
       ]
     },
@@ -1235,7 +1372,8 @@
         6,
         9,
         10,
-        11
+        11,
+        12
       ],
       "verificado": [
         "Cancelar convite e convidar o mesmo e-mail de novo funciona (r6)",
@@ -1246,7 +1384,8 @@
         "a gerente não troca a chave da IA (testes gerente_visao.test.ts e ConfiguracoesLlm.test.tsx, e1af6a9) (leva 7)",
         "Convite de gerente criado, cancelado e criado de novo para o mesmo e-mail; link aparece uma vez e avisa; Júlia Prado Confeiteira (r9)",
         "Júlia Prado Confeiteira; convite de gerente criado, link uma vez, cancelado com confirmação e criado de novo (r10)",
-        "Júlia Prado Confeiteira; convite de gerente criado, link uma vez, cancelado com confirmação e criado de novo (r11)"
+        "Júlia Prado Confeiteira; convite de gerente criado, link uma vez, cancelado com confirmação e criado de novo (r11)",
+        "Júlia Prado Confeiteira; convite de gerente criado, link uma vez, cancelado com confirmação e criado de novo (r12)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1279,7 +1418,8 @@
         6,
         9,
         10,
-        11
+        11,
+        12
       ],
       "verificado": [
         "Conectar número no WhatsApp: 503 claro \"Este recurso ainda não foi ativado\" (r3)",
@@ -1289,7 +1429,8 @@
         "iFood de ponta a ponta com o iFood falso, na loja certa, sem vazar credencial (teste v5_ifood_ponta_a_ponta.test.ts, 40145b5) (leva 7)",
         "WhatsApp: aguardando a janela da Meta e Cancelar; passo a passo manual valida os campos; iFood: \"Este canal ainda não foi liberado para a sua conta\" e diz a loja (r9)",
         "WhatsApp aguardando a janela da Meta e passo a passo manual valida os 3 campos; iFood valida a credencial e diz \"Este canal ainda não foi liberado para a sua conta, então nada foi guardado\" (r10)",
-        "Meta abre a janela do Facebook e Cancelar fecha; passo a passo manual valida 3 campos; iFood valida a credencial (16 caracteres) e depois diz \"ainda não foi liberado\" (503 configuracao_ausente tratado) (r11)"
+        "Meta abre a janela do Facebook e Cancelar fecha; passo a passo manual valida 3 campos; iFood valida a credencial (16 caracteres) e depois diz \"ainda não foi liberado\" (503 configuracao_ausente tratado) (r11)",
+        "Meta abre a janela do Facebook e Cancelar fecha a do app; passo a passo manual valida os 3 campos; iFood valida a credencial e diz \"ainda não foi liberado\" (503 tratado) (r12)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1365,6 +1506,13 @@
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/patricia/_INDEX.md",
           "historico": [
             {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Cancelar em \"Aguardando a janela da Meta\" fechou a janela do app; a aba do Facebook ficou instável no navegador de teste (r12)."
+            },
+            {
               "quando": "Rodada 11",
               "data": "20/12/2026",
               "tipo": "verificacao",
@@ -1384,7 +1532,7 @@
               "texto": "Passos: Canais > Conectar WhatsApp > Cancelar enquanto aguarda a janela da Meta. Esperado: a janela do Facebook fecha junto. Obtido: a janela continua aberta."
             }
           ],
-          "verificado_na": 11
+          "verificado_na": 12
         }
       ]
     },
