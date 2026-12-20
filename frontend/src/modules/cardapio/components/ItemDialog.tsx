@@ -170,7 +170,18 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
         </Field>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Preço">
-            <MoneyInput value={preco} onChange={setPreco} avisarValorAlto />
+            <MoneyInput
+              value={preco}
+              onChange={(v) => {
+                // O aviso de preço alto vale só para o valor que o motivou: mexer no campo apaga o aviso (patricia-r11-002).
+                if (precoConfirmado !== null && v !== precoConfirmado) {
+                  setPrecoConfirmado(null)
+                  setErro(null)
+                }
+                setPreco(v)
+              }}
+              avisarValorAlto
+            />
           </Field>
           <Field label="Categoria">
             <Select

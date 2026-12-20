@@ -123,6 +123,19 @@ describe('ItemDialog: preço muito alto pede confirmação (kenji-r10-p3-03)', (
     expect(criar.mock.calls[0]![0]).toMatchObject({ preco_centavos: 320000 })
   })
 
+  it('corrigir o preço apaga o aviso e a confirmação vale só para o valor confirmado (patricia-r11-002)', async () => {
+    render(<ItemDialog aberto item={null} categoriaIdInicial="c1" categorias={categorias} onFechar={vi.fn()} />)
+    fireEvent.change(screen.getByPlaceholderText('Ex.: Pizza margherita'), { target: { value: 'Kit festa' } })
+    fireEvent.change(screen.getByPlaceholderText('R$ 0,00'), { target: { value: '1000' } })
+    fireEvent.click(screen.getByRole('button', { name: /salvar/i }))
+    await waitFor(() => expect(screen.getByText(/Confira o preço: R\$\s1\.000,00/)).toBeTruthy())
+    fireEvent.change(screen.getByPlaceholderText('R$ 0,00'), { target: { value: '150' } })
+    expect(screen.queryByText(/Confira o preço/)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /salvar/i }))
+    await waitFor(() => expect(criar).toHaveBeenCalled())
+    expect(criar.mock.calls[0]![0]).toMatchObject({ preco_centavos: 15000 })
+  })
+
   it('preço normal salva direto', async () => {
     render(<ItemDialog aberto item={null} categoriaIdInicial="c1" categorias={categorias} onFechar={vi.fn()} />)
     fireEvent.change(screen.getByPlaceholderText('Ex.: Pizza margherita'), { target: { value: 'Temaki' } })
