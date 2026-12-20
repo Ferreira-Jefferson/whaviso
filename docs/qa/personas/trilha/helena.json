@@ -354,10 +354,16 @@
           "id": "helena-r11-002",
           "sev": "P3",
           "titulo": "Número pausado aparece como \"Sem número\" na lista e na ficha da conta",
-          "estado": "aberto",
+          "estado": "corrigido",
           "rodada": 11,
           "relatorio": "docs/qa/reports/personas-20261220-rodada11/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 15",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Lista e ficha de Usuários mostram Número pausado; o painel já não contava o pausado como cadastro incompleto (c5808572) (commit 3082ffa1)"
+            },
             {
               "quando": "Rodada 11",
               "data": "20/12/2026",
