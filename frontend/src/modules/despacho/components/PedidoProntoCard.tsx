@@ -33,6 +33,7 @@ export function PedidoProntoCard({ pedido, motoboys, selecionado, aoAlternar, ao
   const destino = [pedido.endereco.resumo, pedido.endereco.bairro].filter(Boolean).join(' · ')
   const troco = trocoALevar(pedido)
   const semTaxa = exigeConfirmarForaDaArea(pedido)
+  const seloPix = pedido.pago_online ? 'Pix pago' : pedido.forma_pagamento === 'pix' ? 'Pix a confirmar' : null
 
   return (
     <Card className={cn('flex flex-col gap-3 p-4', selecionado && 'border-salvia ring-1 ring-salvia')}>
@@ -75,6 +76,7 @@ export function PedidoProntoCard({ pedido, motoboys, selecionado, aoAlternar, ao
         <Banknote className="mt-0.5 size-3.5 flex-none text-tinta-2" aria-hidden />
         <span>
           {textoPagamento(pedido, formatarCentavos)}
+          {seloPix && <Badge tom={pedido.pago_online ? 'sucesso' : 'atencao'} className="ml-1.5">{seloPix}</Badge>}
           {troco != null && <span className="font-bold text-ambar"> (levar {formatarCentavos(troco)} de troco)</span>}
         </span>
       </p>

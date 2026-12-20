@@ -29,7 +29,7 @@ const PRONTO = {
   pedido_id: PEDIDO, loja_id: L1, loja_nome: 'Doces da Patrícia', codigo: '261215-001', status: 'pronto',
   total_centavos: 7500, zona_id: null, zona_nome: null, valor_motoboy_centavos: 0, fora_da_area: false,
   taxa_entrega_centavos: 800, forma_pagamento: 'pix', troco_para_centavos: null, fiado: false, origem: 'whatsapp',
-  cliente_nome: 'Mariana', motoboy_id: MOTOBOY, motoboy_nome: 'Diego', por_aplicativo: false, agendado_para: null, sinal_centavos: 0,
+  cliente_nome: 'Mariana', motoboy_id: MOTOBOY, motoboy_nome: 'Diego', por_aplicativo: false, agendado_para: null, sinal_centavos: 0, pago_online: false,
   endereco: { resumo: 'Rua A, 10', bairro: 'Centro', lat: null, lng: null }, criado_em: '2026-12-15T15:00:00.000Z',
 }
 

@@ -21,6 +21,7 @@ const base: PedidoPronto = {
   forma_pagamento: 'dinheiro',
   troco_para_centavos: 10000,
   fiado: false,
+  pago_online: false,
   origem: 'whatsapp',
   cliente_nome: 'Mariana',
   motoboy_id: null,
@@ -156,5 +157,23 @@ describe('entrega fora da área', () => {
     fireEvent.change(screen.getByLabelText('Valor do motoboy'), { target: { value: '5' } })
     fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
     expect(aoSalvar).toHaveBeenCalledWith(800, 500)
+  })
+})
+
+describe('PedidoProntoCard: selo do Pix (cida r14, P3)', () => {
+  const ver = (extra: Partial<PedidoPronto>) =>
+    render(
+      <PedidoProntoCard
+        pedido={{ ...base, forma_pagamento: 'pix', troco_para_centavos: null, ...extra }} motoboys={[]} selecionado={false}
+        aoAlternar={() => undefined} aoAtribuir={() => undefined} atribuindo={false} aoSair={() => undefined} saindo={false}
+      />,
+    )
+  it('Pix confirmado mostra "Pix pago"', () => {
+    ver({ pago_online: true })
+    expect(screen.getByText('Pix pago')).toBeTruthy()
+  })
+  it('Pix sem pagamento confirmado mostra "Pix a confirmar"', () => {
+    ver({ pago_online: false })
+    expect(screen.getByText('Pix a confirmar')).toBeTruthy()
   })
 })

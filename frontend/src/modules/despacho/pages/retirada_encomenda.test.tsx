@@ -27,7 +27,7 @@ function retirada(o: Record<string, unknown>) {
     status: 'pronto', total_centavos: 10000, zona_id: null, zona_nome: null, valor_motoboy_centavos: 0, fora_da_area: false,
     taxa_entrega_centavos: 0, forma_pagamento: 'pix', troco_para_centavos: null, fiado: false, origem: 'manual',
     cliente_nome: 'Marcos', motoboy_id: null, motoboy_nome: null, por_aplicativo: false,
-    agendado_para: null, sinal_centavos: 0, endereco: { resumo: null, bairro: null, lat: null, lng: null },
+    agendado_para: null, sinal_centavos: 0, pago_online: false, endereco: { resumo: null, bairro: null, lat: null, lng: null },
     criado_em: '2026-12-20T15:00:00.000Z', ...o,
   }
 }

@@ -44,6 +44,8 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
   const arrastavel = aoAbrirMover != null && destinosMover(card).length > 0
   const pagamento = textoPagamento(card, formatarCentavos)
   const troco = trocoADevolver(card)
+  // Pix pago confirmado pelo banco; Pix sem pagamento confirmado ainda espera o cliente.
+  const seloPix = card.pago_online ? 'Pix pago' : card.forma_pagamento === 'pix' ? 'Pix a confirmar' : null
   const maisItens = Math.max(0, card.itens.length - 4)
 
   return (
@@ -139,6 +141,11 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
         <Banknote className="mt-0.5 size-[15px] flex-none text-tinta-2" aria-hidden />
         <span>
           {pagamento}
+          {seloPix && (
+            <span className={cn('ml-1.5 rounded-pill px-2 py-0.5 text-xs font-bold', card.pago_online ? 'bg-folha/15 text-folha' : 'bg-ambar-claro text-[#8a5d14]')}>
+              {seloPix}
+            </span>
+          )}
           {troco != null && <span className="font-normal text-tinta-2"> (levar {formatarCentavos(troco)} de troco)</span>}
         </span>
       </p>

@@ -19,6 +19,7 @@ const pedido: PedidoPronto = {
   forma_pagamento: 'pix',
   troco_para_centavos: null,
   fiado: false,
+  pago_online: false,
   origem: 'whatsapp',
   cliente_nome: 'Mariana',
   motoboy_id: null,

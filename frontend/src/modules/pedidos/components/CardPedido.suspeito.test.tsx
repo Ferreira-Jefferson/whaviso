@@ -28,6 +28,7 @@ const base = {
   endereco_resumo: 'Rua A, 10',
   agendado_para: null,
   sinal_centavos: 0,
+  pago_online: false,
   itens: [],
   fora_da_area: false,
   criado_em: new Date().toISOString(),
