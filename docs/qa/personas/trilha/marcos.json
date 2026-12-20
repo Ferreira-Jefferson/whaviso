@@ -737,9 +737,15 @@
           "id": "marcos-r12-008",
           "sev": "P3",
           "titulo": "Card do pedido troca \"Entrega\" por \"Aplicativo\" depois de Saiu por aplicativo",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/marcos/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 16",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O card mostra Entrega por aplicativo (commit 5e720692)"
+            },
             {
               "quando": "Rodada 12",
               "data": "20/12/2026",
@@ -901,9 +907,15 @@
           "id": "marcos-r12-002",
           "sev": "P3",
           "titulo": "Mover de pedido cancelado diz que o pedido está com problema",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/marcos/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 16",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O Mover diz que o pedido está cancelado quando o problema é cancelamento (commit 7ea4ad80)"
+            },
             {
               "quando": "Rodada 12",
               "data": "20/12/2026",
@@ -917,9 +929,15 @@
           "id": "marcos-r12-004",
           "sev": "P3",
           "titulo": "Detalhe do pedido mostra o e-mail de quem marcou, não o nome",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/marcos/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 16",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O detalhe mostra um nome derivado do e-mail (ana.souza vira Ana Souza); e-mail com número ou símbolo segue como e-mail (commit 16e81964)"
+            },
             {
               "quando": "Rodada 12",
               "data": "20/12/2026",
@@ -964,9 +982,15 @@
           "id": "marcos-r12-006",
           "sev": "P3",
           "titulo": "Salão lista o bolo por encomenda como R$ 0,00",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/marcos/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 16",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O Salão usa o rótulo de preço do cardápio e mostra a partir de R$ X no bolo por tamanho (commit 987115ea)"
+            },
             {
               "quando": "Rodada 12",
               "data": "20/12/2026",
@@ -980,9 +1004,15 @@
           "id": "marcos-r12-007",
           "sev": "P3",
           "titulo": "Formas de pagamento com nomes diferentes no Salão e no Novo pedido",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/marcos/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 16",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O Salão usa os rótulos do Novo pedido: Cartão de crédito, Cartão de débito e Outra forma (commit b48416e6)"
+            },
             {
               "quando": "Rodada 12",
               "data": "20/12/2026",
