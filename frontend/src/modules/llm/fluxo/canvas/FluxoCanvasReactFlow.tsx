@@ -17,6 +17,7 @@ import type { FluxoGrafo, FluxoProblema } from '@/shared/contracts/_generated/fl
 import type { ItemCatalogo } from '../api'
 import { ROTULO_HANDLE, rotuloNode } from '../estados'
 import { montarEdges } from './edges'
+import { ZOOM_MINIMO_LEGIVEL, posicoesDoMapa } from './layout'
 import { NodeFluxo, type FluxoNodeData, type FluxoRFNode } from './NodeFluxo'
 
 interface Props {
@@ -35,6 +36,7 @@ function montarNodes(
   problemas: FluxoProblema[],
   selecionado: string | null,
 ): FluxoRFNode[] {
+  const posicoes = posicoesDoMapa(grafo.nodes)
   return grafo.nodes.map((n, i) => {
     const item = catalogo.find((c) => c.tipo === n.tipo)
     const data: FluxoNodeData = {
@@ -50,7 +52,7 @@ function montarNodes(
     return {
       id: n.id,
       type: 'fluxo',
-      position: { x: n.posicao.x, y: n.posicao.y },
+      position: posicoes.get(n.id) ?? { x: n.posicao.x, y: n.posicao.y },
       data,
       selected: selecionado === n.id,
     }
@@ -108,8 +110,8 @@ export default function FluxoCanvasReactFlow({
       nodesConnectable={false}
       elementsSelectable
       fitView
-      fitViewOptions={{ padding: 0.15, minZoom: 0.5, maxZoom: 1.1 }}
-      onInit={(rf) => window.requestAnimationFrame(() => void rf.fitView({ padding: 0.15, minZoom: 0.5, maxZoom: 1.1 }))}
+      fitViewOptions={{ padding: 0.15, minZoom: ZOOM_MINIMO_LEGIVEL, maxZoom: 1.1 }}
+      onInit={(rf) => window.requestAnimationFrame(() => void rf.fitView({ padding: 0.15, minZoom: ZOOM_MINIMO_LEGIVEL, maxZoom: 1.1 }))}
       minZoom={0.2}
       maxZoom={1.75}
       proOptions={{ hideAttribution: false }}
