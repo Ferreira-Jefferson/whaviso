@@ -1,0 +1,6 @@
+# Diário da Helena, rodada 11, fase 1
+
+- conta: login pelo seletor Google cai em /plataforma e vai para /plataforma/painel, 13 links no menu. Dono (Cida) em /plataforma/painel vê "Sem permissão" com botão para o painel da loja. CONCLUÍDA.
+- painel: o painel guarda os números por cerca de 1 minuto ("Atualizado às"). Cadastro incompleto, Lojas ativas, Pedidos hoje e Novas contas batem com o banco. Cadastro incompleto não repete o nome da loja e o link abre a ficha em /plataforma/usuarios?conta=<id>. Com dados de teste no banco (1 número pausado, trials +3 dias e -2 dias, +20 dias), os cartões mostraram 1 pausado e 2 trials (vencido e +3 dias, sem o de +20). Revertido depois. CONCLUÍDA.
+- usuarios: aba Equipe Whaviso diz "Peça a um administrador da plataforma" para suporte, financeiro, operador e convidado. Admin vê "Adicionar à equipe". "Novo usuário" some nos 4 papéis. Nova conta, busca e vínculo a loja existente funcionam, com 422 claro ("Esta pessoa ainda não acessou o Whaviso...") para e-mail que nunca entrou. Ficha sem contato dos membros. CONCLUÍDA, 2 P3.
+- acessos_login: adicionar, aprovar e revogar com confirmação (Cancelar mantém aprovado). Tentativa sem acesso vira pendente, mas sem o motivo na tela (P2). CONCLUÍDA, 1 P2 e 1 P3.
