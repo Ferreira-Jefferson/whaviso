@@ -1045,8 +1045,14 @@
           "id": "helena-r14-003",
           "sev": "P3",
           "titulo": "Cobrança sem permissão mantém abas e filtros acima do aviso",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 18",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Cobrança sem permissão mostra só o cabeçalho e Sem permissão, sem abas nem filtros (commit 7a59258a)"
+            },
             {
               "quando": "Rodada 14",
               "data": "20/12/2026",
@@ -1120,9 +1126,15 @@
           "id": "helena-r14-001",
           "sev": "P2",
           "titulo": "Evals: suite nova sem como adicionar casos; execução falha com suite_sem_casos cru",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada14/helena/001-evals-suite-sem-casos-erro-cru.md",
           "historico": [
+            {
+              "quando": "Leva 18",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "suite_sem_casos e golden_set_vazio viram orientação na tela, e a lista de suites ganhou o botão Casos (commit 4c11f41c)"
+            },
             {
               "quando": "Rodada 14",
               "data": "20/12/2026",
@@ -1136,8 +1148,14 @@
           "id": "helena-r14-002",
           "sev": "P3",
           "titulo": "Seletores de loja e conta repetem nomes iguais sem dono",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 18",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Loja-alvo mostra Nome (código X) e Números mostra o código curto da conta (commit 059aa8dd)"
+            },
             {
               "quando": "Rodada 14",
               "data": "20/12/2026",
@@ -1151,8 +1169,14 @@
           "id": "helena-r14-004",
           "sev": "P3",
           "titulo": "Rótulo \"Suite Suite ... ativa\" repete a palavra Suite na tabela de suites",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 18",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O rótulo do switch não repete Suite quando o nome já começa com a palavra (commit bb1cc0bd)"
+            },
             {
               "quando": "Rodada 14",
               "data": "20/12/2026",

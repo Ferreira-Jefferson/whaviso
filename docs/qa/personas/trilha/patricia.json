@@ -2920,8 +2920,14 @@
           "id": "patricia-r8v-08",
           "sev": "P3",
           "titulo": "Não há como a loja ou a operadora criar template aprovado pela tela no laboratório",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 18",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Mesma causa do patricia-r14-001: o cadastro pela tela volta a funcionar (commit 25d4ce21)"
+            },
             {
               "quando": "Rodada 14",
               "data": "20/12/2026",
@@ -2949,9 +2955,15 @@
           "rodada": 14,
           "sev": "P1",
           "titulo": "Formulário Templates da operadora não cadastra pela tela (r8v-08 reaberto)",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada14/patricia/001-template-campanha-nao-cadastra-pela-tela.md",
           "historico": [
+            {
+              "quando": "Leva 18",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O formulário mandava loja_id null, que o api_client barra antes do fetch; o POST sai sem loja_id e o campo Código da loja saiu (o template vale para todas as lojas) (commit 25d4ce21)"
+            },
             {
               "quando": "Rodada 14",
               "data": "20/12/2026",
@@ -2974,6 +2986,30 @@
               "data": "20/12/2026",
               "tipo": "correcao",
               "texto": "A tela não oferece item de preço zero e a api recusa com 422 item_sem_preco (commit c2cbe576)"
+            },
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Visto no índice da rodada 14 (P3, sem relatório próprio)."
+            }
+          ],
+          "relatorio": ""
+        },
+        {
+          "id": "patricia-l18-nomes-campanha",
+          "rodada": 14,
+          "sev": "P3",
+          "titulo": "Em Nova campanha o nome do template vem da chave e Corrida motoboy aparece como campanha",
+          "estado": "corrigido",
+          "correcao": "11c751f4",
+          "verificado_na": null,
+          "historico": [
+            {
+              "quando": "Leva 18",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "A lista mostra só as chaves camp. e tira o prefixo Camp do nome (commit 11c751f4)"
             },
             {
               "quando": "Rodada 14",
