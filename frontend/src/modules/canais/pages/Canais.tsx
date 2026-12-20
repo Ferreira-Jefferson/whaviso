@@ -16,6 +16,7 @@ import {
   type ColunaTabela,
 } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
+import { useTituloComLoja } from '@/shared/tenant'
 import { usePedidosDosCanais, useCanais, usePodeNaLojaAtiva } from '../api'
 import { CANAIS } from '../estados'
 import { CardCanal } from '../components/CardCanal'
@@ -36,11 +37,12 @@ export default function Canais() {
   const pedidos = usePedidosDosCanais()
   // Conectar e trocar credencial são só do dono (a api devolve 403 para a gerente).
   const permissaoConfigurar = usePodeNaLojaAtiva('canais:configurar')
+  const titulo = useTituloComLoja('Canais de pedidos')
 
   return (
     <div className="animate-rise">
       <PageHeader
-        titulo="Canais de pedidos"
+        titulo={titulo}
         descricao="Traga os pedidos do iFood e de outros canais para o mesmo painel."
       />
 

@@ -14,6 +14,7 @@ vi.mock('@/shared/supabase', () => ({
 vi.mock('@/shared/tenant', () => ({
   useTenant: () => ({ lojaAtiva: { id: 'loja-1' } }),
   useLojaAtiva: () => ({ id: 'loja-1', nome: 'Loja Centro' }),
+  useTituloComLoja: (base: string) => `${base} · Loja Centro`,
 }))
 
 import { ToastProvider } from '@/shared/ui'
@@ -102,5 +103,11 @@ describe('Canais: aviso honesto e conectar só para o dono', () => {
     await screen.findByText(/Credencial de acesso/)
     expect(screen.getByText(/Este canal vai ficar na loja/)).toBeTruthy()
     expect(screen.getByText('Loja Centro')).toBeTruthy()
+  })
+
+  it('o título diz a loja ativa (kenji-r10-p3-02)', async () => {
+    stubApi(['canais:ver'])
+    renderizar()
+    expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe('Canais de pedidos · Loja Centro')
   })
 })

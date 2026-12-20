@@ -6,6 +6,7 @@ import { Plus, Smartphone } from 'lucide-react'
 import { Banner, Button, ConfirmDialog, EmptyState, ErrorState, PageHeader, Skeleton, useToast } from '@/shared/ui'
 import { mensagemDeErro } from '@/shared/api_client'
 import { useEmbeddedSignup } from '@/shared/meta_signup'
+import { useTituloComLoja } from '@/shared/tenant'
 import {
   useConectarNumero,
   useMudarStatusNumero,
@@ -19,6 +20,7 @@ import { ConectarNumeroDialog, type ModoConexao } from '../components/ConectarNu
 
 export default function Numeros() {
   const lista = useNumeros()
+  const titulo = useTituloComLoja('Números')
   // Conectar e reconectar são só do dono (a api devolve 403 para a gerente): a tela nem oferece.
   const permissaoConectar = usePodeNaLojaAtiva('numeros_whatsapp:conectar')
   const podeConectar = permissaoConectar === true
@@ -116,7 +118,7 @@ export default function Numeros() {
   return (
     <div className="animate-rise">
       <PageHeader
-        titulo="Números"
+        titulo={titulo}
         descricao="Números de WhatsApp conectados à sua loja."
         acoes={
           numeros.length > 0 && podeConectar ? (

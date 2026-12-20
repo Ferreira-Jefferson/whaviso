@@ -14,6 +14,7 @@ vi.mock('@/shared/supabase', () => ({
 vi.mock('@/shared/tenant', () => ({
   useTenant: () => ({ lojaAtiva: { id: 'loja-1' } }),
   useLojaAtiva: () => ({ id: 'loja-1', nome: 'Loja 1' }),
+  useTituloComLoja: (base: string) => `${base} · Loja 1`,
 }))
 // O texto do estado vazio depende da janela da Meta (VITE_META_*). O teste fixa "sem janela"
 // para não depender do frontend/.env da máquina que roda a suíte.
@@ -66,6 +67,12 @@ describe('Números: conectar é do dono', () => {
   afterEach(() => {
     cleanup()
     vi.unstubAllGlobals()
+  })
+
+  it('o título diz a loja ativa (kenji-r10-p3-02)', async () => {
+    stubApi(['numeros_whatsapp:ver'], [])
+    renderizar()
+    expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe('Números · Loja 1')
   })
 
   it('gerente sem números: não vê "Conectar número" e lê quem pode', async () => {
