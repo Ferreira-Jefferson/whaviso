@@ -34,7 +34,11 @@ export function EditorHorarioAtendimento({ itens }: { itens: Horario[] }) {
   const [erroDia, setErroDia] = useState<Record<number, string>>({})
 
   // O aviso fixo do dia vale até o dono corrigir: qualquer edição ou salvamento bem-sucedido no dia o apaga.
+  // A versão por dia descarta resposta atrasada: erro de uma ação antiga não pode reaparecer
+  // depois que o dono já editou ou salvou o dia (alerta velho ao lado de "Salvo").
+  const versaoDia = useRef<Record<number, number>>({})
   function limparErroDia(dia: number) {
+    versaoDia.current[dia] = (versaoDia.current[dia] ?? 0) + 1
     setErroDia((m) => {
       if (!(dia in m)) return m
       const resto = { ...m }
@@ -171,7 +175,10 @@ export function EditorHorarioAtendimento({ itens }: { itens: Horario[] }) {
     criar.mutate(
       { dia_semana: dia, ...novaFaixa },
       {
-        onSuccess: () => setAbrindoDia(null),
+        onSuccess: (criada) => {
+          setAbrindoDia(null)
+          marcarAviso(criada.id, { tipo: 'salvo', texto: `Salvo: ${rotuloFaixa(novaFaixa.abre, novaFaixa.fecha)}` })
+        },
         onError: (e) => setErroNova(msgErro(e, 'Não foi possível adicionar o período.')),
       },
     )
@@ -181,9 +188,15 @@ export function EditorHorarioAtendimento({ itens }: { itens: Horario[] }) {
     // O período novo nasce depois do último do dia, para não sobrepor; o dono só ajusta.
     const ativas = itens.filter((h) => h.dia_semana === dia && h.ativo)
     limparErroDia(dia)
+    const versao = versaoDia.current[dia]
     criar.mutate(
       { dia_semana: dia, ...sugerirProximaFaixa(ativas) },
-      { onError: (e) => avisarDia(dia, msgErro(e, 'Não foi possível adicionar o período.')) },
+      {
+        onError: (e) => {
+          if (versaoDia.current[dia] !== versao) return
+          avisarDia(dia, msgErro(e, 'Não foi possível adicionar o período.'))
+        },
+      },
     )
   }
 

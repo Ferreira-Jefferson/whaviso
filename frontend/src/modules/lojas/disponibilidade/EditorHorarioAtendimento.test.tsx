@@ -1,5 +1,5 @@
 // Loja nova (sem nenhum horario): todo dia fechado precisa do botao "Abrir neste dia".
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const criarMutate = vi.fn()
@@ -109,6 +109,40 @@ describe('EditorHorarioAtendimento', () => {
     fireEvent.change(screen.getByLabelText(/: fecha$/), { target: { value: '16:00' } })
     fireEvent.blur(screen.getByLabelText(/: fecha$/))
     await waitFor(() => expect(screen.getByText(/^Salvo:/)).toBeTruthy())
+    expect(screen.queryAllByRole('alert').filter((el) => /se sobrepõe/.test(el.textContent ?? ''))).toHaveLength(0)
+  })
+
+  it('confirmar horário de dia novo mostra "Salvo" na faixa criada (cida-r11-002)', async () => {
+    const { rerender } = render(
+      <ToastProvider>
+        <EditorHorarioAtendimento itens={[]} />
+      </ToastProvider>,
+    )
+    fireEvent.click(screen.getAllByRole('button', { name: 'Abrir neste dia' })[0]!)
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar horário' }))
+    const opcoes = criarMutate.mock.calls[0]![1] as { onSuccess: (c: unknown) => void }
+    const criada = { ...faixa, id: 'novo-id', dia_semana: 1, abre: '09:00', fecha: '18:00' }
+    act(() => opcoes.onSuccess(criada))
+    rerender(
+      <ToastProvider>
+        <EditorHorarioAtendimento itens={[criada]} />
+      </ToastProvider>,
+    )
+    await waitFor(() => expect(screen.getByText('Salvo: 09:00 às 18:00')).toBeTruthy())
+  })
+
+  it('erro atrasado de "Mais um período" não reaparece depois que o dono salvou o dia (kenji-r11-003)', async () => {
+    render(
+      <ToastProvider>
+        <EditorHorarioAtendimento itens={[{ ...faixa, dia_semana: 1, abre: '11:00', fecha: '15:00' }]} />
+      </ToastProvider>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Mais um período' }))
+    const opcoes = criarMutate.mock.calls[0]![1] as { onError: (e: unknown) => void }
+    fireEvent.change(screen.getByLabelText(/: fecha$/), { target: { value: '16:00' } })
+    fireEvent.blur(screen.getByLabelText(/: fecha$/))
+    await waitFor(() => expect(screen.getByText(/^Salvo:/)).toBeTruthy())
+    act(() => opcoes.onError(new ApiError('horario_sobreposto', 'x', 422)))
     expect(screen.queryAllByRole('alert').filter((el) => /se sobrepõe/.test(el.textContent ?? ''))).toHaveLength(0)
   })
 
