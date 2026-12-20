@@ -3,7 +3,7 @@
   "nome": "Joana Pereira",
   "resumo": "Atendente da Marmitaria da Cida, só celular, trata pedidos e caixa, sem dado sensível",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 14,
+  "rodada_atual": 15,
   "estacoes": [
     {
       "id": "conta",
@@ -804,14 +804,16 @@
       "rodadas": [
         12,
         13,
-        14
+        14,
+        15
       ],
       "verificado": [
         "abrir caixa, suprimento, venda, sangria e fechar pela atendente; recebido, dinheiro e esperado batem (r12)",
         "o que a tela mostra do total do dia: confere, exceto o texto do fiado (r12)",
         "fiado marcado, pago e ainda devem batem com a lista quem deve (r13)",
         "último caixa fechado reaparece ao voltar a /caixa (r13)",
-        "abrir com 50 e fechar contando 50; esperado e fiado em aberto batem; último fechado aparece ao voltar (r14)"
+        "abrir com 50 e fechar contando 50; esperado e fiado em aberto batem; último fechado aparece ao voltar (r14)",
+        "abrir com 50 e fechar contando 50; esperado, total e fiado batem (r15)"
       ],
       "nao_testado": [],
       "itens": [
@@ -874,6 +876,22 @@
             }
           ],
           "verificado_na": 13
+        },
+        {
+          "rodada": 15,
+          "id": "joana-r15-001",
+          "sev": "P3",
+          "titulo": "Fechamento do caixa: a linha de pedidos com problema não cita os códigos dos pedidos",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada15/joana/_INDEX.md",
+          "historico": [
+            {
+              "quando": "Rodada 15",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Caixa > Fechar turno. Esperado: \"Fica para o próximo turno\" cita os códigos dos pedidos com problema. Obtido: só \"3 pedidos com problema (R$ 56,00)\"; é preciso abrir /pedidos para achar quais."
+            }
+          ]
         }
       ]
     },
@@ -884,12 +902,14 @@
       "rodadas": [
         12,
         13,
-        14
+        14,
+        15
       ],
       "verificado": [
         "só vê a Marmitaria da Cida; /plataforma, /equipe e /relatorios dizem Sem permissão (r12)",
         "sonda-api com loja de cida e kenji, e pedido ou cliente de outra loja por id, dão 404 sem vazar dado (r12)",
-        "sonda com loja do Kenji: 404 em pedidos, caixa, clientes, fiado e relatórios; pedido do Kenji com minha loja: 403 (r14)"
+        "sonda com loja do Kenji: 404 em pedidos, caixa, clientes, fiado e relatórios; pedido do Kenji com minha loja: 403 (r14)",
+        "sonda com loja do Kenji: 404 em pedidos, caixa, clientes e relatórios; pedido de outro sem loja ativa: 403; /plataforma negado (r15)"
       ],
       "nao_testado": [],
       "itens": []
@@ -901,14 +921,16 @@
       "rodadas": [
         12,
         13,
-        14
+        14,
+        15
       ],
       "verificado": [
         "botões de pedido e de caixa tocáveis, texto grande, só o filtro de origem cortado (r12)",
         "menu Mais sem área negada (r12)",
         "filtros de /pedidos quebram linha e /caixa vazio tem um só Abrir caixa (r13)",
         "dashboard da atendente sem cartões vazios (r13)",
-        "clientes em 1 coluna no celular, sem texto cortado, telefone mascarado (r14)"
+        "clientes em 1 coluna no celular, sem texto cortado, telefone mascarado (r14)",
+        "clientes com telefone mascarado, fechamento do caixa legível no celular (r15)"
       ],
       "nao_testado": [],
       "itens": [
@@ -981,12 +1003,14 @@
       "rodadas": [
         12,
         13,
-        14
+        14,
+        15
       ],
       "verificado": [
         "percurso do fim do dia: caixa fecha, fiado listado; falta passagem de turno (r12)",
         "resumo fechado mostra Fica para o próximo turno e bate com pedidos (r13)",
-        "abertos e fiado de Fica para o próximo turno batem com /pedidos; linha de problema dobrada por cancelados (r14)"
+        "abertos e fiado de Fica para o próximo turno batem com /pedidos; linha de problema dobrada por cancelados (r14)",
+        "Fica para o próximo turno: 3 problemas (R$ 56,00) batem com a aba Problema; cancelado fora da conta (r15)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1025,8 +1049,15 @@
           "id": "joana-r13-001",
           "sev": "P3",
           "titulo": "\"Fica para o próximo turno\" não cita o pedido com problema que continua aberto",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 15",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Cenário: pedido com problema aberto (MC-261220-019) e pedido cancelado (MC-261220-020) no turno, mais 2 problemas antigos abertos e 2 cancelados antigos. Fica para o próximo turno diz 3 pedidos com problema (R$ 56,00), igual à aba Problema; os cancelados ficam fora. Obs: a linha traz só contagem e valor, sem o código dos pedidos."
+            },
             {
               "quando": "Leva 18",
               "data": "20/12/2026",
@@ -1053,7 +1084,8 @@
               "texto": "Passos: fechar o caixa com 1 pedido em Problema (/pedidos mostra Problemas 1) > ler \"Fica para o próximo turno\". Esperado: citar o pedido com problema. Obtido: só \"Pedidos ainda abertos: 1 pedido (R$ 18,00)\" e fiado; o pedido com problema não aparece."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261220-rodada14/joana/001-problema-conta-cancelados-no-fica-para-proximo-turno.md"
+          "relatorio": "docs/qa/reports/personas-20261220-rodada14/joana/001-problema-conta-cancelados-no-fica-para-proximo-turno.md",
+          "verificado_na": 15
         }
       ]
     }
