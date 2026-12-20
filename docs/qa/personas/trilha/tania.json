@@ -318,10 +318,16 @@
           "id": "tania-r10-p3-pedidos",
           "sev": "P3",
           "titulo": "/pedidos manda o financeiro ao Caixa sem explicar",
-          "estado": "aberto",
+          "estado": "corrigido",
           "rodada": 10,
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/tania/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 14",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O financeiro só vai ao Caixa na entrada (login ou /); /pedidos digitado mostra Sem permissão com Ir para Caixa; teste shell_entrada.test.tsx (commit bc8bc50b)"
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",

@@ -135,10 +135,16 @@
           "id": "patricia-r10-p3-plataforma-dona",
           "sev": "P3",
           "titulo": "/plataforma diz à dona \"Peça ao dono ou ao gerente\" e vem sem menu",
-          "estado": "aberto",
+          "estado": "corrigido",
           "rodada": 10,
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/patricia/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 14",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "A tela de /plataforma para quem é da loja diz que a área é da equipe da plataforma Whaviso e leva ao painel da loja (/); testes sem_permissao e requer_operador (commit f9d06712)"
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",

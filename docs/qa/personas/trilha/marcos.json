@@ -124,9 +124,15 @@
           "id": "marcos-r9-002",
           "sev": "P3",
           "titulo": "A tela Sem permissão manda o gerente pedir ao dono ou ao gerente",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/marcos/001-sem-permissao-plataforma-ainda-pede-ao-gerente.md",
           "historico": [
+            {
+              "quando": "Leva 14",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "A tela de /plataforma para quem é da loja diz que a área é da equipe da plataforma Whaviso e leva ao painel da loja (/); testes sem_permissao e requer_operador (commit f9d06712)"
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",
