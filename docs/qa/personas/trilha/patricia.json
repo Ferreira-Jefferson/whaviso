@@ -1106,10 +1106,16 @@
           "id": "patricia-r11-002",
           "sev": "P3",
           "titulo": "O aviso de preço alto fica com o valor antigo depois de corrigir o campo",
-          "estado": "aberto",
+          "estado": "corrigido",
           "rodada": 11,
           "relatorio": "docs/qa/reports/personas-20261220-rodada11/patricia/002-alerta-de-preco-alto-fica-velho.md",
           "historico": [
+            {
+              "quando": "Leva 15",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Mudar o preço limpa o aviso de preço alto e a confirmação antiga (commit 856865af)"
+            },
             {
               "quando": "Rodada 11",
               "data": "20/12/2026",

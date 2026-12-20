@@ -1042,11 +1042,17 @@
           "rodada": 11,
           "sev": "P2",
           "titulo": "Nova opção não diz em que grupo entra e a opção errada não se apaga nem se move",
-          "estado": "aberto",
+          "estado": "corrigido",
           "correcao": "",
           "verificado_na": null,
           "relatorio": "docs/qa/reports/personas-20261220-rodada11/cida/001-nova-opcao-sem-grupo.md",
           "historico": [
+            {
+              "quando": "Leva 15",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Título Nova opção em <grupo>; ao editar, o campo Grupo muda a opção de grupo (rota mover, com auditoria). Apagar segue fora: opcoes não tem DELETE (commit 1ceac075)"
+            },
             {
               "quando": "Rodada 11",
               "data": "20/12/2026",
