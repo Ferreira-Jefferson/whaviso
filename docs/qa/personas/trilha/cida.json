@@ -1120,11 +1120,17 @@
           "rodada": 13,
           "sev": "P3",
           "titulo": "Trocar a opção de grupo no cardápio salva sem avisar que a opção foi movida",
-          "estado": "aberto",
+          "estado": "corrigido",
           "correcao": "",
           "verificado_na": null,
           "relatorio": "docs/qa/reports/personas-20261220-rodada13/cida/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 17",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Trocar o grupo da opção mostra o aviso com o nome do grupo novo (commit 5f350fc5)"
+            },
             {
               "quando": "Rodada 13",
               "data": "20/12/2026",

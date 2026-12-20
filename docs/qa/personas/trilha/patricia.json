@@ -709,9 +709,15 @@
           "rodada": 13,
           "sev": "P3",
           "titulo": "Taxa da zona 100 vezes maior (R$ 700,00) salva sem pedir confirmação, só com o aviso \"Confira\"",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada13/patricia/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 17",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Editar a zona com salto grande na taxa, no motoboy, no mínimo ou no frete grátis pede confirmação antes de salvar (commit fbf567da)"
+            },
             {
               "quando": "Rodada 13",
               "data": "20/12/2026",
