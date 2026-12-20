@@ -26,7 +26,7 @@ const LOJAS = [{ id: L1, nome: 'Marmitaria da Cida', logo_url: null, cores: { pr
 function card(n: number, status: string, cliente: string, origem = 'whatsapp') {
   return {
     id: P(n), codigo: `261215-00${n}`, status, origem, modalidade: 'entrega', total_centavos: 2200, qtd_itens: 1,
-    cliente_nome: cliente, problema_motivo: null, motoboy_nome: null, corrida_id: null, ordem_parada: null, zona_id: null,
+    cliente_nome: cliente, cliente_suspeito: false, cliente_suspeito_motivo: null, problema_motivo: null, motoboy_nome: null, corrida_id: null, ordem_parada: null, zona_id: null,
     forma_pagamento: 'dinheiro', troco_para_centavos: null, observacao: null, endereco_resumo: null, agendado_para: null,
     sinal_centavos: 0, itens: [{ quantidade: 1, nome: 'Marmita', opcoes: [], observacao: null }], fora_da_area: false,
     criado_em: new Date().toISOString(), destinos: [],

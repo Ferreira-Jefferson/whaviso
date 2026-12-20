@@ -14,7 +14,7 @@ vi.mock('../api', () => ({
     data: {
       id: 'p-1', codigo: 'A-12', status: 'novo', origem: 'manual', modalidade: 'retirada',
       subtotal_centavos: 2200, taxa_entrega_centavos: 0, total_centavos: 2200, forma_pagamento: 'pix', troco_para_centavos: null,
-      observacao: null, problema_motivo: null, entregue_em: null, agendado_para: null, sinal_centavos: 0,
+      observacao: null, cliente_suspeito: false, cliente_suspeito_motivo: null, problema_motivo: null, entregue_em: null, agendado_para: null, sinal_centavos: 0,
       motoboy_nome: null, cliente: { id: 'c-1', nome: 'Ana', telefone_mascarado: '+55 ** *****-0000' }, endereco: null, itens: [],
       ...extra,
     },

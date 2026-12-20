@@ -26,6 +26,8 @@ function card(n: number, over: Record<string, unknown>) {
     total_centavos: 4890,
     qtd_itens: 2,
     cliente_nome: 'Cliente',
+    cliente_suspeito: false,
+    cliente_suspeito_motivo: null,
     problema_motivo: null,
     motoboy_nome: null,
     corrida_id: null,
