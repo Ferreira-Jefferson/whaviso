@@ -48,11 +48,13 @@ export async function upsertCliente(
   lojaId: string,
   telefoneHash: string,
   telefoneCifrado: Buffer,
+  nomePerfil?: string,
 ): Promise<string> {
+  // O nome do perfil só entra no cliente novo: o zap não tem UPDATE em clientes.
   const novo = await consultarUm<{ id: string }>(
     exec,
-    sql`insert into public.clientes (loja_id, telefone_hash, telefone_cifrado)
-        values (${lojaId}, ${telefoneHash}, ${telefoneCifrado})
+    sql`insert into public.clientes (loja_id, telefone_hash, telefone_cifrado, nome)
+        values (${lojaId}, ${telefoneHash}, ${telefoneCifrado}, ${nomePerfil ?? null})
         on conflict (loja_id, telefone_hash) do nothing
         returning id`,
   )

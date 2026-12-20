@@ -48,7 +48,13 @@ async function cenario(op?: Parameters<typeof semear>[0]) {
   return { ...c, phoneNumberId: rows[0]!.phone_number_id }
 }
 
-function payloadTexto(phoneNumberId: string, wamid: string, telefone = '5511977776655', texto = 'ola') {
+function payloadTexto(
+  phoneNumberId: string,
+  wamid: string,
+  telefone = '5511977776655',
+  texto = 'ola',
+  nomePerfil?: string,
+) {
   return JSON.stringify({
     entry: [
       {
@@ -57,6 +63,7 @@ function payloadTexto(phoneNumberId: string, wamid: string, telefone = '55119777
             field: 'messages',
             value: {
               metadata: { phone_number_id: phoneNumberId },
+              ...(nomePerfil ? { contacts: [{ wa_id: telefone, profile: { name: nomePerfil } }] } : {}),
               messages: [{ id: wamid, from: telefone, type: 'text', text: { body: texto } }],
             },
           },
@@ -190,6 +197,40 @@ describe.skipIf(!online)('ZAP-webhook: inbound da Meta', () => {
       conteudo: 'quero um lanche',
     })
     expect(rows[0]!.ultima_entrada_em).not.toBeNull()
+    await app.close()
+  })
+
+  it('cliente novo guarda o nome do perfil do WhatsApp; cliente existente não muda', async () => {
+    const app = await montar()
+    const c = await cenario()
+    const telefone = '5511955554433'
+    const hash = cifra.hashTelefone(`+${telefone}`)
+    const nomeDe = async () => {
+      const { rows } = await poolSuper.query<{ nome: string | null }>(
+        'select nome from public.clientes where loja_id = $1 and telefone_hash = $2',
+        [c.lojaId, hash],
+      )
+      return rows[0]!.nome
+    }
+
+    const c1 = payloadTexto(c.phoneNumberId, `wamid.${randomUUID()}`, telefone, 'oi', 'Maria Souza')
+    expect((await post(app, c1, assinar(c1))).statusCode).toBe(200)
+    expect(await nomeDe()).toBe('Maria Souza')
+
+    const c2 = payloadTexto(c.phoneNumberId, `wamid.${randomUUID()}`, telefone, 'oi de novo', 'Outro Nome')
+    expect((await post(app, c2, assinar(c2))).statusCode).toBe(200)
+    expect(await nomeDe()).toBe('Maria Souza')
+    expect(await contarClientesPorHash(c.lojaId, hash)).toBe(1)
+
+    // Sem contacts no payload: nome fica nulo (comportamento anterior).
+    const outro = '5511955550000'
+    const c3 = payloadTexto(c.phoneNumberId, `wamid.${randomUUID()}`, outro)
+    expect((await post(app, c3, assinar(c3))).statusCode).toBe(200)
+    const { rows } = await poolSuper.query<{ nome: string | null }>(
+      'select nome from public.clientes where loja_id = $1 and telefone_hash = $2',
+      [c.lojaId, cifra.hashTelefone(`+${outro}`)],
+    )
+    expect(rows[0]!.nome).toBeNull()
     await app.close()
   })
 

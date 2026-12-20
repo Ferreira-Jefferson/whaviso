@@ -41,7 +41,7 @@ async function processarMensagem(deps: DepsWebhook, m: MensagemEntrada): Promise
     }
 
     // 3) Cliente por (loja, telefone_hash); 4) conversa aberta; 5) mensagem; 6) janela de 24h.
-    const clienteId = await repo.upsertCliente(tx, numero.loja_id, telefoneHash, telefoneCifrado)
+    const clienteId = await repo.upsertCliente(tx, numero.loja_id, telefoneHash, telefoneCifrado, m.nomePerfil)
     const conversa = await repo.resolverConversa(tx, numero.loja_id, numero.id, clienteId)
     await repo.inserirMensagemEntrada(tx, {
       lojaId: numero.loja_id,
