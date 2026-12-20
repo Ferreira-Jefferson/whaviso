@@ -2050,8 +2050,14 @@
           "id": "cida-l11-mista-area",
           "sev": "P2",
           "titulo": "Loja com bairro e raio em Por distância: o atendente não barra endereço fora da área",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 19",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O endereço digitado também passa pela conferência de área (efeito criar_endereco com conferirArea): fora de toda zona, o atendente pede outro endereço, sem pedido nem pagamento. (commit ada16b8b)"
+            },
             {
               "quando": "Rodada 15",
               "data": "20/12/2026",
@@ -2089,6 +2095,12 @@
           "titulo": "Com \"Último endereço\", o atendente geocodifica o mesmo endereço 2 vezes",
           "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 19",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Teste prova 1 chamada ao geocodificador na loja mista com Último endereço; o atendente do laboratório sobe com LOG_LEVEL=info para a contagem no atendente.log. (commit 003f351f)"
+            },
             {
               "quando": "Rodada 15",
               "data": "20/12/2026",
@@ -2153,10 +2165,16 @@
           "rodada": 14,
           "sev": "P3",
           "titulo": "O aviso de status na conversa não tem o rótulo Automação",
-          "estado": "aberto",
+          "estado": "corrigido",
           "correcao": "70433a97",
           "verificado_na": null,
           "historico": [
+            {
+              "quando": "Leva 19",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Mensagem da automação sempre leva o rótulo, mesmo depois de outra mensagem da automação. (commit b4c2bee7)"
+            },
             {
               "quando": "Rodada 15",
               "data": "20/12/2026",
@@ -2215,11 +2233,17 @@
           "rodada": 15,
           "sev": "P2",
           "titulo": "Cliente que já recebeu não consegue pedir de novo: o atendente repete \"consta como entregue\" até a dona encerrar a conversa",
-          "estado": "aberto",
+          "estado": "corrigido",
           "correcao": "",
           "verificado_na": null,
           "relatorio": "docs/qa/reports/personas-20261220-rodada15/cida/002-cliente-nao-pede-de-novo-apos-entrega.md",
           "historico": [
+            {
+              "quando": "Leva 19",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Pedido entregue não prende a conversa: o turno recomeça do início e o cliente pede de novo. (commit 25356341)"
+            },
             {
               "quando": "Rodada 15",
               "data": "20/12/2026",
@@ -2233,11 +2257,17 @@
           "rodada": 15,
           "sev": "P1",
           "titulo": "Loja mista: atendente não barra endereço fora do raio (reabre l11-mista-area)",
-          "estado": "aberto",
+          "estado": "corrigido",
           "correcao": "",
           "verificado_na": null,
           "relatorio": "docs/qa/reports/personas-20261220-rodada15/cida/001-mista-area-nao-barra-endereco-fora-do-raio.md",
           "historico": [
+            {
+              "quando": "Leva 19",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O endereço digitado também passa pela conferência de área (efeito criar_endereco com conferirArea): fora de toda zona, o atendente pede outro endereço, sem pedido nem pagamento. (commit ada16b8b)"
+            },
             {
               "quando": "Rodada 15",
               "data": "20/12/2026",
