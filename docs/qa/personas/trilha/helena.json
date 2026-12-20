@@ -119,10 +119,16 @@
           "id": "helena-r10-p3-cadastro-incompleto",
           "sev": "P3",
           "titulo": "Cadastro incompleto repete o nome da loja e a linha não leva à conta",
-          "estado": "aberto",
+          "estado": "corrigido",
           "rodada": 10,
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 14",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "A linha mostra a loja, o nome da conta só se diferente, e leva a /plataforma/usuarios?conta=<id> (migration 0160); saude.test.ts e Painel.test.tsx (commit 6fe834f0)"
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",
@@ -135,10 +141,16 @@
           "id": "helena-r10-p3-painel-numero-trial",
           "sev": "P3",
           "titulo": "O painel não mostra número de WhatsApp com problema nem trial perto de vencer",
-          "estado": "aberto",
+          "estado": "corrigido",
           "rodada": 10,
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 14",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Cartões Número de WhatsApp pausado e Trial perto de vencer (7 dias ou menos, inclui vencido) no painel (migration 0160); saude.test.ts e Painel.test.tsx (commit 6fe834f0)"
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",
@@ -291,9 +303,15 @@
           "id": "helena-r10-001",
           "sev": "P2",
           "titulo": "A aba \"Equipe Whaviso\" diz \"peça ao dono da loja\" para quem é da equipe do console",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/helena/001-equipe-whaviso-peca-ao-dono-da-loja.md",
           "historico": [
+            {
+              "quando": "Leva 14",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Equipe Whaviso e Cobrança, com 403, dizem Peça a um administrador da plataforma; PainelEquipe.test.tsx (commit b2f3160a)"
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",

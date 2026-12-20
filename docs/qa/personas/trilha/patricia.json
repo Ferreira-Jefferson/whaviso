@@ -157,10 +157,16 @@
           "id": "patricia-r10-p3-pendente-operadora",
           "sev": "P3",
           "titulo": "Quem tenta entrar antes da aprovação não aparece como pendente para a operadora",
-          "estado": "aberto",
+          "estado": "corrigido",
           "rodada": 10,
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/patricia/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 14",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "GET /acessos-login/eu grava a tentativa como pendente (Tentou entrar sem acesso), sem duplicar; acessos_login.test.ts (commit 39a1bdad)"
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",
