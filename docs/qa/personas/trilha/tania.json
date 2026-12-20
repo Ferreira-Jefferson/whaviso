@@ -705,5 +705,8 @@
       "nao_testado": [],
       "itens": []
     }
-  ]
+  ],
+  "fases_fechadas": {
+    "1": 14
+  }
 }
