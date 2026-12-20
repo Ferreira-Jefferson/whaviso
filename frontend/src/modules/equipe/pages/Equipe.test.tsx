@@ -43,6 +43,7 @@ describe('Equipe: Tirar acesso', () => {
               membros: [
                 membro('66666666-6666-4666-8666-666666666666', EU, 'larissa@x.lab', 'gerente'),
                 membro('77777777-7777-4777-8777-777777777777', OUTRA, 'bruno@x.lab', 'atendente'),
+                membro('88888888-8888-4888-8888-888888888888', '99999999-9999-4999-8999-999999999999', 'dona@x.lab', 'dono'),
               ],
             }),
             { status: 200 },
@@ -75,6 +76,10 @@ describe('Equipe: Tirar acesso', () => {
     await screen.findByText('bruno@x.lab', {}, { timeout: 8000 })
     expect(screen.getByText('larissa@x.lab')).toBeTruthy()
     expect(screen.getAllByRole('button', { name: 'Tirar acesso' })).toHaveLength(1)
+    // marcos-r10-p3-acesso-sem-dono: o dono aparece na lista, sem botão para tirar o acesso dele.
+    const linhaDono = screen.getByText('dona@x.lab').closest('li')!
+    expect(linhaDono.textContent).toContain('Dono')
+    expect(linhaDono.querySelector('button')).toBeNull()
     // A faixa vale para qualquer cargo convidado (não fala só de gerente).
     expect(screen.getByText(/Gerente, atendente e financeiro entram só nas lojas que você liberar/)).toBeTruthy()
     // marcos-r7v-18: o gerente só convida atendente e financeiro, e o subtítulo não promete gerente.

@@ -96,8 +96,10 @@ export async function listar(pool: Pool, userId: string): Promise<MembroSaida[]>
   const ator = await resolverAtor(pool, userId)
   exigirGestor(ator)
   const todos = await listarMembros(pool, ator.contaId)
-  // Gerente restrito a lojas enxerga so quem esta nas suas lojas.
-  const visiveis = todos.filter((m) => alcanca(ator, m.loja_id))
+  // Gerente restrito a lojas enxerga so quem esta nas suas lojas, mais o dono da conta: o dono vale
+  // para todas as lojas e a equipe precisa saber a quem recorrer (marcos-r10-p3-acesso-sem-dono).
+  // Ver o dono nao da poder sobre ele: alterarMembro continua negando ao gerente.
+  const visiveis = todos.filter((m) => alcanca(ator, m.loja_id) || (m.papel === 'dono' && m.ativo))
   const emails = await emailsDosUsuarios(pool, [...new Set(visiveis.map((m) => m.user_id))])
   return visiveis.map((m) => paraMembroSaida(m, emails.get(m.user_id) ?? null))
 }

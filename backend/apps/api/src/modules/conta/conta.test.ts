@@ -157,7 +157,8 @@ d('conta e membros (integracao)', () => {
       const ids = (await chamar(ger, 'GET', '/membros')).json().membros.map((m: { id: string }) => m.id)
       expect(ids).toContain(atA)
       expect(ids).not.toContain(atB)
-      expect(ids).not.toContain(t.donoMembro)
+      // O dono aparece para o gerente restrito (vale para todas as lojas), mas segue intocável por ele.
+      expect(ids).toContain(t.donoMembro)
     })
 
     it('gerente nao mexe em dono quando ha outro dono', async () => {
