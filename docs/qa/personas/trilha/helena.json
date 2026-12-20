@@ -1376,6 +1376,22 @@
             }
           ],
           "verificado_na": 16
+        },
+        {
+          "rodada": 16,
+          "id": "helena-r16-001",
+          "sev": "P3",
+          "titulo": "Lista \"Conta\" da tela LGPD repete o mesmo nome sem código",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada16/helena/_INDEX.md",
+          "historico": [
+            {
+              "quando": "Rodada 16",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "A lista \"Conta\" da tela LGPD mostra \"Marmitaria da Cida\" 4 vezes, sem código nem e-mail. A operadora não sabe qual conta escolher. A tela de evals já usa \"Nome (código X)\"."
+            }
+          ]
         }
       ]
     },
