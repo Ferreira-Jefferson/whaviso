@@ -17,7 +17,7 @@ export interface ContaLinha {
   situacao: 'trial' | 'ativa' | 'suspensa' | 'cancelada' | 'sem_assinatura'
   qtd_lojas: number
   qtd_lojas_ativas: number
-  saude_whatsapp: 'ok' | 'atencao' | 'sem_numero'
+  saude_whatsapp: 'ok' | 'atencao' | 'sem_numero' | 'pausado'
 }
 
 export interface FiltroContas {
@@ -42,7 +42,10 @@ const COLUNAS_CONTA = sql`
     when not exists (
       select 1 from public.numeros_whatsapp n join public.lojas l on l.id = n.loja_id
        where l.conta_id = c.id and n.status = 'conectado'
-    ) then 'sem_numero'
+    ) then (case when exists (
+      select 1 from public.numeros_whatsapp n join public.lojas l on l.id = n.loja_id
+       where l.conta_id = c.id and n.status = 'pausado'
+    ) then 'pausado' else 'sem_numero' end)
     when exists (
       select 1 from public.numeros_whatsapp n join public.lojas l on l.id = n.loja_id
        where l.conta_id = c.id and n.status = 'conectado' and n.verificado

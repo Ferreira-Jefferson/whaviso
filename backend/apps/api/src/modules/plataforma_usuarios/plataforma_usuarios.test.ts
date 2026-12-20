@@ -93,6 +93,23 @@ d('modulo plataforma_usuarios', () => {
     expect(new Set(vistos).size).toBe(3)
   })
 
+  it('numero pausado aparece como pausado na lista e na ficha (helena-r11-002)', async () => {
+    const loja = m.lojaA
+    await poolSuper.query(
+      `insert into public.numeros_whatsapp (loja_id, phone_number_id, waba_id, numero_hash, status)
+       values ($1, $2, 'waba', $3, 'pausado')`,
+      [loja, `pp-${m.marca}`, 'b'.repeat(64)],
+    )
+    try {
+      const lista = await chamar(m, m.operador, 'GET', `/contas?busca=${m.marca}&limite=100`)
+      expect(lista.corpo.itens.find((x: { id: string }) => x.id === m.contaA).saude_whatsapp).toBe('pausado')
+      const ficha = await chamar(m, m.operador, 'GET', `/contas/${m.contaA}`)
+      expect(ficha.corpo.saude_whatsapp).toBe('pausado')
+    } finally {
+      await poolSuper.query('delete from public.numeros_whatsapp where loja_id = $1', [loja])
+    }
+  })
+
   it('ficha: conta + lojas (com codigo publico) + membros (sem contato) + numero (so status) + assinatura', async () => {
     const loja = m.lojaA
     await poolSuper.query(

@@ -27,10 +27,12 @@ export const ROTULO_SAUDE: Record<PlataformaSaudeWhatsapp, string> = {
   ok: 'WhatsApp em dia',
   atencao: 'WhatsApp pede atenção',
   sem_numero: 'Sem número',
+  pausado: 'Número pausado',
 }
 
 export const TOM_SAUDE: Record<PlataformaSaudeWhatsapp, TomBadge> = {
   ok: 'sucesso',
   atencao: 'atencao',
   sem_numero: 'neutro',
+  pausado: 'atencao',
 }

@@ -15,7 +15,7 @@ export const plataformaSituacaoConta = z.enum([...statusAssinatura.options, 'sem
 export type PlataformaSituacaoConta = z.infer<typeof plataformaSituacaoConta>
 
 /** Saude basica do WhatsApp da conta, derivada so de status/verificado (nunca o numero). */
-export const plataformaSaudeWhatsapp = z.enum(['ok', 'atencao', 'sem_numero'])
+export const plataformaSaudeWhatsapp = z.enum(['ok', 'atencao', 'sem_numero', 'pausado'])
 export type PlataformaSaudeWhatsapp = z.infer<typeof plataformaSaudeWhatsapp>
 
 // ------------------------------------------------------------------ consulta
