@@ -404,10 +404,16 @@
           "id": "patricia-r10-p3-faixa-passos",
           "sev": "P3",
           "titulo": "A faixa \"2 de 5 passos\" não muda depois de importar o cardápio, só ao recarregar",
-          "estado": "aberto",
+          "estado": "corrigido",
           "rodada": 10,
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/patricia/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 14",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Invalidar ['cardapio'] invalida ['onboarding'] (useReconsultarQuandoCardapioMuda), então a faixa atualiza depois da importação; teste onboarding/api.test.tsx (commit 31b6a41a)"
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",

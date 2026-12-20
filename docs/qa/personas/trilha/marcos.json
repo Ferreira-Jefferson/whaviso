@@ -78,10 +78,16 @@
           "id": "marcos-r10-p3-opcional-repetido",
           "sev": "P3",
           "titulo": "Título \"Etapa opcional: Motoboy (opcional)\" repete opcional",
-          "estado": "aberto",
+          "estado": "corrigido",
           "rodada": 10,
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/marcos/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 14",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O prefixo sr-only Etapa opcional sai das etapas opcionais; o título fica Motoboy (opcional); teste ChecklistOnboarding.test.tsx (commit b6880be2)"
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",
