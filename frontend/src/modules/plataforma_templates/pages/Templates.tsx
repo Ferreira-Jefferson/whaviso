@@ -1,6 +1,7 @@
 // /plataforma/templates: a operadora cadastra o template de campanha que a Meta aprovou. A loja so
 // escolhe entre os aprovados ao criar a campanha. O texto nasce na Meta; aqui so se registra o
-// nome aprovado, o texto e os nomes das variáveis.
+// nome aprovado, o texto e os nomes das variáveis. O template vale para todas as lojas: o api_client
+// proíbe `loja_id` no corpo, então o formulário nunca o envia (a api assume o padrão da plataforma).
 import { useState, type FormEvent } from 'react'
 import { Badge, Banner, Button, Card, EmptyState, ErrorState, Field, Input, PageHeader, Select, Skeleton, Textarea, useToast } from '@/shared/ui'
 import { mensagemDeErro } from '@/shared/api_client'
@@ -109,7 +110,6 @@ function FormNovo() {
   const [nomeMeta, setNomeMeta] = useState('')
   const [texto, setTexto] = useState('')
   const [variaveis, setVariaveis] = useState('')
-  const [lojaId, setLojaId] = useState('')
   const [status, setStatus] = useState<StatusMeta>('aprovado')
   const [erro, setErro] = useState<string | null>(null)
 
@@ -118,7 +118,6 @@ function FormNovo() {
     setErro(null)
     cadastrar.mutate(
       {
-        loja_id: lojaId.trim() === '' ? null : lojaId.trim(),
         chave: chave.trim(),
         nome_meta: nomeMeta.trim(),
         idioma: 'pt_BR',
@@ -170,9 +169,6 @@ function FormNovo() {
             />
           </Field>
         </div>
-        <Field label="Código da loja (opcional)" dica="Vazio: vale para todas as lojas. Preenchido: só a loja com esse identificador vê o template.">
-          <Input value={lojaId} onChange={(e) => setLojaId(e.target.value)} placeholder="Identificador da loja" />
-        </Field>
         {erro && <Banner tom="erro">{erro}</Banner>}
         <div>
           <Button type="submit" variante="primary" loading={cadastrar.isPending} disabled={!chave.trim() || !nomeMeta.trim() || !texto.trim()}>

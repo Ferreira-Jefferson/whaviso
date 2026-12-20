@@ -28,9 +28,10 @@ export function useTemplatesConsole() {
   })
 }
 
+// Sem `loja_id`: o api_client barra a chave no corpo; a api assume o padrão da plataforma.
 export function useCadastrarTemplate() {
   const qc = useQueryClient()
-  return useMutation<PlataformaTemplateDTO, Error, PlataformaTemplateNovo>({
+  return useMutation<PlataformaTemplateDTO, Error, Omit<PlataformaTemplateNovo, 'loja_id'>>({
     mutationFn: (body) =>
       apiClient.post<PlataformaTemplateDTO>('/plataforma-templates', {
         body,
