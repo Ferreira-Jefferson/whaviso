@@ -815,9 +815,15 @@
           "id": "joana-r12-001",
           "sev": "P2",
           "titulo": "Caixa diz \"Fiado marcado neste turno: R$ 48,00\" com só R$ 24,00 de fiado em aberto",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/joana/001-fiado-marcado-48-com-24-em-aberto.md",
           "historico": [
+            {
+              "quando": "Leva 16",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O fiado marcado não conta pedido com problema e mostra quanto já foi pago e quanto ainda devem (commit dcd8e077)"
+            },
             {
               "quando": "Rodada 12",
               "data": "20/12/2026",
@@ -831,9 +837,15 @@
           "id": "joana-r12-002",
           "sev": "P2",
           "titulo": "O resumo do caixa fechado some quando a atendente sai da tela",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/joana/002-fechamento-some-ao-sair-da-tela.md",
           "historico": [
+            {
+              "quando": "Leva 16",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Sem caixa aberto, /caixa mostra o Último caixa fechado com o resumo completo (GET /v1/caixa/ultimo-fechado) (commit 131ab4e8)"
+            },
             {
               "quando": "Rodada 12",
               "data": "20/12/2026",
@@ -876,9 +888,15 @@
           "id": "joana-r12-003",
           "sev": "P3",
           "titulo": "Filtro de origem cortado na borda no celular e dois \"Abrir caixa\" na tela vazia",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/joana/003-celular-filtro-cortado-e-botao-duplo.md",
           "historico": [
+            {
+              "quando": "Leva 16",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Um só botão Abrir caixa; os filtros de /pedidos quebram linha no celular (commit 7e9e2783 e a376a800)"
+            },
             {
               "quando": "Rodada 12",
               "data": "20/12/2026",
@@ -928,9 +946,15 @@
           "id": "joana-r12-005",
           "sev": "P3",
           "titulo": "Sem passagem de turno: nada diz à atendente o que fica para o dia seguinte",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/joana/diario-fase3.md",
           "historico": [
+            {
+              "quando": "Leva 16",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O resumo do caixa fechado tem o cartão Fica para o próximo turno, com pedidos abertos e fiado em aberto (commit c4b24cf2)"
+            },
             {
               "quando": "Rodada 12",
               "data": "20/12/2026",

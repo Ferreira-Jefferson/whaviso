@@ -482,9 +482,15 @@
           "id": "diego-r12-002",
           "sev": "P2",
           "titulo": "O fechamento do caixa não mostra o dinheiro que está com o motoboy nem confirma a devolução",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/diego/002-caixa-nao-mostra-dinheiro-motoboy.md",
           "historico": [
+            {
+              "quando": "Leva 16",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O relatório do caixa tem o bloco Com motoboys: dinheiro das entregas por motoboy e corridas na rua (commit 1fa48507)"
+            },
             {
               "quando": "Rodada 12",
               "data": "20/12/2026",
@@ -520,9 +526,15 @@
           "id": "diego-r12-005",
           "sev": "P3",
           "titulo": "Pedido sem forma de pagamento entra em \"Total recebido\" como Outro",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/diego/005-caixa-recebido-sem-forma-pagamento.md",
           "historico": [
+            {
+              "quando": "Leva 16",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Pedido sem forma de pagamento sai do Total recebido e aparece num aviso próprio (commit 04c0de7b)"
+            },
             {
               "quando": "Rodada 12",
               "data": "20/12/2026",
