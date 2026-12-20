@@ -22,6 +22,7 @@ import { claimMensagem, lerCardapioRaw, lockConversa } from './repo_leitura'
 import type { PixDecifra } from './pix'
 import * as escrita from './repo_escrita'
 import { resumoCarrinho } from './resumo'
+import { pedeHumano } from './entrada'
 import { consultarHarness, elegivelNaSaudacao, elegivelParaHarness, validarRascunho, type LlmMotor } from './texto_livre'
 import { ETAPA_INICIAL, type EstadoFluxo } from './tipos'
 
@@ -130,6 +131,17 @@ async function rodarTurno(deps: DepsMotor, tx: PoolClient, ctx: ContextoTurno, m
     await enfileirar(tx, ctx, mensagemPausada(entrada.loja.nome), `${mensagemId}:0`)
     await escrita.marcarProcessada(tx, mensagemId)
     deps.logger.info({ conversa_id: ctx.conversaId, etapa_ate: etapa, motivo: 'loja_pausada' }, 'turno suprimido (pausada)')
+    return
+  }
+
+  // Pedido explicito de uma pessoa ("falar com atendente"): passa a conversa a equipe na primeira vez,
+  // em qualquer menu. Fora dos sub-passos de texto aguardado (endereco), onde o texto e dado, nao pedido.
+  if (entrada.evento.tipo === 'texto' && entrada.estado.aguardando === null && pedeHumano(entrada.evento.texto)) {
+    await escrita.salvarContexto(tx, ctx.conversaId, entrada.estado)
+    await passarParaHumano(tx, ctx)
+    await enfileirar(tx, ctx, texto('Tudo bem! Vou te passar para uma pessoa da loja, só um momento.'), `${mensagemId}:0`)
+    await escrita.marcarProcessada(tx, mensagemId)
+    deps.logger.info({ conversa_id: ctx.conversaId, etapa_ate: etapa, motivo: 'pediu_humano' }, 'turno transferido a pessoa')
     return
   }
 

@@ -31,3 +31,20 @@ export function escolherDaLista(evento: EventoTurno, apresentados: readonly stri
 export function botaoIgual(evento: EventoTurno, id: string): boolean {
   return evento.botaoId === id
 }
+
+/**
+ * O texto pede uma pessoa ("falar com atendente", "humano", "quero uma pessoa")? Heuristica pura e
+ * conservadora: so palavras de pedido explicito, sem acento e sem caixa. Vale em qualquer menu.
+ */
+export function pedeHumano(texto: string | null): boolean {
+  if (!texto) return false
+  const t = texto
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  if (/\b(humano|humana|atendente|atendimento humano)\b/.test(t)) return true
+  return /\b(falar|conversar|chamar|passa|passar|quero|preciso)\b.*\b(pessoa|gente|alguem|dono|dona|gerente)\b/.test(t)
+}
