@@ -3,7 +3,7 @@
   "nome": "Helena Duarte",
   "resumo": "Admin da plataforma: monitora todas as lojas, dá suporte e confere a LGPD (mínimo necessário e auditoria)",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 11,
+  "rodada_atual": 12,
   "estacoes": [
     {
       "id": "conta",
@@ -12,14 +12,16 @@
       "rodadas": [
         9,
         10,
-        11
+        11,
+        12
       ],
       "verificado": [
         "menu só do console, sem loja ativa (r8)",
         "dono de loja não entra no console (r8)",
         "login do console, 13 links do menu, sem erro no console (r9)",
         "login cai em /plataforma/painel, 13 links, dono vê Sem permissão no console (r10)",
-        "login cai em /plataforma/painel, 13 links no menu, dono vê \"Sem permissão\" com botão para o painel da loja (r11)"
+        "login cai em /plataforma/painel, 13 links no menu, dono vê \"Sem permissão\" com botão para o painel da loja (r11)",
+        "login cai em /plataforma/painel, 13 links, sem loja ativa (r12)"
       ],
       "nao_testado": [],
       "itens": [
@@ -31,6 +33,13 @@
           "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261219-rodada9/helena/001-entrada-cai-em-pedidos-sem-loja.md",
           "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Login como helena@ cai em /plataforma/painel, 13 links, sem loja ativa. Convidado com loja cai no painel da loja."
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",
@@ -53,7 +62,7 @@
             }
           ],
           "correcao": "b4bb1a95",
-          "verificado_na": 10
+          "verificado_na": 12
         }
       ]
     },
@@ -64,13 +73,15 @@
       "rodadas": [
         9,
         10,
-        11
+        11,
+        12
       ],
       "verificado": [
         "convidado do console vê o painel (r8)",
         "cartões de lojas paradas, inadimplentes e falhas de envio presentes (r9)",
         "Lojas ativas, Pedidos hoje, Novas contas e Cadastro incompleto conferidos no banco (r10)",
-        "cartões de número pausado e trial perto de vencer com dados de teste, cadastro incompleto leva à conta, pedidos hoje e lojas ativas conferidos no banco (r11)"
+        "cartões de número pausado e trial perto de vencer com dados de teste, cadastro incompleto leva à conta, pedidos hoje e lojas ativas conferidos no banco (r11)",
+        "Pedidos hoje, Lojas ativas, Novas contas e Cadastro incompleto batem com o banco; cartão Número pausado com dado de teste (r12)"
       ],
       "nao_testado": [],
       "itens": [
@@ -81,6 +92,13 @@
           "titulo": "Painel sem lojas paradas, inadimplentes, cadastro incompleto, pedidos e falhas; 'Lojas ativas 0' engana",
           "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Lojas ativas, Pedidos hoje (23), Novas contas (9) e Cadastro incompleto (11) batem com o banco; cartões de atenção presentes."
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",
@@ -117,7 +135,7 @@
             }
           ],
           "correcao": "e8902a72",
-          "verificado_na": 10
+          "verificado_na": 12
         },
         {
           "id": "helena-r10-p3-cadastro-incompleto",
@@ -127,6 +145,13 @@
           "rodada": 10,
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Cadastro incompleto leva à conta; a linha mostra loja e conta só quando difere. Loja com número pausado fica fora da lista."
+            },
             {
               "quando": "Rodada 11",
               "data": "20/12/2026",
@@ -147,7 +172,7 @@
               "texto": "Passos: abrir /plataforma/painel e olhar a lista Cadastro incompleto. Esperado: o nome da loja uma vez e a linha leva à conta, para a admin agir. Obtido: \"Marmitaria da Cida Marmitaria da Cida\", e a linha não tem link."
             }
           ],
-          "verificado_na": 11
+          "verificado_na": 12
         },
         {
           "id": "helena-r10-p3-painel-numero-trial",
@@ -157,6 +182,13 @@
           "rodada": 10,
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Com 1 número pausado de teste, o cartão Número de WhatsApp pausado mostrou 1 e listou a loja; zero sem o pausado."
+            },
             {
               "quando": "Rodada 11",
               "data": "20/12/2026",
@@ -177,7 +209,7 @@
               "texto": "Passos: abrir /plataforma/painel. Esperado (ficha da Helena): cartões de número desconectado ou pausado e de trial perto de vencer. Obtido: o painel não tem esses cartões; a admin precisa abrir loja por loja."
             }
           ],
-          "verificado_na": 11
+          "verificado_na": 12
         }
       ]
     },
@@ -188,7 +220,8 @@
       "rodadas": [
         9,
         10,
-        11
+        11,
+        12
       ],
       "verificado": [
         "ficha da conta sem contato dos membros (r8)",
@@ -196,7 +229,8 @@
         "busca por conta ou loja (r8)",
         "Novo usuário só para quem pode criar, ficha da conta sem contato (r9)",
         "nova conta, vínculo a loja existente (422 claro para quem nunca entrou), busca, ficha sem contato, Novo usuário só admin (r10)",
-        "Equipe Whaviso por papel, Novo usuário só admin, nova conta, vínculo a loja existente (422 claro para quem nunca entrou), busca e ficha sem contato (r11)"
+        "Equipe Whaviso por papel, Novo usuário só admin, nova conta, vínculo a loja existente (422 claro para quem nunca entrou), busca e ficha sem contato (r11)",
+        "Número pausado na lista e na ficha, Fechar limpa ?conta=, nova conta, vínculo (422 claro), busca, Novo usuário só admin, Equipe por papel (r12)"
       ],
       "nao_testado": [],
       "itens": [
@@ -298,6 +332,13 @@
           "estado": "verificado",
           "historico": [
             {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "suporte@, financeiro@, operador@ e convidado@ abrem Usuários sem o botão Novo usuário; Helena vê o botão."
+            },
+            {
               "quando": "Rodada 9",
               "data": "19/12/2026",
               "tipo": "verificacao",
@@ -318,7 +359,7 @@
               "texto": "Passos: Entre como convidado@whaviso.lab > Usuários: o botão está lá e abre o formulário. A api nega com 403 (usuarios_plataforma:criar). Mesmo problema do item r7v-25, em outro botão."
             }
           ],
-          "verificado_na": 9
+          "verificado_na": 12
         },
         {
           "rodada": 10,
@@ -328,6 +369,13 @@
           "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/helena/001-equipe-whaviso-peca-ao-dono-da-loja.md",
           "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Os quatro papéis veem em Equipe Whaviso \"Peça a um administrador da plataforma\"; admin vê Adicionar à equipe."
+            },
             {
               "quando": "Rodada 11",
               "data": "20/12/2026",
@@ -348,16 +396,23 @@
               "texto": "Passos: entrar como suporte@, Usuários, aba Equipe Whaviso. Esperado: aviso falando de administrador da operadora. Obtido: \"Seu cargo não dá acesso a esta área. Se você precisa dela, peça ao dono da loja.\""
             }
           ],
-          "verificado_na": 11
+          "verificado_na": 12
         },
         {
           "id": "helena-r11-002",
           "sev": "P3",
           "titulo": "Número pausado aparece como \"Sem número\" na lista e na ficha da conta",
-          "estado": "corrigido",
+          "estado": "verificado",
           "rodada": 11,
           "relatorio": "docs/qa/reports/personas-20261220-rodada11/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Com o número da Pizzaria Exemplo pausado, a lista mostra \"Número pausado\" na coluna WhatsApp e o selo da ficha também. O painel mostra a loja em Número pausado (1) e não em Cadastro incompleto (11 lojas, igual ao banco sem a pausada)."
+            },
             {
               "quando": "Leva 15",
               "data": "20/12/2026",
@@ -370,16 +425,24 @@
               "tipo": "achado",
               "texto": "Passos: pausar o número de uma loja e abrir /plataforma/usuarios. Esperado: \"Pausado\" na coluna WhatsApp e no selo da conta. Obtido: \"Sem número\" na lista e no selo da ficha (a linha da loja diz \"Pausado\"); no painel a loja entra em Cadastro incompleto (\"falta número\") e também em Número pausado."
             }
-          ]
+          ],
+          "verificado_na": 12
         },
         {
           "id": "helena-r11-003",
           "sev": "P3",
           "titulo": "Fechar a ficha da conta não limpa ?conta= da URL e a ficha reabre ao trocar de aba",
-          "estado": "corrigido",
+          "estado": "verificado",
           "rodada": 11,
           "relatorio": "docs/qa/reports/personas-20261220-rodada11/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Abrir ?conta=<id> (também com ?aba=equipe), Fechar tira ?conta= e mantém ?aba=; trocar de aba, voltar e recarregar não reabre a ficha."
+            },
             {
               "quando": "Leva 15",
               "data": "20/12/2026",
@@ -392,7 +455,8 @@
               "tipo": "achado",
               "texto": "Passos: abrir /plataforma/usuarios?conta=<id>, clicar Fechar, ir para Equipe Whaviso e voltar para Contas. Esperado: lista sem ficha. Obtido: a URL mantém ?conta= e a ficha reabre."
             }
-          ]
+          ],
+          "verificado_na": 12
         }
       ]
     },
@@ -403,14 +467,16 @@
       "rodadas": [
         9,
         10,
-        11
+        11,
+        12
       ],
       "verificado": [
         "aprovar e revogar e-mail (r8)",
         "revogar derruba o login na sessão aberta (r8)",
         "adicionar, aprovar e revogar e-mail; 403 nos outros papéis (r9)",
         "adicionar, revogar com confirmação, 4 papéis sem formulário (r10)",
-        "adicionar, aprovar, revogar com confirmação (Cancelar mantém), tentativa sem acesso vira pendente (r11)"
+        "adicionar, aprovar, revogar com confirmação (Cancelar mantém), tentativa sem acesso vira pendente (r11)",
+        "tentativa com origem e observação, filtro, e-mail repetido = 1 linha, limite de 20 por hora, adicionar, aprovar, revogar com confirmação, 4 papéis sem formulário (r12)"
       ],
       "nao_testado": [],
       "itens": [
@@ -421,6 +487,13 @@
           "titulo": "Financeiro e operador aprovam logins (cobranca:gerir), fora do mapa de papéis",
           "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "financeiro@ e operador@ recebem Sem permissão em Logins; só admin vê o formulário."
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",
@@ -449,7 +522,7 @@
               "texto": "Passos: Entre como financeiro@ > Logins: lista e POST /acessos-login dá 201. O mapa de perfis não lista essa tela para esses papéis e quem aprova decide quem cria conta."
             }
           ],
-          "verificado_na": 9
+          "verificado_na": 12
         },
         {
           "rodada": 9,
@@ -459,6 +532,13 @@
           "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261219-rodada9/helena/002-logins-formulario-e-mensagem-de-dono.md",
           "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Os quatro papéis veem \"Sem permissão ... Peça a um administrador da operadora\", sem formulário."
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",
@@ -481,7 +561,7 @@
             }
           ],
           "correcao": "f4f920c6",
-          "verificado_na": 10
+          "verificado_na": 12
         },
         {
           "rodada": 9,
@@ -491,6 +571,13 @@
           "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261219-rodada9/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Revogar abre \"Revogar este acesso?\"; Cancelar mantém Aprovado; Revogar confirma e mostra \"Acesso revogado\"."
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",
@@ -513,7 +600,7 @@
             }
           ],
           "correcao": "5ac21a82",
-          "verificado_na": 10
+          "verificado_na": 12
         },
         {
           "rodada": 9,
@@ -523,6 +610,13 @@
           "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261219-rodada9/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Título da aba em Logins é igual ao das outras telas."
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",
@@ -545,16 +639,23 @@
             }
           ],
           "correcao": "a7b06ac2",
-          "verificado_na": 10
+          "verificado_na": 12
         },
         {
           "id": "helena-r11-001",
           "sev": "P2",
           "titulo": "Login pendente de tentativa aparece como \"Manual\" e sem a observação",
-          "estado": "corrigido",
+          "estado": "verificado",
           "rodada": 11,
           "relatorio": "docs/qa/reports/personas-20261220-rodada11/helena/001-logins-pendente-sem-motivo.md",
           "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Quem tentou entrar sem acesso aparece Pendente com Origem \"Tentou entrar\" e a observação \"Tentou entrar sem acesso\"; filtro Tentaram entrar separa dos cadastros manuais."
+            },
             {
               "quando": "Leva 15",
               "data": "20/12/2026",
@@ -567,16 +668,24 @@
               "tipo": "achado",
               "texto": "Passos: entrar com um e-mail sem acesso e abrir /plataforma/acessos-login como Helena. Esperado: ver que a pessoa tentou entrar. Obtido: linha Pendente com Origem \"Manual\", igual a um e-mail adicionado a mão; a observação \"Tentou entrar sem acesso\" não aparece."
             }
-          ]
+          ],
+          "verificado_na": 12
         },
         {
           "id": "helena-r11-004",
           "sev": "P3",
           "titulo": "Cada e-mail que tenta entrar vira uma linha pendente, sem limite nem agrupamento",
-          "estado": "corrigido",
+          "estado": "verificado",
           "rodada": 11,
           "relatorio": "docs/qa/reports/personas-20261220-rodada11/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "O mesmo e-mail tentando 3 vezes dá 1 linha. 25 e-mails diferentes em 3 minutos: só 20 linhas na hora, as demais não viram linha. A lista de 17 pendentes é legível (foto logins-pendentes). Falta aviso de tentativas descartadas (helena-r12-001)."
+            },
             {
               "quando": "Leva 15",
               "data": "20/12/2026",
@@ -588,6 +697,55 @@
               "data": "20/12/2026",
               "tipo": "achado",
               "texto": "Passos: 3 e-mails diferentes sem acesso tentam entrar. Esperado: um jeito de a operadora separar tentativas de pedidos reais. Obtido: uma linha pendente por e-mail, no topo da lista, iguais aos cadastros manuais (o e-mail revogado não vira pendente de novo)."
+            }
+          ],
+          "verificado_na": 12
+        },
+        {
+          "id": "helena-r12-001",
+          "sev": "P3",
+          "titulo": "Tentativas acima do limite de 20 por hora somem sem aviso para a operadora",
+          "estado": "aberto",
+          "rodada": 12,
+          "relatorio": "docs/qa/reports/personas-20261220-rodada12/helena/_INDEX.md",
+          "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: 25 e-mails diferentes tentam entrar em 3 minutos; abrir /plataforma/acessos-login. Esperado: ver quantas tentativas foram descartadas. Obtido: só 20 linhas; 8 e-mails sem rastro e sem contador."
+            }
+          ]
+        },
+        {
+          "id": "helena-r12-002",
+          "sev": "P3",
+          "titulo": "O filtro diz \"Cadastros e pagamentos\" e a coluna Origem diz \"Manual\"",
+          "estado": "aberto",
+          "rodada": 12,
+          "relatorio": "docs/qa/reports/personas-20261220-rodada12/helena/_INDEX.md",
+          "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: abrir Logins, filtrar por origem. Esperado: mesmo nome no filtro e na coluna. Obtido: opção \"Cadastros e pagamentos\" lista linhas com Origem \"Manual\"."
+            }
+          ]
+        },
+        {
+          "id": "helena-r12-003",
+          "sev": "P3",
+          "titulo": "Origem e observação repetem a ideia: \"Tentou entrar\" e \"Tentou entrar sem acesso\"",
+          "estado": "aberto",
+          "rodada": 12,
+          "relatorio": "docs/qa/reports/personas-20261220-rodada12/helena/_INDEX.md",
+          "historico": [
+            {
+              "quando": "Rodada 12",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: abrir Logins com uma tentativa pendente. Esperado: a observação traz dado novo. Obtido: duas linhas na célula Origem com o mesmo sentido."
             }
           ]
         }
