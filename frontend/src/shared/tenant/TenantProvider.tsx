@@ -12,6 +12,12 @@ import { TenantContext, type TenantState } from './context'
 
 export const CHAVE_LOJAS = ['lojas'] as const
 
+// Consultas que não dependem da loja ativa (lojas do usuário e as sondas de acesso, todas `semLoja`).
+// Zerar as sondas faz a porta de acesso mostrar o splash e desmontar o shell: o seletor perde o
+// estado e o aviso de troca de loja nunca aparece (kenji-r10-p3-01, tania-r11-001).
+const CHAVES_SEM_LOJA: ReadonlySet<unknown> = new Set([CHAVE_LOJAS[0], 'elegibilidade', 'operador'])
+const dependeDaLoja = (q: { queryKey: readonly unknown[] }) => !CHAVES_SEM_LOJA.has(q.queryKey[0])
+
 export function TenantProvider({ children }: { children: ReactNode }) {
   const { status, userId } = useSessao()
   const qc = useQueryClient()
@@ -56,7 +62,7 @@ export function TenantProvider({ children }: { children: ReactNode }) {
     const usada = semeadaRef.current
     semeadaRef.current = null
     if (usada && usada !== lojaAtivaId) {
-      void qc.resetQueries({ predicate: (q) => q.queryKey[0] !== CHAVE_LOJAS[0] })
+      void qc.resetQueries({ predicate: dependeDaLoja })
     }
   }, [consulta.isSuccess, lojaAtivaId, qc])
 
@@ -88,7 +94,7 @@ export function TenantProvider({ children }: { children: ReactNode }) {
       if (userId) salvarLoja(userId, id)
       // reset (nao so remove): zera o dado da loja anterior E refaz as queries ativas ja com o
       // novo header; resposta em voo da loja antiga e cancelada.
-      void qc.resetQueries({ predicate: (q) => q.queryKey[0] !== CHAVE_LOJAS[0] })
+      void qc.resetQueries({ predicate: dependeDaLoja })
       setEscolhida(id)
     },
     [lojas, lojaAtivaId, userId, qc],
