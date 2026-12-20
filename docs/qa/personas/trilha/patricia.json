@@ -2290,9 +2290,15 @@
           "rodada": 15,
           "sev": "P2",
           "titulo": "Encomenda cancelada continua em \"Encomendas da semana\", sem marca",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada15/patricia/001-encomenda-cancelada-aparece-na-semana.md",
           "historico": [
+            {
+              "quando": "Leva 19",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "A lista da semana exclui a encomenda cancelada (problema_tipo cancelamento); o Falta receber sai junto. (commit b9001613)"
+            },
             {
               "quando": "Rodada 15",
               "data": "20/12/2026",
@@ -2307,9 +2313,15 @@
           "rodada": 15,
           "sev": "P3",
           "titulo": "Encomenda Pix com sinal recebido mostra \"Pix a confirmar\" no cartão",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada15/patricia/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 19",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Selo do Pix considera o sinal: Pix pago quando o banco confirma, Pix do saldo a confirmar com sinal parcial, sem selo quando o sinal cobre o total. (commit 40dc1f52)"
+            },
             {
               "quando": "Rodada 15",
               "data": "20/12/2026",

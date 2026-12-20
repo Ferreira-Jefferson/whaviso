@@ -2522,12 +2522,18 @@
         },
         {
           "id": "kenji-r15-001",
-          "estado": "aberto",
+          "estado": "corrigido",
           "sev": "P3",
           "titulo": "O aviso \"O despacho foi feito, mas o motoboy não recebeu o aviso no WhatsApp\" fica na tela depois de outras ações (montar e despachar corrida), parecendo aviso novo",
           "rodada": 15,
           "relatorio": "docs/qa/reports/personas-20261220-rodada15/kenji/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 19",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O aviso de motoboy sem WhatsApp some na próxima ação de despacho ou de corrida. (commit 604ce03d)"
+            },
             {
               "quando": "Rodada 15",
               "data": "20/12/2026",
