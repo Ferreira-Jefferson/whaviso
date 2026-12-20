@@ -1,5 +1,6 @@
 // MotoboyDialog: cadastro e edição do motoboy na tela Motoboys.
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { useState } from 'react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/shared/api_client'
@@ -70,6 +71,45 @@ describe('MotoboyDialog', () => {
     expect(janela.open).toBe(true)
     expect((screen.getByPlaceholderText('Nome do motoboy') as HTMLInputElement).value).toBe('Thiago')
     expect(aoFechar).not.toHaveBeenCalled()
+  })
+
+  it('Descartar fecha tudo e o botão reabre o formulário vazio, no Novo e no Editar (kenji-r13-001)', () => {
+    function Pai({ editar }: { editar: React.ComponentProps<typeof MotoboyDialog>['editar'] }) {
+      const [aberto, setAberto] = useState(false)
+      return (
+        <MemoryRouter>
+          <ToastProvider>
+            <button onClick={() => setAberto(true)}>Abrir</button>
+            <MotoboyDialog aberto={aberto} aoFechar={() => setAberto(false)} lojas={[{ id: L1, nome: 'Marmitaria' }]} editar={aberto ? editar : null} />
+          </ToastProvider>
+        </MemoryRouter>
+      )
+    }
+    const ciclo = (titulo: string) => {
+      fireEvent.click(screen.getByRole('button', { name: 'Abrir' }))
+      const janela = screen.getByRole('dialog', { name: titulo }) as HTMLDialogElement
+      expect(janela.open).toBe(true)
+      fireEvent.change(screen.getByPlaceholderText('Nome do motoboy'), { target: { value: 'Thiago' } })
+      fireEvent(janela, new Event('cancel', { cancelable: true }))
+      janela.removeAttribute('open')
+      fireEvent(janela, new Event('close'))
+      const confirmar = screen.getByRole('dialog', { name: 'Descartar o que você digitou?' }) as HTMLDialogElement
+      fireEvent.click(screen.getByRole('button', { name: 'Descartar' }))
+      // O navegador dispara o close da confirmação ao fechá-la; o jsdom não.
+      fireEvent(confirmar, new Event('close'))
+      expect(janela.open).toBe(false)
+      expect(confirmar.open).toBe(false)
+      expect(screen.queryByPlaceholderText('Nome do motoboy')).toBeNull()
+    }
+    const { unmount } = render(<Pai editar={null} />)
+    ciclo('Novo motoboy')
+    // O botão reabre o formulário vazio.
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir' }))
+    expect((screen.getByPlaceholderText('Nome do motoboy') as HTMLInputElement).value).toBe('')
+    unmount()
+    detalhe = { isPending: false, isError: false, refetch: vi.fn(), data: { id: P1, nome: 'Carlos', telefone_mascarado: null, entrega: { veiculo: 'moto', placa: '' } } }
+    render(<Pai editar={{ pessoaId: P1, lojaId: L1, lojaNome: 'Marmitaria' }} />)
+    ciclo('Editar motoboy (Marmitaria)')
   })
 
   it('nome em branco: pede o nome e não salva', () => {

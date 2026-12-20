@@ -45,8 +45,13 @@ export function MotoboyDialog({ aberto, aoFechar, lojas, editar }: Props) {
   // O Esc fecha o <dialog> nativo antes da pergunta. Ao continuar editando, reabre o mesmo elemento:
   // o formulário continua montado dentro dele e mantém o que foi digitado.
   const raiz = useRef<HTMLDivElement>(null)
+  // Fechar a confirmação (inclusive pelo "Descartar") dispara o evento close dela, que chama
+  // continuarEditando. Depois do descarte o pai já fechou a janela: não reabra (kenji-r13-001).
+  const abertoAgora = useRef(aberto)
+  abertoAgora.current = aberto
   function continuarEditando() {
     setConfirmandoDescarte(false)
+    if (!abertoAgora.current) return
     const el = raiz.current?.closest('dialog')
     if (el && !el.open) el.showModal()
   }
