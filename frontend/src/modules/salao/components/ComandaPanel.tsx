@@ -17,12 +17,13 @@ interface Props {
   aoVoltar: () => void
 }
 
+// Mesmos rótulos do Novo pedido (pedidos/estados.ts ROTULO_PAGAMENTO): módulo não importa módulo.
 const FORMAS_PAGAMENTO = [
   { valor: 'dinheiro', rotulo: 'Dinheiro' },
-  { valor: 'credito', rotulo: 'Crédito' },
-  { valor: 'debito', rotulo: 'Débito' },
+  { valor: 'credito', rotulo: 'Cartão de crédito' },
+  { valor: 'debito', rotulo: 'Cartão de débito' },
   { valor: 'pix', rotulo: 'Pix' },
-  { valor: 'outro', rotulo: 'Outro' },
+  { valor: 'outro', rotulo: 'Outra forma' },
 ] as const
 type Forma = (typeof FORMAS_PAGAMENTO)[number]['valor']
 
