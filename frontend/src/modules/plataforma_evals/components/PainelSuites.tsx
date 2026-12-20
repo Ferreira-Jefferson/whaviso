@@ -74,7 +74,7 @@ export function PainelSuites({
             <ListChecks className="size-4" aria-hidden />
             Casos
           </Button>
-          <Button variante="secondary" disabled={!s.ativo} onClick={() => aoExecutar(s)}>
+          <Button variante="secondary" aria-label={`Executar ${s.nome}`} disabled={!s.ativo} onClick={() => aoExecutar(s)}>
             <Play className="size-4" aria-hidden />
             Executar
           </Button>

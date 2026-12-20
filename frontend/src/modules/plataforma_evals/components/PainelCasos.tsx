@@ -72,7 +72,7 @@ export function PainelCasos({ suite, aoVoltar, aoExecutar }: { suite: EvalSuite;
           Suites
         </Button>
         <div className="flex gap-2">
-          <Button variante="secondary" disabled={!suite.ativo} onClick={aoExecutar}>
+          <Button variante="secondary" aria-label={`Executar ${suite.nome}`} disabled={!suite.ativo} onClick={aoExecutar}>
             <Play className="size-4" aria-hidden />
             Executar
           </Button>
