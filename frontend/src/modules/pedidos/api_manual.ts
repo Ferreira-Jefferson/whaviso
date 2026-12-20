@@ -32,14 +32,14 @@ export function useBuscarClientes(q: string) {
 /** POST /v1/clientes/buscar: acha cliente pelo telefone completo (E.164). */
 export function useCriarOuAcharCliente() {
   const qc = useQueryClient()
-  return useMutation<{ id: string }, Error, { telefone: string; nome: string }>({
+  return useMutation<{ id: string; suspeito?: boolean; suspeito_motivo?: string | null }, Error, { telefone: string; nome: string }>({
     mutationFn: async ({ telefone, nome }) => {
       const achados = await apiClient.post<z.infer<typeof ClienteListaSaida>>('/clientes/buscar', {
         body: { telefone, limite: 1 },
         schema: ClienteListaSaida,
       })
       const existente = achados.itens[0]
-      if (existente) return { id: existente.id }
+      if (existente) return { id: existente.id, suspeito: existente.suspeito, suspeito_motivo: existente.suspeito_motivo }
       return apiClient.post<z.infer<typeof ClienteSaida>>('/clientes', { body: { telefone, nome }, schema: ClienteSaida })
     },
     onSettled: () => {

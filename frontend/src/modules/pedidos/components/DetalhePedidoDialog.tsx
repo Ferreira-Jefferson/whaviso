@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { formatarCentavos, formatarData, formatarHora } from '@/shared/format'
 import { useLojaAtiva, usePodeNaLojaAtiva } from '@/shared/tenant'
-import { Banner, Button, Dialog, ErrorState, Skeleton, TelefoneRevelavel } from '@/shared/ui'
+import { AlertaClienteSuspeito, Banner, Button, Dialog, ErrorState, Skeleton, TelefoneRevelavel } from '@/shared/ui'
 import type { PedidoDetalheSaida } from '@/shared/contracts/_generated/pedidos'
 import { usePedido } from '../api'
 import { revelarTelefoneDoCliente } from '../api_manual'
@@ -50,6 +50,7 @@ function Ficha({ p }: { p: PedidoDetalheSaida }) {
   const ativos = p.itens.filter((i) => !i.cancelado)
   return (
     <div className="grid gap-4 text-[15px]">
+      {p.cliente_suspeito && <AlertaClienteSuspeito motivo={p.cliente_suspeito_motivo} />}
       <p className="text-sm text-tinta-2">
         {ROTULO_ORIGEM[p.origem]} · {entrega ? 'Entrega' : 'Retirada'}
         {p.motoboy_nome ? ` · Motoboy ${p.motoboy_nome}` : ''}

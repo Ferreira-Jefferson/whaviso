@@ -1,7 +1,7 @@
 import { AlertCircle, ArrowLeftRight, Ban, Banknote, Bike, CalendarClock, Check, Clock, GripVertical, MapPin, ShoppingBag } from 'lucide-react'
 import type { PedidoCard } from '@/shared/contracts/_generated/pedidos'
 import { useTenant } from '@/shared/tenant'
-import { cn, Spinner } from '@/shared/ui'
+import { AlertaClienteSuspeito, cn, Spinner } from '@/shared/ui'
 import { formatarCentavos, formatarData, formatarHora } from '@/shared/format'
 import { acoesDoCard, aguardaMotoboy, destinosMover, minutosDesde, ROTULO_ORIGEM, rotuloEntregador, rotuloTempo, textoPagamento, textoSinalDoCard, temMover, textoRetirada, tomDoTempo, trocoADevolver, trocoInsuficiente } from '../estados'
 
@@ -85,6 +85,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
         </span>
       </div>
       <p className="truncate px-3.5 pt-0.5 text-[15px] font-bold">{card.cliente_nome ?? 'Cliente sem nome'}</p>
+      {card.cliente_suspeito && <AlertaClienteSuspeito motivo={card.cliente_suspeito_motivo} className="mx-3.5 mb-1 mt-1.5" />}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 px-3.5 pb-3 pt-1 text-[13px] text-tinta-2">
         <span
           className={cn(

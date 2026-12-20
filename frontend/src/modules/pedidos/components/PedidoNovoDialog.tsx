@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { formatarCentavos, rotuloPrecoItem } from '@/shared/format'
-import { Banner, Button, Dialog, Field, Input, MoneyInput, PhoneInput, SegmentedControl, Select, Textarea, useToast } from '@/shared/ui'
+import { AlertaClienteSuspeito, Banner, Button, Dialog, Field, Input, MoneyInput, PhoneInput, SegmentedControl, Select, SeloSuspeito, Textarea, useToast } from '@/shared/ui'
 import type { CategoriaResolvida, ItemResolvido } from '@/shared/contracts/_generated/cardapio'
 import type { PedidoCriarManualEntrada } from '@/shared/contracts/_generated/pedidos'
 import { useCriarPedido } from '../api'
@@ -109,13 +109,15 @@ function Formulario({ aoFechar, aoLancar }: { aoFechar: () => void; aoLancar: ((
   const { mostrarToast } = useToast()
   const [clienteId, setClienteId] = useState<string | null>(null)
   const [clienteNome, setClienteNome] = useState('')
+  const [suspeito, setSuspeito] = useState<Suspeita | null>(null)
 
   if (clienteId === null) {
     return (
       <EtapaCliente
-        aoEscolher={(id, nome) => {
+        aoEscolher={(id, nome, marca) => {
           setClienteId(id)
           setClienteNome(nome)
+          setSuspeito(marca ?? null)
         }}
         aoFechar={aoFechar}
       />
@@ -125,6 +127,7 @@ function Formulario({ aoFechar, aoLancar }: { aoFechar: () => void; aoLancar: ((
     <EtapaPedido
       clienteId={clienteId}
       clienteNome={clienteNome}
+      suspeito={suspeito}
       aoTrocarCliente={() => setClienteId(null)}
       aoLancar={aoLancar}
       aoCriado={(codigo) => {
@@ -136,7 +139,12 @@ function Formulario({ aoFechar, aoLancar }: { aoFechar: () => void; aoLancar: ((
   )
 }
 
-function EtapaCliente({ aoEscolher, aoFechar }: { aoEscolher: (id: string, nome: string) => void; aoFechar: () => void }) {
+/** Cliente marcado como suspeito pela loja (motivo opcional). */
+interface Suspeita {
+  motivo: string | null
+}
+
+function EtapaCliente({ aoEscolher, aoFechar }: { aoEscolher: (id: string, nome: string, suspeita?: Suspeita) => void; aoFechar: () => void }) {
   const [busca, setBusca] = useState('')
   const [telefone, setTelefone] = useState<string | null>(null)
   const [nome, setNome] = useState('')
@@ -151,7 +159,7 @@ function EtapaCliente({ aoEscolher, aoFechar }: { aoEscolher: (id: string, nome:
     criar.mutate(
       { telefone, nome: nome.trim() },
       {
-        onSuccess: (c) => aoEscolher(c.id, nome.trim()),
+        onSuccess: (c) => aoEscolher(c.id, nome.trim(), c.suspeito ? { motivo: c.suspeito_motivo ?? null } : undefined),
         onError: (e) => setErro(e instanceof ApiError ? e.message : 'Não foi possível cadastrar o cliente.'),
       },
     )
@@ -172,11 +180,12 @@ function EtapaCliente({ aoEscolher, aoFechar }: { aoEscolher: (id: string, nome:
             <li key={c.id}>
               <button
                 type="button"
-                onClick={() => aoEscolher(c.id, c.nome ?? 'Cliente sem nome')}
+                onClick={() => aoEscolher(c.id, c.nome ?? 'Cliente sem nome', c.suspeito ? { motivo: c.suspeito_motivo ?? null } : undefined)}
                 className="flex min-h-11 w-full items-center justify-between rounded-input border border-linha bg-cartao px-3 text-left text-sm hover:border-salvia focus-visible:outline-2 focus-visible:outline-salvia"
               >
                 <b>{c.nome ?? 'Cliente sem nome'}</b>
-                <span className="text-tinta-2">{c.telefone_mascarado}</span>
+                {c.suspeito && <SeloSuspeito />}
+                <span className="ml-auto text-tinta-2">{c.telefone_mascarado}</span>
               </button>
             </li>
           ))}
@@ -212,13 +221,14 @@ function EtapaCliente({ aoEscolher, aoFechar }: { aoEscolher: (id: string, nome:
 interface EtapaProps {
   clienteId: string
   clienteNome: string
+  suspeito: Suspeita | null
   aoTrocarCliente: () => void
   aoCriado: (codigo: string) => void
   aoLancar: (() => void) | undefined
   aoFechar: () => void
 }
 
-function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoLancar, aoFechar }: EtapaProps) {
+function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCriado, aoLancar, aoFechar }: EtapaProps) {
   const cardapio = useCardapioPedivel(true)
   const regras = useRegrasEncomenda(true)
   const enderecos = useEnderecosDoCliente(clienteId)
@@ -387,6 +397,7 @@ function EtapaPedido({ clienteId, clienteNome, aoTrocarCliente, aoCriado, aoLanc
 
   return (
     <div className="grid gap-4 text-sm">
+      {suspeito && <AlertaClienteSuspeito motivo={suspeito.motivo} />}
       <div className="flex items-center justify-between gap-2">
         <p>
           Cliente: <b>{clienteNome}</b>
