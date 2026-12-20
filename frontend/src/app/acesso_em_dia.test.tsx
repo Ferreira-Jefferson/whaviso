@@ -1,5 +1,6 @@
-// O acesso acompanha o servidor sem F5: acesso removido com a api respondendo 200 de grade vazia, sem 403 (marcos-r15-001).
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+// O acesso acompanha o servidor sem F5: grade nova no 1º clique (marcos-r15-003) e acesso removido
+// com a api respondendo 200 de grade vazia, sem 403 (marcos-r15-001).
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 // MemoryRouter (não data router): o jsdom quebra o navigate() do data router com AbortSignal.
@@ -21,6 +22,7 @@ import { criarQueryClient } from './query_client'
 
 const L1 = '11111111-1111-4111-8111-111111111111'
 const ATENDENTE = ['pedidos:ver', 'pedidos:gerir', 'clientes:ver']
+const GERENTE = [...ATENDENTE, 'fidelidade:ver']
 
 const estado = { grade: ATENDENTE as string[], removido: false }
 
@@ -81,6 +83,15 @@ describe('acesso em dia sem F5', () => {
   afterEach(() => {
     cleanup()
     vi.unstubAllGlobals()
+  })
+
+  it('cargo devolvido: o 1º clique, numa rota que responde 200, já atualiza o menu (marcos-r15-003)', async () => {
+    montar()
+    await screen.findByText('Tela pedidos', {}, { timeout: 30000 })
+    await waitFor(() => expect(screen.queryAllByText('Clientes fiéis').length).toBe(0), { timeout: 30000 })
+    estado.grade = GERENTE
+    fireEvent.click(screen.getByText('ir-clientes'))
+    await waitFor(() => expect(screen.queryAllByText('Clientes fiéis').length).toBeGreaterThan(0), { timeout: 30000 })
   })
 
   it('acesso removido (grade vazia, sem 403): mostra o aviso de remoção na próxima ação (marcos-r15-001)', async () => {

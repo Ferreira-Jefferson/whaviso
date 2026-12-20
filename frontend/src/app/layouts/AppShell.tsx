@@ -451,7 +451,7 @@ function ConteudoComLoja() {
   const { pathname, state } = useLocation()
   const navegar = useNavigate()
   const granted = usePermissoesLojaAtiva()
-  useAcessoEmDia()
+  useAcessoEmDia(pathname)
   const operador = useEhOperador()
 
   // Cargo sem acesso a Pedidos (ex.: financeiro) nao pode cair numa tela que responde 403:

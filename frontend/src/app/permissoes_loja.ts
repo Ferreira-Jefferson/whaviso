@@ -37,15 +37,24 @@ export function usePode(permissao: string): boolean {
 }
 
 /**
- * Mantém o acesso em dia sem F5, mesmo quando a api responde 200 (marcos-r15-001).
+ * Mantém o acesso em dia sem F5, mesmo quando a api responde 200 (marcos-r15-001, marcos-r15-003).
+ * - A grade é reconsultada a cada troca de rota: o cargo devolvido pela dona aparece no 1º clique,
+ *   sem esperar um 403 (que só vem em rota que o cargo ainda não abre).
  * - Grade sem a loja ativa: o acesso foi removido (a api responde 200 com a grade vazia, sem 403).
  *   Reconsulta as lojas para sair do cabeçalho e mostrar o aviso de acesso removido.
  * Chame uma vez só, no shell.
  */
-export function useAcessoEmDia(): void {
+export function useAcessoEmDia(pathname: string): void {
   const qc = useQueryClient()
   const { lojaAtiva } = useTenant()
   const { data } = useMinhasPermissoes(lojaAtiva != null)
+  const rotaAnterior = useRef(pathname)
+  useEffect(() => {
+    if (rotaAnterior.current === pathname) return
+    rotaAnterior.current = pathname
+    void qc.invalidateQueries({ queryKey: [RAIZ, 'minhas-permissoes'] })
+  }, [pathname, qc])
+
   const lojaId = lojaAtiva?.id ?? null
   const reconsultadaPara = useRef<string | null>(null)
   useEffect(() => {
