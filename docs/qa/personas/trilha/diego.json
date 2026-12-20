@@ -3,7 +3,7 @@
   "nome": "Diego Santos",
   "resumo": "Motoboy da Marmitaria da Cida: sem login, deve ser barrado e receber só o necessário",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 13,
+  "rodada_atual": 14,
   "estacoes": [
     {
       "id": "conta",
@@ -416,7 +416,8 @@
       "fase": 3,
       "rodadas": [
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "valor de R$ 5,00 por entrega bate (r8)",
@@ -425,7 +426,9 @@
         "contador com problema ignora cancelado; acerto 11 entregas e R$ 55,00 igual ao link do Diego (r12)",
         "o fechamento do caixa e o dinheiro com o motoboy: conferido, o caixa não mostra nada dele (diego-r12-002) (r12)",
         "corrida com cancelado: cartão, link e contador batem; Acerto com \"Cancelados (N)\"; caixa com \"Com motoboys\" e aviso de sem forma de pagamento (r13)",
-        "valor de R$ 5,00 por entrega e acerto do link igual ao da dona: 5 entregas, R$ 25,00 (r13)"
+        "valor de R$ 5,00 por entrega e acerto do link igual ao da dona: 5 entregas, R$ 25,00 (r13)",
+        "link segue o fiado marcado depois do despacho: frase \"não cobrar na porta\" e total a devolver sem o pedido, igual ao cartão da dona (r14)",
+        "caixa com a corrida concluída: Total recebido R$ 58,00 (016 dinheiro + 018 Pix), fiado de fora, esperado R$ 132,00 (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -583,9 +586,16 @@
           "id": "diego-r13-001",
           "sev": "P2",
           "titulo": "O link do motoboy manda cobrar na porta um pedido marcado como fiado depois do despacho",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada13/diego/001-link-nao-sabe-do-fiado.md",
           "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Corrida com 016 (dinheiro, troco para R$ 50,00), 017 (dinheiro) e 018 (Pix) em rota. Caixa aberto, 017 marcado como fiado. Link do Diego recarregado: 017 mostra \"Fiado (paga depois): não cobrar na porta.\", sem \"cobre\", e \"a devolver\" caiu de R$ 72,00 para R$ 46,00 (R$ 26,00 a menos). Cartão da dona mostra a mesma frase no 017 e \"Dinheiro com o motoboy\" R$ 32,00 (a mais R$ 14,00 da outra corrida do Diego, soma R$ 46,00 igual ao link)."
+            },
             {
               "quando": "Leva 17",
               "data": "20/12/2026",
@@ -598,7 +608,8 @@
               "tipo": "achado",
               "texto": "Passos: despachar corrida com pedido em dinheiro; marcar o pedido como fiado no caixa; recarregar o link. Esperado: \"Fiado, não cobrar\" e devolução sem o pedido. Obtido: \"Dinheiro, sem troco: cobre R$ 10,00\" e devolver R$ 54,00, enquanto o cartão da dona e o caixa já tratam como fiado."
             }
-          ]
+          ],
+          "verificado_na": 14
         }
       ]
     },
@@ -608,12 +619,14 @@
       "fase": 3,
       "rodadas": [
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "nenhum dado de loja por nenhum caminho (r8)",
         "link adulterado, curto, com aspas, com ../ e revogado dão erro claro sem dado; sem login, telas da loja vão para Entrar; api com e sem token 401 ou 404; JSON do link sem telefone e sem Pix (r12)",
-        "api sem token 401 em /v1/pedidos e /v1/lojas; link adulterado 404, curto 400 (r13, passada rápida)"
+        "api sem token 401 em /v1/pedidos e /v1/lojas; link adulterado 404, curto 400 (r13, passada rápida)",
+        "api sem token 401 em /v1/pedidos e /v1/lojas; token do link em /v1/pedidos 401; link adulterado 404, curto 400; JSON do link sem telefone nem chave Pix (r14, passada rápida)"
       ],
       "nao_testado": [],
       "itens": []
@@ -624,12 +637,14 @@
       "fase": 3,
       "rodadas": [
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "Não se aplica: aviso no WhatsApp legível no celular (r8). O produto não manda WhatsApp ao motoboy. O equivalente é o link, que no celular (foto) está legível: fonte grande, cartões por entrega e frase de fora da área sem corte.",
         "link no celular legível (corrida, acerto, entregas e mensagem de link inválido); falta só a corrida com pedido com problema (diego-r12-004) (r12)",
-        "link no celular com corrida com problema legível (r13)"
+        "link no celular com corrida com problema legível (r13)",
+        "link no celular com corrida, fiado e troco legível (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -671,12 +686,14 @@
       "fase": 3,
       "rodadas": [
         12,
-        13
+        13,
+        14
       ],
       "verificado": [
         "ciclo completo do motoboy (r8)",
         "corrida concluída: motoboy Livre, link com acerto da semana de 11 entregas e R$ 55,00 (r12)",
-        "corrida concluída: motoboy Livre e link com acerto da semana de 5 entregas e R$ 25,00 (r13)"
+        "corrida concluída: motoboy Livre e link com acerto da semana de 5 entregas e R$ 25,00 (r13)",
+        "corrida concluída: acerto do link e dos Motoboys sobe para 8 entregas e R$ 40,00 (r14)"
       ],
       "nao_testado": [],
       "itens": []
