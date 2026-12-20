@@ -2330,6 +2330,22 @@
               "texto": "Passos: Quentinhas (zona Limão R$ 6 por bairro + Raio 3 km, Cobrar pela distância); simulador conversa oi, 1, 1, conf:ok, \"Rua Doutor Zuquim 100, Limão\", \"São Paulo\". Esperado: zona Limão com taxa R$ 6,00 (\"se nenhuma cobrir, vale a zona do bairro\"). Obtido: \"Infelizmente ainda não entregamos nesse endereço\"."
             }
           ]
+        },
+        {
+          "rodada": 16,
+          "id": "cida-r16-002",
+          "sev": "P3",
+          "titulo": "Endereço sem bairro no texto passa com taxa R$ 0,00 e aviso de fora da área",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada16/cida/_INDEX.md",
+          "historico": [
+            {
+              "quando": "Rodada 16",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Na Quentinhas, um endereço sem bairro no texto fechou o QC-261220-002 com taxa R$ 0,00. O cartão mostra \"Fora da área de entrega: bairro sem zona\". O atendente deveria barrar ou pedir o bairro, não fechar com taxa zero."
+            }
+          ]
         }
       ]
     },
