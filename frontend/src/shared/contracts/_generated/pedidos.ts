@@ -152,6 +152,9 @@ export const PedidoCard = z.strictObject({
   entrega_por_aplicativo: z.boolean().optional(),
   /** Quando o pedido foi entregue ou retirado. Null enquanto não fechou. */
   entregue_em: DataHoraIso.nullable().optional(),
+  /** Cliente marcado como suspeito pela loja (alerta na equipe). */
+  cliente_suspeito: z.boolean().optional(),
+  cliente_suspeito_motivo: z.string().nullable().optional(),
   corrida_id: UuidSchema.nullable(),
   ordem_parada: z.number().int().nullable(),
   zona_id: UuidSchema.nullable(),
@@ -236,6 +239,9 @@ export const ClientePedidoSaida = z.strictObject({
 
 export const PedidoDetalheSaida = z.strictObject({
   id: UuidSchema,
+  /** Cliente marcado como suspeito pela loja (alerta na equipe). */
+  cliente_suspeito: z.boolean().optional(),
+  cliente_suspeito_motivo: z.string().nullable().optional(),
   codigo: z.string(),
   status: statusPedido,
   origem: origemPedido,

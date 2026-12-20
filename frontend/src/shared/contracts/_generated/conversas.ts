@@ -76,6 +76,9 @@ export const ConversaListaItem = z.strictObject({
     .nullable(),
   nao_lidas: z.number().int().nonnegative(),
   atualizado_em: DataHora,
+  /** Cliente marcado como suspeito pela loja (alerta na equipe). */
+  cliente_suspeito: z.boolean().optional(),
+  cliente_suspeito_motivo: z.string().nullable().optional(),
   ...JanelaSaida.shape,
 })
 export type ConversaListaItem = z.infer<typeof ConversaListaItem>
@@ -105,6 +108,9 @@ export const ConversaDetalheSaida = z.strictObject({
   pedido_ligado: PedidoLigado.nullable(),
   criado_em: DataHora,
   atualizado_em: DataHora,
+  /** Cliente marcado como suspeito pela loja (alerta na equipe). */
+  cliente_suspeito: z.boolean().optional(),
+  cliente_suspeito_motivo: z.string().nullable().optional(),
   ...JanelaSaida.shape,
 })
 export type ConversaDetalheSaida = z.infer<typeof ConversaDetalheSaida>
