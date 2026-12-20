@@ -536,10 +536,14 @@
       "id": "caixa",
       "nome": "Caixa e fechamento das duas lojas",
       "fase": 3,
-      "rodadas": [],
+      "rodadas": [
+        14
+      ],
       "verificado": [
         "fechamento por loja bate com os pedidos (r8)",
-        "Pix, dinheiro e cartão separados (r8)"
+        "Pix, dinheiro e cartão separados (r8)",
+        "abrir, vender no crédito, dar baixa no fiado e fechar: Pix R$ 69, dinheiro R$ 24, crédito R$ 20, total R$ 113, diferença R$ 0 (r14)",
+        "Incluir no caixa traz os 2 pedidos entregues (R$ 81) (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -548,8 +552,15 @@
           "id": "tania-r8v-33",
           "sev": "P3",
           "titulo": "Abrir /caixa como financeiro dispara GET /v1/pedidos que devolve 403 (erro no console)",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Financeiro abriu e recarregou /caixa na Kenji Sushi Bar: nenhum 403 nem erro novo no console. Abrir, incluir pedidos, vender, dar baixa no fiado da Rita e fechar o caixa funcionaram; os totais batem com os pedidos."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -563,7 +574,8 @@
               "tipo": "achado",
               "texto": "Passos: Entrar como tania-t27: o primeiro ver mostra \"HTTP 403 GET /v1/pedidos?data=...&limite=100\" sem efeito visível."
             }
-          ]
+          ],
+          "verificado_na": 14
         }
       ]
     },
@@ -571,10 +583,14 @@
       "id": "acerto_motoboy",
       "nome": "Acerto do motoboy",
       "fase": 3,
-      "rodadas": [],
+      "rodadas": [
+        14
+      ],
       "verificado": [
         "Bruno acertado por loja (r8)",
-        "ver Pix do motoboy só mascarado (r8)"
+        "ver Pix do motoboy só mascarado (r8)",
+        "Bruno acertado por loja: Kenji R$ 5,00 pago, Vó Lurdes R$ 4,00; sem Pix do motoboy na tela (r14)",
+        "/acerto-motoboy (Hoje) atualiza para R$ 4,00 depois de pagar a Kenji (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -583,8 +599,16 @@
           "id": "tania-r8v-31",
           "sev": "P3",
           "titulo": "Acerto somado (Todas as lojas) não atualiza depois de pagar uma loja",
-          "estado": "corrigido",
+          "estado": "aberto",
           "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "reaberto",
+              "relatorio": "docs/qa/reports/personas-20261220-rodada14/tania/001-acerto-somado-total-inclui-pago.md",
+              "texto": "Passos: Contas a pagar > Acerto de motoboys > Todas as lojas (Bruno R$ 9,00); Esta loja > Marcar como pago (Kenji R$ 5,00); Todas as lojas. Esperado: total a pagar R$ 4,00. Obtido: a linha da Kenji ganha \"Pago\", mas o cartão \"Total a pagar nas lojas\" e a linha do Bruno seguem R$ 9,00 (inclui o pago). A tela Acerto do motoboy mostra R$ 4,00."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -606,10 +630,13 @@
       "id": "contas_pagar",
       "nome": "Contas a pagar e fornecedores",
       "fase": 3,
-      "rodadas": [],
+      "rodadas": [
+        14
+      ],
       "verificado": [
         "conta da Sushi não aparece na Vó Lurdes (r8)",
-        "fornecedor por loja (r8)"
+        "fornecedor por loja (r8)",
+        "lançamento R$ 150 do fornecedor Peixaria só na Kenji; Vó Lurdes sem conta e sem fornecedor (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -618,8 +645,15 @@
           "id": "tania-r8v-32",
           "sev": "P3",
           "titulo": "Pagar conta a pagar não deixa rastro no caixa e a tela não diz que são separados",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "O texto de Contas a pagar diz: \"Pagar uma conta aqui não mexe no caixa do dia\". Pagou R$ 150,00, o caixa não mudou. O diálogo de confirmação em si não repete o aviso (só o topo da página)."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -633,7 +667,8 @@
               "tipo": "achado",
               "texto": "Passos: Contas a pagar > Marcar como pago (R$ 80,50 Frutas) > Caixa da mesma loja: sem movimento nem saída."
             }
-          ]
+          ],
+          "verificado_na": 14
         }
       ]
     },
@@ -641,10 +676,13 @@
       "id": "fiscal",
       "nome": "Fiscal",
       "fase": 3,
-      "rodadas": [],
+      "rodadas": [
+        14
+      ],
       "verificado": [
         "ver notas (r8)",
-        "emitir e cancelar nota (r8)"
+        "emitir e cancelar nota (r8)",
+        "Documentos, Itens e Emissor abrem para o financeiro (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -653,8 +691,15 @@
           "id": "tania-r8v-28",
           "sev": "P2",
           "titulo": "Aba Emissor mostra ao financeiro o formulário de credencial, Salvar e Desativar emissão, mas a api nega (403) e a tela não explica",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Aba Emissor como financeiro: só \"Situação do emissor\" e o texto \"Só o dono cadastra os dados do emissor\", sem formulário, Salvar nem Desativar. Emissor sem configuração: o modo \"credencial só em leitura\" não foi visto."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -668,7 +713,8 @@
               "tipo": "achado",
               "texto": "Passos: Entrar como tania-t27 > Notas fiscais > Emissor: formulário completo e botão Desativar emissão. Clicar em Desativar: nada muda e não aparece aviso de sem permissão. PATCH /fiscal/config dá 403."
             }
-          ]
+          ],
+          "verificado_na": 14
         }
       ]
     },
@@ -676,10 +722,14 @@
       "id": "relatorios",
       "nome": "Relatórios e custos",
       "fase": 3,
-      "rodadas": [],
+      "rodadas": [
+        14
+      ],
       "verificado": [
         "relatório por loja (r8)",
-        "custos da loja (r8)"
+        "custos da loja (r8)",
+        "Vendas Todas as lojas R$ 129 = 110 + 19; Pagamentos R$ 160 (Pix 116, dinheiro 24, crédito 20) (r14)",
+        "Custos do Whaviso abre sem erro (r14)"
       ],
       "nao_testado": [],
       "itens": []
@@ -688,10 +738,13 @@
       "id": "multiloja",
       "nome": "Visão das lojas juntas",
       "fase": 3,
-      "rodadas": [],
+      "rodadas": [
+        14
+      ],
       "verificado": [
         "comparar as duas lojas (r8)",
-        "números somados sem misturar lojas (r8)"
+        "números somados sem misturar lojas (r8)",
+        "Agrupar vendas por Loja: Kenji R$ 110,00 (85%) e Vó Lurdes R$ 19,00 (r14)"
       ],
       "nao_testado": [],
       "itens": []
@@ -700,11 +753,14 @@
       "id": "isolamento",
       "nome": "Isolamento entre lojas e contas",
       "fase": 3,
-      "rodadas": [],
+      "rodadas": [
+        14
+      ],
       "verificado": [
         "só as duas lojas do Kenji (r8)",
         "sonda-api com loja de outra conta é negada (r8)",
-        "convidado de loja só lê (r8)"
+        "convidado de loja só lê (r8)",
+        "sonda-api com lojas de cida, joana, kenji, marcos e kenji-r13 devolve 404; pedido de outra loja com a minha loja ativa devolve 403; só GET (r14)"
       ],
       "nao_testado": [],
       "itens": []
@@ -713,9 +769,12 @@
       "id": "fim",
       "nome": "Fechamento do mês",
       "fase": 3,
-      "rodadas": [],
+      "rodadas": [
+        14
+      ],
       "verificado": [
-        "ciclo completo do financeiro (r8)"
+        "ciclo completo do financeiro (r8)",
+        "ciclo: caixa, fiado, conta paga, acerto do motoboy e relatórios fecham com os mesmos números (r14)"
       ],
       "nao_testado": [],
       "itens": []
