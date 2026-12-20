@@ -2311,9 +2311,15 @@
           "rodada": 14,
           "sev": "P2",
           "titulo": "Cancelar encomenda com sinal pago não avisa que o sinal precisa ser devolvido",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada14/patricia/002-cancelar-pedido-com-sinal-sem-aviso.md",
           "historico": [
+            {
+              "quando": "Leva 18",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O diálogo de cancelar mostra o valor do sinal pago e avisa que ele precisa ser devolvido (commit 91afac36)"
+            },
             {
               "quando": "Rodada 14",
               "data": "20/12/2026",

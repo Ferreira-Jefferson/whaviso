@@ -599,8 +599,14 @@
           "id": "tania-r8v-31",
           "sev": "P3",
           "titulo": "Acerto somado (Todas as lojas) não atualiza depois de pagar uma loja",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 18",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O acerto somado em Todas as lojas mostra o a pagar (a_pagar_centavos) no cartão e em cada motoboy; o total do período aparece só como referência (commit 103753c2)"
+            },
             {
               "quando": "Rodada 14",
               "data": "20/12/2026",
@@ -623,6 +629,30 @@
               "texto": "Passos: Contas a pagar > Acerto de motoboys > Todas as lojas (ver R$ 14,00); voltar para Esta loja e Marcar como pago (R$ 10,00); abrir Todas as lojas: segue R$ 14,00 até recarregar; a api já dá R$ 4,00."
             }
           ]
+        },
+        {
+          "id": "tania-l18-aviso-caixa-dialogo",
+          "rodada": 14,
+          "sev": "P3",
+          "titulo": "O diálogo Marcar como pago? não repete o aviso de que pagar aqui não mexe no caixa",
+          "estado": "corrigido",
+          "correcao": "20ee3ac7",
+          "verificado_na": null,
+          "historico": [
+            {
+              "quando": "Leva 18",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Os dois diálogos Marcar como pago? (acerto e contas) repetem o aviso de caixa separado (commit 20ee3ac7)"
+            },
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Visto no índice da rodada 14 (P3, sem relatório próprio)."
+            }
+          ],
+          "relatorio": ""
         }
       ]
     },

@@ -1025,8 +1025,14 @@
           "id": "joana-r13-001",
           "sev": "P3",
           "titulo": "\"Fica para o próximo turno\" não cita o pedido com problema que continua aberto",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 18",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "pedidosProblemaAbertos passa a ignorar os cancelados (problema_tipo cancelamento) (commit 2d2c1fd1)"
+            },
             {
               "quando": "Rodada 14",
               "data": "20/12/2026",

@@ -2280,6 +2280,30 @@
           "verificado_na": 2,
           "historico": [],
           "relatorio": "docs/qa/reports/personas-20261214/cida/010-pedido-entregue-nao-aceita-problema.md"
+        },
+        {
+          "id": "cida-l18-mover-sem-sair",
+          "rodada": 14,
+          "sev": "P3",
+          "titulo": "O diálogo Mover de pedido com problema não tem botão de sair",
+          "estado": "corrigido",
+          "correcao": "a98a8620",
+          "verificado_na": null,
+          "historico": [
+            {
+              "quando": "Leva 18",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O diálogo Mover ganhou o botão Fechar em todos os estados (commit a98a8620)"
+            },
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Visto no índice da rodada 14 (P3, sem relatório próprio)."
+            }
+          ],
+          "relatorio": ""
         }
       ]
     },
