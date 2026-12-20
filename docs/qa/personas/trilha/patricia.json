@@ -1641,14 +1641,16 @@
       "rodadas": [
         1,
         2,
-        3
+        3,
+        14
       ],
       "verificado": [
         "Documento \"Tem bolo hoje?\" com \"48 horas ... sinal de 50% no Pix\" salva sem bloqueio (r2)",
         "\"Testar chave\" diz \"Chave inválida (chave curta demais)\", sem erro 500 (r2)",
         "Telas em linguagem de dono; 3 perguntas ensinadas (r3)",
         "o documento da encomenda entra no conhecimento do atendente (atendente_conhecimento_encomenda.integracao.test.ts, ff67906); o modelo real só a produção prova (leva 8)",
-        "atendente até a fronteira da Meta; o serviço real só a produção prova (leva 8)"
+        "atendente até a fronteira da Meta; o serviço real só a produção prova (leva 8)",
+        "Conta patricia-r12: documento \"Prazo da encomenda\" (48 horas, sinal de 50%) salva como rascunho e aprova pelo diálogo \"Aprovar documento?\"; sem senha de IA a tela diz \"Nenhuma senha cadastrada\" e o cliente cai no menu (lab sem modelo) (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1741,13 +1743,15 @@
         2,
         3,
         5,
-        6
+        6,
+        14
       ],
       "verificado": [
         "Pedidos do simulador com Tamanho e Recheio: R$ 242,00 (bolo 2 kg ninho) e R$ 150,00 (kit festa) certos (r2)",
         "Cards de pedido mostram itens, opções, endereço, Pix e observação (r2)",
         "pedido pela Meta até a fronteira; o serviço real só a produção prova (leva 8)",
-        "a IA respeita a programação do item e da categoria (pergunta_disponibilidade.integracao.test.ts, be5fa00) (leva 8)"
+        "a IA respeita a programação do item e da categoria (pergunta_disponibilidade.integracao.test.ts, be5fa00) (leva 8)",
+        "Simulador: bolo 2 kg ninho R$ 242,00 e kit festa R$ 150,00 certos; Encomendas da semana mostra os dois nos dias certos (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1817,8 +1821,15 @@
           "id": "patricia-r8v-06",
           "sev": "P3",
           "titulo": "A 1ª mensagem de um cliente novo ('tem brownie hoje?') ganha só o menu de categorias e a pergunta é ignorada",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: simulador conversa com cliente novo, \"tem brownie hoje?\". Esperado: a pergunta vai ao atendente. Obtido: o log do atendente registra a tentativa de entendimento só para a pergunta (o \"oi\" puro não registra) e o cliente recebe o menu porque o lab não tem modelo de IA; o cumprimento puro recebe a saudação com o menu (r14)."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -1832,7 +1843,8 @@
               "tipo": "achado",
               "texto": "Passos: Com a loja da Patrícia e a senha de IA ativa, mande 'tem brownie hoje?' de um telefone novo pelo simulador (conversa). A resposta é a saudação com o menu. Só a 2ª mensagem, repetida, recebe a resposta do brownie. O cliente tem de perguntar duas vezes."
             }
-          ]
+          ],
+          "verificado_na": 14
         }
       ]
     },
@@ -1841,11 +1853,13 @@
       "nome": "Pedido lançado à mão",
       "rodadas": [
         2,
-        6
+        6,
+        14
       ],
       "verificado": [
         "Novo pedido com encomenda: amanhã dá 422 e sinal R$ 75,00 aparece (r2)",
-        "Pedido à mão em Campo Belo com taxa R$ 10,00 e \"Adicionar item\" sem item não cria linha vazia (r6)"
+        "Pedido à mão em Campo Belo com taxa R$ 10,00 e \"Adicionar item\" sem item não cria linha vazia (r6)",
+        "Novo pedido de encomenda para amanhã: 422 \"Esta loja só aceita encomenda com 48 horas de antecedência\"; taxa Moema R$ 7,00 vem sozinha; sinal R$ 75,00 aceito para 26/12 (r14)"
       ],
       "nao_testado": [],
       "itens": []
@@ -1859,14 +1873,16 @@
         3,
         4,
         5,
-        6
+        6,
+        14
       ],
       "verificado": [
         "Encomenda para amanhã recusada com 422 \"só aceita encomenda com 48 horas\" (r5)",
         "Antecedência (48) e sinal (50%) visíveis em Lojas, Horários, Agendamento (r3)",
         "\"Encomendas da semana\" lista a de 18/12 (r2)",
         "Sinal R$ 121,00 no bolo e R$ 75,00 no kit festa (r3, r5)",
-        "cobrança do sinal por Pix até a fronteira (sinal_cobranca.test.ts, 71e129d); o serviço real só a produção prova (leva 8)"
+        "cobrança do sinal por Pix até a fronteira (sinal_cobranca.test.ts, 71e129d); o serviço real só a produção prova (leva 8)",
+        "Encomendas da semana lista bolo 23/12 (Sem sinal, depois Sinal R$ 121,00) e kit festa 24/12 (Sinal R$ 75,00 · Falta receber R$ 75,00) (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2176,8 +2192,15 @@
           "id": "patricia-r8v-07",
           "sev": "P3",
           "titulo": "Na tela do pedido, 'Cobrar sinal por Pix' gera Pix de chave própria mesmo com a loja em Pix intermediado (Asaas)",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: asaas-preparar; Encomendas da semana, abrir a 002, \"Cobrar sinal de R$ 121,00 por Pix\". Esperado: Pix do Asaas. Obtido: copia e cola da cobrança Asaas; pix-confirmar de R$ 121,00 vira \"Sinal R$ 121,00 · Falta receber R$ 121,00\" (r14)."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -2191,15 +2214,23 @@
               "tipo": "achado",
               "texto": "Passos: Rode asaas-preparar na loja (pix_modo intermediado). Abra uma encomenda e clique 'Cobrar sinal de R$ ... por Pix': o código vem de pix@ da loja e a cobrança fica provider manual. Isso bloqueia depois a cobrança Asaas do mesmo pedido (a rota intermediada devolve a manual pendente). Confirmar se o dono deveria ver o Pix do Asaas."
             }
-          ]
+          ],
+          "verificado_na": 14
         },
         {
           "rodada": 8,
           "id": "patricia-r8v-10",
           "sev": "P3",
           "titulo": "Encomenda com sinal Pix de R$ 75,00 retirada mostra 'Pago por inteiro' sem registrar o restante",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: kit festa retirada com sinal Pix de R$ 75,00, abrir o pedido. Esperado: sinal e restante. Obtido: \"Sinal pago: R$ 75,00 · Falta receber: R$ 75,00\" e botão \"Cobrar o restante de R$ 75,00 por Pix\"; sem \"Pago por inteiro\" (r14)."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -2213,15 +2244,23 @@
               "tipo": "achado",
               "texto": "Passos: Encomenda R$ 150,00, sinal Pix R$ 75,00 (pix-confirmar), Mover > Cliente retirou: o card diz 'Sinal R$ 75,00 · Pago por inteiro' mas o caixa só somou os R$ 75,00 do Pix; o dono não escolheu a forma do restante."
             }
-          ]
+          ],
+          "verificado_na": 14
         },
         {
           "rodada": 8,
           "id": "patricia-l11-sinal-asaas-texto",
           "sev": "P3",
           "titulo": "O texto do sinal manda marcar como pago à mão mesmo com o Pix pelo Asaas",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: com Asaas, gerar o Pix do sinal. Esperado: texto de conciliação. Obtido: \"O Whaviso concilia sozinho: quando o cliente pagar, o valor entra como sinal. Não precisa marcar como pago.\" Com chave própria (antes do asaas-preparar) o texto foi \"Quando o Pix cair, marque como pago em Pagamentos\" (r14)."
+            },
             {
               "quando": "Leva 12",
               "data": "16/12/2026",
@@ -2235,7 +2274,8 @@
               "tipo": "achado",
               "texto": "\"Quando o Pix cair, marque como pago em Pagamentos\" engana na loja com Pix intermediado: o webhook concilia sozinho."
             }
-          ]
+          ],
+          "verificado_na": 14
         }
       ]
     },
@@ -2244,12 +2284,14 @@
       "nome": "Pedido com problema e cancelamento",
       "rodadas": [
         5,
-        6
+        6,
+        14
       ],
       "verificado": [
         "Pedido com problema sai da conta do caixa: \"Já pago: R$ 75,00 de sinal. Esse valor precisa ser devolvido\" (r5)",
         "Mover pedido com problema oferece \"Retomar\" em Em preparo, Pronto e Entregue (r6)",
-        "a tela mostra o sinal a devolver (etapas_pedido_v6.test.ts); a devolução do dinheiro é manual, fora do sistema (leva 8)"
+        "a tela mostra o sinal a devolver (etapas_pedido_v6.test.ts); a devolução do dinheiro é manual, fora do sistema (leva 8)",
+        "Marcar problema pede motivo; card mostra \"Motivo: ... em 20/12/2026 às 17:34\"; Mover oferece Retomar em Novo, Em preparo, Pronto e Entregue (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2263,6 +2305,22 @@
           "verificado_na": 5,
           "historico": [],
           "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md"
+        },
+        {
+          "id": "patricia-r14-002",
+          "rodada": 14,
+          "sev": "P2",
+          "titulo": "Cancelar encomenda com sinal pago não avisa que o sinal precisa ser devolvido",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada14/patricia/002-cancelar-pedido-com-sinal-sem-aviso.md",
+          "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: cancelar a encomenda com sinal Pix de R$ 75,00 em /pedidos. Esperado: aviso de devolução. Obtido: só o campo de motivo; o aviso de devolução existe só no Caixa."
+            }
+          ]
         }
       ]
     },
@@ -2273,11 +2331,13 @@
         2,
         3,
         4,
-        5
+        5,
+        14
       ],
       "verificado": [
         "Cozinha mostra \"Encomenda para 18/12/2026 às 15:00 · sinal pago R$ 121,00\" (r3, r4, r5)",
-        "Mover pedido diz só \"Para onde vai o pedido?\" (r4, r5)"
+        "Mover pedido diz só \"Para onde vai o pedido?\" (r4, r5)",
+        "Cozinha mostra \"Encomenda para 26/12/2026 às 10:00 · sinal pago R$ 75,00\"; Iniciar preparo e Pronto andam (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2339,7 +2399,8 @@
         3,
         4,
         5,
-        6
+        6,
+        14
       ],
       "verificado": [
         "\"Saiu por aplicativo\" sem motoboy leva o pedido para \"Na rua · Com Entregador de aplicativo\" (r4)",
@@ -2347,7 +2408,8 @@
         "Corrida do Rafael conclui 2 pedidos e o motoboy volta a \"Livre\" (r6)",
         "Pedido do Itaim mostra \"Fora da área de entrega\" e pede \"Sair mesmo assim\" (r6)",
         "\"Cliente retirou\" em Entregas funciona (r2)",
-        "despacho com vários motoboys ao mesmo tempo (despacho_varios_motoboys.test.ts, c02e4bc) (leva 8)"
+        "despacho com vários motoboys ao mesmo tempo (despacho_varios_motoboys.test.ts, c02e4bc) (leva 8)",
+        "\"Saiu por aplicativo\" leva a \"Na rua · Com Entregador de aplicativo\" e \"Entregue\" conclui; Itaim mostra \"Fora da área\" e \"Sair mesmo assim\"; \"Cliente retirou\" funciona (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2488,12 +2550,14 @@
         3,
         4,
         5,
-        6
+        6,
+        14
       ],
       "verificado": [
         "Mesa 1 com 2 cappuccinos e 1 brownie, R$ 40,00, fechada em dinheiro (r2, r3)",
         "Fechar comanda sem caixa abre aviso com link \"Abrir o caixa\" (r2)",
-        "\"Nova mesa\" cria 4 mesas de uma vez (r6)"
+        "\"Nova mesa\" cria 4 mesas de uma vez (r6)",
+        "\"Nova mesa\" cria 4 mesas; Mesa 1 com 2 cappuccinos e 1 brownie R$ 40,00; fechar sem caixa mostra \"Abrir o caixa\"; caixa aberto, comanda fechada e caixa fechado no mesmo passo (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2530,13 +2594,15 @@
         3,
         4,
         5,
-        6
+        6,
+        14
       ],
       "verificado": [
         "Ficha do bolo: 1 kg custo R$ 17,35 e 85,5% de margem; 2 kg com \"gasta 2 vezes\" R$ 34,70 (r3)",
         "Baixa certa com o bolo de 2 kg: farinha 19,2 kg, açúcar 14,4 kg, ovos 48, chocolate 4,4 kg (r6)",
         "Insumos com \"Mínimo: 2 kg · Custo: R$ 5,00 / kg\" (r4)",
-        "o pedido real marca o insumo abaixo do mínimo (alerta_minimo_pedido.test.ts, b00c7ed) (leva 8)"
+        "o pedido real marca o insumo abaixo do mínimo (alerta_minimo_pedido.test.ts, b00c7ed) (leva 8)",
+        "Insumos cadastrados pela tela; ficha do bolo (0,4 kg farinha, 0,3 kg açúcar, 6 ovos, 0,2 kg chocolate): 1 kg custo R$ 16,00 e 86,7%, 2 kg com \"gasta 2 vezes\" R$ 32,00 e 85,5% (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2625,13 +2691,15 @@
         3,
         4,
         5,
-        6
+        6,
+        14
       ],
       "verificado": [
         "Título \"Endereços\" no detalhe do cliente (r5)",
         "CPF ou CNPJ do cliente: ficou \"CNPJ final 0181\" (r3)",
         "Baixa do fiado diz \"Escolha a forma de pagamento.\" (r6)",
-        "\"Fiado (paga depois): não cobrar na porta\" em \"Na rua\" (r6)"
+        "\"Fiado (paga depois): não cobrar na porta\" em \"Na rua\" (r6)",
+        "Fiado marcado no Caixa, baixa diz \"Escolha a forma de pagamento.\"; cliente mostra \"Endereços (1)\", \"Fiado em aberto Nada a pagar\" depois da baixa (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2663,7 +2731,8 @@
         3,
         4,
         5,
-        6
+        6,
+        14
       ],
       "verificado": [
         "Combo \"Terça: fatia + cappuccino\" R$ 26,00 só na terça; cupom QUARTA10 recusado na terça (r3)",
@@ -2671,7 +2740,8 @@
         "Campanha \"Volta 30 dias\" salva como rascunho com aviso de público vazio (r5)",
         "Combo \"Terça doce\" criado pelo teclado (r6)",
         "campanha só com quem recusou marketing não dispara e fica em rascunho (campanhas_sem_consentimento.test.ts, 3f012a0) (leva 8)",
-        "campanha para na outbox como template (campanhas_sem_consentimento.test.ts); o serviço real só a produção prova (leva 8)"
+        "campanha para na outbox como template (campanhas_sem_consentimento.test.ts); o serviço real só a produção prova (leva 8)",
+        "Combo \"Terça: fatia + cappuccino\" R$ 26,00 só terça criado (itens pelo teclado); campanha \"Volta 30 dias\" salva como rascunho com aviso de público vazio; Clientes fiéis abre desligado com sugestões (r14)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2844,8 +2914,15 @@
           "id": "patricia-r8v-08",
           "sev": "P3",
           "titulo": "Não há como a loja ou a operadora criar template aprovado pela tela no laboratório",
-          "estado": "corrigido",
+          "estado": "aberto",
           "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "reaberto",
+              "texto": "Passos: operadora@whaviso.lab, /plataforma/templates, preencher Chave camp.form_quatro, Nome na Meta form_quatro, Texto aprovado, \"Cadastrar template\". Esperado: template aprovado na lista e na tela Nova campanha da loja. Obtido: alerta \"Não deu para cadastrar o template agora. Tente de novo em alguns minutos.\" em 4 tentativas, sem erro HTTP no ver e nada na lista. O mesmo corpo por sonda-api voltou 201 e a loja viu o template com prévia do texto. Relatório: docs/qa/reports/personas-20261220-rodada14/patricia/001-template-campanha-nao-cadastra-pela-tela.md"
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -2858,6 +2935,22 @@
               "data": "16/12/2026",
               "tipo": "achado",
               "texto": "Passos: Abra Nova campanha: 'Nenhuma mensagem aprovada ainda' e a orientação manda abrir chamado no Suporte. No laboratório não existe tela que cadastre e aprove o template, então tive de inserir no banco para provar o disparo."
+            }
+          ]
+        },
+        {
+          "id": "patricia-r14-001",
+          "rodada": 14,
+          "sev": "P1",
+          "titulo": "Formulário Templates da operadora não cadastra pela tela (r8v-08 reaberto)",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada14/patricia/001-template-campanha-nao-cadastra-pela-tela.md",
+          "historico": [
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: ver patricia-r8v-08. Esperado: template cadastrado. Obtido: alerta genérico \"Tente de novo em alguns minutos\"; pela api o cadastro funciona."
             }
           ]
         }
