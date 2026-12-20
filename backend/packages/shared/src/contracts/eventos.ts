@@ -26,7 +26,13 @@ export const EventoConversaMensagem = z
 export type EventoConversaMensagem = z.infer<typeof EventoConversaMensagem>
 
 export const EventoConversaHandoff = z
-  .object({ conversa_id: UuidSchema, loja_id: UuidSchema, status: statusConversa })
+  .object({
+    conversa_id: UuidSchema,
+    loja_id: UuidSchema,
+    status: statusConversa,
+    /** Por que o robô passou a conversa para uma pessoa, quando não foi pedido do cliente. */
+    motivo: z.enum(['cliente_suspeito']).optional(),
+  })
   .strict()
 export type EventoConversaHandoff = z.infer<typeof EventoConversaHandoff>
 

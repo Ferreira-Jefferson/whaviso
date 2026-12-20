@@ -134,6 +134,18 @@ async function rodarTurno(deps: DepsMotor, tx: PoolClient, ctx: ContextoTurno, m
     return
   }
 
+  // Cliente suspeito (marca da loja): passa para uma pessoa na 1a mensagem, antes do harness e do node.
+  // O cliente recebe so um texto neutro e nunca sabe da marca. Uma vez por conversa: o marcador vive no
+  // contexto, que o "devolver" do painel nao apaga, entao depois de devolver o robo atende normal.
+  if (entrada.cliente.suspeito && !entrada.estado.suspeito_tratado) {
+    await escrita.salvarContexto(tx, ctx.conversaId, { ...entrada.estado, suspeito_tratado: true })
+    await passarParaHumano(tx, ctx, 'cliente_suspeito')
+    await enfileirar(tx, ctx, texto('Olá! Vou te passar para uma pessoa da loja, só um momento.'), `${mensagemId}:0`)
+    await escrita.marcarProcessada(tx, mensagemId)
+    deps.logger.info({ conversa_id: ctx.conversaId, motivo: 'cliente_suspeito' }, 'turno transferido a pessoa')
+    return
+  }
+
   // Pedido explicito de uma pessoa ("falar com atendente"): passa a conversa a equipe na primeira vez,
   // em qualquer menu. Fora dos sub-passos de texto aguardado (endereco), onde o texto e dado, nao pedido.
   if (entrada.evento.tipo === 'texto' && entrada.estado.aguardando === null && pedeHumano(entrada.evento.texto)) {
@@ -198,12 +210,12 @@ async function rodarTurno(deps: DepsMotor, tx: PoolClient, ctx: ContextoTurno, m
 }
 
 /** Handoff: conversa para `humano` e notifica o painel da loja. */
-async function passarParaHumano(tx: PoolClient, ctx: ContextoTurno): Promise<void> {
+async function passarParaHumano(tx: PoolClient, ctx: ContextoTurno, motivo?: 'cliente_suspeito'): Promise<void> {
   await escrita.marcarHumano(tx, ctx.conversaId)
   await notificar(tx, {
     tipo: 'conversa.handoff',
     loja_id: ctx.lojaId,
-    payload: { conversa_id: ctx.conversaId, loja_id: ctx.lojaId, status: 'humano' },
+    payload: { conversa_id: ctx.conversaId, loja_id: ctx.lojaId, status: 'humano', ...(motivo ? { motivo } : {}) },
   })
 }
 

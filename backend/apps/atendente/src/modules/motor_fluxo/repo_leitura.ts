@@ -123,11 +123,12 @@ export interface ClienteRow {
   id: string
   nome: string | null
   telefone_hash: string
+  suspeito: boolean
 }
 export async function lerCliente(tx: Executor, lojaId: string, clienteId: string): Promise<ClienteRow | null> {
   return consultarUm<ClienteRow>(
     tx,
-    sql`select id, nome, telefone_hash from public.clientes where id = ${clienteId} and loja_id = ${lojaId}`,
+    sql`select id, nome, telefone_hash, suspeito from public.clientes where id = ${clienteId} and loja_id = ${lojaId}`,
   )
 }
 

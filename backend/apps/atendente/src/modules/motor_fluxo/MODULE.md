@@ -104,6 +104,11 @@ zonas ativas (isso resolve a zona/taxa e restringe a area) e depois informa a ru
 configuradas, informa por texto (taxa 0, sem restricao). A taxa e calculada no motor pela zona do
 bairro na criacao do pedido.
 
+## Cliente suspeito (migration 0162)
+- `clientes.suspeito = true` e conversa em `ia`: em `rodarTurno`, depois da checagem de loja pausada e antes do harness e do node, o motor passa a conversa para `humano`, envia só "Olá! Vou te passar para uma pessoa da loja, só um momento." e consome a mensagem. O cliente nunca sabe da marca.
+- O aviso `conversa.handoff` leva `motivo: 'cliente_suspeito'`. Log só com `conversa_id` e o motivo, nunca telefone nem o motivo escrito pela loja.
+- Só uma vez por conversa: o marcador `suspeito_tratado` fica em `conversas.contexto` (estado do fluxo). O "devolver" do painel muda só o status, então o contexto sobrevive e o robô atende normal depois.
+
 ## Robustez (anti-poison)
 
 A criacao do pedido e a prova de falha: linha que nao reprecifica contra o cardapio vivo (item

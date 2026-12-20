@@ -85,7 +85,7 @@ export async function montarContexto(
     evento,
     estado,
     loja: { id: loja.id, nome: loja.nome, modo, pausada_agora: pausadaAgora(loja, agora) },
-    cliente: { id: cliente.id, nome: cliente.nome, telefone_hash: cliente.telefone_hash },
+    cliente: { id: cliente.id, nome: cliente.nome, telefone_hash: cliente.telefone_hash, suspeito: cliente.suspeito },
     cardapio: montarCardapio(cardapioRaw, agora),
     ultimoEnderecoId: ultimoEndereco?.id ?? null,
     ultimoEnderecoBairro: ultimoEndereco?.bairro ?? null,

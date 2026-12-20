@@ -56,6 +56,11 @@ export const EstadoFluxo = z
      * que comecou, mesmo que a loja publique outra no meio (contrato de API-fluxo).
      */
     fluxo_versao_id: z.string().min(1).nullable().default(null),
+    /**
+     * Cliente suspeito ja passado para uma pessoa nesta conversa. Vive no contexto porque o painel,
+     * ao devolver a conversa, so muda o status: o contexto fica. Assim o robo nao passa de novo.
+     */
+    suspeito_tratado: z.boolean().optional(),
   })
   .strict()
 export type EstadoFluxo = z.infer<typeof EstadoFluxo>
@@ -90,6 +95,8 @@ export interface ClienteCtx {
   readonly id: string
   readonly nome: string | null
   readonly telefone_hash: string
+  /** Marca da loja: tentou golpe antes. O robo passa a conversa para uma pessoa (uma vez). */
+  readonly suspeito?: boolean
 }
 
 /** Grupo de opcoes efetivo de um item. */
