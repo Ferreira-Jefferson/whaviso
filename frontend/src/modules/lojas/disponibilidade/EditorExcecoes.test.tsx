@@ -40,4 +40,17 @@ describe('EditorExcecoes', () => {
     expect(desativarMutate).toHaveBeenCalledTimes(1)
     expect(desativarMutate.mock.calls[0]![0]).toEqual({ id: 'e1' })
   })
+
+  it('patricia-r14: o aviso abre fora de qualquer <dialog> da loja, para receber o clique', () => {
+    render(
+      <ToastProvider>
+        <dialog open>
+          <EditorExcecoes itens={[ex]} />
+        </dialog>
+      </ToastProvider>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Desativar exceção de/ }))
+    const aviso = screen.getByText('Desativar exceção?').closest('dialog')!
+    expect(aviso.parentElement).toBe(document.body)
+  })
 })

@@ -4,6 +4,7 @@
 // (nada e apagado). Datas sao de negocio (YYYY-MM-DD, America/Sao_Paulo); o backend decide, a
 // tela so edita o cadastro.
 import { useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { CalendarOff, CalendarClock, Plus, X } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { Badge, Banner, Button, ConfirmDialog, DateInput, EmptyState, Field, Input, cn, useToast } from '@/shared/ui'
@@ -181,19 +182,24 @@ export function EditorExcecoes({ itens }: { itens: Excecao[] }) {
         </ul>
       )}
 
-      <ConfirmDialog
-        aberto={paraDesativar != null}
-        titulo="Desativar exceção?"
-        textoConfirmar="Desativar"
-        variante="destructive"
-        carregando={desativar.isPending}
-        onConfirmar={() => paraDesativar && remover(paraDesativar)}
-        onCancelar={() => setParaDesativar(null)}
-      >
-        {paraDesativar
-          ? `A loja volta a seguir o horário normal em ${dataPtBR(paraDesativar.data)}.`
-          : ''}
-      </ConfirmDialog>
+      {/* No body, fora do <dialog> da loja: aninhado, o aviso ficava preso ao diálogo de trás
+          e o clique em "Desativar" caía no botão da loja ao fundo (patricia r14). */}
+      {createPortal(
+        <ConfirmDialog
+          aberto={paraDesativar != null}
+          titulo="Desativar exceção?"
+          textoConfirmar="Desativar"
+          variante="destructive"
+          carregando={desativar.isPending}
+          onConfirmar={() => paraDesativar && remover(paraDesativar)}
+          onCancelar={() => setParaDesativar(null)}
+        >
+          {paraDesativar
+            ? `A loja volta a seguir o horário normal em ${dataPtBR(paraDesativar.data)}.`
+            : ''}
+        </ConfirmDialog>,
+        document.body,
+      )}
     </div>
   )
 }
