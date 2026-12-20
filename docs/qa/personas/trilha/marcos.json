@@ -1780,8 +1780,14 @@
           "id": "marcos-r16-001",
           "sev": "P3",
           "titulo": "Mapa do fluxo: títulos truncados (\"Endereço de entr...\", \"Acompanhar ped...\") e rótulos das saídas em corpo minúsculo",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 20",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "No mapa do fluxo, o nome do nó quebra em até 2 linhas, os rótulos das saídas passam a 14px e o minimapa encolhe para 110x70. Fileiras de 3 e minZoom 0.7 mantidos. (commit de1911e2)"
+            },
             {
               "quando": "Rodada 16",
               "data": "20/12/2026",

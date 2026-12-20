@@ -1382,9 +1382,15 @@
           "id": "helena-r16-001",
           "sev": "P3",
           "titulo": "Lista \"Conta\" da tela LGPD repete o mesmo nome sem código",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada16/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 20",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "A lista Conta da tela LGPD agora mostra \"Nome (N lojas, criada em dd/mm/aaaa hh:mm)\", que diferencia contas de mesmo nome. A conta não tem código próprio. (commit 69e54996)"
+            },
             {
               "quando": "Rodada 16",
               "data": "20/12/2026",
