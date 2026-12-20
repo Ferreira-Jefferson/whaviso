@@ -27,8 +27,8 @@ describe('aba inicial, aviso de pedido novo e card de retirada', () => {
     expect(chegouPedidoNovo(new Set(), [])).toBe(false)
   })
 
-  it('o card mostra Aplicativo quando a entrega não tem motoboy', () => {
-    expect(rotuloEntregador({ motoboy_nome: null, entrega_por_aplicativo: true })).toBe('Aplicativo')
+  it('o card mostra Entrega por aplicativo quando a entrega não tem motoboy', () => {
+    expect(rotuloEntregador({ motoboy_nome: null, entrega_por_aplicativo: true })).toBe('Entrega por aplicativo')
     expect(rotuloEntregador({ motoboy_nome: 'Diego', entrega_por_aplicativo: false })).toBe('Diego')
     expect(rotuloEntregador({ motoboy_nome: null, entrega_por_aplicativo: false })).toBe('Entrega')
   })

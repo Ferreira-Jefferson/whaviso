@@ -44,7 +44,7 @@ export function chegouPedidoNovo(antes: ReadonlySet<string>, agora: readonly str
 
 /** Quem leva ou levou a entrega, para o card: motoboy, aplicativo ou só "Entrega". */
 export function rotuloEntregador(card: Pick<PedidoCard, 'motoboy_nome' | 'entrega_por_aplicativo'>): string {
-  if (card.entrega_por_aplicativo) return 'Aplicativo'
+  if (card.entrega_por_aplicativo) return 'Entrega por aplicativo'
   return card.motoboy_nome ?? 'Entrega'
 }
 
