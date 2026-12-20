@@ -1,5 +1,6 @@
 // Fixtures de teste do modulo (so usadas por *.test.ts). Semeia via superusuario.
 import { randomUUID, createHash } from 'node:crypto'
+import { cifraPadrao } from '@whaviso/shared/cifra'
 import { poolSuper, criarUsuario, criarConta, criarLoja, criarMembro, type Cenario } from '../../../../test/db'
 
 export interface Mundo {
@@ -24,15 +25,18 @@ export async function criarMundo(c: Cenario, papel: 'dono' | 'gerente' | 'atende
   return { userId, contaId, lojaId, numeroId, membroId }
 }
 
-export async function criarCliente(lojaId: string, nome: string | null): Promise<{ id: string; hash: string }> {
+export async function criarCliente(
+  lojaId: string,
+  nome: string | null,
+  telefone?: string,
+): Promise<{ id: string; hash: string }> {
   const id = randomUUID()
   const hash = createHash('sha256').update(id).digest('hex')
-  await poolSuper.query('insert into public.clientes (id, loja_id, telefone_hash, nome) values ($1,$2,$3,$4)', [
-    id,
-    lojaId,
-    hash,
-    nome,
-  ])
+  const cifrado = telefone ? cifraPadrao().cifrar(Buffer.from(telefone, 'utf8')) : null
+  await poolSuper.query(
+    'insert into public.clientes (id, loja_id, telefone_hash, nome, telefone_cifrado) values ($1,$2,$3,$4,$5)',
+    [id, lojaId, hash, nome, cifrado],
+  )
   return { id, hash }
 }
 

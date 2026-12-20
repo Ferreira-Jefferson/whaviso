@@ -28,17 +28,32 @@ import type {
   MensagemSaida,
 } from './schemas'
 import type { StatusConversa } from '@whaviso/shared/contracts'
+import { cifraPadrao, mascararTelefone } from '@whaviso/shared/cifra'
 
 export type Relogio = () => Date
 
 const naoAchou = () => new NaoEncontrado('Conversa não encontrada', 'conversa_nao_encontrada')
 
 // Mesmo rótulo que a tela Clientes usa quando o contato não tem nome (joana-r10-005). O sufixo do
-// hash do telefone não tem relação com o número, então não serve de identificação.
+// hash do telefone não tem relação com o número, então não serve de identificação. Para distinguir
+// contatos sem nome, soma o final do número já mascarado ("final 1234", joana-r11-001).
 const ROTULO_SEM_NOME = 'Cliente sem nome'
 
+function finalDoTelefone(cifrado: Buffer | null): string | null {
+  if (!cifrado) return null
+  try {
+    const mascarado = mascararTelefone(cifraPadrao().decifrar(cifrado).toString('utf8'))
+    return mascarado.slice(-4)
+  } catch {
+    // Sem MASTER_KEY ou dado ilegível: mantém só o rótulo fixo (nunca expõe nem loga o número).
+    return null
+  }
+}
+
 function rotuloCliente(l: LinhaConversa): { id: string; nome: string | null; rotulo: string } {
-  return { id: l.cliente_id, nome: l.cliente_nome, rotulo: l.cliente_nome ?? ROTULO_SEM_NOME }
+  const final = l.cliente_nome ? null : finalDoTelefone(l.telefone_cifrado)
+  const rotulo = l.cliente_nome ?? (final ? `${ROTULO_SEM_NOME} · final ${final}` : ROTULO_SEM_NOME)
+  return { id: l.cliente_id, nome: l.cliente_nome, rotulo }
 }
 
 function paraItem(l: LinhaConversa, agora: Date): ConversaListaItem {
