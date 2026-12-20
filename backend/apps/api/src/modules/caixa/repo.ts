@@ -421,13 +421,14 @@ export async function dinheiroComMotoboys(exec: Executor, lojaId: string, inicio
  * `pedidosAbertos` (status diferente) nem ao fiado em aberto (que exclui problema). Cancelados (problema_tipo cancelamento) ficam fora.
  */
 export async function pedidosProblemaAbertos(exec: Executor, lojaId: string) {
-  const r = await consultarUm<{ qtd: number; total: number }>(
+  const r = await consultarUm<{ qtd: number; total: number; codigos: string[] }>(
     exec,
-    sql`select count(*)::int as qtd, coalesce(sum(total_centavos), 0)::float8 as total
+    sql`select count(*)::int as qtd, coalesce(sum(total_centavos), 0)::float8 as total,
+               coalesce((array_agg(codigo order by codigo))[1:10], '{}') as codigos
           from public.pedidos
          where loja_id = ${lojaId} and status = 'problema' and problema_tipo is distinct from 'cancelamento'`,
   )
-  return { qtd: r!.qtd, total: r!.total }
+  return { qtd: r!.qtd, total: r!.total, codigos: r!.codigos }
 }
 
 export interface FiadoLinha {

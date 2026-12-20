@@ -276,7 +276,9 @@ export function criarServicoCaixa(pool: Pool) {
       },
       sem_forma_informada: { qtd: tr.pedidos.semForma.qtd, total_centavos: tr.pedidos.semForma.total },
       pedidos_abertos: { qtd: tr.abertos.qtd, total_centavos: tr.abertos.total },
-      pedidos_problema_abertos: { qtd: tr.problemaAberto.qtd, total_centavos: tr.problemaAberto.total },
+      pedidos_problema_abertos: {
+        qtd: tr.problemaAberto.qtd, total_centavos: tr.problemaAberto.total, codigos: tr.problemaAberto.codigos,
+      },
       fiado_marcado_centavos: tr.fiado.marcado,
       fiado_marcado_quitado_centavos: tr.fiado.quitado,
       fiado_em_aberto_centavos: tr.fiado.em_aberto,

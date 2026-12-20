@@ -17,8 +17,15 @@ describe('Fica para o próximo turno', () => {
   })
 
   it('cita o pedido com problema em linha própria', () => {
-    render(<ResumoSessao relatorio={relatorioMock({ pedidos_problema_abertos: { qtd: 1, total_centavos: 2500 } })} />)
+    render(<ResumoSessao relatorio={relatorioMock({ pedidos_problema_abertos: { qtd: 1, total_centavos: 2500, codigos: [] } })} />)
     expect(screen.getByText(/1 pedido com problema \(R\$\s*25,00\)/)).toBeTruthy()
+  })
+
+  it('cita os códigos dos pedidos com problema e diz quantos ficaram de fora do corte (joana-r15-001)', () => {
+    render(<ResumoSessao relatorio={relatorioMock({
+      pedidos_problema_abertos: { qtd: 12, total_centavos: 5600, codigos: ['MC-261220-004', 'MC-261220-014'] },
+    })} />)
+    expect(screen.getByText(/12 pedidos com problema \(R\$\s*56,00\): MC-261220-004, MC-261220-014 e mais 10/)).toBeTruthy()
   })
 
   it('no caixa aberto não mostra a passagem de turno', () => {

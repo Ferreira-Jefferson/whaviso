@@ -265,6 +265,12 @@ export function ProximoTurno({ relatorio }: { relatorio: CaixaRelatorioSaida }) 
           {problema.qtd > 0 && (
             <li>
               {plural(problema.qtd, 'pedido com problema', 'pedidos com problema')} ({formatarCentavos(problema.total_centavos)})
+              {problema.codigos.length > 0 && (
+                <>
+                  : {problema.codigos.join(', ')}
+                  {problema.qtd > problema.codigos.length && ` e mais ${problema.qtd - problema.codigos.length}`}
+                </>
+              )}
             </li>
           )}
           <li>
