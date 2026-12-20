@@ -727,9 +727,15 @@
           "id": "tania-r16-001",
           "sev": "P3",
           "titulo": "Detalhe do acerto data em 21/12 as entregas feitas hoje; o aviso diz \"depois deste período\" para entrega de hoje",
-          "estado": "aberto",
+          "estado": "corrigido",
           "rodada": 16,
           "historico": [
+            {
+              "quando": "Leva 20",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "A data D+1 é regra do acerto pago fechado. O aviso agora explica que o acerto até a data já foi pago e por isso as entregas ficam para o dia seguinte; o detalhe do motoboy ganhou a mesma nota. (commit 3bab0235)"
+            },
             {
               "quando": "Rodada 16",
               "data": "20/12/2026",
