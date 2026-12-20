@@ -134,6 +134,7 @@ d('plataforma_painel: saude das lojas', () => {
     expect(r.status, JSON.stringify(r.corpo)).toBe(200)
     const item = r.corpo.cadastro_incompleto.find((l: { loja_id: string }) => l.loja_id === lojaViva)
     expect(item.faltando).toEqual(['cardapio', 'zona', 'numero'])
+    expect(item.conta_id).toBe(conta) // a linha abre a conta (helena-r10-p3-cadastro-incompleto)
     const falha = r.corpo.cadastro_incompleto.find((l: { loja_id: string }) => l.loja_id === lojaFalha)
     expect(falha.faltando).toEqual(expect.arrayContaining(['horario', 'cardapio', 'zona']))
     expect(falha.faltando).not.toContain('numero') // lojaFalha tem numero conectado
@@ -158,5 +159,24 @@ d('plataforma_painel: saude das lojas', () => {
     const falha = r.corpo.falhas_envio.find((l: { loja_id: string }) => l.loja_id === lojaFalha)
     expect(falha.falhas_envio_7d).toBe(2)
     expect(r.corpo.falhas_envio.map((l: { loja_id: string }) => l.loja_id)).not.toContain(lojaViva)
+  })
+
+  it('lista número pausado e trial perto de vencer (helena-r10-p3-painel-numero-trial)', async () => {
+    await poolSuper.query(
+      `insert into public.numeros_whatsapp (loja_id, phone_number_id, waba_id, status)
+       values ($1, $2, 'waba', 'pausado')`, [lojaViva, `pn-${randomUUID()}`])
+    const r = await get(operador, '/saude')
+    expect(r.status, JSON.stringify(r.corpo)).toBe(200)
+    const num = r.corpo.numeros_com_problema.find((n: { loja_id: string }) => n.loja_id === lojaViva)
+    expect(num).toMatchObject({ conta_id: conta, status: 'pausado' })
+    expect(r.corpo.numeros_com_problema.map((n: { loja_id: string }) => n.loja_id)).not.toContain(lojaFalha) // conectado
+    expect(r.corpo.dias_trial_vencendo).toBe(7)
+    const trial = r.corpo.trials_vencendo.find((t: { conta_id: string }) => t.conta_id === conta)
+    expect(trial.conta_nome).toBeTruthy()
+
+    // Trial a 30 dias do fim fica de fora do alerta.
+    await poolSuper.query("update public.assinaturas set trial_ate = now() + interval '30 days' where conta_id = $1", [conta])
+    const longe = await get(operador, '/saude')
+    expect(longe.corpo.trials_vencendo.map((t: { conta_id: string }) => t.conta_id)).not.toContain(conta)
   })
 })

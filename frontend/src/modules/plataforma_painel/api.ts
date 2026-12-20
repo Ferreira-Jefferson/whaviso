@@ -6,7 +6,8 @@
 //   GET /v1/plataforma-painel/serie?meses=N   serie mensal (1..24)
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { apiClient } from '@/shared/api_client'
-import { PainelResumo, PainelSaude, PainelSerie } from '@/shared/contracts/_generated/plataforma_painel'
+import { PainelResumo, PainelSerie } from '@/shared/contracts/_generated/plataforma_painel'
+import { PainelSaude } from './schemas'
 
 export const RAIZ = 'plataforma_painel'
 

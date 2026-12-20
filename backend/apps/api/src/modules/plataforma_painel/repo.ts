@@ -237,6 +237,7 @@ export async function listarInadimplentes(exec: Executor): Promise<InadimplenteL
 export interface CadastroLojaLinha {
   loja_id: string
   loja_nome: string
+  conta_id: string
   conta_nome: string
   criada_em: Date
   faltando: string[]
@@ -246,7 +247,37 @@ export interface CadastroLojaLinha {
 export async function lerCadastroLojas(exec: Executor): Promise<CadastroLojaLinha[]> {
   return consultar<CadastroLojaLinha>(
     exec,
-    sql`select loja_id, loja_nome, conta_nome, criada_em, faltando from public.painel_cadastro_lojas()`,
+    sql`select loja_id, loja_nome, conta_id, conta_nome, criada_em, faltando from public.painel_cadastro_lojas()`,
+  )
+}
+
+export interface NumeroProblemaLinha {
+  loja_id: string
+  loja_nome: string
+  conta_id: string
+  conta_nome: string
+  status: 'pausado'
+}
+
+/** Lojas com número de WhatsApp pausado (funcao `painel_numeros_problema()`, migration 0160). */
+export async function lerNumerosProblema(exec: Executor): Promise<NumeroProblemaLinha[]> {
+  return consultar<NumeroProblemaLinha>(
+    exec,
+    sql`select loja_id, loja_nome, conta_id, conta_nome, status from public.painel_numeros_problema()`,
+  )
+}
+
+export interface TrialVencendoLinha {
+  conta_id: string
+  conta_nome: string
+  trial_ate: Date
+}
+
+/** Contas em trial que vencem em até 7 dias (funcao `painel_trials_vencendo()`, migration 0160). */
+export async function lerTrialsVencendo(exec: Executor): Promise<TrialVencendoLinha[]> {
+  return consultar<TrialVencendoLinha>(
+    exec,
+    sql`select conta_id, conta_nome, trial_ate from public.painel_trials_vencendo()`,
   )
 }
 

@@ -77,10 +77,10 @@ function useDebounce<T>(valor: T, ms: number): T {
   return atual
 }
 
-export function PainelContas() {
+export function PainelContas({ contaInicial = null }: { contaInicial?: string | null } = {}) {
   const [texto, setTexto] = useState('')
   const [situacao, setSituacao] = useState<FiltroSituacao>('todas')
-  const [aberta, setAberta] = useState<string | null>(null)
+  const [aberta, setAberta] = useState<string | null>(contaInicial)
   const [criando, setCriando] = useState(false)
 
   const termo = useDebounce(texto.trim(), 300)

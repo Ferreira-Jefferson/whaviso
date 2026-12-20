@@ -2,6 +2,7 @@
 // conversao. So agregados: nunca conteudo nem volume de uso de loja. Numeros do servidor
 // (cache de 60 s); `calculado_em` mostra a idade do dado.
 import { useState, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import {
   Banknote,
   BarChart3,
@@ -11,6 +12,8 @@ import {
   Hourglass,
   MessageSquareWarning,
   PauseCircle,
+  PhoneOff,
+  Timer,
   Receipt,
   ShoppingBag,
   Store,
@@ -34,7 +37,7 @@ import {
 import { brl, formatarData, formatarDataHora, formatarHora } from '@/shared/format'
 import type { PainelSerieMes } from '@/shared/contracts/_generated/plataforma_painel'
 import { usePainelResumo, usePainelSaude, usePainelSerie } from '../api'
-import { mesCurto, mesLongo, percentual } from '../formato'
+import { comConta, mesCurto, mesLongo, percentual, textoTrial } from '../formato'
 import { AreaErro } from '../components/AreaErro'
 import { GraficoSerie } from '../components/GraficoSerie'
 import { Kpi } from '../components/Kpi'
@@ -62,7 +65,7 @@ const ETAPA_FALTANDO: Record<string, string> = {
   numero: 'número de WhatsApp',
 }
 
-interface ItemAtencao { chave: string; titulo: string; detalhe: string }
+interface ItemAtencao { chave: string; titulo: string; detalhe: string; contaId?: string }
 
 function ListaAtencao({ titulo, icone, vazio, itens }: {
   titulo: string
@@ -83,8 +86,20 @@ function ListaAtencao({ titulo, icone, vazio, itens }: {
         <ul className="flex max-h-56 flex-col gap-2 overflow-y-auto text-sm">
           {itens.map((i) => (
             <li key={i.chave} className="flex flex-col">
-              <span className="font-medium text-tinta">{i.titulo}</span>
-              <span className="text-xs text-tinta-2">{i.detalhe}</span>
+              {i.contaId ? (
+                <Link
+                  to={`/plataforma/usuarios?conta=${i.contaId}`}
+                  className="flex flex-col rounded-sm hover:underline focus-visible:outline-2"
+                >
+                  <span className="font-medium text-tinta">{i.titulo}</span>
+                  <span className="text-xs text-tinta-2">{i.detalhe}</span>
+                </Link>
+              ) : (
+                <>
+                  <span className="font-medium text-tinta">{i.titulo}</span>
+                  <span className="text-xs text-tinta-2">{i.detalhe}</span>
+                </>
+              )}
             </li>
           ))}
         </ul>
@@ -129,7 +144,7 @@ export default function Painel() {
             ) : saude.isPending ? (
               <Skeleton className="h-28 w-full" />
             ) : (
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
                 <ListaAtencao
                   titulo={`Lojas paradas (sem pedido há ${saude.data.dias_parada} dias)`}
                   icone={<PauseCircle className="size-4" aria-hidden />}
@@ -166,8 +181,31 @@ export default function Painel() {
                   vazio="Nenhuma loja com cadastro incompleto."
                   itens={saude.data.cadastro_incompleto.map((l) => ({
                     chave: l.loja_id,
+                    contaId: l.conta_id,
                     titulo: l.loja_nome,
-                    detalhe: `${l.conta_nome} · falta ${l.faltando.map((f) => ETAPA_FALTANDO[f] ?? f).join(', ')}`,
+                    detalhe: `${comConta(l.conta_nome, l.loja_nome)}falta ${l.faltando.map((f) => ETAPA_FALTANDO[f] ?? f).join(', ')}`,
+                  }))}
+                />
+                <ListaAtencao
+                  titulo="Número de WhatsApp pausado"
+                  icone={<PhoneOff className="size-4" aria-hidden />}
+                  vazio="Nenhum número com problema."
+                  itens={saude.data.numeros_com_problema.map((n) => ({
+                    chave: n.loja_id,
+                    contaId: n.conta_id,
+                    titulo: n.loja_nome,
+                    detalhe: `${comConta(n.conta_nome, n.loja_nome)}número pausado`,
+                  }))}
+                />
+                <ListaAtencao
+                  titulo={`Trial perto de vencer (${saude.data.dias_trial_vencendo} dias ou menos)`}
+                  icone={<Timer className="size-4" aria-hidden />}
+                  vazio="Nenhum trial perto de vencer."
+                  itens={saude.data.trials_vencendo.map((t) => ({
+                    chave: t.conta_id,
+                    contaId: t.conta_id,
+                    titulo: t.conta_nome,
+                    detalhe: textoTrial(t.trial_ate),
                   }))}
                 />
               </div>

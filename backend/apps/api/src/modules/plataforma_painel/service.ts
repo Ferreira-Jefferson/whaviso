@@ -9,6 +9,8 @@ import type { Resumo, Saude, Serie } from './schemas'
 export const TTL_CACHE_MS = 60_000
 /** Dias sem pedido para uma loja ativa contar como parada. */
 export const DIAS_LOJA_PARADA = 7
+/** Trial a 7 dias ou menos do fim conta como perto de vencer (igual a função painel_trials_vencendo). */
+export const DIAS_TRIAL_VENCENDO = 7
 /** Teto de linhas por lista do painel (a lista serve para agir, nao para auditar). */
 const LIMITE_LISTA = 50
 
@@ -70,8 +72,9 @@ export function criarServicoPainel(pool: Pool, opcoes: OpcoesPainel = {}) {
       return comCache('saude', async () => {
         const agoraMs = agora()
         const corte = agoraMs - DIAS_LOJA_PARADA * 86_400_000
-        const [lojas, inad, cadastro] = await Promise.all([
+        const [lojas, inad, cadastro, numeros, trials] = await Promise.all([
           repo.lerSaudeLojas(pool), repo.listarInadimplentes(pool), repo.lerCadastroLojas(pool),
+          repo.lerNumerosProblema(pool), repo.lerTrialsVencendo(pool),
         ])
         const iso = (d: Date | null) => (d ? new Date(d).toISOString() : null)
         const alerta = (l: repo.LojaSaudeLinha) => ({
@@ -99,7 +102,17 @@ export function criarServicoPainel(pool: Pool, opcoes: OpcoesPainel = {}) {
           cadastro_incompleto: cadastro
             .sort((a, b) => new Date(a.criada_em).getTime() - new Date(b.criada_em).getTime())
             .slice(0, LIMITE_LISTA)
-            .map((l) => ({ loja_id: l.loja_id, loja_nome: l.loja_nome, conta_nome: l.conta_nome, faltando: l.faltando })),
+            .map((l) => ({
+              loja_id: l.loja_id, loja_nome: l.loja_nome, conta_id: l.conta_id, conta_nome: l.conta_nome, faltando: l.faltando,
+            })),
+          numeros_com_problema: numeros
+            .sort((a, b) => a.conta_nome.localeCompare(b.conta_nome) || a.loja_nome.localeCompare(b.loja_nome))
+            .slice(0, LIMITE_LISTA),
+          dias_trial_vencendo: DIAS_TRIAL_VENCENDO,
+          trials_vencendo: trials
+            .sort((a, b) => new Date(a.trial_ate).getTime() - new Date(b.trial_ate).getTime())
+            .slice(0, LIMITE_LISTA)
+            .map((t) => ({ conta_id: t.conta_id, conta_nome: t.conta_nome, trial_ate: iso(t.trial_ate)! })),
         }
       })
     },

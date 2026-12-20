@@ -89,10 +89,29 @@ export type PainelContaInadimplente = z.infer<typeof PainelContaInadimplente>
 export const PainelLojaCadastro = z.strictObject({
   loja_id: z.uuid(),
   loja_nome: z.string(),
+  conta_id: z.uuid(),
   conta_nome: z.string(),
   faltando: z.array(z.enum(['horario', 'cardapio', 'zona', 'numero'])),
 })
 export type PainelLojaCadastro = z.infer<typeof PainelLojaCadastro>
+
+/** Loja com número de WhatsApp pausado. */
+export const PainelNumeroProblema = z.strictObject({
+  loja_id: z.uuid(),
+  loja_nome: z.string(),
+  conta_id: z.uuid(),
+  conta_nome: z.string(),
+  status: z.enum(['pausado']),
+})
+export type PainelNumeroProblema = z.infer<typeof PainelNumeroProblema>
+
+/** Conta em trial que vence em até `dias_trial_vencendo` dias (ou já passou do prazo). */
+export const PainelTrialVencendo = z.strictObject({
+  conta_id: z.uuid(),
+  conta_nome: z.string(),
+  trial_ate: DataHoraIso,
+})
+export type PainelTrialVencendo = z.infer<typeof PainelTrialVencendo>
 
 export const PainelSaude = z.strictObject({
   calculado_em: DataHoraIso,
@@ -102,5 +121,9 @@ export const PainelSaude = z.strictObject({
   inadimplentes: z.array(PainelContaInadimplente),
   falhas_envio: z.array(PainelLojaAlerta),
   cadastro_incompleto: z.array(PainelLojaCadastro),
+  numeros_com_problema: z.array(PainelNumeroProblema),
+  /** Janela, em dias, do alerta de trial perto de vencer. */
+  dias_trial_vencendo: Contagem,
+  trials_vencendo: z.array(PainelTrialVencendo),
 })
 export type PainelSaude = z.infer<typeof PainelSaude>
