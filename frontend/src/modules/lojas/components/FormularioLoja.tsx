@@ -15,7 +15,7 @@ import {
   type LojaSaida as Loja,
 } from '@/shared/contracts/_generated/lojas'
 import { useAtualizarLoja, useCriarConta, useCriarLoja } from '../api'
-import { enderecoFaltando, enderecoParaForm, montarEndereco, type EnderecoForm } from '../campos'
+import { MENSAGEM_LOJA_CRIADA, TOAST_LOJA_CRIADA_MS, enderecoFaltando, enderecoParaForm, montarEndereco, type EnderecoForm } from '../campos'
 import { GestaoEntrega } from '../entrega/GestaoEntrega'
 import { PainelDisponibilidade } from '../disponibilidade/Painel'
 import { EditorEndereco } from './EditorEndereco'
@@ -130,12 +130,7 @@ export function FormularioLoja({
           setLojaAtual(nova)
           setSigla(nova.sigla)
           setAlvoSelecao(nova.id)
-          mostrarToast(
-            lojas.length > 0
-              ? `Loja criada. Esta aba agora mostra "${nova.nome}". As outras abas continuam na loja em que estavam.`
-              : 'Loja criada. Agora configure a entrega e os horários.',
-            { tom: 'sucesso' },
-          )
+          mostrarToast(MENSAGEM_LOJA_CRIADA, { tom: 'sucesso', duracaoMs: TOAST_LOJA_CRIADA_MS })
         },
         onError: (e2) => setErro(e2 instanceof ApiError ? e2.message : 'Não foi possível criar a loja.'),
       })

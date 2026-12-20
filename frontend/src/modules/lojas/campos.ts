@@ -73,3 +73,8 @@ export function montarEndereco(e: EnderecoForm): Endereco | null {
     cep: e.cep.trim(),
   }
 }
+
+// Caixa verde de "Loja criada": 3 linhas de texto pedem tempo de leitura (kenji-r11-002). O aviso
+// "Esta aba agora mostra ..." fica sob o seletor de loja; a caixa não repete esse texto.
+export const TOAST_LOJA_CRIADA_MS = 8000
+export const MENSAGEM_LOJA_CRIADA = 'Loja criada. Agora configure a entrega e os horários.'
