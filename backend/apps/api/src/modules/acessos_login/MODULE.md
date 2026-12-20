@@ -40,3 +40,7 @@ Operador (equipe Whaviso), `config.acesso: 'plataforma'` + `escopoOperador` + pe
 - Aprovar e idempotente (`coalesce` em `aprovado_por`/`aprovado_em`): reaprovar nao reescreve o
   carimbo nem reenfileira o boas-vindas.
 - Nenhum e-mail entra em log (so vai no DTO ao operador e na coluna `para` da outbox).
+- `GET /eu` registra como `pendente` (origem `admin`, observacao "Tentou entrar sem acesso") o e-mail de
+  quem tenta entrar sem estar na lista, para a operadora aprovar (patricia-r10-p3-pendente-operadora).
+  Ignora operador e membro de conta. A pessoa continua vendo `nao_cadastrado` enquanto a linha for só
+  tentativa, para a tela de entrada não falar de pagamento.

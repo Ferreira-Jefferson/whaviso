@@ -47,6 +47,36 @@ export async function statusDoEmail(exec: Executor, email: string): Promise<Aces
   return r?.status ?? null
 }
 
+/** Marca da linha criada quando alguem tenta entrar sem estar na lista (patricia-r10-p3-pendente-operadora). */
+export const OBSERVACAO_TENTATIVA = 'Tentou entrar sem acesso'
+
+/** Diz se a linha do e-mail nasceu de uma tentativa de login (e nao de um cadastro do operador). */
+export async function ehTentativa(exec: Executor, email: string): Promise<boolean> {
+  const r = await consultarUm<{ ok: number }>(
+    exec,
+    sql`select 1 as ok from public.acessos_permitidos
+         where lower(email) = lower(${email}) and status = 'pendente'
+           and criado_por is null and observacao = ${OBSERVACAO_TENTATIVA}`,
+  )
+  return r !== null
+}
+
+/**
+ * Registra como pendente o e-mail de quem tentou entrar sem estar na lista, para a operadora ver
+ * e aprovar. Nao mexe em linha existente (aprovado, pendente ou revogado). Ignora operador e
+ * membro de conta, que entram por outro caminho (convite ou equipe).
+ */
+export async function registrarTentativa(exec: Executor, userId: string, email: string): Promise<void> {
+  await consultar(
+    exec,
+    sql`insert into public.acessos_permitidos (email, observacao, origem)
+        select ${email}, ${OBSERVACAO_TENTATIVA}, 'admin'
+         where not exists (select 1 from public.operadores o where o.user_id = ${userId})
+           and not exists (select 1 from public.membros m where m.user_id = ${userId})
+        on conflict (lower(email)) do nothing`,
+  )
+}
+
 export async function listar(exec: Executor, status?: AcessoStatus): Promise<AcessoLinha[]> {
   const s = status ?? null
   return consultar<AcessoLinha>(

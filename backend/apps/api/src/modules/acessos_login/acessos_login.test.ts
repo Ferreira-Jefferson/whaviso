@@ -162,5 +162,18 @@ d('acessos_login: allowlist pelo operador (integracao)', () => {
     const eNao = `eu.nao.${randomUUID().slice(0, 8)}@exemplo.com`
     await poolSuper.query('update auth.users set email = $2 where id = $1', [uNao, eNao])
     expect((await chamar(uNao, 'GET', '/eu')).json()).toEqual({ estado: 'nao_cadastrado' })
+
+    // patricia-r10-p3-pendente-operadora: a tentativa aparece como pendente na lista da operadora,
+    // sem mudar o que a pessoa vê, e repetir a sonda não duplica a linha.
+    emails.push(eNao)
+    expect((await chamar(uNao, 'GET', '/eu')).json()).toEqual({ estado: 'nao_cadastrado' })
+    const lista = (await chamar(operador, 'GET', '/?status=pendente')).json() as Array<{ email: string; status: string }>
+    expect(lista.filter((a) => a.email === eNao)).toHaveLength(1)
+    // Membro de conta não vira pendente.
+    const eMembro = `eu.membro.${randomUUID().slice(0, 8)}@exemplo.com`
+    await poolSuper.query('update auth.users set email = $2 where id = $1', [membroLoja, eMembro])
+    await chamar(membroLoja, 'GET', '/eu')
+    const n = await poolSuper.query('select 1 from public.acessos_permitidos where lower(email) = $1', [eMembro])
+    expect(n.rowCount).toBe(0)
   })
 })

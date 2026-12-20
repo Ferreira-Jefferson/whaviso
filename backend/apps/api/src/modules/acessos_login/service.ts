@@ -80,8 +80,12 @@ export function criarServicoAcessosLogin(pool: Pool) {
     if (!email) return { estado: 'nao_cadastrado' }
     const status = await repo.statusDoEmail(pool, email)
     if (status === 'aprovado') return { estado: 'ativo' }
-    if (status === 'pendente') return { estado: 'pendente' }
+    // Pendente por tentativa de login segue como "não cadastrado" para a pessoa: ela não pagou nem
+    // foi cadastrada, e a tela de entrada não pode dizer que há pagamento em análise.
+    if (status === 'pendente') return { estado: (await repo.ehTentativa(pool, email)) ? 'nao_cadastrado' : 'pendente' }
     if (status === 'revogado') return { estado: 'revogado' }
+    // Quem não está na lista aparece como pendente para a operadora aprovar (patricia-r10-p3-pendente-operadora).
+    await repo.registrarTentativa(pool, userId, email)
     return { estado: 'nao_cadastrado' }
   }
 
