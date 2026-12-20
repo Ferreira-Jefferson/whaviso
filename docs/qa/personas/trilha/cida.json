@@ -1196,12 +1196,18 @@
         },
         {
           "id": "cida-r10-001",
-          "estado": "aberto",
+          "estado": "corrigido",
           "sev": "P2",
           "titulo": "Importar por texto: o aviso \"Falta o preço\" fica na tela depois de corrigir a lista",
           "rodada": 10,
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/cida/001-importar-aviso-preco-fica-velho.md",
           "historico": [
+            {
+              "quando": "Leva 14",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O erro do envio é limpo a cada mudança do texto; o alerta Falta o preço some ao corrigir a lista; teste TextoColadoCard.test.tsx (commit 63aeaa0e)"
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",
@@ -1214,10 +1220,16 @@
           "id": "cida-r10-p3-adicional-duplicado",
           "sev": "P3",
           "titulo": "Adicional existe como item e como opção de grupo: a dona cadastra duas vezes",
-          "estado": "aberto",
+          "estado": "corrigido",
           "rodada": 10,
           "relatorio": "docs/qa/reports/personas-20261220-rodada10/cida/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 14",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "A dica do nome da opção explica que a opção vive no grupo e que não se cadastra o adicional de novo como item; teste OpcaoDialog.test.tsx (commit 6cb2b030)"
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",

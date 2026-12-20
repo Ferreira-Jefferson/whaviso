@@ -1104,10 +1104,16 @@
           "rodada": 10,
           "sev": "P3",
           "titulo": "Preço digitado como 3200 salva R$ 3.200,00 sem confirmação",
-          "estado": "aberto",
+          "estado": "corrigido",
           "correcao": null,
           "verificado_na": null,
           "historico": [
+            {
+              "quando": "Leva 14",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Preço de R$ 1.000,00 ou mais pede um segundo Salvar com o valor na tela; teste ItemDialog.test.tsx (commit cc551344)"
+            },
             {
               "quando": "Rodada 10",
               "data": "20/12/2026",
