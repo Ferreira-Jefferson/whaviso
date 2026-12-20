@@ -516,9 +516,15 @@
           "id": "joana-r11-002",
           "sev": "P3",
           "titulo": "Aba Problema conta o pedido cancelado (2) e o topo diz Problemas 1",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada11/joana/002-aba-problema-conta-cancelado.md",
           "historico": [
+            {
+              "quando": "Leva 15",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Aba e coluna Problema contam só os problemas; o cancelado fica na seção recolhível Cancelados (N) da coluna (commit a5edce97)"
+            },
             {
               "quando": "Rodada 11",
               "data": "20/12/2026",
@@ -532,9 +538,15 @@
           "id": "joana-r11-003",
           "sev": "P2",
           "titulo": "Convidado vê Mover e Novo pedido, e o Mover não faz nada nem avisa",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada11/joana/003-convidado-ve-mover-e-novo-pedido.md",
           "historico": [
+            {
+              "quando": "Leva 15",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Sem pedidos:gerir a tela esconde Novo pedido, Mover e o arrastar; a api recusa com 403 (teste de criar, lote, sinal e repetir) (commit a5edce97 e a0b32a93)"
+            },
             {
               "quando": "Rodada 11",
               "data": "20/12/2026",
