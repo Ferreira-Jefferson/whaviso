@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react'
 import { ApiError } from '@/shared/api_client'
 import { Banner, Button, Dialog, Field, Input, MoneyInput, Select, Textarea } from '@/shared/ui'
+import { LIMITE_AVISO_CENTAVOS } from '@/shared/ui/centavosDeTexto'
+import { brl } from '@/shared/format'
 import type { ItemResolvido } from '@/shared/contracts/_generated/cardapio'
 import { useAtualizarItem, useCriarItem, useDefinirGruposDoItem, useGrupos } from '../api'
 import {
@@ -47,6 +49,8 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
   const [gruposMarcados, setGruposMarcados] = useState<Set<string>>(new Set())
   const [dias, setDias] = useState<number[]>([])
   const [erro, setErro] = useState<string | null>(null)
+  // Preço alto que a dona já confirmou: o segundo clique em Salvar com o mesmo valor segue (kenji-r10-p3-03).
+  const [precoConfirmado, setPrecoConfirmado] = useState<number | null>(null)
   const salvando = criar.isPending || atualizar.isPending || definirGrupos.isPending
   // Horario especial (feito fora desta tela) fica como esta; so os dias inteiros sao editaveis aqui.
   const horarioEspecial = item != null && diasDaProgramacao(item.programacao) === null
@@ -67,6 +71,7 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
     )
     setDias(item ? (diasDaProgramacao(item.programacao) ?? []) : [])
     setErro(null)
+    setPrecoConfirmado(null)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- só reinicia ao abrir; a lista de categorias recarrega sem apagar o que o dono marcou
   }, [aberto, item, categoriaIdInicial])
 
@@ -88,6 +93,12 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
     const semPreco = preco === null || (preco === 0 && (!item || item.preco_centavos !== 0))
     if (semPreco && !precoDosTamanhos) {
       setErro('Informe o preço do item. Se o preço muda por tamanho, marque o grupo de tamanhos em "Escolhas do cliente".')
+      return
+    }
+    const mudouPreco = !item || item.preco_centavos !== preco
+    if (preco !== null && preco >= LIMITE_AVISO_CENTAVOS && mudouPreco && precoConfirmado !== preco) {
+      setPrecoConfirmado(preco)
+      setErro(`Confira o preço: ${brl(preco)}. Se está certo, clique em Salvar de novo para confirmar. Se faltou a vírgula, corrija o valor.`)
       return
     }
     setErro(null)

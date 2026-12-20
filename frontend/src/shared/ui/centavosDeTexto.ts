@@ -31,7 +31,7 @@ export function centavosDeTexto(texto: string): number | null {
 }
 
 /** Valor a partir do qual um campo antes vazio ganha o aviso "confira". R$ 1.000,00. */
-const LIMITE_AVISO_CENTAVOS = 100_000
+export const LIMITE_AVISO_CENTAVOS = 100_000
 /** Salto que dispara o aviso: pelo menos 10 vezes o valor anterior e R$ 50,00 a mais. */
 const FATOR_SALTO = 10
 const SALTO_MINIMO_CENTAVOS = 5_000

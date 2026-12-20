@@ -103,3 +103,31 @@ describe('ItemDialog: só por encomenda', () => {
     expect((screen.getByLabelText(/Molho/) as HTMLInputElement).checked).toBe(false)
   })
 })
+
+describe('ItemDialog: preço muito alto pede confirmação (kenji-r10-p3-03)', () => {
+  afterEach(cleanup)
+  beforeEach(() => {
+    gruposMock = []
+    criar.mockClear()
+  })
+
+  it('3200 não salva no primeiro clique, mostra o valor e salva no segundo', async () => {
+    render(<ItemDialog aberto item={null} categoriaIdInicial="c1" categorias={categorias} onFechar={vi.fn()} />)
+    fireEvent.change(screen.getByPlaceholderText('Ex.: Pizza margherita'), { target: { value: 'Temaki' } })
+    fireEvent.change(screen.getByPlaceholderText('R$ 0,00'), { target: { value: '3200' } })
+    fireEvent.click(screen.getByRole('button', { name: /salvar/i }))
+    await waitFor(() => expect(screen.getByText(/Confira o preço: R\$\s3\.200,00/)).toBeTruthy())
+    expect(criar).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: /salvar/i }))
+    await waitFor(() => expect(criar).toHaveBeenCalled())
+    expect(criar.mock.calls[0]![0]).toMatchObject({ preco_centavos: 320000 })
+  })
+
+  it('preço normal salva direto', async () => {
+    render(<ItemDialog aberto item={null} categoriaIdInicial="c1" categorias={categorias} onFechar={vi.fn()} />)
+    fireEvent.change(screen.getByPlaceholderText('Ex.: Pizza margherita'), { target: { value: 'Temaki' } })
+    fireEvent.change(screen.getByPlaceholderText('R$ 0,00'), { target: { value: '32' } })
+    fireEvent.click(screen.getByRole('button', { name: /salvar/i }))
+    await waitFor(() => expect(criar).toHaveBeenCalled())
+  })
+})
