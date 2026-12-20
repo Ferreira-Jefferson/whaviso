@@ -88,3 +88,18 @@ export function rotuloDias(dias: readonly number[] | null): string | null {
   const curtos = d.map((x) => DIAS_SEMANA[x]!.curto)
   return `${curtos.slice(0, -1).join(', ')} e ${curtos[curtos.length - 1]}`
 }
+
+/**
+ * Itens que o combo aceita: sem repetir e com preço base maior que zero. Item que vende por
+ * tamanho tem base R$ 0,00 e não entra no combo (a api também recusa).
+ */
+export function itensParaCombo<T extends { id: string; preco_centavos: number }>(
+  catalogo: readonly T[],
+  jaNoCombo: readonly { item_id: string }[],
+): { disponiveis: T[]; semPreco: number } {
+  const livres = catalogo.filter((i) => !jaNoCombo.some((l) => l.item_id === i.id))
+  return {
+    disponiveis: livres.filter((i) => i.preco_centavos > 0),
+    semPreco: livres.filter((i) => i.preco_centavos <= 0).length,
+  }
+}

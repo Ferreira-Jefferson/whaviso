@@ -233,6 +233,23 @@ d('modulo promocoes (integracao)', () => {
     expect(inc.motivo).toBe('combo_incompleto')
   })
 
+  it('combo: item com preço base R$ 0,00 é recusado com mensagem clara (patricia r14)', async () => {
+    const cat = randomUUID()
+    const zero = randomUUID()
+    await poolSuper.query('insert into public.categorias (id, loja_id, nome) values ($1,$2,$3)', [cat, lojaA, 'CatZ'])
+    await poolSuper.query(
+      'insert into public.itens (id, loja_id, categoria_id, nome, preco_centavos) values ($1,$2,$3,$4,$5)',
+      [zero, lojaA, cat, 'Bolo por tamanho', 0],
+    )
+    const r = await chamar(dono, lojaA, 'POST', '/', {
+      nome: 'Combo zero', tipo: 'combo', valor: 1000,
+      itens: [{ item_id: itemA, quantidade: 1 }, { item_id: zero, quantidade: 1 }],
+    })
+    expect(r.statusCode).toBe(422)
+    expect(r.json().error.code).toBe('item_sem_preco')
+    expect(r.json().error.message).toContain('R$ 0,00')
+  })
+
   it('dia da semana: so vale nos dias marcados; edicao limpa para todos os dias; dias invalidos = 400', async () => {
     const hoje = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(
       new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', weekday: 'short' }).format(new Date()),

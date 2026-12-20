@@ -14,7 +14,7 @@ import {
   type Promocao,
   type PromocaoTipo,
 } from '../api'
-import { campoParaIso, DIAS_SEMANA, diasParaApi, isoParaCampo, ROTULO_TIPO, TIPOS } from '../estados'
+import { campoParaIso, DIAS_SEMANA, diasParaApi, isoParaCampo, itensParaCombo, ROTULO_TIPO, TIPOS } from '../estados'
 
 interface Props {
   aberto: boolean
@@ -135,7 +135,7 @@ function Formulario({ promocao, aoFechar }: Pick<Props, 'promocao' | 'aoFechar'>
     criar.mutate(r.data, { onSuccess: aoSucesso, onError: aoErro })
   }
 
-  const opcoesItem = catalogo.filter((i) => !linhas.some((l) => l.item_id === i.id))
+  const { disponiveis: opcoesItem, semPreco } = itensParaCombo(catalogo, linhas)
 
   return (
     <form
@@ -257,6 +257,11 @@ function Formulario({ promocao, aoFechar }: Pick<Props, 'promocao' | 'aoFechar'>
                 Adicionar
               </Button>
             </div>
+          )}
+          {!editando && semPreco > 0 && (
+            <p className="text-xs text-tinta-2">
+              {semPreco === 1 ? '1 item fica fora' : `${semPreco} itens ficam fora`} da lista: o preço base é R$ 0,00 (o preço vem do tamanho).
+            </p>
           )}
           {itensCardapio.isError && <p className="text-xs text-barro">Não foi possível carregar o cardápio.</p>}
           {erros.itens && (

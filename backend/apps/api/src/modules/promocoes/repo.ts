@@ -86,6 +86,15 @@ export async function contarItensDaLoja(exec: Executor, lojaId: string, itemIds:
   return r?.n ?? 0
 }
 
+/** Quantos dos itens têm preço base maior que zero (item que vende por tamanho tem base 0). */
+export async function contarItensComPreco(exec: Executor, lojaId: string, itemIds: string[]) {
+  const r = await consultarUm<{ n: number }>(
+    exec,
+    sql`select count(*)::int as n from public.itens where loja_id = ${lojaId} and id = any(${itemIds}::uuid[]) and preco_centavos > 0`,
+  )
+  return r?.n ?? 0
+}
+
 export async function clienteExiste(exec: Executor, lojaId: string, id: string) {
   return (await consultarUm(exec, sql`select 1 as ok from public.clientes where id = ${id} and loja_id = ${lojaId}`)) !== null
 }

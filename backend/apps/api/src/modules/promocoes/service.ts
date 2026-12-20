@@ -126,6 +126,12 @@ export function criarServicoPromocoes(pool: Pool, agora: () => Date = () => new 
         if ((await repo.contarItensDaLoja(pool, a.lojaId, ids)) !== ids.length) {
           throw regraNegocio('item_invalido', 'Item do combo não pertence a esta loja')
         }
+        if ((await repo.contarItensComPreco(pool, a.lojaId, ids)) !== ids.length) {
+          throw regraNegocio(
+            'item_sem_preco',
+            'Item do combo sem preço base (R$ 0,00). Escolha um item com preço maior que zero.',
+          )
+        }
       }
       try {
         const id = await comTransacao(pool, async (tx) => {
