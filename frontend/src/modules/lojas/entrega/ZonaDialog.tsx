@@ -163,7 +163,7 @@ function Formulario({ zona, aoFechar }: { zona: Zona | null; aoFechar: () => voi
         )}
         {ehEdicao && <p className="text-xs text-tinta-2">Tipo: {ROTULO_TIPO[zona.tipo]} (não muda depois de criada).</p>}
 
-        <Field label="Nome da zona" dica={tipo === 'bairro' ? 'Opcional. Vazio usa o nome do bairro.' : undefined}>
+        <Field label={tipo === 'bairro' ? 'Nome da zona (opcional)' : 'Nome da zona'} dica={tipo === 'bairro' ? 'Opcional. Vazio usa o nome do bairro.' : undefined}>
           <Input value={nome} onChange={(e) => setNome(e.target.value)} maxLength={80} autoFocus placeholder="Ex.: Centro" />
         </Field>
 

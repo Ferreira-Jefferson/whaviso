@@ -58,6 +58,15 @@ describe('ZonaDialog: valor do motoboy opcional', () => {
     expect(criar.mock.calls[0]![0]).toMatchObject({ tipo: 'bairro', nome: 'Pinheiros', bairro: 'Pinheiros' })
   })
 
+  it('zona por bairro mostra "(opcional)" no rótulo do nome (cida-r11-003)', () => {
+    render(
+      <ToastProvider>
+        <ZonaDialog aberto zona={null} aoFechar={() => undefined} />
+      </ToastProvider>,
+    )
+    expect(screen.getByText('Nome da zona (opcional)')).toBeTruthy()
+  })
+
   it('criar a zona fecha só o diálogo da zona: o "Editar loja" continua aberto (Cida, rodada 1)', () => {
     // O close nativo do dialog interno é simulado como no navegador (evento no próprio dialog).
     HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
