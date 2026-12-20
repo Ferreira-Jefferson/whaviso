@@ -370,10 +370,16 @@
           "id": "helena-r11-003",
           "sev": "P3",
           "titulo": "Fechar a ficha da conta não limpa ?conta= da URL e a ficha reabre ao trocar de aba",
-          "estado": "aberto",
+          "estado": "corrigido",
           "rodada": 11,
           "relatorio": "docs/qa/reports/personas-20261220-rodada11/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 15",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Fechar a ficha tira ?conta= da URL e mantém os outros parâmetros (commit cb40f594)"
+            },
             {
               "quando": "Rodada 11",
               "data": "20/12/2026",
@@ -539,10 +545,16 @@
           "id": "helena-r11-001",
           "sev": "P2",
           "titulo": "Login pendente de tentativa aparece como \"Manual\" e sem a observação",
-          "estado": "aberto",
+          "estado": "corrigido",
           "rodada": 11,
           "relatorio": "docs/qa/reports/personas-20261220-rodada11/helena/001-logins-pendente-sem-motivo.md",
           "historico": [
+            {
+              "quando": "Leva 15",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Tentativa aparece com Origem Tentou entrar e a observação; filtro por origem (commit cb299385)"
+            },
             {
               "quando": "Rodada 11",
               "data": "20/12/2026",
@@ -555,10 +567,16 @@
           "id": "helena-r11-004",
           "sev": "P3",
           "titulo": "Cada e-mail que tenta entrar vira uma linha pendente, sem limite nem agrupamento",
-          "estado": "aberto",
+          "estado": "corrigido",
           "rodada": 11,
           "relatorio": "docs/qa/reports/personas-20261220-rodada11/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 15",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Uma linha por e-mail, filtro Tentaram entrar e limite de 20 tentativas novas por hora (commit cb299385)"
+            },
             {
               "quando": "Rodada 11",
               "data": "20/12/2026",

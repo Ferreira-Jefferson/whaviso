@@ -197,10 +197,16 @@
           "id": "patricia-r11-001",
           "sev": "P3",
           "titulo": "A tela da operadora não mostra a observação \"Tentou entrar sem acesso\" nem diferencia tentativa de cadastro manual",
-          "estado": "aberto",
+          "estado": "corrigido",
           "rodada": 11,
           "relatorio": "docs/qa/reports/personas-20261220-rodada11/patricia/001-observacao-tentativa-nao-aparece.md",
           "historico": [
+            {
+              "quando": "Leva 15",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Tentativa aparece com Origem Tentou entrar e a observação; filtro por origem (commit cb299385)"
+            },
             {
               "quando": "Rodada 11",
               "data": "20/12/2026",
