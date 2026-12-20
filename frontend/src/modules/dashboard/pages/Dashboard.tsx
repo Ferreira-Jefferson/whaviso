@@ -35,6 +35,9 @@ const ROTULO_MODALIDADE = { entrega: 'Entrega', retirada: 'Retirada' } as const
 
 const pct = (n: number) => `${Math.round(n * 100)}%`
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`
+// Cargo sem `relatorios:ver` recebe o valor financeiro como null: o cartão some em vez de vir vazio (joana-r12-004).
+const mostra = (v: number | null | undefined, carregando: boolean) => carregando || v != null
+
 const dinheiro = (c: number | null | undefined) => (c == null ? null : formatarCentavos(c))
 
 /** Rótulo claro da regra: produtos vendidos, sem taxa de entrega; o salão entra, a taxa sai à parte. */
@@ -113,10 +116,16 @@ export default function Dashboard() {
         <Secao titulo="Resumo" erro aoTentarDeNovo={() => void resumo.refetch()} />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Tile rotulo="Faturamento realizado" destaque carregando={carregando} valor={dinheiro(r?.faturamento_realizado_centavos)} tom="folha" icone={<Wallet className="size-4" aria-hidden />} detalhe={detalheFaturamento(r)} />
-          <Tile rotulo="Em andamento" carregando={carregando} valor={dinheiro(r?.faturamento_em_andamento_centavos)} tom="ambar" icone={<TrendingUp className="size-4" aria-hidden />} detalhe="Novos, em preparo e a caminho" />
+          {mostra(r?.faturamento_realizado_centavos, carregando) && (
+            <Tile rotulo="Faturamento realizado" destaque carregando={carregando} valor={dinheiro(r?.faturamento_realizado_centavos)} tom="folha" icone={<Wallet className="size-4" aria-hidden />} detalhe={detalheFaturamento(r)} />
+          )}
+          {mostra(r?.faturamento_em_andamento_centavos, carregando) && (
+            <Tile rotulo="Em andamento" carregando={carregando} valor={dinheiro(r?.faturamento_em_andamento_centavos)} tom="ambar" icone={<TrendingUp className="size-4" aria-hidden />} detalhe="Novos, em preparo e a caminho" />
+          )}
           <Tile rotulo="Pedidos" carregando={carregando} valor={r ? String(r.total_pedidos) : null} icone={<ShoppingBag className="size-4" aria-hidden />} detalhe={r ? `${r.por_status.entregue} entregues` : undefined} />
-          <Tile rotulo="Ticket médio" carregando={carregando} valor={dinheiro(r?.ticket_medio_centavos)} icone={<Receipt className="size-4" aria-hidden />} detalhe={['Faturamento por pedido entregue e comanda do salão', r?.tempo_medio_entrega_minutos != null ? `Entrega em ${Math.round(r.tempo_medio_entrega_minutos)} min, em média` : null].filter(Boolean).join('. ')} />
+          {mostra(r?.ticket_medio_centavos, carregando) && (
+            <Tile rotulo="Ticket médio" carregando={carregando} valor={dinheiro(r?.ticket_medio_centavos)} icone={<Receipt className="size-4" aria-hidden />} detalhe={['Faturamento por pedido entregue e comanda do salão', r?.tempo_medio_entrega_minutos != null ? `Entrega em ${Math.round(r.tempo_medio_entrega_minutos)} min, em média` : null].filter(Boolean).join('. ')} />
+          )}
         </div>
       )}
 

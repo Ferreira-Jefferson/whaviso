@@ -9,14 +9,18 @@ vi.mock('@/shared/tenant', () => ({
     <button onClick={() => onChange('todas')}>Todas as lojas</button>
   ),
 }))
+let dados: unknown
 vi.mock('../api', () => ({
-  useDashboardGeral: () => ({ data: undefined, isPending: true, isError: false, isSuccess: false, refetch: vi.fn() }),
+  useDashboardGeral: () => ({ data: dados, isPending: dados === undefined, isError: false, isSuccess: dados !== undefined, refetch: vi.fn() }),
 }))
 
 import Dashboard from './Dashboard'
 
 describe('Dashboard', () => {
-  afterEach(cleanup)
+  afterEach(() => {
+    cleanup()
+    dados = undefined
+  })
 
   it('troca o subtítulo ao ver todas as lojas', () => {
     render(<Dashboard />)
@@ -31,5 +35,19 @@ describe('Dashboard', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Dashboard · Loja Teste')
     fireEvent.click(screen.getByText('Todas as lojas'))
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Dashboard')
+  })
+
+  it('atendente (sem valores financeiros) não vê cartões vazios (joana-r12-004)', () => {
+    dados = {
+      resumo: {
+        total_pedidos: 4, por_status: { entregue: 2 }, por_origem: { whatsapp: 1, ifood: 1, manual: 1, outro: 1 }, por_modalidade: { entrega: 1, retirada: 1 }, faturamento_realizado_centavos: null,
+        faturamento_em_andamento_centavos: null, ticket_medio_centavos: null, faturamento_salao_centavos: null,
+        taxa_entrega_centavos: null, tempo_medio_entrega_minutos: null,
+      },
+    }
+    render(<Dashboard />)
+    expect(screen.queryByText(/Disponível para dono e gerente/)).toBeNull()
+    expect(screen.queryByText('Faturamento realizado')).toBeNull()
+    expect(screen.getByText('Pedidos')).toBeTruthy()
   })
 })
