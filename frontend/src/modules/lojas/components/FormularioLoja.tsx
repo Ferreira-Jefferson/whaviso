@@ -5,7 +5,7 @@
 // o editor torna a loja ativa (selecionarLoja). Numa loja NOVA, Entrega/Horarios so valem depois
 // que a loja existe (criar-depois-configurar): cria o perfil, torna a nova loja ativa e libera as
 // abas no mesmo editor. Cores/logo (branding) e numeros de WhatsApp tem fluxos proprios.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ApiError } from '@/shared/api_client'
 import { useTenant } from '@/shared/tenant'
 import { Banner, Button, ConfirmDialog, Dialog, Field, Input, Tabs, useToast, type TabItem } from '@/shared/ui'
@@ -83,6 +83,15 @@ export function FormularioLoja({
     if (salvando) return
     if (temAlteracao) setConfirmandoDescarte(true)
     else onFechar()
+  }
+
+  // O Esc fecha o <dialog> nativo antes da pergunta. Ao continuar editando, reabre o mesmo elemento:
+  // o formulário continua montado dentro dele e mantém o que foi digitado (kenji-r14-001).
+  const raiz = useRef<HTMLDivElement>(null)
+  function continuarEditando() {
+    setConfirmandoDescarte(false)
+    const el = raiz.current?.closest('dialog')
+    if (el && el.isConnected && !el.open) el.showModal()
   }
 
   function aoEnviar(e: React.FormEvent) {
@@ -238,6 +247,7 @@ export function FormularioLoja({
         titulo={lojaAtual ? 'Editar loja' : 'Nova loja'}
         className="max-h-[88vh] max-w-3xl overflow-y-auto"
       >
+        <div ref={raiz} hidden aria-hidden="true" />
         <Tabs itens={itens} ativa={aba} aoMudar={(id) => setAba(id as Aba)} ariaLabel="Seções da loja" />
         {/* Entrega e Horários não têm o rodapé do Perfil: sem este botão só o Esc fechava a janela. */}
         {aba !== 'perfil' && (
@@ -255,7 +265,7 @@ export function FormularioLoja({
         textoCancelar="Continuar editando"
         variante="destructive"
         onConfirmar={onFechar}
-        onCancelar={() => setConfirmandoDescarte(false)}
+        onCancelar={continuarEditando}
       >
         {lojaAtual
           ? 'Você mudou o perfil da loja e não salvou. Se fechar agora, a mudança se perde.'

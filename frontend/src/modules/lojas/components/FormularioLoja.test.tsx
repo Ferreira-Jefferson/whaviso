@@ -77,6 +77,19 @@ describe('FormularioLoja: descarte', () => {
     expect(onFechar).toHaveBeenCalledTimes(1)
   })
 
+  it('kenji-r14-001: Continuar editando reabre o formulário que o Esc fechou, com o texto digitado', async () => {
+    montar(() => undefined)
+    const campo = (await screen.findByLabelText('Nome da loja')) as HTMLInputElement
+    fireEvent.change(campo, { target: { value: 'Teste descarte' } })
+    const dialogo = document.querySelector('dialog') as HTMLDialogElement
+    // O Esc real fecha o <dialog> nativo antes do evento close chegar ao React.
+    dialogo.removeAttribute('open')
+    fireEvent(dialogo, new Event('close'))
+    fireEvent.click(await screen.findByRole('button', { name: 'Continuar editando' }))
+    expect(dialogo.hasAttribute('open')).toBe(true)
+    expect(campo.value).toBe('Teste descarte')
+  })
+
   it('patricia-r7v-14: editar sem mudar nada fecha direto, mesmo com espaço sobrando no nome salvo', async () => {
     const onFechar = vi.fn()
     const loja = { id: '11111111-1111-4111-8111-111111111111', nome: 'Fornada T17 ', sigla: 'FOR', endereco: null } as never
