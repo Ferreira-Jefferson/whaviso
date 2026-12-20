@@ -683,10 +683,16 @@
           "rodada": 11,
           "sev": "P3",
           "titulo": "Alerta de sobreposição fica junto do \"Salvo\" com horários válidos (uso incomum)",
-          "estado": "aberto",
+          "estado": "corrigido",
           "correcao": null,
           "verificado_na": null,
           "historico": [
+            {
+              "quando": "Leva 15",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Erro atrasado de Mais um período é descartado por versão do dia; o alerta não fica junto do Salvo (commit 4d73fc5f)"
+            },
             {
               "quando": "Rodada 11",
               "data": "20/12/2026",

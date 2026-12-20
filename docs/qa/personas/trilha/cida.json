@@ -528,11 +528,17 @@
           "rodada": 11,
           "sev": "P3",
           "titulo": "Confirmar um horário novo não mostra \"Salvo: ...\" (só a edição de período existente mostra)",
-          "estado": "aberto",
+          "estado": "corrigido",
           "correcao": "",
           "verificado_na": null,
           "relatorio": "docs/qa/reports/personas-20261220-rodada11/cida/002-confirmar-horario-sem-salvo.md",
           "historico": [
+            {
+              "quando": "Leva 15",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Confirmar horário de dia novo mostra Salvo: HH:mm às HH:mm (commit 4d73fc5f)"
+            },
             {
               "quando": "Rodada 11",
               "data": "20/12/2026",
@@ -626,11 +632,17 @@
           "rodada": 11,
           "sev": "P3",
           "titulo": "Nome da zona é opcional, mas o rótulo não diz; só a dica do (?) avisa",
-          "estado": "aberto",
+          "estado": "corrigido",
           "correcao": "",
           "verificado_na": null,
           "relatorio": "docs/qa/reports/personas-20261220-rodada11/cida/003-nome-zona-opcional-escondido.md",
           "historico": [
+            {
+              "quando": "Leva 15",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Rótulo Nome da zona (opcional) na zona por bairro (commit d4c41567)"
+            },
             {
               "quando": "Rodada 11",
               "data": "20/12/2026",

@@ -480,9 +480,15 @@
           "id": "marcos-r11-002",
           "sev": "P3",
           "titulo": "Editar loja: as abas Entrega e Horários não têm botão Fechar nem X, só o Esc",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada11/marcos/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 15",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Abas Entrega e Horários da janela Editar loja ganharam Fechar (commit fa8e70a9)"
+            },
             {
               "quando": "Rodada 11",
               "data": "20/12/2026",
