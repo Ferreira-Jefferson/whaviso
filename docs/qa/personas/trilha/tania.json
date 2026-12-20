@@ -3,7 +3,7 @@
   "nome": "Tânia Ribeiro",
   "resumo": "Financeiro do Grupo Kenji, papel gerente nas duas lojas, confere caixa, contas e acerto",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 14,
+  "rodada_atual": 15,
   "estacoes": [
     {
       "id": "conta",
@@ -537,13 +537,15 @@
       "nome": "Caixa e fechamento das duas lojas",
       "fase": 3,
       "rodadas": [
-        14
+        14,
+        15
       ],
       "verificado": [
         "fechamento por loja bate com os pedidos (r8)",
         "Pix, dinheiro e cartão separados (r8)",
         "abrir, vender no crédito, dar baixa no fiado e fechar: Pix R$ 69, dinheiro R$ 24, crédito R$ 20, total R$ 113, diferença R$ 0 (r14)",
-        "Incluir no caixa traz os 2 pedidos entregues (R$ 81) (r14)"
+        "Incluir no caixa traz os 2 pedidos entregues (R$ 81) (r14)",
+        "último caixa fechado R$ 113, esperado R$ 74, contado R$ 74, diferença 0; Pix, dinheiro e crédito separados (r15)"
       ],
       "nao_testado": [],
       "itens": [
@@ -584,23 +586,49 @@
       "nome": "Acerto do motoboy",
       "fase": 3,
       "rodadas": [
-        14
+        14,
+        15
       ],
       "verificado": [
         "Bruno acertado por loja (r8)",
         "ver Pix do motoboy só mascarado (r8)",
         "Bruno acertado por loja: Kenji R$ 5,00 pago, Vó Lurdes R$ 4,00; sem Pix do motoboy na tela (r14)",
-        "/acerto-motoboy (Hoje) atualiza para R$ 4,00 depois de pagar a Kenji (r14)"
+        "/acerto-motoboy (Hoje) atualiza para R$ 4,00 depois de pagar a Kenji (r14)",
+        "acerto somado: pagar uma loja derruba o total a pagar e a linha do Bruno; \"de R$ X no período\" como referência (r15)",
+        "diálogo Marcar como pago? repete o aviso do caixa no acerto e em contas (r15)"
       ],
       "nao_testado": [],
       "itens": [
+        {
+          "id": "tania-r15-001",
+          "sev": "P2",
+          "titulo": "Acerto do motoboy mostra R$ 5,00 a pagar, mas Contas a pagar (período até hoje) fecha em R$ 0,00",
+          "estado": "aberto",
+          "rodada": 15,
+          "relatorio": "docs/qa/reports/personas-20261220-rodada15/tania/001-acerto-pendente-fora-do-periodo-padrao.md",
+          "historico": [
+            {
+              "quando": "Rodada 15",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: entrega nova da Kenji (KSB-261220-005) depois de acerto pago; Acerto do motoboy mostra Kenji R$ 5,00 a pagar; Contas a pagar, Todas as lojas, 01/12 a 20/12 mostra R$ 0,00 a pagar (a entrega cai em 21/12). Com Até 21/12 aparece R$ 5,00 de R$ 18,00. Sem aviso na tela."
+            }
+          ]
+        },
         {
           "rodada": 8,
           "id": "tania-r8v-31",
           "sev": "P3",
           "titulo": "Acerto somado (Todas as lojas) não atualiza depois de pagar uma loja",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 15",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "tania-t12: Contas a pagar > Acerto > Todas as lojas mostrava R$ 8,00 de R$ 13,00 no período (Bruno). Paguei a Vó (R$ 8,00): o cartão e a linha do Bruno caíram para R$ 0,00 de R$ 13,00; a tela Acerto do motoboy caiu de R$ 13,00 para R$ 5,00. O total do período aparece só como \"de R$ X no período\"."
+            },
             {
               "quando": "Leva 18",
               "data": "20/12/2026",
@@ -628,17 +656,25 @@
               "tipo": "achado",
               "texto": "Passos: Contas a pagar > Acerto de motoboys > Todas as lojas (ver R$ 14,00); voltar para Esta loja e Marcar como pago (R$ 10,00); abrir Todas as lojas: segue R$ 14,00 até recarregar; a api já dá R$ 4,00."
             }
-          ]
+          ],
+          "verificado_na": 15
         },
         {
           "id": "tania-l18-aviso-caixa-dialogo",
           "rodada": 14,
           "sev": "P3",
           "titulo": "O diálogo Marcar como pago? não repete o aviso de que pagar aqui não mexe no caixa",
-          "estado": "corrigido",
+          "estado": "verificado",
           "correcao": "20ee3ac7",
-          "verificado_na": null,
+          "verificado_na": 15,
           "historico": [
+            {
+              "quando": "Rodada 15",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Os dois diálogos Marcar como pago? (acerto do Bruno e conta Salmão r15 em Contas a pagar) trazem \"Pagar aqui não mexe no caixa do dia: o caixa só soma o dinheiro que entra e sai pelo caixa aberto\"."
+            },
             {
               "quando": "Leva 18",
               "data": "20/12/2026",
@@ -661,12 +697,14 @@
       "nome": "Contas a pagar e fornecedores",
       "fase": 3,
       "rodadas": [
-        14
+        14,
+        15
       ],
       "verificado": [
         "conta da Sushi não aparece na Vó Lurdes (r8)",
         "fornecedor por loja (r8)",
-        "lançamento R$ 150 do fornecedor Peixaria só na Kenji; Vó Lurdes sem conta e sem fornecedor (r14)"
+        "lançamento R$ 150 do fornecedor Peixaria só na Kenji; Vó Lurdes sem conta e sem fornecedor (r14)",
+        "lançar R$ 80 na Kenji e pagar tira da lista A pagar; diálogo com aviso do caixa (r15)"
       ],
       "nao_testado": [],
       "itens": [
@@ -707,12 +745,14 @@
       "nome": "Fiscal",
       "fase": 3,
       "rodadas": [
-        14
+        14,
+        15
       ],
       "verificado": [
         "ver notas (r8)",
         "emitir e cancelar nota (r8)",
-        "Documentos, Itens e Emissor abrem para o financeiro (r14)"
+        "Documentos, Itens e Emissor abrem para o financeiro (r14)",
+        "Notas fiscais só leitura, \"Só o dono cadastra\", sem formulário (r15)"
       ],
       "nao_testado": [],
       "itens": [
@@ -753,13 +793,15 @@
       "nome": "Relatórios e custos",
       "fase": 3,
       "rodadas": [
-        14
+        14,
+        15
       ],
       "verificado": [
         "relatório por loja (r8)",
         "custos da loja (r8)",
         "Vendas Todas as lojas R$ 129 = 110 + 19; Pagamentos R$ 160 (Pix 116, dinheiro 24, crédito 20) (r14)",
-        "Custos do Whaviso abre sem erro (r14)"
+        "Custos do Whaviso abre sem erro (r14)",
+        "Kenji R$ 122 (5 pedidos), Todas as lojas R$ 155 (7), Pagamentos R$ 197, Custos R$ 0,00 (r15)"
       ],
       "nao_testado": [],
       "itens": []
@@ -769,12 +811,14 @@
       "nome": "Visão das lojas juntas",
       "fase": 3,
       "rodadas": [
-        14
+        14,
+        15
       ],
       "verificado": [
         "comparar as duas lojas (r8)",
         "números somados sem misturar lojas (r8)",
-        "Agrupar vendas por Loja: Kenji R$ 110,00 (85%) e Vó Lurdes R$ 19,00 (r14)"
+        "Agrupar vendas por Loja: Kenji R$ 110,00 (85%) e Vó Lurdes R$ 19,00 (r14)",
+        "troca entre as duas lojas muda título e dados (r15)"
       ],
       "nao_testado": [],
       "itens": []
@@ -784,13 +828,15 @@
       "nome": "Isolamento entre lojas e contas",
       "fase": 3,
       "rodadas": [
-        14
+        14,
+        15
       ],
       "verificado": [
         "só as duas lojas do Kenji (r8)",
         "sonda-api com loja de outra conta é negada (r8)",
         "convidado de loja só lê (r8)",
-        "sonda-api com lojas de cida, joana, kenji, marcos e kenji-r13 devolve 404; pedido de outra loja com a minha loja ativa devolve 403; só GET (r14)"
+        "sonda-api com lojas de cida, joana, kenji, marcos e kenji-r13 devolve 404; pedido de outra loja com a minha loja ativa devolve 403; só GET (r14)",
+        "GET em caixa, contas, acertos e relatórios com lojas de outras contas dá 404; motoboys-conta 403 (r15)"
       ],
       "nao_testado": [],
       "itens": []
@@ -800,11 +846,13 @@
       "nome": "Fechamento do mês",
       "fase": 3,
       "rodadas": [
-        14
+        14,
+        15
       ],
       "verificado": [
         "ciclo completo do financeiro (r8)",
-        "ciclo: caixa, fiado, conta paga, acerto do motoboy e relatórios fecham com os mesmos números (r14)"
+        "ciclo: caixa, fiado, conta paga, acerto do motoboy e relatórios fecham com os mesmos números (r14)",
+        "fase percorrida, navegadores fechados (r15)"
       ],
       "nao_testado": [],
       "itens": []
