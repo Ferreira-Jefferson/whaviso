@@ -121,7 +121,7 @@ export function PainelConversa({ conversaId, aoVoltar, className }: Props) {
   }, [devolver, conversaId, mostrarToast])
 
   return (
-    <section aria-label="Conversa" className={cn('flex min-h-0 flex-col bg-papel-2', className)}>
+    <section aria-label="Conversa" className={cn('flex min-h-0 min-w-0 flex-col bg-papel-2', className)}>
       <Cabecalho
         d={d}
         carregando={detalhe.isPending}
@@ -137,7 +137,7 @@ export function PainelConversa({ conversaId, aoVoltar, className }: Props) {
         <AlertaClienteSuspeito motivo={d.cliente_suspeito_motivo} className="mx-3 mt-2 flex-none" />
       )}
 
-      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+      <div ref={scrollRef} className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-3 py-4 sm:px-4">
         {mensagens.isPending && (
           <div className="flex h-full items-center justify-center" aria-busy="true">
             <Spinner className="size-6 text-salvia" />
@@ -222,7 +222,7 @@ interface CabProps {
 function Cabecalho({ d, carregando, aoVoltar, aoEncerrar, encerrando, aoAssumir, assumindo, aoDevolver, devolvendo }: CabProps) {
   const nome = d ? (d.cliente.nome ?? d.cliente.rotulo) : carregando ? 'Carregando…' : 'Conversa'
   return (
-    <header className="flex flex-none items-center gap-3 border-b border-linha bg-cartao px-3 py-2.5">
+    <header className="flex flex-none flex-wrap items-center gap-x-3 gap-y-2 border-b border-linha bg-cartao px-3 py-2.5">
       <button
         type="button"
         onClick={aoVoltar}
@@ -241,7 +241,7 @@ function Cabecalho({ d, carregando, aoVoltar, aoEncerrar, encerrando, aoAssumir,
         </span>
       )}
 
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 basis-40">
         <p className="flex items-center gap-2 font-bold text-tinta">
           <span className="truncate">{nome}</span>
           {d?.cliente_suspeito && <SeloSuspeito className="flex-none" />}

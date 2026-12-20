@@ -39,7 +39,7 @@ export function Mensagem({ mensagem, mostrarAutor = true }: { mensagem: Mensagem
     <div className={cn('flex', direita ? 'justify-end' : 'justify-start')}>
       <div
         className={cn(
-          'max-w-[82%] rounded-2xl px-3 py-2 text-sm shadow-sm sm:max-w-[72%]',
+          'min-w-0 max-w-[82%] rounded-2xl px-3 py-2 text-sm shadow-sm sm:max-w-[72%]',
           direita
             ? humano
               ? 'rounded-tr-sm bg-salvia text-papel'
