@@ -2318,11 +2318,17 @@
           "rodada": 16,
           "sev": "P1",
           "titulo": "Loja mista: endereço do bairro Limão (zona por bairro) é barrado como fora da área",
-          "estado": "aberto",
+          "estado": "corrigido",
           "correcao": "",
           "verificado_na": null,
           "relatorio": "docs/qa/reports/personas-20261220-rodada16/cida/001-limao-zona-por-bairro-barrada-na-loja-mista.md",
           "historico": [
+            {
+              "quando": "Leva 20",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "A loja mista não perguntava o bairro e o Limão ia inteiro para a rua. Agora o atendente acha no texto da rua o bairro de uma zona cadastrada, e a zona do bairro vale quando nenhum raio cobre (taxa R$ 6,00). (commit 370acedf)"
+            },
             {
               "quando": "Rodada 16",
               "data": "20/12/2026",
@@ -2336,9 +2342,15 @@
           "id": "cida-r16-002",
           "sev": "P3",
           "titulo": "Endereço sem bairro no texto passa com taxa R$ 0,00 e aviso de fora da área",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada16/cida/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 20",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Endereço digitado sem ponto no mapa e sem bairro de zona agora é barrado com \"ainda não entregamos nesse endereço\", e o atendente pede a rua de novo, em vez de fechar com taxa R$ 0,00. (commit 370acedf)"
+            },
             {
               "quando": "Rodada 16",
               "data": "20/12/2026",
