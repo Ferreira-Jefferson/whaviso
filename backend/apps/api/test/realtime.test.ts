@@ -19,7 +19,10 @@ const online = await bancoAcessivel()
 const d = online ? describe : describe.skip
 if (!online) console.warn('[F5] whaviso_dev inacessivel: testes de realtime PULADOS.')
 
-const URL_DB = `postgresql://whaviso_api:whaviso_api_dev@${process.env.PGHOST ?? '127.0.0.1'}:${process.env.PGPORT ?? '5432'}/${process.env.PGDATABASE ?? 'whaviso_dev'}`
+// O LISTEN do teste usa este banco. As consultas em pg_stat_activity filtram por ele: outro app no
+// mesmo Postgres (ex.: a api do laboratório das personas) também abre uma conexão 'whaviso_listen'.
+const BANCO_DB = process.env.PGDATABASE ?? 'whaviso_dev'
+const URL_DB = `postgresql://whaviso_api:whaviso_api_dev@${process.env.PGHOST ?? '127.0.0.1'}:${process.env.PGPORT ?? '5432'}/${BANCO_DB}`
 
 /** Token fake com forma de JWT: o verificador de teste le sub/exp do payload. */
 function token(sub: string, expEmSeg = 3600): string {
@@ -249,7 +252,8 @@ d('realtime SSE (integracao)', () => {
     for (let i = 0; i < 100 && !app.escutaRealtime()?.conectada(); i++) await dormir(20)
     expect(app.escutaRealtime()?.conectada()).toBe(true)
     await poolSuper.query(
-      "select pg_terminate_backend(pid) from pg_stat_activity where application_name = 'whaviso_listen' and pid <> pg_backend_pid()",
+      "select pg_terminate_backend(pid) from pg_stat_activity where application_name = 'whaviso_listen' and datname = $1 and pid <> pg_backend_pid()",
+      [BANCO_DB],
     )
     await c.esperar('event: resync', 8000)
     expect(c.texto()).toContain('reconectou')
@@ -265,7 +269,8 @@ d('realtime SSE (integracao)', () => {
     for (const c of clientes) await c.esperar('retry:')
     expect(app.hubRealtime.total()).toBe(200)
     const { rows } = await poolSuper.query<{ n: string }>(
-      "select count(*)::text as n from pg_stat_activity where application_name = 'whaviso_listen'",
+      "select count(*)::text as n from pg_stat_activity where application_name = 'whaviso_listen' and datname = $1",
+      [BANCO_DB],
     )
     expect(Number(rows[0]!.n)).toBe(1)
     await dormir(300)
