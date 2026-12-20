@@ -705,10 +705,16 @@
           "id": "helena-r12-001",
           "sev": "P3",
           "titulo": "Tentativas acima do limite de 20 por hora somem sem aviso para a operadora",
-          "estado": "aberto",
+          "estado": "corrigido",
           "rodada": 12,
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 16",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "A tela avisa quando o limite de 20 tentativas por hora é atingido (commit d19af3f2)"
+            },
             {
               "quando": "Rodada 12",
               "data": "20/12/2026",
@@ -721,10 +727,16 @@
           "id": "helena-r12-002",
           "sev": "P3",
           "titulo": "O filtro diz \"Cadastros e pagamentos\" e a coluna Origem diz \"Manual\"",
-          "estado": "aberto",
+          "estado": "corrigido",
           "rodada": 12,
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 16",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O filtro passou a se chamar Manual e pagamento (commit d19af3f2)"
+            },
             {
               "quando": "Rodada 12",
               "data": "20/12/2026",
@@ -737,10 +749,16 @@
           "id": "helena-r12-003",
           "sev": "P3",
           "titulo": "Origem e observação repetem a ideia: \"Tentou entrar\" e \"Tentou entrar sem acesso\"",
-          "estado": "aberto",
+          "estado": "corrigido",
           "rodada": 12,
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 16",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "A observação não repete a origem nas linhas de tentativa (commit d19af3f2)"
+            },
             {
               "quando": "Rodada 12",
               "data": "20/12/2026",

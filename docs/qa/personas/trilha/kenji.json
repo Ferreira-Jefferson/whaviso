@@ -1585,10 +1585,16 @@
           "rodada": 12,
           "sev": "P3",
           "titulo": "Convite para e-mail que já é de outra conta só falha no aceite, o dono não é avisado",
-          "estado": "aberto",
+          "estado": "corrigido",
           "correcao": null,
           "verificado_na": null,
           "historico": [
+            {
+              "quando": "Leva 16",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Criar convite para e-mail de outra conta volta 409 Este e-mail já faz parte de outra conta (commit fe27b541)"
+            },
             {
               "quando": "Rodada 12",
               "data": "20/12/2026",

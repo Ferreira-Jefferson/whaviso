@@ -892,9 +892,15 @@
           "id": "joana-r12-004",
           "sev": "P3",
           "titulo": "Dashboard da atendente abre com dois cartões vazios \"Disponível para dono e gerente\"",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/joana/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 16",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O Dashboard não mostra os cartões financeiros para quem não tem acesso (commit f39732b0)"
+            },
             {
               "quando": "Rodada 12",
               "data": "20/12/2026",

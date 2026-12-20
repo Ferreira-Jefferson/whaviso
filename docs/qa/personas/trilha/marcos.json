@@ -1133,9 +1133,15 @@
           "id": "marcos-r12-003",
           "sev": "P3",
           "titulo": "Limite de revelações aparece como \"Tente de novo\"",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/marcos/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 16",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O 429 mostra Você atingiu o limite de números mostrados por minuto, com o tempo de espera (commit 4b87370c)"
+            },
             {
               "quando": "Rodada 12",
               "data": "20/12/2026",
