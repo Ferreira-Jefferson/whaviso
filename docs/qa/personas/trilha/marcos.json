@@ -1495,12 +1495,18 @@
         },
         {
           "id": "marcos-r14-001",
-          "estado": "aberto",
+          "estado": "corrigido",
           "sev": "P2",
           "titulo": "Menu e aviso de acesso só mudam depois de recarregar a página",
           "rodada": 14,
           "relatorio": "docs/qa/reports/personas-20261220-rodada15/marcos/001-aviso-de-acesso-so-atualiza-com-f5.md",
           "historico": [
+            {
+              "quando": "Leva 19",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Hook useAcessoEmDia no AppShell: loja ativa fora da grade invalida a lista de lojas; a loja sai do cabeçalho e aparece Você não tem mais acesso a esta loja, sem F5. (commit 6af695ff)"
+            },
             {
               "quando": "Rodada 15",
               "data": "20/12/2026",
@@ -1656,9 +1662,15 @@
           "id": "marcos-r15-001",
           "sev": "P2",
           "titulo": "Remoção de acesso: aviso \"Você não tem mais acesso\" só aparece com F5",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada15/marcos/001-aviso-de-acesso-so-atualiza-com-f5.md",
           "historico": [
+            {
+              "quando": "Leva 19",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Hook useAcessoEmDia no AppShell: loja ativa fora da grade invalida a lista de lojas; a loja sai do cabeçalho e aparece Você não tem mais acesso a esta loja, sem F5. (commit 6af695ff)"
+            },
             {
               "quando": "Rodada 15",
               "data": "20/12/2026",
@@ -1694,9 +1706,15 @@
           "id": "marcos-r15-003",
           "sev": "P3",
           "titulo": "Menu do gerente não voltou após a dona restaurar o cargo no clique em Clientes; atualizou só no clique seguinte",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada15/marcos/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 19",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "A grade de permissões é reconsultada a cada troca de rota; o menu atualiza no primeiro clique. (commit c271cbf0)"
+            },
             {
               "quando": "Rodada 15",
               "data": "20/12/2026",
