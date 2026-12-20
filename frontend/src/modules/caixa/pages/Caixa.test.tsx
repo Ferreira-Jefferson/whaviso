@@ -32,4 +32,9 @@ describe('Caixa sem caixa aberto', () => {
     expect(screen.getByRole('heading', { name: 'Último caixa fechado' })).toBeTruthy()
     expect(screen.getByText('Conferência do caixa')).toBeTruthy()
   })
+
+  it('tem um só botão Abrir caixa (joana-r12-003)', () => {
+    render(<Caixa />)
+    expect(screen.getAllByRole('button', { name: /Abrir caixa/ })).toHaveLength(1)
+  })
 })

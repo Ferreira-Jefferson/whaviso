@@ -146,11 +146,6 @@ export default function Caixa() {
               <Plus strokeWidth={1.75} className="size-4" aria-hidden />
               Registrar venda
             </Button>
-          ) : sessao.isSuccess ? (
-            <Button variante="primary" onClick={() => abrirDialog('abrir')}>
-              <Wallet strokeWidth={1.75} className="size-4" aria-hidden />
-              Abrir caixa
-            </Button>
           ) : undefined
         }
       />
