@@ -19,6 +19,7 @@ import {
   TelefoneRevelavel,
   useToast,
 } from '@/shared/ui'
+import { FiadoEmAberto } from './FiadoEmAberto'
 import { revelarTelefoneCliente, useAtualizarCliente, useClienteDetalhe, type ClienteDetalhe } from '../api'
 
 interface Props {
@@ -69,6 +70,8 @@ function Corpo({ cliente }: { cliente: ClienteDetalhe }) {
           valor={<span className="tabular-nums">{ultimo_pedido_em ? formatarData(ultimo_pedido_em) : 'Nenhum'}</span>}
         />
       </div>
+
+      <FiadoEmAberto centavos={cliente.resumo_pedidos.fiado_em_aberto_centavos} />
 
       <section>
         <h3 className="mb-2 flex items-center gap-1.5 text-sm font-medium text-tinta">

@@ -272,7 +272,7 @@ function clienteDetalhe(id: string) {
     enderecos: [
       { id: u(5101), cliente_id: id, apelido: 'Casa', logradouro: 'Rua das Flores', numero: '123', complemento: 'Apto 4', bairro: 'Centro', cidade: 'São Paulo', uf: 'SP', cep: '01010010', referencia: 'Próximo à praça', ultimo_uso_em: iso(60), ativo: true, criado_em: iso(43200) },
     ],
-    resumo_pedidos: { total: 12, ultimo_pedido_em: iso(60), total_gasto_centavos: 58900 },
+    resumo_pedidos: { total: 12, ultimo_pedido_em: iso(60), total_gasto_centavos: 58900, fiado_em_aberto_centavos: 0 },
   }
 }
 

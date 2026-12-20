@@ -195,6 +195,33 @@ d('modulo clientes (integracao)', () => {
     expect(f.telefone_mascarado).toBe('+55 ** *****-1234')
   })
 
+  it('ficha: mostra o fiado em aberto; baixa e cancelado não contam (joana-r11-005)', async () => {
+    const novo = await chamar(donoA, lojaA1, 'POST', '', { telefone: '(21) 97777-0005', nome: 'Dona Rita' })
+    const cid = novo.json().id as string
+    const ins = async (codigo: string, total: number, fiado: boolean) =>
+      (
+        await poolSuper.query(
+          `insert into public.pedidos (loja_id, cliente_id, codigo, status, subtotal_centavos, total_centavos, fiado_em)
+           values ($1,$2,$3,'entregue',$4,$4, case when $5::boolean then now() end) returning id`,
+          [lojaA1, cid, codigo, total, fiado],
+        )
+      ).rows[0].id as string
+    await ins('F1', 2400, true)
+    await ins('F2', 1000, true)
+    await ins('F3', 5000, false)
+    const baixado = await ins('F4', 700, true)
+    await poolSuper.query(`update public.pedidos set fiado_baixa_em = now(), fiado_baixa_forma = 'dinheiro' where id = $1`, [baixado])
+    const cancelado = await ins('F5', 900, true)
+    await poolSuper.query(
+      `update public.pedidos set status='problema', problema_tipo='cancelamento', problema_motivo='desistiu' where id=$1`,
+      [cancelado],
+    )
+    const f = (await chamar(donoA, lojaA1, 'GET', `/${cid}`)).json()
+    expect(f.resumo_pedidos.fiado_em_aberto_centavos).toBe(3400)
+    await poolSuper.query('delete from public.pedidos where cliente_id = $1', [cid])
+    await poolSuper.query('delete from public.clientes where id = $1', [cid])
+  })
+
   it('ficha: pedido cancelado não entra em pedidos, gasto nem último pedido (joana-r10-002)', async () => {
     // Cliente próprio: os pedidos dos outros testes do arquivo não entram na conta.
     const novo = await chamar(donoA, lojaA1, 'POST', '', { telefone: '(21) 97777-0158', nome: 'Osvaldo' })

@@ -101,13 +101,18 @@ export async function atualizarCliente(
 }
 
 export async function resumoPedidos(exec: Executor, lojaId: string, id: string) {
-  const r = await consultarUm<{ total: number; ultimo: string | null; gasto: number }>(
+  const r = await consultarUm<{ total: number; ultimo: string | null; gasto: number; fiado: number }>(
     exec,
     // total e ultimo vem do read-model em `clientes` (0083, mantido por trigger); so o gasto soma.
     sql`select c.pedidos_total as total, ${TS('c.ultimo_pedido_em')} as ultimo,
                (select coalesce(sum(p.total_centavos), 0)::int from public.pedidos p
                  where p.cliente_id = c.id and p.loja_id = c.loja_id and p.status <> 'rascunho'
-                   and not (p.status = 'problema' and p.problema_tipo is not distinct from 'cancelamento')) as gasto
+                   and not (p.status = 'problema' and p.problema_tipo is not distinct from 'cancelamento')) as gasto,
+               -- Fiado em aberto: marcado como fiado, sem baixa e não cancelado (mesma conta do caixa).
+               (select coalesce(sum(p.total_centavos), 0)::int from public.pedidos p
+                 where p.cliente_id = c.id and p.loja_id = c.loja_id
+                   and p.fiado_em is not null and p.fiado_baixa_em is null
+                   and not (p.status = 'problema' and p.problema_tipo is not distinct from 'cancelamento')) as fiado
           from public.clientes c
          where c.id = ${id} and c.loja_id = ${lojaId}`,
   )
@@ -115,6 +120,7 @@ export async function resumoPedidos(exec: Executor, lojaId: string, id: string) 
     total: r?.total ?? 0,
     ultimo_pedido_em: r?.ultimo ?? null,
     total_gasto_centavos: r?.gasto ?? 0,
+    fiado_em_aberto_centavos: r?.fiado ?? 0,
   }
 }
 

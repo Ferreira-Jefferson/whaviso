@@ -126,6 +126,8 @@ export const ClienteDetalheSaida = z.strictObject({
     total: z.number().int(),
     ultimo_pedido_em: DataHora.nullable(),
     total_gasto_centavos: z.number().int(),
+    /** Fiado sem baixa, sem contar pedido cancelado. */
+    fiado_em_aberto_centavos: z.number().int(),
   }),
 })
 
