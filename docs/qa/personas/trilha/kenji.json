@@ -430,10 +430,16 @@
           "rodada": 10,
           "sev": "P3",
           "titulo": "Aviso \"Esta aba agora mostra ...\" não aparece ao criar a segunda loja nem ao trocar",
-          "estado": "aberto",
+          "estado": "corrigido",
           "correcao": null,
           "verificado_na": null,
           "historico": [
+            {
+              "quando": "Leva 15",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Troca de loja não zera mais as sondas de acesso; o shell não remonta e o aviso sob o seletor aparece (commit 899919cc)"
+            },
             {
               "quando": "Rodada 11",
               "data": "20/12/2026",
@@ -461,10 +467,16 @@
           "rodada": 11,
           "sev": "P3",
           "titulo": "Caixa \"Loja criada. Esta aba agora mostra ...\" some em menos de 2,5 s",
-          "estado": "aberto",
+          "estado": "corrigido",
           "correcao": null,
           "verificado_na": null,
           "historico": [
+            {
+              "quando": "Leva 15",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Caixa Loja criada dura 8 s e não repete o aviso do seletor (commit 78b9447e)"
+            },
             {
               "quando": "Rodada 11",
               "data": "20/12/2026",

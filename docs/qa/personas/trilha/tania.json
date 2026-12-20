@@ -47,10 +47,16 @@
           "id": "tania-r11-001",
           "sev": "P3",
           "titulo": "O aviso \"Esta aba agora mostra ...\" não aparece ao trocar de loja como financeiro",
-          "estado": "aberto",
+          "estado": "corrigido",
           "rodada": 11,
           "relatorio": "docs/qa/reports/personas-20261220-rodada11/tania/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 15",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Troca de loja não zera mais as sondas de acesso; o shell não remonta e o aviso sob o seletor aparece (commit 899919cc)"
+            },
             {
               "quando": "Rodada 11",
               "data": "20/12/2026",
