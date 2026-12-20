@@ -204,6 +204,26 @@ export function textoSinalDoCard(
   return `Sinal ${formatar(sinal)} · Pago por inteiro`
 }
 
+/** Texto de confirmação ao concluir encomenda; null quando concluir não exige pergunta. */
+export function avisoConclusaoEncomenda(
+  card: { agendado_para?: string | null; total_centavos: number; sinal_centavos: number; forma_pagamento: keyof typeof ROTULO_PAGAMENTO | null },
+  diaHoje: string,
+  diaDaEncomenda: string | null,
+  formatar: (c: number) => string,
+): { saldo: number; futura: boolean; texto: string } | null {
+  if (!card.agendado_para) return null
+  const saldo = Math.max(0, card.total_centavos - card.sinal_centavos)
+  const futura = diaDaEncomenda != null && diaDaEncomenda > diaHoje
+  if (saldo === 0 && !futura) return null
+  const partes: string[] = []
+  if (futura) partes.push('A data desta encomenda ainda não chegou.')
+  if (saldo > 0) {
+    const forma = card.forma_pagamento ? ROTULO_PAGAMENTO[card.forma_pagamento] : 'forma não informada'
+    partes.push(`Você recebeu os ${formatar(saldo)} que faltam (${forma})? Ao concluir, o saldo entra no caixa como pago. Se ainda não recebeu, deixe o pedido onde está.`)
+  }
+  return { saldo, futura, texto: partes.join(' ') }
+}
+
 export function somarDias(dia: string, n: number): string {
   return new Date(new Date(`${dia}T12:00:00Z`).getTime() + n * 86_400_000).toISOString().slice(0, 10)
 }

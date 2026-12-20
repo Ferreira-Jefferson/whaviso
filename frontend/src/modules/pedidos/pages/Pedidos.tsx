@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { PedidoCard } from '@/shared/contracts/_generated/pedidos'
 import type { ModalidadePedido, OrigemPedido, StatusPedido } from '@/shared/contracts/_generated/enums'
 import { ApiError } from '@/shared/api_client'
-import { diaSaoPaulo, formatarData } from '@/shared/format'
+import { diaSaoPaulo, formatarCentavos, formatarData } from '@/shared/format'
 import { useRealtime } from '@/shared/realtime'
 import { useLojaAtiva, usePodeNaLojaAtiva } from '@/shared/tenant'
 import { Button, cn, ConfirmDialog, EmptyState, ErrorState, SegmentedControl, Skeleton, useToast } from '@/shared/ui'
@@ -14,7 +14,7 @@ import { EncomendasSemana } from '../components/EncomendasSemana'
 import { PedidoNovoDialog } from '../components/PedidoNovoDialog'
 import { MotivoProblemaDialog } from '../components/MotivoProblemaDialog'
 import { MoverPedidoDialog } from '../components/MoverPedidoDialog'
-import { chegouPedidoNovo, COLUNAS, primeiraColunaComPedido } from '../estados'
+import { avisoConclusaoEncomenda, chegouPedidoNovo, COLUNAS, primeiraColunaComPedido } from '../estados'
 import type { ColunaKanban as Coluna } from '@/shared/contracts/_generated/pedidos'
 
 type FiltroModalidade = 'todas' | ModalidadePedido
@@ -144,6 +144,23 @@ export default function Pedidos() {
     [mudar, mostrarToast],
   )
 
+  // Concluir encomenda com saldo em aberto ou de data futura pede confirmação (marcos-r12-001).
+  const [concluindo, setConcluindo] = useState<{ card: PedidoCard; texto: string } | null>(null)
+  const pedirMudar = useCallback(
+    (card: PedidoCard, para: StatusPedido) => {
+      if (para === 'entregue' && card.status !== 'entregue') {
+        const dia = card.agendado_para ? diaSaoPaulo(card.agendado_para) : null
+        const aviso = avisoConclusaoEncomenda(card, hoje, dia, formatarCentavos)
+        if (aviso) {
+          setConcluindo({ card, texto: aviso.texto })
+          return
+        }
+      }
+      aoMudar(card, para)
+    },
+    [aoMudar, hoje],
+  )
+
   // Soltar o card numa coluna: 'problema' pede motivo (abre o dialog); o resto muda direto.
   const aoSoltar = useCallback(
     (chave: Coluna) => {
@@ -156,9 +173,9 @@ export default function Pedidos() {
         setParaProblema(card)
         return
       }
-      aoMudar(card, chave)
+      pedirMudar(card, chave)
     },
-    [arrastando, aoMudar],
+    [arrastando, pedirMudar],
   )
 
   const confirmarProblema = (motivo: string) => {
@@ -359,10 +376,26 @@ export default function Pedidos() {
         aoEscolher={(status) => {
           const card = paraMover
           setParaMover(null)
-          if (card) aoMudar(card, status)
+          if (card) pedirMudar(card, status)
         }}
         aoCancelar={() => setParaMover(null)}
       />
+
+      <ConfirmDialog
+        aberto={concluindo !== null}
+        titulo="Concluir a encomenda"
+        textoConfirmar="Concluir"
+        textoCancelar="Voltar"
+        carregando={mudar.isPending}
+        onConfirmar={() => {
+          const c = concluindo
+          setConcluindo(null)
+          if (c) aoMudar(c.card, 'entregue')
+        }}
+        onCancelar={() => setConcluindo(null)}
+      >
+        {concluindo?.texto}
+      </ConfirmDialog>
 
       <ConfirmDialog
         aberto={voltarEntregue !== null}

@@ -1,6 +1,6 @@
 // Patrícia (L10A): o card da encomenda entregue não diz que falta receber.
 import { describe, expect, it } from 'vitest'
-import { saldoDoPedido, textoSinalDoCard } from './estados'
+import { avisoConclusaoEncomenda, saldoDoPedido, textoSinalDoCard } from './estados'
 
 const brl = (c: number) => `R$ ${(c / 100).toFixed(2).replace('.', ',')}`
 
@@ -19,5 +19,20 @@ describe('sinal no card da encomenda', () => {
     expect(t).not.toContain('Pago por inteiro')
     // Sinal que cobre o total: nada fica sem forma.
     expect(textoSinalDoCard(7500, 7500, 'entregue', brl, null)).toBe('Sinal R$ 75,00 · Pago por inteiro')
+  })
+})
+
+describe('conclusão de encomenda (marcos-r12-001)', () => {
+  const card = { agendado_para: '2026-12-23T13:00:00Z', total_centavos: 22000, sinal_centavos: 11000, forma_pagamento: 'pix' as const }
+  it('pergunta pelo saldo e avisa data futura', () => {
+    const a = avisoConclusaoEncomenda(card, '2026-12-20', '2026-12-23', brl)
+    expect(a?.saldo).toBe(11000)
+    expect(a?.futura).toBe(true)
+    expect(a?.texto).toContain('R$ 110,00')
+    expect(a?.texto).toContain('ainda não chegou')
+  })
+  it('sem saldo e data de hoje não pergunta; pedido comum não pergunta', () => {
+    expect(avisoConclusaoEncomenda({ ...card, sinal_centavos: 22000 }, '2026-12-23', '2026-12-23', brl)).toBeNull()
+    expect(avisoConclusaoEncomenda({ ...card, agendado_para: null }, '2026-12-20', null, brl)).toBeNull()
   })
 })
