@@ -2,20 +2,22 @@
   "persona": "joana",
   "nome": "Joana Pereira",
   "resumo": "Atendente da Marmitaria da Cida, só celular, trata pedidos e caixa, sem dado sensível",
-  "atualizado_em": "2026-12-19",
-  "rodada_atual": 9,
+  "atualizado_em": "2026-12-20",
+  "rodada_atual": 10,
   "estacoes": [
     {
       "id": "conta",
       "nome": "Entrar pelo convite (Google)",
       "fase": 1,
       "rodadas": [
-        9
+        9,
+        10
       ],
       "verificado": [
         "entrar no celular com a conta Google (r8)",
         "só a Marmitaria da Cida abre (r8)",
-        "convite abre /entrar, login Google falso e cai em /pedidos só com a Marmitaria da Cida (r9)"
+        "convite abre /entrar, login Google falso e cai em /pedidos só com a Marmitaria da Cida (r9)",
+        "convite com sessão vencida cai em /entrar, login Google falso e abre /pedidos só com a Marmitaria da Cida; menu com 4 atalhos + Mais (r10)"
       ],
       "nao_testado": [],
       "itens": []
@@ -25,12 +27,14 @@
       "nome": "O que a atendente pode e não pode",
       "fase": 1,
       "rodadas": [
-        9
+        9,
+        10
       ],
       "verificado": [
         "cada área negada responde com mensagem clara (r8)",
         "console negado (r8)",
-        "menu sem Estoque/Avaliações, Agenda abre, acerto-motoboy negado com mensagem (r9)"
+        "menu sem Estoque/Avaliações, Agenda abre, acerto-motoboy negado com mensagem (r9)",
+        "telas negadas com mensagem clara e botão Ir para Pedidos: /equipe, /estoque, /avaliacoes, /acerto-motoboy, /relatorios (r10)"
       ],
       "nao_testado": [],
       "itens": [
@@ -41,6 +45,13 @@
           "titulo": "Menu da atendente tem Estoque e Avaliações, que abrem 'Sem permissão'; Agenda abre 404 por /agenda",
           "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 10",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Menu sem Estoque e Avaliações (Mais: Cozinha, Entregas, Salão, Caixa, Clientes, Clientes fiéis, Lojas, Agenda). /estoque, /avaliacoes e /relatorios dizem Sem permissão com botão Ir para Pedidos."
+            },
             {
               "quando": "Rodada 9",
               "data": "19/12/2026",
@@ -62,7 +73,7 @@
               "texto": "Passos: Entrar como atendente > Mais > Cardápio e estoque > Estoque; Clientes e marketing > Avaliações. Estoque usa estoque_itens:ver mas a página chama estoque-insumos (403); Avaliações usa pedidos:ver mas a API nega."
             }
           ],
-          "verificado_na": 9
+          "verificado_na": 10
         },
         {
           "rodada": 8,
@@ -71,6 +82,13 @@
           "titulo": "/acerto-motoboy abre em branco para a atendente, sem mensagem de negado",
           "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 10",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "/acerto-motoboy e /equipe mostram Sem permissão com botão Ir para Pedidos, sem tela em branco."
+            },
             {
               "quando": "Rodada 9",
               "data": "19/12/2026",
@@ -92,7 +110,7 @@
               "texto": "Passos: Entrar como atendente > ir /acerto-motoboy: só título e subtítulo; API dá 403. Outras telas negadas mostram Sem permissão."
             }
           ],
-          "verificado_na": 9
+          "verificado_na": 10
         }
       ]
     },
@@ -101,11 +119,13 @@
       "nome": "Cardápio: só ligar e desligar",
       "fase": 1,
       "rodadas": [
-        9
+        9,
+        10
       ],
       "verificado": [
         "desligar a linguiça (r8)",
-        "só ligar e desligar, sem botões de estrutura (r9)"
+        "só ligar e desligar, sem botões de estrutura (r9)",
+        "desligar e religar Linguiça e Suco pela tela sem erro; Marmita P/G sem botão de edição (r10)"
       ],
       "nao_testado": [],
       "itens": [
@@ -116,6 +136,13 @@
           "titulo": "Cardápio mostra Editar, Nova categoria, Novo grupo, Adicionar e Importar para a atendente",
           "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 10",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Cardápio e Grupos de opções só com interruptores de ligar e desligar; sem Editar, Nova categoria, Novo grupo, Adicionar nem Importar."
+            },
             {
               "quando": "Rodada 9",
               "data": "19/12/2026",
@@ -137,7 +164,7 @@
               "texto": "Passos: Entrar como atendente > Cardápio. A API nega com 403 e a tela mostra Sem permissão no diálogo, mas os botões não deveriam aparecer. Importar também gera 403 em GET /cardapio-importacao ao abrir a tela."
             }
           ],
-          "verificado_na": 9
+          "verificado_na": 10
         }
       ]
     },
@@ -146,10 +173,12 @@
       "nome": "Zonas de entrega (só ver)",
       "fase": 1,
       "rodadas": [
-        9
+        9,
+        10
       ],
       "verificado": [
-        "editar zona é negado (r8)"
+        "editar zona é negado (r8)",
+        "botão Ver zonas e taxas só leitura, 3 zonas e taxas corretas; PATCH de zona dá 403 (r10)"
       ],
       "nao_testado": [],
       "itens": [
@@ -158,8 +187,15 @@
           "id": "joana-r8v-24",
           "sev": "P3",
           "titulo": "Atendente não tem tela para ver as zonas e taxas",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 10",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Celular: Mais > Configuração > Lojas > cartão mostra o botão \"Ver zonas e taxas\". Abre um diálogo só de leitura com as 3 zonas (Casa Verde R$ 8,00, Limão R$ 6,00, Vila Nova Cachoeirinha R$ 4,00), motoboy R$ 5,00, filtro Ativas/Todas, aviso \"Só o gerente muda as zonas\" e nenhum botão de editar. PATCH /zonas/<id> pela sonda dá 403 \"Sem permissão para esta ação\"."
+            },
             {
               "quando": "Leva 13",
               "data": "19/12/2026",
@@ -189,7 +225,8 @@
             }
           ],
           "relatorio": "docs/qa/reports/personas-20261219-rodada9/joana/001-zonas-sem-caminho-para-atendente.md",
-          "correcao": "1f506f1b"
+          "correcao": "1f506f1b",
+          "verificado_na": 10
         }
       ]
     },
