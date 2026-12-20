@@ -3,7 +3,7 @@
   "nome": "Helena Duarte",
   "resumo": "Admin da plataforma: monitora todas as lojas, dá suporte e confere a LGPD (mínimo necessário e auditoria)",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 12,
+  "rodada_atual": 13,
   "estacoes": [
     {
       "id": "conta",
@@ -13,7 +13,8 @@
         9,
         10,
         11,
-        12
+        12,
+        13
       ],
       "verificado": [
         "menu só do console, sem loja ativa (r8)",
@@ -21,7 +22,8 @@
         "login do console, 13 links do menu, sem erro no console (r9)",
         "login cai em /plataforma/painel, 13 links, dono vê Sem permissão no console (r10)",
         "login cai em /plataforma/painel, 13 links no menu, dono vê \"Sem permissão\" com botão para o painel da loja (r11)",
-        "login cai em /plataforma/painel, 13 links, sem loja ativa (r12)"
+        "login cai em /plataforma/painel, 13 links, sem loja ativa (r12)",
+        "login cai em /plataforma/painel, 13 links, sem loja ativa (r13)"
       ],
       "nao_testado": [],
       "itens": [
@@ -74,14 +76,16 @@
         9,
         10,
         11,
-        12
+        12,
+        13
       ],
       "verificado": [
         "convidado do console vê o painel (r8)",
         "cartões de lojas paradas, inadimplentes e falhas de envio presentes (r9)",
         "Lojas ativas, Pedidos hoje, Novas contas e Cadastro incompleto conferidos no banco (r10)",
         "cartões de número pausado e trial perto de vencer com dados de teste, cadastro incompleto leva à conta, pedidos hoje e lojas ativas conferidos no banco (r11)",
-        "Pedidos hoje, Lojas ativas, Novas contas e Cadastro incompleto batem com o banco; cartão Número pausado com dado de teste (r12)"
+        "Pedidos hoje, Lojas ativas, Novas contas e Cadastro incompleto batem com o banco; cartão Número pausado com dado de teste (r12)",
+        "cartão Número de WhatsApp pausado lista a loja com o número pausado; Lojas ativas 14, Pedidos hoje 37 (r13)"
       ],
       "nao_testado": [],
       "itens": [
@@ -221,7 +225,8 @@
         9,
         10,
         11,
-        12
+        12,
+        13
       ],
       "verificado": [
         "ficha da conta sem contato dos membros (r8)",
@@ -230,7 +235,8 @@
         "Novo usuário só para quem pode criar, ficha da conta sem contato (r9)",
         "nova conta, vínculo a loja existente (422 claro para quem nunca entrou), busca, ficha sem contato, Novo usuário só admin (r10)",
         "Equipe Whaviso por papel, Novo usuário só admin, nova conta, vínculo a loja existente (422 claro para quem nunca entrou), busca e ficha sem contato (r11)",
-        "Número pausado na lista e na ficha, Fechar limpa ?conta=, nova conta, vínculo (422 claro), busca, Novo usuário só admin, Equipe por papel (r12)"
+        "Número pausado na lista e na ficha, Fechar limpa ?conta=, nova conta, vínculo (422 claro), busca, Novo usuário só admin, Equipe por papel (r12)",
+        "número pausado aparece como \"Número pausado\" na lista e na ficha da conta, \"Pausado\" na loja; Fechar limpa ?conta= (r13)"
       ],
       "nao_testado": [],
       "itens": [
@@ -468,7 +474,8 @@
         9,
         10,
         11,
-        12
+        12,
+        13
       ],
       "verificado": [
         "aprovar e revogar e-mail (r8)",
@@ -476,7 +483,8 @@
         "adicionar, aprovar e revogar e-mail; 403 nos outros papéis (r9)",
         "adicionar, revogar com confirmação, 4 papéis sem formulário (r10)",
         "adicionar, aprovar, revogar com confirmação (Cancelar mantém), tentativa sem acesso vira pendente (r11)",
-        "tentativa com origem e observação, filtro, e-mail repetido = 1 linha, limite de 20 por hora, adicionar, aprovar, revogar com confirmação, 4 papéis sem formulário (r12)"
+        "tentativa com origem e observação, filtro, e-mail repetido = 1 linha, limite de 20 por hora, adicionar, aprovar, revogar com confirmação, 4 papéis sem formulário (r12)",
+        "aviso de limite de 20 tentativas por hora, filtro \"Manual e pagamento\", observação sem repetir a origem, adicionar, duplicado, revogar com Cancelar, aprovar (r13)"
       ],
       "nao_testado": [],
       "itens": [
@@ -705,10 +713,17 @@
           "id": "helena-r12-001",
           "sev": "P3",
           "titulo": "Tentativas acima do limite de 20 por hora somem sem aviso para a operadora",
-          "estado": "corrigido",
+          "estado": "verificado",
           "rodada": 12,
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 13",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Com 24 tentativas novas na hora, a tela mostra \"Limite de 20 tentativas de login por hora atingido. Novas tentativas não aparecem na lista até a próxima hora.\" Suficiente para a operadora saber do descarte."
+            },
             {
               "quando": "Leva 16",
               "data": "20/12/2026",
@@ -721,16 +736,24 @@
               "tipo": "achado",
               "texto": "Passos: 25 e-mails diferentes tentam entrar em 3 minutos; abrir /plataforma/acessos-login. Esperado: ver quantas tentativas foram descartadas. Obtido: só 20 linhas; 8 e-mails sem rastro e sem contador."
             }
-          ]
+          ],
+          "verificado_na": 13
         },
         {
           "id": "helena-r12-002",
           "sev": "P3",
           "titulo": "O filtro diz \"Cadastros e pagamentos\" e a coluna Origem diz \"Manual\"",
-          "estado": "corrigido",
+          "estado": "verificado",
           "rodada": 12,
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 13",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "O filtro de origem diz \"Tentaram entrar\" e \"Manual e pagamento\", igual à coluna Origem."
+            },
             {
               "quando": "Leva 16",
               "data": "20/12/2026",
@@ -743,16 +766,24 @@
               "tipo": "achado",
               "texto": "Passos: abrir Logins, filtrar por origem. Esperado: mesmo nome no filtro e na coluna. Obtido: opção \"Cadastros e pagamentos\" lista linhas com Origem \"Manual\"."
             }
-          ]
+          ],
+          "verificado_na": 13
         },
         {
           "id": "helena-r12-003",
           "sev": "P3",
           "titulo": "Origem e observação repetem a ideia: \"Tentou entrar\" e \"Tentou entrar sem acesso\"",
-          "estado": "corrigido",
+          "estado": "verificado",
           "rodada": 12,
           "relatorio": "docs/qa/reports/personas-20261220-rodada12/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 13",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "As linhas de tentativa mostram só \"Tentou entrar\" na Origem, sem a segunda linha."
+            },
             {
               "quando": "Leva 16",
               "data": "20/12/2026",
@@ -764,6 +795,23 @@
               "data": "20/12/2026",
               "tipo": "achado",
               "texto": "Passos: abrir Logins com uma tentativa pendente. Esperado: a observação traz dado novo. Obtido: duas linhas na célula Origem com o mesmo sentido."
+            }
+          ],
+          "verificado_na": 13
+        },
+        {
+          "rodada": 13,
+          "id": "helena-r13-001",
+          "sev": "P3",
+          "titulo": "Origem mostra \"convite:<uuid>\" cru nas linhas de convite de equipe",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada13/helena/_INDEX.md",
+          "historico": [
+            {
+              "quando": "Rodada 13",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: entrar como helena@ > Logins. Esperado: Origem legível. Obtido: \"Manual\" e, embaixo, \"convite:<uuid>\" ou \"convite_retirado:<uuid>\" nos convites de equipe."
             }
           ]
         }
