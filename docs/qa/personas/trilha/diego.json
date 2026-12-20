@@ -429,8 +429,14 @@
           "id": "diego-l12-contador-cancelado",
           "sev": "P3",
           "titulo": "O contador \"com problema\" do acerto do motoboy ainda soma o pedido cancelado",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 15",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O contador com problema do acerto ignora o pedido cancelado (problema_tipo cancelamento), a mesma regra da tela Pedidos (commit dafc3ab6)"
+            },
             {
               "quando": "Leva 12",
               "data": "16/12/2026",
