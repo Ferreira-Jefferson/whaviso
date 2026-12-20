@@ -58,6 +58,15 @@ export const ROTULO_AUTOR: Record<AutorMensagem, string> = {
   sistema: 'Sistema',
 }
 
+/**
+ * Rótulo do autor na bolha. Agrupa mensagens seguidas do mesmo autor, mas a automação sempre leva
+ * o rótulo: o aviso de status chega depois de outras mensagens dela e ficava sem "Automação"
+ * (cida-l18-rotulo-automacao).
+ */
+export function mostrarRotuloAutor(anterior: { autor: AutorMensagem } | undefined, atual: { autor: AutorMensagem }): boolean {
+  return !anterior || anterior.autor !== atual.autor || atual.autor === 'ia'
+}
+
 /** Lado da bolha: o cliente entra pela esquerda; a loja (automacao/atendente) sai pela direita. */
 export function ladoDaBolha(autor: AutorMensagem): 'esquerda' | 'direita' | 'centro' {
   if (autor === 'cliente') return 'esquerda'

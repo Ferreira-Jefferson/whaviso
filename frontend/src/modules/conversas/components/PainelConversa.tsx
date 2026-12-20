@@ -14,7 +14,7 @@ import {
   useMensagens,
   mensagensEmOrdem,
 } from '../api'
-import { ROTULO_STATUS, TOM_STATUS } from '../estados'
+import { mostrarRotuloAutor, ROTULO_STATUS, TOM_STATUS } from '../estados'
 import { Composer } from './Composer'
 import { Mensagem } from './Mensagem'
 
@@ -166,7 +166,7 @@ export function PainelConversa({ conversaId, aoVoltar, className }: Props) {
               <div className="space-y-1.5">
                 {lista.map((m, i) => {
                   const anterior = i > 0 ? lista[i - 1] : undefined
-                  return <Mensagem key={m.id} mensagem={m} mostrarAutor={!anterior || anterior.autor !== m.autor} />
+                  return <Mensagem key={m.id} mensagem={m} mostrarAutor={mostrarRotuloAutor(anterior, m)} />
                 })}
               </div>
             )}
