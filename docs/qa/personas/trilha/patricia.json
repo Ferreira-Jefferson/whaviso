@@ -3,7 +3,7 @@
   "nome": "Patrícia Rocha",
   "resumo": "Doceria e café, 1 loja em Moema, forte em encomenda com sinal, entrega por aplicativo e salão com 4 mesas",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 15,
+  "rodada_atual": 16,
   "estacoes": [
     {
       "id": "conta",
@@ -1643,7 +1643,8 @@
         2,
         3,
         14,
-        15
+        15,
+        16
       ],
       "verificado": [
         "Documento \"Tem bolo hoje?\" com \"48 horas ... sinal de 50% no Pix\" salva sem bloqueio (r2)",
@@ -1652,7 +1653,8 @@
         "o documento da encomenda entra no conhecimento do atendente (atendente_conhecimento_encomenda.integracao.test.ts, ff67906); o modelo real só a produção prova (leva 8)",
         "atendente até a fronteira da Meta; o serviço real só a produção prova (leva 8)",
         "Conta patricia-r12: documento \"Prazo da encomenda\" (48 horas, sinal de 50%) salva como rascunho e aprova pelo diálogo \"Aprovar documento?\"; sem senha de IA a tela diz \"Nenhuma senha cadastrada\" e o cliente cai no menu (lab sem modelo) (r14)",
-        "/llm sem senha mostra \"Nenhuma senha cadastrada\"; cliente novo em dia fechado recebe resposta de loja fechada (r15)"
+        "/llm sem senha mostra \"Nenhuma senha cadastrada\"; cliente novo em dia fechado recebe resposta de loja fechada (r15)",
+        "Atendente (/llm): senha de acesso e abas Conhecimento e Fluxo abrem sem erro (r16)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1747,7 +1749,8 @@
         5,
         6,
         14,
-        15
+        15,
+        16
       ],
       "verificado": [
         "Pedidos do simulador com Tamanho e Recheio: R$ 242,00 (bolo 2 kg ninho) e R$ 150,00 (kit festa) certos (r2)",
@@ -1755,7 +1758,8 @@
         "pedido pela Meta até a fronteira; o serviço real só a produção prova (leva 8)",
         "a IA respeita a programação do item e da categoria (pergunta_disponibilidade.integracao.test.ts, be5fa00) (leva 8)",
         "Simulador: bolo 2 kg ninho R$ 242,00 e kit festa R$ 150,00 certos; Encomendas da semana mostra os dois nos dias certos (r14)",
-        "Pedido do simulador chega ao quadro com origem WhatsApp (r15)"
+        "Pedido do simulador chega ao quadro com origem WhatsApp (r15)",
+        "Pedidos pelo WhatsApp chegam ao quadro com origem WhatsApp, nome do cliente novo e Pix (r16)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1859,13 +1863,15 @@
         2,
         6,
         14,
-        15
+        15,
+        16
       ],
       "verificado": [
         "Novo pedido com encomenda: amanhã dá 422 e sinal R$ 75,00 aparece (r2)",
         "Pedido à mão em Campo Belo com taxa R$ 10,00 e \"Adicionar item\" sem item não cria linha vazia (r6)",
         "Novo pedido de encomenda para amanhã: 422 \"Esta loja só aceita encomenda com 48 horas de antecedência\"; taxa Moema R$ 7,00 vem sozinha; sinal R$ 75,00 aceito para 26/12 (r14)",
-        "Novo pedido abre com busca de cliente e cliente novo (r15)"
+        "Novo pedido abre com busca de cliente e cliente novo (r15)",
+        "Novo pedido abre com busca de cliente e cadastro de cliente novo (r16)"
       ],
       "nao_testado": [],
       "itens": []
@@ -1881,7 +1887,8 @@
         5,
         6,
         14,
-        15
+        15,
+        16
       ],
       "verificado": [
         "Encomenda para amanhã recusada com 422 \"só aceita encomenda com 48 horas\" (r5)",
@@ -1890,7 +1897,9 @@
         "Sinal R$ 121,00 no bolo e R$ 75,00 no kit festa (r3, r5)",
         "cobrança do sinal por Pix até a fronteira (sinal_cobranca.test.ts, 71e129d); o serviço real só a produção prova (leva 8)",
         "Encomendas da semana lista bolo 23/12 (Sem sinal, depois Sinal R$ 121,00) e kit festa 24/12 (Sinal R$ 75,00 · Falta receber R$ 75,00) (r14)",
-        "Encomendas da semana mostra 24/12 e 26/12 com sinal e falta receber (r15)"
+        "Encomendas da semana mostra 24/12 e 26/12 com sinal e falta receber (r15)",
+        "Encomenda cancelada sai de Encomendas da semana: FDC-003, FDC-006 e a nova FDC-013 sumiram (r16)",
+        "Selo de Pix da encomenda: sem sinal \"Pix a confirmar\", parcial \"Pix do saldo a confirmar\", total sem selo, confirmado \"Pix pago\" (r16)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2290,9 +2299,16 @@
           "rodada": 15,
           "sev": "P2",
           "titulo": "Encomenda cancelada continua em \"Encomendas da semana\", sem marca",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada15/patricia/001-encomenda-cancelada-aparece-na-semana.md",
           "historico": [
+            {
+              "quando": "Rodada 16",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: criar encomenda nova pelo simulador (Pix, sinal R$ 50,00), cancelar pela tela com motivo, abrir Encomendas da semana, Próxima semana. Esperado: a cancelada sai da semana. Obtido: FDC-006 e FDC-003 não aparecem; a FDC-013 cancelada saiu e as outras 4 de 24/12 ficaram (r16)."
+            },
             {
               "quando": "Leva 19",
               "data": "20/12/2026",
@@ -2306,16 +2322,24 @@
               "veredito": "aberto",
               "texto": "Passos: cancelar FDC-261220-006 e abrir Encomendas da semana, semana 21/12 a 27/12. Esperado: o cancelado não aparece, ou aparece marcado. Obtido: aparece na quinta 24/12 sem marca, com \"Falta receber R$ 117,00\"."
             }
-          ]
+          ],
+          "verificado_na": 16
         },
         {
           "id": "patricia-r15-003",
           "rodada": 15,
           "sev": "P3",
           "titulo": "Encomenda Pix com sinal recebido mostra \"Pix a confirmar\" no cartão",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada15/patricia/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 16",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: 4 encomendas de R$ 150,00 no quadro do dia. Esperado: sem sinal \"Pix a confirmar\"; sinal menor \"Pix do saldo a confirmar\"; sinal total sem selo; Pix confirmado \"Pix pago\". Obtido: exatamente isso (r16)."
+            },
             {
               "quando": "Leva 19",
               "data": "20/12/2026",
@@ -2329,7 +2353,8 @@
               "veredito": "aberto",
               "texto": "Passos: criar encomenda Pix com sinal de R$ 110,00 e ver o cartão em /pedidos. Esperado: selo coerente com o sinal pago. Obtido: \"Pix a confirmar\" junto de \"Sinal R$ 110,00\"."
             }
-          ]
+          ],
+          "verificado_na": 16
         }
       ]
     },
@@ -2340,14 +2365,16 @@
         5,
         6,
         14,
-        15
+        15,
+        16
       ],
       "verificado": [
         "Pedido com problema sai da conta do caixa: \"Já pago: R$ 75,00 de sinal. Esse valor precisa ser devolvido\" (r5)",
         "Mover pedido com problema oferece \"Retomar\" em Em preparo, Pronto e Entregue (r6)",
         "a tela mostra o sinal a devolver (etapas_pedido_v6.test.ts); a devolução do dinheiro é manual, fora do sistema (leva 8)",
         "Marcar problema pede motivo; card mostra \"Motivo: ... em 20/12/2026 às 17:34\"; Mover oferece Retomar em Novo, Em preparo, Pronto e Entregue (r14)",
-        "Cancelar encomenda com sinal pago avisa o valor a devolver (r15)"
+        "Cancelar encomenda com sinal pago avisa o valor a devolver (r15)",
+        "Quadro mostra contador Problemas e botão \"Marcar como problema\" em cada cartão (r16)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2403,13 +2430,15 @@
         4,
         5,
         14,
-        15
+        15,
+        16
       ],
       "verificado": [
         "Cozinha mostra \"Encomenda para 18/12/2026 às 15:00 · sinal pago R$ 121,00\" (r3, r4, r5)",
         "Mover pedido diz só \"Para onde vai o pedido?\" (r4, r5)",
         "Cozinha mostra \"Encomenda para 26/12/2026 às 10:00 · sinal pago R$ 75,00\"; Iniciar preparo e Pronto andam (r14)",
-        "Pedido de WhatsApp entra Na fila, Iniciar preparo, Pronto (r15)"
+        "Pedido de WhatsApp entra Na fila, Iniciar preparo, Pronto (r15)",
+        "Cozinha lista a fila com encomenda e sinal pago; a cancelada não aparece (r16)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2473,7 +2502,8 @@
         5,
         6,
         14,
-        15
+        15,
+        16
       ],
       "verificado": [
         "\"Saiu por aplicativo\" sem motoboy leva o pedido para \"Na rua · Com Entregador de aplicativo\" (r4)",
@@ -2483,7 +2513,8 @@
         "\"Cliente retirou\" em Entregas funciona (r2)",
         "despacho com vários motoboys ao mesmo tempo (despacho_varios_motoboys.test.ts, c02e4bc) (leva 8)",
         "\"Saiu por aplicativo\" leva a \"Na rua · Com Entregador de aplicativo\" e \"Entregue\" conclui; Itaim mostra \"Fora da área\" e \"Sair mesmo assim\"; \"Cliente retirou\" funciona (r14)",
-        "Entrega pronta com selo \"Pix a confirmar\", \"Saiu por aplicativo\"; retirada pronta com \"Cliente retirou\" (r15)"
+        "Entrega pronta com selo \"Pix a confirmar\", \"Saiu por aplicativo\"; retirada pronta com \"Cliente retirou\" (r15)",
+        "Entregas: Prontos, Na rua com FDC-008 por aplicativo, modo Uma fila por loja (r16)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2626,14 +2657,16 @@
         5,
         6,
         14,
-        15
+        15,
+        16
       ],
       "verificado": [
         "Mesa 1 com 2 cappuccinos e 1 brownie, R$ 40,00, fechada em dinheiro (r2, r3)",
         "Fechar comanda sem caixa abre aviso com link \"Abrir o caixa\" (r2)",
         "\"Nova mesa\" cria 4 mesas de uma vez (r6)",
         "\"Nova mesa\" cria 4 mesas; Mesa 1 com 2 cappuccinos e 1 brownie R$ 40,00; fechar sem caixa mostra \"Abrir o caixa\"; caixa aberto, comanda fechada e caixa fechado no mesmo passo (r14)",
-        "Interruptor \"Atende no salão (mesas)\" ligado na aba Perfil; Salão no menu; comanda na Mesa 1 com 2 cappuccinos, R$ 28,00, fechada em dinheiro (r15)"
+        "Interruptor \"Atende no salão (mesas)\" ligado na aba Perfil; Salão no menu; comanda na Mesa 1 com 2 cappuccinos, R$ 28,00, fechada em dinheiro (r15)",
+        "Salão: 4 mesas, Mesa 1 ocupada R$ 28,00 (r16)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2672,7 +2705,8 @@
         5,
         6,
         14,
-        15
+        15,
+        16
       ],
       "verificado": [
         "Ficha do bolo: 1 kg custo R$ 17,35 e 85,5% de margem; 2 kg com \"gasta 2 vezes\" R$ 34,70 (r3)",
@@ -2680,7 +2714,8 @@
         "Insumos com \"Mínimo: 2 kg · Custo: R$ 5,00 / kg\" (r4)",
         "o pedido real marca o insumo abaixo do mínimo (alerta_minimo_pedido.test.ts, b00c7ed) (leva 8)",
         "Insumos cadastrados pela tela; ficha do bolo (0,4 kg farinha, 0,3 kg açúcar, 6 ovos, 0,2 kg chocolate): 1 kg custo R$ 16,00 e 86,7%, 2 kg com \"gasta 2 vezes\" R$ 32,00 e 85,5% (r14)",
-        "Insumos com custo por unidade e aba Fichas técnicas abrem (r15)"
+        "Insumos com custo por unidade e aba Fichas técnicas abrem (r15)",
+        "Estoque: insumos com quantidade e custo (r16)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2771,7 +2806,8 @@
         5,
         6,
         14,
-        15
+        15,
+        16
       ],
       "verificado": [
         "Título \"Endereços\" no detalhe do cliente (r5)",
@@ -2779,7 +2815,8 @@
         "Baixa do fiado diz \"Escolha a forma de pagamento.\" (r6)",
         "\"Fiado (paga depois): não cobrar na porta\" em \"Na rua\" (r6)",
         "Fiado marcado no Caixa, baixa diz \"Escolha a forma de pagamento.\"; cliente mostra \"Endereços (1)\", \"Fiado em aberto Nada a pagar\" depois da baixa (r14)",
-        "Lista de 15 clientes, cliente novo do simulador entra com o nome do perfil (r15)"
+        "Lista de 15 clientes, cliente novo do simulador entra com o nome do perfil (r15)",
+        "Clientes: 20 clientes, telefone mascarado, cliente com só pedido cancelado fica \"Sem pedido\" (r16)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2813,7 +2850,8 @@
         5,
         6,
         14,
-        15
+        15,
+        16
       ],
       "verificado": [
         "Combo \"Terça: fatia + cappuccino\" R$ 26,00 só na terça; cupom QUARTA10 recusado na terça (r3)",
@@ -2826,7 +2864,8 @@
         "Operadora cadastra template de campanha pela tela, sem Código da loja (r15)",
         "Nova campanha lista só templates de campanha com nome legível; rascunho criado sem disparar (r15)",
         "Lista de campanha sem \"Corrida motoboy\" (r15)",
-        "Combo não oferece item de R$ 0,00 e avisa quantos ficaram de fora (r15)"
+        "Combo não oferece item de R$ 0,00 e avisa quantos ficaram de fora (r15)",
+        "Nova campanha lista \"Terça doce r15\" com acento; campanhas Terça doce e Volta 30 dias em rascunho, sem disparo (r16)"
       ],
       "nao_testado": [],
       "itens": [
@@ -3134,9 +3173,16 @@
           "rodada": 15,
           "sev": "P3",
           "titulo": "Nome do template em Nova campanha perde o acento (\"Terca doce r15\")",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada15/patricia/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 16",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: Campanhas, Nova campanha, lista Mensagem (template). Esperado: \"Terça doce r15\". Obtido: opção \"Terça doce r15\" com acento (r16)."
+            },
             {
               "quando": "Leva 19",
               "data": "20/12/2026",
@@ -3150,7 +3196,8 @@
               "veredito": "aberto",
               "texto": "Passos: cadastrar camp.terca_doce_r15 e abrir Nova campanha. Esperado: nome legível com acento. Obtido: \"Terca doce r15\" derivado da chave."
             }
-          ]
+          ],
+          "verificado_na": 16
         }
       ]
     },
