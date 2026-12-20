@@ -53,6 +53,7 @@ export const LojaAtualizarEntrada = z
     nome: NomeLoja.optional(),
     sigla: SiglaLoja.optional(),
     endereco: Endereco.nullable().optional(),
+    atende_salao: z.boolean().optional(),
   })
   .refine((v) => Object.keys(v).length > 0, { message: 'nenhum campo informado' })
 export type LojaAtualizarEntrada = z.infer<typeof LojaAtualizarEntrada>
@@ -77,6 +78,8 @@ export const LojaSaida = z.strictObject({
   cores: Cores,
   endereco: Endereco.nullable(),
   ativo: z.boolean(),
+  // A loja atende no salão (mesas)? Sem isso o menu esconde o Salão.
+  atende_salao: z.boolean(),
   // G7: pausa operacional (nao confundir com `ativo` nem com `suspensa` da cobranca) e capacidade.
   pausada: z.boolean(),
   pausada_motivo: z.string().nullable(),

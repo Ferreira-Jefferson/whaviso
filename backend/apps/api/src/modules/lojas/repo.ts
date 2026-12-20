@@ -16,6 +16,7 @@ export interface LojaLinha {
   cores: Cores
   endereco: Endereco | null
   ativo: boolean
+  atende_salao: boolean
   pausada: boolean
   pausada_motivo: string | null
   pausada_ate: Date | null
@@ -29,7 +30,7 @@ export interface LojaLinha {
 
 const COLUNAS = sql`
   l.id, l.conta_id, l.nome, l.sigla, l.logo_url, l.cores, l.endereco,
-  l.ativo, l.pausada, l.pausada_motivo, l.pausada_ate,
+  l.ativo, l.atende_salao, l.pausada, l.pausada_motivo, l.pausada_ate,
   l.capacidade_por_janela, l.capacidade_janela_minutos, l.criado_em, l.atualizado_em,
   coalesce(n.total, 0)::int as numeros_total, coalesce(n.conectados, 0)::int as numeros_conectados
   from public.lojas l
@@ -118,6 +119,7 @@ export interface Parcial {
   sigla?: string | undefined
   endereco?: Endereco | null | undefined
   cores?: Cores | undefined
+  atende_salao?: boolean | undefined
   logo_url?: string | null | undefined
 }
 
@@ -131,6 +133,7 @@ export async function atualizar(ex: Executor, id: string, contaId: string, p: Pa
           sigla = case when ${tem('sigla')}::boolean then ${p.sigla ?? null} else sigla end,
           endereco = case when ${tem('endereco')}::boolean then ${json(p.endereco)}::jsonb else endereco end,
           cores = case when ${tem('cores')}::boolean then ${json(p.cores) ?? '{}'}::jsonb else cores end,
+          atende_salao = case when ${tem('atende_salao')}::boolean then ${p.atende_salao ?? false} else atende_salao end,
           logo_url = case when ${tem('logo_url')}::boolean then ${p.logo_url ?? null} else logo_url end
         where id = ${id} and conta_id = ${contaId}`,
   )

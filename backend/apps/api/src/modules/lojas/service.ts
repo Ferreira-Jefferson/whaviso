@@ -70,6 +70,7 @@ export function paraSaida(
     cores: ler<Cores>(Cores, l.cores) ?? {},
     endereco: l.endereco ? ler<Endereco>(Endereco, l.endereco) : null,
     ativo: l.ativo,
+    atende_salao: l.atende_salao,
     pausada: l.pausada,
     pausada_motivo: l.pausada_motivo,
     pausada_ate: l.pausada_ate ? l.pausada_ate.toISOString() : null,

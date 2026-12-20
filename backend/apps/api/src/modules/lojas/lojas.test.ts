@@ -57,6 +57,7 @@ describe('paraSaida: aberta_agora derivado da disponibilidade (America/Sao_Paulo
     cores: {},
     endereco: null,
     ativo: true,
+    atende_salao: false,
     pausada: false,
     pausada_motivo: null,
     pausada_ate: null,
@@ -234,6 +235,20 @@ d('lojas (integracao)', () => {
     const n = await req(dono, 'PATCH', `/${lojaA}`, { nome: 'Pizzaria do Gerente' })
     expect(n.json().nome).toBe('Pizzaria do Gerente')
     expect(n.json().endereco.cidade).toBe('Sao Paulo') // campo ausente permanece
+  })
+
+  it('atende_salao: loja nova nasce false; gestor liga e desliga; campo ausente permanece', async () => {
+    const l = await req(dono, 'GET', `/${lojaA}`)
+    expect(l.json().atende_salao).toBe(false)
+    const on = await req(dono, 'PATCH', `/${lojaA}`, { atende_salao: true })
+    expect(on.statusCode).toBe(200)
+    expect(on.json().atende_salao).toBe(true)
+    const nome = await req(dono, 'PATCH', `/${lojaA}`, { nome: 'Pizzaria do Gerente' })
+    expect(nome.json().atende_salao).toBe(true)
+    const off = await req(gerente, 'PATCH', `/${lojaA}`, { atende_salao: false })
+    expect(off.json().atende_salao).toBe(false)
+    expect((await req(atendente, 'PATCH', `/${lojaA}`, { atende_salao: true })).statusCode).toBe(403)
+    expect((await req(dono, 'PATCH', `/${lojaA}`, { atende_salao: 'sim' })).statusCode).toBe(400)
   })
 
   it('aberta_agora deriva de horarios_funcionamento + excecoes (seed direto); null sem faixa', async () => {
