@@ -1333,8 +1333,14 @@
           "id": "helena-l12-lgpd-saida",
           "sev": "P3",
           "titulo": "Anonimizar não limpa a mensagem de saída que cita o nome ou o endereço do cliente",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 16",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Anonimizar agora limpa também a mensagem de saída que cita o nome ou o endereço do cliente (commit 6659add7)"
+            },
             {
               "quando": "Leva 12",
               "data": "16/12/2026",
@@ -1406,6 +1412,7 @@
     }
   ],
   "fases_fechadas": {
-    "1": 14
+    "1": 14,
+    "2": 16
   }
 }
