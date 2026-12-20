@@ -10,6 +10,7 @@ import {
   GruposSaida,
   OpcaoAtualizar,
   OpcaoCriar,
+  OpcaoMover,
   OpcaoMutacaoSaida,
   ParamId,
   ReordenarEntrada,
@@ -21,6 +22,7 @@ import {
   criarGrupo,
   criarOpcao,
   listarGruposComOpcoes,
+  moverOpcao,
   reordenarGrupos,
   reordenarOpcoesDoGrupo,
 } from './service_grupos'
@@ -111,5 +113,15 @@ export async function rotasGrupos(instancia: FastifyInstance): Promise<void> {
       schema: { params: ParamId, body: OpcaoAtualizar, response: { 200: OpcaoMutacaoSaida } },
     },
     async (req) => atualizarOpcao(app.pool, lojaDoEscopo(req), req.params.id, req.body),
+  )
+
+  app.post(
+    '/opcoes/:id/mover',
+    {
+      config: ACESSO,
+      preHandler: aoEditar(app),
+      schema: { params: ParamId, body: OpcaoMover, response: { 200: OpcaoMutacaoSaida } },
+    },
+    async (req) => moverOpcao(app.pool, lojaDoEscopo(req), req.params.id, req.body.grupo_id),
   )
 }

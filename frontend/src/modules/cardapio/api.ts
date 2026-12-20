@@ -193,6 +193,16 @@ export function useAtualizarOpcao() {
   })
 }
 
+/** POST /v1/cardapio/opcoes/:id/mover: passa a opção para outro grupo (não existe apagar). */
+export function useMoverOpcao() {
+  const invalidar = useInvalidarRaiz()
+  return useMutation<OpcaoMutacao, Error, { id: string; grupoId: string }>({
+    mutationFn: ({ id, grupoId }) =>
+      apiClient.post<OpcaoMutacao>(`/cardapio/opcoes/${id}/mover`, { body: { grupo_id: grupoId }, schema: OpcaoMutacaoSaida }),
+    onSettled: invalidar,
+  })
+}
+
 /** POST /v1/cardapio/opcoes/:id/disponibilidade: liga/desliga ou marca esgotado. */
 export function useDisponibilidadeOpcao() {
   const invalidar = useInvalidarRaiz()

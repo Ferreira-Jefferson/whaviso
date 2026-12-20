@@ -242,6 +242,47 @@ export async function atualizarOpcao(
   })
 }
 
+/**
+ * Muda a opção de grupo (desfaz o toque no "Adicionar opção" errado). Não há DELETE: a opção
+ * continua na loja, só passa a valer no grupo de destino, no fim da lista e sem "padrão".
+ * Recusa grupo de tamanho (origem ou destino) e grupo de destino arquivado.
+ */
+export async function moverOpcao(pool: Pool, lojaId: string, id: string, grupoDestinoId: string): Promise<OpcaoMutacao> {
+  return comTransacao(pool, async (tx) => {
+    const atual = await obterOpcao(tx, lojaId, id)
+    if (!atual) throw naoEncontrado()
+    const origem = await obterGrupo(tx, lojaId, atual.grupo_id)
+    const destino = await obterGrupo(tx, lojaId, grupoDestinoId)
+    if (!origem || !destino) throw naoEncontrado()
+    const arquivado = await consultarUm<{ a: boolean }>(
+      tx,
+      sql`select arquivado_em is not null as a from public.grupos_opcoes where loja_id = ${lojaId} and id = ${destino.id}`,
+    )
+    if (arquivado?.a) throw naoEncontrado()
+    if (destino.id === origem.id) throw regraNegocio('mesmo_grupo', 'A opção já está neste grupo.')
+    if (origem.tipo === 'tamanho' || destino.tipo === 'tamanho') {
+      throw regraNegocio('mover_opcao_tamanho', 'Opção de grupo de tamanho não muda de grupo.')
+    }
+    const irmasOrigem = (await opcoesDoGrupo(tx, lojaId, origem.id)).filter((o) => o.id !== id)
+    const doDestino = await opcoesDoGrupo(tx, lojaId, destino.id)
+    const movida: OpcaoRow = {
+      ...atual,
+      grupo_id: destino.id,
+      padrao: false,
+      ordem: doDestino.reduce((m, o) => Math.max(m, o.ordem), -1) + 1,
+    }
+    validarGrupo(origem, irmasOrigem)
+    validarGrupo(destino, [...doDestino, movida])
+    await consultar(
+      tx,
+      sql`update public.opcoes set grupo_id = ${destino.id}, padrao = false, ordem = ${movida.ordem}
+          where loja_id = ${lojaId} and id = ${id}`,
+    )
+    await auditar(tx, lojaId, 'cardapio.grupo_alterado', 'opcao', id, { acao: 'movida', de: origem.id, para: destino.id })
+    return { ...opcaoSaida(movida, agora()), impactos: [] }
+  })
+}
+
 export async function reordenarGrupos(pool: Pool, lojaId: string, ids: readonly string[]): Promise<void> {
   await comTransacao(pool, async (tx) => {
     if (new Set(ids).size !== ids.length) throw regraNegocio('ids_duplicados', 'Ids repetidos na ordem')

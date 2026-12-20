@@ -178,7 +178,7 @@ export default function Cardapio() {
                   podeEditar={podeEditar}
                   aoEditarGrupo={(g) => setDlgGrupo({ aberto: true, grupo: g })}
                   aoNovaOpcao={(grupoId) => setDlgOpcao({ aberto: true, opcao: null, grupoId })}
-                  aoEditarOpcao={(opcao) => setDlgOpcao({ aberto: true, opcao, grupoId: '' })}
+                  aoEditarOpcao={(opcao) => setDlgOpcao({ aberto: true, opcao, grupoId: opcao.grupo_id })}
                   aoAlternarOpcao={aoAlternarOpcao}
                 />
               ))}
@@ -216,6 +216,7 @@ export default function Cardapio() {
         aberto={dlgOpcao.aberto}
         opcao={dlgOpcao.opcao}
         grupoId={dlgOpcao.grupoId}
+        grupos={grupos.data ?? []}
         onFechar={() => setDlgOpcao((s) => ({ ...s, aberto: false }))}
       />
       <ImportarCardapioDialog aberto={importarAberto} onFechar={() => setImportarAberto(false)} />

@@ -1,12 +1,20 @@
 // patricia-r1-p3-07: o preço da opção diz, em palavras, que soma ao preço do item.
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import type { GrupoSaida, OpcaoSaida } from '@/shared/contracts/_generated/cardapio'
 import { OpcaoDialog } from './OpcaoDialog'
 
+const mover = vi.fn(async () => ({}))
+const atualizar = vi.fn(async () => ({}))
 vi.mock('../api', () => ({
+  useMoverOpcao: () => ({ mutateAsync: mover, isPending: false }),
   useCriarOpcao: () => ({ mutateAsync: vi.fn(), isPending: false }),
-  useAtualizarOpcao: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useAtualizarOpcao: () => ({ mutateAsync: atualizar, isPending: false }),
 }))
+
+const grupo = (id: string, nome: string, tipo = 'customizado') => ({ id, nome, tipo, ativo: true, opcoes: [] }) as unknown as GrupoSaida
+const GRUPOS = [grupo('g1', 'Mistura do dia'), grupo('g2', 'Adicionais'), grupo('g3', 'Tamanho', 'tamanho')]
+const OVO = { id: 'o1', grupo_id: 'g1', nome: 'Ovo frito', preco_centavos: 300, padrao: false, ativo: true } as unknown as OpcaoSaida
 
 describe('OpcaoDialog', () => {
   beforeAll(() => {
@@ -36,5 +44,21 @@ describe('OpcaoDialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sobre: Nome' }))
     const dica = screen.getByRole('tooltip').textContent ?? ''
     expect(dica).toMatch(/Não cadastre o mesmo adicional de novo como item/)
+  })
+
+  it('o título diz em que grupo a opção entra (cida-r11-001)', () => {
+    render(<OpcaoDialog aberto opcao={null} grupoId="g1" grupos={GRUPOS} onFechar={() => {}} />)
+    expect(screen.getByRole('heading', { name: 'Nova opção em Mistura do dia' })).toBeTruthy()
+  })
+
+  it('ao editar, troca de grupo pelo seletor e chama mover (sem grupo de tamanho na lista)', async () => {
+    mover.mockClear()
+    atualizar.mockClear()
+    render(<OpcaoDialog aberto opcao={OVO} grupoId="g1" grupos={GRUPOS} onFechar={() => {}} />)
+    const sel = screen.getByLabelText('Grupo da opção') as HTMLSelectElement
+    expect([...sel.options].map((o) => o.textContent)).toEqual(['Mistura do dia', 'Adicionais'])
+    fireEvent.change(sel, { target: { value: 'g2' } })
+    fireEvent.click(screen.getByRole('button', { name: /salvar/i }))
+    await waitFor(() => expect(mover).toHaveBeenCalledWith({ id: 'o1', grupoId: 'g2' }))
   })
 })

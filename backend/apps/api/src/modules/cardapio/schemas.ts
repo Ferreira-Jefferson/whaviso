@@ -40,4 +40,7 @@ export {
   CardapioResolvidoSaida,
 } from '@whaviso/shared/contracts'
 
+/** Corpo de POST /opcoes/:id/mover: grupo de destino. */
+export const OpcaoMover = z.strictObject({ grupo_id: UuidSchema })
+
 export const ParamId = z.strictObject({ id: UuidSchema })
