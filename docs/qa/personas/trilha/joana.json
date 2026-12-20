@@ -310,9 +310,15 @@
           "id": "joana-r11-001",
           "sev": "P3",
           "titulo": "Conversas sem nome iguais, sem final do número",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada11/joana/001-conversas-sem-nome-iguais.md",
           "historico": [
+            {
+              "quando": "Leva 15",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Conversa sem nome mostra Cliente sem nome · final 1234, com o número mascarado (commit dc730e86)"
+            },
             {
               "quando": "Rodada 11",
               "data": "20/12/2026",
@@ -706,9 +712,15 @@
           "id": "joana-r11-005",
           "sev": "P3",
           "titulo": "Ficha do cliente não mostra fiado em aberto",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada11/joana/005-cliente-nao-mostra-fiado.md",
           "historico": [
+            {
+              "quando": "Leva 15",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Ficha do cliente mostra Fiado em aberto (sem baixa e sem cancelado) ou Nada a pagar (commit b55b0128)"
+            },
             {
               "quando": "Rodada 11",
               "data": "20/12/2026",
