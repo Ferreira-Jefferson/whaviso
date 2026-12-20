@@ -24,7 +24,7 @@ const L_SEM_ZONAS = '44444444-4444-4444-8444-444444444444'
 function loja(id: string, nome: string, papel: string) {
   return {
     id, nome, sigla: 'LJ', logo_url: null, cores: { primaria: '#b4532a' }, endereco: null, ativo: true, pausada: false,
-    pausada_motivo: null, pausada_ate: null, capacidade_por_janela: null, capacidade_janela_minutos: 60, papel,
+    pausada_motivo: null, pausada_ate: null, atende_salao: true, capacidade_por_janela: null, capacidade_janela_minutos: 60, papel,
     aberta_agora: true, numeros_whatsapp: { total: 0, conectados: 0 },
     criado_em: '2026-01-01T00:00:00.000Z', atualizado_em: '2026-01-01T00:00:00.000Z',
   }
