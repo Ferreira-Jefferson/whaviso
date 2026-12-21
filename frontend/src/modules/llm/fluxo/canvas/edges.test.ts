@@ -18,13 +18,14 @@ describe('setas do mapa do fluxo', () => {
     expect(rotulo).toContain('Escolher categoria')
   })
 
-  it('o rótulo da saída usa corpo legível', () => {
+  it('o rótulo da seta chega ao EdgeFluxo como texto da saída', () => {
     const grafo = {
       inicial: 'a',
       nodes: [{ id: 'a', tipo: 'saudacao', config: {}, posicao: { x: 0, y: 0 } }, { id: 'b', tipo: 'saudacao', config: {}, posicao: { x: 0, y: 0 } }],
       edges: [{ id: 'e1', de: 'a', para: 'b', handle: 'proximo' }],
     } as unknown as Parameters<typeof montarEdges>[0]
     const [seta] = montarEdges(grafo, [], null)
-    expect((seta!.labelStyle as { fontSize: number }).fontSize).toBeGreaterThanOrEqual(13)
+    expect(seta!.type).toBe('fluxo')
+    expect(typeof seta!.label).toBe('string')
   })
 })

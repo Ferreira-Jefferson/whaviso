@@ -2,8 +2,8 @@
 // etapas de 224 px numa linha só obrigam o fitView a encolher o zoom até o texto ficar ilegível.
 // Se ninguém arrumou o mapa (todas no mesmo y), quebramos em fileiras de COLUNAS etapas. Se a
 // pessoa já arrastou alguma etapa, respeitamos as posições salvas.
-export const COLUNAS = 3
-export const PASSO_X = 280
+export const COLUNAS = 2
+export const PASSO_X = 380
 export const PASSO_Y = 175
 export const ZOOM_MINIMO_LEGIVEL = 0.7
 
@@ -31,22 +31,26 @@ export function posicoesDoMapa(nodes: PosicaoNode[]): Map<string, { x: number; y
 export const TAMANHO_ROTULO_SAIDA = 16
 // Zoom mínimo do fitView vezes o corpo do rótulo: abaixo de 11 px na tela, o texto não se lê.
 export const CORPO_MINIMO_NA_TELA = 11
-// Vão entre dois cartões da mesma fileira (PASSO_X menos a largura de 224 px do cartão).
-export const VAO_ENTRE_CARTOES = 56
-export const LARGURA_ROTULO_SETA = 44
+// Largura do cartão (w-56) e vão entre dois cartões da mesma fileira. O vão é a área do rótulo da
+// seta: "Adicionar mais" em 16 px mede ~125 px, então 56 px não bastavam e o texto sumia atrás do cartão.
+export const LARGURA_CARTAO = 224
+export const VAO_ENTRE_CARTOES = PASSO_X - LARGURA_CARTAO
+// Respiro entre a borda do cartão e o rótulo (e entre o rótulo e o cartão seguinte).
+export const MARGEM_ROTULO = 4
+export const LARGURA_MAXIMA_ROTULO = VAO_ENTRE_CARTOES - 2 * MARGEM_ROTULO
+// Altura do rótulo (linha de 16 px com respiro) e distância vertical entre duas saídas do mesmo cartão
+// (linha da saída mais o gap de 6 px do cartão). A altura precisa caber nessa distância.
+export const ALTURA_ROTULO = 24
+export const DISTANCIA_ENTRE_SAIDAS = Math.ceil(TAMANHO_ROTULO_SAIDA * 1.25) + 6
 
 /**
- * Posição do rótulo de uma seta. Seta para frente: no meio do caminho, como o React Flow faz.
- * Seta de volta (o destino fica à esquerda da origem): o meio do caminho cai atrás dos cartões e
- * esconde o texto. Aí o rótulo vai para o vão à direita da origem, onde a seta desce.
+ * Posição do rótulo de uma seta: logo à direita da saída (handle) de origem, dentro do vão entre os
+ * cartões, com a borda esquerda do texto em x e o centro vertical em y. Cada saída tem o seu y, então
+ * os rótulos de setas do mesmo par de cartões ficam um acima do outro, sem se sobrepor. O rótulo é
+ * desenhado numa camada HTML acima dos cartões (EdgeLabelRenderer), nunca no SVG por baixo deles.
  */
-export function posicaoRotulo(
-  origem: { x: number; y: number },
-  destino: { x: number; y: number },
-  centroPadrao: { x: number; y: number },
-): { x: number; y: number } {
-  if (destino.x > origem.x) return centroPadrao
-  return { x: origem.x + VAO_ENTRE_CARTOES / 2 + 4, y: (origem.y + destino.y) / 2 }
+export function posicaoRotulo(origem: { x: number; y: number }): { x: number; y: number } {
+  return { x: origem.x + MARGEM_ROTULO, y: origem.y }
 }
 // Minimapa pequeno: o padrão do React Flow (200x150) cobria os nós da fileira de baixo.
 export const MINIMAPA = { width: 110, height: 70 }
