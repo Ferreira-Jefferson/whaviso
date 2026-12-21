@@ -2381,9 +2381,15 @@
           "id": "cida-r17-001",
           "sev": "P3",
           "titulo": "Detalhe do pedido mostra o bairro repetido: \"Limão · Limão\"",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada17/cida/diario.md",
           "historico": [
+            {
+              "quando": "Leva 21",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "linhaLocal no DetalhePedidoDialog não repete a cidade quando ela é igual ao bairro (compara sem acento e maiúscula); bairro e cidade diferentes seguem os dois. (commit e1f9455c)"
+            },
             {
               "quando": "Rodada 17",
               "data": "20/12/2026",
