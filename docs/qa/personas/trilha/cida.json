@@ -3603,6 +3603,30 @@
             }
           ],
           "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/_INDEX.md"
+        },
+        {
+          "id": "cida-r14-002",
+          "rodada": 14,
+          "sev": "P2",
+          "titulo": "Conversa pelo celular (achado da rodada 14)",
+          "estado": "corrigido",
+          "correcao": "26067ff4",
+          "verificado_na": null,
+          "historico": [
+            {
+              "quando": "Leva 18",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Corrigida a conversa no celular (commit 26067ff4)"
+            },
+            {
+              "quando": "Rodada 14",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Achado da rodada 14 na conversa pelo celular; registrado na trilha quando a fase 3 abriu."
+            }
+          ],
+          "relatorio": ""
         }
       ]
     },
