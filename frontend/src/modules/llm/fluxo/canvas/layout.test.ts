@@ -7,7 +7,7 @@ describe('posicoesDoMapa', () => {
   it('quebra 7 etapas na mesma linha em fileiras', () => {
     const p = posicoesDoMapa(linha(7))
     const ys = new Set([...p.values()].map((v) => v.y))
-    expect(ys.size).toBe(3)
+    expect(ys.size).toBe(Math.ceil(7 / COLUNAS))
     expect(Math.max(...[...p.values()].map((v) => v.x))).toBeLessThan(COLUNAS * 300)
   })
   it('respeita posições que a pessoa já arrumou', () => {
@@ -17,8 +17,8 @@ describe('posicoesDoMapa', () => {
     expect(p.get('n6')).toEqual({ x: 6 * 220, y: 0 })
   })
   it('não mexe em mapa pequeno', () => {
-    const p = posicoesDoMapa(linha(3))
-    expect(p.get('n2')).toEqual({ x: 440, y: 0 })
+    const p = posicoesDoMapa(linha(COLUNAS))
+    expect(p.get(`n${COLUNAS - 1}`)).toEqual({ x: (COLUNAS - 1) * 220, y: 0 })
   })
   it('zoom mínimo do fit é legível', () => {
     expect(ZOOM_MINIMO_LEGIVEL).toBeGreaterThanOrEqual(0.7)
