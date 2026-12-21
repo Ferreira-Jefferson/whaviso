@@ -1,22 +1,26 @@
-// Editor do horario de atendimento (pedido ao vivo), uma lista por dia da semana. Cada faixa e
-// uma linha persistida no servidor (tem id): editar abre/fecha e PATCH; "Remover" desativa (nada
-// e apagado); faixa inativa pode ser reativada. Faixa que cruza a meia-noite tem fecha <= abre
-// (ex.: 18:00 as 02:00). Este e o horario em que a loja aceita pedido ao vivo e o atendente abre
-// pedido imediato. Horas sao locais (America/Sao_Paulo); o backend decide, a tela so edita o cadastro.
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { Plus, RotateCcw, X } from 'lucide-react'
+// Editor do horário de atendimento (pedido ao vivo): a semana inteira num rascunho e um Salvar só.
+// Faixa que cruza a meia-noite tem fecha <= abre (ex.: 18:00 às 02:00). O dono edita, copia o dia
+// para os outros e grava tudo de uma vez; a tela confere a sobreposição antes de enviar e a api
+// fica como guarda. Loja sem horário salvo mostra segunda a sábado como sugestão: só vale depois do
+// Salvar. "Remover" desativa a faixa (nada é apagado). Horas são locais (America/Sao_Paulo).
+import { useEffect, useRef, useState } from 'react'
+import { Copy, Plus, X } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { Badge, Button, Input, cn, useToast } from '@/shared/ui'
+import { Badge, Button, Input, useToast } from '@/shared/ui'
 import { useAtualizarHorario, useCriarHorario, useDesativarHorario, type Horario } from './api'
 import { DIAS_SEMANA, ORDEM_DIAS, rotuloFaixa, sugerirProximaFaixa } from './estados'
+import {
+  errosDaSemana,
+  nenhumaFaixaAtiva,
+  planoDeGravacao,
+  planoVazio,
+  semanaDoServidor,
+  semanaSugerida,
+  type SemanaRascunho,
+} from './semana'
 
-const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/
-
-function msgErro(e: unknown, padrao: string): string {
-  if (e instanceof ApiError && e.code === 'horario_sobreposto') {
-    return 'Esse horário se sobrepõe a outro período do mesmo dia. Ajuste os horários para não coincidirem.'
-  }
-  return e instanceof ApiError ? e.message : padrao
+function base(itens: Horario[]): SemanaRascunho {
+  return nenhumaFaixaAtiva(itens) ? semanaSugerida() : semanaDoServidor(itens)
 }
 
 export function EditorHorarioAtendimento({ itens }: { itens: Horario[] }) {
@@ -25,359 +29,201 @@ export function EditorHorarioAtendimento({ itens }: { itens: Horario[] }) {
   const atualizar = useAtualizarHorario()
   const desativar = useDesativarHorario()
 
-  // Rascunho de hora em edicao por faixa (id -> {abre, fecha}); fora dele mostramos o valor do servidor.
-  const [rascunho, setRascunho] = useState<Record<string, { abre: string; fecha: string }>>({})
-  // Aviso por faixa: o dono precisa saber quando o horario foi salvo ou por que nao foi.
-  const [aviso, setAviso] = useState<Record<string, { tipo: 'salvando' | 'salvo' | 'erro'; texto: string }>>({})
+  const [semana, setSemana] = useState<SemanaRascunho>(() => base(itens))
+  const [erros, setErros] = useState<Record<number, string>>({})
+  const [erroGeral, setErroGeral] = useState<string | null>(null)
+  const [salvo, setSalvo] = useState(false)
+  const [salvando, setSalvando] = useState(false)
+  // Depois de gravar, o rascunho volta a espelhar o servidor (as faixas novas ganham id).
+  const recarregar = useRef(false)
 
-  // Erro de adicionar, remover ou reativar período, por dia, fixo na tela: o toast some e o dono ficava sem o motivo.
-  const [erroDia, setErroDia] = useState<Record<number, string>>({})
+  const semanaRef = useRef(semana)
+  semanaRef.current = semana
+  const itensAnteriores = useRef(itens)
 
-  // O aviso fixo do dia vale até o dono corrigir: qualquer edição ou salvamento bem-sucedido no dia o apaga.
-  // A versão por dia descarta resposta atrasada: erro de uma ação antiga não pode reaparecer
-  // depois que o dono já editou ou salvou o dia (alerta velho ao lado de "Salvo").
-  const versaoDia = useRef<Record<number, number>>({})
-  function limparErroDia(dia: number) {
-    versaoDia.current[dia] = (versaoDia.current[dia] ?? 0) + 1
-    setErroDia((m) => {
-      if (!(dia in m)) return m
-      const resto = { ...m }
-      delete resto[dia]
-      return resto
-    })
-  }
-
-  // Refs: o salvamento automatico roda em timer e no desmonte, entao precisa do valor mais recente.
-  const rascunhoRef = useRef(rascunho)
-  rascunhoRef.current = rascunho
-  const itensRef = useRef(itens)
-  itensRef.current = itens
-  const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({})
-  const atualizarRef = useRef(atualizar.mutateAsync)
-  atualizarRef.current = atualizar.mutateAsync
-
-  const porDia = (dia: number) =>
-    itens
-      .filter((h) => h.dia_semana === dia)
-      .sort((a, b) => a.abre.localeCompare(b.abre) || a.criado_em.localeCompare(b.criado_em))
-
-  const valorFaixa = (h: Horario) => rascunho[h.id] ?? { abre: h.abre, fecha: h.fecha }
-
-  function marcarAviso(id: string, a: { tipo: 'salvando' | 'salvo' | 'erro'; texto: string } | null) {
-    setAviso((m) => {
-      const resto = { ...m }
-      if (a) resto[id] = a
-      else delete resto[id]
-      return resto
-    })
-  }
-
-  function limparRascunho(id: string) {
-    setRascunho((r) => {
-      const resto = { ...r }
-      delete resto[id]
-      return resto
-    })
-  }
-
-  // Salva o rascunho da faixa. Hora invalida nao descarta o que o dono digitou: fica o aviso na linha.
-  const salvarFaixa = useCallback(
-    (id: string, quieto = false) => {
-      clearTimeout(timers.current[id])
-      delete timers.current[id]
-      const atual = rascunhoRef.current[id]
-      const h = itensRef.current.find((x) => x.id === id)
-      if (!atual || !h) return
-      if (atual.abre === h.abre && atual.fecha === h.fecha) {
-        // O dono voltou ao valor que já está salvo (ex.: desfez uma edição que deu "Não salvo"):
-        // o período mostra "Salvo", senão o alerta some e fica sem confirmação (kenji-r12-003).
-        limparRascunho(id)
-        marcarAviso(id, { tipo: 'salvo', texto: `Salvo: ${rotuloFaixa(h.abre, h.fecha)}` })
-        return
-      }
-      if (!HHMM.test(atual.abre) || !HHMM.test(atual.fecha)) {
-        if (!quieto) marcarAviso(id, { tipo: 'erro', texto: 'Horário ainda incompleto. Não salvo.' })
-        return
-      }
-      if (atual.abre === atual.fecha) {
-        marcarAviso(id, { tipo: 'erro', texto: 'Abre e fecha não podem ser iguais. Não salvo.' })
-        return
-      }
-      marcarAviso(id, { tipo: 'salvando', texto: 'Salvando...' })
-      atualizarRef
-        .current({ id, body: { abre: atual.abre, fecha: atual.fecha } })
-        .then(() => {
-          marcarAviso(id, { tipo: 'salvo', texto: `Salvo: ${rotuloFaixa(atual.abre, atual.fecha)}` })
-          limparErroDia(h.dia_semana)
-        })
-        .catch((e: unknown) => {
-          marcarAviso(id, { tipo: 'erro', texto: `${msgErro(e, 'Não foi possível salvar o horário.')} Não salvo.` })
-        })
-    },
-    [],
-  )
-
-  function editarCampo(h: Horario, campo: 'abre' | 'fecha', v: string) {
-    const novo = { ...valorFaixa(h), [campo]: v }
-    // Atualiza a ref ja, para o timer e o blur enxergarem o valor sem esperar a renderizacao.
-    rascunhoRef.current = { ...rascunhoRef.current, [h.id]: novo }
-    setRascunho(rascunhoRef.current)
-    marcarAviso(h.id, null)
-    limparErroDia(h.dia_semana)
-    // Salva sozinho pouco depois de parar de digitar: Tab, Esc e fechar a janela nao perdem a hora.
-    clearTimeout(timers.current[h.id])
-    timers.current[h.id] = setTimeout(() => salvarFaixa(h.id, true), 700)
-  }
-
-  // Quando o servidor ja reflete o rascunho, descarta o rascunho (a tela volta a mostrar o servidor).
+  // Quando o servidor muda e o dono não tem edição pendente (ou acabou de gravar), o rascunho acompanha.
   useEffect(() => {
-    setRascunho((r) => {
-      const ids = Object.keys(r).filter((id) => {
-        const h = itens.find((x) => x.id === id)
-        return !h || (h.abre === r[id]?.abre && h.fecha === r[id]?.fecha)
-      })
-      if (ids.length === 0) return r
-      const resto = { ...r }
-      for (const id of ids) delete resto[id]
-      return resto
-    })
-  }, [itens])
-
-  // Ao fechar a aba ou a janela, grava o que ficou pendente em vez de descartar.
-  useEffect(() => {
-    const t = timers.current
-    return () => {
-      for (const id of Object.keys(t)) salvarFaixa(id, true)
+    if (salvando) return
+    const limpo = planoVazio(planoDeGravacao(itensAnteriores.current, semanaRef.current))
+    const eraSugestao = nenhumaFaixaAtiva(itensAnteriores.current)
+    itensAnteriores.current = itens
+    if (recarregar.current || (limpo && !eraSugestao)) {
+      recarregar.current = false
+      setSemana(base(itens))
     }
-  }, [salvarFaixa])
+  }, [itens, salvando])
 
+  const plano = planoDeGravacao(itens, semana)
+  const sugestao = nenhumaFaixaAtiva(itens)
+  const nadaAMudar = planoVazio(plano) && !sugestao
 
-  // "Abrir neste dia" só grava depois que a dona confirma o horário escolhido.
-  const [abrindoDia, setAbrindoDia] = useState<number | null>(null)
-  const [novaFaixa, setNovaFaixa] = useState({ abre: '09:00', fecha: '18:00' })
-  const [erroNova, setErroNova] = useState<string | null>(null)
-
-  function iniciarAbertura(dia: number) {
-    const ativas = itens.filter((h) => h.dia_semana === dia && h.ativo)
-    limparErroDia(dia)
-    setErroNova(null)
-    setNovaFaixa(sugerirProximaFaixa(ativas))
-    setAbrindoDia(dia)
+  function editar(mudar: (s: SemanaRascunho) => SemanaRascunho) {
+    recarregar.current = false
+    setSalvo(false)
+    setErros({})
+    setErroGeral(null)
+    setSemana((s) => mudar(s))
   }
 
-  function confirmarAbertura(dia: number) {
-    if (!HHMM.test(novaFaixa.abre) || !HHMM.test(novaFaixa.fecha)) {
-      setErroNova('Informe o horário de abertura e de fechamento.')
-      return
-    }
-    if (novaFaixa.abre === novaFaixa.fecha) {
-      setErroNova('Abre e fecha não podem ser iguais.')
-      return
-    }
-    setErroNova(null)
-    criar.mutate(
-      { dia_semana: dia, ...novaFaixa },
-      {
-        onSuccess: (criada) => {
-          setAbrindoDia(null)
-          marcarAviso(criada.id, { tipo: 'salvo', texto: `Salvo: ${rotuloFaixa(novaFaixa.abre, novaFaixa.fecha)}` })
-        },
-        onError: (e) => setErroNova(msgErro(e, 'Não foi possível adicionar o período.')),
-      },
-    )
+  function mudarCampo(dia: number, i: number, campo: 'abre' | 'fecha', v: string) {
+    editar((s) => ({ ...s, [dia]: (s[dia] ?? []).map((f, j) => (j === i ? { ...f, [campo]: v } : f)) }))
   }
 
   function adicionar(dia: number) {
-    // O período novo nasce depois do último do dia, para não sobrepor; o dono só ajusta.
-    const ativas = itens.filter((h) => h.dia_semana === dia && h.ativo)
-    limparErroDia(dia)
-    const versao = versaoDia.current[dia]
-    criar.mutate(
-      { dia_semana: dia, ...sugerirProximaFaixa(ativas) },
-      {
-        onError: (e) => {
-          if (versaoDia.current[dia] !== versao) return
-          avisarDia(dia, msgErro(e, 'Não foi possível adicionar o período.'))
-        },
-      },
-    )
+    editar((s) => {
+      const atuais = s[dia] ?? []
+      return { ...s, [dia]: [...atuais, { ...sugerirProximaFaixa(atuais) }] }
+    })
   }
 
-  function avisarDia(dia: number, texto: string) {
-    setErroDia((m) => ({ ...m, [dia]: texto }))
-    mostrarToast(texto, { tom: 'erro' })
+  function remover(dia: number, i: number) {
+    editar((s) => ({ ...s, [dia]: (s[dia] ?? []).filter((_, j) => j !== i) }))
   }
 
-  function remover(h: Horario) {
-    desativar.mutate(
-      { id: h.id },
-      { onError: (e) => avisarDia(h.dia_semana, msgErro(e, 'Não foi possível remover o período.')) },
-    )
+  // Copia só as horas: as faixas copiadas nascem sem id (são novas) e as antigas dos outros dias saem.
+  function copiarParaOutros(dia: number) {
+    editar((s) => {
+      const origem = (s[dia] ?? []).map((f) => ({ abre: f.abre, fecha: f.fecha }))
+      const novo: SemanaRascunho = { ...s }
+      for (const d of ORDEM_DIAS) if (d !== dia) novo[d] = origem.map((f) => ({ ...f }))
+      return novo
+    })
   }
 
-  function reativar(h: Horario) {
-    atualizar.mutate(
-      { id: h.id, body: { ativo: true } },
-      { onError: (e) => avisarDia(h.dia_semana, msgErro(e, 'Não foi possível reativar o período.')) },
-    )
+  async function salvar() {
+    const achados = errosDaSemana(semana)
+    if (Object.keys(achados).length > 0) {
+      setErros(achados)
+      return
+    }
+    setSalvando(true)
+    setErroGeral(null)
+    try {
+      // Libera espaço antes de ocupar: desativa, muda, cria.
+      for (const id of plano.desativar) await desativar.mutateAsync({ id })
+      for (const m of plano.mudar) await atualizar.mutateAsync({ id: m.id, body: { abre: m.abre, fecha: m.fecha } })
+      for (const c of plano.criar) await criar.mutateAsync(c)
+      recarregar.current = true
+      setSalvo(true)
+      mostrarToast('Horários salvos.')
+    } catch (e) {
+      // Parte pode ter gravado: o rascunho volta ao que o servidor tem, para não duplicar faixa.
+      recarregar.current = true
+      setErroGeral(
+        `${e instanceof ApiError ? e.message : 'Não foi possível salvar os horários.'} Confira a semana e salve de novo.`,
+      )
+    } finally {
+      setSalvando(false)
+    }
   }
-
-  const idOcupado =
-    (atualizar.isPending ? atualizar.variables?.id : undefined) ??
-    (desativar.isPending ? desativar.variables?.id : undefined) ??
-    null
 
   return (
-    <ul className="flex flex-col divide-y divide-linha rounded-card border border-linha bg-cartao">
-      {ORDEM_DIAS.map((dia) => {
-        const faixas = porDia(dia)
-        const ativas = faixas.filter((h) => h.ativo)
-        const inativas = faixas.filter((h) => !h.ativo)
-        const rotulo = DIAS_SEMANA[dia]
-        return (
-          <li key={dia} className="flex flex-col gap-2.5 p-3 sm:flex-row sm:items-start sm:gap-4">
-            <div className="flex items-center justify-between gap-2 pt-1.5 sm:w-40 sm:shrink-0">
-              <span className="font-medium text-tinta">{rotulo}</span>
-              {ativas.length === 0 && <Badge tom="neutro">Fechado</Badge>}
-            </div>
+    <div className="flex flex-col gap-3">
+      {sugestao && (
+        <p role="status" className="rounded-card border border-linha bg-cartao p-3 text-sm text-tinta-2">
+          Esta loja ainda não tem horário salvo. A semana abaixo é uma sugestão. Ajuste os horários e toque em
+          Salvar horários para abrir a loja.
+        </p>
+      )}
 
-            <div className="min-w-0 flex-1">
-              {ativas.length === 0 && inativas.length === 0 ? (
-                abrindoDia === dia ? (
-                  <div className="flex flex-col gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
+      <ul className="flex flex-col divide-y divide-linha rounded-card border border-linha bg-cartao">
+        {ORDEM_DIAS.map((dia) => {
+          const faixas = semana[dia] ?? []
+          const rotulo = DIAS_SEMANA[dia]
+          return (
+            <li key={dia} className="flex flex-col gap-2.5 p-3 sm:flex-row sm:items-start sm:gap-4">
+              <div className="flex items-center justify-between gap-2 pt-1.5 sm:w-40 sm:shrink-0">
+                <span className="font-medium text-tinta">{rotulo}</span>
+                {faixas.length === 0 && <Badge tom="neutro">Fechado</Badge>}
+              </div>
+
+              <div className="flex min-w-0 flex-1 flex-col gap-2">
+                {faixas.map((f, i) => (
+                  <div key={f.id ?? `novo-${i}`} className="flex flex-col gap-1">
+                    <div className="flex items-center gap-2">
                       <Input
                         type="time"
+                        value={f.abre}
+                        onChange={(e) => mudarCampo(dia, i, 'abre', e.target.value)}
                         aria-label={`${rotulo}: abre`}
-                        value={novaFaixa.abre}
-                        onChange={(e) => setNovaFaixa((f) => ({ ...f, abre: e.target.value }))}
-                        className="min-h-11 w-32 px-2.5 tabular-nums [color-scheme:light]"
+                        className="min-h-11 min-w-0 flex-1 px-2.5 tabular-nums [color-scheme:light] sm:w-32 sm:flex-none"
                       />
-                      <span className="text-sm text-tinta-2">às</span>
+                      <span className="shrink-0 text-sm text-tinta-2" aria-hidden>
+                        às
+                      </span>
                       <Input
                         type="time"
+                        value={f.fecha}
+                        onChange={(e) => mudarCampo(dia, i, 'fecha', e.target.value)}
                         aria-label={`${rotulo}: fecha`}
-                        value={novaFaixa.fecha}
-                        onChange={(e) => setNovaFaixa((f) => ({ ...f, fecha: e.target.value }))}
-                        className="min-h-11 w-32 px-2.5 tabular-nums [color-scheme:light]"
+                        className="min-h-11 min-w-0 flex-1 px-2.5 tabular-nums [color-scheme:light] sm:w-32 sm:flex-none"
                       />
-                    </div>
-                    {erroNova && <p role="alert" className="text-sm text-barro">{erroNova}</p>}
-                    <div className="flex gap-2">
-                      <Button type="button" loading={criar.isPending} onClick={() => confirmarAbertura(dia)} className="min-h-9 px-3 text-sm">
-                        Confirmar horário
-                      </Button>
-                      <Button type="button" variante="secondary" disabled={criar.isPending} onClick={() => setAbrindoDia(null)} className="min-h-9 px-3 text-sm">
-                        Cancelar
-                      </Button>
-                    </div>
-                  </div>
-                ) : (
-                <div className="flex flex-wrap items-center gap-2">
-                  <p className="py-2 text-sm text-tinta-2">Sem horário cadastrado.</p>
-                  <Button
-                    type="button"
-                    variante="ghost"
-                    onClick={() => iniciarAbertura(dia)}
-                    className="min-h-9 px-2 text-sm"
-                  >
-                    <Plus strokeWidth={1.75} className="size-4" />
-                    Abrir neste dia
-                  </Button>
-                </div>
-                )
-              ) : (
-                <div className="flex flex-col gap-2">
-                  {ativas.map((h) => {
-                    const v = valorFaixa(h)
-                    const ocupada = idOcupado === h.id
-                    const cruzaMeiaNoite = v.fecha <= v.abre
-                    return (
-                      <div key={h.id} className="flex flex-col gap-1">
-                        <div className="flex items-center gap-2">
-                          <Input
-                            type="time"
-                            value={v.abre}
-                            onChange={(e) => editarCampo(h, 'abre', e.target.value)}
-                            onBlur={() => salvarFaixa(h.id)}
-                            aria-label={`${rotulo}: abre`}
-                            className="min-h-11 min-w-0 flex-1 px-2.5 tabular-nums [color-scheme:light] sm:w-32 sm:flex-none"
-                          />
-                          <span className="shrink-0 text-sm text-tinta-2" aria-hidden>
-                            às
-                          </span>
-                          <Input
-                            type="time"
-                            value={v.fecha}
-                            onChange={(e) => editarCampo(h, 'fecha', e.target.value)}
-                            onBlur={() => salvarFaixa(h.id)}
-                            aria-label={`${rotulo}: fecha`}
-                            className="min-h-11 min-w-0 flex-1 px-2.5 tabular-nums [color-scheme:light] sm:w-32 sm:flex-none"
-                          />
-                          <Button
-                            type="button"
-                            variante="ghost"
-                            loading={ocupada && desativar.isPending}
-                            aria-label={`Remover período ${rotuloFaixa(v.abre, v.fecha)} de ${rotulo}`}
-                            onClick={() => remover(h)}
-                            className="min-h-11 shrink-0 px-2"
-                          >
-                            <X strokeWidth={1.75} className="size-4" />
-                          </Button>
-                        </div>
-                        {aviso[h.id] && (
-                          <p
-                            role="status"
-                            className={cn('text-xs', aviso[h.id]?.tipo === 'erro' ? 'text-barro' : 'text-tinta-2')}
-                          >
-                            {aviso[h.id]?.texto}
-                          </p>
-                        )}
-                        {cruzaMeiaNoite && (
-                          <p className="text-xs text-tinta-2">Termina no dia seguinte.</p>
-                        )}
-                      </div>
-                    )
-                  })}
-
-                  {inativas.map((h) => (
-                    <div key={h.id} className="flex items-center gap-2 text-sm text-tinta-2">
-                      <span className="line-through tabular-nums">{rotuloFaixa(h.abre, h.fecha)}</span>
                       <Button
                         type="button"
                         variante="ghost"
-                        loading={idOcupado === h.id && atualizar.isPending}
-                        onClick={() => reativar(h)}
-                        className="min-h-9 px-2 text-sm"
+                        aria-label={`Remover período ${rotuloFaixa(f.abre, f.fecha)} de ${rotulo}`}
+                        onClick={() => remover(dia, i)}
+                        className="min-h-11 shrink-0 px-2"
                       >
-                        <RotateCcw strokeWidth={1.75} className="size-4" />
-                        Reativar
+                        <X strokeWidth={1.75} className="size-4" />
                       </Button>
                     </div>
-                  ))}
+                    {f.fecha <= f.abre && f.fecha !== f.abre && (
+                      <p className="text-xs text-tinta-2">Termina no dia seguinte.</p>
+                    )}
+                  </div>
+                ))}
 
-                  {erroDia[dia] && (
-                    <p role="alert" className="text-sm text-barro">
-                      {erroDia[dia]}
-                    </p>
-                  )}
+                {erros[dia] && (
+                  <p role="alert" className="text-sm text-barro">
+                    {erros[dia]}
+                  </p>
+                )}
 
+                <div className="flex flex-wrap gap-1">
                   <Button
                     type="button"
                     variante="ghost"
-                    loading={criar.isPending && criar.variables?.dia_semana === dia}
                     onClick={() => adicionar(dia)}
-                    className="min-h-9 self-start px-2 text-sm"
+                    className="min-h-9 px-2 text-sm"
                   >
                     <Plus strokeWidth={1.75} className="size-4" />
-                    {ativas.length === 0 ? 'Abrir neste dia' : 'Mais um período'}
+                    {faixas.length === 0 ? 'Abrir neste dia' : 'Mais um período'}
                   </Button>
+                  {faixas.length > 0 && (
+                    <Button
+                      type="button"
+                      variante="ghost"
+                      aria-label={`Copiar ${rotulo} para os outros dias`}
+                      onClick={() => copiarParaOutros(dia)}
+                      className="min-h-9 px-2 text-sm"
+                    >
+                      <Copy strokeWidth={1.75} className="size-4" />
+                      Copiar para os outros dias
+                    </Button>
+                  )}
                 </div>
-              )}
-            </div>
-          </li>
-        )
-      })}
-    </ul>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+
+      {erroGeral && (
+        <p role="alert" className="text-sm text-barro">
+          {erroGeral}
+        </p>
+      )}
+      <div className="flex items-center gap-3">
+        <Button type="button" loading={salvando} disabled={nadaAMudar} onClick={() => void salvar()}>
+          Salvar horários
+        </Button>
+        {salvo && (
+          <p role="status" className="text-sm text-tinta-2">
+            Horários salvos.
+          </p>
+        )}
+      </div>
+    </div>
   )
 }
