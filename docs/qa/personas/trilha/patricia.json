@@ -3447,6 +3447,22 @@
               "texto": "Passos: Pedido 001 entregue, 002 e 003 em Novo (Pix do sinal pago, 003 R$ 75,00 e 002 R$ 30,00). Abrir caixa: o banner 'Hoje, antes de abrir o caixa, foram entregues 3 pedidos' conta também encomendas com sinal Pix que ainda não foram entregues."
             }
           ]
+        },
+        {
+          "rodada": 17,
+          "id": "patricia-r17-003",
+          "sev": "P3",
+          "titulo": "Lista de Pagamentos (Pix) chama o pedido de \"Pedido #4548DA\" em vez do código FDC-...",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada17/patricia/diario.md",
+          "historico": [
+            {
+              "quando": "Rodada 17",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Na conferência dos pagamentos do dia, a lista de Pix mostra o id curto do pedido (\"Pedido #4548DA\") e não o código que a loja usa (FDC-...). Fica difícil bater o Pix com o pedido no fechamento."
+            }
+          ]
         }
       ]
     },
