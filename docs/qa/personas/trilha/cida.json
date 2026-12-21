@@ -2375,6 +2375,22 @@
             }
           ],
           "verificado_na": 17
+        },
+        {
+          "rodada": 17,
+          "id": "cida-r17-001",
+          "sev": "P3",
+          "titulo": "Detalhe do pedido mostra o bairro repetido: \"Limão · Limão\"",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada17/cida/diario.md",
+          "historico": [
+            {
+              "quando": "Rodada 17",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "No pedido QC-261220-007 (Rua Doutor Zuquim 100, Limão), a tela de detalhe mostra o bairro duas vezes, \"Limão · Limão\". Visto na passada da fase 2."
+            }
+          ]
         }
       ]
     },
