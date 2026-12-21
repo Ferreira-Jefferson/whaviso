@@ -4,6 +4,7 @@
 // Auth/escopo sao opt-in por rota (ver AGENTS.md): config.acesso + preHandler.
 import type { FastifyPluginAsync } from 'fastify'
 import { contaRoutes } from './modules/conta'
+import { cepRoutes } from './modules/cep'
 import { lojasRoutes } from './modules/lojas'
 import { numerosRoutes } from './modules/numeros_whatsapp'
 import { cardapioRoutes } from './modules/cardapio'
@@ -63,6 +64,7 @@ export const MODULOS: ModuloRota[] = [
   // Onda 1 (nucleo do pedido). API-* registram aqui, 1 linha cada.
   { prefixo: 'conta', plugin: contaRoutes },
   { prefixo: 'lojas', plugin: lojasRoutes },
+  { prefixo: 'cep', plugin: cepRoutes },
   { prefixo: 'numeros', plugin: numerosRoutes },
   { prefixo: 'cardapio', plugin: cardapioRoutes },
   { prefixo: 'clientes', plugin: clientesRoutes },
