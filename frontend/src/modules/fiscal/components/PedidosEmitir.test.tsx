@@ -35,3 +35,30 @@ describe('Fiscal, aba Documentos sem emissor', () => {
     expect(screen.getByRole('button', { name: 'Ir para o Emissor' })).toBeTruthy()
   })
 })
+
+describe('Fiscal, emitir com item sem dado fiscal (patricia-r17-002)', () => {
+  it('mantém a mensagem da api na tela e aponta a aba Itens', async () => {
+    vi.resetModules()
+    vi.doMock('../api', async () => {
+      const { ApiError } = await import('@/shared/api_client')
+      return {
+        useFiscalConfig: () => ({ isSuccess: true, data: { configurada: true, ativo: true } }),
+        usePedidosEmissiveis: () => ({
+          isPending: false,
+          data: [{ pedido_id: 'p1', codigo: 'FDC-1', criado_em: '2026-12-20T10:00:00Z', total_centavos: 1000 }],
+        }),
+        useEmitirDocumento: () => ({
+          mutateAsync: () => Promise.reject(new ApiError('itens_sem_dado_fiscal', 'Cadastre os dados fiscais destes itens: Cappuccino', 422)),
+        }),
+        useEmitirAuto: () => ({ mutateAsync: vi.fn() }),
+      }
+    })
+    const { PedidosEmitir: Comp } = await import('./PedidosEmitir')
+    const { ToastProvider: TP } = await import('@/shared/ui')
+    render(<TP><Comp /></TP>)
+    screen.getByRole('button', { name: 'Emitir NFC-e' }).click()
+    const alerta = await screen.findByRole('alert')
+    expect(alerta.textContent).toMatch(/Cappuccino/)
+    expect(alerta.textContent).toMatch(/aba Itens/)
+  })
+})

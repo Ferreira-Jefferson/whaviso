@@ -19,6 +19,8 @@ export function PedidosEmitir({ aoConfigurar }: { aoConfigurar?: () => void } = 
   const { mostrarToast } = useToast()
   // CPF/CNPJ do comprador por pedido (opcional): sem ele a nota sai sem identificar o consumidor.
   const [docs, setDocs] = useState<Record<string, string>>({})
+  // Erro da última tentativa por pedido: fica na tela (o toast some) até a próxima tentativa.
+  const [erros, setErros] = useState<Record<string, { texto: string; faltaDado: boolean }>>({})
 
   const cfg = config.data
   // Sem emissor ativo nao ha o que emitir: a secao fica fora do caminho.
@@ -48,6 +50,7 @@ export function PedidosEmitir({ aoConfigurar }: { aoConfigurar?: () => void } = 
   const lista = emissiveis.data ?? []
 
   async function emitirUm(p: PedidoEmissivelDto) {
+    setErros((x) => Object.fromEntries(Object.entries(x).filter(([id]) => id !== p.pedido_id)))
     try {
       const digitado = (docs[p.pedido_id] ?? '').trim()
       const doc = await emitir.mutateAsync({
@@ -60,7 +63,12 @@ export function PedidosEmitir({ aoConfigurar }: { aoConfigurar?: () => void } = 
         { tom: doc.status === 'erro' ? 'erro' : 'sucesso' },
       )
     } catch (e) {
-      mostrarToast(e instanceof ApiError ? e.message : 'Não foi possível emitir.', { tom: 'erro' })
+      const texto = e instanceof ApiError ? e.message : 'Não foi possível emitir.'
+      setErros((x) => ({
+        ...x,
+        [p.pedido_id]: { texto, faltaDado: e instanceof ApiError && e.code === 'itens_sem_dado_fiscal' },
+      }))
+      mostrarToast(texto, { tom: 'erro' })
     }
   }
 
@@ -121,6 +129,12 @@ export function PedidosEmitir({ aoConfigurar }: { aoConfigurar?: () => void } = 
                 Emitir NFC-e
               </Button>
             </div>
+            {erros[p.pedido_id] && (
+              <p role="alert" className="w-full text-sm text-barro">
+                {erros[p.pedido_id]!.texto}
+                {erros[p.pedido_id]!.faltaDado && ' Cadastre esses dados na aba Itens desta página e tente de novo.'}
+              </p>
+            )}
           </li>
         ))}
       </ul>
