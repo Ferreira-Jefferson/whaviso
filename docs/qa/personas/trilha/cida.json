@@ -73,6 +73,16 @@
               9,
               20
             ],
+            "chave": "permissao-tela-espelha-api",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "joana",
+              "tania",
+              "helena"
+            ],
             "analisado_em": "2026-12-21"
           }
         },
@@ -355,10 +365,15 @@
               7,
               21
             ],
-            "chave": "sem-permissao",
+            "chave": "permissao-tela-espelha-api",
             "comum_a": [
               "cida",
-              "marcos"
+              "kenji",
+              "patricia",
+              "marcos",
+              "joana",
+              "tania",
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -367,9 +382,9 @@
       "revisao": {
         "tipo": "simplificar",
         "como_esta": "Conta aprovada e sem loja cai em /pedidos com \"Nenhuma loja definida\" e o botão \"Criar loja\", que abre /lojas?novo=1.",
-        "sugestao": "Mande a conta sem loja direto para /lojas?novo=1 com a janela Nova loja aberta.",
+        "sugestao": "Trate a tentativa de entrar sem acesso como pedido de acesso, com uma frase só: \"Recebemos o seu pedido de acesso. Você recebe um e-mail quando a conta for liberada. Se você trabalha numa loja, peça o convite ao dono. O motoboy usa o link que a loja manda.\" A api grava a origem como tipo próprio (tentativa, manual, pagamento, convite). A operadora vê as tentativas numa aba própria, com Aprovar e Ignorar, e recebe um e-mail; o dono recebe outro na aprovação. Aprovada e sem loja, a conta cai em /lojas?novo=1 com a janela Nova loja aberta.",
         "motivo": "A conta sem loja só tem uma coisa a fazer: criar a loja. A parada em \"Nenhuma loja definida\" é um toque e uma tela a mais no primeiro uso.",
-        "abordagem": "tela",
+        "abordagem": "deterministico",
         "ganho": "menos 1 toque e 1 tela no primeiro acesso",
         "perguntas": [
           1,
@@ -379,7 +394,9 @@
         "comum_a": [
           "cida",
           "kenji",
-          "patricia"
+          "patricia",
+          "diego",
+          "helena"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -490,28 +507,30 @@
             "comum_a": [
               "cida",
               "kenji",
-              "patricia"
+              "patricia",
+              "diego",
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
         }
       ],
       "revisao": {
-        "tipo": "ok",
-        "como_esta": "Nova loja pede só nome e endereço, sem CNPJ, fuso ou slug, e termina em \"Loja criada. Agora configure a entrega e os horários.\"",
-        "sugestao": "",
-        "motivo": "Pede o mínimo para a loja existir e aponta o próximo passo.",
-        "abordagem": "tela",
-        "ganho": "",
+        "tipo": "simplificar",
+        "como_esta": "Nova loja pede só nome e endereço, sem CNPJ, fuso ou slug, e termina em \"Loja criada. Agora configure a entrega e os horários.\" O campo CEP existe em EditorEndereco.tsx, mas não preenche nada: o dono digita rua, bairro, cidade e UF.",
+        "sugestao": "Ao sair do campo CEP com 8 dígitos, consulte ViaCEP ou BrasilAPI e preencha rua, bairro, cidade e UF. O dono digita só o número. Se a consulta falhar, os campos seguem livres. O atendente usa o mesmo serviço quando o cliente manda o CEP.",
+        "motivo": "O CEP já dá a rua, o bairro e a cidade. Digitar à mão gera endereço incompleto e bairro escrito de dois jeitos.",
+        "abordagem": "deterministico",
+        "ganho": "O dono digita só o CEP e o número.",
         "perguntas": [
-          1,
           2,
-          3
+          19
         ],
-        "chave": "criar-loja",
+        "chave": "endereco-por-cep",
         "comum_a": [
           "cida",
-          "kenji"
+          "kenji",
+          "patricia"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -612,6 +631,13 @@
             "ganho": "",
             "perguntas": [
               6
+            ],
+            "chave": "primeiros-passos",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -727,7 +753,9 @@
             "chave": "primeiros-passos",
             "comum_a": [
               "cida",
-              "kenji"
+              "kenji",
+              "patricia",
+              "marcos"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -774,7 +802,9 @@
             "chave": "primeiros-passos",
             "comum_a": [
               "cida",
-              "kenji"
+              "kenji",
+              "patricia",
+              "marcos"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -824,7 +854,9 @@
             "chave": "primeiros-passos",
             "comum_a": [
               "cida",
-              "kenji"
+              "kenji",
+              "patricia",
+              "marcos"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -833,9 +865,9 @@
       "revisao": {
         "tipo": "simplificar",
         "como_esta": "A faixa \"N de 5 passos\" e a lista em /onboarding levam a cada tela por link: /lojas?editar=horarios, /lojas?editar=entrega e /pagamentos?aba=pix. Cada link foi corrigido numa rodada diferente (cida-r9-006, cida-r10-002, cida-r12-001).",
-        "sugestao": "Ponha o destino de cada etapa numa tabela só (etapa, rota, aba) e faça um teste que abre cada link e confere a aba.",
+        "sugestao": "Crie uma tabela única de etapas no backend: destino (rota e aba), cargo que faz e regra de feito lida do banco. A faixa mostra só as etapas do cargo e some quando as obrigatórias terminam. Um teste abre cada link e confere a aba.",
         "motivo": "Três rodadas acharam o mesmo erro, um link por vez. A tabela com teste acha o próximo link errado antes da persona.",
-        "abordagem": "tela",
+        "abordagem": "deterministico",
         "ganho": "1 rodada a menos por link errado",
         "perguntas": [
           21,
@@ -845,7 +877,9 @@
         "chave": "primeiros-passos",
         "comum_a": [
           "cida",
-          "kenji"
+          "kenji",
+          "patricia",
+          "marcos"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -921,10 +955,12 @@
               25,
               38
             ],
-            "chave": "horario-salvo",
+            "chave": "horarios-gravar-semana",
             "comum_a": [
               "cida",
-              "kenji"
+              "kenji",
+              "patricia",
+              "marcos"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -949,6 +985,13 @@
             "perguntas": [
               1
             ],
+            "chave": "horarios-gravar-semana",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos"
+            ],
             "analisado_em": "2026-12-21"
           }
         },
@@ -971,6 +1014,13 @@
             "ganho": "",
             "perguntas": [
               6
+            ],
+            "chave": "horarios-gravar-semana",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1015,10 +1065,12 @@
               3,
               13
             ],
-            "chave": "horario-salvo",
+            "chave": "horarios-gravar-semana",
             "comum_a": [
               "cida",
-              "kenji"
+              "kenji",
+              "patricia",
+              "marcos"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1027,7 +1079,7 @@
       "revisao": {
         "tipo": "simplificar",
         "como_esta": "Em Editar loja > Horários, cada dia pede \"Abrir neste dia\", abre, fecha e \"Confirmar horário\". Vários dias com o mesmo horário repetem os mesmos 4 passos por dia.",
-        "sugestao": "Deixe escolher vários dias de uma vez (ex.: segunda a sábado, 10:30 às 14:30), ou \"Copiar para os outros dias\" num dia pronto.",
+        "sugestao": "Grave a semana de um jeito só: um botão Salvar na aba, como em Perfil e Entrega, e o mesmo status \"Salvo\" para período novo e existente. O dono marca vários dias de uma vez ou usa \"Copiar para os outros dias\". A tela confere a sobreposição antes de enviar, e a api fica como guarda. O dia novo sugere o horário dos outros dias da loja.",
         "motivo": "A Cida abre de segunda a sábado com o mesmo horário. Hoje são 24 ações para um dado que ela diria numa frase.",
         "abordagem": "tela",
         "ganho": "de 24 ações para cerca de 5",
@@ -1035,10 +1087,12 @@
           1,
           3
         ],
-        "chave": "horario-varios-dias",
+        "chave": "horarios-gravar-semana",
         "comum_a": [
           "cida",
-          "kenji"
+          "kenji",
+          "patricia",
+          "marcos"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -1141,7 +1195,10 @@
             "chave": "fora-da-area",
             "comum_a": [
               "cida",
-              "kenji"
+              "kenji",
+              "patricia",
+              "joana",
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1185,6 +1242,13 @@
             "ganho": "",
             "perguntas": [
               1
+            ],
+            "chave": "dialogo-base",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1233,7 +1297,10 @@
             "chave": "fora-da-area",
             "comum_a": [
               "cida",
-              "kenji"
+              "kenji",
+              "patricia",
+              "joana",
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1284,11 +1351,6 @@
             "perguntas": [
               19,
               25
-            ],
-            "chave": "geocodificacao-endereco",
-            "comum_a": [
-              "cida",
-              "kenji"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1393,6 +1455,7 @@
             "comum_a": [
               "cida",
               "kenji",
+              "patricia",
               "marcos"
             ],
             "analisado_em": "2026-12-21"
@@ -1439,10 +1502,11 @@
               3,
               19
             ],
-            "chave": "atendente-endereco",
+            "chave": "endereco-por-cep",
             "comum_a": [
               "cida",
-              "kenji"
+              "kenji",
+              "patricia"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1494,6 +1558,7 @@
             "comum_a": [
               "cida",
               "kenji",
+              "patricia",
               "marcos"
             ],
             "analisado_em": "2026-12-21"
@@ -1553,11 +1618,6 @@
         "perguntas": [
           2,
           3
-        ],
-        "chave": "zona-entrega",
-        "comum_a": [
-          "cida",
-          "kenji"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -1688,6 +1748,12 @@
             "perguntas": [
               12
             ],
+            "chave": "aviso-corrida-motoboy",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "diego"
+            ],
             "analisado_em": "2026-12-21"
           }
         }
@@ -1702,11 +1768,6 @@
         "perguntas": [
           1,
           5
-        ],
-        "chave": "motoboy-cadastro",
-        "comum_a": [
-          "cida",
-          "kenji"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -1925,6 +1986,7 @@
             "comum_a": [
               "cida",
               "kenji",
+              "patricia",
               "marcos"
             ],
             "analisado_em": "2026-12-21"
@@ -2065,6 +2127,7 @@
             "comum_a": [
               "cida",
               "kenji",
+              "patricia",
               "marcos"
             ],
             "analisado_em": "2026-12-21"
@@ -2242,7 +2305,8 @@
             "chave": "cardapio-grupos",
             "comum_a": [
               "cida",
-              "kenji"
+              "kenji",
+              "patricia"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -2377,7 +2441,8 @@
             "chave": "cardapio-grupos",
             "comum_a": [
               "cida",
-              "kenji"
+              "kenji",
+              "patricia"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -2397,7 +2462,8 @@
         "chave": "cardapio-grupos",
         "comum_a": [
           "cida",
-          "kenji"
+          "kenji",
+          "patricia"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -2456,20 +2522,22 @@
         }
       ],
       "revisao": {
-        "tipo": "ok",
-        "como_esta": "A chave Pix é salva e mostrada só como \"•••• 4000\"; Recebimento diz que o Pix cai direto, sem taxa.",
-        "sugestao": "",
-        "motivo": "Mostra o mínimo da chave e explica o custo.",
-        "abordagem": "tela",
-        "ganho": "",
+        "tipo": "simplificar",
+        "como_esta": "A chave Pix é salva e mostrada só como \"•••• 4000\"; Recebimento diz que o Pix cai direto, sem taxa. Antes de digitar, a dona escolhe o tipo da chave (PixConfig.tsx).",
+        "sugestao": "Detecte o tipo pelo texto: @ é e-mail, UUID é aleatória, 14 dígitos é CNPJ, +55 ou 13 dígitos é celular. Pergunte só quando forem 11 dígitos (CPF ou celular).",
+        "motivo": "O sistema pede o que dá para inferir do texto e depois acusa erro.",
+        "abordagem": "deterministico",
+        "ganho": "Um campo e um erro a menos.",
         "perguntas": [
-          7,
-          34
+          2,
+          4,
+          5
         ],
-        "chave": "pix-chave",
+        "chave": "chave-pix",
         "comum_a": [
           "cida",
-          "kenji"
+          "kenji",
+          "patricia"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -2641,26 +2709,36 @@
               6,
               31
             ],
+            "chave": "equipe-acesso-tempo-real",
+            "comum_a": [
+              "cida",
+              "patricia",
+              "marcos"
+            ],
             "analisado_em": "2026-12-21"
           }
         }
       ],
       "revisao": {
-        "tipo": "ok",
-        "como_esta": "Convite com a loja única já marcada, link mostrado uma vez, \"Gerar novo link\", \"Cancelar convite\" com confirmação.",
-        "sugestao": "",
-        "motivo": "O dono convida em poucos passos e o link não fica guardado em claro.",
-        "abordagem": "tela",
-        "ganho": "",
+        "tipo": "simplificar",
+        "como_esta": "Convite com a loja única já marcada, link mostrado uma vez, \"Gerar novo link\", \"Cancelar convite\" com confirmação. O dono copia o link e manda à pessoa por fora.",
+        "sugestao": "Use um convite só, por e-mail, na loja e no console. O sistema grava o convite pendente pelo e-mail e envia o link pelo emails_outbox. No primeiro login com o Google, o convite vira acesso. Copiar link fica como segunda opção.",
+        "motivo": "O dono vira o carteiro do próprio convite.",
+        "abordagem": "deterministico",
+        "ganho": "Menos 1 passo por convite, e o link chega a quem foi convidado.",
         "perguntas": [
           1,
-          3,
-          34
+          12
         ],
         "chave": "convite-equipe",
         "comum_a": [
           "cida",
-          "kenji"
+          "kenji",
+          "patricia",
+          "marcos",
+          "joana",
+          "tania",
+          "helena"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -2789,11 +2867,6 @@
               6,
               10
             ],
-            "chave": "conectar-whatsapp",
-            "comum_a": [
-              "cida",
-              "kenji"
-            ],
             "analisado_em": "2026-12-21"
           }
         }
@@ -2808,11 +2881,6 @@
         "perguntas": [
           7,
           32
-        ],
-        "chave": "conectar-whatsapp",
-        "comum_a": [
-          "cida",
-          "kenji"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -2950,11 +3018,6 @@
               5,
               37
             ],
-            "chave": "mover-pedido",
-            "comum_a": [
-              "cida",
-              "kenji"
-            ],
             "analisado_em": "2026-12-21"
           }
         },
@@ -3033,11 +3096,6 @@
             "perguntas": [
               25
             ],
-            "chave": "zona-entrega",
-            "comum_a": [
-              "cida",
-              "kenji"
-            ],
             "analisado_em": "2026-12-21"
           }
         },
@@ -3095,10 +3153,11 @@
               3,
               19
             ],
-            "chave": "atendente-endereco",
+            "chave": "endereco-por-cep",
             "comum_a": [
               "cida",
-              "kenji"
+              "kenji",
+              "patricia"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -3143,11 +3202,6 @@
               12,
               30
             ],
-            "chave": "aviso-status-cliente",
-            "comum_a": [
-              "cida",
-              "kenji"
-            ],
             "analisado_em": "2026-12-21"
           }
         },
@@ -3190,11 +3244,6 @@
             "perguntas": [
               6,
               33
-            ],
-            "chave": "aviso-status-cliente",
-            "comum_a": [
-              "cida",
-              "kenji"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -3263,7 +3312,10 @@
             "chave": "fora-da-area",
             "comum_a": [
               "cida",
-              "kenji"
+              "kenji",
+              "patricia",
+              "joana",
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -3329,11 +3381,6 @@
               30,
               31
             ],
-            "chave": "geocodificacao-endereco",
-            "comum_a": [
-              "cida",
-              "kenji"
-            ],
             "analisado_em": "2026-12-21"
           }
         },
@@ -3379,16 +3426,13 @@
               16,
               21
             ],
-            "chave": "atendente-entende-texto-livre",
+            "chave": "atendente-texto-livre",
             "comum_a": [
               "cida",
               "kenji",
               "patricia",
               "marcos",
-              "joana",
-              "tania",
-              "diego",
-              "helena"
+              "joana"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -3483,12 +3527,17 @@
           "revisao": {
             "tipo": "simplificar",
             "como_esta": "O zap lê o nome do perfil do WhatsApp e grava no cliente novo. O cliente que já existia continua \"Cliente sem nome\".",
-            "sugestao": "Preencha o nome do perfil também no cliente existente quando o nome estiver vazio. Nunca sobrescreva um nome que a dona digitou.",
+            "sugestao": "O zap preenche o nome do perfil do WhatsApp também no cliente que já existe, quando o nome está vazio, sem sobrescrever o nome digitado pela loja. Para o resto, a api devolve um rótulo único em todo DTO com cliente: o nome, ou \"Cliente sem nome · final 1234\". O front só mostra.",
             "motivo": "O dado chega em toda mensagem e hoje se perde para os clientes antigos.",
             "abordagem": "reusar_dado",
             "ganho": "menos clientes sem nome",
             "perguntas": [
               2
+            ],
+            "chave": "cliente-sem-nome",
+            "comum_a": [
+              "cida",
+              "joana"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -3534,11 +3583,6 @@
               20,
               22,
               23
-            ],
-            "chave": "atendente-novo-pedido",
-            "comum_a": [
-              "cida",
-              "kenji"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -3587,7 +3631,10 @@
             "chave": "fora-da-area",
             "comum_a": [
               "cida",
-              "kenji"
+              "kenji",
+              "patricia",
+              "joana",
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -3632,11 +3679,6 @@
             "perguntas": [
               4,
               2
-            ],
-            "chave": "zona-entrega",
-            "comum_a": [
-              "cida",
-              "kenji"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -3683,7 +3725,10 @@
             "chave": "fora-da-area",
             "comum_a": [
               "cida",
-              "kenji"
+              "kenji",
+              "patricia",
+              "joana",
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -3720,7 +3765,7 @@
           "revisao": {
             "tipo": "corrigir",
             "como_esta": "efetivarEndereco (atendente, efeitos.ts) acha o bairro no texto da rua com bairroDeZonaNoTexto, grava o bairro na coluna bairro e deixa o logradouro com o texto inteiro (\"Rua Doutor Zuquim 100, Limão\"). Cada tela tira a repetição depois: api/shared/endereco/resumo.ts, frontend pedidos/endereco_resumo.ts, linhaLocal no DetalhePedidoDialog.tsx, tools/ferramentas.ts do atendente e a migration 0164 do aviso ao motoboy.",
-            "sugestao": "Corrija na origem: efetivarEndereco grava o logradouro sem o bairro que achou. Rode uma migração de dados para os endereços antigos. Depois apague as 5 cópias da regra de tirar a repetição.",
+            "sugestao": "Corrija na origem: efetivarEndereco, no atendente e no geocodificador, grava o logradouro sem o bairro que achou. Uma migration limpa os endereços antigos. Depois apague as 5 cópias da regra de tirar a repetição: api shared/endereco/resumo.ts, frontend pedidos/endereco_resumo.ts, linhaLocal do DetalhePedidoDialog.tsx, tools/ferramentas.ts do atendente e a migration 0164.",
             "motivo": "A regra de tirar a repetição existe em 5 lugares e levou 2 rodadas e 6 commits. Cada texto novo com endereço (comanda, recibo, aviso) vai repetir o bairro de novo. Dado limpo na origem resolve todos de uma vez.",
             "abordagem": "deterministico",
             "ganho": "5 cópias de regra a menos",
@@ -3733,7 +3778,7 @@
             "chave": "endereco-bairro-repetido",
             "comum_a": [
               "cida",
-              "kenji"
+              "joana"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -3771,7 +3816,7 @@
           "revisao": {
             "tipo": "corrigir",
             "como_esta": "efetivarEndereco (atendente, efeitos.ts) acha o bairro no texto da rua com bairroDeZonaNoTexto, grava o bairro na coluna bairro e deixa o logradouro com o texto inteiro (\"Rua Doutor Zuquim 100, Limão\"). Cada tela tira a repetição depois: api/shared/endereco/resumo.ts, frontend pedidos/endereco_resumo.ts, linhaLocal no DetalhePedidoDialog.tsx, tools/ferramentas.ts do atendente e a migration 0164 do aviso ao motoboy.",
-            "sugestao": "Corrija na origem: efetivarEndereco grava o logradouro sem o bairro que achou. Rode uma migração de dados para os endereços antigos. Depois apague as 5 cópias da regra de tirar a repetição.",
+            "sugestao": "Corrija na origem: efetivarEndereco, no atendente e no geocodificador, grava o logradouro sem o bairro que achou. Uma migration limpa os endereços antigos. Depois apague as 5 cópias da regra de tirar a repetição: api shared/endereco/resumo.ts, frontend pedidos/endereco_resumo.ts, linhaLocal do DetalhePedidoDialog.tsx, tools/ferramentas.ts do atendente e a migration 0164.",
             "motivo": "O cartão foi a segunda tela corrigida depois do detalhe, e a migration 0164 fez a terceira para o aviso ao motoboy. É sintoma tratado tela por tela.",
             "abordagem": "deterministico",
             "ganho": "5 cópias de regra a menos",
@@ -3784,7 +3829,7 @@
             "chave": "endereco-bairro-repetido",
             "comum_a": [
               "cida",
-              "kenji"
+              "joana"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -3793,7 +3838,7 @@
       "revisao": {
         "tipo": "corrigir",
         "como_esta": "O atendente aceita texto livre só na confirmação (lista de \"sim\" e \"não\" em entrada.ts e depois a LLM em confirmacao_llm.ts). Em pagamento.ts, endereco.ts (Último endereço ou Informar outro) e no menu de bairro (escolherDaLista) só vale o botão ou o número: \"pix\", \"dinheiro\" ou \"Limão\" repetem a pergunta.",
-        "sugestao": "Em cada pergunta de lista, case primeiro o texto com os rótulos e sinônimos por normalizarTexto (pix, dinheiro, cartão, último, outro) e o bairro por normalizarBairro de @whaviso/shared/zonas. Mande à LLM só o que sobra, com a mesma falha fechada da confirmação. Ponha a regra num helper só, usado por todos os nodes de lista.",
+        "sugestao": "Ponha um casador único em @whaviso/shared, usado por todo node de lista, pela confirmação e pelo pedido de humano. Ele normaliza o texto (acento, maiúscula, letras repetidas como \"simm\") e casa com o rótulo e os sinônimos de cada opção oferecida. O que não casa vai à LLM com saída enum Zod dos ids oferecidos e falha fechada, como classificarConfirmacao. Sem LLM ou sem casar, o atendente repete a pergunta com as opções. As 4 normalizações de texto viram esse casador.",
         "motivo": "É o mesmo defeito do \"sim\" na confirmação (cida-r22-001), em outros 3 nodes. O cliente de WhatsApp escreve a resposta, não toca no botão. A correção de um node só deixa os outros com o mesmo erro.",
         "abordagem": "deterministico+llm",
         "ganho": "menos perguntas repetidas por pedido",
@@ -3802,16 +3847,13 @@
           16,
           21
         ],
-        "chave": "atendente-entende-texto-livre",
+        "chave": "atendente-texto-livre",
         "comum_a": [
           "cida",
           "kenji",
           "patricia",
           "marcos",
-          "joana",
-          "tania",
-          "diego",
-          "helena"
+          "joana"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -4038,30 +4080,27 @@
               25,
               34
             ],
-            "chave": "telefone-mascarado",
-            "comum_a": [
-              "cida",
-              "kenji"
-            ],
             "analisado_em": "2026-12-21"
           }
         }
       ],
       "revisao": {
-        "tipo": "ok",
-        "como_esta": "Novo pedido abre com busca de cliente, em Entrega quando há zona; a zona casa e preenche a taxa; troco menor avisa ao digitar.",
-        "sugestao": "",
-        "motivo": "Os padrões cobrem o pedido por telefone da Cida.",
-        "abordagem": "tela",
-        "ganho": "",
+        "tipo": "simplificar",
+        "como_esta": "Novo pedido abre com busca de cliente, em Entrega quando há zona; a zona casa e preenche a taxa; troco menor avisa ao digitar. O endereço abre em \"Informar outro endereço\" mesmo com endereço salvo (PedidoNovoDialog.tsx).",
+        "sugestao": "Ao achar o cliente pelo telefone ou pelo nome, preencha o nome e o último endereço, e sugira a última forma de pagamento.",
+        "motivo": "O cliente que liga quase sempre pede no mesmo endereço e paga do mesmo jeito.",
+        "abordagem": "reusar_dado",
+        "ganho": "Menos digitação por pedido por telefone.",
         "perguntas": [
-          1,
+          2,
           3
         ],
-        "chave": "pedido-mao",
+        "chave": "pedido-manual",
         "comum_a": [
           "cida",
-          "kenji"
+          "kenji",
+          "patricia",
+          "marcos"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -4161,23 +4200,35 @@
             ],
             "chave": "dialogo-base",
             "comum_a": [
-              "kenji",
               "cida",
-              "patricia"
+              "kenji",
+              "patricia",
+              "marcos"
             ],
             "analisado_em": "2026-12-21"
           }
         }
       ],
       "revisao": {
-        "tipo": "ok",
-        "como_esta": "\"Marcar como problema\" pede motivo e leva à coluna Problema; Mover oferece Retomar.",
-        "sugestao": "",
-        "motivo": "O motivo fica no cartão e o pedido volta ao fluxo em 1 passo.",
-        "abordagem": "tela",
-        "ganho": "",
+        "tipo": "corrigir",
+        "como_esta": "\"Marcar como problema\" pede motivo e leva à coluna Problema; Mover oferece Retomar. No banco, o pedido cancelado é um problema do tipo cancelamento.",
+        "sugestao": "Crie o status cancelado no pedido, com migration e backfill dos pedidos com problema_tipo cancelamento. Cada tela, contagem, caixa, acerto e relatório filtra pelo status. Apague os filtros de problema_tipo cancelamento (37 trechos em 17 arquivos).",
+        "motivo": "Cada tela e relatório separa o cancelamento à mão, e o cancelado já apareceu como problema em 4 personas.",
+        "abordagem": "deterministico",
+        "ganho": "Contagens certas sem filtro extra.",
         "perguntas": [
-          5
+          20,
+          21,
+          25
+        ],
+        "chave": "pedido-cancelado-como-problema",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "marcos",
+          "joana",
+          "diego"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -4417,10 +4468,11 @@
               25,
               29
             ],
-            "chave": "titulo-com-loja",
+            "chave": "loja-sempre-visivel",
             "comum_a": [
+              "cida",
               "kenji",
-              "cida"
+              "tania"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -4455,7 +4507,10 @@
             "chave": "fora-da-area",
             "comum_a": [
               "cida",
-              "kenji"
+              "kenji",
+              "patricia",
+              "joana",
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -4501,6 +4556,13 @@
               2,
               12
             ],
+            "chave": "pagamento-calculado-na-api",
+            "comum_a": [
+              "cida",
+              "patricia",
+              "marcos",
+              "diego"
+            ],
             "analisado_em": "2026-12-21"
           }
         }
@@ -4508,7 +4570,7 @@
       "revisao": {
         "tipo": "simplificar",
         "como_esta": "Em Entregas, a dona atribui o motoboy e depois toca em \"Saiu\". A Cida tem um motoboy só (Diego).",
-        "sugestao": "Com um motoboy ativo e livre, sugira o Diego no pedido pronto e ofereça \"Saiu com Diego\" num toque.",
+        "sugestao": "Escolher o motoboy no seletor já atribui, sem o botão Atribuir. Com um só motoboy ativo e livre, ele vem escolhido e \"Saiu com <motoboy>\" fica a um toque.",
         "motivo": "Na marmitaria de um motoboy, a escolha é sempre a mesma.",
         "abordagem": "reusar_dado",
         "ganho": "menos 1 passo por entrega",
@@ -4516,6 +4578,12 @@
           1,
           3,
           11
+        ],
+        "chave": "despacho-atribuir-e-sair",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "joana"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -4613,11 +4681,6 @@
               34,
               35
             ],
-            "chave": "telefone-mascarado",
-            "comum_a": [
-              "cida",
-              "kenji"
-            ],
             "analisado_em": "2026-12-21"
           }
         },
@@ -4655,20 +4718,39 @@
               22,
               25
             ],
+            "chave": "fiado-regra-unica",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "joana",
+              "tania"
+            ],
             "analisado_em": "2026-12-21"
           }
         }
       ],
       "revisao": {
-        "tipo": "ok",
-        "como_esta": "\"Quem deve\" no Caixa lista o fiado com \"Dar baixa\"; a ficha do cliente mostra o fiado em aberto.",
-        "sugestao": "",
-        "motivo": "O fiado aparece onde a dona recebe o dinheiro.",
-        "abordagem": "tela",
-        "ganho": "",
+        "tipo": "corrigir",
+        "como_esta": "\"Quem deve\" no Caixa lista o fiado com \"Dar baixa\"; a ficha do cliente mostra o fiado em aberto. A ficha e o caixa calculam o fiado em aberto por regras diferentes (joana-r11-005, joana-r12-001).",
+        "sugestao": "Crie uma função no banco que diz o fiado em aberto de cada cliente. A ficha, o caixa (Quem deve e Fiado marcado neste turno) e a baixa leem essa função. A ficha ganha o botão Receber fiado, que abre a mesma baixa do caixa já com o pedido escolhido.",
+        "motivo": "Duas regras para a mesma dívida já mostraram valores diferentes.",
+        "abordagem": "deterministico",
+        "ganho": "O mesmo fiado em toda tela.",
         "perguntas": [
-          1,
-          6
+          13,
+          21,
+          25
+        ],
+        "chave": "fiado-regra-unica",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "marcos",
+          "joana",
+          "tania"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -4739,7 +4821,7 @@
           "revisao": {
             "tipo": "simplificar",
             "como_esta": "Ao abrir o caixa, a tela avisa os pedidos entregues antes da abertura e quem abre o caixa toca em \"Incluir no caixa\" para somar.",
-            "sugestao": "Inclua sozinho, ao abrir o caixa, os pedidos entregues desde o último fechamento. Mostre a lista com a opção de tirar um pedido.",
+            "sugestao": "Abra o caixa já com o que ficou de fora: o troco do último fechamento como saldo inicial, os pedidos entregues e as comandas fechadas desde o último fechamento (com a opção de tirar um) e o que ficou do turno anterior. Pedido e comanda fechados com o caixa fechado entram sozinhos no próximo caixa.",
             "motivo": "Quem abre o caixa sempre inclui esses pedidos: todas as rodadas tocaram em \"Incluir no caixa\". O padrão certo tira 1 passo por dia e o risco de esquecer.",
             "abordagem": "deterministico",
             "ganho": "menos 1 passo por dia",
@@ -4747,10 +4829,13 @@
               1,
               15
             ],
-            "chave": "caixa-fechamento",
+            "chave": "caixa-abertura",
             "comum_a": [
               "cida",
-              "kenji"
+              "kenji",
+              "patricia",
+              "marcos",
+              "joana"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -4818,7 +4903,7 @@
       "revisao": {
         "tipo": "simplificar",
         "como_esta": "Ao abrir o caixa, a tela avisa os pedidos entregues antes da abertura e quem abre o caixa toca em \"Incluir no caixa\" para somar.",
-        "sugestao": "Inclua sozinho, ao abrir o caixa, os pedidos entregues desde o último fechamento. Mostre a lista com a opção de tirar um pedido.",
+        "sugestao": "Abra o caixa já com o que ficou de fora: o troco do último fechamento como saldo inicial, os pedidos entregues e as comandas fechadas desde o último fechamento (com a opção de tirar um) e o que ficou do turno anterior. Pedido e comanda fechados com o caixa fechado entram sozinhos no próximo caixa.",
         "motivo": "Quem abre o caixa sempre inclui esses pedidos: todas as rodadas tocaram em \"Incluir no caixa\". O padrão certo tira 1 passo por dia e o risco de esquecer.",
         "abordagem": "deterministico",
         "ganho": "menos 1 passo por dia",
@@ -4827,10 +4912,13 @@
           3,
           15
         ],
-        "chave": "caixa-fechamento",
+        "chave": "caixa-abertura",
         "comum_a": [
           "cida",
-          "kenji"
+          "kenji",
+          "patricia",
+          "marcos",
+          "joana"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -4917,7 +5005,8 @@
             "chave": "acerto-motoboy",
             "comum_a": [
               "cida",
-              "kenji"
+              "kenji",
+              "tania"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -5173,7 +5262,8 @@
             "chave": "acerto-motoboy",
             "comum_a": [
               "cida",
-              "kenji"
+              "kenji",
+              "tania"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -5352,6 +5442,12 @@
               20,
               26
             ],
+            "chave": "acerto-motoboy",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "tania"
+            ],
             "analisado_em": "2026-12-21"
           }
         },
@@ -5454,7 +5550,8 @@
             "chave": "acerto-motoboy",
             "comum_a": [
               "cida",
-              "kenji"
+              "kenji",
+              "tania"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -5503,11 +5600,11 @@
         }
       ],
       "revisao": {
-        "tipo": "simplificar",
+        "tipo": "corrigir",
         "como_esta": "O acerto tem duas listas (Esta loja e Todas as lojas) com consultas diferentes, período De e Até, e regras para estorno, fixo por dia, entrega depois do acerto pago (\"data do dia seguinte ao fim do pago\"), \"Pago até\" e \"Incluir até\". Foram 14 itens e 8 rodadas na trilha da cida.",
-        "sugestao": "Trate o acerto como saldo: o que falta pagar é a soma dos lançamentos sem pagamento, sem depender do período. O período fica só para consulta. Esta loja é a mesma consulta de Todas as lojas com filtro de loja.",
+        "sugestao": "Trate o acerto como saldo. O sistema grava um lançamento quando o pedido vira entregue, com a data real. O acerto pago marca os lançamentos que cobriu (acerto_id). A pagar é a soma dos lançamentos sem acerto, sem período; o período serve só para consulta. Esta loja é a consulta de Todas as lojas com filtro de loja.",
         "motivo": "Com saldo corrente somem o \"Pago até\", o \"Incluir até\", a data artificial do lançamento tardio e a divergência de ordem entre as duas listas. A tela mostra \"Falta pagar ao Diego R$ 5,00\" e o botão Pagar, sem escolher datas.",
-        "abordagem": "outro",
+        "abordagem": "deterministico",
         "ganho": "menos regras e menos escolha de período",
         "perguntas": [
           1,
@@ -5518,7 +5615,8 @@
         "chave": "acerto-motoboy",
         "comum_a": [
           "cida",
-          "kenji"
+          "kenji",
+          "tania"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -5582,9 +5680,9 @@
           "revisao": {
             "tipo": "corrigir",
             "como_esta": "O Dashboard soma pedidos.subtotal_centavos (dashboard/repo.ts linhas 54, 104 e 138). Os Relatórios somam itens_pedido (relatorios/repo.ts, JOINS_BASE). São duas fontes para o mesmo faturamento.",
-            "sugestao": "Use uma fonte só para o faturamento: uma função ou visão no banco que os dois módulos leem. Os Relatórios podem somar o subtotal do pedido no total e usar os itens só para o detalhe por item.",
+            "sugestao": "Crie uma função no banco que calcula o faturamento do período: pedidos entregues e comandas do salão, com a taxa de entrega numa linha própria. Dashboard, Relatórios e Mais vendidos leem essa função; os itens servem só ao detalhe por item. Os Relatórios mostram a ponte até o caixa: faturamento, mais sinais recebidos, mais fiado recebido. A api devolve as parcelas.",
             "motivo": "A correção mudou só o dado do laboratório, sem commit no código. O verde da rodada 22 prova o dado novo, não o código: as duas fontes seguem lá.",
-            "abordagem": "outro",
+            "abordagem": "deterministico",
             "ganho": "Dashboard e Relatórios sempre iguais",
             "perguntas": [
               20,
@@ -5595,7 +5693,10 @@
             "chave": "faturamento-fonte-unica",
             "comum_a": [
               "cida",
-              "kenji"
+              "kenji",
+              "patricia",
+              "marcos",
+              "tania"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -5671,6 +5772,14 @@
               7,
               13
             ],
+            "chave": "faturamento-fonte-unica",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "tania"
+            ],
             "analisado_em": "2026-12-21"
           }
         },
@@ -5744,6 +5853,11 @@
               7,
               23
             ],
+            "chave": "texto-sem-acento",
+            "comum_a": [
+              "cida",
+              "patricia"
+            ],
             "analisado_em": "2026-12-21"
           }
         }
@@ -5751,9 +5865,9 @@
       "revisao": {
         "tipo": "simplificar",
         "como_esta": "O Dashboard soma pedidos.subtotal_centavos (dashboard/repo.ts linhas 54, 104 e 138). Os Relatórios somam itens_pedido (relatorios/repo.ts, JOINS_BASE). São duas fontes para o mesmo faturamento.",
-        "sugestao": "Use uma fonte só para o faturamento: uma função ou visão no banco que os dois módulos leem. Os Relatórios podem somar o subtotal do pedido no total e usar os itens só para o detalhe por item.",
+        "sugestao": "Crie uma função no banco que calcula o faturamento do período: pedidos entregues e comandas do salão, com a taxa de entrega numa linha própria. Dashboard, Relatórios e Mais vendidos leem essa função; os itens servem só ao detalhe por item. Os Relatórios mostram a ponte até o caixa: faturamento, mais sinais recebidos, mais fiado recebido. A api devolve as parcelas.",
         "motivo": "Duas fontes divergem sempre que um pedido não tem itens iguais ao subtotal. A rodada 21 viu R$ 264,00 contra R$ 174,00.",
-        "abordagem": "outro",
+        "abordagem": "deterministico",
         "ganho": "uma consulta de faturamento a menos",
         "perguntas": [
           25,
@@ -5762,7 +5876,10 @@
         "chave": "faturamento-fonte-unica",
         "comum_a": [
           "cida",
-          "kenji"
+          "kenji",
+          "patricia",
+          "marcos",
+          "tania"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -5808,11 +5925,6 @@
         "perguntas": [
           23,
           35
-        ],
-        "chave": "isolamento-lojas",
-        "comum_a": [
-          "cida",
-          "kenji"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -6074,11 +6186,6 @@
         "perguntas": [
           8
         ],
-        "chave": "celular-layout",
-        "comum_a": [
-          "cida",
-          "kenji"
-        ],
         "analisado_em": "2026-12-21"
       }
     },
@@ -6144,11 +6251,6 @@
             "perguntas": [
               24
             ],
-            "chave": "atendente-novo-pedido",
-            "comum_a": [
-              "cida",
-              "kenji"
-            ],
             "analisado_em": "2026-12-21"
           }
         },
@@ -6190,11 +6292,6 @@
             "ganho": "",
             "perguntas": [
               12
-            ],
-            "chave": "aviso-status-cliente",
-            "comum_a": [
-              "cida",
-              "kenji"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -6240,16 +6337,13 @@
               17,
               18
             ],
-            "chave": "atendente-entende-texto-livre",
+            "chave": "atendente-texto-livre",
             "comum_a": [
               "cida",
               "kenji",
               "patricia",
               "marcos",
-              "joana",
-              "tania",
-              "diego",
-              "helena"
+              "joana"
             ],
             "analisado_em": "2026-12-21"
           }
