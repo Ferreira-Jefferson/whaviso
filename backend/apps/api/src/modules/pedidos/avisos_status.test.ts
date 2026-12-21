@@ -199,6 +199,29 @@ d('avisos de status do pedido na outbox envios', () => {
     expect(JSON.stringify(corrida)).not.toContain('cifrado-de-teste')
   })
 
+  // cida-r18-001: o geocodificador às vezes grava o bairro dentro do logradouro.
+  async function enderecoDaCorrida(logradouro: string, bairro: string): Promise<string> {
+    const end = (await um<{ id: string }>(
+      `insert into public.enderecos (loja_id, cliente_id, logradouro, numero, bairro)
+       values ($1,$2,$3,'100',$4) returning id`, [loja, cliente, logradouro, bairro],
+    )).id
+    const mb = await motoboy(true)
+    const id = await pedido({ status: 'pronto', motoboy: mb })
+    await poolSuper.query('update public.pedidos set endereco_id = $2 where id = $1', [id, end])
+    await mudar(id, 'saiu_entrega')
+    const corrida = (await envios(id)).find((l) => l.motoboy_id === mb)!
+    return corrida.payload.variaveis!.endereco!
+  }
+
+  it('corrida ao motoboy não repete o bairro quando a rua já termina nele (sem acento e sem maiúscula)', async () => {
+    expect(await enderecoDaCorrida('Rua Doutor Zuquim, Limão', 'Limão')).toBe('Rua Doutor Zuquim, Limão 100')
+    expect(await enderecoDaCorrida('Rua Doutor Zuquim - limao', 'LIMÃO')).toBe('Rua Doutor Zuquim - limao 100')
+  })
+
+  it('corrida ao motoboy traz o bairro quando a rua não o traz', async () => {
+    expect(await enderecoDaCorrida('Rua Doutor Zuquim', 'Limão')).toBe('Rua Doutor Zuquim 100, Limão')
+  })
+
   it('motoboy sem telefone ou pedido sem motoboy: nenhuma corrida enfileirada', async () => {
     const semFone = await motoboy(false)
     const a = await pedido({ status: 'pronto', motoboy: semFone })
