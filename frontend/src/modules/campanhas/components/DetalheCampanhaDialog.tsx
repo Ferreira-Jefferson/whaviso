@@ -8,7 +8,8 @@ import { Badge, Banner, Button, cn, ConfirmDialog, Dialog, ErrorState, Field, Se
 import {
   useCampanha, useCancelarCampanha, useDestinatarios, useDispararCampanha, useNumerosOrigem, useTemplates, type CampanhaDetalhe,
 } from '../api'
-import { mensagemPublicoVazio, ROTULO_STATUS, rotuloPublico, TOM_STATUS } from '../estados'
+import { formatarCentavos } from '@/shared/format/moeda'
+import { custoEstimadoCentavos, mensagemPublicoVazio, ROTULO_STATUS, rotuloPublico, TOM_STATUS } from '../estados'
 import { EscolhaTemplate } from './EscolhaTemplate'
 
 interface Props {
@@ -85,6 +86,7 @@ function Corpo({ campanha }: { campanha: CampanhaDetalhe }) {
   }
 
   const total = previa.data?.total
+  const custo = total === undefined ? null : custoEstimadoCentavos(total, modelo?.preco_envio_centavos ?? null)
   const variaveis = Object.entries(campanha.variaveis)
 
   return (
@@ -141,6 +143,11 @@ function Corpo({ campanha }: { campanha: CampanhaDetalhe }) {
               <p className="text-xs text-tinta-2">
                 Já descontados os clientes que pediram para não receber marketing.
               </p>
+              {custo !== null && (
+                <p className="mt-1 text-sm text-tinta">
+                  Custo estimado: <span className="font-medium tabular-nums">{formatarCentavos(custo)}</span>
+                </p>
+              )}
             </>
           )}
           {total === 0 && (

@@ -13,12 +13,6 @@ export interface Ator {
   userId: string
 }
 
-/** "camp.promo_dia" vira "Camp promo dia": nome legivel quando o template nao traz um. */
-function nomeLegivel(chave: string): string {
-  const t = chave.replace(/[._-]+/g, ' ').trim()
-  return t.charAt(0).toUpperCase() + t.slice(1)
-}
-
 /** Le o segmento do filtro jsonb como enum fechado (a view so grava segmentos validos). */
 function segmentoDe(l: repo.CampanhaLinha): CampanhaSegmento | null {
   const r = CampanhaSegmento.safeParse(l.filtro.segmento)
@@ -51,10 +45,11 @@ export function criarServicoCampanhas(pool: Pool) {
       return {
         itens: linhas.map((t) => ({
           chave: t.chave,
-          nome: nomeLegivel(t.chave),
+          nome: t.nome,
           texto: t.texto,
           variaveis: t.variaveis,
           aprovado: t.aprovado,
+          preco_envio_centavos: t.preco_envio_centavos,
         })),
       }
     },

@@ -100,6 +100,8 @@ export const CampanhaTemplateItem = z.strictObject({
   texto: z.string(),
   variaveis: z.array(z.string()),
   aprovado: z.boolean(),
+  /** Preço estimado por mensagem, em centavos; nulo quando a plataforma não informou. */
+  preco_envio_centavos: z.number().int().nullable(),
 })
 export type CampanhaTemplateItem = z.infer<typeof CampanhaTemplateItem>
 

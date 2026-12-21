@@ -50,3 +50,9 @@ export function mensagemPublicoVazio(semConsentimento: number): string {
   }
   return 'Nenhum cliente da loja se encaixa neste público ainda. Ajuste o segmento ou os dias sem comprar antes de disparar.'
 }
+
+/** Custo estimado do disparo: destinatários vezes o preço do template. Nulo sem preço cadastrado. */
+export function custoEstimadoCentavos(destinatarios: number, precoEnvioCentavos: number | null): number | null {
+  if (precoEnvioCentavos === null) return null
+  return destinatarios * precoEnvioCentavos
+}

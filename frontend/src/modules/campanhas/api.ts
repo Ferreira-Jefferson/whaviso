@@ -11,7 +11,6 @@
 //   POST /v1/campanhas/:id/disparar      enfileira (so em rascunho)
 //   POST /v1/campanhas/:id/cancelar      aborta envios ainda nao enviados
 //   GET  /v1/numeros                     numeros de origem (contrato numeros_whatsapp)
-import { paraEscolhaDeCampanha } from './templates'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { z } from 'zod'
 import { apiClient } from '@/shared/api_client'
@@ -65,7 +64,7 @@ export function useTemplates() {
         schema: CampanhaTemplatesSaida,
         signal,
       })
-      return paraEscolhaDeCampanha(r.itens)
+      return r.itens
     },
   })
 }

@@ -63,7 +63,7 @@ function LinhaTemplate({ t }: { t: PlataformaTemplateDTO }) {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="font-medium text-tinta">
-              {t.chave} <span className="text-tinta-2">({t.nome_meta})</span>
+              {t.nome_legivel} <span className="text-tinta-2">({t.chave}, {t.nome_meta})</span>
             </p>
             <p className="mt-1 text-xs text-tinta-2">{t.loja_nome ? `Só a loja ${t.loja_nome}` : 'Todas as lojas'}</p>
             <p className="mt-2 whitespace-pre-line break-words text-sm text-tinta">{t.texto}</p>
@@ -108,6 +108,8 @@ function FormNovo() {
   const { mostrarToast } = useToast()
   const [chave, setChave] = useState('camp.')
   const [nomeMeta, setNomeMeta] = useState('')
+  const [nomeLegivel, setNomeLegivel] = useState('')
+  const [preco, setPreco] = useState('')
   const [texto, setTexto] = useState('')
   const [variaveis, setVariaveis] = useState('')
   const [status, setStatus] = useState<StatusMeta>('aprovado')
@@ -121,6 +123,9 @@ function FormNovo() {
         chave: chave.trim(),
         nome_meta: nomeMeta.trim(),
         idioma: 'pt_BR',
+        nome_legivel: nomeLegivel.trim(),
+        categoria_meta: 'MARKETING',
+        preco_envio_centavos: preco.trim() === '' ? null : Number.parseInt(preco, 10),
         texto: texto.trim(),
         variaveis: variaveis.split(',').map((v) => v.trim()).filter(Boolean),
         status_meta: status,
@@ -130,6 +135,8 @@ function FormNovo() {
           mostrarToast('Template cadastrado.')
           setChave('camp.')
           setNomeMeta('')
+          setNomeLegivel('')
+          setPreco('')
           setTexto('')
           setVariaveis('')
         },
@@ -148,6 +155,14 @@ function FormNovo() {
           </Field>
           <Field label="Nome na Meta" dica="Exatamente como a Meta aprovou (minúsculas, números e _).">
             <Input value={nomeMeta} onChange={(e) => setNomeMeta(e.target.value)} maxLength={100} />
+          </Field>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Nome para a loja" dica="Como a dona vê o template na lista (com acento).">
+            <Input value={nomeLegivel} onChange={(e) => setNomeLegivel(e.target.value)} maxLength={60} />
+          </Field>
+          <Field label="Preço por mensagem (centavos)" dica="Estimativa da Meta. Vazio: a tela não mostra custo.">
+            <Input value={preco} onChange={(e) => setPreco(e.target.value.replace(/\D/g, ''))} inputMode="numeric" maxLength={6} />
           </Field>
         </div>
         <Field label="Texto aprovado" dica="Use {{1}}, {{2}}... no lugar das variáveis, como na Meta.">
@@ -171,7 +186,7 @@ function FormNovo() {
         </div>
         {erro && <Banner tom="erro">{erro}</Banner>}
         <div>
-          <Button type="submit" variante="primary" loading={cadastrar.isPending} disabled={!chave.trim() || !nomeMeta.trim() || !texto.trim()}>
+          <Button type="submit" variante="primary" loading={cadastrar.isPending} disabled={!chave.trim() || !nomeMeta.trim() || !nomeLegivel.trim() || !texto.trim()}>
             Cadastrar template
           </Button>
         </div>

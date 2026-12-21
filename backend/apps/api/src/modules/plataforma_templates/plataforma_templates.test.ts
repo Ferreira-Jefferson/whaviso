@@ -77,6 +77,9 @@ afterEach(async () => {
 const novo = (extra: object = {}) => ({
   chave: 'camp.l11d_promo',
   nome_meta: 'l11d_promo_dia',
+  nome_legivel: 'Promoção do dia',
+  categoria_meta: 'MARKETING',
+  preco_envio_centavos: 38,
   texto: 'Oi, {{1}}! Hoje tem {{2}} com preço especial.',
   variaveis: ['cliente_nome', 'produto'],
   ...extra,
@@ -100,7 +103,9 @@ describe('plataforma_templates', () => {
     })
     expect(lojaVe.statusCode, lojaVe.body).toBe(200)
     const item = lojaVe.json().itens.find((t: { chave: string }) => t.chave === 'camp.l11d_promo')
-    expect(item).toMatchObject({ aprovado: true, variaveis: ['cliente_nome', 'produto'] })
+    expect(item).toMatchObject({
+      aprovado: true, variaveis: ['cliente_nome', 'produto'], nome: 'Promoção do dia', preco_envio_centavos: 38,
+    })
 
     const lista = await app.inject({ method: 'GET', url: BASE, headers: auth(f.operador) })
     expect(lista.json().itens.map((t: { chave: string }) => t.chave)).toContain('camp.l11d_promo')

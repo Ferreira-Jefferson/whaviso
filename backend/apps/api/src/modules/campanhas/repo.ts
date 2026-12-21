@@ -89,25 +89,27 @@ export async function numeroConectado(exec: Executor, lojaId: string, numeroId: 
 
 export interface TemplateEscolha {
   chave: string
-  nome_meta: string
+  nome: string
   texto: string
   variaveis: string[]
   aprovado: boolean
+  preco_envio_centavos: number | null
 }
 
 /**
  * Templates que a loja pode escolher numa campanha: ativos, da loja ou padrao da plataforma.
- * Fora os transacionais (codigo de acesso, pedido, pagamento), que nao servem a divulgacao.
+ * So a categoria MARKETING da Meta: os transacionais nao servem a divulgacao.
  * Quando a loja tem override da mesma chave, vale o da loja.
  */
 export async function templatesEscolha(exec: Executor, lojaId: string): Promise<TemplateEscolha[]> {
   return consultar<TemplateEscolha>(
     exec,
-    sql`select distinct on (chave) chave, nome_meta, coalesce(conteudo->>'texto', '') as texto,
-               variaveis, (status_meta = 'aprovado') as aprovado
+    sql`select distinct on (chave) chave, coalesce(nome_legivel, nome_meta) as nome,
+               coalesce(conteudo->>'texto', '') as texto, variaveis, (status_meta = 'aprovado') as aprovado,
+               preco_envio_centavos
           from public.templates
          where ativo and (loja_id = ${lojaId} or loja_id is null)
-           and chave !~ '^(auth|pedido|pagamento)[.]'
+           and categoria_meta = 'MARKETING'
          order by chave, loja_id nulls last`,
   )
 }

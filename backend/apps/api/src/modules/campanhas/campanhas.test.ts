@@ -98,12 +98,16 @@ d('modulo campanhas (integracao)', () => {
   }
   async function template(
     loja: string | null, chave: string, variaveis: string[], status: string, ativo: boolean,
+    categoria?: string,
   ) {
     await poolSuper.query(
-      `insert into public.templates (loja_id, chave, nome_meta, conteudo, variaveis, status_meta, ativo)
-       values ($1,$2,$3,$4::jsonb,$5::jsonb,$6::status_meta_template,$7)`,
+      `insert into public.templates (loja_id, chave, nome_meta, conteudo, variaveis, status_meta, ativo,
+                                     nome_legivel, categoria_meta, preco_envio_centavos)
+       values ($1,$2,$3,$4::jsonb,$5::jsonb,$6::status_meta_template,$7,$8,$9,$10)`,
       [loja, chave, `camp_${chave}_${loja ?? 'pf'}`.replace(/[^a-z0-9_]/g, '_'),
-       JSON.stringify({ texto: 'Ola! Aproveite {{1}}' }), JSON.stringify(variaveis), status, ativo],
+       JSON.stringify({ texto: 'Ola! Aproveite {{1}}' }), JSON.stringify(variaveis), status, ativo,
+       chave === 'camp.promo' ? 'Promoção' : chave, categoria ?? (chave.startsWith('camp.') ? 'MARKETING' : 'UTILITY'),
+       chave === 'camp.promo' ? 40 : null],
     )
   }
   const criarCamp = (loja: string, body: Partial<Reg>) =>
@@ -448,6 +452,9 @@ d('modulo campanhas (integracao)', () => {
     // Template transacional do padrao: removido logo depois para nao sobrar no banco do worker.
     await poolSuper.query("delete from public.templates where chave = 'pedido.camp_teste'")
     await template(null, 'pedido.camp_teste', [], 'aprovado', true)
+    // O filtro e a categoria da Meta, nao o prefixo da chave.
+    await template(lojaA, 'camp.utilidade', [], 'aprovado', true, 'UTILITY')
+    await template(lojaA, 'promo.sem_prefixo', [], 'aprovado', true, 'MARKETING')
     const r = await chamar(dono, lojaA, 'GET', '/templates')
     await poolSuper.query("delete from public.templates where chave = 'pedido.camp_teste'")
     expect(r.statusCode, r.body).toBe(200)
@@ -455,9 +462,13 @@ d('modulo campanhas (integracao)', () => {
     expect(chaves).toEqual(expect.arrayContaining(['camp.promo', 'camp.pendente', 'camp.so_da_a']))
     expect(chaves).not.toContain('camp.inativo')
     expect(chaves).not.toContain('pedido.camp_teste')
+    expect(chaves).not.toContain('camp.utilidade')
+    expect(chaves).toContain('promo.sem_prefixo')
     expect(chaves.some((c: string) => c.startsWith('auth.'))).toBe(false)
     const promo = r.json().itens.find((i: Reg) => i.chave === 'camp.promo')
-    expect(promo).toMatchObject({ nome: 'Camp promo', texto: 'Ola! Aproveite {{1}}', variaveis: ['cupom'], aprovado: true })
+    expect(promo).toMatchObject({
+      nome: 'Promoção', texto: 'Ola! Aproveite {{1}}', variaveis: ['cupom'], aprovado: true, preco_envio_centavos: 40,
+    })
     expect(r.json().itens.find((i: Reg) => i.chave === 'camp.pendente').aprovado).toBe(false)
     // loja B nao ve o template exclusivo da A
     const b = await chamar(donoB, lojaB, 'GET', '/templates')
