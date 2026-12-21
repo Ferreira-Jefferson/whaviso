@@ -3,7 +3,7 @@
   "nome": "Dona Cida",
   "resumo": "Marmitaria só WhatsApp, 1 loja, 1 motoboy",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 17,
+  "rodada_atual": 18,
   "estacoes": [
     {
       "id": "conta",
@@ -1809,7 +1809,8 @@
         14,
         15,
         16,
-        17
+        17,
+        18
       ],
       "verificado": [
         "6 pedidos pelo simulador tratados na tela, com troco \"levar R$ 20,00\" e \"levar R$ 68,00\" (r6)",
@@ -1821,7 +1822,8 @@
         "Atendente guia por número até o resumo; fora da área barrado; pedido com \"Último endereço\" fecha (r14)",
         "Atendente guia por número até o resumo, pergunta troco no dinheiro e o pedido fecha com a forma de pagamento (r15)",
         "Fora da área (Moema) barrado, dentro do raio com taxa R$ 10,00, segundo pedido após entrega, rótulo Automação, 1 geocodificação por endereço (r16)",
-        "Loja mista: Limão por bairro fecha com taxa R$ 6,00; endereço sem bairro barrado; Moema barrado; Centro taxa R$ 10,00; pedido entregue recomeça o turno; rótulo Automação (r17)"
+        "Loja mista: Limão por bairro fecha com taxa R$ 6,00; endereço sem bairro barrado; Moema barrado; Centro taxa R$ 10,00; pedido entregue recomeça o turno; rótulo Automação (r17)",
+        "Detalhe do pedido sem bairro repetido; detalhes 008 e 001 ok (r18)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2381,9 +2383,16 @@
           "id": "cida-r17-001",
           "sev": "P3",
           "titulo": "Detalhe do pedido mostra o bairro repetido: \"Limão · Limão\"",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada17/cida/diario.md",
           "historico": [
+            {
+              "quando": "Rodada 18",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Detalhe do QC-261220-007 mostra \"Limão · São Paulo\", sem \"Limão · Limão\"; detalhes dos pedidos 008 e 001 ok. O cartão do quadro ainda repete o bairro (cida-r18-001)."
+            },
             {
               "quando": "Leva 21",
               "data": "20/12/2026",
@@ -2395,6 +2404,25 @@
               "data": "20/12/2026",
               "tipo": "achado",
               "texto": "No pedido QC-261220-007 (Rua Doutor Zuquim 100, Limão), a tela de detalhe mostra o bairro duas vezes, \"Limão · Limão\". Visto na passada da fase 2."
+            }
+          ],
+          "verificado_na": 18
+        },
+        {
+          "id": "cida-r18-001",
+          "rodada": 18,
+          "sev": "P3",
+          "titulo": "Cartão do quadro ainda repete o bairro (\"Limão · Limão\")",
+          "estado": "aberto",
+          "correcao": "",
+          "verificado_na": null,
+          "relatorio": "docs/qa/reports/personas-20261220-rodada18/cida/001-cartao-do-quadro-repete-bairro.md",
+          "historico": [
+            {
+              "quando": "Rodada 18",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Cartão do QC-261220-007 na coluna Entregue mostra \"Rua Doutor Zuquim 100, Limão · Limão\". O detalhe está certo."
             }
           ]
         }
@@ -2413,7 +2441,8 @@
         14,
         15,
         16,
-        17
+        17,
+        18
       ],
       "verificado": [
         "Dona Lourdes no fiado: zona Limão casou, taxa R$ 6,00, total R$ 38,00, aviso de mistura obrigatória (r6)",
@@ -2423,7 +2452,8 @@
         "Dona Lourdes fiado: zona Limão casou, taxa R$ 6,00, total R$ 30,00, aviso de mistura obrigatória (r14)",
         "Dona Lourdes, Retirada, Marmita P com mistura, Dinheiro: pedido MC-009 lançado (r15)",
         "Pedido manual Retirada, Marmita simples, QC-005; Fiado (r16)",
-        "Novo pedido abre com busca de cliente (r17)"
+        "Novo pedido abre com busca de cliente (r17)",
+        "Novo pedido abre; Mover oferece Em preparo, Pronto e Cliente retirou (r18)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2550,7 +2580,8 @@
         14,
         15,
         16,
-        17
+        17,
+        18
       ],
       "verificado": [
         "\"Marcar como problema\" em pedido entregue leva à coluna Problema com motivo (r2)",
@@ -2558,7 +2589,8 @@
         "Marcar como problema com motivo (coluna Problema) e Mover com Retomar (r14)",
         "Mover pedido com problema tem Fechar e Retomar (r15)",
         "Marcar problema com motivo, Mover mostra Retomar (r16)",
-        "Problema com motivo vai para a coluna Problema e mostra Retomar (r17)"
+        "Problema com motivo vai para a coluna Problema e mostra Retomar (r17)",
+        "Mover de pedido com problema oferece Retomar em 4 etapas; motivo no cartão (r18)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2615,7 +2647,8 @@
         14,
         15,
         16,
-        17
+        17,
+        18
       ],
       "verificado": [
         "Cozinha mostra o pedido novo sozinha (r5)",
@@ -2623,7 +2656,8 @@
         "Cozinha: Iniciar preparo e Pronto movem o pedido (r14)",
         "Iniciar preparo e Pronto movem o pedido (r15)",
         "Mover Novo, Em preparo, Pronto (r16)",
-        "Mover para Em preparo e Pronto (r17)"
+        "Mover para Em preparo e Pronto (r17)",
+        "Fila e Preparando com Iniciar preparo e Pronto (r18)"
       ],
       "nao_testado": [],
       "itens": []
@@ -2641,7 +2675,8 @@
         14,
         15,
         16,
-        17
+        17,
+        18
       ],
       "verificado": [
         "Entregas mostra \"Na rua\" com cliente, endereço, \"Com Diego\", pagamento e troco (r4)",
@@ -2652,7 +2687,8 @@
         "Atribuir, Saiu, Entregue; corrida de 2 paradas (R$ 10,00); fora da área com taxa definida; troco no despacho (r14)",
         "Atribuir Diego, Saiu, Entregue com troco visível; selo Pix a confirmar e Pix pago nos cartões (r15)",
         "Saiu por aplicativo e Entregue, troco e zona visíveis (r16)",
-        "Mover para Entregue; troco \"levar R$ 20,00\" no cartão (r17)"
+        "Mover para Entregue; troco \"levar R$ 20,00\" no cartão (r17)",
+        "Entregas abre com Prontos, Na rua, Corridas, Motoboys (r18)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2811,7 +2847,8 @@
         14,
         15,
         16,
-        17
+        17,
+        18
       ],
       "verificado": [
         "Fiado aparece em \"Quem deve\" no Caixa com \"Dar baixa\" (r3)",
@@ -2819,7 +2856,8 @@
         "Quem deve no Caixa (caixa fechado) com Dar baixa; ficha do cliente com Fiado em aberto (r14)",
         "Dona Lourdes com Fiado em aberto R$ 30,00 (r15)",
         "Dona Lourdes com Fiado em aberto R$ 20,00 (r16)",
-        "Pedido Fiado (paga depois) visível no quadro (r17)"
+        "Pedido Fiado (paga depois) visível no quadro (r17)",
+        "Lista com 14 clientes; pedido Fiado visível no quadro (r18)"
       ],
       "nao_testado": [],
       "itens": [
