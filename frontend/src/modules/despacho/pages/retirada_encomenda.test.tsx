@@ -75,6 +75,7 @@ describe('Despacho: Cliente retirou numa encomenda', () => {
     expect(await screen.findByText(/Você recebeu os R\$\s?60,00 que faltam/)).toBeTruthy()
     expect(posts).toHaveLength(0)
     fireEvent.click(screen.getByRole('button', { name: 'Concluir' }))
+    fireEvent.click(await screen.findByRole('button', { name: /^Dinheiro/ }))
     await waitFor(() => expect(posts).toHaveLength(1))
     expect(posts[0]).toContain('/retirado')
   })
@@ -87,10 +88,12 @@ describe('Despacho: Cliente retirou numa encomenda', () => {
     expect(posts).toHaveLength(0)
   })
 
-  it('retirada comum (sem encomenda) conclui direto, sem pergunta', async () => {
+  it('retirada comum (sem encomenda) conclui sem pergunta de saldo, só com o toque da forma', async () => {
     retiradas = [retirada({})]
     montar()
     fireEvent.click(await screen.findByRole('button', { name: 'Cliente retirou' }))
+    expect(posts).toHaveLength(0)
+    fireEvent.click(await screen.findByRole('button', { name: /^Dinheiro/ }))
     await waitFor(() => expect(posts).toHaveLength(1))
   })
 })

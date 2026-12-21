@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { seloDaSituacao, textoPagamento } from './pagamento_pedido'
+import { precisaPerguntarForma, seloDaSituacao, textoPagamento } from './pagamento_pedido'
 
 const fmt = (c: number) => `R$ ${(c / 100).toFixed(2)}`
 
@@ -24,5 +24,15 @@ describe('seloDaSituacao', () => {
     expect(seloDaSituacao('pix_saldo_a_confirmar')).toBe('Pix do saldo a confirmar')
     expect(seloDaSituacao('quitado')).toBeNull()
     expect(seloDaSituacao('a_receber')).toBeNull()
+  })
+})
+
+describe('precisaPerguntarForma', () => {
+  it('só o fiado e o Pix pago dispensam a pergunta', () => {
+    expect(precisaPerguntarForma('fiado')).toBe(false)
+    expect(precisaPerguntarForma('pix_pago')).toBe(false)
+    for (const s of ['a_receber', 'quitado', 'pix_parcial', 'pix_a_confirmar', 'pix_saldo_a_confirmar'] as const) {
+      expect(precisaPerguntarForma(s)).toBe(true)
+    }
   })
 })

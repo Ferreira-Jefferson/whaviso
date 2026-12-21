@@ -2,7 +2,7 @@
 // corridas abertas (sequenciar, despachar, concluir) e a carga de cada motoboy. O painel se
 // atualiza sozinho. Todas as regras (pedido em corrida, corrida imutavel etc.) sao da api.
 import { useMemo, useState } from 'react'
-import { diaSaoPaulo, formatarCentavos } from '@/shared/format'
+import { diaSaoPaulo, formatarCentavos, precisaPerguntarForma } from '@/shared/format'
 import { Bike, PackageCheck, Route } from 'lucide-react'
 import { Link } from 'react-router'
 import { ApiError } from '@/shared/api_client'
@@ -18,7 +18,9 @@ import {
   Select,
   Skeleton,
   useToast,
+  FormaEntregaDialog,
 } from '@/shared/ui'
+import type { FormaNaEntrega } from '@/shared/ui'
 import {
   motoboysDasLojas, useAdicionarPedidos, useAjustarEntrega, useAtribuirMotoboy, useDefinirModo, useCriarCorrida, useDespachoPainel, useMarcarEntregue, useMarcarRetirado, useSairPedido,
 } from '../api'
@@ -100,7 +102,7 @@ export default function Despacho() {
     )
   }
 
-  function sairPedido(pedidoId: string, retirada: boolean, confirmarForaDaArea = false, porAplicativo = false) {
+  function sairPedido(pedidoId: string, retirada: boolean, confirmarForaDaArea = false, porAplicativo = false, forma?: FormaNaEntrega) {
     setErro(null)
     setSemAviso(null) // o aviso é de um despacho só: outra ação o tira da tela
     setSaindoId(pedidoId)
@@ -116,16 +118,24 @@ export default function Despacho() {
         setForaDaArea(null)
       },
     }
-    if (retirada) retirado.mutate({ pedidoId }, opcoes)
+    if (retirada) retirado.mutate({ pedidoId, forma }, opcoes)
     else sair.mutate({ pedidoId, confirmarForaDaArea, porAplicativo }, opcoes)
   }
 
-  function marcarEntregue(pedidoId: string) {
+  // Entregue e retirada pedem a forma de pagamento num toque, marcada com a que o cliente informou.
+  const [formaEntrega, setFormaEntrega] = useState<{ pedido: PedidoPronto; retirada: boolean } | null>(null)
+  function pedirForma(pedido: PedidoPronto, retirada: boolean) {
+    if (precisaPerguntarForma(pedido.situacao_pagamento)) setFormaEntrega({ pedido, retirada })
+    else if (retirada) sairPedido(pedido.pedido_id, true)
+    else marcarEntregue(pedido.pedido_id)
+  }
+
+  function marcarEntregue(pedidoId: string, forma?: FormaNaEntrega) {
     setErro(null)
     setSemAviso(null) // o aviso é de um despacho só: outra ação o tira da tela
     setSaindoId(pedidoId)
     entregue.mutate(
-      { pedidoId },
+      { pedidoId, forma },
       {
         onSuccess: () => mostrarToast('Pedido entregue.', { tom: 'sucesso' }),
         onError: (e) => setErro(mensagem(e, 'Não foi possível marcar como entregue. Tente de novo.')),
@@ -144,7 +154,7 @@ export default function Despacho() {
     const dia = pedido.agendado_para ? diaSaoPaulo(pedido.agendado_para) : null
     const texto = avisoRetiradaEncomenda(pedido, diaSaoPaulo(new Date().toISOString()), dia, formatarCentavos)
     if (texto) setRetirando({ id: pedido.pedido_id, texto })
-    else sairPedido(pedido.pedido_id, true)
+    else pedirForma(pedido, true)
   }
 
   function novaCorrida() {
@@ -376,7 +386,7 @@ export default function Despacho() {
               <ul className="grid grid-cols-1 gap-3 xl:grid-cols-2">
                 {naRua.map((p) => (
                   <li key={p.pedido_id}>
-                    <PedidoNaRuaCard pedido={p} lojaNome={esteira ? p.loja_nome : lojaNome} aoEntregue={() => marcarEntregue(p.pedido_id)} entregando={saindoId === p.pedido_id} />
+                    <PedidoNaRuaCard pedido={p} lojaNome={esteira ? p.loja_nome : lojaNome} aoEntregue={() => pedirForma(p, false)} entregando={saindoId === p.pedido_id} />
                   </li>
                 ))}
               </ul>
@@ -482,6 +492,21 @@ export default function Despacho() {
           )}
       />
 
+      <FormaEntregaDialog
+        aberto={formaEntrega !== null}
+        codigo={formaEntrega?.pedido.codigo ?? null}
+        formaInformada={formaEntrega?.pedido.forma_pagamento ?? null}
+        carregando={saindoId !== null}
+        onEscolher={(forma) => {
+          const f = formaEntrega
+          setFormaEntrega(null)
+          if (!f) return
+          if (f.retirada) sairPedido(f.pedido.pedido_id, true, false, false, forma)
+          else marcarEntregue(f.pedido.pedido_id, forma)
+        }}
+        onCancelar={() => setFormaEntrega(null)}
+      />
+
       <ConfirmDialog
         aberto={retirando !== null}
         titulo="Concluir a encomenda"
@@ -491,7 +516,8 @@ export default function Despacho() {
         onConfirmar={() => {
           const r = retirando
           setRetirando(null)
-          if (r) sairPedido(r.id, true)
+          const alvo = r ? retiradas.find((x) => x.pedido_id === r.id) : undefined
+          if (alvo) pedirForma(alvo, true)
         }}
         onCancelar={() => setRetirando(null)}
       >

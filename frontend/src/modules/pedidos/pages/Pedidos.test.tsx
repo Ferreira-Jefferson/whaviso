@@ -217,6 +217,33 @@ describe('Pedidos: aviso de pedido novo', () => {
     expect(posts[1]).toMatchObject({ para: 'pronto', confirmar_voltar_entregue: true })
   })
 
+  it('Entregue pede a forma num toque, com a informada marcada, e envia a escolhida', async () => {
+    grade = ['pedidos:ver', 'pedidos:gerir']
+    const pronto = {
+      ...card(1, 'em_preparo', 'Ana'), destinos: ['pronto', 'entregue', 'problema'], forma_pagamento: 'pix', situacao_pagamento: 'a_receber',
+    } as unknown as ReturnType<typeof card>
+    cards = [pronto]
+    const posts: unknown[] = []
+    const base = globalThis.fetch as unknown as (url: string, init?: RequestInit) => Promise<Response>
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      if (init?.method === 'POST' && url.includes('/status')) {
+        posts.push(JSON.parse(String(init.body)))
+        return new Response(JSON.stringify({ message: 'ok' }), { status: 500 })
+      }
+      return base(url, init)
+    }))
+    montar()
+    fireEvent.click(await screen.findByRole('button', { name: 'Mover pedido 261215-001' }))
+    const dlg = await screen.findByText(/Para onde vai o pedido/)
+    fireEvent.click(within(dlg.closest('dialog') as HTMLElement).getByText('Entregue'))
+    expect(await screen.findByText('Como o cliente pagou?')).toBeTruthy()
+    expect(posts).toHaveLength(0)
+    expect(screen.getByRole('button', { name: 'Pix (informada)' }).getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(screen.getByRole('button', { name: 'Fiado' }))
+    await waitFor(() => expect(posts).toHaveLength(1))
+    expect(posts[0]).toMatchObject({ para: 'entregue', forma_pagamento: 'fiado' })
+  })
+
   it('cargo sem pedidos:gerir não vê Cancelar nem Marcar como problema', async () => {
     cards = [{ ...card(1, 'novo', 'Ana'), destinos: ['em_preparo', 'problema'] } as unknown as ReturnType<typeof card>]
     montar()

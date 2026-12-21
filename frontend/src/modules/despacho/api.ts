@@ -17,6 +17,7 @@
 // Despachar a corrida, sair e retirado levam o pedido pronto adiante; o resto so mexe em motoboy, corrida e ordem.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiClient } from '@/shared/api_client'
+import type { FormaNaEntrega } from '@/shared/ui'
 import {
   CorridaSaida,
   DespachoPainelSaida,
@@ -80,8 +81,9 @@ export function useSairPedido() {
 /** POST /v1/despacho/pedidos/:id/retirado: retirada pronta, o cliente buscou. */
 export function useMarcarRetirado() {
   const invalidar = useInvalidar()
-  return useMutation<unknown, Error, { pedidoId: string }>({
-    mutationFn: ({ pedidoId }) => apiClient.post<unknown>(`/despacho/pedidos/${pedidoId}/retirado`),
+  return useMutation<unknown, Error, { pedidoId: string; forma?: FormaNaEntrega }>({
+    mutationFn: ({ pedidoId, forma }) =>
+      apiClient.post<unknown>(`/despacho/pedidos/${pedidoId}/retirado`, forma ? { body: { forma_pagamento: forma } } : undefined),
     onSuccess: invalidar,
   })
 }
@@ -89,8 +91,9 @@ export function useMarcarRetirado() {
 /** POST /v1/pedidos/:id/status {para:'entregue'}: a mesma transição que o quadro de Pedidos usa, para fechar o pedido que está na rua. */
 export function useMarcarEntregue() {
   const qc = useQueryClient()
-  return useMutation<unknown, Error, { pedidoId: string }>({
-    mutationFn: ({ pedidoId }) => apiClient.post<unknown>(`/pedidos/${pedidoId}/status`, { body: { para: 'entregue' } }),
+  return useMutation<unknown, Error, { pedidoId: string; forma?: FormaNaEntrega }>({
+    mutationFn: ({ pedidoId, forma }) =>
+      apiClient.post<unknown>(`/pedidos/${pedidoId}/status`, { body: { para: 'entregue', ...(forma ? { forma_pagamento: forma } : {}) } }),
     onSettled: () => {
       // O pedido sai de "Na rua" aqui e muda de coluna em Pedidos, no Caixa e no painel.
       void qc.invalidateQueries({ queryKey: [RAIZ] })

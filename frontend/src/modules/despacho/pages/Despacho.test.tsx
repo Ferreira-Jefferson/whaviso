@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/shared/supabase', () => ({
   getSession: async () => ({ access_token: 'tok-1', user: { id: 'user-1' } }),
@@ -52,6 +52,12 @@ describe('Despacho: Na rua', () => {
   const posts: Array<{ url: string; corpo: unknown }> = []
   let naRua = [NA_RUA]
 
+  beforeAll(() => {
+    // jsdom não implementa showModal/close.
+    HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) { this.setAttribute('open', '') }
+    HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) { this.removeAttribute('open') }
+  })
+
   beforeEach(() => {
     posts.length = 0
     naRua = [NA_RUA]
@@ -97,9 +103,13 @@ describe('Despacho: Na rua', () => {
       </QueryClientProvider>,
     )
     fireEvent.click(await screen.findByRole('button', { name: /Entregue/ }))
+    // A forma de pagamento é obrigatória no Entregue: um toque escolhe e entrega.
+    expect(await screen.findByText('Como o cliente pagou?')).toBeTruthy()
+    expect(posts).toHaveLength(0)
+    fireEvent.click(screen.getByRole('button', { name: 'Fiado' }))
     await waitFor(() => expect(posts).toHaveLength(1))
     expect(posts[0]?.url).toContain(`/v1/pedidos/${PEDIDO}/status`)
-    expect(posts[0]?.corpo).toEqual({ para: 'entregue' })
+    expect(posts[0]?.corpo).toEqual({ para: 'entregue', forma_pagamento: 'fiado' })
     expect(await screen.findByText('Nenhum pedido na rua')).toBeTruthy()
   })
 

@@ -2,10 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { PedidoCard } from '@/shared/contracts/_generated/pedidos'
 import type { ModalidadePedido, OrigemPedido, StatusPedido } from '@/shared/contracts/_generated/enums'
 import { ApiError } from '@/shared/api_client'
-import { diaSaoPaulo, formatarCentavos, formatarData } from '@/shared/format'
+import { diaSaoPaulo, formatarCentavos, formatarData, precisaPerguntarForma } from '@/shared/format'
 import { useRealtime } from '@/shared/realtime'
 import { useLojaAtiva, usePodeNaLojaAtiva } from '@/shared/tenant'
-import { Button, cn, ConfirmDialog, EmptyState, ErrorState, SegmentedControl, Skeleton, useToast } from '@/shared/ui'
+import { Button, cn, ConfirmDialog, EmptyState, ErrorState, FormaEntregaDialog, SegmentedControl, Skeleton, useToast, type FormaNaEntrega } from '@/shared/ui'
 import { ClipboardList, Plus } from 'lucide-react'
 import { useKanban, useMudarStatus } from '../api'
 import { ColunaKanban } from '../components/ColunaKanban'
@@ -111,12 +111,15 @@ export default function Pedidos() {
   const [foraDaArea, setForaDaArea] = useState<{ card: PedidoCard; para: StatusPedido } | null>(null)
   // Voltar um pedido de Entregue: o servidor explica o efeito no caixa e no acerto e pede confirmação.
   const [voltarEntregue, setVoltarEntregue] = useState<{ card: PedidoCard; para: StatusPedido; texto: string } | null>(null)
+  // Entregue pede a forma de pagamento num toque, marcada com a que o cliente informou.
+  const [formaEntrega, setFormaEntrega] = useState<PedidoCard | null>(null)
   const aoMudar = useCallback(
-    (card: PedidoCard, para: StatusPedido, confirmarForaDaArea = false, confirmarVoltar = false) => {
+    (card: PedidoCard, para: StatusPedido, confirmarForaDaArea = false, confirmarVoltar = false, forma?: FormaNaEntrega) => {
       mudar.mutate(
         {
           id: card.id,
           para,
+          ...(forma ? { forma_pagamento: forma } : {}),
           ...(confirmarForaDaArea ? { confirmar_fora_da_area: true } : {}),
           ...(confirmarVoltar ? { confirmar_voltar_entregue: true } : {}),
         },
@@ -124,6 +127,7 @@ export default function Pedidos() {
           onSuccess: () => {
             setForaDaArea(null)
             setVoltarEntregue(null)
+            setFormaEntrega(null)
           },
           onError: (e) => {
             if (e instanceof ApiError && e.code === 'fora_da_area_sem_taxa' && !confirmarForaDaArea) {
@@ -136,6 +140,7 @@ export default function Pedidos() {
             }
             setForaDaArea(null)
             setVoltarEntregue(null)
+            setFormaEntrega(null)
             mostrarToast(e instanceof ApiError ? e.message : 'Não foi possível mudar o pedido.', { tom: 'erro' })
           },
         },
@@ -146,6 +151,13 @@ export default function Pedidos() {
 
   // Concluir encomenda com saldo em aberto ou de data futura pede confirmação (marcos-r12-001).
   const [concluindo, setConcluindo] = useState<{ card: PedidoCard; texto: string } | null>(null)
+  const entregar = useCallback(
+    (card: PedidoCard) => {
+      if (precisaPerguntarForma(card.situacao_pagamento)) setFormaEntrega(card)
+      else aoMudar(card, 'entregue')
+    },
+    [aoMudar],
+  )
   const pedirMudar = useCallback(
     (card: PedidoCard, para: StatusPedido) => {
       if (para === 'entregue' && card.status !== 'entregue') {
@@ -155,10 +167,12 @@ export default function Pedidos() {
           setConcluindo({ card, texto: aviso.texto })
           return
         }
+        entregar(card)
+        return
       }
       aoMudar(card, para)
     },
-    [aoMudar, hoje],
+    [aoMudar, entregar, hoje],
   )
 
   // Soltar o card numa coluna: 'problema' pede motivo (abre o dialog); o resto muda direto.
@@ -390,12 +404,21 @@ export default function Pedidos() {
         onConfirmar={() => {
           const c = concluindo
           setConcluindo(null)
-          if (c) aoMudar(c.card, 'entregue')
+          if (c) entregar(c.card)
         }}
         onCancelar={() => setConcluindo(null)}
       >
         {concluindo?.texto}
       </ConfirmDialog>
+
+      <FormaEntregaDialog
+        aberto={formaEntrega !== null}
+        codigo={formaEntrega?.codigo ?? null}
+        formaInformada={formaEntrega?.forma_pagamento ?? null}
+        carregando={mudar.isPending}
+        onEscolher={(forma) => formaEntrega && aoMudar(formaEntrega, 'entregue', false, false, forma)}
+        onCancelar={() => setFormaEntrega(null)}
+      />
 
       <ConfirmDialog
         aberto={voltarEntregue !== null}

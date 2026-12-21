@@ -31,3 +31,7 @@ const SELO: Partial<Record<SituacaoPagamento, string>> = {
 
 /** Selo do Pix no cartão, a partir da situação que a api devolve. Null quando não há selo. */
 export const seloDaSituacao = (s: SituacaoPagamento): string | null => SELO[s] ?? null
+
+/** Fiado e Pix pago já dizem como o pedido fecha: o Entregue não pergunta a forma. */
+export const precisaPerguntarForma = (s: SituacaoPagamento): boolean =>
+  s !== 'fiado' && s !== 'pix_pago'
