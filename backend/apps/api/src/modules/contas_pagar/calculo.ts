@@ -32,32 +32,42 @@ export function calcularAcerto(g: repo.AcertoAgregadoDb, meses: number): { fixo:
 }
 
 /**
- * O que ainda se deve no periodo: só lançamentos fora de acerto pago. O fixo por mês já pago some;
- * o fixo por dia conta só os dias com entrega que ainda não foram pagos.
+ * SALDO a pagar: so lancamentos sem acerto, em qualquer data (o periodo da consulta nao entra). O fixo
+ * por dia conta os dias com entrega ainda nao pagos; o fixo por mes conta os meses com entrega ainda
+ * nao pagos e sem nenhuma entrega paga (o mes nao se paga 2 vezes).
  */
-export function calcularAPagar(g: repo.AcertoAgregadoDb, meses: number): number {
+export function calcularAPagar(g: repo.AcertoAgregadoDb): number {
   const temFixo = g.regime_pagamento === 'fixo' || g.regime_pagamento === 'fixo_mais_entrega'
   const temEntrega = g.regime_pagamento === 'por_entrega' || g.regime_pagamento === 'fixo_mais_entrega'
   const fixo = !temFixo
     ? 0
     : g.periodicidade_fixo === 'dia'
       ? g.valor_fixo_centavos * g.dias_abertos
-      : g.pago ? 0 : g.valor_fixo_centavos * meses
+      : g.valor_fixo_centavos * g.meses_abertos
   return Math.max(fixo + (temEntrega ? g.entregas_abertas_centavos : 0) + g.ajustes_abertos_centavos, 0)
 }
 
+/** Parte do periodo que ja esta em acerto pago (so consulta). */
+export function calcularPagoNoPeriodo(g: repo.AcertoAgregadoDb): number {
+  if (!g.pago_no_periodo) return 0
+  const temFixo = g.regime_pagamento === 'fixo' || g.regime_pagamento === 'fixo_mais_entrega'
+  const temEntrega = g.regime_pagamento === 'por_entrega' || g.regime_pagamento === 'fixo_mais_entrega'
+  const fixo = !temFixo
+    ? 0
+    : g.periodicidade_fixo === 'dia'
+      ? g.valor_fixo_centavos * g.dias_pagos_periodo
+      : g.valor_fixo_centavos * g.meses_pagos_periodo
+  return Math.max(fixo + (temEntrega ? g.entregas_pagas_periodo_centavos : 0) + g.ajustes_pagos_periodo_centavos, 0)
+}
+
 /**
- * Situação de pagamento do período. `pago` só vale quando nada fica em aberto: com parte paga e parte
- * não, o período mostra o que já foi pago e o que falta (`aPagar`).
+ * Situacao do periodo consultado. `pago` so vale quando o periodo tem lancamento pago e nenhum em
+ * aberto. `aPagar` e o saldo da pessoa (fora do periodo tambem).
  */
-export function situacaoPagamento(
-  g: repo.AcertoAgregadoDb, meses: number,
-): { aPagar: number; pagoCentavos: number; pago: boolean } {
-  const aPagar = calcularAPagar(g, meses)
-  const total = calcularAcerto(g, meses).total
+export function situacaoPagamento(g: repo.AcertoAgregadoDb): { aPagar: number; pagoCentavos: number; pago: boolean } {
   return {
-    aPagar,
-    pagoCentavos: g.pago ? Math.max(total - aPagar, 0) : 0,
-    pago: g.pago && aPagar === 0,
+    aPagar: calcularAPagar(g),
+    pagoCentavos: calcularPagoNoPeriodo(g),
+    pago: g.pago_no_periodo && !g.aberto_no_periodo,
   }
 }

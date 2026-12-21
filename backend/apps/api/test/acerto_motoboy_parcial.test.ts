@@ -124,10 +124,10 @@ d('acerto do motoboy: período com parte paga', () => {
       motoboy_id: mb, de: hoje, ate: hoje, total_centavos: 1400,
     })
     expect(pagar.status, JSON.stringify(pagar.corpo)).toBe(200)
-    // Uma entrega nova depois do pago cai no dia seguinte ao fim do pago.
+    // Uma entrega nova depois do pago fica na data real e entra no saldo em aberto.
     await pedido('PA-3', mb)
     const so = await linha(mb, hoje, hoje)
-    expect(so).toMatchObject({ pago: true, a_pagar_centavos: 0, pago_centavos: 1400 })
+    expect(so).toMatchObject({ pago: false, total_centavos: 2100, a_pagar_centavos: 700, pago_centavos: 1400 })
     const amplo = await linha(mb, somar(hoje, -5), somar(hoje, 1))
     expect(amplo).toMatchObject({
       pago: false, total_centavos: 2100, pago_centavos: 1400, a_pagar_centavos: 700, pago_ate: hoje,

@@ -207,6 +207,22 @@ export async function ajustarAcertoDoPedido(
           from public.motoboy_lancamentos e
          where e.loja_id = ${l.lojaId} and e.pedido_id = ${l.pedidoId} and e.tipo = 'entrega'`,
   )
+  if (!ent && l.para === 'entregue') {
+    // O pedido virou entregue: o lancamento nasce agora, com a data real da entrega (o acerto por saldo
+    // nao depende de o dono abrir a tela).
+    await consultar(
+      exec,
+      sql`insert into public.motoboy_lancamentos (loja_id, motoboy_id, data, tipo, pedido_id, valor_centavos)
+          select p.loja_id, p.motoboy_id, (coalesce(p.entregue_em, now()) at time zone 'America/Sao_Paulo')::date,
+                 'entrega', p.id, coalesce(p.valor_motoboy_centavos, z.valor_motoboy_centavos, 0)
+            from public.pedidos p
+            join public.motoboys m on m.id = p.motoboy_id and m.loja_id = p.loja_id
+            left join public.zonas_entrega z on z.id = p.zona_id and z.loja_id = p.loja_id
+           where p.id = ${l.pedidoId} and p.loja_id = ${l.lojaId} and p.motoboy_id is not null
+          on conflict (pedido_id) where tipo = 'entrega' do nothing`,
+    )
+    return
+  }
   if (!ent || ent.valor === 0) return
   // Fixo puro não paga por entrega: o estorno não vira ajuste negativo. O dia sem entrega já sai do
   // fixo porque o acerto só conta dia com entrega que ainda vale.
@@ -231,15 +247,8 @@ async function inserirAjusteDoPedido(
     sql`insert into public.motoboy_lancamentos
           (loja_id, motoboy_id, data, tipo, pedido_id, valor_centavos, descricao, criado_por_user_id)
         values (${l.lojaId}, ${motoboyId}::uuid,
-                -- Hoje; mas se hoje já cabe num acerto PAGO deste motoboy, o lançamento vai para o dia
-                -- seguinte ao fim do período pago. Assim o estorno aparece no próximo acerto e não some
-                -- dentro de um período que ninguém reabre.
-                greatest((now() at time zone 'America/Sao_Paulo')::date,
-                         coalesce((select max(ac.periodo_fim) + 1 from public.acertos_motoboy ac
-                                    where ac.loja_id = ${l.lojaId} and ac.motoboy_id = ${motoboyId}::uuid
-                                      and ac.status = 'pago'
-                                      and ac.periodo_fim >= (now() at time zone 'America/Sao_Paulo')::date),
-                                  (now() at time zone 'America/Sao_Paulo')::date)),
+                -- Hoje (SP). O saldo do acerto olha acerto_id, entao o estorno entra no proximo pagamento.
+                (now() at time zone 'America/Sao_Paulo')::date,
                 'ajuste', ${l.pedidoId}, ${valor}, ${descricao}, ${l.userId})`,
   )
 }

@@ -273,7 +273,7 @@ d('fase 3: o dia do dinheiro (caixa, relatorio e acerto do motoboy)', () => {
       const p = await pedido('AC-5', 3000, { forma: 'pix', motoboy, zona })
       const antes = await acerto(hoje, hoje)
       const pagar = await chamar('POST', '/v1/contas-pagar/acertos/pagar', {
-        motoboy_id: motoboy, de: hoje, ate: hoje, total_centavos: antes.total_centavos,
+        motoboy_id: motoboy, total_centavos: antes.a_pagar_centavos,
       })
       expect(pagar.status, JSON.stringify(pagar.corpo)).toBe(200)
 
@@ -283,13 +283,11 @@ d('fase 3: o dia do dinheiro (caixa, relatorio e acerto do motoboy)', () => {
       // O acerto ja pago nao muda (e um comprovante).
       const pago = await poolSuper.query<{ total: number }>(
         "select total_pago_centavos as total from public.acertos_motoboy where motoboy_id = $1 and status = 'pago'", [motoboy])
-      expect(pago.rows[0]!.total).toBe(antes.total_centavos)
+      expect(pago.rows[0]!.total).toBe(antes.a_pagar_centavos)
 
-      // O estorno de -700 precisa aparecer no acerto seguinte, para ser descontado.
-      const amanha = somarDias(hoje, 1)
-      const proximo = await acerto(amanha, somarDias(hoje, 7))
-      expect(proximo, 'o estorno do pedido voltado nao apareceu em nenhum acerto futuro').toBeDefined()
-      expect(proximo.ajustes_centavos).toBe(-700)
+      // O estorno de -700 fica em aberto (sem acerto) para ser descontado no proximo pagamento.
+      const depois = await acerto(hoje, hoje)
+      expect(depois.ajustes_centavos, 'o estorno do pedido voltado nao apareceu').toBe(-700)
     })
 
     it('Entregue para Problema nao estorna: o motoboy foi, a reclamacao e depois (decisao do Mover livre)', async () => {

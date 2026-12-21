@@ -6,7 +6,7 @@
 // O acerto do motoboy NAO passa por aqui (e derivado das entregas, no proprio modulo). Este contrato
 // e so para o pagavel DIGITADO na mao.
 import { z } from 'zod'
-import { UuidSchema } from './primitivos'
+import { camposDinheiroDoPedido, UuidSchema } from './primitivos'
 import {
   credorTipo, periodicidadeFixo, regimePagamento, statusContaPagar, tipoLancamento,
 } from './enums'
@@ -210,11 +210,14 @@ export const AcertoAjusteEntrada = z.strictObject({
   chave_idempotencia: ChaveIdempotencia.optional(),
 })
 
-/** Paga o periodo [de,ate] de um motoboy. total_centavos = o visto; 409 se divergir ou sobrepor pago. */
+/**
+ * Paga o saldo em aberto de um motoboy (todo lancamento sem acerto). total_centavos = o saldo visto; 409 se
+ * divergir. `de` e `ate` sao so o periodo que a tela consultava: nao mudam o que se paga.
+ */
 export const PagarAcertoEntrada = z.strictObject({
   motoboy_id: UuidSchema,
-  de: Dia,
-  ate: Dia,
+  de: Dia.optional(),
+  ate: Dia.optional(),
   total_centavos: z.number().int(),
 })
 
@@ -281,8 +284,7 @@ export const MotoboyLinkCorridaAtiva = z.strictObject({
   total_centavos: z.number().int(),
   /** Valor em dinheiro que o cliente vai entregar; só com pagamento em dinheiro. */
   troco_para_centavos: z.number().int().nullable(),
-  /** Quanto o motoboy devolve (troco_para - total); null sem troco. */
-  troco_devolver_centavos: z.number().int().nullable(),
+  ...camposDinheiroDoPedido,
   /** Valor da zona para o motoboy; null quando o pedido não tem zona. */
   valor_centavos: z.number().int().nullable(),
   /** Pedido marcado com problema que ainda está com o motoboy: continua na corrida, com a marca. */

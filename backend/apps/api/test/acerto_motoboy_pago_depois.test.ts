@@ -103,32 +103,36 @@ d('acerto do motoboy: entrega depois do pago e fixo sem estorno', () => {
     return t.toISOString().slice(0, 10)
   }
 
-  it('Entrega concluída depois de o acerto ser pago entra no próximo acerto aberto', async () => {
-    // O acerto de ontem até hoje já foi pago.
-    await poolSuper.query(
-      `insert into public.acertos_motoboy (loja_id, motoboy_id, periodo_inicio, periodo_fim, status,
-              total_pago_centavos, pago_em)
-       values ($1, $2, $3, $4, 'pago', 0, now())`, [loja, porEntrega, somar(hoje, -1), hoje])
+  it('Entrega concluída depois de o acerto ser pago entra no saldo, com a data real (cida-r7v-05)', async () => {
+    // Uma entrega de hoje, paga pelo acerto (pelo saldo, sem período).
+    await pedido('PD-0', porEntrega)
+    const pago0 = await chamar('POST', '/v1/contas-pagar/acertos/pagar', { motoboy_id: porEntrega, total_centavos: 700 })
+    expect(pago0.status, JSON.stringify(pago0.corpo)).toBe(200)
     // Depois do pago, um pedido é concluído hoje.
     await pedido('PD-1', porEntrega)
-    const noPago = await acerto(porEntrega, somar(hoje, -1), hoje)
-    expect(noPago?.qtd_entregas ?? 0).toBe(0)
-    // O valor (R$ 7,00 da zona) cai no dia seguinte ao fim do pago.
-    const proximo = await acerto(porEntrega, somar(hoje, 1), somar(hoje, 3))
-    expect(proximo).toMatchObject({ qtd_entregas: 1, total_centavos: 700 })
+    // A entrega fica na data real (hoje): o período de hoje mostra as duas, uma paga e uma em aberto.
+    const hojeLinha = await acerto(porEntrega, hoje, hoje)
+    expect(hojeLinha).toMatchObject({ qtd_entregas: 2, total_centavos: 1400, pago: false, pago_centavos: 700, a_pagar_centavos: 700 })
+    // O saldo não depende do período: uma consulta de outro dia também mostra o que falta pagar.
+    const outroDia = await acerto(porEntrega, somar(hoje, 1), somar(hoje, 3))
+    expect(outroDia).toMatchObject({ qtd_entregas: 0, a_pagar_centavos: 700 })
     // Ler de novo não duplica.
-    expect((await acerto(porEntrega, somar(hoje, 1), somar(hoje, 3)))!.total_centavos).toBe(700)
+    expect((await acerto(porEntrega, hoje, hoje))!.total_centavos).toBe(1400)
     // O cartão "a pagar" (acerto da conta) bate: só o que não está em acerto pago.
     const conta = await chamar('GET', `/v1/contas-pagar/acertos/conta?de=${hoje}&ate=${somar(hoje, 1)}`)
     expect(conta.status, JSON.stringify(conta.corpo)).toBe(200)
     const m = conta.corpo.motoboys.find((x: { lojas: { motoboy_id: string }[] }) => x.lojas[0]!.motoboy_id === porEntrega)
     expect(m.a_pagar_centavos).toBe(700)
     expect(conta.corpo.a_pagar_centavos).toBeGreaterThanOrEqual(700)
-    // Dá para pagar o próximo acerto com o valor.
-    const pago = await chamar('POST', '/v1/contas-pagar/acertos/pagar', {
-      motoboy_id: porEntrega, de: somar(hoje, 1), ate: somar(hoje, 3), total_centavos: 700,
-    })
+    // Total errado é recusado; o saldo certo paga e zera.
+    const errado = await chamar('POST', '/v1/contas-pagar/acertos/pagar', { motoboy_id: porEntrega, total_centavos: 1400 })
+    expect(errado.status).toBe(409)
+    const pago = await chamar('POST', '/v1/contas-pagar/acertos/pagar', { motoboy_id: porEntrega, total_centavos: 700 })
     expect(pago.status, JSON.stringify(pago.corpo)).toBe(200)
+    expect(await acerto(porEntrega, hoje, hoje)).toMatchObject({ pago: true, a_pagar_centavos: 0, pago_centavos: 1400 })
+    // Nada em aberto: pagar de novo recusa por total divergente.
+    const de_novo = await chamar('POST', '/v1/contas-pagar/acertos/pagar', { motoboy_id: porEntrega, total_centavos: 700 })
+    expect(de_novo.status).toBe(409)
   })
 
   it('Fixo por dia: estornar a única entrega tira o dia e não lança ajuste negativo', async () => {

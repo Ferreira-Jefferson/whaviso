@@ -143,36 +143,6 @@ export async function motoboyDaLoja(exec: Executor, lojaId: string, id: string) 
   )
 }
 
-/** true quando algum acerto PAGO do motoboy cobre a `data` (dia de negocio). */
-export async function acertoPagoCobre(
-  exec: Executor, lojaId: string, motoboyId: string, data: string,
-): Promise<boolean> {
-  const r = await consultarUm<{ existe: boolean }>(
-    exec,
-    sql`select exists (
-          select 1 from public.acertos_motoboy
-           where loja_id = ${lojaId} and motoboy_id = ${motoboyId} and status = 'pago'
-             and ${data}::date between periodo_inicio and periodo_fim
-        ) as existe`,
-  )
-  return r?.existe ?? false
-}
-
-/** true quando algum acerto PAGO do motoboy SOBREPOE [de,ate] (anti dupla contagem). */
-export async function acertoPagoSobrepoe(
-  exec: Executor, lojaId: string, motoboyId: string, de: string, ate: string,
-): Promise<boolean> {
-  const r = await consultarUm<{ existe: boolean }>(
-    exec,
-    sql`select exists (
-          select 1 from public.acertos_motoboy
-           where loja_id = ${lojaId} and motoboy_id = ${motoboyId} and status = 'pago'
-             and not (periodo_fim < ${de}::date or periodo_inicio > ${ate}::date)
-        ) as existe`,
-  )
-  return r?.existe ?? false
-}
-
 /** Agregado cru de UM motoboy no periodo (regime + contagens do ledger). Totais derivados no service. */
 export interface AcertoAgregadoDb {
   motoboy_id: string
@@ -188,12 +158,24 @@ export interface AcertoAgregadoDb {
   dias_trabalhados: number
   entregas_centavos: number
   ajustes_centavos: number
-  /** So o que NAO cai em acerto pago (o que ainda se deve): entregas, ajustes e dias com entrega. */
+  /**
+   * SALDO: tudo que ainda nao esta em acerto pago (lancamentos sem acerto_id), em qualquer data. E o que
+   * o botao Pagar paga. Entregas, ajustes, dias com entrega e meses (fixo por mes) em aberto.
+   */
   entregas_abertas_centavos: number
   ajustes_abertos_centavos: number
   dias_abertos: number
-  /** Entregas que ainda valem e nao estao em acerto pago (o que ainda se deve em quantidade). */
+  meses_abertos: number
+  /** Entregas que ainda valem e nao estao em acerto pago (quantidade). */
   qtd_abertas: number
+  /** Parte do periodo que ja esta em acerto pago (lancamentos com acerto_id dentro de [de,ate]). */
+  entregas_pagas_periodo_centavos: number
+  ajustes_pagos_periodo_centavos: number
+  dias_pagos_periodo: number
+  meses_pagos_periodo: number
+  /** Ha lancamento do periodo ainda sem acerto / ja em acerto pago. */
+  aberto_no_periodo: boolean
+  pago_no_periodo: boolean
   /** Ultimo dia de um acerto PAGO que sobrepoe o periodo (null se nenhum). */
   pago_ate: string | null
   pago: boolean
@@ -207,8 +189,9 @@ const ESTORNO_FIXO = (lanc: string): Consulta =>
     (select mb.regime_pagamento::text from public.motoboys mb where mb.id = ${lanc}.motoboy_id) = 'fixo')`)
 
 // Totais sempre DERIVADOS do ledger (float8 evita overflow de int4 na soma). A parcela fixa e o total
-// sao calculados no service (regime). `pago` = o periodo sobrepoe um acerto ja PAGO do motoboy.
-// `total_lanc` conta qualquer lancamento no periodo (entrega + ajuste) para o criterio de inclusao.
+// sao calculados no service (regime). O periodo [de,ate] so filtra o que a consulta mostra; o saldo
+// (`*_abertas`) e tudo que ainda nao tem acerto_id, em qualquer data. `total_lanc` conta qualquer
+// lancamento no periodo (entrega + ajuste) para o criterio de inclusao.
 const acertoAgregadoBase = (de: string, ate: string): Consulta => sql`
   select m.id as motoboy_id, coalesce(p.nome, m.nome) as motoboy_nome,
          m.motoboy_conta_id, m.loja_id, lj.nome as loja_nome,
@@ -220,45 +203,57 @@ const acertoAgregadoBase = (de: string, ate: string): Consulta => sql`
          coalesce(a.entregas_ab, 0)::float8 as entregas_abertas_centavos,
          coalesce(a.ajustes_ab, 0)::float8 as ajustes_abertos_centavos,
          coalesce(a.dias_ab, 0)::int as dias_abertos,
+         coalesce(a.meses_ab, 0)::int as meses_abertos,
          coalesce(a.qtd_ab, 0)::int as qtd_abertas,
+         coalesce(a.entregas_pg, 0)::float8 as entregas_pagas_periodo_centavos,
+         coalesce(a.ajustes_pg, 0)::float8 as ajustes_pagos_periodo_centavos,
+         coalesce(a.dias_pg, 0)::int as dias_pagos_periodo,
+         coalesce(a.meses_pg, 0)::int as meses_pagos_periodo,
+         coalesce(a.aberto_per, false) as aberto_no_periodo,
+         coalesce(a.pago_per, false) as pago_no_periodo,
          (select to_char(max(ac.periodo_fim), 'YYYY-MM-DD') from public.acertos_motoboy ac
-           where ac.loja_id = m.loja_id and ac.motoboy_id = m.id and ac.status = 'pago'
-             and not (ac.periodo_fim < ${de}::date or ac.periodo_inicio > ${ate}::date)) as pago_ate,
+           where ac.loja_id = m.loja_id and ac.motoboy_id = m.id and ac.status = 'pago') as pago_ate,
          coalesce(a.total_lanc, 0)::int as total_lanc,
-         exists (
-           select 1 from public.acertos_motoboy ac
-            where ac.loja_id = m.loja_id and ac.motoboy_id = m.id and ac.status = 'pago'
-              and not (ac.periodo_fim < ${de}::date or ac.periodo_inicio > ${ate}::date)
-         ) as pago
+         coalesce(a.saldo_lanc, 0)::int as saldo_lanc
     from public.motoboys m
     join public.lojas lj on lj.id = m.loja_id
     left join public.pessoas p on p.id = m.pessoa_id and p.loja_id = m.loja_id
     left join lateral (
-      select count(*) filter (where l.tipo = 'entrega' and l.viva) as qtd,
-             -- Dia trabalhado = dia com ao menos uma entrega que ainda vale. Estornar todas as
-             -- entregas do dia tira o dia (o fixo por dia não paga dia sem entrega).
-             count(distinct l.data) filter (where l.tipo = 'entrega' and l.viva) as dias,
-             sum(l.valor_centavos) filter (where l.tipo = 'entrega') as entregas,
-             sum(l.valor_centavos) filter (where l.tipo = 'ajuste' and not l.estorno_fixo) as ajustes,
-             sum(l.valor_centavos) filter (where l.tipo = 'entrega' and not l.coberto) as entregas_ab,
-             sum(l.valor_centavos) filter (where l.tipo = 'ajuste' and not l.coberto and not l.estorno_fixo) as ajustes_ab,
-             count(*) filter (where l.tipo = 'entrega' and l.viva and not l.coberto) as qtd_ab,
-             count(distinct l.data) filter (where l.tipo = 'entrega' and l.viva and not l.coberto) as dias_ab,
-             count(*) as total_lanc
+      select -- Periodo (so consulta).
+             count(*) filter (where l.noper and l.tipo = 'entrega' and l.viva) as qtd,
+             count(distinct l.data) filter (where l.noper and l.tipo = 'entrega' and l.viva) as dias,
+             sum(l.valor_centavos) filter (where l.noper and l.tipo = 'entrega') as entregas,
+             sum(l.valor_centavos) filter (where l.noper and l.tipo = 'ajuste' and not l.estorno_fixo) as ajustes,
+             sum(l.valor_centavos) filter (where l.noper and l.tipo = 'entrega' and l.acerto_id is not null) as entregas_pg,
+             sum(l.valor_centavos) filter (where l.noper and l.tipo = 'ajuste' and not l.estorno_fixo and l.acerto_id is not null) as ajustes_pg,
+             count(distinct l.data) filter (where l.noper and l.tipo = 'entrega' and l.viva and l.acerto_id is not null) as dias_pg,
+             count(distinct l.mes) filter (where l.noper and l.tipo = 'entrega' and l.viva and l.acerto_id is not null) as meses_pg,
+             coalesce(bool_or(l.noper and l.acerto_id is null and not l.estorno_fixo), false) as aberto_per,
+             coalesce(bool_or(l.noper and l.acerto_id is not null and not l.estorno_fixo), false) as pago_per,
+             count(*) filter (where l.noper) as total_lanc,
+             -- Saldo (o que Pagar paga): tudo sem acerto, em qualquer data.
+             sum(l.valor_centavos) filter (where l.tipo = 'entrega' and l.acerto_id is null) as entregas_ab,
+             sum(l.valor_centavos) filter (where l.tipo = 'ajuste' and l.acerto_id is null and not l.estorno_fixo) as ajustes_ab,
+             count(*) filter (where l.tipo = 'entrega' and l.viva and l.acerto_id is null) as qtd_ab,
+             count(distinct l.data) filter (where l.tipo = 'entrega' and l.viva and l.acerto_id is null) as dias_ab,
+             -- Mes novo = mes com entrega aberta e nenhuma entrega paga (o fixo do mes nao se paga 2 vezes).
+             count(distinct l.mes) filter (where l.tipo = 'entrega' and l.viva and l.acerto_id is null and not l.mes_pago) as meses_ab,
+             count(*) filter (where l.acerto_id is null and not l.estorno_fixo) as saldo_lanc
         from (
-          select x.*, (x.tipo = 'entrega' and exists (
+          select x.*, to_char(x.data, 'YYYY-MM') as mes,
+                 (x.data between ${de}::date and ${ate}::date) as noper,
+                 (x.tipo = 'entrega' and exists (
                    select 1 from public.pedidos pe
                     where pe.id = x.pedido_id and pe.entregue_em is not null
                       and pe.status in ('entregue', 'problema', 'cancelado'))) as viva,
                  exists (
-                   select 1 from public.acertos_motoboy ac
-                    where ac.loja_id = x.loja_id and ac.motoboy_id = x.motoboy_id and ac.status = 'pago'
-                      and x.data between ac.periodo_inicio and ac.periodo_fim) as coberto,
+                   select 1 from public.motoboy_lancamentos y
+                    where y.loja_id = x.loja_id and y.motoboy_id = x.motoboy_id and y.tipo = 'entrega'
+                      and y.acerto_id is not null and to_char(y.data, 'YYYY-MM') = to_char(x.data, 'YYYY-MM')) as mes_pago,
                  ${ESTORNO_FIXO('x')} as estorno_fixo
             from public.motoboy_lancamentos x
+           where x.motoboy_id = m.id and x.loja_id = m.loja_id
         ) l
-       where l.motoboy_id = m.id and l.loja_id = m.loja_id
-         and l.data between ${de}::date and ${ate}::date
     ) a on true`
 
 /** Agregados de todos os motoboys relevantes da loja no periodo. */
@@ -267,7 +262,7 @@ export function acertosDoPeriodo(exec: Executor, lojaId: string, de: string, ate
     exec,
     sql`${acertoAgregadoBase(de, ate)}
          where m.loja_id = ${lojaId}
-           and (a.total_lanc > 0 or (m.ativo and m.regime_pagamento <> 'por_entrega'))
+           and (a.total_lanc > 0 or a.saldo_lanc > 0 or (m.ativo and m.regime_pagamento <> 'por_entrega'))
          order by motoboy_nome, m.id`,
   )
 }
@@ -278,7 +273,7 @@ export function acertosDasLojas(exec: Executor, lojaIds: string[], de: string, a
     exec,
     sql`${acertoAgregadoBase(de, ate)}
          where m.loja_id = any(${lojaIds}::uuid[])
-           and (a.total_lanc > 0 or (m.ativo and m.regime_pagamento <> 'por_entrega'))
+           and (a.total_lanc > 0 or a.saldo_lanc > 0 or (m.ativo and m.regime_pagamento <> 'por_entrega'))
          order by motoboy_nome, m.motoboy_conta_id, lj.nome, m.id`,
   )
 }
@@ -325,8 +320,8 @@ export function lancamentosDasLojas(exec: Executor, lojaIds: string[], de: strin
 
 /**
  * O que as lojas ainda devem em lancamentos DEPOIS do periodo (data > ate) e fora de acerto pago.
- * Entrega concluida num dia ja coberto por acerto pago vai para o dia seguinte ao fim desse acerto
- * (pode ser amanha): sem este aviso, o periodo padrao mostra R$ 0,00 enquanto o motoboy ainda recebe.
+ * O saldo nao depende do periodo: sem este aviso, a consulta de um periodo antigo mostra R$ 0,00
+ * enquanto o motoboy ainda recebe pelas entregas de hoje.
  */
 export async function pendenteDepoisDoPeriodo(exec: Executor, lojaIds: string[], ate: string) {
   const r = await consultarUm<{ centavos: number; a_partir_de: string | null }>(
@@ -339,10 +334,7 @@ export async function pendenteDepoisDoPeriodo(exec: Executor, lojaIds: string[],
            and (l.tipo <> 'entrega' or exists (
                  select 1 from public.pedidos pe
                   where pe.id = l.pedido_id and pe.entregue_em is not null and pe.status in ('entregue', 'problema', 'cancelado')))
-           and not exists (
-                 select 1 from public.acertos_motoboy ac
-                  where ac.loja_id = l.loja_id and ac.motoboy_id = l.motoboy_id and ac.status = 'pago'
-                    and l.data between ac.periodo_inicio and ac.periodo_fim)`,
+           and l.acerto_id is null`,
   )
   return { centavos: r?.centavos ?? 0, aPartirDe: r?.a_partir_de ?? null }
 }

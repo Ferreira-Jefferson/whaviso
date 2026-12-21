@@ -111,7 +111,7 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
     cancelados: repo.AcertoCanceladoDb[] = [],
   ): AcertoMotoboyLinhaDto {
     const { fixo, total } = calcularAcerto(g, meses)
-    const sit = situacaoPagamento(g, meses)
+    const sit = situacaoPagamento(g)
     return {
       motoboy_id: g.motoboy_id,
       motoboy_nome: g.motoboy_nome,
@@ -353,8 +353,8 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
         m.qtd_entregas += g.qtd_entregas
         m.entregas_sem_taxa += lancs.filter((x) => x.motoboy_id === g.motoboy_id && x.tipo === 'entrega' && x.valor_centavos === 0).length
         m.pedidos_com_problema += qtdProblemas.get(g.motoboy_id) ?? 0
-        const aPagar = calcularAPagar(g, meses)
-        const sit = situacaoPagamento(g, meses)
+        const aPagar = calcularAPagar(g)
+        const sit = situacaoPagamento(g)
         m.qtd_entregas_a_pagar += g.qtd_abertas
         m.total_centavos += total
         m.a_pagar_centavos += aPagar
@@ -379,7 +379,7 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
       }
     },
 
-    /** Ajuste manual no acerto (append-only, valor com sinal). Dia em acerto pago = 409. */
+    /** Ajuste manual no acerto (append-only, valor com sinal). Entra no saldo e sai no proximo acerto pago. */
     async lancarAjuste(a: Ator, e: AcertoAjusteNovo) {
       await motoboyExistente(pool, a, e.motoboy_id)
       const hoje = hojeSp()
@@ -387,9 +387,6 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
       if (data > hoje) throw regraNegocio('data_futura', 'A data do lançamento não pode ser futura')
       const lanc = await comTransacao(pool, async (tx) => {
         await escrita.travarAcertoMotoboy(tx, e.motoboy_id)
-        if (await repo.acertoPagoCobre(tx, a.lojaId, e.motoboy_id, data)) {
-          throw conflito('periodo_ja_pago', 'Período já pago: lance em um período aberto')
-        }
         const { lancamento, criado } = await escrita.inserirAjuste(tx, {
           lojaId: a.lojaId, motoboyId: e.motoboy_id, data, valorCentavos: e.valor_centavos,
           descricao: e.descricao, userId: a.userId, chaveIdempotencia: e.chave_idempotencia ?? null,
@@ -408,29 +405,31 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
       }
     },
 
-    /** Paga [de,ate] de um motoboy: trava, recusa sobreposicao com pago, recomputa e congela o total. */
+    /**
+     * Paga o SALDO do motoboy: todo lancamento ainda sem acerto, em qualquer data. Trava, materializa as
+     * entregas, recomputa o total e congela. O periodo (de/ate) do corpo e so o que a tela mostrava: nao
+     * muda o que se paga. 409 se o total visto divergir do saldo.
+     */
     async pagarAcerto(a: Ator, e: PagarAcertoNovo): Promise<AcertoPagoDto> {
-      if (e.ate < e.de) {
-        throw regraNegocio('periodo_invalido', 'A data final não pode ser anterior à inicial')
-      }
       const acerto = await comTransacao(pool, async (tx) => {
         await escrita.travarAcertoMotoboy(tx, e.motoboy_id)
         await motoboyExistente(tx, a, e.motoboy_id)
-        if (await repo.acertoPagoSobrepoe(tx, a.lojaId, e.motoboy_id, e.de, e.ate)) {
-          throw conflito('periodo_sobreposto', 'Já existe acerto pago que sobrepõe este período')
-        }
-        await escrita.materializarEntregasPeriodo(tx, a.lojaId, e.de, e.ate)
-        const g = await repo.acertoDoMotoboy(tx, a.lojaId, e.motoboy_id, e.de, e.ate)
-        const total = g ? calcularAcerto(g, mesesDoPeriodo(e.de, e.ate, hojeSp())).total : 0
+        await escrita.materializarEntregasMotoboy(tx, a.lojaId, e.motoboy_id)
+        const hoje = hojeSp()
+        const g = await repo.acertoDoMotoboy(tx, a.lojaId, e.motoboy_id, hoje, hoje)
+        const total = g ? calcularAPagar(g) : 0
         if (total !== e.total_centavos) {
-          throw conflito('total_divergente', 'O total do período mudou; revise antes de pagar')
+          throw conflito('total_divergente', 'O saldo do motoboy mudou; revise antes de pagar')
         }
+        const janela = await escrita.janelaDoSaldo(tx, a.lojaId, e.motoboy_id)
+        if (!janela?.de) throw conflito('sem_saldo', 'Não há nada em aberto para pagar a este motoboy')
         const pago = await escrita.inserirAcertoPago(tx, {
-          lojaId: a.lojaId, motoboyId: e.motoboy_id, de: e.de, ate: e.ate, totalCentavos: total,
-          userId: a.userId,
+          lojaId: a.lojaId, motoboyId: e.motoboy_id, de: janela.de, ate: janela.ate ?? janela.de,
+          totalCentavos: total, userId: a.userId,
         })
+        const cobertos = await escrita.cobrirLancamentos(tx, a.lojaId, e.motoboy_id, pago.id)
         await evento(tx, a, 'acerto_motoboy.pago', 'acerto_motoboy', pago.id, {
-          de: e.de, ate: e.ate, total_centavos: total,
+          total_centavos: total, lancamentos: cobertos,
         })
         return pago
       })

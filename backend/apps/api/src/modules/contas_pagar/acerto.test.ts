@@ -169,7 +169,7 @@ d('modulo contas a pagar (acerto do motoboy por periodo)', () => {
       motoboy_id: mPE, de: MAR_DE, ate: MAR_ATE, total_centavos: 1400,
     })
     expect(ok.status, JSON.stringify(ok.corpo)).toBe(200)
-    expect(ok.corpo).toMatchObject({ motoboy_id: mPE, periodo_inicio: MAR_DE, periodo_fim: MAR_ATE, total_pago_centavos: 1400 })
+    expect(ok.corpo).toMatchObject({ motoboy_id: mPE, periodo_inicio: '2026-03-05', periodo_fim: '2026-03-06', total_pago_centavos: 1400 })
     expect(ok.corpo.pago_em).toBeTruthy()
 
     // GET marca a linha como paga.
@@ -177,12 +177,12 @@ d('modulo contas a pagar (acerto do motoboy por periodo)', () => {
     expect(linha(r.corpo, mPE).pago).toBe(true)
   })
 
-  it('pagar: periodo que sobrepoe um acerto ja pago = 409 periodo_sobreposto', async () => {
-    const sobreposto = await chamar(m, m.dono, m.A.loja, 'POST', '/acertos/pagar', {
+  it('pagar: sem nada em aberto = 409 sem_saldo (o periodo nao muda o que se paga)', async () => {
+    const semSaldo = await chamar(m, m.dono, m.A.loja, 'POST', '/acertos/pagar', {
       motoboy_id: mPE, de: '2026-03-15', ate: '2026-04-15', total_centavos: 0,
     })
-    expect(sobreposto.status).toBe(409)
-    expect(sobreposto.corpo.error.code).toBe('periodo_sobreposto')
+    expect(semSaldo.status).toBe(409)
+    expect(semSaldo.corpo.error.code).toBe('sem_saldo')
   })
 
   it('snapshot: total_pago_centavos nao muda se um lancamento do periodo mudar depois', async () => {
@@ -199,17 +199,22 @@ d('modulo contas a pagar (acerto do motoboy por periodo)', () => {
     expect(rows[0]!.total).toBe(1400)
   })
 
-  it('ajuste em periodo ja pago = 409 periodo_ja_pago', async () => {
-    // Paga o periodo de maio do mAJ (700 entrega - 200 + 1000 = 1500) e depois tenta ajustar dentro dele.
+  it('ajuste em dia ja pago entra no saldo e sai no proximo acerto (nao se perde)', async () => {
+    // Paga o saldo do mAJ (700 entrega - 200 + 1000 = 1500) e depois lanca um ajuste numa data ja paga.
     const pago = await chamar(m, m.dono, m.A.loja, 'POST', '/acertos/pagar', {
-      motoboy_id: mAJ, de: '2026-05-01', ate: '2026-05-31', total_centavos: 1500,
+      motoboy_id: mAJ, total_centavos: 1500,
     })
     expect(pago.status, JSON.stringify(pago.corpo)).toBe(200)
+    expect(pago.corpo).toMatchObject({ periodo_inicio: '2026-05-05', periodo_fim: '2026-05-06', total_pago_centavos: 1500 })
     const tarde = await chamar(m, m.dono, m.A.loja, 'POST', '/acertos/ajuste', {
-      motoboy_id: mAJ, valor_centavos: 50, descricao: 'tarde demais', data: '2026-05-15',
+      motoboy_id: mAJ, valor_centavos: 50, descricao: 'depois do pago', data: '2026-05-15',
     })
-    expect(tarde.status).toBe(409)
-    expect(tarde.corpo.error.code).toBe('periodo_ja_pago')
+    expect(tarde.status, JSON.stringify(tarde.corpo)).toBe(201)
+    const r = await getAcerto('2026-05-01', '2026-05-31')
+    expect(linha(r.corpo, mAJ)).toMatchObject({ a_pagar_centavos: 50, pago: false })
+    const pagoDeNovo = await chamar(m, m.dono, m.A.loja, 'POST', '/acertos/pagar', { motoboy_id: mAJ, total_centavos: 50 })
+    expect(pagoDeNovo.status, JSON.stringify(pagoDeNovo.corpo)).toBe(200)
+    expect(linha((await getAcerto('2026-05-01', '2026-05-31')).corpo, mAJ)).toMatchObject({ a_pagar_centavos: 0, pago: true })
   })
 
   it('isolamento: loja B nao ve acerto da A; periodo invertido 422', async () => {

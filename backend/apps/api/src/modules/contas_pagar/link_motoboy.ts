@@ -7,7 +7,7 @@ import { comTransacao, consultar, consultarUm, sql, sqlBruto, type Executor, typ
 import { hojeSp, TZ } from '@whaviso/shared/datas'
 import { naoEncontrado, HttpError } from '../../shared/http_errors'
 import { gerarToken, sha256Hex } from '../../shared/tokens'
-import { calcularAcerto, mesesNoPeriodo } from './calculo'
+import { calcularAcerto, mesesNoPeriodo, situacaoPagamento } from './calculo'
 import * as repo from './repo'
 import * as escrita from './repo_escrita'
 import type { MotoboyLinkItemDto, MotoboyLinkPublicoDto } from './schemas'
@@ -136,6 +136,7 @@ export function criarServicoLinkMotoboy(pool: Pool) {
       const g = await repo.acertoDoMotoboy(pool, l.loja_id, l.motoboy_id, de, ate)
       if (!g) throw invalido()
       const { fixo, total } = calcularAcerto(g, mesesNoPeriodo(de, ate))
+      const sit = situacaoPagamento(g)
 
       const entregas = await consultar<MotoboyLinkPublicoDto['entregas'][number]>(
         pool,
@@ -157,14 +158,14 @@ export function criarServicoLinkMotoboy(pool: Pool) {
                    nullif(trim(e.referencia), '') as referencia,
                    p.forma_pagamento, p.total_centavos,
                    case when p.forma_pagamento = 'dinheiro' and p.fiado_em is null then p.troco_para_centavos end as troco_para_centavos,
-                   case when p.forma_pagamento = 'dinheiro' and p.fiado_em is null and p.troco_para_centavos > p.total_centavos
-                        then p.troco_para_centavos - p.total_centavos end as troco_devolver_centavos,
-                   z.valor_motoboy_centavos as valor_centavos,
+                   dn.situacao_pagamento, dn.falta_receber_centavos, dn.troco_centavos, dn.dinheiro_com_motoboy_centavos, dn.troco_insuficiente,
+                   coalesce(p.valor_motoboy_centavos, z.valor_motoboy_centavos) as valor_centavos,
                    (p.status = 'problema') as problema,
                    (p.fiado_em is not null) as fiado
               from public.pedidos p
               left join public.enderecos e on e.id = p.endereco_id and e.loja_id = p.loja_id
               left join public.zonas_entrega z on z.id = p.zona_id and z.loja_id = p.loja_id
+             cross join lateral public.dinheiro_do_pedido(p) dn
              where p.loja_id = ${l.loja_id} and p.motoboy_id = ${l.motoboy_id}
                and (p.status = 'saiu_entrega'
                     or (p.status = 'problema' and p.entregue_em is null
@@ -201,8 +202,8 @@ export function criarServicoLinkMotoboy(pool: Pool) {
           fixo_centavos: fixo,
           ajustes_centavos: g.ajustes_centavos,
           total_centavos: total,
-          a_pagar_centavos: g.pago ? 0 : Math.max(total, 0),
-          pago: g.pago,
+          a_pagar_centavos: sit.aPagar,
+          pago: sit.pago,
           pagamentos,
         },
       }

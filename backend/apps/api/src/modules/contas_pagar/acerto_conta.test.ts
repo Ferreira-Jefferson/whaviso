@@ -92,9 +92,10 @@ d('contas a pagar: acerto somado da conta', () => {
       expect(d.entregas_sem_taxa).toBe(1)
       expect(d.pedidos_com_problema).toBe(1)
       expect(d.total_centavos).toBe(800)
-      // Outro periodo: o pedido com problema nao aparece.
+      // Outro periodo: o pedido com problema nao aparece; o saldo em aberto do motoboy continua visivel.
       const outro = await chamar(m, m.dono, lojaC, 'GET', '/acertos/conta?de=2020-01-01&ate=2020-01-02')
-      expect(outro.corpo.motoboys).toHaveLength(0)
+      const dOutro = outro.corpo.motoboys.find((x: { motoboy_nome: string }) => x.motoboy_nome === 'Diego')
+      expect(dOutro).toMatchObject({ qtd_entregas: 0, pedidos_com_problema: 0, total_centavos: 0, a_pagar_centavos: 800 })
     } finally {
       await poolSuper.query('delete from public.pedidos where loja_id = $1', [lojaC]).catch(() => {})
       await poolSuper.query('delete from public.motoboy_lancamentos where loja_id = $1', [lojaC]).catch(() => {})
@@ -102,9 +103,8 @@ d('contas a pagar: acerto somado da conta', () => {
     }
   })
 
-  it('avisa a entrega que caiu depois do período por já haver acerto pago no dia (tania-r15-001)', async () => {
+  it('entrega depois de um acerto pago no mesmo dia entra no saldo, e a consulta antiga avisa o que vem depois (tania-r15-001)', async () => {
     const dia = hojeSp()
-    const amanha = new Date(Date.parse(`${dia}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10)
     const lojaD = await criarLoja((await poolSuper.query<{ conta_id: string }>('select conta_id from public.lojas where id = $1', [m.A.loja])).rows[0]!.conta_id)
     try {
       const zona = await semearZona(lojaD, 500)
@@ -115,16 +115,18 @@ d('contas a pagar: acerto somado da conta', () => {
         [lojaD, bruno, dia, m.dono],
       )
       await semearPedidoEntregue(lojaD, { motoboyId: bruno, zonaId: zona, entregueEmUtc: `${dia}T15:00:00Z` })
+      const brunoDe = (c: { motoboys: { motoboy_nome: string; a_pagar_centavos: number }[] }) => c.motoboys.find((x) => x.motoboy_nome === 'Bruno')
+      // A entrega fica no dia real e entra no saldo, mesmo existindo um acerto pago nesse dia.
       const r = await chamar(m, m.dono, lojaD, 'GET', `/acertos/conta?de=${dia}&ate=${dia}`)
       expect(r.status, r.body).toBe(200)
-      const brunoDe = (c: { motoboys: { motoboy_nome: string; a_pagar_centavos: number }[] }) => c.motoboys.find((x) => x.motoboy_nome === 'Bruno')
-      expect(brunoDe(r.corpo)?.a_pagar_centavos ?? 0).toBe(0)
-      expect(r.corpo.depois_centavos).toBe(500)
-      expect(r.corpo.depois_a_partir_de).toBe(amanha)
-      const estendido = await chamar(m, m.dono, lojaD, 'GET', `/acertos/conta?de=${dia}&ate=${amanha}`)
-      expect(brunoDe(estendido.corpo)?.a_pagar_centavos).toBe(500)
-      expect(estendido.corpo.depois_centavos).toBe(0)
-      expect(estendido.corpo.depois_a_partir_de).toBeNull()
+      expect(brunoDe(r.corpo)?.a_pagar_centavos).toBe(500)
+      expect(r.corpo.depois_centavos).toBe(0)
+      // Consulta de um periodo antigo: o saldo aparece, e o que vem depois do periodo vai no aviso.
+      const antigo = await chamar(m, m.dono, lojaD, 'GET', '/acertos/conta?de=2020-01-01&ate=2020-01-02')
+      expect(brunoDe(antigo.corpo)?.a_pagar_centavos).toBe(500)
+      // A conta soma todas as lojas do escopo: o aviso inclui outras entregas em aberto do cenário.
+      expect(antigo.corpo.depois_centavos).toBeGreaterThanOrEqual(500)
+      expect(antigo.corpo.depois_a_partir_de).not.toBeNull()
     } finally {
       await poolSuper.query('delete from public.pedidos where loja_id = $1', [lojaD]).catch(() => {})
       await poolSuper.query('delete from public.motoboy_lancamentos where loja_id = $1', [lojaD]).catch(() => {})
