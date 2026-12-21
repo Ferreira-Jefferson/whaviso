@@ -40,7 +40,16 @@
           "diego",
           "helena"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "parcial",
+          "leva": "R3",
+          "commits": [
+            "499c993b"
+          ],
+          "nota": "Falta o aviso por e-mail e a aba de tentativas no console.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -103,7 +112,16 @@
               "kenji",
               "diego"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "parcial",
+              "leva": "R2",
+              "commits": [
+                "4607f3be"
+              ],
+              "nota": "O texto da corrida é montado no envio. O aviso curto de fiado ou cancelamento ao motoboy fica fora da janela de 24h, sem template.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -156,7 +174,17 @@
               "joana",
               "diego"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R2",
+              "commits": [
+                "58567074",
+                "2c86b147"
+              ],
+              "nota": "Fora da área, a taxa e o repasse já vêm preenchidos pela sugestão e são editáveis.",
+              "em": "2026-12-21"
+            }
           }
         }
       ],
@@ -181,7 +209,16 @@
           "kenji",
           "diego"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "parcial",
+          "leva": "R2",
+          "commits": [
+            "4607f3be"
+          ],
+          "nota": "O texto da corrida é montado no envio. O aviso curto de fiado ou cancelamento ao motoboy fica fora da janela de 24h, sem template.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -244,7 +281,16 @@
               "kenji",
               "diego"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "parcial",
+              "leva": "R2",
+              "commits": [
+                "4607f3be"
+              ],
+              "nota": "O texto da corrida é montado no envio. O aviso curto de fiado ou cancelamento ao motoboy fica fora da janela de 24h, sem template.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -344,7 +390,17 @@
           "marcos",
           "diego"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R2",
+          "commits": [
+            "d39980d8",
+            "98c79bc8"
+          ],
+          "nota": "O dinheiro do pedido sai de uma função do banco. O front só formata.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -411,7 +467,16 @@
               "kenji",
               "diego"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "parcial",
+              "leva": "R2",
+              "commits": [
+                "4607f3be"
+              ],
+              "nota": "O texto da corrida é montado no envio. O aviso curto de fiado ou cancelamento ao motoboy fica fora da janela de 24h, sem template.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -461,7 +526,16 @@
               "kenji",
               "diego"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "parcial",
+              "leva": "R2",
+              "commits": [
+                "4607f3be"
+              ],
+              "nota": "O texto da corrida é montado no envio. O aviso curto de fiado ou cancelamento ao motoboy fica fora da janela de 24h, sem template.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -514,7 +588,17 @@
               "marcos",
               "diego"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R2",
+              "commits": [
+                "d39980d8",
+                "98c79bc8"
+              ],
+              "nota": "O dinheiro do pedido sai de uma função do banco. O front só formata.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -564,7 +648,16 @@
               "kenji",
               "diego"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "parcial",
+              "leva": "R2",
+              "commits": [
+                "4607f3be"
+              ],
+              "nota": "O texto da corrida é montado no envio. O aviso curto de fiado ou cancelamento ao motoboy fica fora da janela de 24h, sem template.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -616,7 +709,16 @@
               "kenji",
               "diego"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "parcial",
+              "leva": "R2",
+              "commits": [
+                "4607f3be"
+              ],
+              "nota": "O texto da corrida é montado no envio. O aviso curto de fiado ou cancelamento ao motoboy fica fora da janela de 24h, sem template.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -666,7 +768,17 @@
               "marcos",
               "diego"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R2",
+              "commits": [
+                "d39980d8",
+                "98c79bc8"
+              ],
+              "nota": "O dinheiro do pedido sai de uma função do banco. O front só formata.",
+              "em": "2026-12-21"
+            }
           }
         }
       ],
@@ -692,7 +804,16 @@
           "kenji",
           "diego"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "parcial",
+          "leva": "R2",
+          "commits": [
+            "4607f3be"
+          ],
+          "nota": "O texto da corrida é montado no envio. O aviso curto de fiado ou cancelamento ao motoboy fica fora da janela de 24h, sem template.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -730,7 +851,17 @@
           "marcos",
           "diego"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R2",
+          "commits": [
+            "d39980d8",
+            "98c79bc8"
+          ],
+          "nota": "O dinheiro do pedido sai de uma função do banco. O front só formata.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -928,7 +1059,17 @@
               "marcos",
               "diego"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R2",
+              "commits": [
+                "d39980d8",
+                "98c79bc8"
+              ],
+              "nota": "O dinheiro do pedido sai de uma função do banco. O front só formata.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -1040,7 +1181,19 @@
               "marcos",
               "diego"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "parcial",
+              "leva": "R2",
+              "commits": [
+                "a7078304",
+                "4b1acd65",
+                "14ae722b",
+                "84141b4d"
+              ],
+              "nota": "A conclusão da corrida ainda entrega sem exigir a forma.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -1090,7 +1243,16 @@
               "kenji",
               "diego"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "parcial",
+              "leva": "R2",
+              "commits": [
+                "4607f3be"
+              ],
+              "nota": "O texto da corrida é montado no envio. O aviso curto de fiado ou cancelamento ao motoboy fica fora da janela de 24h, sem template.",
+              "em": "2026-12-21"
+            }
           }
         }
       ],
@@ -1261,7 +1423,16 @@
           "kenji",
           "diego"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "parcial",
+          "leva": "R2",
+          "commits": [
+            "4607f3be"
+          ],
+          "nota": "O texto da corrida é montado no envio. O aviso curto de fiado ou cancelamento ao motoboy fica fora da janela de 24h, sem template.",
+          "em": "2026-12-21"
+        }
       }
     },
     {

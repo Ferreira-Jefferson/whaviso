@@ -44,7 +44,16 @@
           "tania",
           "helena"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R3",
+          "commits": [
+            "0dd3b71e"
+          ],
+          "nota": "O convite oferece Enviar pelo WhatsApp além de Copiar.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -351,7 +360,16 @@
           "marcos",
           "joana"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R3",
+          "commits": [
+            "e65c36ca"
+          ],
+          "nota": "Desligar o item pergunta Acabou hoje ou Desligar até eu religar.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -429,7 +447,16 @@
             "comum_a": [
               "joana"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R3",
+              "commits": [
+                "95817862"
+              ],
+              "nota": "O Novo pedido mostra os bairros e as taxas num link Ver taxas.",
+              "em": "2026-12-21"
+            }
           }
         }
       ],
@@ -449,7 +476,16 @@
         "comum_a": [
           "joana"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R3",
+          "commits": [
+            "95817862"
+          ],
+          "nota": "O Novo pedido mostra os bairros e as taxas num link Ver taxas.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -582,13 +618,14 @@
             ],
             "analisado_em": "2026-12-21",
             "implementacao": {
-              "estado": "parcial",
-              "leva": "R1",
+              "estado": "feito",
+              "leva": "R2",
               "commits": [
                 "0cba6c0f",
-                "a02cdef5"
+                "a02cdef5",
+                "88b49183"
               ],
-              "nota": "Zap e helper feitos, 7 telas de pedidos e clientes ficam para a R2.",
+              "nota": "A ficha e o CRM usam o rótulo único do cliente sem nome.",
               "em": "2026-12-21"
             }
           }
@@ -641,13 +678,14 @@
             ],
             "analisado_em": "2026-12-21",
             "implementacao": {
-              "estado": "parcial",
-              "leva": "R1",
+              "estado": "feito",
+              "leva": "R2",
               "commits": [
                 "0cba6c0f",
-                "a02cdef5"
+                "a02cdef5",
+                "88b49183"
               ],
-              "nota": "Zap e helper feitos, 7 telas de pedidos e clientes ficam para a R2.",
+              "nota": "A ficha e o CRM usam o rótulo único do cliente sem nome.",
               "em": "2026-12-21"
             }
           }
@@ -826,12 +864,13 @@
         ],
         "analisado_em": "2026-12-21",
         "implementacao": {
-          "estado": "parcial",
-          "leva": "R1",
+          "estado": "feito",
+          "leva": "R2",
           "commits": [
-            "43bd08c3"
+            "43bd08c3",
+            "408c8fbb"
           ],
-          "nota": "Origem e migration 0167 feitas, 4 cópias em pedidos ficam para a R2.",
+          "nota": "As cópias que tiravam o bairro repetido saíram. O logradouro já é gravado sem o bairro.",
           "em": "2026-12-21"
         }
       }
@@ -902,7 +941,17 @@
               "joana",
               "diego"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R2",
+              "commits": [
+                "58567074",
+                "2c86b147"
+              ],
+              "nota": "Fora da área, a taxa e o repasse já vêm preenchidos pela sugestão e são editáveis.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -1824,7 +1873,16 @@
           "marcos",
           "joana"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R2",
+          "commits": [
+            "eb001063"
+          ],
+          "nota": "O caixa novo já traz o que entrou com o caixa fechado.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -2162,7 +2220,16 @@
           "marcos",
           "joana"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R2",
+          "commits": [
+            "eb001063"
+          ],
+          "nota": "O caixa novo já traz o que entrou com o caixa fechado.",
+          "em": "2026-12-21"
+        }
       }
     }
   ],

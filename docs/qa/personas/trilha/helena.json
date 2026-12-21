@@ -481,7 +481,16 @@
               "tania",
               "helena"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R3",
+              "commits": [
+                "0dd3b71e"
+              ],
+              "nota": "O convite oferece Enviar pelo WhatsApp além de Copiar.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -803,7 +812,16 @@
           "tania",
           "helena"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R3",
+          "commits": [
+            "0dd3b71e"
+          ],
+          "nota": "O convite oferece Enviar pelo WhatsApp além de Copiar.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -1132,7 +1150,16 @@
               "diego",
               "helena"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "parcial",
+              "leva": "R3",
+              "commits": [
+                "499c993b"
+              ],
+              "nota": "Falta o aviso por e-mail e a aba de tentativas no console.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -1183,7 +1210,16 @@
               "diego",
               "helena"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "parcial",
+              "leva": "R3",
+              "commits": [
+                "499c993b"
+              ],
+              "nota": "Falta o aviso por e-mail e a aba de tentativas no console.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -1363,7 +1399,16 @@
               "diego",
               "helena"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "parcial",
+              "leva": "R3",
+              "commits": [
+                "499c993b"
+              ],
+              "nota": "Falta o aviso por e-mail e a aba de tentativas no console.",
+              "em": "2026-12-21"
+            }
           }
         }
       ],
@@ -1387,7 +1432,16 @@
           "diego",
           "helena"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "parcial",
+          "leva": "R3",
+          "commits": [
+            "499c993b"
+          ],
+          "nota": "Falta o aviso por e-mail e a aba de tentativas no console.",
+          "em": "2026-12-21"
+        }
       }
     },
     {

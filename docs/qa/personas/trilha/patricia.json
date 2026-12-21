@@ -317,7 +317,16 @@
               "diego",
               "helena"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "parcial",
+              "leva": "R3",
+              "commits": [
+                "499c993b"
+              ],
+              "nota": "Falta o aviso por e-mail e a aba de tentativas no console.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -368,7 +377,16 @@
               "diego",
               "helena"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "parcial",
+              "leva": "R3",
+              "commits": [
+                "499c993b"
+              ],
+              "nota": "Falta o aviso por e-mail e a aba de tentativas no console.",
+              "em": "2026-12-21"
+            }
           }
         }
       ],
@@ -392,7 +410,16 @@
           "diego",
           "helena"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "parcial",
+          "leva": "R3",
+          "commits": [
+            "499c993b"
+          ],
+          "nota": "Falta o aviso por e-mail e a aba de tentativas no console.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -449,7 +476,17 @@
               "kenji",
               "patricia"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R3",
+              "commits": [
+                "c8f7a514",
+                "e19eacf7"
+              ],
+              "nota": "O CEP preenche rua, bairro, cidade e UF do endereço da loja.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -636,7 +673,17 @@
           "kenji",
           "patricia"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R3",
+          "commits": [
+            "c8f7a514",
+            "e19eacf7"
+          ],
+          "nota": "O CEP preenche rua, bairro, cidade e UF do endereço da loja.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -721,7 +768,16 @@
               "patricia",
               "marcos"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R3",
+              "commits": [
+                "2150f7e0"
+              ],
+              "nota": "A faixa leva à aba do próximo passo e mostra só o que o cargo faz.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -759,7 +815,16 @@
               "patricia",
               "marcos"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R3",
+              "commits": [
+                "2150f7e0"
+              ],
+              "nota": "A faixa leva à aba do próximo passo e mostra só o que o cargo faz.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -838,7 +903,17 @@
             "comum_a": [
               "patricia"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R3",
+              "commits": [
+                "0f0e0567",
+                "1590623b"
+              ],
+              "nota": "A importação grava tudo numa transação. P/M/G no texto e o custo da IA antes da foto ficaram de fora.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -887,7 +962,16 @@
               "patricia",
               "marcos"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R3",
+              "commits": [
+                "2150f7e0"
+              ],
+              "nota": "A faixa leva à aba do próximo passo e mostra só o que o cargo faz.",
+              "em": "2026-12-21"
+            }
           }
         }
       ],
@@ -910,7 +994,16 @@
           "patricia",
           "marcos"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R3",
+          "commits": [
+            "2150f7e0"
+          ],
+          "nota": "A faixa leva à aba do próximo passo e mostra só o que o cargo faz.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -984,7 +1077,16 @@
               "patricia",
               "marcos"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R3",
+              "commits": [
+                "7ad2cbb5"
+              ],
+              "nota": "A semana de horários grava num Salvar só.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -1024,7 +1126,16 @@
               "patricia",
               "marcos"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R3",
+              "commits": [
+                "7ad2cbb5"
+              ],
+              "nota": "A semana de horários grava num Salvar só.",
+              "em": "2026-12-21"
+            }
           }
         }
       ],
@@ -1048,7 +1159,16 @@
           "patricia",
           "marcos"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R3",
+          "commits": [
+            "7ad2cbb5"
+          ],
+          "nota": "A semana de horários grava num Salvar só.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -1495,7 +1615,17 @@
             "comum_a": [
               "patricia"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R3",
+              "commits": [
+                "0f0e0567",
+                "1590623b"
+              ],
+              "nota": "A importação grava tudo numa transação. P/M/G no texto e o custo da IA antes da foto ficaram de fora.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -1607,7 +1737,16 @@
               "kenji",
               "patricia"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R3",
+              "commits": [
+                "febb39a4"
+              ],
+              "nota": "O grupo tem uma caixa Obrigatória. O aviso de nome igual a uma opção ficou de fora.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -2155,7 +2294,17 @@
         "comum_a": [
           "patricia"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R3",
+          "commits": [
+            "0f0e0567",
+            "1590623b"
+          ],
+          "nota": "A importação grava tudo numa transação. P/M/G no texto e o custo da IA antes da foto ficaram de fora.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -2307,7 +2456,16 @@
           "kenji",
           "patricia"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R3",
+          "commits": [
+            "1e1aa4f7"
+          ],
+          "nota": "A chave Pix detecta o tipo pelo texto.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -2393,7 +2551,16 @@
           "tania",
           "helena"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R3",
+          "commits": [
+            "0dd3b71e"
+          ],
+          "nota": "O convite oferece Enviar pelo WhatsApp além de Copiar.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -3465,7 +3632,17 @@
               "marcos",
               "diego"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R2",
+              "commits": [
+                "d39980d8",
+                "98c79bc8"
+              ],
+              "nota": "O dinheiro do pedido sai de uma função do banco. O front só formata.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -3607,7 +3784,17 @@
               "marcos",
               "diego"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R2",
+              "commits": [
+                "d39980d8",
+                "98c79bc8"
+              ],
+              "nota": "O dinheiro do pedido sai de uma função do banco. O front só formata.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -3764,7 +3951,17 @@
               "marcos",
               "diego"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R2",
+              "commits": [
+                "d39980d8",
+                "98c79bc8"
+              ],
+              "nota": "O dinheiro do pedido sai de uma função do banco. O front só formata.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -3815,7 +4012,17 @@
               "marcos",
               "diego"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R2",
+              "commits": [
+                "d39980d8",
+                "98c79bc8"
+              ],
+              "nota": "O dinheiro do pedido sai de uma função do banco. O front só formata.",
+              "em": "2026-12-21"
+            }
           }
         }
       ],
@@ -4310,7 +4517,17 @@
               "joana",
               "diego"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R2",
+              "commits": [
+                "58567074",
+                "2c86b147"
+              ],
+              "nota": "Fora da área, a taxa e o repasse já vêm preenchidos pela sugestão e são editáveis.",
+              "em": "2026-12-21"
+            }
           }
         }
       ],
@@ -4331,7 +4548,19 @@
           "marcos",
           "diego"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "parcial",
+          "leva": "R2",
+          "commits": [
+            "a7078304",
+            "4b1acd65",
+            "14ae722b",
+            "84141b4d"
+          ],
+          "nota": "A conclusão da corrida ainda entrega sem exigir a forma.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -4388,7 +4617,16 @@
               "marcos",
               "joana"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R2",
+              "commits": [
+                "eb001063"
+              ],
+              "nota": "O caixa novo já traz o que entrou com o caixa fechado.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -4435,7 +4673,16 @@
           "marcos",
           "joana"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R2",
+          "commits": [
+            "eb001063"
+          ],
+          "nota": "O caixa novo já traz o que entrou com o caixa fechado.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -5398,7 +5645,16 @@
               "marcos",
               "joana"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R2",
+              "commits": [
+                "eb001063"
+              ],
+              "nota": "O caixa novo já traz o que entrou com o caixa fechado.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -5639,7 +5895,16 @@
               "marcos",
               "joana"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R2",
+              "commits": [
+                "eb001063"
+              ],
+              "nota": "O caixa novo já traz o que entrou com o caixa fechado.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -5705,7 +5970,16 @@
           "marcos",
           "joana"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R2",
+          "commits": [
+            "eb001063"
+          ],
+          "nota": "O caixa novo já traz o que entrou com o caixa fechado.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -5838,7 +6112,17 @@
               "patricia",
               "marcos"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R3",
+              "commits": [
+                "20edd0e2",
+                "8d1c15d9"
+              ],
+              "nota": "O credor é opcional e o campo Para quem aceita texto livre.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -6048,7 +6332,17 @@
           "patricia",
           "marcos"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R3",
+          "commits": [
+            "20edd0e2",
+            "8d1c15d9"
+          ],
+          "nota": "O credor é opcional e o campo Para quem aceita texto livre.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -6212,7 +6506,17 @@
             "comum_a": [
               "patricia"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R3",
+              "commits": [
+                "fc662e01",
+                "1e7a5f7e"
+              ],
+              "nota": "Marcar vários itens e aplicar os mesmos dados fiscais de uma vez. A sugestão de NCM por categoria ficou de fora.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -6400,7 +6704,17 @@
         "comum_a": [
           "patricia"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R3",
+          "commits": [
+            "fc662e01",
+            "1e7a5f7e"
+          ],
+          "nota": "Marcar vários itens e aplicar os mesmos dados fiscais de uma vez. A sugestão de NCM por categoria ficou de fora.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -6460,7 +6774,21 @@
               "marcos",
               "tania"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R2",
+              "commits": [
+                "36debae5",
+                "972413a5",
+                "3dbd3291",
+                "19c84564",
+                "3ef9fd25",
+                "4cbcdc54"
+              ],
+              "nota": "Dashboard e Relatórios leem a mesma função do banco. A tela mostra a ponte até o caixa.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -6514,7 +6842,21 @@
               "marcos",
               "tania"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R2",
+              "commits": [
+                "36debae5",
+                "972413a5",
+                "3dbd3291",
+                "19c84564",
+                "3ef9fd25",
+                "4cbcdc54"
+              ],
+              "nota": "Dashboard e Relatórios leem a mesma função do banco. A tela mostra a ponte até o caixa.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -6603,7 +6945,21 @@
           "marcos",
           "tania"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R2",
+          "commits": [
+            "36debae5",
+            "972413a5",
+            "3dbd3291",
+            "19c84564",
+            "3ef9fd25",
+            "4cbcdc54"
+          ],
+          "nota": "Dashboard e Relatórios leem a mesma função do banco. A tela mostra a ponte até o caixa.",
+          "em": "2026-12-21"
+        }
       }
     },
     {

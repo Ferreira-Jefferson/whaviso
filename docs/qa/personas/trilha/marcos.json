@@ -47,7 +47,16 @@
           "tania",
           "helena"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R3",
+          "commits": [
+            "0dd3b71e"
+          ],
+          "nota": "O convite oferece Enviar pelo WhatsApp além de Copiar.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -221,7 +230,16 @@
           "patricia",
           "marcos"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R3",
+          "commits": [
+            "2150f7e0"
+          ],
+          "nota": "A faixa leva à aba do próximo passo e mostra só o que o cargo faz.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -983,7 +1001,16 @@
           "patricia",
           "marcos"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R3",
+          "commits": [
+            "7ad2cbb5"
+          ],
+          "nota": "A semana de horários grava num Salvar só.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -1129,7 +1156,16 @@
           "marcos",
           "joana"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R3",
+          "commits": [
+            "e65c36ca"
+          ],
+          "nota": "Desligar o item pergunta Acabou hoje ou Desligar até eu religar.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -1435,7 +1471,17 @@
               "marcos",
               "diego"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R2",
+              "commits": [
+                "d39980d8",
+                "98c79bc8"
+              ],
+              "nota": "O dinheiro do pedido sai de uma função do banco. O front só formata.",
+              "em": "2026-12-21"
+            }
           }
         }
       ],
@@ -1457,7 +1503,17 @@
           "marcos",
           "diego"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R2",
+          "commits": [
+            "d39980d8",
+            "98c79bc8"
+          ],
+          "nota": "O dinheiro do pedido sai de uma função do banco. O front só formata.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -1921,7 +1977,19 @@
               "marcos",
               "diego"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "parcial",
+              "leva": "R2",
+              "commits": [
+                "a7078304",
+                "4b1acd65",
+                "14ae722b",
+                "84141b4d"
+              ],
+              "nota": "A conclusão da corrida ainda entrega sem exigir a forma.",
+              "em": "2026-12-21"
+            }
           }
         }
       ],
@@ -1943,7 +2011,16 @@
           "marcos",
           "joana"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R2",
+          "commits": [
+            "eb001063"
+          ],
+          "nota": "O caixa novo já traz o que entrou com o caixa fechado.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -2258,7 +2335,16 @@
           "marcos",
           "joana"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R2",
+          "commits": [
+            "eb001063"
+          ],
+          "nota": "O caixa novo já traz o que entrou com o caixa fechado.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -2302,7 +2388,17 @@
           "patricia",
           "marcos"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R3",
+          "commits": [
+            "20edd0e2",
+            "8d1c15d9"
+          ],
+          "nota": "O credor é opcional e o campo Para quem aceita texto livre.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -2375,7 +2471,21 @@
               "marcos",
               "tania"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R2",
+              "commits": [
+                "36debae5",
+                "972413a5",
+                "3dbd3291",
+                "19c84564",
+                "3ef9fd25",
+                "4cbcdc54"
+              ],
+              "nota": "Dashboard e Relatórios leem a mesma função do banco. A tela mostra a ponte até o caixa.",
+              "em": "2026-12-21"
+            }
           }
         }
       ],
@@ -2399,7 +2509,21 @@
           "marcos",
           "tania"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R2",
+          "commits": [
+            "36debae5",
+            "972413a5",
+            "3dbd3291",
+            "19c84564",
+            "3ef9fd25",
+            "4cbcdc54"
+          ],
+          "nota": "Dashboard e Relatórios leem a mesma função do banco. A tela mostra a ponte até o caixa.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
