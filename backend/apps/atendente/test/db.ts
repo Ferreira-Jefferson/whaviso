@@ -190,9 +190,12 @@ export async function inserirEntrada(
   return r.id
 }
 
+/** Ordem de envio. Mensagens do mesmo turno nascem na mesma transação e têm o mesmo `criado_em` (now()),
+ * então o desempate é o índice no fim da chave de dedupe (`<mensagem>:<i>`). Sem isso a ordem é aleatória. */
 export async function lerEnvios(conversaId: string): Promise<Array<{ payload: unknown; dedupe_chave: string | null }>> {
   const { rows } = await poolSuper.query(
-    'select payload, dedupe_chave from public.envios where conversa_id = $1 order by criado_em',
+    `select payload, dedupe_chave from public.envios where conversa_id = $1
+      order by criado_em, substring(dedupe_chave from ':(\\d+)$')::int nulls last`,
     [conversaId],
   )
   return rows as Array<{ payload: unknown; dedupe_chave: string | null }>
