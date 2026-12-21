@@ -23,21 +23,22 @@
       "revisao": {
         "tipo": "simplificar",
         "como_esta": "Diego entra com Google em /entrar e volta com \"Acesso não permitido. Se você deveria ter acesso, entre em contato com o suporte.\" (frontend/src/app/pages/Entrar.tsx). A tentativa também vira uma linha pendente \"Tentou entrar\" na tela Logins do console (acessos_login/repo.ts).",
-        "sugestao": "Trocar a frase por uma que sirva a quem trabalha numa loja: \"Se você trabalha numa loja, peça acesso ao dono. Motoboy não usa o painel: ele usa o link que a loja manda.\" Deixar o suporte da Whaviso como segunda opção.",
+        "sugestao": "Trate a tentativa de entrar sem acesso como pedido de acesso, com uma frase só: \"Recebemos o seu pedido de acesso. Você recebe um e-mail quando a conta for liberada. Se você trabalha numa loja, peça o convite ao dono. O motoboy usa o link que a loja manda.\" A api grava a origem como tipo próprio (tentativa, manual, pagamento, convite). A operadora vê as tentativas numa aba própria, com Aprovar e Ignorar, e recebe um e-mail; o dono recebe outro na aprovação. Aprovada e sem loja, a conta cai em /lojas?novo=1 com a janela Nova loja aberta.",
         "motivo": "O motoboy e a equipe da loja não falam com o suporte da plataforma. A frase atual manda a pessoa ao lugar errado e cada tentativa ainda vira trabalho de triagem para a admin.",
-        "abordagem": "tela",
+        "abordagem": "deterministico",
         "ganho": "menos chamados ao suporte; menos linhas para a admin triar",
         "perguntas": [
           5,
           7,
           33
         ],
-        "chave": "login-sem-acesso",
+        "chave": "primeiro-acesso",
         "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
           "diego",
-          "helena",
-          "joana",
-          "marcos"
+          "helena"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -96,12 +97,11 @@
               7,
               13
             ],
-            "chave": "link-motoboy",
+            "chave": "aviso-corrida-motoboy",
             "comum_a": [
-              "diego",
               "cida",
               "kenji",
-              "patricia"
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -138,7 +138,7 @@
           "revisao": {
             "tipo": "corrigir",
             "como_esta": "No despacho, o dono confirma \"Sair mesmo assim\" para pedido sem zona. A entrega conta R$ 0,00 no acerto e o link do motoboy diz \"Sem taxa: esta entrega ficou fora da área da loja. Fale com a loja se ela deve pagar.\" (MotoboyPublico.tsx).",
-            "sugestao": "No diálogo \"Sair mesmo assim\", pedir o valor da entrega para o motoboy, já preenchido com o maior valor de zona da loja. Gravar o valor no pedido ou como ajuste do acerto (calculo.ts já soma ajustes_centavos). O link e o acerto mostram esse valor.",
+            "sugestao": "No pedido fora da área, o sistema sugere a zona mais próxima e a taxa dela. No \"Sair mesmo assim\", o dono confirma o valor do motoboy, já preenchido. O pedido grava os dois valores, e o link e o acerto mostram esse valor.",
             "motivo": "A frase trata o sintoma: o motoboy continua sem receber pelo sistema e o dono precisa lembrar de acertar por fora. O dono já está no diálogo de confirmação, então o campo não cria passo novo.",
             "abordagem": "deterministico",
             "ganho": "acerto certo sem conversa por fora",
@@ -148,12 +148,13 @@
               20,
               21
             ],
-            "chave": "entrega-fora-da-area",
+            "chave": "fora-da-area",
             "comum_a": [
-              "diego",
               "cida",
               "kenji",
-              "patricia"
+              "patricia",
+              "joana",
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -174,12 +175,11 @@
           15,
           26
         ],
-        "chave": "link-motoboy",
+        "chave": "aviso-corrida-motoboy",
         "comum_a": [
-          "diego",
           "cida",
           "kenji",
-          "patricia"
+          "diego"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -238,12 +238,11 @@
               35,
               36
             ],
-            "chave": "link-motoboy",
+            "chave": "aviso-corrida-motoboy",
             "comum_a": [
-              "diego",
               "cida",
               "kenji",
-              "patricia"
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -289,13 +288,6 @@
               13,
               14
             ],
-            "chave": "motoboy-sem-login",
-            "comum_a": [
-              "diego",
-              "cida",
-              "kenji",
-              "patricia"
-            ],
             "analisado_em": "2026-12-21"
           }
         }
@@ -312,13 +304,6 @@
           14,
           35,
           36
-        ],
-        "chave": "motoboy-sem-login",
-        "comum_a": [
-          "diego",
-          "cida",
-          "kenji",
-          "patricia"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -343,7 +328,7 @@
       "revisao": {
         "tipo": "simplificar",
         "como_esta": "Total, taxa da zona e troco batem no quadro e na fila do despacho. A conta do troco (troco_para menos total) está em 5 lugares. No front: pedidos/estados.ts e despacho/estados.ts. Na api: link_motoboy.ts e pedidos/impressao.ts. No banco: o gatilho do aviso (0164_aviso_corrida_sem_bairro_repetido.sql).",
-        "sugestao": "Calcular o troco uma vez no backend: um campo troco_centavos no DTO do pedido e uma função SQL que o gatilho também usa. A tela só formata.",
+        "sugestao": "Calcule o dinheiro do pedido uma vez, numa função SQL. A api devolve no DTO do pedido e da corrida: situacao_pagamento, falta_receber, troco_centavos e dinheiro_com_motoboy_centavos. O caixa, o aviso ao motoboy, o link e as telas leem esses campos; o front só formata. Apague seloDoPix e as cópias do cálculo de troco.",
         "motivo": "Regra de dinheiro em 5 lugares é o mesmo risco que gerou diego-r10-001: uma tela soma de um jeito e a outra de outro.",
         "abordagem": "deterministico",
         "ganho": "1 lugar em vez de 5 para a regra do troco",
@@ -352,13 +337,12 @@
           25,
           29
         ],
-        "chave": "troco-calculo-duplicado",
+        "chave": "pagamento-calculado-na-api",
         "comum_a": [
-          "diego",
           "cida",
-          "joana",
-          "kenji",
-          "patricia"
+          "patricia",
+          "marcos",
+          "diego"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -423,10 +407,9 @@
             ],
             "chave": "aviso-corrida-motoboy",
             "comum_a": [
-              "diego",
               "cida",
               "kenji",
-              "patricia"
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -474,10 +457,9 @@
             ],
             "chave": "aviso-corrida-motoboy",
             "comum_a": [
-              "diego",
               "cida",
               "kenji",
-              "patricia"
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -525,12 +507,12 @@
               13,
               25
             ],
-            "chave": "dinheiro-com-motoboy",
+            "chave": "pagamento-calculado-na-api",
             "comum_a": [
-              "diego",
               "cida",
-              "kenji",
-              "patricia"
+              "patricia",
+              "marcos",
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -576,12 +558,11 @@
               7,
               23
             ],
-            "chave": "link-motoboy",
+            "chave": "aviso-corrida-motoboy",
             "comum_a": [
-              "diego",
               "cida",
               "kenji",
-              "patricia"
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -631,10 +612,9 @@
             ],
             "chave": "aviso-corrida-motoboy",
             "comum_a": [
-              "diego",
               "cida",
               "kenji",
-              "patricia"
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -679,12 +659,12 @@
               25,
               29
             ],
-            "chave": "dinheiro-com-motoboy",
+            "chave": "pagamento-calculado-na-api",
             "comum_a": [
-              "diego",
               "cida",
-              "kenji",
-              "patricia"
+              "patricia",
+              "marcos",
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -708,10 +688,9 @@
         ],
         "chave": "aviso-corrida-motoboy",
         "comum_a": [
-          "diego",
           "cida",
           "kenji",
-          "patricia"
+          "diego"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -744,12 +723,12 @@
           22,
           23
         ],
-        "chave": "dinheiro-com-motoboy",
+        "chave": "pagamento-calculado-na-api",
         "comum_a": [
-          "diego",
           "cida",
-          "kenji",
-          "patricia"
+          "patricia",
+          "marcos",
+          "diego"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -817,13 +796,12 @@
             ],
             "chave": "pedido-cancelado-como-problema",
             "comum_a": [
-              "diego",
               "cida",
-              "joana",
               "kenji",
-              "marcos",
               "patricia",
-              "tania"
+              "marcos",
+              "joana",
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -871,13 +849,12 @@
             ],
             "chave": "pedido-cancelado-como-problema",
             "comum_a": [
-              "diego",
               "cida",
-              "joana",
               "kenji",
-              "marcos",
               "patricia",
-              "tania"
+              "marcos",
+              "joana",
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -924,12 +901,12 @@
               15,
               37
             ],
-            "chave": "dinheiro-com-motoboy",
+            "chave": "pagamento-calculado-na-api",
             "comum_a": [
-              "diego",
               "cida",
-              "kenji",
-              "patricia"
+              "patricia",
+              "marcos",
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -976,11 +953,12 @@
             ],
             "chave": "pedido-cancelado-como-problema",
             "comum_a": [
-              "diego",
               "cida",
               "kenji",
               "patricia",
-              "tania"
+              "marcos",
+              "joana",
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1017,7 +995,7 @@
           "revisao": {
             "tipo": "simplificar",
             "como_esta": "Pedido entregue sem forma de pagamento sai do Total recebido e aparece no fechamento como \"Sem forma de pagamento informada: 1 (R$ 18,00)\" (commit 04c0de7b).",
-            "sugestao": "Pedir a forma num toque ao marcar Entregue (Dinheiro, Pix, Cartão, Fiado), já marcada com a forma que o cliente disse no WhatsApp. O aviso do caixa fica só como rede de segurança.",
+            "sugestao": "Peça a forma de pagamento num toque ao marcar Entregue (Dinheiro, Pix, Cartão, Fiado), já marcada com a forma que o cliente disse no WhatsApp. Use uma tabela única de rótulos das formas em todas as telas. O aviso do caixa fica só como rede de segurança.",
             "motivo": "O caixa descobre no fim do dia um dado que o dono sabia na hora da entrega. Corrigir depois custa mais e o dinheiro já misturou.",
             "abordagem": "tela",
             "ganho": "caixa fecha sem pendência de forma",
@@ -1026,14 +1004,11 @@
               15,
               20
             ],
-            "chave": "pedido-sem-forma-pagamento",
+            "chave": "forma-pagamento",
             "comum_a": [
-              "diego",
-              "cida",
-              "joana",
-              "kenji",
+              "patricia",
               "marcos",
-              "patricia"
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1081,19 +1056,18 @@
             ],
             "chave": "aviso-corrida-motoboy",
             "comum_a": [
-              "diego",
               "cida",
               "kenji",
-              "patricia"
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
         }
       ],
       "revisao": {
-        "tipo": "simplificar",
+        "tipo": "corrigir",
         "como_esta": "Cancelar um pedido grava status problema com problema_tipo cancelamento. Cada consulta que não deve contar o cancelado precisa lembrar do filtro: 37 ocorrências em 17 arquivos (12 da api, 5 do front). Esse filtro esquecido gerou diego-l12-contador-cancelado, diego-r12-001, diego-r12-003 e diego-r12-004.",
-        "sugestao": "Criar o status cancelado no enum status_pedido (migration com backfill de problema_tipo cancelamento) e tirar os filtros. Se o enum não puder mudar agora, uma view pedidos_validos usada por acerto, caixa, corrida e relatórios.",
+        "sugestao": "Crie o status cancelado no pedido, com migration e backfill dos pedidos com problema_tipo cancelamento. Cada tela, contagem, caixa, acerto e relatório filtra pelo status. Apague os filtros de problema_tipo cancelamento (37 trechos em 17 arquivos).",
         "motivo": "A causa dos 4 achados é a modelagem, não cada tela. Com o status próprio, uma consulta nova já nasce certa.",
         "abordagem": "deterministico",
         "ganho": "menos 37 filtros; fim de uma classe de bug",
@@ -1106,13 +1080,12 @@
         ],
         "chave": "pedido-cancelado-como-problema",
         "comum_a": [
-          "diego",
           "cida",
-          "joana",
           "kenji",
-          "marcos",
           "patricia",
-          "tania"
+          "marcos",
+          "joana",
+          "diego"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -1144,17 +1117,6 @@
         "perguntas": [
           34,
           35
-        ],
-        "chave": "isolamento-lojas",
-        "comum_a": [
-          "diego",
-          "helena",
-          "cida",
-          "joana",
-          "kenji",
-          "marcos",
-          "patricia",
-          "tania"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -1219,10 +1181,12 @@
             ],
             "chave": "pedido-cancelado-como-problema",
             "comum_a": [
-              "diego",
               "cida",
               "kenji",
-              "patricia"
+              "patricia",
+              "marcos",
+              "joana",
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1243,10 +1207,9 @@
         ],
         "chave": "aviso-corrida-motoboy",
         "comum_a": [
-          "diego",
           "cida",
           "kenji",
-          "patricia"
+          "diego"
         ],
         "analisado_em": "2026-12-21"
       }
