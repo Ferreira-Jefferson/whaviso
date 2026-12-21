@@ -1411,12 +1411,18 @@
         },
         {
           "id": "helena-r17-001",
-          "estado": "aberto",
+          "estado": "corrigido",
           "sev": "P3",
           "titulo": "Lista Conta da LGPD ainda repete duas contas idênticas (mesmo nome, 1 loja, mesmo minuto) e não mostra o nome das lojas",
           "rodada": 17,
           "relatorio": "docs/qa/reports/personas-20261220-rodada17/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 21",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "A lista de contas devolve nomes_lojas (até 3, em ordem alfabética) e a opção mostra 'Conta: Loja1, Loja2' com '+N' a partir da 3ª loja; conta sem loja vira 'Nome (sem lojas)'. (commit 0ebca39d)"
+            },
             {
               "quando": "Rodada 17",
               "data": "20/12/2026",
