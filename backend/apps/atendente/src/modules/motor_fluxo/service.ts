@@ -13,18 +13,21 @@ import type { Logger } from '@whaviso/shared/logger'
 import { SaidaNode, type MensagemProposta, type NodeContext, type NodeContract, type NodeRegistry } from '@whaviso/shared/contracts'
 import type { ResultadoHarness } from '../../shared/harness'
 import { botoes, texto } from './acoes'
-import { mensagemPausada } from './comum'
+import { mensagemPausada, promptPagamento, sinalDaConversa } from './comum'
 import { montarContexto, type ContextoTurno } from './contexto'
 import { aplicarEfeitos } from './efeitos'
 import { comLogGeocodificador } from './geocache'
 import { configDaEtapa } from './fluxo_fonte'
-import { BOTAO_CANCELAR, BOTAO_CONFIRMAR, BOTAO_MAIS } from './ids'
+import { BOTAO_CANCELAR, BOTAO_CONFIRMAR, BOTAO_MAIS, BOTAO_PAG_CARTAO, BOTAO_PAG_DINHEIRO, BOTAO_PAG_PIX } from './ids'
 import { claimMensagem, lerCardapioRaw, lockConversa } from './repo_leitura'
 import type { PixDecifra } from './pix'
 import * as escrita from './repo_escrita'
 import { resumoCarrinho } from './resumo'
 import { classificarConfirmacao } from './confirmacao_llm'
-import { pedeHumano, respostaSimNao } from './entrada'
+import { pedeHumano } from '@whaviso/shared/texto'
+import { respostaSimNao } from './entrada'
+import { classificarOpcao } from './opcao_llm'
+import { escolherNoTurno, passoDeLista } from './opcoes'
 import { consultarHarness, elegivelNaSaudacao, elegivelParaHarness, validarRascunho, type LlmMotor } from './texto_livre'
 import { ETAPA_INICIAL, type EntradaTurno, type EstadoFluxo } from './tipos'
 
@@ -178,6 +181,15 @@ async function rodarTurno(deps: DepsMotor, tx: PoolClient, ctx: ContextoTurno, m
     entradaNode = r
   }
 
+  // Passo de lista (categoria, item, opção, bairro, endereço, pagamento, tipo de encomenda) em texto que o
+  // casador único não reconheceu: a LLM só escolhe entre as opções oferecidas. Sem chave ou sem escolha
+  // clara, o node repete a pergunta com as opções (falha fechada).
+  if (deps.llm && entradaNode === entrada) {
+    const r = await interpretarOpcao(deps.llm, tx, ctx, mensagemId)
+    if (r === 'tratado') return
+    entradaNode = r
+  }
+
   const nodeCtx: NodeContext = { loja_id: ctx.lojaId, conversa_id: ctx.conversaId }
   // O grafo publicado CONFIGURA o node determinístico (texto da saudacao, metodos de pagamento, ...);
   // sem config publicada, vale o default do node (comportamento do fluxo padrao, inalterado).
@@ -286,6 +298,40 @@ async function interpretarConfirmacao(
     'turno processado pelo harness (confirmação)',
   )
   return 'tratado'
+}
+
+const ROTULO_PAGAMENTO: Record<string, string> = {
+  [BOTAO_PAG_PIX]: 'Pix',
+  [BOTAO_PAG_DINHEIRO]: 'dinheiro',
+  [BOTAO_PAG_CARTAO]: 'cartão na entrega',
+}
+
+/**
+ * Escolha de opção pela LLM num passo de lista. Devolve a entrada com o clique equivalente, a entrada
+ * original (sem escolha: o node repete a pergunta) ou 'tratado'. O pagamento cria o pedido e não tem
+ * volta: a LLM nunca o escolhe sozinha. A resposta mostra os botões de pagamento e espera o toque.
+ */
+async function interpretarOpcao(
+  llm: LlmMotor,
+  tx: PoolClient,
+  ctx: ContextoTurno,
+  mensagemId: string,
+): Promise<EntradaTurno | 'tratado'> {
+  const { entrada } = ctx
+  const { evento } = entrada
+  const passo = passoDeLista(entrada)
+  if (!passo || evento.tipo !== 'texto' || !evento.texto || /^\d+$/.test(evento.texto)) return entrada
+  if (escolherNoTurno(entrada) !== null) return entrada
+  const id = await classificarOpcao(llm, { lojaId: ctx.lojaId, textoCliente: evento.texto, pergunta: passo.pergunta, opcoes: passo.opcoes })
+  if (!id) return entrada
+  if (passo.tipo === 'pagamento') {
+    await escrita.salvarContexto(tx, ctx.conversaId, entrada.estado)
+    const msg = promptPagamento(entrada.pixDisponivel, sinalDaConversa(entrada), ROTULO_PAGAMENTO[id] ?? null)
+    await enfileirar(tx, ctx, msg, `${mensagemId}:0`)
+    await escrita.marcarProcessada(tx, mensagemId)
+    return 'tratado'
+  }
+  return { ...entrada, evento: { tipo: 'botao', texto: null, botaoId: id } }
 }
 
 /** Handoff: conversa para `humano` e notifica o painel da loja. */

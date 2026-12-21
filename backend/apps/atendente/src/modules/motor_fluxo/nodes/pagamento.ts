@@ -4,6 +4,8 @@
 import type { EfeitoProposto, NodeContract } from '@whaviso/shared/contracts'
 import { efeitoCobrancaPix, efeitoCriarPedido, efeitoEstado, saida, texto } from '../acoes'
 import { promptPagamento, reapresentar, sinalDaConversa } from '../comum'
+import { escolherBotao } from '../entrada'
+import { opcoesPagamento } from '../opcoes'
 import { BOTAO_PAG_CARTAO, BOTAO_PAG_DINHEIRO, BOTAO_PAG_PIX } from '../ids'
 import { ConfigVazia, type EntradaTurno, type EstadoFluxo } from '../tipos'
 
@@ -39,7 +41,8 @@ export const pagamentoNode: NodeContract<ConfigVazia, EntradaTurno> = {
       }
       return saida('acompanhar', [], [efeitoEstado(fechado), efeitoCriarPedido()])
     }
-    const metodo = evento.botaoId ? POR_BOTAO[evento.botaoId] : undefined
+    const botaoId = escolherBotao(evento, opcoesPagamento(pixDisponivel))
+    const metodo = botaoId ? POR_BOTAO[botaoId] : undefined
     // Sem chave Pix ativa (nunca cadastrada ou removida no meio da conversa), Pix nao e aceito.
     if (!metodo || (metodo === 'pix' && !pixDisponivel)) {
       return reapresentar(estado, promptPagamento(pixDisponivel, sinalDaConversa(entrada)))

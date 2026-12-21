@@ -9,7 +9,8 @@ import type { Executor } from '@whaviso/shared/db'
 import { rodarTurno, type DepsHarness, type EntendimentoResumo, type ResultadoHarness } from '../../shared/harness'
 import { escopoLoja, type Escopo } from '../../shared/escopo'
 import { montarLinha } from './cardapio'
-import { escolherDaLista } from './entrada'
+import { normalizarTexto } from '@whaviso/shared/texto'
+import { escolherNoTurno } from './opcoes'
 import { LinhaCarrinho, type CardapioCtx, type EntradaTurno } from './tipos'
 
 /** Entendedor de intencao, como o motor o enxerga (forma estrutural; cabe em `Entendedor` de entender_mensagem). */
@@ -41,24 +42,18 @@ export function elegivelParaHarness(node: NodeContract, entrada: EntradaTurno): 
   if (!node.usaLlm) return false
   if (evento.tipo !== 'texto' || !evento.texto) return false
   if (estado.aguardando !== null || estado.item_id !== null) return false
-  return escolherDaLista(evento, estado.apresentados) === null
+  return escolherNoTurno(entrada) === null
 }
 
 /** Palavras de uma mensagem que é só cumprimento ou pedido de cardápio (não há pergunta a responder). */
 const VOCABULARIO_SAUDACAO = new Set([
   'oi', 'oie', 'oii', 'ola', 'opa', 'eai', 'e', 'ai', 'bom', 'boa', 'dia', 'tarde', 'noite', 'tudo', 'bem',
-  'hey', 'hello', 'menu', 'cardapio', 'por', 'favor', 'pfv', 'quero', 'ver', 'o', 'a',
+  'hey', 'helo', 'menu', 'cardapio', 'por', 'favor', 'pfv', 'quero', 'ver', 'o', 'a',
 ])
 
 /** true se o texto é só cumprimento ("oi", "bom dia", "quero ver o cardápio"). */
 export function ehSoSaudacao(texto: string): boolean {
-  const palavras = texto
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, ' ')
-    .split(/\s+/)
-    .filter(Boolean)
+  const palavras = normalizarTexto(texto).split(' ').filter(Boolean)
   if (palavras.length === 0) return true
   return palavras.every((p) => VOCABULARIO_SAUDACAO.has(p))
 }

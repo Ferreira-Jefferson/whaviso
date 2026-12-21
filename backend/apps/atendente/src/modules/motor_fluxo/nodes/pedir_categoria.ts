@@ -5,6 +5,7 @@ import type { NodeContract } from '@whaviso/shared/contracts'
 import { efeitoEstado, saida, texto } from '../acoes'
 import { formatarPreco, menuNumerado, reapresentar } from '../comum'
 import { escolherDaLista } from '../entrada'
+import { opcoesCategorias } from '../opcoes'
 import { ConfigVazia, type EntradaTurno } from '../tipos'
 
 export const pedirCategoriaNode: NodeContract<ConfigVazia, EntradaTurno> = {
@@ -14,7 +15,7 @@ export const pedirCategoriaNode: NodeContract<ConfigVazia, EntradaTurno> = {
   async executar(entrada) {
     const { evento, estado, cardapio } = entrada
 
-    const escolhidaId = escolherDaLista(evento, estado.apresentados)
+    const escolhidaId = escolherDaLista(evento, estado.apresentados, opcoesCategorias(cardapio))
     const categoria = escolhidaId ? cardapio.categorias.find((c) => c.id === escolhidaId) : undefined
     if (!categoria) {
       const menu = menuNumerado(

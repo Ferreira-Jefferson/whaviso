@@ -1,20 +1,13 @@
 // Ancoragem DETERMINISTICA de nomes citados pelo cliente a itens reais do cardapio da loja.
 // Normaliza (caixa, acento, pontuacao) e pontua por igualdade e sobreposicao de tokens.
 // Sem correspondencia ou empate => nao ancora (o motor pede esclarecimento). NUNCA inventa item.
+import { normalizarTexto } from '@whaviso/shared/texto'
 import type { ItemAncorado, ItemCardapio } from './tipos'
 
 const STOPWORDS = new Set(['de', 'do', 'da', 'dos', 'das', 'um', 'uma', 'o', 'a', 'os', 'as', 'com', 'e', 'no', 'na'])
 const LIMIAR_SCORE = 0.5
 
-export function normalizar(s: string): string {
-  return s
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
+export const normalizar = normalizarTexto
 
 function tokens(s: string): string[] {
   return normalizar(s)

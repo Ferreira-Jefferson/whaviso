@@ -3,16 +3,18 @@
 // os sinônimos de cada opção. Função PURA e determinística. O que não casa devolve null: quem chama
 // decide se repete a pergunta ou pede a classificação a uma LLM (sempre com saída enum e falha fechada).
 
+/** Minúsculas e sem acento, mantendo pontuação e espaços (para ler datas e horas: "20/12 às 15h"). */
+export function semAcentos(texto: string): string {
+  return texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+}
+
 /**
  * Minúsculas, sem acento, sem pontuação, espaços colapsados e letra repetida reduzida a uma só
  * ("simmm" vira "sim", "Pôde!!" vira "pode"). Dígitos ficam como estão ("100" não vira "10").
  * Aplique nos dois lados de toda comparação: o resultado é uma chave, não um texto para exibir.
  */
 export function normalizarTexto(texto: string): string {
-  return texto
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
+  return semAcentos(texto)
     .replace(/[^a-z0-9\s]/g, ' ')
     .replace(/([a-z])\1+/g, '$1')
     .replace(/\s+/g, ' ')

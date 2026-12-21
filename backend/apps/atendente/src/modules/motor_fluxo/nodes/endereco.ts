@@ -9,7 +9,8 @@
 import type { NodeContract, SaidaNode } from '@whaviso/shared/contracts'
 import { efeitoCriarEndereco, efeitoEstado, saida, texto } from '../acoes'
 import { FORA_DA_AREA, iniciarEnderecoNovo, menuBairros, promptPagamento, reapresentar, sinalDaConversa } from '../comum'
-import { botaoIgual, escolherDaLista } from '../entrada'
+import { escolherDaLista } from '../entrada'
+import { escolherNoTurno, opcoesBairros } from '../opcoes'
 import { BOTAO_END_NOVO, BOTAO_END_ULTIMO } from '../ids'
 import { ConfigVazia, type EntradaTurno, type EstadoFluxo } from '../tipos'
 
@@ -29,10 +30,12 @@ export const enderecoNode: NodeContract<ConfigVazia, EntradaTurno> = {
 
 /** Decisao inicial: usar o ultimo endereco (com gate de area) ou informar um novo. */
 function decidir(entrada: EntradaTurno): SaidaNode {
-  const { evento, estado, ultimoEnderecoId, ultimoEnderecoBairro, zonasBairros, pixDisponivel } = entrada
+  const { estado, ultimoEnderecoId, ultimoEnderecoBairro, zonasBairros, pixDisponivel } = entrada
   const sinal = sinalDaConversa(entrada)
 
-  if (botaoIgual(evento, BOTAO_END_ULTIMO) && ultimoEnderecoId) {
+  const escolha = escolherNoTurno(entrada)
+
+  if (escolha === BOTAO_END_ULTIMO && ultimoEnderecoId) {
     if (entrada.ultimoEnderecoForaDaArea || foraDaArea(zonasBairros, ultimoEnderecoBairro)) {
       const inicio = iniciarEnderecoNovo(estado, zonasBairros)
       return saida(inicio.proximo, [texto(`${FORA_DA_AREA} Vamos tentar outro endereço.`), ...inicio.mensagens], inicio.efeitos)
@@ -41,7 +44,7 @@ function decidir(entrada: EntradaTurno): SaidaNode {
     return saida('pagamento', [promptPagamento(pixDisponivel, sinal)], [efeitoEstado(proximo)])
   }
 
-  if (botaoIgual(evento, BOTAO_END_NOVO)) return iniciarEnderecoNovo(estado, zonasBairros)
+  if (escolha === BOTAO_END_NOVO) return iniciarEnderecoNovo(estado, zonasBairros)
 
   return reapresentar(estado, texto('Toque em "Último endereço" ou "Informar outro" para seguir.'))
 }
@@ -49,7 +52,7 @@ function decidir(entrada: EntradaTurno): SaidaNode {
 /** Escolha do bairro (so bairros atendidos sao ofertados: isso ja garante que esta na area). */
 function escolherBairro(entrada: EntradaTurno): SaidaNode {
   const { evento, estado, zonasBairros } = entrada
-  const bairro = escolherDaLista(evento, estado.apresentados)
+  const bairro = escolherDaLista(evento, estado.apresentados, opcoesBairros(zonasBairros))
   if (!bairro || !zonasBairros.includes(bairro)) {
     const menu = menuBairros(zonasBairros)
     return reapresentar({ ...estado, apresentados: menu.ids }, texto(menu.texto))

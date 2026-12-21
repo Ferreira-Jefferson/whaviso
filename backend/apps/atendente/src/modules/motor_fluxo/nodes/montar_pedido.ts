@@ -9,6 +9,7 @@ import type { NodeContract, SaidaNode } from '@whaviso/shared/contracts'
 import { botoes, efeitoEstado, saida, texto } from '../acoes'
 import { formatarPreco, menuNumerado, reapresentar } from '../comum'
 import { escolherDaLista } from '../entrada'
+import { opcoesGrupo, opcoesItens } from '../opcoes'
 import { ErroMontagem, gruposDependentesDe, gruposIndependentes, minimoDoGrupo, montarLinha } from '../cardapio'
 import { resumoCarrinho } from '../resumo'
 import { BOTAO_CANCELAR, BOTAO_CONFIRMAR, BOTAO_MAIS } from '../ids'
@@ -28,7 +29,7 @@ export const montarPedidoNode: NodeContract<ConfigVazia, EntradaTurno> = {
 function escolherItem(entrada: EntradaTurno): SaidaNode {
   const { evento, estado, cardapio } = entrada
   const itensCat = cardapio.itensPorCategoria.get(estado.categoria_id ?? '') ?? []
-  const escolhidoId = escolherDaLista(evento, estado.apresentados)
+  const escolhidoId = escolherDaLista(evento, estado.apresentados, opcoesItens(cardapio, estado.categoria_id))
   const item = escolhidoId ? itensCat.find((it) => it.id === escolhidoId) : undefined
   if (!item) {
     const menu = menuNumerado(
@@ -77,7 +78,7 @@ function coletarGrupo(entrada: EntradaTurno): SaidaNode {
     return reapresentar({ ...estado, apresentados: menu.ids }, texto(`Escolha pelo menos ${minReq}.\n${menu.texto}`))
   }
 
-  const escolhidoId = escolherDaLista(evento, estado.apresentados)
+  const escolhidoId = escolherDaLista(evento, estado.apresentados, opcoesGrupo(grupo))
   const opcao = escolhidoId ? grupo.opcoes.find((o) => o.id === escolhidoId) : undefined
   if (!opcao) {
     const menu = menuGrupo(grupo, escolhidas)

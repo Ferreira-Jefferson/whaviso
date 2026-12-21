@@ -64,9 +64,15 @@ export function iniciarEnderecoNovo(estado: EstadoFluxo, zonasBairros: readonly 
 }
 
 /** Pergunta da forma de pagamento (botoes). Reusada ao chegar na etapa `pagamento`. */
-export function promptPagamento(pixDisponivel = true, sinalPercentual: number | null = null): MensagemProposta {
+export function promptPagamento(
+  pixDisponivel = true,
+  sinalPercentual: number | null = null,
+  entendiComo: string | null = null,
+): MensagemProposta {
   const aviso = pixDisponivel && sinalPercentual ? `Esta encomenda pede sinal de ${sinalPercentual}%, pago por Pix. ` : ''
-  return botoes(`${aviso}Como você prefere pagar?`, [
+  // Pagamento cria o pedido: o que a LLM entendeu só vale depois do toque no botão.
+  const pergunta = entendiComo ? `Entendi que você quer pagar em ${entendiComo}. Toque no botão para confirmar:` : 'Como você prefere pagar?'
+  return botoes(`${aviso}${pergunta}`, [
     ...(pixDisponivel ? [{ id: BOTAO_PAG_PIX, rotulo: 'Pix' }] : []),
     { id: BOTAO_PAG_DINHEIRO, rotulo: 'Dinheiro' },
     { id: BOTAO_PAG_CARTAO, rotulo: 'Cartão na entrega' },

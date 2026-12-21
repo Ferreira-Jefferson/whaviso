@@ -7,7 +7,8 @@
 import type { NodeContract, SaidaNode } from '@whaviso/shared/contracts'
 import { botoes, efeitoEncerrar, efeitoEstado, saida, texto } from '../acoes'
 import { iniciarEnderecoNovo, menuCategorias, reapresentar } from '../comum'
-import { botaoIgual, respostaSimNao } from '../entrada'
+import { botaoIgual, escolherBotao, respostaSimNao } from '../entrada'
+import { OPCOES_TIPO_ENCOMENDA } from '../opcoes'
 import { resumoCarrinho } from '../resumo'
 import { avaliarQuando, formatarQuando, lerQuando, textoAntecedencia } from '../encomenda'
 import { BOTAO_CANCELAR, BOTAO_CONFIRMAR, BOTAO_ENC_AGORA, BOTAO_ENC_DATA, BOTAO_END_NOVO, BOTAO_END_ULTIMO, BOTAO_MAIS } from '../ids'
@@ -113,10 +114,11 @@ const PEDIR_QUANDO = 'Para qual dia e horário? Por exemplo: 20/12 às 15h, ou a
 
 function escolherTipo(entrada: EntradaTurno): SaidaNode {
   const { evento, estado, ultimoEnderecoId, zonasBairros, encomenda } = entrada
-  if (botaoIgual(evento, BOTAO_ENC_AGORA)) {
+  const escolha = escolherBotao(evento, OPCOES_TIPO_ENCOMENDA)
+  if (escolha === BOTAO_ENC_AGORA) {
     return irParaEndereco({ ...estado, aguardando: null, agendado_para: null }, ultimoEnderecoId, zonasBairros)
   }
-  if (botaoIgual(evento, BOTAO_ENC_DATA)) {
+  if (escolha === BOTAO_ENC_DATA) {
     const proximo: EstadoFluxo = { ...estado, aguardando: 'encomenda_data', falhas: 0 }
     return saida('confirmar', [texto(PEDIR_QUANDO)], [efeitoEstado(proximo)])
   }

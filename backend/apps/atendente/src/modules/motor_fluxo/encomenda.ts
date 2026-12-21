@@ -1,5 +1,6 @@
 // Encomenda pelo WhatsApp: leitura da data e do horário que o cliente digita e a mesma regra de
 // antecedência da api (`pedidos/service.ts`, validarEncomenda). Funções puras, em America/Sao_Paulo.
+import { semAcentos } from '@whaviso/shared/texto'
 import { instanteNoSegundoSp, hojeSp, TZ } from '@whaviso/shared/datas'
 
 /** Encomenda em até 30 dias, como na api. */
@@ -8,8 +9,6 @@ export const MAX_DIAS_ENCOMENDA = 30
 export type LeituraQuando =
   | { ok: true; quando: Date }
   | { ok: false; motivo: 'sem_data' | 'sem_hora' | 'invalida' }
-
-const semAcento = (s: string): string => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
 function somarDias(dataIso: string, dias: number): string {
   const [a, m, d] = dataIso.split('-').map(Number)
@@ -26,7 +25,7 @@ function dataValida(a: number, m: number, d: number): boolean {
  * Sem ano, vale o ano corrente, ou o próximo se a data já passou. A hora é obrigatória.
  */
 export function lerQuando(entrada: string, agora: Date): LeituraQuando {
-  let t = semAcento(entrada).trim()
+  let t = semAcentos(entrada).trim()
   const hoje = hojeSp(agora)
   let dia: string | null = null
 
