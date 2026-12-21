@@ -25,7 +25,27 @@
         "entrar como gerente (marcos-t12) abre a Fornada, menu sem console, /conta e /assinatura dão \"Não encontramos esta página\", /plataforma dá Sem permissão (r12)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "O gerente aceita o convite com o Google e cai na loja certa. Convite de outro e-mail é recusado e o link vale uma vez.",
+        "sugestao": "",
+        "motivo": "Fluxo de 2 passos, com a segurança na api.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          1,
+          35
+        ],
+        "chave": "entrada-convite-google",
+        "comum_a": [
+          "joana",
+          "tania",
+          "marcos",
+          "diego"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "primeiros_passos",
@@ -94,7 +114,27 @@
               "texto": "Passos: Entrar como gerente, abrir /onboarding: o Próximo passo é 'Etapa 4: Número de WhatsApp' com link Conectar número. Em Canais a tela diz 'Peça ao dono'."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "A etapa Número de WhatsApp mostra \"Peça ao dono\" ao gerente, sem botão.",
+            "sugestao": "Ver a estação primeiros_passos: a lista de etapas sai da grade de permissões do cargo.",
+            "motivo": "O texto foi ajustado por etapa; a regra deveria vir da grade.",
+            "abordagem": "deterministico",
+            "ganho": "Nenhum ajuste por etapa e por cargo.",
+            "perguntas": [
+              13,
+              25
+            ],
+            "chave": "permissao-tela-espelha-api",
+            "comum_a": [
+              "joana",
+              "tania",
+              "marcos",
+              "diego"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "marcos-r10-p3-opcional-repetido",
@@ -131,9 +171,41 @@
               "texto": "Passos: abrir Primeiros passos como gerente. Esperado: o título diz opcional uma vez. Obtido: \"Etapa opcional: Motoboy (opcional)\"."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O título diz \"Motoboy (opcional)\", sem repetir.",
+            "sugestao": "",
+            "motivo": "Cosmético resolvido.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "O gerente vê a faixa \"3 de 5\" e a etapa Número de WhatsApp com \"Peça ao dono\".",
+        "sugestao": "Mostre ao convidado só as etapas que o cargo dele faz. Se a loja já passou da configuração, esconda a faixa para quem entra pelo convite.",
+        "motivo": "O gerente entra numa loja pronta; a faixa da configuração inicial não serve a ele.",
+        "abordagem": "reusar_dado",
+        "ganho": "Uma faixa a menos na tela do gerente.",
+        "perguntas": [
+          14,
+          1
+        ],
+        "chave": "primeiros-passos",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "marcos"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "equipe",
@@ -210,7 +282,29 @@
             }
           ],
           "correcao": "878a6063",
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "/plataforma diz que a área é da equipe da Whaviso e leva ao painel (878a6063).",
+            "sugestao": "",
+            "motivo": "Texto certo para quem é da loja.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7,
+              35
+            ],
+            "chave": "tela-sem-permissao",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "joana",
+              "tania"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -262,7 +356,19 @@
             }
           ],
           "correcao": "40da5473",
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O gerente convida só Atendente, Financeiro e Convidado (40da5473).",
+            "sugestao": "",
+            "motivo": "Regra na api e na tela.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              35
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 7,
@@ -314,7 +420,19 @@
             }
           ],
           "correcao": "9c670142",
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O subtítulo de Acessos muda conforme o cargo (9c670142).",
+            "sugestao": "",
+            "motivo": "Texto certo para o gerente.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -365,7 +483,28 @@
               "texto": "Passos: Logado como gerente, abrir /plataforma ou /plataforma/acessos-login: a tela volta para /pedidos sem dizer 'Sem permissão'."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "/plataforma mostra Sem permissão com botão, sem redirecionar mudo.",
+            "sugestao": "",
+            "motivo": "Retorno claro.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6
+            ],
+            "chave": "tela-sem-permissao",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "joana",
+              "tania"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 10,
@@ -402,7 +541,27 @@
               "texto": "Passos: Entrar como gerente, Financeiro, Notas fiscais, aba Emissor. Esperado: formulário ou aviso \"Só o dono cadastra\". Obtido: \"Nenhum emissor configurado. Cadastre os dados ao lado\" sem nada ao lado."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "A aba Emissor diz \"Só o dono cadastra os dados do emissor. Peça a ele para cadastrar\".",
+            "sugestao": "Ver a estação equipe: o aviso padrão sai de um componente guiado pela grade.",
+            "motivo": "Correção de texto numa tela; a aba Documentos repetiu o defeito (marcos-r11-001).",
+            "abordagem": "deterministico",
+            "ganho": "Sem uma rodada por aba.",
+            "perguntas": [
+              13,
+              25
+            ],
+            "chave": "permissao-tela-espelha-api",
+            "comum_a": [
+              "joana",
+              "tania",
+              "marcos",
+              "diego"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "marcos-r10-p3-acesso-sem-dono",
@@ -439,7 +598,19 @@
               "texto": "Passos: abrir Equipe como gerente. Esperado: a lista de quem tem acesso inclui o dono da loja. Obtido: o dono não aparece."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Quem tem acesso lista o dono, sem ações.",
+            "sugestao": "",
+            "motivo": "Dado vem da api (conta.test.ts).",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              6
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "marcos-r10-p3-gerente-recebimento",
@@ -476,7 +647,27 @@
               "texto": "Passos: como gerente, Pagamentos > Recebimento, ligar o cartão e mudar o modo do Pix. Esperado: só o dono muda, como a chave Pix ao lado (\"Só o dono troca\"). Obtido: a tela e a api (PUT /pagamentos/config) aceitam o gerente. Decisão do orquestrador em 20/12/2026: recebimento que gera taxa é só do dono."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Pagamentos mostra o aviso \"Só o dono\" e os controles desligados; o PUT dá 403.",
+            "sugestao": "Ver a estação equipe: o aviso padrão guiado pela grade.",
+            "motivo": "A api já barra; a tela repete a regra à mão.",
+            "abordagem": "deterministico",
+            "ganho": "Uma cópia a menos da regra.",
+            "perguntas": [
+              35,
+              25
+            ],
+            "chave": "permissao-tela-espelha-api",
+            "comum_a": [
+              "joana",
+              "tania",
+              "marcos",
+              "diego"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 11,
@@ -506,9 +697,51 @@
               "texto": "Passos: entrar como gerente, menu Notas fiscais, aba Documentos. Esperado: o texto avisa que só o dono cadastra, como a aba Emissor. Obtido: \"Antes de emitir uma nota... Cadastre os dados dele (e o CNPJ da sua loja) na aba Emissor\" com botão \"Ir para o Emissor\"; na aba Emissor o gerente lê \"Só o dono cadastra\". O primeiro texto leva o gerente a um beco."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "A aba Documentos diz que só o dono cadastra o emissor e esconde \"Ir para o Emissor\" (f5753980).",
+            "sugestao": "Ver a estação equipe.",
+            "motivo": "Mesmo defeito da aba Emissor, uma rodada depois.",
+            "abordagem": "deterministico",
+            "ganho": "Menos rodadas.",
+            "perguntas": [
+              21,
+              25,
+              38
+            ],
+            "chave": "permissao-tela-espelha-api",
+            "comum_a": [
+              "joana",
+              "tania",
+              "marcos",
+              "diego"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "O aviso \"Só o dono\" aparece em 12 arquivos: canais (3), equipe (2), fiscal (2), llm (3), pagamentos (2) e TelefoneRevelavel. A permissão de cada rota fica declarada à mão em frontend/src/app/rotas.ts (d1028191).",
+        "sugestao": "Crie um componente em frontend/src/shared que lê a grade e mostra o aviso padrão quando falta a permissão. Gere do backend o mapa de rota para permissão, como o gen:contracts.",
+        "motivo": "As correções r10-002 e r11-001 foram feitas tela por tela; a próxima tela nova repete o defeito.",
+        "abordagem": "deterministico",
+        "ganho": "Um lugar só para \"quem pode o quê\" na tela.",
+        "perguntas": [
+          13,
+          25,
+          29
+        ],
+        "chave": "permissao-tela-espelha-api",
+        "comum_a": [
+          "joana",
+          "tania",
+          "marcos",
+          "diego"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "horarios",
@@ -565,7 +798,27 @@
               "texto": "Passos: Lojas > Horários > exceção de 25/12 > desativar. Esperado: confirmação, como no desativar zona. Obtido: desativa direto."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Desativar exceção abre \"Desativar exceção?\".",
+            "sugestao": "Desative na hora e mostre \"Desfazer\" por alguns segundos.",
+            "motivo": "Recriar a exceção é fácil; a confirmação cria atrito.",
+            "abordagem": "tela",
+            "ganho": "Um clique a menos.",
+            "perguntas": [
+              37
+            ],
+            "chave": "confirmacao-acao-reversivel",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "tania"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 11,
@@ -595,9 +848,42 @@
               "texto": "Passos: Lojas, Editar, aba Entrega (ou Horários). Esperado: um botão Fechar visível, como na aba Perfil. Obtido: o diálogo não mostra Fechar; só o Esc fecha (a aba Perfil tem Fechar). O gerente do balcão que só quer sair não acha o caminho."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "As abas Entrega e Horários têm Fechar (fa8e70a9).",
+            "sugestao": "",
+            "motivo": "Igual à aba Perfil.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              13
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "O horário salva sozinho ao sair do campo; exceção de feriado com confirmação. EditorHorarioAtendimento.tsx tem 383 linhas para o salvamento automático.",
+        "sugestao": "Use um Salvar na aba, como em Perfil e Entrega, e \"Copiar para os outros dias\".",
+        "motivo": "A aba é a única que salva sozinha; o código paga caro por isso.",
+        "abordagem": "tela",
+        "ganho": "Comportamento igual nas abas e código menor.",
+        "perguntas": [
+          13,
+          26,
+          1
+        ],
+        "chave": "horario-atendimento",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "marcos"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "zonas",
@@ -617,7 +903,28 @@
         "criar zona Itaim R12, editar taxa e desativar com confirmação; some das ativas e fica em Todas (r12)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "O gerente cria, edita e desativa zona com confirmação. O aviso de valor alto da zona usa um diálogo próprio (ZonaDialog.tsx, fbf567da).",
+        "sugestao": "Ponha a confirmação de valor alto no MoneyInput, com o mesmo padrão do preço do item.",
+        "motivo": "Dois padrões de aviso de valor no app.",
+        "abordagem": "tela",
+        "ganho": "Um padrão só.",
+        "perguntas": [
+          13,
+          25
+        ],
+        "chave": "campo-dinheiro-aviso",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "marcos",
+          "tania"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "cardapio",
@@ -683,9 +990,46 @@
             }
           ],
           "correcao": "41f58a76",
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Um clique em Salvar grava o item; a causa no MoneyInput foi corrigida (41f58a76).",
+            "sugestao": "",
+            "motivo": "Correção na origem, que valeu para todo campo de dinheiro (patricia-r7v-16).",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              20,
+              21
+            ],
+            "chave": "primeiro-clique-salvar",
+            "comum_a": [
+              "patricia",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "O gerente liga e desliga o Brownie e cria item com um clique em Salvar.",
+        "sugestao": "Ao desligar, ofereça \"Acabou hoje\", que religa sozinho na abertura do dia seguinte.",
+        "motivo": "O gerente desliga no pico e esquece de religar.",
+        "abordagem": "tela",
+        "ganho": "Item volta sozinho.",
+        "perguntas": [
+          1,
+          15
+        ],
+        "chave": "cardapio-acabou-hoje",
+        "comum_a": [
+          "joana",
+          "cida",
+          "marcos"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "atendente",
@@ -746,9 +1090,50 @@
               "texto": "Passos: Atendente, Fluxo, escolher a Etapa inicial. Esperado: só o nome da etapa. Obtido: \"Saudação (saudacao)\", \"Escolher categoria (pedir_categoria)\"."
             }
           ],
-          "verificado_na": 14
+          "verificado_na": 14,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "A lista e o mapa mostram o nome das etapas; o aria-label das setas ainda tinha id técnico.",
+            "sugestao": "Ver a estação atendente.",
+            "motivo": "Primeira das 5 rodadas do mapa.",
+            "abordagem": "tela",
+            "ganho": "Menos rodadas.",
+            "perguntas": [
+              7,
+              9
+            ],
+            "chave": "mapa-fluxo-atendente",
+            "comum_a": [
+              "marcos",
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "O gerente assume e devolve conversas e edita o Fluxo de domingo. O mapa do fluxo usa @xyflow/react; EditorFluxo.tsx tem 399 linhas.",
+        "sugestao": "Deixe a lista de etapas como a tela principal do fluxo. Mostre o mapa só como leitura, ou tire o mapa se ninguém editar por ele.",
+        "motivo": "O mapa levou 5 rodadas (r12-009, l18, r15-002, r16-001, r17-001) para um restaurante pequeno que edita pela lista.",
+        "abordagem": "tela",
+        "ganho": "Menos código e nenhuma rodada nova de layout.",
+        "perguntas": [
+          14,
+          26,
+          38
+        ],
+        "chave": "mapa-fluxo-atendente",
+        "comum_a": [
+          "marcos",
+          "cida",
+          "kenji",
+          "patricia"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "pedido_whatsapp",
@@ -795,9 +1180,43 @@
               "texto": "Passos: em Entregas, clicar Saiu por aplicativo e ver o card em Pedidos. Esperado: continuar mostrando Entrega. Obtido: \"Aplicativo 1 item iFood\", sem a palavra Entrega."
             }
           ],
-          "verificado_na": 13
+          "verificado_na": 13,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O card mostra \"Entrega por aplicativo\" depois de Saiu por aplicativo (5e720692).",
+            "sugestao": "",
+            "motivo": "Termo certo.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "corrigir",
+        "como_esta": "Os pedidos do simulador vão do aceite à entrega. O atendente aceita texto livre só na confirmação final; tipo, endereço, pagamento, bairro e item aceitam só botão ou número.",
+        "sugestao": "Casador por rótulo e sinônimo com normalizarTexto e, sem casar, classificador LLM com enum Zod dos ids oferecidos.",
+        "motivo": "É o mesmo defeito do \"simm\" em outros passos.",
+        "abordagem": "deterministico+llm",
+        "ganho": "Menos conversas que o gerente precisa assumir.",
+        "perguntas": [
+          4,
+          16,
+          21
+        ],
+        "chave": "atendente-texto-livre",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "joana",
+          "marcos"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "pedido_mao",
@@ -815,7 +1234,28 @@
         "Novo pedido abre com busca de cliente (r14)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Novo pedido com busca de cliente, taxa pela zona e aviso de item desligado.",
+        "sugestao": "Ao achar o cliente, preencha o último endereço e sugira a última forma de pagamento.",
+        "motivo": "O sistema já tem os dois dados.",
+        "abordagem": "reusar_dado",
+        "ganho": "Menos campos por pedido.",
+        "perguntas": [
+          2,
+          1
+        ],
+        "chave": "pedido-manual",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "joana",
+          "marcos"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "encomenda",
@@ -870,9 +1310,52 @@
               "texto": "Passos: simular encomenda de 23/12 com sinal de metade, levar até Entregas e clicar Cliente retirou. Esperado: perguntar se recebeu o saldo e avisar que a data é depois de hoje. Obtido: o saldo de R$ 110,00 virou \"Pago por inteiro\" sem pergunta, em 20/12."
             }
           ],
-          "verificado_na": 14
+          "verificado_na": 14,
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "\"Cliente retirou\" com saldo pede confirmação; Voltar não conclui (975fcc78, 0297a277).",
+            "sugestao": "Ver a estação encomenda: o saldo vem da api. Ao concluir, pergunte a forma do saldo recebido.",
+            "motivo": "A regra do aviso foi copiada no Mover e em Entregas (avisoRetiradaEncomenda copia avisoConclusaoEncomenda).",
+            "abordagem": "deterministico",
+            "ganho": "Uma cópia a menos e o saldo registrado.",
+            "perguntas": [
+              20,
+              25,
+              37
+            ],
+            "chave": "selo-pagamento-pedido",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "joana",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "corrigir",
+        "como_esta": "Card e semana mostram sinal e Falta receber. Concluir com saldo pede confirmação. O saldo e o selo são calculados no front, em 2 cópias (pedidos/estados.ts e despacho/estados.ts).",
+        "sugestao": "A api devolve situacao_pagamento e falta_receber no DTO; as telas só mostram.",
+        "motivo": "As correções r15-003, r16-001, r8v-10 e marcos-r12-001 mudaram as 2 cópias.",
+        "abordagem": "deterministico",
+        "ganho": "Uma regra só e menos rodadas.",
+        "perguntas": [
+          20,
+          25
+        ],
+        "chave": "selo-pagamento-pedido",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "joana",
+          "marcos"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "pedido_problema",
@@ -917,7 +1400,19 @@
               "texto": "Passos: Como gerente, Marcar pedido como problema com motivo, ver o card e o detalhe: só o motivo aparece. GET /pedidos/:id também não traz o autor."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O detalhe mostra quem marcou e quando (migration 0152).",
+            "sugestao": "",
+            "motivo": "Dado gravado no banco.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              6
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -947,7 +1442,29 @@
               "texto": "Passos: No quadro de pedidos o card só tem Marcar como problema e Mover. A api só cancela item (/pedidos/:id/itens/:itemId/cancelar)."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "Existe Cancelar com motivo obrigatório; o pedido vai para Problema com tipo cancelamento.",
+            "sugestao": "Ver a estação pedido_problema.",
+            "motivo": "Cancelado guardado como problema.",
+            "abordagem": "deterministico",
+            "ganho": "Um status próprio.",
+            "perguntas": [
+              20
+            ],
+            "chave": "pedido-cancelado-como-problema",
+            "comum_a": [
+              "joana",
+              "cida",
+              "marcos",
+              "kenji",
+              "patricia",
+              "tania",
+              "diego"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -977,7 +1494,30 @@
               "texto": "Cancelar usa o status problema com problema_tipo cancelamento. Toda soma que olha o status problema mistura os dois."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "O quadro conta Problemas e Cancelados separados; Clientes não conta o cancelado.",
+            "sugestao": "Ver a estação pedido_problema.",
+            "motivo": "A separação é feita em cada consulta.",
+            "abordagem": "deterministico",
+            "ganho": "Relatórios certos por construção.",
+            "perguntas": [
+              20,
+              21
+            ],
+            "chave": "pedido-cancelado-como-problema",
+            "comum_a": [
+              "joana",
+              "cida",
+              "marcos",
+              "kenji",
+              "patricia",
+              "tania",
+              "diego"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 12,
@@ -1007,7 +1547,29 @@
               "texto": "Passos: abrir Cancelados (1) e clicar Mover. Esperado: texto de cancelado. Obtido: \"Este pedido está com problema. Em que etapa ele volta ao fluxo?\"."
             }
           ],
-          "verificado_na": 13
+          "verificado_na": 13,
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "O Mover do cancelado diz que o pedido está cancelado (7ea4ad80).",
+            "sugestao": "Ver a estação pedido_problema.",
+            "motivo": "Mais um ramo de problema_tipo no front.",
+            "abordagem": "deterministico",
+            "ganho": "Sem ramo especial.",
+            "perguntas": [
+              20
+            ],
+            "chave": "pedido-cancelado-como-problema",
+            "comum_a": [
+              "joana",
+              "cida",
+              "marcos",
+              "kenji",
+              "patricia",
+              "tania",
+              "diego"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 12,
@@ -1044,9 +1606,54 @@
               "texto": "Passos: marcar um pedido como problema e abrir o detalhe. Esperado: \"Marcado por Marcos Lima\". Obtido: \"Marcado por <e-mail> em 20/12/2026 às 09:29\"."
             }
           ],
-          "verificado_na": 14
+          "verificado_na": 14,
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "nomeDeQuemMarcou(email) em pedidos/estados.ts monta o nome a partir do e-mail. O comentário diz que o cadastro de membros não guarda nome.",
+            "sugestao": "Grave o nome do membro no aceite do convite, a partir do perfil do Google, e devolva o nome no DTO do pedido.",
+            "motivo": "O login Google já traz o nome; o front adivinha a partir do e-mail.",
+            "abordagem": "reusar_dado",
+            "ganho": "Nome real em todo lugar, sem heurística.",
+            "perguntas": [
+              2,
+              20
+            ],
+            "chave": "membro-nome",
+            "comum_a": [
+              "marcos",
+              "cida",
+              "kenji",
+              "patricia",
+              "joana",
+              "tania"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "corrigir",
+        "como_esta": "Cancelar pede motivo e o cancelado fica em \"Cancelados\", mas no banco é um problema do tipo cancelamento.",
+        "sugestao": "Crie o status cancelado no pedido, com migration e backfill; apague os filtros de problema_tipo.",
+        "motivo": "Cada tela e relatório filtra o cancelamento à mão.",
+        "abordagem": "deterministico",
+        "ganho": "Contagens certas sem filtro extra.",
+        "perguntas": [
+          20,
+          25
+        ],
+        "chave": "pedido-cancelado-como-problema",
+        "comum_a": [
+          "joana",
+          "cida",
+          "marcos",
+          "kenji",
+          "patricia",
+          "tania",
+          "diego"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "cozinha",
@@ -1064,7 +1671,20 @@
         "Fila, Iniciar preparo e Pronto na Cozinha (r14)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Fila, Iniciar preparo e Pronto em 1 clique cada; a encomenda mostra data e sinal.",
+        "sugestao": "",
+        "motivo": "Fluxo curto no pico.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          1,
+          11
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "salao",
@@ -1111,7 +1731,24 @@
               "texto": "Passos: Salão, Lançar item, abrir a lista. Esperado: \"a partir de R$ 120,00\", como em Novo pedido. Obtido: \"Bolo de aniversário (R$ 0,00)\"."
             }
           ],
-          "verificado_na": 13
+          "verificado_na": 13,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O Salão mostra \"a partir de R$ 120,00\" (987115ea), igual ao cardápio.",
+            "sugestao": "",
+            "motivo": "Usa o rótulo do cardápio.",
+            "abordagem": "reusar_dado",
+            "ganho": "",
+            "perguntas": [
+              13
+            ],
+            "chave": "preco-a-partir-de",
+            "comum_a": [
+              "patricia",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 12,
@@ -1141,9 +1778,52 @@
               "texto": "Passos: Salão, Fechar comanda; comparar com Novo pedido. Obtido: \"Crédito\", \"Débito\", \"Outro\" no Salão e \"Cartão de crédito\", \"Cartão de débito\", \"Outra forma\" em Novo pedido."
             }
           ],
-          "verificado_na": 13
+          "verificado_na": 13,
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "O Salão usa os rótulos do Novo pedido (b48416e6). Os rótulos das formas de pagamento estão em 6 cópias: caixa/estados.ts (ainda diz \"Crédito\"), despacho/estados.ts, pedidos/estados.ts, relatorios/SecaoPagamentos.tsx, salao/ComandaPanel.tsx e motoboys_conta/MotoboyPublico.tsx.",
+            "sugestao": "Crie uma tabela única de rótulos em frontend/src/shared e use nas 6 telas.",
+            "motivo": "O Caixa ainda mostra o nome antigo: o defeito segue lá.",
+            "abordagem": "tela",
+            "ganho": "Um rótulo por forma em todo o app.",
+            "perguntas": [
+              13,
+              25
+            ],
+            "chave": "rotulos-forma-pagamento",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "joana",
+              "marcos",
+              "tania",
+              "diego"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Fechar comanda sem caixa aberto dá mensagem com link (salao/service.ts:222 lança caixa_fechado). O pedido entregue sem caixa é aceito.",
+        "sugestao": "Siga a regra do pedido, ou abra o caixa no próprio diálogo.",
+        "motivo": "Duas regras opostas para o mesmo dinheiro.",
+        "abordagem": "deterministico",
+        "ganho": "Fecha a mesa sem trocar de tela.",
+        "perguntas": [
+          13
+        ],
+        "chave": "salao-comanda-caixa",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "joana",
+          "marcos"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "estoque",
@@ -1190,7 +1870,26 @@
               "texto": "Passos: Abrir Cardápio e Estoque como gerente: não há campo para controlar estoque do item. Via sonda-api, PATCH /estoque-itens/:id/controle com controla_estoque true e quantidade_disponivel 2 funciona e bloqueia o pedido de 3 unidades."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A aba Itens liga o controle e a contagem; a api barra com 409.",
+            "sugestao": "",
+            "motivo": "Regra na api.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              20
+            ],
+            "chave": "estoque-por-item",
+            "comum_a": [
+              "marcos",
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 12,
@@ -1227,9 +1926,41 @@
               "texto": "Passos: Estoque, aba Itens. Esperado: texto sem jargão (\"o sistema barra o pedido\"). Obtido: \"...cada venda baixa a contagem e a api barra o pedido que passa do saldo\"."
             }
           ],
-          "verificado_na": 14
+          "verificado_na": 14,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O texto da aba Itens diz \"o sistema não aceita pedido acima\".",
+            "sugestao": "",
+            "motivo": "Termo certo.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Insumo com saída e aba Itens com controle por item; o Brownie esgotado some do atendente e do pedido.",
+        "sugestao": "",
+        "motivo": "Regra na api e efeito no atendente.",
+        "abordagem": "deterministico",
+        "ganho": "",
+        "perguntas": [
+          15,
+          21
+        ],
+        "chave": "estoque-por-item",
+        "comum_a": [
+          "marcos",
+          "cida",
+          "kenji",
+          "patricia"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "clientes_fiado",
@@ -1277,7 +2008,29 @@
               "texto": "Passos: Em Clientes ou no detalhe do pedido, clicar Mostrar número: o telefone aparece sem aviso de registro, embora o evento cliente.telefone_revelado seja gravado."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "\"Este acesso fica registrado.\" ao lado de \"Mostrar número\".",
+            "sugestao": "",
+            "motivo": "Aviso antes da ação.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              34,
+              37
+            ],
+            "chave": "telefone-revelar",
+            "comum_a": [
+              "marcos",
+              "joana",
+              "tania",
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 12,
@@ -1314,9 +2067,51 @@
               "texto": "Passos: passar de 10 revelações em 1 minuto e clicar Mostrar número. Esperado: aviso de limite e quanto esperar. Obtido: \"Não foi possível mostrar o número. Tente de novo.\" (HTTP 429 limite_excedido)."
             }
           ],
-          "verificado_na": 14
+          "verificado_na": 14,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O 429 vira \"Você atingiu o limite... Tente de novo em cerca de 1 minuto.\"",
+            "sugestao": "",
+            "motivo": "Erro claro com o que fazer.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              5
+            ],
+            "chave": "telefone-revelar",
+            "comum_a": [
+              "marcos",
+              "joana",
+              "tania",
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Telefone mascarado, revelação com registro e limite de 10 por minuto (429 com tempo).",
+        "sugestao": "",
+        "motivo": "Protege o dado sensível sem passo a mais. A regra do fiado em aberto está em revisão em outras personas.",
+        "abordagem": "deterministico",
+        "ganho": "",
+        "perguntas": [
+          34,
+          35
+        ],
+        "chave": "fiado-em-aberto-regra-unica",
+        "comum_a": [
+          "joana",
+          "tania",
+          "cida",
+          "marcos",
+          "patricia"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "caixa",
@@ -1341,7 +2136,28 @@
         "passada: tela do caixa fechado, conferência e origem do dinheiro ok (r19)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Abrir com troco, suprimento, sangria e venda; fechar com diferença e observação. As contas vêm da api (qtd_entregues, 5f7e9031).",
+        "sugestao": "",
+        "motivo": "Regra no backend; o front só formata.",
+        "abordagem": "deterministico",
+        "ganho": "",
+        "perguntas": [
+          20,
+          25
+        ],
+        "chave": "caixa-fechamento",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "marcos",
+          "tania"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "contas_pagar",
@@ -1366,7 +2182,29 @@
         "passada: tela e abas A pagar, Acerto de motoboys, Fornecedores ok (r19)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "O gerente cadastra o fornecedor antes de lançar a conta; a tela diz que a conta não mexe no caixa. A conta recorrente nasce ao listar (materializarRecorrencias), em lógica duplicada (repo_escrita.ts).",
+        "sugestao": "Deixe o credor opcional, com campo livre. Gere a recorrência num lugar só, fora da leitura.",
+        "motivo": "Conta sem fornecedor (aluguel) exige um cadastro falso.",
+        "abordagem": "deterministico",
+        "ganho": "Um cadastro a menos e código previsível.",
+        "perguntas": [
+          3,
+          1,
+          20
+        ],
+        "chave": "contas-pagar-credor-opcional",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "marcos",
+          "tania"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "relatorios",
@@ -1418,9 +2256,52 @@
               "texto": "Passos: Lançar uma venda de caixa de R$ 40,00, entregar um pedido de R$ 33,00 (R$ 26,00 de itens), fechar o caixa e abrir Relatórios: faturamento R$ 26,00 contra R$ 40,00 no caixa."
             }
           ],
-          "verificado_na": 14
+          "verificado_na": 14,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O relatório mostra um aviso de que o total não é o do caixa.",
+            "sugestao": "Ver a estação relatorios: mostrar as parcelas que somam ao caixa.",
+            "motivo": "A correção é um texto; a diferença segue sem explicação.",
+            "abordagem": "deterministico",
+            "ganho": "Menos dúvida no fechamento.",
+            "perguntas": [
+              20,
+              33
+            ],
+            "chave": "relatorios-totais",
+            "comum_a": [
+              "patricia",
+              "marcos",
+              "cida",
+              "kenji",
+              "tania"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Vendas mostra Faturamento R$ 120,00 e o aviso \"Este total não é o do caixa\"; o caixa fechou com R$ 155,00.",
+        "sugestao": "Mostre a ponte entre os dois números: faturamento, mais sinais recebidos, mais fiado recebido, igual ao total do caixa. A api devolve as parcelas.",
+        "motivo": "O aviso explica que diferem, mas não diz por quê. O gerente ainda não sabe qual número vale.",
+        "abordagem": "deterministico",
+        "ganho": "O gerente confere sozinho, sem chamar o dono.",
+        "perguntas": [
+          7,
+          20,
+          25
+        ],
+        "chave": "relatorios-totais",
+        "comum_a": [
+          "patricia",
+          "marcos",
+          "cida",
+          "kenji",
+          "tania"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "isolamento",
@@ -1446,7 +2327,29 @@
         "sonda com loja e pedido da Cida: 404 em pedidos, clientes, caixa, motoboys, zonas (r19)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Ids e --loja de Cida, Kenji, Joana e Tânia dão 404 em pedidos, clientes, caixa, zonas, contas, motoboys-conta e relatórios.",
+        "sugestao": "",
+        "motivo": "Isolamento provado na api.",
+        "abordagem": "deterministico",
+        "ganho": "",
+        "perguntas": [
+          35
+        ],
+        "chave": "isolamento-lojas",
+        "comum_a": [
+          "joana",
+          "tania",
+          "marcos",
+          "diego",
+          "cida",
+          "kenji",
+          "patricia"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "fim",
@@ -1504,7 +2407,28 @@
               "texto": "Passos: Dona remove o gerente em Tirar acesso; o gerente recarrega /pedidos e vê Nenhuma loja definida com o botão Criar loja."
             }
           ],
-          "verificado_na": 14
+          "verificado_na": 14,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Quem perdeu o acesso vê \"Você não tem mais acesso a esta loja\".",
+            "sugestao": "",
+            "motivo": "Texto certo.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "chave": "equipe-acesso-tempo-real",
+            "comum_a": [
+              "marcos",
+              "cida",
+              "kenji",
+              "patricia",
+              "joana",
+              "tania"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -1534,7 +2458,27 @@
               "texto": "Passos: Rebaixar o gerente a atendente e abrir /equipe pela barra de endereço: a página carrega o título, o botão Convidar e os alertas, em vez de bloquear a tela inteira."
             }
           ],
-          "verificado_na": 14
+          "verificado_na": 14,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "A atendente em /equipe vê Sem permissão, sem Convidar e sem alertas duplicados.",
+            "sugestao": "Ver marcos e:equipe: a tela e a rota leem a mesma grade gerada do backend.",
+            "motivo": "Correção à mão numa rota.",
+            "abordagem": "deterministico",
+            "ganho": "Sem cópia da regra.",
+            "perguntas": [
+              25,
+              35
+            ],
+            "chave": "permissao-tela-espelha-api",
+            "comum_a": [
+              "joana",
+              "tania",
+              "marcos",
+              "diego"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "marcos-r14-001",
@@ -1577,7 +2521,29 @@
               "texto": "Passos: dona rebaixa o Marcos com a página aberta; Marcos espera e clica em Relatórios. Esperado: menu e aviso acompanham. Obtido: menu de gerente, \"Relatórios restritos\" e 403 no console até F5."
             }
           ],
-          "verificado_na": 16
+          "verificado_na": 16,
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "useAcessoEmDia no AppShell invalida a grade quando a loja ativa sai dela.",
+            "sugestao": "Ver a estação fim: evento realtime de acesso alterado.",
+            "motivo": "Ainda depende de um clique do usuário.",
+            "abordagem": "deterministico",
+            "ganho": "Muda na hora.",
+            "perguntas": [
+              12,
+              20
+            ],
+            "chave": "equipe-acesso-tempo-real",
+            "comum_a": [
+              "marcos",
+              "cida",
+              "kenji",
+              "patricia",
+              "joana",
+              "tania"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "marcos-r14-002",
@@ -1607,7 +2573,27 @@
               "texto": "Passos: abrir /acessos como dona. Esperado: trocar cargo da pessoa. Obtido: só \"Tirar acesso\"; a api aceita PATCH de papel."
             }
           ],
-          "verificado_na": 15
+          "verificado_na": 15,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "/acessos tem seletor de cargo com \"Trocar o cargo?\" (1ccc0248).",
+            "sugestao": "",
+            "motivo": "Trocar o cargo muda o que a pessoa vê na hora; a confirmação cabe.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              5,
+              37
+            ],
+            "chave": "equipe-cargo-acesso",
+            "comum_a": [
+              "marcos",
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "marcos-l18-mapa-fluxo",
@@ -1651,7 +2637,27 @@
               "texto": "Visto no índice da rodada 14 (P3, sem relatório próprio)."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261220-rodada15/marcos/002-mapa-do-fluxo-continua-minusculo.md"
+          "relatorio": "docs/qa/reports/personas-20261220-rodada15/marcos/002-mapa-do-fluxo-continua-minusculo.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O mapa quebra em fileiras de 3 e o zoom mínimo é 0,7 (914a584b).",
+            "sugestao": "Ver marcos e:atendente: lista como tela principal e mapa só leitura.",
+            "motivo": "Segunda das 5 rodadas do mapa.",
+            "abordagem": "tela",
+            "ganho": "Menos rodadas.",
+            "perguntas": [
+              14,
+              38
+            ],
+            "chave": "mapa-fluxo-atendente",
+            "comum_a": [
+              "marcos",
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "marcos-l18-gerar-link-gerente",
@@ -1682,7 +2688,19 @@
               "texto": "Visto no índice da rodada 14 (P3, sem relatório próprio)."
             }
           ],
-          "relatorio": ""
+          "relatorio": "",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O gerente vê Gerar novo link só nos convites que ele pode criar (03bd430a).",
+            "sugestao": "",
+            "motivo": "Regra igual à da api.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              35
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "marcos-l18-menu-dashboard",
@@ -1713,7 +2731,27 @@
               "texto": "Visto no índice da rodada 14 (P3, sem relatório próprio)."
             }
           ],
-          "relatorio": ""
+          "relatorio": "",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O menu do Dashboard exige pedidos:gerir, como a api (d1028191).",
+            "sugestao": "Ver marcos e:equipe: gerar de rotas.ts a partir das permissões do backend.",
+            "motivo": "A permissão da rota é copiada à mão do backend.",
+            "abordagem": "deterministico",
+            "ganho": "Sem divergência entre menu e api.",
+            "perguntas": [
+              25,
+              35
+            ],
+            "chave": "permissao-tela-espelha-api",
+            "comum_a": [
+              "joana",
+              "tania",
+              "marcos",
+              "diego"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 15,
@@ -1743,7 +2781,29 @@
               "texto": "Ver o relatório."
             }
           ],
-          "verificado_na": 16
+          "verificado_na": 16,
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "O aviso de acesso removido aparece no clique seguinte.",
+            "sugestao": "Ver a estação fim.",
+            "motivo": "Mesma causa do marcos-r14-001.",
+            "abordagem": "deterministico",
+            "ganho": "Muda na hora.",
+            "perguntas": [
+              12,
+              20
+            ],
+            "chave": "equipe-acesso-tempo-real",
+            "comum_a": [
+              "marcos",
+              "cida",
+              "kenji",
+              "patricia",
+              "joana",
+              "tania"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 15,
@@ -1773,7 +2833,27 @@
               "texto": "Ver o relatório."
             }
           ],
-          "verificado_na": 16
+          "verificado_na": 16,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O mapa abre em fileiras de 3 e legível.",
+            "sugestao": "Ver marcos e:atendente.",
+            "motivo": "Terceira das 5 rodadas do mapa.",
+            "abordagem": "tela",
+            "ganho": "Menos rodadas.",
+            "perguntas": [
+              14,
+              38
+            ],
+            "chave": "mapa-fluxo-atendente",
+            "comum_a": [
+              "marcos",
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 15,
@@ -1803,7 +2883,30 @@
               "texto": "Passos: dona volta o Marcos de atendente para gerente; Marcos clica em Clientes. Esperado: menu de gerente. Obtido: menu de atendente até o clique seguinte em Pedidos."
             }
           ],
-          "verificado_na": 16
+          "verificado_na": 16,
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "A grade é reconsultada a cada troca de rota (c271cbf0).",
+            "sugestao": "Ver a estação fim: troque a reconsulta por rota pelo evento realtime.",
+            "motivo": "Uma consulta por clique para todos os usuários.",
+            "abordagem": "deterministico",
+            "ganho": "Menos carga e mudança na hora.",
+            "perguntas": [
+              12,
+              20,
+              31
+            ],
+            "chave": "equipe-acesso-tempo-real",
+            "comum_a": [
+              "marcos",
+              "cida",
+              "kenji",
+              "patricia",
+              "joana",
+              "tania"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 16,
@@ -1833,7 +2936,27 @@
               "texto": "Passos: Atendente > Fluxo > Fluxo de domingo, aba Mapa do fluxo. Obtido: nomes das etapas 5 e 7 cortados com reticências, \"Seguir/Repetir/Encerrar\" em corpo muito pequeno e o minimapa cobre parte da área. Esperado: nome inteiro e saídas legíveis sem zoom."
             }
           ],
-          "verificado_na": 17
+          "verificado_na": 17,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Nomes do nó em até 2 linhas e rótulos das saídas a 14px.",
+            "sugestao": "Ver marcos e:atendente.",
+            "motivo": "Quarta das 5 rodadas do mapa.",
+            "abordagem": "tela",
+            "ganho": "Menos rodadas.",
+            "perguntas": [
+              14,
+              38
+            ],
+            "chave": "mapa-fluxo-atendente",
+            "comum_a": [
+              "marcos",
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "marcos-r17-001",
@@ -1876,9 +2999,53 @@
             }
           ],
           "relatorio": "docs/qa/reports/personas-20261220-rodada18/marcos/001-mapa-rotulos-de-seta-ainda-cortados.md",
-          "verificado_na": 19
+          "verificado_na": 19,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Os rótulos das saídas viram pílulas opacas e as 11 setas cabem na tela.",
+            "sugestao": "Ver marcos e:atendente.",
+            "motivo": "Quinta rodada do mapa.",
+            "abordagem": "tela",
+            "ganho": "Menos rodadas.",
+            "perguntas": [
+              14,
+              38
+            ],
+            "chave": "mapa-fluxo-atendente",
+            "comum_a": [
+              "marcos",
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "corrigir",
+        "como_esta": "O menu e o aviso de acesso mudam no clique seguinte, depois de 3 remendos no front: 3bc22435 (403 reconsulta lojas e grade), 6af695ff (grade sem a loja ativa reconsulta) e c271cbf0 (useAcessoEmDia reconsulta a grade a cada troca de rota). Arquivos: frontend/src/app/permissoes_loja.ts e query_client.ts.",
+        "sugestao": "Emita um evento \"acesso.alterado\" pelo SSE que já existe (notificar) quando o dono muda o cargo ou tira o acesso. O front invalida a grade só nesse evento. Apague a reconsulta por rota.",
+        "motivo": "Reconsultar a cada rota trata o sintoma e gera uma consulta por clique.",
+        "abordagem": "deterministico",
+        "ganho": "Mudança na hora, sem clique e sem consulta extra.",
+        "perguntas": [
+          12,
+          20,
+          31,
+          38
+        ],
+        "chave": "equipe-acesso-tempo-real",
+        "comum_a": [
+          "marcos",
+          "cida",
+          "kenji",
+          "patricia",
+          "joana",
+          "tania"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     }
   ],
   "fases_fechadas": {
