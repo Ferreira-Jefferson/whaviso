@@ -1,5 +1,6 @@
 // Comanda do pedido, gerada SO do snapshot (nunca do cardapio vivo). Texto colunado para termica
 // de 58 mm (32 colunas) ou 80 mm (48) e HTML com CSS de impressao. Sem telefone; hora em SP.
+import { bairroSemRepetir } from '../../shared/endereco/resumo'
 import { TZ, formatarValorBr } from '@whaviso/shared/datas'
 import { comandaEscPos, type LarguraBobina } from '@whaviso/shared/clientes'
 import type { PedidoDetalheSaida } from './schemas'
@@ -38,7 +39,7 @@ function enderecoLinha(p: PedidoDetalheSaida): string[] {
   const e = p.endereco
   if (!e) return []
   const l1 = [e.logradouro, e.numero].filter(Boolean).join(', ')
-  const l2 = [e.complemento, e.bairro].filter(Boolean).join(' - ')
+  const l2 = [e.complemento, bairroSemRepetir(l1, e.bairro)].filter(Boolean).join(' - ')
   const l3 = [e.cidade, e.uf].filter(Boolean).join('/')
   return [l1, l2, l3, e.referencia ? `Ref: ${e.referencia}` : ''].filter((l) => l.length > 0)
 }

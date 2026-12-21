@@ -2,6 +2,7 @@
 // SUGERIR nao persiste nada de corrida (so geocodifica enderecos); ACEITAR cria a corrida
 // (`sugerida = true`) e grava corrida_id/ordem_parada de forma atomica. O `status` do pedido NUNCA muda.
 // Nenhum dado pessoal (endereco, lat/lng, consulta de geocode) vai a log, evento ou auditoria.
+import { bairroSemRepetir } from '../../shared/endereco/resumo'
 import type { ClienteMapas } from '@whaviso/shared/clientes'
 import { comTransacao, notificar, type Executor, type Pool } from '@whaviso/shared/db'
 import type {
@@ -259,7 +260,7 @@ export function criarServicoRoteirizacao(pool: Pool, mapas: ClienteMapas, op: Op
         fiado: p.fiado,
         origem: p.origem as OrigemPedido,
         cliente_nome: p.cliente_nome,
-        endereco: { resumo: p.endereco_resumo, bairro: p.bairro, lat: p.lat, lng: p.lng },
+        endereco: { resumo: p.endereco_resumo, bairro: bairroSemRepetir(p.endereco_resumo, p.bairro), lat: p.lat, lng: p.lng },
       })),
     }
   }
