@@ -7,6 +7,7 @@ import {
   CancelamentosSaida,
   CoortesSaida,
   DimensoesSaida,
+  FaturamentoSaida,
   FormasPagamentoSaida,
   SalaoSaida,
   VendasSaida,
@@ -58,6 +59,16 @@ export function useSalao(p: Periodo) {
     ...OPCOES,
     queryFn: ({ signal }) =>
       apiClient.get<SalaoSaida>('/relatorios/salao', { query: { ...p }, schema: SalaoSaida, signal }),
+  })
+}
+
+/** GET /v1/relatorios/faturamento: faturamento (fonte unica do banco) e ponte ate o caixa. */
+export function useFaturamento(p: Periodo) {
+  return useQuery({
+    queryKey: [RAIZ, 'faturamento', p],
+    ...OPCOES,
+    queryFn: ({ signal }) =>
+      apiClient.get<FaturamentoSaida>('/relatorios/faturamento', { query: { ...p }, schema: FaturamentoSaida, signal }),
   })
 }
 

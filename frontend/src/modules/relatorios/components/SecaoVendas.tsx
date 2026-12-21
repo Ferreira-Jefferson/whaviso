@@ -10,6 +10,7 @@ import { useDimensoes, useSalao, useVendas, type ConsultaVendas, type FiltroVend
 import type { Periodo } from '../periodo'
 import { avisoParcial, textoCusto, textoLucro, SEM_CUSTO } from '../custo'
 import { ErroRelatorio } from './ErroRelatorio'
+import { PonteCaixa } from './PonteCaixa'
 import { Tile } from './Tile'
 
 type Dimensao = DimensoesSaida['dimensoes'][number]
@@ -243,7 +244,7 @@ export function SecaoVendas({ periodo }: { periodo: Periodo }) {
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-4">
-            <Tile rotulo="Faturamento" carregando={q.isPending} valor={d ? formatarCentavos(d.total_faturamento_centavos) : null} tom="folha" icone={<Wallet className="size-4" aria-hidden />} detalhe="Produtos vendidos, sem taxa de entrega. O salão tem bloco próprio." />
+            <Tile rotulo="Faturamento" carregando={q.isPending} valor={d ? formatarCentavos(d.total_faturamento_centavos) : null} tom="folha" icone={<Wallet className="size-4" aria-hidden />} detalhe="Itens dos pedidos entregues, com os filtros. O total do período está na ponte até o caixa." />
             <Tile rotulo="Pedidos" carregando={q.isPending} valor={d ? String(d.total_pedidos) : null} icone={<ShoppingBag className="size-4" aria-hidden />} />
             <Tile rotulo="Ticket médio" carregando={q.isPending} valor={d ? (d.total_pedidos > 0 ? formatarCentavos(Math.round(d.total_faturamento_centavos / d.total_pedidos)) : '-') : null} icone={<Receipt className="size-4" aria-hidden />} />
             <Tile
@@ -253,11 +254,6 @@ export function SecaoVendas({ periodo }: { periodo: Periodo }) {
               detalhe={d ? detalheLucro(d) : undefined}
             />
           </div>
-          <p className="text-xs text-tinta-2" data-testid="nota-diferenca-caixa">
-            Este total não é o do caixa. Aqui entram só os itens dos pedidos entregues, sem a taxa de entrega e
-            sem as vendas lançadas direto no caixa. O caixa soma tudo o que entrou no turno, por isso o total
-            dele costuma ser maior.
-          </p>
           <div className="grid gap-3">
             <SectionHeader
               titulo="Resultado"
@@ -279,6 +275,8 @@ export function SecaoVendas({ periodo }: { periodo: Periodo }) {
           </div>
         </>
       )}
+
+      <PonteCaixa periodo={periodo} />
 
       <SecaoSalao periodo={periodo} />
     </div>
