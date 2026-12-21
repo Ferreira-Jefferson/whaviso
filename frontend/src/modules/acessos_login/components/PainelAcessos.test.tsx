@@ -84,7 +84,8 @@ describe('PainelAcessos', () => {
     expect(await screen.findByText('Sem permissão')).toBeTruthy()
     expect(screen.getByText(/administrador da operadora/)).toBeTruthy()
     expect(screen.queryByText(/dono da loja/)).toBeNull()
-    expect(screen.queryByLabelText('Adicionar e-mail')).toBeNull()
+    // A grade do cargo chega depois da sessão: o formulário some quando ela chega.
+    await waitFor(() => expect(screen.queryByLabelText('Adicionar e-mail')).toBeNull())
     expect(screen.queryByRole('button', { name: 'Adicionar' })).toBeNull()
   })
 

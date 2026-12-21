@@ -20,7 +20,8 @@ import {
   type PlataformaContaResumo,
   type PlataformaSituacaoConta,
 } from '@/shared/contracts/_generated/plataforma_usuarios'
-import { useContas, usePermissoesConsole } from '../api'
+import { useContas } from '../api'
+import { usePodeNoConsole } from '@/shared/permissoes'
 import { ROTULO_SAUDE, ROTULO_SITUACAO, TOM_SAUDE, TOM_SITUACAO } from '../rotulos'
 import { AreaErro } from './AreaErro'
 import { FichaContaDialog } from './FichaContaDialog'
@@ -89,7 +90,7 @@ export function PainelContas({
   const termo = useDebounce(texto.trim(), 300)
   // O backend exige >= 2 caracteres; abaixo disso a lista fica sem filtro de busca.
   const busca = termo.length >= 2 ? termo : undefined
-  const podeCriar = usePermissoesConsole()?.has('usuarios_plataforma:criar') ?? false
+  const podeCriar = usePodeNoConsole('usuarios_plataforma:criar')
   const lista = useContas({ busca, situacao: situacao === 'todas' ? undefined : situacao })
 
   const itens = useMemo(() => lista.data?.pages.flatMap((p) => p.itens) ?? [], [lista.data])

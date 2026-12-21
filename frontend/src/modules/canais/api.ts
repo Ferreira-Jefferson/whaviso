@@ -5,7 +5,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { apiClient } from '@/shared/api_client'
-import { useTenant } from '@/shared/tenant'
 import {
   CanaisSaida,
   CanalEstado,
@@ -72,23 +71,5 @@ export function useSincronizarCanal() {
   })
 }
 
-const MinhasPermissoesSaida = z.object({ por_loja: z.record(z.string(), z.array(z.string())) })
-
-/**
- * A loja ativa libera esta permissão para o usuário? Lê a grade viva (GET /acessos/minhas).
- * Serve só para a tela não oferecer o que o servidor nega com 403; o servidor decide cada ação.
- * Enquanto a grade não chega, devolve `undefined`: nada é liberado, mas a tela também não avisa
- * "sem permissão" antes de saber.
- */
-export function usePodeNaLojaAtiva(permissao: string): boolean | undefined {
-  const { lojaAtiva } = useTenant()
-  const { data } = useQuery({
-    queryKey: [RAIZ, 'minhas-permissoes'],
-    staleTime: 30_000,
-    queryFn: ({ signal }) =>
-      apiClient.get<z.infer<typeof MinhasPermissoesSaida>>('/acessos/minhas', { schema: MinhasPermissoesSaida, signal }),
-    select: (d) => d.por_loja,
-  })
-  if (!data || !lojaAtiva) return undefined
-  return (data[lojaAtiva.id] ?? []).includes(permissao)
-}
+/** Uma só leitura da grade, com cache na raiz 'lojas' (o evento acesso.alterado a refaz). */
+export { usePermissaoNaLojaAtiva as usePodeNaLojaAtiva } from '@/shared/tenant'

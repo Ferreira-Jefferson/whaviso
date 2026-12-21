@@ -4,6 +4,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useSessao } from '@/shared/auth'
 import { ApiError, apiClient } from '@/shared/api_client'
+import { usePermissoesConsole } from '@/shared/permissoes'
 
 /**
  * Sonda se o usuario logado e operador da plataforma. Usa o endpoint leve de identidade
@@ -39,23 +40,12 @@ export function useEhOperador() {
 }
 
 /**
- * Permissoes do cargo do operador no console (grade viva, vinda de GET /plataforma-painel/eu).
- * O menu esconde o que a api negaria. `null` = ainda carregando ou sem resposta: o menu mostra tudo
- * e a api segue como a barreira real (mesma regra do menu da loja).
+ * Permissoes do cargo do operador no console (grade viva, GET /plataforma-painel/eu), lidas por
+ * shared/permissoes. `null` = ainda carregando ou sem resposta: o menu mostra tudo e a api segue
+ * como a barreira real (mesma regra do menu da loja).
  */
 export function usePermissoesOperador(): ReadonlySet<string> | null {
-  const { status, userId } = useSessao()
-  const { data } = useQuery({
-    queryKey: ['operador', 'permissoes', userId],
-    enabled: status === 'logado' && userId != null,
-    staleTime: 60_000,
-    retry: false,
-    queryFn: async ({ signal }) => {
-      const eu = await apiClient.get<{ operador: boolean; permissoes?: string[] }>('/plataforma-painel/eu', { semLoja: true, signal })
-      return eu.operador && eu.permissoes ? new Set(eu.permissoes) : null
-    },
-  })
-  return data ?? null
+  return usePermissoesConsole().permissoes
 }
 
 function lembraNaoOperador(chave: string): boolean {

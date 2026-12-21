@@ -47,20 +47,3 @@ export function useRevogarAcesso() {
     onSettled: invalidar,
   })
 }
-
-/**
- * Permissões do cargo do operador no console (GET /plataforma-painel/eu). Serve só para a tela não
- * oferecer o que a api negaria; a api segue como a barreira real. `null` enquanto carrega.
- */
-export function usePermissoesDoConsole(): ReadonlySet<string> | null {
-  const { data } = useQuery({
-    queryKey: [RAIZ, 'permissoes-console'],
-    staleTime: 60_000,
-    retry: false,
-    queryFn: async ({ signal }) => {
-      const eu = await apiClient.get<{ operador: boolean; permissoes?: string[] }>('/plataforma-painel/eu', { signal, ...OP })
-      return new Set(eu.operador && eu.permissoes ? eu.permissoes : [])
-    },
-  })
-  return data ?? null
-}

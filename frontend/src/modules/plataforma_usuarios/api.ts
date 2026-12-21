@@ -11,7 +11,6 @@
 //   PATCH /v1/plataforma-usuarios/operadores/:id                        papel/ativo (admin)
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiClient } from '@/shared/api_client'
-import { useSessao } from '@/shared/auth'
 import {
   PlataformaContaFicha,
   PlataformaContaPagina,
@@ -198,27 +197,4 @@ export function useAtribuirPoolLlm(lojaId: string) {
       }),
     onSettled: () => void qc.invalidateQueries({ queryKey: [RAIZ, 'ficha'] }),
   })
-}
-
-/**
- * Permissões do cargo do operador no console (grade viva, GET /plataforma-painel/eu). Serve só para a
- * tela não oferecer botão que a api negaria: a api segue como a barreira real. Enquanto carrega, nada
- * é liberado (`null`).
- */
-export function usePermissoesConsole(): ReadonlySet<string> | null {
-  const { status, userId } = useSessao()
-  const { data } = useQuery({
-    queryKey: [RAIZ, 'permissoes-console', userId],
-    enabled: status === 'logado' && userId != null,
-    staleTime: 60_000,
-    retry: false,
-    queryFn: async ({ signal }) => {
-      const eu = await apiClient.get<{ operador: boolean; permissoes?: string[] }>('/plataforma-painel/eu', {
-        semLoja: true,
-        signal,
-      })
-      return new Set(eu.operador && eu.permissoes ? eu.permissoes : [])
-    },
-  })
-  return data ?? null
 }

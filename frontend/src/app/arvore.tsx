@@ -8,6 +8,7 @@ import { LegalLayout } from './layouts/LegalLayout'
 import { AppError } from './AppError'
 import { RedirectSeLogado, RequireAcessoApp, RequireAuth, RequireOperador } from './guards'
 import { ROTAS } from './rotas'
+import { RotaConsoleGuardada } from './RotaConsoleGuardada'
 import { RotaGuardada } from './RotaGuardada'
 import { PaginaSlot } from './pages/PaginaSlot'
 import Entrar from './pages/Entrar'
@@ -97,19 +98,19 @@ export const rotas: RouteObject[] = [
         ),
         children: [
           { path: '/plataforma', element: <Navigate to="/plataforma/painel" replace /> },
-          { path: '/plataforma/painel', element: <PlataformaPainel /> },
-          { path: '/plataforma/usuarios', element: <PlataformaUsuarios /> },
-          { path: '/plataforma/numeros', element: <PlataformaNumeros /> },
-          { path: '/plataforma/templates', element: <PlataformaTemplates /> },
-          { path: '/plataforma/suporte', element: <PlataformaSuporte /> },
-          { path: '/plataforma/cobranca', element: <PlataformaCobranca /> },
-          { path: '/plataforma/planos', element: <PlataformaPlanos /> },
-          { path: '/plataforma/funil', element: <PlataformaFunil /> },
-          { path: '/plataforma/acessos', element: <PlataformaAcessos /> },
-          { path: '/plataforma/acessos-login', element: <PlataformaAcessosLogin /> },
-          { path: '/plataforma/lgpd', element: <PlataformaLgpd /> },
-          { path: '/plataforma/evals', element: <PlataformaEvals /> },
-          { path: '/plataforma/configuracoes', element: <PlataformaConfiguracoes /> },
+          { path: '/plataforma/painel', element: <RotaConsoleGuardada caminho="painel"><PlataformaPainel /></RotaConsoleGuardada> },
+          { path: '/plataforma/usuarios', element: <RotaConsoleGuardada caminho="usuarios"><PlataformaUsuarios /></RotaConsoleGuardada> },
+          { path: '/plataforma/numeros', element: <RotaConsoleGuardada caminho="numeros"><PlataformaNumeros /></RotaConsoleGuardada> },
+          { path: '/plataforma/templates', element: <RotaConsoleGuardada caminho="templates"><PlataformaTemplates /></RotaConsoleGuardada> },
+          { path: '/plataforma/suporte', element: <RotaConsoleGuardada caminho="suporte"><PlataformaSuporte /></RotaConsoleGuardada> },
+          { path: '/plataforma/cobranca', element: <RotaConsoleGuardada caminho="cobranca"><PlataformaCobranca /></RotaConsoleGuardada> },
+          { path: '/plataforma/planos', element: <RotaConsoleGuardada caminho="planos"><PlataformaPlanos /></RotaConsoleGuardada> },
+          { path: '/plataforma/funil', element: <RotaConsoleGuardada caminho="funil"><PlataformaFunil /></RotaConsoleGuardada> },
+          { path: '/plataforma/acessos', element: <RotaConsoleGuardada caminho="acessos"><PlataformaAcessos /></RotaConsoleGuardada> },
+          { path: '/plataforma/acessos-login', element: <RotaConsoleGuardada caminho="acessos-login"><PlataformaAcessosLogin /></RotaConsoleGuardada> },
+          { path: '/plataforma/lgpd', element: <RotaConsoleGuardada caminho="lgpd"><PlataformaLgpd /></RotaConsoleGuardada> },
+          { path: '/plataforma/evals', element: <RotaConsoleGuardada caminho="evals"><PlataformaEvals /></RotaConsoleGuardada> },
+          { path: '/plataforma/configuracoes', element: <RotaConsoleGuardada caminho="configuracoes"><PlataformaConfiguracoes /></RotaConsoleGuardada> },
         ],
       },
       { path: '*', element: <NotFound /> },

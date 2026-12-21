@@ -16,7 +16,7 @@ interface Props {
   /** Cargo de quem entrou na loja ativa. O gerente não manda pedir ao gerente. */
   papel?: string
   /** `console`: a rota é da equipe da plataforma, não de cargo da loja. */
-  area?: 'console'
+  area?: 'console' | 'cargo-console'
 }
 
 function textoSemPermissao(papel?: string): string {
@@ -27,6 +27,20 @@ function textoSemPermissao(papel?: string): string {
 export function SemPermissao({ destino, papel, area }: Props = {}) {
   // Um só elemento interativo: o botão navega. Botão dentro de link dava dois alvos com o mesmo nome.
   const navegar = useNavigate()
+  if (area === 'cargo-console') {
+    return (
+      <EmptyState
+        icone={<Lock className="size-8" strokeWidth={1.75} aria-hidden />}
+        titulo="Sem permissão"
+        descricao="O seu cargo na equipe da plataforma não dá acesso a esta tela. Peça a um administrador."
+        acao={
+          <Button type="button" onClick={() => navegar(destino ? `/${destino.caminho}` : '/plataforma')}>
+            {destino ? `Ir para ${destino.rotulo}` : 'Ir para o console'}
+          </Button>
+        }
+      />
+    )
+  }
   if (area === 'console') {
     return (
       <EmptyState

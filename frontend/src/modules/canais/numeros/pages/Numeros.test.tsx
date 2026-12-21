@@ -11,7 +11,9 @@ vi.mock('@/shared/supabase', () => ({
   renovarSessao: async () => 'tok-2',
   signOut: vi.fn(async () => undefined),
 }))
-vi.mock('@/shared/tenant', () => ({
+vi.mock('@/shared/tenant/context', () => ({ useTenant: () => ({ lojaAtiva: { id: 'loja-1' } }) }))
+vi.mock('@/shared/tenant', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/shared/tenant')>()),
   useTenant: () => ({ lojaAtiva: { id: 'loja-1' } }),
   useLojaAtiva: () => ({ id: 'loja-1', nome: 'Loja 1' }),
   useTituloComLoja: (base: string) => `${base} · Loja 1`,

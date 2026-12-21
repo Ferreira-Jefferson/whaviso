@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { ROTAS, podeVerRota, rotaDisponivelNaLoja } from './rotas'
+import { ROTAS, chaveDaRota, podeVerRota, rotaDisponivelNaLoja } from './rotas'
 
 const rota = (caminho: string) => {
   const r = ROTAS.find((x) => x.caminho === caminho)
@@ -22,7 +22,7 @@ describe('rotaDisponivelNaLoja (cida-r14: Salão só na loja que atende no salã
 
 describe('podeVerRota (gate de menu por permissao)', () => {
   it('rota sem gate aparece sempre, com qualquer grade', () => {
-    const semGate = { ...rota('conversas'), permissao: undefined }
+    const semGate = { ...rota('conversas'), permissao: undefined, endpoint: undefined }
     expect(podeVerRota(semGate, null)).toBe(true)
     expect(podeVerRota(semGate, new Set())).toBe(true)
     expect(podeVerRota(semGate, new Set(['qualquer:coisa']))).toBe(true)
@@ -45,7 +45,7 @@ describe('podeVerRota (gate de menu por permissao)', () => {
   })
 
   it('o acerto do motoboy tem link próprio, ligado a contas a pagar', () => {
-    expect(rota('acerto-motoboy').permissao).toBe('contas_pagar:ver')
+    expect(chaveDaRota(rota('acerto-motoboy'))).toBe('contas_pagar:ver')
     expect(rota('acerto-motoboy').grupo).toBe('financeiro')
   })
 
@@ -65,13 +65,13 @@ describe('podeVerRota (gate de menu por permissao)', () => {
   })
 
   it('rota com gate aparece quando o usuario tem a permissao', () => {
-    expect(rota('conversas').permissao).toBe('conversas:ver')
+    expect(chaveDaRota(rota('conversas'))).toBe('conversas:ver')
     expect(podeVerRota(rota('conversas'), new Set(['conversas:ver']))).toBe(true)
   })
 
   it('o mapeamento liga os modulos de atendimento as suas chaves :ver', () => {
-    expect(rota('pessoas').permissao).toBe('pessoas:ver')
-    expect(rota('canais').permissao).toBe('canais:ver')
-    expect(rota('llm').permissao).toBe('ia:ver')
+    expect(chaveDaRota(rota('pessoas'))).toBe('pessoas:ver')
+    expect(chaveDaRota(rota('canais'))).toBe('canais:ver')
+    expect(chaveDaRota(rota('llm'))).toBe('ia:ver')
   })
 })

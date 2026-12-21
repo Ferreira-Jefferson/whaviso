@@ -5,14 +5,14 @@ import type { ReactNode } from 'react'
 import { Navigate } from 'react-router'
 import { Spinner } from '@/shared/ui'
 import { useTenant } from '@/shared/tenant'
-import { podeVerRota, ROTAS, ROTAS_SEM_LOJA, type RotaModulo } from './rotas'
+import { chaveDaRota, podeVerRota, ROTAS, ROTAS_SEM_LOJA, type RotaModulo } from './rotas'
 import { usePermissoesLoja } from './permissoes_loja'
 import { SemPermissao } from './SemPermissao'
 
 export function RotaGuardada({ rota, children }: { rota: RotaModulo; children: ReactNode }) {
   const { granted, carregando } = usePermissoesLoja()
   const { status, lojas, lojaAtiva } = useTenant()
-  if (!rota.permissao && !rota.permissaoQualquer) return <>{children}</>
+  if (!chaveDaRota(rota) && !rota.permissaoQualquer) return <>{children}</>
   // Conta sem loja não tem grade para esperar: o cadastro da 1ª loja abre direto e o resto volta para ele.
   if (status === 'ok' && lojas.length === 0) {
     return ROTAS_SEM_LOJA.includes(rota.caminho) ? <>{children}</> : <Navigate to="/lojas" replace />

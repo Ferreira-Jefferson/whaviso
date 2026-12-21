@@ -24,7 +24,7 @@ function textosDeTela(codigo: string): string[] {
   const saida: string[] = []
   for (const m of codigo.matchAll(/'([^'\\\n]*)'|"([^"\\\n]*)"|`([^`\\]*)`/g)) {
     const t = m[1] ?? m[2] ?? m[3] ?? ''
-    if (/^[@./]/.test(t) || /^[a-z0-9_:.-]+$/.test(t)) continue // import, caminho, chave
+    if (/^[@./]/.test(t) || /^[a-z0-9_:.-]+$/.test(t) || /^(GET|POST|PUT|PATCH|DELETE) \//.test(t)) continue // import, caminho, chave, endpoint
     if (/\s/.test(t) || /^[A-Z]/.test(t)) saida.push(t)
   }
   for (const m of codigo.matchAll(/>([^<>{}\n]+)</g)) saida.push(m[1] ?? '')

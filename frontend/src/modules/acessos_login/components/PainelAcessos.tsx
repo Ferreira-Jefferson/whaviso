@@ -20,7 +20,8 @@ import {
 } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
 import { acessoStatus, type AcessoDTO, type AcessoStatus, type AcessoTipo } from '../contracts'
-import { useAcessos, useAdicionarAcesso, useAprovarAcesso, usePermissoesDoConsole, useRevogarAcesso } from '../api'
+import { useAcessos, useAdicionarAcesso, useAprovarAcesso, useRevogarAcesso } from '../api'
+import { usePermissoesConsole } from '@/shared/permissoes'
 
 type FiltroStatus = AcessoStatus | 'todos'
 type FiltroTipo = AcessoTipo | 'todos'
@@ -79,7 +80,7 @@ export function PainelAcessos() {
   const [tipo, setTipo] = useState<FiltroTipo>('todos')
   const [email, setEmail] = useState('')
   const [revogando, setRevogando] = useState<AcessoDTO | null>(null)
-  const permissoes = usePermissoesDoConsole()
+  const { permissoes } = usePermissoesConsole()
 
   const semPermissao = permissoes !== null && !permissoes.has('acessos_login:gerir')
   const lista = useAcessos(filtro === 'todos' ? undefined : filtro, tipo === 'todos' ? undefined : tipo)
