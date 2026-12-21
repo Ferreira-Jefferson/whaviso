@@ -1446,9 +1446,15 @@
           "id": "helena-r18-001",
           "sev": "P3",
           "titulo": "Duas contas com o mesmo nome e as mesmas lojas continuam idênticas na lista Conta",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada18/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 22",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "rotulosContas() olha a lista inteira: rótulo repetido ganha ' (criada em dd/mm/aaaa)' e, se ainda repetir, '#' com 4 caracteres do id. Conta única não muda. (commit 11bee9ad)"
+            },
             {
               "quando": "Rodada 18",
               "data": "20/12/2026",
@@ -1532,9 +1538,15 @@
           "id": "helena-r18-002",
           "sev": "P3",
           "titulo": "Papel suporte abre o formulário de LGPD pela URL; só a api nega (403) ao enviar",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada18/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Leva 22",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Lgpd.tsx checa lgpd:anonimizar via /plataforma-painel/eu: sem a permissão mostra 'Acesso restrito' e não renderiza o formulário. (commit 59d3459f)"
+            },
             {
               "quando": "Rodada 18",
               "data": "20/12/2026",
