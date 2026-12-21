@@ -13,6 +13,7 @@ import { TabelaPorLoja } from '../components/TabelaPorLoja'
 import { SeletorPeriodo } from '../components/SeletorPeriodo'
 import { Tile } from '../components/Tile'
 import { diaMes, diasDoPeriodo, periodoDosUltimosDias } from '../periodo'
+import { detalheFaturamento } from '../faturamento'
 
 const OPCOES_PERIODO = [
   { dias: 1, rotulo: 'Hoje' },
@@ -39,13 +40,6 @@ const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um :
 const mostra = (v: number | null | undefined, carregando: boolean) => carregando || v != null
 
 const dinheiro = (c: number | null | undefined) => (c == null ? null : formatarCentavos(c))
-
-/** Rótulo claro da regra: produtos vendidos, sem taxa de entrega; o salão entra, a taxa sai à parte. */
-function detalheFaturamento(r: { faturamento_salao_centavos: number | null; taxa_entrega_centavos: number | null } | undefined): string {
-  const partes = ['Pedidos entregues + salão, sem taxa de entrega']
-  if (r?.taxa_entrega_centavos) partes.push(`Taxas de entrega à parte: ${formatarCentavos(r.taxa_entrega_centavos)}`)
-  return partes.join('. ')
-}
 
 export default function Dashboard() {
   const [dias, setDias] = useState(7)
