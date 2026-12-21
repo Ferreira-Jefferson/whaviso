@@ -60,5 +60,7 @@ describe('Fiscal, emitir com item sem dado fiscal (patricia-r17-002)', () => {
     const alerta = await screen.findByRole('alert')
     expect(alerta.textContent).toMatch(/Cappuccino/)
     expect(alerta.textContent).toMatch(/aba Itens/)
+    // patricia-r18-001: ponto final depois da lista de itens, antes da orientação.
+    expect(alerta.textContent).toContain('Cappuccino. Cadastre esses dados na aba Itens')
   })
 })
