@@ -19,7 +19,28 @@
         "Diego (celular) entra com Google: volta a /entrar com \"Acesso não permitido. Se você deveria ter acesso, entre em contato com o suporte.\", sem dado de loja (r9)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Diego entra com Google em /entrar e volta com \"Acesso não permitido. Se você deveria ter acesso, entre em contato com o suporte.\" (frontend/src/app/pages/Entrar.tsx). A tentativa também vira uma linha pendente \"Tentou entrar\" na tela Logins do console (acessos_login/repo.ts).",
+        "sugestao": "Trocar a frase por uma que sirva a quem trabalha numa loja: \"Se você trabalha numa loja, peça acesso ao dono. Motoboy não usa o painel: ele usa o link que a loja manda.\" Deixar o suporte da Whaviso como segunda opção.",
+        "motivo": "O motoboy e a equipe da loja não falam com o suporte da plataforma. A frase atual manda a pessoa ao lugar errado e cada tentativa ainda vira trabalho de triagem para a admin.",
+        "abordagem": "tela",
+        "ganho": "menos chamados ao suporte; menos linhas para a admin triar",
+        "perguntas": [
+          5,
+          7,
+          33
+        ],
+        "chave": "login-sem-acesso",
+        "comum_a": [
+          "diego",
+          "helena",
+          "joana",
+          "marcos"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "motoboys",
@@ -63,7 +84,27 @@
               "texto": "Passos: Dono > Motoboys > Editar > Gerar link; o textbox sai com o nome 'Link de aceite'."
             }
           ],
-          "correcao": "456d7abc"
+          "correcao": "456d7abc",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O campo da ficha se chama \"Link do motoboy\" e diz o que ele vê e o que não vê (LinkMotoboy.tsx, teste LinkMotoboy.test.tsx).",
+            "sugestao": "",
+            "motivo": "O rótulo agora é próprio do motoboy e não reusa o termo do convite de equipe.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7,
+              13
+            ],
+            "chave": "link-motoboy",
+            "comum_a": [
+              "diego",
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 7,
@@ -93,9 +134,55 @@
               "texto": "Passos: Pedido em bairro sem zona, atribuir Diego, 'Sair mesmo assim', marcar Entregue; no link o valor é R$ 0,00. Coerente com a regra, mas o motoboy vê zero sem explicação."
             }
           ],
-          "correcao": "456d7abc"
+          "correcao": "456d7abc",
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "No despacho, o dono confirma \"Sair mesmo assim\" para pedido sem zona. A entrega conta R$ 0,00 no acerto e o link do motoboy diz \"Sem taxa: esta entrega ficou fora da área da loja. Fale com a loja se ela deve pagar.\" (MotoboyPublico.tsx).",
+            "sugestao": "No diálogo \"Sair mesmo assim\", pedir o valor da entrega para o motoboy, já preenchido com o maior valor de zona da loja. Gravar o valor no pedido ou como ajuste do acerto (calculo.ts já soma ajustes_centavos). O link e o acerto mostram esse valor.",
+            "motivo": "A frase trata o sintoma: o motoboy continua sem receber pelo sistema e o dono precisa lembrar de acertar por fora. O dono já está no diálogo de confirmação, então o campo não cria passo novo.",
+            "abordagem": "deterministico",
+            "ganho": "acerto certo sem conversa por fora",
+            "perguntas": [
+              3,
+              15,
+              20,
+              21
+            ],
+            "chave": "entrega-fora-da-area",
+            "comum_a": [
+              "diego",
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Motoboys > Editar > Link do motoboy: o dono escolhe a validade (1, 7 ou 30 dias, padrão 7), clica Gerar link, copia e manda pelo próprio celular. A URL aparece uma vez só (LinkMotoboy.tsx). Quando o link vence, o dono repete os 4 passos.",
+        "sugestao": "O sistema manda o link ao motoboy pelo número da loja, com o telefone do cadastro. Pode ser um botão \"Enviar ao motoboy\" na ficha ou um botão de URL no template corrida.motoboy. O link renova sozinho a cada envio, sem escolha de validade. O zap gera o token na hora do envio e grava só o hash, para o token claro não ficar no payload de envios.",
+        "motivo": "A loja já tem o telefone do motoboy e o número conectado. Hoje o dono repete gerar, copiar, abrir o WhatsApp e colar toda semana, e o link some se ele não copiar na hora.",
+        "abordagem": "reusar_dado",
+        "ganho": "menos 4 passos por semana; nenhum link vencido no meio da corrida",
+        "perguntas": [
+          1,
+          2,
+          3,
+          12,
+          15,
+          26
+        ],
+        "chave": "link-motoboy",
+        "comum_a": [
+          "diego",
+          "cida",
+          "kenji",
+          "patricia"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "equipe",
@@ -138,7 +225,28 @@
               "texto": "achado da PE"
             }
           ],
-          "correcao": "84399e83"
+          "correcao": "84399e83",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Link só de leitura com prazo, token em sha256 e revogável (migration 0140, contas_pagar/link_motoboy.ts). Token errado, vencido e revogado dão a mesma resposta. O JSON não traz telefone, nome do cliente nem Pix.",
+            "sugestao": "",
+            "motivo": "É o mínimo de dado para quem não tem login e segue a regra de token só como hash. O envio do link fica na revisão da estação motoboys.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              34,
+              35,
+              36
+            ],
+            "chave": "link-motoboy",
+            "comum_a": [
+              "diego",
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -168,9 +276,52 @@
               "texto": "Passos: Dona > Acessos > Convidar: só Gerente, Atendente e Financeiro, sem dica de que motoboy usa o link de Motoboys."
             }
           ],
-          "verificado_na": 9
+          "verificado_na": 9,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O diálogo Convidar traz a frase do motoboy abaixo do cargo, antes de Lojas liberadas.",
+            "sugestao": "",
+            "motivo": "Uma frase no lugar da dúvida resolve. Um cargo \"Motoboy\" no convite criaria um segundo caminho para o mesmo cadastro.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7,
+              13,
+              14
+            ],
+            "chave": "motoboy-sem-login",
+            "comum_a": [
+              "diego",
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Diego não é membro de nenhuma loja. Em Acessos > Convidar, o diálogo diz \"Motoboy não entra no painel: ele usa o link da tela Motoboys. Não precisa convidar.\"",
+        "sugestao": "",
+        "motivo": "Motoboy como cadastro sem login é o mínimo certo, e a frase evita o convite errado sem criar passo.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          7,
+          14,
+          35,
+          36
+        ],
+        "chave": "motoboy-sem-login",
+        "comum_a": [
+          "diego",
+          "cida",
+          "kenji",
+          "patricia"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "pedido_whatsapp",
@@ -188,7 +339,29 @@
         "pedidos de WhatsApp com zona (Casa Verde R$ 8, Limão R$ 6): total, taxa e \"levar R$ 68,00 de troco\" batem no quadro; bairro sem zona mostra \"Fora da área de entrega\" (r11)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Total, taxa da zona e troco batem no quadro e na fila do despacho. A conta do troco (troco_para menos total) está em 5 lugares. No front: pedidos/estados.ts e despacho/estados.ts. Na api: link_motoboy.ts e pedidos/impressao.ts. No banco: o gatilho do aviso (0164_aviso_corrida_sem_bairro_repetido.sql).",
+        "sugestao": "Calcular o troco uma vez no backend: um campo troco_centavos no DTO do pedido e uma função SQL que o gatilho também usa. A tela só formata.",
+        "motivo": "Regra de dinheiro em 5 lugares é o mesmo risco que gerou diego-r10-001: uma tela soma de um jeito e a outra de outro.",
+        "abordagem": "deterministico",
+        "ganho": "1 lugar em vez de 5 para a regra do troco",
+        "perguntas": [
+          21,
+          25,
+          29
+        ],
+        "chave": "troco-calculo-duplicado",
+        "comum_a": [
+          "diego",
+          "cida",
+          "joana",
+          "kenji",
+          "patricia"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "despacho",
@@ -235,7 +408,28 @@
               "texto": "Passos: Atribuir Diego a um pedido em dinheiro com troco e marcar 'Saiu para entrega'. A tabela envios fica vazia e o link, antes de Entregue, mostra 'Nenhuma entrega nesta semana'."
             }
           ],
-          "verificado_na": 9
+          "verificado_na": 9,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O link mostra \"Corrida em andamento\" com rua, número, bairro, valor e troco, e a corrida sai pelo template corrida.motoboy. Sem telefone nem nome do cliente.",
+            "sugestao": "",
+            "motivo": "O motoboy recebe a corrida sem login e com só o dado que precisa para entregar.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              6,
+              12,
+              34
+            ],
+            "chave": "aviso-corrida-motoboy",
+            "comum_a": [
+              "diego",
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -265,7 +459,28 @@
               "texto": "O esperado é um aviso por corrida, com todos os pedidos dela."
             }
           ],
-          "verificado_na": 9
+          "verificado_na": 9,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O gatilho junta os pedidos irmãos da corrida. O comentário explica: \"O despacho move todos num UPDATE só, então a linha que dispara primeiro já vê os irmãos\". A dedupe corrida_motoboy:<corrida>:<motoboy> evita repetição (migration 0153, hoje 0164).",
+            "sugestao": "Enfileirar um envio por corrida dentro de despachar() em despacho/service.ts, que já tem a lista de pedidos. Pedido avulso vira corrida de 1 pedido no mesmo caminho. O zap monta o texto.",
+            "motivo": "A regra depende da ordem em que o gatilho dispara dentro de um UPDATE. Um dev novo não enxerga isso. O despachar() já sabe quais pedidos saem, e a api enfileirar no outbox segue a fronteira do projeto.",
+            "abordagem": "deterministico",
+            "ganho": "sem lógica de agrupamento escondida em gatilho",
+            "perguntas": [
+              27,
+              28,
+              29
+            ],
+            "chave": "aviso-corrida-motoboy",
+            "comum_a": [
+              "diego",
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 9,
@@ -296,7 +511,29 @@
             }
           ],
           "correcao": "01efddf3",
-          "verificado_na": 10
+          "verificado_na": 10,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O link e o aviso mostram o total e o dinheiro a devolver. A palavra \"devolver\" vale para duas coisas: troco ao cliente (\"(devolver R$ 20,00)\" no aviso, \"devolva R$ 46,00 de troco\" no link) e dinheiro à loja (\"Dinheiro a devolver à loja no fim\"). Na tela da dona, o mesmo troco é \"levar R$ 46,00 de troco\".",
+            "sugestao": "Um termo por coisa, igual no aviso, no link e no painel: \"troco para o cliente: R$ X\" e \"entregar à loja no fim: R$ Y\". A soma vem pronta da api.",
+            "motivo": "O motoboy lê o aviso na rua, com pressa. Duas ideias com o mesmo verbo levam a erro de troco.",
+            "abordagem": "tela",
+            "ganho": "menos erro de troco na porta",
+            "perguntas": [
+              7,
+              11,
+              13,
+              25
+            ],
+            "chave": "dinheiro-com-motoboy",
+            "comum_a": [
+              "diego",
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 9,
@@ -327,7 +564,27 @@
             }
           ],
           "correcao": "fb8a492c",
-          "verificado_na": 10
+          "verificado_na": 10,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A tela Motoboys diz \"Ele vê o endereço da entrega, o pagamento e o troco da corrida em andamento. Não vê o telefone nem o nome do cliente.\" e o link mostra isso.",
+            "sugestao": "",
+            "motivo": "O texto bate com o dado que o link entrega.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7,
+              23
+            ],
+            "chave": "link-motoboy",
+            "comum_a": [
+              "diego",
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 9,
@@ -358,7 +615,29 @@
             }
           ],
           "correcao": "5c8dc6ff",
-          "verificado_na": 10
+          "verificado_na": 10,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Depois de Despachar, a tela Entregas mostra um banner quando o aviso não entrou na fila. O motivo vem de motivoAvisoMotoboySemEnvio (despacho/repo.ts): loja sem número conectado ou motoboy sem telefone. O banner manda enviar o link pelo celular, mas o link só aparece uma vez, ao gerar.",
+            "sugestao": "Avisar antes: o cartão da corrida mostra \"motoboy sem telefone\" ao escolher o motoboy, e o cadastro do motoboy pede o telefone. Loja sem número conectado vê o aviso em Primeiros passos, não a cada despacho. O botão do banner gera e copia um link novo direto.",
+            "motivo": "Hoje o dono descobre o problema no pico, depois de despachar, e ainda precisa abrir Motoboys, Editar, Gerar link e Copiar.",
+            "abordagem": "tela",
+            "ganho": "menos 3 passos no pico",
+            "perguntas": [
+              1,
+              11,
+              12,
+              15
+            ],
+            "chave": "aviso-corrida-motoboy",
+            "comum_a": [
+              "diego",
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 10,
@@ -388,9 +667,54 @@
               "texto": "Passos: corrida do Diego com 3 pedidos (2 em dinheiro), Despachar, abrir Entregas. Esperado: soma do dinheiro a devolver no cartão da corrida, como no link. Obtido: só o Total de cada parada."
             }
           ],
-          "verificado_na": 11
+          "verificado_na": 11,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O cartão da corrida em Entregas soma \"Dinheiro com o motoboy\" com dinheiroAvoltar() em frontend/src/shared/format/dinheiro_motoboy.ts, a mesma função do link. O caixa (caixa/repo.ts) e o gatilho do aviso fazem a mesma soma em SQL.",
+            "sugestao": "A api devolve dinheiro_com_motoboy_centavos na corrida e no link, de uma função SQL que o caixa e o aviso também usam. O front só formata.",
+            "motivo": "A soma de dinheiro está em 3 lugares, e só os 2 do front ficaram iguais. O caso do fiado já mostrou o aviso diferente do link.",
+            "abordagem": "deterministico",
+            "ganho": "1 regra de dinheiro em vez de 3",
+            "perguntas": [
+              25,
+              29
+            ],
+            "chave": "dinheiro-com-motoboy",
+            "comum_a": [
+              "diego",
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "corrigir",
+        "como_esta": "Ao despachar, o gatilho em 0164_aviso_corrida_sem_bairro_repetido.sql monta em PL/pgSQL o texto do template corrida.motoboy: endereço, pagamento, troco e dinheiro a devolver. O mesmo texto já mudou em 4 migrations (0150, 0153, 0157, 0164). O gatilho não olha fiado_em: pedido marcado fiado antes do despacho sai no aviso com \"cobrar\" e entra no dinheiro a devolver.",
+        "sugestao": "1. Tratar fiado_em no aviso igual ao link (link_motoboy.ts). 2. O gatilho, ou o despachar(), só enfileira a corrida. O zap monta o texto na hora do envio, com a regra do link num lugar só do backend. 3. Fiado ou cancelamento depois do despacho manda um aviso curto ao motoboy com a janela de 24h aberta. Fora da janela, o link basta.",
+        "motivo": "Texto de negócio em gatilho pede migration e db push no cloud a cada palavra. A regra do dinheiro com o motoboy fica em 3 lugares: o gatilho, dinheiro_motoboy.ts no front e caixa/repo.ts. O aviso já diverge do link no caso do fiado.",
+        "abordagem": "deterministico",
+        "ganho": "aviso igual ao link; troca de texto sem migration",
+        "perguntas": [
+          20,
+          21,
+          22,
+          25,
+          27,
+          29,
+          30
+        ],
+        "chave": "aviso-corrida-motoboy",
+        "comum_a": [
+          "diego",
+          "cida",
+          "kenji",
+          "patricia"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "caixa",
@@ -408,7 +732,27 @@
         "dinheiro a devolver no link (R$ 90,00 e R$ 58,00) bate com os pedidos em dinheiro; troco 100-32=68, 50-26=24 e 50-32=18 batem (r11)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "O troco que o motoboy leva e o dinheiro a devolver batem com os pedidos em 4 rodadas, com troco, sem troco, Pix e cartão.",
+        "sugestao": "",
+        "motivo": "As contas estão certas. A duplicação do cálculo fica nas revisões de pedido_whatsapp e diego-r10-001.",
+        "abordagem": "deterministico",
+        "ganho": "",
+        "perguntas": [
+          22,
+          23
+        ],
+        "chave": "dinheiro-com-motoboy",
+        "comum_a": [
+          "diego",
+          "cida",
+          "kenji",
+          "patricia"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "acerto_motoboy",
@@ -459,7 +803,30 @@
               "texto": "Contas a pagar conta pedidos_com_problema com os cancelados juntos. Falta um campo à parte para cancelado."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "O contador \"com problema\" do acerto ganhou o filtro problema_tipo cancelamento, \"a mesma regra da tela Pedidos\" (commit dafc3ab6).",
+            "sugestao": "Resolver na origem, com o status cancelado da revisão de acerto_motoboy.",
+            "motivo": "A correção acrescentou mais um filtro: trata o sintoma numa consulta e deixa as próximas com o mesmo risco.",
+            "abordagem": "deterministico",
+            "ganho": "uma correção cobre todas as consultas",
+            "perguntas": [
+              20,
+              21
+            ],
+            "chave": "pedido-cancelado-como-problema",
+            "comum_a": [
+              "diego",
+              "cida",
+              "joana",
+              "kenji",
+              "marcos",
+              "patricia",
+              "tania"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 12,
@@ -489,7 +856,31 @@
               "texto": "Passos: pedido cancelado dentro de corrida despachada; ler o cartão em Entregas. Esperado: sem o cancelado, R$ 64,00 e R$ 15,00. Obtido: lista com o cancelado e totais antigos."
             }
           ],
-          "verificado_na": 13
+          "verificado_na": 13,
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "A corrida passou a tirar o pedido cancelado da contagem, do repasse e do dinheiro com o motoboy (commit 64c3cc8a), com mais um filtro de problema_tipo.",
+            "sugestao": "Resolver na origem, com o status cancelado da revisão de acerto_motoboy.",
+            "motivo": "É o mesmo defeito de diego-l12-contador-cancelado em outra consulta. Corrigir caso a caso levou 2 levas.",
+            "abordagem": "deterministico",
+            "ganho": "uma correção cobre todas as consultas",
+            "perguntas": [
+              20,
+              21,
+              38
+            ],
+            "chave": "pedido-cancelado-como-problema",
+            "comum_a": [
+              "diego",
+              "cida",
+              "joana",
+              "kenji",
+              "marcos",
+              "patricia",
+              "tania"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 12,
@@ -519,7 +910,29 @@
               "texto": "Passos: abrir caixa, concluir corrida do Diego, fechar caixa. Esperado: linha de dinheiro com motoboys. Obtido: só Esperado R$ 164,00, sem Diego."
             }
           ],
-          "verificado_na": 13
+          "verificado_na": 13,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O fechamento do caixa tem o bloco \"Com motoboys\": dinheiro das entregas feitas e corridas ainda na rua (caixa/repo.ts). Não há botão \"o motoboy devolveu\".",
+            "sugestao": "",
+            "motivo": "Mostra o dinheiro fora da gaveta sem criar passo. Um botão de confirmação seria trabalho a mais para loja pequena.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              1,
+              6,
+              15,
+              37
+            ],
+            "chave": "dinheiro-com-motoboy",
+            "comum_a": [
+              "diego",
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 12,
@@ -549,7 +962,28 @@
               "texto": "Passos: Motoboys e Contas a pagar, Acerto de motoboys, Ver lançamentos. Esperado: lista de cancelados da corrida. Obtido: só os entregues."
             }
           ],
-          "verificado_na": 13
+          "verificado_na": 13,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Contas a pagar > Acerto de motoboys mostra \"Cancelados (N)\" fora do total.",
+            "sugestao": "",
+            "motivo": "O dono vê por que a entrega não entrou no acerto, sem abrir pedido por pedido.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6,
+              7
+            ],
+            "chave": "pedido-cancelado-como-problema",
+            "comum_a": [
+              "diego",
+              "cida",
+              "kenji",
+              "patricia",
+              "tania"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 12,
@@ -579,7 +1013,30 @@
               "texto": "Passos: entregar pedido sem forma de pagamento e fechar o caixa. Esperado: fora de recebido. Obtido: Outro R$ 30,00 em Total recebido."
             }
           ],
-          "verificado_na": 13
+          "verificado_na": 13,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Pedido entregue sem forma de pagamento sai do Total recebido e aparece no fechamento como \"Sem forma de pagamento informada: 1 (R$ 18,00)\" (commit 04c0de7b).",
+            "sugestao": "Pedir a forma num toque ao marcar Entregue (Dinheiro, Pix, Cartão, Fiado), já marcada com a forma que o cliente disse no WhatsApp. O aviso do caixa fica só como rede de segurança.",
+            "motivo": "O caixa descobre no fim do dia um dado que o dono sabia na hora da entrega. Corrigir depois custa mais e o dinheiro já misturou.",
+            "abordagem": "tela",
+            "ganho": "caixa fecha sem pendência de forma",
+            "perguntas": [
+              3,
+              15,
+              20
+            ],
+            "chave": "pedido-sem-forma-pagamento",
+            "comum_a": [
+              "diego",
+              "cida",
+              "joana",
+              "kenji",
+              "marcos",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 13,
@@ -609,9 +1066,56 @@
               "texto": "Passos: despachar corrida com pedido em dinheiro; marcar o pedido como fiado no caixa; recarregar o link. Esperado: \"Fiado, não cobrar\" e devolução sem o pedido. Obtido: \"Dinheiro, sem troco: cobre R$ 10,00\" e devolver R$ 54,00, enquanto o cartão da dona e o caixa já tratam como fiado."
             }
           ],
-          "verificado_na": 14
+          "verificado_na": 14,
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "O link e o cartão da dona sabem do fiado (commit 79d9fd64). O aviso corrida.motoboy no WhatsApp não sabe: o gatilho em 0164 não olha fiado_em, e fiado marcado depois do despacho não gera aviso novo.",
+            "sugestao": "Aplicar no aviso a regra do link, como na revisão da estação despacho. Fiado antes do despacho sai como \"Fiado, não cobrar\". Fiado depois gera um aviso curto ao motoboy, se a janela de 24h permitir.",
+            "motivo": "A correção cobriu as telas e deixou de fora a mensagem que o motoboy de fato lê na rua.",
+            "abordagem": "deterministico",
+            "ganho": "motoboy não cobra pedido fiado",
+            "perguntas": [
+              20,
+              21,
+              22
+            ],
+            "chave": "aviso-corrida-motoboy",
+            "comum_a": [
+              "diego",
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Cancelar um pedido grava status problema com problema_tipo cancelamento. Cada consulta que não deve contar o cancelado precisa lembrar do filtro: 37 ocorrências em 17 arquivos (12 da api, 5 do front). Esse filtro esquecido gerou diego-l12-contador-cancelado, diego-r12-001, diego-r12-003 e diego-r12-004.",
+        "sugestao": "Criar o status cancelado no enum status_pedido (migration com backfill de problema_tipo cancelamento) e tirar os filtros. Se o enum não puder mudar agora, uma view pedidos_validos usada por acerto, caixa, corrida e relatórios.",
+        "motivo": "A causa dos 4 achados é a modelagem, não cada tela. Com o status próprio, uma consulta nova já nasce certa.",
+        "abordagem": "deterministico",
+        "ganho": "menos 37 filtros; fim de uma classe de bug",
+        "perguntas": [
+          20,
+          21,
+          25,
+          29,
+          38
+        ],
+        "chave": "pedido-cancelado-como-problema",
+        "comum_a": [
+          "diego",
+          "cida",
+          "joana",
+          "kenji",
+          "marcos",
+          "patricia",
+          "tania"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "isolamento",
@@ -629,7 +1133,31 @@
         "api sem token 401 em /v1/pedidos e /v1/lojas; token do link em /v1/pedidos 401; link adulterado 404, curto 400; JSON do link sem telefone nem chave Pix (r14, passada rápida)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Link adulterado, curto, revogado e com ../ dão erro sem dado. A api sem token dá 401, e o token do link não vale em /v1/pedidos. O JSON do link não traz telefone nem Pix.",
+        "sugestao": "",
+        "motivo": "A mesma resposta para token errado, vencido e revogado não ensina nada a quem sonda.",
+        "abordagem": "deterministico",
+        "ganho": "",
+        "perguntas": [
+          34,
+          35
+        ],
+        "chave": "isolamento-lojas",
+        "comum_a": [
+          "diego",
+          "helena",
+          "cida",
+          "joana",
+          "kenji",
+          "marcos",
+          "patricia",
+          "tania"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "celular",
@@ -676,9 +1204,52 @@
               "texto": "Passos: corrida em rota com 1 cancelado e 1 problema; abrir o link. Esperado: pedido com a marca de problema. Obtido: sem \"Corrida em andamento\"."
             }
           ],
-          "verificado_na": 13
+          "verificado_na": 13,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O link mantém a corrida com o pedido em problema e mostra \"Com problema, fale com a loja\" (commit 2e217c79).",
+            "sugestao": "",
+            "motivo": "O motoboy sabe que a parada tem problema sem ver dado do cliente. O filtro de cancelado que a correção mexeu entra na chave pedido-cancelado-como-problema.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6,
+              8,
+              21
+            ],
+            "chave": "pedido-cancelado-como-problema",
+            "comum_a": [
+              "diego",
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "corrigir",
+        "como_esta": "O link no celular está legível em 3 rodadas. A linha r8 ainda diz \"O produto não manda WhatsApp ao motoboy\", mas hoje a corrida sai pelo template corrida.motoboy. O texto desse aviso foi conferido só no payload da tabela envios, nunca como chega no celular.",
+        "sugestao": "Conferir o aviso como o motoboy vê. Opções: uma prévia do template no cartão da corrida, ou o simulador do laboratório com a mensagem. Atualizar a linha r8 da trilha.",
+        "motivo": "O motoboy usa mais o aviso que o link. O verde veio do banco, não da tela que ele lê.",
+        "abordagem": "outro",
+        "ganho": "o teste prova o que o motoboy vê",
+        "perguntas": [
+          8,
+          23,
+          24,
+          38
+        ],
+        "chave": "aviso-corrida-motoboy",
+        "comum_a": [
+          "diego",
+          "cida",
+          "kenji",
+          "patricia"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "fim",
@@ -696,7 +1267,20 @@
         "corrida concluída: acerto do link e dos Motoboys sobe para 8 entregas e R$ 40,00 (r14)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Corrida concluída: motoboy fica Livre e o acerto do link sobe igual ao da tela Motoboys (8 entregas, R$ 40,00 na r14).",
+        "sugestao": "",
+        "motivo": "O ciclo fecha sem passo extra e os dois lados mostram o mesmo número.",
+        "abordagem": "deterministico",
+        "ganho": "",
+        "perguntas": [
+          6,
+          10
+        ],
+        "analisado_em": "2026-12-21"
+      }
     }
   ],
   "fases_fechadas": {
