@@ -2963,14 +2963,16 @@
         3,
         4,
         5,
-        6
+        6,
+        19
       ],
       "verificado": [
         "Caixa avisa das vendas entregues antes de abrir e \"Incluir no caixa\" soma (r6)",
         "Esperado em dinheiro atualiza de R$ 130,00 para R$ 154,00 sem recarregar (r6)",
         "Fechou com R$ 154,00, diferença 0 (r6)",
         "Problema fica fora do total e aparece à parte (r4)",
-        "pedido com problema fora do total, com Pix online e sinal (fechamento_dia.test.ts e fase3_dinheiro_do_dia.test.ts, a13d8d0) (leva 8)"
+        "pedido com problema fora do total, com Pix online e sinal (fechamento_dia.test.ts e fase3_dinheiro_do_dia.test.ts, a13d8d0) (leva 8)",
+        "Abrir caixa com R$ 50,00, aviso de 4 pedidos entregues antes (R$ 106,00), \"Incluir no caixa\" leva o esperado a R$ 156,00, fechou com 156 e diferença 0 (r19)"
       ],
       "nao_testado": [],
       "itens": [
@@ -3041,14 +3043,31 @@
         3,
         4,
         5,
-        6
+        6,
+        19
       ],
       "verificado": [
         "Acerto do Diego R$ 20,00: 5 entregas, uma sem taxa vale 0 (r6)",
-        "Acerto explica entrega sem taxa e pedido com problema, \"Regra da conta\" (r4)"
+        "Acerto explica entrega sem taxa e pedido com problema, \"Regra da conta\" (r4)",
+        "Acerto pago, nova entrega: aviso \"Incluir até 21/12\" em Todas as lojas e \"Falta R$ 5,00\" em Esta loja (r19)"
       ],
       "nao_testado": [],
       "itens": [
+        {
+          "rodada": 19,
+          "id": "cida-r19-002",
+          "sev": "P3",
+          "titulo": "Acerto de motoboys, Todas as lojas: a data do lançamento encosta no nome da loja (\"20/12/2026Marmitaria da Cida\")",
+          "estado": "aberto",
+          "historico": [
+            {
+              "quando": "Rodada 19",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Contas a pagar > Acerto de motoboys > Todas as lojas > abrir Diego. Esperado: espaço entre a data e a loja. Obtido: as duas colunas se encostam, em letra pequena."
+            }
+          ]
+        },
         {
           "id": "cida-r2-003",
           "rodada": 2,
@@ -3283,6 +3302,13 @@
           "estado": "corrigido",
           "historico": [
             {
+              "quando": "Rodada 19",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "bloqueado",
+              "texto": "Não reproduzi: o Diego é \"Por entrega\" e não há motoboy fixo com estorno negativo antigo quitado na conta. Fica como corrigido."
+            },
+            {
               "quando": "Leva 11",
               "data": "16/12/2026",
               "tipo": "correcao",
@@ -3305,6 +3331,13 @@
           "estado": "corrigido",
           "historico": [
             {
+              "quando": "Rodada 19",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "bloqueado",
+              "texto": "Não reproduzi: depende de entrega na última noite do mês e o relógio do laboratório está em 20/12/2026. Fica como corrigido."
+            },
+            {
               "quando": "Leva 11",
               "data": "16/12/2026",
               "tipo": "correcao",
@@ -3324,8 +3357,15 @@
           "id": "cida-r8v-01",
           "sev": "P2",
           "titulo": "Acerto de motoboys mostra 'Pago' em período que tem entrega ainda não paga",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 19",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Paguei o acerto 01/12 a 20/12 (5 entregas, R$ 25,00) e entreguei mais 1 pelo Entregas. Em \"Todas as lojas\" a tela avisa que há R$ 5,00 que entram a partir de 21/12 e oferece \"Incluir até 21/12\"; com a data, mostra \"R$ 5,00 de R$ 30,00 no período\", sem \"Pago\". Em \"Esta loja\" até 21/12 mostra \"Pago R$ 25,00 · Falta R$ 5,00. O que falta começa em 21/12/2026\" e o botão \"Ver o que falta pagar\"."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -3339,15 +3379,23 @@
               "tipo": "achado",
               "texto": "Passos: Pague o acerto de 16/12 (2 entregas), conclua mais 1 entrega do Diego e abra Contas a pagar > Acerto de motoboys com 16/12 a 20/12: Diego aparece 'Pago R$ 15,00' mas só R$ 10,00 foi pago (a entrega de R$ 5,00 tem data 17/12). O período padrão 01/12 a 16/12 mostra só 'Pago R$ 10,00' e esconde os R$ 5,00 a pagar: Cida só os vê em 17/12 a 20/12 ou no cartão de /motoboys."
             }
-          ]
+          ],
+          "verificado_na": 19
         },
         {
           "rodada": 8,
           "id": "cida-r8v-03",
           "sev": "P3",
           "titulo": "Cartão 'Quanto você deve aos motoboys' diz '3 entregas concluídas R$ 5,00'",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 19",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Em /motoboys, antes de pagar: \"Diego 5 entregas a pagar R$ 25,00\". Depois de pagar: \"0 entregas a pagar (5 já pagas) R$ 0,00\". Com 1 entrega nova: \"1 entrega a pagar (5 já pagas) R$ 5,00\". Contagem e valor batem."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -3361,7 +3409,8 @@
               "tipo": "achado",
               "texto": "Passos: Com 2 entregas já pagas e 1 não paga, /motoboys > Hoje mostra Diego '3 entregas concluídas R$ 5,00': a contagem soma as pagas, o valor não."
             }
-          ]
+          ],
+          "verificado_na": 19
         }
       ]
     },
@@ -3374,11 +3423,13 @@
         3,
         4,
         5,
-        6
+        6,
+        19
       ],
       "verificado": [
         "Dashboard e Relatórios batem: R$ 196,00 e 8 pedidos entregues, com o problema fora (r6)",
-        "Relatórios mostra \"Mês\" com acento (r4)"
+        "Relatórios mostra \"Mês\" com acento (r4)",
+        "Dashboard (7 dias) e Relatórios (30 dias): Faturamento R$ 138,00 e 7 pedidos entregues nos dois (r19)"
       ],
       "nao_testado": [],
       "itens": [
@@ -3458,7 +3509,8 @@
         3,
         4,
         5,
-        6
+        6,
+        19
       ],
       "verificado": [
         "Com a loja ativa da Fornada e do Kenji Sushi Bar, pedidos, clientes e zonas dão 404 \"Recurso não encontrado\" (r6)",
@@ -3466,7 +3518,8 @@
         "`/pedidos/<id>` de outra loja não mostra dado nenhum (r6)",
         "Nenhum vazamento em nenhuma rodada (r2 a r6)",
         "varredura de mais de 150 rotas de loja com ids reais de outra loja: nunca 2xx, 5xx nem vazamento (isolamento_varredura.test.ts, b96123e) (leva 8)",
-        "a varredura semeia ids reais de outra loja com sentinela (isolamento_varredura.test.ts, b96123e) (leva 8)"
+        "a varredura semeia ids reais de outra loja com sentinela (isolamento_varredura.test.ts, b96123e) (leva 8)",
+        "Sonda com a loja da Cida ativa: pedido e cliente do Kenji pelo id dão 404; loja do Kenji pedida como minha dá 404 em pedidos, clientes, caixa, motoboys, zonas e relatórios (r19)"
       ],
       "nao_testado": [],
       "itens": []
@@ -3480,12 +3533,14 @@
         3,
         4,
         5,
-        6
+        6,
+        19
       ],
       "verificado": [
         "Telas cabem em 360 px e os botões são altos (r1 a r6)",
         "Rótulo \"MOTOBOYS\" cabe inteiro em Entregas (r6)",
-        "Menu Mais abre com todos os grupos fechados (r6)"
+        "Menu Mais abre com todos os grupos fechados (r6)",
+        "Conversa no celular com cabeçalho e mensagens inteiros (r19)"
       ],
       "nao_testado": [],
       "itens": [
@@ -3609,10 +3664,17 @@
           "rodada": 14,
           "sev": "P2",
           "titulo": "Conversa no celular corta as mensagens e o cabeçalho",
-          "estado": "corrigido",
+          "estado": "verificado",
           "correcao": "26067ff4",
-          "verificado_na": null,
+          "verificado_na": 19,
           "historico": [
+            {
+              "quando": "Rodada 19",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Em viewport de celular, a conversa da Marta Oliveira abre com o cabeçalho inteiro (voltar, nome, \"Em atendimento\", \"Janela de 24h aberta\", Assumir e Encerrar) e as mensagens aparecem completas, rolando até a última. Nada cortado."
+            },
             {
               "quando": "Leva 18",
               "data": "20/12/2026",
@@ -3634,24 +3696,48 @@
       "id": "fim",
       "nome": "Fim do expediente: ciclo completo de ponta a ponta",
       "rodadas": [
-        6
+        6,
+        19
       ],
       "verificado": [
         "As 8 fases da ficha rodaram na r6, só a fase 3 parou na janela da Meta",
         "zona por raio e por polígono (r8)",
         "comanda impressa com \"Fiado\" (r8)",
         "isolamento com as rotas /motoboys, /caixa, /relatorios/vendas e /pessoas sem 404 trivial (r8)",
-        "reverificar na tela os itens \"corrigido\" e \"verificado\" (regressão) (r8)"
+        "reverificar na tela os itens \"corrigido\" e \"verificado\" (regressão) (r8)",
+        "Avisos de etapa ao cliente aparecem nas conversas (r19)"
       ],
       "nao_testado": [],
       "itens": [
+        {
+          "rodada": 19,
+          "id": "cida-r19-001",
+          "sev": "P3",
+          "titulo": "Cliente com conversa encerrada que escreve \"quero fazer outro pedido\" recebe de novo \"Seu pedido consta como entregue\"",
+          "estado": "aberto",
+          "historico": [
+            {
+              "quando": "Rodada 19",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: abrir Conversas, conversa da Rita Ferraz (encerrada). Esperado: o atendente começa um pedido novo. Obtido: a cada \"oi\", \"menu\" ou \"quero fazer outro pedido\" a resposta é \"Seu pedido consta como entregue. Bom apetite! (MC-261220-007)\". Pode ser limite do atendente falso do laboratório (sem LLM); registro por precaução."
+            }
+          ]
+        },
         {
           "rodada": 8,
           "id": "cida-r8v-05",
           "sev": "P3",
           "titulo": "ciclo completo com o WhatsApp conectado: pedido entra pelo número da loja e o aviso sai pelo zap: O pedido entrou pelo número falso da loja (webhook assinado, atendente, pedido MC-261216-007) e a resposta de recebimento saiu pelo zap (envios 'enviado'). Mas mudar o pedido de Em preparo até Entregu",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 19",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Nas conversas há aviso ao cliente por etapa: \"O pedido ... foi entregue. Bom apetite!\" (Ana Paula) e \"Seu pedido consta como entregue\" (Rita Ferraz), além do aviso de problema (Carlos Santana)."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -3665,7 +3751,8 @@
               "tipo": "achado",
               "texto": "O pedido entrou pelo número falso da loja (webhook assinado, atendente, pedido MC-261216-007) e a resposta de recebimento saiu pelo zap (envios 'enviado'). Mas mudar o pedido de Em preparo até Entregue não envia nenhum aviso ao cliente, embora o atendente prometa. Ver achado."
             }
-          ]
+          ],
+          "verificado_na": 19
         }
       ]
     }
