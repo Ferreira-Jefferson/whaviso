@@ -100,7 +100,7 @@ echo ">> api (:3001)"
   MASTER_KEY="$MASTER" LLM_MASTER_KEY="$LLM_MASTER" FISCAL_MASTER_KEY="$FISCAL_MASTER" \
   ASAAS_AMBIENTE=sandbox ASAAS_WALLET_ID="wallet-laboratorio" ASAAS_WEBHOOK_TOKEN="$ASAAS_TOKEN" \
   RATE_LIMIT_DESLIGADO=true LOG_LEVEL=warn \
-  nohup node --import tsx src/server.ts </dev/null >"$LOGS/api.log" 2>&1 & )
+  nohup node --import tsx --watch src/server.ts </dev/null >"$LOGS/api.log" 2>&1 & )
 
 echo ">> zap (:$ZAP_PORTA, WhatsApp falso)"
 ( cd "$BACKEND/apps/zap" && \
@@ -108,14 +108,14 @@ echo ">> zap (:$ZAP_PORTA, WhatsApp falso)"
   DATABASE_URL="postgresql://whaviso_zap:whaviso_zap_dev@127.0.0.1:54399/$DB" \
   MASTER_KEY="$MASTER" META_APP_SECRET="$META_SEGREDO" META_VERIFY_TOKEN="laboratorio-personas-verify" \
   SCHEDULER_INTERVAL_MS=1500 LOG_LEVEL=warn \
-  nohup node --import tsx src/server.ts </dev/null >"$LOGS/zap.log" 2>&1 & )
+  nohup node --import tsx --watch src/server.ts </dev/null >"$LOGS/zap.log" 2>&1 & )
 
 echo ">> atendente (:$ATENDENTE_PORTA, LLM falso)"
 ( cd "$BACKEND/apps/atendente" && \
   NODE_ENV=development PORT="$ATENDENTE_PORTA" HOST=127.0.0.1 \
   DATABASE_URL="postgresql://whaviso_atendente:whaviso_atendente_dev@127.0.0.1:54399/$DB" \
   MASTER_KEY="$MASTER" LLM_MASTER_KEY="$LLM_MASTER" ATENDENTE_INTERVALO_MS=1500 LOG_LEVEL=info \
-  nohup node --import tsx src/server.ts </dev/null >"$LOGS/atendente.log" 2>&1 & )
+  nohup node --import tsx --watch src/server.ts </dev/null >"$LOGS/atendente.log" 2>&1 & )
 
 echo ">> front (:5173)"
 ( cd "$RAIZ/frontend" && \
