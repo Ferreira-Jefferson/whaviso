@@ -6,7 +6,7 @@ import { Plus, Receipt, X } from 'lucide-react'
 import { Link } from 'react-router'
 import { ApiError } from '@/shared/api_client'
 import { Button, ConfirmDialog, ErrorState, Skeleton, useToast } from '@/shared/ui'
-import { formatarCentavos, formatarHora } from '@/shared/format'
+import { formatarCentavos, formatarHora, OPCOES_FORMA_PAGAMENTO, type FormaPagamentoChave } from '@/shared/format'
 import { useComanda, useFecharComanda } from '../api'
 
 interface Props {
@@ -17,15 +17,7 @@ interface Props {
   aoVoltar: () => void
 }
 
-// Mesmos rótulos do Novo pedido (pedidos/estados.ts ROTULO_PAGAMENTO): módulo não importa módulo.
-const FORMAS_PAGAMENTO = [
-  { valor: 'dinheiro', rotulo: 'Dinheiro' },
-  { valor: 'credito', rotulo: 'Cartão de crédito' },
-  { valor: 'debito', rotulo: 'Cartão de débito' },
-  { valor: 'pix', rotulo: 'Pix' },
-  { valor: 'outro', rotulo: 'Outra forma' },
-] as const
-type Forma = (typeof FORMAS_PAGAMENTO)[number]['valor']
+type Forma = FormaPagamentoChave
 
 export function ComandaPanel({ comandaId, aoLancarItem, aoFechada, aoVoltar }: Props) {
   const comanda = useComanda(comandaId)
@@ -169,8 +161,8 @@ export function ComandaPanel({ comandaId, aoLancarItem, aoFechada, aoVoltar }: P
               onChange={(e) => setFormaPagamento(e.target.value as Forma)}
               className="rounded-input border border-linha bg-papel px-3 py-2 text-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia"
             >
-              {FORMAS_PAGAMENTO.map((f) => (
-                <option key={f.valor} value={f.valor}>{f.rotulo}</option>
+              {OPCOES_FORMA_PAGAMENTO.map((f) => (
+                <option key={f.value} value={f.value}>{f.label}</option>
               ))}
             </select>
           </label>

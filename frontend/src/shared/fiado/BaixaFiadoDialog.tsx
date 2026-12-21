@@ -2,17 +2,9 @@
 import { useState } from 'react'
 import { Button, Dialog, Select, useToast } from '@/shared/ui'
 import { ApiError } from '@/shared/api_client'
-import { formatarCentavos } from '@/shared/format'
+import { formatarCentavos, OPCOES_FORMA_PAGAMENTO } from '@/shared/format'
 import type { FiadoItem, FormaPagamento } from '@/shared/contracts/_generated/caixa'
 import { useBaixaFiado } from './api'
-
-const FORMAS: ReadonlyArray<{ value: FormaPagamento; label: string }> = [
-  { value: 'dinheiro', label: 'Dinheiro' },
-  { value: 'credito', label: 'Crédito' },
-  { value: 'debito', label: 'Débito' },
-  { value: 'pix', label: 'Pix' },
-  { value: 'outro', label: 'Outro' },
-]
 
 export function BaixaFiadoDialog({ alvo, aoFechar }: { alvo: FiadoItem | null; aoFechar: () => void }) {
   const baixa = useBaixaFiado()
@@ -63,7 +55,7 @@ export function BaixaFiadoDialog({ alvo, aoFechar }: { alvo: FiadoItem | null; a
             {alvo.cliente_nome ?? 'Cliente'} pagou o pedido {alvo.codigo}, de {formatarCentavos(alvo.total_centavos)}.
             Escolha a forma de pagamento.
           </p>
-          <Select value={forma} onChange={setForma} options={[...FORMAS]} ariaLabel="Forma de pagamento da baixa" />
+          <Select value={forma} onChange={setForma} options={[...OPCOES_FORMA_PAGAMENTO]} ariaLabel="Forma de pagamento da baixa" />
           {erro && <p role="alert" className="text-sm text-barro">{erro}</p>}
         </div>
       )}

@@ -1,13 +1,11 @@
 // Formas de pagamento: caixa (vendas por forma) + Pix online conciliado, sem dupla contagem.
 import { CreditCard } from 'lucide-react'
 import { Card, EmptyState, MeterBar, SectionHeader, Skeleton } from '@/shared/ui'
-import { formatarCentavos } from '@/shared/format'
+import { formatarCentavos, ROTULO_FORMA_PAGAMENTO as ROTULO_FORMA } from '@/shared/format'
 import { useFormasPagamento } from '../api'
 import type { Periodo } from '../periodo'
 import { ErroRelatorio } from './ErroRelatorio'
 import { Tile } from './Tile'
-
-const ROTULO_FORMA = { dinheiro: 'Dinheiro', credito: 'Cartão de crédito', debito: 'Cartão de débito', pix: 'Pix', outro: 'Outras formas' } as const
 
 export function SecaoPagamentos({ periodo }: { periodo: Periodo }) {
   const q = useFormasPagamento(periodo)
