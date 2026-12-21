@@ -50,6 +50,16 @@ Quando o usuário pedir "faça o deploy", "deploy", "publicar", "subir pra produ
 
 ## Passo 1: Diagnóstico (o que precisa ir?)
 
+**Trava: árvore limpa, antes de tudo (inclusive antes das migrations).**
+Atenção: a migration sobe para o cloud mesmo sem commit. O código que usa a migration
+precisa estar na `main`, ou a produção roda um schema que o código não suporta.
+
+- Rode `git -C <raiz> status --porcelain`. A saída precisa vir vazia.
+- Saída não vazia? Pare. Commite o que é do trabalho. Ignore (`.gitignore`) o que é
+  entrega ou arquivo gerado. Só então siga.
+- Nunca publique com mudança fora de commit. Nunca use `git push origin development:main`
+  para contornar a árvore suja.
+
 Levante o estado antes de mexer em nada:
 
 - **Git:** branch atual, `development` está à frente da `main`? Há mudança não
@@ -95,10 +105,14 @@ O deploy na Hostinger é a Action disparada por push na `main` (ou por
 `workflow_dispatch`). Há código novo a publicar:
 
 ```bash
+git -C <raiz> push origin development          # antes da main: a development remota fica alinhada
 git -C <raiz> checkout main
+git -C <raiz> pull --ff-only origin main
 git -C <raiz> merge --ff-only development      # development -> main, fast-forward
 git -C <raiz> push origin main                 # dispara gate + deploy
 ```
+
+Nunca use `--force`. Push recusado por histórico divergente: pare e relate.
 
 (Alternativa idiomática: abrir PR `development -> main` no GitHub.) **Confirme com o
 usuário antes do push na `main`**, é o ato que publica em produção.
@@ -155,6 +169,17 @@ Ao concluir, deixe o repo pronto pro próximo trabalho:
 git -C <raiz> checkout development
 git -C <raiz> merge --ff-only main     # mantem development = estado publicado (no-op se ja igual)
 ```
+
+Confira o alinhamento. A `development` local, a `origin/development` e a `origin/main`
+precisam apontar para o mesmo commit:
+
+```bash
+git -C <raiz> fetch origin
+git -C <raiz> rev-parse development origin/development origin/main   # 3 hashes iguais
+git -C <raiz> status --porcelain                                     # saída vazia
+```
+
+Hash diferente ou saída não vazia: o deploy não terminou. Corrija antes de reportar.
 
 ## Sintomas conhecidos
 
