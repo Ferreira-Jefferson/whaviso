@@ -220,6 +220,23 @@ d('modulo contas a pagar (acerto do motoboy por periodo)', () => {
     expect(invertido.corpo.error.code).toBe('periodo_invalido')
   })
 
+  it('lancamentos da loja saem em ordem de data, nao de inclusao (cida-r20-002)', async () => {
+    const mOrd = await semearMotoboy(m.A.loja, 'Ordem', { regime: 'por_entrega' })
+    // Datas fora de ordem; com 6 linhas e id aleatorio, a ordem por id so acertaria por acaso (1 em 720).
+    const datas = ['2026-07-18', '2026-07-20', '2026-07-10', '2026-07-19', '2026-07-11', '2026-07-12']
+    for (const data of datas) {
+      await poolSuper.query(
+        `insert into public.motoboy_lancamentos (loja_id, motoboy_id, data, tipo, valor_centavos, descricao)
+         values ($1,$2,$3,'ajuste',100,'fora de ordem')`,
+        [m.A.loja, mOrd, data],
+      )
+    }
+    const r = await getAcerto('2026-07-10', '2026-07-20')
+    expect(r.status, JSON.stringify(r.corpo)).toBe(200)
+    const dias = linha(r.corpo, mOrd).lancamentos.map((l: { data: string }) => l.data)
+    expect(dias).toEqual([...datas].sort())
+  })
+
   it('SEC: whaviso_api nao tem DELETE em acertos_motoboy', async () => {
     await expect(poolApi.query('delete from public.acertos_motoboy where loja_id = $1', [m.A.loja]))
       .rejects.toThrow()

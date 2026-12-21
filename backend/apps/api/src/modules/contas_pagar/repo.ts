@@ -356,7 +356,7 @@ export function lancamentosDoPeriodo(exec: Executor, lojaId: string, de: string,
           from public.motoboy_lancamentos l
          where l.loja_id = ${lojaId} and l.data between ${de}::date and ${ate}::date
            and not ${ESTORNO_FIXO('l')}
-         order by l.motoboy_id, l.id`,
+         order by l.motoboy_id, l.data, l.id`,
   )
 }
 
