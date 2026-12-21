@@ -66,9 +66,37 @@
             }
           ],
           "correcao": "b4bb1a95",
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O AppShell manda a conta da equipe da plataforma sem loja direto para /plataforma, em vez de \"Criar loja\" (commit b4bb1a95, teste perdeu_acesso.test.tsx).",
+            "sugestao": "",
+            "motivo": "A correção está na decisão de rota, a origem do defeito, e o teste cobre os dois tipos de conta.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              1,
+              20,
+              23
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "O login da equipe do console cai em /plataforma/painel, com 13 links e sem loja ativa. O dono de loja vê \"Sem permissão\" com botão para o painel da loja.",
+        "sugestao": "",
+        "motivo": "Cada tipo de conta cai na sua tela sem passo extra.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          1,
+          13,
+          35
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "painel",
@@ -143,7 +171,21 @@
             }
           ],
           "correcao": "e8902a72",
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "\"Lojas ativas\" mudou de definição 2 vezes: na Leva 11 contava assinatura ativa ou trial, na Leva 13 passou a \"ativa e não suspensa\", igual à tela Usuários. A regra está em plataforma_painel/repo.ts (l.ativo and not l.suspensa) e de novo na consulta de Usuários.",
+            "sugestao": "Uma função SQL lojas_ativas (ou view) usada pelo painel e por Usuários, com o significado escrito no comentário.",
+            "motivo": "O achado levou 3 rodadas porque duas telas tinham definições diferentes. Um lugar só evita que uma delas mude sozinha.",
+            "abordagem": "deterministico",
+            "ganho": "1 definição em vez de 2",
+            "perguntas": [
+              25,
+              29,
+              38
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "helena-r10-p3-cadastro-incompleto",
@@ -180,7 +222,20 @@
               "texto": "Passos: abrir /plataforma/painel e olhar a lista Cadastro incompleto. Esperado: o nome da loja uma vez e a linha leva à conta, para a admin agir. Obtido: \"Marmitaria da Cida Marmitaria da Cida\", e a linha não tem link."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A linha de Cadastro incompleto mostra a loja, a conta só quando o nome difere, e leva a /plataforma/usuarios?conta=<id> (migration 0160).",
+            "sugestao": "",
+            "motivo": "A admin vai do problema à ficha da conta com um clique.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              1,
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "helena-r10-p3-painel-numero-trial",
@@ -217,9 +272,44 @@
               "texto": "Passos: abrir /plataforma/painel. Esperado (ficha da Helena): cartões de número desconectado ou pausado e de trial perto de vencer. Obtido: o painel não tem esses cartões; a admin precisa abrir loja por loja."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Os cartões Número de WhatsApp pausado e Trial perto de vencer (7 dias ou menos, inclui vencido) aparecem no painel (migration 0160).",
+            "sugestao": "",
+            "motivo": "Os cartões evitam abrir loja por loja. O aviso sem visita fica na revisão da estação painel.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              12,
+              15
+            ],
+            "chave": "painel-alerta-plataforma",
+            "comum_a": [
+              "helena"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "/plataforma/painel mostra lojas ativas, pedidos hoje, cadastro incompleto e os cartões de atenção (paradas, inadimplentes, falhas, número pausado, trial). O cálculo tem cache de 60 s (plataforma_painel/service.ts). A admin precisa abrir a tela para saber se algo mudou.",
+        "sugestao": "Mandar um e-mail diário à equipe só com os cartões de atenção que não estão em zero, pelo enviar_email que o zap já tem. Número pausado por falha da Meta avisa na hora.",
+        "motivo": "A admin não precisa abrir o painel todo dia para descobrir que nada mudou. Um problema numa loja chega a ela sem depender de visita.",
+        "abordagem": "deterministico",
+        "ganho": "sem visita diária ao painel; problema avisado no dia",
+        "perguntas": [
+          12,
+          15,
+          32
+        ],
+        "chave": "painel-alerta-plataforma",
+        "comum_a": [
+          "helena"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "usuarios",
@@ -274,7 +364,24 @@
               "texto": "achado da PE"
             }
           ],
-          "correcao": "5f60d33a"
+          "correcao": "5f60d33a",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O menu do console filtra os links pela grade (NAV_OPERADOR em OperadorShell.tsx). O convidado vê Painel e Usuários.",
+            "sugestao": "",
+            "motivo": "O menu usa a grade viva, a fonte certa. A falta de guarda nas rotas fica na revisão de papeis_console.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              14,
+              35
+            ],
+            "chave": "console-permissao",
+            "comum_a": [
+              "helena"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -304,7 +411,28 @@
               "texto": "achado da PE"
             }
           ],
-          "correcao": "ba1aba8a"
+          "correcao": "ba1aba8a",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Equipe Whaviso > Adicionar à equipe pede e-mail, nome e papel. Para e-mail que nunca entrou, a api responde 422 usuario_sem_acesso.",
+            "sugestao": "Gravar o operador como convite pendente por e-mail, que vira membro no primeiro login (ver revisão da estação usuarios).",
+            "motivo": "O contrato ficou certo, mas o fluxo obriga a pessoa a tentar entrar antes, o que cria uma linha \"Tentou entrar\" a mais.",
+            "abordagem": "reusar_dado",
+            "ganho": "menos 2 passos",
+            "perguntas": [
+              1,
+              2
+            ],
+            "chave": "convite-por-email",
+            "comum_a": [
+              "helena",
+              "cida",
+              "kenji",
+              "marcos",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 7,
@@ -334,7 +462,25 @@
               "texto": "Passos: convidado@ > Usuários > Equipe Whaviso."
             }
           ],
-          "correcao": "5eac7e20"
+          "correcao": "5eac7e20",
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "\"Adicionar à equipe\" aparece só quando a lista de operadores carrega (commit 5eac7e20, sem teste de componente). A tela deduz a permissão do sucesso de outra chamada.",
+            "sugestao": "Ler a permissão da grade, como o menu faz (usePermissoesOperador em app/sonda_operador.ts), e cobrir com teste de componente.",
+            "motivo": "Se a grade mudar e a lista seguir aberta a outro papel, o botão volta sem ninguém perceber.",
+            "abordagem": "deterministico",
+            "ganho": "botão segue a grade",
+            "perguntas": [
+              23,
+              25,
+              27
+            ],
+            "chave": "console-permissao",
+            "comum_a": [
+              "helena"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -371,7 +517,25 @@
               "texto": "Passos: Entre como convidado@whaviso.lab > Usuários: o botão está lá e abre o formulário. A api nega com 403 (usuarios_plataforma:criar). Mesmo problema do item r7v-25, em outro botão."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O botão Novo usuário só aparece com usuarios_plataforma:criar (commit 81a80536), com chamada própria a /plataforma-painel/eu em plataforma_usuarios/api.ts.",
+            "sugestao": "Usar o hook único do console, descrito na revisão de papeis_console.",
+            "motivo": "É o mesmo defeito de helena-r7v-25 em outro botão. Cada tela resolve a permissão do seu jeito.",
+            "abordagem": "deterministico",
+            "ganho": "1 hook em vez de 4 chamadas",
+            "perguntas": [
+              13,
+              21,
+              25
+            ],
+            "chave": "console-permissao",
+            "comum_a": [
+              "helena"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 10,
@@ -408,7 +572,25 @@
               "texto": "Passos: entrar como suporte@, Usuários, aba Equipe Whaviso. Esperado: aviso falando de administrador da operadora. Obtido: \"Seu cargo não dá acesso a esta área. Se você precisa dela, peça ao dono da loja.\""
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Os textos de 403 do console variam: \"Peça a um administrador da plataforma\" (Usuários, Cobrança), \"da operadora\" (Logins), \"ao admin da plataforma\" (LGPD). Os títulos também: \"Acesso restrito à equipe Whaviso\" (painel, evals, funil, números, suporte), \"Acesso restrito\" e \"Acesso restrito ao admin\". São 8 cópias de AreaErro.",
+            "sugestao": "Um componente SemPermissaoConsole em shared/ui com um título e um texto só, usado por todas as telas do console.",
+            "motivo": "A frase errada (\"peça ao dono da loja\") nasceu de cópia. Com 8 cópias, a próxima tela nasce com outro texto.",
+            "abordagem": "tela",
+            "ganho": "1 componente em vez de 8",
+            "perguntas": [
+              7,
+              13,
+              25
+            ],
+            "chave": "console-permissao",
+            "comum_a": [
+              "helena"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "helena-r11-002",
@@ -438,7 +620,28 @@
               "texto": "Passos: pausar o número de uma loja e abrir /plataforma/usuarios. Esperado: \"Pausado\" na coluna WhatsApp e no selo da conta. Obtido: \"Sem número\" na lista e no selo da ficha (a linha da loja diz \"Pausado\"); no painel a loja entra em Cadastro incompleto (\"falta número\") e também em Número pausado."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Lista e ficha de Usuários mostram \"Número pausado\" (commit 3082ffa1). Os rótulos do número estão em plataforma_usuarios/rotulos.ts e plataforma_numeros/rotulos.ts, e o StatusNumeroBadge existe em canais e em plataforma_numeros.",
+            "sugestao": "Um mapa só de estado do número em shared/. A api devolve o estado já resolvido (conectado, pausado, sem número) para painel, Usuários e Números.",
+            "motivo": "O painel já contava o pausado como cadastro incompleto antes. Vários módulos calculam e rotulam o estado do número.",
+            "abordagem": "deterministico",
+            "ganho": "1 mapa de rótulos em vez de 3",
+            "perguntas": [
+              13,
+              21,
+              25
+            ],
+            "chave": "numero-whatsapp-estado",
+            "comum_a": [
+              "helena",
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "helena-r11-003",
@@ -468,9 +671,44 @@
               "texto": "Passos: abrir /plataforma/usuarios?conta=<id>, clicar Fechar, ir para Equipe Whaviso e voltar para Contas. Esperado: lista sem ficha. Obtido: a URL mantém ?conta= e a ficha reabre."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Fechar a ficha tira ?conta= da URL e mantém os outros parâmetros (commit cb40f594).",
+            "sugestao": "",
+            "motivo": "Voltar e recarregar não reabrem a ficha, e o link direto para a conta segue valendo.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              10,
+              13
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Vincular uma pessoa a loja existente (Novo usuário com código da loja) e Adicionar à equipe Whaviso dão 422 usuario_sem_acesso: \"Esta pessoa ainda não acessou o Whaviso. Peça para ela entrar uma vez e tente de novo.\" (plataforma_usuarios/service.ts). Conta nova por e-mail já funciona antes do primeiro login, com acesso pendente.",
+        "sugestao": "Os dois casos gravam um convite por e-mail que vale no primeiro login. A conta nova e o convite de equipe da loja já fazem assim.",
+        "motivo": "Hoje são 3 passos e 2 pessoas: a admin pede, a pessoa tenta entrar e o sistema barra (vira \"Tentou entrar\" em Logins), a admin volta e repete. O mesmo cadastro funciona de dois jeitos na mesma tela.",
+        "abordagem": "reusar_dado",
+        "ganho": "menos 2 passos e uma ida e volta com a pessoa",
+        "perguntas": [
+          1,
+          2,
+          13
+        ],
+        "chave": "convite-por-email",
+        "comum_a": [
+          "helena",
+          "cida",
+          "kenji",
+          "marcos",
+          "patricia"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "acessos_login",
@@ -538,7 +776,20 @@
               "texto": "Passos: Entre como financeiro@ > Logins: lista e POST /acessos-login dá 201. O mapa de perfis não lista essa tela para esses papéis e quem aprova decide quem cria conta."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Aprovar login exige a permissão acessos_login:gerir, só do admin (migration 0146).",
+            "sugestao": "",
+            "motivo": "Quem aprova decide quem cria conta: a permissão própria e só do admin é a medida certa.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              35,
+              37
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 9,
@@ -577,7 +828,24 @@
             }
           ],
           "correcao": "f4f920c6",
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Sem a permissão, Logins esconde formulário e lista e mostra \"Peça a um administrador da operadora\" (commit f4f920c6). A tela usa usePermissoesDoConsole() próprio em acessos_login/api.ts, uma das 4 chamadas a /plataforma-painel/eu no front.",
+            "sugestao": "Usar a guarda de rota e o hook único da revisão de papeis_console.",
+            "motivo": "O comportamento está certo, mas a regra está copiada em 4 módulos e o texto difere das outras telas.",
+            "abordagem": "deterministico",
+            "ganho": "1 hook em vez de 4",
+            "perguntas": [
+              13,
+              25
+            ],
+            "chave": "console-permissao",
+            "comum_a": [
+              "helena"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 9,
@@ -616,7 +884,19 @@
             }
           ],
           "correcao": "5ac21a82",
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Revogar em Logins abre \"Revogar este acesso?\" antes de chamar a api (commit 5ac21a82).",
+            "sugestao": "",
+            "motivo": "Revogar derruba a sessão aberta da pessoa. A confirmação tem a medida certa.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              37
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 9,
@@ -655,7 +935,20 @@
             }
           ],
           "correcao": "a7b06ac2",
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O título padrão do index.html passou a ser \"Whaviso | Pedidos de restaurante por WhatsApp\" (commit a7b06ac2, teste titulo_aba.test.ts).",
+            "sugestao": "",
+            "motivo": "A correção foi na origem, o título padrão, e vale para toda tela que não define o próprio.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              13,
+              20
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "helena-r11-001",
@@ -685,7 +978,27 @@
               "texto": "Passos: entrar com um e-mail sem acesso e abrir /plataforma/acessos-login como Helena. Esperado: ver que a pessoa tentou entrar. Obtido: linha Pendente com Origem \"Manual\", igual a um e-mail adicionado a mão; a observação \"Tentou entrar sem acesso\" não aparece."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A tentativa aparece com Origem \"Tentou entrar\" e o filtro separa dos cadastros manuais (commit cb299385).",
+            "sugestao": "",
+            "motivo": "A admin distingue tentativa de cadastro. A separação em aba própria fica na revisão da estação.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6,
+              7
+            ],
+            "chave": "login-sem-acesso",
+            "comum_a": [
+              "helena",
+              "diego",
+              "joana",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "helena-r11-004",
@@ -715,7 +1028,27 @@
               "texto": "Passos: 3 e-mails diferentes sem acesso tentam entrar. Esperado: um jeito de a operadora separar tentativas de pedidos reais. Obtido: uma linha pendente por e-mail, no topo da lista, iguais aos cadastros manuais (o e-mail revogado não vira pendente de novo)."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Uma linha por e-mail e limite de 20 tentativas novas por hora (commit cb299385).",
+            "sugestao": "",
+            "motivo": "O limite protege a tabela de abuso sem custo para a admin.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              31,
+              32
+            ],
+            "chave": "login-sem-acesso",
+            "comum_a": [
+              "helena",
+              "diego",
+              "joana",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "helena-r12-001",
@@ -745,7 +1078,20 @@
               "texto": "Passos: 25 e-mails diferentes tentam entrar em 3 minutos; abrir /plataforma/acessos-login. Esperado: ver quantas tentativas foram descartadas. Obtido: só 20 linhas; 8 e-mails sem rastro e sem contador."
             }
           ],
-          "verificado_na": 13
+          "verificado_na": 13,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A tela avisa \"Limite de 20 tentativas de login por hora atingido...\" (commit d19af3f2).",
+            "sugestao": "",
+            "motivo": "A admin sabe que houve descarte, sem contador nem tela nova.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6,
+              32
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "helena-r12-002",
@@ -775,7 +1121,20 @@
               "texto": "Passos: abrir Logins, filtrar por origem. Esperado: mesmo nome no filtro e na coluna. Obtido: opção \"Cadastros e pagamentos\" lista linhas com Origem \"Manual\"."
             }
           ],
-          "verificado_na": 13
+          "verificado_na": 13,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O filtro de origem diz \"Tentaram entrar\" e \"Manual e pagamento\", igual à coluna Origem.",
+            "sugestao": "",
+            "motivo": "Filtro e coluna usam o mesmo termo.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7,
+              13
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "helena-r12-003",
@@ -805,7 +1164,19 @@
               "texto": "Passos: abrir Logins com uma tentativa pendente. Esperado: a observação traz dado novo. Obtido: duas linhas na célula Origem com o mesmo sentido."
             }
           ],
-          "verificado_na": 13
+          "verificado_na": 13,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A linha de tentativa mostra só \"Tentou entrar\" na Origem, sem repetir a observação.",
+            "sugestao": "",
+            "motivo": "A célula não repete a ideia.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 13,
@@ -835,9 +1206,51 @@
               "texto": "Passos: entrar como helena@ > Logins. Esperado: Origem legível. Obtido: \"Manual\" e, embaixo, \"convite:<uuid>\" ou \"convite_retirado:<uuid>\" nos convites de equipe."
             }
           ],
-          "verificado_na": 14
+          "verificado_na": 14,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "A api grava o convite como origem Manual com a observação \"convite:<id>\" ou \"convite_retirado:<id>\". A tela lê o prefixo do texto e mostra \"Convite de equipe\" ou \"Convite retirado\" (PainelAcessos.tsx).",
+            "sugestao": "A api grava a origem como tipo próprio (convite, convite_retirado) e devolve esse tipo. A tela só traduz o tipo.",
+            "motivo": "Tela que interpreta texto livre quebra quando alguém muda o formato da observação. É tratar na tela um dado que a api já conhece.",
+            "abordagem": "deterministico",
+            "ganho": "sem parse de texto no front",
+            "perguntas": [
+              20,
+              25,
+              27
+            ],
+            "chave": "login-sem-acesso",
+            "comum_a": [
+              "helena",
+              "diego",
+              "joana",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Logins mistura numa tabela só e-mails aprovados, cadastros manuais, pagamentos, convites e tentativas de login sem acesso. A tela tem filtro de origem, limite de 20 tentativas por hora e aviso de limite. A tela teve 7 achados em 4 rodadas (r11 a r14), quase todos de rótulo e origem.",
+        "sugestao": "Tirar as tentativas da tabela de acessos: uma aba \"Tentaram entrar\" com Aprovar e Ignorar, e limpeza automática depois de 30 dias. A api grava a origem como tipo próprio (tentativa, manual, pagamento, convite) e não como texto na observação.",
+        "motivo": "Tentativa não é pedido de acesso: a maioria é motoboy, equipe ou curioso. Separar deixa a lista de logins só com decisões reais e evita a série de correções de rótulo.",
+        "abordagem": "tela",
+        "ganho": "lista de logins só com decisões reais",
+        "perguntas": [
+          14,
+          26,
+          38
+        ],
+        "chave": "login-sem-acesso",
+        "comum_a": [
+          "helena",
+          "diego",
+          "joana",
+          "marcos"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "numeros",
@@ -886,9 +1299,37 @@
               "texto": "Passos: Em Números > loja, Pausar: aparece só 'Pausado'. Falta motivo, quem pausou e quando."
             }
           ],
-          "verificado_na": 14
+          "verificado_na": 14,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Pausar pede motivo obrigatório. O cartão mostra Motivo, quem pausou e a hora (migration 0149).",
+            "sugestao": "",
+            "motivo": "Pausar tira a loja do ar. Motivo, autor e data respondem a pergunta do dono sem chamado.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6,
+              33,
+              37
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Números lista as contas com código curto. A loja abre com metadados, Pausar e Reconectar, sem o número em claro.",
+        "sugestao": "",
+        "motivo": "A admin age no número sem ver dado que não precisa.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          7,
+          34,
+          36
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "suporte",
@@ -939,7 +1380,28 @@
               "texto": "Passos: Dono concede acesso, Helena abre as conversas; GET /suporte/acessos da loja devolve só a concessão. A tabela acessos_suporte_log tem as 3 leituras, mas nenhuma rota ou tela da loja as mostra."
             }
           ],
-          "verificado_na": 14
+          "verificado_na": 14,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A tela de acesso do suporte da loja mostra o que a equipe leu: operador e hora (commit 7534948d).",
+            "sugestao": "",
+            "motivo": "Cada leitura fica visível ao dono, que é quem consente.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6,
+              34,
+              35
+            ],
+            "chave": "suporte-acesso-assistido",
+            "comum_a": [
+              "helena",
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -969,9 +1431,44 @@
               "texto": "Passos: Em Suporte, a fila lista 'V8 teste Aberto Atualizado em...' sem nome de loja; com lojas de mesmo nome, o operador não sabe de quem é."
             }
           ],
-          "verificado_na": 14
+          "verificado_na": 14,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A fila de chamados mostra loja e conta de cada chamado (commit 19530ced).",
+            "sugestao": "",
+            "motivo": "A admin sabe de quem é o chamado sem abrir.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              1,
+              2
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Sem acesso assistido ativo, o chamado diz \"Peça ao cliente para conceder o acesso pela tela de Suporte da loja (aba ...)\" (PainelChamado.tsx). A admin pede por fora e o dono navega até Suporte e concede o prazo.",
+        "sugestao": "Um botão \"Pedir acesso\" no chamado. O dono vê no próprio chamado \"Permitir acesso por 1 dia\" e concede com um toque. O consentimento continua só com o dono.",
+        "motivo": "O dono que abriu chamado já está com problema. Navegar até outra aba para dar acesso é atrito no pior momento.",
+        "abordagem": "tela",
+        "ganho": "menos 3 passos para o dono; sem pedido por fora",
+        "perguntas": [
+          1,
+          12,
+          33,
+          37
+        ],
+        "chave": "suporte-acesso-assistido",
+        "comum_a": [
+          "helena",
+          "cida",
+          "kenji",
+          "patricia"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "cobranca",
@@ -1021,7 +1518,19 @@
               "texto": "Passos: Nova assinatura com plano Essencial (R$ 89,90), abra a ficha: o campo Plano mostra 'Sem plano (valor manual)'; a api não devolve plano_id."
             }
           ],
-          "verificado_na": 14
+          "verificado_na": 14,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A api passou a devolver plano_id, e o editor abre com o plano atual (commit 401f5f71).",
+            "sugestao": "",
+            "motivo": "A correção foi na api, a origem do dado que faltava.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              20
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -1051,7 +1560,25 @@
               "texto": "O AreaErro de plataforma_cobranca não segue o padrão das outras telas do console no 403."
             }
           ],
-          "verificado_na": 14
+          "verificado_na": 14,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O 403 da cobrança passou a mostrar \"Sem permissão\" com o texto padrão (commit b5c78239), num AreaErro próprio de plataforma_cobranca.",
+            "sugestao": "Usar o componente e a guarda únicos da revisão de papeis_console.",
+            "motivo": "A mesma tela precisou de mais uma correção (helena-r14-003) porque o 403 só aparece depois de a tela montar abas e filtros.",
+            "abordagem": "deterministico",
+            "ganho": "sem correção por tela",
+            "perguntas": [
+              13,
+              25,
+              38
+            ],
+            "chave": "console-permissao",
+            "comum_a": [
+              "helena"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 14,
@@ -1080,9 +1607,40 @@
               "texto": "Passos: convidado abre /plataforma/cobranca. Obtido: abas e filtros aparecem acima do Sem permissão."
             }
           ],
-          "verificado_na": 15
+          "verificado_na": 15,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Sem permissão, a cobrança mostra só o cabeçalho e \"Sem permissão\", sem abas nem filtros (commit 7a59258a).",
+            "sugestao": "Guarda de rota antes de montar a tela, com a permissão do item do menu (revisão de papeis_console).",
+            "motivo": "Foi a 2ª correção do 403 na mesma tela. A guarda antes da tela resolve os dois de uma vez.",
+            "abordagem": "deterministico",
+            "ganho": "uma regra para todas as telas do console",
+            "perguntas": [
+              13,
+              25,
+              38
+            ],
+            "chave": "console-permissao",
+            "comum_a": [
+              "helena"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Faturas, Assinaturas e Rotinas abrem com filtros para o admin. Criar assinatura, dar baixa, gerar fatura, suspender e reativar funcionam.",
+        "sugestao": "",
+        "motivo": "O fluxo da cobrança está completo. O 403 entra na chave console-permissao.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          1,
+          6
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "funil",
@@ -1128,9 +1686,35 @@
               "texto": "Passos: Crie um prospecto com telefone; a lista traz máscara, mas GET /plataforma-funil/prospectos/:id e a ficha mostram '+55 (11) 98765-4321'."
             }
           ],
-          "verificado_na": 14
+          "verificado_na": 14,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A ficha do prospecto mostra o telefone mascarado. \"Mostrar número\" fica registrado, com limite de 10 por minuto (commit eef24691).",
+            "sugestao": "",
+            "motivo": "Revelar sob demanda com registro é a medida certa para dado pessoal. Um botão \"Abrir no WhatsApp\" que registra a revelação pouparia copiar o número, sem urgência.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              34,
+              36
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Quadro por etapa, Lista e Agenda abrem. Novo prospecto cadastra.",
+        "sugestao": "",
+        "motivo": "O funil cumpre o papel sem passo extra visível nesta trilha.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          1,
+          14
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "evals",
@@ -1179,7 +1763,19 @@
               "texto": "Passos: Evals > Suites. Esperado: Executar anunciado com o nome da suite, como Editar e Casos. Obtido: botão \"Executar\" sem nome, repetido em cada linha."
             }
           ],
-          "verificado_na": 16
+          "verificado_na": 16,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O botão Executar tem aria-label com o nome da suite, na linha e no painel de casos (commit 7758754c).",
+            "sugestao": "",
+            "motivo": "O leitor de tela diferencia os botões de cada linha.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              9
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 14,
@@ -1209,7 +1805,20 @@
               "texto": "Passos: Evals > Nova suite > Executar. Esperado: aviso claro ou caminho para cadastrar casos. Obtido: Falhou com o código suite_sem_casos e nenhuma tela para casos."
             }
           ],
-          "verificado_na": 15
+          "verificado_na": 15,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "suite_sem_casos e golden_set_vazio viram orientação na tela, e a lista de suites ganhou o botão Casos (commit 4c11f41c).",
+            "sugestao": "",
+            "motivo": "O erro explica o que fazer e o botão leva ao lugar certo.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              5,
+              6
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 14,
@@ -1238,7 +1847,25 @@
               "texto": "Passos: Evals > Executar (Loja-alvo) e Números (lista de contas). Obtido: Fornada Doceria & Café e Marmitaria da Cida repetidos sem dono ao lado."
             }
           ],
-          "verificado_na": 15
+          "verificado_na": 15,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Cada seletor do console distingue nomes iguais de um jeito: Evals usa \"Nome (código X)\", Números usa \"código xxxxxxxx\" e LGPD usa \"Conta: Loja1, Loja2 (criada em dd/mm/aaaa) #8f54\" (plataforma_lgpd/components/rotulos.ts).",
+            "sugestao": "Um rótulo único de loja e de conta, vindo da api (nome e código público), usado em todos os seletores do console.",
+            "motivo": "Três formatos para o mesmo problema custaram 4 achados (r14-002, r16-001, r17-001, r18-001). A admin aprende um formato só.",
+            "abordagem": "deterministico",
+            "ganho": "1 rótulo em vez de 3",
+            "perguntas": [
+              13,
+              21,
+              25
+            ],
+            "chave": "console-seletor-conta-loja",
+            "comum_a": [
+              "helena"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 14,
@@ -1267,9 +1894,35 @@
               "texto": "Passos: Evals > Suites. Obtido: switch anunciado como Suite Suite <nome> ativa."
             }
           ],
-          "verificado_na": 15
+          "verificado_na": 15,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O rótulo do switch não repete \"Suite\" quando o nome já começa com a palavra (commit bb1cc0bd).",
+            "sugestao": "",
+            "motivo": "O leitor de tela lê o nome uma vez.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              9
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Suites, execuções, comparar e progressão abrem. A suite nova ganha casos pelo botão Casos, e Executar do painel abre Nova execução com a suite escolhida.",
+        "sugestao": "",
+        "motivo": "O caminho de criar e rodar uma suite ficou curto e sem código cru.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          1,
+          5,
+          6
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "lgpd",
@@ -1322,7 +1975,25 @@
               "texto": "Passos: Procure no console e na api por exclusão ou anonimização de cliente: não existe tela nem rota."
             }
           ],
-          "verificado_na": 16
+          "verificado_na": 16,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A tela LGPD anonimiza o cliente pelo telefone, com motivo, confirmação \"Esta ação não pode ser desfeita\" e evento cliente.anonimizado sem dado pessoal (migration 0147).",
+            "sugestao": "",
+            "motivo": "A ação sem volta depende só de humano, com confirmação e registro. Os campos de entrada ficam na revisão da estação.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              18,
+              34,
+              37
+            ],
+            "chave": "lgpd-anonimizar",
+            "comum_a": [
+              "helena"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -1352,7 +2023,24 @@
               "texto": "Nome e endereço que o cliente digitou no WhatsApp ficam em mensagens. A observação livre do pedido também fica."
             }
           ],
-          "verificado_na": 16
+          "verificado_na": 16,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Anonimizar troca o texto das mensagens de entrada, limpa o contexto das conversas e a observação dos pedidos (migration 0155).",
+            "sugestao": "",
+            "motivo": "A correção limpa o dado na origem, o banco, e mantém os pedidos para a obrigação fiscal.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              20,
+              36
+            ],
+            "chave": "lgpd-anonimizar",
+            "comum_a": [
+              "helena"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -1381,7 +2069,25 @@
               "texto": "Mensagens da loja ou da IA e snapshots do pedido que repetem nome ou endereço ficam como estão. Está documentado no MODULE.md como fora do escopo."
             }
           ],
-          "verificado_na": 16
+          "verificado_na": 16,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Anonimizar limpa também a mensagem de saída e o payload de envios que citam nome ou endereço (commit 6659add7). A verificação usou mensagens semeadas no banco, sem LLM.",
+            "sugestao": "",
+            "motivo": "O caminho cobre entrada, saída e fila. O dado semeado prova a limpeza, mas não o texto real que a LLM gera.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              20,
+              21,
+              24
+            ],
+            "chave": "lgpd-anonimizar",
+            "comum_a": [
+              "helena"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 16,
@@ -1411,7 +2117,25 @@
               "texto": "A lista \"Conta\" da tela LGPD mostra \"Marmitaria da Cida\" 4 vezes, sem código nem e-mail. A operadora não sabe qual conta escolher. A tela de evals já usa \"Nome (código X)\"."
             }
           ],
-          "verificado_na": 17
+          "verificado_na": 17,
+          "revisao": {
+            "tipo": "remover",
+            "como_esta": "A lista Conta mostra \"Nome (N lojas, criada em dd/mm/aaaa hh:mm)\" (commit 69e54996).",
+            "sugestao": "Com o fluxo só por telefone da revisão da estação, a lista Conta sai da tela LGPD.",
+            "motivo": "O rótulo resolve um campo que a tarefa não precisa.",
+            "abordagem": "remover",
+            "ganho": "menos 1 campo",
+            "perguntas": [
+              2,
+              14,
+              26
+            ],
+            "chave": "lgpd-anonimizar",
+            "comum_a": [
+              "helena"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "helena-r17-001",
@@ -1441,7 +2165,25 @@
               "texto": "Passos: /plataforma/lgpd, buscar \"Cida\", abrir a lista Conta. Esperado: achar a conta certa sem tentativa e erro. Obtido: duas opções \"Marmitaria da Cida (1 loja, criada em 20/12/2026 01:29)\" iguais; o nome da loja só aparece depois de escolher a conta. Pode ser só dado do laboratório (contas criadas no mesmo minuto), mas dono com nome repetido de loja sofreria o mesmo. Sugestão: listar o nome das lojas na opção."
             }
           ],
-          "verificado_na": 18
+          "verificado_na": 18,
+          "revisao": {
+            "tipo": "remover",
+            "como_esta": "A api devolve nomes_lojas e a opção mostra \"Conta: Loja1, Loja2\" com \"+N\" (commit 0ebca39d).",
+            "sugestao": "Sai junto com a lista Conta, no fluxo só por telefone.",
+            "motivo": "É a 2ª rodada de rótulo para o mesmo campo desnecessário.",
+            "abordagem": "remover",
+            "ganho": "menos código na api e na tela",
+            "perguntas": [
+              14,
+              26,
+              38
+            ],
+            "chave": "lgpd-anonimizar",
+            "comum_a": [
+              "helena"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 18,
@@ -1471,9 +2213,48 @@
               "texto": "Passos: /plataforma/lgpd, buscar \"Cida\", abrir a lista Conta. Esperado: poder escolher a conta certa. Obtido: duas opções \"Marmitaria da Cida: Marmitaria da Cida\" idênticas; ao escolher uma, o campo Loja mostra só \"Marmitaria da Cida\". Sugestão: acrescentar a data de criação só quando o texto da opção repetir. Pode ser limite do laboratório (contas duplicadas de teste)."
             }
           ],
-          "verificado_na": 19
+          "verificado_na": 19,
+          "revisao": {
+            "tipo": "remover",
+            "como_esta": "rotulosContas() acrescenta \"(criada em dd/mm/aaaa)\" e depois \"#\" com 4 caracteres do id quando o rótulo repete (commit 11bee9ad).",
+            "sugestao": "Apagar rotulosContas() e rotulos.ts quando a tela pedir só o telefone.",
+            "motivo": "Mostrar parte do id para a admin escolher conta é sinal de que a escolha não devia existir.",
+            "abordagem": "remover",
+            "ganho": "menos 1 arquivo e 1 teste",
+            "perguntas": [
+              7,
+              14,
+              26,
+              38
+            ],
+            "chave": "lgpd-anonimizar",
+            "comum_a": [
+              "helena"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "/plataforma/lgpd pede Conta (busca), Loja, Telefone e Motivo. A api acha o cliente por loja_alvo_id e telefone_hash (plataforma_lgpd/service.ts). O hash do telefone é o mesmo em todas as lojas (@whaviso/shared/cifra).",
+        "sugestao": "Pedir só o telefone e o motivo. A api lista as lojas onde o hash existe, só pelo nome, e a admin confirma anonimizar em todas ou nas escolhidas. A busca por telefone exige lgpd:anonimizar e grava evento.",
+        "motivo": "O titular informa o telefone, não a conta. Achar a conta certa custou 3 rodadas (helena-r16-001, r17-001, r18-001) e criou rotulosContas(). O cliente que comprou em 2 lojas é atendido num pedido só.",
+        "abordagem": "reusar_dado",
+        "ganho": "menos 2 campos; um pedido do titular cobre todas as lojas",
+        "perguntas": [
+          1,
+          2,
+          14,
+          26,
+          38
+        ],
+        "chave": "lgpd-anonimizar",
+        "comum_a": [
+          "helena"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "grade_acessos",
@@ -1495,7 +2276,25 @@
         "célula Convidado/Cadastrar usuário muda e persiste, evento plataforma.acesso_alterado com de/para gravado nas duas trocas, revertida (r18)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Mudar uma célula salva e vale na hora. O evento plataforma.acesso_alterado guarda de/para e quem mudou. acessos:gerir não se delega e sempre resta um admin.",
+        "sugestao": "",
+        "motivo": "A grade é o lugar único da permissão no backend, com auditoria e trava contra perder o admin.",
+        "abordagem": "deterministico",
+        "ganho": "",
+        "perguntas": [
+          6,
+          32,
+          35
+        ],
+        "chave": "console-permissao",
+        "comum_a": [
+          "helena"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "papeis_console",
@@ -1544,7 +2343,24 @@
               "texto": "Passos: Entre como suporte@ ou convidado@ com cobranca:ver ligado: o link Planos aparece, a página mostra 'Acesso restrito à equipe Whaviso' e a api dá 403 (planos:gerir)."
             }
           ],
-          "verificado_na": 16
+          "verificado_na": 16,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O link Planos do menu exige planos:gerir (commit 81e95871). Pela URL, /plataforma/planos mostra \"Sem permissão\".",
+            "sugestao": "A guarda de rota da revisão de papeis_console usa a mesma permissão do menu, e as duas ficam num lugar só.",
+            "motivo": "Menu e rota hoje são conferidos em lugares diferentes. Um muda e o outro não.",
+            "abordagem": "deterministico",
+            "ganho": "menu e rota sempre iguais",
+            "perguntas": [
+              13,
+              25
+            ],
+            "chave": "console-permissao",
+            "comum_a": [
+              "helena"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 18,
@@ -1574,9 +2390,48 @@
               "texto": "Passos: entrar como suporte, abrir /plataforma/lgpd direto. Esperado: aviso \"Acesso restrito\" como em /plataforma/acessos. Obtido: formulário completo; o link não aparece no menu e a api responde 403 (\"Sem permissão para esta ação\") na ação lgpd:anonimizar."
             }
           ],
-          "verificado_na": 19
+          "verificado_na": 19,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Lgpd.tsx consulta lgpd:anonimizar em /plataforma-painel/eu e, sem a permissão, mostra \"Acesso restrito\" com \"Peça ao admin da plataforma\" (commit 59d3459f).",
+            "sugestao": "Trocar a checagem própria pela guarda de rota única da revisão de papeis_console.",
+            "motivo": "É uma das 4 cópias da mesma chamada, com mais um texto diferente para o 403. O defeito só apareceu na r18 porque cada tela nova repete o risco.",
+            "abordagem": "deterministico",
+            "ganho": "menos 1 chamada e 1 texto próprio",
+            "perguntas": [
+              13,
+              21,
+              25,
+              38
+            ],
+            "chave": "console-permissao",
+            "comum_a": [
+              "helena"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "O front do console confere permissão de 4 jeitos. O menu usa a grade (OperadorShell.tsx e sonda_operador.ts). Três módulos chamam /plataforma-painel/eu por conta própria: acessos_login, plataforma_lgpd e plataforma_usuarios. Um botão aparece se outra lista carregou. Outras telas esperam o 403 da api. Não há guarda de rota por permissão, como RotaGuardada.tsx faz nas telas da loja.",
+        "sugestao": "Uma guarda de rota do console em app/ lê a permissão de cada item de NAV_OPERADOR, o mesmo mapa do menu. Sem a permissão, mostra um \"Sem permissão\" único. Um hook usePermissoesOperador em app/ para os botões. A api segue negando com 403.",
+        "motivo": "9 achados da Helena são o mesmo defeito em telas diferentes, corrigidos um a um em 8 levas. São eles: l8-convidado-faturas, r7v-25, r8v-37, r8v-38, r9-002, r10-001, l11-cobranca-403, r14-003 e r18-002. Com a guarda, uma tela nova já nasce certa.",
+        "abordagem": "deterministico",
+        "ganho": "1 lugar para a regra em vez de 4 jeitos e 8 AreaErro",
+        "perguntas": [
+          13,
+          21,
+          25,
+          29,
+          38
+        ],
+        "chave": "console-permissao",
+        "comum_a": [
+          "helena"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "fim",
@@ -1595,7 +2450,19 @@
         "Painel, Usuários, Acessos, Logins, Configurações e LGPD abrem sem erro (r18)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Na passada final, Painel, Usuários, Acessos, Logins, Configurações e LGPD abrem sem erro.",
+        "sugestao": "",
+        "motivo": "O ciclo da admin fecha sem erro de tela.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          6
+        ],
+        "analisado_em": "2026-12-21"
+      }
     }
   ],
   "fases_fechadas": {
