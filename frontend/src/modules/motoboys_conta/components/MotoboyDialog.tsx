@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { ApiError, lerLojaAtiva } from '@/shared/api_client'
-import { Banner, Button, ConfirmDialog, Dialog, ErrorState, Field, Input, PhoneInput, Select, Skeleton, TelefoneRevelavel, useToast } from '@/shared/ui'
+import { Banner, BotaoFecharDialog, Button, Dialog, ErrorState, Field, Input, PhoneInput, Select, Skeleton, TelefoneRevelavel, useToast } from '@/shared/ui'
 import type { TipoVeiculo } from '@/shared/contracts/_generated/enums'
 import { LinkMotoboy } from './LinkMotoboy'
 import { revelarTelefoneMotoboy, useDetalheMotoboy, useMotoboysConta, useSalvarMotoboy } from '../api'
@@ -34,77 +34,46 @@ interface Props {
 
 export function MotoboyDialog({ aberto, aoFechar, lojas, editar }: Props) {
   const detalhe = useDetalheMotoboy(editar?.pessoaId ?? null, editar?.lojaId ?? null)
-  // O formulário avisa se há dado digitado e não salvo. Esc, clique fora e "Cancelar" perguntam antes
-  // de descartar, como em "Nova loja"; sem nada digitado, fecham direto.
+  // O formulário avisa se há dado digitado e não salvo: o Dialog pergunta antes de descartar.
   const sujo = useRef(false)
-  const [confirmandoDescarte, setConfirmandoDescarte] = useState(false)
-  function pedirFechar() {
-    if (sujo.current) setConfirmandoDescarte(true)
-    else aoFechar()
-  }
-  // O Esc fecha o <dialog> nativo antes da pergunta. Ao continuar editando, reabre o mesmo elemento:
-  // o formulário continua montado dentro dele e mantém o que foi digitado.
-  const raiz = useRef<HTMLDivElement>(null)
-  // Fechar a confirmação (inclusive pelo "Descartar") dispara o evento close dela, que chama
-  // continuarEditando. Depois do descarte o pai já fechou a janela: não reabra (kenji-r13-001).
-  const abertoAgora = useRef(aberto)
-  abertoAgora.current = aberto
-  function continuarEditando() {
-    setConfirmandoDescarte(false)
-    if (!abertoAgora.current) return
-    const el = raiz.current?.closest('dialog')
-    if (el && !el.open) el.showModal()
-  }
   function fecharSemPerguntar() {
     sujo.current = false
-    setConfirmandoDescarte(false)
     aoFechar()
   }
   return (
-    <>
     <Dialog
       aberto={aberto}
-      onFechar={pedirFechar}
+      onFechar={fecharSemPerguntar}
+      alteracaoNaoSalva={() => sujo.current}
+      avisoDescarte={
+        editar
+          ? 'Você mudou o cadastro do motoboy e não salvou. Se fechar agora, a mudança se perde.'
+          : 'Você começou a preencher o novo motoboy e não cadastrou. Se fechar agora, o que digitou se perde.'
+      }
       titulo={editar ? `Editar motoboy (${editar.lojaNome})` : 'Novo motoboy'}
       className="max-h-[calc(100dvh-2rem)] max-w-md overflow-y-auto"
     >
-      <div ref={raiz} hidden aria-hidden="true" />
       {/* O <dialog> fica montado mesmo fechado: sem o `aberto`, o formulário nascia com a lista de
           lojas ainda vazia (carga direta da página) e guardava a loja em branco. */}
-      {aberto && !editar && <Formulario key="novo" lojas={lojas} editar={null} atual={null} aoFechar={fecharSemPerguntar} aoPedirFechar={pedirFechar} sujo={sujo} />}
+      {aberto && !editar && <Formulario key="novo" lojas={lojas} editar={null} atual={null} aoFechar={fecharSemPerguntar} sujo={sujo} />}
       {editar && detalhe.isPending && <Skeleton className="h-40 w-full" />}
       {editar && detalhe.isError && <ErrorState aoTentarDeNovo={() => void detalhe.refetch()} />}
       {editar && detalhe.data && (
-        <Formulario key={detalhe.data.id} lojas={lojas} editar={editar} atual={detalhe.data} aoFechar={fecharSemPerguntar} aoPedirFechar={pedirFechar} sujo={sujo} />
+        <Formulario key={detalhe.data.id} lojas={lojas} editar={editar} atual={detalhe.data} aoFechar={fecharSemPerguntar} sujo={sujo} />
       )}
     </Dialog>
-    <ConfirmDialog
-      aberto={confirmandoDescarte}
-      titulo="Descartar o que você digitou?"
-      textoConfirmar="Descartar"
-      textoCancelar="Continuar editando"
-      variante="destructive"
-      onConfirmar={fecharSemPerguntar}
-      onCancelar={continuarEditando}
-    >
-      {editar
-        ? 'Você mudou o cadastro do motoboy e não salvou. Se fechar agora, a mudança se perde.'
-        : 'Você começou a preencher o novo motoboy e não cadastrou. Se fechar agora, o que digitou se perde.'}
-    </ConfirmDialog>
-    </>
   )
 }
 
 type DetalheAtual = NonNullable<ReturnType<typeof useDetalheMotoboy>['data']>
 
 function Formulario({
-  lojas, editar, atual, aoFechar, aoPedirFechar, sujo,
+  lojas, editar, atual, aoFechar, sujo,
 }: {
   lojas: ReadonlyArray<LojaOpcao>
   editar: Props['editar']
   atual: DetalheAtual | null
   aoFechar: () => void
-  aoPedirFechar: () => void
   sujo: { current: boolean }
 }) {
   // Só guarda a escolha explícita do dono. A loja valendo é derivada: a escolhida, senão a loja
@@ -242,7 +211,7 @@ function Formulario({
       {erro && <p role="alert" className="text-sm text-barro">{erro}</p>}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" loading={salvar.isPending} disabled={precisaConfirmar}>{editar ? 'Salvar' : 'Cadastrar'}</Button>
-        <Button type="button" variante="secondary" disabled={salvar.isPending} onClick={aoPedirFechar}>Cancelar</Button>
+        <BotaoFecharDialog disabled={salvar.isPending}>Cancelar</BotaoFecharDialog>
       </div>
     </form>
   )

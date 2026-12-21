@@ -5,10 +5,10 @@
 // o editor torna a loja ativa (selecionarLoja). Numa loja NOVA, Entrega/Horarios so valem depois
 // que a loja existe (criar-depois-configurar): cria o perfil, torna a nova loja ativa e libera as
 // abas no mesmo editor. Cores/logo (branding) e numeros de WhatsApp tem fluxos proprios.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ApiError } from '@/shared/api_client'
 import { useTenant } from '@/shared/tenant'
-import { Banner, Button, ConfirmDialog, Dialog, Field, Input, Switch, Tabs, useToast, type TabItem } from '@/shared/ui'
+import { Banner, BotaoFecharDialog, Button, Dialog, Field, Input, Switch, Tabs, useToast, type TabItem } from '@/shared/ui'
 import {
   LojaAtualizarEntrada,
   LojaCriarEntrada,
@@ -69,7 +69,6 @@ export function FormularioLoja({
   const [endereco, setEndereco] = useState<EnderecoForm>(() => enderecoParaForm(loja?.endereco ?? null))
   const [atendeSalao, setAtendeSalao] = useState(loja?.atende_salao ?? false)
   const [erro, setErro] = useState<string | null>(null)
-  const [confirmandoDescarte, setConfirmandoDescarte] = useState(false)
 
   // Há dado digitado que ainda não foi salvo? Compara com a loja já salva (ou com o formulário
   // vazio, numa loja nova). Esc, clique fora e "Cancelar" só fecham direto quando não há nada a perder.
@@ -80,21 +79,6 @@ export function FormularioLoja({
     (Object.keys(base) as Array<keyof EnderecoForm>).some(
       (k) => String(endereco[k] ?? '').trim() !== String(base[k] ?? '').trim(),
     )
-
-  function pedirFechar() {
-    if (salvando) return
-    if (temAlteracao) setConfirmandoDescarte(true)
-    else onFechar()
-  }
-
-  // O Esc fecha o <dialog> nativo antes da pergunta. Ao continuar editando, reabre o mesmo elemento:
-  // o formulário continua montado dentro dele e mantém o que foi digitado (kenji-r14-001).
-  const raiz = useRef<HTMLDivElement>(null)
-  function continuarEditando() {
-    setConfirmandoDescarte(false)
-    const el = raiz.current?.closest('dialog')
-    if (el && el.isConnected && !el.open) el.showModal()
-  }
 
   function aoEnviar(e: React.FormEvent) {
     e.preventDefault()
@@ -229,9 +213,7 @@ export function FormularioLoja({
       </section>
 
       <div className="flex flex-col-reverse gap-2 border-t border-linha pt-6 sm:flex-row sm:justify-end">
-        <Button type="button" variante="secondary" onClick={pedirFechar} disabled={salvando}>
-          {lojaAtual ? 'Fechar' : 'Cancelar'}
-        </Button>
+        <BotaoFecharDialog disabled={salvando}>{lojaAtual ? 'Fechar' : 'Cancelar'}</BotaoFecharDialog>
         <Button type="submit" loading={salvando}>
           {lojaAtual ? 'Salvar perfil' : 'Criar loja'}
         </Button>
@@ -255,37 +237,25 @@ export function FormularioLoja({
   ]
 
   return (
-    <>
-      <Dialog
+    <Dialog
         aberto
-        onFechar={pedirFechar}
+        onFechar={() => { if (!salvando) onFechar() }}
+        alteracaoNaoSalva={temAlteracao}
+        avisoDescarte={
+          lojaAtual
+            ? 'Você mudou o perfil da loja e não salvou. Se fechar agora, a mudança se perde.'
+            : 'Você começou a preencher a nova loja e não criou. Se fechar agora, o que digitou se perde.'
+        }
         titulo={lojaAtual ? 'Editar loja' : 'Nova loja'}
         className="max-h-[88vh] max-w-3xl overflow-y-auto"
       >
-        <div ref={raiz} hidden aria-hidden="true" />
         <Tabs itens={itens} ativa={aba} aoMudar={(id) => setAba(id as Aba)} ariaLabel="Seções da loja" />
         {/* Entrega e Horários não têm o rodapé do Perfil: sem este botão só o Esc fechava a janela. */}
         {aba !== 'perfil' && (
           <div className="mt-6 flex justify-end border-t border-linha pt-4">
-            <Button type="button" variante="secondary" onClick={pedirFechar}>
-              Fechar
-            </Button>
+            <BotaoFecharDialog />
           </div>
         )}
       </Dialog>
-      <ConfirmDialog
-        aberto={confirmandoDescarte}
-        titulo="Descartar o que você digitou?"
-        textoConfirmar="Descartar"
-        textoCancelar="Continuar editando"
-        variante="destructive"
-        onConfirmar={onFechar}
-        onCancelar={continuarEditando}
-      >
-        {lojaAtual
-          ? 'Você mudou o perfil da loja e não salvou. Se fechar agora, a mudança se perde.'
-          : 'Você começou a preencher a nova loja e não criou. Se fechar agora, o que digitou se perde.'}
-      </ConfirmDialog>
-    </>
   )
 }

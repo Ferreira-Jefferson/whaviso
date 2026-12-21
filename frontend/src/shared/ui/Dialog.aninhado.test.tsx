@@ -40,7 +40,7 @@ describe('Dialog aninhado', () => {
         <Dialog aberto onFechar={() => undefined} titulo="Dois" />
       </>,
     )
-    const ids = screen.getAllByRole('heading', { hidden: true }).map((h) => h.id)
+    const ids = ['Um', 'Dois'].map((nome) => screen.getByRole('heading', { name: nome, hidden: true }).id)
     expect(new Set(ids).size).toBe(2)
   })
 })
