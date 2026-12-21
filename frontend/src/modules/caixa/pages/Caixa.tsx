@@ -23,7 +23,7 @@ import { FecharCaixaDialog } from '../components/FecharCaixaDialog'
 import { FiadoSecao } from '../components/FiadoSecao'
 import { MovimentoDialog } from '../components/MovimentoDialog'
 import { ResumoSessao } from '../components/ResumoSessao'
-import { CONFIG_MOVIMENTO, ROTULO_DIFERENCA, textoAntesDaAbertura, tomDaDiferenca, type TipoMovimentoManual } from '../estados'
+import { CONFIG_MOVIMENTO, ROTULO_DIFERENCA, textoAntesDaAbertura, avisoFecharAntesDaAbertura, tomDaDiferenca, type TipoMovimentoManual } from '../estados'
 
 type DialogAtivo = 'abrir' | 'fechar' | TipoMovimentoManual | null
 
@@ -248,7 +248,7 @@ export default function Caixa() {
         carregando={fechar.isPending}
         erro={erroDialog}
         saldoEsperadoCentavos={saldoEsperado}
-        aviso={antes && antes.qtd > 0 && !antes.incluido ? `Há ${antes.qtd} pedido${antes.qtd === 1 ? '' : 's'} entregue${antes.qtd === 1 ? '' : 's'} hoje antes da abertura (${formatarCentavos(antes.total_centavos)}), fora desta conta. Para contá-los, cancele e use o botão Incluir no caixa.` : null}
+        aviso={antes && antes.qtd > 0 && !antes.incluido ? avisoFecharAntesDaAbertura(antes, formatarCentavos) : null}
         onConfirmar={confirmarFechamento}
         onFechar={fecharDialog}
       />

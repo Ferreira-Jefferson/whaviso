@@ -107,6 +107,14 @@ export function textoAntesDaAbertura(
   return `Hoje, antes de abrir o caixa, ${partes.join(' e ')}.`
 }
 
+/** Aviso do diálogo Fechar caixa: mesma separação entre entregues e sinais do aviso de abertura. */
+export function avisoFecharAntesDaAbertura(
+  a: { qtd: number; total_centavos: number; qtd_entregues: number; total_entregues_centavos: number },
+  formatar: (centavos: number) => string,
+): string {
+  return `${textoAntesDaAbertura(a, formatar)} Isso fica fora desta conta. Para contar, cancele e use o botão Incluir no caixa.`
+}
+
 /** Texto do fiado no resumo: o que foi marcado no turno, quanto disso já foi pago e o que ainda devem. */
 export function textoFiado(
   r: { fiado_marcado_centavos: number; fiado_marcado_quitado_centavos: number; fiado_em_aberto_centavos: number; fiado_em_aberto_qtd: number },

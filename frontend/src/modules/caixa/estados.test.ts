@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { textoAntesDaAbertura, textoFiado } from './estados'
+import { avisoFecharAntesDaAbertura, textoAntesDaAbertura, textoFiado } from './estados'
 
 const brl = (c: number) => `R$ ${(c / 100).toFixed(2).replace('.', ',')}`
 
@@ -22,6 +22,15 @@ describe('textoAntesDaAbertura', () => {
     const t = textoAntesDaAbertura({ qtd: 1, total_centavos: 7500, qtd_entregues: 0, total_entregues_centavos: 0 }, brl)
     expect(t).toBe('Hoje, antes de abrir o caixa, foi recebido o sinal de 1 pedido ainda não entregue (R$ 75,00).')
     expect(t).not.toContain('foi entregue')
+  })
+})
+
+describe('avisoFecharAntesDaAbertura (patricia-r8v-09, patricia-r17-001)', () => {
+  it('não conta sinal de pedido não entregue como entregue', () => {
+    const t = avisoFecharAntesDaAbertura({ qtd: 8, total_centavos: 76500, qtd_entregues: 1, total_entregues_centavos: 4000 }, brl)
+    expect(t).toContain('foi entregue 1 pedido (R$ 40,00)')
+    expect(t).toContain('foram recebidos os sinais de 7 pedidos ainda não entregues (R$ 725,00)')
+    expect(t).not.toContain('8 pedidos entregues')
   })
 })
 
