@@ -1,5 +1,5 @@
-// Dialog de novo lancamento manual a pagar: escolhe o tipo de credor (fornecedor | pessoa) e o
-// credor, o valor (centavos), a descricao e o vencimento (opcional). Dinheiro em centavos pelo
+// Dialog de novo lancamento manual a pagar: o credor é opcional (sem credor, fornecedor ou pessoa; sem credor
+// aceita o texto livre "Para quem"), o valor (centavos), a descricao e o vencimento (opcional). Dinheiro em centavos pelo
 // MoneyInput; data de negocio 'YYYY-MM-DD' pelo DateInput. Pessoas vem por chamada HTTP ao modulo
 // pessoas (api_client), nunca por import de modulo.
 import { useMemo, useState } from 'react'
@@ -29,7 +29,8 @@ function mensagem(e: unknown, padrao: string): string {
 }
 
 function Formulario({ aoFechar }: { aoFechar: () => void }) {
-  const [credorTipo, setCredorTipo] = useState<CredorTipo>('fornecedor')
+  const [credorTipo, setCredorTipo] = useState<CredorTipo | 'nenhum'>('nenhum')
+  const [paraQuem, setParaQuem] = useState('')
   const [credorId, setCredorId] = useState('')
   const [valor, setValor] = useState<number | null>(null)
   const [descricao, setDescricao] = useState('')
@@ -43,24 +44,25 @@ function Formulario({ aoFechar }: { aoFechar: () => void }) {
   const { mostrarToast } = useToast()
 
   const credores: Credor[] = useMemo(
-    () => (credorTipo === 'fornecedor' ? (fornecedores.data ?? []) : (pessoas.data ?? [])),
+    () => (credorTipo === 'fornecedor' ? (fornecedores.data ?? []) : credorTipo === 'pessoa' ? (pessoas.data ?? []) : []),
     [credorTipo, fornecedores.data, pessoas.data],
   )
-  const carregandoCredores = credorTipo === 'fornecedor' ? fornecedores.isPending : pessoas.isPending
+  const comCredor = credorTipo !== 'nenhum'
+  const carregandoCredores = credorTipo === 'fornecedor' ? fornecedores.isPending : credorTipo === 'pessoa' ? pessoas.isPending : false
   const credorEfetivo = credorId || credores[0]?.id || ''
 
   function salvar() {
     const descLimpa = descricao.trim()
     setErro(null)
-    if (!credorEfetivo) return setErro(`Escolha ${credorTipo === 'fornecedor' ? 'o fornecedor' : 'a pessoa'}.`)
+    if (comCredor && !credorEfetivo) return setErro(`Escolha ${credorTipo === 'fornecedor' ? 'o fornecedor' : 'a pessoa'}.`)
     if (!descLimpa) return setErro('Informe uma descrição.')
     if (!valor || valor <= 0) return setErro('Informe um valor maior que zero.')
     if (repetir !== 'nao' && !vencimento) return setErro('Para repetir a conta, informe a data do primeiro vencimento.')
     // Uma chave por submit: um retry da MESMA submissao reusa a mesma chave (o React Query reenvia
     // as mesmas variaveis), entao duplo-clique/retry nao cria lancamento duplicado.
     const corpo: ContaPagarNovo = {
-      credor_tipo: credorTipo,
-      credor_id: credorEfetivo,
+      ...(comCredor ? { credor_tipo: credorTipo, credor_id: credorEfetivo } : {}),
+      ...(!comCredor && paraQuem.trim() ? { para_quem: paraQuem.trim() } : {}),
       descricao: descLimpa,
       valor_centavos: valor,
       ...(vencimento ? { vencimento } : {}),
@@ -76,7 +78,7 @@ function Formulario({ aoFechar }: { aoFechar: () => void }) {
     })
   }
 
-  const semCredores = !carregandoCredores && credores.length === 0
+  const semCredores = comCredor && !carregandoCredores && credores.length === 0
 
   return (
     <form
@@ -86,22 +88,27 @@ function Formulario({ aoFechar }: { aoFechar: () => void }) {
         salvar()
       }}
     >
-      <Field label="Tipo de credor">
+      <Field label="Credor" dica="Opcional. Deixe em Sem credor para uma conta avulsa, como luz ou internet.">
         <SegmentedControl
           ariaLabel="Tipo de credor"
           value={credorTipo}
           onChange={(v) => {
-            setCredorTipo(v as CredorTipo)
+            setCredorTipo(v as CredorTipo | 'nenhum')
             setCredorId('')
           }}
           options={[
+            { value: 'nenhum', label: 'Sem credor' },
             { value: 'fornecedor', label: ROTULO_CREDOR.fornecedor },
             { value: 'pessoa', label: ROTULO_CREDOR.pessoa },
           ]}
         />
       </Field>
 
-      {carregandoCredores ? (
+      {!comCredor ? (
+        <Field label="Para quem" dica="Opcional. Escreva o nome de quem recebe, se quiser.">
+          <Input value={paraQuem} onChange={(e) => setParaQuem(e.target.value)} maxLength={120} placeholder="Ex.: Companhia de energia" />
+        </Field>
+      ) : carregandoCredores ? (
         <Skeleton className="h-10 w-full" />
       ) : semCredores ? (
         <Banner tom="info">

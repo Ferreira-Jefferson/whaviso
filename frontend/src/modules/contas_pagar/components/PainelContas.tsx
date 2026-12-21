@@ -297,7 +297,7 @@ function LinhaConta({
             <Badge tom={pago ? 'sucesso' : atrasada ? 'erro' : 'atencao'}>
               {pago ? 'Pago' : atrasada ? 'Atrasada' : 'A pagar'}
             </Badge>
-            <Badge tom="neutro">{ROTULO_CREDOR[conta.credor_tipo]}</Badge>
+            {conta.credor_tipo && <Badge tom="neutro">{ROTULO_CREDOR[conta.credor_tipo]}</Badge>}
             {conta.repete && <Badge tom="neutro">{conta.repete === 'quinzenal' ? 'Repete a cada 15 dias' : 'Repete todo mês'}</Badge>}
           </span>
           <span className="text-sm text-tinta-2">{conta.descricao}</span>
