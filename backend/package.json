@@ -17,7 +17,9 @@
     "dev:api": "npm run dev -w @whaviso/api",
     "dev:zap": "npm run dev -w @whaviso/zap",
     "gen:contracts": "node scripts/gen_contracts/index.mjs",
-    "check:contracts": "node scripts/gen_contracts/index.mjs --check"
+    "check:contracts": "node scripts/gen_contracts/index.mjs --check",
+    "gen:permissoes": "node --import tsx scripts/gen_permissoes/index.mjs",
+    "check:permissoes": "node --import tsx scripts/gen_permissoes/index.mjs --check"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

@@ -214,7 +214,7 @@ const plugin: FastifyPluginAsync<OpcoesEscopoLoja> = async (app, opcoes) => {
   app.decorate('exigirPermissao', (permissao: Permissao, opcoesGuarda?: OpcoesGuardaPermissao) => {
     const def = definicaoDe(permissao)
     if (!def) throw new Error(`permissão desconhecida: ${permissao}`) // erro de programacao, falha no boot
-    return async (req: FastifyRequest) => {
+    const guarda = async (req: FastifyRequest) => {
       await garantirGradeFresca()
       if (def.escopo === 'console') {
         const operador = req.operador
@@ -239,6 +239,8 @@ const plugin: FastifyPluginAsync<OpcoesEscopoLoja> = async (app, opcoes) => {
       const papel = escopo.papel_por_loja[escopo.loja_ativa]
       if (!papel || !papelPermite(papel, permissao)) throw proibido()
     }
+    // Etiqueta a guarda com a chave: o gerador do mapa de permissões do front (gen:permissoes) lê daqui.
+    return Object.assign(guarda, { permissaoExigida: permissao })
   })
 }
 
