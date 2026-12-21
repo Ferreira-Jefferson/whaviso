@@ -37,12 +37,15 @@
           1,
           35
         ],
-        "chave": "entrada-convite-google",
+        "chave": "convite-equipe",
         "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "marcos",
           "joana",
           "tania",
-          "marcos",
-          "diego"
+          "helena"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -128,10 +131,13 @@
             ],
             "chave": "permissao-tela-espelha-api",
             "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
               "joana",
               "tania",
-              "marcos",
-              "diego"
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -189,9 +195,9 @@
       "revisao": {
         "tipo": "simplificar",
         "como_esta": "O gerente vê a faixa \"3 de 5\" e a etapa Número de WhatsApp com \"Peça ao dono\".",
-        "sugestao": "Mostre ao convidado só as etapas que o cargo dele faz. Se a loja já passou da configuração, esconda a faixa para quem entra pelo convite.",
+        "sugestao": "Crie uma tabela única de etapas no backend: destino (rota e aba), cargo que faz e regra de feito lida do banco. A faixa mostra só as etapas do cargo e some quando as obrigatórias terminam. Um teste abre cada link e confere a aba.",
         "motivo": "O gerente entra numa loja pronta; a faixa da configuração inicial não serve a ele.",
-        "abordagem": "reusar_dado",
+        "abordagem": "deterministico",
         "ganho": "Uma faixa a menos na tela do gerente.",
         "perguntas": [
           14,
@@ -294,14 +300,15 @@
               7,
               35
             ],
-            "chave": "tela-sem-permissao",
+            "chave": "permissao-tela-espelha-api",
             "comum_a": [
               "cida",
               "kenji",
               "patricia",
               "marcos",
               "joana",
-              "tania"
+              "tania",
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -494,14 +501,15 @@
             "perguntas": [
               6
             ],
-            "chave": "tela-sem-permissao",
+            "chave": "permissao-tela-espelha-api",
             "comum_a": [
               "cida",
               "kenji",
               "patricia",
               "marcos",
               "joana",
-              "tania"
+              "tania",
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -555,10 +563,13 @@
             ],
             "chave": "permissao-tela-espelha-api",
             "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
               "joana",
               "tania",
-              "marcos",
-              "diego"
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -661,10 +672,13 @@
             ],
             "chave": "permissao-tela-espelha-api",
             "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
               "joana",
               "tania",
-              "marcos",
-              "diego"
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -712,10 +726,13 @@
             ],
             "chave": "permissao-tela-espelha-api",
             "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
               "joana",
               "tania",
-              "marcos",
-              "diego"
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -724,7 +741,7 @@
       "revisao": {
         "tipo": "simplificar",
         "como_esta": "O aviso \"Só o dono\" aparece em 12 arquivos: canais (3), equipe (2), fiscal (2), llm (3), pagamentos (2) e TelefoneRevelavel. A permissão de cada rota fica declarada à mão em frontend/src/app/rotas.ts (d1028191).",
-        "sugestao": "Crie um componente em frontend/src/shared que lê a grade e mostra o aviso padrão quando falta a permissão. Gere do backend o mapa de rota para permissão, como o gen:contracts.",
+        "sugestao": "Gere do backend o mapa de permissões (rota, item do menu e endpoint para a chave de exigirPermissao), como o gen:contracts. Na loja e no console, uma guarda de rota e um hook leem esse mapa para o menu, os botões e a rota. Sem a permissão, a tela mostra um componente Sem permissão único. Um teste por cargo monta cada tela e falha se um botão visível chama endpoint negado. A api segue negando com 403.",
         "motivo": "As correções r10-002 e r11-001 foram feitas tela por tela; a próxima tela nova repete o defeito.",
         "abordagem": "deterministico",
         "ganho": "Um lugar só para \"quem pode o quê\" na tela.",
@@ -735,10 +752,13 @@
         ],
         "chave": "permissao-tela-espelha-api",
         "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "marcos",
           "joana",
           "tania",
-          "marcos",
-          "diego"
+          "helena"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -811,11 +831,8 @@
             ],
             "chave": "confirmacao-acao-reversivel",
             "comum_a": [
-              "cida",
-              "kenji",
               "patricia",
-              "marcos",
-              "tania"
+              "marcos"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -859,6 +876,13 @@
             "perguntas": [
               13
             ],
+            "chave": "dialogo-base",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos"
+            ],
             "analisado_em": "2026-12-21"
           }
         }
@@ -866,7 +890,7 @@
       "revisao": {
         "tipo": "simplificar",
         "como_esta": "O horário salva sozinho ao sair do campo; exceção de feriado com confirmação. EditorHorarioAtendimento.tsx tem 383 linhas para o salvamento automático.",
-        "sugestao": "Use um Salvar na aba, como em Perfil e Entrega, e \"Copiar para os outros dias\".",
+        "sugestao": "Grave a semana de um jeito só: um botão Salvar na aba, como em Perfil e Entrega, e o mesmo status \"Salvo\" para período novo e existente. O dono marca vários dias de uma vez ou usa \"Copiar para os outros dias\". A tela confere a sobreposição antes de enviar, e a api fica como guarda. O dia novo sugere o horário dos outros dias da loja.",
         "motivo": "A aba é a única que salva sozinha; o código paga caro por isso.",
         "abordagem": "tela",
         "ganho": "Comportamento igual nas abas e código menor.",
@@ -875,7 +899,7 @@
           26,
           1
         ],
-        "chave": "horario-atendimento",
+        "chave": "horarios-gravar-semana",
         "comum_a": [
           "cida",
           "kenji",
@@ -907,7 +931,7 @@
       "revisao": {
         "tipo": "simplificar",
         "como_esta": "O gerente cria, edita e desativa zona com confirmação. O aviso de valor alto da zona usa um diálogo próprio (ZonaDialog.tsx, fbf567da).",
-        "sugestao": "Ponha a confirmação de valor alto no MoneyInput, com o mesmo padrão do preço do item.",
+        "sugestao": "Use um MoneyInput único em todo valor em dinheiro. Ele seleciona o valor todo no foco, fica vazio quando apagado, não perde o primeiro clique em Salvar e confirma o valor alto com o aviso inline e um segundo Salvar. ZonaDialog, o item, as contas e o caixa usam esse componente; apague os avisos e diálogos próprios.",
         "motivo": "Dois padrões de aviso de valor no app.",
         "abordagem": "tela",
         "ganho": "Um padrão só.",
@@ -915,13 +939,12 @@
           13,
           25
         ],
-        "chave": "campo-dinheiro-aviso",
+        "chave": "campo-dinheiro",
         "comum_a": [
           "cida",
           "kenji",
           "patricia",
-          "marcos",
-          "tania"
+          "marcos"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -1002,8 +1025,10 @@
               20,
               21
             ],
-            "chave": "primeiro-clique-salvar",
+            "chave": "campo-dinheiro",
             "comum_a": [
+              "cida",
+              "kenji",
               "patricia",
               "marcos"
             ],
@@ -1014,9 +1039,9 @@
       "revisao": {
         "tipo": "simplificar",
         "como_esta": "O gerente liga e desliga o Brownie e cria item com um clique em Salvar.",
-        "sugestao": "Ao desligar, ofereça \"Acabou hoje\", que religa sozinho na abertura do dia seguinte.",
+        "sugestao": "Ao desligar, ofereça \"Acabou hoje\": o item volta sozinho na abertura do dia seguinte. Mantenha \"Desligar até eu religar\" como segunda opção.",
         "motivo": "O gerente desliga no pico e esquece de religar.",
-        "abordagem": "tela",
+        "abordagem": "deterministico",
         "ganho": "Item volta sozinho.",
         "perguntas": [
           1,
@@ -1024,9 +1049,8 @@
         ],
         "chave": "cardapio-acabou-hoje",
         "comum_a": [
-          "joana",
-          "cida",
-          "marcos"
+          "marcos",
+          "joana"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -1104,10 +1128,7 @@
             ],
             "chave": "mapa-fluxo-atendente",
             "comum_a": [
-              "marcos",
-              "cida",
-              "kenji",
-              "patricia"
+              "marcos"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1127,10 +1148,7 @@
         ],
         "chave": "mapa-fluxo-atendente",
         "comum_a": [
-          "marcos",
-          "cida",
-          "kenji",
-          "patricia"
+          "marcos"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -1198,7 +1216,7 @@
       "revisao": {
         "tipo": "corrigir",
         "como_esta": "Os pedidos do simulador vão do aceite à entrega. O atendente aceita texto livre só na confirmação final; tipo, endereço, pagamento, bairro e item aceitam só botão ou número.",
-        "sugestao": "Casador por rótulo e sinônimo com normalizarTexto e, sem casar, classificador LLM com enum Zod dos ids oferecidos.",
+        "sugestao": "Ponha um casador único em @whaviso/shared, usado por todo node de lista, pela confirmação e pelo pedido de humano. Ele normaliza o texto (acento, maiúscula, letras repetidas como \"simm\") e casa com o rótulo e os sinônimos de cada opção oferecida. O que não casa vai à LLM com saída enum Zod dos ids oferecidos e falha fechada, como classificarConfirmacao. Sem LLM ou sem casar, o atendente repete a pergunta com as opções. As 4 normalizações de texto viram esse casador.",
         "motivo": "É o mesmo defeito do \"simm\" em outros passos.",
         "abordagem": "deterministico+llm",
         "ganho": "Menos conversas que o gerente precisa assumir.",
@@ -1212,8 +1230,8 @@
           "cida",
           "kenji",
           "patricia",
-          "joana",
-          "marcos"
+          "marcos",
+          "joana"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -1238,7 +1256,7 @@
       "revisao": {
         "tipo": "simplificar",
         "como_esta": "Novo pedido com busca de cliente, taxa pela zona e aviso de item desligado.",
-        "sugestao": "Ao achar o cliente, preencha o último endereço e sugira a última forma de pagamento.",
+        "sugestao": "Ao achar o cliente pelo telefone ou pelo nome, preencha o nome e o último endereço, e sugira a última forma de pagamento.",
         "motivo": "O sistema já tem os dois dados.",
         "abordagem": "reusar_dado",
         "ganho": "Menos campos por pedido.",
@@ -1251,7 +1269,6 @@
           "cida",
           "kenji",
           "patricia",
-          "joana",
           "marcos"
         ],
         "analisado_em": "2026-12-21"
@@ -1323,13 +1340,12 @@
               25,
               37
             ],
-            "chave": "selo-pagamento-pedido",
+            "chave": "pagamento-calculado-na-api",
             "comum_a": [
               "cida",
-              "kenji",
               "patricia",
-              "joana",
-              "marcos"
+              "marcos",
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1338,7 +1354,7 @@
       "revisao": {
         "tipo": "corrigir",
         "como_esta": "Card e semana mostram sinal e Falta receber. Concluir com saldo pede confirmação. O saldo e o selo são calculados no front, em 2 cópias (pedidos/estados.ts e despacho/estados.ts).",
-        "sugestao": "A api devolve situacao_pagamento e falta_receber no DTO; as telas só mostram.",
+        "sugestao": "Calcule o dinheiro do pedido uma vez, numa função SQL. A api devolve no DTO do pedido e da corrida: situacao_pagamento, falta_receber, troco_centavos e dinheiro_com_motoboy_centavos. O caixa, o aviso ao motoboy, o link e as telas leem esses campos; o front só formata. Apague seloDoPix e as cópias do cálculo de troco.",
         "motivo": "As correções r15-003, r16-001, r8v-10 e marcos-r12-001 mudaram as 2 cópias.",
         "abordagem": "deterministico",
         "ganho": "Uma regra só e menos rodadas.",
@@ -1346,13 +1362,12 @@
           20,
           25
         ],
-        "chave": "selo-pagamento-pedido",
+        "chave": "pagamento-calculado-na-api",
         "comum_a": [
           "cida",
-          "kenji",
           "patricia",
-          "joana",
-          "marcos"
+          "marcos",
+          "diego"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -1455,12 +1470,11 @@
             ],
             "chave": "pedido-cancelado-como-problema",
             "comum_a": [
-              "joana",
               "cida",
-              "marcos",
               "kenji",
               "patricia",
-              "tania",
+              "marcos",
+              "joana",
               "diego"
             ],
             "analisado_em": "2026-12-21"
@@ -1508,12 +1522,11 @@
             ],
             "chave": "pedido-cancelado-como-problema",
             "comum_a": [
-              "joana",
               "cida",
-              "marcos",
               "kenji",
               "patricia",
-              "tania",
+              "marcos",
+              "joana",
               "diego"
             ],
             "analisado_em": "2026-12-21"
@@ -1560,12 +1573,11 @@
             ],
             "chave": "pedido-cancelado-como-problema",
             "comum_a": [
-              "joana",
               "cida",
-              "marcos",
               "kenji",
               "patricia",
-              "tania",
+              "marcos",
+              "joana",
               "diego"
             ],
             "analisado_em": "2026-12-21"
@@ -1618,15 +1630,6 @@
               2,
               20
             ],
-            "chave": "membro-nome",
-            "comum_a": [
-              "marcos",
-              "cida",
-              "kenji",
-              "patricia",
-              "joana",
-              "tania"
-            ],
             "analisado_em": "2026-12-21"
           }
         }
@@ -1634,7 +1637,7 @@
       "revisao": {
         "tipo": "corrigir",
         "como_esta": "Cancelar pede motivo e o cancelado fica em \"Cancelados\", mas no banco é um problema do tipo cancelamento.",
-        "sugestao": "Crie o status cancelado no pedido, com migration e backfill; apague os filtros de problema_tipo.",
+        "sugestao": "Crie o status cancelado no pedido, com migration e backfill dos pedidos com problema_tipo cancelamento. Cada tela, contagem, caixa, acerto e relatório filtra pelo status. Apague os filtros de problema_tipo cancelamento (37 trechos em 17 arquivos).",
         "motivo": "Cada tela e relatório filtra o cancelamento à mão.",
         "abordagem": "deterministico",
         "ganho": "Contagens certas sem filtro extra.",
@@ -1644,12 +1647,11 @@
         ],
         "chave": "pedido-cancelado-como-problema",
         "comum_a": [
-          "joana",
           "cida",
-          "marcos",
           "kenji",
           "patricia",
-          "tania",
+          "marcos",
+          "joana",
           "diego"
         ],
         "analisado_em": "2026-12-21"
@@ -1742,11 +1744,6 @@
             "perguntas": [
               13
             ],
-            "chave": "preco-a-partir-de",
-            "comum_a": [
-              "patricia",
-              "marcos"
-            ],
             "analisado_em": "2026-12-21"
           }
         },
@@ -1782,7 +1779,7 @@
           "revisao": {
             "tipo": "corrigir",
             "como_esta": "O Salão usa os rótulos do Novo pedido (b48416e6). Os rótulos das formas de pagamento estão em 6 cópias: caixa/estados.ts (ainda diz \"Crédito\"), despacho/estados.ts, pedidos/estados.ts, relatorios/SecaoPagamentos.tsx, salao/ComandaPanel.tsx e motoboys_conta/MotoboyPublico.tsx.",
-            "sugestao": "Crie uma tabela única de rótulos em frontend/src/shared e use nas 6 telas.",
+            "sugestao": "Crie uma tabela única de rótulos das formas de pagamento e use nas 6 telas, inclusive no seletor de Entregue (ver diego-r12-005).",
             "motivo": "O Caixa ainda mostra o nome antigo: o defeito segue lá.",
             "abordagem": "tela",
             "ganho": "Um rótulo por forma em todo o app.",
@@ -1790,14 +1787,10 @@
               13,
               25
             ],
-            "chave": "rotulos-forma-pagamento",
+            "chave": "forma-pagamento",
             "comum_a": [
-              "cida",
-              "kenji",
               "patricia",
-              "joana",
               "marcos",
-              "tania",
               "diego"
             ],
             "analisado_em": "2026-12-21"
@@ -1807,20 +1800,20 @@
       "revisao": {
         "tipo": "simplificar",
         "como_esta": "Fechar comanda sem caixa aberto dá mensagem com link (salao/service.ts:222 lança caixa_fechado). O pedido entregue sem caixa é aceito.",
-        "sugestao": "Siga a regra do pedido, ou abra o caixa no próprio diálogo.",
+        "sugestao": "Feche a comanda mesmo sem caixa aberto: ela entra sozinha no próximo caixa, como o pedido entregue (ver a estação caixa).",
         "motivo": "Duas regras opostas para o mesmo dinheiro.",
         "abordagem": "deterministico",
         "ganho": "Fecha a mesa sem trocar de tela.",
         "perguntas": [
           13
         ],
-        "chave": "salao-comanda-caixa",
+        "chave": "caixa-abertura",
         "comum_a": [
           "cida",
           "kenji",
           "patricia",
-          "joana",
-          "marcos"
+          "marcos",
+          "joana"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -1880,13 +1873,6 @@
             "ganho": "",
             "perguntas": [
               20
-            ],
-            "chave": "estoque-por-item",
-            "comum_a": [
-              "marcos",
-              "cida",
-              "kenji",
-              "patricia"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1952,13 +1938,6 @@
           15,
           21
         ],
-        "chave": "estoque-por-item",
-        "comum_a": [
-          "marcos",
-          "cida",
-          "kenji",
-          "patricia"
-        ],
         "analisado_em": "2026-12-21"
       }
     },
@@ -2020,15 +1999,6 @@
               34,
               37
             ],
-            "chave": "telefone-revelar",
-            "comum_a": [
-              "marcos",
-              "joana",
-              "tania",
-              "cida",
-              "kenji",
-              "patricia"
-            ],
             "analisado_em": "2026-12-21"
           }
         },
@@ -2078,37 +2048,30 @@
             "perguntas": [
               5
             ],
-            "chave": "telefone-revelar",
-            "comum_a": [
-              "marcos",
-              "joana",
-              "tania",
-              "cida",
-              "kenji",
-              "patricia"
-            ],
             "analisado_em": "2026-12-21"
           }
         }
       ],
       "revisao": {
-        "tipo": "ok",
-        "como_esta": "Telefone mascarado, revelação com registro e limite de 10 por minuto (429 com tempo).",
-        "sugestao": "",
-        "motivo": "Protege o dado sensível sem passo a mais. A regra do fiado em aberto está em revisão em outras personas.",
+        "tipo": "corrigir",
+        "como_esta": "Telefone mascarado, revelação com registro e limite de 10 por minuto (429 com tempo). A ficha e o caixa calculam o fiado em aberto por regras diferentes (joana-r11-005, joana-r12-001).",
+        "sugestao": "Crie uma função no banco que diz o fiado em aberto de cada cliente. A ficha, o caixa (Quem deve e Fiado marcado neste turno) e a baixa leem essa função. A ficha ganha o botão Receber fiado, que abre a mesma baixa do caixa já com o pedido escolhido.",
+        "motivo": "Duas regras para a mesma dívida já mostraram valores diferentes.",
         "abordagem": "deterministico",
-        "ganho": "",
+        "ganho": "O mesmo fiado em toda tela.",
         "perguntas": [
-          34,
-          35
+          13,
+          21,
+          25
         ],
-        "chave": "fiado-em-aberto-regra-unica",
+        "chave": "fiado-regra-unica",
         "comum_a": [
-          "joana",
-          "tania",
           "cida",
+          "kenji",
+          "patricia",
           "marcos",
-          "patricia"
+          "joana",
+          "tania"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -2138,23 +2101,24 @@
       "nao_testado": [],
       "itens": [],
       "revisao": {
-        "tipo": "ok",
-        "como_esta": "Abrir com troco, suprimento, sangria e venda; fechar com diferença e observação. As contas vêm da api (qtd_entregues, 5f7e9031).",
-        "sugestao": "",
-        "motivo": "Regra no backend; o front só formata.",
+        "tipo": "simplificar",
+        "como_esta": "Abrir com troco, suprimento, sangria e venda; fechar com diferença e observação. As contas vêm da api (qtd_entregues, 5f7e9031). O pedido entregue antes de abrir o caixa só aparece num aviso, e o saldo inicial é digitado a cada abertura.",
+        "sugestao": "Abra o caixa já com o que ficou de fora: o troco do último fechamento como saldo inicial, os pedidos entregues e as comandas fechadas desde o último fechamento (com a opção de tirar um) e o que ficou do turno anterior. Pedido e comanda fechados com o caixa fechado entram sozinhos no próximo caixa.",
+        "motivo": "O dono precisa lembrar de abrir o caixa antes da primeira venda. O que entra antes fica num aviso.",
         "abordagem": "deterministico",
-        "ganho": "",
+        "ganho": "Nenhuma venda fora do caixa e menos digitação na abertura.",
         "perguntas": [
-          20,
-          25
+          2,
+          3,
+          15
         ],
-        "chave": "caixa-fechamento",
+        "chave": "caixa-abertura",
         "comum_a": [
           "cida",
           "kenji",
           "patricia",
           "marcos",
-          "tania"
+          "joana"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -2197,11 +2161,8 @@
         ],
         "chave": "contas-pagar-credor-opcional",
         "comum_a": [
-          "cida",
-          "kenji",
           "patricia",
-          "marcos",
-          "tania"
+          "marcos"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -2268,12 +2229,12 @@
               20,
               33
             ],
-            "chave": "relatorios-totais",
+            "chave": "faturamento-fonte-unica",
             "comum_a": [
-              "patricia",
-              "marcos",
               "cida",
               "kenji",
+              "patricia",
+              "marcos",
               "tania"
             ],
             "analisado_em": "2026-12-21"
@@ -2283,7 +2244,7 @@
       "revisao": {
         "tipo": "simplificar",
         "como_esta": "Vendas mostra Faturamento R$ 120,00 e o aviso \"Este total não é o do caixa\"; o caixa fechou com R$ 155,00.",
-        "sugestao": "Mostre a ponte entre os dois números: faturamento, mais sinais recebidos, mais fiado recebido, igual ao total do caixa. A api devolve as parcelas.",
+        "sugestao": "Crie uma função no banco que calcula o faturamento do período: pedidos entregues e comandas do salão, com a taxa de entrega numa linha própria. Dashboard, Relatórios e Mais vendidos leem essa função; os itens servem só ao detalhe por item. Os Relatórios mostram a ponte até o caixa: faturamento, mais sinais recebidos, mais fiado recebido. A api devolve as parcelas.",
         "motivo": "O aviso explica que diferem, mas não diz por quê. O gerente ainda não sabe qual número vale.",
         "abordagem": "deterministico",
         "ganho": "O gerente confere sozinho, sem chamar o dono.",
@@ -2292,12 +2253,12 @@
           20,
           25
         ],
-        "chave": "relatorios-totais",
+        "chave": "faturamento-fonte-unica",
         "comum_a": [
-          "patricia",
-          "marcos",
           "cida",
           "kenji",
+          "patricia",
+          "marcos",
           "tania"
         ],
         "analisado_em": "2026-12-21"
@@ -2337,16 +2298,6 @@
         "ganho": "",
         "perguntas": [
           35
-        ],
-        "chave": "isolamento-lojas",
-        "comum_a": [
-          "joana",
-          "tania",
-          "marcos",
-          "diego",
-          "cida",
-          "kenji",
-          "patricia"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -2420,12 +2371,9 @@
             ],
             "chave": "equipe-acesso-tempo-real",
             "comum_a": [
-              "marcos",
               "cida",
-              "kenji",
               "patricia",
-              "joana",
-              "tania"
+              "marcos"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -2472,10 +2420,13 @@
             ],
             "chave": "permissao-tela-espelha-api",
             "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
               "joana",
               "tania",
-              "marcos",
-              "diego"
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -2535,12 +2486,9 @@
             ],
             "chave": "equipe-acesso-tempo-real",
             "comum_a": [
-              "marcos",
               "cida",
-              "kenji",
               "patricia",
-              "joana",
-              "tania"
+              "marcos"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -2584,13 +2532,6 @@
             "perguntas": [
               5,
               37
-            ],
-            "chave": "equipe-cargo-acesso",
-            "comum_a": [
-              "marcos",
-              "cida",
-              "kenji",
-              "patricia"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -2651,10 +2592,7 @@
             ],
             "chave": "mapa-fluxo-atendente",
             "comum_a": [
-              "marcos",
-              "cida",
-              "kenji",
-              "patricia"
+              "marcos"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -2745,10 +2683,13 @@
             ],
             "chave": "permissao-tela-espelha-api",
             "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
               "joana",
               "tania",
-              "marcos",
-              "diego"
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -2795,12 +2736,9 @@
             ],
             "chave": "equipe-acesso-tempo-real",
             "comum_a": [
-              "marcos",
               "cida",
-              "kenji",
               "patricia",
-              "joana",
-              "tania"
+              "marcos"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -2847,10 +2785,7 @@
             ],
             "chave": "mapa-fluxo-atendente",
             "comum_a": [
-              "marcos",
-              "cida",
-              "kenji",
-              "patricia"
+              "marcos"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -2898,12 +2833,9 @@
             ],
             "chave": "equipe-acesso-tempo-real",
             "comum_a": [
-              "marcos",
               "cida",
-              "kenji",
               "patricia",
-              "joana",
-              "tania"
+              "marcos"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -2950,10 +2882,7 @@
             ],
             "chave": "mapa-fluxo-atendente",
             "comum_a": [
-              "marcos",
-              "cida",
-              "kenji",
-              "patricia"
+              "marcos"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -3013,10 +2942,7 @@
             ],
             "chave": "mapa-fluxo-atendente",
             "comum_a": [
-              "marcos",
-              "cida",
-              "kenji",
-              "patricia"
+              "marcos"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -3037,12 +2963,9 @@
         ],
         "chave": "equipe-acesso-tempo-real",
         "comum_a": [
-          "marcos",
           "cida",
-          "kenji",
           "patricia",
-          "joana",
-          "tania"
+          "marcos"
         ],
         "analisado_em": "2026-12-21"
       }
