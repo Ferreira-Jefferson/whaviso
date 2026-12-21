@@ -148,6 +148,8 @@ export const PagamentoSaida = z.strictObject({
   id: UuidSchema,
   loja_id: UuidSchema,
   pedido_id: UuidSchema,
+  /** Código do pedido que a loja usa (ex.: FDC-261220-014). Só vem na listagem. */
+  pedido_codigo: z.string().nullable().optional(),
   status: statusPagamento,
   valor_centavos: ValorCobranca,
   txid: z.string().nullable(),

@@ -37,7 +37,7 @@ export function BrCodeDialog({ pagamento, onFechar }: Props) {
     <Dialog
       aberto={pagamento !== null}
       onFechar={fechar}
-      titulo={pagamento ? `Pix do pedido ${refPedido(pagamento.pedido_id)}` : 'Pix'}
+      titulo={pagamento ? `Pix do pedido ${refPedido(pagamento.pedido_id, pagamento.pedido_codigo)}` : 'Pix'}
       className="max-w-md"
       acoes={
         <>

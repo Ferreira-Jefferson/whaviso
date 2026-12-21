@@ -211,6 +211,7 @@ interface LinhaPag {
   id: string
   loja_id: string
   pedido_id: string
+  pedido_codigo?: string | null
   status: StatusPagamento
   valor_centavos: number
   txid: string | null
@@ -226,6 +227,7 @@ function mapearPag(l: LinhaPag): PagamentoSaida {
     id: l.id,
     loja_id: l.loja_id,
     pedido_id: l.pedido_id,
+    ...(l.pedido_codigo !== undefined ? { pedido_codigo: l.pedido_codigo } : {}),
     status: l.status,
     valor_centavos: l.valor_centavos,
     txid: l.txid,
@@ -341,13 +343,16 @@ export async function listar(
   lojaId: string,
   filtro: PagamentosFiltro,
 ): Promise<PagamentoSaida[]> {
-  const porPedido = filtro.pedido_id ? sql`and pedido_id = ${filtro.pedido_id}` : sqlBruto('')
-  const porStatus = filtro.status ? sql`and status = ${filtro.status}` : sqlBruto('')
+  const porPedido = filtro.pedido_id ? sql`and pg.pedido_id = ${filtro.pedido_id}` : sqlBruto('')
+  const porStatus = filtro.status ? sql`and pg.status = ${filtro.status}` : sqlBruto('')
   const linhas = await consultar<LinhaPag>(
     exec,
-    sql`select ${COLS_PAG} from public.pagamentos
-          where loja_id = ${lojaId} ${porPedido} ${porStatus}
-          order by criado_em desc`,
+    sql`select pg.id, pg.loja_id, pg.pedido_id, pd.codigo as pedido_codigo, pg.status, pg.valor_centavos,
+               pg.txid, pg.br_code, pg.expira_em, pg.pago_em, pg.criado_em, pg.atualizado_em
+          from public.pagamentos pg
+          left join public.pedidos pd on pd.id = pg.pedido_id and pd.loja_id = pg.loja_id
+          where pg.loja_id = ${lojaId} ${porPedido} ${porStatus}
+          order by pg.criado_em desc`,
   )
   return linhas.map(mapearPag)
 }

@@ -15,7 +15,7 @@ export const TOM_STATUS: Record<StatusPagamento, 'atencao' | 'sucesso' | 'neutro
   cancelado: 'erro',
 }
 
-/** Pedido so tem id nesta API: mostra o fim do UUID como referencia curta. */
-export function refPedido(pedidoId: string): string {
-  return pedidoId.slice(-6).toUpperCase()
+/** Referência do pedido: o código que a loja usa; sem código, o fim do UUID como id curto. */
+export function refPedido(pedidoId: string, codigo?: string | null): string {
+  return codigo || pedidoId.slice(-6).toUpperCase()
 }

@@ -465,6 +465,17 @@ describe('conciliação / cancelamento / expiração', () => {
     const ids = lista.json().pagamentos.map((p: { id: string }) => p.id)
     expect(ids).toContain(pag.id)
   })
+
+  it('listagem traz o código do pedido que a loja usa (patricia-r17-003)', async () => {
+    if (!disponivel) return
+    const f = registrar(await seedLojaComMembro('dono'))
+    const app = await montarApp()
+    const h = auth(f.userId, f.lojaId)
+    const pag = await criarCobranca(app, h, f.lojaId)
+    const lista = await app.inject({ method: 'GET', url: `/v1/pagamentos?pedido_id=${pag.pedido_id}`, headers: h })
+    await app.close()
+    expect(lista.json().pagamentos[0].pedido_codigo).toBe('P' + pag.pedido_id.slice(0, 6).toUpperCase())
+  })
 })
 
 describe('matriz de privilégio por SET ROLE (SEC-030/032)', () => {

@@ -72,7 +72,7 @@ export function ListaPagamentos() {
       principal: true,
       render: (p) => (
         <span className="font-medium text-tinta">
-          Pedido <span className="tabular font-semibold">#{refPedido(p.pedido_id)}</span>
+          Pedido <span className="tabular font-semibold">#{refPedido(p.pedido_id, p.pedido_codigo)}</span>
         </span>
       ),
     },
