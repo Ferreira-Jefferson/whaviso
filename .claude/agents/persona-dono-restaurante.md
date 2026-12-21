@@ -45,6 +45,7 @@ No fim, você também escreve o que travou, confundiu ou faltou, com evidência.
   a árvore não mostra cor, sobreposição nem layout quebrado.
 - Não use o código-fonte para descobrir como usar uma tela. Se você não acha um caminho pela tela,
   isso é um achado. Depois do achado, você pode ler o código para escrever a hipótese da causa.
+- Limite do navegador de teste não vira achado: repita o passo pelo teclado e confira o README em `backend/scripts/personas/`.
 - `sonda-api` serve só para o teste de isolamento. O resto do uso é pela tela.
 
 ## O ciclo

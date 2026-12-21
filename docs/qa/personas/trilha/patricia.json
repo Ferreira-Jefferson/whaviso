@@ -1954,47 +1954,6 @@
           }
         },
         {
-          "id": "patricia-r4-p3-05",
-          "rodada": 4,
-          "sev": "P3",
-          "titulo": "Botão \"Cancelar\" do Novo grupo não respondeu ao clique do navegador de teste",
-          "estado": "verificado",
-          "correcao": "",
-          "verificado_na": null,
-          "historico": [
-            {
-              "quando": "Rodada 7",
-              "data": "16/12/2026",
-              "tipo": "verificacao",
-              "texto": "Novo grupo de opções: clicar Cancelar fechou o diálogo na hora (0 diálogos depois).",
-              "veredito": "verificado"
-            },
-            {
-              "quando": "Rodada 5",
-              "tipo": "verificacao",
-              "texto": "o erro vinha do comando por texto do laboratório."
-            }
-          ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md",
-          "revisao": {
-            "tipo": "remover",
-            "como_esta": "O Cancelar do Novo grupo funciona; a falha vinha do comando de teste.",
-            "sugestao": "Tire o item da trilha do produto e registre o caso na documentação do navegador do laboratório.",
-            "motivo": "Não é defeito que a persona real encontra. Na trilha, ele conta como achado e infla as rodadas.",
-            "abordagem": "remover",
-            "ganho": "Trilha só com o que o usuário vê.",
-            "perguntas": [
-              24
-            ],
-            "chave": "limite-do-laboratorio",
-            "comum_a": [
-              "kenji",
-              "patricia"
-            ],
-            "analisado_em": "2026-12-21"
-          }
-        },
-        {
           "id": "patricia-r5-p3-04",
           "rodada": 5,
           "sev": "P3",
@@ -5146,47 +5105,6 @@
           }
         },
         {
-          "id": "patricia-r4-p3-07",
-          "rodada": 4,
-          "sev": "P3",
-          "titulo": "Promoção tipo Combo: a lista \"Adicionar item ao combo\" não aceitou a seleção pelo comando",
-          "estado": "verificado",
-          "correcao": "",
-          "verificado_na": null,
-          "historico": [
-            {
-              "quando": "Rodada 7",
-              "data": "16/12/2026",
-              "tipo": "verificacao",
-              "texto": "Em Nova promoção > Combo, o comando selecionar ainda estoura o tempo (limite da ferramenta), mas pelo teclado (focar a lista, setas, Adicionar) o item entrou no combo. O produto funciona.",
-              "veredito": "verificado"
-            },
-            {
-              "quando": "Rodada 5",
-              "tipo": "verificacao",
-              "texto": "limite do comando selecionar; pelo teclado funciona."
-            }
-          ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md",
-          "revisao": {
-            "tipo": "remover",
-            "como_esta": "Pelo teclado o combo aceita o item.",
-            "sugestao": "Tire o item da trilha do produto e registre o caso na documentação do navegador do laboratório.",
-            "motivo": "Não é defeito que a persona real encontra. Na trilha, ele conta como achado e infla as rodadas.",
-            "abordagem": "remover",
-            "ganho": "Trilha só com o que o usuário vê.",
-            "perguntas": [
-              24
-            ],
-            "chave": "limite-do-laboratorio",
-            "comum_a": [
-              "kenji",
-              "patricia"
-            ],
-            "analisado_em": "2026-12-21"
-          }
-        },
-        {
           "id": "patricia-r6-p3-02",
           "rodada": 6,
           "sev": "P3",
@@ -7057,42 +6975,7 @@
         "Notas fiscais no celular sem quebra de layout (r19)"
       ],
       "nao_testado": [],
-      "itens": [
-        {
-          "id": "patricia-r5-p3-07",
-          "rodada": 5,
-          "sev": "P3",
-          "titulo": "Celular: o navegador em modo celular não chegou a entrar (botão Google sem resposta)",
-          "estado": "verificado",
-          "correcao": "2735b75",
-          "verificado_na": 6,
-          "historico": [
-            {
-              "quando": "Rodada 5",
-              "tipo": "achado",
-              "texto": "Com o perfil já logado o celular abre. Entrar por um segundo perfil continua sem resposta no laboratório."
-            }
-          ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/_INDEX.md",
-          "revisao": {
-            "tipo": "remover",
-            "como_esta": "Com o perfil logado o celular abre; o segundo perfil é limite do laboratório.",
-            "sugestao": "Tire o item da trilha do produto e registre o caso na documentação do navegador do laboratório.",
-            "motivo": "Não é defeito que a persona real encontra. Na trilha, ele conta como achado e infla as rodadas.",
-            "abordagem": "remover",
-            "ganho": "Trilha só com o que o usuário vê.",
-            "perguntas": [
-              24
-            ],
-            "chave": "limite-do-laboratorio",
-            "comum_a": [
-              "kenji",
-              "patricia"
-            ],
-            "analisado_em": "2026-12-21"
-          }
-        }
-      ],
+      "itens": [],
       "revisao": {
         "tipo": "ok",
         "como_esta": "Pedidos, cozinha, caixa e despacho cabem em 375 px (celular_375.mjs); a faixa de passos fica compacta.",
