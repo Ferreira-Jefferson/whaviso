@@ -6,6 +6,7 @@ import { calcularBranding } from './branding'
 import { iniciais } from './iniciais'
 import type { LojaResumo } from './contratos'
 import { useTenant } from './context'
+import { useOutraAbaEmOutraLoja } from './outra_aba'
 
 export function AvatarLoja({ loja, className }: { loja: LojaResumo; className?: string }) {
   const marca = calcularBranding(loja.cores)
@@ -27,28 +28,12 @@ export function AvatarLoja({ loja, className }: { loja: LojaResumo; className?: 
   )
 }
 
-// Tempo longo de propósito: em tela pesada a pessoa (ou a ferramenta de teste) só olha o seletor alguns
-// segundos depois do clique, e 8 s já tinham vencido (kenji-r13-002, tania-r11-001). O botão fecha antes.
-const DURACAO_AVISO_MS = 30_000
-
 export function SeletorLoja() {
-  const { lojas, lojaAtiva, trocaLoja, selecionarLoja } = useTenant()
+  const { lojas, lojaAtiva, selecionarLoja } = useTenant()
   const [aberto, setAberto] = useState(false)
   const raiz = useRef<HTMLDivElement>(null)
   const menuId = useId()
-  const [avisoLoja, setAvisoLoja] = useState<string | null>(null)
-
-  // Mostra o aviso da última troca de loja (pelo seletor, pela criação de uma loja ou pelo "usar" da lista
-  // de lojas): cada aba tem a sua loja ativa e o dono precisa ver qual ficou nesta aba. A troca vem do
-  // provider; assim o aviso aparece mesmo se este componente remontou entre a troca e a tela.
-  useEffect(() => {
-    if (!trocaLoja) return
-    const restante = DURACAO_AVISO_MS - (Date.now() - trocaLoja.em)
-    if (restante <= 0) return
-    setAvisoLoja(trocaLoja.nome)
-    const t = window.setTimeout(() => setAvisoLoja(null), restante)
-    return () => window.clearTimeout(t)
-  }, [trocaLoja])
+  const outraAba = useOutraAbaEmOutraLoja(lojaAtiva?.id ?? null, lojaAtiva?.nome ?? null)
 
   useEffect(() => {
     if (!aberto) return
@@ -96,20 +81,13 @@ export function SeletorLoja() {
         {lojas.length > 1 && <ChevronDown className="size-5 flex-none text-tinta-2" strokeWidth={1.75} aria-hidden />}
       </button>
 
-      {avisoLoja && (
-        <div
+      {outraAba && (
+        <p
           role="status"
-          className="absolute left-0 top-[calc(100%+6px)] z-20 w-[min(340px,calc(100vw-32px))] rounded-input border border-linha bg-cartao px-3 py-2 text-xs text-tinta-2 shadow-lg"
+          className="absolute left-0 top-[calc(100%+4px)] z-10 w-[min(340px,calc(100vw-32px))] rounded-input border border-linha bg-cartao px-3 py-1.5 text-xs text-tinta-2 shadow-sm"
         >
-          Esta aba agora mostra "{avisoLoja}". As outras abas continuam na loja em que estavam.
-          <button
-            type="button"
-            onClick={() => setAvisoLoja(null)}
-            className="ml-2 font-bold text-salvia underline focus-visible:outline-2 focus-visible:outline-salvia"
-          >
-            Entendi
-          </button>
-        </div>
+          Outra aba mostra "{outraAba}". Cada aba tem a sua loja ativa.
+        </p>
       )}
 
       {aberto && lojas.length > 1 && (

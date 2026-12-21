@@ -53,19 +53,6 @@ export function TenantProvider({ children }: { children: ReactNode }) {
 
   // Loja salva que nao bate com a resposta de /lojas (removida/sem acesso): refaz o que foi
   // consultado com a loja semeada, agora com o header da loja real.
-  // Registra a troca de loja aqui (e não no seletor): o seletor remonta quando a porta de acesso ou o
-  // shell recarregam, e a ref dele voltava a null sem lembrar a loja anterior (tania-r11-001).
-  const [trocaLoja, setTrocaLoja] = useState<{ nome: string; em: number } | null>(null)
-  const idVistoRef = useRef<string | null>(null)
-  const idVisto = lojaAtiva?.id ?? null
-  const nomeVisto = lojaAtiva?.nome ?? null
-  useEffect(() => {
-    const anterior = idVistoRef.current
-    idVistoRef.current = idVisto
-    if (anterior === null || idVisto === null || anterior === idVisto) return
-    setTrocaLoja({ nome: nomeVisto ?? '', em: Date.now() })
-  }, [idVisto, nomeVisto])
-
   const semeadaRef = useRef<string | null>(null)
   useEffect(() => {
     if (semeada) semeadaRef.current = semeada
@@ -124,11 +111,10 @@ export function TenantProvider({ children }: { children: ReactNode }) {
       lojaSemeada: semeada !== null,
       perdeuAcesso,
       erro: consulta.error,
-      trocaLoja,
       selecionarLoja,
       recarregar: () => void consulta.refetch(),
     }),
-    [lojas, lojaAtiva, consulta, selecionarLoja, semeada, perdeuAcesso, trocaLoja],
+    [lojas, lojaAtiva, consulta, selecionarLoja, semeada, perdeuAcesso],
   )
 
   return <TenantContext value={value}>{children}</TenantContext>

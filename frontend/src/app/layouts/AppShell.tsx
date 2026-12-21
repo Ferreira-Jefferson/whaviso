@@ -13,6 +13,7 @@ import { BellLogo, Button, EmptyState, ErrorState, Skeleton, cn } from '@/shared
 import { GRUPOS_NAV, ROTA_INICIAL, ROTAS, ROTAS_SEM_LOJA, podeVerRota, rotaDisponivelNaLoja, type GrupoNav, type RotaModulo } from '../rotas'
 import { useEhOperador } from '../sonda_operador'
 import { usePermissoesLojaAtiva } from '../permissoes_loja'
+import { tituloDaAba } from '../titulo_aba'
 import { useOnboarding } from '@/modules/onboarding/api'
 import { INFO_ETAPA, proximaEtapaDoCargo } from '@/modules/onboarding/estados'
 
@@ -22,6 +23,15 @@ const FOCO = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visib
 function useGrupoAtivo(): GrupoNav | undefined {
   const { pathname } = useLocation()
   return ROTAS.find((r) => pathname === `/${r.caminho}` || pathname.startsWith(`/${r.caminho}/`))?.grupo
+}
+
+function useTituloDaAba() {
+  const { pathname } = useLocation()
+  const { lojaAtiva } = useTenant()
+  const nome = lojaAtiva?.nome ?? null
+  useEffect(() => {
+    document.title = tituloDaAba(pathname, nome)
+  }, [pathname, nome])
 }
 
 /** Conta que ainda nao tem loja: o menu mostra so o cadastro da loja, sem o resto do painel. */
@@ -562,6 +572,7 @@ function useLateralAberta() {
 
 export function AppShell() {
   const lateral = useLateralAberta()
+  useTituloDaAba()
   return (
     <div className={cn('grid min-h-dvh', lateral.aberta ? 'md:grid-cols-[248px_1fr]' : 'md:grid-cols-[60px_1fr]')}>
       {lateral.aberta ? <Sidebar onRecolher={lateral.alternar} /> : <RailColapsado onExpandir={lateral.alternar} />}

@@ -1,12 +1,20 @@
-// O título padrão da aba é o mesmo da landing: nenhuma tela do painel mostra outro (helena-r9-004).
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+// O título da aba diz a tela e a loja ativa, para o dono com várias abas saber qual é qual (tema 26).
 import { describe, expect, it } from 'vitest'
+import { tituloDaAba } from './titulo_aba'
+import { ROTAS } from './rotas'
 
-describe('título da aba', () => {
-  it('index.html usa o título padrão das telas', () => {
-    const html = readFileSync(resolve(__dirname, '../../index.html'), 'utf8')
-    expect(html).toContain('<title>Whaviso | Pedidos de restaurante por WhatsApp</title>')
-    expect(html).not.toContain('Pedido não se perde')
+describe('tituloDaAba', () => {
+  it('junta o rótulo da tela e o nome da loja ativa', () => {
+    const cardapio = ROTAS.find((r) => r.caminho === 'cardapio')!
+    expect(tituloDaAba('/cardapio', 'Kenji Sushi Bar')).toBe(`${cardapio.rotulo} · Kenji Sushi Bar | Whaviso`)
+  })
+
+  it('vale para subrotas e toda tela do registry traz a loja', () => {
+    for (const r of ROTAS) expect(tituloDaAba(`/${r.caminho}/x`, 'Loja Z')).toContain('Loja Z')
+  })
+
+  it('sem loja ou sem tela conhecida, o título encolhe sem sobrar separador', () => {
+    expect(tituloDaAba('/inexistente', null)).toBe('Whaviso')
+    expect(tituloDaAba('/inexistente', 'Loja Z')).toBe('Loja Z | Whaviso')
   })
 })
