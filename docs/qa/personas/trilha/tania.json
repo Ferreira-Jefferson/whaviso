@@ -42,12 +42,15 @@
           2,
           14
         ],
-        "chave": "entrada-convite-google",
+        "chave": "convite-equipe",
         "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "marcos",
           "joana",
           "tania",
-          "marcos",
-          "diego"
+          "helena"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -144,11 +147,11 @@
               27,
               38
             ],
-            "chave": "troca-de-loja-aviso",
+            "chave": "loja-sempre-visivel",
             "comum_a": [
-              "tania",
+              "cida",
               "kenji",
-              "marcos"
+              "tania"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -157,7 +160,7 @@
       "revisao": {
         "tipo": "simplificar",
         "como_esta": "Trocar de loja muda o título \"Caixa · <loja>\" e os dados. Por baixo do seletor aparece \"Esta aba agora mostra <loja>. As outras abas continuam na loja em que estavam\", por 30 s, com o botão Entendi (shared/tenant/SeletorLoja.tsx).",
-        "sugestao": "Mostre o aviso só quando outra aba do app está aberta (BroadcastChannel). Sem outra aba, o título e o seletor bastam. Sem timer.",
+        "sugestao": "Mostre a loja ativa no layout: no cabeçalho, com nome, sigla e cor fixos, e no título de toda tela por loja, a partir de rotas.ts. Tire o aviso com tempo. Avise só quando outra aba do app mostra outra loja (BroadcastChannel).",
         "motivo": "A frase só serve a quem tem duas abas. Para os outros, o aviso pede um toque a mais e cobre a tela por 30 s.",
         "abordagem": "tela",
         "ganho": "menos 1 toque por troca; menos estado no TenantProvider",
@@ -166,11 +169,11 @@
           12,
           26
         ],
-        "chave": "troca-de-loja-aviso",
+        "chave": "loja-sempre-visivel",
         "comum_a": [
-          "tania",
+          "cida",
           "kenji",
-          "marcos"
+          "tania"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -239,11 +242,6 @@
             "perguntas": [
               35,
               36
-            ],
-            "chave": "cargo-financeiro",
-            "comum_a": [
-              "tania",
-              "kenji"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -333,10 +331,13 @@
             ],
             "chave": "permissao-tela-espelha-api",
             "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
               "joana",
               "tania",
-              "marcos",
-              "diego"
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -476,10 +477,13 @@
             ],
             "chave": "permissao-tela-espelha-api",
             "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
               "joana",
               "tania",
-              "marcos",
-              "diego"
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -577,6 +581,16 @@
               13,
               38
             ],
+            "chave": "permissao-tela-espelha-api",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "joana",
+              "tania",
+              "helena"
+            ],
             "analisado_em": "2026-12-21"
           }
         },
@@ -629,10 +643,13 @@
             ],
             "chave": "permissao-tela-espelha-api",
             "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
               "joana",
               "tania",
-              "marcos",
-              "diego"
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -684,27 +701,41 @@
               5,
               13
             ],
+            "chave": "permissao-tela-espelha-api",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "joana",
+              "tania",
+              "helena"
+            ],
             "analisado_em": "2026-12-21"
           }
         }
       ],
       "revisao": {
-        "tipo": "ok",
-        "como_esta": "O cargo financeiro (migration 0143) dá caixa, contas, acerto, relatórios e fiscal. O resto responde 403 e a tela mostra Sem permissão com Ir para Caixa.",
-        "sugestao": "",
-        "motivo": "A causa foi tratada na origem: o cargo certo no banco, não telas escondidas uma a uma.",
-        "abordagem": "outro",
-        "ganho": "",
+        "tipo": "simplificar",
+        "como_esta": "O cargo financeiro (migration 0143) dá caixa, contas, acerto, relatórios e fiscal. O resto responde 403 e a tela mostra Sem permissão com Ir para Caixa. Cada tela ainda esconde à mão o que o cargo não pode: o menu mostrou Estoque e Avaliações, e o Emissor mostrou o formulário que a api nega (tania-r7v-20, tania-r8v-28).",
+        "sugestao": "Gere do backend o mapa de permissões (rota, item do menu e endpoint para a chave de exigirPermissao), como o gen:contracts. Na loja e no console, uma guarda de rota e um hook leem esse mapa para o menu, os botões e a rota. Sem a permissão, a tela mostra um componente Sem permissão único. Um teste por cargo monta cada tela e falha se um botão visível chama endpoint negado. A api segue negando com 403.",
+        "motivo": "A tela copia à mão a regra da api, e cada cargo novo repete os mesmos achados.",
+        "abordagem": "deterministico",
+        "ganho": "Menu e botões batem com a api em todo cargo.",
         "perguntas": [
-          7,
-          14,
-          35,
-          36
+          13,
+          25,
+          35
         ],
-        "chave": "cargo-financeiro",
+        "chave": "permissao-tela-espelha-api",
         "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "marcos",
+          "joana",
           "tania",
-          "kenji"
+          "helena"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -794,33 +825,38 @@
             ],
             "chave": "permissao-tela-espelha-api",
             "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
               "joana",
               "tania",
-              "marcos",
-              "diego"
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
         }
       ],
       "revisao": {
-        "tipo": "ok",
-        "como_esta": "O Caixa mostra Fiado: quem deve, com cliente, pedido e valor, sem telefone. /clientes dá Sem permissão.",
-        "sugestao": "",
-        "motivo": "A lista dá o que o financeiro precisa. A ficha do cliente, que a Tânia não vê, usa outra conta de fiado: ver a chave da regra única.",
-        "abordagem": "outro",
-        "ganho": "",
+        "tipo": "corrigir",
+        "como_esta": "O Caixa mostra Fiado: quem deve, com cliente, pedido e valor, sem telefone. /clientes dá Sem permissão. A ficha e o caixa calculam o fiado em aberto por regras diferentes (joana-r11-005, joana-r12-001).",
+        "sugestao": "Crie uma função no banco que diz o fiado em aberto de cada cliente. A ficha, o caixa (Quem deve e Fiado marcado neste turno) e a baixa leem essa função. A ficha ganha o botão Receber fiado, que abre a mesma baixa do caixa já com o pedido escolhido.",
+        "motivo": "Duas regras para a mesma dívida já mostraram valores diferentes.",
+        "abordagem": "deterministico",
+        "ganho": "O mesmo fiado em toda tela.",
         "perguntas": [
-          34,
-          36,
-          13
+          13,
+          21,
+          25
         ],
-        "chave": "fiado-em-aberto-regra-unica",
+        "chave": "fiado-regra-unica",
         "comum_a": [
-          "joana",
-          "tania",
           "cida",
-          "marcos"
+          "kenji",
+          "patricia",
+          "marcos",
+          "joana",
+          "tania"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -885,6 +921,16 @@
             "perguntas": [
               20,
               32
+            ],
+            "chave": "permissao-tela-espelha-api",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "joana",
+              "tania",
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -968,13 +1014,11 @@
               22,
               26
             ],
-            "chave": "acerto-motoboy-por-periodo",
+            "chave": "acerto-motoboy",
             "comum_a": [
-              "tania",
-              "diego",
-              "kenji",
               "cida",
-              "marcos"
+              "kenji",
+              "tania"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1041,13 +1085,11 @@
               13,
               38
             ],
-            "chave": "acerto-motoboy-por-periodo",
+            "chave": "acerto-motoboy",
             "comum_a": [
-              "tania",
-              "diego",
-              "kenji",
               "cida",
-              "marcos"
+              "kenji",
+              "tania"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1102,10 +1144,7 @@
             ],
             "chave": "conta-paga-sem-caixa",
             "comum_a": [
-              "tania",
-              "cida",
-              "marcos",
-              "kenji"
+              "tania"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1150,13 +1189,11 @@
               22,
               38
             ],
-            "chave": "acerto-motoboy-por-periodo",
+            "chave": "acerto-motoboy",
             "comum_a": [
-              "tania",
-              "diego",
-              "kenji",
               "cida",
-              "marcos"
+              "kenji",
+              "tania"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1165,9 +1202,9 @@
       "revisao": {
         "tipo": "corrigir",
         "como_esta": "O acerto é por período. A api grava os lançamentos de entrega ao ler a tela (materializarEntregasPeriodo, chamada em contas_pagar/service.ts e link_motoboy.ts). Entrega de dia já pago ganha a data do dia seguinte ao acerto (materializarEntregasDeAcertoPago). O mesmo acerto tem 2 telas: /acerto-motoboy (módulo motoboys_conta) e Contas a pagar > Acerto de motoboys, com Esta loja e Todas as lojas.",
-        "sugestao": "Grave o lançamento quando o pedido vira entregue, com a data real. O acerto pago marca os lançamentos que cobriu (acerto_id). A pagar = lançamentos sem acerto, sem período. Deixe uma tela só de acerto, com filtro de loja.",
+        "sugestao": "Trate o acerto como saldo. O sistema grava um lançamento quando o pedido vira entregue, com a data real. O acerto pago marca os lançamentos que cobriu (acerto_id). A pagar é a soma dos lançamentos sem acerto, sem período; o período serve só para consulta. Esta loja é a consulta de Todas as lojas com filtro de loja.",
         "motivo": "O modelo por período gerou 4 achados e 5 correções nesta trilha (r8v-31, r15-001, l18, r16-001). Cada correção somou aviso ou botão: \"Há R$ X depois deste período\", \"Incluir até\", a nota do dia seguinte.",
-        "abordagem": "outro",
+        "abordagem": "deterministico",
         "ganho": "somem 1 aviso, 1 botão, 1 nota, a escrita em GET e 1 tela",
         "perguntas": [
           13,
@@ -1179,13 +1216,11 @@
           29,
           38
         ],
-        "chave": "acerto-motoboy-por-periodo",
+        "chave": "acerto-motoboy",
         "comum_a": [
-          "tania",
-          "diego",
-          "kenji",
           "cida",
-          "marcos"
+          "kenji",
+          "tania"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -1252,10 +1287,7 @@
             ],
             "chave": "conta-paga-sem-caixa",
             "comum_a": [
-              "tania",
-              "cida",
-              "marcos",
-              "kenji"
+              "tania"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1275,10 +1307,7 @@
         ],
         "chave": "conta-paga-sem-caixa",
         "comum_a": [
-          "tania",
-          "cida",
-          "marcos",
-          "kenji"
+          "tania"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -1345,10 +1374,13 @@
             ],
             "chave": "permissao-tela-espelha-api",
             "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
               "joana",
               "tania",
-              "marcos",
-              "diego"
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1367,10 +1399,13 @@
         ],
         "chave": "permissao-tela-espelha-api",
         "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "marcos",
           "joana",
           "tania",
-          "marcos",
-          "diego"
+          "helena"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -1397,16 +1432,24 @@
       "nao_testado": [],
       "itens": [],
       "revisao": {
-        "tipo": "ok",
-        "como_esta": "Vendas por loja e Todas as lojas, Pagamentos por forma, Custos do Whaviso. A tela avisa que Vendas não é o total do caixa.",
-        "sugestao": "",
-        "motivo": "Os números batem com o caixa e o aviso explica a diferença entre vendido e recebido.",
-        "abordagem": "tela",
-        "ganho": "",
+        "tipo": "simplificar",
+        "como_esta": "Vendas por loja e Todas as lojas, Pagamentos por forma, Custos do Whaviso. A tela avisa que Vendas não é o total do caixa. O Dashboard e os Relatórios somam o faturamento em consultas diferentes.",
+        "sugestao": "Crie uma função no banco que calcula o faturamento do período: pedidos entregues e comandas do salão, com a taxa de entrega numa linha própria. Dashboard, Relatórios e Mais vendidos leem essa função; os itens servem só ao detalhe por item. Os Relatórios mostram a ponte até o caixa: faturamento, mais sinais recebidos, mais fiado recebido. A api devolve as parcelas.",
+        "motivo": "Duas consultas para o mesmo número já divergiram (cida-r21-002). A ponte até o caixa troca o aviso por números.",
+        "abordagem": "deterministico",
+        "ganho": "Um número só de faturamento, e a diferença para o caixa explicada em parcelas.",
         "perguntas": [
-          7,
           13,
-          31
+          21,
+          25
+        ],
+        "chave": "faturamento-fonte-unica",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "marcos",
+          "tania"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -1475,16 +1518,6 @@
         "ganho": "",
         "perguntas": [
           35
-        ],
-        "chave": "isolamento-lojas",
-        "comum_a": [
-          "joana",
-          "tania",
-          "marcos",
-          "diego",
-          "cida",
-          "kenji",
-          "patricia"
         ],
         "analisado_em": "2026-12-21"
       }
