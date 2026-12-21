@@ -30,19 +30,24 @@ export function escolherDaLista(evento: EventoTurno, apresentados: readonly stri
 const RESPOSTAS_SIM = new Set(['sim', 's', 'ok', 'pode', 'confirmo', 'isso', 'pode confirmar', 'claro', 'certo', 'confirmar'])
 const RESPOSTAS_NAO = new Set(['nao', 'n', 'cancelar', 'cancela', 'cancelo'])
 
-/**
- * Resposta curta e comum a uma pergunta de sim/nao ("sim", "ok", "pode", "nao"). Ignora caixa, acento e
- * pontuacao. So a frase inteira conta ("sim, mas sem cebola" nao). Retorna null para qualquer outro texto.
- */
-export function respostaSimNao(texto: string | null): 'sim' | 'nao' | null {
-  if (!texto) return null
-  const t = texto
+/** Minúsculas, sem acento, sem pontuação e com espaços colapsados: base de toda comparação de texto livre. */
+export function normalizarTexto(texto: string): string {
+  return texto
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase()
     .replace(/[^a-z0-9\s]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
+}
+
+/**
+ * Resposta curta e comum a uma pergunta de sim/nao ("sim", "ok", "pode", "nao"). Ignora caixa, acento e
+ * pontuacao. So a frase inteira conta ("sim, mas sem cebola" nao). Retorna null para qualquer outro texto.
+ */
+export function respostaSimNao(texto: string | null): 'sim' | 'nao' | null {
+  if (!texto) return null
+  const t = normalizarTexto(texto)
   if (RESPOSTAS_SIM.has(t)) return 'sim'
   if (RESPOSTAS_NAO.has(t)) return 'nao'
   return null
