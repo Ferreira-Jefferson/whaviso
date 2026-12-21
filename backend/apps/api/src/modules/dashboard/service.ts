@@ -26,7 +26,7 @@ function periodoDe(f: DashboardFiltro): Periodo {
   }
 }
 
-const janela = (a: Ator, p: Periodo): repo.Janela => ({ lojaIds: a.lojaIds, inicio: p.inicio, fim: p.fim })
+const janela = (a: Ator, p: Periodo): repo.Janela => ({ lojaIds: a.lojaIds, inicio: p.inicio, fim: p.fim, de: p.de, ate: p.ate })
 const saidaPeriodo = (p: Periodo) => ({ de: p.de, ate: p.ate })
 const fin = (a: Ator, v: number): number | null => (a.verFinanceiro ? v : null)
 
@@ -34,12 +34,14 @@ export function criarServicoDashboard(pool: Pool) {
   return {
     async resumo(a: Ator, f: DashboardFiltro): Promise<DashboardResumo> {
       const p = periodoDe(f)
-      const [r, salao] = await Promise.all([repo.resumo(pool, janela(a, p)), repo.faturamentoSalao(pool, janela(a, p))])
-      // Regra unica de faturamento (igual a dos Relatorios): produtos vendidos, SEM taxa de entrega,
-      // somando pedidos entregues e comandas fechadas do salao. A taxa de entrega sai a parte.
+      const [r, fat] = await Promise.all([repo.resumo(pool, janela(a, p)), repo.faturamento(pool, janela(a, p))])
+      // Fonte unica: funcao `faturamento_periodo` do banco (a mesma dos Relatorios e dos Mais vendidos).
+      // Produtos vendidos, SEM taxa de entrega, de pedidos entregues e comandas fechadas do salao.
+      // A taxa de entrega sai numa linha a parte; o total e a soma das duas.
       // Ticket medio = o mesmo faturamento dividido por pedidos entregues + comandas fechadas, para o
       // numero fechar com o faturamento do cartao ao lado (patricia-r4: R$ 475 / 4 so de delivery).
-      const ticket = ticketMedio(r.fat_realizado + salao.total, r.entregue + salao.comandas)
+      const produtos = fat.pedidos + fat.salao
+      const ticket = ticketMedio(produtos, fat.entregues + fat.comandas)
       return {
         periodo: saidaPeriodo(p),
         total_pedidos: r.total,
@@ -49,9 +51,10 @@ export function criarServicoDashboard(pool: Pool) {
         },
         por_origem: { whatsapp: r.whatsapp, ifood: r.ifood, manual: r.manual, outro: r.outro },
         por_modalidade: { entrega: r.entrega, retirada: r.retirada },
-        faturamento_realizado_centavos: fin(a, r.fat_realizado + salao.total),
-        faturamento_salao_centavos: fin(a, salao.total),
-        taxa_entrega_centavos: fin(a, r.taxa_entrega),
+        faturamento_realizado_centavos: fin(a, produtos),
+        faturamento_salao_centavos: fin(a, fat.salao),
+        taxa_entrega_centavos: fin(a, fat.taxa),
+        faturamento_total_centavos: fin(a, produtos + fat.taxa),
         faturamento_em_andamento_centavos: fin(a, r.fat_andamento),
         ticket_medio_centavos: a.verFinanceiro ? ticket : null,
         tempo_medio_entrega_minutos: minutos(r.minutos_medio),

@@ -44,6 +44,8 @@ export const DashboardResumo = z.strictObject({
   faturamento_salao_centavos: CentavosOuNulo,
   /** Taxas de entrega dos pedidos entregues: fora do faturamento, mostradas à parte. */
   taxa_entrega_centavos: CentavosOuNulo,
+  /** Produtos mais taxa de entrega: a soma que o Dashboard mostra sob as duas linhas. */
+  faturamento_total_centavos: CentavosOuNulo,
   faturamento_em_andamento_centavos: CentavosOuNulo,
   ticket_medio_centavos: CentavosOuNulo,
   tempo_medio_entrega_minutos: z.number().nonnegative().nullable(),
