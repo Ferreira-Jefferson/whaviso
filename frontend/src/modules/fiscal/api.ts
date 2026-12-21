@@ -17,6 +17,7 @@ import {
   FiscalConfigEntrada,
   type FiscalConfigPatch,
   ItemFiscalLinha,
+  ItemFiscalLoteSaida,
   type ItemFiscalDadoEntrada,
   type ItemFiscalLinhaDto,
   ItensFiscaisSaida,
@@ -135,6 +136,19 @@ export function useDefinirItemFiscal() {
   return useMutation<ItemFiscalLinhaDto, Error, { itemId: string; dados: ItemFiscalDadoEntrada }>({
     mutationFn: ({ itemId, dados }) =>
       apiClient.put<ItemFiscalLinhaDto>(`/fiscal/itens/${itemId}`, { body: dados, schema: ItemFiscalLinha }),
+    onSettled: () => void qc.invalidateQueries({ queryKey: [RAIZ, 'itens'] }),
+  })
+}
+
+/** POST /v1/fiscal/itens/lote: aplica o mesmo dado fiscal a vários itens, tudo ou nada. */
+export function useDefinirItensFiscaisEmLote() {
+  const qc = useQueryClient()
+  return useMutation<{ aplicados: number }, Error, { itemIds: string[]; dados: ItemFiscalDadoEntrada }>({
+    mutationFn: ({ itemIds, dados }) =>
+      apiClient.post<{ aplicados: number }>('/fiscal/itens/lote', {
+        body: { item_ids: itemIds, dados },
+        schema: ItemFiscalLoteSaida,
+      }),
     onSettled: () => void qc.invalidateQueries({ queryKey: [RAIZ, 'itens'] }),
   })
 }

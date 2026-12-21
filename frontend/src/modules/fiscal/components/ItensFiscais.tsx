@@ -20,7 +20,7 @@ import {
   type ColunaTabela,
 } from '@/shared/ui'
 import type { ItemFiscalLinhaDto } from '@/shared/contracts/_generated/fiscal'
-import { useDefinirItemFiscal, useFiscalConfig, useItensFiscais } from '../api'
+import { useDefinirItemFiscal, useDefinirItensFiscaisEmLote, useFiscalConfig, useItensFiscais } from '../api'
 import { OPCOES_ORIGEM, usaCsosn } from '../estados'
 
 type Erros = Partial<Record<'ncm' | 'cfop' | 'situacao', string>>
@@ -29,12 +29,16 @@ export function ItensFiscais() {
   const config = useFiscalConfig()
   const itens = useItensFiscais()
   const definir = useDefinirItemFiscal()
+  const definirLote = useDefinirItensFiscaisEmLote()
   const { mostrarToast } = useToast()
 
   const regime = config.data?.regime ?? null
   const comCsosn = usaCsosn(regime)
 
   const [emEdicao, setEmEdicao] = useState<ItemFiscalLinhaDto | null>(null)
+  // Edição em lote: os itens marcados recebem o mesmo dado de uma vez.
+  const [selecionados, setSelecionados] = useState<Set<string>>(new Set())
+  const [loteAberto, setLoteAberto] = useState(false)
   const [ncm, setNcm] = useState('')
   const [cfop, setCfop] = useState('5102')
   const [origem, setOrigem] = useState('0')
@@ -42,6 +46,17 @@ export function ItensFiscais() {
   const [situacao, setSituacao] = useState('')
   const [erros, setErros] = useState<Erros>({})
   const [erroGeral, setErroGeral] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!loteAberto) return
+    setNcm('')
+    setCfop('5102')
+    setOrigem('0')
+    setUnidade('UN')
+    setSituacao(comCsosn ? '102' : '00')
+    setErros({})
+    setErroGeral(null)
+  }, [loteAberto, comCsosn])
 
   useEffect(() => {
     if (!emEdicao) return
@@ -58,7 +73,7 @@ export function ItensFiscais() {
 
   async function salvar(e: React.FormEvent) {
     e.preventDefault()
-    if (!emEdicao) return
+    if (!emEdicao && !loteAberto) return
     setErroGeral(null)
     const novos: Erros = {}
     if (!/^\d{8}$/.test(ncm)) novos.ncm = 'O código do produto (NCM) tem 8 dígitos.'
@@ -70,18 +85,23 @@ export function ItensFiscais() {
     setErros(novos)
     if (Object.keys(novos).length > 0) return
 
+    const dados = {
+      ncm,
+      cfop,
+      origem: Number(origem),
+      unidade: unidade.trim() || 'UN',
+      csosn: comCsosn ? sit : null,
+      cst: comCsosn ? null : sit,
+    }
     try {
-      await definir.mutateAsync({
-        itemId: emEdicao.item_id,
-        dados: {
-          ncm,
-          cfop,
-          origem: Number(origem),
-          unidade: unidade.trim() || 'UN',
-          csosn: comCsosn ? sit : null,
-          cst: comCsosn ? null : sit,
-        },
-      })
+      if (loteAberto) {
+        const r = await definirLote.mutateAsync({ itemIds: [...selecionados], dados })
+        mostrarToast(r.aplicados === 1 ? 'Dados da nota aplicados a 1 item.' : `Dados da nota aplicados a ${r.aplicados} itens.`, { tom: 'sucesso' })
+        setLoteAberto(false)
+        setSelecionados(new Set())
+        return
+      }
+      await definir.mutateAsync({ itemId: emEdicao!.item_id, dados })
       mostrarToast('Dados fiscais do item salvos.', { tom: 'sucesso' })
       setEmEdicao(null)
     } catch (err) {
@@ -91,7 +111,30 @@ export function ItensFiscais() {
 
   const pendentes = lista.filter((i) => !i.completo).length
 
+  function alternar(id: string, marcado: boolean) {
+    setSelecionados((atual) => {
+      const novo = new Set(atual)
+      if (marcado) novo.add(id)
+      else novo.delete(id)
+      return novo
+    })
+  }
+
   const colunas: ColunaTabela<ItemFiscalLinhaDto>[] = [
+    {
+      chave: 'sel',
+      titulo: 'Marcar',
+      ocultarRotuloMobile: true,
+      render: (i) => (
+        <input
+          type="checkbox"
+          className="size-4"
+          aria-label={`Marcar ${i.nome}`}
+          checked={selecionados.has(i.item_id)}
+          onChange={(e) => alternar(i.item_id, e.target.checked)}
+        />
+      ),
+    },
     {
       chave: 'item',
       titulo: 'Item',
@@ -165,16 +208,46 @@ export function ItensFiscais() {
         />
       )}
       {itens.isSuccess && lista.length > 0 && (
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <Button
+            variante="secondary"
+            onClick={() => setSelecionados(new Set(lista.filter((i) => !i.completo).map((i) => i.item_id)))}
+            disabled={pendentes === 0}
+          >
+            Marcar os que faltam
+          </Button>
+          <Button variante="secondary" onClick={() => setSelecionados(new Set(lista.map((i) => i.item_id)))}>
+            Marcar todos
+          </Button>
+          {selecionados.size > 0 && (
+            <>
+              <Button variante="ghost" onClick={() => setSelecionados(new Set())}>
+                Limpar
+              </Button>
+              <Button onClick={() => setLoteAberto(true)}>
+                Aplicar a {selecionados.size === 1 ? '1 item marcado' : `${selecionados.size} itens marcados`}
+              </Button>
+            </>
+          )}
+        </div>
+      )}
+      {itens.isSuccess && lista.length > 0 && (
         <TableResponsive legenda="Dados fiscais por item" colunas={colunas} linhas={lista} chaveLinha={(i) => i.item_id} />
       )}
 
       <Dialog
-        aberto={emEdicao !== null}
-        onFechar={() => setEmEdicao(null)}
-        titulo={emEdicao ? `Dados da nota: ${emEdicao.nome}` : 'Dados da nota'}
+        aberto={emEdicao !== null || loteAberto}
+        onFechar={() => {
+          setEmEdicao(null)
+          setLoteAberto(false)
+        }}
+        titulo={loteAberto ? `Dados da nota: ${selecionados.size} itens` : emEdicao ? `Dados da nota: ${emEdicao.nome}` : 'Dados da nota'}
       >
         <form onSubmit={(e) => void salvar(e)} className="flex flex-col gap-4" noValidate>
           {erroGeral && <Banner tom="erro">{erroGeral}</Banner>}
+          {loteAberto && (
+            <Banner tom="info">Estes dados valem para os {selecionados.size} itens marcados e trocam o que eles já têm.</Banner>
+          )}
           <Field label="Código do produto (NCM)" erro={erros.ncm} dica="Número de 8 dígitos que a lei dá a cada tipo de produto. Seu contador sabe qual usar. Ex.: pizza costuma ser 19059090.">
             <Input inputMode="numeric" value={ncm} maxLength={8} placeholder="00000000" onChange={(e) => setNcm(e.target.value)} />
           </Field>
@@ -197,10 +270,17 @@ export function ItensFiscais() {
             <Input inputMode="numeric" value={situacao} maxLength={3} onChange={(e) => setSituacao(e.target.value)} />
           </Field>
           <div className="flex flex-wrap justify-end gap-2">
-            <Button type="button" variante="secondary" onClick={() => setEmEdicao(null)}>
+            <Button
+              type="button"
+              variante="secondary"
+              onClick={() => {
+                setEmEdicao(null)
+                setLoteAberto(false)
+              }}
+            >
               Cancelar
             </Button>
-            <Button type="submit" loading={definir.isPending}>
+            <Button type="submit" loading={definir.isPending || definirLote.isPending}>
               Salvar dados da nota
             </Button>
           </div>
