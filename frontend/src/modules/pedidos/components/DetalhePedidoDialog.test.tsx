@@ -104,4 +104,27 @@ describe('DetalhePedidoDialog: telefone', () => {
     )
     expect(screen.getByText('Emitir nota deste pedido')).toBeTruthy()
   })
+  it('bairro igual à cidade aparece uma vez só (cida-r17-001)', () => {
+    extra = { modalidade: 'entrega', endereco: { logradouro: 'Rua Doutor Zuquim', numero: '100', complemento: null, bairro: 'Limão', cidade: 'Limão', uf: 'SP', referencia: null } }
+    render(
+      <MemoryRouter>
+        <ToastProvider>
+          <DetalhePedidoDialog pedidoId="p-1" aoFechar={() => undefined} />
+        </ToastProvider>
+      </MemoryRouter>,
+    )
+    expect(screen.getByText('Limão')).toBeTruthy()
+  })
+
+  it('bairro e cidade diferentes aparecem os dois (cida-r17-001)', () => {
+    extra = { modalidade: 'entrega', endereco: { logradouro: 'Rua A', numero: null, complemento: null, bairro: 'Limão', cidade: 'São Paulo', uf: 'SP', referencia: null } }
+    render(
+      <MemoryRouter>
+        <ToastProvider>
+          <DetalhePedidoDialog pedidoId="p-1" aoFechar={() => undefined} />
+        </ToastProvider>
+      </MemoryRouter>,
+    )
+    expect(screen.getByText('Limão · São Paulo/SP')).toBeTruthy()
+  })
 })
