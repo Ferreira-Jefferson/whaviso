@@ -34,12 +34,15 @@
           10,
           35
         ],
-        "chave": "entrada-convite-google",
+        "chave": "convite-equipe",
         "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "marcos",
           "joana",
           "tania",
-          "marcos",
-          "diego"
+          "helena"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -109,10 +112,13 @@
             ],
             "chave": "permissao-tela-espelha-api",
             "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
               "joana",
               "tania",
-              "marcos",
-              "diego"
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -167,10 +173,13 @@
             ],
             "chave": "permissao-tela-espelha-api",
             "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
               "joana",
               "tania",
-              "marcos",
-              "diego"
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -179,9 +188,9 @@
       "revisao": {
         "tipo": "simplificar",
         "como_esta": "O menu filtra cada rota pelo campo permissao de frontend/src/app/rotas.ts. A RotaGuardada mostra Sem permissão com o botão da primeira tela do cargo. Cada botão confere a permissão à mão com usePodeNaLojaAtiva. A api confere de novo com exigirPermissao em cada routes.ts.",
-        "sugestao": "Gere do backend o mapa endpoint para permissão (as 67 chaves de exigirPermissao), como o gen:contracts já gera os contratos. Crie um teste por cargo: monta cada tela com a grade do cargo e falha se um botão visível chama endpoint negado.",
+        "sugestao": "Gere do backend o mapa de permissões (rota, item do menu e endpoint para a chave de exigirPermissao), como o gen:contracts. Na loja e no console, uma guarda de rota e um hook leem esse mapa para o menu, os botões e a rota. Sem a permissão, a tela mostra um componente Sem permissão único. Um teste por cargo monta cada tela e falha se um botão visível chama endpoint negado. A api segue negando com 403.",
         "motivo": "As trilhas da Joana e da Tânia somam 14 achados do mesmo tipo: a tela mostra o que a api nega. Cada um custou uma leva e uma rodada. A regra mora em dois lugares e o front copia a chave à mão.",
-        "abordagem": "outro",
+        "abordagem": "deterministico",
         "ganho": "corta uma classe inteira de achado; menos rodadas",
         "perguntas": [
           13,
@@ -193,10 +202,13 @@
         ],
         "chave": "permissao-tela-espelha-api",
         "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "marcos",
           "joana",
           "tania",
-          "marcos",
-          "diego"
+          "helena"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -266,10 +278,13 @@
             ],
             "chave": "permissao-tela-espelha-api",
             "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
               "joana",
               "tania",
-              "marcos",
-              "diego"
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -289,9 +304,8 @@
         ],
         "chave": "cardapio-acabou-hoje",
         "comum_a": [
-          "joana",
-          "cida",
-          "marcos"
+          "marcos",
+          "joana"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -369,8 +383,7 @@
             ],
             "chave": "zonas-taxas-leitura-equipe",
             "comum_a": [
-              "joana",
-              "marcos"
+              "joana"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -390,8 +403,7 @@
         ],
         "chave": "zonas-taxas-leitura-equipe",
         "comum_a": [
-          "joana",
-          "marcos"
+          "joana"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -456,12 +468,13 @@
               23,
               25
             ],
-            "chave": "atendente-pedir-humano",
+            "chave": "atendente-texto-livre",
             "comum_a": [
-              "joana",
               "cida",
               "kenji",
-              "patricia"
+              "patricia",
+              "marcos",
+              "joana"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -498,7 +511,7 @@
           "revisao": {
             "tipo": "simplificar",
             "como_esta": "A api de conversas devolve \"Cliente sem nome\". O front escreve o mesmo texto em 10 arquivos (CardPedido, Clientes, Crm, Avaliações, Fidelidade, Encomendas e outros). O zap já grava o nome do perfil do WhatsApp em clientes.nome (webhook_whatsapp/parse.ts, nomePerfil).",
-            "sugestao": "A api devolve um rótulo único do cliente em todo DTO com cliente: o nome, ou \"Cliente sem nome · final 1234\". O front só mostra.",
+            "sugestao": "O zap preenche o nome do perfil do WhatsApp também no cliente que já existe, quando o nome está vazio, sem sobrescrever o nome digitado pela loja. Para o resto, a api devolve um rótulo único em todo DTO com cliente: o nome, ou \"Cliente sem nome · final 1234\". O front só mostra.",
             "motivo": "Na Meta real quase todo cliente chega com nome; o \"sem nome\" vem mais do laboratório. O rótulo copiado em 10 telas já divergiu (só Conversas tem o final do número).",
             "abordagem": "reusar_dado",
             "ganho": "um lugar para o rótulo, em vez de 11",
@@ -507,13 +520,10 @@
               24,
               25
             ],
-            "chave": "cliente-sem-nome-rotulo",
+            "chave": "cliente-sem-nome",
             "comum_a": [
-              "joana",
               "cida",
-              "marcos",
-              "kenji",
-              "patricia"
+              "joana"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -559,13 +569,10 @@
               25,
               31
             ],
-            "chave": "cliente-sem-nome-rotulo",
+            "chave": "cliente-sem-nome",
             "comum_a": [
-              "joana",
               "cida",
-              "marcos",
-              "kenji",
-              "patricia"
+              "joana"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -582,12 +589,6 @@
           1,
           11,
           37
-        ],
-        "chave": "conversa-assumir-ao-responder",
-        "comum_a": [
-          "joana",
-          "marcos",
-          "cida"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -653,19 +654,22 @@
             ],
             "chave": "permissao-tela-espelha-api",
             "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
               "joana",
               "tania",
-              "marcos",
-              "diego"
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
         }
       ],
       "revisao": {
-        "tipo": "simplificar",
+        "tipo": "corrigir",
         "como_esta": "Na confirmação, respostaSimNao (motor_fluxo/entrada.ts) aceita só a frase inteira de uma lista fechada. O resto vai à LLM (confirmacao_llm.ts), que só classifica. Falha da LLM nunca confirma. \"alterar\" e \"duvida\" vão ao harness, mas o carrinho só muda pelos botões.",
-        "sugestao": "Amplie o determinístico antes da LLM: colapse letras repetidas (\"simm\", \"siiim\") e aceite \"sim\", \"pode\" ou \"confirmo\" como primeira palavra quando a frase não tem \"mas\", \"sem\", \"troca\" nem \"?\". Deixe a LLM só para o resto.",
+        "sugestao": "Ponha um casador único em @whaviso/shared, usado por todo node de lista, pela confirmação e pelo pedido de humano. Ele normaliza o texto (acento, maiúscula, letras repetidas como \"simm\") e casa com o rótulo e os sinônimos de cada opção oferecida. O que não casa vai à LLM com saída enum Zod dos ids oferecidos e falha fechada, como classificarConfirmacao. Sem LLM ou sem casar, o atendente repete a pergunta com as opções. As 4 normalizações de texto viram esse casador.",
         "motivo": "O desenho está certo: a regra primeiro e a LLM no que sobra. A lista atual manda à LLM paga casos que uma regra resolve, e a loja sem LLM ainda repete a pergunta nesses casos.",
         "abordagem": "deterministico+llm",
         "ganho": "uma chamada de LLM a menos nas respostas mais comuns",
@@ -676,12 +680,13 @@
           18,
           30
         ],
-        "chave": "atendente-confirmacao-pedido",
+        "chave": "atendente-texto-livre",
         "comum_a": [
-          "joana",
           "cida",
           "kenji",
-          "patricia"
+          "patricia",
+          "marcos",
+          "joana"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -706,7 +711,7 @@
       "revisao": {
         "tipo": "simplificar",
         "como_esta": "Novo pedido (PedidoNovoDialog.tsx) abre o endereço em \"Informar outro endereço\" mesmo quando o cliente tem endereço salvo. O rótulo do seletor monta \"rua, número - bairro\" no front e repete o bairro quando o logradouro já o traz.",
-        "sugestao": "Pré-selecione o último endereço do cliente. Grave o endereço já sem o bairro no logradouro (na escrita do atendente e do geocodificador) e limpe os antigos numa migration. Depois apague as 4 cópias da regra \"rua já tem bairro\": api/shared/endereco/resumo.ts, frontend pedidos/endereco_resumo.ts, atendente tools/ferramentas.ts e a migration 0164.",
+        "sugestao": "Pré-selecione o último endereço do cliente. Corrija na origem: efetivarEndereco, no atendente e no geocodificador, grava o logradouro sem o bairro que achou. Uma migration limpa os endereços antigos. Depois apague as 5 cópias da regra de tirar a repetição: api shared/endereco/resumo.ts, frontend pedidos/endereco_resumo.ts, linhaLocal do DetalhePedidoDialog.tsx, tools/ferramentas.ts do atendente e a migration 0164.",
         "motivo": "O cliente que liga quase sempre pede no mesmo endereço. O bairro repetido foi limpo na leitura, em 4 lugares, e ainda falta o seletor do Novo pedido, a ficha do cliente e a tela pública do motoboy.",
         "abordagem": "reusar_dado",
         "ganho": "menos 3 campos por pedido de cliente antigo; uma regra a menos em 4 lugares",
@@ -719,10 +724,8 @@
         ],
         "chave": "endereco-bairro-repetido",
         "comum_a": [
-          "joana",
           "cida",
-          "marcos",
-          "diego"
+          "joana"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -785,6 +788,14 @@
               6,
               20
             ],
+            "chave": "fora-da-area",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "joana",
+              "diego"
+            ],
             "analisado_em": "2026-12-21"
           }
         },
@@ -844,10 +855,13 @@
             ],
             "chave": "permissao-tela-espelha-api",
             "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
               "joana",
               "tania",
-              "marcos",
-              "diego"
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -895,12 +909,12 @@
             ],
             "chave": "pedido-cancelado-como-problema",
             "comum_a": [
-              "joana",
               "cida",
-              "marcos",
               "kenji",
               "patricia",
-              "tania"
+              "marcos",
+              "joana",
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -948,12 +962,12 @@
             ],
             "chave": "pedido-cancelado-como-problema",
             "comum_a": [
-              "joana",
               "cida",
-              "marcos",
               "kenji",
               "patricia",
-              "tania"
+              "marcos",
+              "joana",
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1000,10 +1014,13 @@
             ],
             "chave": "permissao-tela-espelha-api",
             "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
               "joana",
               "tania",
-              "marcos",
-              "diego"
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1012,9 +1029,9 @@
       "revisao": {
         "tipo": "corrigir",
         "como_esta": "Cancelar grava status problema com problema_tipo cancelamento (migration 0152). A regra \"problema de verdade\" aparece em 37 trechos: 12 arquivos da api, 5 do front e o trigger da migration 0158.",
-        "sugestao": "Crie o status cancelado no enum do pedido, com migration e backfill. O quadro recebe a seção Cancelados da api. Apague os filtros de problema_tipo cancelamento.",
+        "sugestao": "Crie o status cancelado no pedido, com migration e backfill dos pedidos com problema_tipo cancelamento. Cada tela, contagem, caixa, acerto e relatório filtra pelo status. Apague os filtros de problema_tipo cancelamento (37 trechos em 17 arquivos).",
         "motivo": "O modelo gerou 5 achados nesta trilha (joana-r10-002, r10-004, r11-002, r13-001, r12-001). Cada tela nova que soma problema repete o erro.",
-        "abordagem": "outro",
+        "abordagem": "deterministico",
         "ganho": "uma regra a menos em 17 arquivos; corta achados de contagem",
         "perguntas": [
           20,
@@ -1025,12 +1042,12 @@
         ],
         "chave": "pedido-cancelado-como-problema",
         "comum_a": [
-          "joana",
           "cida",
-          "marcos",
           "kenji",
           "patricia",
-          "tania"
+          "marcos",
+          "joana",
+          "diego"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -1089,7 +1106,7 @@
       "revisao": {
         "tipo": "simplificar",
         "como_esta": "No cartão do pedido pronto (PedidoProntoCard.tsx), a Joana escolhe o motoboy no seletor, toca Atribuir e depois Saiu para entrega. A Marmitaria tem um motoboy só.",
-        "sugestao": "Escolher no seletor já atribui, sem o botão Atribuir. Com um só motoboy ativo, ele vem escolhido. Saiu para entrega fica ativo logo.",
+        "sugestao": "Escolher o motoboy no seletor já atribui, sem o botão Atribuir. Com um só motoboy ativo e livre, ele vem escolhido e \"Saiu com <motoboy>\" fica a um toque.",
         "motivo": "Atribuir e sair são quase sempre o mesmo momento. A troca de motoboy segue possível pelo seletor.",
         "abordagem": "tela",
         "ganho": "menos 2 toques por entrega",
@@ -1100,10 +1117,9 @@
         ],
         "chave": "despacho-atribuir-e-sair",
         "comum_a": [
-          "joana",
           "cida",
-          "marcos",
-          "diego"
+          "kenji",
+          "joana"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -1169,10 +1185,13 @@
             ],
             "chave": "permissao-tela-espelha-api",
             "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
               "joana",
               "tania",
-              "marcos",
-              "diego"
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1263,12 +1282,12 @@
             ],
             "chave": "pedido-cancelado-como-problema",
             "comum_a": [
-              "joana",
               "cida",
-              "marcos",
               "kenji",
               "patricia",
-              "tania"
+              "marcos",
+              "joana",
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1315,10 +1334,13 @@
             ],
             "chave": "permissao-tela-espelha-api",
             "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
               "joana",
               "tania",
-              "marcos",
-              "diego"
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1365,33 +1387,38 @@
               22,
               25
             ],
-            "chave": "fiado-em-aberto-regra-unica",
+            "chave": "fiado-regra-unica",
             "comum_a": [
-              "joana",
-              "tania",
               "cida",
-              "marcos"
+              "kenji",
+              "patricia",
+              "marcos",
+              "joana",
+              "tania"
             ],
             "analisado_em": "2026-12-21"
           }
         }
       ],
       "revisao": {
-        "tipo": "simplificar",
+        "tipo": "corrigir",
         "como_esta": "A ficha do cliente mostra Fiado em aberto, mas não tem ação. Para dar baixa, a Joana vai a Caixa > Fiado: quem deve e acha o pedido.",
-        "sugestao": "Com caixa aberto, a ficha mostra o botão Receber fiado, que abre a mesma baixa do caixa (forma de pagamento) já com o pedido escolhido.",
+        "sugestao": "Crie uma função no banco que diz o fiado em aberto de cada cliente. A ficha, o caixa (Quem deve e Fiado marcado neste turno) e a baixa leem essa função. A ficha ganha o botão Receber fiado, que abre a mesma baixa do caixa já com o pedido escolhido.",
         "motivo": "O cliente paga a dívida quando aparece. A Joana está com a ficha dele aberta nesse momento.",
-        "abordagem": "tela",
+        "abordagem": "deterministico",
         "ganho": "menos 3 toques por baixa",
         "perguntas": [
           1,
           13
         ],
-        "chave": "fiado-baixa-na-ficha",
+        "chave": "fiado-regra-unica",
         "comum_a": [
-          "joana",
           "cida",
-          "marcos"
+          "kenji",
+          "patricia",
+          "marcos",
+          "joana",
+          "tania"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -1458,12 +1485,14 @@
               21,
               25
             ],
-            "chave": "fiado-em-aberto-regra-unica",
+            "chave": "fiado-regra-unica",
             "comum_a": [
-              "joana",
-              "tania",
               "cida",
-              "marcos"
+              "kenji",
+              "patricia",
+              "marcos",
+              "joana",
+              "tania"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1567,6 +1596,14 @@
           2,
           3
         ],
+        "chave": "caixa-abertura",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "marcos",
+          "joana"
+        ],
         "analisado_em": "2026-12-21"
       }
     },
@@ -1599,16 +1636,6 @@
         "ganho": "",
         "perguntas": [
           35
-        ],
-        "chave": "isolamento-lojas",
-        "comum_a": [
-          "joana",
-          "tania",
-          "marcos",
-          "diego",
-          "cida",
-          "kenji",
-          "patricia"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -1720,10 +1747,13 @@
             ],
             "chave": "permissao-tela-espelha-api",
             "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
               "joana",
               "tania",
-              "marcos",
-              "diego"
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1861,12 +1891,12 @@
             ],
             "chave": "pedido-cancelado-como-problema",
             "comum_a": [
-              "joana",
               "cida",
-              "marcos",
               "kenji",
               "patricia",
-              "tania"
+              "marcos",
+              "joana",
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1882,6 +1912,14 @@
         "perguntas": [
           10,
           12
+        ],
+        "chave": "caixa-abertura",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "marcos",
+          "joana"
         ],
         "analisado_em": "2026-12-21"
       }
