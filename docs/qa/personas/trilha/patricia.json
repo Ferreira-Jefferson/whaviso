@@ -3934,8 +3934,14 @@
           "rodada": 18,
           "sev": "P3",
           "titulo": "Aviso fiscal cola o nome do item e a orientação: \"...antes de emitir: Brownie Cadastre esses dados na aba Itens\"",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 22",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O alerta de NFC-e põe ponto entre a lista de itens da api e a orientação: '...Brownie. Cadastre esses dados...'. (commit ced83647)"
+            },
             {
               "quando": "Rodada 18",
               "data": "20/12/2026",

@@ -2413,11 +2413,17 @@
           "rodada": 18,
           "sev": "P3",
           "titulo": "Cartão do quadro ainda repete o bairro (\"Limão · Limão\")",
-          "estado": "aberto",
+          "estado": "corrigido",
           "correcao": "",
           "verificado_na": null,
           "relatorio": "docs/qa/reports/personas-20261220-rodada18/cida/001-cartao-do-quadro-repete-bairro.md",
           "historico": [
+            {
+              "quando": "Leva 22",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O cartão do quadro usa resumoEnderecoSemRepetir (endereco_resumo.ts): tira o ' · bairro' final quando a rua já termina com o mesmo bairro. (commit b6285f47)"
+            },
             {
               "quando": "Rodada 18",
               "data": "20/12/2026",
