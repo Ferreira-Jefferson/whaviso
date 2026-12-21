@@ -5,7 +5,7 @@ import { lojasComPermissao } from '../../shared/tenant'
 import { criarServicoRelatorios, type Ator } from './service'
 import {
   CancelamentosFiltro, CancelamentosSaida, CoortesSaida, DimensoesQuery, DimensoesSaida, FormasPagamentoSaida,
-  RelatorioPeriodo, SalaoSaida, VendasConsulta, VendasSaida,
+  FaturamentoSaida, RelatorioPeriodo, SalaoSaida, VendasConsulta, VendasSaida,
 } from './schemas'
 
 /** Loja efetiva = SO a do escopo resolvido (nunca corpo/query). */
@@ -46,6 +46,11 @@ export function criarRelatoriosRoutes(): FastifyPluginAsync {
       ...cfg, preHandler: guarda,
       schema: { querystring: RelatorioPeriodo, response: { 200: FormasPagamentoSaida } },
     }, async (req) => svc.formasPagamento(ator(req, req.query.lojas), req.query))
+
+    app.get('/faturamento', {
+      ...cfg, preHandler: guarda,
+      schema: { querystring: RelatorioPeriodo, response: { 200: FaturamentoSaida } },
+    }, async (req) => svc.faturamento(ator(req, req.query.lojas), req.query))
 
     app.get('/cancelamentos', {
       ...cfg, preHandler: guarda,

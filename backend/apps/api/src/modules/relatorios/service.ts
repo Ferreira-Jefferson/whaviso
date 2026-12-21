@@ -7,7 +7,7 @@ import { normalizarPeriodo, PeriodoInvalido, type Periodo } from './periodo'
 import * as repo from './repo'
 import type {
   CancelamentosFiltro, CancelamentosSaida, CoortesSaida, Dimensao, DimensoesSaida, FormasPagamentoSaida,
-  RelatorioPeriodo, SalaoSaida, VendasConsulta, VendasSaida,
+  FaturamentoSaida, RelatorioPeriodo, SalaoSaida, VendasConsulta, VendasSaida,
 } from './schemas'
 
 export interface Ator {
@@ -36,7 +36,7 @@ function periodoDe(f: { de?: string | undefined; ate?: string | undefined }): Pe
 }
 
 const janela = (a: Ator, p: Periodo): repo.Janela => ({
-  lojaIds: a.lojaIds, consolidado: a.consolidado, inicio: p.inicio, fim: p.fim,
+  lojaIds: a.lojaIds, consolidado: a.consolidado, inicio: p.inicio, fim: p.fim, de: p.de, ate: p.ate,
 })
 const saidaPeriodo = (p: Periodo) => ({ de: p.de, ate: p.ate })
 /** Custo e lucro do grupo, so das unidades com custo conhecido (ficha completa). Sem nenhuma: null, nunca lucro falso. */
@@ -191,6 +191,28 @@ export function criarServicoRelatorios(pool: Pool) {
           participacao: razao(l.valor, total),
         })),
         total_centavos: total,
+      }
+    },
+
+    /** Faturamento (fonte unica do banco) e ponte ate o caixa: a api devolve as parcelas, a tela so formata. */
+    async faturamento(a: Ator, f: RelatorioPeriodo): Promise<FaturamentoSaida> {
+      const p = periodoDe(f)
+      const r = await repo.ponteCaixa(pool, janela(a, p))
+      const faturamento = r.produtos_pedidos + r.produtos_salao
+      const totalVendido = faturamento + r.taxa
+      return {
+        periodo: saidaPeriodo(p),
+        produtos_pedidos_centavos: r.produtos_pedidos,
+        produtos_salao_centavos: r.produtos_salao,
+        faturamento_centavos: faturamento,
+        taxa_entrega_centavos: r.taxa,
+        total_vendido_centavos: totalVendido,
+        sinais_centavos: r.sinais,
+        vendas_diretas_caixa_centavos: r.vendas_diretas,
+        fiado_recebido_centavos: r.fiado_recebido,
+        fiado_das_vendas_centavos: r.fiado_das_vendas,
+        a_devolver_centavos: r.a_devolver,
+        caixa_centavos: totalVendido + r.sinais + r.vendas_diretas + r.fiado_recebido - r.fiado_das_vendas - r.a_devolver,
       }
     },
 

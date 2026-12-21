@@ -15,5 +15,6 @@ export {
   CancelamentosFiltro,
   CancelamentosSaida,
   CoortesSaida,
+  FaturamentoSaida,
   type Dimensao,
 } from '@whaviso/shared/contracts'

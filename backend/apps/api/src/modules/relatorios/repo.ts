@@ -9,6 +9,9 @@ import { RE_DIMENSAO_OPCAO } from './schemas'
 
 export interface Janela {
   lojaIds: string[]
+  /** Datas de negocio de SP (ate inclusivo): entram nas funcoes de faturamento do banco. */
+  de: string
+  ate: string
   /** Visao "todas as lojas": motoboy agrupa pela identidade da conta (a mesma pessoa em varias lojas). */
   consolidado: boolean
   inicio: Date
@@ -251,19 +254,17 @@ export async function vendasPorMesa(exec: Executor, j: Janela): Promise<GrupoLin
   )
 }
 
-/** Universo do salao: comandas fechadas no periodo (denominador proprio, nao pedidos). */
+/** Universo do salao: comandas fechadas no periodo, lidas da funcao de faturamento (denominador proprio, nao pedidos). */
 export async function totalComandas(exec: Executor, j: Janela): Promise<TotalVendas> {
   const r = await consultarUm<TotalVendas>(
     exec,
-    sql`select count(*)::int as pedidos, coalesce(sum(total_centavos), 0)::float8 as faturamento
-          from public.comandas
-         where loja_id = any(${j.lojaIds}::uuid[]) and status = 'fechada'
-           and fechada_em >= ${j.inicio} and fechada_em < ${j.fim}`,
+    sql`select coalesce(sum(vendas), 0)::int as pedidos, coalesce(sum(produtos_centavos), 0)::float8 as faturamento
+          from public.faturamento_periodo(${j.lojaIds}::uuid[], ${j.de}::date, ${j.ate}::date)
+         where origem = 'salao'`,
   )
   return r!
 }
 
-// --- Catalogo de dimensoes (alimenta os seletores do montador) --------------------
 export interface Rotulado { id: string; nome: string }
 
 /** Grupos de opcao da loja (viram dimensoes 'opcao:<id>': Tamanho, Sabor, Adicional...). */
@@ -457,4 +458,63 @@ export async function coortes(exec: Executor, lojaIds: string[], de: string, ate
          group by 1, 2
          order by 1, 2`,
   )
+}
+
+export interface PonteLinha {
+  produtos_pedidos: number
+  produtos_salao: number
+  taxa: number
+  sinais: number
+  a_devolver: number
+  vendas_diretas: number
+  fiado_recebido: number
+  fiado_das_vendas: number
+}
+
+/**
+ * Parcelas do faturamento e da ponte ate o caixa. Faturamento, produtos e taxa vem da funcao
+ * `faturamento_periodo` (fonte unica, a mesma do Dashboard). As demais parcelas sao dinheiro que o
+ * caixa ve e o faturamento nao: sinal/Pix antecipado, venda lancada direto, fiado recebido.
+ * Pedidos pela data de criacao; fiado e venda direta pela data do movimento.
+ */
+export async function ponteCaixa(exec: Executor, j: Janela): Promise<PonteLinha> {
+  const r = await consultarUm<PonteLinha>(
+    exec,
+    sql`with f as (
+          select coalesce(sum(produtos_centavos) filter (where origem = 'pedido'), 0) as produtos_pedidos,
+                 coalesce(sum(produtos_centavos) filter (where origem = 'salao'), 0) as produtos_salao,
+                 coalesce(sum(taxa_entrega_centavos), 0) as taxa
+            from public.faturamento_periodo(${j.lojaIds}::uuid[], ${j.de}::date, ${j.ate}::date)),
+        fd as (
+          select coalesce(sum(p.total_centavos), 0) as valor
+            from public.faturamento_base(${j.lojaIds}::uuid[], ${j.de}::date, ${j.ate}::date) b
+            join public.pedidos p on p.id = b.ref_id and b.origem = 'pedido'
+           where p.fiado_em is not null),
+        ant as (
+          select coalesce(sum(x.recebido) filter (where x.status in ('novo', 'em_preparo', 'pronto', 'saiu_entrega', 'problema', 'cancelado')), 0) as sinais,
+                 coalesce(sum(x.recebido) filter (where x.status in ('problema', 'cancelado')), 0) as a_devolver
+            from (
+              select p.status::text as status, least(p.total_centavos, greatest(p.sinal_centavos, g.pago)) as recebido
+                from public.pedidos p
+                left join lateral (
+                  select coalesce(sum(coalesce(y.valor_pedido_centavos, y.valor_centavos)), 0) as pago
+                    from public.pagamentos y
+                   where y.loja_id = p.loja_id and y.pedido_id = p.id and y.status = 'pago') g on true
+               where p.loja_id = any(${j.lojaIds}::uuid[]) and p.fiado_em is null
+                 and p.criado_em >= ${j.inicio} and p.criado_em < ${j.fim}) x),
+        vd as (
+          select coalesce(sum(valor_centavos), 0) as valor
+            from public.movimentos_caixa
+           where loja_id = any(${j.lojaIds}::uuid[]) and tipo = 'venda' and pedido_id is null
+             and criado_em >= ${j.inicio} and criado_em < ${j.fim}),
+        fr as (
+          select coalesce(sum(total_centavos), 0) as valor
+            from public.pedidos
+           where loja_id = any(${j.lojaIds}::uuid[]) and fiado_baixa_em >= ${j.inicio} and fiado_baixa_em < ${j.fim})
+        select f.produtos_pedidos::float8, f.produtos_salao::float8, f.taxa::float8,
+               ant.sinais::float8, ant.a_devolver::float8, vd.valor::float8 as vendas_diretas,
+               fr.valor::float8 as fiado_recebido, fd.valor::float8 as fiado_das_vendas
+          from f, fd, ant, vd, fr`,
+  )
+  return r!
 }

@@ -195,3 +195,34 @@ export const CoortesSaida = z.strictObject({
   })),
 })
 export type CoortesSaida = z.infer<typeof CoortesSaida>
+
+// --- Faturamento e ponte ate o caixa ---------------------------------------------
+// Fonte unica do faturamento (funcao `faturamento_periodo` do banco): a mesma do Dashboard e dos Mais
+// vendidos. A api devolve as parcelas da ponte ate o caixa; a tela so formata. Todo valor e positivo;
+// o sinal (mais ou menos) de cada parcela esta no nome e na ordem do calculo documentada abaixo.
+export const FaturamentoSaida = z.strictObject({
+  periodo: z.strictObject({ de: DataNegocio, ate: DataNegocio }),
+  /** Produtos dos pedidos entregues (sem taxa de entrega). */
+  produtos_pedidos_centavos: Centavos,
+  /** Produtos das comandas fechadas do salao. */
+  produtos_salao_centavos: Centavos,
+  /** Faturamento = produtos dos pedidos + produtos do salao. */
+  faturamento_centavos: Centavos,
+  /** Taxa de entrega dos pedidos entregues: linha a parte, fora do faturamento. */
+  taxa_entrega_centavos: Centavos,
+  /** Faturamento mais taxa de entrega. */
+  total_vendido_centavos: Centavos,
+  /** Mais: sinal e Pix antecipado de pedidos ainda nao entregues (ou cancelados). */
+  sinais_centavos: Centavos,
+  /** Mais: vendas lancadas direto no caixa, sem pedido. */
+  vendas_diretas_caixa_centavos: Centavos,
+  /** Mais: fiado recebido (baixa) no periodo. */
+  fiado_recebido_centavos: Centavos,
+  /** Menos: fiado das vendas do periodo que ainda nao entrou no caixa. */
+  fiado_das_vendas_centavos: Centavos,
+  /** Menos: sinal e Pix de pedidos cancelados ou com problema, a devolver ao cliente. */
+  a_devolver_centavos: Centavos,
+  /** total vendido + sinais + vendas diretas + fiado recebido - fiado das vendas - a devolver. */
+  caixa_centavos: z.number().int(),
+})
+export type FaturamentoSaida = z.infer<typeof FaturamentoSaida>
