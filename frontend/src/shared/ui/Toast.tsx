@@ -70,10 +70,18 @@ export function useToast(): ToastState {
   return ctx
 }
 
+function dialogoModalAberto(): HTMLElement | null {
+  const abertos = document.querySelectorAll<HTMLElement>('dialog[open]')
+  return abertos.length ? (abertos[abertos.length - 1] ?? null) : null
+}
+
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [itens, setItens] = useState<ToastItem[]>([])
   const proximoId = useRef(0)
   const caixa = useRef<HTMLDivElement>(null)
+  // Onde o aviso mora. Um <dialog> modal torna inerte (sem clique nem foco) tudo o que está fora dele,
+  // inclusive um popover da camada superior. Com um modal aberto, o aviso vai para dentro dele.
+  const [alvo, setAlvo] = useState<HTMLElement | null>(null)
 
   // O <dialog> modal fica na camada superior e cobriria o aviso (e o Desfazer). O popover manual
   // entra na mesma camada, por cima: reabre a cada aviso novo para ficar acima de um diálogo aberto depois.
@@ -86,7 +94,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       // já estava fechado
     }
     el.showPopover()
-  }, [itens.length])
+  }, [itens.length, alvo])
+
+  // Fechou o modal que hospeda o aviso: o aviso volta para o body e continua clicável.
+  useEffect(() => {
+    if (!alvo || alvo === document.body) return
+    const voltar = () => setAlvo(null)
+    alvo.addEventListener('close', voltar)
+    return () => alvo.removeEventListener('close', voltar)
+  }, [alvo])
 
   const remover = useCallback((id: number) => {
     setItens((atual) => atual.filter((item) => item.id !== id))
@@ -97,6 +113,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       const id = proximoId.current++
       const tom = opcoes?.tom ?? 'sucesso'
       const duracaoMs = opcoes?.duracaoMs ?? (opcoes?.acao ? DURACAO_COM_ACAO_MS : DURACAO_PADRAO_MS)
+      setAlvo(dialogoModalAberto())
       setItens((atual) => [...atual, { id, mensagem, tom, acao: opcoes?.acao }])
       window.setTimeout(() => remover(id), duracaoMs)
     },
@@ -140,7 +157,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             </div>
           ))}
         </div>,
-        document.body,
+        alvo?.isConnected ? alvo : document.body,
       )}
     </ToastContext>
   )
