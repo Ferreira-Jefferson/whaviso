@@ -223,13 +223,16 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
     },
 
     async criarConta(a: Ator, e: ContaPagarNovo): Promise<ContaPagarDto> {
-      // O credor precisa existir e ser da loja; o credor_tipo casa com a FK certa.
-      if (e.credor_tipo === 'fornecedor') {
-        const f = await repo.fornecedorDaLoja(pool, a.lojaId, e.credor_id)
+      // O credor é opcional. Quando vem, precisa existir e ser da loja; o credor_tipo casa com a FK certa.
+      // Sem credor, o texto livre "Para quem" (opcional) descreve o destinatário.
+      const credorTipo = e.credor_tipo ?? null
+      const credorId = e.credor_id ?? null
+      if (credorTipo === 'fornecedor' && credorId) {
+        const f = await repo.fornecedorDaLoja(pool, a.lojaId, credorId)
         if (!f) throw naoEncontrado('Fornecedor não encontrado')
         if (!f.ativo) throw regraNegocio('fornecedor_inativo', 'Fornecedor arquivado; reative-o para lançar')
-      } else {
-        const p = await repo.pessoaDaLoja(pool, a.lojaId, e.credor_id)
+      } else if (credorTipo === 'pessoa' && credorId) {
+        const p = await repo.pessoaDaLoja(pool, a.lojaId, credorId)
         if (!p) throw naoEncontrado('Pessoa não encontrada')
       }
       if (e.repetir && !e.vencimento) {
@@ -238,15 +241,16 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
       const id = await comTransacao(pool, async (tx) => {
         const recorrenciaId = e.repetir && e.vencimento
           ? await escrita.inserirRecorrencia(tx, {
-              lojaId: a.lojaId, credorTipo: e.credor_tipo, credorId: e.credor_id, descricao: e.descricao,
+              lojaId: a.lojaId, credorTipo, credorId, paraQuem: e.para_quem ?? null, descricao: e.descricao,
               valorCentavos: e.valor_centavos, vencimento: e.vencimento, userId: a.userId, periodo: e.repetir,
             })
           : null
         const { id, criado } = await escrita.inserirConta(tx, {
           recorrenciaId,
           lojaId: a.lojaId,
-          credorTipo: e.credor_tipo,
-          credorId: e.credor_id,
+          credorTipo,
+          credorId,
+          paraQuem: e.para_quem ?? null,
           descricao: e.descricao,
           valorCentavos: e.valor_centavos,
           vencimento: e.vencimento ?? null,
@@ -259,7 +263,7 @@ export function criarServicoContasPagar(pool: Pool, cifra: Cifra) {
         // Reenvio com a mesma chave (duplo-clique/retry): nada de novo gravado, nao registra evento.
         if (criado) {
           await evento(tx, a, 'conta_pagar.criada', 'conta_pagar', id, {
-            credor_tipo: e.credor_tipo, valor_centavos: e.valor_centavos,
+            credor_tipo: credorTipo, valor_centavos: e.valor_centavos,
           })
         }
         return id

@@ -16,10 +16,14 @@ const Dia = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/)
 const ValorPagavel = z.number().int().min(1).max(1_000_000_000)
 const ChaveIdempotencia = z.string().regex(/^[A-Za-z0-9_.:-]{1,120}$/)
 
-/** credor_id = fornecedor_id ou pessoa_id, conforme credor_tipo (a api casa com a FK certa). */
+/**
+ * O credor é opcional (aluguel, luz, conta avulsa). Com credor: credor_id = fornecedor_id ou pessoa_id,
+ * conforme credor_tipo (a api casa com a FK certa). Sem credor: `para_quem` é um texto livre, opcional.
+ */
 export const ContaPagarEntrada = z.strictObject({
-  credor_tipo: credorTipo,
-  credor_id: UuidSchema,
+  credor_tipo: credorTipo.optional(),
+  credor_id: UuidSchema.optional(),
+  para_quem: z.string().trim().min(1).max(120).optional(),
   descricao: z.string().min(1).max(200),
   valor_centavos: ValorPagavel,
   vencimento: Dia.optional(),
@@ -27,6 +31,13 @@ export const ContaPagarEntrada = z.strictObject({
   chave_idempotencia: ChaveIdempotencia.optional(),
   /** 'mensal': repete todo mês no dia do vencimento. 'quinzenal': repete a cada 15 dias. Exige `vencimento`. Sem o campo, lança uma conta só. */
   repetir: z.enum(['mensal', 'quinzenal']).optional(),
+}).superRefine((e, ctx) => {
+  if (Boolean(e.credor_tipo) !== Boolean(e.credor_id)) {
+    ctx.addIssue({ code: 'custom', path: ['credor_id'], message: 'informe o tipo e o credor juntos, ou nenhum dos dois' })
+  }
+  if (e.para_quem && e.credor_id) {
+    ctx.addIssue({ code: 'custom', path: ['para_quem'], message: '"Para quem" só vale sem credor cadastrado' })
+  }
 })
 export type ContaPagarNovo = z.input<typeof ContaPagarEntrada>
 
@@ -49,8 +60,9 @@ export const ContaPagarListaQuery = z.strictObject({
 
 export const ContaPagarSaida = z.strictObject({
   id: UuidSchema,
-  credor_tipo: credorTipo,
-  credor_id: UuidSchema,
+  credor_tipo: credorTipo.nullable(),
+  credor_id: UuidSchema.nullable(),
+  /** Nome do credor, o texto de "Para quem" ou "Sem credor". */
   credor_nome: z.string(),
   descricao: z.string(),
   valor_centavos: z.number().int(),

@@ -61,8 +61,10 @@ export async function atualizarFornecedor(exec: Executor, lojaId: string, id: st
 // --- contas a pagar ---
 export interface ContaNovaDb {
   lojaId: string
-  credorTipo: 'fornecedor' | 'pessoa'
-  credorId: string
+  /** Sem credor cadastrado: ambos nulos e o texto livre em `paraQuem`. */
+  credorTipo: 'fornecedor' | 'pessoa' | null
+  credorId: string | null
+  paraQuem?: string | null
   descricao: string
   valorCentavos: number
   vencimento: string | null
@@ -87,9 +89,9 @@ export async function inserirConta(
   const inserido = await consultarUm<{ id: string }>(
     exec,
     sql`insert into public.contas_pagar
-          (loja_id, credor_tipo, fornecedor_id, pessoa_id, descricao, valor_centavos,
+          (loja_id, credor_tipo, fornecedor_id, pessoa_id, para_quem, descricao, valor_centavos,
            vencimento, competencia, criado_por_user_id, chave_idempotencia, recorrencia_id)
-        values (${n.lojaId}, ${n.credorTipo}::credor_tipo, ${fornecedorId}, ${pessoaId},
+        values (${n.lojaId}, ${n.credorTipo}::credor_tipo, ${fornecedorId}, ${pessoaId}, ${n.paraQuem ?? null},
                 ${n.descricao}, ${n.valorCentavos}, ${n.vencimento}::date, ${n.competencia}::date,
                 ${n.userId}, ${n.chaveIdempotencia}, ${n.recorrenciaId ?? null})
         on conflict (loja_id, chave_idempotencia) where chave_idempotencia is not null do nothing
@@ -313,10 +315,10 @@ export async function inserirRecorrencia(
   const r = await consultarUm<{ id: string }>(
     exec,
     sql`insert into public.contas_pagar_recorrentes
-          (loja_id, credor_tipo, fornecedor_id, pessoa_id, descricao, valor_centavos, dia_do_mes, inicio, criado_por_user_id, periodo)
+          (loja_id, credor_tipo, fornecedor_id, pessoa_id, para_quem, descricao, valor_centavos, dia_do_mes, inicio, criado_por_user_id, periodo)
         values (${n.lojaId}, ${n.credorTipo}::credor_tipo,
                 ${n.credorTipo === 'fornecedor' ? n.credorId : null}, ${n.credorTipo === 'pessoa' ? n.credorId : null},
-                ${n.descricao}, ${n.valorCentavos}, extract(day from ${n.vencimento}::date)::int,
+                ${n.paraQuem ?? null}, ${n.descricao}, ${n.valorCentavos}, extract(day from ${n.vencimento}::date)::int,
                 ${n.vencimento}::date, ${n.userId}, ${n.periodo ?? 'mensal'})
         returning id`,
   )
@@ -341,9 +343,9 @@ export async function materializarRecorrencias(exec: Executor, lojaId: string): 
            where r.loja_id = ${lojaId} and r.ativo and r.periodo = 'mensal'
         )
         insert into public.contas_pagar
-          (loja_id, credor_tipo, fornecedor_id, pessoa_id, descricao, valor_centavos, vencimento,
+          (loja_id, credor_tipo, fornecedor_id, pessoa_id, para_quem, descricao, valor_centavos, vencimento,
            criado_por_user_id, chave_idempotencia, recorrencia_id)
-        select m.loja_id, m.credor_tipo, m.fornecedor_id, m.pessoa_id, m.descricao, m.valor_centavos,
+        select m.loja_id, m.credor_tipo, m.fornecedor_id, m.pessoa_id, m.para_quem, m.descricao, m.valor_centavos,
                least(m.mes + (m.dia_do_mes - 1), (m.mes + interval '1 month - 1 day')::date),
                m.criado_por_user_id, 'rec:' || m.id || ':' || to_char(m.mes, 'YYYY-MM'), m.id
           from meses m, hoje
@@ -357,9 +359,9 @@ export async function materializarRecorrencias(exec: Executor, lojaId: string): 
     exec,
     sql`with hoje as (select (now() at time zone ${TZ})::date as d)
         insert into public.contas_pagar
-          (loja_id, credor_tipo, fornecedor_id, pessoa_id, descricao, valor_centavos, vencimento,
+          (loja_id, credor_tipo, fornecedor_id, pessoa_id, para_quem, descricao, valor_centavos, vencimento,
            criado_por_user_id, chave_idempotencia, recorrencia_id)
-        select r.loja_id, r.credor_tipo, r.fornecedor_id, r.pessoa_id, r.descricao, r.valor_centavos, v::date,
+        select r.loja_id, r.credor_tipo, r.fornecedor_id, r.pessoa_id, r.para_quem, r.descricao, r.valor_centavos, v::date,
                r.criado_por_user_id, 'rec:' || r.id || ':' || to_char(v, 'YYYY-MM-DD'), r.id
           from public.contas_pagar_recorrentes r, hoje,
                generate_series(r.inicio::timestamp, (hoje.d + 15)::timestamp, interval '15 days') as v

@@ -58,6 +58,17 @@ d('contas_pagar: conta fixa que repete', () => {
     expect(b.length).toBe(a.length)
   })
 
+  it('conta fixa sem credor repete mantendo o "Para quem" em todos os meses', async () => {
+    const inicio = diasAtras(75)
+    const r = await chamar(m, m.dono, m.A.loja, 'POST', '/contas', {
+      descricao: 'Aluguel do ponto', valor_centavos: 200_000, vencimento: inicio, repetir: 'mensal', para_quem: 'Dona Marta',
+    })
+    expect(r.status, JSON.stringify(r.corpo)).toBe(201)
+    const a = await lista('Aluguel do ponto')
+    expect(a.length).toBeGreaterThanOrEqual(3)
+    for (const c of a) expect(c).toMatchObject({ credor_tipo: null, credor_nome: 'Dona Marta' })
+  })
+
   it('parar de repetir: a conta continua, deixa de ser criada e o estado muda (sem DELETE)', async () => {
     const inicio = diasAtras(75)
     const r = await chamar(m, m.dono, m.A.loja, 'POST', '/contas', {

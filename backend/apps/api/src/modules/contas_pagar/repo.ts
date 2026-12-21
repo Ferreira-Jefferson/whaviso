@@ -56,8 +56,9 @@ export async function pessoaDaLoja(exec: Executor, lojaId: string, id: string) {
 
 export interface ContaPagarLinha {
   id: string
-  credor_tipo: 'fornecedor' | 'pessoa'
-  credor_id: string
+  /** Nulo na conta sem credor cadastrado; o texto livre vem em `credor_nome`. */
+  credor_tipo: 'fornecedor' | 'pessoa' | null
+  credor_id: string | null
   credor_nome: string
   descricao: string
   valor_centavos: number
@@ -84,7 +85,7 @@ const PROX_COND = `rec.ativo and c.vencimento is not null and not exists (
   select 1 from public.contas_pagar n where n.recorrencia_id = c.recorrencia_id and n.vencimento > c.vencimento)`
 const COLS_CONTA = sql`c.id, c.credor_tipo,
   coalesce(c.fornecedor_id, c.pessoa_id) as credor_id,
-  coalesce(f.nome, p.nome) as credor_nome,
+  coalesce(f.nome, p.nome, c.para_quem, 'Sem credor') as credor_nome,
   c.descricao, c.valor_centavos,
   ${DIA('c.vencimento')} as vencimento, ${DIA('c.competencia')} as competencia,
   c.status,

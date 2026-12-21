@@ -44,6 +44,26 @@ d('contas_pagar: lancamentos', () => {
     expect(r.corpo).toMatchObject({ credor_tipo: 'pessoa', credor_id: m.A.pessoa, credor_nome: 'Prestador A' })
   })
 
+  it('lança conta sem credor: "Sem credor" no nome, ou o texto livre de "Para quem"', async () => {
+    const sem = await chamar(m, m.dono, m.A.loja, 'POST', '/contas', { descricao: 'Conta de luz', valor_centavos: 30_000 })
+    expect(sem.status, JSON.stringify(sem.corpo)).toBe(201)
+    expect(sem.corpo).toMatchObject({ credor_tipo: null, credor_id: null, credor_nome: 'Sem credor' })
+    const com = await chamar(m, m.dono, m.A.loja, 'POST', '/contas', {
+      descricao: 'Conserto', valor_centavos: 5_000, para_quem: 'Seu João do encanamento',
+    })
+    expect(com.status, JSON.stringify(com.corpo)).toBe(201)
+    expect(com.corpo).toMatchObject({ credor_tipo: null, credor_id: null, credor_nome: 'Seu João do encanamento' })
+  })
+
+  it('credor pela metade ou "Para quem" junto com credor: 400', async () => {
+    const meio = await chamar(m, m.dono, m.A.loja, 'POST', '/contas', { credor_id: fornecedorId, descricao: 'x', valor_centavos: 100 })
+    expect(meio.status).toBe(400)
+    const duplo = await chamar(m, m.dono, m.A.loja, 'POST', '/contas', {
+      credor_tipo: 'fornecedor', credor_id: fornecedorId, para_quem: 'Outro', descricao: 'x', valor_centavos: 100,
+    })
+    expect(duplo.status).toBe(400)
+  })
+
   it('credor inexistente ou de outra loja: 404 (fornecedor e pessoa)', async () => {
     const semForn = await chamar(m, m.dono, m.A.loja, 'POST', '/contas', {
       credor_tipo: 'fornecedor', credor_id: m.B.pessoa, descricao: 'x', valor_centavos: 100,
