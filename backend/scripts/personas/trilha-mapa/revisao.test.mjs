@@ -23,3 +23,11 @@ test('estado do tema: feito, parcial ou nenhum', () => {
   assert.equal(estadoTema([ponto('simplificar', 'parcial')]), 'parcial')
   assert.equal(estadoTema([ponto('simplificar')]), null)
 })
+
+test('o ícone do selo: seta sem implementação, ½ no parcial, ✓ no feito', async () => {
+  const { glifoSelo } = await import('./revisao.mjs')
+  assert.equal(glifoSelo('simplificar', null, '↓'), '↓')
+  assert.equal(glifoSelo('simplificar', 'parcial', '↓'), '½')
+  assert.equal(glifoSelo('simplificar', 'feito', '↓'), '✓')
+  assert.equal(glifoSelo('ok', 'feito', '✓'), '✓')
+})

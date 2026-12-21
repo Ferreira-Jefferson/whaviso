@@ -25,3 +25,7 @@ export const estadoTema = (pts) => {
   if (es.length && es.every((e) => e === 'feito')) return 'feito'
   return es.some((e) => e) ? 'parcial' : null
 }
+
+// Ícone do selo da revisão. O tipo "ok" mantém o check próprio. Nos outros tipos,
+// o ícone do tipo (seta, "!" ou "×") dá lugar a "✓" (feito) ou "½" (parcial) quando há implementação.
+export const glifoSelo = (tipo, estado, padrao) => (tipo === 'ok' || !estado ? padrao : estado === 'feito' ? '✓' : '½')
