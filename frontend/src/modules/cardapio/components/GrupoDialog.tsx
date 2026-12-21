@@ -37,6 +37,8 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
   const [itensMarcados, setItensMarcados] = useState<Set<string>>(new Set())
   // Categorias que passam a usar o grupo neste salvamento (o vínculo existente não sai pela api).
   const [categoriasMarcadas, setCategoriasMarcadas] = useState<Set<string>>(new Set())
+  // Categorias que já usavam o grupo e deixam de usar neste salvamento.
+  const [categoriasSoltas, setCategoriasSoltas] = useState<Set<string>>(new Set())
   const categorias = arvore.data?.categorias ?? []
   const [nome, setNome] = useState('')
   const [tipo, setTipo] = useState<TipoGrupo>('customizado')
@@ -67,6 +69,7 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
       ),
     )
     setCategoriasMarcadas(new Set())
+    setCategoriasSoltas(new Set())
     setErro(null)
     setAvisoSemItem(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -87,7 +90,7 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
       return
     }
     setErro(null)
-    const valeParaCategoria = !!grupo && categorias.some((c) => c.grupos.some((g) => g.grupo_id === grupo.id))
+    const valeParaCategoria = !!grupo && categorias.some((c) => !categoriasSoltas.has(c.id) && c.grupos.some((g) => g.grupo_id === grupo.id))
     // Cardápio sem nenhum item ainda: não há o que marcar, então salva direto (liga aos itens depois).
     const existeItem = categorias.some((c) => c.itens.length > 0)
     if (existeItem && itensMarcados.size === 0 && !valeParaCategoria && categoriasMarcadas.size === 0 && !avisoSemItem) {
@@ -107,12 +110,21 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
           grupos: [...c.grupos.map((g) => ({ grupo_id: g.grupo_id, ordem: g.ordem })), { grupo_id: grupoId, ordem: proxima }],
         })
       }
+      // Categoria desmarcada: um PUT tira o grupo dela (os itens deixam de herdar).
+      for (const c of categorias) {
+        if (!categoriasSoltas.has(c.id)) continue
+        await definirGruposCategoria.mutateAsync({
+          id: c.id,
+          grupos: c.grupos.filter((g) => g.grupo_id !== grupoId).map((g) => ({ grupo_id: g.grupo_id, ordem: g.ordem })),
+        })
+      }
       // Liga ou desliga o grupo so nos itens cuja marcacao mudou (um PUT por item).
       for (const c of categorias) {
         if (categoriasMarcadas.has(c.id)) continue
-        const herdados = c.grupos.map((g) => g.grupo_id)
+        const solta = categoriasSoltas.has(c.id)
+        const herdados = c.grupos.map((g) => g.grupo_id).filter((id) => !solta || id !== grupoId)
         for (const i of c.itens) {
-          const tinha = i.grupos.some((x) => x.id === grupoId)
+          const tinha = !solta && i.grupos.some((x) => x.id === grupoId)
           const quer = itensMarcados.has(i.id)
           if (tinha === quer) continue
           const excecoes = calcularExcecoes({
@@ -179,7 +191,20 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
         <Field label="Tipo" dica="Tamanho muda o preço base; adicional soma ao item; personalizado é livre.">
           <Select ariaLabel="Tipo do grupo" value={tipo} onChange={setTipo} options={OPCOES_TIPO_GRUPO} />
         </Field>
-        <div className="grid grid-cols-2 gap-4">
+        <CampoCheck
+          checked={obrigatorio}
+          onChange={(v) => {
+            setObrigatorio(v)
+            if (v && (numero(min) ?? 0) < 1) setMin('1')
+            // Obrigatório quase sempre é "escolha 1": sugere o máximo 1 (o dono pode mudar).
+            if (v && max.trim() === '' && tipo !== 'tamanho') setMax('1')
+            if (!v && (numero(min) ?? 0) >= 1) setMin('0')
+          }}
+          titulo="Obrigatória"
+        />
+        <details className="rounded-input border border-linha px-3 py-2">
+          <summary className="cursor-pointer text-sm font-medium text-tinta">Mais opções (mínimo e máximo)</summary>
+        <div className="mt-3 grid grid-cols-2 gap-4">
           <Field label="Mínimo" dica="Quantas opções o cliente precisa escolher no mínimo.">
             <Input
               value={min}
@@ -202,17 +227,7 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
             </Field>
           )}
         </div>
-        <CampoCheck
-          checked={obrigatorio}
-          onChange={(v) => {
-            setObrigatorio(v)
-            if (v && (numero(min) ?? 0) < 1) setMin('1')
-            // Obrigatório quase sempre é "escolha 1": sugere o máximo 1 (o dono pode mudar).
-            if (v && max.trim() === '' && tipo !== 'tamanho') setMax('1')
-            if (!v && (numero(min) ?? 0) >= 1) setMin('0')
-          }}
-          titulo="Escolha obrigatória"
-        />
+        </details>
         <Field label="Vale para estes itens" dica="O cliente responde este grupo ao pedir os itens marcados.">
           {itensMarcados.size === 0 && categoriasMarcadas.size === 0 && categorias.some((c) => c.itens.length > 0) && (
             <p className="mb-2 text-sm text-tinta-2">
@@ -229,16 +244,24 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
               {categorias
                 .filter((c) => c.itens.length > 0)
                 .map((c) => {
-                  const jaLigada = !!grupo && c.grupos.some((g) => g.grupo_id === grupo.id)
+                  const jaLigada = !!grupo && c.grupos.some((g) => g.grupo_id === grupo.id) && !categoriasSoltas.has(c.id)
                   const categoriaToda = jaLigada || categoriasMarcadas.has(c.id)
                   return (
                   <fieldset key={c.id} className="flex flex-col gap-1.5">
                     <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-tinta-2">{c.nome}</legend>
                     <CampoCheck
                       checked={categoriaToda}
-                      disabled={jaLigada}
                       onChange={(v) => {
                         setAvisoSemItem(false)
+                        if (grupo && c.grupos.some((g) => g.grupo_id === grupo.id)) {
+                          setCategoriasSoltas((atual) => {
+                            const novo = new Set(atual)
+                            if (v) novo.delete(c.id)
+                            else novo.add(c.id)
+                            return novo
+                          })
+                          return
+                        }
                         setCategoriasMarcadas((atual) => {
                           const novo = new Set(atual)
                           if (v) novo.add(c.id)
@@ -249,7 +272,7 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
                       titulo={`Categoria inteira: ${c.nome}`}
                       dica={
                         jaLigada
-                          ? 'O grupo já vale para a categoria. Para tirar de um item, desmarque o item abaixo.'
+                          ? 'O grupo vale para a categoria. Desmarque para tirar da categoria inteira.'
                           : 'Vale para todos os itens da categoria, inclusive os que você criar depois.'
                       }
                     />

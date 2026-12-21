@@ -7,6 +7,7 @@ import { GrupoDialog } from './GrupoDialog'
 
 const criar = vi.fn(async (body?: unknown) => ({ id: body ? 'g1' : 'g1' }))
 let semItens = false
+let ligada = false
 const definirCategoria = vi.fn(async () => ({}))
 const apagar = vi.fn(async (arg: { id: string }) => ({ ok: !!arg.id }))
 vi.mock('../api', () => ({
@@ -18,7 +19,7 @@ vi.mock('../api', () => ({
   useCardapio: () => ({
     data: {
       categorias: [
-        { id: 'c1', nome: 'Marmitas', grupos: [], itens: semItens ? [] : [{ id: 'i1', nome: 'Marmita P', grupos: [] }] },
+        { id: 'c1', nome: 'Marmitas', grupos: ligada ? [{ grupo_id: 'g9', ordem: 0 }] : [], itens: semItens ? [] : [{ id: 'i1', nome: 'Marmita P', grupos: [] }] },
       ],
     },
   }),
@@ -37,6 +38,7 @@ describe('GrupoDialog sem item', () => {
   afterEach(cleanup)
   beforeEach(() => {
     semItens = false
+    ligada = false
     criar.mockClear()
     apagar.mockClear()
     definirCategoria.mockClear()
@@ -118,7 +120,7 @@ describe('GrupoDialog sem item', () => {
 
   it('mínimo 1 marca a escolha obrigatória; obrigatório sugere máximo 1 (cida-r5, kenji-r5)', async () => {
     render(<GrupoDialog aberto grupo={null} onFechar={() => {}} />)
-    const caixa = screen.getByLabelText('Escolha obrigatória') as HTMLInputElement
+    const caixa = screen.getByLabelText('Obrigatória') as HTMLInputElement
     fireEvent.change(screen.getByPlaceholderText('0'), { target: { value: '1' } })
     expect(caixa.checked).toBe(true)
     fireEvent.change(screen.getByPlaceholderText('0'), { target: { value: '0' } })
@@ -144,8 +146,31 @@ describe('GrupoDialog sem item', () => {
   it('avisa que grupo obrigatório sem opção deixa o item sem venda (kenji-r6-001)', () => {
     render(<GrupoDialog aberto grupo={null} onFechar={() => {}} />)
     expect(screen.queryByText(/ainda não tem opções/)).toBeNull()
-    fireEvent.click(screen.getByLabelText('Escolha obrigatória'))
+    fireEvent.click(screen.getByLabelText('Obrigatória'))
     expect(screen.getByText(/ainda não tem opções/)).toBeTruthy()
     expect(screen.getByText(/ficam sem poder ser vendidos/)).toBeTruthy()
+  })
+
+  it('Mínimo e Máximo ficam em "Mais opções"; a caixa Obrigatória é o controle principal (tema 27)', () => {
+    render(<GrupoDialog aberto grupo={null} onFechar={() => {}} />)
+    const resumo = screen.getByText(/Mais opções/)
+    const detalhes = resumo.closest('details')
+    expect(detalhes).toBeTruthy()
+    expect(detalhes?.contains(screen.getByPlaceholderText('0'))).toBe(true)
+    expect(detalhes?.contains(screen.getByLabelText('Obrigatória'))).toBe(false)
+  })
+
+  it('categoria que já usa o grupo pode ser desmarcada e sai do grupo ao salvar (tema 27)', async () => {
+    const g = { id: 'g9', nome: 'Teste', tipo: 'customizado', obrigatorio: false, min_escolhas: 0, max_escolhas: null, ativo: true, opcoes: [] } as unknown as GrupoSaida
+    ligada = true
+    render(<GrupoDialog aberto grupo={g} onFechar={() => {}} />)
+    const caixa = screen.getByLabelText(/Categoria inteira: Marmitas/) as HTMLInputElement
+    expect(caixa.checked).toBe(true)
+    expect(caixa.disabled).toBe(false)
+    fireEvent.click(caixa)
+    fireEvent.click(screen.getByLabelText('Marmita P'))
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+    await waitFor(() => expect(definirCategoria).toHaveBeenCalledTimes(1))
+    expect(definirCategoria).toHaveBeenCalledWith({ id: 'c1', grupos: [] })
   })
 })
