@@ -3690,9 +3690,15 @@
           "rodada": 17,
           "sev": "P2",
           "titulo": "Emitir NFC-e de pedido com item sem dado fiscal: a tela não mostra o erro 422",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada17/patricia/002-emitir-nfce-sem-dados-fiscais-nao-explica.md",
           "historico": [
+            {
+              "quando": "Leva 21",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O erro 422 itens_sem_dado_fiscal fica visível na linha do pedido (role=alert), com os itens que faltam e a orientação para cadastrar na aba Itens; o toast continua. (commit 53820af7)"
+            },
             {
               "quando": "Rodada 17",
               "data": "20/12/2026",
