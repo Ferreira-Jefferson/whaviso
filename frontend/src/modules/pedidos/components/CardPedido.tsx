@@ -3,7 +3,6 @@ import type { PedidoCard } from '@/shared/contracts/_generated/pedidos'
 import { useTenant } from '@/shared/tenant'
 import { AlertaClienteSuspeito, cn, Spinner } from '@/shared/ui'
 import { formatarCentavos, formatarData, formatarHora, rotuloCliente, seloDaSituacao, textoPagamento } from '@/shared/format'
-import { resumoEnderecoSemRepetir } from '../endereco_resumo'
 import { acoesDoCard, aguardaMotoboy, destinosMover, minutosDesde, ROTULO_ORIGEM, rotuloEntregador, rotuloTempo, textoSinalDoCard, temMover, textoRetirada, tomDoTempo } from '../estados'
 
 interface Props {
@@ -135,7 +134,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
       {entrega && card.endereco_resumo && (
         <p className="mx-3.5 mb-2 flex gap-1.5 text-[13px] text-tinta-2">
           <MapPin className="mt-0.5 size-[15px] flex-none" aria-hidden />
-          <span>{resumoEnderecoSemRepetir(card.endereco_resumo)}</span>
+          <span>{card.endereco_resumo}</span>
         </p>
       )}
       <p className="mx-3.5 mb-2 flex gap-1.5 text-[13px] font-bold text-tinta">

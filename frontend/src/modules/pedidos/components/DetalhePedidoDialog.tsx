@@ -85,7 +85,7 @@ function Ficha({ p }: { p: PedidoDetalheSaida }) {
                 {p.endereco.complemento ? ` (${p.endereco.complemento})` : ''}
               </p>
               <p className="text-tinta-2">
-                {linhaLocal(p.endereco)}
+                {[p.endereco.bairro, p.endereco.cidade ? (p.endereco.uf ? `${p.endereco.cidade}/${p.endereco.uf}` : p.endereco.cidade) : null].filter(Boolean).join(' · ')}
               </p>
               {p.endereco.referencia && <p className="text-tinta-2">Referência: {p.endereco.referencia}</p>}
             </>
@@ -193,13 +193,3 @@ function Secao({ titulo, children }: { titulo: string; children: React.ReactNode
   )
 }
 
-const semAcento = (t: string): string => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
-
-/** Bairro e cidade na mesma linha. Cidade igual ao bairro (dado do geocodificador) não repete. */
-function linhaLocal(e: { bairro?: string | null; cidade?: string | null; uf?: string | null }): string {
-  const bairro = e.bairro?.trim() || null
-  const cidade = e.cidade?.trim() || null
-  const cidadeRepete = !!bairro && !!cidade && semAcento(bairro) === semAcento(cidade)
-  const cidadeTxt = cidade && !cidadeRepete ? (e.uf ? `${cidade}/${e.uf}` : cidade) : null
-  return [bairro, cidadeTxt].filter(Boolean).join(' · ')
-}

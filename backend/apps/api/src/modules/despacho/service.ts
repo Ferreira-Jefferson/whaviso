@@ -2,7 +2,6 @@
 // Erros de dominio via shared/http_errors. Nenhum dado pessoal vai a log, evento ou auditoria.
 // O `status` do pedido so muda aqui na saida: pronto -> saiu_entrega (despachar a corrida ou sair
 // avulso, sempre com motoboy) e pronto -> entregue (retirada: cliente retirou). O resto e do modulo pedidos.
-import { bairroSemRepetir } from '../../shared/endereco/resumo'
 import { comTransacao, notificar, type Executor, type Pool } from '@whaviso/shared/db'
 import type { DespachoModo, FormaPagamento, StatusPedido } from '@whaviso/shared/contracts'
 import { conflito, naoEncontrado, proibido, regraNegocio } from '../../shared/http_errors'
@@ -170,7 +169,7 @@ function paraParada(p: repo.ParadaLinha, zonas: Zonas): ParadaDto {
     valor_motoboy_centavos: p.valor_motoboy_centavos,
     fora_da_area: foraDaArea(zonas, p),
     ...camposPagamento(p),
-    endereco: { resumo: p.endereco_resumo, bairro: bairroSemRepetir(p.endereco_resumo, p.bairro), lat: p.lat, lng: p.lng },
+    endereco: { resumo: p.endereco_resumo, bairro: p.bairro, lat: p.lat, lng: p.lng },
   }
 }
 
@@ -592,7 +591,7 @@ function paraPronto(p: repo.ParadaLinha, zonas: Zonas, zonasValor: ZonasComValor
     por_aplicativo: p.entrega_por_aplicativo,
     agendado_para: p.agendado_para,
     sinal_centavos: p.sinal_centavos,
-    endereco: { resumo: p.endereco_resumo, bairro: bairroSemRepetir(p.endereco_resumo, p.bairro), lat: p.lat, lng: p.lng },
+    endereco: { resumo: p.endereco_resumo, bairro: p.bairro, lat: p.lat, lng: p.lng },
     criado_em: p.criado_em,
   }
 }

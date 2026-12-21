@@ -26,9 +26,9 @@ function ver(card: Partial<PedidoCard>) {
 afterEach(cleanup)
 
 describe('CardPedido: endereço (cida-r18-001)', () => {
-  it('não repete o bairro que já fecha o logradouro', () => {
-    ver({ endereco_resumo: 'Rua Doutor Zuquim 100, Limão · Limão' })
-    expect(screen.getByText('Rua Doutor Zuquim 100, Limão')).toBeTruthy()
+  it('mostra o resumo do endereço como a api devolve (rua, número · bairro)', () => {
+    ver({ endereco_resumo: 'Rua Doutor Zuquim, 100 · Limão' })
+    expect(screen.getByText('Rua Doutor Zuquim, 100 · Limão')).toBeTruthy()
   })
 })
 

@@ -472,13 +472,9 @@ d('modulo pedidos (integracao)', () => {
       expect(Object.keys(todas.corpo.colunas)).toEqual(['novo', 'em_preparo', 'pronto', 'saiu_entrega', 'entregue', 'problema', 'cancelado'])
     })
 
-    it('kanban: o resumo do endereço não repete o bairro que a rua já traz (cida-r18-001)', async () => {
+    it('kanban: o resumo do endereço junta rua, número e bairro (o logradouro já vem sem o bairro)', async () => {
       const ped = await criar()
       const end = (await poolSuper.query('select endereco_id as id from public.pedidos where id = $1', [ped.id])).rows[0].id
-      await poolSuper.query(`update public.enderecos set logradouro = 'Rua Doutor Zuquim 100, Limão', numero = null, bairro = 'Limao' where id = $1`, [end])
-      const k = await chamar(m, m.dono, m.A.loja, 'GET', '/?coluna=novo')
-      const card = k.corpo.colunas.novo.itens.find((i: { id: string }) => i.id === ped.id)
-      expect(card.endereco_resumo).toBe('Rua Doutor Zuquim 100, Limão')
       await poolSuper.query(`update public.enderecos set logradouro = 'Rua Doutor Zuquim', numero = '100', bairro = 'Limão' where id = $1`, [end])
       const k2 = await chamar(m, m.dono, m.A.loja, 'GET', '/?coluna=novo')
       expect(k2.corpo.colunas.novo.itens.find((i: { id: string }) => i.id === ped.id).endereco_resumo).toBe('Rua Doutor Zuquim, 100 · Limão')

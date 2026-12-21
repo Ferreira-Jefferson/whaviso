@@ -2,7 +2,6 @@
 // Nenhum dado pessoal (nome, telefone, endereco) vai para log, evento ou auditoria.
 import { avaliarQuando, MAX_DIAS_ENCOMENDA } from '@whaviso/shared/encomenda'
 import { z } from 'zod'
-import { montarResumoEndereco } from '../../shared/endereco/resumo'
 import { comTransacao, notificar, ErroBanco, type Executor, type Pool, type PoolClient } from '@whaviso/shared/db'
 import { hojeSp } from '@whaviso/shared/datas'
 import type { StatusPedido } from '@whaviso/shared/contracts'
@@ -74,6 +73,13 @@ const voltarDeEntregueErro = (codigos: string[]) =>
     'confirmar_voltar_entregue',
     `O pedido ${codigos.join(', ')} já foi entregue. Voltar tira o pedido do caixa do dia e estorna o valor do acerto do motoboy. O estoque já baixado não volta. Confirme para continuar.`,
   )
+
+/** "rua, número · bairro". O logradouro já é gravado sem o bairro (atendente e migration 0167). */
+function resumoEndereco(rua: string | null, bairro: string | null): string | null {
+  const r = rua?.trim() ?? ''
+  if (!r) return null
+  return bairro?.trim() ? `${r} · ${bairro.trim()}` : r
+}
 
 const formaObrigatoriaErro = (codigos: string[]) =>
   regraNegocio(
@@ -437,7 +443,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra, mapas: Clien
       colunas[coluna] = {
         itens: pagina.map(({ cursor_ts: _ts, bairro, ...c }) => ({
           ...c,
-          endereco_resumo: montarResumoEndereco(c.endereco_resumo, bairro),
+          endereco_resumo: resumoEndereco(c.endereco_resumo, bairro),
           itens: itensPorPedido.get(c.id) ?? [],
           fora_da_area: pedidoForaDaArea(zonas, { modalidade: c.modalidade, zona_id: c.zona_id, bairro }),
           destinos: destinosDoPedido(c.status, c.modalidade, c.motoboy_nome !== null || c.entrega_por_aplicativo),
@@ -456,7 +462,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra, mapas: Clien
     return {
       itens: linhas.map(({ cursor_ts: _ts, bairro, ...c }) => ({
         ...c,
-        endereco_resumo: montarResumoEndereco(c.endereco_resumo, bairro),
+        endereco_resumo: resumoEndereco(c.endereco_resumo, bairro),
         itens: itensPorPedido.get(c.id) ?? [],
         fora_da_area: pedidoForaDaArea(zonas, { modalidade: c.modalidade, zona_id: c.zona_id, bairro }),
         destinos: destinosDoPedido(c.status, c.modalidade, c.motoboy_nome !== null || c.entrega_por_aplicativo),
