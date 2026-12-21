@@ -95,7 +95,6 @@ describe('menu por cargo', () => {
       expect(noMenu(rotulo), rotulo).toBe(true)
     }
     expect(noMenu('Minha fatura')).toBe(false)
-    expect(noMenu('Falta pouco para abrir a sua loja')).toBe(false)
   })
 
   it('atendente: vê só a operação do dia, sem relatórios, dinheiro nem configuração', async () => {

@@ -4,14 +4,23 @@ import { ArrowRight, Check } from 'lucide-react'
 import { Card, cn } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
 import type { OnboardingSaida } from '@/shared/contracts/_generated/onboarding'
-import { INFO_ETAPA } from '../estados'
+import type { ChavePermissao } from '@/shared/permissoes'
+import { INFO_ETAPA, etapasDoCargo } from '../estados'
 
-export function ChecklistOnboarding({ dados, ehDono = true }: { dados: OnboardingSaida; ehDono?: boolean }) {
-  // Etapa que só o dono faz não vira "próximo passo" de quem não é dono.
-  const bloqueada = (chave: OnboardingSaida['etapas'][number]['chave']) => !ehDono && INFO_ETAPA[chave].apenasDono === true
+export function ChecklistOnboarding({
+  dados,
+  pode = () => true,
+}: {
+  dados: OnboardingSaida
+  /** O cargo pode esta permissão? A lista mostra só as etapas que o cargo faz. */
+  pode?: (permissao: ChavePermissao) => boolean
+}) {
+  const etapas = etapasDoCargo(dados.etapas, pode)
+  // Etapa pendente que o cargo não faz fica com o dono: a lista conta quantas são, sem mostrar o botão.
+  const comOutros = dados.etapas.filter((e) => !e.concluida && !e.opcional && !pode(INFO_ETAPA[e.chave].permissao)).length
   // A primeira etapa pendente e o "proximo passo": recebe destaque e o botao primario.
   // Etapa opcional nunca vira "proximo passo".
-  const proxima = dados.etapas.find((e) => !e.concluida && !e.opcional && !bloqueada(e.chave))?.chave
+  const proxima = etapas.find((e) => !e.concluida && !e.opcional)?.chave
   const restantes = dados.total - dados.concluidas
 
   const titulo = dados.completo ? 'Tudo pronto' : 'Configure sua loja'
@@ -56,10 +65,10 @@ export function ChecklistOnboarding({ dados, ehDono = true }: { dados: Onboardin
       </div>
 
       <ol>
-        {dados.etapas.map((etapa, idx) => {
+        {etapas.map((etapa, idx) => {
           // A numeração conta só as etapas obrigatórias: bate com "N de M" do topo.
           // A etapa opcional não leva número.
-          const i = dados.etapas.slice(0, idx).filter((e) => !e.opcional).length
+          const i = etapas.slice(0, idx).filter((e) => !e.opcional).length
           const info = INFO_ETAPA[etapa.chave]
           const destaque = etapa.chave === proxima
           const estado = etapa.concluida ? 'feita' : destaque ? 'ativa' : 'futura'
@@ -107,10 +116,7 @@ export function ChecklistOnboarding({ dados, ehDono = true }: { dados: Onboardin
                   </p>
                 )}
               </div>
-              {!etapa.concluida && bloqueada(etapa.chave) && (
-                <span className="flex-none self-center text-sm text-tinta-2">Peça ao dono</span>
-              )}
-              {!etapa.concluida && !bloqueada(etapa.chave) && (
+              {!etapa.concluida && (
                 <Link
                   to={info.destino}
                   className={cn(
@@ -129,6 +135,11 @@ export function ChecklistOnboarding({ dados, ehDono = true }: { dados: Onboardin
           )
         })}
       </ol>
+      {comOutros > 0 && (
+        <p className="border-t border-linha p-4 text-sm text-tinta-2">
+          {comOutros === 1 ? '1 passo fica' : `${comOutros} passos ficam`} com o dono da loja.
+        </p>
+      )}
     </Card>
   )
 }

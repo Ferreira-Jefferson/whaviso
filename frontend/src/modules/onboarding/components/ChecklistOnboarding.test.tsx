@@ -63,21 +63,21 @@ describe('ChecklistOnboarding', () => {
     expect(screen.getByRole('link', { name: /Cadastrar motoboy/ }).getAttribute('href')).toBe('/motoboys')
   })
 
-  it('gerente não leva o link Conectar número e vê Peça ao dono (marcos-r8v-12)', () => {
+  it('cargo sem a permissão do número não vê a etapa Conectar número e a lista diz que ela fica com o dono', () => {
     render(
       <MemoryRouter>
-        <ChecklistOnboarding dados={dados} ehDono={false} />
+        <ChecklistOnboarding dados={dados} pode={(p) => p !== 'numeros_whatsapp:conectar'} />
       </MemoryRouter>,
     )
     expect(screen.queryByText('Conectar número')).toBeNull()
     expect(screen.queryByText('Próximo passo')).toBeNull()
-    expect(screen.getByText('Peça ao dono')).toBeTruthy()
+    expect(screen.getByText(/1 passo fica com o dono da loja/)).toBeTruthy()
   })
 
   it('dono leva o link Conectar número como próximo passo', () => {
     render(
       <MemoryRouter>
-        <ChecklistOnboarding dados={dados} ehDono />
+        <ChecklistOnboarding dados={dados} pode={() => true} />
       </MemoryRouter>,
     )
     expect(screen.getByText('Conectar número')).toBeTruthy()

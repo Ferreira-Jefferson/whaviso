@@ -3,16 +3,15 @@
 import { Timer } from 'lucide-react'
 import { Badge, Card, ErrorState, PageHeader, Skeleton } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
-import { useTenant } from '@/shared/tenant'
+import { usePermissoesDaLojaAtiva } from '@/shared/tenant'
 import { useOnboarding } from '../api'
 import { ChecklistOnboarding } from '../components/ChecklistOnboarding'
 import { formatarDuracao } from '../estados'
 
 export default function Onboarding() {
   const consulta = useOnboarding()
-  // Conectar o número é do dono da conta (mesma regra do menu e de Canais).
-  const { lojas } = useTenant()
-  const ehDono = lojas.some((l) => l.papel === 'dono')
+  // A lista mostra só as etapas que o cargo faz (a grade viva do servidor decide).
+  const permissoes = usePermissoesDaLojaAtiva()
 
   return (
     <div>
@@ -31,7 +30,7 @@ export default function Onboarding() {
       {consulta.isError && <ErrorState aoTentarDeNovo={() => void consulta.refetch()} />}
       {consulta.isSuccess && (
         <div className="grid animate-rise items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <ChecklistOnboarding dados={consulta.data} ehDono={ehDono} />
+          <ChecklistOnboarding dados={consulta.data} pode={(p) => permissoes?.has(p) ?? false} />
           <Card className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2">
               <span className="text-sm text-tinta-2">Tempo até o primeiro pedido</span>

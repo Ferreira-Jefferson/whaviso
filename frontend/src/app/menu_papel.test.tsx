@@ -1,5 +1,5 @@
-// O menu e o aviso de primeiros passos seguem o papel: Minha fatura e "Falta pouco para abrir a sua
-// loja" são do dono; a gerente não vê nenhum dos dois.
+// O menu e o aviso de primeiros passos seguem o papel: Minha fatura é do dono. A faixa "Falta pouco
+// para abrir a sua loja" leva ao próximo passo que o cargo faz e some quando o cargo não faz nenhum.
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -21,9 +21,11 @@ import { AppShell } from './layouts/AppShell'
 import { criarQueryClient } from './query_client'
 
 const L1 = '11111111-1111-4111-8111-111111111111'
+const ETAPA_HORARIO = { chave: 'horario', concluida: false, opcional: false, concluida_em: null }
+const ETAPA_NUMERO = { chave: 'numero', concluida: false, opcional: false, concluida_em: null }
 const ONBOARDING = {
   loja_id: L1,
-  etapas: [{ chave: 'horario', concluida: false, opcional: false, concluida_em: null }],
+  etapas: [ETAPA_HORARIO],
   concluidas: 0,
   total: 5,
   percentual: 0,
@@ -33,7 +35,12 @@ const ONBOARDING = {
   tempo_ate_primeiro_pedido_min: null,
 }
 
-function montar(papel: 'dono' | 'gerente', rota = 'pedidos', grade: string[] = ['pedidos:ver', 'loja:gerir', 'pessoas:gerir']) {
+function montar(
+  papel: 'dono' | 'gerente',
+  rota = 'pedidos',
+  grade: string[] = ['pedidos:ver', 'loja:gerir', 'lojas:gerir', 'pessoas:gerir'],
+  etapas: unknown[] = ONBOARDING.etapas,
+) {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
@@ -47,7 +54,7 @@ function montar(papel: 'dono' | 'gerente', rota = 'pedidos', grade: string[] = [
           { status: 200 },
         )
       }
-      if (url.endsWith('/v1/onboarding')) return new Response(JSON.stringify(ONBOARDING), { status: 200 })
+      if (url.endsWith('/v1/onboarding')) return new Response(JSON.stringify({ ...ONBOARDING, etapas }), { status: 200 })
       return new Response('{}', { status: 404 })
     }),
   )
@@ -84,16 +91,29 @@ describe('menu e avisos por papel', () => {
     montar('dono')
     expect(await screen.findByText(/Falta pouco para abrir a sua loja/, {}, { timeout: 8000 })).toBeTruthy()
     expect(screen.getAllByText('Minha fatura').length).toBeGreaterThan(0)
-    // No celular a faixa é compacta: texto curto e botão "Ver passos" (o texto longo só aparece de sm para cima).
-    expect(screen.getByText('Ver passos').className).toContain('sm:hidden')
+    // O botão leva à aba certa do próximo passo (tema 22), não a uma lista.
+    expect(screen.getByRole('link', { name: /Definir horário/ }).getAttribute('href')).toBe('/lojas?editar=horarios')
     expect(screen.getByText(/Falta pouco para abrir a sua loja/).className).toContain('hidden')
   })
 
-  it('gerente não vê Minha fatura nem o aviso de primeiros passos', async () => {
-    montar('gerente')
+  it('gerente não vê Minha fatura e não vê a faixa quando o único passo que falta é do dono', async () => {
+    montar('gerente', 'pedidos', undefined, [ETAPA_NUMERO])
     await screen.findByText('Kenji Sushi Bar')
     await waitFor(() => expect(screen.getAllByText('Acessos').length).toBeGreaterThan(0))
     expect(screen.queryByText('Minha fatura')).toBeNull()
+    expect(screen.queryByText(/Falta pouco para abrir a sua loja/)).toBeNull()
+  })
+
+  it('gerente que pode editar a loja vê a faixa com o passo dela, nunca o passo do dono', async () => {
+    montar('gerente', 'pedidos', undefined, [ETAPA_NUMERO, ETAPA_HORARIO])
+    expect(await screen.findByText(/Falta pouco para abrir a sua loja/, {}, { timeout: 8000 })).toBeTruthy()
+    expect(screen.getByRole('link', { name: /Definir horário/ })).toBeTruthy()
+    expect(screen.queryByText(/Conectar número/)).toBeNull()
+  })
+
+  it('cargo sem permissão de editar a loja não consulta nem vê a faixa', async () => {
+    montar('gerente', 'pedidos', ['pedidos:ver'])
+    await screen.findByText('Kenji Sushi Bar')
     expect(screen.queryByText(/Falta pouco para abrir a sua loja/)).toBeNull()
   })
 

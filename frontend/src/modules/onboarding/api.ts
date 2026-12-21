@@ -19,6 +19,19 @@ export function useOnboarding(opcoes?: { enabled?: boolean }) {
   })
 }
 
+// Telas que cumprem uma etapa gravam nestas raízes de cache: quando uma delas é invalidada, a faixa reconsulta.
+const RAIZES_QUE_MARCAM_ETAPA: ReadonlySet<string> = new Set([
+  'cardapio',
+  'lojas',
+  'disponibilidade',
+  'zonas',
+  'pagamentos',
+  'motoboys-conta',
+  'canais',
+  'numeros',
+  'pedidos',
+])
+
 /**
  * A importação do cardápio grava item por item sem passar pelo MutationCache, então só invalida
  * a chave ['cardapio']. Escuta essa invalidação e reconsulta o guia, para a faixa "N de M passos"
@@ -29,7 +42,7 @@ export function useReconsultarQuandoCardapioMuda(ativo: boolean) {
   useEffect(() => {
     if (!ativo) return
     return qc.getQueryCache().subscribe((evento) => {
-      if (evento.type === 'updated' && evento.action.type === 'invalidate' && evento.query.queryKey[0] === 'cardapio') {
+      if (evento.type === 'updated' && evento.action.type === 'invalidate' && RAIZES_QUE_MARCAM_ETAPA.has(String(evento.query.queryKey[0]))) {
         void qc.invalidateQueries({ queryKey: [RAIZ] })
       }
     })

@@ -19,4 +19,17 @@ describe('useReconsultarQuandoCardapioMuda', () => {
     await qc.invalidateQueries({ queryKey: ['cardapio'] })
     await waitFor(() => expect(espiao).toHaveBeenCalledWith({ queryKey: ['onboarding'] }))
   })
+
+  it('reconsulta também quando a tela de horário, Pix, motoboy ou número grava (lojas, pagamentos, motoboys-conta, numeros)', async () => {
+    const qc = new QueryClient()
+    const espiao = vi.spyOn(qc, 'invalidateQueries')
+    const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={qc}>{children}</QueryClientProvider>
+    renderHook(() => useReconsultarQuandoCardapioMuda(true), { wrapper })
+    for (const raiz of ['lojas', 'pagamentos', 'motoboys-conta', 'numeros']) {
+      qc.setQueryData([raiz, 'x'], [])
+      espiao.mockClear()
+      await qc.invalidateQueries({ queryKey: [raiz] })
+      await waitFor(() => expect(espiao).toHaveBeenCalledWith({ queryKey: ['onboarding'] }))
+    }
+  })
 })

@@ -10,10 +10,11 @@ import { BotaoSair } from './BotaoSair'
 import { SeletorLoja, useTenant } from '@/shared/tenant'
 import { useEstadoRealtime } from '@/shared/realtime'
 import { BellLogo, Button, EmptyState, ErrorState, Skeleton, cn } from '@/shared/ui'
-import { GRUPOS_NAV, PERMISSAO_DONO, ROTA_INICIAL, ROTAS, ROTAS_SEM_LOJA, podeVerRota, rotaDisponivelNaLoja, type GrupoNav, type RotaModulo } from '../rotas'
+import { GRUPOS_NAV, ROTA_INICIAL, ROTAS, ROTAS_SEM_LOJA, podeVerRota, rotaDisponivelNaLoja, type GrupoNav, type RotaModulo } from '../rotas'
 import { useEhOperador } from '../sonda_operador'
 import { usePermissoesLojaAtiva } from '../permissoes_loja'
 import { useOnboarding } from '@/modules/onboarding/api'
+import { INFO_ETAPA, proximaEtapaDoCargo } from '@/modules/onboarding/estados'
 
 const FOCO = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia'
 
@@ -416,15 +417,17 @@ function BarraInferior() {
   )
 }
 
-/** Guia de loja nova: enquanto faltar passo (horario, cardapio, zona, motoboy, WhatsApp), um aviso
- *  no topo leva para /onboarding. Quem nao gere a loja (403) nunca ve nem consulta. */
+/** Guia de loja nova: enquanto faltar passo, um aviso no topo leva direto à tela do próximo passo que
+ *  o cargo faz (a aba certa vem de INFO_ETAPA). Quem não gere a loja (403) nunca vê nem consulta. */
 function AvisoPrimeirosPassos() {
   const { pathname } = useLocation()
   const granted = usePermissoesLojaAtiva()
-  // Abrir a loja é trabalho do dono: a gerente não vê o aviso (e a api nem é consultada).
-  const { data } = useOnboarding({ enabled: (granted?.has('loja:gerir') && granted.has(PERMISSAO_DONO)) ?? false })
-  if (!data || data.completo || pathname.startsWith('/onboarding')) return null
-  const proxima = data.etapas.find((e) => !e.concluida)
+  const { data } = useOnboarding({ enabled: granted?.has('loja:gerir') ?? false })
+  if (!data || data.completo || pathname.startsWith('/onboarding') || !granted) return null
+  // Só o passo que o cargo faz: o gerente não vê o passo que é do dono.
+  const proxima = proximaEtapaDoCargo(data.etapas, (p) => granted.has(p))
+  if (!proxima) return null
+  const info = INFO_ETAPA[proxima.chave]
   return (
     // No celular a faixa cabe numa linha só (antes ocupava um quarto da tela em todas as telas).
     <div className="mb-3 flex items-center gap-2 rounded-card border border-linha bg-salvia-claro/60 p-2 sm:mb-4 sm:flex-wrap sm:gap-3 sm:p-3.5">
@@ -432,14 +435,19 @@ function AvisoPrimeirosPassos() {
       <p className="min-w-0 flex-1 text-sm text-tinta">
         <span className="hidden font-semibold sm:inline">Falta pouco para abrir a sua loja.{' '}</span>
         <span className="font-semibold sm:font-normal">{data.concluidas} de {data.total} passos</span>
-        <span className="hidden sm:inline"> obrigatórios feitos{proxima ? '.' : ''}</span>
+        <span className="hidden sm:inline"> obrigatórios feitos. Próximo: {info.titulo.toLowerCase()}.</span>
       </p>
       <Link
         to="/onboarding"
+        className={cn('hidden min-h-11 flex-none items-center text-sm font-medium text-salvia underline sm:inline-flex', FOCO)}
+      >
+        Ver todos
+      </Link>
+      <Link
+        to={info.destino}
         className={cn('inline-flex min-h-11 flex-none items-center gap-1.5 rounded-pill bg-salvia px-3 text-sm font-medium text-papel hover:bg-tinta sm:px-4', FOCO)}
       >
-        <span className="sm:hidden">Ver passos</span>
-        <span className="hidden sm:inline">Ver primeiros passos</span>
+        {info.acao}
         <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden />
       </Link>
     </div>

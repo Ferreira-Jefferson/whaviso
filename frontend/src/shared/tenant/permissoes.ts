@@ -10,6 +10,21 @@ import { useTenant } from './context'
 
 const MinhasPermissoesSaida = z.object({ por_loja: z.record(z.string(), z.array(z.string())) })
 
+/** Todas as permissões da loja ativa, de uma vez. `undefined` enquanto a grade não chega. */
+export function usePermissoesDaLojaAtiva(): ReadonlySet<string> | undefined {
+  const { lojaAtiva } = useTenant()
+  const { data } = useQuery({
+    queryKey: ['lojas', 'minhas-permissoes'],
+    enabled: lojaAtiva != null,
+    staleTime: 30_000,
+    queryFn: ({ signal }) =>
+      apiClient.get<z.infer<typeof MinhasPermissoesSaida>>('/acessos/minhas', { schema: MinhasPermissoesSaida, signal }),
+    select: (d) => d.por_loja,
+  })
+  if (!data || !lojaAtiva) return undefined
+  return new Set(data[lojaAtiva.id] ?? [])
+}
+
 /**
  * A loja ativa libera esta permissão? `undefined` enquanto a grade não chega: a tela não libera
  * nada, mas também não avisa "sem permissão" antes de saber.
