@@ -50,6 +50,8 @@ describe('PedidoNovoDialog', () => {
   let cardapio: unknown = CARDAPIO
   let buscaTelefone: (() => Response) | null = null
   let chamadas: string[] = []
+  let enderecosDoCliente: unknown[] = []
+  let ultimaForma: string | null = null
 
   beforeAll(() => {
     HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
@@ -68,6 +70,8 @@ describe('PedidoNovoDialog', () => {
     cardapio = CARDAPIO
     buscaTelefone = null
     chamadas = []
+    enderecosDoCliente = []
+    ultimaForma = null
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string, init?: RequestInit) => {
@@ -84,7 +88,10 @@ describe('PedidoNovoDialog', () => {
           chamadas.push(`GET ${url}`)
           return json({ itens: [{ id: U(3), nome: 'Ana', telefone_mascarado: '(11) *****-1234', pedidos_total: 1, ultima_atividade: AGORA, suspeito: false, suspeito_motivo: null, suspeito_em: null }], proximoCursor: null })
         }
-        if (url.includes('/enderecos')) return json({ itens: [] })
+        if (url.endsWith(`/v1/clientes/${U(3)}`)) {
+          return json({ id: U(3), nome: 'Ana', telefone_mascarado: null, documento_resumo: null, criado_em: AGORA, suspeito: false, suspeito_motivo: null, suspeito_em: null, enderecos: [], resumo_pedidos: { total: 1, ultimo_pedido_em: AGORA, total_gasto_centavos: 0, fiado_em_aberto_centavos: 0, ultima_forma_pagamento: ultimaForma } })
+        }
+        if (url.includes('/enderecos')) return json({ itens: enderecosDoCliente })
         if (url.endsWith('/v1/cardapio')) return json(cardapio)
         if (url.endsWith('/v1/zonas')) return json({ itens: zonas })
         if (url.includes('/disponibilidade/agendamento')) return json({ antecedencia_min_horas: 0, sinal_percentual: 0 })
@@ -306,6 +313,33 @@ describe('PedidoNovoDialog', () => {
       fireEvent.change(await screen.findByLabelText('Bairro'), { target: { value: 'Centro' } })
       await waitFor(() => expect((taxaInput()).value).toMatch(/5,00/), { timeout: 3000 })
       expect(corposResolver).toContainEqual({ bairro: 'Centro' })
+    })
+  })
+
+  describe('reusa o que o cliente já deu', () => {
+    const END = (n: number, rua: string) => ({
+      id: U(n), cliente_id: U(3), apelido: null, logradouro: rua, numero: '10', complemento: null, bairro: 'Centro', cidade: null, uf: null,
+      cep: null, referencia: null, ultimo_uso_em: AGORA, ativo: true, criado_em: AGORA,
+    })
+
+    it('vem com o último endereço escolhido e a última forma de pagamento sugerida', async () => {
+      enderecosDoCliente = [END(7, 'Rua do Último'), END(8, 'Rua Antiga')]
+      ultimaForma = 'debito'
+      await abrirNoFormulario()
+      await waitFor(async () => expect(((await screen.findByLabelText('Endereço do cliente')) as HTMLSelectElement).value).toBe(U(7)))
+      expect(screen.queryByLabelText('Rua')).toBeNull()
+      await waitFor(() => expect((screen.getByLabelText('Forma de pagamento') as HTMLSelectElement).value).toBe('debito'))
+      // A dona troca quando quiser.
+      fireEvent.change(screen.getByLabelText('Forma de pagamento'), { target: { value: 'pix' } })
+      expect((screen.getByLabelText('Forma de pagamento') as HTMLSelectElement).value).toBe('pix')
+      fireEvent.change(screen.getByLabelText('Endereço do cliente'), { target: { value: '' } })
+      expect(screen.getByLabelText('Rua')).toBeTruthy()
+    })
+
+    it('cliente sem histórico: endereço em branco e dinheiro, como antes', async () => {
+      await abrirNoFormulario()
+      expect(((await screen.findByLabelText('Forma de pagamento')) as HTMLSelectElement).value).toBe('dinheiro')
+      expect(await screen.findByLabelText('Rua', {}, ESPERA)).toBeTruthy()
     })
   })
 })

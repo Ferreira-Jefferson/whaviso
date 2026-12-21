@@ -1,6 +1,7 @@
 // Acesso a dados do modulo: SO via @whaviso/shared/db, sempre com sql`...` (parametrizado).
 // Toda consulta filtra por loja_id (cliente e por loja). Nunca seleciona telefone_hash.
 import { consultar, consultarUm, sql, sqlBruto, type Consulta, type Executor } from '@whaviso/shared/db'
+import type { FormaPagamento } from '@whaviso/shared/contracts'
 import type { EnderecoDto, EnderecoNovo, EnderecoPatch } from './schemas'
 
 const TS = (col: string): Consulta =>
@@ -140,7 +141,7 @@ export async function atualizarMotivoSuspeito(exec: Executor, lojaId: string, id
 }
 
 export async function resumoPedidos(exec: Executor, lojaId: string, id: string) {
-  const r = await consultarUm<{ total: number; ultimo: string | null; gasto: number; fiado: number }>(
+  const r = await consultarUm<{ total: number; ultimo: string | null; gasto: number; fiado: number; forma: string | null }>(
     exec,
     // total e ultimo vem do read-model em `clientes` (0083, mantido por trigger); so o gasto soma.
     sql`select c.pedidos_total as total, ${TS('c.ultimo_pedido_em')} as ultimo,
@@ -149,7 +150,12 @@ export async function resumoPedidos(exec: Executor, lojaId: string, id: string) 
                    and p.status <> 'cancelado') as gasto,
                -- Fiado em aberto: função única do banco, a mesma do caixa (pedido em problema não é dívida).
                (select coalesce(sum(f.total_centavos), 0)::int
-                  from public.fiado_em_aberto(c.loja_id, c.id) f) as fiado
+                  from public.fiado_em_aberto(c.loja_id, c.id) f) as fiado,
+               -- Forma do pedido mais recente que tem forma: o Novo pedido a sugere (o fiado nunca é sugerido).
+               (select p.forma_pagamento::text from public.pedidos p
+                 where p.cliente_id = c.id and p.loja_id = c.loja_id and p.forma_pagamento is not null
+                   and p.status not in ('rascunho', 'cancelado')
+                 order by p.criado_em desc limit 1) as forma
           from public.clientes c
          where c.id = ${id} and c.loja_id = ${lojaId}`,
   )
@@ -158,6 +164,7 @@ export async function resumoPedidos(exec: Executor, lojaId: string, id: string) 
     ultimo_pedido_em: r?.ultimo ?? null,
     total_gasto_centavos: r?.gasto ?? 0,
     fiado_em_aberto_centavos: r?.fiado ?? 0,
+    ultima_forma_pagamento: (r?.forma ?? null) as FormaPagamento | null,
   }
 }
 

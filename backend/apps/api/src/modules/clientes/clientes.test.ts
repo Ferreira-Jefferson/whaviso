@@ -193,6 +193,19 @@ d('modulo clientes (integracao)', () => {
     expect(f.resumo_pedidos).toMatchObject({ total: 2, total_gasto_centavos: 7500 })
     expect(f.resumo_pedidos.ultimo_pedido_em).toMatch(/Z$/)
     expect(f.telefone_mascarado).toBe('+55 ** *****-1234')
+    expect(f.resumo_pedidos.ultima_forma_pagamento).toBeNull()
+
+    // A forma sugerida vem do pedido mais recente que tem forma; cancelado e sem forma não entram.
+    await poolSuper.query(
+      `insert into public.pedidos (loja_id, cliente_id, codigo, status, subtotal_centavos, total_centavos, forma_pagamento, criado_em)
+       values ($1,$2,'F1','entregue',1000,1000,'pix', now() - interval '3 days'),
+              ($1,$2,'F2','entregue',1000,1000,'debito', now() - interval '2 days'),
+              ($1,$2,'F3','cancelado',1000,1000,'dinheiro', now() - interval '1 day')`,
+      [lojaA1, clienteId],
+    )
+    const depois = await chamar(donoA, lojaA1, 'GET', `/${clienteId}`)
+    expect(depois.json().resumo_pedidos.ultima_forma_pagamento).toBe('debito')
+    await poolSuper.query("delete from public.pedidos where cliente_id = $1 and codigo in ('F1','F2','F3')", [clienteId])
   })
 
   it('ficha: mostra o fiado em aberto; baixa e cancelado não contam (joana-r11-005)', async () => {

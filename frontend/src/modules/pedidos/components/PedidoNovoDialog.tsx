@@ -13,6 +13,7 @@ import {
   useCardapioPedivel,
   useCriarEndereco,
   useCriarOuAcharCliente,
+  useClienteDetalhe,
   useEnderecosDoCliente,
   useLojaTemZonaDeEntrega,
   useRegrasEncomenda,
@@ -252,11 +253,16 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
     setEscolhida(m)
     lembrarModalidade(m)
   }
-  const [enderecoId, setEnderecoId] = useState('')
+  // O endereço já vem escolhido: o último usado (a api ordena pelo uso). "Informar outro endereço" é ''.
+  const [enderecoEscolhido, setEnderecoId] = useState<string | null>(null)
+  const enderecoId = enderecoEscolhido ?? enderecos.data?.itens[0]?.id ?? ''
   const [novoEndereco, setNovoEndereco] = useState({ logradouro: '', numero: '', bairro: '' })
   const [taxa, setTaxa] = useState<number | null>(null)
   const [linhas, setLinhas] = useState<Linha[]>([{ chave: 1, itemId: '', quantidade: 1, opcoes: new Set(), observacao: '' }])
-  const [forma, setForma] = useState<Forma>('dinheiro')
+  // A forma começa na última que o cliente usou (se houver); a dona troca quando quiser.
+  const detalhe = useClienteDetalhe(clienteId)
+  const [formaEscolhida, setForma] = useState<Forma | null>(null)
+  const forma: Forma = formaEscolhida ?? detalhe.data?.resumo_pedidos.ultima_forma_pagamento ?? 'dinheiro'
   const [trocoPara, setTrocoPara] = useState<number | null>(null)
   const [observacao, setObservacao] = useState('')
   const [encomendaMarcada, setEncomendaMarcada] = useState(false)

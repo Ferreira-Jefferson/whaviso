@@ -6,6 +6,7 @@
 // e em TelefoneRevelarSaida.
 import { z } from 'zod'
 import { DocumentoComprador } from './fiscal'
+import { formaPagamento } from './caixa'
 import { UuidSchema } from './primitivos'
 
 const Uuid = UuidSchema
@@ -147,6 +148,8 @@ export const ClienteDetalheSaida = z.strictObject({
     total_gasto_centavos: z.number().int(),
     /** Fiado sem baixa, sem contar pedido cancelado. */
     fiado_em_aberto_centavos: z.number().int(),
+    /** Forma de pagamento do último pedido que tem forma (nunca fiado): o Novo pedido a sugere. */
+    ultima_forma_pagamento: formaPagamento.nullable().optional(),
   }),
 })
 

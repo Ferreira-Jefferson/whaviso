@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiClient } from '@/shared/api_client'
 import { CardapioResolvidoSaida } from '@/shared/contracts/_generated/cardapio'
 import {
+  ClienteDetalheSaida,
   ClienteListaSaida,
   ClienteSaida,
   EnderecoListaSaida,
@@ -62,6 +63,17 @@ export function useCriarOuAcharCliente() {
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: [RAIZ] })
     },
+  })
+}
+
+/** GET /v1/clientes/:id: a ficha do cliente. O Novo pedido lê dela a última forma de pagamento para sugerir. */
+export function useClienteDetalhe(clienteId: string | null) {
+  return useQuery({
+    queryKey: [RAIZ, 'detalhe', clienteId],
+    enabled: clienteId !== null,
+    retry: false,
+    queryFn: ({ signal }) =>
+      apiClient.get<z.infer<typeof ClienteDetalheSaida>>(`/clientes/${clienteId}`, { schema: ClienteDetalheSaida, signal }),
   })
 }
 
