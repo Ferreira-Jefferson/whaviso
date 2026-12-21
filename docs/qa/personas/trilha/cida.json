@@ -3337,6 +3337,12 @@
           "estado": "corrigido",
           "historico": [
             {
+              "quando": "Leva 23",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Testes novos cobrem o fuso: 23:30 de 31/12 em São Paulo conta 1 mês, 00:30 de 01/01 conta 2; o relógio do laboratório não chega ao fim do mês, então a prova é o teste automático (commit 3ab70e9a)"
+            },
+            {
               "quando": "Rodada 19",
               "data": "20/12/2026",
               "tipo": "verificacao",
