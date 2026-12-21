@@ -4,7 +4,7 @@
 // retomada por Last-Event-ID. Sem I/O: o plugin SSE entrega as mensagens.
 // Logs/erros nunca carregam payload (SEC-024).
 import { EventoDominio, validarEvento, type EscopoLoja } from '@whaviso/shared/contracts'
-import { podeVerEvento } from './permissoes'
+import { podeVerEvento, TIPOS_DO_PROPRIO_USUARIO } from './permissoes'
 
 export type MensagemHub =
   | { tipo: 'evento'; id: string; evento: EventoDominio }
@@ -127,7 +127,11 @@ export class HubRealtime {
   }
 
   private entregarSe(a: Assinatura, item: Item): void {
-    if (!podeVerEvento(a.escopo, item.evento.loja_id, item.evento.tipo)) return
+    if (TIPOS_DO_PROPRIO_USUARIO.includes(item.evento.tipo)) {
+      // Aviso pessoal (cargo mudou): só a própria pessoa recebe, na loja que o escopo dela já tem.
+      const alvo = (item.evento.payload as { user_id?: unknown }).user_id
+      if (alvo !== a.user_id || !a.escopo.loja_ids.includes(item.evento.loja_id)) return
+    } else if (!podeVerEvento(a.escopo, item.evento.loja_id, item.evento.tipo)) return
     a.entregar({ tipo: 'evento', id: `${this.epoca}-${item.seq}`, evento: item.evento })
   }
 

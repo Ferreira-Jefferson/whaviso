@@ -43,6 +43,13 @@ export const EventoCaixaAtualizado = z
   .strict()
 export type EventoCaixaAtualizado = z.infer<typeof EventoCaixaAtualizado>
 
+// O cargo ou o acesso de uma pessoa mudou na loja. O hub entrega só a ela (user_id), nunca aos
+// demais da loja; o front invalida a grade de permissões ao receber. Sem e-mail, nome nem cargo.
+export const EventoAcessoAlterado = z
+  .object({ user_id: UuidSchema, loja_id: UuidSchema })
+  .strict()
+export type EventoAcessoAlterado = z.infer<typeof EventoAcessoAlterado>
+
 // Mapa tipo-do-evento -> schema do payload. Fonte única do contrato de realtime: o
 // produtor (api) valida contra ele antes do NOTIFY; o consumidor (front) contra o mesmo.
 export const CANAIS_REALTIME = {
@@ -50,6 +57,7 @@ export const CANAIS_REALTIME = {
   'conversa.mensagem': EventoConversaMensagem,
   'conversa.handoff': EventoConversaHandoff,
   'caixa.atualizado': EventoCaixaAtualizado,
+  'acesso.alterado': EventoAcessoAlterado,
 } as const
 
 export const tipoEvento = z.enum([
@@ -57,6 +65,7 @@ export const tipoEvento = z.enum([
   'conversa.mensagem',
   'conversa.handoff',
   'caixa.atualizado',
+  'acesso.alterado',
 ])
 export type TipoEvento = z.infer<typeof tipoEvento>
 

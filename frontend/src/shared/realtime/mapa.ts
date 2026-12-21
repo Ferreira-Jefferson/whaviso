@@ -6,4 +6,6 @@ export const MAPA_INVALIDACAO: Record<TipoEvento, readonly string[]> = {
   'conversa.mensagem': ['conversas'],
   'conversa.handoff': ['conversas'],
   'caixa.atualizado': ['caixa', 'dashboard'],
+  // O dono mudou o cargo ou tirou o acesso desta pessoa: refaz a grade e as lojas (raiz 'lojas').
+  'acesso.alterado': ['lojas'],
 }

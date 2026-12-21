@@ -1,5 +1,5 @@
 // Regra do modulo: conta e membros. Sem acesso HTTP aqui; erros de dominio via shared/http_errors.
-import { comTransacao, type Pool } from '@whaviso/shared/db'
+import { comTransacao, notificar, type Pool } from '@whaviso/shared/db'
 import { Conflito, NaoEncontrado, Proibido, regraNegocio } from '../../shared/http_errors'
 import { alcanca, exigirDono, exigirGestor, resolverAtor } from './contexto'
 import {
@@ -16,6 +16,7 @@ import {
   retirarLiberacaoDeConvite,
   inserirConta,
   inserirMembro,
+  lojasDaConta,
   listarMembros,
   renomearConta,
   travarConta,
@@ -162,6 +163,14 @@ export async function alterarMembro(
         lojaId: alvo.loja_id,
         detalhes: { ativo },
       })
+    }
+    // Avisa a pessoa pelo SSE (acesso.alterado): o menu dela muda na hora, sem esperar o clique seguinte.
+    // O NOTIFY sai só no COMMIT. Vínculo "todas as lojas" (loja_id nulo) avisa em cada loja da conta.
+    if (papel !== alvo.papel || ativo !== alvo.ativo) {
+      const lojas = alvo.loja_id ? [alvo.loja_id] : await lojasDaConta(tx, ator.contaId)
+      for (const lojaId of lojas) {
+        await notificar(tx, { tipo: 'acesso.alterado', loja_id: lojaId, payload: { user_id: novo.user_id, loja_id: lojaId } })
+      }
     }
     const email = (await emailsDosUsuarios(tx, [novo.user_id])).get(novo.user_id) ?? null
     // Tirar o acesso: se foi um convite que liberou o e-mail no login e a pessoa nao tem mais

@@ -3,7 +3,10 @@
 import type { EscopoLoja, TipoEvento } from '@whaviso/shared/contracts'
 import { papelPermite, type Permissao } from '../tenant'
 
-export const PERMISSAO_POR_TIPO: Record<TipoEvento, Permissao> = {
+/** Tipos que o hub entrega só à pessoa citada no payload (`user_id`), sem checar permissão de recurso. */
+export const TIPOS_DO_PROPRIO_USUARIO: readonly TipoEvento[] = ['acesso.alterado']
+
+export const PERMISSAO_POR_TIPO: Record<Exclude<TipoEvento, 'acesso.alterado'>, Permissao> = {
   'pedido.atualizado': 'pedidos:gerir',
   'conversa.mensagem': 'conversas:atender',
   'conversa.handoff': 'conversas:atender',

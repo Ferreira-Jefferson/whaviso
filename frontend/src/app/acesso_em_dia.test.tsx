@@ -1,5 +1,5 @@
-// O acesso acompanha o servidor sem F5: grade nova no 1º clique (marcos-r15-003) e acesso removido
-// com a api respondendo 200 de grade vazia, sem 403 (marcos-r15-001).
+// O acesso acompanha o servidor sem F5: o evento `acesso.alterado` do SSE refaz a grade na hora
+// (marcos-r15-003) e mostra o aviso de acesso removido (marcos-r15-001), sem reconsulta por rota.
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -25,17 +25,42 @@ const ATENDENTE = ['pedidos:ver', 'pedidos:gerir', 'clientes:ver']
 const GERENTE = [...ATENDENTE, 'fidelidade:ver']
 
 const estado = { grade: ATENDENTE as string[], removido: false }
+let enviarSse: (texto: string) => void = () => undefined
+let consultasDaGrade = 0
+let streamAberto = false
+
+async function avisarAcessoAlterado() {
+  await waitFor(() => expect(streamAberto).toBe(true), { timeout: 30000 })
+  enviarSse(
+    `id: ep-1\nevent: acesso.alterado\ndata: ${JSON.stringify({
+      tipo: 'acesso.alterado',
+      loja_id: L1,
+      ocorrido_em: new Date().toISOString(),
+      payload: { user_id: '22222222-2222-4222-8222-222222222222', loja_id: L1 },
+    })}\n\n`,
+  )
+}
 
 function montar() {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
-      if (url.endsWith('/realtime/stream')) return new Response(new ReadableStream<Uint8Array>(), { status: 200 })
+      if (url.endsWith('/realtime/stream')) {
+        const enc = new TextEncoder()
+        const corpo = new ReadableStream<Uint8Array>({
+          start(c) {
+            streamAberto = true
+            enviarSse = (t) => c.enqueue(enc.encode(t))
+          },
+        })
+        return new Response(corpo, { status: 200 })
+      }
       if (url.endsWith('/v1/lojas')) {
         const lista = estado.removido ? [] : [{ id: L1, nome: 'Fornada Doceria', logo_url: null, cores: null, papel: 'gerente' }]
         return new Response(JSON.stringify(lista), { status: 200 })
       }
       if (url.includes('/v1/acessos/minhas')) {
+        consultasDaGrade += 1
         return new Response(JSON.stringify({ por_loja: estado.removido ? {} : { [L1]: estado.grade } }), { status: 200 })
       }
       return new Response('{}', { status: 404 })
@@ -71,7 +96,7 @@ function montar() {
   )
 }
 
-describe('acesso em dia sem F5', () => {
+describe('acesso em dia sem F5', { timeout: 60_000 }, () => {
   beforeEach(() => {
     localStorage.clear()
     sessionStorage.clear()
@@ -79,26 +104,40 @@ describe('acesso em dia sem F5', () => {
     localStorage.setItem('whaviso:loja-ativa:user-1', L1)
     estado.grade = ATENDENTE
     estado.removido = false
+    consultasDaGrade = 0
+    streamAberto = false
   })
   afterEach(() => {
     cleanup()
     vi.unstubAllGlobals()
   })
 
-  it('cargo devolvido: o 1º clique, numa rota que responde 200, já atualiza o menu (marcos-r15-003)', async () => {
+  it('cargo devolvido: o evento acesso.alterado atualiza o menu na hora, sem trocar de rota (marcos-r15-003)', async () => {
     montar()
     await screen.findByText('Tela pedidos', {}, { timeout: 30000 })
     await waitFor(() => expect(screen.queryAllByText('Clientes fiéis').length).toBe(0), { timeout: 30000 })
     estado.grade = GERENTE
-    fireEvent.click(screen.getByText('ir-clientes'))
+    await avisarAcessoAlterado()
     await waitFor(() => expect(screen.queryAllByText('Clientes fiéis').length).toBeGreaterThan(0), { timeout: 30000 })
   })
 
-  it('acesso removido (grade vazia, sem 403): mostra o aviso de remoção na próxima ação (marcos-r15-001)', async () => {
+  it('trocar de rota não reconsulta a grade (só o evento reconsulta)', async () => {
+    montar()
+    await screen.findByText('Tela pedidos', {}, { timeout: 30000 })
+    await waitFor(() => expect(consultasDaGrade).toBeGreaterThan(0), { timeout: 30000 })
+    const antes = consultasDaGrade
+    fireEvent.click(screen.getByText('ir-clientes'))
+    await screen.findByText('Tela clientes', {}, { timeout: 30000 })
+    fireEvent.click(screen.getByText('ir-pedidos'))
+    await screen.findByText('Tela pedidos')
+    expect(consultasDaGrade).toBe(antes)
+  })
+
+  it('acesso removido: o evento mostra o aviso de remoção (marcos-r15-001)', async () => {
     montar()
     await screen.findByText('Tela pedidos', {}, { timeout: 30000 })
     estado.removido = true
-    fireEvent.click(screen.getByText('ir-clientes'))
+    await avisarAcessoAlterado()
     expect(await screen.findByText('Você não tem mais acesso a esta loja', {}, { timeout: 30000 })).toBeTruthy()
     expect(screen.queryByText('Sem permissão')).toBeNull()
   })

@@ -168,3 +168,37 @@ describe('parsers e formato', () => {
     )
   })
 })
+
+describe('HubRealtime: acesso.alterado', () => {
+  const aviso = (loja: string, user: string) =>
+    JSON.stringify({
+      tipo: 'acesso.alterado',
+      loja_id: loja,
+      ocorrido_em: new Date().toISOString(),
+      payload: { user_id: user, loja_id: loja },
+    })
+
+  it('entrega só à pessoa citada, mesmo sem permissão de recurso, e não aos colegas da loja', () => {
+    const hub = new HubRealtime()
+    const alvo = assinante(hub, [lojaA], randomUUID(), 'atendente')
+    const colega = assinante(hub, [lojaA], randomUUID(), 'dono')
+    expect(hub.publicar(aviso(lojaA, alvo.user))).toBe(true)
+    expect(alvo.recebidas).toHaveLength(1)
+    expect(colega.recebidas).toHaveLength(0)
+  })
+
+  it('não entrega quando a loja do aviso não está no escopo da pessoa', () => {
+    const hub = new HubRealtime()
+    const alvo = assinante(hub, [lojaB])
+    hub.publicar(aviso(lojaA, alvo.user))
+    expect(alvo.recebidas).toHaveLength(0)
+  })
+
+  it('recusa payload com chave extra (sem PII)', () => {
+    const hub = new HubRealtime()
+    const alvo = assinante(hub, [lojaA])
+    const env = JSON.parse(aviso(lojaA, alvo.user))
+    env.payload.email = 'a@b.c'
+    expect(hub.publicar(JSON.stringify(env))).toBe(false)
+  })
+})

@@ -1,5 +1,5 @@
 // Integracao: bootstrap, conta, matriz de papeis e membros (SEC-001/041/081).
-import { describe, it, expect, beforeAll, afterAll } from 'vitest'
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest'
 import { bancoAcessivel, fecharPools, limpar } from '../../../test/db'
 import {
   aprovarAcesso,
@@ -159,6 +159,28 @@ d('conta e membros (integracao)', () => {
       expect(ids).not.toContain(atB)
       // O dono aparece para o gerente restrito (vale para todas as lojas), mas segue intocável por ele.
       expect(ids).toContain(t.donoMembro)
+    })
+
+    it('avisa a pessoa pelo SSE (acesso.alterado) ao mudar o cargo ou tirar o acesso, e só então', async () => {
+      const t = await montar(c)
+      const alvo = await criarUsuario(c)
+      const membro = await criarMembro(t.contaId, alvo, 'atendente', t.lojaA)
+      const ouvinte = await poolSuper.connect()
+      const avisos: { loja_id: string; payload: { user_id: string } }[] = []
+      ouvinte.on('notification', (m) => {
+        const e = JSON.parse(m.payload ?? '{}')
+        if (e.tipo === 'acesso.alterado') avisos.push(e)
+      })
+      await ouvinte.query('LISTEN whaviso_eventos')
+      try {
+        expect((await chamar(t.dono, 'PATCH', `/membros/${membro}`, { papel: 'atendente' })).statusCode).toBe(200)
+        expect((await chamar(t.dono, 'PATCH', `/membros/${membro}`, { papel: 'financeiro' })).statusCode).toBe(200)
+        expect((await chamar(t.dono, 'PATCH', `/membros/${membro}`, { ativo: false })).statusCode).toBe(200)
+        await vi.waitFor(() => expect(avisos).toHaveLength(2))
+        expect(avisos.every((a) => a.loja_id === t.lojaA && a.payload.user_id === alvo)).toBe(true)
+      } finally {
+        ouvinte.release(true)
+      }
     })
 
     it('gerente nao mexe em dono quando ha outro dono', async () => {

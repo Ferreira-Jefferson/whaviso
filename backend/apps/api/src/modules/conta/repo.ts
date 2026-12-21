@@ -267,6 +267,12 @@ export async function lojaDaConta(exec: Executor, lojaId: string, contaId: strin
   return r !== null
 }
 
+/** Ids das lojas da conta: o aviso de acesso de um vínculo "todas as lojas" sai em cada uma. */
+export async function lojasDaConta(exec: Executor, contaId: string): Promise<string[]> {
+  const r = await consultar<{ id: string }>(exec, sql`select id from public.lojas where conta_id = ${contaId}`)
+  return r.map((l) => l.id)
+}
+
 // ---------- convites ----------
 
 export async function inserirConvite(
