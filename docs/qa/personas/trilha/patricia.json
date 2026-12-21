@@ -3260,17 +3260,36 @@
         1,
         2,
         3,
-        6
+        6,
+        17
       ],
       "verificado": [
         "Caixa abriu com R$ 100,00, contei R$ 98,00 e a diferença de -R$ 2,00 ficou registrada (r2)",
         "Caixa fechado com R$ 140,00 conferido, sem diferença (r3)",
         "Esperado do caixa atualiza com pedido, R$ 208,00 para R$ 222,00 (r6)",
         "fechar a comanda atualiza o caixa aberto (fase3_dinheiro_do_dia.test.ts e estoque_caixa.test.ts, a13d8d0) (leva 8)",
-        "fechamento com sinal em Pix e fiado no mesmo dia (fase3_dinheiro_do_dia.test.ts, a13d8d0; sinal_parcial.test.ts, a2df8c1) (leva 8)"
+        "fechamento com sinal em Pix e fiado no mesmo dia (fase3_dinheiro_do_dia.test.ts, a13d8d0; sinal_parcial.test.ts, a2df8c1) (leva 8)",
+        "Abrir caixa com R$ 100,00 e fechar com R$ 100,00: diferença R$ 0,00 e esperado certo (r17)",
+        "Aviso ao abrir o caixa separa entregue de sinais recebidos (r17)"
       ],
       "nao_testado": [],
       "itens": [
+        {
+          "id": "patricia-r17-001",
+          "rodada": 17,
+          "sev": "P1",
+          "titulo": "Fechar caixa diz \"8 pedidos entregues (R$ 765,00)\": soma sinais de pedidos não entregues",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada17/patricia/001-aviso-fechar-caixa-conta-sinal-como-entregue.md",
+          "historico": [
+            {
+              "quando": "Rodada 17",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Caixa, Abrir caixa, Fechar caixa; ler o aviso do diálogo. Obtido: 8 pedidos entregues (R$ 765,00), sendo 1 entregue (R$ 40,00) e 7 só com sinal (R$ 725,00)."
+            }
+          ]
+        },
         {
           "id": "patricia-r6-001",
           "rodada": 6,
@@ -3405,8 +3424,15 @@
           "id": "patricia-r8v-09",
           "sev": "P3",
           "titulo": "Aviso do caixa diz 'foram entregues 3 pedidos (R$ 255,00)' mas só 1 estava entregue",
-          "estado": "corrigido",
+          "estado": "aberto",
           "historico": [
+            {
+              "quando": "Rodada 17",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "reaberto",
+              "texto": "Passos: caixa fechado, 1 pedido entregue (R$ 40,00) e 7 encomendas com sinal pago e não entregues (R$ 725,00); Abrir caixa e depois Fechar caixa. Esperado: aviso separa entregues de sinais. Obtido: o aviso ao abrir está certo (\"foi entregue 1 pedido (R$ 40,00) e foram recebidos os sinais de 7 pedidos ainda não entregues (R$ 725,00)\"), mas o diálogo Fechar caixa diz \"Há 8 pedidos entregues hoje antes da abertura (R$ 765,00)\". Ver patricia-r17-001."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -3428,11 +3454,13 @@
       "id": "acerto_motoboy",
       "nome": "Acerto do motoboy",
       "rodadas": [
-        5
+        5,
+        17
       ],
       "verificado": [
         "O acerto de motoboys explica \"vale R$ 0,00\" e aponta Contas a pagar (r5)",
-        "repasse a motoboy próprio e acerto pago (fase3_dinheiro_do_dia.test.ts, a13d8d0) (leva 8)"
+        "repasse a motoboy próprio e acerto pago (fase3_dinheiro_do_dia.test.ts, a13d8d0) (leva 8)",
+        "Sem motoboy próprio: \"Nenhuma entrega feita hoje/neste mês\" e, em Contas a pagar > Acerto de motoboys, \"Nada a acertar neste período\" (r17). O texto antigo \"vale R$ 0,00\" não reaparece porque não há motoboy."
       ],
       "nao_testado": [],
       "itens": []
@@ -3446,14 +3474,17 @@
         3,
         4,
         5,
-        6
+        6,
+        17
       ],
       "verificado": [
         "Data digitada dd/mm/aaaa (05/01/2027) entra (r2)",
         "Aluguel de 05/12 com selo \"Atrasada\" e lista em ordem de vencimento (r3 a r5)",
         "Aluguel, gás e luz com \"Repete todo mês\" e \"Parar de repetir\" (r6)",
         "Menu \"Custos do Whaviso\" e texto que manda custos fixos para Contas a pagar (r5)",
-        "pagar a conta fixa gera uma só seguinte (fase3_fixas_e_acesso.test.ts, bc83865) (leva 8)"
+        "pagar a conta fixa gera uma só seguinte (fase3_fixas_e_acesso.test.ts, bc83865) (leva 8)",
+        "3 contas lançadas (boleto a cada 15 dias, aluguel todo mês, gás sem repetir), em ordem de vencimento e com aviso de quando a próxima entra; gás marcado como pago com confirmação clara (r17)",
+        "Precisa cadastrar fornecedor antes do primeiro lançamento: a tela avisa \"Cadastre um na aba Fornecedores\" (r17)"
       ],
       "nao_testado": [],
       "itens": [
@@ -3627,15 +3658,33 @@
         1,
         2,
         3,
-        4
+        4,
+        17
       ],
       "verificado": [
         "Salvar emissor dá 503 claro, sem 500 (r3)",
         "Cadastro de CPF ou CNPJ do cliente existe (\"Informar\") (r3, r4)",
-        "nota para CNPJ até o emissor falso (fiscal.test.ts); o serviço real só a produção prova (leva 8)"
+        "nota para CNPJ até o emissor falso (fiscal.test.ts); o serviço real só a produção prova (leva 8)",
+        "Emissor salvo pela tela vira \"Emissão ativa\" com CNPJ formatado; aba Itens lista 6 itens com \"Faltam dados\"; pedidos entregues aparecem com campo de CPF/CNPJ (r17)"
       ],
       "nao_testado": [],
       "itens": [
+        {
+          "id": "patricia-r17-002",
+          "rodada": 17,
+          "sev": "P2",
+          "titulo": "Emitir NFC-e de pedido com item sem dado fiscal: a tela não mostra o erro 422",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada17/patricia/002-emitir-nfce-sem-dados-fiscais-nao-explica.md",
+          "historico": [
+            {
+              "quando": "Rodada 17",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Emissor salvo, CNPJ no pedido FDC-261220-007, Emitir NFC-e. Obtido: api 422 itens_sem_dado_fiscal com texto claro, mas nenhuma mensagem visível na tela (3 tentativas). Pode ser toast curto que o laboratório não captura."
+            }
+          ]
+        },
         {
           "id": "patricia-013",
           "rodada": 1,
@@ -3809,14 +3858,19 @@
         3,
         4,
         5,
-        6
+        6,
+        17
       ],
       "verificado": [
         "Vendas por item com \"Custo (ficha técnica)\" e \"Lucro\"; bolo 2 kg custo R$ 34,40 (r4)",
         "\"Vendas por mesa\" com custo e lucro (r5)",
         "Faturamento R$ 583,00 = 543,00 dos pedidos + 40,00 do salão; \"Mais vendidos\" bate (r6)",
         "Ticket médio R$ 42,80 = 214 / 5 (r5)",
-        "lista e resumo das avaliações com dados (avaliacoes.test.ts) (leva 8)"
+        "lista e resumo das avaliações com dados (avaliacoes.test.ts) (leva 8)",
+        "Vendas 30 dias: faturamento R$ 248,00 = 150 + 56 + 36 + 6, 4 pedidos, ticket R$ 62,00 (r17)",
+        "Pagamentos: Pix 386 + dinheiro 231 + outras 24 = R$ 641,00, 11 transações (r17)",
+        "Dashboard: faturamento R$ 288,00 (248 + salão 40) e ticket R$ 57,60 (r17)",
+        "Avaliações: média 3,00 de 5 com 2 avaliações e comentário (r17)"
       ],
       "nao_testado": [],
       "itens": [
@@ -3869,8 +3923,15 @@
           "id": "patricia-r8v-11",
           "sev": "P3",
           "titulo": "Distribuição mostra '1 estrelas' no plural",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 17",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Com 2 avaliações (nota 5 e nota 1): \"1 estrela: 1 avaliação (50%)\" no singular; as outras notas dizem \"0 avaliações\". Avaliações registradas pela api (o dono não tem tela para criar)."
+            },
             {
               "quando": "Leva 11",
               "data": "16/12/2026",
@@ -3884,7 +3945,8 @@
               "tipo": "achado",
               "texto": "Passos: Avaliações com dados: o rótulo da nota 1 diz '1 estrelas' (visto em 'button 1 estrelas: 0 avaliações')."
             }
-          ]
+          ],
+          "verificado_na": 17
         }
       ]
     },
@@ -3896,14 +3958,16 @@
         2,
         3,
         4,
-        5
+        5,
+        17
       ],
       "verificado": [
         "Ids da Cida e do Kenji com meu token dão 404, sem vazamento (r1 a r5)",
         "Tela abre \"Não encontramos esta página\" para URLs com ids alheios (r5)",
         "Troca de x-loja-id para lojas alheias dá 404 (r1, r2, r3)",
         "varredura de isolamento e rotas novas da leva 7 (isolamento_varredura.test.ts e isolamento_leva7.test.ts, b96123e) (leva 8)",
-        "gerente presa a uma loja não muda o despacho da conta nem alcança a outra loja (isolamento_leva7.test.ts, 038c668) (leva 8)"
+        "gerente presa a uma loja não muda o despacho da conta nem alcança a outra loja (isolamento_leva7.test.ts, 038c668) (leva 8)",
+        "Com meu token: loja de Cida, Joana, Kenji, Marcos e Tânia em /pedidos, /clientes, /caixa, /motoboys, /zonas e /relatorios/vendas dão 404; pedido e cliente alheios com minha loja dão 404; tela com id alheio abre \"Não encontramos esta página\" (r17). Só GET."
       ],
       "nao_testado": [],
       "itens": [
@@ -3938,13 +4002,15 @@
       "nome": "Uso no celular",
       "rodadas": [
         5,
-        6
+        6,
+        17
       ],
       "verificado": [
         "Perfil já logado abre Pedidos no celular com faixa compacta \"4 de 5 passos\" (r6)",
         "Menu \"Mais\" não abre sozinho (r6)",
         "tela de entrada no celular (Entrar.test.tsx); o login real do Google só a produção prova (leva 8)",
-        "pedidos, cozinha, caixa e despacho cabem em 375 px (celular_375.mjs, 5ead9c2) (leva 8)"
+        "pedidos, cozinha, caixa e despacho cabem em 375 px (celular_375.mjs, 5ead9c2) (leva 8)",
+        "Celular (conta certa): pedidos, caixa, contas a pagar, notas fiscais, relatórios e avaliações abrem sem corte, com barra inferior e menu Mais (r17)"
       ],
       "nao_testado": [],
       "itens": [
@@ -3970,7 +4036,9 @@
     {
       "id": "fim",
       "nome": "Fim do expediente: ciclo completo de ponta a ponta",
-      "rodadas": [],
+      "rodadas": [
+        17
+      ],
       "verificado": [
         "Um expediente inteiro numa sessão: abrir caixa, pedidos de WhatsApp, cozinha, entrega, salão, fechar caixa e conferir o dashboard (r8)",
         "Não se aplica: Resposta real da IA no WhatsApp (r8). O laboratório usa LLM falso: a conversa respondeu só o menu determinístico de categorias. A resposta do modelo real só se prova em produção.",
@@ -3978,7 +4046,8 @@
         "Pix real do sinal (r8)",
         "Visão da gerente e entrar pelo celular em segundo perfil (r8)",
         "Avaliações dos clientes com dados (r8)",
-        "Isolamento refeito depois dos achados abertos da r6 (r8)"
+        "Isolamento refeito depois dos achados abertos da r6 (r8)",
+        "Passada do expediente na r17: abrir e fechar caixa, pedidos, contas, relatórios e dashboard conferidos; salão e emissão real de nota não refeitos (r17)"
       ],
       "nao_testado": [],
       "itens": []
