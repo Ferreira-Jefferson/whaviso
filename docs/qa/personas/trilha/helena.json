@@ -3,7 +3,7 @@
   "nome": "Helena Duarte",
   "resumo": "Admin da plataforma: monitora todas as lojas, dá suporte e confere a LGPD (mínimo necessário e auditoria)",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 18,
+  "rodada_atual": 19,
   "estacoes": [
     {
       "id": "conta",
@@ -1278,7 +1278,8 @@
       "rodadas": [
         16,
         17,
-        18
+        18,
+        19
       ],
       "verificado": [
         "nenhum telefone ou Pix em claro em tela do console (r8)",
@@ -1288,7 +1289,8 @@
         "tela LGPD anonimiza cliente de teste com confirmação e registro (r16)",
         "mensagens de entrada e saída e payload de envio limpos (r16)",
         "lista Conta com contagem de lojas e data de criação; anonimizar de ponta a ponta (r17)",
-        "opção da Conta mostra as lojas; 3 de 4 contas da Cida se distinguem (r18)"
+        "opção da Conta mostra as lojas; 3 de 4 contas da Cida se distinguem (r18)",
+        "helena-r18-001: Na lista Conta de /plataforma/lgpd (busca Cida), as 4 opções se distinguem: duas (r19)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1446,9 +1448,16 @@
           "id": "helena-r18-001",
           "sev": "P3",
           "titulo": "Duas contas com o mesmo nome e as mesmas lojas continuam idênticas na lista Conta",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada18/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 19",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Na lista Conta de /plataforma/lgpd (busca Cida), as 4 opções se distinguem: duas sem repetição ficaram como antes; as duas idênticas ganharam '(criada em 20/12/2026) #8f54' e '#7cb4'."
+            },
             {
               "quando": "Leva 22",
               "data": "20/12/2026",
@@ -1461,7 +1470,8 @@
               "tipo": "achado",
               "texto": "Passos: /plataforma/lgpd, buscar \"Cida\", abrir a lista Conta. Esperado: poder escolher a conta certa. Obtido: duas opções \"Marmitaria da Cida: Marmitaria da Cida\" idênticas; ao escolher uma, o campo Loja mostra só \"Marmitaria da Cida\". Sugestão: acrescentar a data de criação só quando o texto da opção repetir. Pode ser limite do laboratório (contas duplicadas de teste)."
             }
-          ]
+          ],
+          "verificado_na": 19
         }
       ]
     },
@@ -1472,7 +1482,8 @@
       "rodadas": [
         16,
         17,
-        18
+        18,
+        19
       ],
       "verificado": [
         "mudar uma célula e ver o efeito na hora (r8)",
@@ -1493,13 +1504,15 @@
       "rodadas": [
         16,
         17,
-        18
+        18,
+        19
       ],
       "verificado": [
         "suporte, financeiro, operador e convidado veem só o que a grade permite (r8)",
         "convidado vê só Painel, Usuários e Cobrança com a grade alterada; Planos dá Sem permissão (r16)",
         "sonda GET /v1/pedidos e /v1/clientes com a operadora: 403 \"Sem acesso a nenhuma loja\" (r17); papéis secundários não reabertos com outra conta",
-        "suporte: menu com 6 links, /plataforma/acessos restrito ao admin, GET /pedidos 403 (r18)"
+        "suporte: menu com 6 links, /plataforma/acessos restrito ao admin, GET /pedidos 403 (r18)",
+        "helena-r18-002: Entrando como suporte@whaviso.lab e abrindo /plataforma/lgpd pela URL: aparece ' (r19)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1538,9 +1551,16 @@
           "id": "helena-r18-002",
           "sev": "P3",
           "titulo": "Papel suporte abre o formulário de LGPD pela URL; só a api nega (403) ao enviar",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada18/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 19",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Entrando como suporte@whaviso.lab e abrindo /plataforma/lgpd pela URL: aparece 'Acesso restrito' ('Seu cargo não anonimiza clientes. Peça ao admin da plataforma.') sem formulário. Helena (admin) continua vendo o formulário completo."
+            },
             {
               "quando": "Leva 22",
               "data": "20/12/2026",
@@ -1553,7 +1573,8 @@
               "tipo": "achado",
               "texto": "Passos: entrar como suporte, abrir /plataforma/lgpd direto. Esperado: aviso \"Acesso restrito\" como em /plataforma/acessos. Obtido: formulário completo; o link não aparece no menu e a api responde 403 (\"Sem permissão para esta ação\") na ação lgpd:anonimizar."
             }
-          ]
+          ],
+          "verificado_na": 19
         }
       ]
     },
@@ -1564,7 +1585,8 @@
       "rodadas": [
         16,
         17,
-        18
+        18,
+        19
       ],
       "verificado": [
         "ciclo completo do admin (r8)",
