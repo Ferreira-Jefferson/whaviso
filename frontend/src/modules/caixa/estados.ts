@@ -3,13 +3,8 @@
 // Nada de regra de negocio aqui: o saldo calculado e a diferenca sao decididos pelo servidor.
 import type { FormaPagamento, TipoMovimentoCaixa } from '@/shared/contracts/_generated/caixa'
 
-export const ROTULO_FORMA: Record<FormaPagamento, string> = {
-  dinheiro: 'Dinheiro',
-  credito: 'Crédito',
-  debito: 'Débito',
-  pix: 'Pix',
-  outro: 'Outro',
-}
+// Rótulos das formas: tabela única em shared/format (o caixa dizia "Crédito"; marcos-r12-007).
+export { ROTULO_FORMA_PAGAMENTO as ROTULO_FORMA } from '@/shared/format'
 
 /** Ordem de exibicao das formas de pagamento (vendas). */
 export const FORMAS_PAGAMENTO: readonly FormaPagamento[] = ['dinheiro', 'credito', 'debito', 'pix', 'outro']

@@ -103,3 +103,7 @@ export { telefoneBrParaE164 } from './telefone_br'
 
 export { dinheiroAvoltar } from './dinheiro_motoboy'
 export { rotuloCliente, ROTULO_SEM_NOME } from './rotulo_cliente'
+export {
+  ROTULO_FORMA_PAGAMENTO, ROTULO_FIADO, FORMAS_PAGAMENTO_ORDEM, OPCOES_FORMA_PAGAMENTO,
+  type FormaPagamentoChave,
+} from './forma_pagamento'
