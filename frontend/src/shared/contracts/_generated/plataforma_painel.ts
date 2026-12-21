@@ -116,8 +116,23 @@ export const PainelTrialVencendo = z.strictObject({
 })
 export type PainelTrialVencendo = z.infer<typeof PainelTrialVencendo>
 
+export const painelAlertaChaves = [
+  'lojas_paradas', 'inadimplentes', 'falhas_envio', 'cadastro_incompleto', 'numeros_com_problema', 'trials_vencendo',
+] as const
+
+/** Um cartão de atenção que não está em zero: o console mostra no topo, com a contagem e o link. */
+export const PainelAlerta = z.strictObject({
+  chave: z.enum(painelAlertaChaves),
+  titulo: z.string(),
+  /** Total real, sem o corte das listas do painel. */
+  quantidade: z.number().int().positive(),
+})
+export type PainelAlerta = z.infer<typeof PainelAlerta>
+
 export const PainelSaude = z.strictObject({
   calculado_em: DataHoraIso,
+  /** Só os cartões fora de zero, em ordem de urgência. */
+  alertas: z.array(PainelAlerta),
   /** Dias sem pedido para a loja contar como parada. */
   dias_parada: Contagem,
   lojas_paradas: z.array(PainelLojaAlerta),

@@ -27,6 +27,12 @@ export const PainelTrialVencendo = z.strictObject({
   trial_ate: DataHoraIso,
 })
 
+export const PainelAlerta = z.strictObject({
+  chave: z.enum(['lojas_paradas', 'inadimplentes', 'falhas_envio', 'cadastro_incompleto', 'numeros_com_problema', 'trials_vencendo']),
+  titulo: z.string(),
+  quantidade: z.number().int().positive(),
+})
+
 export const PainelSaude = z.strictObject({
   calculado_em: DataHoraIso,
   dias_parada: Contagem,
@@ -37,5 +43,6 @@ export const PainelSaude = z.strictObject({
   numeros_com_problema: z.array(PainelNumeroProblema),
   dias_trial_vencendo: Contagem,
   trials_vencendo: z.array(PainelTrialVencendo),
+  alertas: z.array(PainelAlerta),
 })
 export type PainelSaude = z.infer<typeof PainelSaude>

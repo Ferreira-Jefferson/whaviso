@@ -3,56 +3,22 @@
 // (as telas usam apiClient semLoja). A guarda RequireOperador decide quem entra; a seguranca
 // real e a autorizacao por rota na api. Nav fixa: Painel, Usuários, Cobranca, Planos, Funil, Acessos.
 import { NavLink, Outlet } from 'react-router'
-import { BarChart3, FlaskConical, Filter, KeyRound, LifeBuoy, MessageSquareText, Package, UserX, Settings, ShieldCheck, Smartphone, Store, Users, Wallet, type LucideIcon } from 'lucide-react'
+import { Store } from 'lucide-react'
 import { BotaoSair } from './BotaoSair'
 import { BellLogo, cn } from '@/shared/ui'
 import { ROTA_INICIAL } from '../rotas'
 import { useDecisaoAcesso } from '../sonda_acesso'
 import { usePermissoesOperador } from '../sonda_operador'
+import { chaveDoItemConsole, NAV_OPERADOR, type ItemOperador } from '../rotas_console'
+import { AlertasConsole } from './AlertasConsole'
 
 const FOCO = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia'
-
-interface ItemOperador {
-  caminho: string
-  rotulo: string
-  icone: LucideIcon
-  /** Permissao do console que a api exige para a tela. Sem ela, o item aparece sempre. */
-  permissao?: string
-}
-
-const NAV_OPERADOR: readonly ItemOperador[] = [
-  { caminho: 'painel', rotulo: 'Painel', icone: BarChart3, permissao: 'painel:ver' },
-  { caminho: 'usuarios', rotulo: 'Usuários', icone: Users, permissao: 'usuarios_plataforma:ver' },
-  // Gestao de numeros de WhatsApp de qualquer loja (suporte); a api responde 403 a quem nao tem
-  // numeros_plataforma:ver/:gerir.
-  { caminho: 'numeros', rotulo: 'Números', icone: Smartphone, permissao: 'numeros_plataforma:ver' },
-  // Templates de campanha que a Meta aprovou (a loja os escolhe ao criar a campanha).
-  { caminho: 'templates', rotulo: 'Templates', icone: MessageSquareText, permissao: 'numeros_plataforma:ver' },
-  // Suporte: chamados de todas as lojas + visualizador read-only de conversas sob consentimento; a api
-  // responde 403 a quem nao tem suporte_plataforma:ver/:atender.
-  { caminho: 'suporte', rotulo: 'Suporte', icone: LifeBuoy, permissao: 'suporte_plataforma:ver' },
-  { caminho: 'cobranca', rotulo: 'Cobrança', icone: Wallet, permissao: 'cobranca:ver' },
-  // Catalogo de planos: so quem gere (a api responde 403 a planos:gerir).
-  { caminho: 'planos', rotulo: 'Planos', icone: Package, permissao: 'planos:gerir' },
-  { caminho: 'funil', rotulo: 'Funil', icone: Filter, permissao: 'funil:ver' },
-  // So admin acessa (a api responde 403 aos demais; a tela mostra acesso restrito).
-  { caminho: 'acessos', rotulo: 'Acessos', icone: ShieldCheck, permissao: 'acessos:gerir' },
-  // Allowlist de login (quem pode entrar/criar conta); guardada por acessos_login:gerir na api (so admin por padrao).
-  { caminho: 'acessos-login', rotulo: 'Logins', icone: KeyRound, permissao: 'acessos_login:gerir' },
-  // LGPD: anonimizar cliente a pedido do titular; guardada por lgpd:anonimizar na api.
-  { caminho: 'lgpd', rotulo: 'LGPD', icone: UserX, permissao: 'lgpd:anonimizar' },
-  // Central de Evals: mede a LLM e o RAG do atendente (so operador; a api responde 403 aos demais).
-  { caminho: 'evals', rotulo: 'Evals', icone: FlaskConical, permissao: 'evals:ver' },
-  // Credenciais/segredos da plataforma (Asaas, numero oficial, e-mail, pool de IA); a api responde
-  // 403 a quem nao tem chaves_api:gerir.
-  { caminho: 'configuracoes', rotulo: 'Configurações', icone: Settings, permissao: 'chaves_api:gerir' },
-]
 
 /** Itens que o cargo abre. Sem a grade ainda (carregando), mostra todos: a api barra o resto. */
 function useItensNav(): readonly ItemOperador[] {
   const permissoes = usePermissoesOperador()
   if (!permissoes) return NAV_OPERADOR
-  return NAV_OPERADOR.filter((i) => !i.permissao || permissoes.has(i.permissao))
+  return NAV_OPERADOR.filter((i) => permissoes.has(chaveDoItemConsole(i)))
 }
 
 function ItemNav({ item }: { item: ItemOperador }) {
@@ -151,6 +117,7 @@ export function OperadorShell() {
           )}
           <BotaoSair className="shrink-0" />
         </nav>
+        <AlertasConsole />
         <main className="w-full px-4 pb-12 pt-5 md:px-[5%] md:pt-7">
           <Outlet />
         </main>

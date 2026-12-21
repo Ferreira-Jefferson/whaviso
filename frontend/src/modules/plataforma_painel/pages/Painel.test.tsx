@@ -35,6 +35,7 @@ const SAUDE = {
   numeros_com_problema: [{ loja_id: LOJA, loja_nome: 'Loja Centro', conta_id: CONTA, conta_nome: 'Grupo Cida', status: 'pausado' }],
   dias_trial_vencendo: 7,
   trials_vencendo: [{ conta_id: CONTA, conta_nome: 'Grupo Cida', trial_ate: DAQUI_3 }],
+  alertas: [{ chave: 'trials_vencendo', titulo: 'Trial perto de vencer', quantidade: 1 }],
 }
 
 describe('Painel do console', () => {

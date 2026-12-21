@@ -9,6 +9,9 @@ uso de loja (SEC-003). Sem migration, sem escrita.
 - `index.ts`: `plataformaPainelRoutes` (registry) e `criarPlataformaPainelRoutes()` (teste).
 - Rotas (`/v1/plataforma-painel`): `GET /eu` (identidade do operador, so `escopoOperador`, sem permissao da grade), `GET /saude` (lojas paradas, contas inadimplentes e falhas de envio; exige `painel:ver`), `GET /resumo`, `GET /serie?meses=1..24` (default 12; ambas exigem `painel:ver`).
 
+## Alertas (sem e-mail diario)
+- `GET /saude` devolve `alertas`: uma entrada por cartao com quantidade maior que zero (`chave`, `titulo`, `quantidade`), na ordem do console. A quantidade e o total real, antes do corte de `LIMITE_LISTA` das listas. O console mostra a faixa no topo.
+
 ## Escopo / permissoes
 - Toda rota: `config.acesso = 'plataforma'` + `preHandler [autenticar, escopoOperador]`. Membro de
   loja recebe 403. Nenhum `loja_id`/`conta_id` em corpo/query (querystring estrita).

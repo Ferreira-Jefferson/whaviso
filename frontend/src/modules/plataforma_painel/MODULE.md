@@ -9,6 +9,9 @@ Console do OPERADOR (equipe Whaviso): painel de crescimento da base de clientes.
   conversao de funil e de trial, receita realizada, inadimplencia, assinaturas por situacao) e serie mensal
   (grafico de barras do MRR + tabela) com periodo 6/12/24 meses.
 
+## Alertas no topo do console
+- `saude.alertas` (so cartoes com quantidade maior que zero) alimenta a faixa `app/layouts/AlertasConsole.tsx`, que linka `/plataforma/painel#alerta-<chave>`. Cada `ListaAtencao` tem o id `alerta-<chave>` e o `Painel` rola ate o hash ao carregar.
+
 ## Dados
 - `GET /v1/plataforma-painel/resumo`, `GET /v1/plataforma-painel/serie?meses=1..24`.
 - Contratos: `@/shared/contracts/_generated/plataforma_painel`. Cache raiz `['plataforma_painel']`, staleTime 60 s.

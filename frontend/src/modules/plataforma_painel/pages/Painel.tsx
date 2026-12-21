@@ -1,7 +1,7 @@
 // Painel de crescimento da plataforma (operador Whaviso): MRR, base ativa, churn, inadimplencia e
 // conversao. So agregados: nunca conteudo nem volume de uso de loja. Numeros do servidor
 // (cache de 60 s); `calculado_em` mostra a idade do dado.
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import {
   Banknote,
@@ -67,14 +67,16 @@ const ETAPA_FALTANDO: Record<string, string> = {
 
 interface ItemAtencao { chave: string; titulo: string; detalhe: string; contaId?: string }
 
-function ListaAtencao({ titulo, icone, vazio, itens }: {
+function ListaAtencao({ id, titulo, icone, vazio, itens }: {
+  /** Âncora do alerta no topo do console (`#alerta-<chave>`). */
+  id: string
   titulo: string
   icone: ReactNode
   vazio: string
   itens: ItemAtencao[]
 }) {
   return (
-    <Card className="flex flex-col gap-3">
+    <Card id={id} className="flex scroll-mt-32 flex-col gap-3">
       <h3 className="flex items-center gap-1.5 text-sm text-tinta-2">
         {icone}
         {titulo}
@@ -114,6 +116,14 @@ export default function Painel() {
   const serie = usePainelSerie(Number(meses))
   const saude = usePainelSaude()
   const r = resumo.data
+  const carregou = saude.isSuccess
+
+  // Vindo do banner do console (`#alerta-<chave>`): rola até o cartão quando a lista aparece.
+  useEffect(() => {
+    if (!carregou) return
+    const alvo = window.location.hash.slice(1)
+    if (alvo.startsWith('alerta-')) document.getElementById(alvo)?.scrollIntoView?.({ block: 'start' })
+  }, [carregou])
 
   return (
     <div className="animate-rise">
@@ -146,6 +156,7 @@ export default function Painel() {
             ) : (
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
                 <ListaAtencao
+                  id="alerta-lojas_paradas"
                   titulo={`Lojas paradas (sem pedido há ${saude.data.dias_parada} dias)`}
                   icone={<PauseCircle className="size-4" aria-hidden />}
                   vazio="Nenhuma loja parada."
@@ -156,6 +167,7 @@ export default function Painel() {
                   }))}
                 />
                 <ListaAtencao
+                  id="alerta-inadimplentes"
                   titulo="Contas inadimplentes"
                   icone={<Hourglass className="size-4" aria-hidden />}
                   vazio="Nenhuma conta com fatura atrasada."
@@ -166,6 +178,7 @@ export default function Painel() {
                   }))}
                 />
                 <ListaAtencao
+                  id="alerta-falhas_envio"
                   titulo="Falhas de envio (7 dias)"
                   icone={<MessageSquareWarning className="size-4" aria-hidden />}
                   vazio="Nenhuma falha de envio."
@@ -176,6 +189,7 @@ export default function Painel() {
                   }))}
                 />
                 <ListaAtencao
+                  id="alerta-cadastro_incompleto"
                   titulo="Cadastro incompleto"
                   icone={<ClipboardList className="size-4" aria-hidden />}
                   vazio="Nenhuma loja com cadastro incompleto."
@@ -187,6 +201,7 @@ export default function Painel() {
                   }))}
                 />
                 <ListaAtencao
+                  id="alerta-numeros_com_problema"
                   titulo="Número de WhatsApp pausado"
                   icone={<PhoneOff className="size-4" aria-hidden />}
                   vazio="Nenhum número com problema."
@@ -198,6 +213,7 @@ export default function Painel() {
                   }))}
                 />
                 <ListaAtencao
+                  id="alerta-trials_vencendo"
                   titulo={`Trial perto de vencer (${saude.data.dias_trial_vencendo} dias ou menos)`}
                   icone={<Timer className="size-4" aria-hidden />}
                   vazio="Nenhum trial perto de vencer."
