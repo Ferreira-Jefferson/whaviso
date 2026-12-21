@@ -472,7 +472,7 @@ export async function despachar(
     if (naCozinha.length > 0) {
       throw regraNegocio(
         'pedido_nao_pronto',
-        `Ainda na cozinha, nao pode sair: ${naCozinha.map((p) => p.codigo).join(', ')}. Espere ficar pronto ou tire da corrida.`,
+        `Ainda na cozinha, não pode sair: ${naCozinha.map((p) => p.codigo).join(', ')}. Espere ficar pronto ou tire da corrida.`,
       )
     }
     const paradas = await repo.paradasDasCorridas(tx, a.lojas, [corridaId])

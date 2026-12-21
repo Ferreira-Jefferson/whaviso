@@ -391,7 +391,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra, mapas: Clien
       if (pedidos.length !== ids.length) throw naoEncontrado('Pedido não encontrado')
       const invalidos = pedidos.filter((p) => p.status !== b.para && !podeTransicionar(p.status, b.para, p.modalidade))
       if (invalidos.length > 0) {
-        throw conflito('transicao_invalida', `Transicao invalida para: ${invalidos.map((p) => p.codigo).join(', ')}`)
+        throw conflito('transicao_invalida', `Transição inválida para: ${invalidos.map((p) => p.codigo).join(', ')}`)
       }
       if (exigeMotoboy(b.para)) {
         const semMotoboy = pedidos.filter((p) => p.status !== b.para && !temEntregador(p))

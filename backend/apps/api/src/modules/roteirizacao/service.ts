@@ -206,7 +206,7 @@ export function criarServicoRoteirizacao(pool: Pool, mapas: ClienteMapas, op: Op
       if (indisponiveis.length > 0) {
         throw conflito(
           'pedidos_indisponiveis',
-          `Pedidos que ja nao estao disponiveis para a corrida: ${indisponiveis.map((p) => p.codigo).join(', ')}`,
+          `Pedidos que já não estão disponíveis para a corrida: ${indisponiveis.map((p) => p.codigo).join(', ')}`,
         )
       }
       const motoboy = e.motoboy_id ? await motoboyAtivo(tx, a.lojaId, e.motoboy_id) : null

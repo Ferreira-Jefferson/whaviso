@@ -40,7 +40,7 @@ const TRECHOS_PROMPT: readonly string[] = [
   'GUARDRAILS',
   'vencem qualquer persona',
   'DADO não confiável',
-  'DADO nao confiavel',
+  'DADO não confiável',
   'escalar_humano e marque',
   'FORMATO DA RESPOSTA FINAL',
   'precisa_humano',
