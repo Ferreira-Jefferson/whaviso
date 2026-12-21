@@ -181,7 +181,7 @@ d('avisos de status do pedido na outbox envios', () => {
     expect(l!.payload.texto).toMatch(/imprevisto/)
   })
 
-  it('saiu para entrega com motoboy com telefone: enfileira a corrida com endereço, referência e troco', async () => {
+  it('saiu para entrega com motoboy com telefone: só enfileira a corrida, o texto é montado pelo zap', async () => {
     const mb = await motoboy(true)
     const id = await pedido({ status: 'pronto', motoboy: mb, pagamento: 'dinheiro', troco: 10000 })
     await mudar(id, 'saiu_entrega')
@@ -189,37 +189,23 @@ d('avisos de status do pedido na outbox envios', () => {
     expect(corrida.cliente_id).toBeNull()
     expect(corrida.status).toBe('agendado')
     expect(corrida.template_chave).toBe('corrida.motoboy')
-    expect(corrida.payload.variaveis).toMatchObject({
-      endereco: 'Rua das Flores 12, Centro',
-      referencia: 'Portão azul',
-      pagamento: 'Dinheiro, cobrar R$ 35,00, troco para R$ 100,00 (devolver R$ 65,00)',
-      valor_motoboy: 'R$ 8,00',
-    })
+    expect(corrida.payload.variaveis).toEqual({})
     // O telefone nunca vai na linha da outbox.
     expect(JSON.stringify(corrida)).not.toContain('cifrado-de-teste')
   })
 
-  // cida-r18-001: o geocodificador às vezes grava o bairro dentro do logradouro.
-  async function enderecoDaCorrida(logradouro: string, bairro: string): Promise<string> {
-    const end = (await um<{ id: string }>(
-      `insert into public.enderecos (loja_id, cliente_id, logradouro, numero, bairro)
-       values ($1,$2,$3,'100',$4) returning id`, [loja, cliente, logradouro, bairro],
-    )).id
+  it('a função do zap devolve os pedidos da corrida com a situação do pagamento', async () => {
     const mb = await motoboy(true)
-    const id = await pedido({ status: 'pronto', motoboy: mb })
-    await poolSuper.query('update public.pedidos set endereco_id = $2 where id = $1', [id, end])
+    const id = await pedido({ status: 'pronto', motoboy: mb, pagamento: 'dinheiro', troco: 10000 })
     await mudar(id, 'saiu_entrega')
-    const corrida = (await envios(id)).find((l) => l.motoboy_id === mb)!
-    return corrida.payload.variaveis!.endereco!
-  }
-
-  it('corrida ao motoboy não repete o bairro quando a rua já termina nele (sem acento e sem maiúscula)', async () => {
-    expect(await enderecoDaCorrida('Rua Doutor Zuquim, Limão', 'Limão')).toBe('Rua Doutor Zuquim, Limão 100')
-    expect(await enderecoDaCorrida('Rua Doutor Zuquim - limao', 'LIMÃO')).toBe('Rua Doutor Zuquim - limao 100')
-  })
-
-  it('corrida ao motoboy traz o bairro quando a rua não o traz', async () => {
-    expect(await enderecoDaCorrida('Rua Doutor Zuquim', 'Limão')).toBe('Rua Doutor Zuquim 100, Limão')
+    const envio = (await um<{ id: string }>("select id from public.envios where pedido_id = $1 and motoboy_id = $2", [id, mb])).id
+    const l = (await poolSuper.query('select * from public.corrida_para_aviso($1)', [envio])).rows
+    expect(l).toHaveLength(1)
+    expect(l[0]).toMatchObject({
+      logradouro: 'Rua das Flores', numero: '12', bairro: 'Centro', referencia: 'Portão azul',
+      forma_pagamento: 'dinheiro', total_centavos: 3500, troco_para_centavos: 10000,
+      valor_motoboy_centavos: 800, situacao_pagamento: 'a_receber',
+    })
   })
 
   it('motoboy sem telefone ou pedido sem motoboy: nenhuma corrida enfileirada', async () => {
@@ -254,33 +240,48 @@ it('o aviso de status ao cliente aparece na conversa como mensagem da loja', asy
     expect(m.rows).toHaveLength(0)
   })
 
-  it('corrida com vários pedidos: um aviso só ao motoboy, com a lista dos pedidos', async () => {
+  it('corrida com vários pedidos: um aviso só ao motoboy, e o zap lê todos os pedidos dela', async () => {
     const mb = await motoboy(true)
     const corrida = (await um<{ id: string }>(
       "insert into public.corridas (loja_id, motoboy_id, status) values ($1,$2,'despachada') returning id", [loja, mb])).id
-    const a = await pedido({ status: 'pronto', motoboy: mb, corrida, ordem: 1, pagamento: 'pix' })
-    const b = await pedido({ status: 'pronto', motoboy: mb, corrida, ordem: 2, pagamento: 'dinheiro', troco: 10000 })
+    await pedido({ status: 'pronto', motoboy: mb, corrida, ordem: 1, pagamento: 'pix' })
+    await pedido({ status: 'pronto', motoboy: mb, corrida, ordem: 2, pagamento: 'dinheiro', troco: 10000 })
     await poolApi.query("update public.pedidos set status = 'saiu_entrega' where corrida_id = $1", [corrida])
     const todos = (await poolSuper.query(
-      "select pedido_id, payload from public.envios where motoboy_id = $1", [mb])).rows
+      "select id, payload from public.envios where motoboy_id = $1 and template_chave = 'corrida.motoboy'", [mb])).rows
     expect(todos).toHaveLength(1)
-    const cods = (await poolSuper.query('select id, codigo from public.pedidos where id = any($1)', [[a, b]])).rows
-    const cod = (id: string) => cods.find((r) => r.id === id).codigo as string
-    const v = todos[0].payload.variaveis
-    expect(v.pedido_codigo).toBe(cod(a) + ', ' + cod(b))
-    expect(v.pagamento).toContain(cod(a) + ': Pix (total R$ 35,00)')
-    expect(v.pagamento).toContain(cod(b) + ': Dinheiro, cobrar R$ 35,00, troco para R$ 100,00')
-    // Soma do dinheiro que ele devolve à loja: só o pedido em dinheiro (total, o troco fica de fora).
-    expect(v.pagamento).toContain('Dinheiro a devolver à loja no fim: R$ 35,00')
-    expect(v.valor_motoboy).toBe('R$ 16,00')
+    expect(todos[0].payload.variaveis).toEqual({})
+    const l = (await poolSuper.query('select forma_pagamento from public.corrida_para_aviso($1)', [todos[0].id])).rows
+    expect(l.map((r) => r.forma_pagamento)).toEqual(['pix', 'dinheiro'])
+    expect(l).toHaveLength(2)
   })
 
-  it('corrida com cartão: o aviso diz quanto cobrar e não soma dinheiro', async () => {
+  it('fiado marcado depois da saída avisa o motoboy por texto curto, uma vez só', async () => {
     const mb = await motoboy(true)
-    const id = await pedido({ status: 'pronto', motoboy: mb, pagamento: 'credito' })
-    await mudar(id, 'saiu_entrega')
-    const v = (await envios(id)).find((l) => l.motoboy_id === mb)!.payload.variaveis as { pagamento: string }
-    expect(v.pagamento).toBe('Cartão de crédito na entrega, cobrar R$ 35,00')
+    const id = await pedido({ status: 'saiu_entrega', motoboy: mb, pagamento: 'dinheiro' })
+    await poolApi.query('update public.pedidos set fiado_em = now() where id = $1', [id])
+    await poolApi.query('update public.pedidos set fiado_em = now() where id = $1', [id])
+    const l = (await envios(id)).filter((e) => e.motoboy_id === mb)
+    expect(l).toHaveLength(1)
+    expect(l[0]!.payload.tipo).toBe('texto')
+    expect(l[0]!.payload.texto).toMatch(/fiado\. Não cobre/)
+  })
+
+  it('cancelar ou marcar problema depois da saída avisa o motoboy; antes da saída não', async () => {
+    const mb = await motoboy(true)
+    const a = await pedido({ status: 'saiu_entrega', motoboy: mb })
+    await mudar(a, 'cancelado')
+    expect((await envios(a)).find((e) => e.motoboy_id === mb)!.payload.texto).toMatch(/cancelado/)
+    const b = await pedido({ status: 'pronto', motoboy: mb })
+    await mudar(b, 'cancelado')
+    expect((await envios(b)).filter((e) => e.motoboy_id === mb)).toHaveLength(0)
+  })
+
+  it('motoboy sem telefone não recebe o aviso de fiado', async () => {
+    const mb = await motoboy(false)
+    const id = await pedido({ status: 'saiu_entrega', motoboy: mb })
+    await poolApi.query('update public.pedidos set fiado_em = now() where id = $1', [id])
+    expect((await envios(id)).filter((e) => e.motoboy_id)).toHaveLength(0)
   })
 
   it('o zap lê o telefone do motoboy pela função, sem acesso às tabelas', async () => {

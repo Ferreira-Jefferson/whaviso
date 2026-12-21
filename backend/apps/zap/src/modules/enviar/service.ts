@@ -12,6 +12,7 @@ import {
 import { resolverDestino, resolverNumero } from './credencial'
 import { despachar, type TemplateResolvido } from './despacho'
 import * as repo from './repo'
+import { lerPedidosDaCorrida, variaveisDaCorrida } from './corrida'
 import { CONFIG_PADRAO, type ConfigDreno, type DepsDreno, type ResumoDreno } from './tipos'
 
 const JANELA_MS = 24 * 60 * 60 * 1000
@@ -118,7 +119,14 @@ async function processarEnvio(
   let template: TemplateResolvido | undefined
   if (msg.data.tipo === 'template') {
     const chave = envio.template_chave ?? msg.data.template
-    const resolvido = await resolverTemplate(deps, envio.loja_id, chave, msg.data.variaveis)
+    let variaveis = msg.data.variaveis
+    // A corrida do motoboy sai sem variáveis na fila: o texto é montado aqui, com os pedidos de agora.
+    if (chave === 'corrida.motoboy' && envio.motoboy_id) {
+      const pedidos = await lerPedidosDaCorrida(pool, envio.id)
+      if (pedidos.length === 0) return falhar(new Permanente('corrida sem pedidos', { codigo: 'corrida_vazia' }))
+      variaveis = variaveisDaCorrida(pedidos)
+    }
+    const resolvido = await resolverTemplate(deps, envio.loja_id, chave, variaveis)
     if (!resolvido) {
       return falhar(new Permanente('template indisponível', { codigo: 'template_indisponivel' }))
     }

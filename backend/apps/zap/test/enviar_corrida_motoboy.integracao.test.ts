@@ -47,17 +47,28 @@ describe.skipIf(!online)('ZAP-enviar: corrida do motoboy', () => {
     const motoboy = (await poolSuper.query<{ id: string }>(
       'insert into public.motoboys (loja_id, nome, pessoa_id) values ($1,$2,$3) returning id',
       [c.lojaId, 'Diego', pessoa])).rows[0]!.id
-    const payload = {
-      tipo: 'template', template: 'corrida.motoboy',
-      variaveis: {
-        pedido_codigo: 'A1', endereco: 'Rua das Flores 12', referencia: 'Portão azul',
-        pagamento: 'Dinheiro, sem troco', valor_motoboy: 'R$ 8,00',
-      },
-    }
+    // O gatilho enfileira sem variáveis: o zap monta o texto com os pedidos da corrida na hora de enviar.
+    const end = (await poolSuper.query<{ id: string }>(
+      `insert into public.enderecos (loja_id, cliente_id, logradouro, numero, bairro, referencia)
+       values ($1,$2,'Rua das Flores','12','Centro','Portão azul') returning id`, [c.lojaId, c.clienteId])).rows[0]!.id
+    const zona = (await poolSuper.query<{ id: string }>(
+      `insert into public.zonas_entrega (loja_id, nome, bairro, taxa_cliente_centavos, valor_motoboy_centavos)
+       values ($1,'Centro','Centro',500,800) returning id`, [c.lojaId])).rows[0]!.id
+    const corrida = (await poolSuper.query<{ id: string }>(
+      "insert into public.corridas (loja_id, motoboy_id, status) values ($1,$2,'despachada') returning id", [c.lojaId, motoboy])).rows[0]!.id
+    const pedido = async (codigo: string, ordem: number, fiado: boolean) => (await poolSuper.query<{ id: string }>(
+      `insert into public.pedidos (loja_id, cliente_id, numero_whatsapp_id, codigo, status, modalidade, subtotal_centavos,
+                                   taxa_entrega_centavos, total_centavos, zona_id, endereco_id, motoboy_id, forma_pagamento,
+                                   corrida_id, ordem_parada, fiado_em)
+       values ($1,$2,$3,$4,'saiu_entrega','entrega',3000,500,3500,$5,$6,$7,'dinheiro',$8,$9,$10) returning id`,
+      [c.lojaId, c.clienteId, c.numeroId, codigo, zona, end, motoboy, corrida, ordem, fiado ? new Date() : null])).rows[0]!.id
+    const primeiro = await pedido('A1', 1, false)
+    await pedido('A2', 2, true)
+    const payload = { tipo: 'template', template: 'corrida.motoboy', variaveis: {} }
     const { rows } = await poolSuper.query<{ id: string }>(
-      `insert into public.envios (loja_id, numero_whatsapp_id, motoboy_id, template_chave, payload, dedupe_chave)
-       values ($1,$2,$3,'corrida.motoboy',$4::jsonb,'teste-corrida') returning id`,
-      [c.lojaId, c.numeroId, motoboy, JSON.stringify(payload)],
+      `insert into public.envios (loja_id, numero_whatsapp_id, motoboy_id, template_chave, payload, pedido_id, dedupe_chave)
+       values ($1,$2,$3,'corrida.motoboy',$4::jsonb,$5,'teste-corrida') returning id`,
+      [c.lojaId, c.numeroId, motoboy, JSON.stringify(payload), primeiro],
     )
     const whats = new FakeClienteWhats()
 
@@ -66,5 +77,10 @@ describe.skipIf(!online)('ZAP-enviar: corrida do motoboy', () => {
     expect(resumo).toMatchObject({ reivindicados: 1, enviados: 1, falhas: 0 })
     expect((await lerEnvio(rows[0]!.id)).status).toBe('enviado')
     expect(whats.chamadas[0]!.entrada).toMatchObject({ para: '+5511977776666' })
+    const texto = JSON.stringify(whats.chamadas[0]!.entrada)
+    expect(texto).toContain('A1, A2')
+    expect(texto).toContain('A1: Dinheiro, sem troco, cobrar R$ 35,00')
+    expect(texto).toContain('A2: Fiado (paga depois), não cobrar na porta')
+    expect(texto).toContain('R$ 16,00')
   })
 })
