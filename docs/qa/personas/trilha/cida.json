@@ -3058,8 +3058,14 @@
           "id": "cida-r19-002",
           "sev": "P3",
           "titulo": "Acerto de motoboys, Todas as lojas: a data do lançamento encosta no nome da loja (\"20/12/2026Marmitaria da Cida\")",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 23",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "A data perdeu a largura fixa de 48px e ganhou o separador · antes do nome da loja; teste em AcertoSomado.test.tsx; reverificar na rodada 20 (commit af50201c)"
+            },
             {
               "quando": "Rodada 19",
               "data": "20/12/2026",
@@ -3714,8 +3720,14 @@
           "id": "cida-r19-001",
           "sev": "P3",
           "titulo": "Cliente com conversa encerrada que escreve \"quero fazer outro pedido\" recebe de novo \"Seu pedido consta como entregue\"",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 23",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Já corrigido antes da rodada 19 (cida-r15-002): pedido entregue zera o estado e a próxima mensagem abre pedido novo; o teste de integração passa; a persona viu provavelmente mensagens anteriores ao commit; reverificar na rodada 20 (commit 25356341)"
+            },
             {
               "quando": "Rodada 19",
               "data": "20/12/2026",
