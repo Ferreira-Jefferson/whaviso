@@ -54,10 +54,11 @@ describe('Templates: cadastro pela tela', () => {
         </MemoryRouter>
       </QueryClientProvider>,
     )
-    const [chave, nomeMeta] = screen.getAllByRole('textbox') as HTMLInputElement[]
+    const [chave, nomeMeta, nomeLegivel, , texto] = screen.getAllByRole('textbox') as HTMLInputElement[]
     fireEvent.change(chave!, { target: { value: 'camp.form_quatro' } })
     fireEvent.change(nomeMeta!, { target: { value: 'form_quatro' } })
-    fireEvent.change(screen.getAllByRole('textbox')[2]!, { target: { value: 'Ola tudo bem' } })
+    fireEvent.change(nomeLegivel!, { target: { value: 'Formulário quatro' } })
+    fireEvent.change(texto!, { target: { value: 'Ola tudo bem' } })
     fireEvent.click(screen.getByRole('button', { name: 'Cadastrar template' }))
     await waitFor(() => expect(f.mock.calls.some((c) => (c[1] as RequestInit | undefined)?.method === 'POST')).toBe(true))
     const post = f.mock.calls.find((c) => (c[1] as RequestInit | undefined)?.method === 'POST')!
