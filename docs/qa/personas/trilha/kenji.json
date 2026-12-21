@@ -65,7 +65,19 @@
               "texto": "Commit 215a8d8 (janela Sair oculta). Nenhuma rodada conferiu."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A árvore de acessibilidade não tem \"Sair da conta?\" com a janela fechada.",
+            "sugestao": "",
+            "motivo": "O diálogo só existe quando abre.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              9
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r1-p3-03",
@@ -89,7 +101,19 @@
               "texto": "Rodada 2 viu o menu enxuto antes da loja."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Antes da loja, o menu tem só Configuração com Lojas.",
+            "sugestao": "",
+            "motivo": "O menu mostra só o que dá para usar.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              14
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r1-p3-08",
@@ -106,7 +130,20 @@
               "texto": "Repetido em kenji-r2-p3-08 e kenji-r3-p3-07. /eu sumiu na rodada 3; /acessos/minhas corrigido, conferido na rodada 5."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O primeiro acesso não chama /plataforma-painel/eu nem /acessos/minhas sem loja.",
+            "sugestao": "",
+            "motivo": "Sem 403 no console.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              20,
+              32
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r6-p3-09",
@@ -144,7 +181,25 @@
               "texto": "Achado da rodada 6, parece limite do navegador do laboratório (camada do GIS por cima)."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "remover",
+            "como_esta": "O item registra que o navegador do laboratório não clicava \"Continuar com Google\" por texto. A correção (0d4df05) mudou o navegador do laboratório, não o produto.",
+            "sugestao": "Tire o item da trilha do produto e registre o caso na documentação do navegador do laboratório.",
+            "motivo": "Não é defeito que a persona real encontra. Na trilha, ele conta como achado e infla as rodadas.",
+            "abordagem": "remover",
+            "ganho": "trilha sem item de ferramenta",
+            "perguntas": [
+              24,
+              38
+            ],
+            "chave": "limite-do-laboratorio",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r6-p3-10",
@@ -175,9 +230,46 @@
               "texto": "Achado da rodada 6, parece limite do navegador do laboratório."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "remover",
+            "como_esta": "O item registra que o navegador do laboratório escolhia o botão com o mesmo rótulo do select. A correção (0d4df05) foi no navegador do laboratório.",
+            "sugestao": "Tire o item da trilha do produto, como o kenji-r6-p3-09.",
+            "motivo": "Limite da ferramenta de teste, não do sistema.",
+            "abordagem": "remover",
+            "ganho": "trilha sem item de ferramenta",
+            "perguntas": [
+              24,
+              38
+            ],
+            "chave": "limite-do-laboratorio",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Conta aprovada e sem loja cai em /pedidos com \"Nenhuma loja definida\" e o botão \"Criar loja\", que abre /lojas?novo=1.",
+        "sugestao": "Mande a conta sem loja direto para /lojas?novo=1 com a janela Nova loja aberta.",
+        "motivo": "A conta sem loja só tem uma coisa a fazer: criar a loja. A parada em \"Nenhuma loja definida\" é um toque e uma tela a mais no primeiro uso.",
+        "abordagem": "tela",
+        "ganho": "menos 1 toque e 1 tela no primeiro acesso",
+        "perguntas": [
+          1,
+          14
+        ],
+        "chave": "primeiro-acesso",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "loja",
@@ -244,7 +336,19 @@
               "texto": "sem conferência nem commit"
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O rótulo do campo é \"Complemento\"; \"Sobre: Complemento\" é só o botão de ajuda.",
+            "sugestao": "",
+            "motivo": "Rótulo limpo para leitor de tela.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              9
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r1-p3-05",
@@ -275,7 +379,19 @@
               "texto": "sem conferência nem commit"
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O cartão da loja atual diz \"Você está vendo esta loja\"; as outras têm \"Usar esta loja\".",
+            "sugestao": "",
+            "motivo": "Não confunde com loja ativa ou inativa.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r1-p3-06",
@@ -306,7 +422,26 @@
               "texto": "sem conferência nem commit"
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Cada formulário trata Esc, clique fora, Cancelar e \"Descartar o que você digitou?\" por conta própria, sobre o dialog nativo. Nova loja, Novo motoboy e o aviso de exceção tiveram defeitos parecidos em rodadas diferentes.",
+            "sugestao": "Crie um componente de diálogo base com a confirmação de descarte, o botão Fechar e o portal no body. Todo formulário usa esse componente.",
+            "motivo": "O mesmo defeito voltou em 4 telas (kenji-r12-001, kenji-r14-001, kenji-l18-desativar-excecao, cida-l18-mover-sem-sair). Um componente só corrige todas e evita a próxima.",
+            "abordagem": "tela",
+            "ganho": "um tratamento de descarte para todo formulário",
+            "perguntas": [
+              21,
+              25
+            ],
+            "chave": "dialogo-base",
+            "comum_a": [
+              "kenji",
+              "cida",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r9-001",
@@ -338,7 +473,26 @@
               "texto": "Passos: entrar como dono novo, ver \"Nenhuma loja definida\", clicar em \"Criar loja\" (/lojas?novo=1). Esperado: formulário Nova loja. Obtido: só o círculo de carregando, sem erro, nem em /lojas direto; a api responde 200. Causa provável: RotaGuardada segura o spinner porque a grade de permissões só liga com loja ativa (frontend/src/app/RotaGuardada.tsx:12, permissoes_loja.ts:19). Contornei com POST /conta e POST /lojas pela api para seguir."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261219-rodada9/kenji/001-criar-primeira-loja-trava-no-carregando.md"
+          "relatorio": "docs/qa/reports/personas-20261219-rodada9/kenji/001-criar-primeira-loja-trava-no-carregando.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Conta sem loja abre /lojas direto pela RotaGuardada.",
+            "sugestao": "",
+            "motivo": "A correção foi na guarda de rota, causa comum a cida, kenji e patricia.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              20,
+              21
+            ],
+            "chave": "primeiro-acesso",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r14-001",
@@ -368,7 +522,27 @@
               "texto": "Passos: Nova loja, digitar nome, Esc, clicar Continuar editando. Esperado: formulário segue aberto com o texto. Obtido: a janela some, Nova loja não reabre até recarregar (4 de 4)."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261220-rodada14/kenji/001-continuar-editando-fecha-nova-loja.md"
+          "relatorio": "docs/qa/reports/personas-20261220-rodada14/kenji/001-continuar-editando-fecha-nova-loja.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Cada formulário trata Esc, clique fora, Cancelar e \"Descartar o que você digitou?\" por conta própria, sobre o dialog nativo. Nova loja, Novo motoboy e o aviso de exceção tiveram defeitos parecidos em rodadas diferentes.",
+            "sugestao": "Crie um componente de diálogo base com a confirmação de descarte, o botão Fechar e o portal no body. Todo formulário usa esse componente.",
+            "motivo": "O \"Continuar editando\" da Nova loja falhou pela mesma causa do Novo motoboy (kenji-r12-001), corrigido 2 rodadas antes noutro arquivo.",
+            "abordagem": "tela",
+            "ganho": "um defeito corrigido uma vez só",
+            "perguntas": [
+              21,
+              25,
+              29
+            ],
+            "chave": "dialogo-base",
+            "comum_a": [
+              "kenji",
+              "cida",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-l18-salao-menu",
@@ -399,9 +573,40 @@
               "texto": "Visto no índice da rodada 14 (P3, sem relatório próprio)."
             }
           ],
-          "relatorio": ""
+          "relatorio": "",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A coluna lojas.atende_salao e o interruptor \"Atende no salão (mesas)\" escondem o Salão do menu.",
+            "sugestao": "",
+            "motivo": "Um interruptor na loja é 1 toque e deixa o menu do delivery puro mais curto.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              14
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Nova loja pede nome e endereço; Esc com texto pergunta \"Descartar o que você digitou?\"; o interruptor \"Atende no salão\" liga o Salão do menu.",
+        "sugestao": "",
+        "motivo": "Pede o mínimo para a loja existir. O descarte é tratado na chave dialogo-base.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          1,
+          3,
+          5
+        ],
+        "chave": "criar-loja",
+        "comum_a": [
+          "cida",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "loja2",
@@ -451,7 +656,19 @@
               "texto": "F5 na aba 1 (sushi) e na aba 2 (Vó): cada aba manteve a sua loja."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/kenji/002-abas-duas-lojas-recarregar-troca-loja.md"
+          "relatorio": "docs/qa/reports/personas-20261214/kenji/002-abas-duas-lojas-recarregar-troca-loja.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "F5 mantém a loja de cada aba.",
+            "sugestao": "",
+            "motivo": "Duas abas em duas lojas funcionam como o Kenji usa.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              10
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r1-p3-04",
@@ -468,7 +685,19 @@
               "texto": "A janela Nova loja avisa que a aba vai trocar."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A janela Nova loja avisa que a aba passa a mostrar a loja nova.",
+            "sugestao": "",
+            "motivo": "O aviso vem antes da troca.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              12
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r6-p3-03",
@@ -506,7 +735,26 @@
               "texto": "O banner traz a loja."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O título com a loja é feito em 3 jeitos: useTituloComLoja em 6 páginas (Cardápio, Pagamentos, Dashboard, Relatórios, Canais, Números), texto direto em Pedidos.tsx e em Despacho.tsx. Cada tela nova precisa lembrar de chamar.",
+            "sugestao": "Ponha o \" · loja\" no layout, a partir da tabela de rotas por loja (rotas.ts). A página informa só o nome da tela.",
+            "motivo": "Duas rodadas acharam telas sem a loja (kenji-r6-p3-03 e kenji-r10-p3-02), e a cida-r3-p3-titulo-entregas foi outra. Num lugar só, nenhuma tela nova esquece.",
+            "abordagem": "tela",
+            "ganho": "nenhuma tela por loja sem a loja no título",
+            "perguntas": [
+              21,
+              25,
+              29
+            ],
+            "chave": "titulo-com-loja",
+            "comum_a": [
+              "kenji",
+              "cida"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r10-p3-01",
@@ -550,7 +798,24 @@
               "texto": "Passos: criar a Vó com o sushi ativo; ver 2,5 s depois. Esperado: aviso visível. Obtido: status vazio. Zona criada e Motoboy cadastrado ficam visíveis em 1,5 s."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261220-rodada10/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261220-rodada10/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O seletor avisa a troca de loja por um tempo. A primeira correção pôs 8 s; a reabertura mostrou que o shell remontava e perdia o aviso.",
+            "sugestao": "Ver a sugestão da estação: a loja fixa no cabeçalho dispensa o aviso.",
+            "motivo": "O aviso temporário é frágil e já precisou de 3 correções.",
+            "abordagem": "tela",
+            "ganho": "um aviso temporário a menos",
+            "perguntas": [
+              26,
+              38
+            ],
+            "chave": "troca-de-loja-aviso",
+            "comum_a": [
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r11-002",
@@ -581,7 +846,24 @@
               "texto": "Passos: criar a segunda loja e olhar a tela 0,3 s e 2,5 s depois. Esperado: tempo para ler 3 linhas. Obtido: visível a 0,3 s, ausente a 2,5 s."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261220-rodada11/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261220-rodada11/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "A caixa \"Loja criada. Esta aba agora mostra ...\" dura 8 s.",
+            "sugestao": "Mantenha a caixa da criação até o Kenji fechar, e a loja fixa no cabeçalho para o resto.",
+            "motivo": "O tempo certo de leitura muda de pessoa para pessoa.",
+            "abordagem": "tela",
+            "ganho": "sem ajuste de tempo",
+            "perguntas": [
+              6,
+              26
+            ],
+            "chave": "troca-de-loja-aviso",
+            "comum_a": [
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r13-002",
@@ -612,9 +894,46 @@
             }
           ],
           "relatorio": "docs/qa/reports/personas-20261220-rodada13/kenji/002-aviso-troca-loja-nao-aparece.md",
-          "verificado_na": 14
+          "verificado_na": 14,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O aviso de troca dura 30 s e tem o botão Entendi (64af4246), porque vencia em telas pesadas.",
+            "sugestao": "Ver a sugestão da estação: nome e sigla da loja fixos no cabeçalho.",
+            "motivo": "Aumentar o tempo trata o sintoma. A pergunta do Kenji é \"em que loja estou\", e ela precisa de resposta fixa.",
+            "abordagem": "tela",
+            "ganho": "um aviso temporário a menos",
+            "perguntas": [
+              20,
+              26,
+              38
+            ],
+            "chave": "troca-de-loja-aviso",
+            "comum_a": [
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Trocar ou criar loja mostra \"Esta aba agora mostra ...\" sob o seletor, com tempo de 30 s e o botão Entendi. O aviso levou 4 rodadas (kenji-r10-p3-01, kenji-r11-002, kenji-r13-002 e a reabertura da r11) com tempos de 2,5 s, 8 s e 30 s.",
+        "sugestao": "Mostre a loja sempre no cabeçalho, com nome e sigla fixos e uma cor por loja. Tire o aviso temporário ou deixe só a caixa da criação.",
+        "motivo": "Um aviso com tempo depende da tela carregar antes de vencer. O nome fixo no cabeçalho responde \"em que loja estou\" a qualquer hora.",
+        "abordagem": "tela",
+        "ganho": "um aviso temporário a menos",
+        "perguntas": [
+          12,
+          13,
+          26,
+          38
+        ],
+        "chave": "troca-de-loja-aviso",
+        "comum_a": [
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "primeiros_passos",
@@ -663,7 +982,19 @@
               "texto": "Contagem \"N de 5 etapas obrigatórias\" com 2 opcionais fora da conta: 0, 2 e 3 de 5 conforme configurei."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/009-primeiros-passos-conta-5-etapas-mas-lista-6.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/009-primeiros-passos-conta-5-etapas-mas-lista-6.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A contagem diz \"N de 5\" com as 2 opcionais fora da conta.",
+            "sugestao": "",
+            "motivo": "Número e lista batem.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              13
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r5-p3-07",
@@ -674,7 +1005,19 @@
           "correcao": "",
           "verificado_na": 6,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada5/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O passo do motoboy manda para a tela Motoboys.",
+            "sugestao": "",
+            "motivo": "O texto usa o nome real da tela.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r6-p3-08",
@@ -712,9 +1055,39 @@
               "texto": "O link do menu leva à tela certa."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "/primeiros-passos redireciona para /onboarding.",
+            "sugestao": "",
+            "motivo": "O caminho que o Kenji digita funciona.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              13
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "5 etapas obrigatórias e 2 opcionais; a contagem \"N de 5\" acompanha o que foi configurado; o passo do motoboy cita a tela Motoboys.",
+        "sugestao": "",
+        "motivo": "O Kenji sabe o que falta. A sugestão da tabela de links está na trilha da cida (chave primeiros-passos).",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          6,
+          13
+        ],
+        "chave": "primeiros-passos",
+        "comum_a": [
+          "cida",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "horarios",
@@ -764,7 +1137,19 @@
               "texto": "\"Abrir neste dia\" existe em cada dia e põe um período de partida."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/kenji/001-horario-sem-botao-abrir-dia.md"
+          "relatorio": "docs/qa/reports/personas-20261214/kenji/001-horario-sem-botao-abrir-dia.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Cada dia tem \"Abrir neste dia\" com um período de partida.",
+            "sugestao": "",
+            "motivo": "Abrir um dia é 1 toque.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              1
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r2-001",
@@ -788,7 +1173,24 @@
               "texto": "Inclui o rótulo \"Remover período\" com hora velha (kenji-r2-p3-01, corrigido, conferido na rodada 3)."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/kenji/001-horario-sem-aviso-de-salvo.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/kenji/001-horario-sem-aviso-de-salvo.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Editar abre ou fecha mostra \"Salvo: 18:00 às 23:30\".",
+            "sugestao": "",
+            "motivo": "O Kenji vê que gravou.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6
+            ],
+            "chave": "horario-salvo",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r3-001",
@@ -799,7 +1201,19 @@
           "correcao": "3065b96",
           "verificado_na": 4,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/001-mais-um-periodo-falha-calada.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/001-mais-um-periodo-falha-calada.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "\"Mais um período\" mostra o erro de sobreposição na tela.",
+            "sugestao": "",
+            "motivo": "Não falha calado.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r6-p3-05",
@@ -832,7 +1246,26 @@
               "commit": "27f254a"
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O período novo grava em \"Confirmar horário\". O período existente grava ao sair do campo. Cada caminho mostra o \"Salvo\" e o aviso de sobreposição por um código diferente.",
+            "sugestao": "Use um modelo só para gravar: o mesmo botão e o mesmo status \"Salvo\" para período novo e existente. Cheque a sobreposição na tela antes de enviar; a api fica como guarda.",
+            "motivo": "O aviso de \"Salvo\" e de sobreposição gerou 8 itens em 2 personas (cida-r2-p3-salvo, cida-r11-002, kenji-r2-001, kenji-r6-p3-05, kenji-r11-003, kenji-r12-003 e outros). Dois modelos de gravação explicam a repetição.",
+            "abordagem": "tela",
+            "ganho": "um código de gravação a menos",
+            "perguntas": [
+              13,
+              25,
+              38
+            ],
+            "chave": "horario-salvo",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r11-003",
@@ -863,7 +1296,25 @@
               "texto": "Passos: Vó, segunda 11:00 às 15:00 e 18:00 às 22:00, clicar várias vezes em \"Mais um período\" e depois editar outros dias. Esperado: sem alerta com horários válidos. Obtido: \"Salvo: 18:00 às 22:00\" e o alerta de sobreposição juntos na segunda; reprodução incerta."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261220-rodada11/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261220-rodada11/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "A correção descarta o erro atrasado de \"Mais um período\" por versão do dia (4d73fc5f). Cada campo grava sozinho, e respostas fora de ordem precisam desse controle.",
+            "sugestao": "Cheque a sobreposição na tela antes de enviar e grave o dia de uma vez. Sem envio por campo, não há corrida de respostas.",
+            "motivo": "O controle por versão é complexidade causada pelo modelo de gravação por campo.",
+            "abordagem": "tela",
+            "ganho": "sem controle de versão por dia",
+            "perguntas": [
+              20,
+              26
+            ],
+            "chave": "horario-salvo",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r12-003",
@@ -894,7 +1345,25 @@
               "texto": "Passos: Vó, Editar, Horários, domingo: mudar a abertura do 2º período para 14:00 (sobreposição, \"Não salvo\"), voltar para 18:00. Esperado: \"Salvo\" no período corrigido. Obtido: o alerta some, mas nada confirma o 2º período e o \"Salvo\" do 1º continua."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261220-rodada12/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261220-rodada12/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Desfazer uma edição que deu \"Não salvo\" agora mostra \"Salvo\" no próprio período (d1a12a0f).",
+            "sugestao": "Ver a chave horario-salvo: um status por período, feito por um código só.",
+            "motivo": "Foi a quarta rodada sobre o status do período no Kenji.",
+            "abordagem": "tela",
+            "ganho": "menos rodadas sobre o mesmo status",
+            "perguntas": [
+              25,
+              38
+            ],
+            "chave": "horario-salvo",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-l18-desativar-excecao",
@@ -925,9 +1394,46 @@
               "texto": "Visto no índice da rodada 14 (P3, sem relatório próprio)."
             }
           ],
-          "relatorio": ""
+          "relatorio": "",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O aviso \"Desativar exceção?\" passou a abrir por portal no body (c16483dc), por cima do Editar loja.",
+            "sugestao": "Abra toda confirmação por portal no componente de diálogo base (chave dialogo-base).",
+            "motivo": "Toda confirmação dentro de outro diálogo pode repetir o defeito.",
+            "abordagem": "tela",
+            "ganho": "nenhuma confirmação presa atrás de diálogo",
+            "perguntas": [
+              21,
+              25
+            ],
+            "chave": "dialogo-base",
+            "comum_a": [
+              "kenji",
+              "cida",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Em Editar loja > Horários, cada dia pede \"Abrir neste dia\", abre, fecha e \"Confirmar horário\". Vários dias com o mesmo horário repetem os mesmos 4 passos por dia.",
+        "sugestao": "Deixe escolher vários dias de uma vez (ex.: segunda a sábado, 10:30 às 14:30), ou \"Copiar para os outros dias\" num dia pronto.",
+        "motivo": "O Kenji cadastra 7 dias no sushi e 7 dias com 2 períodos na Vó: 21 períodos com os mesmos valores. Copiar um dia ou uma loja tira quase todo o trabalho.",
+        "abordagem": "tela",
+        "ganho": "de 21 períodos digitados para 2",
+        "perguntas": [
+          1,
+          3
+        ],
+        "chave": "horario-varios-dias",
+        "comum_a": [
+          "cida",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "zonas",
@@ -977,7 +1483,19 @@
               "texto": "A janela da loja ficou aberta entre as zonas."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/kenji/003-janela-loja-fecha-apos-cada-zona.md"
+          "relatorio": "docs/qa/reports/personas-20261214/kenji/003-janela-loja-fecha-apos-cada-zona.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A janela da loja fica aberta entre as zonas.",
+            "sugestao": "",
+            "motivo": "O Kenji cadastra várias zonas seguidas.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              1
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r3-003",
@@ -994,7 +1512,24 @@
               "texto": "não testado. Rodada 5: parcial (simulador só casa bairro). Rodada 6 provou com --lat --lng (total R$ 24,00). Inclui kenji-r5-p3-10."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/003-raio-esconde-fora-da-area.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/003-raio-esconde-fora-da-area.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Endereço fora do raio mostra o aviso de fora da área.",
+            "sugestao": "",
+            "motivo": "A taxa não sai zerada sem aviso.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              12
+            ],
+            "chave": "fora-da-area",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r6-p3-07",
@@ -1020,7 +1555,20 @@
               "commit": "809575c"
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O texto mostra \"Centro do raio: endereço da loja · raio de 3 km\" além do mapa.",
+            "sugestao": "",
+            "motivo": "O Kenji lê o centro sem interpretar o mapa. Coordenada crua só aparece sem endereço.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7,
+              9
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 7,
@@ -1050,7 +1598,25 @@
               "texto": "achado da verificação V1. Mudar a precedência é decisão de produto."
             }
           ],
-          "correcao": "7ce77ad"
+          "correcao": "7ce77ad",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A loja escolhe \"Cobrar pelo bairro\" ou \"Cobrar pela distância\", com texto que explica cada regra.",
+            "sugestao": "",
+            "motivo": "Decisão de produto: a precedência muda o preço, então o Kenji decide uma vez.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              3,
+              7
+            ],
+            "chave": "zona-entrega",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 7,
@@ -1088,9 +1654,39 @@
             }
           ],
           "correcao": "b9bbc279",
-          "verificado_na": 10
+          "verificado_na": 10,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Criar zona por raio usa o endereço da loja como centro, sem tocar no mapa.",
+            "sugestao": "",
+            "motivo": "Reusa o ponto que a loja já tem.",
+            "abordagem": "reusar_dado",
+            "ganho": "",
+            "perguntas": [
+              2
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Zonas por bairro com taxa e repasse; zona por raio de 4 km criada sem tocar no mapa; a janela da loja fica aberta entre zonas.",
+        "sugestao": "",
+        "motivo": "O repasse do Kenji muda por zona, então cada zona precisa dos dois valores.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          1,
+          3
+        ],
+        "chave": "zona-entrega",
+        "comum_a": [
+          "cida",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "motoboys",
@@ -1141,7 +1737,20 @@
               "texto": "Bruno em \"Atende também em\" virou 1 cadastro com 2 lojas."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/kenji/006-motoboy-compartilhado-vira-duas-pessoas.md"
+          "relatorio": "docs/qa/reports/personas-20261214/kenji/006-motoboy-compartilhado-vira-duas-pessoas.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Bruno em 2 lojas é 1 cadastro.",
+            "sugestao": "",
+            "motivo": "O acerto soma o Bruno uma vez.",
+            "abordagem": "reusar_dado",
+            "ganho": "",
+            "perguntas": [
+              2,
+              25
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r2-002",
@@ -1152,7 +1761,19 @@
           "correcao": "7aeda0a",
           "verificado_na": 3,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/kenji/002-atende-tambem-nao-salva.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/kenji/002-atende-tambem-nao-salva.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "\"Atende também em\" salva.",
+            "sugestao": "",
+            "motivo": "O vínculo com a segunda loja funciona.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              14
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r3-002",
@@ -1169,7 +1790,19 @@
               "texto": "Inclui o P3 da rodada 4: não havia como desativar motoboy criado na loja errada (corrigido, conferido na rodada 5)."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/002-motoboy-loja-parece-escolhida-mas-nao-esta.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/002-motoboy-loja-parece-escolhida-mas-nao-esta.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O select Loja grava a loja que mostra.",
+            "sugestao": "",
+            "motivo": "Tela e dado batem.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              13
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r2-p3-03",
@@ -1193,7 +1826,19 @@
               "texto": "Repetido em kenji-r3-004 e kenji-r5-003 (mesmo Bruno na mesma loja). Relatórios: docs/qa/reports/personas-20261215-rodada3/kenji/004-pessoas-aceita-bruno-duplicado-sem-aviso.md e docs/qa/reports/personas-20261215-rodada5/kenji/003-motoboy-duplicado-na-mesma-loja.md. Rodada 6 viu o aviso e o Desativar com confirmação."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Cadastrar o mesmo nome na mesma loja avisa com a saída \"É outra pessoa\".",
+            "sugestao": "",
+            "motivo": "Evita duplicar sem impedir o homônimo.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              5
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r3-p3-01",
@@ -1204,7 +1849,19 @@
           "correcao": "",
           "verificado_na": 5,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A tela vazia fala da tela Entregas.",
+            "sugestao": "",
+            "motivo": "Usa o nome real da tela.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r5-p3-08",
@@ -1215,7 +1872,19 @@
           "correcao": "",
           "verificado_na": 6,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada5/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A contagem de lojas do motoboy ignora loja inativa.",
+            "sugestao": "",
+            "motivo": "O número bate com o que o Kenji usa.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              13
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r11-001",
@@ -1246,7 +1915,27 @@
               "texto": "Passos: Motoboys, Novo motoboy, digitar Bruno, apertar Esc. Esperado: aviso \"Descartar o que você digitou?\". Obtido: a janela fecha e perde o nome."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261220-rodada11/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261220-rodada11/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Cada formulário trata Esc, clique fora, Cancelar e \"Descartar o que você digitou?\" por conta própria, sobre o dialog nativo. Nova loja, Novo motoboy e o aviso de exceção tiveram defeitos parecidos em rodadas diferentes.",
+            "sugestao": "Crie um componente de diálogo base com a confirmação de descarte, o botão Fechar e o portal no body. Todo formulário usa esse componente.",
+            "motivo": "O mesmo defeito voltou em 4 telas (kenji-r12-001, kenji-r14-001, kenji-l18-desativar-excecao, cida-l18-mover-sem-sair). Um componente só corrige todas e evita a próxima.",
+            "abordagem": "tela",
+            "ganho": "um tratamento de descarte para todo formulário",
+            "perguntas": [
+              13,
+              21,
+              25
+            ],
+            "chave": "dialogo-base",
+            "comum_a": [
+              "kenji",
+              "cida",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r12-001",
@@ -1290,9 +1979,47 @@
               "texto": "Passos: na Vó, /motoboys, Novo motoboy, preencher Nome, Esc, \"Continuar editando\". Esperado: voltar ao formulário com o nome. Obtido: o formulário já sumira atrás da pergunta e não volta; o botão Novo motoboy não abre até recarregar a página (F5)."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261220-rodada13/kenji/001-descartar-deixa-janela-vazia-motoboy.md"
+          "relatorio": "docs/qa/reports/personas-20261220-rodada13/kenji/001-descartar-deixa-janela-vazia-motoboy.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Cada formulário trata Esc, clique fora, Cancelar e \"Descartar o que você digitou?\" por conta própria, sobre o dialog nativo. Nova loja, Novo motoboy e o aviso de exceção tiveram defeitos parecidos em rodadas diferentes.",
+            "sugestao": "Crie um componente de diálogo base com a confirmação de descarte, o botão Fechar e o portal no body. Todo formulário usa esse componente.",
+            "motivo": "O Novo motoboy levou 3 rodadas (r12, r13, r14) para o descarte funcionar, e a Nova loja teve o mesmo defeito na r14.",
+            "abordagem": "tela",
+            "ganho": "um defeito corrigido uma vez só",
+            "perguntas": [
+              21,
+              25,
+              38
+            ],
+            "chave": "dialogo-base",
+            "comum_a": [
+              "kenji",
+              "cida",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Rafa, Thiago e Bruno; \"Atende também em\" faz 1 cadastro com 2 lojas; nome repetido avisa com \"É outra pessoa\".",
+        "sugestao": "",
+        "motivo": "Um cadastro por pessoa, com as lojas que ela atende.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          1,
+          2
+        ],
+        "chave": "motoboy-cadastro",
+        "comum_a": [
+          "cida",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "cardapio",
@@ -1335,7 +2062,19 @@
           "correcao": "",
           "verificado_na": 2,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214/kenji/004-grupo-de-opcoes-sem-vinculo-com-item.md"
+          "relatorio": "docs/qa/reports/personas-20261214/kenji/004-grupo-de-opcoes-sem-vinculo-com-item.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O grupo de opções liga ao item.",
+            "sugestao": "",
+            "motivo": "Sem isso o arroz não chega ao pedido.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              14
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r1-005",
@@ -1354,7 +2093,19 @@
               "texto": "Copiar Bebidas para a Vó: \"2 itens copiados\"; feijoada só sábado."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/kenji/005-cardapio-por-loja-sem-copiar-e-sem-dia-da-semana.md"
+          "relatorio": "docs/qa/reports/personas-20261214/kenji/005-cardapio-por-loja-sem-copiar-e-sem-dia-da-semana.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "\"Copiar Bebidas para a Vó\" copia 2 itens; a feijoada vale só sábado.",
+            "sugestao": "",
+            "motivo": "O Kenji não recadastra o que já tem.",
+            "abordagem": "reusar_dado",
+            "ganho": "",
+            "perguntas": [
+              2
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r2-p3-06",
@@ -1373,7 +2124,19 @@
               "texto": "Importar lista colada: \"1 item adicionado ao cardápio.\" e a janela fecha."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A importação mostra \"1 item adicionado ao cardápio.\" e fecha.",
+            "sugestao": "",
+            "motivo": "Retorno e fim claros.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r2-p3-09",
@@ -1384,7 +2147,19 @@
           "correcao": "",
           "verificado_na": 3,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Grupo novo vem opcional e com a loja atual marcada.",
+            "sugestao": "",
+            "motivo": "Padrão do caso comum.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              3
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r5-p3-06",
@@ -1395,7 +2170,25 @@
           "correcao": "",
           "verificado_na": 6,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada5/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O grupo tem dois controles para a mesma ideia: o \"Mínimo\" e a caixa \"Escolha obrigatória\". Mínimo 1 sem a caixa não aparecia como obrigatório.",
+            "sugestao": "Use um controle só. Mínimo maior que 0 já quer dizer obrigatório; a tela mostra \"obrigatório\" a partir do mínimo.",
+            "motivo": "Dois campos que dizem a mesma coisa podem discordar, e discordaram.",
+            "abordagem": "tela",
+            "ganho": "um campo a menos no grupo",
+            "perguntas": [
+              13,
+              26
+            ],
+            "chave": "cardapio-grupos",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r6-001",
@@ -1421,7 +2214,20 @@
               "commit": "af92f8c"
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/001-grupo-obrigatorio-sem-opcao-bloqueia-item.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/001-grupo-obrigatorio-sem-opcao-bloqueia-item.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Grupo obrigatório sem opção ganha o selo \"Sem opções\" e o Salão diz \"indisponível (grupo obrigatório sem opções)\".",
+            "sugestao": "",
+            "motivo": "A causa certa aparece onde o item some.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7,
+              12
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 7,
@@ -1459,7 +2265,19 @@
             }
           ],
           "correcao": "59d4b298",
-          "verificado_na": 10
+          "verificado_na": 10,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A linha nova da ficha técnica começa em \"Escolha o insumo\".",
+            "sugestao": "",
+            "motivo": "A tela não finge uma escolha.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              13
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r9-002",
@@ -1491,7 +2309,27 @@
               "texto": "Passos: Adicionar item, digitar nome e preço, clicar em Salvar. Esperado: salva. Obtido: a janela fica aberta; o segundo clique salva. Encadeado, o item seguinte soma o preço (Missoshiru R$ 3.612,00, Água R$ 75,00). Com Tab antes, salva."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261219-rodada9/kenji/002-salvar-item-perde-o-primeiro-clique.md"
+          "relatorio": "docs/qa/reports/personas-20261219-rodada9/kenji/002-salvar-item-perde-o-primeiro-clique.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O MoneyInput tem a linha \"Vale R$\" com altura fixa; o primeiro clique em Salvar salva.",
+            "sugestao": "",
+            "motivo": "A correção foi no componente único, causa comum a cida (cida-r9-002) e marcos.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              20,
+              21,
+              25
+            ],
+            "chave": "campo-dinheiro",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r10-p3-03",
@@ -1522,9 +2360,46 @@
               "texto": "Passos: Adicionar item, Temaki, preço 3200, Salvar. Esperado: pedir confirmação de preço muito alto. Obtido: salvou R$ 3.200,00."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261220-rodada10/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261220-rodada10/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Preço de R$ 1.000,00 ou mais pede um segundo Salvar com o valor na tela; 32 grava direto.",
+            "sugestao": "",
+            "motivo": "Só o valor raro pede confirmação.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              5,
+              37
+            ],
+            "chave": "campo-dinheiro",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Grupos obrigatórios e opcionais, item só sábado, \"Copiar para outra loja\" e importação por lista.",
+        "sugestao": "",
+        "motivo": "Copiar entre lojas reusa o cardápio que o Kenji já montou.",
+        "abordagem": "reusar_dado",
+        "ganho": "",
+        "perguntas": [
+          1,
+          2
+        ],
+        "chave": "cardapio-grupos",
+        "comum_a": [
+          "cida",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "pix",
@@ -1587,9 +2462,40 @@
               "commit": "ce44613"
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/002-pix-por-loja-sem-nome-da-loja.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/002-pix-por-loja-sem-nome-da-loja.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Pagamentos mostra a loja no título e diz que a chave vale só para ela.",
+            "sugestao": "",
+            "motivo": "O Kenji sabe para qual loja cadastra. O título com a loja entra na chave titulo-com-loja.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7,
+              12
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Uma chave por loja, texto \"vale só para <loja>\", chave mascarada; a gerente vê só leitura com \"Só o dono troca a chave\".",
+        "sugestao": "",
+        "motivo": "Cada loja recebe na própria conta e a permissão está na api e na tela.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          34,
+          35
+        ],
+        "chave": "pix-chave",
+        "comum_a": [
+          "cida",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "equipe",
@@ -1641,7 +2547,19 @@
               "texto": "/equipe (e /acessos) abre a tela de acessos com Convidar e escolha de lojas."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/kenji/009-sem-tela-para-dar-acesso-a-gerente-por-loja.md"
+          "relatorio": "docs/qa/reports/personas-20261214/kenji/009-sem-tela-para-dar-acesso-a-gerente-por-loja.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "/equipe e /acessos abrem a tela de acessos com Convidar e escolha de lojas.",
+            "sugestao": "",
+            "motivo": "O Kenji dá acesso por loja.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              14
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r2-004",
@@ -1660,7 +2578,19 @@
               "texto": "Convite de gerente criado com link e \"Convite criado\"."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/kenji/004-convite-gerente-nao-cria.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/kenji/004-convite-gerente-nao-cria.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Convite de gerente cria o link.",
+            "sugestao": "",
+            "motivo": "O fluxo central funciona.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              14
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r3-006",
@@ -1671,7 +2601,19 @@
           "correcao": "",
           "verificado_na": 4,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/006-convite-fica-em-entrando-na-equipe.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/006-convite-fica-em-entrando-na-equipe.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O aceite do convite termina e entra na loja.",
+            "sugestao": "",
+            "motivo": "Sem espera sem fim.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r3-007",
@@ -1682,7 +2624,19 @@
           "correcao": "",
           "verificado_na": 5,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/007-gerente-ve-conectar-numero-whatsapp.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/007-gerente-ve-conectar-numero-whatsapp.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A gerente não envia \"Conectar número\"; a tela avisa que é só para quem tem a conta.",
+            "sugestao": "",
+            "motivo": "Permissão na api e aviso na tela.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              35
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r4-002",
@@ -1706,7 +2660,19 @@
               "texto": "PUT /pagamentos/pix como gerente: 403."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada4/kenji/002-gerente-ve-troca-chave-pix.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/kenji/002-gerente-ve-troca-chave-pix.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A gerente vê a chave Pix mascarada e \"Só o dono troca a chave\", sem formulário; a api dá 403.",
+            "sugestao": "",
+            "motivo": "A tela não oferece o que a api recusa.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              35
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r5-002",
@@ -1725,7 +2691,20 @@
               "texto": "Larissa em Atendente vê \"Só o dono troca a senha de acesso\", sem formulário."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada5/kenji/002-gerente-ve-formulario-chave-ia.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/kenji/002-gerente-ve-formulario-chave-ia.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A gerente vê \"Só o dono troca a senha de acesso\" no Atendente.",
+            "sugestao": "",
+            "motivo": "Mesma regra da chave Pix.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              13,
+              35
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r3-p3-02",
@@ -1742,7 +2721,20 @@
               "texto": "A rodada 5 conferiu o banner. O \"Tirar acesso\" não foi citado depois."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A gerente não vê a faixa de primeiros passos. \"Tirar acesso\" não aparece para a própria pessoa (Equipe.tsx, m.user_id !== userId).",
+            "sugestao": "",
+            "motivo": "Conferido no código: ninguém tira o próprio acesso pela tela.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              35,
+              37
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r3-p3-03",
@@ -1761,7 +2753,19 @@
               "texto": "Larissa não tem \"Minha fatura\" no menu; /fatura mostra \"Sem permissão\"."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A gerente não tem \"Minha fatura\"; /fatura mostra Sem permissão.",
+            "sugestao": "",
+            "motivo": "Menu e rota concordam.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              35
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r3-p3-06",
@@ -1780,7 +2784,19 @@
               "texto": "/acessos leva a /equipe."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "/acessos leva a /equipe.",
+            "sugestao": "",
+            "motivo": "O caminho dos dois nomes funciona.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              13
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r5-p3-05",
@@ -1791,7 +2807,19 @@
           "correcao": "",
           "verificado_na": 6,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada5/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O texto \"Não pode\" do convite cita a chave Pix.",
+            "sugestao": "",
+            "motivo": "A gerente sabe o limite antes de aceitar.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r12-002",
@@ -1822,9 +2850,41 @@
               "texto": "Passos: Acessos, Convidar larissa@ (já é de outra conta), Criar convite. Esperado: aviso ao dono. Obtido: o link é gerado; a pessoa vê \"Este e-mail já faz parte de outra conta\" (409 membro_de_outra_conta) ao aceitar."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261220-rodada12/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261220-rodada12/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Convite para e-mail de outra conta volta 409 \"Este e-mail já faz parte de outra conta\" na criação.",
+            "sugestao": "",
+            "motivo": "O erro vem para quem convida, no momento certo, e nenhum convite inútil fica pendente.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              5,
+              6
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Convite por loja, link aceito, a gerente vê só o sushi; /fatura e /plataforma dão Sem permissão; e-mail de outra conta é recusado na hora.",
+        "sugestao": "",
+        "motivo": "O Kenji dá acesso por loja em poucos passos e o erro vem no momento do convite.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          1,
+          5,
+          35
+        ],
+        "chave": "convite-equipe",
+        "comum_a": [
+          "cida",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "canais",
@@ -1874,7 +2934,20 @@
               "texto": "Virou mensagem 503 clara. Continua em kenji-r3-008."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/kenji/007-ifood-conectar-erro-interno.md"
+          "relatorio": "docs/qa/reports/personas-20261214/kenji/007-ifood-conectar-erro-interno.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O iFood sem configuração dá mensagem 503 clara.",
+            "sugestao": "",
+            "motivo": "O Kenji sabe que o canal não foi liberado.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7,
+              33
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r1-008",
@@ -1891,7 +2964,20 @@
               "texto": "o modal padrão só tem \"Conectar com a Meta\" e os ids ficam no passo manual. Inclui o texto do Facebook (rodada 4, corrigido na 5) e o modal da rodada 5 (kenji-r5-p3-04)."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/kenji/008-conectar-whatsapp-pede-ids-da-meta.md"
+          "relatorio": "docs/qa/reports/personas-20261214/kenji/008-conectar-whatsapp-pede-ids-da-meta.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O modal padrão só tem \"Conectar com a Meta\"; os ids ficam no passo manual.",
+            "sugestao": "",
+            "motivo": "O Kenji não precisa saber o que é um id da Meta.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              2,
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r3-008",
@@ -1926,7 +3012,19 @@
           "correcao": "",
           "verificado_na": 6,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada5/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "\"Conectar iFood\" diz em qual loja o canal fica.",
+            "sugestao": "",
+            "motivo": "O Kenji sabe o destino.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              12
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r6-p3-04",
@@ -1957,7 +3055,25 @@
               "texto": "Pode ser limite do laboratório, a decidir."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "\"Conectar com a Meta\" mostra \"Aguardando a janela da Meta\" com Cancelar. A correção cita tempo limite, mas a rodada 7 viu o botão em \"Carregando\" por 80 s.",
+            "sugestao": "Depois de 20 s sem a janela, troque o \"Carregando\" por \"A janela da Meta não abriu\" com Tentar de novo e o passo manual.",
+            "motivo": "O Kenji não sabe quanto esperar. Um fim claro tira a dúvida.",
+            "abordagem": "tela",
+            "ganho": "espera com fim",
+            "perguntas": [
+              6,
+              10
+            ],
+            "chave": "conectar-whatsapp",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r9-003",
@@ -2026,9 +3142,46 @@
               "texto": "Passos: abrir /canais com 2 lojas. Esperado: título com a loja como nas outras telas por loja. Obtido: \"Canais de pedidos\" e \"Números\". O diálogo de conexão nomeia a loja."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261220-rodada10/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261220-rodada10/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O título com a loja é feito em 3 jeitos: useTituloComLoja em 6 páginas (Cardápio, Pagamentos, Dashboard, Relatórios, Canais, Números), texto direto em Pedidos.tsx e em Despacho.tsx. Cada tela nova precisa lembrar de chamar.",
+            "sugestao": "Ponha o \" · loja\" no layout, a partir da tabela de rotas por loja (rotas.ts). A página informa só o nome da tela.",
+            "motivo": "Duas rodadas acharam telas sem a loja (kenji-r6-p3-03 e kenji-r10-p3-02), e a cida-r3-p3-titulo-entregas foi outra. Num lugar só, nenhuma tela nova esquece.",
+            "abordagem": "tela",
+            "ganho": "nenhuma tela por loja sem a loja no título",
+            "perguntas": [
+              21,
+              25,
+              29
+            ],
+            "chave": "titulo-com-loja",
+            "comum_a": [
+              "kenji",
+              "cida"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Números e Canais de pedidos com a loja no título; \"Conectar com a Meta\" abre o login do Facebook; iFood nomeia a loja.",
+        "sugestao": "",
+        "motivo": "A conexão é pela Meta oficial. O laboratório não completa a Meta nem o iFood reais.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          7,
+          32
+        ],
+        "chave": "conectar-whatsapp",
+        "comum_a": [
+          "cida",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "pedido_whatsapp",
@@ -2088,9 +3241,51 @@
               "texto": "Nenhuma conferência do Kenji."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Mover funciona como kanban, nas duas direções; pedido com problema oferece Retomar.",
+            "sugestao": "",
+            "motivo": "Decisão de produto: o Kenji escolhe a etapa.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              5
+            ],
+            "chave": "mover-pedido",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "corrigir",
+        "como_esta": "O atendente aceita texto livre só na confirmação (lista de \"sim\" e \"não\" em entrada.ts e depois a LLM em confirmacao_llm.ts). Em pagamento.ts, endereco.ts (Último endereço ou Informar outro) e no menu de bairro (escolherDaLista) só vale o botão ou o número: \"pix\", \"dinheiro\" ou \"Limão\" repetem a pergunta.",
+        "sugestao": "Em cada pergunta de lista, case primeiro o texto com os rótulos e sinônimos por normalizarTexto (pix, dinheiro, cartão, último, outro) e o bairro por normalizarBairro de @whaviso/shared/zonas. Mande à LLM só o que sobra, com a mesma falha fechada da confirmação. Ponha a regra num helper só, usado por todos os nodes de lista.",
+        "motivo": "É o mesmo defeito do \"sim\" na confirmação (cida-r22-001), em outros 3 nodes. O cliente de WhatsApp escreve a resposta, não toca no botão. A correção de um node só deixa os outros com o mesmo erro.",
+        "abordagem": "deterministico+llm",
+        "ganho": "menos perguntas repetidas por pedido",
+        "perguntas": [
+          4,
+          16,
+          21
+        ],
+        "chave": "atendente-entende-texto-livre",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "marcos",
+          "joana",
+          "tania",
+          "diego",
+          "helena"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "pedido_mao",
@@ -2138,7 +3333,20 @@
               "texto": "achado da F5."
             }
           ],
-          "correcao": "b4bef98"
+          "correcao": "b4bef98",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Novo pedido lista os itens que não aparecem e o motivo (\"fora do horário do item\").",
+            "sugestao": "",
+            "motivo": "O Kenji entende por que o item sumiu.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7,
+              12
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -2162,7 +3370,19 @@
               "texto": "achado e corrigido pela V6; teste etapas_pedido_v6.test.ts",
               "commit": "f253dd7"
             }
-          ]
+          ],
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A api recusa troco menor que o total (422 troco_menor_que_total).",
+            "sugestao": "",
+            "motivo": "A regra vale para toda entrada, não só para a tela.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              25
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 7,
@@ -2192,7 +3412,19 @@
               "texto": "Passos: ir /entregas: 'Não encontramos esta página'. O menu chama a tela de Entregas, a URL é /despacho."
             }
           ],
-          "correcao": "de38f757"
+          "correcao": "de38f757",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "/entregas redireciona para /despacho.",
+            "sugestao": "",
+            "motivo": "O nome do menu funciona como caminho.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              13
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r16-001",
@@ -2224,9 +3456,40 @@
               "texto": "Novo pedido, campo \"Buscar cliente por nome ou telefone\": o telefone de um cliente cadastrado não acha ninguém (HTTP 422); o nome acha."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261220-rodada16/kenji/001-busca-cliente-por-telefone-pedido-manual.md"
+          "relatorio": "docs/qa/reports/personas-20261220-rodada16/kenji/001-busca-cliente-por-telefone-pedido-manual.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A busca por telefone usa POST /clientes/buscar; telefone incompleto pede o DDD; erro mostra mensagem.",
+            "sugestao": "",
+            "motivo": "O telefone vai no corpo, fora da URL e do log, como pede a regra de dado sensível.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6,
+              34
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Novo pedido busca o cliente por nome ou telefone, barra grupo obrigatório com aviso, casa a zona por raio e marca \"Pix a confirmar\".",
+        "sugestao": "",
+        "motivo": "Os padrões cobrem o pedido por telefone e a regra fica na api.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          1,
+          3
+        ],
+        "chave": "pedido-mao",
+        "comum_a": [
+          "cida",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "pedido_plataforma",
@@ -2293,9 +3556,35 @@
               "texto": "o pedido do iFood e de outras plataformas grava a zona do bairro quando for possível obter. A origem fica etiquetada, para filtros e relatórios mostrarem \"veio do iFood\"."
             }
           ],
-          "relatorio": null
+          "relatorio": null,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Pedido de plataforma grava a zona do bairro e a origem; o relatório agrupa por origem.",
+            "sugestao": "",
+            "motivo": "Reusa a zona da loja e deixa o Kenji comparar canais.",
+            "abordagem": "reusar_dado",
+            "ganho": "",
+            "perguntas": [
+              2,
+              19
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Pedido iFood mostra origem e canal no cartão, taxa só do app e filtro por origem.",
+        "sugestao": "",
+        "motivo": "A ingestão real só a produção prova. O que a tela mostra é coerente.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          13,
+          32
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "pedido_problema",
@@ -2334,7 +3623,24 @@
               "texto": "janela \"Entrega fora da área e sem taxa\" e \"Sair mesmo assim\". Inclui kenji-r2-p3-05 (taxa R$ 0,00, corrigido na rodada 3)."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/kenji/012-pedido-fora-da-area-entra-com-taxa-zero.md"
+          "relatorio": "docs/qa/reports/personas-20261214/kenji/012-pedido-fora-da-area-entra-com-taxa-zero.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Pedido fora da área abre \"Entrega fora da área e sem taxa\" com \"Sair mesmo assim\".",
+            "sugestao": "",
+            "motivo": "A taxa zero não passa calada.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              12
+            ],
+            "chave": "fora-da-area",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -2364,9 +3670,35 @@
               "texto": "achado da V6 e da V7 (o trigger 0055 só baixa)"
             }
           ],
-          "correcao": "0d8ff1ac"
+          "correcao": "0d8ff1ac",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Ir para problema devolve o estoque do item e do insumo; voltar baixa de novo (migration 0138).",
+            "sugestao": "",
+            "motivo": "A regra fica no banco, um lugar só, e não devolve duas vezes.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              22,
+              25
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Cancelar e Marcar problema pedem motivo, o botão fica desligado até digitar, e os totais do topo acompanham.",
+        "sugestao": "",
+        "motivo": "O motivo fica registrado sem passo extra.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          5,
+          37
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "cozinha",
@@ -2401,7 +3733,19 @@
           "correcao": "",
           "verificado_na": 2,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O cartão da cozinha mostra grupo e opção do item.",
+            "sugestao": "",
+            "motivo": "O sushiman vê o arroz escolhido.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              2
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r1-015",
@@ -2438,9 +3782,34 @@
               "texto": "Repetido em kenji-r2-005, r3, r4, r5 e r6 (P3). Título com loja ok em Pedidos, Cozinha, Entregas, Salão e Caixa (rodada 6). O código ainda repete (261215-001 nas duas lojas). Relatório do kenji-r2-005: docs/qa/reports/personas-20261214-rodada2/kenji/005-numero-do-pedido-repete-entre-lojas-no-despacho.md"
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/kenji/015-numero-do-pedido-repete-e-loja-pouco-visivel.md"
+          "relatorio": "docs/qa/reports/personas-20261214/kenji/015-numero-do-pedido-repete-e-loja-pouco-visivel.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O código do pedido leva a sigla da loja (KSB-261216-001), editável e única na conta.",
+            "sugestao": "",
+            "motivo": "O código não repete entre lojas.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              13
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Cozinha de cada loja só com os pedidos dela, opções no cartão, \"Iniciar preparo\" e \"Pronto\".",
+        "sugestao": "",
+        "motivo": "Dois botões por pedido.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          1,
+          11
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "despacho",
@@ -2476,7 +3845,19 @@
           "correcao": "",
           "verificado_na": 2,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214/kenji/010-bruno-livre-numa-loja-e-ocupado-na-outra.md"
+          "relatorio": "docs/qa/reports/personas-20261214/kenji/010-bruno-livre-numa-loja-e-ocupado-na-outra.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O motoboy ocupado numa loja aparece ocupado na outra.",
+            "sugestao": "",
+            "motivo": "O estado é do motoboy, não da loja.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              25
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r1-011",
@@ -2487,7 +3868,19 @@
           "correcao": "",
           "verificado_na": 2,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214/kenji/011-pronto-na-cozinha-pula-despacho-e-retirada-vira-entregue.md"
+          "relatorio": "docs/qa/reports/personas-20261214/kenji/011-pronto-na-cozinha-pula-despacho-e-retirada-vira-entregue.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Pronto passa pelo despacho; retirada termina em \"Cliente retirou\".",
+            "sugestao": "",
+            "motivo": "Cada etapa tem um dono.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              13
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r5-001",
@@ -2498,7 +3891,19 @@
           "correcao": "",
           "verificado_na": 6,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada5/kenji/001-concluir-corrida-deixa-pedido-na-rua.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/kenji/001-concluir-corrida-deixa-pedido-na-rua.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "\"Concluir corrida\" leva os pedidos a entregue e libera o motoboy.",
+            "sugestao": "",
+            "motivo": "Um toque fecha a corrida inteira.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              1
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r6-p3-06",
@@ -2529,7 +3934,19 @@
               "texto": "O acerto soma certo em Motoboys."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A esteira única junta pedidos das 2 lojas numa corrida do Bruno.",
+            "sugestao": "",
+            "motivo": "Uma saída para quem leva das duas lojas.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              1
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-dec-despacho",
@@ -2574,7 +3991,20 @@
               "texto": "o dono escolhe o modo do despacho: uma fila por loja ou uma esteira única com pedidos de várias lojas. O motoboy pode atender várias unidades (mesmo ponto com 2 marcas, ou unidades em lugares diferentes)."
             }
           ],
-          "relatorio": null
+          "relatorio": null,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O Kenji escolhe uma fila por loja ou a esteira única; cada pedido oferece só quem atende a loja; a api recusa motoboy de outra loja (422).",
+            "sugestao": "",
+            "motivo": "Decisão de produto com a regra na api.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              25,
+              35
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r15-001",
@@ -2604,9 +4034,35 @@
               "texto": "Passos: Entregas, atribuir Bruno e Saiu para entrega (aviso aparece), depois Nova corrida e Despachar com o Rafa. Esperado: cada despacho mostra o seu aviso, ou o aviso antigo some. Obtido: o aviso do primeiro despacho continua na tela até clicar em Entendi, então parece repetido para a corrida."
             }
           ],
-          "verificado_na": 16
+          "verificado_na": 16,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O aviso de motoboy sem WhatsApp some na próxima ação de despacho.",
+            "sugestao": "",
+            "motivo": "Cada aviso fala da ação que acabou de acontecer.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6,
+              12
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Atribuir, Saiu, Entregue, Nova corrida, Despachar e Concluir; esteira única com pedidos das duas lojas; aviso de motoboy sem WhatsApp.",
+        "sugestao": "",
+        "motivo": "O Kenji tem vários motoboys, então a escolha do motoboy é necessária.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          1,
+          11
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "salao",
@@ -2641,7 +4097,19 @@
           "correcao": "",
           "verificado_na": 3,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/kenji/003-salao-ignora-grupo-obrigatorio-e-dia.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/kenji/003-salao-ignora-grupo-obrigatorio-e-dia.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Lançar item no salão respeita grupo obrigatório e dia da semana.",
+            "sugestao": "",
+            "motivo": "Mesma regra do pedido, num lugar só.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              25
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r1-p3-11",
@@ -2658,7 +4126,19 @@
               "texto": "Repetido em kenji-r3-p3-04 e r4. Rodada 5: \"Lançar\" desabilitado fora do dia."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Fora do dia, o item do salão fica indisponível com o motivo.",
+            "sugestao": "",
+            "motivo": "A feijoada não sai na quarta.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              12
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r1-p3-07",
@@ -2675,7 +4155,19 @@
               "texto": "Repetido em kenji-r5-p3-09. Rodada 6 criou 6 e 10 de uma vez."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O Kenji cria várias mesas de uma vez.",
+            "sugestao": "",
+            "motivo": "Um formulário em vez de 10.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              1
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r6-p3-02",
@@ -2701,9 +4193,34 @@
               "commit": "fc9ae31"
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "As mesas seguem a ordem natural (Mesa 10 depois da Mesa 9).",
+            "sugestao": "",
+            "motivo": "A ordem que o garçom espera.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "10 mesas num formulário, comanda com itens, \"Abrir o caixa\" quando falta caixa, fechar comanda libera a mesa.",
+        "sugestao": "",
+        "motivo": "O salão usa as regras do cardápio e entra no caixa.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          1,
+          25
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "clientes_fiado",
@@ -2722,7 +4239,20 @@
         "Lista de 12 clientes certa (r17)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Lista de clientes por loja com nomes do perfil; a baixa do fiado sobe o esperado em dinheiro do caixa.",
+        "sugestao": "",
+        "motivo": "O cadastro por loja é decisão de desenho, e o fiado entra no caixa sem passo extra.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          2,
+          6
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "caixa",
@@ -2754,7 +4284,19 @@
           "correcao": "",
           "verificado_na": 2,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214/kenji/016-caixa-sem-resumo-e-faturamento-sem-salao.md"
+          "relatorio": "docs/qa/reports/personas-20261214/kenji/016-caixa-sem-resumo-e-faturamento-sem-salao.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O caixa tem o resumo \"De onde veio\" com Salão e Delivery.",
+            "sugestao": "",
+            "motivo": "O Kenji vê de onde veio o dinheiro.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              2
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r1-p3-10",
@@ -2785,7 +4327,26 @@
               "texto": "Nenhuma conferência do Kenji."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Digitar 100 no suprimento vira R$ 100,00.",
+            "sugestao": "",
+            "motivo": "O MoneyInput único trata reais igual em toda tela.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              13,
+              25
+            ],
+            "chave": "campo-dinheiro",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r2-p3-07",
@@ -2802,9 +4363,46 @@
               "texto": "Aviso com \"Incluir no caixa\"."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Ao abrir o caixa, a tela avisa os pedidos entregues antes da abertura e quem abre o caixa toca em \"Incluir no caixa\" para somar.",
+            "sugestao": "Inclua sozinho, ao abrir o caixa, os pedidos entregues desde o último fechamento. Mostre a lista com a opção de tirar um pedido.",
+            "motivo": "Quem abre o caixa sempre inclui esses pedidos: todas as rodadas tocaram em \"Incluir no caixa\". O padrão certo tira 1 passo por dia e o risco de esquecer.",
+            "abordagem": "deterministico",
+            "ganho": "menos 1 passo por dia",
+            "perguntas": [
+              1,
+              15
+            ],
+            "chave": "caixa-fechamento",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Ao abrir o caixa, a tela avisa os pedidos entregues antes da abertura e quem abre o caixa toca em \"Incluir no caixa\" para somar.",
+        "sugestao": "Inclua sozinho, ao abrir o caixa, os pedidos entregues desde o último fechamento. Mostre a lista com a opção de tirar um pedido.",
+        "motivo": "Quem abre o caixa sempre inclui esses pedidos: todas as rodadas tocaram em \"Incluir no caixa\". O padrão certo tira 1 passo por dia e o risco de esquecer.",
+        "abordagem": "deterministico",
+        "ganho": "menos 1 passo por dia em cada loja",
+        "perguntas": [
+          1,
+          3,
+          15
+        ],
+        "chave": "caixa-fechamento",
+        "comum_a": [
+          "cida",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "acerto_motoboy",
@@ -2823,7 +4421,26 @@
         "Acerto do motoboy soma por motoboy e avisa entregas sem taxa (r18)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "O acerto tem duas listas (Esta loja e Todas as lojas) com consultas diferentes, período De e Até, e regras para estorno, fixo por dia, entrega depois do acerto pago (\"data do dia seguinte ao fim do pago\"), \"Pago até\" e \"Incluir até\". Foram 14 itens e 8 rodadas na trilha da cida.",
+        "sugestao": "Trate o acerto como saldo: o que falta pagar é a soma dos lançamentos sem pagamento, sem depender do período. O período fica só para consulta. Esta loja é a mesma consulta de Todas as lojas com filtro de loja.",
+        "motivo": "O Kenji tem motoboy em 2 lojas. Com o saldo corrente, Todas as lojas e Esta loja saem da mesma consulta e não divergem.",
+        "abordagem": "outro",
+        "ganho": "menos regras e menos escolha de período",
+        "perguntas": [
+          1,
+          25,
+          26
+        ],
+        "chave": "acerto-motoboy",
+        "comum_a": [
+          "cida",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "contas_pagar",
@@ -2868,9 +4485,35 @@
             }
           ],
           "relatorio": "docs/qa/reports/personas-20261220-rodada17/kenji/_INDEX.md",
-          "verificado_na": 18
+          "verificado_na": 18,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A matriz de permissão dá ao gerente contas_pagar e pagamentos, e o menu mostra o grupo Financeiro.",
+            "sugestao": "",
+            "motivo": "O achado era falso: a rodada 18 achou o grupo aberto. O teste novo em menu_papel.test.tsx guarda o caso.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              24,
+              35
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Conta recorrente de fornecedor, \"Parar de repetir\" com confirmação, \"Marcar como pago\" leva a Pagos; a gerente vê o grupo Financeiro.",
+        "sugestao": "",
+        "motivo": "Poucos passos e permissão por loja testada.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          1,
+          35
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "relatorios",
@@ -2903,7 +4546,19 @@
           "correcao": "",
           "verificado_na": 2,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214/kenji/014-dashboard-e-relatorios-fora-do-menu.md"
+          "relatorio": "docs/qa/reports/personas-20261214/kenji/014-dashboard-e-relatorios-fora-do-menu.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Dashboard e Relatórios estão no menu.",
+            "sugestao": "",
+            "motivo": "O Kenji acha os números.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              14
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r2-p3-04",
@@ -2914,7 +4569,19 @@
           "correcao": "",
           "verificado_na": 3,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O relatório por motoboy em Todas as lojas mostra a loja.",
+            "sugestao": "",
+            "motivo": "O Bruno aparece separado por loja.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              2
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r4-001",
@@ -2925,9 +4592,39 @@
           "correcao": "a38eade",
           "verificado_na": 5,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada4/kenji/001-relatorio-salao-sem-loja.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/kenji/001-relatorio-salao-sem-loja.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O Salão em Todas as lojas mostra o nome da loja.",
+            "sugestao": "",
+            "motivo": "Cada mesa mostra a loja.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              13
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "O Dashboard soma pedidos.subtotal_centavos (dashboard/repo.ts linhas 54, 104 e 138). Os Relatórios somam itens_pedido (relatorios/repo.ts, JOINS_BASE). São duas fontes para o mesmo faturamento.",
+        "sugestao": "Use uma fonte só para o faturamento: uma função ou visão no banco que os dois módulos leem. Os Relatórios podem somar o subtotal do pedido no total e usar os itens só para o detalhe por item.",
+        "motivo": "Duas fontes divergem sempre que um pedido não tem itens iguais ao subtotal; na cida a rodada 21 viu R$ 264,00 contra R$ 174,00.",
+        "abordagem": "outro",
+        "ganho": "uma consulta de faturamento a menos",
+        "perguntas": [
+          13,
+          25
+        ],
+        "chave": "faturamento-fonte-unica",
+        "comum_a": [
+          "cida",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "multiloja",
@@ -2960,7 +4657,19 @@
           "correcao": "",
           "verificado_na": 2,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214/kenji/013-sem-visao-consolidada-das-duas-lojas.md"
+          "relatorio": "docs/qa/reports/personas-20261214/kenji/013-sem-visao-consolidada-das-duas-lojas.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Existe a visão Todas as lojas.",
+            "sugestao": "",
+            "motivo": "O Kenji compara as duas lojas.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              14
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r3-005",
@@ -2977,7 +4686,19 @@
               "texto": "302 = 198 + 104."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/005-dashboard-por-loja-nao-soma-o-total.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/kenji/005-dashboard-por-loja-nao-soma-o-total.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A tabela Por loja soma o total (302 = 198 + 104).",
+            "sugestao": "",
+            "motivo": "O total bate com as partes.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              13
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "kenji-r5-p3-11",
@@ -2988,9 +4709,34 @@
           "correcao": "",
           "verificado_na": 6,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada5/kenji/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/kenji/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O subtítulo diz \"todas as suas lojas\" nessa visão.",
+            "sugestao": "",
+            "motivo": "O texto bate com o filtro.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Dashboard Todas as lojas soma as lojas com a tabela Por loja; a gerente vê só a dela.",
+        "sugestao": "",
+        "motivo": "Um número total e o detalhe por loja na mesma tela.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          2,
+          35
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "isolamento",
@@ -3013,7 +4759,25 @@
         "Pedido de loja inexistente pela sonda: 404 (r18)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Pedido da Vó pela loja do sushi dá 404; 30 de 30 GET em lojas de outras contas dão 404; a gerente só vê o sushi.",
+        "sugestao": "",
+        "motivo": "A varredura automática (isolamento_varredura.test.ts) cobre as rotas novas.",
+        "abordagem": "deterministico",
+        "ganho": "",
+        "perguntas": [
+          23,
+          35
+        ],
+        "chave": "isolamento-lojas",
+        "comum_a": [
+          "cida",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "celular",
@@ -3028,7 +4792,25 @@
         "Não percorrido no celular, só desktop (r18)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Caixa, Acerto, Relatórios e Dashboard em 375 px, sem rolagem lateral e com a barra de baixo à vista.",
+        "sugestao": "",
+        "motivo": "O teste celular_375.mjs varre 17 telas.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          8,
+          23
+        ],
+        "chave": "celular-layout",
+        "comum_a": [
+          "cida",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "fim",
@@ -3048,7 +4830,19 @@
         "Passada rápida sem erro novo (r18)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "O ciclo das duas lojas roda de ponta a ponta, menos a conexão real com a Meta e o iFood.",
+        "sugestao": "",
+        "motivo": "As sugestões abertas estão nas estações e nos itens.",
+        "abordagem": "outro",
+        "ganho": "",
+        "perguntas": [
+          38
+        ],
+        "analisado_em": "2026-12-21"
+      }
     }
   ],
   "fases_fechadas": {
