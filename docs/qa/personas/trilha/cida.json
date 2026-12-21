@@ -3062,8 +3062,14 @@
           "id": "cida-r20-002",
           "sev": "P3",
           "titulo": "Acerto de motoboys, Esta loja: os lançamentos do Rui Fixo aparecem fora de ordem de data (20/12 antes de 19/12)",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 24",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "A lista de Esta loja ordenava por motoboy e id (uuid aleatório); agora ordena por motoboy, data e id, igual a Todas as lojas; teste em acerto.test.ts; reverificar na rodada 21 (commit be8f87e4)"
+            },
             {
               "quando": "Rodada 20",
               "data": "20/12/2026",
