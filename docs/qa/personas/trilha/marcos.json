@@ -1830,8 +1830,14 @@
           "rodada": 17,
           "sev": "P3",
           "titulo": "Mapa do fluxo: rótulo \"Seguir\" da seta fica cortado atrás do cartão (ex.: \"rar pedid\") e rótulos das saídas dentro dos cartões seguem pequenos (~9px)",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 22",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Rótulo da seta em camada HTML (EdgeLabelRenderer) com fundo opaco, ao lado da saída de origem; vão entre cartões de 56 para 156px (PASSO_X 380) e 2 colunas. Testes em 671b596d. Conferido por print no mapa real. (commit 874335cf)"
+            },
             {
               "quando": "Rodada 18",
               "data": "20/12/2026",
