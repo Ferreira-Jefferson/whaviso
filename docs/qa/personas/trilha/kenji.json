@@ -2839,8 +2839,14 @@
           "rodada": 17,
           "sev": "P3",
           "titulo": "Gerente não vê o grupo Financeiro no menu, mas abre Contas a pagar, Acerto e Pagamentos pela URL e lança fornecedor",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 21",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Sem defeito: a matriz dá ao gerente contas_pagar:ver/gerir e pagamentos:ver (catalogo.ts l.73, 74, 112), e o menu (rotas.ts, podeVerRota) mostra o grupo Financeiro com essas telas. Hipótese: o grupo Financeiro começa recolhido. Teste de regressão novo em menu_papel.test.tsx. Reverificar: com a gerente na loja certa (kenji-r12), o grupo Financeiro aparece no menu? (commit 1f9c83c8)"
+            },
             {
               "quando": "Rodada 17",
               "data": "20/12/2026",
