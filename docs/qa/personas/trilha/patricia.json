@@ -3279,9 +3279,15 @@
           "rodada": 17,
           "sev": "P1",
           "titulo": "Fechar caixa diz \"8 pedidos entregues (R$ 765,00)\": soma sinais de pedidos não entregues",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada17/patricia/001-aviso-fechar-caixa-conta-sinal-como-entregue.md",
           "historico": [
+            {
+              "quando": "Leva 21",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Mesma correção do patricia-r8v-09: o Fechar caixa separa entregues e sinais, sem chamar sinal de pedido entregue. (commit 183f3856)"
+            },
             {
               "quando": "Rodada 17",
               "data": "20/12/2026",
@@ -3424,8 +3430,14 @@
           "id": "patricia-r8v-09",
           "sev": "P3",
           "titulo": "Aviso do caixa diz 'foram entregues 3 pedidos (R$ 255,00)' mas só 1 estava entregue",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 21",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O diálogo Fechar caixa usa avisoFecharAntesDaAbertura, que reusa textoAntesDaAbertura do aviso de abertura: separa o pedido entregue dos sinais de encomendas não entregues. (commit 183f3856)"
+            },
             {
               "quando": "Rodada 17",
               "data": "20/12/2026",
@@ -3453,9 +3465,15 @@
           "id": "patricia-r17-003",
           "sev": "P3",
           "titulo": "Lista de Pagamentos (Pix) chama o pedido de \"Pedido #4548DA\" em vez do código FDC-...",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada17/patricia/diario.md",
           "historico": [
+            {
+              "quando": "Leva 21",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "A listagem de pagamentos devolve pedido_codigo (left join pedidos) e a lista de Pix e o BrCodeDialog mostram o código (FDC-...); sem código, cai no id curto. (commit 0af75854)"
+            },
             {
               "quando": "Rodada 17",
               "data": "20/12/2026",
