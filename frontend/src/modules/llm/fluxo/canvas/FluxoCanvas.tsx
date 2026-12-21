@@ -14,8 +14,6 @@ interface Props {
   problemas: FluxoProblema[]
   selecionado: string | null
   onSelecionar: (id: string | null) => void
-  onMover: (id: string, x: number, y: number) => void
-  podeEditar: boolean
 }
 
 export function FluxoCanvas(props: Props) {

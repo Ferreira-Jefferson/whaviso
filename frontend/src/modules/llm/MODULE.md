@@ -4,7 +4,7 @@
 A IA que atende, reunida numa tela só (rota `/llm`, rótulo "Atendente", grupo Configuração). Três abas:
 - **Chave e consumo** (`pages/ConfiguracoesLlm`): chave BYO do provedor (write-only, cifrada no servidor) e consumo.
 - **Conhecimento** (`conhecimento/`): o que a IA sabe sobre a loja (documentos, avaliação, feedback do laço RAG).
-- **Fluxo** (`fluxo/`): editor visual do grafo de atendimento (canvas React Flow), carregado sob demanda (lazy)
+- **Fluxo** (`fluxo/`): editor do grafo de atendimento: lista de etapas como tela principal e mapa React Flow só de leitura, carregado sob demanda (lazy)
   para não puxar o canvas pesado fora da sua aba.
 
 `pages/Atendente` é o shell de abas (`SegmentedControl`); `index.ts` exporta ele.

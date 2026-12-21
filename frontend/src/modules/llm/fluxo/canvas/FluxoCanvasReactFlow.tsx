@@ -27,8 +27,6 @@ interface Props {
   problemas: FluxoProblema[]
   selecionado: string | null
   onSelecionar: (id: string | null) => void
-  onMover: (id: string, x: number, y: number) => void
-  podeEditar: boolean
 }
 
 function montarNodes(
@@ -66,8 +64,6 @@ export default function FluxoCanvasReactFlow({
   problemas,
   selecionado,
   onSelecionar,
-  onMover,
-  podeEditar,
 }: Props) {
   const nodeTypes = useMemo(() => ({ fluxo: NodeFluxo }), [])
   const edgeTypes = useMemo(() => ({ fluxo: EdgeFluxo }), [])
@@ -106,10 +102,9 @@ export default function FluxoCanvasReactFlow({
       nodeTypes={nodeTypes}
       edgeTypes={edgeTypes}
       onNodesChange={onNodesChange}
-      onNodeDragStop={(_e, node) => onMover(node.id, node.position.x, node.position.y)}
       onNodeClick={(_e, node) => onSelecionar(node.id)}
       onPaneClick={() => onSelecionar(null)}
-      nodesDraggable={podeEditar}
+      nodesDraggable={false}
       nodesConnectable={false}
       elementsSelectable
       fitView

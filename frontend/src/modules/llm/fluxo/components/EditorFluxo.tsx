@@ -1,7 +1,7 @@
 // Editor estruturado do grafo: lista de etapas com configuracao e destino de cada saida, mais
 // salvar rascunho, validar, publicar, ativar e historico de versoes. (Sem canvas: o grafo e dado
 // serializavel e o editor em lista cobre todas as operacoes.) A regra de validade e do servidor.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowLeft, History, Plus } from 'lucide-react'
 import {
   Badge,
@@ -38,7 +38,6 @@ import {
 } from '../grafo'
 import { mensagemErro, rotuloNode, rotulosEtapas } from '../estados'
 import { CartaoNode } from './CartaoNode'
-import { ConfigNode } from './ConfigNode'
 import { DialogVersoes } from './DialogVersoes'
 import { PainelValidacao } from './PainelValidacao'
 import { FluxoCanvas } from '../canvas/FluxoCanvas'
@@ -98,7 +97,7 @@ function Corpo({
   const [versoesAberto, setVersoesAberto] = useState(false)
   const [restaurar, setRestaurar] = useState<ResumoVersao | null>(null)
   const [novoTipo, setNovoTipo] = useState(catalogo[0]?.tipo ?? 'saudacao')
-  const [vista, setVista] = useState<'mapa' | 'lista'>('mapa')
+  const [vista, setVista] = useState<'mapa' | 'lista'>('lista')
   const [selecionado, setSelecionado] = useState<string | null>(null)
 
   const dirty = !grafosIguais(grafo, salvo)
@@ -198,12 +197,19 @@ function Corpo({
   const podePublicar = temRascunho || dirty
   // Erros e avisos num array so (a UI marca a etapa; a validade e do servidor).
   const problemas = (validacao?.erros ?? []).concat(validacao?.avisos ?? [])
-  const nodeSel = selecionado ? (grafo.nodes.find((n) => n.id === selecionado) ?? null) : null
 
-  /** Reposiciona um node (arrasto no canvas): vira rascunho, como qualquer alteracao. */
-  function moverNode(id: string, x: number, y: number) {
-    editar((g) => ({ ...g, nodes: g.nodes.map((n) => (n.id === id ? { ...n, posicao: { x, y } } : n)) }))
+  /** O mapa só mostra o desenho: tocar numa etapa leva à lista, onde ela se edita. */
+  function irParaEtapa(id: string) {
+    setSelecionado(id)
+    setVista('lista')
   }
+
+  // A lista remonta ao trocar de vista: rola até o cartão da etapa escolhida depois de montar.
+  useEffect(() => {
+    if (vista === 'lista' && selecionado) {
+      document.getElementById(`node-${selecionado}`)?.scrollIntoView({ block: 'center' })
+    }
+  }, [vista, selecionado])
 
   return (
     <div>
@@ -256,15 +262,15 @@ function Corpo({
         </div>
 
         {erro && <Banner tom="erro">{erro}</Banner>}
-        {validacao && <PainelValidacao resultado={validacao} aoSelecionar={setSelecionado} />}
+        {validacao && <PainelValidacao resultado={validacao} aoSelecionar={irParaEtapa} />}
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <SegmentedControl
             value={vista}
             onChange={setVista}
             options={[
-              { value: 'mapa', label: 'Mapa do fluxo' },
               { value: 'lista', label: 'Lista de etapas' },
+              { value: 'mapa', label: 'Mapa (só leitura)' },
             ]}
             ariaLabel="Como ver o fluxo"
           />
@@ -286,52 +292,18 @@ function Corpo({
         </div>
 
         {vista === 'mapa' ? (
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_340px]">
-            <FluxoCanvas
-              grafo={grafo}
-              catalogo={catalogo}
-              problemas={problemas}
-              selecionado={selecionado}
-              onSelecionar={setSelecionado}
-              onMover={moverNode}
-              podeEditar
-            />
-            <div className="rounded-card border border-linha bg-cartao p-4">
-              {nodeSel ? (
-                <div className="flex flex-col gap-3">
-                  <div className="flex flex-col">
-                    <span className="font-display text-base font-semibold text-tinta">
-                      {rotuloNode(nodeSel.tipo, catalogo.find((c) => c.tipo === nodeSel.tipo)?.rotulo)}
-                    </span>
-                  </div>
-                  <ConfigNode
-                    node={nodeSel}
-                    grafo={grafo}
-                    catalogo={catalogo}
-                    problemas={problemas.filter((p) => p.node_id === nodeSel.id)}
-                    podeEditar
-                    onTrocarTipo={(tipo) =>
-                      editar((g) =>
-                        trocarTipo(g, nodeSel.id, tipo, catalogo.find((c) => c.tipo === tipo)?.handles.map((h) => h.id) ?? []),
-                      )
-                    }
-                    onConfig={(c, v) => editar((g) => definirConfig(g, nodeSel.id, c, v))}
-                    onTransicao={(h, para) => editar((g) => definirTransicao(g, nodeSel.id, h, para))}
-                    onInicial={() => editar((g) => ({ ...g, inicial: nodeSel.id }))}
-                    onRemover={() => {
-                      editar((g) => removerNode(g, nodeSel.id))
-                      setSelecionado(null)
-                    }}
-                  />
-                </div>
-              ) : (
-                <p className="text-sm text-tinta-2">
-                  Toque numa etapa do mapa para configurar o tipo, as mensagens e para onde cada saída leva. Arraste as
-                  etapas para reorganizar o desenho.
-                </p>
-              )}
-            </div>
-          </div>
+          <>
+            <p className="text-xs text-tinta-2">Toque numa etapa para abri-la na lista e editar.</p>
+          <FluxoCanvas
+            grafo={grafo}
+            catalogo={catalogo}
+            problemas={problemas}
+            selecionado={selecionado}
+            onSelecionar={(id) => {
+              if (id) irParaEtapa(id)
+            }}
+          />
+          </>
         ) : (
           <ol className="flex flex-col gap-2">
             {grafo.nodes.map((n, i) => (
@@ -342,6 +314,7 @@ function Corpo({
                 catalogo={catalogo}
                 problemas={problemas.filter((p) => p.node_id === n.id)}
                 indice={i + 1}
+                iniciarAberto={n.id === selecionado}
                 podeEditar
                 onTrocarTipo={(tipo) =>
                   editar((g) =>
