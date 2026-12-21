@@ -3,7 +3,7 @@
   "nome": "Marcos Lima",
   "resumo": "Gerente da Fornada (loja da Patrícia), convidado por link, opera a loja e fecha o dia",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 18,
+  "rodada_atual": 19,
   "estacoes": [
     {
       "id": "conta",
@@ -1327,7 +1327,8 @@
         15,
         16,
         17,
-        18
+        18,
+        19
       ],
       "verificado": [
         "abrir, movimentar e fechar o caixa (r8)",
@@ -1336,7 +1337,8 @@
         "abrir caixa R$ 100,00 e fechar contando R$ 100,00, diferença zero; fechamento anterior mostra 1 pedido com problema, igual ao quadro (r15)",
         "tela do Caixa do gerente: último fechamento com diferença zero e \"1 pedido com problema\" igual ao quadro (r16)",
         "último fechamento com diferença zero e 1 pedido com problema (r17)",
-        "Caixa: último caixa fechado confere, abrir caixa oferecido (r18)"
+        "Caixa: último caixa fechado confere, abrir caixa oferecido (r18)",
+        "passada: tela do caixa fechado, conferência e origem do dinheiro ok (r19)"
       ],
       "nao_testado": [],
       "itens": []
@@ -1350,7 +1352,8 @@
         15,
         16,
         17,
-        18
+        18,
+        19
       ],
       "verificado": [
         "lançar e pagar conta (r8)",
@@ -1359,7 +1362,8 @@
         "Pagos mostra Moinho Paulista, Farinha 25 kg, Pago R$ 180,50; texto diz que não mexe no caixa (r15)",
         "Pagos mostra Moinho Paulista, Farinha 25 kg, Pago R$ 180,50 (r16)",
         "filtro Pagos mostra Moinho Paulista R$ 180,50 (r17)",
-        "Contas a pagar: abas e filtros abrem, lista vazia com aviso (r18)"
+        "Contas a pagar: abas e filtros abrem, lista vazia com aviso (r18)",
+        "passada: tela e abas A pagar, Acerto de motoboys, Fornecedores ok (r19)"
       ],
       "nao_testado": [],
       "itens": []
@@ -1373,14 +1377,16 @@
         15,
         16,
         17,
-        18
+        18,
+        19
       ],
       "verificado": [
         "vendas com aviso de que o total não é o do caixa; bloco do salão separado (r14)",
         "Vendas: Faturamento R$ 120,00, 1 pedido (r15)",
         "Vendas: Faturamento R$ 120,00, 1 pedido, com aviso de que não é o total do caixa (r16)",
         "tela Relatórios abre com faturamento e aviso (r17)",
-        "Relatórios: vendas, período e agrupar abrem (r18)"
+        "Relatórios: vendas, período e agrupar abrem (r18)",
+        "passada: tela de relatórios carrega, períodos e abas ok (r19)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1425,7 +1431,8 @@
         15,
         16,
         17,
-        18
+        18,
+        19
       ],
       "verificado": [
         "só vê a Fornada (r8)",
@@ -1435,7 +1442,8 @@
         "pedido, cliente e zona de outras lojas dão 404 com a minha loja; --loja de Cida, Kenji, Joana e Tânia dá 404 em pedidos, clientes, caixa, zonas, motoboys, contas a pagar e relatórios; controle 200 (r15)",
         "--loja de 4 outras lojas dá 404 em pedidos, clientes, zonas, motoboys-conta e contas a pagar (r16)",
         "sonda com loja de outra persona: 404 em pedidos, clientes, caixa, zonas, contas a pagar (r17)",
-        "Isolamento: GET com a loja da Cida dá 404 em pedidos, clientes, caixa e motoboys (r18)"
+        "Isolamento: GET com a loja da Cida dá 404 em pedidos, clientes, caixa e motoboys (r18)",
+        "sonda com loja e pedido da Cida: 404 em pedidos, clientes, caixa, motoboys, zonas (r19)"
       ],
       "nao_testado": [],
       "itens": []
@@ -1449,7 +1457,8 @@
         15,
         16,
         17,
-        18
+        18,
+        19
       ],
       "verificado": [
         "rebaixar a atendente e o menu acompanha sem novo login (r8)",
@@ -1462,7 +1471,8 @@
         "mapa do fluxo em fileiras de 3, legível (r16)",
         "atendente apoio14 vê Caixa e Dashboard (r16)",
         "mapa do fluxo: nomes em 2 linhas, rótulos e minimapa menor (r17)",
-        "Mapa do fluxo: saídas dentro dos cartões legíveis no zoom inicial (r18); rótulos de seta ainda cortados (reaberto)"
+        "Mapa do fluxo: saídas dentro dos cartões legíveis no zoom inicial (r18); rótulos de seta ainda cortados (reaberto)",
+        "mapa do fluxo: rótulos das setas legíveis e mapa inteiro no zoom inicial (r19)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1830,8 +1840,15 @@
           "rodada": 17,
           "sev": "P3",
           "titulo": "Mapa do fluxo: rótulo \"Seguir\" da seta fica cortado atrás do cartão (ex.: \"rar pedid\") e rótulos das saídas dentro dos cartões seguem pequenos (~9px)",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 19",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Fluxo de domingo, Mapa do fluxo, zoom inicial: os 7 cartões e as 11 setas cabem na tela. Cada rótulo (Seguir, Repetir, Adicionar mais, Alterar pedido) é uma pílula opaca ao lado da saída e lê inteiro, sem cartão por cima nem rótulo sobreposto. As linhas ligam cada saída ao cartão de destino sem ambiguidade. Foto 9593309-mapa-r19.png."
+            },
             {
               "quando": "Leva 22",
               "data": "20/12/2026",
@@ -1858,7 +1875,8 @@
               "texto": "Com 7 etapas em 3 fileiras, a seta que volta de Confirmar pedido para Endereço de entrega tem o rótulo coberto pelo cartão; polimento, não impede o uso."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261220-rodada18/marcos/001-mapa-rotulos-de-seta-ainda-cortados.md"
+          "relatorio": "docs/qa/reports/personas-20261220-rodada18/marcos/001-mapa-rotulos-de-seta-ainda-cortados.md",
+          "verificado_na": 19
         }
       ]
     }
