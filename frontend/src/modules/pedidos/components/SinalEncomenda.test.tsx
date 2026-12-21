@@ -25,7 +25,7 @@ const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { sta
 const AGORA = '2026-12-15T12:00:00.000Z'
 
 function pedido(sinal: number, extra: Partial<PedidoDetalheSaida> = {}): PedidoDetalheSaida {
-  return { id: '22222222-2222-4222-8222-222222222222', total_centavos: 20000, sinal_centavos: sinal, agendado_para: AGORA, ...extra } as PedidoDetalheSaida
+  return { id: '22222222-2222-4222-8222-222222222222', total_centavos: 20000, sinal_centavos: sinal, falta_receber_centavos: Math.max(0, (extra.total_centavos ?? 20000) - sinal), agendado_para: AGORA, ...extra } as PedidoDetalheSaida
 }
 
 describe('SinalEncomenda', () => {
@@ -152,7 +152,7 @@ describe('SinalEncomenda', () => {
   })
 
   it('pedido entregue ou retirado não diz que falta receber (patricia-r7v-15)', async () => {
-    abrir(7500, { total_centavos: 15000, status: 'entregue' })
+    abrir(7500, { total_centavos: 15000, status: 'entregue', falta_receber_centavos: 0 })
     expect((await screen.findByText(/Sinal pago:/)).textContent).toContain('Falta receber: R$ 0,00')
     expect(screen.queryByRole('button', { name: /Cobrar/ })).toBeNull()
   })

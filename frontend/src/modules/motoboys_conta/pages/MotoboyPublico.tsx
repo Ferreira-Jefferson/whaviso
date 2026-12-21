@@ -4,7 +4,7 @@
 import { useParams } from 'react-router'
 import { ApiError } from '@/shared/api_client'
 import { Banner, Card, Skeleton } from '@/shared/ui'
-import { brl, dataHoraPtBR, dataPtBR, dinheiroAvoltar } from '@/shared/format'
+import { brl, dataHoraPtBR, dataPtBR, ROTULO_FORMA_PAGAMENTO, type FormaPagamentoChave } from '@/shared/format'
 import { useLinkPublico } from '../api'
 
 export default function MotoboyPublico() {
@@ -29,6 +29,8 @@ export default function MotoboyPublico() {
 
   const d = q.data
   const a = d.acerto
+  // Soma do dinheiro que cada parada já traz pronto da api.
+  const dinheiroComOMotoboy = d.em_andamento.reduce((s, c) => s + c.dinheiro_com_motoboy_centavos, 0)
   return (
     <Tela>
       <header>
@@ -42,9 +44,9 @@ export default function MotoboyPublico() {
       {d.em_andamento.length > 0 && (
         <section aria-label="Corrida em andamento" className="flex flex-col gap-2">
           <h2 className="text-sm font-semibold text-tinta">Corrida em andamento</h2>
-          {dinheiroAvoltar(d.em_andamento) > 0 && (
+          {dinheiroComOMotoboy > 0 && (
             <p className="text-sm font-medium text-tinta">
-              Dinheiro a devolver à loja no fim: {brl(dinheiroAvoltar(d.em_andamento))}
+              Dinheiro a devolver à loja no fim: {brl(dinheiroComOMotoboy)}
             </p>
           )}
           <ul className="flex flex-col gap-2">
@@ -134,25 +136,20 @@ export default function MotoboyPublico() {
   )
 }
 
-const FORMAS: Record<string, string> = {
-  credito: 'Cartão de crédito na entrega',
-  debito: 'Cartão de débito na entrega',
-  pix: 'Pix',
-  outro: 'Combine com a loja',
-}
-
-function pagamentoDaCorrida(c: { fiado?: boolean; forma_pagamento: string | null; total_centavos: number; troco_para_centavos: number | null; troco_devolver_centavos: number | null }): string {
-  if (c.fiado) return 'Fiado (paga depois): não cobrar na porta.'
+// O troco e o fiado vêm prontos da api (situacao_pagamento, troco_centavos): aqui só se escreve a frase.
+function pagamentoDaCorrida(c: { situacao_pagamento: string; forma_pagamento: FormaPagamentoChave | null; total_centavos: number; troco_para_centavos: number | null; troco_centavos: number | null }): string {
+  if (c.situacao_pagamento === 'fiado') return 'Fiado (paga depois): não cobrar na porta.'
   if (c.forma_pagamento === 'dinheiro') {
-    if (c.troco_para_centavos !== null && c.troco_devolver_centavos !== null) {
-      return `Dinheiro, troco para ${brl(c.troco_para_centavos)}: cobre ${brl(c.total_centavos)} e devolva ${brl(c.troco_devolver_centavos)} de troco.`
+    if (c.troco_para_centavos !== null && c.troco_centavos !== null) {
+      return `Dinheiro, troco para ${brl(c.troco_para_centavos)}: cobre ${brl(c.total_centavos)} e devolva ${brl(c.troco_centavos)} de troco.`
     }
     return `Dinheiro, sem troco: cobre ${brl(c.total_centavos)}.`
   }
   if (c.forma_pagamento === 'credito' || c.forma_pagamento === 'debito') {
-    return `${FORMAS[c.forma_pagamento]}: cobre ${brl(c.total_centavos)} na maquininha.`
+    return `${ROTULO_FORMA_PAGAMENTO[c.forma_pagamento]} na entrega: cobre ${brl(c.total_centavos)} na maquininha.`
   }
-  return c.forma_pagamento ? FORMAS[c.forma_pagamento] ?? 'Combine com a loja' : 'Combine com a loja'
+  if (c.forma_pagamento === 'pix') return ROTULO_FORMA_PAGAMENTO.pix
+  return 'Combine com a loja'
 }
 
 function Linha({ rotulo, valor, forte }: { rotulo: string; valor: string; forte?: boolean }) {

@@ -2,6 +2,7 @@
 // A transicao em si e decidida pelo servidor (card.destinos); aqui so escolhemos o que destacar.
 import type { ColunaKanban, PedidoCard } from '@/shared/contracts/_generated/pedidos'
 import type { StatusPedido } from '@/shared/contracts/_generated/enums'
+import { ROTULO_FORMA_PAGAMENTO, type FormaPagamentoChave } from '@/shared/format'
 
 export const COLUNAS: readonly { chave: ColunaKanban; titulo: string; tituloCurto: string }[] = [
   { chave: 'novo', titulo: 'Novo', tituloCurto: 'Novo' },
@@ -141,62 +142,18 @@ export function rotuloTempo(minutos: number, entregue: boolean): string {
 
 export const ROTULO_ORIGEM = { whatsapp: 'WhatsApp', ifood: 'iFood', manual: 'Manual', outro: 'Outra plataforma' } as const
 
-export const ROTULO_PAGAMENTO = {
-  dinheiro: 'Dinheiro',
-  credito: 'Cartão de crédito',
-  debito: 'Cartão de débito',
-  pix: 'Pix',
-  outro: 'Outra forma',
-} as const
-
-interface DadosPagamento {
-  forma_pagamento: keyof typeof ROTULO_PAGAMENTO | null
-  troco_para_centavos: number | null
-  fiado?: boolean
-  total_centavos: number
-}
-
-/** "Dinheiro, troco para R$ 50,00": o texto que o dono e o motoboy leem para levar o troco certo. */
-export function textoPagamento(p: DadosPagamento, formatar: (c: number) => string): string {
-  if (p.fiado) return 'Fiado (paga depois)'
-  if (!p.forma_pagamento) return 'Pagamento não informado'
-  const base = ROTULO_PAGAMENTO[p.forma_pagamento]
-  if (p.forma_pagamento === 'dinheiro' && p.troco_para_centavos != null) {
-    return `${base}, troco para ${formatar(p.troco_para_centavos)}`
-  }
-  return base
-}
-
-/** Troco a devolver ao cliente. Null quando nao ha troco ou o valor nao cobre o total. */
-export function trocoADevolver(p: DadosPagamento): number | null {
-  if (p.forma_pagamento !== 'dinheiro' || p.troco_para_centavos == null) return null
-  const t = p.troco_para_centavos - p.total_centavos
-  return t > 0 ? t : null
-}
-
-/** Dinheiro com "troco para" menor que o total: a nota não paga o pedido e o dono precisa checar com o cliente. */
-export function trocoInsuficiente(p: DadosPagamento): boolean {
-  return p.forma_pagamento === 'dinheiro' && p.troco_para_centavos != null && p.troco_para_centavos < p.total_centavos
-}
-
 /** Sinal que a loja pede: percentual do total, centavo mais próximo (metade sobe). Espelha a api, que decide o valor. */
 export const sinalDaEncomenda = (total: number, pct: number): number =>
   Math.min(total, Math.floor((total * pct + 50) / 100))
 
-/**
- * Falta receber de uma encomenda com sinal. Pedido entregue ou retirado já foi pago por inteiro
- * (o restante entra no caixa na entrega), então não falta nada.
- */
-export const saldoDoPedido = (total: number, sinal: number, status?: string): number =>
-  status === 'entregue' ? 0 : Math.max(0, total - sinal)
-
 /** Linha de sinal do card: "Falta receber" some quando o pedido já foi entregue. */
 export function textoSinalDoCard(
-  total: number, sinal: number, status: string, formatar: (c: number) => string,
+  total: number, sinal: number, falta: number, status: string, formatar: (c: number) => string,
   formaDoRestante?: string | null,
 ): string {
+  // A falta receber vem da api: o front só formata.
   if (status !== 'entregue') {
-    return `Sinal ${formatar(sinal)} · Falta receber ${formatar(saldoDoPedido(total, sinal))}`
+    return `Sinal ${formatar(sinal)} · Falta receber ${formatar(falta)}`
   }
   // "Pago por inteiro" só vale quando o restante tem forma de pagamento. Sem forma, o dono ainda
   // não disse como recebeu o restante: o card diz isso em vez de afirmar que está tudo pago.
@@ -222,19 +179,19 @@ export function nomeDeQuemMarcou(email: string): string {
 
 /** Texto de confirmação ao concluir encomenda; null quando concluir não exige pergunta. */
 export function avisoConclusaoEncomenda(
-  card: { agendado_para?: string | null; total_centavos: number; sinal_centavos: number; forma_pagamento: keyof typeof ROTULO_PAGAMENTO | null },
+  card: { agendado_para?: string | null; falta_receber_centavos: number; forma_pagamento: FormaPagamentoChave | null },
   diaHoje: string,
   diaDaEncomenda: string | null,
   formatar: (c: number) => string,
 ): { saldo: number; futura: boolean; texto: string } | null {
   if (!card.agendado_para) return null
-  const saldo = Math.max(0, card.total_centavos - card.sinal_centavos)
+  const saldo = card.falta_receber_centavos
   const futura = diaDaEncomenda != null && diaDaEncomenda > diaHoje
   if (saldo === 0 && !futura) return null
   const partes: string[] = []
   if (futura) partes.push('A data desta encomenda ainda não chegou.')
   if (saldo > 0) {
-    const forma = card.forma_pagamento ? ROTULO_PAGAMENTO[card.forma_pagamento] : 'forma não informada'
+    const forma = card.forma_pagamento ? ROTULO_FORMA_PAGAMENTO[card.forma_pagamento] : 'forma não informada'
     partes.push(`Você recebeu os ${formatar(saldo)} que faltam (${forma})? Ao concluir, o saldo entra no caixa como pago. Se ainda não recebeu, deixe o pedido onde está.`)
   }
   return { saldo, futura, texto: partes.join(' ') }
@@ -251,16 +208,3 @@ export function semanaDe(dia: string): { de: string; ate: string } {
   return { de, ate: somarDias(de, 6) }
 }
 
-/**
- * Selo do Pix no cartão. "Pix pago" só quando o banco confirmou e não sobra saldo; confirmado com saldo a receber vira "Pix parcial". Com sinal recebido, o selo fala do
- * saldo: o sinal já entrou. Sinal que cobre o total não leva selo.
- */
-export function seloDoPix(
-  p: { pago_online: boolean; forma_pagamento: string | null; sinal_centavos: number; total_centavos: number },
-): string | null {
-  // Pix confirmado que não cobre o total (encomenda com saldo): não é "pago".
-  if (p.pago_online) return p.sinal_centavos > 0 && p.sinal_centavos < p.total_centavos ? 'Pix parcial' : 'Pix pago'
-  if (p.forma_pagamento !== 'pix') return null
-  if (p.sinal_centavos <= 0) return 'Pix a confirmar'
-  return p.sinal_centavos >= p.total_centavos ? null : 'Pix do saldo a confirmar'
-}

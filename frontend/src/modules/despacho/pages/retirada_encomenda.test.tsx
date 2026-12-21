@@ -27,7 +27,7 @@ function retirada(o: Record<string, unknown>) {
     status: 'pronto', total_centavos: 10000, zona_id: null, zona_nome: null, valor_motoboy_centavos: 0, fora_da_area: false,
     taxa_entrega_centavos: 0, forma_pagamento: 'pix', troco_para_centavos: null, fiado: false, origem: 'manual',
     cliente_nome: 'Marcos', motoboy_id: null, motoboy_nome: null, por_aplicativo: false,
-    agendado_para: null, sinal_centavos: 0, pago_online: false, endereco: { resumo: null, bairro: null, lat: null, lng: null },
+    agendado_para: null, sinal_centavos: 0, pago_online: false, situacao_pagamento: 'quitado', falta_receber_centavos: 0, troco_centavos: null, dinheiro_com_motoboy_centavos: 0, troco_insuficiente: false, sugestao_fora_da_area: null, endereco: { resumo: null, bairro: null, lat: null, lng: null },
     criado_em: '2026-12-20T15:00:00.000Z', ...o,
   }
 }
@@ -69,7 +69,7 @@ describe('Despacho: Cliente retirou numa encomenda', () => {
   }
 
   it('encomenda com saldo em aberto: pergunta e só conclui ao confirmar', async () => {
-    retiradas = [retirada({ agendado_para: '2026-12-20T15:00:00.000Z', sinal_centavos: 4000 })]
+    retiradas = [retirada({ agendado_para: '2026-12-20T15:00:00.000Z', sinal_centavos: 4000, falta_receber_centavos: 6000 })]
     montar()
     fireEvent.click(await screen.findByRole('button', { name: 'Cliente retirou' }))
     expect(await screen.findByText(/Você recebeu os R\$\s?60,00 que faltam/)).toBeTruthy()
@@ -80,7 +80,7 @@ describe('Despacho: Cliente retirou numa encomenda', () => {
   })
 
   it('"Voltar" não conclui', async () => {
-    retiradas = [retirada({ agendado_para: '2026-12-20T15:00:00.000Z', sinal_centavos: 0 })]
+    retiradas = [retirada({ agendado_para: '2026-12-20T15:00:00.000Z', sinal_centavos: 0, falta_receber_centavos: 10000 })]
     montar()
     fireEvent.click(await screen.findByRole('button', { name: 'Cliente retirou' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Voltar' }))

@@ -43,6 +43,7 @@ const NA_RUA = {
   motoboy_id: null,
   motoboy_nome: null,
   por_aplicativo: true, agendado_para: null, sinal_centavos: 0, pago_online: false,
+  situacao_pagamento: 'quitado', falta_receber_centavos: 0, troco_centavos: null, dinheiro_com_motoboy_centavos: 0, troco_insuficiente: false, sugestao_fora_da_area: null,
   endereco: { resumo: 'Rua A, 10', bairro: 'Centro', lat: null, lng: null },
   criado_em: '2026-12-15T15:00:00.000Z',
 }

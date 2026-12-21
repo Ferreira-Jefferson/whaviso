@@ -4,7 +4,7 @@
 import { useState } from 'react'
 import { ArrowDown, ArrowUp, X } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { dinheiroAvoltar, formatarCentavos, formatarHora } from '@/shared/format'
+import { formatarCentavos, formatarHora, textoPagamento } from '@/shared/format'
 import { Badge, Banner, Button, Card, ConfirmDialog, Select, useToast } from '@/shared/ui'
 import {
   useAcaoCorrida,
@@ -22,8 +22,6 @@ import {
   estadoDaCorrida,
   exigeConfirmarForaDaArea,
   motivoSemAviso,
-  textoPagamento,
-  trocoALevar,
   type MotivoSemAviso,
 } from '../estados'
 
@@ -139,9 +137,9 @@ export function CorridaCard({ corrida, motoboys, lojaNome, lojaPorParada = false
         )}
       </div>
 
-      {dinheiroAvoltar(paradas) > 0 && (
+      {corrida.dinheiro_com_motoboy_centavos > 0 && (
         <p className="tabular text-sm text-tinta-2">
-          Dinheiro com o motoboy: <strong className="text-tinta">{formatarCentavos(dinheiroAvoltar(paradas))}</strong>
+          Dinheiro com o motoboy: <strong className="text-tinta">{formatarCentavos(corrida.dinheiro_com_motoboy_centavos)}</strong>
         </p>
       )}
 
@@ -183,8 +181,8 @@ export function CorridaCard({ corrida, motoboys, lojaNome, lojaPorParada = false
                 </span>
                 <span className="text-xs font-medium text-tinta">
                   {textoPagamento(p, formatarCentavos)}
-                  {trocoALevar(p) != null && (
-                    <span className="font-bold text-ambar"> (levar {formatarCentavos(trocoALevar(p)!)} de troco)</span>
+                  {p.troco_centavos != null && (
+                    <span className="font-bold text-ambar"> (levar {formatarCentavos(p.troco_centavos)} de troco)</span>
                   )}
                   <span className="font-normal text-tinta-2"> · Total {formatarCentavos(p.total_centavos)}</span>
                 </span>

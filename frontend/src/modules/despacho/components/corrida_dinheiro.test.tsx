@@ -1,4 +1,4 @@
-// diego-r10-001: o cartão da corrida soma o dinheiro que o motoboy devolve, como o link dele.
+// diego-r10-001: o cartão da corrida mostra o dinheiro com o motoboy que a api calcula (o front só formata).
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -25,6 +25,11 @@ function parada(n: number, forma: Parada['forma_pagamento'], total: number): Par
     forma_pagamento: forma,
     troco_para_centavos: null,
     fiado: false,
+    situacao_pagamento: 'a_receber',
+    falta_receber_centavos: total,
+    troco_centavos: null,
+    dinheiro_com_motoboy_centavos: forma === 'dinheiro' ? total : 0,
+    troco_insuficiente: false,
     origem: 'whatsapp',
     cliente_nome: 'Mariana',
     endereco: { resumo: 'Rua A, 10', bairro: 'Moema', lat: null, lng: null },
@@ -42,6 +47,7 @@ const corrida = {
   concluida_em: null,
   criado_em: '2026-12-20T14:00:00.000Z',
   valor_motoboy_total_centavos: 1500,
+  dinheiro_com_motoboy_centavos: 7400,
   paradas: [parada(1, 'dinheiro', 3000), parada(2, 'dinheiro', 4400), parada(3, 'pix', 2400)],
 } as unknown as Corrida
 
@@ -58,13 +64,13 @@ function montar(c: Corrida) {
 afterEach(cleanup)
 
 describe('CorridaCard: dinheiro com o motoboy', () => {
-  it('soma só as paradas em dinheiro', () => {
+  it('mostra o total em dinheiro que a api devolve', () => {
     montar(corrida)
     expect(screen.getByText(/Dinheiro com o motoboy/).textContent).toMatch(/R\$\s74,00/)
   })
 
   it('não mostra a linha quando nenhuma parada é em dinheiro', () => {
-    montar({ ...corrida, paradas: [parada(1, 'pix', 3000)] } as Corrida)
+    montar({ ...corrida, dinheiro_com_motoboy_centavos: 0, paradas: [parada(1, 'pix', 3000)] } as Corrida)
     expect(screen.queryByText(/Dinheiro com o motoboy/)).toBeNull()
   })
 })

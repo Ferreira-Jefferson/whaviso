@@ -2,9 +2,9 @@ import { AlertCircle, ArrowLeftRight, Ban, Banknote, Bike, CalendarClock, Check,
 import type { PedidoCard } from '@/shared/contracts/_generated/pedidos'
 import { useTenant } from '@/shared/tenant'
 import { AlertaClienteSuspeito, cn, Spinner } from '@/shared/ui'
-import { formatarCentavos, formatarData, formatarHora } from '@/shared/format'
+import { formatarCentavos, formatarData, formatarHora, rotuloCliente, seloDaSituacao, textoPagamento } from '@/shared/format'
 import { resumoEnderecoSemRepetir } from '../endereco_resumo'
-import { acoesDoCard, aguardaMotoboy, destinosMover, minutosDesde, ROTULO_ORIGEM, rotuloEntregador, rotuloTempo, seloDoPix, textoPagamento, textoSinalDoCard, temMover, textoRetirada, tomDoTempo, trocoADevolver, trocoInsuficiente } from '../estados'
+import { acoesDoCard, aguardaMotoboy, destinosMover, minutosDesde, ROTULO_ORIGEM, rotuloEntregador, rotuloTempo, textoSinalDoCard, temMover, textoRetirada, tomDoTempo } from '../estados'
 
 interface Props {
   card: PedidoCard
@@ -44,9 +44,9 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
   const podeMover = aoAbrirMover != null && temMover(card)
   const arrastavel = aoAbrirMover != null && destinosMover(card).length > 0
   const pagamento = textoPagamento(card, formatarCentavos)
-  const troco = trocoADevolver(card)
+  const troco = card.troco_centavos
   // Pix pago confirmado pelo banco; Pix sem pagamento confirmado ainda espera o cliente.
-  const seloPix = seloDoPix(card)
+  const seloPix = seloDaSituacao(card.situacao_pagamento)
   const maisItens = Math.max(0, card.itens.length - 4)
 
   return (
@@ -87,7 +87,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
           {rotuloTempo(minutos, entregue)}
         </span>
       </div>
-      <p className="truncate px-3.5 pt-0.5 text-[15px] font-bold">{card.cliente_nome ?? 'Cliente sem nome'}</p>
+      <p className="truncate px-3.5 pt-0.5 text-[15px] font-bold">{rotuloCliente(card.cliente_nome)}</p>
       {card.cliente_suspeito && <AlertaClienteSuspeito motivo={card.cliente_suspeito_motivo} className="mx-3.5 mb-1 mt-1.5" />}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 px-3.5 pb-3 pt-1 text-[13px] text-tinta-2">
         <span
@@ -150,7 +150,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
           {troco != null && <span className="font-normal text-tinta-2"> (levar {formatarCentavos(troco)} de troco)</span>}
         </span>
       </p>
-      {trocoInsuficiente(card) && (
+      {card.troco_insuficiente && (
         <p className="mx-3.5 mb-2 flex gap-2 rounded-input bg-ambar-claro px-2.5 py-2 text-[13px] font-bold text-[#8a5d14]">
           <AlertCircle className="mt-0.5 size-[15px] flex-none" aria-hidden />
           <span>O troco é para menos que o total. Confirme o valor com o cliente.</span>
@@ -158,7 +158,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
       )}
       {card.agendado_para && card.sinal_centavos > 0 && (
         <p className="mx-3.5 mb-2 text-[13px] text-tinta-2">
-          {textoSinalDoCard(card.total_centavos, card.sinal_centavos, card.status, formatarCentavos, card.forma_pagamento ?? null)}
+          {textoSinalDoCard(card.total_centavos, card.sinal_centavos, card.falta_receber_centavos, card.status, formatarCentavos, card.forma_pagamento ?? null)}
         </p>
       )}
       {card.observacao && (

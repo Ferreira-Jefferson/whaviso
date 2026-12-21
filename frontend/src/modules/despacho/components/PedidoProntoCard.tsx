@@ -3,10 +3,10 @@
 // Retirada pronta usa o mesmo card com a acao "Cliente retirou". Endereco so em resumo/bairro, sem telefone nem nome do cliente.
 import { useState } from 'react'
 import { Banknote, MapPin, ShoppingBag } from 'lucide-react'
-import { formatarCentavos, formatarHora } from '@/shared/format'
+import { formatarCentavos, formatarHora, seloDaSituacao, textoPagamento } from '@/shared/format'
 import { Badge, Button, Card, Select, cn } from '@/shared/ui'
 import { motoboysDasLojas, type MotoboyCarga, type PedidoPronto } from '../api'
-import { ROTULO_ORIGEM, ROTULO_STATUS_PEDIDO, exigeConfirmarForaDaArea, seloDoPix, textoPagamento, trocoALevar } from '../estados'
+import { ROTULO_ORIGEM, ROTULO_STATUS_PEDIDO, exigeConfirmarForaDaArea } from '../estados'
 
 interface Props {
   pedido: PedidoPronto
@@ -31,9 +31,9 @@ export function PedidoProntoCard({ pedido, motoboys, selecionado, aoAlternar, ao
   const [motoboyId, setMotoboyId] = useState('')
   const temMotoboy = pedido.motoboy_id !== null
   const destino = [pedido.endereco.resumo, pedido.endereco.bairro].filter(Boolean).join(' · ')
-  const troco = trocoALevar(pedido)
+  const troco = pedido.troco_centavos
   const semTaxa = exigeConfirmarForaDaArea(pedido)
-  const seloPix = seloDoPix(pedido)
+  const seloPix = seloDaSituacao(pedido.situacao_pagamento)
 
   return (
     <Card className={cn('flex flex-col gap-3 p-4', selecionado && 'border-salvia ring-1 ring-salvia')}>

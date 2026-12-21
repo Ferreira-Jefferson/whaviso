@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { formatarCentavos, rotuloPrecoItem } from '@/shared/format'
+import { formatarCentavos, OPCOES_FORMA_PAGAMENTO, ROTULO_FORMA_PAGAMENTO, rotuloCliente, rotuloPrecoItem, type FormaPagamentoChave } from '@/shared/format'
 import { AlertaClienteSuspeito, Banner, Button, Dialog, Field, Input, MoneyInput, PhoneInput, SegmentedControl, Select, SeloSuspeito, Textarea, useToast } from '@/shared/ui'
 import type { CategoriaResolvida, ItemResolvido } from '@/shared/contracts/_generated/cardapio'
 import type { PedidoCriarManualEntrada } from '@/shared/contracts/_generated/pedidos'
@@ -19,7 +19,6 @@ import {
   useTaxaDaEntrega,
   type LocalDaEntrega,
 } from '../api_manual'
-import { ROTULO_PAGAMENTO, saldoDoPedido, trocoADevolver } from '../estados'
 
 interface Props {
   aberto: boolean
@@ -28,7 +27,7 @@ interface Props {
   aoLancar?: () => void
 }
 
-type Forma = keyof typeof ROTULO_PAGAMENTO | 'fiado'
+type Forma = FormaPagamentoChave | 'fiado'
 interface Linha {
   chave: number
   itemId: string
@@ -71,13 +70,13 @@ function lembrarModalidade(m: 'entrega' | 'retirada'): void {
   }
 }
 
-const OPCOES_FORMA_SINAL = (Object.keys(ROTULO_PAGAMENTO) as Array<keyof typeof ROTULO_PAGAMENTO>).map((k) => ({ value: k, label: ROTULO_PAGAMENTO[k] }))
+const OPCOES_FORMA_SINAL = OPCOES_FORMA_PAGAMENTO
 
 /** Fiado vem logo depois de Pix: o cliente antigo que paga no fim do mês. */
 const OPCOES_PAGAMENTO: ReadonlyArray<{ value: Forma; label: string }> = [
-  ...(Object.keys(ROTULO_PAGAMENTO) as Array<keyof typeof ROTULO_PAGAMENTO>).filter((k) => k !== 'outro').map((k) => ({ value: k, label: ROTULO_PAGAMENTO[k] })),
+  ...OPCOES_FORMA_PAGAMENTO.filter((o) => o.value !== 'outro'),
   { value: 'fiado', label: 'Fiado (paga depois)' },
-  { value: 'outro', label: ROTULO_PAGAMENTO.outro },
+  { value: 'outro', label: ROTULO_FORMA_PAGAMENTO.outro },
 ]
 
 /** Por que o item não aparece na lista do pedido. Texto curto para a dona saber onde resolver. */
@@ -188,10 +187,10 @@ function EtapaCliente({ aoEscolher, aoFechar }: { aoEscolher: (id: string, nome:
             <li key={c.id}>
               <button
                 type="button"
-                onClick={() => aoEscolher(c.id, c.nome ?? 'Cliente sem nome', c.suspeito ? { motivo: c.suspeito_motivo ?? null } : undefined)}
+                onClick={() => aoEscolher(c.id, rotuloCliente(c.nome), c.suspeito ? { motivo: c.suspeito_motivo ?? null } : undefined)}
                 className="flex min-h-11 w-full items-center justify-between rounded-input border border-linha bg-cartao px-3 text-left text-sm hover:border-salvia focus-visible:outline-2 focus-visible:outline-salvia"
               >
-                <b>{c.nome ?? 'Cliente sem nome'}</b>
+                <b>{rotuloCliente(c.nome)}</b>
                 {c.suspeito && <SeloSuspeito />}
                 <span className="ml-auto text-tinta-2">{c.telefone_mascarado}</span>
               </button>
@@ -262,7 +261,7 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
   const [dia, setDia] = useState('')
   const [hora, setHora] = useState('')
   const [sinal, setSinal] = useState<number | null>(null)
-  const [formaSinal, setFormaSinal] = useState<keyof typeof ROTULO_PAGAMENTO>('dinheiro')
+  const [formaSinal, setFormaSinal] = useState<FormaPagamentoChave>('dinheiro')
   const [erro, setErro] = useState<string | null>(null)
   const [chaveIdem] = useState(() => crypto.randomUUID())
 
@@ -325,7 +324,8 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
   const pct = regras.data?.agendamento.sinal_percentual ?? null
   const sinalSugerido = pct ? Math.round((total * pct) / 100) : null
   const fiado = forma === 'fiado'
-  const troco = trocoADevolver({ forma_pagamento: fiado ? null : forma, troco_para_centavos: trocoPara, total_centavos: total })
+  // Prévia do pedido ainda não salvo: a api refaz a conta (dinheiro_do_pedido) ao criar.
+  const troco = !fiado && forma === 'dinheiro' && trocoPara != null && trocoPara > total ? trocoPara - total : null
 
   const atualizar = (chave: number, p: Partial<Linha>) =>
     setLinhas((ls) => ls.map((l) => (l.chave === chave ? { ...l, ...p } : l)))
@@ -611,7 +611,7 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
                 <Select ariaLabel="Forma do sinal" value={formaSinal} onChange={setFormaSinal} options={OPCOES_FORMA_SINAL} />
               </Field>
             )}
-            {sinal != null && sinal > 0 && <p className="text-tinta-2">Falta receber: {formatarCentavos(saldoDoPedido(total, sinal))}.</p>}
+            {sinal != null && sinal > 0 && <p className="text-tinta-2">Falta receber: {formatarCentavos(Math.max(0, total - sinal))}.</p>}
           </>
         )}
       </section>

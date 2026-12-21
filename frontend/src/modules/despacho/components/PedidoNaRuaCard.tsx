@@ -2,10 +2,10 @@
 // como o cliente paga e quanto de troco o entregador leva. É o que o dono consulta quando o
 // motoboy liga da rua ("para quem é o troco de R$ 100?").
 import { Banknote, Bike, MapPin } from 'lucide-react'
-import { formatarCentavos } from '@/shared/format'
+import { formatarCentavos, textoPagamento } from '@/shared/format'
 import { Badge, Button, Card } from '@/shared/ui'
 import type { PedidoPronto } from '../api'
-import { ROTULO_ORIGEM, textoPagamento, trocoALevar, trocoInsuficiente } from '../estados'
+import { ROTULO_ORIGEM } from '../estados'
 
 interface Props {
   pedido: PedidoPronto
@@ -18,7 +18,7 @@ interface Props {
 
 export function PedidoNaRuaCard({ pedido, lojaNome, aoEntregue, entregando = false }: Props) {
   const destino = [pedido.endereco.resumo, pedido.endereco.bairro].filter(Boolean).join(' · ')
-  const troco = trocoALevar(pedido)
+  const troco = pedido.troco_centavos
   const quem = pedido.por_aplicativo ? 'Entregador de aplicativo' : (pedido.motoboy_nome ?? 'Motoboy não informado')
 
   return (
@@ -52,7 +52,7 @@ export function PedidoNaRuaCard({ pedido, lojaNome, aoEntregue, entregando = fal
           {troco != null && <span className="font-bold text-ambar"> (levar {formatarCentavos(troco)} de troco)</span>}
         </span>
       </p>
-      {trocoInsuficiente(pedido) && (
+      {pedido.troco_insuficiente && (
         <p className="text-sm font-bold text-ambar">O troco é para menos que o total. Confirme o valor com o cliente.</p>
       )}
       <div className="flex">

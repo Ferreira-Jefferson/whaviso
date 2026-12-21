@@ -17,11 +17,13 @@ const base: PedidoPronto = {
   zona_nome: null,
   valor_motoboy_centavos: 0,
   fora_da_area: false,
+  sugestao_fora_da_area: null,
   taxa_entrega_centavos: 800,
   forma_pagamento: 'dinheiro',
   troco_para_centavos: 10000,
   fiado: false,
   pago_online: false,
+  situacao_pagamento: 'a_receber', falta_receber_centavos: 7500, troco_centavos: 2500, dinheiro_com_motoboy_centavos: 7500, troco_insuficiente: false,
   origem: 'whatsapp',
   cliente_nome: 'Mariana',
   motoboy_id: null,
@@ -104,7 +106,7 @@ describe('PedidoNaRuaCard', () => {
   })
 
   it('fiado diz que não é para cobrar na porta (cida-r5-001)', () => {
-    render(<PedidoNaRuaCard pedido={{ ...base, status: 'saiu_entrega', forma_pagamento: null, troco_para_centavos: null, fiado: true }} aoEntregue={() => undefined} />)
+    render(<PedidoNaRuaCard pedido={{ ...base, status: 'saiu_entrega', forma_pagamento: null, troco_para_centavos: null, fiado: true, situacao_pagamento: 'fiado' }} aoEntregue={() => undefined} />)
     expect(screen.getByText('Fiado (paga depois): não cobrar na porta')).toBeTruthy()
     expect(screen.queryByText('Pagamento não informado')).toBeNull()
   })
@@ -160,6 +162,7 @@ describe('entrega fora da área', () => {
   })
 })
 
+// A situação do pagamento vem pronta da api (função dinheiro_do_pedido); o cartão só traduz no selo.
 describe('PedidoProntoCard: selo do Pix (cida r14, P3)', () => {
   const ver = (extra: Partial<PedidoPronto>) =>
     render(
@@ -169,20 +172,20 @@ describe('PedidoProntoCard: selo do Pix (cida r14, P3)', () => {
       />,
     )
   it('Pix confirmado mostra "Pix pago"', () => {
-    ver({ pago_online: true })
+    ver({ situacao_pagamento: 'pix_pago' })
     expect(screen.getByText('Pix pago')).toBeTruthy()
   })
   it('Pix sem pagamento confirmado mostra "Pix a confirmar"', () => {
-    ver({ pago_online: false })
+    ver({ situacao_pagamento: 'pix_a_confirmar' })
     expect(screen.getByText('Pix a confirmar')).toBeTruthy()
   })
   it('Pix com sinal recebido fala do saldo (patricia-r15-003)', () => {
-    ver({ pago_online: false, sinal_centavos: 500, total_centavos: 3000 })
+    ver({ situacao_pagamento: 'pix_saldo_a_confirmar' })
     expect(screen.queryByText('Pix a confirmar')).toBeNull()
     expect(screen.getByText('Pix do saldo a confirmar')).toBeTruthy()
   })
   it('Pix confirmado com saldo a receber diz "Pix parcial" (patricia-r16-001)', () => {
-    ver({ pago_online: true, sinal_centavos: 500, total_centavos: 3000 })
+    ver({ situacao_pagamento: 'pix_parcial' })
     expect(screen.getByText('Pix parcial')).toBeTruthy()
     expect(screen.queryByText('Pix pago')).toBeNull()
   })

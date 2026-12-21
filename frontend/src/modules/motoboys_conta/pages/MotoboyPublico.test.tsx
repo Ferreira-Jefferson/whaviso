@@ -55,7 +55,7 @@ describe('MotoboyPublico', () => {
       em_andamento: [{
         codigo: 'A-103', bairro: 'Centro', endereco: 'Rua das Flores, 12', referencia: 'Portão azul',
         forma_pagamento: 'dinheiro', total_centavos: 3500, troco_para_centavos: 10000,
-        troco_devolver_centavos: 6500, valor_centavos: 800, problema: false, fiado: false,
+        troco_centavos: 6500, situacao_pagamento: 'a_receber', falta_receber_centavos: 3500, dinheiro_com_motoboy_centavos: 3500, troco_insuficiente: false, valor_centavos: 800, problema: false, fiado: false,
       }],
     }), { status: 200 }))
     expect(await screen.findByText('Corrida em andamento')).toBeTruthy()
@@ -69,7 +69,7 @@ describe('MotoboyPublico', () => {
       ...PAGINA,
       em_andamento: [{
         codigo: 'A-9', bairro: 'Centro', endereco: 'Rua B, 2', referencia: null, forma_pagamento: 'dinheiro',
-        total_centavos: 3000, troco_para_centavos: null, troco_devolver_centavos: null, valor_centavos: 500, problema: true, fiado: false,
+        total_centavos: 3000, troco_para_centavos: null, troco_centavos: null, situacao_pagamento: 'a_receber', falta_receber_centavos: 0, dinheiro_com_motoboy_centavos: 3000, troco_insuficiente: false, valor_centavos: 500, problema: true, fiado: false,
       }],
     }), { status: 200 }))
     expect(await screen.findByText('Corrida em andamento')).toBeTruthy()
@@ -77,12 +77,12 @@ describe('MotoboyPublico', () => {
   })
 
   it('pedido fiado: não manda cobrar e fica fora do dinheiro a devolver (diego-r13-001)', async () => {
-    const base = { bairro: 'Centro', endereco: 'Rua A, 1', referencia: null, troco_para_centavos: null, troco_devolver_centavos: null, valor_centavos: 500, problema: false }
+    const base = { bairro: 'Centro', endereco: 'Rua A, 1', referencia: null, troco_para_centavos: null, troco_centavos: null, situacao_pagamento: 'a_receber', falta_receber_centavos: 0, dinheiro_com_motoboy_centavos: 0, troco_insuficiente: false, valor_centavos: 500, problema: false }
     montar(new Response(JSON.stringify({
       ...PAGINA,
       em_andamento: [
-        { ...base, codigo: 'F-1', forma_pagamento: 'dinheiro', total_centavos: 4400, fiado: false },
-        { ...base, codigo: 'F-2', forma_pagamento: 'dinheiro', total_centavos: 1000, fiado: true },
+        { ...base, codigo: 'F-1', forma_pagamento: 'dinheiro', total_centavos: 4400, fiado: false, dinheiro_com_motoboy_centavos: 4400 },
+        { ...base, codigo: 'F-2', forma_pagamento: 'dinheiro', total_centavos: 1000, fiado: true, situacao_pagamento: 'fiado' },
       ],
     }), { status: 200 }))
     expect(await screen.findByText(/Dinheiro a devolver à loja no fim: R\$\s?44,00/)).toBeTruthy()
@@ -91,14 +91,14 @@ describe('MotoboyPublico', () => {
   })
 
   it('mostra o total de cada pedido, quanto cobrar e a soma do dinheiro a devolver à loja', async () => {
-    const base = { bairro: 'Centro', endereco: 'Rua A, 1', referencia: null, troco_para_centavos: null, troco_devolver_centavos: null, valor_centavos: 500, problema: false, fiado: false }
+    const base = { bairro: 'Centro', endereco: 'Rua A, 1', referencia: null, troco_para_centavos: null, troco_centavos: null, situacao_pagamento: 'a_receber', falta_receber_centavos: 0, dinheiro_com_motoboy_centavos: 0, troco_insuficiente: false, valor_centavos: 500, problema: false, fiado: false }
     montar(new Response(JSON.stringify({
       ...PAGINA,
       em_andamento: [
         { ...base, codigo: 'A-1', forma_pagamento: 'pix', total_centavos: 2800 },
-        { ...base, codigo: 'A-2', forma_pagamento: 'dinheiro', total_centavos: 3000, troco_para_centavos: 5000, troco_devolver_centavos: 2000 },
+        { ...base, codigo: 'A-2', forma_pagamento: 'dinheiro', total_centavos: 3000, troco_para_centavos: 5000, troco_centavos: 2000, dinheiro_com_motoboy_centavos: 3000 },
         { ...base, codigo: 'A-3', forma_pagamento: 'credito', total_centavos: 3400 },
-        { ...base, codigo: 'A-4', forma_pagamento: 'dinheiro', total_centavos: 2000 },
+        { ...base, codigo: 'A-4', forma_pagamento: 'dinheiro', total_centavos: 2000, dinheiro_com_motoboy_centavos: 2000 },
       ],
     }), { status: 200 }))
     expect(await screen.findByText(/Dinheiro a devolver à loja no fim: R\$\s?50,00/)).toBeTruthy()

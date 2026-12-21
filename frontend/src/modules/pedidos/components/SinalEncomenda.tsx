@@ -1,15 +1,15 @@
 import { useState } from 'react'
 import { ApiError } from '@/shared/api_client'
-import { formatarCentavos } from '@/shared/format'
+import { formatarCentavos, OPCOES_FORMA_PAGAMENTO, type FormaPagamentoChave } from '@/shared/format'
 import { Button, MoneyInput, Select, useToast } from '@/shared/ui'
 import type { PedidoDetalheSaida } from '@/shared/contracts/_generated/pedidos'
 import type { PagamentoSaida } from '@/shared/contracts/_generated/pagamentos'
 import { useCobrarPixDoPedido, useModoPix, useRegistrarSinal } from '../api'
 import { useRegrasEncomenda } from '../api_manual'
-import { ROTULO_PAGAMENTO, saldoDoPedido, sinalDaEncomenda } from '../estados'
+import { sinalDaEncomenda } from '../estados'
 
-type FormaSinal = keyof typeof ROTULO_PAGAMENTO
-const OPCOES_FORMA_SINAL = (Object.keys(ROTULO_PAGAMENTO) as FormaSinal[]).map((k) => ({ value: k, label: ROTULO_PAGAMENTO[k] }))
+type FormaSinal = FormaPagamentoChave
+const OPCOES_FORMA_SINAL = OPCOES_FORMA_PAGAMENTO
 
 /**
  * Sinal da encomenda. A loja escolhe se pede sinal (percentual na configuração de encomendas);
@@ -26,7 +26,7 @@ export function SinalEncomenda({ p }: { p: PedidoDetalheSaida }) {
   const [forma, setForma] = useState<FormaSinal>('dinheiro')
   const [erro, setErro] = useState<string | null>(null)
   const [pix, setPix] = useState<PagamentoSaida | null>(null)
-  const falta = saldoDoPedido(p.total_centavos, p.sinal_centavos, p.status)
+  const falta = p.falta_receber_centavos
   const pct = regras.data?.agendamento.sinal_percentual ?? null
   const pedeSinal = pct != null && pct > 0
   const sinalAlvo = pedeSinal ? sinalDaEncomenda(p.total_centavos, pct) : 0

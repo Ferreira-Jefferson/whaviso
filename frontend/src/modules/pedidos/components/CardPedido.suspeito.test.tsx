@@ -29,6 +29,7 @@ const base = {
   agendado_para: null,
   sinal_centavos: 0,
   pago_online: false,
+  situacao_pagamento: 'quitado', falta_receber_centavos: 0, troco_centavos: null, dinheiro_com_motoboy_centavos: 0, troco_insuficiente: false,
   itens: [],
   fora_da_area: false,
   criado_em: new Date().toISOString(),

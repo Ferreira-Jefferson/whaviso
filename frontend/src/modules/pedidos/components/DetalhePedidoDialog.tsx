@@ -1,12 +1,12 @@
 import { Link } from 'react-router'
-import { formatarCentavos, formatarData, formatarHora } from '@/shared/format'
+import { formatarCentavos, formatarData, formatarHora, rotuloCliente, textoPagamento } from '@/shared/format'
 import { useLojaAtiva, usePodeNaLojaAtiva } from '@/shared/tenant'
 import { AlertaClienteSuspeito, Banner, Button, Dialog, ErrorState, Skeleton, TelefoneRevelavel } from '@/shared/ui'
 import type { PedidoDetalheSaida } from '@/shared/contracts/_generated/pedidos'
 import { usePedido } from '../api'
 import { revelarTelefoneDoCliente } from '../api_manual'
 import { BotaoImprimirComanda } from './BotaoImprimirComanda'
-import { nomeDeQuemMarcou, ROTULO_ORIGEM, textoPagamento, trocoADevolver } from '../estados'
+import { nomeDeQuemMarcou, ROTULO_ORIGEM } from '../estados'
 import { SinalEncomenda } from './SinalEncomenda'
 
 interface Props {
@@ -45,7 +45,7 @@ function Ficha({ p }: { p: PedidoDetalheSaida }) {
   const podeRevelar = usePodeNaLojaAtiva('dados_sensiveis:revelar')
   // A tela /fiscal exige fiscal:ver; sem a permissão o atalho levaria a "Sem permissão".
   const podeFiscal = usePodeNaLojaAtiva('fiscal:ver')
-  const troco = trocoADevolver(p)
+  const troco = p.troco_centavos
   const entrega = p.modalidade === 'entrega'
   const ativos = p.itens.filter((i) => !i.cancelado)
   return (
@@ -63,7 +63,7 @@ function Ficha({ p }: { p: PedidoDetalheSaida }) {
       )}
 
       <Secao titulo="Cliente">
-        <p className="font-bold">{p.cliente?.nome ?? 'Cliente sem nome'}</p>
+        <p className="font-bold">{rotuloCliente(p.cliente?.nome)}</p>
         {p.cliente?.telefone_mascarado && (
           <p className="text-tinta-2">
             <TelefoneRevelavel
