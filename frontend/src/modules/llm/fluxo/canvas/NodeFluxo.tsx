@@ -5,6 +5,7 @@ import { memo } from 'react'
 import { Handle, Position, type NodeProps, type Node } from '@xyflow/react'
 import { Badge, IconChip, cn } from '@/shared/ui'
 import { iconeDoTipo } from '../icones'
+import { TAMANHO_ROTULO_SAIDA } from './layout'
 
 export interface FluxoNodeData extends Record<string, unknown> {
   tipo: string
@@ -61,7 +62,11 @@ function NodeFluxoBase({ data, selected }: NodeProps<FluxoRFNode>) {
       {n > 0 ? (
         <div className="mt-2 flex flex-col gap-1.5 border-t border-linha pt-2">
           {data.handles.map((h) => (
-            <div key={h.id} className="flex items-center justify-end gap-1.5 text-xs text-tinta-2">
+            <div
+              key={h.id}
+              style={{ fontSize: TAMANHO_ROTULO_SAIDA }}
+              className="flex items-center justify-end gap-1.5 leading-tight text-tinta-2"
+            >
               <span className="truncate">{h.rotulo}</span>
               <Handle
                 id={h.id}

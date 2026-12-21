@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { COLUNAS, MINIMAPA, TAMANHO_ROTULO_SAIDA, ZOOM_MINIMO_LEGIVEL, posicoesDoMapa } from './layout'
+import { COLUNAS, CORPO_MINIMO_NA_TELA, MINIMAPA, PASSO_X, VAO_ENTRE_CARTOES, posicaoRotulo, TAMANHO_ROTULO_SAIDA, ZOOM_MINIMO_LEGIVEL, posicoesDoMapa } from './layout'
 
 const linha = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `n${i}`, posicao: { x: i * 220, y: 0 } }))
 
@@ -27,5 +27,20 @@ describe('posicoesDoMapa', () => {
     expect(TAMANHO_ROTULO_SAIDA).toBeGreaterThanOrEqual(13)
     expect(MINIMAPA.width).toBeLessThanOrEqual(120)
     expect(MINIMAPA.height).toBeLessThanOrEqual(80)
+  })
+
+  it('o rótulo na tela, no zoom mínimo do fit, passa de 11 px', () => {
+    expect(TAMANHO_ROTULO_SAIDA * ZOOM_MINIMO_LEGIVEL).toBeGreaterThanOrEqual(CORPO_MINIMO_NA_TELA)
+  })
+  it('o vão entre cartões cabe a seta de volta', () => {
+    expect(PASSO_X - 224).toBe(VAO_ENTRE_CARTOES)
+  })
+  it('seta para frente mantém o centro; seta de volta sai do meio dos cartões', () => {
+    const centro = { x: 100, y: 50 }
+    expect(posicaoRotulo({ x: 0, y: 0 }, { x: 280, y: 0 }, centro)).toEqual(centro)
+    const volta = posicaoRotulo({ x: 500, y: 100 }, { x: 60, y: 200 }, { x: 280, y: 150 })
+    expect(volta.x).toBeGreaterThan(500)
+    expect(volta.x).toBeLessThan(500 + VAO_ENTRE_CARTOES)
+    expect(volta.y).toBe(150)
   })
 })

@@ -18,7 +18,7 @@ export function montarEdges(
       source: e.de,
       target: e.para,
       sourceHandle: e.handle,
-      type: 'smoothstep',
+      type: 'fluxo',
       label: saida,
       ariaLabel: `Seta da etapa ${nomes.get(e.de) ?? 'sem nome'} para a etapa ${nomes.get(e.para) ?? 'sem nome'}, saída ${saida}`,
       labelBgPadding: [6, 2] as [number, number],

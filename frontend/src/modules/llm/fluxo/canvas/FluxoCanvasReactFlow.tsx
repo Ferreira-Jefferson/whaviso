@@ -18,6 +18,7 @@ import type { ItemCatalogo } from '../api'
 import { ROTULO_HANDLE, rotuloNode } from '../estados'
 import { montarEdges } from './edges'
 import { MINIMAPA, ZOOM_MINIMO_LEGIVEL, posicoesDoMapa } from './layout'
+import { EdgeFluxo } from './EdgeFluxo'
 import { NodeFluxo, type FluxoNodeData, type FluxoRFNode } from './NodeFluxo'
 
 interface Props {
@@ -69,6 +70,7 @@ export default function FluxoCanvasReactFlow({
   podeEditar,
 }: Props) {
   const nodeTypes = useMemo(() => ({ fluxo: NodeFluxo }), [])
+  const edgeTypes = useMemo(() => ({ fluxo: EdgeFluxo }), [])
   const [nodes, setNodes, onNodesChange] = useNodesState<FluxoRFNode>(
     montarNodes(grafo, catalogo, problemas, selecionado),
   )
@@ -102,6 +104,7 @@ export default function FluxoCanvasReactFlow({
       nodes={nodes}
       edges={edges}
       nodeTypes={nodeTypes}
+      edgeTypes={edgeTypes}
       onNodesChange={onNodesChange}
       onNodeDragStop={(_e, node) => onMover(node.id, node.position.x, node.position.y)}
       onNodeClick={(_e, node) => onSelecionar(node.id)}
