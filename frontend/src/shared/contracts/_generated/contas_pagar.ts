@@ -213,11 +213,14 @@ export const AcertoAjusteEntrada = z.strictObject({
   chave_idempotencia: ChaveIdempotencia.optional(),
 })
 
-/** Paga o periodo [de,ate] de um motoboy. total_centavos = o visto; 409 se divergir ou sobrepor pago. */
+/**
+ * Paga o saldo em aberto de um motoboy (todo lancamento sem acerto). total_centavos = o saldo visto; 409 se
+ * divergir. `de` e `ate` sao so o periodo que a tela consultava: nao mudam o que se paga.
+ */
 export const PagarAcertoEntrada = z.strictObject({
   motoboy_id: UuidSchema,
-  de: Dia,
-  ate: Dia,
+  de: Dia.optional(),
+  ate: Dia.optional(),
   total_centavos: z.number().int(),
 })
 
