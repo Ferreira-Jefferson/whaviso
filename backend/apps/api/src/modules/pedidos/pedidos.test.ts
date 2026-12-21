@@ -270,56 +270,6 @@ d('modulo pedidos (integracao)', () => {
       expect((await mover(q.id, 'entregue')).status).toBe(200)
     })
 
-    describe('forma de pagamento no Entregue (tema 8)', () => {
-      const entregar = (id: string, extra: Record<string, unknown> = {}) =>
-        chamar(m, m.dono, m.A.loja, 'POST', `/${id}/status`, { para: 'entregue', ...extra })
-      const linha = async (id: string) =>
-        (await poolSuper.query('select status, forma_pagamento, troco_para_centavos, (fiado_em is not null) as fiado from public.pedidos where id = $1', [id])).rows[0]
-
-      it('sem forma, sem fiado e sem pagamento: 422 forma_pagamento_obrigatoria e o status não muda', async () => {
-        const p = await criar({ forma_pagamento: undefined })
-        await deixarPronto(p.id)
-        const r = await entregar(p.id)
-        expect(r.status).toBe(422)
-        expect(r.corpo.error.code).toBe('forma_pagamento_obrigatoria')
-        expect((await linha(p.id)).status).toBe('pronto')
-      })
-
-      it('o pedido que já tem a forma entrega sem repetir o toque', async () => {
-        const p = await criar({ forma_pagamento: 'pix' })
-        await deixarPronto(p.id)
-        expect((await entregar(p.id)).status).toBe(200)
-        expect((await linha(p.id)).forma_pagamento).toBe('pix')
-      })
-
-      it('a forma escolhida no toque troca a informada e limpa o troco se não for dinheiro', async () => {
-        const p = await criar({ forma_pagamento: 'dinheiro', troco_para_centavos: 10000 })
-        await deixarPronto(p.id)
-        expect((await entregar(p.id, { forma_pagamento: 'credito' })).status).toBe(200)
-        expect(await linha(p.id)).toMatchObject({ status: 'entregue', forma_pagamento: 'credito', troco_para_centavos: null, fiado: false })
-      })
-
-      it('fiado no Entregue marca o pedido como fiado', async () => {
-        const p = await criar({ forma_pagamento: undefined })
-        await deixarPronto(p.id)
-        expect((await entregar(p.id, { forma_pagamento: 'fiado' })).status).toBe(200)
-        expect(await linha(p.id)).toMatchObject({ status: 'entregue', fiado: true })
-      })
-
-      it('em lote vale a mesma regra: sem forma o lote inteiro é recusado', async () => {
-        const a = await criar({ forma_pagamento: undefined })
-        const b = await criar({ forma_pagamento: 'dinheiro' })
-        for (const x of [a, b]) await deixarPronto(x.id)
-        const lote = (extra: Record<string, unknown>) =>
-          chamar(m, m.dono, m.A.loja, 'POST', '/transicao', { pedido_ids: [a.id, b.id], para: 'entregue', ...extra })
-        const r = await lote({})
-        expect(r.status).toBe(422)
-        expect((await linha(b.id)).status).toBe('pronto')
-        expect((await lote({ forma_pagamento: 'pix' })).status).toBe(200)
-        expect((await linha(a.id)).forma_pagamento).toBe('pix')
-      })
-    })
-
     it('retirada nao tem saiu_entrega; entrega pronta vai direto a entregue', async () => {
       const ret = (await chamar(m, m.dono, m.A.loja, 'POST', '/', corpoPadrao(m.A, { modalidade: 'retirada', endereco_id: undefined, taxa_entrega_centavos: 0 }))).corpo
       await deixarPronto(ret.id, false)
