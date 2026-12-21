@@ -1,7 +1,7 @@
 // Card de um pedido PRONTO para sair (sem corrida): codigo, destino, valor do motoboy e as acoes:
-// marcar para montar uma corrida, atribuir motoboy e, com motoboy atribuido, "Saiu para entrega".
+// marcar para montar uma corrida, escolher o motoboy (escolher ja atribui) e "Saiu para entrega".
+// Com um unico motoboy livre da loja, o botao vira "Saiu com <nome>": um toque atribui e sai.
 // Retirada pronta usa o mesmo card com a acao "Cliente retirou". Endereco so em resumo/bairro, sem telefone nem nome do cliente.
-import { useState } from 'react'
 import { Banknote, MapPin, ShoppingBag } from 'lucide-react'
 import { formatarCentavos, formatarHora, seloDaSituacao, textoPagamento } from '@/shared/format'
 import { Badge, Button, Card, Select, cn } from '@/shared/ui'
@@ -15,7 +15,8 @@ interface Props {
   aoAlternar: () => void
   aoAtribuir: (motoboyId: string) => void
   atribuindo: boolean
-  aoSair: () => void
+  /** Sem motoboy no pedido e com um só livre, o botão leva o id dele: a tela atribui e manda sair num toque. */
+  aoSair: (motoboyUnicoId?: string) => void
   /** Saída por entregador de aplicativo: dispensa o motoboy. */
   aoSairPorAplicativo?: () => void
   saindo: boolean
@@ -27,9 +28,15 @@ interface Props {
   aoAjustarEntrega?: () => void
 }
 
+/** Motoboy livre: sem corrida nem pedido em aberto, nesta loja ou nas outras. */
+function motoboyLivre(m: MotoboyCarga): boolean {
+  return m.corridas_abertas + m.pedidos_em_aberto + m.corridas_abertas_outras_lojas + m.pedidos_em_aberto_outras_lojas === 0
+}
+
 export function PedidoProntoCard({ pedido, motoboys, selecionado, aoAlternar, aoAtribuir, atribuindo, aoSair, aoSairPorAplicativo, saindo, retirada = false, lojaNome, aoAjustarEntrega }: Props) {
-  const [motoboyId, setMotoboyId] = useState('')
   const temMotoboy = pedido.motoboy_id !== null
+  const candidatos = motoboysDasLojas(motoboys, [pedido.loja_id])
+  const unico = !temMotoboy && candidatos.length === 1 && motoboyLivre(candidatos[0]!) ? candidatos[0]! : null
   const destino = [pedido.endereco.resumo, pedido.endereco.bairro].filter(Boolean).join(' · ')
   const troco = pedido.troco_centavos
   const semTaxa = exigeConfirmarForaDaArea(pedido)
@@ -103,7 +110,7 @@ export function PedidoProntoCard({ pedido, motoboys, selecionado, aoAlternar, ao
 
       {retirada ? (
         <div className="flex">
-          <Button loading={saindo} onClick={aoSair}>
+          <Button loading={saindo} onClick={() => aoSair()}>
             Cliente retirou
           </Button>
         </div>
@@ -114,18 +121,17 @@ export function PedidoProntoCard({ pedido, motoboys, selecionado, aoAlternar, ao
             <Select
               className="min-w-0 flex-1 basis-44"
               ariaLabel={`Motoboy para o pedido ${pedido.codigo}`}
-              value={motoboyId}
-              onChange={setMotoboyId}
+              // Escolher o motoboy já atribui: não há botão Atribuir. O seletor volta ao rótulo.
+              value=""
+              disabled={atribuindo || saindo}
+              onChange={(id) => { if (id !== '') aoAtribuir(id) }}
               options={[
                 { value: '', label: temMotoboy ? 'Trocar motoboy' : 'Escolher motoboy' },
-                ...motoboysDasLojas(motoboys, [pedido.loja_id]).map((m) => ({ value: m.id, label: m.nome })),
+                ...candidatos.map((m) => ({ value: m.id, label: m.nome })),
               ]}
             />
-            <Button variante="secondary" disabled={motoboyId === ''} loading={atribuindo} onClick={() => aoAtribuir(motoboyId)}>
-              Atribuir
-            </Button>
-            <Button disabled={!temMotoboy} loading={saindo} onClick={aoSair}>
-              Saiu para entrega
+            <Button disabled={!temMotoboy && !unico} loading={saindo || atribuindo} onClick={() => aoSair(unico?.id)}>
+              {unico ? `Saiu com ${unico.nome}` : 'Saiu para entrega'}
             </Button>
             {aoSairPorAplicativo && (
               <Button variante="secondary" disabled={saindo} onClick={aoSairPorAplicativo}>
@@ -135,7 +141,7 @@ export function PedidoProntoCard({ pedido, motoboys, selecionado, aoAlternar, ao
           </div>
           {!temMotoboy && (
             <p className="text-xs text-tinta-2">
-              Atribua um motoboy para o pedido sair. Se um entregador de aplicativo vai levar, use "Saiu por aplicativo":
+              Escolha um motoboy para o pedido sair. Se um entregador de aplicativo vai levar, use "Saiu por aplicativo":
               não precisa cadastrar motoboy e não gera repasse.
             </p>
           )}

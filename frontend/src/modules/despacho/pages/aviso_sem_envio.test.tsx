@@ -116,3 +116,39 @@ describe('Despacho: alerta de aviso ao motoboy', () => {
     expect(screen.queryByText(/não recebeu o aviso/)).toBeNull()
   })
 })
+
+describe('Despacho: um só motoboy livre sai num toque', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.endsWith('/v1/lojas')) return new Response(JSON.stringify(LOJAS), { status: 200 })
+      if (init?.method === 'POST') return new Response(JSON.stringify({ pedido_id: PEDIDO, motoboy_id: MOTOBOY, motoboy_nome: 'Diego', corrida_id: null }), { status: 200 })
+      if (url.endsWith('/v1/despacho')) {
+        return new Response(JSON.stringify({
+          pedidos_prontos: [{ ...PRONTO, motoboy_id: null, motoboy_nome: null }], retiradas_prontas: [], pedidos_na_rua: [], corridas: [],
+          motoboys: [{ id: MOTOBOY, nome: 'Diego', veiculo: 'moto', corridas_abertas: 0, pedidos_em_aberto: 0 }],
+        }), { status: 200 })
+      }
+      return new Response('{}', { status: 404 })
+    }))
+  })
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+    document.documentElement.removeAttribute('style')
+  })
+
+  it('atribui e manda sair com um clique, nessa ordem', async () => {
+    render(
+      <QueryClientProvider client={criarQueryClient()}>
+        <AuthProvider><ToastProvider><TenantProvider><MemoryRouter><Despacho /></MemoryRouter></TenantProvider></ToastProvider></AuthProvider>
+      </QueryClientProvider>,
+    )
+    fireEvent.click(await screen.findByRole('button', { name: 'Saiu com Diego' }))
+    await screen.findAllByText('Pedido saiu para entrega.')
+    const posts = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls
+      .filter((c) => (c[1] as RequestInit | undefined)?.method === 'POST')
+      .map((c) => String(c[0]).replace(/^.*\/v1/, ''))
+    expect(posts).toEqual([`/despacho/pedidos/${PEDIDO}/motoboy`, `/despacho/pedidos/${PEDIDO}/sair`])
+  })
+})

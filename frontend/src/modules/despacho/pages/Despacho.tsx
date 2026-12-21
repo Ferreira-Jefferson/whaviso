@@ -57,7 +57,7 @@ export default function Despacho() {
   const lojaTitulo = esteira ? 'todas as lojas' : tenant.lojaAtiva?.nome
   // Retirar encomenda com saldo em aberto ou de data futura pede confirmação (marcos-r12-001).
   const [retirando, setRetirando] = useState<{ id: string; texto: string } | null>(null)
-  const [foraDaArea, setForaDaArea] = useState<{ pedido: PedidoPronto; porAplicativo: boolean } | null>(null)
+  const [foraDaArea, setForaDaArea] = useState<{ pedido: PedidoPronto; porAplicativo: boolean; motoboyId?: string } | null>(null)
   const [erroForaDaArea, setErroForaDaArea] = useState<string | null>(null)
 
   const [selecionados, setSelecionados] = useState<ReadonlySet<string>>(new Set())
@@ -102,7 +102,7 @@ export default function Despacho() {
     )
   }
 
-  function sairPedido(pedidoId: string, retirada: boolean, confirmarForaDaArea = false, porAplicativo = false, forma?: FormaNaEntrega) {
+  function sairPedido(pedidoId: string, retirada: boolean, confirmarForaDaArea = false, porAplicativo = false, forma?: FormaNaEntrega, motoboyId?: string) {
     setErro(null)
     setSemAviso(null) // o aviso é de um despacho só: outra ação o tira da tela
     setSaindoId(pedidoId)
@@ -119,7 +119,13 @@ export default function Despacho() {
       },
     }
     if (retirada) retirado.mutate({ pedidoId, forma }, opcoes)
-    else sair.mutate({ pedidoId, confirmarForaDaArea, porAplicativo }, opcoes)
+    else if (motoboyId) {
+      // Um só motoboy livre: atribui e manda sair no mesmo toque. Se a atribuição falha, o pedido não sai.
+      atribuir.mutateAsync({ pedidoId, motoboyId }).then(
+        () => sair.mutate({ pedidoId, confirmarForaDaArea, porAplicativo }, opcoes),
+        (e: Error) => { setErro(mensagem(e, 'Não foi possível atribuir o motoboy.')); setSaindoId(null); setForaDaArea(null) },
+      )
+    } else sair.mutate({ pedidoId, confirmarForaDaArea, porAplicativo }, opcoes)
   }
 
   // Entregue e retirada pedem a forma de pagamento num toque, marcada com a que o cliente informou.
@@ -145,9 +151,9 @@ export default function Despacho() {
   }
 
   /** Entrega fora da área e sem taxa pede confirmação antes de sair; as demais saem direto. */
-  function pedirSaida(pedido: (typeof prontos)[number], porAplicativo = false) {
-    if (exigeConfirmarForaDaArea(pedido)) { setErroForaDaArea(null); setForaDaArea({ pedido, porAplicativo }) }
-    else sairPedido(pedido.pedido_id, false, false, porAplicativo)
+  function pedirSaida(pedido: (typeof prontos)[number], porAplicativo = false, motoboyId?: string) {
+    if (exigeConfirmarForaDaArea(pedido)) { setErroForaDaArea(null); setForaDaArea({ pedido, porAplicativo, motoboyId }) }
+    else sairPedido(pedido.pedido_id, false, false, porAplicativo, undefined, motoboyId)
   }
 
   function pedirRetirada(pedido: PedidoPronto) {
@@ -332,7 +338,7 @@ export default function Despacho() {
                       aoAlternar={() => alternar(p.pedido_id)}
                       aoAtribuir={(motoboyId) => atribuirMotoboy(p.pedido_id, motoboyId)}
                       atribuindo={atribuindoId === p.pedido_id}
-                      aoSair={() => pedirSaida(p)}
+                      aoSair={(motoboyId) => pedirSaida(p, false, motoboyId)}
                       aoSairPorAplicativo={() => pedirSaida(p, true)}
                       lojaNome={esteira ? p.loja_nome : lojaNome}
                       aoAjustarEntrega={() => { setErroAjuste(null); setAjustando(p) }}
@@ -537,7 +543,7 @@ export default function Despacho() {
           ajustar.mutate(
             { pedidoId: alvo.pedido.pedido_id, taxaCentavos, valorMotoboyCentavos },
             {
-              onSuccess: () => sairPedido(alvo.pedido.pedido_id, false, true, alvo.porAplicativo),
+              onSuccess: () => sairPedido(alvo.pedido.pedido_id, false, true, alvo.porAplicativo, undefined, alvo.motoboyId),
               onError: (e) => setErroForaDaArea(mensagem(e, 'Não foi possível salvar os valores. Tente de novo.')),
             },
           )

@@ -1,7 +1,7 @@
 // Cartões do despacho: entrega por aplicativo sem motoboy (patricia-r3-003) e pedidos na rua (cida-r3-002).
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import type { PedidoPronto } from '../api'
+import type { MotoboyCarga, PedidoPronto } from '../api'
 import { AjustarEntregaDialog } from './AjustarEntregaDialog'
 import { PedidoNaRuaCard } from './PedidoNaRuaCard'
 import { PedidoProntoCard } from './PedidoProntoCard'
@@ -188,5 +188,51 @@ describe('PedidoProntoCard: selo do Pix (cida r14, P3)', () => {
     ver({ situacao_pagamento: 'pix_parcial' })
     expect(screen.getByText('Pix parcial')).toBeTruthy()
     expect(screen.queryByText('Pix pago')).toBeNull()
+  })
+})
+
+// Tema 25: escolher o motoboy já atribui; com um só motoboy livre, "Saiu com <nome>" é um toque.
+describe('PedidoProntoCard: atribuir e sair num toque', () => {
+  const moto = (id: string, nome: string, ocupado = 0) => ({
+    id, nome, veiculo: 'moto', corridas_abertas: ocupado, pedidos_em_aberto: 0,
+    corridas_abertas_outras_lojas: 0, pedidos_em_aberto_outras_lojas: 0, ocupado_em_lojas: [],
+    lojas_atendidas: [], lojas_atendidas_ids: [],
+  }) as unknown as MotoboyCarga
+  function montar(motoboys: MotoboyCarga[], extra: Partial<PedidoPronto> = {}) {
+    const aoSair = vi.fn()
+    const aoAtribuir = vi.fn()
+    render(
+      <PedidoProntoCard
+        pedido={{ ...base, ...extra }} motoboys={motoboys} selecionado={false} aoAlternar={() => undefined}
+        aoAtribuir={aoAtribuir} atribuindo={false} aoSair={aoSair} saindo={false}
+      />,
+    )
+    return { aoSair, aoAtribuir }
+  }
+
+  it('um só motoboy livre: o botão diz o nome e leva o id dele', () => {
+    const { aoSair } = montar([moto('m1', 'Diego')])
+    fireEvent.click(screen.getByRole('button', { name: 'Saiu com Diego' }))
+    expect(aoSair).toHaveBeenCalledWith('m1')
+  })
+
+  it('escolher no seletor já atribui, sem botão Atribuir', () => {
+    const { aoAtribuir } = montar([moto('m1', 'Diego'), moto('m2', 'Rafael')])
+    expect(screen.queryByRole('button', { name: 'Atribuir' })).toBeNull()
+    fireEvent.change(screen.getByLabelText(/Motoboy para o pedido/), { target: { value: 'm2' } })
+    expect(aoAtribuir).toHaveBeenCalledWith('m2')
+    // Com dois motoboys, ninguém vem escolhido: o botão segue desligado.
+    expect((screen.getByRole('button', { name: 'Saiu para entrega' }) as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('o único motoboy está ocupado: não vem escolhido', () => {
+    montar([moto('m1', 'Diego', 1)])
+    expect((screen.getByRole('button', { name: 'Saiu para entrega' }) as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('pedido com motoboy já atribuído sai sem id extra', () => {
+    const { aoSair } = montar([moto('m1', 'Diego')], { motoboy_id: 'm1', motoboy_nome: 'Diego' })
+    fireEvent.click(screen.getByRole('button', { name: 'Saiu para entrega' }))
+    expect(aoSair).toHaveBeenCalledWith(undefined)
   })
 })
