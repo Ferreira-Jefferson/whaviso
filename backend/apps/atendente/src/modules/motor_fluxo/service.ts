@@ -23,9 +23,10 @@ import { claimMensagem, lerCardapioRaw, lockConversa } from './repo_leitura'
 import type { PixDecifra } from './pix'
 import * as escrita from './repo_escrita'
 import { resumoCarrinho } from './resumo'
-import { pedeHumano } from './entrada'
+import { classificarConfirmacao } from './confirmacao_llm'
+import { pedeHumano, respostaSimNao } from './entrada'
 import { consultarHarness, elegivelNaSaudacao, elegivelParaHarness, validarRascunho, type LlmMotor } from './texto_livre'
-import { ETAPA_INICIAL, type EstadoFluxo } from './tipos'
+import { ETAPA_INICIAL, type EntradaTurno, type EstadoFluxo } from './tipos'
 
 export type Desfecho = 'processada' | 'suprimida' | 'descartada' | 'vazio'
 
@@ -167,10 +168,20 @@ async function rodarTurno(deps: DepsMotor, tx: PoolClient, ctx: ContextoTurno, m
   const noDoHarness = etapa === 'saudacao' && elegivelNaSaudacao(entrada) ? deps.registry.get('pedir_categoria') : node
   if (deps.llm && noDoHarness && elegivelParaHarness(noDoHarness, entrada) && (await tentarHarness(deps, deps.llm, tx, ctx, mensagemId))) return
 
+  // Confirmação do pedido em texto que a lista fechada não reconhece: a LLM classifica a intenção.
+  // confirmar/cancelar viram o clique do botão; alterar/duvida são respondidas aqui; o resto segue ao node
+  // (repete a pergunta). Falha da LLM nunca confirma.
+  let entradaNode: EntradaTurno = entrada
+  if (deps.llm && elegivelParaConfirmacaoLlm(etapa, entrada)) {
+    const r = await interpretarConfirmacao(deps, deps.llm, tx, ctx, mensagemId)
+    if (r === 'tratado') return
+    entradaNode = r
+  }
+
   const nodeCtx: NodeContext = { loja_id: ctx.lojaId, conversa_id: ctx.conversaId }
   // O grafo publicado CONFIGURA o node determinístico (texto da saudacao, metodos de pagamento, ...);
   // sem config publicada, vale o default do node (comportamento do fluxo padrao, inalterado).
-  const bruta = await node.executar(entrada, configDoNode(node, ctx, etapa), nodeCtx)
+  const bruta = await node.executar(entradaNode, configDoNode(node, ctx, etapa), nodeCtx)
   const saida = SaidaNode.parse(bruta)
 
   const resultado = await aplicarEfeitos(
@@ -208,6 +219,73 @@ async function rodarTurno(deps: DepsMotor, tx: PoolClient, ctx: ContextoTurno, m
     { conversa_id: ctx.conversaId, etapa_ate: resultado.estado.etapa, respostas: mensagens.length },
     'turno processado',
   )
+}
+
+/** Texto livre na etapa `confirmar`, fora de sub-passo, que a lista fechada (respostaSimNao) não reconhece. */
+function elegivelParaConfirmacaoLlm(etapa: string, entrada: EntradaTurno): boolean {
+  const { evento, estado } = entrada
+  if (etapa !== 'confirmar' || estado.aguardando !== null) return false
+  if (evento.tipo !== 'texto' || !evento.texto) return false
+  return respostaSimNao(evento.texto) === null
+}
+
+/**
+ * Interpreta a resposta de confirmação pela LLM. Devolve a entrada a usar no node (clique equivalente de
+ * Confirmar ou Cancelar, ou a própria entrada, que repete a pergunta) ou 'tratado' quando já respondeu
+ * (alterar/duvida). `alterar` e `duvida` usam o harness: o texto vale, o handoff vale, e o rascunho de
+ * pedido é ignorado (o carrinho só muda pelos botões). A confirmação é repetida no fim da resposta.
+ */
+async function interpretarConfirmacao(
+  deps: DepsMotor,
+  llm: LlmMotor,
+  tx: PoolClient,
+  ctx: ContextoTurno,
+  mensagemId: string,
+): Promise<EntradaTurno | 'tratado'> {
+  const { entrada } = ctx
+  const resumo = resumoCarrinho(entrada.cardapio, entrada.estado.carrinho)
+  const intencao = await classificarConfirmacao(llm, {
+    lojaId: ctx.lojaId,
+    textoCliente: entrada.evento.texto ?? '',
+    resumoPedido: resumo.texto,
+  })
+  const clique = (botaoId: string): EntradaTurno => ({ ...entrada, evento: { tipo: 'botao', texto: null, botaoId } })
+  if (intencao === 'confirmar') return clique(BOTAO_CONFIRMAR)
+  if (intencao === 'cancelar') return clique(BOTAO_CANCELAR)
+  if (intencao !== 'alterar' && intencao !== 'duvida') return entrada
+
+  let resultado: ResultadoHarness | null = null
+  try {
+    resultado = await consultarHarness(
+      llm,
+      { lojaId: ctx.lojaId, clienteId: ctx.clienteId, conversaId: ctx.conversaId, mensagemId },
+      entrada,
+    )
+  } catch (erro) {
+    deps.logger.warn({ conversa_id: ctx.conversaId, err: erro }, 'harness da confirmação falhou: repetindo a pergunta')
+  }
+  if (!resultado || resultado.tipo !== 'resposta') return entrada
+
+  const { eventos, mensagens } = resultado.resposta
+  const handoff = eventos.some((e) => e.tipo === 'escalar_humano')
+  if (handoff) await passarParaHumano(tx, ctx)
+  const todas: MensagemProposta[] = [...mensagens]
+  if (!handoff) {
+    todas.push(
+      botoes(`${resumo.texto}\n\nPosso confirmar o pedido?`, [
+        { id: BOTAO_CONFIRMAR, rotulo: 'Confirmar' },
+        { id: BOTAO_MAIS, rotulo: 'Adicionar mais' },
+        { id: BOTAO_CANCELAR, rotulo: 'Cancelar' },
+      ]),
+    )
+  }
+  for (let i = 0; i < todas.length; i++) await enfileirar(tx, ctx, todas[i]!, `${mensagemId}:${i}`)
+  await escrita.marcarProcessada(tx, mensagemId)
+  deps.logger.info(
+    { conversa_id: ctx.conversaId, desfecho: `confirmacao_${intencao}`, respostas: todas.length },
+    'turno processado pelo harness (confirmação)',
+  )
+  return 'tratado'
 }
 
 /** Handoff: conversa para `humano` e notifica o painel da loja. */

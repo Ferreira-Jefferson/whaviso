@@ -3,7 +3,7 @@
 //   Adicionar mais -> volta a lista de categorias (novo item)
 //   Cancelar       -> encerra a conversa sem criar pedido
 // Texto livre "confirmar pedido" fora do botao NAO confirma (SEC-061, o motor nunca trata texto livre
-// como comando). Excecao: respostas curtas de uma lista fechada ("sim", "ok", "pode", "nao"), ver respostaSimNao. SEM LLM.
+// como comando). Excecao: respostas curtas de uma lista fechada ("sim", "ok", "pode", "nao"), ver respostaSimNao. O node em si e SEM LLM: texto que a lista nao reconhece e classificado antes, em service.ts (confirmacao_llm.ts), e vira o clique equivalente.
 import type { NodeContract, SaidaNode } from '@whaviso/shared/contracts'
 import { botoes, efeitoEncerrar, efeitoEstado, saida, texto } from '../acoes'
 import { iniciarEnderecoNovo, menuCategorias, reapresentar } from '../comum'

@@ -56,6 +56,15 @@ efetiva: `resposta` enfileira as mensagens, `escalar_humano` vira `status='human
 (confirmacao so por botao); `silencio` so consome a mensagem; `sem_llm`, erro ou rascunho invalido
 seguem pelo node (botoes). Rascunho com `observacao` nao e aplicado (carrinho nao tem o campo).
 
+## Confirmação do pedido em texto (confirmacao_llm.ts)
+
+Na etapa `confirmar`, a resposta de texto passa por duas camadas. A camada determinística (`respostaSimNao`,
+sem caixa, acento nem pontuação) cobre "sim", "ok", "não". O que ela não reconhece vai à LLM, que só
+classifica a intenção (`confirmar`, `cancelar`, `alterar`, `duvida`, `indefinido`, saída Zod). `confirmar` e
+`cancelar` viram o clique de Confirmar e Cancelar. `alterar` e `duvida` usam o harness: a resposta vale,
+o rascunho de pedido é ignorado e a confirmação volta no fim. `indefinido`, sem chave, erro ou timeout
+repetem a pergunta: falha da LLM nunca confirma. O texto do cliente não é logado.
+
 ## Grafo (grafo.ts, dados) e fonte publicada (fluxo_fonte.ts)
 
 `saudacao -> pedir_categoria -> montar_pedido -> confirmar -> endereco -> pagamento -> acompanhar`.
