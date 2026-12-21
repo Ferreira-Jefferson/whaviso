@@ -348,6 +348,45 @@ d('modulo despacho', () => {
     expect((await estado(f)).status).toBe('saiu_entrega')
   })
 
+  it('fora da área: o painel sugere taxa e repasse, e sair mesmo assim grava o maior repasse da loja (tema 11)', async () => {
+    const sul = (await q(
+      `insert into public.zonas_entrega (loja_id, nome, tipo, bairro, taxa_cliente_centavos, valor_motoboy_centavos)
+       values ($1,'Sul','bairro','Sul',900,1200) returning id`, [lojaA],
+    )).id
+    try {
+      const p = await pedido(lojaA, { status: 'pronto', zona: null })
+      const dentro = await pedido(lojaA, { status: 'pronto', zona: zonaA })
+      const painel = await A('GET', '/')
+      const card = (id: string) => painel.corpo.pedidos_prontos.find((x: { pedido_id: string }) => x.pedido_id === id)
+      // Sem coordenada, vale a zona de maior taxa; o repasse é o maior entre as zonas da loja.
+      expect(card(p).sugestao_fora_da_area).toEqual({ zona_nome: 'Sul', taxa_centavos: 900, valor_motoboy_centavos: 1200 })
+      expect(card(dentro).sugestao_fora_da_area).toBeNull()
+
+      await A('POST', `/pedidos/${p}/motoboy`, { motoboy_id: motoboyA })
+      const ok = await A('POST', `/pedidos/${p}/sair`, { confirmar_fora_da_area: true })
+      expect(ok.status, ok.body).toBe(200)
+      const gravado = async (id: string) =>
+        (await q<{ v: number }>('select valor_motoboy_centavos as v from public.pedidos where id = $1', [id])).v
+      expect(await gravado(p)).toBe(1200)
+
+      // O repasse que o dono já definiu não muda.
+      const editado = await pedido(lojaA, { status: 'pronto', zona: null })
+      await poolSuper.query('update public.pedidos set valor_motoboy_centavos = 950 where id = $1', [editado])
+      await A('POST', `/pedidos/${editado}/motoboy`, { motoboy_id: motoboyA })
+      expect((await A('POST', `/pedidos/${editado}/sair`, { confirmar_fora_da_area: true })).status).toBe(200)
+      expect(await gravado(editado)).toBe(950)
+
+      // Despachar a corrida confirmando também grava o padrão.
+      const f = await pedido(lojaA, { status: 'pronto', zona: null })
+      const c = await A('POST', '/corridas', { motoboy_id: motoboyA, pedido_ids: [f] })
+      const d = await A('POST', `/corridas/${c.corpo.id}/despachar`, { confirmar_fora_da_area: true })
+      expect(d.status, d.body).toBe(200)
+      expect(await gravado(f)).toBe(1200)
+    } finally {
+      await poolSuper.query('delete from public.zonas_entrega where id = $1', [sul])
+    }
+  })
+
   it('zona de raio ativa não esconde o fora da área: sair exige confirmação (Kenji, rodada 3)', async () => {
     const raio = (await q(
       `insert into public.zonas_entrega (loja_id, nome, tipo, area, taxa_cliente_centavos, valor_motoboy_centavos)

@@ -165,6 +165,13 @@ export const PedidoProntoSaida = z.strictObject({
   zona_nome: z.string().nullable(),
   valor_motoboy_centavos: Centavos,
   fora_da_area: z.boolean(),
+  /**
+   * Só em pedido fora da área: taxa da zona mais próxima e o maior valor de motoboy da loja. A tela os
+   * preenche no diálogo "Sair mesmo assim", e o dono pode mudar na hora.
+   */
+  sugestao_fora_da_area: z
+    .strictObject({ zona_nome: z.string().nullable(), taxa_centavos: Centavos, valor_motoboy_centavos: Centavos })
+    .nullable(),
   /** Taxa de entrega cobrada no pedido (zero em pedido fora da area sem taxa definida). */
   taxa_entrega_centavos: Centavos,
   /** Como o cliente paga e, em dinheiro, o valor da nota (o troco a levar sai de nota menos total). */

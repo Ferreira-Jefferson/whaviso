@@ -8,6 +8,9 @@ import type { DespachoModo, StatusPedido } from '@whaviso/shared/contracts'
 import { conflito, naoEncontrado, proibido, regraNegocio } from '../../shared/http_errors'
 import { pedidoForaDaArea, zonasAtivasDaLoja, type ZonaAtiva } from '../../shared/area_entrega'
 import * as repo from './repo'
+import {
+  maiorValorMotoboy, preencherRepassePadrao, sugerirForaDaArea, zonasComValorDasLojas, type ZonasComValor,
+} from './fora_da_area'
 import type {
   CorridaDto, DespachoModoDto, DespachoPainelDto, EntregaAjusteDto, MotoboyCargaDto, MotoboySeletorListaDto,
   ParadaDto, PedidoDespachoDto, PedidoProntoDto,
@@ -122,17 +125,33 @@ function exigirConfirmacaoForaDaArea(zonas: Zonas, paradas: readonly repo.Parada
   )
 }
 
+/**
+ * O dono confirmou a saída fora da área: o pedido sem repasse recebe o maior valor de motoboy da loja.
+ * Assim o link do motoboy e o acerto nunca mostram R$ 0,00 por essa entrega (o dono pôde editar antes).
+ */
+async function repassePadraoForaDaArea(
+  ex: Executor, zonas: Zonas, paradas: readonly repo.ParadaLinha[], confirmou: boolean,
+) {
+  for (const p of paradas) {
+    // Com taxa, o dono já decidiu a saída sem perguntar: o repasse vazio também recebe o padrão.
+    if (!confirmou && p.taxa_entrega_centavos === 0) continue
+    if (!foraDaArea(zonas, p) || p.valor_motoboy_centavos > 0) continue
+    const todas = (await zonasComValorDasLojas(ex, [p.loja_id])).get(p.loja_id) ?? []
+    await preencherRepassePadrao(ex, p.loja_id, p.pedido_id, maiorValorMotoboy(todas))
+  }
+}
+
 const camposPagamento = (p: repo.ParadaLinha) => ({
   taxa_entrega_centavos: p.taxa_entrega_centavos,
   forma_pagamento: p.forma_pagamento,
   troco_para_centavos: p.troco_para_centavos,
+  fiado: p.fiado,
+  pago_online: p.pago_online,
   situacao_pagamento: p.situacao_pagamento,
   falta_receber_centavos: p.falta_receber_centavos,
   troco_centavos: p.troco_centavos,
   dinheiro_com_motoboy_centavos: p.dinheiro_com_motoboy_centavos,
   troco_insuficiente: p.troco_insuficiente,
-  fiado: p.fiado,
-  pago_online: p.pago_online,
   origem: p.origem,
   cliente_nome: p.cliente_nome,
 })
@@ -245,7 +264,11 @@ export async function sairPedido(
     }
     const m = porAplicativo || !p.motoboy_id ? null : await motoboyParaLoja(tx, e, p.motoboy_id, p.loja_id)
     const parada = await repo.paradaDoPedido(tx, a.lojaId, pedidoId)
-    if (parada) exigirConfirmacaoForaDaArea(await zonasDasLojas(tx, [a.lojaId]), [parada], confirmouForaDaArea)
+    if (parada) {
+      const zonas = await zonasDasLojas(tx, [a.lojaId])
+      exigirConfirmacaoForaDaArea(zonas, [parada], confirmouForaDaArea)
+      await repassePadraoForaDaArea(tx, zonas, [parada], confirmouForaDaArea)
+    }
     const linha = await repo.moverPedidoPronto(tx, a.lojaId, pedidoId, 'saiu_entrega', porAplicativo)
     if (!linha) throw conflito('status_alterado', 'O pedido mudou de status, atualize a tela')
     await evento(tx, a, 'pedido.saiu_entrega', 'pedido', pedidoId, { motoboy_id: m?.id ?? null, por_aplicativo: porAplicativo })
@@ -449,7 +472,9 @@ export async function despachar(
       )
     }
     const paradas = await repo.paradasDasCorridas(tx, a.lojas, [corridaId])
-    exigirConfirmacaoForaDaArea(await zonasDasLojas(tx, a.lojas), paradas, confirmouForaDaArea)
+    const zonasDaCorrida = await zonasDasLojas(tx, a.lojas)
+    exigirConfirmacaoForaDaArea(zonasDaCorrida, paradas, confirmouForaDaArea)
+    await repassePadraoForaDaArea(tx, zonasDaCorrida, paradas, confirmouForaDaArea)
     const m = await motoboyParaLoja(tx, a, c.motoboy_id, c.loja_id)
     await exigirMotoboyEmTodasAsLojas(tx, a, m.id, await repo.lojasDaCorrida(tx, a.lojas, corridaId))
     const afetados = await repo.propagarMotoboy(tx, a.lojas, corridaId, m)
@@ -541,7 +566,9 @@ export async function definirModo(pool: Pool, a: Ator, modo: DespachoModo): Prom
 
 // ----------------------------------------------------------------------------- painel
 
-function paraPronto(p: repo.ParadaLinha, zonas: Zonas): PedidoProntoDto {
+function paraPronto(p: repo.ParadaLinha, zonas: Zonas, zonasValor: ZonasComValor): PedidoProntoDto {
+  const fora = foraDaArea(zonas, p)
+  const ponto = p.lat !== null && p.lng !== null ? { lat: p.lat, lng: p.lng } : null
   return {
     pedido_id: p.pedido_id,
     loja_id: p.loja_id,
@@ -552,7 +579,8 @@ function paraPronto(p: repo.ParadaLinha, zonas: Zonas): PedidoProntoDto {
     zona_id: p.zona_id,
     zona_nome: p.zona_nome,
     valor_motoboy_centavos: p.valor_motoboy_centavos,
-    fora_da_area: foraDaArea(zonas, p),
+    fora_da_area: fora,
+    sugestao_fora_da_area: fora ? sugerirForaDaArea(zonasValor.get(p.loja_id) ?? [], ponto) : null,
     ...camposPagamento(p),
     motoboy_id: p.motoboy_id,
     motoboy_nome: p.motoboy_nome,
@@ -572,13 +600,14 @@ export async function seletorMotoboys(pool: Pool, a: Ator): Promise<MotoboySelet
 /** Read-model do painel: queries agregadas, sem N+1. Na esteira unica cobre todas as lojas do escopo. */
 export async function painel(pool: Pool, a0: Ator): Promise<DespachoPainelDto> {
   const a = await comEscopo(pool, a0)
-  const [prontos, retiradas, naRua, corridas, motoboys, zonas] = await Promise.all([
+  const [prontos, retiradas, naRua, corridas, motoboys, zonas, zonasValor] = await Promise.all([
     repo.pedidosProntos(pool, a.lojas),
     repo.retiradasProntas(pool, a.lojas),
     repo.pedidosNaRua(pool, a.lojas),
     repo.listarCorridasAbertas(pool, a.lojas),
     repo.motoboysComCarga(pool, a.lojaId, a.lojasVisiveis ?? [a.lojaId], a.lojas),
     zonasDasLojas(pool, a.lojas),
+    zonasComValorDasLojas(pool, a.lojas),
   ])
   const paradas = corridas.length ? await repo.paradasDasCorridas(pool, a.lojas, corridas.map((c) => c.id)) : []
   const porCorrida = new Map<string, repo.ParadaLinha[]>()
@@ -604,9 +633,9 @@ export async function painel(pool: Pool, a0: Ator): Promise<DespachoPainelDto> {
   return {
     modo: a.modo,
     lojas: a.lojas.map((id) => ({ id, nome: a.nomes.get(id) ?? '' })),
-    pedidos_prontos: prontos.map((p) => paraPronto(p, zonas)),
-    retiradas_prontas: retiradas.map((p) => paraPronto(p, zonas)),
-    pedidos_na_rua: naRua.map((p) => paraPronto(p, zonas)),
+    pedidos_prontos: prontos.map((p) => paraPronto(p, zonas, zonasValor)),
+    retiradas_prontas: retiradas.map((p) => paraPronto(p, zonas, zonasValor)),
+    pedidos_na_rua: naRua.map((p) => paraPronto(p, zonas, zonasValor)),
     corridas: corridas.map((c) => paraCorrida(c, porCorrida.get(c.id) ?? [], zonas)),
     motoboys: cargas,
   }
