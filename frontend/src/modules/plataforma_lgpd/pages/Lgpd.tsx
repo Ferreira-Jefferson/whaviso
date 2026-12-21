@@ -1,15 +1,26 @@
 // Console do operador: pedidos de titular (LGPD). Hoje, anonimizar um cliente a pedido.
-import { PageHeader } from '@/shared/ui'
+import { ErrorState, PageHeader, Skeleton } from '@/shared/ui'
 import { AnonimizarCliente } from '../components/AnonimizarCliente'
+import { usePermissoesDoOperador } from '../api'
+
+const PERMISSAO = 'lgpd:anonimizar'
 
 export default function Lgpd() {
+  const { carregando, permissoes } = usePermissoesDoOperador()
+  const semPermissao = permissoes != null && !permissoes.has(PERMISSAO)
   return (
     <div>
       <PageHeader
         titulo="LGPD"
         descricao="Anonimize o cliente de uma loja quando ele pedir. A operadora não vê os dados do cliente."
       />
-      <AnonimizarCliente />
+      {carregando ? (
+        <Skeleton className="h-40 max-w-xl" />
+      ) : semPermissao ? (
+        <ErrorState titulo="Acesso restrito" descricao="Seu cargo não anonimiza clientes. Peça ao admin da plataforma." />
+      ) : (
+        <AnonimizarCliente />
+      )}
     </div>
   )
 }
