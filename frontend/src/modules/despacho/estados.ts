@@ -20,6 +20,7 @@ export const ROTULO_STATUS_PEDIDO: Record<StatusPedido, string> = {
   saiu_entrega: 'Saiu para entrega',
   entregue: 'Entregue',
   problema: 'Com problema',
+  cancelado: 'Cancelado',
 }
 
 export type EstadoCorrida = 'montando' | 'despachada' | 'concluida' | 'cancelada'

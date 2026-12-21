@@ -14,9 +14,10 @@ vi.mock('../api', () => ({
   useAbrirCaixa: () => mutacao, useRegistrarMovimento: () => mutacao, useFecharCaixa: () => mutacao,
   useIncluirAnteriores: () => mutacao,
   useFiado: () => ({ isPending: false, isError: false, isSuccess: true, refetch: vi.fn(), data: { itens: [], total_centavos: 0 } }),
-  useBaixaFiado: () => mutacao, useMarcarFiado: () => mutacao,
+  useMarcarFiado: () => mutacao,
   useFiadoCandidatos: () => ({ isPending: false, isError: false, isSuccess: true, data: { itens: [] }, refetch: vi.fn() }),
 }))
+vi.mock('@/shared/fiado/api', () => ({ useBaixaFiado: () => mutacao }))
 vi.mock('@/shared/tenant', () => ({ useLojaAtiva: () => ({ nome: 'Loja Teste' }) }))
 vi.mock('@/shared/ui', async (orig) => ({ ...(await orig<object>()), useToast: () => ({ mostrarToast: vi.fn() }) }))
 

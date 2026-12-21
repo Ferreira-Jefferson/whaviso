@@ -166,10 +166,12 @@ export const CaixaRelatorioSaida = z.strictObject({
   pedidos_com_problema: z.strictObject({
     qtd: z.number().int(), total_centavos: Centavos, pago_online_centavos: Centavos, sinal_pago_centavos: Centavos,
   }),
-  /** Pedidos cancelados no turno (status problema com tipo cancelamento). Mesma regra e mesmos campos de `pedidos_com_problema`. */
+  /** Pedidos cancelados no turno (status cancelado). Mesma regra e mesmos campos de `pedidos_com_problema`. */
   pedidos_cancelados: z.strictObject({
     qtd: z.number().int(), total_centavos: Centavos, pago_online_centavos: Centavos, sinal_pago_centavos: Centavos,
   }),
+  /** A devolver: Pix e sinal já recebidos dos pedidos cancelados no turno. `qtd` conta só os pedidos com dinheiro a devolver. */
+  a_devolver: z.strictObject({ qtd: z.number().int(), total_centavos: Centavos }),
   /** Pedidos entregues sem forma de pagamento e sem pagamento online: fora de `total_recebido_centavos` até alguém informar a forma. */
   sem_forma_informada: z.strictObject({ qtd: z.number().int(), total_centavos: Centavos }),
   /**
@@ -190,7 +192,7 @@ export const CaixaRelatorioSaida = z.strictObject({
     /** Códigos dos pedidos (até 10, em ordem). Se `qtd` for maior, a tela diz "e mais N". */
     codigos: z.array(z.string()),
   }),
-  /** Fiado marcado no turno (sem pedido com problema), a parte dele já paga (baixa) e o fiado total em aberto da loja. */
+  /** Fiado marcado no turno (regra única `fiado_pedidos`: sem pedido com problema), a parte dele já paga (baixa) e o fiado total em aberto da loja. */
   fiado_marcado_centavos: Centavos,
   fiado_marcado_quitado_centavos: Centavos,
   fiado_em_aberto_centavos: Centavos,

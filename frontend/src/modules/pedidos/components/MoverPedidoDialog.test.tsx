@@ -33,7 +33,7 @@ describe('MoverPedidoDialog', () => {
   })
 
   it('cancelado: o texto diz cancelado, não problema (marcos-r12-002)', () => {
-    const c = { ...card('problema', ['em_preparo']), problema_tipo: 'cancelamento' } as PedidoCard
+    const c = card('cancelado', ['em_preparo'])
     renderDialog(<MoverPedidoDialog card={c} ocupado={false} aoEscolher={() => undefined} aoCancelar={() => undefined} />)
     expect(screen.getByText(/Este pedido está cancelado/)).toBeTruthy()
     expect(screen.queryByText(/com problema/)).toBeNull()

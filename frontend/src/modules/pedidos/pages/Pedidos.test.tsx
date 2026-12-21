@@ -77,7 +77,7 @@ describe('Pedidos: aviso de pedido novo', () => {
             proximoCursor: null,
           })
           return new Response(
-            JSON.stringify({ colunas: { novo: col('novo'), em_preparo: col('em_preparo'), pronto: col('pronto'), saiu_entrega: col('saiu_entrega'), entregue: col('entregue'), problema: col('problema') } }),
+            JSON.stringify({ colunas: { novo: col('novo'), em_preparo: col('em_preparo'), pronto: col('pronto'), saiu_entrega: col('saiu_entrega'), entregue: col('entregue'), problema: col('problema'), cancelado: col('cancelado') } }),
             { status: 200 },
           )
         }
@@ -226,7 +226,7 @@ describe('Pedidos: aviso de pedido novo', () => {
   })
 
   it('pedido cancelado mostra o selo Cancelado no quadro', async () => {
-    cards = [{ ...card(1, 'problema', 'Ana'), problema_motivo: 'Cliente desistiu', problema_tipo: 'cancelamento' } as unknown as ReturnType<typeof card>]
+    cards = [{ ...card(1, 'cancelado', 'Ana'), problema_motivo: 'Cliente desistiu' } as unknown as ReturnType<typeof card>]
     montar()
     const art = await screen.findByRole('article', { name: 'Pedido 261215-001' })
     expect(within(art).getAllByText('Cancelado').length).toBeGreaterThan(0)
@@ -252,13 +252,13 @@ describe('Pedidos: aviso de pedido novo', () => {
     fireEvent.change(screen.getByLabelText('Motivo do cancelamento'), { target: { value: 'Cliente desistiu' } })
     fireEvent.click(confirmar)
     await waitFor(() => expect(posts).toHaveLength(1))
-    expect(posts[0]).toMatchObject({ para: 'problema', motivo: 'Cliente desistiu', cancelamento: true })
+    expect(posts[0]).toMatchObject({ para: 'cancelado', motivo: 'Cliente desistiu' })
   })
 
   it('pedido cancelado não conta como Problema no topo nem na aba (joana-r10-004)', async () => {
     cards = [
-      { ...card(1, 'problema', 'Ana'), problema_motivo: 'Veio errado', problema_tipo: 'problema' } as unknown as ReturnType<typeof card>,
-      { ...card(2, 'problema', 'Bia'), problema_motivo: 'Desistiu', problema_tipo: 'cancelamento' } as unknown as ReturnType<typeof card>,
+      { ...card(1, 'problema', 'Ana'), problema_motivo: 'Veio errado' } as unknown as ReturnType<typeof card>,
+      { ...card(2, 'cancelado', 'Bia'), problema_motivo: 'Desistiu' } as unknown as ReturnType<typeof card>,
     ]
     montar()
     await screen.findByRole('article', { name: 'Pedido 261215-001' })
@@ -271,8 +271,8 @@ describe('Pedidos: aviso de pedido novo', () => {
 
   it('a aba e a coluna Problema listam só o problema; o cancelado fica em Cancelados (joana-r11-002)', async () => {
     cards = [
-      { ...card(1, 'problema', 'Ana'), problema_motivo: 'Veio errado', problema_tipo: 'problema' } as unknown as ReturnType<typeof card>,
-      { ...card(2, 'problema', 'Bia'), problema_motivo: 'Desistiu', problema_tipo: 'cancelamento' } as unknown as ReturnType<typeof card>,
+      { ...card(1, 'problema', 'Ana'), problema_motivo: 'Veio errado' } as unknown as ReturnType<typeof card>,
+      { ...card(2, 'cancelado', 'Bia'), problema_motivo: 'Desistiu' } as unknown as ReturnType<typeof card>,
     ]
     montar()
     await screen.findByRole('article', { name: 'Pedido 261215-001' })

@@ -74,18 +74,21 @@ export function rotuloAcao(card: PedidoCard, status: StatusPedido): string {
   return ROTULO_ACAO[status] ?? status
 }
 
+/** Pedido que saiu do fluxo (problema ou cancelado): mover é retomar. */
+const foraDoFluxo = (s: StatusPedido) => s === 'problema' || s === 'cancelado'
+
 export function acoesDoCard(card: PedidoCard): AcoesCard {
   const d = card.destinos
-  const principal = PREFERENCIA.find((s) => d.includes(s) && !(card.status === 'problema' && s === 'em_preparo')) ?? null
+  const principal = PREFERENCIA.find((s) => d.includes(s) && !(foraDoFluxo(card.status) && s === 'em_preparo')) ?? null
   return {
     principal,
-    retomar: card.status === 'problema' && d.includes('em_preparo'),
+    retomar: foraDoFluxo(card.status) && d.includes('em_preparo'),
     problema: d.includes('problema'),
   }
 }
 
 /** Ordem fisica das etapas (inclui rascunho): base para dizer se um destino avanca ou volta. */
-const ORDEM_STATUS: readonly StatusPedido[] = ['rascunho', 'novo', 'em_preparo', 'pronto', 'saiu_entrega', 'entregue', 'problema']
+const ORDEM_STATUS: readonly StatusPedido[] = ['rascunho', 'novo', 'em_preparo', 'pronto', 'saiu_entrega', 'entregue', 'problema', 'cancelado']
 
 export interface DestinoMover {
   status: ColunaKanban
@@ -105,7 +108,7 @@ export function destinosMover(card: PedidoCard): DestinoMover[] {
     status: c.chave,
     // Na retirada o último passo é o cliente buscar: "Entregue" não faz sentido para o dono.
     titulo: c.chave === 'entregue' && card.modalidade === 'retirada' ? 'Cliente retirou' : c.titulo,
-    direcao: card.status === 'problema' ? 'retomar' : ORDEM_STATUS.indexOf(c.chave) < atual ? 'tras' : 'frente',
+    direcao: foraDoFluxo(card.status) ? 'retomar' : ORDEM_STATUS.indexOf(c.chave) < atual ? 'tras' : 'frente',
   }))
 }
 

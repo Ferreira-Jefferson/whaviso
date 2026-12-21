@@ -21,6 +21,7 @@ import {
   AlertaClienteSuspeito,
   useToast,
 } from '@/shared/ui'
+import { ReceberFiado } from '@/shared/fiado'
 import { FiadoEmAberto } from './FiadoEmAberto'
 import { revelarTelefoneCliente, useAtualizarCliente, useClienteDetalhe, type ClienteDetalhe } from '../api'
 
@@ -47,6 +48,7 @@ export function DetalheClienteDialog({ id, aoFechar }: Props) {
 
 function Corpo({ cliente }: { cliente: ClienteDetalhe }) {
   const podeRevelar = usePodeNaLojaAtiva('dados_sensiveis:revelar')
+  const podeReceber = usePodeNaLojaAtiva('caixa:gerir')
   const { total, total_gasto_centavos, ultimo_pedido_em } = cliente.resumo_pedidos
   return (
     <div className="flex flex-col gap-5 text-left">
@@ -81,6 +83,7 @@ function Corpo({ cliente }: { cliente: ClienteDetalhe }) {
       </div>
 
       <FiadoEmAberto centavos={cliente.resumo_pedidos.fiado_em_aberto_centavos} />
+      {podeReceber && <ReceberFiado clienteId={cliente.id} temFiado={cliente.resumo_pedidos.fiado_em_aberto_centavos > 0} />}
 
       <section>
         <h3 className="mb-2 flex items-center gap-1.5 text-sm font-medium text-tinta">

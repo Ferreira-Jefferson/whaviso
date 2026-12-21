@@ -31,6 +31,7 @@ export const statusPedido = z.enum([
   'saiu_entrega',
   'entregue',
   'problema',
+  'cancelado',
 ])
 export type StatusPedido = z.infer<typeof statusPedido>
 

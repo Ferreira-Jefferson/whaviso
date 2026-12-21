@@ -182,7 +182,7 @@ export default function Pedidos() {
     if (!paraProblema) return
     setErroProblema(null)
     mudar.mutate(
-      { id: paraProblema.id, para: 'problema', motivo, ...(cancelando ? { cancelamento: true } : {}) },
+      { id: paraProblema.id, para: cancelando ? 'cancelado' : 'problema', motivo },
       {
         onSuccess: () => setParaProblema(null),
         onError: (e) => setErroProblema(e instanceof ApiError ? e.message : cancelando ? 'Não foi possível cancelar o pedido.' : 'Não foi possível marcar o problema.'),
@@ -191,11 +191,11 @@ export default function Pedidos() {
   }
 
   const colunas = kanban.data?.colunas
-  const total = COLUNAS.reduce((s, c) => s + (colunas?.[c.chave]?.itens.length ?? 0), 0)
+  const total = COLUNAS.reduce((s, c) => s + (colunas?.[c.chave]?.itens.length ?? 0), 0) + (colunas?.cancelado?.itens.length ?? 0)
   const abertos = (['novo', 'em_preparo', 'pronto', 'saiu_entrega'] as const).reduce((s, k) => s + (colunas?.[k]?.itens.length ?? 0), 0)
-  // Cancelado vem na coluna Problema (status `problema`), mas não é problema: conta e aparece à parte.
-  const cancelados = colunas?.problema?.itens.filter((c) => c.problema_tipo === 'cancelamento').length ?? 0
-  const problemas = (colunas?.problema?.itens.length ?? 0) - cancelados
+  // Cancelado tem status próprio: aparece dentro da coluna Problema, mas conta à parte.
+  const cancelados = colunas?.cancelado?.itens.length ?? 0
+  const problemas = colunas?.problema?.itens.length ?? 0
   // Pedido novo chegando: avisa em qualquer aba, inclusive em "Novo" (a dona cozinha de costas para a tela e
   // só o contador subir não basta). Em outra aba, marca também a aba "Novo". Compara os ids (e não a contagem):
   // um pedido novo que chega junto com outro que sai de "Novo" também avisa.
@@ -333,8 +333,8 @@ export default function Pedidos() {
                   key={c.chave}
                   chave={c.chave}
                   titulo={c.chave === 'entregue' ? 'Entregue ou retirado' : c.titulo}
-                  itens={c.chave === 'problema' ? (col?.itens ?? []).filter((i) => i.problema_tipo !== 'cancelamento') : (col?.itens ?? [])}
-                  cancelados={c.chave === 'problema' ? (col?.itens ?? []).filter((i) => i.problema_tipo === 'cancelamento') : undefined}
+                  itens={col?.itens ?? []}
+                  cancelados={c.chave === 'problema' ? (colunas?.cancelado?.itens ?? []) : undefined}
                   temMais={col?.proximoCursor != null}
                   ativaNoMobile={colunaAtiva === c.chave}
                   agora={agora}

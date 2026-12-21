@@ -99,7 +99,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
           {entrega ? <Bike className="size-[15px]" aria-hidden /> : <ShoppingBag className="size-[15px]" aria-hidden />}
           {entrega ? rotuloEntregador(card) : 'Retirada'}
         </span>
-        {card.status === 'problema' && card.problema_tipo === 'cancelamento' && (
+        {card.status === 'cancelado' && (
           <span className="inline-flex items-center gap-1 rounded-pill bg-barro/15 px-2.5 py-0.5 text-xs font-bold text-barro">
             <Ban className="size-[13px]" aria-hidden />
             Cancelado
@@ -176,11 +176,11 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
         <p className="mx-3.5 mb-3 text-[13px] text-tinta-2">Pronto. Atribua um motoboy ou marque entrega por aplicativo na tela Entregas para sair.</p>
       )}
       </button>
-      {card.status === 'problema' && card.problema_motivo && (
+      {(card.status === 'problema' || card.status === 'cancelado') && card.problema_motivo && (
         <p className="mx-3.5 mb-3 flex gap-2 rounded-input bg-barro/10 px-2.5 py-2 text-[13px] text-[#7c3a29]">
           <AlertCircle className="mt-0.5 size-[15px] flex-none" aria-hidden />
           <span>
-            <b>{card.problema_tipo === 'cancelamento' ? 'Cancelado' : 'Motivo'}:</b> {card.problema_motivo}
+            <b>{card.status === 'cancelado' ? 'Cancelado' : 'Motivo'}:</b> {card.problema_motivo}
             {card.problema_em && (
               <>
                 {' '}

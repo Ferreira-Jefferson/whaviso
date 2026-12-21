@@ -10,10 +10,10 @@ vi.mock('../api', () => ({
       itens: [{ pedido_id: 'p1', codigo: '261215-004', cliente_id: 'c1', cliente_nome: 'Dona Lourdes', total_centavos: 3100, fiado_em: '2026-12-15T15:00:00.000Z' }],
     },
   }),
-  useBaixaFiado: () => ({ mutate: vi.fn(), isPending: false }),
   useMarcarFiado: () => ({ mutate: vi.fn(), isPending: false }),
   useFiadoCandidatos: () => ({ isPending: false, isError: false, isSuccess: true, data: { itens: [] }, refetch: vi.fn() }),
 }))
+vi.mock('@/shared/fiado/api', () => ({ useBaixaFiado: () => ({ mutate: vi.fn(), isPending: false }) }))
 vi.mock('@/shared/ui', async (orig) => ({ ...(await orig<object>()), useToast: () => ({ mostrarToast: vi.fn() }) }))
 
 import { FiadoSecao } from './FiadoSecao'

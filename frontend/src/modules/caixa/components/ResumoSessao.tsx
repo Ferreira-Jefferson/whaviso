@@ -129,6 +129,7 @@ export function ResumoSessao({ relatorio }: ResumoSessaoProps) {
 
       <AvisoProblemas problemas={relatorio.pedidos_com_problema} />
       <AvisoProblemas problemas={relatorio.pedidos_cancelados} cancelados />
+      <ADevolver aDevolver={relatorio.a_devolver} />
 
       <Card className="flex flex-col gap-3">
         <div className="flex items-center gap-2">
@@ -219,6 +220,19 @@ export function AvisoProblemas({ problemas, cancelados = false }: { problemas: C
         voltar a entregue.
       </p>
       <p className="text-sm font-medium text-tinta">{textoJaPago(problemas)}</p>
+    </Card>
+  )
+}
+
+/** A devolver: Pix e sinal já recebidos de pedidos cancelados. O valor vem pronto da api. */
+export function ADevolver({ aDevolver }: { aDevolver: CaixaRelatorioSaida['a_devolver'] }) {
+  if (aDevolver.total_centavos <= 0) return null
+  return (
+    <Card className="flex flex-col gap-1 border-ambar/40 bg-ambar/5">
+      <h3 className="font-display text-base font-semibold text-tinta">A devolver: {formatarCentavos(aDevolver.total_centavos)}</h3>
+      <p className="text-sm text-tinta-2">
+        {aDevolver.qtd === 1 ? 'Um pedido cancelado já tinha' : `${aDevolver.qtd} pedidos cancelados já tinham`} Pix ou sinal pago. Devolva esse valor ao cliente.
+      </p>
     </Card>
   )
 }

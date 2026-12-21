@@ -2,14 +2,12 @@
 // Só apresentação: as regras (pago, já fiado, status) são do servidor; o erro dele aparece no diálogo.
 import { useMemo, useState } from 'react'
 import { HandCoins } from 'lucide-react'
-import { Button, Card, Dialog, MoneyText, Select, Skeleton, useToast } from '@/shared/ui'
+import { Button, Card, Dialog, MoneyText, Skeleton, useToast } from '@/shared/ui'
 import { ApiError } from '@/shared/api_client'
 import { dataHoraPtBR, formatarCentavos } from '@/shared/format'
-import type { FiadoItem, FormaPagamento } from '@/shared/contracts/_generated/caixa'
-import { useBaixaFiado, useFiado, useFiadoCandidatos, useMarcarFiado } from '../api'
-import { FORMAS_PAGAMENTO, ROTULO_FORMA } from '../estados'
-
-const OPCOES_FORMA = FORMAS_PAGAMENTO.map((f) => ({ value: f, label: ROTULO_FORMA[f] }))
+import type { FiadoItem } from '@/shared/contracts/_generated/caixa'
+import { BaixaFiadoDialog } from '@/shared/fiado'
+import { useFiado, useFiadoCandidatos, useMarcarFiado } from '../api'
 
 interface Grupo {
   chave: string
@@ -37,29 +35,10 @@ function mensagemErro(e: unknown, fallback: string): string {
 
 export function FiadoSecao() {
   const fiado = useFiado()
-  const baixa = useBaixaFiado()
-  const { mostrarToast } = useToast()
   const [alvo, setAlvo] = useState<FiadoItem | null>(null)
-  const [forma, setForma] = useState<FormaPagamento>('dinheiro')
-  const [erro, setErro] = useState<string | null>(null)
   const [marcando, setMarcando] = useState(false)
 
   const grupos = useMemo(() => agrupar(fiado.data?.itens ?? []), [fiado.data])
-
-  function confirmarBaixa() {
-    if (!alvo) return
-    setErro(null)
-    baixa.mutate(
-      { pedidoId: alvo.pedido_id, forma },
-      {
-        onSuccess: () => {
-          setAlvo(null)
-          mostrarToast('Baixa registrada. O valor entrou no caixa do dia.')
-        },
-        onError: (e) => setErro(mensagemErro(e, 'Não foi possível dar baixa no fiado.')),
-      },
-    )
-  }
 
   return (
     <Card className="flex flex-col gap-3">
@@ -103,11 +82,7 @@ export function FiadoSecao() {
                   <MoneyText centavos={it.total_centavos} className="text-sm text-tinta" />
                   <Button
                     variante="secondary"
-                    onClick={() => {
-                      setErro(null)
-                      setForma('dinheiro')
-                      setAlvo(it)
-                    }}
+                    onClick={() => setAlvo(it)}
                   >
                     Dar baixa
                   </Button>
@@ -118,32 +93,7 @@ export function FiadoSecao() {
         </div>
       ))}
 
-      <Dialog
-        aberto={alvo !== null}
-        onFechar={() => setAlvo(null)}
-        titulo="Dar baixa no fiado"
-        acoes={
-          <>
-            <Button variante="secondary" onClick={() => setAlvo(null)}>
-              Cancelar
-            </Button>
-            <Button variante="primary" onClick={confirmarBaixa} disabled={baixa.isPending}>
-              Confirmar baixa
-            </Button>
-          </>
-        }
-      >
-        {alvo && (
-          <div className="grid gap-3">
-            <p className="text-sm text-tinta-2">
-              {alvo.cliente_nome ?? 'Cliente'} pagou o pedido {alvo.codigo}, de {formatarCentavos(alvo.total_centavos)}.
-              Escolha a forma de pagamento.
-            </p>
-            <Select value={forma} onChange={setForma} options={OPCOES_FORMA} ariaLabel="Forma de pagamento da baixa" />
-            {erro && <p role="alert" className="text-sm text-barro">{erro}</p>}
-          </div>
-        )}
-      </Dialog>
+      <BaixaFiadoDialog alvo={alvo} aoFechar={() => setAlvo(null)} />
 
       {marcando && <MarcarFiadoDialog onFechar={() => setMarcando(false)} />}
     </Card>

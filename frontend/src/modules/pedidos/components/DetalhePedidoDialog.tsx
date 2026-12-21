@@ -163,17 +163,17 @@ function Ficha({ p }: { p: PedidoDetalheSaida }) {
 
       {p.agendado_para && <SinalEncomenda p={p} />}
 
-      {p.status === 'problema' && p.problema_motivo && (
+      {(p.status === 'problema' || p.status === 'cancelado') && p.problema_motivo && (
         <Banner tom="erro">
-          {p.problema_tipo === 'cancelamento' && (
+          {p.status === 'cancelado' && (
             <span className="mr-2 inline-flex items-center rounded-pill bg-barro/15 px-2.5 py-0.5 text-xs font-bold text-barro">
               Cancelado
             </span>
           )}
-          <b>{p.problema_tipo === 'cancelamento' ? 'Motivo do cancelamento' : 'Motivo do problema'}:</b> {p.problema_motivo}
+          <b>{p.status === 'cancelado' ? 'Motivo do cancelamento' : 'Motivo do problema'}:</b> {p.problema_motivo}
           {(p.problema_por || p.problema_em) && (
             <span className="mt-1 block text-[13px]">
-              {p.problema_tipo === 'cancelamento' ? 'Cancelado' : 'Marcado'}
+              {p.status === 'cancelado' ? 'Cancelado' : 'Marcado'}
               {p.problema_por ? ` por ${nomeDeQuemMarcou(p.problema_por)}` : ''}
               {p.problema_em ? ` em ${formatarData(p.problema_em)} às ${formatarHora(p.problema_em)}` : ''}
             </span>

@@ -14,7 +14,6 @@ import {
   SessaoAbertaSaida,
   type CaixaAbrirEntrada,
   type CaixaFecharEntrada,
-  type FormaPagamento,
   type MovimentoEntrada,
 } from '@/shared/contracts/_generated/caixa'
 
@@ -123,21 +122,6 @@ export function useMarcarFiado() {
   return useMutation<FiadoMarcadoSaida, Error, { pedidoId: string }>({
     mutationFn: ({ pedidoId }) =>
       apiClient.post<FiadoMarcadoSaida>(`/caixa/fiado/${pedidoId}`, { body: {}, schema: FiadoMarcadoSaida }),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: [RAIZ] })
-    },
-  })
-}
-
-/** POST /v1/caixa/fiado/:pedidoId/baixa: o cliente pagou; informa a forma de pagamento. */
-export function useBaixaFiado() {
-  const qc = useQueryClient()
-  return useMutation<FiadoMarcadoSaida, Error, { pedidoId: string; forma: FormaPagamento }>({
-    mutationFn: ({ pedidoId, forma }) =>
-      apiClient.post<FiadoMarcadoSaida>(`/caixa/fiado/${pedidoId}/baixa`, {
-        body: { forma_pagamento: forma },
-        schema: FiadoMarcadoSaida,
-      }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: [RAIZ] })
     },
