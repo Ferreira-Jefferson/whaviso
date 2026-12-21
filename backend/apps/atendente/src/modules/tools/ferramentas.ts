@@ -408,13 +408,8 @@ export function ferramentasPadrao(d: DepsTools): ToolContract<never, unknown>[] 
   ] as unknown as ToolContract<never, unknown>[]
 }
 
-const semAcento = (t: string): string => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
-
-/** "rua, número, bairro", sem repetir o bairro que o logradouro já traz (cida-r18-001). */
+/** "rua, número, bairro". O logradouro já vem sem o bairro (efetivarEndereco e a migration 0167). */
 export function resumoUltimoEndereco(e: { logradouro: string; numero: string | null; bairro: string | null }): string {
   const rua = [e.logradouro, e.numero].filter(Boolean).join(', ')
-  const b = semAcento(e.bairro ?? '')
-  const r = semAcento(rua)
-  const repete = b !== '' && (r === b || r.endsWith(`, ${b}`) || r.endsWith(` - ${b}`))
-  return e.bairro && !repete ? `${rua}, ${e.bairro}` : rua
+  return e.bairro ? `${rua}, ${e.bairro}` : rua
 }

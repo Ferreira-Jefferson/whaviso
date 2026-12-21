@@ -36,4 +36,15 @@ describe.skipIf(!online)('atendente: pedido de humano no menu', () => {
       expect(JSON.stringify(envios.at(-1)?.payload)).toContain('pessoa da loja')
     },
   )
+
+  it.each(['quero 2 marmitas pra gente', 'uma pizza pra gente'])('texto "%s" não transfere a conversa', async (frase) => {
+    const c = await semear()
+    cenarios.push(c.contaId)
+    const deps: DepsMotor = { pool: poolAtendente, logger, registry, conversaId: c.conversaId, pixDecifra, mapas: null }
+    await inserirEntrada(c, 'texto', 'oi')
+    expect(await processarProximaMensagem(deps)).toBe('processada')
+    await inserirEntrada(c, 'texto', frase)
+    expect(await processarProximaMensagem(deps)).toBe('processada')
+    expect(await statusConversa(c.conversaId)).toBe('ia')
+  })
 })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { casarOpcao, normalizarTexto, pedeHumano } from './index'
+import { casarOpcao, normalizarTexto, pedeHumano, semBairroNoLogradouro } from './index'
 
 const PAG = [
   { id: 'pix', textos: ['Pix', 'chave pix'] },
@@ -66,5 +66,24 @@ describe('pedeHumano', () => {
   )
   it.each([null, '', 'quero 2 marmitas pra gente', 'uma pizza pra gente', 'quero o cardápio', 'pode ser pix'])('%j não pede humano', (t) => {
     expect(pedeHumano(t)).toBe(false)
+  })
+})
+
+describe('semBairroNoLogradouro', () => {
+  it.each([
+    ['Rua Doutor Zuquim 100, Limão', 'Limão', 'Rua Doutor Zuquim 100'],
+    ['Rua Doutor Zuquim, Limão 100', 'Limao', 'Rua Doutor Zuquim 100'],
+    ['rua doutor zuquim 100 - LIMÃO', 'Limão', 'rua doutor zuquim 100'],
+    ['Rua Doutor Zuquim 100 Limão', 'Limão', 'Rua Doutor Zuquim 100'],
+    ['Rua Doutor Zuquim 100', 'Limão', 'Rua Doutor Zuquim 100'],
+    ['Rua do Limão 50', 'Limão', 'Rua do Limão 50'],
+    ['Rua do Limão 50, Limão', 'Limão', 'Rua do Limão 50'],
+    ['Rua A, Limãozinho', 'Limão', 'Rua A, Limãozinho'],
+  ])('"%s" sem %s vira "%s"', (rua, bairro, esperado) => {
+    expect(semBairroNoLogradouro(rua, bairro)).toBe(esperado)
+  })
+  it('sem bairro ou com rua que ficaria vazia devolve o original', () => {
+    expect(semBairroNoLogradouro('Rua A, 10', null)).toBe('Rua A, 10')
+    expect(semBairroNoLogradouro('Limão', 'Limão')).toBe('Limão')
   })
 })

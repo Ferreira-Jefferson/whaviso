@@ -6,7 +6,7 @@ import { FakeClienteMapas } from '@whaviso/shared/clientes'
 import { criarLogger } from '@whaviso/shared/logger'
 import { criarPixDecifra, criarRegistry, processarProximaMensagem, type DepsMotor } from '../src/modules/motor_fluxo'
 import {
-  bancoAcessivel, fecharPools, inserirEntrada, lerPedidos, limpar, MASTER_KEY, poolAtendente, poolSuper, semear,
+  bancoAcessivel, fecharPools, inserirEntrada, lerEnderecos, lerPedidos, limpar, MASTER_KEY, poolAtendente, poolSuper, semear,
   type Cenario,
 } from './db'
 
@@ -223,6 +223,9 @@ describe.skipIf(!online)('atendente: zona por bairro, raio e polígono', () => {
     await turno(c, 'interativo', 'pag:pix', mapas)
     const [p] = await lerPedidos(c.lojaId)
     expect(p!.taxa_entrega_centavos).toBe(600)
+    // O bairro vai para a coluna própria e o logradouro fica só com a rua (tema 9).
+    const ends = await lerEnderecos(c.clienteId)
+    expect(ends.some((e) => e.bairro === 'Limão' && e.logradouro === 'Rua Doutor Zuquim 100')).toBe(true)
   }, 30000)
 
   it('loja mista em distância: sem ponto e sem bairro de zona, o endereço digitado é barrado (cida-r16-002)', async () => {

@@ -109,3 +109,29 @@ export function pedeHumano(texto: string | null | undefined): boolean {
   if (/\b(falar|conversar|chamar|chama|chame|pasa|pasar|transferir)\s+(com|para|pra)?\s*(uma|um|o|a)?\s*(pesoa|alguem|dono|dona|gerente|responsavel)\b/.test(t)) return true
   return /\b(quero|preciso|queria|gostaria)\s+(de\s+)?(falar\s+com\s+)?(uma\s+pesoa|alguem\s+de\s+verdade|alguem\s+da\s+loja|o\s+dono|a\s+dona|o\s+gerente)\b/.test(t)
 }
+
+/**
+ * Tira o bairro do texto do logradouro quando o cliente o digitou junto da rua:
+ * "Rua Doutor Zuquim 100, Limão" e "Rua Doutor Zuquim, Limão 100" viram "Rua Doutor Zuquim 100".
+ * Só remove o bairro depois de vírgula ou traço, ou no fim depois do número; "Rua do Limão" fica como está.
+ * Se a limpeza deixaria a rua vazia, devolve o texto original.
+ */
+export function semBairroNoLogradouro(logradouro: string, bairro: string | null | undefined): string {
+  const b = semAcentos((bairro ?? '').trim()).replace(/\s+/g, ' ')
+  if (!b) return logradouro
+  let rua = logradouro
+  const escapado = b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const separado = new RegExp(`\\s*[,;\\-\\u2013]\\s*${escapado}(?![a-z0-9])`, 'g')
+  const aposNumero = new RegExp(`(?<=\\d)\\s+${escapado}\\s*$`)
+  for (let volta = 0; volta < 3; volta++) {
+    // semAcentos mantém o tamanho do texto (acentos do português são uma letra só): os índices valem no original.
+    const chave = semAcentos(rua)
+    if (chave.length !== rua.length) return logradouro
+    const m = separado.exec(chave) ?? aposNumero.exec(chave)
+    separado.lastIndex = 0
+    if (!m) break
+    rua = rua.slice(0, m.index) + rua.slice(m.index + m[0].length)
+  }
+  const limpa = rua.replace(/\s{2,}/g, ' ').replace(/\s+,/g, ',').replace(/^[\s,;-]+|[\s,;-]+$/g, '')
+  return limpa.length >= 3 ? limpa : logradouro
+}

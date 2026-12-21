@@ -313,9 +313,9 @@ describe.skipIf(!online)('tools com banco', () => {
 })
 
 describe('resumoUltimoEndereco', () => {
-  it('não repete o bairro que o logradouro já traz', async () => {
+  it('junta rua, número e bairro (o logradouro já vem sem o bairro)', async () => {
     const { resumoUltimoEndereco } = await import('./ferramentas')
-    expect(resumoUltimoEndereco({ logradouro: 'Rua Doutor Zuquim 100, Limão', numero: null, bairro: 'Limao' })).toBe('Rua Doutor Zuquim 100, Limão')
-    expect(resumoUltimoEndereco({ logradouro: 'Rua A', numero: '10', bairro: 'Centro' })).toBe('Rua A, 10, Centro')
+    expect(resumoUltimoEndereco({ logradouro: 'Rua Doutor Zuquim', numero: '100', bairro: 'Limão' })).toBe('Rua Doutor Zuquim, 100, Limão')
+    expect(resumoUltimoEndereco({ logradouro: 'Rua A', numero: null, bairro: null })).toBe('Rua A')
   })
 })

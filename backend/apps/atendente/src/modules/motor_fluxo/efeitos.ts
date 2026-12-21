@@ -17,6 +17,7 @@ import type { ModoAtendente } from '@whaviso/shared/disponibilidade'
 import { botoes, EFEITO, texto } from './acoes'
 import { formatarQuando } from './encomenda'
 import { FORA_DA_AREA, PEDIR_RUA, formatarPreco, menuCategorias } from './comum'
+import { semBairroNoLogradouro } from '@whaviso/shared/texto'
 import { bairroDeZonaNoTexto, enderecoForaDeTodaZona } from './area'
 import { ErroMontagem, montarLinha, type LinhaSnapshot } from './cardapio'
 import { resumoCarrinho } from './resumo'
@@ -128,7 +129,8 @@ async function efetivarEndereco(deps: DepsEfeito, estado: EstadoFluxo, dados: Re
     const v = dados[k]
     return typeof v === 'string' && v.trim() ? v.trim() : null
   }
-  const id = await escrita.criarEndereco(deps.tx, deps.lojaId, deps.clienteId, logradouro, bairro, {
+  // O bairro tem coluna própria: o logradouro grava só a rua (aviso e telas não repetem o bairro).
+  const id = await escrita.criarEndereco(deps.tx, deps.lojaId, deps.clienteId, semBairroNoLogradouro(logradouro, bairro), bairro, {
     cep: texto('cep'),
     cidade: texto('cidade'),
   })
