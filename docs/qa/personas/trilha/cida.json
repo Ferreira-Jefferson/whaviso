@@ -3,7 +3,7 @@
   "nome": "Dona Cida",
   "resumo": "Marmitaria só WhatsApp, 1 loja, 1 motoboy",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 16,
+  "rodada_atual": 17,
   "estacoes": [
     {
       "id": "conta",
@@ -1808,7 +1808,8 @@
         6,
         14,
         15,
-        16
+        16,
+        17
       ],
       "verificado": [
         "6 pedidos pelo simulador tratados na tela, com troco \"levar R$ 20,00\" e \"levar R$ 68,00\" (r6)",
@@ -1819,7 +1820,8 @@
         "pedido pela Meta até a fronteira (webhook.integracao.test.ts e parse.test.ts); o serviço real só a produção prova (leva 8)",
         "Atendente guia por número até o resumo; fora da área barrado; pedido com \"Último endereço\" fecha (r14)",
         "Atendente guia por número até o resumo, pergunta troco no dinheiro e o pedido fecha com a forma de pagamento (r15)",
-        "Fora da área (Moema) barrado, dentro do raio com taxa R$ 10,00, segundo pedido após entrega, rótulo Automação, 1 geocodificação por endereço (r16)"
+        "Fora da área (Moema) barrado, dentro do raio com taxa R$ 10,00, segundo pedido após entrega, rótulo Automação, 1 geocodificação por endereço (r16)",
+        "Loja mista: Limão por bairro fecha com taxa R$ 6,00; endereço sem bairro barrado; Moema barrado; Centro taxa R$ 10,00; pedido entregue recomeça o turno; rótulo Automação (r17)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2318,11 +2320,18 @@
           "rodada": 16,
           "sev": "P1",
           "titulo": "Loja mista: endereço do bairro Limão (zona por bairro) é barrado como fora da área",
-          "estado": "corrigido",
+          "estado": "verificado",
           "correcao": "",
-          "verificado_na": null,
+          "verificado_na": 17,
           "relatorio": "docs/qa/reports/personas-20261220-rodada16/cida/001-limao-zona-por-bairro-barrada-na-loja-mista.md",
           "historico": [
+            {
+              "quando": "Rodada 17",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: simulador na Quentinhas, oi, 1, 1, conf:ok, \"Rua Doutor Zuquim 100, Limão\", \"São Paulo\", pag:dinheiro, \"sem troco\". Esperado: aceita, zona Limão, taxa R$ 6,00. Obtido: aceitou; QC-261220-007 com taxa R$ 6,00 e total R$ 26,00 na ficha do pedido."
+            },
             {
               "quando": "Leva 20",
               "data": "20/12/2026",
@@ -2342,9 +2351,16 @@
           "id": "cida-r16-002",
           "sev": "P3",
           "titulo": "Endereço sem bairro no texto passa com taxa R$ 0,00 e aviso de fora da área",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada16/cida/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 17",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Passos: mesmo fluxo com \"Rua Qualquer Inexistente 55\" + \"São Paulo\". Esperado: barrado e pede a rua de novo. Obtido: \"Infelizmente ainda não entregamos nesse endereço\" e pede a rua; sem pedido."
+            },
             {
               "quando": "Leva 20",
               "data": "20/12/2026",
@@ -2357,7 +2373,8 @@
               "tipo": "achado",
               "texto": "Na Quentinhas, um endereço sem bairro no texto fechou o QC-261220-002 com taxa R$ 0,00. O cartão mostra \"Fora da área de entrega: bairro sem zona\". O atendente deveria barrar ou pedir o bairro, não fechar com taxa zero."
             }
-          ]
+          ],
+          "verificado_na": 17
         }
       ]
     },
@@ -2373,7 +2390,8 @@
         6,
         14,
         15,
-        16
+        16,
+        17
       ],
       "verificado": [
         "Dona Lourdes no fiado: zona Limão casou, taxa R$ 6,00, total R$ 38,00, aviso de mistura obrigatória (r6)",
@@ -2382,7 +2400,8 @@
         "\"Adicionar item\" cria uma linha por toque (r6)",
         "Dona Lourdes fiado: zona Limão casou, taxa R$ 6,00, total R$ 30,00, aviso de mistura obrigatória (r14)",
         "Dona Lourdes, Retirada, Marmita P com mistura, Dinheiro: pedido MC-009 lançado (r15)",
-        "Pedido manual Retirada, Marmita simples, QC-005; Fiado (r16)"
+        "Pedido manual Retirada, Marmita simples, QC-005; Fiado (r16)",
+        "Novo pedido abre com busca de cliente (r17)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2508,14 +2527,16 @@
         6,
         14,
         15,
-        16
+        16,
+        17
       ],
       "verificado": [
         "\"Marcar como problema\" em pedido entregue leva à coluna Problema com motivo (r2)",
         "\"Retomar\" no pedido com problema (r6)",
         "Marcar como problema com motivo (coluna Problema) e Mover com Retomar (r14)",
         "Mover pedido com problema tem Fechar e Retomar (r15)",
-        "Marcar problema com motivo, Mover mostra Retomar (r16)"
+        "Marcar problema com motivo, Mover mostra Retomar (r16)",
+        "Problema com motivo vai para a coluna Problema e mostra Retomar (r17)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2571,14 +2592,16 @@
         5,
         14,
         15,
-        16
+        16,
+        17
       ],
       "verificado": [
         "Cozinha mostra o pedido novo sozinha (r5)",
         "Cozinha funciona no almoço de terça (r1)",
         "Cozinha: Iniciar preparo e Pronto movem o pedido (r14)",
         "Iniciar preparo e Pronto movem o pedido (r15)",
-        "Mover Novo, Em preparo, Pronto (r16)"
+        "Mover Novo, Em preparo, Pronto (r16)",
+        "Mover para Em preparo e Pronto (r17)"
       ],
       "nao_testado": [],
       "itens": []
@@ -2595,7 +2618,8 @@
         6,
         14,
         15,
-        16
+        16,
+        17
       ],
       "verificado": [
         "Entregas mostra \"Na rua\" com cliente, endereço, \"Com Diego\", pagamento e troco (r4)",
@@ -2605,7 +2629,8 @@
         "Título \"Entregas · Marmitaria da Cida\" (r4)",
         "Atribuir, Saiu, Entregue; corrida de 2 paradas (R$ 10,00); fora da área com taxa definida; troco no despacho (r14)",
         "Atribuir Diego, Saiu, Entregue com troco visível; selo Pix a confirmar e Pix pago nos cartões (r15)",
-        "Saiu por aplicativo e Entregue, troco e zona visíveis (r16)"
+        "Saiu por aplicativo e Entregue, troco e zona visíveis (r16)",
+        "Mover para Entregue; troco \"levar R$ 20,00\" no cartão (r17)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2763,14 +2788,16 @@
         6,
         14,
         15,
-        16
+        16,
+        17
       ],
       "verificado": [
         "Fiado aparece em \"Quem deve\" no Caixa com \"Dar baixa\" (r3)",
         "Baixa do fiado diz \"Escolha a forma de pagamento.\" (r6)",
         "Quem deve no Caixa (caixa fechado) com Dar baixa; ficha do cliente com Fiado em aberto (r14)",
         "Dona Lourdes com Fiado em aberto R$ 30,00 (r15)",
-        "Dona Lourdes com Fiado em aberto R$ 20,00 (r16)"
+        "Dona Lourdes com Fiado em aberto R$ 20,00 (r16)",
+        "Pedido Fiado (paga depois) visível no quadro (r17)"
       ],
       "nao_testado": [],
       "itens": [
