@@ -2,7 +2,7 @@
 // e o extrato (acumulos e resgates). Somente leitura: acumular e resgatar sao do fluxo de pedidos.
 import { useEffect, useState } from 'react'
 import { Search, Wallet } from 'lucide-react'
-import { formatarDataHora, brl } from '@/shared/format'
+import { formatarDataHora, brl, rotuloCliente } from '@/shared/format'
 import { Badge, Button, Card, EmptyState, ErrorState, Input, Skeleton } from '@/shared/ui'
 import { useBuscaCliente, useMovimentos, useSaldo, type ClienteBusca, type Movimento, type Saldo } from '../api'
 
@@ -57,7 +57,7 @@ export function SaldoCliente() {
                     onClick={() => setCliente(c)}
                     className="flex min-h-11 w-full items-center justify-between gap-3 rounded-input border border-linha bg-cartao px-3 py-2 text-left text-sm hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
                   >
-                    <span className="font-medium text-tinta">{c.nome ?? 'Cliente sem nome'}</span>
+                    <span className="font-medium text-tinta">{rotuloCliente(c.nome)}</span>
                     <span className="tabular text-tinta-2">{c.telefone_mascarado ?? 'Sem telefone'}</span>
                   </button>
                 </li>
@@ -100,7 +100,7 @@ function PainelSaldo({ cliente, aoTrocar }: { cliente: ClienteBusca; aoTrocar: (
             {(cliente.nome?.trim()?.[0] ?? '?').toUpperCase()}
           </span>
           <div className="min-w-0">
-            <p className="truncate font-display text-lg font-semibold text-tinta">{cliente.nome ?? 'Cliente sem nome'}</p>
+            <p className="truncate font-display text-lg font-semibold text-tinta">{rotuloCliente(cliente.nome)}</p>
             <p className="tabular text-sm text-tinta-2">{cliente.telefone_mascarado ?? 'Sem telefone'}</p>
           </div>
         </div>

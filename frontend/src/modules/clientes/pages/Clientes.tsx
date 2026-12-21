@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Search, Users } from 'lucide-react'
-import { formatarData } from '@/shared/format'
+import { formatarData, rotuloCliente } from '@/shared/format'
 import {
   Avatar,
   SeloSuspeito,
@@ -26,7 +26,7 @@ const COLUNAS: ReadonlyArray<ColunaTabela<ClienteItem>> = [
       <span className="flex items-center gap-3">
         <Avatar nome={c.nome} tamanho="md" tom="neutro" />
         <span className={cn('min-w-0 truncate font-medium', c.nome ? 'text-tinta' : 'italic text-tinta-2')}>
-          {c.nome ?? 'Cliente sem nome'}
+          {rotuloCliente(c.nome)}
         </span>
         {c.suspeito && <SeloSuspeito className="flex-none" />}
       </span>

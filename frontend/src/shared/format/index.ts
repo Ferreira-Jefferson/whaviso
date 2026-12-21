@@ -102,3 +102,4 @@ export { FUSO_NEGOCIO, diaSaoPaulo, formatarData, formatarHora, formatarDataHora
 export { telefoneBrParaE164 } from './telefone_br'
 
 export { dinheiroAvoltar } from './dinheiro_motoboy'
+export { rotuloCliente, ROTULO_SEM_NOME } from './rotulo_cliente'

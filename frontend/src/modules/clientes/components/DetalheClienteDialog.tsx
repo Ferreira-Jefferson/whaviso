@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { FileText, MapPin, Package, Wallet } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { usePodeNaLojaAtiva } from '@/shared/tenant'
-import { formatarData } from '@/shared/format'
+import { formatarData, rotuloCliente } from '@/shared/format'
 import {
   Avatar,
   Badge,
@@ -136,7 +136,7 @@ function EditarNome({ id, nome, criadoEm }: { id: string; nome: string | null; c
               nome ? 'text-tinta' : 'italic text-tinta-2',
             )}
           >
-            {nome ?? 'Cliente sem nome'}
+            {rotuloCliente(nome)}
           </p>
           {criadoEm && (
             <p className="mt-0.5 text-xs text-tinta-2">Cliente desde {formatarData(criadoEm)}</p>
