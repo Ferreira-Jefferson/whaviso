@@ -4,14 +4,14 @@
 import { useState } from 'react'
 import { KeyRound, ShieldCheck } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { Badge, Banner, Button, Card, ChavePixInput, ConfirmDialog, ErrorState, Field, Input, SecretField, Skeleton, useToast } from '@/shared/ui'
+import { Badge, Banner, Button, Card, ChavePixInput, ConfirmDialog, ErrorState, Field, Input, SecretField, Skeleton, inferirChavePix, useToast } from '@/shared/ui'
 import { useLojaAtiva } from '@/shared/tenant'
 import { ROTULO_TIPO_CHAVE, formatarDataHora } from '@/shared/format'
 import { LojaPixEntrada } from '@/shared/contracts/_generated/pagamentos'
 import type { TipoChavePix } from '@/shared/contracts/_generated/enums'
 import { useDefinirPix, usePixEstado, usePodeNaLojaAtiva, useRemoverPix } from '../api'
 
-type Erros = Partial<Record<'tipo' | 'chave' | 'titular' | 'cidade', string>>
+type Erros = Partial<Record<'chave' | 'titular' | 'cidade', string>>
 
 export function PixConfig() {
   const estado = usePixEstado()
@@ -22,7 +22,7 @@ export function PixConfig() {
   const podeTrocar = usePodeNaLojaAtiva('pagamentos:pix_trocar')
   const nomeLoja = useLojaAtiva()?.nome
 
-  const [tipo, setTipo] = useState<TipoChavePix | ''>('')
+  const [escolha, setEscolha] = useState<TipoChavePix | ''>('')
   const [chave, setChave] = useState('')
   const [titular, setTitular] = useState('')
   const [cidade, setCidade] = useState('')
@@ -36,13 +36,20 @@ export function PixConfig() {
   async function salvar(e: React.FormEvent) {
     e.preventDefault()
     setErroGeral(null)
+    // O tipo sai do texto da chave; só os 11 dígitos que servem como CPF e como celular pedem resposta.
+    const inferencia = inferirChavePix(chave, escolha)
+    const tipo = inferencia.tipo
+    if (inferencia.ambigua) {
+      setErros({ chave: 'Diga se esta chave é CPF ou celular.' })
+      return
+    }
     if (!tipo) {
-      setErros({ tipo: 'Escolha o tipo da chave.' })
+      setErros({ chave: 'Não reconheci esta chave. Use CPF, CNPJ, e-mail, celular com DDD ou chave aleatória.' })
       return
     }
     const parsed = LojaPixEntrada.safeParse({
       tipo,
-      chave,
+      chave: inferencia.chave,
       titular,
       cidade: cidade.trim() === '' ? undefined : cidade,
     })
@@ -50,7 +57,7 @@ export function PixConfig() {
       const novos: Erros = {}
       for (const i of parsed.error.issues) {
         const campo = String(i.path[0]) as keyof Erros
-        if (campo in { tipo: 1, chave: 1, titular: 1, cidade: 1 } && !novos[campo]) {
+        if (campo in { chave: 1, titular: 1, cidade: 1 } && !novos[campo]) {
           novos[campo] =
             campo === 'chave'
               ? `A chave não confere com o tipo ${ROTULO_TIPO_CHAVE[tipo]}.`
@@ -67,7 +74,7 @@ export function PixConfig() {
     setErros({})
     try {
       await definir.mutateAsync(parsed.data)
-      setTipo('')
+      setEscolha('')
       setTitular('')
       setCidade('')
       mostrarToast('Chave Pix salva.', { tom: 'sucesso' })
@@ -172,11 +179,10 @@ export function PixConfig() {
           <h2 className="text-lg text-salvia">{pix ? 'Trocar a chave' : 'Cadastrar a chave'}</h2>
           {erroGeral && <Banner tom="erro">{erroGeral}</Banner>}
           <ChavePixInput
-            tipo={tipo}
-            onTipoChange={setTipo}
             chave={chave}
             onChaveChange={setChave}
-            erroTipo={erros.tipo}
+            escolha={escolha}
+            onEscolhaChange={setEscolha}
             erroChave={erros.chave}
             rotuloChave={pix ? 'Nova chave Pix' : 'Chave Pix'}
           />

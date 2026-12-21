@@ -160,3 +160,88 @@ describe('Chave Pix: remover (patricia-l7-apagar-pix)', () => {
     expect(screen.getByText('Loja do Kenji')).toBeTruthy()
   })
 })
+
+describe('Chave Pix: o tipo sai do texto (chave-pix)', () => {
+  beforeEach(() => localStorage.clear())
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+  })
+
+  function stubComEnvio() {
+    const envios: Array<Record<string, unknown>> = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        if (url.includes('/v1/acessos/minhas')) {
+          return new Response(JSON.stringify({ por_loja: { 'loja-1': ['pagamentos:ver', 'pagamentos:gerir', 'pagamentos:pix_trocar'] } }), { status: 200 })
+        }
+        if (url.includes('/v1/pagamentos/pix')) {
+          if (init?.method === 'PUT' || init?.method === 'POST') {
+            envios.push(JSON.parse(String(init.body)) as Record<string, unknown>)
+            return new Response(JSON.stringify({ pix: PIX }), { status: 200 })
+          }
+          return new Response(JSON.stringify({ pix: null }), { status: 200 })
+        }
+        return new Response('{}', { status: 404 })
+      }),
+    )
+    return envios
+  }
+
+  it('não pede o tipo: o formulário tem um campo só para a chave', async () => {
+    stubComEnvio()
+    renderizar()
+    await screen.findByText('Cadastrar a chave')
+    expect(screen.queryByLabelText('Tipo da chave Pix')).toBeNull()
+  })
+
+  it('e-mail é reconhecido e enviado com tipo email', async () => {
+    const envios = stubComEnvio()
+    renderizar()
+    await screen.findByText('Cadastrar a chave')
+    fireEvent.change(screen.getByLabelText('Chave Pix'), { target: { value: 'loja@exemplo.com' } })
+    expect(screen.getByText(/Reconhecida como E-mail/)).toBeTruthy()
+    fireEvent.change(screen.getByLabelText(/Titular/, { selector: 'input' }), { target: { value: 'Loja do Kenji' } })
+    fireEvent.click(screen.getByRole('button', { name: /Salvar chave/ }))
+    await waitFor(() => expect(envios).toHaveLength(1))
+    expect(envios[0]).toMatchObject({ tipo: 'email', chave: 'loja@exemplo.com' })
+  })
+
+  it('celular de 11 dígitos vai como telefone com +55, sem perguntar', async () => {
+    const envios = stubComEnvio()
+    renderizar()
+    await screen.findByText('Cadastrar a chave')
+    fireEvent.change(screen.getByLabelText('Chave Pix'), { target: { value: '11999998888' } })
+    fireEvent.change(screen.getByLabelText(/Titular/, { selector: 'input' }), { target: { value: 'Loja do Kenji' } })
+    fireEvent.click(screen.getByRole('button', { name: /Salvar chave/ }))
+    await waitFor(() => expect(envios).toHaveLength(1))
+    expect(envios[0]).toMatchObject({ tipo: 'telefone', chave: '+5511999998888' })
+  })
+
+  it('11 dígitos com CPF válido perguntam CPF ou celular e não enviam sem resposta', async () => {
+    const envios = stubComEnvio()
+    renderizar()
+    await screen.findByText('Cadastrar a chave')
+    fireEvent.change(screen.getByLabelText('Chave Pix'), { target: { value: '52998224725' } })
+    fireEvent.change(screen.getByLabelText(/Titular/, { selector: 'input' }), { target: { value: 'Loja do Kenji' } })
+    fireEvent.click(screen.getByRole('button', { name: /Salvar chave/ }))
+    expect(await screen.findByText('Diga se esta chave é CPF ou celular.')).toBeTruthy()
+    expect(envios).toHaveLength(0)
+    fireEvent.click(screen.getByRole('button', { name: 'CPF' }))
+    fireEvent.click(screen.getByRole('button', { name: /Salvar chave/ }))
+    await waitFor(() => expect(envios).toHaveLength(1))
+    expect(envios[0]).toMatchObject({ tipo: 'cpf', chave: '52998224725' })
+  })
+
+  it('texto que não parece chave nenhuma recebe um aviso e não envia', async () => {
+    const envios = stubComEnvio()
+    renderizar()
+    await screen.findByText('Cadastrar a chave')
+    fireEvent.change(screen.getByLabelText('Chave Pix'), { target: { value: '12345' } })
+    fireEvent.change(screen.getByLabelText(/Titular/, { selector: 'input' }), { target: { value: 'Loja do Kenji' } })
+    fireEvent.click(screen.getByRole('button', { name: /Salvar chave/ }))
+    expect(await screen.findByText(/Não reconheci esta chave/)).toBeTruthy()
+    expect(envios).toHaveLength(0)
+  })
+})

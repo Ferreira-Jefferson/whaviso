@@ -1,134 +1,69 @@
-// ChavePixInput: controle de design system para uma chave Pix (Tipo + chave),
-// com detecção do tipo enquanto digita. Presentacional/controlado, como
+// ChavePixInput: um campo só para a chave Pix. O tipo (CPF, CNPJ, e-mail, telefone ou aleatória)
+// sai do texto digitado, sem o dono escolher antes (ver chave_pix.ts). Só quando os 11 dígitos
+// servem como CPF e como celular, o campo pergunta qual é. Presentacional/controlado, como
 // PhoneInput/MoneyInput: quem usa cuida do estado e do salvar (não há API aqui).
-// A detecção é só auxílio de UX (o backend guarda tipo + chave sem validar um
-// contra o outro): sugere o tipo, confirma quando bate, avisa quando diverge e,
-// no blur, oferece definir o tipo detectado. Exporta também DicaTipoChave (dica
-// passiva), usável sozinha em campos de chave sem seletor de tipo.
-import { useState } from 'react'
-import { Check, X } from 'lucide-react'
+// Exporta também DicaTipoChave (dica passiva), usável sozinha em campos de chave sem seletor de tipo.
+import { Check } from 'lucide-react'
 import { Field } from './Field'
 import { Input } from './Input'
-import { Select, type SelectOption } from './Select'
 import { ROTULO_TIPO_CHAVE } from '../format'
 import { detectarTipoChavePix, type TipoChavePix } from '../contracts'
-
-// Detecção do tipo da chave (auxílio de UX): a lógica vive em ../contracts/pix
-// (espelho de @whaviso/shared, fonte única no backend). Aqui só consumimos.
-
-const OPCOES_TIPO_CHAVE: ReadonlyArray<SelectOption<string>> = [
-  { value: '', label: 'Selecione…' },
-  { value: 'cpf', label: ROTULO_TIPO_CHAVE.cpf },
-  { value: 'cnpj', label: ROTULO_TIPO_CHAVE.cnpj },
-  { value: 'email', label: ROTULO_TIPO_CHAVE.email },
-  { value: 'telefone', label: ROTULO_TIPO_CHAVE.telefone },
-  { value: 'aleatoria', label: ROTULO_TIPO_CHAVE.aleatoria },
-]
+import { inferirChavePix } from './chave_pix'
 
 interface ChavePixInputProps {
-  tipo: TipoChavePix | ''
-  onTipoChange: (t: TipoChavePix | '') => void
   chave: string
   onChaveChange: (v: string) => void
-  erroTipo?: string
+  /** Resposta à pergunta "CPF ou celular?", só usada quando a chave é ambígua. */
+  escolha: TipoChavePix | ''
+  onEscolhaChange: (t: TipoChavePix | '') => void
   erroChave?: string
   /** Rótulo do campo da chave (padrão "Nova chave Pix"). */
   rotuloChave?: string
-  /** 'linha' = Tipo e Chave lado a lado (desktop); 'coluna' = empilhados. */
-  orientacao?: 'linha' | 'coluna'
 }
 
 export function ChavePixInput({
-  tipo,
-  onTipoChange,
   chave,
   onChaveChange,
-  erroTipo,
+  escolha,
+  onEscolhaChange,
   erroChave,
   rotuloChave = 'Nova chave Pix',
-  orientacao = 'coluna',
 }: ChavePixInputProps) {
-  // Vira true no blur quando vale a pena oferecer o tipo detectado.
-  const [confirmando, setConfirmando] = useState(false)
-
-  const detectado = detectarTipoChavePix(chave)
-  const sugerivel = detectado !== null && detectado !== tipo
-
-  function aoMudarChave(v: string) {
-    onChaveChange(v)
-    // qualquer edição reabre a chance de confirmar no próximo blur.
-    setConfirmando(false)
-  }
-
-  function aoSairDaChave() {
-    if (sugerivel) setConfirmando(true)
-  }
-
-  function aceitar() {
-    if (detectado) onTipoChange(detectado)
-    setConfirmando(false)
-  }
+  const inferencia = inferirChavePix(chave, escolha)
 
   return (
-    <div
-      className={
-        orientacao === 'linha'
-          ? 'flex flex-col gap-3 sm:flex-row sm:items-start'
-          : 'flex flex-col gap-3'
-      }
-    >
-      <div className={orientacao === 'linha' ? 'sm:w-40 sm:shrink-0' : undefined}>
-        <Field label="Tipo" erro={erroTipo}>
-          <Select
-            ariaLabel="Tipo da chave Pix"
-            value={tipo}
-            onChange={(v) => onTipoChange(v as TipoChavePix | '')}
-            options={OPCOES_TIPO_CHAVE}
-            invalido={Boolean(erroTipo)}
-          />
-        </Field>
-      </div>
+    <div className="flex flex-col gap-1.5">
+      <Field label={rotuloChave} erro={erroChave}>
+        <Input
+          placeholder="CPF, CNPJ, e-mail, celular ou chave aleatória"
+          autoComplete="off"
+          value={chave}
+          onChange={(e) => {
+            onChaveChange(e.target.value)
+            // Chave nova, pergunta nova.
+            if (escolha) onEscolhaChange('')
+          }}
+          invalido={Boolean(erroChave)}
+        />
+      </Field>
 
-      <div className="flex-1">
-        <Field label={rotuloChave} erro={erroChave}>
-          <Input
-            placeholder="CPF, e-mail, telefone ou chave aleatória"
-            autoComplete="off"
-            value={chave}
-            onChange={(e) => aoMudarChave(e.target.value)}
-            onBlur={aoSairDaChave}
-            invalido={Boolean(erroChave)}
-          />
-        </Field>
-
-        {/* Confirmação no blur: tem prioridade sobre o feedback passivo. */}
-        {confirmando && detectado ? (
-          <div className="mt-1.5 flex items-center gap-2 rounded-input border border-linha bg-salvia-claro px-3 py-2 text-xs text-tinta-2">
-            <span className="flex-1">
-              Isto parece <strong className="text-tinta">{ROTULO_TIPO_CHAVE[detectado]}</strong>.
-              {' '}Definir o tipo como {ROTULO_TIPO_CHAVE[detectado]}?
-            </span>
-            <button
-              type="button"
-              onClick={aceitar}
-              className="inline-flex items-center gap-1 rounded-full bg-salvia px-2.5 py-1 font-medium text-papel"
-            >
-              <Check strokeWidth={2} className="size-3.5" />
-              Sim
-            </button>
-            <button
-              type="button"
-              onClick={() => setConfirmando(false)}
-              aria-label="Manter o tipo atual"
-              className="rounded-full p-1 text-tinta-2 hover:text-tinta"
-            >
-              <X strokeWidth={2} className="size-3.5" />
-            </button>
-          </div>
-        ) : (
-          <DicaTipoChave chave={chave} tipo={tipo} />
-        )}
-      </div>
+      {inferencia.ambigua ? (
+        <div role="group" aria-label="Esta chave é CPF ou celular?" className="flex flex-wrap items-center gap-2 rounded-input border border-linha bg-salvia-claro px-3 py-2 text-xs text-tinta-2">
+          <span className="flex-1">São 11 números. Esta chave é:</span>
+          <button type="button" onClick={() => onEscolhaChange('cpf')} className="rounded-full bg-salvia px-3 py-1 font-medium text-papel">
+            CPF
+          </button>
+          <button type="button" onClick={() => onEscolhaChange('telefone')} className="rounded-full bg-salvia px-3 py-1 font-medium text-papel">
+            Celular
+          </button>
+        </div>
+      ) : inferencia.tipo ? (
+        <p className="flex items-center gap-1 text-xs text-salvia">
+          <Check strokeWidth={2} className="size-3.5" />
+          Reconhecida como {ROTULO_TIPO_CHAVE[inferencia.tipo]}.
+          {inferencia.tipo === 'telefone' && inferencia.chave !== chave.trim() ? ' Vai com +55 na frente.' : ''}
+        </p>
+      ) : null}
     </div>
   )
 }
