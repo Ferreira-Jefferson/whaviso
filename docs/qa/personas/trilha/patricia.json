@@ -55,7 +55,19 @@
               "texto": "Visto de novo na r2 e r3 (inclui 403 em /v1/motoboys-conta ao abrir /motoboys direto). Na r4 o primeiro acesso saiu sem 403."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O primeiro acesso não chama mais as rotas que exigem loja ou papel de operador.",
+            "sugestao": "",
+            "motivo": "Ruído de console resolvido na origem (a chamada não sai).",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              20
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r1-p3-02",
@@ -72,7 +84,19 @@
               "texto": "Conferência da rodada 1."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Cada diálogo tem o próprio aria-label.",
+            "sugestao": "",
+            "motivo": "Acessibilidade simples, sem passo a mais.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              9
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r1-p3-03",
@@ -110,7 +134,19 @@
               "texto": "Nenhuma conferência cita o banner depois; o commit tira o selo Offline antes da 1ª loja."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O selo Offline some antes da 1ª loja.",
+            "sugestao": "",
+            "motivo": "Cosmético resolvido.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r1-p3-04",
@@ -134,7 +170,19 @@
               "texto": "Repetido nas rodadas 2 a 6. Conferência r6: ruído do navegador, sem efeito visível. Commit ad12751 trava que é o fim normal do stream."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O ERR_ABORTED do /realtime/stream é o fim normal do SSE na troca de página (commit ad12751).",
+            "sugestao": "",
+            "motivo": "Achado falso do navegador de teste: não afeta o usuário.",
+            "abordagem": "outro",
+            "ganho": "",
+            "perguntas": [
+              24
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r10-p3-plataforma-dona",
@@ -171,7 +219,29 @@
               "texto": "Passos: como dona, abrir /plataforma. Esperado: Sem permissão com texto certo para o papel e o menu da loja. Obtido: \"Peça ao dono ou ao gerente\" e a tela sem menu. Mesma causa do marcos-r9-002 (RequireOperador sem papel nem destino)."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "/plataforma explica que a área é da equipe da Whaviso e leva ao painel (commit f9d06712).",
+            "sugestao": "",
+            "motivo": "Texto certo para quem é da loja. O mesmo tema da tela Sem permissão aparece em outras personas.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7,
+              35
+            ],
+            "chave": "tela-sem-permissao",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "joana",
+              "tania"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r10-p3-pendente-operadora",
@@ -208,7 +278,26 @@
               "texto": "Passos: entrar com e-mail novo antes da aprovação, depois abrir Acessos como operadora. Esperado: o e-mail aparece como pendente, para a operadora aprovar. Obtido: a pessoa vê Acesso não permitido, e a lista da operadora não mostra o pedido."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "GET /acessos-login/eu grava a tentativa como pendente, sem duplicar (commit 39a1bdad). A operadora ainda precisa abrir a tela para ver.",
+            "sugestao": "Ver a estação conta: a nova linha pendente também enfileira um e-mail à operadora.",
+            "motivo": "O registro está na origem, mas falta o aviso.",
+            "abordagem": "deterministico",
+            "ganho": "A operadora aprova sem ficar de plantão.",
+            "perguntas": [
+              12,
+              15
+            ],
+            "chave": "conta-aprovacao-operadora",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r11-001",
@@ -238,9 +327,48 @@
               "texto": "Passos: tentar entrar sem aprovação; abrir Logins como operadora. Esperado: ver que foi tentativa. Obtido: linha Pendente com Origem \"Manual\"; a observação só vem na api."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A operadora vê a origem \"Tentou entrar\" e filtra por origem (commit cb299385).",
+            "sugestao": "",
+            "motivo": "Corrigido na api e mostrado na tela.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              6,
+              20
+            ],
+            "chave": "conta-aprovacao-operadora",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "A conta nova entra como pendente. O dono vê \"Acesso não permitido. Se você deveria ter acesso, entre em contato com o suporte.\" (frontend/src/app/pages/Entrar.tsx:21). A operadora só descobre o pedido se abrir a tela de pendentes.",
+        "sugestao": "Troque a frase por \"Recebemos o seu pedido de acesso. Você recebe um e-mail quando a conta for liberada.\" Enfileire no emails_outbox um aviso à operadora quando nasce um pendente, e outro ao dono quando a operadora aprova.",
+        "motivo": "O dono acha que o login falhou e chama o suporte. A operadora precisa ficar olhando a tela para aprovar.",
+        "abordagem": "deterministico",
+        "ganho": "Menos chamado de suporte e aprovação no mesmo dia, sem custo novo: o emails_outbox já existe.",
+        "perguntas": [
+          12,
+          6,
+          33
+        ],
+        "chave": "conta-aprovacao-operadora",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "loja",
@@ -278,7 +406,26 @@
           "correcao": "",
           "verificado_na": 2,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214/patricia/001-endereco-em-branco.md"
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/001-endereco-em-branco.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O erro diz quais campos do endereço faltam.",
+            "sugestao": "Ver a estação loja: a busca por CEP preenche os campos e o erro quase não aparece.",
+            "motivo": "A correção explica o erro; o CEP evita o erro.",
+            "abordagem": "deterministico",
+            "ganho": "Menos digitação na criação da loja.",
+            "perguntas": [
+              2,
+              19
+            ],
+            "chave": "endereco-cep-preenche",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 7,
@@ -315,7 +462,19 @@
               "texto": "Passos: Em Configuração > Lojas, Editar, aba Perfil abre; ir clicar Fechar: aparece \"Você mudou o perfil da loja e não salvou\" (visto antes de eu digitar qualquer campo, ao navegar; confirmar)."
             }
           ],
-          "correcao": "339b1449"
+          "correcao": "339b1449",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Fechar o Editar loja sem mudar nada não avisa mais.",
+            "sugestao": "",
+            "motivo": "O aviso só aparece com mudança real.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              37
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 7,
@@ -345,7 +504,19 @@
               "texto": "Passos: Dono com a loja Fornada T17 aberta; criar mais uma loja pela api e recarregar /caixa: o título passa a Caixa da loja de outro nome sem o dono trocar. Pode ser só o laboratório (semente criou loja com o nome original), mas o dono não foi avisado."
             }
           ],
-          "correcao": "87c0d650"
+          "correcao": "87c0d650",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A loja ativa não muda sozinha depois de criar outra loja.",
+            "sugestao": "",
+            "motivo": "Comportamento esperado, sem passo extra.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              13
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r9-001",
@@ -384,9 +555,51 @@
             }
           ],
           "correcao": "db0cf72c",
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A tela Lojas não fica mais em Carregando quando a conta não tem loja. A causa estava em frontend/src/app/permissoes_loja.ts.",
+            "sugestao": "",
+            "motivo": "Corrigido na origem da espera (a grade sem loja). O tema da grade de permissão voltou em outras rodadas: ver a chave equipe-acesso-tempo-real.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              20,
+              38
+            ],
+            "chave": "equipe-acesso-tempo-real",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "joana",
+              "tania"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "O dono digita rua, bairro, cidade e UF à mão. O campo CEP existe em frontend/src/modules/lojas/components/EditorEndereco.tsx, mas não preenche nada.",
+        "sugestao": "Ao sair do campo CEP com 8 dígitos, consulte ViaCEP ou BrasilAPI e preencha rua, bairro, cidade e UF. O dono digita só o número. Se a consulta falhar, os campos seguem livres.",
+        "motivo": "O erro \"campos obrigatórios\" (patricia-001) nasceu de endereço incompleto. O CEP evita esse erro e o bairro escrito de dois jeitos.",
+        "abordagem": "deterministico",
+        "ganho": "De 5 campos para 2. O bairro sai igual ao dos Correios, o que ajuda a zona de entrega por bairro.",
+        "perguntas": [
+          2,
+          19,
+          1
+        ],
+        "chave": "endereco-cep-preenche",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "primeiros_passos",
@@ -451,7 +664,27 @@
               "texto": "Etapa vira opcional (70f061b). Nenhuma conferência cita direto. Na r6 o passo do motoboy aponta para a tela Motoboys."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O passo Motoboy virou opcional (70f061b).",
+            "sugestao": "",
+            "motivo": "Certo para quem usa entregador de aplicativo.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              3,
+              14
+            ],
+            "chave": "primeiros-passos",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r5-p3-01",
@@ -470,7 +703,19 @@
               "texto": "Passos: \"Cadastrar motoboy\". Esperado: /motoboys. Obtido: abriu /motoboys (r9)."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "\"Cadastrar motoboy\" leva a /motoboys.",
+            "sugestao": "",
+            "motivo": "Link certo, um clique.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              1
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r5-p3-02",
@@ -531,7 +776,27 @@
               "texto": "Passos: com 2 de 5 passos feitos, importar o cardápio. Esperado: a faixa do topo vira 3 de 5 na hora. Obtido: fica em 2 de 5 até recarregar a página."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "A faixa atualiza porque invalidar ['cardapio'] também invalida ['onboarding'] (useReconsultarQuandoCardapioMuda, commit 31b6a41a).",
+            "sugestao": "Crie POST /cardapio/importacao/aplicar, que grava tudo numa transação e devolve o cardápio novo. Assim o front invalida uma vez e o gancho do QueryCache sai.",
+            "motivo": "O gancho trata o sintoma: o front faz dezenas de POSTs soltos em frontend/src/modules/cardapio/importacao/aplicarLote.ts.",
+            "abordagem": "deterministico",
+            "ganho": "Importação atômica (sem cardápio pela metade) e menos código de cache.",
+            "perguntas": [
+              20,
+              31,
+              25
+            ],
+            "chave": "cardapio-importacao",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r12-002",
@@ -561,9 +826,42 @@
               "texto": "Passos: loja nova com horários, Primeiros passos, clicar \"Cadastrar bairros\". Esperado: janela da loja na aba Entrega, como \"Definir horário\" faz na aba Horários. Obtido: só a lista de lojas, sem janela. Não repetido depois das zonas (o link some)."
             }
           ],
-          "verificado_na": 13
+          "verificado_na": 13,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "\"Cadastrar bairros\" abre a loja já na aba Entrega (/lojas?editar=entrega).",
+            "sugestao": "",
+            "motivo": "Leva direto ao lugar certo.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              1
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "A faixa \"2 de 5 passos\" leva a cada tela: horário, cardápio, bairros, motoboy e número. O motoboy e o Pix já são opcionais.",
+        "sugestao": "Marque o passo como feito pelo dado do banco, sem reconsulta presa ao cache do cardápio. Ponha o atalho para importar o cardápio por texto já no passo 2. Esconda a faixa quando os passos obrigatórios terminam.",
+        "motivo": "A faixa precisou de useReconsultarQuandoCardapioMuda (commit 31b6a41a) porque a importação grava item por item no front.",
+        "abordagem": "deterministico",
+        "ganho": "Faixa sempre certa sem truque de cache; menos rodadas de QA.",
+        "perguntas": [
+          1,
+          15,
+          14
+        ],
+        "chave": "primeiros-passos",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "marcos"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "horarios",
@@ -617,7 +915,27 @@
               "texto": "Passos: Editar loja, aba Horários, abrir os dias, editar segunda. Esperado: horário salvo. Obtido: 08:00 às 19:00 na segunda e 09:00 às 18:00 nos outros dias, tudo igual após recarregar (r9)."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/patricia/004-horario-de-atendimento-impossivel-de-cadastrar.md"
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/004-horario-de-atendimento-impossivel-de-cadastrar.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O horário agora salva: segunda 08:00 às 19:00 e os outros dias 09:00 às 18:00.",
+            "sugestao": "Ver a estação horarios: padrão pronto e \"Copiar para os outros dias\".",
+            "motivo": "A correção fez o fluxo funcionar, mas não reduziu os passos.",
+            "abordagem": "tela",
+            "ganho": "Menos cliques no cadastro.",
+            "perguntas": [
+              1,
+              3
+            ],
+            "chave": "horario-atendimento",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r4-p3-01",
@@ -636,9 +954,52 @@
               "texto": "Passos: mudar o horário da segunda e sair do campo. Esperado: aviso. Obtido: \"Salvo: 08:00 às 19:00\" (r9)."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O horário salva sozinho e mostra \"Salvo: 08:00 às 19:00\".",
+            "sugestao": "Use o mesmo modelo das outras abas do Editar loja: um Salvar no rodapé.",
+            "motivo": "O salvamento automático é o único da janela e exige timers e versão por dia.",
+            "abordagem": "tela",
+            "ganho": "Comportamento igual em todas as abas e código menor.",
+            "perguntas": [
+              6,
+              13,
+              26
+            ],
+            "chave": "horario-atendimento",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "A dona clica \"Abrir neste dia\" 6 vezes e ajusta cada dia. frontend/src/modules/lojas/components/EditorHorarioAtendimento.tsx tem 383 linhas, com timers, refs e versão por dia para salvar sozinho.",
+        "sugestao": "Comece com segunda a sábado abertos das 09:00 às 18:00. Ponha \"Copiar este horário para os outros dias\". Troque o salvamento por timer por um botão Salvar da aba, como nas outras abas.",
+        "motivo": "Seis cliques para um padrão comum, e um componente acima do limite de 300 linhas só para salvar sozinho.",
+        "abordagem": "tela",
+        "ganho": "De 6 cliques para 1 ou 2. Componente menor e sem corrida entre timers.",
+        "perguntas": [
+          1,
+          3,
+          25,
+          27
+        ],
+        "chave": "horario-atendimento",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "marcos"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "zonas",
@@ -689,7 +1050,19 @@
               "texto": "Passos: Nova zona, Criar zona 3 vezes. Esperado: janela da loja continua aberta. Obtido: continuou aberta (r9)."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Criar zona não fecha mais a janela da loja.",
+            "sugestao": "",
+            "motivo": "Corrigido sem passo extra.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              10
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r4-p3-02",
@@ -708,7 +1081,19 @@
               "texto": "Passos: Nova zona sem valor do motoboy. Esperado: criar. Obtido: criou e mostra \"Sem repasse\" (r9)."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A zona sem repasse cria e mostra \"Sem repasse\".",
+            "sugestao": "",
+            "motivo": "Valor padrão certo para quem usa aplicativo.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              3
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r13-001",
@@ -738,9 +1123,52 @@
               "texto": "Passos: Lojas, Editar, Entrega, abrir Moema, digitar 00 na taxa, Salvar. Esperado: pedir confirmação como no preço do item. Obtido: salvou R$ 700,00 direto (corrigido por mim em seguida)."
             }
           ],
-          "verificado_na": 14
+          "verificado_na": 14,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Salto grande na taxa, no repasse, no mínimo ou no frete grátis pede confirmação antes de salvar (commit fbf567da).",
+            "sugestao": "Ver a estação zonas: mover a confirmação para o MoneyInput e apagar o diálogo próprio da zona.",
+            "motivo": "É o segundo padrão de confirmação de valor no app.",
+            "abordagem": "tela",
+            "ganho": "Um padrão só de aviso de valor.",
+            "perguntas": [
+              13,
+              25
+            ],
+            "chave": "campo-dinheiro-aviso",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "tania"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "A dona cria 3 zonas com taxa e repasse. O aviso de valor alto da zona abre um diálogo próprio (fbf567da, ZonaDialog.tsx). O preço do item pede um segundo Salvar. avisoDeValor repete a fórmula de ehSaltoGrande (frontend/src/shared/ui/centavosDeTexto.ts).",
+        "sugestao": "Ponha a confirmação de valor alto dentro do MoneyInput, com um único padrão: o aviso inline e o segundo Salvar. ZonaDialog, o item e as contas usam o mesmo componente.",
+        "motivo": "O tema do valor alto levou cerca de 6 rodadas (r3-p3-04, r4-p3-04, r6-p3-02, r11-002, r12-001, r13-001), cada uma numa tela.",
+        "abordagem": "deterministico",
+        "ganho": "Uma regra só, e a próxima tela com dinheiro já nasce certa.",
+        "perguntas": [
+          13,
+          25,
+          38
+        ],
+        "chave": "campo-dinheiro-aviso",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "marcos",
+          "tania"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "motoboys",
@@ -789,7 +1217,19 @@
               "texto": "Passos: abrir /motoboys direto, Novo motoboy. Esperado: mostra a loja. Obtido: \"Loja do cadastro: Fornada Doceria & Café\" (r9)."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/patricia/001-motoboy-recarregar-pagina-sem-loja.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/patricia/001-motoboy-recarregar-pagina-sem-loja.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "/motoboys aberto direto mostra a loja do cadastro.",
+            "sugestao": "",
+            "motivo": "Corrigido.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              2
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r4-p3-03",
@@ -808,7 +1248,19 @@
               "texto": "Passos: Novo motoboy com 1 loja. Esperado: diz em qual loja. Obtido: \"Loja do cadastro\" aparece (r9)."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Com 1 loja, o formulário diz \"Loja do cadastro\".",
+            "sugestao": "",
+            "motivo": "Informação clara, sem campo a mais.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r5-p3-03",
@@ -834,7 +1286,27 @@
               "texto": "Passos: Desativar. Esperado: confirmação. Obtido: \"Desativar Rafael Teste?\" com Voltar; depois Reativar (r9)."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "\"Desativar Rafael Teste?\" com Voltar; depois aparece Reativar.",
+            "sugestao": "Desative na hora e mostre \"Desfazer\" por alguns segundos.",
+            "motivo": "A ação se desfaz; a confirmação cria atrito.",
+            "abordagem": "tela",
+            "ganho": "Um clique a menos.",
+            "perguntas": [
+              37
+            ],
+            "chave": "confirmacao-acao-reversivel",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "tania"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 7,
@@ -865,9 +1337,42 @@
               "texto": "achado e corrigido pela verificação V3; testes sem_motoboy.test.tsx e GestaoEntrega.sem_repasse.test.tsx.",
               "commit": "aca4c1d"
             }
-          ]
+          ],
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Com repasse 0 a tela diz \"Sem repasse\".",
+            "sugestao": "",
+            "motivo": "Texto certo, testado na tela.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Cadastro com \"Loja do cadastro\", aviso de nome repetido e de falta de telefone. Desativar pede confirmação.",
+        "sugestao": "Desativar se desfaz com Reativar. Troque a confirmação por uma faixa \"Motoboy desativado. Desfazer\" por alguns segundos.",
+        "motivo": "A pergunta 37 pede confirmação só para ação sem volta.",
+        "abordagem": "tela",
+        "ganho": "Um clique a menos em ação reversível.",
+        "perguntas": [
+          37,
+          5
+        ],
+        "chave": "confirmacao-acao-reversivel",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "marcos",
+          "tania"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "cardapio",
@@ -924,7 +1429,27 @@
               "texto": "Foto ainda precisa de chave de IA, mas existe o caminho por texto."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/patricia/002-importacao-so-foto-e-chave-ia.md"
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/002-importacao-so-foto-e-chave-ia.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Existe a importação por texto. A foto exige a chave de IA da loja.",
+            "sugestao": "Mantenha o texto sem LLM. Na foto, mostre o custo estimado antes de rodar e mande o resultado para a mesma revisão do texto.",
+            "motivo": "O caminho por texto resolve o bloqueio; falta só deixar o custo da foto claro.",
+            "abordagem": "deterministico+llm",
+            "ganho": "Dono sabe quanto paga antes de usar a IA.",
+            "perguntas": [
+              4,
+              16,
+              30
+            ],
+            "chave": "cardapio-importacao",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-003",
@@ -943,7 +1468,19 @@
               "texto": "Passos: criar grupos Tamanho e Recheio ligados ao bolo. Esperado: o item mostra as escolhas. Obtido: \"Escolhas: Tamanho, Recheio\" (r9)."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/patricia/003-grupo-de-opcoes-sem-vinculo-ao-item.md"
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/003-grupo-de-opcoes-sem-vinculo-ao-item.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Os grupos Tamanho e Recheio ligam ao bolo e o item mostra as escolhas.",
+            "sugestao": "",
+            "motivo": "Funciona; a simplificação está na estação cardapio.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              1
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r4-002",
@@ -962,7 +1499,19 @@
               "texto": "Passos: grupo tipo Tamanho. Esperado: máximo fixo em 1. Obtido: \"Máximo de escolhas (fixo em 1 no tipo Tamanho)\" desligado (r9)."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/002-grupo-tamanho-aceita-dois-tamanhos.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/002-grupo-tamanho-aceita-dois-tamanhos.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O tipo Tamanho fixa o máximo em 1.",
+            "sugestao": "",
+            "motivo": "Regra certa vinda do tipo, sem campo para o dono errar.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              3
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r1-p3-06",
@@ -993,7 +1542,20 @@
               "texto": "Escolha obrigatória preenche o mínimo 1 sozinha (0e3c915, 139ce2d). A conferência r6 vê \"Escolha 1 · obrigatório\" na lista, sem citar a redundância."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "\"Escolha obrigatória\" preenche o mínimo 1 sozinha (0e3c915, 139ce2d). Os dois campos seguem na tela.",
+            "sugestao": "Deixe só \"Obrigatória\" (liga mínimo 1) e \"Até quantas escolhas\". Esconda o campo Mínimo em \"Mais opções\".",
+            "motivo": "Dois controles para o mesmo dado confundem.",
+            "abordagem": "tela",
+            "ganho": "Um campo a menos no grupo.",
+            "perguntas": [
+              26,
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r1-p3-07",
@@ -1031,7 +1593,19 @@
               "texto": "Também no P3 da r2 (\"Sobre: Preço\" não abriu texto). Nenhuma conferência cita depois."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O texto do preço da opção diz que soma ao preço do item.",
+            "sugestao": "",
+            "motivo": "Texto claro.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r1-p3-08",
@@ -1055,7 +1629,19 @@
               "texto": "Visto também no P3 da r2."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Obrigatória com mínimo vazio não dá mais 422.",
+            "sugestao": "",
+            "motivo": "A tela preenche o mínimo.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              5
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r2-p3-02",
@@ -1093,7 +1679,19 @@
               "texto": "Sem conferência. A r3 diz só que o texto importou 6 itens."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Importar por texto fecha o modal e avisa quantos itens entraram.",
+            "sugestao": "",
+            "motivo": "Retorno claro ao dono.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r3-p3-01",
@@ -1110,7 +1708,19 @@
               "texto": "Reconferido na r5."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O grupo de opções tem Apagar com confirmação.",
+            "sugestao": "",
+            "motivo": "Ação certa.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              5
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r4-p3-04",
@@ -1129,7 +1739,28 @@
               "texto": "Passos: preço R$ 120,00 e R$ 1.000,00 no item. Obtido: sem aviso em valor normal; a partir de R$ 1.000,00 aparece \"Confira o preço\" e pede um segundo Salvar (r11)."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O aviso de preço alto só aparece a partir de R$ 1.000,00 e pede um segundo Salvar.",
+            "sugestao": "Ver a estação zonas: o mesmo aviso no MoneyInput em todas as telas.",
+            "motivo": "O limiar e o padrão de confirmação variam por tela.",
+            "abordagem": "tela",
+            "ganho": "Comportamento único.",
+            "perguntas": [
+              13,
+              25
+            ],
+            "chave": "campo-dinheiro-aviso",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "tania"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r4-p3-05",
@@ -1153,7 +1784,19 @@
               "texto": "o erro vinha do comando por texto do laboratório."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O Cancelar do Novo grupo funciona; a falha vinha do comando de teste.",
+            "sugestao": "",
+            "motivo": "Achado falso do laboratório.",
+            "abordagem": "outro",
+            "ganho": "",
+            "perguntas": [
+              24
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r5-p3-04",
@@ -1172,7 +1815,19 @@
               "texto": "Passos: Novo grupo. Esperado: itens desmarcados e aviso se obrigatória sem item. Obtido: itens desmarcados; grupo vazio mostra aviso de que os itens ficam sem poder ser vendidos (r9)."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Grupo vazio mostra que os itens ficam sem venda.",
+            "sugestao": "",
+            "motivo": "Aviso útil, sem passo a mais.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              5
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 9,
@@ -1211,7 +1866,20 @@
               "commit": "901c1963"
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O switch \"Só por encomenda\" faz a api recusar pedido para agora e o atendente pular a pergunta Para agora (migration 0142).",
+            "sugestao": "",
+            "motivo": "Regra no banco e na api; o atendente reaproveita o dado.",
+            "abordagem": "reusar_dado",
+            "ganho": "",
+            "perguntas": [
+              2,
+              20
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 7,
@@ -1256,7 +1924,24 @@
             }
           ],
           "correcao": "9efecda1",
-          "verificado_na": 11
+          "verificado_na": 11,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O bolo por tamanho aparece como \"a partir de R$ X\" no cardápio e no Novo pedido.",
+            "sugestao": "",
+            "motivo": "O Salão repetiu o defeito (marcos-r12-006) e usou depois o mesmo rótulo do cardápio.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              13
+            ],
+            "chave": "preco-a-partir-de",
+            "comum_a": [
+              "patricia",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r11-002",
@@ -1286,7 +1971,28 @@
               "texto": "Passos: Editar item, preço 1000, Salvar (aviso); trocar para 150. Esperado: o aviso some. Obtido: o aviso com R$ 1.000,00 continua visível."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Mudar o preço limpa o aviso antigo (commit 856865af).",
+            "sugestao": "Ver a estação zonas: um aviso só no MoneyInput.",
+            "motivo": "Terceira rodada do mesmo aviso.",
+            "abordagem": "tela",
+            "ganho": "Menos rodadas.",
+            "perguntas": [
+              25,
+              38
+            ],
+            "chave": "campo-dinheiro-aviso",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "tania"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r12-001",
@@ -1316,7 +2022,28 @@
               "texto": "Passos: Editar Brownie (R$ 12,00), digitar 00, Salvar (alerta), digitar mais um 0. Esperado: \"era R$ 12,00\". Obtido: \"era R$ 1.200,00 e agora vale R$ 12.000,00\" com o preço salvo em R$ 12,00."
             }
           ],
-          "verificado_na": 13
+          "verificado_na": 13,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O \"era\" do aviso vem do valorSalvo do MoneyInput (commit 7b7081b4).",
+            "sugestao": "Ver a estação zonas.",
+            "motivo": "Quarta rodada do mesmo aviso; a regra já foi para o MoneyInput, falta a zona usar o mesmo.",
+            "abordagem": "tela",
+            "ganho": "Um padrão só.",
+            "perguntas": [
+              25,
+              38
+            ],
+            "chave": "campo-dinheiro-aviso",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "tania"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r12-003",
@@ -1346,9 +2073,42 @@
               "texto": "Passos: bolo em R$ 120,00 com Tamanho 1 kg (+R$ 120,00) e 2 kg (+R$ 220,00). Esperado: aviso ou faixa final. Obtido: lista mostra \"R$ 120,00\"; com item em R$ 0,00 mostra \"a partir de R$ 120,00\"."
             }
           ],
-          "verificado_na": 13
+          "verificado_na": 13,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A lista mostra o total por tamanho quando o item tem preço e grupo de tamanho (commit 74ec8e69).",
+            "sugestao": "",
+            "motivo": "Retorno claro do preço final.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "A importação por texto cria categorias e itens com POSTs em sequência, sem transação (frontend/src/modules/cardapio/importacao/aplicarLote.ts). Os grupos de opções pedem tipo, mínimo, máximo e itens.",
+        "sugestao": "Crie POST /cardapio/importacao/aplicar numa transação. Deixe a importação por texto reconhecer \"P/M/G\" e \"1 kg / 2 kg\" e já criar o grupo Tamanho ligado ao item.",
+        "motivo": "Uma falha no meio deixa o cardápio pela metade. O dono ainda monta os grupos à mão depois de importar.",
+        "abordagem": "deterministico",
+        "ganho": "Cardápio pronto num passo e sem estado parcial.",
+        "perguntas": [
+          1,
+          25,
+          31,
+          4
+        ],
+        "chave": "cardapio-importacao",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "pix",
@@ -1407,7 +2167,20 @@
               "texto": "achado da verificação V2. Precisa de migration e decisão."
             }
           ],
-          "correcao": "d6bd2c5"
+          "correcao": "d6bd2c5",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Remover chave Pix pede confirmação, sem DELETE (migration 0137). Sem chave, nem a cobrança nem o atendente oferecem Pix.",
+            "sugestao": "",
+            "motivo": "Regra na origem e efeito em toda parte.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              20,
+              21
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r9-002",
@@ -1453,9 +2226,41 @@
             }
           ],
           "correcao": "9ea781c1",
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "\"Salvar agendamento\" mostra o aviso de salvo.",
+            "sugestao": "",
+            "motivo": "Retorno claro.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "A dona escolhe o tipo da chave e digita a chave. PixConfig.tsx mostra \"Escolha o tipo da chave.\" e \"A chave não confere com o tipo\".",
+        "sugestao": "Detecte o tipo pelo texto: @ é e-mail, UUID é aleatória, 14 dígitos é CNPJ, +55 ou 13 dígitos é celular. Pergunte só quando forem 11 dígitos (CPF ou celular).",
+        "motivo": "O sistema pede o que dá para inferir e depois acusa erro.",
+        "abordagem": "deterministico",
+        "ganho": "Um campo e um erro a menos.",
+        "perguntas": [
+          2,
+          5,
+          4
+        ],
+        "chave": "chave-pix",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "equipe",
@@ -1502,9 +2307,45 @@
               "texto": "Passos: Pessoas, Nova pessoa. Esperado: cargo Confeiteira. Obtido: existe; Júlia Prado cadastrada (r9)."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O cargo Confeiteira foi incluído na lista de Pessoas.",
+            "sugestao": "Troque a lista fixa por um campo livre com sugestões (atendente, cozinheira, confeiteira).",
+            "motivo": "Cada negócio tem um cargo novo; a lista fixa sempre fica curta.",
+            "abordagem": "tela",
+            "ganho": "Nenhuma correção nova a cada cargo.",
+            "perguntas": [
+              4,
+              26
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "O convite gera um link que aparece uma vez. A dona copia e manda à mão pelo WhatsApp. O módulo de acessos não envia e-mail.",
+        "sugestao": "Enfileire no emails_outbox o convite para o e-mail digitado, com o mesmo link. Mantenha \"Copiar link\" como segunda opção.",
+        "motivo": "O sistema já tem o e-mail e o outbox, e mesmo assim o humano faz o envio.",
+        "abordagem": "deterministico",
+        "ganho": "Um passo fora do app a menos; o convite não se perde.",
+        "perguntas": [
+          1,
+          12,
+          15
+        ],
+        "chave": "equipe-convite",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "marcos",
+          "joana",
+          "tania"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "canais",
@@ -1564,7 +2405,19 @@
               "commit": "ce63ba6"
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada6/patricia/002-conectar-meta-carregando-sem-saida.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/patricia/002-conectar-meta-carregando-sem-saida.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Conectar com a Meta tem tempo limite e Cancelar (ce63ba6).",
+            "sugestao": "",
+            "motivo": "Retorno claro de falha.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 7,
@@ -1594,7 +2447,19 @@
               "texto": "Passos: Canais > Conectar número > Conectar com a Meta, esperar sem cancelar"
             }
           ],
-          "correcao": "9aa032fb"
+          "correcao": "9aa032fb",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O tempo limite da janela da Meta ficou menor.",
+            "sugestao": "",
+            "motivo": "Retorno mais rápido.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r10-p3-cancelar-meta",
@@ -1631,9 +2496,34 @@
               "texto": "Passos: Canais > Conectar WhatsApp > Cancelar enquanto aguarda a janela da Meta. Esperado: a janela do Facebook fecha junto. Obtido: a janela continua aberta."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "useEmbeddedSignup fecha o popup ao cancelar, em erro e no limite (commit f7e7c74d).",
+            "sugestao": "",
+            "motivo": "Corrigido na origem (o hook).",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              20
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "O diálogo do WhatsApp usa a janela da Meta, sem QR code; o iFood diz a loja do canal.",
+        "sugestao": "",
+        "motivo": "O fluxo da Meta é o mínimo possível: o dono faz login no Facebook e escolhe o número.",
+        "abordagem": "outro",
+        "ganho": "",
+        "perguntas": [
+          1,
+          19
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "atendente",
@@ -1669,7 +2559,26 @@
           "correcao": "",
           "verificado_na": 2,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214/patricia/010-filtro-do-conhecimento-bloqueia-texto-legitimo.md"
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/010-filtro-do-conhecimento-bloqueia-texto-legitimo.md",
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "O filtro do Conhecimento aceita \"48 horas\" e \"sinal de 50% no Pix\".",
+            "sugestao": "Mova a regra para @whaviso/shared, com um teste de frases reais de dono (preço, prazo, sinal).",
+            "motivo": "A regra existe em 2 apps; a próxima mudança pode corrigir só um.",
+            "abordagem": "deterministico",
+            "ganho": "Sem divergência entre a api e o atendente.",
+            "perguntas": [
+              25,
+              21
+            ],
+            "chave": "atendente-conhecimento",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r2-p3-03",
@@ -1700,7 +2609,19 @@
               "texto": "Sem conferência. A r3 diz que o atendente tem textos em linguagem de dono."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O atendente fala em linguagem de dono, sem \"OpenRouter\".",
+            "sugestao": "",
+            "motivo": "Texto certo.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -1737,9 +2658,42 @@
               "tipo": "correcao",
               "texto": "achado e corrigido pela V7; teste atendente_conhecimento_encomenda.integracao.test.ts"
             }
-          ]
+          ],
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O documento da encomenda entra no conhecimento; antes ele sumia em silêncio.",
+            "sugestao": "",
+            "motivo": "Corrigido na ingestão, com teste de integração. O descarte silencioso pede um aviso na tela quando um documento não entra.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              20,
+              32
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "A dona escreve o documento, que nasce como rascunho. Depois ela abre o diálogo \"Aprovar documento?\" (TabDocumentos.tsx:240). A regra de dado vivo tem 2 cópias: backend/apps/atendente/src/shared/rag/validador.ts e backend/apps/api/src/modules/conhecimento/validador.ts.",
+        "sugestao": "O documento escrito pela própria dona nasce aprovado; o rascunho fica só para o que a IA sugere. Mova o validador para @whaviso/shared e apague as 2 cópias.",
+        "motivo": "São 3 passos para publicar um texto dela mesma. A regra copiada já divergiu uma vez (patricia-010).",
+        "abordagem": "deterministico",
+        "ganho": "Publicar em 1 passo e uma regra só de conteúdo.",
+        "perguntas": [
+          1,
+          25,
+          37
+        ],
+        "chave": "atendente-conhecimento",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "pedido_whatsapp",
@@ -1789,7 +2743,19 @@
               "texto": "Limite do laboratório, dito no próprio relatório. Na r3 o simulador já mandou a encomenda com data."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O simulador manda a encomenda com data.",
+            "sugestao": "",
+            "motivo": "Limite do laboratório, resolvido.",
+            "abordagem": "outro",
+            "ganho": "",
+            "perguntas": [
+              24
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -1826,7 +2792,20 @@
               "tipo": "correcao",
               "texto": "achado e corrigido pela V6; teste pergunta_disponibilidade.integracao.test.ts"
             }
-          ]
+          ],
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A IA respeita o dia da semana do item; o dado vem do banco.",
+            "sugestao": "",
+            "motivo": "A regra está na origem, não no prompt.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              16,
+              20
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -1856,9 +2835,53 @@
               "texto": "Passos: Com a loja da Patrícia e a senha de IA ativa, mande 'tem brownie hoje?' de um telefone novo pelo simulador (conversa). A resposta é a saudação com o menu. Só a 2ª mensagem, repetida, recebe a resposta do brownie. O cliente tem de perguntar duas vezes."
             }
           ],
-          "verificado_na": 14
+          "verificado_na": 14,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "ehSoSaudacao manda só a saudação ao menu e o resto ao harness (e0aebf32).",
+            "sugestao": "Junte as 4 normalizações de texto numa só (entrada.normalizarTexto, texto_livre.ehSoSaudacao, entrada.pedeHumano, encomenda.semAcento).",
+            "motivo": "A correção é boa (regra primeiro, LLM depois), mas cada função limpa o texto do seu jeito.",
+            "abordagem": "deterministico+llm",
+            "ganho": "Uma normalização só; \"Olá!!\" e \"ola\" iguais em todo lugar.",
+            "perguntas": [
+              16,
+              25
+            ],
+            "chave": "atendente-texto-livre",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "joana",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "corrigir",
+        "como_esta": "Só a confirmação final tem LLM para texto livre (confirmacao_llm.ts, elegivelParaConfirmacaoLlm em motor_fluxo/service.ts). Os outros passos aceitam só botão ou número: escolherTipo (nodes/confirmar.ts), decidir (nodes/endereco.ts), o método de pagamento (POR_BOTAO em nodes/pagamento.ts) e escolherDaLista (entrada.ts). Texto como \"pix\" ou \"o de chocolate\" repete a pergunta e, na 3ª falha, vai para humano.",
+        "sugestao": "Crie um casador por rótulo e sinônimo com normalizarTexto (\"pix\", \"dinheiro\", \"agora\", \"encomenda\", o nome do bairro e do item). Se não casar, use um classificador LLM com enum Zod dos ids oferecidos, como classificarConfirmacao. Sem casar, repita a pergunta.",
+        "motivo": "É o mesmo defeito do \"simm\": o cliente escreve e o robô só entende o botão.",
+        "abordagem": "deterministico+llm",
+        "ganho": "Menos conversas no humano e menos clientes desistindo.",
+        "perguntas": [
+          4,
+          5,
+          16,
+          21
+        ],
+        "chave": "atendente-texto-livre",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "joana",
+          "marcos"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "pedido_mao",
@@ -1880,7 +2903,28 @@
         "Passada rápida: tela abre sem erro no console nem HTTP (r17)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Novo pedido com encomenda, taxa pelo bairro (Campo Belo R$ 10,00) e sinal. O atendente digita telefone, nome e endereço.",
+        "sugestao": "Ao digitar o telefone de cliente conhecido, preencha nome e o último endereço, e sugira a última forma de pagamento.",
+        "motivo": "O sistema já tem o cliente e o endereço anterior.",
+        "abordagem": "reusar_dado",
+        "ganho": "Pedido de cliente fiel em menos campos.",
+        "perguntas": [
+          2,
+          1
+        ],
+        "chave": "pedido-manual",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "joana",
+          "marcos"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "encomenda",
@@ -1920,7 +2964,19 @@
           "correcao": "",
           "verificado_na": 3,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214/patricia/005-cards-de-pedido-sem-detalhe-e-sem-visao-de-encomendas.md"
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/005-cards-de-pedido-sem-detalhe-e-sem-visao-de-encomendas.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Os cards mostram itens, opções, endereço e Pix; existe \"Encomendas da semana\".",
+            "sugestao": "",
+            "motivo": "Visão pronta para o dono.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-006",
@@ -1937,7 +2993,19 @@
               "texto": "Reconferido na r3 e na r5."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/patricia/006-encomenda-sem-antecedencia-minima-e-sinal.md"
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/006-encomenda-sem-antecedencia-minima-e-sinal.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A loja define antecedência e sinal; a api recusa a encomenda cedo demais.",
+            "sugestao": "",
+            "motivo": "Regra na api.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              20
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r2-007",
@@ -1948,7 +3016,26 @@
           "correcao": "",
           "verificado_na": 3,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/007-antecedencia-e-sinal-escondidos-em-agendamento.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/007-antecedencia-e-sinal-escondidos-em-agendamento.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Antecedência e sinal ficam em Lojas, Horários, Agendamento.",
+            "sugestao": "Mostre os dois campos também no switch \"Só por encomenda\" do item, com link para a configuração.",
+            "motivo": "O dono pensa na encomenda ao cadastrar o bolo, não nos horários.",
+            "abordagem": "tela",
+            "ganho": "Acha a regra onde precisa dela.",
+            "perguntas": [
+              14,
+              7
+            ],
+            "chave": "encomenda-sinal",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r6-p3-01",
@@ -1974,7 +3061,19 @@
               "commit": "baa113f"
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada6/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O cliente sem pedido mostra \"Sem pedido\" (baa113f).",
+            "sugestao": "",
+            "motivo": "Texto certo; o cadastro do cliente é legítimo.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 7,
@@ -2004,7 +3103,19 @@
               "texto": "achado da verificação V2 (sinal_percentual não vira valor cobrado)."
             }
           ],
-          "correcao": "71e129d"
+          "correcao": "71e129d",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A cobrança Pix usa o sinal, não o total.",
+            "sugestao": "",
+            "motivo": "Corrigido na api.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              20
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -2047,7 +3158,26 @@
               "texto": "falta função, achado da V7"
             }
           ],
-          "correcao": "a568a885"
+          "correcao": "a568a885",
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "O atendente pede a data, respeita a antecedência e pede o sinal.",
+            "sugestao": "Ver a estação encomenda: ampliar lerQuando e a regra da antecedência no shared.",
+            "motivo": "O fluxo existe, mas entende poucas formas de data.",
+            "abordagem": "deterministico+llm",
+            "ganho": "Menos \"Não entendi a data\".",
+            "perguntas": [
+              4,
+              16
+            ],
+            "chave": "encomenda-sinal",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -2090,7 +3220,19 @@
               "texto": "achado da L8S"
             }
           ],
-          "correcao": "4a2f5fcb"
+          "correcao": "4a2f5fcb",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A cobrança Asaas usa o sinal.",
+            "sugestao": "",
+            "motivo": "Corrigido na api.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              21
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -2120,7 +3262,20 @@
               "texto": "achado da L8S"
             }
           ],
-          "correcao": "24260206"
+          "correcao": "24260206",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Novo pedido e Encomendas da semana dizem Falta receber.",
+            "sugestao": "",
+            "motivo": "Um termo só.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7,
+              13
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 9,
@@ -2150,7 +3305,20 @@
               "texto": "achado da L9B (webhook soma pago.valor_centavos)"
             }
           ],
-          "correcao": "75edbaa5"
+          "correcao": "75edbaa5",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A cobrança grava a parte do pedido (migration 0144); sinal, caixa e relatório usam só essa parte.",
+            "sugestao": "",
+            "motivo": "Corrigido no banco.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              20,
+              22
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 7,
@@ -2180,7 +3348,28 @@
               "texto": "Passos: Encomenda R$ 150,00, sinal R$ 75,00 em dinheiro, Mover > Cliente retirou. O caixa já conta os R$ 150,00 como recebidos, mas o card em Entregue ou retirado ainda diz Falta receber R$ 75,00."
             }
           ],
-          "correcao": "26a57c93"
+          "correcao": "26a57c93",
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "O card da encomenda retirada mostra o saldo certo. O cálculo do saldo fica no front (saldoDoPedido, sinalDaEncomenda).",
+            "sugestao": "A api devolve situacao_pagamento e falta_receber no DTO do pedido; o card só mostra.",
+            "motivo": "O caixa e o card calculavam o saldo em lugares diferentes, e por isso divergiram.",
+            "abordagem": "deterministico",
+            "ganho": "Card e caixa sempre iguais.",
+            "perguntas": [
+              20,
+              25
+            ],
+            "chave": "selo-pagamento-pedido",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "joana",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 7,
@@ -2210,7 +3399,25 @@
               "texto": "Passos: Abrir o pedido da encomenda, digitar o valor em 'Valor do sinal recebido' e clicar Salvar sinal: o valor fica no campo e o sinal continua R$ 0,00. Só o segundo clique salva (talvez seja o comando do laboratório, o primeiro clique só tirar o foco do campo)."
             }
           ],
-          "correcao": "26a57c93"
+          "correcao": "26a57c93",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O primeiro clique em Salvar sinal salva. A causa no MoneyInput foi corrigida depois (41f58a76).",
+            "sugestao": "",
+            "motivo": "A correção final foi na origem e valeu para todo campo de dinheiro (marcos-r9-001).",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              20,
+              21
+            ],
+            "chave": "primeiro-clique-salvar",
+            "comum_a": [
+              "patricia",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -2240,7 +3447,19 @@
               "texto": "Passos: Rode asaas-preparar na loja (pix_modo intermediado). Abra uma encomenda e clique 'Cobrar sinal de R$ ... por Pix': o código vem de pix@ da loja e a cobrança fica provider manual. Isso bloqueia depois a cobrança Asaas do mesmo pedido (a rota intermediada devolve a manual pendente). Confirmar se o dono deveria ver o Pix do Asaas."
             }
           ],
-          "verificado_na": 14
+          "verificado_na": 14,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Cobrar sinal por Pix segue o modo da loja (Asaas ou chave própria).",
+            "sugestao": "",
+            "motivo": "Regra na api.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              13
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -2270,7 +3489,28 @@
               "texto": "Passos: Encomenda R$ 150,00, sinal Pix R$ 75,00 (pix-confirmar), Mover > Cliente retirou: o card diz 'Sinal R$ 75,00 · Pago por inteiro' mas o caixa só somou os R$ 75,00 do Pix; o dono não escolheu a forma do restante."
             }
           ],
-          "verificado_na": 14
+          "verificado_na": 14,
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "\"Cliente retirou\" pede confirmação com o saldo antes de marcar Pago por inteiro.",
+            "sugestao": "Ver patricia-r7v-15: o saldo vem da api.",
+            "motivo": "O selo é calculado em 2 cópias no front (pedidos/estados.ts e despacho/estados.ts).",
+            "abordagem": "deterministico",
+            "ganho": "Uma regra de pagamento só.",
+            "perguntas": [
+              20,
+              25
+            ],
+            "chave": "selo-pagamento-pedido",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "joana",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -2300,7 +3540,19 @@
               "texto": "\"Quando o Pix cair, marque como pago em Pagamentos\" engana na loja com Pix intermediado: o webhook concilia sozinho."
             }
           ],
-          "verificado_na": 14
+          "verificado_na": 14,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O texto do sinal diz que o Pix intermediado concilia sozinho.",
+            "sugestao": "",
+            "motivo": "Texto certo por modo.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r15-001",
@@ -2331,7 +3583,29 @@
               "texto": "Passos: cancelar FDC-261220-006 e abrir Encomendas da semana, semana 21/12 a 27/12. Esperado: o cancelado não aparece, ou aparece marcado. Obtido: aparece na quinta 24/12 sem marca, com \"Falta receber R$ 117,00\"."
             }
           ],
-          "verificado_na": 16
+          "verificado_na": 16,
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "Encomendas da semana tira a cancelada pelo problema_tipo cancelamento (commit b9001613).",
+            "sugestao": "Crie o status cancelado no pedido; cada lista filtra pelo status, sem regra de problema_tipo.",
+            "motivo": "Cada tela repete o filtro de cancelamento.",
+            "abordagem": "deterministico",
+            "ganho": "Um filtro só para cancelado.",
+            "perguntas": [
+              20,
+              21
+            ],
+            "chave": "pedido-cancelado-como-problema",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "joana",
+              "tania"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r15-003",
@@ -2362,7 +3636,29 @@
               "texto": "Passos: criar encomenda Pix com sinal de R$ 110,00 e ver o cartão em /pedidos. Esperado: selo coerente com o sinal pago. Obtido: \"Pix a confirmar\" junto de \"Sinal R$ 110,00\"."
             }
           ],
-          "verificado_na": 16
+          "verificado_na": 16,
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "O selo do Pix considera o sinal (commit 40dc1f52).",
+            "sugestao": "A api devolve situacao_pagamento; apague seloDoPix das 2 cópias do front.",
+            "motivo": "Duas rodadas seguidas (r15, r16) no mesmo selo, calculado no front.",
+            "abordagem": "deterministico",
+            "ganho": "Sem nova rodada de selo.",
+            "perguntas": [
+              20,
+              25,
+              38
+            ],
+            "chave": "selo-pagamento-pedido",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "joana",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 16,
@@ -2392,9 +3688,51 @@
               "texto": "O selo \"Pix pago\" aparece junto de \"Falta receber R$ 75,00\" no pedido 012 (Pix parcial de R$ 25,00). Lido sozinho, o selo diz que o pedido está pago."
             }
           ],
-          "verificado_na": 17
+          "verificado_na": 17,
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "Pix que não cobre o total mostra \"Pix parcial\" (commit d6e4066d).",
+            "sugestao": "Ver patricia-r15-003.",
+            "motivo": "Segunda correção do mesmo selo no front.",
+            "abordagem": "deterministico",
+            "ganho": "Uma regra só.",
+            "perguntas": [
+              20,
+              25,
+              38
+            ],
+            "chave": "selo-pagamento-pedido",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "joana",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "corrigir",
+        "como_esta": "lerQuando (atendente, encomenda.ts) lê só dd/mm[/aaaa], hoje, amanhã, depois de amanhã e a hora. \"sábado às 15h\" e \"24 de dezembro\" caem em \"Não entendi a data\". avaliarQuando copia a regra de antecedência de validarEncomenda (api, pedidos/service.ts).",
+        "sugestao": "Amplie lerQuando com dia da semana e mês por extenso. Se não casar, chame a LLM com saída estruturada (data e hora ISO) e confirme com o cliente. Mova a antecedência para packages/shared/src, como o sinal.",
+        "motivo": "O cliente escreve a data como fala; hoje o robô repete a pergunta. A regra copiada pode divergir da api.",
+        "abordagem": "deterministico+llm",
+        "ganho": "Menos conversas no humano e uma regra de prazo só.",
+        "perguntas": [
+          4,
+          25,
+          2
+        ],
+        "chave": "encomenda-sinal",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "pedido_problema",
@@ -2427,7 +3765,19 @@
           "correcao": "",
           "verificado_na": 5,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O caixa mostra à parte o sinal já pago do pedido com problema.",
+            "sugestao": "",
+            "motivo": "Informação clara.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r14-002",
@@ -2457,9 +3807,43 @@
               "texto": "Passos: cancelar a encomenda com sinal Pix de R$ 75,00 em /pedidos. Esperado: aviso de devolução. Obtido: só o campo de motivo; o aviso de devolução existe só no Caixa."
             }
           ],
-          "verificado_na": 15
+          "verificado_na": 15,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Cancelar mostra o valor do sinal e avisa que ele precisa ser devolvido (commit 91afac36).",
+            "sugestao": "",
+            "motivo": "Aviso antes da ação sem volta.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              37
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Pedido com problema sai da conta do caixa e mostra o sinal a devolver. Cancelar é um problema do tipo cancelamento.",
+        "sugestao": "Crie o status cancelado; a devolução do sinal vira uma linha \"a devolver\" no caixa, com \"Devolvi\" de um clique.",
+        "motivo": "O cancelamento como subtipo de problema obriga filtros em cada tela.",
+        "abordagem": "deterministico",
+        "ganho": "Telas e relatórios mais simples.",
+        "perguntas": [
+          20,
+          13
+        ],
+        "chave": "pedido-cancelado-como-problema",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "marcos",
+          "joana",
+          "tania"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "cozinha",
@@ -2493,7 +3877,19 @@
           "correcao": "",
           "verificado_na": 3,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/001-cozinha-sem-data-da-encomenda.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/001-cozinha-sem-data-da-encomenda.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A Cozinha mostra \"Encomenda para 18/12/2026 às 15:00\".",
+            "sugestao": "",
+            "motivo": "Dado certo na tela.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r3-p3-02",
@@ -2530,9 +3926,34 @@
               "texto": "Reconferido na r5."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Mover diz \"Para onde vai o pedido?\".",
+            "sugestao": "",
+            "motivo": "Texto certo.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "A Cozinha mostra a data da encomenda e o sinal; Iniciar preparo e Pronto andam em 1 clique.",
+        "sugestao": "",
+        "motivo": "Fluxo curto e legível no pico.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          1,
+          11
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "despacho",
@@ -2571,7 +3992,19 @@
           "correcao": "",
           "verificado_na": 4,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/patricia/003-entrega-por-aplicativo-exige-motoboy.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/patricia/003-entrega-por-aplicativo-exige-motoboy.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "\"Saiu por aplicativo\" funciona sem motoboy.",
+            "sugestao": "",
+            "motivo": "Corrigido.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              1
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r4-001",
@@ -2582,7 +4015,19 @@
           "correcao": "",
           "verificado_na": 5,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/001-na-rua-sem-botao-entregue.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/001-na-rua-sem-botao-entregue.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "\"Na rua\" tem o botão Entregue.",
+            "sugestao": "",
+            "motivo": "Um clique.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              1
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r2-p3-05",
@@ -2613,7 +4058,19 @@
               "texto": "Commit: retirada sem dados de entrega. Nenhuma conferência cita."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A retirada não mostra dados de entrega.",
+            "sugestao": "",
+            "motivo": "Tela limpa.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r2-p3-06",
@@ -2644,7 +4101,19 @@
               "texto": "Nenhuma conferência cita."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A retirada mostra \"Cliente retirou\".",
+            "sugestao": "",
+            "motivo": "Termo certo.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r2-p3-07",
@@ -2675,7 +4144,19 @@
               "texto": "Nenhuma conferência cita; a r6 vê \"Entregas\" no título."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O título da tela é \"Entregas\", igual ao menu.",
+            "sugestao": "",
+            "motivo": "Um termo só.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              13
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r5-p3-06",
@@ -2686,9 +4167,51 @@
           "correcao": "",
           "verificado_na": 6,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O pedido fora da área mostra o aviso e pede \"Sair mesmo assim\".",
+            "sugestao": "Ao criar o pedido, sugira a zona mais próxima e a taxa dela.",
+            "motivo": "Hoje a taxa fica R$ 0,00 até alguém notar.",
+            "abordagem": "deterministico",
+            "ganho": "A loja não perde a taxa.",
+            "perguntas": [
+              15,
+              2
+            ],
+            "chave": "entrega-fora-da-area",
+            "comum_a": [
+              "diego",
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Saiu por aplicativo sem motoboy, Entregue em \"Na rua\", Cliente retirou na retirada e \"Sair mesmo assim\" fora da área.",
+        "sugestao": "Na loja sem motoboy próprio, esconda a escolha de motoboy e mostre só \"Saiu por aplicativo\". Peça a forma de pagamento num toque ao marcar Entregue.",
+        "motivo": "A loja da Patrícia nunca usa motoboy próprio e ainda vê a escolha.",
+        "abordagem": "tela",
+        "ganho": "Um passo a menos por entrega.",
+        "perguntas": [
+          1,
+          11
+        ],
+        "chave": "pedido-sem-forma-pagamento",
+        "comum_a": [
+          "diego",
+          "cida",
+          "joana",
+          "kenji",
+          "marcos",
+          "patricia"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "salao",
@@ -2725,7 +4248,27 @@
           "correcao": "",
           "verificado_na": 2,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214/patricia/011-fechar-comanda-sem-caixa-aberto.md"
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/011-fechar-comanda-sem-caixa-aberto.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O aviso explica e leva ao caixa.",
+            "sugestao": "Ver a estação salao.",
+            "motivo": "A explicação trata o sintoma; a regra diverge da do pedido.",
+            "abordagem": "deterministico",
+            "ganho": "Uma regra de caixa só.",
+            "perguntas": [
+              13
+            ],
+            "chave": "salao-comanda-caixa",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "joana",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r1-p3-09",
@@ -2736,9 +4279,43 @@
           "correcao": "",
           "verificado_na": 2,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "\"Nova mesa\" cria 4 mesas de uma vez com lugares padrão.",
+            "sugestao": "",
+            "motivo": "Valor padrão e ação em lote.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              3,
+              1
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Fechar comanda sem caixa aberto mostra \"Abrir o caixa\", até no Pix. backend/apps/api/src/modules/salao/service.ts:222 lança caixa_fechado. O pedido entregue sem caixa é aceito e entra no aviso antes da abertura.",
+        "sugestao": "Siga a regra do pedido: feche a comanda e registre no próximo caixa. Ou abra o caixa no próprio diálogo, com o valor do último fechamento.",
+        "motivo": "Duas regras opostas para o mesmo dinheiro.",
+        "abordagem": "deterministico",
+        "ganho": "A atendente fecha a mesa sem sair da tela.",
+        "perguntas": [
+          13,
+          1
+        ],
+        "chave": "salao-comanda-caixa",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "joana",
+          "marcos"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "estoque",
@@ -2776,7 +4353,19 @@
           "correcao": "",
           "verificado_na": 3,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214/patricia/007-custo-e-margem-do-bolo-nao-aparecem.md"
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/007-custo-e-margem-do-bolo-nao-aparecem.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Custo e margem do bolo aparecem.",
+            "sugestao": "",
+            "motivo": "Calculado no backend.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              15
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r2-002",
@@ -2793,7 +4382,19 @@
               "texto": "Reconferido nas r4, r5 e r6 pela baixa do estoque."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/002-ficha-tecnica-nao-muda-com-tamanho.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/002-ficha-tecnica-nao-muda-com-tamanho.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A ficha técnica multiplica pelo tamanho (\"gasta 2 vezes\").",
+            "sugestao": "",
+            "motivo": "Regra simples e certa.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              15
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r3-p3-03",
@@ -2810,7 +4411,19 @@
               "texto": "Já era P3 da r1, repetido na r2."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Insumos mostram \"Mínimo: 2 kg · Custo: R$ 5,00 / kg\".",
+            "sugestao": "",
+            "motivo": "Cosmético resolvido.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -2840,9 +4453,47 @@
               "texto": "achado da V7"
             }
           ],
-          "correcao": "6472d445"
+          "correcao": "6472d445",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O estoque mínimo envia e-mail pelo emails_outbox (6472d445).",
+            "sugestao": "",
+            "motivo": "Aviso sem custo de template.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              12,
+              30
+            ],
+            "chave": "estoque-insumos",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Ficha técnica com custo e margem por tamanho; baixa certa; o mínimo avisa por e-mail (trigger e emails_outbox, 6472d445).",
+        "sugestao": "",
+        "motivo": "Regra no banco e aviso sem custo de WhatsApp.",
+        "abordagem": "deterministico",
+        "ganho": "",
+        "perguntas": [
+          12,
+          30
+        ],
+        "chave": "estoque-insumos",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "clientes_fiado",
@@ -2885,9 +4536,42 @@
               "texto": "Repetido como patricia-r3-004 (P2) e nos P3 das r2 e r4. Restos: \"Enderecos\" (corrigido r5), \"Mes\" (r4), \"Entrada invalida: id\" (r6)."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/patricia/008-textos-sem-acento-em-estoque-contas-salao-caixa.md"
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/008-textos-sem-acento-em-estoque-contas-salao-caixa.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Os textos sem acento foram corrigidos tela por tela (\"Enderecos\", \"Mes\", \"Entrada invalida: id\").",
+            "sugestao": "Crie uma regra de lint que acusa palavras comuns sem acento nas strings de tela (nao, voce, endereco, mes, invalida).",
+            "motivo": "O mesmo defeito voltou em 3 rodadas.",
+            "abordagem": "outro",
+            "ganho": "O erro para no lint, não na rodada de QA.",
+            "perguntas": [
+              7,
+              38
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Endereços, CPF ou CNPJ mascarado, baixa do fiado com forma de pagamento.",
+        "sugestao": "",
+        "motivo": "Fluxo curto. A regra do fiado em aberto está em revisão em outras personas.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          7
+        ],
+        "chave": "fiado-em-aberto-regra-unica",
+        "comum_a": [
+          "joana",
+          "tania",
+          "cida",
+          "marcos",
+          "patricia"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "promocoes",
@@ -2930,7 +4614,19 @@
           "correcao": "",
           "verificado_na": 3,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214/patricia/009-fidelidade-e-campanha-nao-cobrem-meu-caso.md"
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/009-fidelidade-e-campanha-nao-cobrem-meu-caso.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Fidelidade \"A cada 10, 1 grátis\" e campanha por público cobrem o caso.",
+            "sugestao": "",
+            "motivo": "Configuração curta.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              1
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r2-003",
@@ -2941,7 +4637,19 @@
           "correcao": "",
           "verificado_na": 3,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/003-promocao-sem-dia-da-semana-e-carimbo-conta-compra.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/003-promocao-sem-dia-da-semana-e-carimbo-conta-compra.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Promoção tem dia da semana.",
+            "sugestao": "",
+            "motivo": "Regra na api.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              3
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r2-004",
@@ -2952,7 +4660,26 @@
           "correcao": "",
           "verificado_na": 3,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/004-campanha-pede-template-em-codigo.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/004-campanha-pede-template-em-codigo.md",
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "A campanha lista os templates aprovados por nome.",
+            "sugestao": "Ver a estação promocoes: campo nome e categoria no template.",
+            "motivo": "O nome ainda vem da chave técnica.",
+            "abordagem": "deterministico",
+            "ganho": "Sem tradução no front.",
+            "perguntas": [
+              7,
+              20
+            ],
+            "chave": "campanhas-templates",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r3-002",
@@ -2963,7 +4690,19 @@
           "correcao": "",
           "verificado_na": 4,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/patricia/002-campanha-sem-mensagem-sem-caminho.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/patricia/002-campanha-sem-mensagem-sem-caminho.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A campanha sem mensagem leva ao cadastro do template.",
+            "sugestao": "",
+            "motivo": "Caminho claro.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              5
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r1-p3-10",
@@ -2974,7 +4713,19 @@
           "correcao": "",
           "verificado_na": 2,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Sem botão dentro de botão em Promoções.",
+            "sugestao": "",
+            "motivo": "HTML válido.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              9
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r3-p3-04",
@@ -2991,7 +4742,28 @@
               "texto": "Na r6 volta como P3 de hábito (patricia-r6-p3-02): apagar tudo deixa \"0,00\" e o que digito gruda."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Digitar sobre \"R$ 15,00\" mostra o aviso \"Confira: era R$ 15,00 e agora vale R$ 1.514,00\".",
+            "sugestao": "Ao focar o campo com valor, selecione o texto todo: o que o dono digita troca o valor.",
+            "motivo": "O aviso trata o sintoma; a causa é o cursor no fim do valor.",
+            "abordagem": "tela",
+            "ganho": "Sem valor errado e sem aviso.",
+            "perguntas": [
+              5,
+              38
+            ],
+            "chave": "campo-dinheiro-aviso",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "tania"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r4-p3-07",
@@ -3015,7 +4787,19 @@
               "texto": "limite do comando selecionar; pelo teclado funciona."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Pelo teclado o combo aceita o item.",
+            "sugestao": "",
+            "motivo": "Falha só do comando de teste.",
+            "abordagem": "outro",
+            "ganho": "",
+            "perguntas": [
+              24
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r6-p3-02",
@@ -3046,7 +4830,28 @@
               "texto": "Mesmo campo do P3 da r3. O app avisa \"Confira: era R$ 15,00 e agora vale R$ 1.514,00\"."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada6/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Apagar tudo deixa \"0,00\" e o que se digita gruda; o app avisa.",
+            "sugestao": "Ver patricia-r3-p3-04: selecionar tudo no foco e campo vazio quando apagado.",
+            "motivo": "Mesma causa, outra rodada.",
+            "abordagem": "tela",
+            "ganho": "Menos rodadas.",
+            "perguntas": [
+              5,
+              38
+            ],
+            "chave": "campo-dinheiro-aviso",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "tania"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -3083,7 +4888,20 @@
               "tipo": "correcao",
               "texto": "achado e corrigido pela V7; teste campanhas_sem_consentimento.test.ts"
             }
-          ]
+          ],
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Campanha sem público fica em rascunho, sem enfileirar.",
+            "sugestao": "",
+            "motivo": "Regra na api.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              20,
+              30
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -3126,7 +4944,19 @@
               "texto": "Passos: Abra Nova campanha: 'Nenhuma mensagem aprovada ainda' e a orientação manda abrir chamado no Suporte. No laboratório não existe tela que cadastre e aprove o template, então tive de inserir no banco para provar o disparo."
             }
           ],
-          "verificado_na": 15
+          "verificado_na": 15,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O cadastro de template pela tela funciona (25d4ce21).",
+            "sugestao": "",
+            "motivo": "Mesma causa do patricia-r14-001.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              20
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r14-001",
@@ -3156,7 +4986,20 @@
               "texto": "Passos: ver patricia-r8v-08. Esperado: template cadastrado. Obtido: alerta genérico \"Tente de novo em alguns minutos\"; pela api o cadastro funciona."
             }
           ],
-          "verificado_na": 15
+          "verificado_na": 15,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O formulário de templates não manda loja_id null; o template vale para todas as lojas (commit 25d4ce21).",
+            "sugestao": "",
+            "motivo": "Corrigido na causa e o campo sem uso saiu.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              20,
+              26
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-l18-combo-zero",
@@ -3187,7 +5030,19 @@
               "texto": "Visto no índice da rodada 14 (P3, sem relatório próprio)."
             }
           ],
-          "relatorio": ""
+          "relatorio": "",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A tela não oferece item de R$ 0,00 e a api recusa com 422 item_sem_preco (commit c2cbe576).",
+            "sugestao": "",
+            "motivo": "Regra na api e na tela.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              20
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-l18-nomes-campanha",
@@ -3218,7 +5073,26 @@
               "texto": "Visto no índice da rodada 14 (P3, sem relatório próprio)."
             }
           ],
-          "relatorio": ""
+          "relatorio": "",
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "A lista mostra só as chaves \"camp.\" e tira o prefixo do nome (commit 11c751f4).",
+            "sugestao": "Ver a estação promocoes: filtrar pela categoria MARKETING e usar o campo nome.",
+            "motivo": "Filtro por prefixo de chave é convenção frágil.",
+            "abordagem": "deterministico",
+            "ganho": "Sem convenção escondida.",
+            "perguntas": [
+              20,
+              25
+            ],
+            "chave": "campanhas-templates",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r15-002",
@@ -3249,9 +5123,48 @@
               "texto": "Passos: cadastrar camp.terca_doce_r15 e abrir Nova campanha. Esperado: nome legível com acento. Obtido: \"Terca doce r15\" derivado da chave."
             }
           ],
-          "verificado_na": 16
+          "verificado_na": 16,
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "O dicionário ACENTOS devolve \"Terça\" a partir de \"terca\" (commit 826e5d2b).",
+            "sugestao": "Ver a estação promocoes: guarde o nome legível no template e apague o dicionário.",
+            "motivo": "Palavra fora do mapa segue sem acento.",
+            "abordagem": "deterministico",
+            "ganho": "Sem dicionário no front.",
+            "perguntas": [
+              20,
+              25
+            ],
+            "chave": "campanhas-templates",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "corrigir",
+        "como_esta": "Nova campanha monta o nome do template no front: frontend/src/modules/campanhas/templates.ts põe o acento de volta com o dicionário ACENTOS e filtra pelo prefixo \"camp.\" (826e5d2b, 11c751f4). A tela não mostra o custo do template de marketing.",
+        "sugestao": "Dê ao template um campo nome legível e a categoria da Meta (MARKETING ou UTILITY). Filtre pela categoria e mostre o custo estimado: destinatários vezes o preço do template.",
+        "motivo": "O dicionário de acentos trata o sintoma; palavra fora do mapa sai sem acento.",
+        "abordagem": "deterministico",
+        "ganho": "Nome certo sempre e dono sabe quanto vai gastar.",
+        "perguntas": [
+          20,
+          7,
+          30
+        ],
+        "chave": "campanhas-templates",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "caixa",
@@ -3308,7 +5221,27 @@
               "texto": "Passos: Caixa, Abrir caixa, Fechar caixa; ler o aviso do diálogo. Obtido: 8 pedidos entregues (R$ 765,00), sendo 1 entregue (R$ 40,00) e 7 só com sinal (R$ 725,00)."
             }
           ],
-          "verificado_na": 18
+          "verificado_na": 18,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O Fechar caixa separa entregues e sinais (commit 183f3856); a contagem vem do backend.",
+            "sugestao": "",
+            "motivo": "Corrigido na origem.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              20
+            ],
+            "chave": "caixa-fechamento",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "tania"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r6-001",
@@ -3334,7 +5267,19 @@
               "commit": "66e2667"
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada6/patricia/001-caixa-nao-atualiza-comanda-salao.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/patricia/001-caixa-nao-atualiza-comanda-salao.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Fechar a comanda emite caixa.atualizado e o caixa aberto atualiza (66e2667).",
+            "sugestao": "",
+            "motivo": "Usa o realtime que já existe.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              12
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -3364,7 +5309,20 @@
               "texto": "achado da V8 (o sistema não guarda a forma do sinal); conferir depois da L8S"
             }
           ],
-          "correcao": "c62cccab"
+          "correcao": "c62cccab",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O sinal guarda a forma e a data (migration 0139) e entra no caixa do dia em que foi pago.",
+            "sugestao": "",
+            "motivo": "Corrigido no banco.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              20,
+              22
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -3407,7 +5365,19 @@
               "texto": "achado da L8S"
             }
           ],
-          "correcao": "26a57c93"
+          "correcao": "26a57c93",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O caixa conta certo o sinal do pedido com problema.",
+            "sugestao": "",
+            "motivo": "Corrigido no cálculo do caixa.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              22
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 9,
@@ -3437,7 +5407,19 @@
               "texto": "achado da L9B (problemasNoTurno)"
             }
           ],
-          "correcao": "75edbaa5"
+          "correcao": "75edbaa5",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O caixa conta só a parte paga online.",
+            "sugestao": "",
+            "motivo": "Corrigido no cálculo do caixa.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              22
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -3480,7 +5462,27 @@
               "texto": "Passos: Pedido 001 entregue, 002 e 003 em Novo (Pix do sinal pago, 003 R$ 75,00 e 002 R$ 30,00). Abrir caixa: o banner 'Hoje, antes de abrir o caixa, foram entregues 3 pedidos' conta também encomendas com sinal Pix que ainda não foram entregues."
             }
           ],
-          "verificado_na": 18
+          "verificado_na": 18,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O aviso de fechar reusa textoAntesDaAbertura (commit 183f3856).",
+            "sugestao": "",
+            "motivo": "Uma regra só para os dois avisos.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              25
+            ],
+            "chave": "caixa-fechamento",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "tania"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 17,
@@ -3510,9 +5512,42 @@
               "texto": "Na conferência dos pagamentos do dia, a lista de Pix mostra o id curto do pedido (\"Pedido #4548DA\") e não o código que a loja usa (FDC-...). Fica difícil bater o Pix com o pedido no fechamento."
             }
           ],
-          "verificado_na": 18
+          "verificado_na": 18,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A lista de Pix mostra o código FDC (pedido_codigo no join, commit 0af75854).",
+            "sugestao": "",
+            "motivo": "O dado vem da api.",
+            "abordagem": "reusar_dado",
+            "ganho": "",
+            "perguntas": [
+              20
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Abrir, contar e fechar com diferença registrada. O backend já separa qtd_entregues (5f7e9031) e o front só formata.",
+        "sugestao": "",
+        "motivo": "As contas vêm prontas da api.",
+        "abordagem": "deterministico",
+        "ganho": "",
+        "perguntas": [
+          20,
+          25
+        ],
+        "chave": "caixa-fechamento",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "marcos",
+          "tania"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "acerto_motoboy",
@@ -3531,7 +5566,28 @@
         "Acerto do motoboy: \"Nenhuma entrega feita hoje\" sem erro (r19)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Sem motoboy próprio, a tela diz \"Nada a acertar neste período\" e aponta Contas a pagar.",
+        "sugestao": "",
+        "motivo": "Para a Patrícia a tela não pesa. O cálculo do acerto está em revisão em outras personas.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          14
+        ],
+        "chave": "acerto-motoboy-por-periodo",
+        "comum_a": [
+          "tania",
+          "diego",
+          "kenji",
+          "cida",
+          "marcos",
+          "patricia"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "contas_pagar",
@@ -3569,7 +5625,19 @@
           "correcao": "",
           "verificado_na": 2,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214/patricia/012-data-de-vencimento-so-por-calendario.md"
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/012-data-de-vencimento-so-por-calendario.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A data entra digitada (dd/mm/aaaa).",
+            "sugestao": "",
+            "motivo": "Entrada livre aceita.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              4
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r2-006",
@@ -3580,7 +5648,19 @@
           "correcao": "",
           "verificado_na": 3,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/006-conta-vencida-sem-destaque.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/006-conta-vencida-sem-destaque.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Conta vencida com selo Atrasada e lista por vencimento.",
+            "sugestao": "",
+            "motivo": "Ordem certa.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r5-001",
@@ -3591,7 +5671,28 @@
           "correcao": "a554558",
           "verificado_na": 6,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/001-conta-fixa-sem-repeticao.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/001-conta-fixa-sem-repeticao.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "\"Repete todo mês\" cria as próximas contas.",
+            "sugestao": "Ver a estação contas_pagar: gerar a recorrência num lugar só, fora da leitura.",
+            "motivo": "A recorrência nasce ao listar e está duplicada.",
+            "abordagem": "deterministico",
+            "ganho": "Código previsível.",
+            "perguntas": [
+              20,
+              25
+            ],
+            "chave": "contas-pagar-credor-opcional",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "tania"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r4-p3-08",
@@ -3602,7 +5703,19 @@
           "correcao": "",
           "verificado_na": 5,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O menu diz \"Custos do Whaviso\" e manda custos fixos para Contas a pagar.",
+            "sugestao": "",
+            "motivo": "Termo claro.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r6-p3-03",
@@ -3633,7 +5746,19 @@
               "texto": "No código a próxima só nasce 30 dias antes do vencimento."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada6/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A conta fixa diz quando a próxima entra (339251e).",
+            "sugestao": "",
+            "motivo": "Retorno claro.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r6-p3-04",
@@ -3659,7 +5784,19 @@
               "commit": "339251e"
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada6/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "\"Parar de repetir\" pede confirmação.",
+            "sugestao": "",
+            "motivo": "Parar a repetição afeta meses futuros; a confirmação cabe.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              37
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 7,
@@ -3689,7 +5826,19 @@
               "texto": "achado da F4."
             }
           ],
-          "correcao": "91a9761"
+          "correcao": "91a9761",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O aviso da próxima conta aparece em todos os filtros.",
+            "sugestao": "",
+            "motivo": "Corrigido.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              13
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -3719,9 +5868,44 @@
               "texto": "falta função, achado da V8"
             }
           ],
-          "correcao": "689b5321"
+          "correcao": "689b5321",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A conta repete por mês ou a cada 15 dias (migration 0141).",
+            "sugestao": "",
+            "motivo": "Opção curta, sem configuração livre.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              3
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Nova conta exige credor (fornecedor ou pessoa); sem fornecedor aparece \"Nenhum fornecedor ativo. Cadastre um na aba Fornecedores.\" (NovaContaDialog.tsx:109), até para o aluguel. A conta recorrente nasce ao listar (materializarRecorrencias); repo_escrita.ts diz \"Duplica de proposito a materializacao\".",
+        "sugestao": "Deixe o credor opcional, com um campo \"Para quem\" livre. Gere as recorrências num job diário ou ao pagar a anterior, num lugar só, nunca dentro da leitura.",
+        "motivo": "O aluguel não tem fornecedor; a dona cadastra um falso. Escrita dentro de leitura e lógica duplicada.",
+        "abordagem": "deterministico",
+        "ganho": "Um cadastro a menos e uma regra de recorrência só.",
+        "perguntas": [
+          3,
+          1,
+          20,
+          25
+        ],
+        "chave": "contas-pagar-credor-opcional",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "marcos",
+          "tania"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "fiscal",
@@ -3773,7 +5957,19 @@
               "texto": "Passos: Emissor salvo, CNPJ no pedido FDC-261220-007, Emitir NFC-e. Obtido: api 422 itens_sem_dado_fiscal com texto claro, mas nenhuma mensagem visível na tela (3 tentativas). Pode ser toast curto que o laboratório não captura."
             }
           ],
-          "verificado_na": 18
+          "verificado_na": 18,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O 422 itens_sem_dado_fiscal aparece na linha do pedido com os itens que faltam (commit 53820af7).",
+            "sugestao": "",
+            "motivo": "Erro claro e com o que fazer.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              5
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-013",
@@ -3784,7 +5980,19 @@
           "correcao": "",
           "verificado_na": 3,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214/patricia/013-fiscal-sem-emissao-para-empresa.md"
+          "relatorio": "docs/qa/reports/personas-20261214/patricia/013-fiscal-sem-emissao-para-empresa.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O fiscal emite para empresa (CPF ou CNPJ do cliente).",
+            "sugestao": "",
+            "motivo": "Funciona até o emissor falso.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              1
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r2-005",
@@ -3801,7 +6009,19 @@
               "texto": "A emissão em si segue sem prova (503 por limite do servidor sem emissor)."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/005-fiscal-sem-caminho-para-empresa.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/005-fiscal-sem-caminho-para-empresa.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Salvar emissor dá 503 claro, sem 500.",
+            "sugestao": "",
+            "motivo": "Erro claro.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              5
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r2-p3-08",
@@ -3832,7 +6052,26 @@
               "texto": "Sem conferência."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "A aba Itens mostra CSOSN, CST, NCM e CFOP com o padrão preenchido.",
+            "sugestao": "Mostre só o NCM por item; deixe CSOSN, CST e CFOP em \"Avançado\", já com o padrão.",
+            "motivo": "O dono pequeno não entende os códigos e quase nunca muda o padrão.",
+            "abordagem": "tela",
+            "ganho": "Tela mais curta.",
+            "perguntas": [
+              7,
+              3
+            ],
+            "chave": "fiscal-nfce",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -3875,7 +6114,19 @@
               "texto": "falta função, achado da V8 (sem rota nem ClienteFiscal.cancelar)"
             }
           ],
-          "correcao": "ce4189df"
+          "correcao": "ce4189df",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Existe Cancelar nota.",
+            "sugestao": "",
+            "motivo": "Função que faltava.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              5
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 9,
@@ -3935,7 +6186,19 @@
               "texto": "achado da L9D (índice único por pedido e tipo)"
             }
           ],
-          "correcao": "bff3d323"
+          "correcao": "bff3d323",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O pedido emite a nota substituta (migration 0145).",
+            "sugestao": "",
+            "motivo": "Regra no banco.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              5
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r18-001",
@@ -3964,9 +6227,41 @@
               "texto": "Passos: Notas fiscais, Emitir NFC-e em pedido com Brownie sem dado fiscal. Esperado: ponto ou quebra entre o nome do item e a frase seguinte. Obtido: \"Brownie Cadastre esses dados na aba Itens desta página e tente de novo.\" (frase corrida, sem ponto). Polimento de texto."
             }
           ],
-          "verificado_na": 19
+          "verificado_na": 19,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O alerta põe ponto entre a lista de itens e a orientação (commit ced83647).",
+            "sugestao": "",
+            "motivo": "Cosmético resolvido.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "A aba Itens já vem com CFOP 5102 e CSOSN 102 (ItensFiscais.tsx). Cada item pede NCM e é editado um por um.",
+        "sugestao": "Ponha \"Aplicar a todos\" para CFOP, CSOSN e NCM, e sugira o NCM pela categoria (bolo, café, salgado).",
+        "motivo": "A dona edita 6 itens com os mesmos códigos.",
+        "abordagem": "deterministico",
+        "ganho": "De 6 edições para 1.",
+        "perguntas": [
+          1,
+          3,
+          7
+        ],
+        "chave": "fiscal-nfce",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "relatorios",
@@ -4006,7 +6301,27 @@
           "correcao": "d05b107",
           "verificado_na": 6,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/002-mais-vendidos-sem-salao.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/002-mais-vendidos-sem-salao.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "\"Mais vendidos\" conta o salão e só pedido entregue.",
+            "sugestao": "",
+            "motivo": "Mesma regra do faturamento.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              25
+            ],
+            "chave": "relatorios-totais",
+            "comum_a": [
+              "patricia",
+              "marcos",
+              "cida",
+              "kenji",
+              "tania"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r3-p3-05",
@@ -4017,7 +6332,19 @@
           "correcao": "",
           "verificado_na": 4,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Vendas mostram custo e lucro por item e por tamanho.",
+            "sugestao": "",
+            "motivo": "Dado já existe na ficha técnica.",
+            "abordagem": "reusar_dado",
+            "ganho": "",
+            "perguntas": [
+              2
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r4-p3-09",
@@ -4028,7 +6355,19 @@
           "correcao": "",
           "verificado_na": 5,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O ticket médio inclui o salão.",
+            "sugestao": "",
+            "motivo": "Mesma base do faturamento.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              25
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "patricia-r4-p3-10",
@@ -4039,7 +6378,19 @@
           "correcao": "",
           "verificado_na": 5,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O bloco Salão mostra custo e lucro.",
+            "sugestao": "",
+            "motivo": "Igual aos pedidos.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              13
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -4069,9 +6420,41 @@
               "texto": "Passos: Avaliações com dados: o rótulo da nota 1 diz '1 estrelas' (visto em 'button 1 estrelas: 0 avaliações')."
             }
           ],
-          "verificado_na": 17
+          "verificado_na": 17,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A nota 1 diz \"1 estrela\".",
+            "sugestao": "",
+            "motivo": "Cosmético resolvido.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Vendas por item com custo e lucro, salão com custo e lucro, faturamento igual à soma de pedidos e salão.",
+        "sugestao": "",
+        "motivo": "As somas vêm da api e batem entre si.",
+        "abordagem": "deterministico",
+        "ganho": "",
+        "perguntas": [
+          25
+        ],
+        "chave": "relatorios-totais",
+        "comum_a": [
+          "patricia",
+          "marcos",
+          "cida",
+          "kenji",
+          "tania"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "isolamento",
@@ -4120,9 +6503,53 @@
               "texto": "achado e corrigido pela V9; teste isolamento_leva7.test.ts",
               "commit": "038c668"
             }
-          ]
+          ],
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A gerente presa a uma loja não muda o modo de despacho da conta (isolamento_leva7.test.ts).",
+            "sugestao": "",
+            "motivo": "Corrigido na api.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              35
+            ],
+            "chave": "isolamento-lojas",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "joana",
+              "tania",
+              "diego"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Ids e x-loja-id de outras lojas dão 404; a varredura roda em teste.",
+        "sugestao": "",
+        "motivo": "Isolamento provado na api.",
+        "abordagem": "deterministico",
+        "ganho": "",
+        "perguntas": [
+          35
+        ],
+        "chave": "isolamento-lojas",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "marcos",
+          "joana",
+          "tania",
+          "diego"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "celular",
@@ -4160,9 +6587,41 @@
               "texto": "Com o perfil já logado o celular abre. Entrar por um segundo perfil continua sem resposta no laboratório."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Com o perfil logado o celular abre; o segundo perfil é limite do laboratório.",
+            "sugestao": "",
+            "motivo": "Achado do laboratório.",
+            "abordagem": "outro",
+            "ganho": "",
+            "perguntas": [
+              24
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Pedidos, cozinha, caixa e despacho cabem em 375 px (celular_375.mjs); a faixa de passos fica compacta.",
+        "sugestao": "",
+        "motivo": "Prova automática em 375 px.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          8
+        ],
+        "chave": "celular-375",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "joana",
+          "marcos"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "fim",
@@ -4184,7 +6643,20 @@
         "Passada final sem erro novo no console (r18)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Um expediente inteiro numa sessão: caixa, WhatsApp, cozinha, entrega, salão, fechamento e dashboard. A resposta real da IA não se aplica: o laboratório usa LLM falso.",
+        "sugestao": "",
+        "motivo": "O ciclo fecha. O texto livre do atendente só a LLM real prova; ver pedido_whatsapp.",
+        "abordagem": "outro",
+        "ganho": "",
+        "perguntas": [
+          24,
+          38
+        ],
+        "analisado_em": "2026-12-21"
+      }
     }
   ],
   "fases_fechadas": {
