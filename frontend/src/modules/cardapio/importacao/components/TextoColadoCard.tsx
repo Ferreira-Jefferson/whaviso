@@ -1,12 +1,12 @@
 // Importacao sem chave de IA: o dono cola o texto (ou o CSV) com nome, preco e categoria e os itens
 // entram no cardapio pelo mesmo aplicador do lote da foto. Categoria que ja existe e reaproveitada.
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { ClipboardPaste } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { ApiError } from '@/shared/api_client'
 import { Banner, Button, Card, Textarea, useToast } from '@/shared/ui'
 import { useCardapio } from '../../api'
-import { aplicarLote, avisoItensSemPreco, itensSemPreco, novoProgresso, totalDeItens } from '../aplicarLote'
+import { aplicarLote, avisoItensSemPreco, itensSemPreco, totalDeItens } from '../aplicarLote'
 import { lerTexto } from '../texto'
 
 const EXEMPLO = 'X-Burger; 25,90; Lanches\nCoca-Cola lata; 6,00; Bebidas\nPudim; 9,50; Sobremesas'
@@ -17,15 +17,13 @@ export function TextoColadoCard({ aoConcluir }: { aoConcluir?: () => void } = {}
   const { mostrarToast } = useToast()
   const [texto, setTexto] = useState('')
   const [erro, setErro] = useState<string | null>(null)
-  const [feitos, setFeitos] = useState<number | null>(null)
-  const progresso = useRef(novoProgresso())
+  const [ocupado, setOcupado] = useState(false)
 
   const lido = useMemo(() => lerTexto(texto), [texto])
   const total = totalDeItens(lido.lote)
   const semPreco = itensSemPreco(lido.lote)
   // Item sem preço não conta como pronto: a api recusa (cida-r9-005).
   const prontos = total - semPreco.length
-  const ocupado = feitos !== null
 
   async function importar() {
     setErro(null)
@@ -34,25 +32,26 @@ export function TextoColadoCard({ aoConcluir }: { aoConcluir?: () => void } = {}
       return
     }
     const existentes = new Map((cardapio.data?.categorias ?? []).map((c) => [c.nome.trim().toLowerCase(), c.id]))
-    const p = novoProgresso()
-    lido.lote.categorias.forEach((c, i) => {
-      const id = existentes.get(c.nome.trim().toLowerCase())
-      if (id) p.categorias.set(i, id)
-    })
-    progresso.current = p
-    setFeitos(0)
+    // Categoria que a loja já tem recebe os itens (categoria_id); as outras são criadas junto, na mesma transação.
+    const lote = {
+      categorias: lido.lote.categorias.map((c) => {
+        const id = existentes.get(c.nome.trim().toLowerCase())
+        return id ? { ...c, categoria_id: id } : c
+      }),
+    }
+    setOcupado(true)
     try {
-      await aplicarLote(lido.lote, p, setFeitos)
+      await aplicarLote(lote)
       mostrarToast(`${total} ${total === 1 ? 'item adicionado' : 'itens adicionados'} ao cardápio.`, { tom: 'sucesso' })
       setTexto('')
       aoConcluir?.()
     } catch (e) {
       setErro(
-        `${e instanceof ApiError ? e.message : 'Não foi possível criar todos os itens.'} Os itens já criados ficam no cardápio. Confira antes de tentar de novo.`,
+        `${e instanceof ApiError ? e.message : 'Não foi possível criar todos os itens.'} Nenhum item foi criado. Corrija e tente de novo.`,
       )
     } finally {
       void qc.invalidateQueries({ queryKey: ['cardapio'] })
-      setFeitos(null)
+      setOcupado(false)
     }
   }
 
@@ -108,7 +107,7 @@ export function TextoColadoCard({ aoConcluir }: { aoConcluir?: () => void } = {}
         onClick={() => void importar()}
       >
         <ClipboardPaste strokeWidth={1.75} className="size-4" aria-hidden />
-        {ocupado ? `Criando ${feitos} de ${total}` : 'Adicionar ao cardápio'}
+        {ocupado ? `Criando ${total === 1 ? '1 item' : `${total} itens`}` : 'Adicionar ao cardápio'}
       </Button>
     </Card>
   )

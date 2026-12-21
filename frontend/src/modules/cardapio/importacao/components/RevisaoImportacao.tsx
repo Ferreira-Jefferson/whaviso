@@ -1,6 +1,6 @@
 // Detalhe de uma importacao (o pai remonta por `key={id}`, entao o estado local e sempre do job aberto): acompanha a leitura, deixa revisar/editar o rascunho, aprova (o
-// servidor devolve o LOTE) e aplica o lote no cardapio. Se a aplicacao falhar no meio, o lote e o
-// progresso ficam em memoria e "Tentar de novo" continua de onde parou, sem duplicar o que ja entrou.
+// servidor devolve o LOTE) e aplica o lote no cardapio numa chamada so (transacao no servidor). Se a
+// aplicacao falhar, nada entrou: o lote fica em memoria e "Tentar de novo" repete a chamada.
 import { useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { CheckCircle2, Loader2 } from 'lucide-react'
@@ -12,14 +12,14 @@ import {
   type CardapioLote,
 } from '@/shared/contracts/_generated/cardapio_importacao'
 import { useAprovar, useDescartar, useEditarRascunho, useImportacao } from '../api'
-import { aplicarLote, avisoItensSemPreco, itensSemPreco, novoProgresso, totalDeItens, type Progresso } from '../aplicarLote'
+import { aplicarLote, avisoItensSemPreco, itensSemPreco, totalDeItens } from '../aplicarLote'
 import { ROTULO_STATUS, TOM_STATUS } from '../estados'
 import { RascunhoEditor } from './RascunhoEditor'
 
 type Fase =
   | { tipo: 'editando' }
-  | { tipo: 'aplicando'; feitos: number; total: number }
-  | { tipo: 'falhou'; feitos: number; total: number; mensagem: string }
+  | { tipo: 'aplicando'; total: number }
+  | { tipo: 'falhou'; total: number; mensagem: string }
   | { tipo: 'concluido'; total: number }
 
 interface Props {
@@ -41,7 +41,6 @@ export function RevisaoImportacao({ id, aoDescartar }: Props) {
   const [fase, setFase] = useState<Fase>({ tipo: 'editando' })
   const [confirmarDescarte, setConfirmarDescarte] = useState(false)
   const lote = useRef<CardapioLote | null>(null)
-  const progresso = useRef<Progresso>(novoProgresso())
 
   const dados = consulta.data
   const status = dados?.status
@@ -84,18 +83,16 @@ export function RevisaoImportacao({ id, aoDescartar }: Props) {
 
   async function executarLote(l: CardapioLote) {
     const total = totalDeItens(l)
-    setFase({ tipo: 'aplicando', feitos: 0, total })
+    setFase({ tipo: 'aplicando', total })
     try {
-      await aplicarLote(l, progresso.current, (feitos) => setFase({ tipo: 'aplicando', feitos, total }))
+      await aplicarLote(l)
       void qc.invalidateQueries({ queryKey: ['cardapio'] })
       setFase({ tipo: 'concluido', total })
       mostrarToast('Cardápio criado a partir da importação.', { tom: 'sucesso' })
     } catch (e) {
       void qc.invalidateQueries({ queryKey: ['cardapio'] })
-      const feitos = [...progresso.current.itens.values()].filter((p) => p.vinculado).length
       setFase({
         tipo: 'falhou',
-        feitos,
         total,
         mensagem: e instanceof ApiError ? e.message : 'Não foi possível criar todos os itens.',
       })
@@ -170,21 +167,14 @@ export function RevisaoImportacao({ id, aoDescartar }: Props) {
       {fase.tipo === 'aplicando' && (
         <Card aria-live="polite">
           <p className="text-sm text-tinta">
-            Criando o cardápio: {fase.feitos} de {fase.total} itens. Não feche esta página.
+            Criando o cardápio com {fase.total === 1 ? '1 item' : `${fase.total} itens`}. Não feche esta página.
           </p>
-          <div className="mt-3 h-2 overflow-hidden rounded-pill bg-papel-2">
-            <div
-              className="h-full rounded-pill bg-salvia transition-[width]"
-              style={{ width: `${fase.total === 0 ? 0 : Math.round((fase.feitos / fase.total) * 100)}%` }}
-            />
-          </div>
         </Card>
       )}
       {fase.tipo === 'falhou' && (
         <Banner tom="erro">
           <p>
-            {fase.mensagem} Foram criados {fase.feitos} de {fase.total} itens. Tentar de novo continua de onde parou, sem
-            repetir o que já entrou.
+            {fase.mensagem} Nenhum item foi criado: o cardápio ficou como estava. Toque em Tentar de novo.
           </p>
           <Button className="mt-3" onClick={() => lote.current && void executarLote(lote.current)}>
             Tentar de novo
