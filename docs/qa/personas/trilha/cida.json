@@ -2,8 +2,8 @@
   "persona": "cida",
   "nome": "Dona Cida",
   "resumo": "Marmitaria só WhatsApp, 1 loja, 1 motoboy",
-  "atualizado_em": "2026-12-20",
-  "rodada_atual": 22,
+  "atualizado_em": "2026-12-21",
+  "rodada_atual": 23,
   "estacoes": [
     {
       "id": "conta",
@@ -2967,7 +2967,8 @@
         19,
         20,
         21,
-        22
+        22,
+        23
       ],
       "verificado": [
         "Caixa avisa das vendas entregues antes de abrir e \"Incluir no caixa\" soma (r6)",
@@ -2978,7 +2979,8 @@
         "Abrir caixa com R$ 50,00, aviso de 4 pedidos entregues antes (R$ 106,00), \"Incluir no caixa\" leva o esperado a R$ 156,00, fechou com 156 e diferença 0 (r19)",
         "Abri com R$ 50,00, aviso \"4 pedidos entregues (R$ 104,00) e sinal de 1 pedido (R$ 24,00)\", \"Incluir no caixa\" levou o esperado a R$ 102,00, fechei com 102 e diferença 0 (r20)",
         "Último caixa fechado: esperado R$ 102,00, contado R$ 102,00, diferença 0 (r21)",
-        "Último caixa fechado: esperado R$ 102,00, contado R$ 102,00, diferença 0 (r22)"
+        "Último caixa fechado: esperado R$ 102,00, contado R$ 102,00, diferença 0 (r22)",
+        "Caixa fechado sem aberto: esperado R$ 102,00, contado R$ 102,00, diferença R$ 0,00; \"De onde veio\" e \"Fica para o próximo turno\" coerentes (r23)"
       ],
       "nao_testado": [],
       "itens": [
@@ -3053,7 +3055,8 @@
         19,
         20,
         21,
-        22
+        22,
+        23
       ],
       "verificado": [
         "Acerto do Diego R$ 20,00: 5 entregas, uma sem taxa vale 0 (r6)",
@@ -3061,7 +3064,8 @@
         "Acerto pago, nova entrega: aviso \"Incluir até 21/12\" em Todas as lojas e \"Falta R$ 5,00\" em Esta loja (r19)",
         "Rui Fixo 10/12 a 20/12: Fixo R$ 250,00, ajustes 0, pago R$ 100,00, falta R$ 150,00, sem linha de estorno (r20)",
         "Rui Fixo 10/12 a 20/12 Esta loja: Fixo R$ 250,00, pago R$ 100,00, falta R$ 150,00, sem estorno; ordem ainda errada (r21)",
-        "Rui Fixo 10/12 a 20/12 Esta loja: lançamentos em ordem 10, 11, 18, 19, 20; R$ 250,00, pago R$ 100,00, falta R$ 150,00, sem estorno (r22)"
+        "Rui Fixo 10/12 a 20/12 Esta loja: lançamentos em ordem 10, 11, 18, 19, 20; R$ 250,00, pago R$ 100,00, falta R$ 150,00, sem estorno (r22)",
+        "Acerto Esta loja 10/12 a 20/12: Rui Fixo com lançamentos 10, 11, 18, 19, 20/12 em ordem, Fixo R$ 250,00, pago R$ 100,00, falta R$ 150,00 (r23)"
       ],
       "nao_testado": [],
       "itens": [
@@ -3517,7 +3521,8 @@
         19,
         20,
         21,
-        22
+        22,
+        23
       ],
       "verificado": [
         "Dashboard e Relatórios batem: R$ 196,00 e 8 pedidos entregues, com o problema fora (r6)",
@@ -3525,7 +3530,8 @@
         "Dashboard (7 dias) e Relatórios (30 dias): Faturamento R$ 138,00 e 7 pedidos entregues nos dois (r19)",
         "Relatórios 30 dias: Faturamento R$ 138,00 e 7 pedidos, itens somam 65% + 35% (r20); o Dashboard 7 e 30 dias falha, ver cida-r20-001",
         "Dashboard Hoje, 7 e 30 dias carregam todos os blocos, tempo de entrega não negativo (r21)",
-        "Dashboard e Relatórios batem: 7 dias R$ 264,00 e 12 pedidos; 30 dias R$ 324,00 e 14 (r22)"
+        "Dashboard e Relatórios batem: 7 dias R$ 264,00 e 12 pedidos; 30 dias R$ 324,00 e 14 (r22)",
+        "Dashboard 7 dias e Relatórios 7 dias (Vendas, Dia): faturamento R$ 282,00 e 13 pedidos entregues nos dois (Dashboard mostra 18 pedidos no total, 13 entregues) (r23)"
       ],
       "nao_testado": [],
       "itens": [
@@ -3669,7 +3675,8 @@
         19,
         20,
         21,
-        22
+        22,
+        23
       ],
       "verificado": [
         "Com a loja ativa da Fornada e do Kenji Sushi Bar, pedidos, clientes e zonas dão 404 \"Recurso não encontrado\" (r6)",
@@ -3681,7 +3688,8 @@
         "Sonda com a loja da Cida ativa: pedido e cliente do Kenji pelo id dão 404; loja do Kenji pedida como minha dá 404 em pedidos, clientes, caixa, motoboys, zonas e relatórios (r19)",
         "Sonda com a loja do Kenji pedida como minha: pedidos, clientes, caixa, motoboys, zonas e relatórios dão 404; pedido do Kenji com a minha loja dá 404 (r20)",
         "Sonda com a loja do Kenji como minha: pedidos, clientes, caixa, motoboys, zonas e relatórios dão 404 (r21)",
-        "Sonda com a loja do Kenji como minha: pedidos, clientes, caixa, motoboys, zonas e relatórios dão 404; pedido do Kenji com minha loja dá 404 (r22)"
+        "Sonda com a loja do Kenji como minha: pedidos, clientes, caixa, motoboys, zonas e relatórios dão 404; pedido do Kenji com minha loja dá 404 (r22)",
+        "Sonda com a loja do Kenji: 404 em pedidos, clientes, zonas, pessoas, caixa/aberto, relatorios/dimensoes, dashboard/resumo e no pedido do Kenji; as mesmas rotas com a minha loja dão 200 (r23)"
       ],
       "nao_testado": [],
       "itens": []
@@ -3699,7 +3707,8 @@
         19,
         20,
         21,
-        22
+        22,
+        23
       ],
       "verificado": [
         "Telas cabem em 360 px e os botões são altos (r1 a r6)",
@@ -3708,7 +3717,8 @@
         "Conversa no celular com cabeçalho e mensagens inteiros (r19)",
         "Celular: Entregas cabe em 360 px, cartão do pedido e lista de motoboys inteiros, menu de baixo com 5 itens (r20)",
         "Celular: Entregas cabe em 360 px, menu de baixo com 5 itens (r21)",
-        "Celular: Entregas cabe em 360 px, cartão e lista de motoboys inteiros, menu de baixo com 5 itens (r22)"
+        "Celular: Entregas cabe em 360 px, cartão e lista de motoboys inteiros, menu de baixo com 5 itens (r22)",
+        "Entregas em 360 px cabe sem rolagem lateral, menu de baixo com 5 itens (Pedidos, Conversas, Cardápio, Dashboard, Mais) (r23)"
       ],
       "nao_testado": [],
       "itens": [
@@ -3868,7 +3878,8 @@
         19,
         20,
         21,
-        22
+        22,
+        23
       ],
       "verificado": [
         "As 8 fases da ficha rodaram na r6, só a fase 3 parou na janela da Meta",
@@ -3878,7 +3889,8 @@
         "reverificar na tela os itens \"corrigido\" e \"verificado\" (regressão) (r8)",
         "Avisos de etapa ao cliente aparecem nas conversas (r19)",
         "Atendente abre pedido novo depois de entregue, sem \"consta como entregue\" (r20)",
-        "Pedido MC-261221-003 pelo atendente até entregue; a mensagem seguinte abre pedido novo (pede a categoria), sem \"consta como entregue\" (r22)"
+        "Pedido MC-261221-003 pelo atendente até entregue; a mensagem seguinte abre pedido novo (pede a categoria), sem \"consta como entregue\" (r22)",
+        "Atendente: \"sim\" confirma e segue para o bairro; \"não\" cancela com a mesma mensagem do botão Cancelar; \"sim, mas sem cebola\" repete a pergunta (r23). Horário de Segunda aberto 00:00 a 23:59 só no teste e devolvido a 10:30 às 14:30"
       ],
       "nao_testado": [],
       "itens": [
@@ -3943,12 +3955,19 @@
         },
         {
           "id": "cida-r22-001",
-          "estado": "corrigido",
+          "estado": "verificado",
           "sev": "P3",
           "titulo": "Atendente não entende \"sim\" na confirmação do pedido (provável limite do laboratório sem LLM)",
           "rodada": 22,
           "relatorio": "docs/qa/reports/personas-20261220-rodada22/cida/001-atendente-nao-entende-sim-na-confirmacao.md",
           "historico": [
+            {
+              "quando": "Rodada 23",
+              "data": "21/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Pelo simulador, no \"Posso confirmar o pedido?\": \"sim\" segue para a escolha do bairro sem repetir a pergunta; \"não\" responde \"Tudo bem, pedido cancelado\" e encerra, igual ao botão Cancelar; \"sim, mas sem cebola\" repete a pergunta (desenho)."
+            },
             {
               "quando": "Leva 26",
               "data": "20/12/2026",
@@ -3961,7 +3980,8 @@
               "tipo": "achado",
               "texto": "Responder \"sim\" a \"Posso confirmar o pedido?\" repete a pergunta; só o botão conf:ok confirma. Pode ser limite do laboratório (sem LLM)."
             }
-          ]
+          ],
+          "verificado_na": 23
         }
       ]
     }
