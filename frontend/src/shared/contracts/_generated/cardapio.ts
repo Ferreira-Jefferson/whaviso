@@ -215,6 +215,42 @@ export const CopiarItensEntrada = z.strictObject({
   loja_destino_id: UuidSchema,
   item_ids: z.array(UuidSchema).min(1).max(200),
 })
+// ---------------------------------------------------------------- aplicar importacao (lote)
+// POST /cardapio/importacao/aplicar: cria categorias, itens, grupos e opcoes de uma importacao
+// aprovada numa transacao unica (tudo ou nada). Mesmo formato do lote que a importacao devolve.
+export const ImportacaoAplicarOpcao = z.strictObject({ nome, preco_centavos: Centavos })
+export const ImportacaoAplicarGrupo = z.strictObject({
+  nome,
+  tipo: z.literal('customizado'),
+  obrigatorio: z.boolean(),
+  min_escolhas: z.number().int().min(0).max(99),
+  max_escolhas: z.number().int().min(1).max(99).nullable(),
+  opcoes: z.array(ImportacaoAplicarOpcao).max(60),
+})
+export const ImportacaoAplicarItem = z.strictObject({
+  nome,
+  descricao: descricao.nullable(),
+  preco_centavos: Centavos,
+  grupos: z.array(ImportacaoAplicarGrupo).max(20),
+})
+export const ImportacaoAplicarCategoria = z.strictObject({
+  /** Categoria que a loja ja tem: os itens entram nela em vez de criar outra com o mesmo nome. */
+  categoria_id: UuidSchema.optional(),
+  nome,
+  descricao: descricao.nullable(),
+  itens: z.array(ImportacaoAplicarItem).max(300),
+})
+export const ImportacaoAplicarEntrada = z.strictObject({
+  categorias: z.array(ImportacaoAplicarCategoria).min(1).max(50),
+})
+export type ImportacaoAplicarEntrada = z.infer<typeof ImportacaoAplicarEntrada>
+export const ImportacaoAplicarSaida = z.strictObject({
+  categorias: z.number().int(),
+  itens: z.number().int(),
+  grupos: z.number().int(),
+})
+export type ImportacaoAplicarSaida = z.infer<typeof ImportacaoAplicarSaida>
+
 export const CopiarItensSaida = z.strictObject({
   copiados: z.number().int(),
   ignorados: z.number().int(),

@@ -30,9 +30,8 @@ Job preso em `processando` por 15 min volta a `fila` (+1 tentativa); ao 3o vira 
 
 ## Onde os itens reais sao criados
 Aqui NAO: a importacao nao escreve em `categorias/itens/grupos_opcoes/opcoes` (dono: modulo `cardapio`).
-O `aprovar` devolve `lote` no formato das entradas do cardapio (`CategoriaCriar`, `ItemCriar` sem
-`categoria_id`, `GrupoCriar`); o orquestrador/painel cria pelos endpoints do cardapio. Quando o
-cardapio expuser a porta em lote (`CardapioLoteEntrada`), a aplicacao atomica entra la.
+O `aprovar` devolve `lote`; o painel o envia a `POST /v1/cardapio/importacao/aplicar` (modulo `cardapio`),
+que grava tudo numa transacao so (tudo ou nada).
 
 ## Tabelas
 - dono de: `importacoes_cardapio` (0017; api SELECT sem `arquivo_bytes`/INSERT/UPDATE, sem DELETE)

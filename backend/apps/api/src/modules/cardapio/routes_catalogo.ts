@@ -10,6 +10,8 @@ import {
   CategoriaSaida,
   CopiarItensEntrada,
   CopiarItensSaida,
+  ImportacaoAplicarEntrada,
+  ImportacaoAplicarSaida,
   ItemAtualizar,
   ItemCriar,
   ItemGruposEntrada,
@@ -25,6 +27,7 @@ import {
   reordenarCategorias,
 } from './service_categorias'
 import { copiarItensParaLoja } from './service_copia'
+import { aplicarImportacao } from './service_importacao'
 import { atualizarItem, criarItem, definirExcecoesDoItem } from './service_itens'
 
 const Ok = z.strictObject({ ok: z.literal(true) })
@@ -37,6 +40,12 @@ export async function rotasCatalogo(instancia: FastifyInstance): Promise<void> {
     '/categorias',
     { ...editar, schema: { body: CategoriaCriar, response: { 201: CategoriaSaida } } },
     async (req, reply) => reply.status(201).send(await criarCategoria(app.pool, lojaDoEscopo(req), req.body)),
+  )
+  // Importacao aprovada: tudo numa transacao (ou entra tudo, ou nada).
+  app.post(
+    '/importacao/aplicar',
+    { ...editar, schema: { body: ImportacaoAplicarEntrada, response: { 201: ImportacaoAplicarSaida } } },
+    async (req, reply) => reply.status(201).send(await aplicarImportacao(app.pool, lojaDoEscopo(req), req.body)),
   )
   app.put(
     '/categorias/ordem',

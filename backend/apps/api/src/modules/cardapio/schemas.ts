@@ -32,6 +32,8 @@ export {
   ItemMutacaoSaida,
   CopiarItensEntrada,
   CopiarItensSaida,
+  ImportacaoAplicarEntrada,
+  ImportacaoAplicarSaida,
   DisponibilidadeEntrada,
   DisponibilidadeSaida,
   GrupoResolvido,
