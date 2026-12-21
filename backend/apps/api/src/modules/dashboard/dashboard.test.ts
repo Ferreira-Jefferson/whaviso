@@ -182,6 +182,21 @@ d('modulo dashboard', () => {
     expect(j.tempo_medio_entrega_minutos).toBe(20)
   })
 
+  it('tempo médio ignora pedido com entregue_em antes de criado_em e responde 200', async () => {
+    const q = '?de=2026-03-14&ate=2026-03-14'
+    const ids = [
+      await pedido(lojaA, { status: 'entregue', total: 1000, criado: '2026-03-14T15:00:00Z', entregue: '2026-03-14T15:30:00Z' }),
+      await pedido(lojaA, { status: 'entregue', total: 1000, criado: '2026-03-14T16:00:00Z', entregue: '2026-03-10T16:00:00Z' }),
+    ]
+    try {
+      const r = await chamar(donoA, lojaA, `/resumo${q}`)
+      expect(r.statusCode).toBe(200)
+      expect(r.json().tempo_medio_entrega_minutos).toBe(30)
+    } finally {
+      await poolSuper.query('delete from public.pedidos where id = any($1::uuid[])', [ids])
+    }
+  })
+
   it('faturamento: produtos sem taxa de entrega mais o salão; a taxa sai à parte; ticket conta o salão', async () => {
     const q = '?de=2026-03-12&ate=2026-03-12'
     const j = (await chamar(donoA, lojaA, `/resumo${q}`)).json()
