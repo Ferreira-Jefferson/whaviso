@@ -2733,11 +2733,13 @@
         3,
         4,
         5,
-        6
+        6,
+        17
       ],
       "verificado": [
         "Caixa de cada loja fecha batendo, com \"Incluir no caixa\" para entregues antes da abertura (r3, r5, r6)",
-        "Resumo \"De onde veio\" com Salão e Delivery (r2)"
+        "Resumo \"De onde veio\" com Salão e Delivery (r2)",
+        "Caixa do sushi: Incluir no caixa (+2 pedidos, esperado R$ 148 para R$ 191), formas somam R$ 315, fechei com R$ 191 e deu diferença R$ 0,00; avisos de problema e cancelado ok (r17)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2808,11 +2810,13 @@
       "rodadas": [
         3,
         5,
-        6
+        6,
+        17
       ],
       "verificado": [
         "Bruno somado nas duas lojas: R$ 16 (8 + 8), total R$ 29 (r6)",
-        "R$ 6,50 + 8,00 + 7,00 = R$ 21,50 (r3)"
+        "R$ 6,50 + 8,00 + 7,00 = R$ 21,50 (r3)",
+        "Zonas com repasse (sushi Vila Madalena R$ 5, Vó Pinheiros R$ 6): Bruno 4 entregas R$ 11,00 = 5 + 6, com a divisão por loja, também em Contas a pagar Todas as lojas; sem repasse o aviso explica o R$ 0,00 (r17)"
       ],
       "nao_testado": [],
       "itens": []
@@ -2820,13 +2824,33 @@
     {
       "id": "contas_pagar",
       "nome": "Contas a pagar",
-      "rodadas": [],
+      "rodadas": [
+        17
+      ],
       "verificado": [
         "fornecedor, conta fixa e Parar de repetir (fase3_fixas_e_acesso.test.ts, bc83865) (leva 8)",
-        "gerente de uma loja não vê nem lança no financeiro da loja irmã (fase3_fixas_e_acesso.test.ts, bc83865) (leva 8)"
+        "gerente de uma loja não vê nem lança no financeiro da loja irmã (fase3_fixas_e_acesso.test.ts, bc83865) (leva 8)",
+        "Lancei conta recorrente de fornecedor, Parar de repetir pede confirmação, Marcar como pago confirma e vai para Pagos; aba Acerto de motoboys soma as lojas (r17)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [
+        {
+          "id": "kenji-r17-001",
+          "rodada": 17,
+          "sev": "P3",
+          "titulo": "Gerente não vê o grupo Financeiro no menu, mas abre Contas a pagar, Acerto e Pagamentos pela URL e lança fornecedor",
+          "estado": "aberto",
+          "historico": [
+            {
+              "quando": "Rodada 17",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: entrar como larissa-r12 (gerente do sushi), ver o menu sem Financeiro, abrir /contas-a-pagar. Esperado: o menu e a rota concordam (ou a rota nega). Obtido: a tela abre, lista os fornecedores e contas do sushi e deixa cadastrar fornecedor. A api da loja da Vó continua 404. Pode ser permissão intencional do gerente; então o erro é só o menu esconder o grupo."
+            }
+          ],
+          "relatorio": "docs/qa/reports/personas-20261220-rodada17/kenji/_INDEX.md"
+        }
+      ]
     },
     {
       "id": "relatorios",
@@ -2837,12 +2861,14 @@
         3,
         4,
         5,
-        6
+        6,
+        17
       ],
       "verificado": [
         "Relatório por Motoboy com a loja no nome, mesas com a loja (r5)",
         "Relatório de Vendas por loja (r6)",
-        "relatório só de uma loja (relatorios_lojas.test.ts); o CSV é gerado na tela e entra na rodada (leva 8)"
+        "relatório só de uma loja (relatorios_lojas.test.ts); o CSV é gerado na tela e entra na rodada (leva 8)",
+        "Vendas Esta loja (Vó R$ 14) e Todas as lojas agrupado por Motoboy: 147+132+124+14 = R$ 417, salão R$ 144 à parte; Exportar CSV clica sem erro (r17)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2890,12 +2916,14 @@
         3,
         4,
         5,
-        6
+        6,
+        17
       ],
       "verificado": [
         "Dashboard \"Todas as lojas\" soma: 302 = 198 + 104 (r6)",
         "Subtítulo \"todas as suas lojas\" (r6)",
-        "troca de loja, Todas as lojas e tabela Por loja (multiloja.test.tsx, 285bfd8) (leva 8)"
+        "troca de loja, Todas as lojas e tabela Por loja (multiloja.test.tsx, 285bfd8) (leva 8)",
+        "Dashboard Todas as lojas R$ 561 = 547 + 14, 17 pedidos, tabela Por loja; duas abas, cada uma na sua loja, sem uma trocar a outra (r17)"
       ],
       "nao_testado": [],
       "itens": [
@@ -2949,12 +2977,14 @@
         3,
         4,
         5,
-        6
+        6,
+        17
       ],
       "verificado": [
         "Sonda com pedido da Vó na aba do sushi: 404 (r2 a r6)",
         "Ids e loja de Cida e Patrícia: 404 em todas as rotas (r2 a r5)",
-        "Gerente com a loja da Vó: 404 (r5, r6)"
+        "Gerente com a loja da Vó: 404 (r5, r6)",
+        "Dono: 30 de 30 GET em lojas de Cida, Joana, Marcos e Tânia deram 404, pedido da Vó pela loja do sushi 404; gerente Larissa: só o sushi responde, Vó e pedido da Vó 404 (r17)"
       ],
       "nao_testado": [],
       "itens": []
@@ -2962,9 +2992,12 @@
     {
       "id": "celular",
       "nome": "Uso no celular",
-      "rodadas": [],
+      "rodadas": [
+        17
+      ],
       "verificado": [
-        "17 telas em 375 px sem rolagem lateral e com o botão à vista (celular_375.mjs, 5ead9c2) (leva 8)"
+        "17 telas em 375 px sem rolagem lateral e com o botão à vista (celular_375.mjs, 5ead9c2) (leva 8)",
+        "Caixa, Acerto, Relatórios e Dashboard em 375 px: cartões empilhados, sem rolagem lateral, barra inferior à vista (r17)"
       ],
       "nao_testado": [],
       "itens": []
@@ -2973,14 +3006,16 @@
       "id": "fim",
       "nome": "Fim do expediente: ciclo completo de ponta a ponta",
       "rodadas": [
-        6
+        6,
+        17
       ],
       "verificado": [
         "Rodada 6 percorreu as fases 1 a 9 da ficha, menos canais reais e celular",
         "Celular (r8)",
         "Contas a pagar e \"Parar de repetir\" (r8)",
         "Não se aplica: Conexão real do WhatsApp e do iFood (r8). Depende da Meta e do iFood reais. A tela Números mostra 'Nenhum número conectado' e o botão 'Conectar número' (janela da Meta, sem QR). Não completa no laboratório.",
-        "Itens abertos e parciais da trilha corrigidos e reverificados (r8)"
+        "Itens abertos e parciais da trilha corrigidos e reverificados (r8)",
+        "Fase 3 percorrida na rodada 17: caixa, acerto, contas a pagar, relatórios, visão das lojas, isolamento e celular (r17)"
       ],
       "nao_testado": [],
       "itens": []
