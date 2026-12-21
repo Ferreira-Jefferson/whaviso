@@ -3,7 +3,7 @@
 // segmentos e notas vem da view do backend. Sem telefone nesta tela (PII fica em /clientes).
 import { useMemo, useState } from 'react'
 import { BellOff, Users } from 'lucide-react'
-import { formatarData } from '@/shared/format'
+import { formatarData, rotuloCliente } from '@/shared/format'
 import {
   Badge,
   Button,
@@ -31,7 +31,7 @@ const COLUNAS: ReadonlyArray<ColunaTabela<CrmCliente>> = [
     principal: true,
     render: (c) => (
       <span className="flex flex-wrap items-center gap-2">
-        <span className="font-medium">{c.nome ?? 'Cliente sem nome'}</span>
+        <span className="font-medium">{rotuloCliente(c.nome)}</span>
         {c.opt_out_marketing && (
           <Badge tom="erro">
             <BellOff className="mr-1 size-3" aria-hidden />

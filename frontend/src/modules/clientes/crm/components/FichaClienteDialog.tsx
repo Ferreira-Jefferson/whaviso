@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { BellOff, BellRing } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { formatarData, formatarDataHora } from '@/shared/format'
+import { formatarData, formatarDataHora, rotuloCliente } from '@/shared/format'
 import { Badge, Button, Dialog, ErrorState, Field, Input, MoneyText, Skeleton, useToast } from '@/shared/ui'
 import { useAlterarConsentimento, useCrmDetalhe, type CrmDetalhe } from '../api'
 import { DICA_SEGMENTO } from '../segmentos'
@@ -30,7 +30,7 @@ function Corpo({ ficha }: { ficha: CrmDetalhe }) {
   return (
     <div className="flex flex-col gap-5 text-left">
       <div>
-        <p className="font-display text-xl font-semibold text-tinta">{ficha.nome ?? 'Cliente sem nome'}</p>
+        <p className="font-display text-xl font-semibold text-tinta">{rotuloCliente(ficha.nome)}</p>
         <div className="mt-1.5 flex flex-wrap items-center gap-2">
           <SeloSegmento segmento={m.segmento} />
           {ficha.consentimento.opt_out_marketing && <Badge tom="erro">Não quer receber marketing</Badge>}
