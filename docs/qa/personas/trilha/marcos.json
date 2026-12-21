@@ -957,7 +957,16 @@
               "patricia",
               "marcos"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R5",
+              "commits": [
+                "1b685e45"
+              ],
+              "nota": "Desativar motoboy e exceção de horário mostra Desfazer; ação sem volta mantém a confirmação.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -1006,7 +1015,16 @@
               "patricia",
               "marcos"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R5",
+              "commits": [
+                "935e5732"
+              ],
+              "nota": "O diálogo base trata Esc, clique fora e descarte; os 2 diálogos com descarte feito à mão migraram.",
+              "em": "2026-12-21"
+            }
           }
         }
       ],
@@ -1078,7 +1096,16 @@
           "patricia",
           "marcos"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R5",
+          "commits": [
+            "5fa68705"
+          ],
+          "nota": "O `MoneyInput` já servia 23 telas; a leitura do valor ficou única e o preço por mensagem dos templates entrou no padrão.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -1164,7 +1191,16 @@
               "patricia",
               "marcos"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R5",
+              "commits": [
+                "5fa68705"
+              ],
+              "nota": "O `MoneyInput` já servia 23 telas; a leitura do valor ficou única e o preço por mensagem dos templates entrou no padrão.",
+              "em": "2026-12-21"
+            }
           }
         }
       ],
