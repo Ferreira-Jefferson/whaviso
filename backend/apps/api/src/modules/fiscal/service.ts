@@ -323,6 +323,37 @@ export async function definirItemFiscal(
   return linhaFiscalDto(linha, cfg?.regime ?? null)
 }
 
+/** Aplica o mesmo dado fiscal a varios itens. Item de outra loja ou inexistente derruba o lote inteiro (404). */
+export async function definirItensFiscaisEmLote(
+  pool: Pool,
+  lojaId: string,
+  itemIds: string[],
+  e: { ncm: string; cfop: string; origem: number; unidade: string; csosn?: string | null; cst?: string | null },
+): Promise<{ aplicados: number }> {
+  const unicos = [...new Set(itemIds)]
+  return comTransacao(pool, async (tx) => {
+    for (const itemId of unicos) {
+      if (!(await repo.itemPertenceALoja(tx, lojaId, itemId))) {
+        throw naoEncontrado('Item do catálogo não encontrado')
+      }
+    }
+    for (const itemId of unicos) {
+      await repo.upsertItemFiscal(tx, lojaId, itemId, {
+        ncm: e.ncm,
+        cfop: e.cfop,
+        origem: e.origem,
+        unidade: e.unidade,
+        csosn: e.csosn ?? null,
+        cst: e.cst ?? null,
+      })
+    }
+    await repo.registrarEvento(tx, {
+      lojaId, tipo: 'item_fiscal.definido_em_lote', entidade: 'item_fiscal', entidadeId: null, detalhes: { quantidade: unicos.length },
+    })
+    return { aplicados: unicos.length }
+  })
+}
+
 // ---- Pedidos elegiveis + emissão automática ----------------------------------------------------
 
 export async function pedidosEmissiveis(exec: Executor, lojaId: string, limite: number) {

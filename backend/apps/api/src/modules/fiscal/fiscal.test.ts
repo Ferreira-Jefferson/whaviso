@@ -413,6 +413,34 @@ describe('dado fiscal por item', () => {
     await app.close()
   })
 
+  it('POST /itens/lote aplica o mesmo dado a varios itens e e tudo ou nada (tema 34)', async () => {
+    if (!disponivel) return
+    const { f, app } = await comConfig(new FakeClienteFiscal())
+    const a = await itemCatalogo(f.lojaId, false)
+    const b = await itemCatalogo(f.lojaId, false)
+    const dados = { ncm: '21069090', cfop: '5102', origem: 0, unidade: 'UN', csosn: '102' }
+    const ok = await app.inject({ method: 'POST', url: '/v1/fiscal/itens/lote', headers: hdr(f), payload: { item_ids: [a, b, a], dados } })
+    expect(ok.statusCode).toBe(200)
+    expect(ok.json()).toEqual({ aplicados: 2 })
+    const lista = (await app.inject({ method: 'GET', url: '/v1/fiscal/itens', headers: hdr(f) })).json().itens
+    for (const id of [a, b]) expect(lista.find((i: { item_id: string }) => i.item_id === id)).toMatchObject({ ncm: '21069090', completo: true })
+
+    // um item de outra loja derruba o lote inteiro: nenhum item muda
+    const c = await itemCatalogo(f.lojaId, false)
+    const alheio = await itemCatalogo(f.outraLojaId, false)
+    const falha = await app.inject({
+      method: 'POST', url: '/v1/fiscal/itens/lote', headers: hdr(f),
+      payload: { item_ids: [c, alheio], dados: { ...dados, ncm: '19059090' } },
+    })
+    expect(falha.statusCode).toBe(404)
+    const depois = (await app.inject({ method: 'GET', url: '/v1/fiscal/itens', headers: hdr(f) })).json().itens
+    expect(depois.find((i: { item_id: string }) => i.item_id === c)).toMatchObject({ ncm: null, completo: false })
+
+    const vazio = await app.inject({ method: 'POST', url: '/v1/fiscal/itens/lote', headers: hdr(f), payload: { item_ids: [], dados } })
+    expect(vazio.statusCode).toBe(400)
+    await app.close()
+  })
+
   it('dado fiscal e isolado por loja (nao vaza entre lojas)', async () => {
     if (!disponivel) return
     const { f, app } = await comConfig(new FakeClienteFiscal())

@@ -12,6 +12,8 @@ export {
   DocumentoFiscalIdParams,
   ItemFiscalDadoEntrada,
   ItemFiscalLinha,
+  ItemFiscalLoteEntrada,
+  ItemFiscalLoteSaida,
   ItensFiscaisSaida,
   ItemFiscalIdParams,
   PedidoEmissivelSaida,

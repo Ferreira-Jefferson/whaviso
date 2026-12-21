@@ -20,6 +20,8 @@ import {
   ItemFiscalDadoEntrada,
   ItemFiscalIdParams,
   ItemFiscalLinha,
+  ItemFiscalLoteEntrada,
+  ItemFiscalLoteSaida,
   ItensFiscaisSaida,
   PedidosEmissiveisSaida,
 } from './schemas'
@@ -106,6 +108,12 @@ function registrar(app: FastifyInstance, obterDeps: () => DepsFiscal): void {
     config: { acesso: ACESSO_LOJA }, preHandler: gerir,
     schema: { params: ItemFiscalIdParams, body: ItemFiscalDadoEntrada, response: { 200: ItemFiscalLinha } },
   }, async (req) => service.definirItemFiscal(app.pool, escopo(req).lojaId, req.params.itemId, req.body))
+
+  // Lote: o mesmo dado fiscal para varios itens, numa transacao (tudo ou nada).
+  r.post('/itens/lote', {
+    config: { acesso: ACESSO_LOJA }, preHandler: gerir,
+    schema: { body: ItemFiscalLoteEntrada, response: { 200: ItemFiscalLoteSaida } },
+  }, async (req) => service.definirItensFiscaisEmLote(app.pool, escopo(req).lojaId, req.body.item_ids, req.body.dados))
 
   r.get('/documentos', {
     config: { acesso: ACESSO_LOJA }, preHandler: ver,

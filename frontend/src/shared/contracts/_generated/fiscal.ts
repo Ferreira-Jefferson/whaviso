@@ -182,6 +182,16 @@ export const ItemFiscalDadoEntrada = z
   })
 export type ItemFiscalDadoEntrada = z.infer<typeof ItemFiscalDadoEntrada>
 
+/**
+ * POST /fiscal/itens/lote: aplica o mesmo dado fiscal a varios itens de uma vez (tudo ou nada).
+ * O dado e o mesmo do PUT por item; a lista tem de 1 a 500 itens da loja ativa.
+ */
+export const ItemFiscalLoteEntrada = z.strictObject({
+  item_ids: z.array(UuidSchema).min(1).max(500),
+  dados: ItemFiscalDadoEntrada,
+})
+export type ItemFiscalLoteEntrada = z.infer<typeof ItemFiscalLoteEntrada>
+
 /** Item do catalogo com o dado fiscal (nulo quando ainda nao cadastrado). */
 export const ItemFiscalLinha = z.strictObject({
   item_id: UuidSchema,
@@ -200,6 +210,9 @@ export const ItemFiscalLinha = z.strictObject({
 export type ItemFiscalLinhaDto = z.infer<typeof ItemFiscalLinha>
 
 export const ItensFiscaisSaida = z.strictObject({ itens: z.array(ItemFiscalLinha) })
+
+/** Resultado do lote: so a quantidade aplicada (a tela recarrega a lista). */
+export const ItemFiscalLoteSaida = z.strictObject({ aplicados: z.number().int().nonnegative() })
 
 export const ItemFiscalIdParams = z.strictObject({ itemId: UuidSchema })
 
