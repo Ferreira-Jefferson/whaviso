@@ -1,6 +1,7 @@
 // Importacao manual do cardapio: le texto colado (ou CSV) e monta o mesmo LOTE da importacao por
 // foto, sem chave de IA. Uma linha por item: nome, preco e categoria (opcional), separados por
 // tab, ponto e virgula ou barra vertical. Virgula separa colunas so quando o preco usa ponto.
+import { centavosDeTexto } from '@/shared/ui/centavosDeTexto'
 import type { CardapioLote } from '@/shared/contracts/_generated/cardapio_importacao'
 
 export const CATEGORIA_PADRAO = 'Geral'
@@ -16,22 +17,10 @@ export interface ResultadoTexto {
 
 /** "R$ 12,50", "12.50", "1.250,00" ou "12" viram centavos. Devolve null se nao for preco. */
 export function precoParaCentavos(bruto: string): number | null {
-  let t = bruto.replace(/R\$/gi, '').replace(/\s/g, '')
+  const t = bruto.replace(/R\$/gi, '').replace(/\s/g, '')
   if (!/^\d[\d.,]*$/.test(t)) return null
-  const ultVirg = t.lastIndexOf(',')
-  const ultPonto = t.lastIndexOf('.')
-  if (ultVirg >= 0 && ultPonto >= 0) {
-    // O ultimo separador e o decimal; o outro e de milhar.
-    t = ultVirg > ultPonto ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '')
-  } else if (ultVirg >= 0) {
-    t = t.replace(',', '.')
-  } else if (ultPonto >= 0 && /^\d{1,3}(\.\d{3})+$/.test(t)) {
-    t = t.replace(/\./g, '') // "1.250" = mil duzentos e cinquenta
-  }
-  const n = Number(t)
-  if (!Number.isFinite(n)) return null
-  const c = Math.round(n * 100)
-  return c >= 0 && c <= LIMITE_CENTAVOS ? c : null
+  const c = centavosDeTexto(t)
+  return c !== null && c <= LIMITE_CENTAVOS ? c : null
 }
 
 function dividir(linha: string): string[] {

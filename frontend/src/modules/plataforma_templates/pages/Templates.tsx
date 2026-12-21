@@ -3,7 +3,7 @@
 // nome aprovado, o texto e os nomes das variáveis. O template vale para todas as lojas: o api_client
 // proíbe `loja_id` no corpo, então o formulário nunca o envia (a api assume o padrão da plataforma).
 import { useState, type FormEvent } from 'react'
-import { Badge, Banner, Button, Card, EmptyState, ErrorState, Field, Input, PageHeader, Select, Skeleton, Textarea, useToast } from '@/shared/ui'
+import { Badge, Banner, Button, Card, EmptyState, ErrorState, Field, Input, MoneyInput, PageHeader, Select, Skeleton, Textarea, useToast } from '@/shared/ui'
 import { mensagemDeErro } from '@/shared/api_client'
 import {
   useCadastrarTemplate,
@@ -109,7 +109,7 @@ function FormNovo() {
   const [chave, setChave] = useState('camp.')
   const [nomeMeta, setNomeMeta] = useState('')
   const [nomeLegivel, setNomeLegivel] = useState('')
-  const [preco, setPreco] = useState('')
+  const [preco, setPreco] = useState<number | null>(null)
   const [texto, setTexto] = useState('')
   const [variaveis, setVariaveis] = useState('')
   const [status, setStatus] = useState<StatusMeta>('aprovado')
@@ -125,7 +125,7 @@ function FormNovo() {
         idioma: 'pt_BR',
         nome_legivel: nomeLegivel.trim(),
         categoria_meta: 'MARKETING',
-        preco_envio_centavos: preco.trim() === '' ? null : Number.parseInt(preco, 10),
+        preco_envio_centavos: preco,
         texto: texto.trim(),
         variaveis: variaveis.split(',').map((v) => v.trim()).filter(Boolean),
         status_meta: status,
@@ -136,7 +136,7 @@ function FormNovo() {
           setChave('camp.')
           setNomeMeta('')
           setNomeLegivel('')
-          setPreco('')
+          setPreco(null)
           setTexto('')
           setVariaveis('')
         },
@@ -161,8 +161,8 @@ function FormNovo() {
           <Field label="Nome para a loja" dica="Como a dona vê o template na lista (com acento).">
             <Input value={nomeLegivel} onChange={(e) => setNomeLegivel(e.target.value)} maxLength={60} />
           </Field>
-          <Field label="Preço por mensagem (centavos)" dica="Estimativa da Meta. Vazio: a tela não mostra custo.">
-            <Input value={preco} onChange={(e) => setPreco(e.target.value.replace(/\D/g, ''))} inputMode="numeric" maxLength={6} />
+          <Field label="Preço por mensagem" dica="Estimativa da Meta. Vazio: a tela não mostra custo.">
+            <MoneyInput value={preco} onChange={setPreco} />
           </Field>
         </div>
         <Field label="Texto aprovado" dica="Use {{1}}, {{2}}... no lugar das variáveis, como na Meta.">

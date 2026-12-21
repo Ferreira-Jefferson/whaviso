@@ -14,7 +14,9 @@ export function centavosDeTexto(texto: string): number | null {
   if (!/\d/.test(t)) return null
   let inteiro: string
   let frac = ''
-  const virgula = t.lastIndexOf(',')
+  // Com os dois separadores, o último é o decimal: "1,250.00" e "1.250,00" valem o mesmo.
+  const ultimoPonto = t.lastIndexOf('.')
+  const virgula = t.includes(',') && ultimoPonto > t.lastIndexOf(',') ? -1 : t.lastIndexOf(',')
   const pontoFinal = /^(.*)\.(\d{1,2})$/.exec(t)
   if (virgula >= 0) {
     inteiro = t.slice(0, virgula).replace(/\D/g, '')
