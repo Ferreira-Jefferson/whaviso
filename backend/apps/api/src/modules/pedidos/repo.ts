@@ -128,8 +128,9 @@ export async function itensResumo(exec: Executor, lojaId: string, pedidoIds: rea
   return mapa
 }
 
+// Só a rua e o número: o service junta o bairro (montarResumoEndereco) sem repetir o que a rua já traz.
 const RESUMO_ENDERECO = sqlBruto(
-  `(select e.logradouro || coalesce(', ' || e.numero, '') || coalesce(' · ' || e.bairro, '')
+  `(select e.logradouro || coalesce(', ' || e.numero, '')
       from public.enderecos e where e.id = p.endereco_id)`,
 )
 export interface FiltroColuna {

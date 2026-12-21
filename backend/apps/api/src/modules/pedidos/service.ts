@@ -1,6 +1,7 @@
 // Regra do modulo pedidos. Sem HTTP aqui; erros de dominio via shared/http_errors.
 // Nenhum dado pessoal (nome, telefone, endereco) vai para log, evento ou auditoria.
 import { z } from 'zod'
+import { montarResumoEndereco } from './endereco_resumo'
 import { comTransacao, notificar, ErroBanco, type Executor, type Pool, type PoolClient } from '@whaviso/shared/db'
 import { hojeSp } from '@whaviso/shared/datas'
 import type { StatusPedido } from '@whaviso/shared/contracts'
@@ -430,6 +431,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra, mapas: Clien
       colunas[coluna] = {
         itens: pagina.map(({ cursor_ts: _ts, bairro, ...c }) => ({
           ...c,
+          endereco_resumo: montarResumoEndereco(c.endereco_resumo, bairro),
           itens: itensPorPedido.get(c.id) ?? [],
           fora_da_area: pedidoForaDaArea(zonas, { modalidade: c.modalidade, zona_id: c.zona_id, bairro }),
           destinos: destinosDoPedido(c.status, c.modalidade, c.motoboy_nome !== null || c.entrega_por_aplicativo),
@@ -448,6 +450,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra, mapas: Clien
     return {
       itens: linhas.map(({ cursor_ts: _ts, bairro, ...c }) => ({
         ...c,
+        endereco_resumo: montarResumoEndereco(c.endereco_resumo, bairro),
         itens: itensPorPedido.get(c.id) ?? [],
         fora_da_area: pedidoForaDaArea(zonas, { modalidade: c.modalidade, zona_id: c.zona_id, bairro }),
         destinos: destinosDoPedido(c.status, c.modalidade, c.motoboy_nome !== null || c.entrega_por_aplicativo),
