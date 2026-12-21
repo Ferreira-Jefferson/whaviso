@@ -96,12 +96,12 @@ export async function travarCaixa(exec: Executor, lojaId: string, id: string) {
 export async function abrir(
   exec: Executor,
   lojaId: string,
-  d: { abertoPor: string; saldoInicial: number },
+  d: { abertoPor: string; saldoInicial: number; contarDesde: Date },
 ) {
   return consultarUm<CaixaLinha>(
     exec,
-    sql`insert into public.caixas (loja_id, aberto_por_user_id, saldo_inicial_centavos)
-        values (${lojaId}, ${d.abertoPor}, ${d.saldoInicial})
+    sql`insert into public.caixas (loja_id, aberto_por_user_id, saldo_inicial_centavos, contar_desde)
+        values (${lojaId}, ${d.abertoPor}, ${d.saldoInicial}, ${d.contarDesde})
         returning ${SAIDA_CAIXA}`,
   )
 }
@@ -530,20 +530,19 @@ export async function baixarFiado(
 }
 
 /**
- * Início da janela "antes da abertura": o começo do dia em America/Sao_Paulo ou o fechamento do
- * caixa anterior do mesmo dia, o que for mais tarde. Assim o pedido já contado por outro caixa
- * não volta a aparecer.
+ * Início da janela "antes da abertura": o fechamento do caixa anterior da loja. Sem caixa anterior,
+ * o começo do dia em America/Sao_Paulo. Assim o pedido entregue com o caixa fechado entra no próximo
+ * caixa, e o que um caixa anterior já contou não volta (o caixa anterior termina no próprio fechamento).
  */
-export async function limiteAntesDaAbertura(exec: Executor, lojaId: string, caixa: { id: string; aberto_em: string }) {
+export async function limiteAntesDaAbertura(exec: Executor, lojaId: string, caixa: { id: string | null; aberto_em: string | Date }) {
   const r = await consultarUm<{ limite: Date }>(
     exec,
-    sql`select greatest(
+    sql`select coalesce(
+               (select max(c.fechado_em) from public.caixas c
+                 where c.loja_id = ${lojaId} and c.id is distinct from ${caixa.id}::uuid
+                   and c.status = 'fechado' and c.fechado_em <= ${caixa.aberto_em}::timestamptz),
                date_trunc('day', ${caixa.aberto_em}::timestamptz at time zone 'America/Sao_Paulo')
-                 at time zone 'America/Sao_Paulo',
-               coalesce((select max(c.fechado_em) from public.caixas c
-                          where c.loja_id = ${lojaId} and c.id <> ${caixa.id}
-                            and c.status = 'fechado' and c.fechado_em <= ${caixa.aberto_em}::timestamptz),
-                        '-infinity'::timestamptz)) as limite`,
+                 at time zone 'America/Sao_Paulo') as limite`,
   )
   return r!.limite
 }

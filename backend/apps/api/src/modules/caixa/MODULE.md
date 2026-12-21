@@ -59,6 +59,8 @@ centavos; multi-tenant por `loja_id`.
 ## Fora de escopo
 Conciliacao com `pagamentos`/Pix, relatorio consolidado multi-sessao/periodo, folha e fiscal.
 
-## Pedidos de antes da abertura (migration 0109)
+## Pedidos de antes da abertura (migration 0109; automático desde o tema 17)
+- `POST /abrir` já grava `contar_desde` = fechamento do último caixa da loja (sem caixa anterior, início do dia em America/Sao_Paulo). O que entrou com o caixa fechado entra sozinho, sem o dono lançar. O caixa anterior termina no próprio fechamento, então nenhum valor conta em dois caixas. A tela mostra a linha "Entrou com o caixa fechado" (`antes_da_abertura` com `incluido` verdadeiro).
+- `incluir-anteriores` só serve ao caixa aberto antes dessa mudança (sem `contar_desde`).
 - O relatório traz `antes_da_abertura {qtd, total_centavos, incluido}`: pedidos entregues ou pagos no mesmo dia (America/Sao_Paulo), antes de `aberto_em`, sem repetir o que um caixa anterior do dia já fechou.
 - `POST /v1/caixa/:id/incluir-anteriores` grava `caixas.contar_desde`. A janela do turno passa a começar nesse instante, então os pedidos entram no total, no esperado em dinheiro e no fechamento.

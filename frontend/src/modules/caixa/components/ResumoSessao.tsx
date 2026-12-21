@@ -130,6 +130,7 @@ export function ResumoSessao({ relatorio }: ResumoSessaoProps) {
       <AvisoProblemas problemas={relatorio.pedidos_com_problema} />
       <AvisoProblemas problemas={relatorio.pedidos_cancelados} cancelados />
       <ADevolver aDevolver={relatorio.a_devolver} />
+      <EntrouFechado antes={relatorio.antes_da_abertura} />
 
       <Card className="flex flex-col gap-3">
         <div className="flex items-center gap-2">
@@ -220,6 +221,19 @@ export function AvisoProblemas({ problemas, cancelados = false }: { problemas: C
         voltar a entregue.
       </p>
       <p className="text-sm font-medium text-tinta">{textoJaPago(problemas)}</p>
+    </Card>
+  )
+}
+
+/** Linha marcada: o que entrou com o caixa fechado e já está na conta deste caixa (tema 17). */
+export function EntrouFechado({ antes }: { antes: CaixaRelatorioSaida['antes_da_abertura'] }) {
+  if (!antes.incluido || antes.total_centavos <= 0) return null
+  return (
+    <Card className="flex flex-col gap-1">
+      <h3 className="font-display text-base font-semibold text-tinta">Entrou com o caixa fechado: {formatarCentavos(antes.total_centavos)}</h3>
+      <p className="text-sm text-tinta-2">
+        {antes.qtd === 1 ? '1 pedido' : `${antes.qtd} pedidos`} desde o último fechamento. Esse valor já está nos totais deste caixa.
+      </p>
     </Card>
   )
 }

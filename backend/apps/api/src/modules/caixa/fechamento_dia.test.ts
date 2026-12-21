@@ -170,7 +170,7 @@ d('caixa: fechamento do dia com delivery, fiado e salao', () => {
     await chamar('POST', `/${caixaId}/fechar`, { saldo_informado_centavos: 16100 })
   })
 
-  it('pedidos entregues antes de abrir o caixa: aviso com o valor e opcao de incluir (cida-r2-004)', async () => {
+  it('pedido entregue com o caixa fechado entra sozinho no próximo caixa, numa linha marcada (tema 17)', async () => {
     // Entregues com o caixa fechado, depois do fechamento do teste anterior.
     await pedido('A1', 6000, { forma: 'dinheiro' })
     await pedido('A2', 9300, { forma: 'pix' })
@@ -179,31 +179,51 @@ d('caixa: fechamento do dia com delivery, fiado e salao', () => {
     const caixaId = abrir.json().id as string
 
     let rel = (await chamar('GET', `/${caixaId}/relatorio`)).json()
+    // Já entra na conta, sem o dono incluir à mão, e a linha marcada mostra o valor.
     expect(rel.antes_da_abertura).toEqual({
-      qtd: 2, total_centavos: 15300, incluido: false, qtd_entregues: 2, total_entregues_centavos: 15300,
-    })
-    expect(rel.qtd_pedidos).toBe(0)
-    expect(rel.saldo_esperado_dinheiro_centavos).toBe(10000)
-
-    expect((await chamar('POST', `/${caixaId}/incluir-anteriores`)).statusCode).toBe(200)
-    // Repetir nao muda nada.
-    expect((await chamar('POST', `/${caixaId}/incluir-anteriores`)).statusCode).toBe(200)
-    rel = (await chamar('GET', `/${caixaId}/relatorio`)).json()
-    expect(rel.antes_da_abertura).toEqual({
-      qtd: 0, total_centavos: 0, incluido: true, qtd_entregues: 0, total_entregues_centavos: 0,
+      qtd: 2, total_centavos: 15300, incluido: true, qtd_entregues: 2, total_entregues_centavos: 15300,
     })
     expect(rel.qtd_pedidos).toBe(2)
     expect(rel.por_origem.delivery).toBe(15300)
+    expect(rel.saldo_esperado_dinheiro_centavos).toBe(16000)
+
+    // Incluir de novo não muda nada.
+    expect((await chamar('POST', `/${caixaId}/incluir-anteriores`)).statusCode).toBe(200)
+    rel = (await chamar('GET', `/${caixaId}/relatorio`)).json()
+    expect(rel.qtd_pedidos).toBe(2)
     expect(rel.saldo_esperado_dinheiro_centavos).toBe(16000)
 
     const f = await chamar('POST', `/${caixaId}/fechar`, { saldo_informado_centavos: 16000 })
     expect(f.json().saldo_calculado_centavos).toBe(16000)
     expect((await chamar('POST', `/${caixaId}/incluir-anteriores`)).json().error.code).toBe('caixa_fechado')
 
-    // Outro caixa no mesmo dia nao repete os pedidos que o anterior ja contou.
+    // Outro caixa não repete o que o anterior já contou: nenhum valor conta em dois caixas.
     const outro = (await chamar('POST', '/abrir', { saldo_inicial_centavos: 0 })).json().id as string
     rel = (await chamar('GET', `/${outro}/relatorio`)).json()
     expect(rel.antes_da_abertura.qtd).toBe(0)
+    expect(rel.qtd_pedidos).toBe(0)
+    expect(rel.total_recebido_centavos).toBe(0)
     await chamar('POST', `/${outro}/fechar`, { saldo_informado_centavos: 0 })
+  })
+
+  it('pedido entregue de dias atrás, depois do último fechamento, entra no caixa novo (tema 17)', async () => {
+    const velho = await pedido('A4', 4000, { forma: 'dinheiro' })
+    // Os pedidos dos testes anteriores ficam mais velhos que o último fechamento; só o `velho` é posterior.
+    await poolSuper.query(
+      "update public.pedidos set entregue_em = now() - interval '10 days', atualizado_em = now() - interval '10 days' where loja_id = $1 and id <> $2",
+      [loja, velho],
+    )
+    await poolSuper.query(
+      "update public.pedidos set entregue_em = now() - interval '3 days', atualizado_em = now() - interval '3 days' where id = $1", [velho],
+    )
+    await poolSuper.query(
+      "update public.caixas set fechado_em = now() - interval '5 days', aberto_em = now() - interval '6 days' where loja_id = $1",
+      [loja],
+    )
+    const id = (await chamar('POST', '/abrir', { saldo_inicial_centavos: 0 })).json().id as string
+    const rel = (await chamar('GET', `/${id}/relatorio`)).json()
+    expect(rel.antes_da_abertura).toMatchObject({ qtd: 1, total_centavos: 4000, incluido: true })
+    expect(rel.por_origem.delivery).toBe(4000)
+    await chamar('POST', `/${id}/fechar`, { saldo_informado_centavos: 4000 })
   })
 })

@@ -147,8 +147,9 @@ export const CaixaRelatorioSaida = z.strictObject({
   total_recebido_centavos: Centavos,
   por_origem: TotaisPorOrigem,
   /**
-   * Pedidos entregues no mesmo dia antes de abrir o caixa. `incluido` falso: ficam fora da conta
-   * e o dono pode incluir. `incluido` verdadeiro: já entram nos totais (e em `qtd_pedidos`).
+   * O que entrou com o caixa fechado (desde o último fechamento). `incluido` verdadeiro (todo caixa novo): já entra
+   * nos totais (e em `qtd_pedidos`) e `qtd`/`total_centavos` dão o valor da linha marcada. `incluido` falso: só caixa
+   * aberto antes do tema 17; fica fora da conta até o dono incluir.
    */
   antes_da_abertura: z.strictObject({
     qtd: z.number().int(), total_centavos: Centavos, incluido: z.boolean(),

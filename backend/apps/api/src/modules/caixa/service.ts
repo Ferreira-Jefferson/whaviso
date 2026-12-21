@@ -102,7 +102,11 @@ export function criarServicoCaixa(pool: Pool) {
     }
     try {
       const c = await comTransacao(pool, async (tx) => {
-        const novo = await repo.abrir(tx, a.lojaId, { abertoPor: a.userId, saldoInicial: b.saldo_inicial_centavos })
+        // O caixa já nasce contando desde o último fechamento: o que entrou com o caixa fechado vem junto.
+        const contarDesde = await repo.limiteAntesDaAbertura(tx, a.lojaId, { id: null, aberto_em: new Date() })
+        const novo = await repo.abrir(tx, a.lojaId, {
+          abertoPor: a.userId, saldoInicial: b.saldo_inicial_centavos, contarDesde,
+        })
         await repo.registrarEvento(tx, {
           lojaId: a.lojaId, tipo: 'caixa.aberto', entidade: 'caixa', entidadeId: novo!.id,
           detalhes: { user_id: a.userId, saldo_inicial_centavos: b.saldo_inicial_centavos },
@@ -234,13 +238,13 @@ export function criarServicoCaixa(pool: Pool) {
     const doCaixa: TotaisFormas = {
       dinheiro: t.venda_dinheiro, credito: t.venda_credito, debito: t.venda_debito, pix: t.venda_pix, outro: t.venda_outro,
     }
-    // Pedidos entregues hoje antes da abertura: avisa o valor e deixa o dono incluir.
+    // O que entrou com o caixa fechado. Com `contar_desde`, já está nos totais e a linha só mostra o valor.
+    // Caixa antigo, sem `contar_desde`: fica fora da conta até o dono incluir.
     const incluido = caixa.contar_desde !== null
-    const antes = incluido
-      ? { qtd: 0, qtdEntregues: 0, totalEntregues: 0, porForma: { dinheiro: 0, credito: 0, debito: 0, pix: 0, outro: 0 } }
-      : await repo.pedidosPagosNoTurno(
-          pool, a.lojaId, await repo.limiteAntesDaAbertura(pool, a.lojaId, caixa), new Date(caixa.aberto_em),
-        )
+    const antes = await repo.pedidosPagosNoTurno(
+      pool, a.lojaId, incluido ? new Date(caixa.contar_desde!) : await repo.limiteAntesDaAbertura(pool, a.lojaId, caixa),
+      new Date(caixa.aberto_em),
+    )
     const total = somaFormas(doCaixa, tr.pedidos.porForma, tr.fiadoRecebido)
     const totalPedidos = totalFormas(tr.pedidos.porForma)
     const totalFiadoRecebido = totalFormas(tr.fiadoRecebido)
