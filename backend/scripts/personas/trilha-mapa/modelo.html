@@ -79,6 +79,16 @@ main{position:relative}
 .rev>summary{cursor:pointer;list-style:none}.rev>summary::-webkit-details-marker{display:none}
 .rev>summary::after{content:'Ver revisão ▾';display:block;font-size:13px;font-weight:700;color:var(--soft)}
 .rev[open]>summary::after{content:'Fechar revisão ▴'}
+.sec{padding:16px max(5vw,16px);background:var(--land2);border-top:2px solid var(--land)}
+.sec h2{font-size:22px;margin-bottom:8px}
+.leg{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-weight:700}
+.leg .it2{display:flex;gap:6px;align-items:center}
+.leg label{cursor:pointer;display:flex;gap:6px;align-items:center;min-height:44px}
+.tot{margin:6px 0 0;font-size:14px;color:var(--soft)}
+.tema{background:var(--card);border-radius:14px;padding:10px 14px;margin:8px 0}
+.tema b{font-family:Fredoka,sans-serif;font-size:17px}
+.tema button{font:inherit;font-size:13px;font-weight:800;border:0;border-radius:999px;padding:4px 12px;margin:4px 6px 0 0;background:var(--line);color:var(--ink);cursor:pointer;min-height:28px}
+.fora{opacity:.28}
 footer{padding:18px max(5vw,16px) 28px;background:var(--land2);color:var(--soft);font-size:14px}
 svg text{font-family:Fredoka,Nunito,sans-serif}
 svg path,svg ellipse{pointer-events:none}
@@ -95,6 +105,8 @@ svg path,svg ellipse{pointer-events:none}
 <div id="resumo" aria-live="polite"></div>
 <main><svg id="mapa" role="img" aria-label="Mapa da trilha"></svg></main>
 <aside id="painel" aria-live="polite"><button id="fechar" aria-label="Fechar">×</button><div id="conteudo"></div></aside>
+<section id="rev-res" hidden></section>
+<section id="temas" hidden></section>
 <footer id="rodape"></footer>
 <script>
 {
@@ -131,13 +143,48 @@ const barra = c => {
   return '<span class="barra">' + CORES.map(k => `<i style="width:${c[k] / t * 100}%;background:${COR[k]}"></i>`).join('') + '</span>';
 };
 
+// Pontos com revisão: cada estação e cada item contam como um ponto.
+const pontos = p => p.estacoes.flatMap(e => [e, ...(e.itens || [])]).filter(rv);
+const contarRev = pts => { const c = {corrigir:0, simplificar:0, remover:0, ok:0}; for (const x of pts) c[x.revisao.tipo]++; return c; };
+const temRev = ps.some(p => pontos(p).length);
+let soRev = false;
+const txtRev = c => Object.keys(RV).map(k => `${c[k]} ${RV[k][0].toLowerCase()}`).join(' · ');
+
+function painelRev() {
+  const sec = document.getElementById('rev-res');
+  sec.hidden = !temRev; sec.className = 'sec';
+  if (!temRev) return;
+  const p = ps.find(x => x.persona === atual), cp = contarRev(pontos(p)), ct = contarRev(ps.flatMap(pontos));
+  sec.innerHTML = `<h2>Revisão de simplicidade</h2><div class="leg">${Object.keys(RV).map(k =>
+    `<span class="it2"><i class="pt" style="background:${RV[k][1]}"></i>${esc(RV[k][0])}</span>`).join('')}
+    <label><input type="checkbox" id="so-rev"${soRev ? ' checked' : ''}> Mostrar só pontos a mudar (sem os analisados)</label></div>
+    <p class="tot"><b>${esc(p.nome)}:</b> ${esc(txtRev(cp))}</p><p class="tot"><b>Total das personas:</b> ${esc(txtRev(ct))}</p>
+    <p class="tot">A cor da borda é a revisão. A cor da bolinha continua sendo o status da etapa.</p>`;
+}
+function temas() {
+  const sec = document.getElementById('temas');
+  const mapa = new Map();
+  for (const p of ps) for (const x of pontos(p)) {
+    const ch = x.revisao.chave; if (!ch) continue;
+    const t = mapa.get(ch) || {pers: new Set(), n: 0, tipos: new Set()};
+    t.pers.add(p.persona); (x.revisao.comum_a || []).forEach(c => t.pers.add(c)); t.n++; t.tipos.add(x.revisao.tipo);
+    mapa.set(ch, t);
+  }
+  sec.hidden = !mapa.size; sec.className = 'sec';
+  if (!mapa.size) return;
+  const nome = id => (ps.find(p => p.persona === id) || {}).nome || id;
+  sec.innerHTML = '<h2>Temas comuns às personas</h2>' + [...mapa].sort((a, b) => b[1].pers.size - a[1].pers.size || b[1].n - a[1].n).map(([ch, t]) =>
+    `<div class="tema"><b>${esc(ch)}</b> <span class="meta">${t.n} ponto(s) · ${esc([...t.tipos].map(k => RV[k][0].toLowerCase()).join(', '))}</span><div>${[...t.pers].map(id =>
+      ps.some(p => p.persona === id) ? `<button data-p="${esc(id)}">${esc(nome(id))}</button>` : `<span class="meta">${esc(id)} </span>`).join('')}</div></div>`).join('');
+}
+
 function abas() {
   document.getElementById('tabs').innerHTML = ps.map(p => {
     const c = contar(p);
     return `<button role="tab" id="t-${esc(p.persona)}" data-p="${esc(p.persona)}" aria-selected="${p.persona === atual}">
       <span class="av">${esc(p.nome.replace(/^Dona /, '')[0])}</span>
       <span style="flex:1"><b>${esc(p.nome)}</b><small>${esc(p.resumo || '')}</small>
-      <small style="display:block">${c.verde} de ${p.estacoes.length} etapas verdes</small>${barra(c)}</span></button>`;
+      <small style="display:block">${c.verde} de ${p.estacoes.length} etapas verdes</small>${temRev ? `<small style="display:block">Revisão: ${esc(txtRev(contarRev(pontos(p))))}</small>` : ''}${barra(c)}</span></button>`;
   }).join('');
 }
 
@@ -190,7 +237,8 @@ function desenhar() {
     const anel = r && r.tipo !== 'ok' ? `<circle cx="${x}" cy="${y}" r="38" fill="none" stroke="${rc[1]}" stroke-width="6"/>` : '';
     const selo = r ? `<circle cx="${x + 26}" cy="${y + 24}" r="${r.tipo === 'ok' ? 9 : 12}" fill="${rc[1]}" stroke="#fff" stroke-width="2"/><text x="${x + 26}" y="${y + (r.tipo === 'ok' ? 28 : 30)}" text-anchor="middle" font-size="${r.tipo === 'ok' ? 11 : 15}" font-weight="700" fill="#fff">${rc[2]}</text>` : '';
     const dica = r ? `<title>${esc(NOME[k])} · Revisão: ${esc(rc[0])}${r.sugestao ? '. ' + esc(r.sugestao) : ''}</title>` : '';
-    return `<g class="no" tabindex="0" role="button" data-i="${i}" aria-label="${esc(e.nome)}: ${esc(NOME[k])}${r ? '. Revisão: ' + esc(rc[0]) : ''}">${dica}
+    const fora = soRev && !(rv(e) && e.revisao.tipo !== 'ok' || (e.itens || []).some(t => rv(t) && t.revisao.tipo !== 'ok'));
+    return `<g class="no${fora ? ' fora' : ''}" tabindex="0" role="button" data-i="${i}" aria-label="${esc(e.nome)}: ${esc(NOME[k])}${r ? '. Revisão: ' + esc(rc[0]) : ''}">${dica}
       ${anel}
       <ellipse cx="${x}" cy="${y + 30}" rx="30" ry="8" fill="rgba(0,0,0,.18)"/>
       <circle class="bola" cx="${x}" cy="${y}" r="30" fill="${COR[k]}" stroke="#fff" stroke-width="5"/>
@@ -255,7 +303,7 @@ function detalhe(i) {
   const p = ps.find(x => x.persona === atual), e = p.estacoes[i], k = cor(e);
   const lista = a => a && a.length ? '<ul>' + a.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>' : '<p class="meta">Nada registrado.</p>';
   const ordem = {aberto:0, parcial:1, decisao:2, corrigido:3, laboratorio:4, verificado:5};
-  const itens = (e.itens || []).slice().sort((a, b) => (ordem[a.estado] ?? 9) - (ordem[b.estado] ?? 9));
+  const itens = (e.itens || []).filter(t => !soRev || (rv(t) && t.revisao.tipo !== 'ok')).slice().sort((a, b) => (ordem[a.estado] ?? 9) - (ordem[b.estado] ?? 9));
   const its = itens.length ? itens.map(t => {
     const [nm, c] = EST[t.estado] || [t.estado, 'var(--none)'];
     const hist = historico(t);
@@ -286,6 +334,7 @@ function trocar(id) {
   painel.classList.remove('on');
   abas();
   resumo(ps.find(p => p.persona === atual));
+  painelRev(); temas();
   desenhar();
 }
 
@@ -295,6 +344,8 @@ document.getElementById('tabs').addEventListener('click', ev => {
 });
 svg.addEventListener('click', ev => { const g = ev.target.closest('.no'); if (g) detalhe(+g.dataset.i); });
 svg.addEventListener('keydown', ev => { const g = ev.target.closest('.no'); if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); detalhe(+g.dataset.i); } });
+document.addEventListener('change', ev => { if (ev.target.id === 'so-rev') { soRev = ev.target.checked; painel.classList.remove('on'); desenhar(); } });
+document.getElementById('temas').addEventListener('click', ev => { const b = ev.target.closest('button[data-p]'); if (b) { location.hash = b.dataset.p; trocar(b.dataset.p); window.scrollTo(0, 0); } });
 document.getElementById('fechar').addEventListener('click', () => painel.classList.remove('on'));
 // Clicar fora do painel fecha o painel, como o X. O clique numa bolinha abre outra etapa.
 document.addEventListener('click', ev => {
