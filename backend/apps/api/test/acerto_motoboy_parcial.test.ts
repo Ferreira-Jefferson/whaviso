@@ -12,6 +12,7 @@ import { envSchema } from '../src/env'
 import { criarContasPagarRoutes } from '../src/modules/contas_pagar'
 import { mesesDoPeriodo } from '../src/modules/contas_pagar/calculo'
 import { criarCifra } from '@whaviso/shared/cifra'
+import { hojeSp } from '@whaviso/shared/datas'
 
 const env = envSchema.parse({
   DATABASE_URL: 'postgres://ignorado',
@@ -34,6 +35,16 @@ describe('mesesDoPeriodo', () => {
   it('não conta o mês de um dia depois de hoje (virada do mês)', () => {
     expect(mesesDoPeriodo('2026-12-31', '2027-01-01', '2026-12-31')).toBe(1)
     expect(mesesDoPeriodo('2026-12-01', '2027-01-01', '2026-12-31')).toBe(1)
+  })
+  it('última noite do mês em São Paulo (23:30 de 31/12, já 01/01 em UTC) não conta janeiro', () => {
+    const noite = hojeSp(new Date('2027-01-01T02:30:00Z'))
+    expect(noite).toBe('2026-12-31')
+    // O cartão Hoje consulta de hoje até o dia seguinte.
+    expect(mesesDoPeriodo(noite, '2027-01-01', noite)).toBe(1)
+    // Depois da meia-noite em São Paulo (00:30 de 01/01) o dia 1 já é hoje e o período cruza o mês.
+    const madrugada = hojeSp(new Date('2027-01-01T03:30:00Z'))
+    expect(madrugada).toBe('2027-01-01')
+    expect(mesesDoPeriodo('2026-12-31', madrugada, madrugada)).toBe(2)
   })
   it('período todo no passado ou no futuro segue o calendário', () => {
     expect(mesesDoPeriodo('2026-11-20', '2026-12-05', '2026-12-31')).toBe(2)
@@ -125,6 +136,18 @@ d('acerto do motoboy: período com parte paga', () => {
     const m = conta.corpo.motoboys.find((x: { lojas: { motoboy_id: string }[] }) => x.lojas[0]!.motoboy_id === mb)
     expect(m).toMatchObject({ qtd_entregas: 3, qtd_entregas_a_pagar: 1, a_pagar_centavos: 700 })
     expect(m.lojas[0].pago).toBe(false)
+  })
+
+  it('Virada do mês: entrega às 00:30 de 01/01 (São Paulo) cai no dia 1, às 23:30 de 31/12 cai no dia 31', async () => {
+    const mb = await novoMotoboy('Virada', 'por_entrega')
+    const noite = await pedido('VM-1', mb)
+    const madrugada = await pedido('VM-2', mb)
+    await poolSuper.query('update public.pedidos set entregue_em = $2 where id = $1', [noite, '2027-01-01T02:30:00Z'])
+    await poolSuper.query('update public.pedidos set entregue_em = $2 where id = $1', [madrugada, '2027-01-01T03:30:00Z'])
+    const l = await linha(mb, '2026-12-31', '2027-01-01')
+    const dataDe = (id: string) => l.lancamentos.find((x: { pedido_id: string }) => x.pedido_id === id).data
+    expect(dataDe(noite)).toBe('2026-12-31')
+    expect(dataDe(madrugada)).toBe('2027-01-01')
   })
 
   it('Fixo: estorno antigo de entrega fica fora da soma e da lista, ajuste manual continua', async () => {
