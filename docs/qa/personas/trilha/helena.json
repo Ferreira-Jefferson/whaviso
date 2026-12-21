@@ -184,6 +184,10 @@
               29,
               38
             ],
+            "chave": "painel-alerta-plataforma",
+            "comum_a": [
+              "helena"
+            ],
             "analisado_em": "2026-12-21"
           }
         },
@@ -376,8 +380,14 @@
               14,
               35
             ],
-            "chave": "console-permissao",
+            "chave": "permissao-tela-espelha-api",
             "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "joana",
+              "tania",
               "helena"
             ],
             "analisado_em": "2026-12-21"
@@ -423,13 +433,15 @@
               1,
               2
             ],
-            "chave": "convite-por-email",
+            "chave": "convite-equipe",
             "comum_a": [
-              "helena",
               "cida",
               "kenji",
+              "patricia",
               "marcos",
-              "patricia"
+              "joana",
+              "tania",
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -475,8 +487,14 @@
               25,
               27
             ],
-            "chave": "console-permissao",
+            "chave": "permissao-tela-espelha-api",
             "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "joana",
+              "tania",
               "helena"
             ],
             "analisado_em": "2026-12-21"
@@ -530,8 +548,14 @@
               21,
               25
             ],
-            "chave": "console-permissao",
+            "chave": "permissao-tela-espelha-api",
             "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "joana",
+              "tania",
               "helena"
             ],
             "analisado_em": "2026-12-21"
@@ -585,8 +609,14 @@
               13,
               25
             ],
-            "chave": "console-permissao",
+            "chave": "permissao-tela-espelha-api",
             "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "joana",
+              "tania",
               "helena"
             ],
             "analisado_em": "2026-12-21"
@@ -632,13 +662,6 @@
               13,
               21,
               25
-            ],
-            "chave": "numero-whatsapp-estado",
-            "comum_a": [
-              "helena",
-              "cida",
-              "kenji",
-              "patricia"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -690,22 +713,24 @@
       "revisao": {
         "tipo": "simplificar",
         "como_esta": "Vincular uma pessoa a loja existente (Novo usuário com código da loja) e Adicionar à equipe Whaviso dão 422 usuario_sem_acesso: \"Esta pessoa ainda não acessou o Whaviso. Peça para ela entrar uma vez e tente de novo.\" (plataforma_usuarios/service.ts). Conta nova por e-mail já funciona antes do primeiro login, com acesso pendente.",
-        "sugestao": "Os dois casos gravam um convite por e-mail que vale no primeiro login. A conta nova e o convite de equipe da loja já fazem assim.",
+        "sugestao": "Use um convite só, por e-mail, na loja e no console. O sistema grava o convite pendente pelo e-mail e envia o link pelo emails_outbox. No primeiro login com o Google, o convite vira acesso. Copiar link fica como segunda opção.",
         "motivo": "Hoje são 3 passos e 2 pessoas: a admin pede, a pessoa tenta entrar e o sistema barra (vira \"Tentou entrar\" em Logins), a admin volta e repete. O mesmo cadastro funciona de dois jeitos na mesma tela.",
-        "abordagem": "reusar_dado",
+        "abordagem": "deterministico",
         "ganho": "menos 2 passos e uma ida e volta com a pessoa",
         "perguntas": [
           1,
           2,
           13
         ],
-        "chave": "convite-por-email",
+        "chave": "convite-equipe",
         "comum_a": [
-          "helena",
           "cida",
           "kenji",
+          "patricia",
           "marcos",
-          "patricia"
+          "joana",
+          "tania",
+          "helena"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -788,6 +813,16 @@
               35,
               37
             ],
+            "chave": "permissao-tela-espelha-api",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "joana",
+              "tania",
+              "helena"
+            ],
             "analisado_em": "2026-12-21"
           }
         },
@@ -840,8 +875,14 @@
               13,
               25
             ],
-            "chave": "console-permissao",
+            "chave": "permissao-tela-espelha-api",
             "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "joana",
+              "tania",
               "helena"
             ],
             "analisado_em": "2026-12-21"
@@ -990,12 +1031,13 @@
               6,
               7
             ],
-            "chave": "login-sem-acesso",
+            "chave": "primeiro-acesso",
             "comum_a": [
-              "helena",
+              "cida",
+              "kenji",
+              "patricia",
               "diego",
-              "joana",
-              "marcos"
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1040,12 +1082,13 @@
               31,
               32
             ],
-            "chave": "login-sem-acesso",
+            "chave": "primeiro-acesso",
             "comum_a": [
-              "helena",
+              "cida",
+              "kenji",
+              "patricia",
               "diego",
-              "joana",
-              "marcos"
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1219,12 +1262,13 @@
               25,
               27
             ],
-            "chave": "login-sem-acesso",
+            "chave": "primeiro-acesso",
             "comum_a": [
-              "helena",
+              "cida",
+              "kenji",
+              "patricia",
               "diego",
-              "joana",
-              "marcos"
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1233,21 +1277,22 @@
       "revisao": {
         "tipo": "simplificar",
         "como_esta": "Logins mistura numa tabela só e-mails aprovados, cadastros manuais, pagamentos, convites e tentativas de login sem acesso. A tela tem filtro de origem, limite de 20 tentativas por hora e aviso de limite. A tela teve 7 achados em 4 rodadas (r11 a r14), quase todos de rótulo e origem.",
-        "sugestao": "Tirar as tentativas da tabela de acessos: uma aba \"Tentaram entrar\" com Aprovar e Ignorar, e limpeza automática depois de 30 dias. A api grava a origem como tipo próprio (tentativa, manual, pagamento, convite) e não como texto na observação.",
+        "sugestao": "Trate a tentativa de entrar sem acesso como pedido de acesso, com uma frase só: \"Recebemos o seu pedido de acesso. Você recebe um e-mail quando a conta for liberada. Se você trabalha numa loja, peça o convite ao dono. O motoboy usa o link que a loja manda.\" A api grava a origem como tipo próprio (tentativa, manual, pagamento, convite). A operadora vê as tentativas numa aba própria, com Aprovar e Ignorar, e recebe um e-mail; o dono recebe outro na aprovação. Aprovada e sem loja, a conta cai em /lojas?novo=1 com a janela Nova loja aberta.",
         "motivo": "Tentativa não é pedido de acesso: a maioria é motoboy, equipe ou curioso. Separar deixa a lista de logins só com decisões reais e evita a série de correções de rótulo.",
-        "abordagem": "tela",
+        "abordagem": "deterministico",
         "ganho": "lista de logins só com decisões reais",
         "perguntas": [
           14,
           26,
           38
         ],
-        "chave": "login-sem-acesso",
+        "chave": "primeiro-acesso",
         "comum_a": [
-          "helena",
+          "cida",
+          "kenji",
+          "patricia",
           "diego",
-          "joana",
-          "marcos"
+          "helena"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -1393,13 +1438,6 @@
               34,
               35
             ],
-            "chave": "suporte-acesso-assistido",
-            "comum_a": [
-              "helena",
-              "cida",
-              "kenji",
-              "patricia"
-            ],
             "analisado_em": "2026-12-21"
           }
         },
@@ -1459,13 +1497,6 @@
           12,
           33,
           37
-        ],
-        "chave": "suporte-acesso-assistido",
-        "comum_a": [
-          "helena",
-          "cida",
-          "kenji",
-          "patricia"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -1573,8 +1604,14 @@
               25,
               38
             ],
-            "chave": "console-permissao",
+            "chave": "permissao-tela-espelha-api",
             "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "joana",
+              "tania",
               "helena"
             ],
             "analisado_em": "2026-12-21"
@@ -1620,8 +1657,14 @@
               25,
               38
             ],
-            "chave": "console-permissao",
+            "chave": "permissao-tela-espelha-api",
             "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "joana",
+              "tania",
               "helena"
             ],
             "analisado_em": "2026-12-21"
@@ -1859,10 +1902,6 @@
               13,
               21,
               25
-            ],
-            "chave": "console-seletor-conta-loja",
-            "comum_a": [
-              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -2289,8 +2328,14 @@
           32,
           35
         ],
-        "chave": "console-permissao",
+        "chave": "permissao-tela-espelha-api",
         "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "marcos",
+          "joana",
+          "tania",
           "helena"
         ],
         "analisado_em": "2026-12-21"
@@ -2355,8 +2400,14 @@
               13,
               25
             ],
-            "chave": "console-permissao",
+            "chave": "permissao-tela-espelha-api",
             "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "joana",
+              "tania",
               "helena"
             ],
             "analisado_em": "2026-12-21"
@@ -2404,8 +2455,14 @@
               25,
               38
             ],
-            "chave": "console-permissao",
+            "chave": "permissao-tela-espelha-api",
             "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "joana",
+              "tania",
               "helena"
             ],
             "analisado_em": "2026-12-21"
@@ -2415,7 +2472,7 @@
       "revisao": {
         "tipo": "simplificar",
         "como_esta": "O front do console confere permissão de 4 jeitos. O menu usa a grade (OperadorShell.tsx e sonda_operador.ts). Três módulos chamam /plataforma-painel/eu por conta própria: acessos_login, plataforma_lgpd e plataforma_usuarios. Um botão aparece se outra lista carregou. Outras telas esperam o 403 da api. Não há guarda de rota por permissão, como RotaGuardada.tsx faz nas telas da loja.",
-        "sugestao": "Uma guarda de rota do console em app/ lê a permissão de cada item de NAV_OPERADOR, o mesmo mapa do menu. Sem a permissão, mostra um \"Sem permissão\" único. Um hook usePermissoesOperador em app/ para os botões. A api segue negando com 403.",
+        "sugestao": "Gere do backend o mapa de permissões (rota, item do menu e endpoint para a chave de exigirPermissao), como o gen:contracts. Na loja e no console, uma guarda de rota e um hook leem esse mapa para o menu, os botões e a rota. Sem a permissão, a tela mostra um componente Sem permissão único. Um teste por cargo monta cada tela e falha se um botão visível chama endpoint negado. A api segue negando com 403.",
         "motivo": "9 achados da Helena são o mesmo defeito em telas diferentes, corrigidos um a um em 8 levas. São eles: l8-convidado-faturas, r7v-25, r8v-37, r8v-38, r9-002, r10-001, l11-cobranca-403, r14-003 e r18-002. Com a guarda, uma tela nova já nasce certa.",
         "abordagem": "deterministico",
         "ganho": "1 lugar para a regra em vez de 4 jeitos e 8 AreaErro",
@@ -2426,8 +2483,14 @@
           29,
           38
         ],
-        "chave": "console-permissao",
+        "chave": "permissao-tela-espelha-api",
         "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "marcos",
+          "joana",
+          "tania",
           "helena"
         ],
         "analisado_em": "2026-12-21"
