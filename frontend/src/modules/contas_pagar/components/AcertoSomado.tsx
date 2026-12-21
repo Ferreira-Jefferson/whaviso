@@ -98,7 +98,8 @@ export function AcertoSomado({ de, ate, aoEstender }: Props) {
                     <ul className="flex flex-col gap-1 text-xs text-tinta-2">
                       {m.lancamentos.map((l) => (
                         <li key={l.id} className="flex items-center gap-2">
-                          <span className="w-12 flex-none">{dataBr(l.data)}</span>
+                          <span className="tabular flex-none">{dataBr(l.data)}</span>
+                          <span aria-hidden className="flex-none">·</span>
                           <span className="min-w-0 flex-1 truncate">
                             {l.loja_nome}
                             {l.descricao ? `: ${l.descricao}` : ''}
