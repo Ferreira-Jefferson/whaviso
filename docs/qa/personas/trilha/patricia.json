@@ -3,7 +3,7 @@
   "nome": "Patrícia Rocha",
   "resumo": "Doceria e café, 1 loja em Moema, forte em encomenda com sinal, entrega por aplicativo e salão com 4 mesas",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 17,
+  "rodada_atual": 18,
   "estacoes": [
     {
       "id": "conta",
@@ -3261,7 +3261,8 @@
         2,
         3,
         6,
-        17
+        17,
+        18
       ],
       "verificado": [
         "Caixa abriu com R$ 100,00, contei R$ 98,00 e a diferença de -R$ 2,00 ficou registrada (r2)",
@@ -3270,7 +3271,10 @@
         "fechar a comanda atualiza o caixa aberto (fase3_dinheiro_do_dia.test.ts e estoque_caixa.test.ts, a13d8d0) (leva 8)",
         "fechamento com sinal em Pix e fiado no mesmo dia (fase3_dinheiro_do_dia.test.ts, a13d8d0; sinal_parcial.test.ts, a2df8c1) (leva 8)",
         "Abrir caixa com R$ 100,00 e fechar com R$ 100,00: diferença R$ 0,00 e esperado certo (r17)",
-        "Aviso ao abrir o caixa separa entregue de sinais recebidos (r17)"
+        "Aviso ao abrir o caixa separa entregue de sinais recebidos (r17)",
+        "Fechar caixa separa entregue de sinais, igual ao aviso de abertura (r18)",
+        "Pagamentos (Pix) mostra o código FDC-... do pedido (r18)",
+        "Abrir com R$ 100,00 e fechar com R$ 100,00: diferença R$ 0,00 (r18)"
       ],
       "nao_testado": [],
       "itens": [
@@ -3279,9 +3283,16 @@
           "rodada": 17,
           "sev": "P1",
           "titulo": "Fechar caixa diz \"8 pedidos entregues (R$ 765,00)\": soma sinais de pedidos não entregues",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada17/patricia/001-aviso-fechar-caixa-conta-sinal-como-entregue.md",
           "historico": [
+            {
+              "quando": "Rodada 18",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Com o caixa fechado, 1 pedido retirado (R$ 24,00) e 2 encomendas com sinal ainda não entregues (R$ 150,00), abri o caixa com R$ 100,00: o aviso do topo disse \"foi entregue 1 pedido (R$ 24,00) e foram recebidos os sinais de 2 pedidos ainda não entregues (R$ 150,00)\". Em Fechar caixa o diálogo repetiu a mesma separação, sem chamar sinal de entregue. Fechei com R$ 100,00, diferença zero."
+            },
             {
               "quando": "Leva 21",
               "data": "20/12/2026",
@@ -3294,7 +3305,8 @@
               "tipo": "achado",
               "texto": "Passos: Caixa, Abrir caixa, Fechar caixa; ler o aviso do diálogo. Obtido: 8 pedidos entregues (R$ 765,00), sendo 1 entregue (R$ 40,00) e 7 só com sinal (R$ 725,00)."
             }
-          ]
+          ],
+          "verificado_na": 18
         },
         {
           "id": "patricia-r6-001",
@@ -3430,8 +3442,15 @@
           "id": "patricia-r8v-09",
           "sev": "P3",
           "titulo": "Aviso do caixa diz 'foram entregues 3 pedidos (R$ 255,00)' mas só 1 estava entregue",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 18",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Com o caixa fechado, 1 pedido retirado (R$ 24,00) e 2 encomendas com sinal ainda não entregues (R$ 150,00), abri o caixa com R$ 100,00: o aviso do topo disse \"foi entregue 1 pedido (R$ 24,00) e foram recebidos os sinais de 2 pedidos ainda não entregues (R$ 150,00)\". Em Fechar caixa o diálogo repetiu a mesma separação, sem chamar sinal de entregue. Fechei com R$ 100,00, diferença zero."
+            },
             {
               "quando": "Leva 21",
               "data": "20/12/2026",
@@ -3458,16 +3477,24 @@
               "tipo": "achado",
               "texto": "Passos: Pedido 001 entregue, 002 e 003 em Novo (Pix do sinal pago, 003 R$ 75,00 e 002 R$ 30,00). Abrir caixa: o banner 'Hoje, antes de abrir o caixa, foram entregues 3 pedidos' conta também encomendas com sinal Pix que ainda não foram entregues."
             }
-          ]
+          ],
+          "verificado_na": 18
         },
         {
           "rodada": 17,
           "id": "patricia-r17-003",
           "sev": "P3",
           "titulo": "Lista de Pagamentos (Pix) chama o pedido de \"Pedido #4548DA\" em vez do código FDC-...",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada17/patricia/diario.md",
           "historico": [
+            {
+              "quando": "Rodada 18",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Em Pagamentos, aba Cobranças, as linhas mostram \"Pedido #FDC-261220-017\", \"-015\", \"-014\": o código do pedido, não o id curto."
+            },
             {
               "quando": "Leva 21",
               "data": "20/12/2026",
@@ -3480,7 +3507,8 @@
               "tipo": "achado",
               "texto": "Na conferência dos pagamentos do dia, a lista de Pix mostra o id curto do pedido (\"Pedido #4548DA\") e não o código que a loja usa (FDC-...). Fica difícil bater o Pix com o pedido no fechamento."
             }
-          ]
+          ],
+          "verificado_na": 18
         }
       ]
     },
@@ -3489,12 +3517,14 @@
       "nome": "Acerto do motoboy",
       "rodadas": [
         5,
-        17
+        17,
+        18
       ],
       "verificado": [
         "O acerto de motoboys explica \"vale R$ 0,00\" e aponta Contas a pagar (r5)",
         "repasse a motoboy próprio e acerto pago (fase3_dinheiro_do_dia.test.ts, a13d8d0) (leva 8)",
-        "Sem motoboy próprio: \"Nenhuma entrega feita hoje/neste mês\" e, em Contas a pagar > Acerto de motoboys, \"Nada a acertar neste período\" (r17). O texto antigo \"vale R$ 0,00\" não reaparece porque não há motoboy."
+        "Sem motoboy próprio: \"Nenhuma entrega feita hoje/neste mês\" e, em Contas a pagar > Acerto de motoboys, \"Nada a acertar neste período\" (r17). O texto antigo \"vale R$ 0,00\" não reaparece porque não há motoboy.",
+        "Sem motoboy próprio: \"Nenhuma entrega feita hoje\" (r18)"
       ],
       "nao_testado": [],
       "itens": []
@@ -3509,7 +3539,8 @@
         4,
         5,
         6,
-        17
+        17,
+        18
       ],
       "verificado": [
         "Data digitada dd/mm/aaaa (05/01/2027) entra (r2)",
@@ -3518,7 +3549,8 @@
         "Menu \"Custos do Whaviso\" e texto que manda custos fixos para Contas a pagar (r5)",
         "pagar a conta fixa gera uma só seguinte (fase3_fixas_e_acesso.test.ts, bc83865) (leva 8)",
         "3 contas lançadas (boleto a cada 15 dias, aluguel todo mês, gás sem repetir), em ordem de vencimento e com aviso de quando a próxima entra; gás marcado como pago com confirmação clara (r17)",
-        "Precisa cadastrar fornecedor antes do primeiro lançamento: a tela avisa \"Cadastre um na aba Fornecedores\" (r17)"
+        "Precisa cadastrar fornecedor antes do primeiro lançamento: a tela avisa \"Cadastre um na aba Fornecedores\" (r17)",
+        "Lista A pagar com Chocolates Belmonte R$ 820,00 e aluguel R$ 4.500,00, total R$ 5.320,00 (r18)"
       ],
       "nao_testado": [],
       "itens": [
@@ -3693,13 +3725,15 @@
         2,
         3,
         4,
-        17
+        17,
+        18
       ],
       "verificado": [
         "Salvar emissor dá 503 claro, sem 500 (r3)",
         "Cadastro de CPF ou CNPJ do cliente existe (\"Informar\") (r3, r4)",
         "nota para CNPJ até o emissor falso (fiscal.test.ts); o serviço real só a produção prova (leva 8)",
-        "Emissor salvo pela tela vira \"Emissão ativa\" com CNPJ formatado; aba Itens lista 6 itens com \"Faltam dados\"; pedidos entregues aparecem com campo de CPF/CNPJ (r17)"
+        "Emissor salvo pela tela vira \"Emissão ativa\" com CNPJ formatado; aba Itens lista 6 itens com \"Faltam dados\"; pedidos entregues aparecem com campo de CPF/CNPJ (r17)",
+        "Emitir NFC-e com item sem dado fiscal mostra aviso fixo na linha do pedido (r18)"
       ],
       "nao_testado": [],
       "itens": [
@@ -3708,9 +3742,16 @@
           "rodada": 17,
           "sev": "P2",
           "titulo": "Emitir NFC-e de pedido com item sem dado fiscal: a tela não mostra o erro 422",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada17/patricia/002-emitir-nfce-sem-dados-fiscais-nao-explica.md",
           "historico": [
+            {
+              "quando": "Rodada 18",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Em Notas fiscais, \"Emitir NFC-e\" no pedido FDC-261220-021 (Brownie sem dado fiscal): o 422 chegou e a linha do pedido ganhou um alerta fixo, em vermelho, com o item que falta (Brownie) e a orientação de cadastrar na aba Itens."
+            },
             {
               "quando": "Leva 21",
               "data": "20/12/2026",
@@ -3723,7 +3764,8 @@
               "tipo": "achado",
               "texto": "Passos: Emissor salvo, CNPJ no pedido FDC-261220-007, Emitir NFC-e. Obtido: api 422 itens_sem_dado_fiscal com texto claro, mas nenhuma mensagem visível na tela (3 tentativas). Pode ser toast curto que o laboratório não captura."
             }
-          ]
+          ],
+          "verificado_na": 18
         },
         {
           "id": "patricia-013",
@@ -3886,6 +3928,21 @@
             }
           ],
           "correcao": "bff3d323"
+        },
+        {
+          "id": "patricia-r18-001",
+          "rodada": 18,
+          "sev": "P3",
+          "titulo": "Aviso fiscal cola o nome do item e a orientação: \"...antes de emitir: Brownie Cadastre esses dados na aba Itens\"",
+          "estado": "aberto",
+          "historico": [
+            {
+              "quando": "Rodada 18",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: Notas fiscais, Emitir NFC-e em pedido com Brownie sem dado fiscal. Esperado: ponto ou quebra entre o nome do item e a frase seguinte. Obtido: \"Brownie Cadastre esses dados na aba Itens desta página e tente de novo.\" (frase corrida, sem ponto). Polimento de texto."
+            }
+          ]
         }
       ]
     },
@@ -3899,7 +3956,8 @@
         4,
         5,
         6,
-        17
+        17,
+        18
       ],
       "verificado": [
         "Vendas por item com \"Custo (ficha técnica)\" e \"Lucro\"; bolo 2 kg custo R$ 34,40 (r4)",
@@ -3910,7 +3968,8 @@
         "Vendas 30 dias: faturamento R$ 248,00 = 150 + 56 + 36 + 6, 4 pedidos, ticket R$ 62,00 (r17)",
         "Pagamentos: Pix 386 + dinheiro 231 + outras 24 = R$ 641,00, 11 transações (r17)",
         "Dashboard: faturamento R$ 288,00 (248 + salão 40) e ticket R$ 57,60 (r17)",
-        "Avaliações: média 3,00 de 5 com 2 avaliações e comentário (r17)"
+        "Avaliações: média 3,00 de 5 com 2 avaliações e comentário (r17)",
+        "Relatórios abre com filtros de loja, período e agrupamento; Avaliações mostra \"1 estrela\" no singular (r18)"
       ],
       "nao_testado": [],
       "itens": [
@@ -3999,7 +4058,8 @@
         3,
         4,
         5,
-        17
+        17,
+        18
       ],
       "verificado": [
         "Ids da Cida e do Kenji com meu token dão 404, sem vazamento (r1 a r5)",
@@ -4007,7 +4067,8 @@
         "Troca de x-loja-id para lojas alheias dá 404 (r1, r2, r3)",
         "varredura de isolamento e rotas novas da leva 7 (isolamento_varredura.test.ts e isolamento_leva7.test.ts, b96123e) (leva 8)",
         "gerente presa a uma loja não muda o despacho da conta nem alcança a outra loja (isolamento_leva7.test.ts, 038c668) (leva 8)",
-        "Com meu token: loja de Cida, Joana, Kenji, Marcos e Tânia em /pedidos, /clientes, /caixa, /motoboys, /zonas e /relatorios/vendas dão 404; pedido e cliente alheios com minha loja dão 404; tela com id alheio abre \"Não encontramos esta página\" (r17). Só GET."
+        "Com meu token: loja de Cida, Joana, Kenji, Marcos e Tânia em /pedidos, /clientes, /caixa, /motoboys, /zonas e /relatorios/vendas dão 404; pedido e cliente alheios com minha loja dão 404; tela com id alheio abre \"Não encontramos esta página\" (r17). Só GET.",
+        "Pedido de outra loja pelo id com a minha loja ativa: 404; lista com loja alheia: 404 (r18)"
       ],
       "nao_testado": [],
       "itens": [
@@ -4043,14 +4104,16 @@
       "rodadas": [
         5,
         6,
-        17
+        17,
+        18
       ],
       "verificado": [
         "Perfil já logado abre Pedidos no celular com faixa compacta \"4 de 5 passos\" (r6)",
         "Menu \"Mais\" não abre sozinho (r6)",
         "tela de entrada no celular (Entrar.test.tsx); o login real do Google só a produção prova (leva 8)",
         "pedidos, cozinha, caixa e despacho cabem em 375 px (celular_375.mjs, 5ead9c2) (leva 8)",
-        "Celular (conta certa): pedidos, caixa, contas a pagar, notas fiscais, relatórios e avaliações abrem sem corte, com barra inferior e menu Mais (r17)"
+        "Celular (conta certa): pedidos, caixa, contas a pagar, notas fiscais, relatórios e avaliações abrem sem corte, com barra inferior e menu Mais (r17)",
+        "Contas a pagar no celular: cartões e botões legíveis, menu inferior (r18)"
       ],
       "nao_testado": [],
       "itens": [
@@ -4077,7 +4140,8 @@
       "id": "fim",
       "nome": "Fim do expediente: ciclo completo de ponta a ponta",
       "rodadas": [
-        17
+        17,
+        18
       ],
       "verificado": [
         "Um expediente inteiro numa sessão: abrir caixa, pedidos de WhatsApp, cozinha, entrega, salão, fechar caixa e conferir o dashboard (r8)",
@@ -4087,7 +4151,8 @@
         "Visão da gerente e entrar pelo celular em segundo perfil (r8)",
         "Avaliações dos clientes com dados (r8)",
         "Isolamento refeito depois dos achados abertos da r6 (r8)",
-        "Passada do expediente na r17: abrir e fechar caixa, pedidos, contas, relatórios e dashboard conferidos; salão e emissão real de nota não refeitos (r17)"
+        "Passada do expediente na r17: abrir e fechar caixa, pedidos, contas, relatórios e dashboard conferidos; salão e emissão real de nota não refeitos (r17)",
+        "Passada final sem erro novo no console (r18)"
       ],
       "nao_testado": [],
       "itens": []
