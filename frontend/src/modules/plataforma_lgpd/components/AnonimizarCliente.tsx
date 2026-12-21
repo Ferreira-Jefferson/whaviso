@@ -14,7 +14,7 @@ import {
   Textarea,
   type SelectOption,
 } from '@/shared/ui'
-import { rotuloConta } from './rotulos'
+import { rotulosContas } from './rotulos'
 import { useAnonimizarCliente, useBuscaContas, useLojasDaConta } from '../api'
 
 function useDebounce<T>(valor: T, ms: number): T {
@@ -41,9 +41,11 @@ export function AnonimizarCliente() {
   const ficha = useLojasDaConta(contaId || null)
   const anonimizar = useAnonimizarCliente()
 
+  const itensContas = contas.data?.itens ?? []
+  const rotulos = rotulosContas(itensContas)
   const opcoesContas: ReadonlyArray<SelectOption<string>> = [
     { value: '', label: 'Escolha a conta' },
-    ...(contas.data?.itens ?? []).map((c) => ({ value: c.id, label: rotuloConta(c) })),
+    ...itensContas.map((c, i) => ({ value: c.id, label: rotulos[i]! })),
   ]
   const opcoesLojas: ReadonlyArray<SelectOption<string>> = [
     { value: '', label: 'Escolha a loja' },
