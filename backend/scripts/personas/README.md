@@ -155,6 +155,22 @@ motoboy. Os dados de cada persona ficam em `semente_etapa.mjs`.
   `select:` (ex.: `clicar "botao:Trocar de loja"`, `selecionar "select:Loja" "..."`). Ou passe o
   índice: `clicar "Loja" 1`. Quando há mais de um alvo, o comando avisa quantos bateram.
 
+## Limites do navegador do laboratório (não são defeito do produto)
+
+Estes casos vieram do navegador de teste, não da tela. A persona real não os vê.
+Não registre nenhum deles como achado na trilha. A rodada anota só o que o usuário vê.
+
+| Caso | Causa no laboratório | Como contornar |
+| --- | --- | --- |
+| "Continuar com Google" não clica por texto | O botão é só visual | `clicar "Continuar com Google"`: o navegador clica no ponto da tela (0d4df05) |
+| `selecionar "Loja"` cai no botão de mesmo nome | Dois alvos com o mesmo rótulo | Prefixo `select:` ou índice (ver a seção acima) |
+| "Cancelar" do Novo grupo parece não responder | O comando por texto falha, o botão funciona | Confira com `ver` se o diálogo fechou |
+| Lista "Adicionar item ao combo" estoura o tempo no `selecionar` | Limite da ferramenta | Foque a lista, use as setas e clique em Adicionar |
+| Segundo perfil em modo celular não entra | Perfil novo sem login | Abra o perfil já logado (`--celular` com o e-mail do trecho) |
+
+Antes de abrir um achado, repita o passo pelo teclado ou com o prefixo de papel. Se funciona, o caso é do navegador:
+registre a causa aqui e não na trilha.
+
 ## O ciclo de acesso
 
 O produto só deixa criar conta quem a equipe Whaviso aprovou (`acessos_login`). No laboratório,
