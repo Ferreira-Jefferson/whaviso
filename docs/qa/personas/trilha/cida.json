@@ -3608,7 +3608,7 @@
           "id": "cida-r14-002",
           "rodada": 14,
           "sev": "P2",
-          "titulo": "Conversa pelo celular (achado da rodada 14)",
+          "titulo": "Conversa no celular corta as mensagens e o cabeçalho",
           "estado": "corrigido",
           "correcao": "26067ff4",
           "verificado_na": null,
@@ -3626,7 +3626,7 @@
               "texto": "Achado da rodada 14 na conversa pelo celular; registrado na trilha quando a fase 3 abriu."
             }
           ],
-          "relatorio": ""
+          "relatorio": "docs/qa/reports/personas-20261220-rodada14/cida/002-conversa-no-celular-corta-mensagens-e-cabecalho.md"
         }
       ]
     },
