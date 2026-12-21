@@ -20,7 +20,29 @@
         "convite com sessão vencida cai em /entrar, login Google falso e abre /pedidos só com a Marmitaria da Cida; menu com 4 atalhos + Mais (r10)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "O convite abre /entrar, a Joana entra com a conta Google e cai em /pedidos, só com a Marmitaria da Cida.",
+        "sugestao": "",
+        "motivo": "Um toque no Google e a primeira tela já é a do trabalho dela. O sistema não pede dado que o convite já tem.",
+        "abordagem": "reusar_dado",
+        "ganho": "",
+        "perguntas": [
+          1,
+          2,
+          10,
+          35
+        ],
+        "chave": "entrada-convite-google",
+        "comum_a": [
+          "joana",
+          "tania",
+          "marcos",
+          "diego"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "equipe",
@@ -73,7 +95,27 @@
               "texto": "Passos: Entrar como atendente > Mais > Cardápio e estoque > Estoque; Clientes e marketing > Avaliações. Estoque usa estoque_itens:ver mas a página chama estoque-insumos (403); Avaliações usa pedidos:ver mas a API nega."
             }
           ],
-          "verificado_na": 10
+          "verificado_na": 10,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O menu usava estoque_itens:ver, mas a tela chamava estoque-insumos. A leva 11 trocou a chave à mão em rotas.ts.",
+            "sugestao": "Ver a estação equipe: gere o mapa de permissões da api para o front e teste por cargo.",
+            "motivo": "A chave errada nasceu da cópia manual da permissão no front.",
+            "abordagem": "outro",
+            "ganho": "sem chave copiada à mão",
+            "perguntas": [
+              20,
+              25
+            ],
+            "chave": "permissao-tela-espelha-api",
+            "comum_a": [
+              "joana",
+              "tania",
+              "marcos",
+              "diego"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -110,9 +152,54 @@
               "texto": "Passos: Entrar como atendente > ir /acerto-motoboy: só título e subtítulo; API dá 403. Outras telas negadas mostram Sem permissão."
             }
           ],
-          "verificado_na": 10
+          "verificado_na": 10,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A RotaGuardada mostra Sem permissão em toda rota negada, com o botão da primeira tela do cargo.",
+            "sugestao": "",
+            "motivo": "A correção é genérica e vale para todas as rotas, não só /acerto-motoboy.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              5,
+              13,
+              20
+            ],
+            "chave": "permissao-tela-espelha-api",
+            "comum_a": [
+              "joana",
+              "tania",
+              "marcos",
+              "diego"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "O menu filtra cada rota pelo campo permissao de frontend/src/app/rotas.ts. A RotaGuardada mostra Sem permissão com o botão da primeira tela do cargo. Cada botão confere a permissão à mão com usePodeNaLojaAtiva. A api confere de novo com exigirPermissao em cada routes.ts.",
+        "sugestao": "Gere do backend o mapa endpoint para permissão (as 67 chaves de exigirPermissao), como o gen:contracts já gera os contratos. Crie um teste por cargo: monta cada tela com a grade do cargo e falha se um botão visível chama endpoint negado.",
+        "motivo": "As trilhas da Joana e da Tânia somam 14 achados do mesmo tipo: a tela mostra o que a api nega. Cada um custou uma leva e uma rodada. A regra mora em dois lugares e o front copia a chave à mão.",
+        "abordagem": "outro",
+        "ganho": "corta uma classe inteira de achado; menos rodadas",
+        "perguntas": [
+          13,
+          20,
+          21,
+          25,
+          29,
+          38
+        ],
+        "chave": "permissao-tela-espelha-api",
+        "comum_a": [
+          "joana",
+          "tania",
+          "marcos",
+          "diego"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "cardapio",
@@ -164,9 +251,50 @@
               "texto": "Passos: Entrar como atendente > Cardápio. A API nega com 403 e a tela mostra Sem permissão no diálogo, mas os botões não deveriam aparecer. Importar também gera 403 em GET /cardapio-importacao ao abrir a tela."
             }
           ],
-          "verificado_na": 10
+          "verificado_na": 10,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O cardápio esconde Editar, Nova categoria, Novo grupo, Adicionar e Importar sem cardapio:gerir. A tela não chama mais /cardapio-importacao.",
+            "sugestao": "",
+            "motivo": "A atendente vê só o interruptor, que é o trabalho dela.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              1,
+              14,
+              35
+            ],
+            "chave": "permissao-tela-espelha-api",
+            "comum_a": [
+              "joana",
+              "tania",
+              "marcos",
+              "diego"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Cardápio mostra só o interruptor de ligar e desligar para a atendente. Desligar a linguiça é 1 toque. Para religar, ela precisa lembrar no dia seguinte.",
+        "sugestao": "Ao desligar, ofereça \"Acabou hoje\": o item volta sozinho na abertura do dia seguinte. Mantenha \"Desligar até eu religar\" como segunda opção.",
+        "motivo": "O item que acaba no almoço quase sempre volta no outro dia. Hoje a loja perde venda se ninguém lembrar de religar. Não achei religamento automático no módulo cardapio.",
+        "abordagem": "deterministico",
+        "ganho": "menos 1 toque por item por dia; sem item esquecido desligado",
+        "perguntas": [
+          3,
+          11,
+          15
+        ],
+        "chave": "cardapio-acabou-hoje",
+        "comum_a": [
+          "joana",
+          "cida",
+          "marcos"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "zonas",
@@ -226,9 +354,47 @@
           ],
           "relatorio": "docs/qa/reports/personas-20261219-rodada9/joana/001-zonas-sem-caminho-para-atendente.md",
           "correcao": "1f506f1b",
-          "verificado_na": 10
+          "verificado_na": 10,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "A leva 13 pôs o botão Ver zonas e taxas no cartão da loja, em Configuração > Lojas. Levou 2 levas: a primeira escondia a aba atrás de lojas:gerir.",
+            "sugestao": "Ver a estação zonas: a lista de taxas vai para o Novo pedido e para o aviso Fora da área.",
+            "motivo": "O lugar certo é onde a taxa é usada, não a configuração da loja.",
+            "abordagem": "tela",
+            "ganho": "menos 4 toques",
+            "perguntas": [
+              1,
+              14,
+              38
+            ],
+            "chave": "zonas-taxas-leitura-equipe",
+            "comum_a": [
+              "joana",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Para ver as taxas, a Joana toca Mais > Configuração > Lojas > cartão > Ver zonas e taxas. O diálogo mostra só leitura.",
+        "sugestao": "Mostre a lista de bairros e taxas no próprio Novo pedido, num link \"Ver taxas\" ao lado do campo Taxa de entrega. Mostre a mesma lista no aviso \"Fora da área\" do despacho.",
+        "motivo": "A atendente precisa da taxa quando o cliente liga ou pergunta, no meio do pedido. Configuração > Lojas fica longe desse momento.",
+        "abordagem": "tela",
+        "ganho": "menos 4 toques no meio do atendimento",
+        "perguntas": [
+          1,
+          11,
+          14
+        ],
+        "chave": "zonas-taxas-leitura-equipe",
+        "comum_a": [
+          "joana",
+          "marcos"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "atendente",
@@ -275,7 +441,30 @@
               "texto": "Passos: conversa de cliente com a loja aberta > \"quero falar com uma atendente humana\", \"quero falar com um humano por favor\", \"falar com atendente\" > \"blablabla\". Esperado: transferir na primeira vez. Obtido: \"Não reconheci a categoria\" duas vezes; transferência só depois de \"blablabla\"."
             }
           ],
-          "verificado_na": 11
+          "verificado_na": 11,
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "pedeHumano (motor_fluxo/entrada.ts) roda antes do harness e transfere qualquer texto com \"quero\" ou \"preciso\" seguido de \"pessoa\", \"gente\", \"alguem\" ou \"dona\". Testei: \"quero 2 marmitas pra gente\", \"quero uma marmita por pessoa\", \"quero a feijoada da dona Cida\" e \"preciso que alguem traga troco de 50\" passam a conversa à equipe. A função também copia a normalização de normalizarTexto.",
+            "sugestao": "Deixe no determinístico só o pedido explícito: \"humano\", \"atendente\" ou (falar|conversar) com (atendente|pessoa|humano|alguem|dono|dona). Tire \"quero\", \"preciso\", \"passa\" e \"gente\". A frase ambígua vai ao harness, que já devolve o evento escalar_humano na loja com LLM. Use normalizarTexto. Teste também frases de pedido que não transferem.",
+            "motivo": "O conserto trocou um defeito por outro: o cliente que pede \"marmita pra gente\" perde o atendimento automático e espera uma pessoa no pico.",
+            "abordagem": "deterministico+llm",
+            "ganho": "sem transferência falsa no horário de pico",
+            "perguntas": [
+              4,
+              16,
+              21,
+              23,
+              25
+            ],
+            "chave": "atendente-pedir-humano",
+            "comum_a": [
+              "joana",
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 10,
@@ -305,7 +494,29 @@
               "texto": "Passos: simular conversa de número novo > comparar /conversas e /clientes. Esperado: mesmo nome ou final do número nas duas. Obtido: código sem relação com o número em Conversas, \"Cliente sem nome\" (final 0011) em Clientes."
             }
           ],
-          "verificado_na": 11
+          "verificado_na": 11,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "A api de conversas devolve \"Cliente sem nome\". O front escreve o mesmo texto em 10 arquivos (CardPedido, Clientes, Crm, Avaliações, Fidelidade, Encomendas e outros). O zap já grava o nome do perfil do WhatsApp em clientes.nome (webhook_whatsapp/parse.ts, nomePerfil).",
+            "sugestao": "A api devolve um rótulo único do cliente em todo DTO com cliente: o nome, ou \"Cliente sem nome · final 1234\". O front só mostra.",
+            "motivo": "Na Meta real quase todo cliente chega com nome; o \"sem nome\" vem mais do laboratório. O rótulo copiado em 10 telas já divergiu (só Conversas tem o final do número).",
+            "abordagem": "reusar_dado",
+            "ganho": "um lugar para o rótulo, em vez de 11",
+            "perguntas": [
+              21,
+              24,
+              25
+            ],
+            "chave": "cliente-sem-nome-rotulo",
+            "comum_a": [
+              "joana",
+              "cida",
+              "marcos",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 11,
@@ -335,9 +546,51 @@
               "texto": "Passos: 3 conversas de números novos pedem humano > Conversas. Esperado: distinguir uma da outra. Obtido: 3 \"Cliente sem nome\" idênticos, sem final do número."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "Só Conversas mostra \"Cliente sem nome · final 1234\" (conversas/service.ts). O quadro de pedidos (CardPedido.tsx), as encomendas e o Novo pedido mostram \"Cliente sem nome\" puro. A api decifra o telefone de cada linha da lista para tirar o final.",
+            "sugestao": "Leve o mesmo rótulo ao cartão do pedido e às outras listas pela api (ver joana-r10-005). Guarde o final do número numa coluna na gravação, para a lista não decifrar linha a linha.",
+            "motivo": "Três pedidos sem nome ficam iguais no quadro, o mesmo defeito que a correção resolveu em Conversas.",
+            "abordagem": "reusar_dado",
+            "ganho": "distinguir clientes em todas as telas",
+            "perguntas": [
+              21,
+              25,
+              31
+            ],
+            "chave": "cliente-sem-nome-rotulo",
+            "comum_a": [
+              "joana",
+              "cida",
+              "marcos",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Conversa passada à equipe fica em humano sem dono. A caixa de resposta fica bloqueada com \"Assuma o atendimento para responder ao cliente\" (PainelConversa.tsx, motivoBloqueio) até a Joana tocar Assumir.",
+        "sugestao": "Em conversa humano sem atendente, o primeiro envio assume sozinho: a api assume e envia na mesma transação. Deixe o botão Assumir só para tirar a conversa do automático (status ia ou aguardando).",
+        "motivo": "O cliente já pediu uma pessoa. Assumir é uma ação que se desfaz (Devolver), então não precisa de passo à parte.",
+        "abordagem": "tela",
+        "ganho": "menos 1 toque por conversa",
+        "perguntas": [
+          1,
+          11,
+          37
+        ],
+        "chave": "conversa-assumir-ao-responder",
+        "comum_a": [
+          "joana",
+          "marcos",
+          "cida"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "pedido_whatsapp",
@@ -385,9 +638,53 @@
               "texto": "Passos: Entrar como atendente > Pedidos > abrir um pedido > Nota fiscal > Emitir nota deste pedido. Esperado: a seção não aparecer para quem não tem Fiscal. Obtido: abre /fiscal com \"Sem permissão. O seu cargo não dá acesso a esta tela.\""
             }
           ],
-          "verificado_na": 11
+          "verificado_na": 11,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O detalhe do pedido mostra Emitir nota só com fiscal:ver (DetalhePedidoDialog.tsx).",
+            "sugestao": "",
+            "motivo": "O atalho some para quem não usa o fiscal e fica para quem usa.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              13,
+              14,
+              35
+            ],
+            "chave": "permissao-tela-espelha-api",
+            "comum_a": [
+              "joana",
+              "tania",
+              "marcos",
+              "diego"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Na confirmação, respostaSimNao (motor_fluxo/entrada.ts) aceita só a frase inteira de uma lista fechada. O resto vai à LLM (confirmacao_llm.ts), que só classifica. Falha da LLM nunca confirma. \"alterar\" e \"duvida\" vão ao harness, mas o carrinho só muda pelos botões.",
+        "sugestao": "Amplie o determinístico antes da LLM: colapse letras repetidas (\"simm\", \"siiim\") e aceite \"sim\", \"pode\" ou \"confirmo\" como primeira palavra quando a frase não tem \"mas\", \"sem\", \"troca\" nem \"?\". Deixe a LLM só para o resto.",
+        "motivo": "O desenho está certo: a regra primeiro e a LLM no que sobra. A lista atual manda à LLM paga casos que uma regra resolve, e a loja sem LLM ainda repete a pergunta nesses casos.",
+        "abordagem": "deterministico+llm",
+        "ganho": "uma chamada de LLM a menos nas respostas mais comuns",
+        "perguntas": [
+          4,
+          16,
+          17,
+          18,
+          30
+        ],
+        "chave": "atendente-confirmacao-pedido",
+        "comum_a": [
+          "joana",
+          "cida",
+          "kenji",
+          "patricia"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "pedido_mao",
@@ -405,7 +702,30 @@
         "pedido à mão com fiado para cliente existente, R$ 24,00 (r12)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Novo pedido (PedidoNovoDialog.tsx) abre o endereço em \"Informar outro endereço\" mesmo quando o cliente tem endereço salvo. O rótulo do seletor monta \"rua, número - bairro\" no front e repete o bairro quando o logradouro já o traz.",
+        "sugestao": "Pré-selecione o último endereço do cliente. Grave o endereço já sem o bairro no logradouro (na escrita do atendente e do geocodificador) e limpe os antigos numa migration. Depois apague as 4 cópias da regra \"rua já tem bairro\": api/shared/endereco/resumo.ts, frontend pedidos/endereco_resumo.ts, atendente tools/ferramentas.ts e a migration 0164.",
+        "motivo": "O cliente que liga quase sempre pede no mesmo endereço. O bairro repetido foi limpo na leitura, em 4 lugares, e ainda falta o seletor do Novo pedido, a ficha do cliente e a tela pública do motoboy.",
+        "abordagem": "reusar_dado",
+        "ganho": "menos 3 campos por pedido de cliente antigo; uma regra a menos em 4 lugares",
+        "perguntas": [
+          2,
+          3,
+          20,
+          21,
+          25
+        ],
+        "chave": "endereco-bairro-repetido",
+        "comum_a": [
+          "joana",
+          "cida",
+          "marcos",
+          "diego"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "pedido_problema",
@@ -452,7 +772,21 @@
               "texto": "Passos: Simulador: pedido entrega bairro 'Bairro Distante'. Cartão e detalhe mostram Taxa R$ 0,00 sem alerta de fora da área."
             }
           ],
-          "verificado_na": 10
+          "verificado_na": 10,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Pedido de bairro sem zona mostra \"Fora da área de entrega\" no cartão e no detalhe. O despacho oferece Definir taxa e valor do motoboy.",
+            "sugestao": "",
+            "motivo": "O aviso diz o que fazer e a ação fica no lugar onde a atendente resolve.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              5,
+              6,
+              20
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -495,7 +829,28 @@
               "texto": "A tela não confere o cargo. Só a api barra, com 403 depois do clique."
             }
           ],
-          "verificado_na": 11
+          "verificado_na": 11,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Cancelar e Marcar problema exigem pedidos:gerir na tela e na api, com teste de 403 em pedidos/seguranca.test.ts.",
+            "sugestao": "",
+            "motivo": "A api barra e a tela esconde, com teste dos dois lados.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              23,
+              35,
+              37
+            ],
+            "chave": "permissao-tela-espelha-api",
+            "comum_a": [
+              "joana",
+              "tania",
+              "marcos",
+              "diego"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 10,
@@ -525,7 +880,30 @@
               "texto": "Passos: marcar 1 pedido como problema e cancelar 1 > /pedidos. Esperado: Problemas 1. Obtido: Problemas 2 e aba Problema 2 com os dois cartões."
             }
           ],
-          "verificado_na": 11
+          "verificado_na": 11,
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "Pedidos.tsx conta Problemas tirando os itens com problema_tipo cancelamento da coluna problema. A correção ficou só no front.",
+            "sugestao": "Ver a estação pedido_problema: status cancelado próprio, e a api devolve as contagens.",
+            "motivo": "É sintoma do modelo de cancelamento. O mesmo filtro faltou em seguida na aba (joana-r11-002) e no caixa (joana-r13-001).",
+            "abordagem": "outro",
+            "ganho": "sem filtro repetido no front",
+            "perguntas": [
+              20,
+              21,
+              25
+            ],
+            "chave": "pedido-cancelado-como-problema",
+            "comum_a": [
+              "joana",
+              "cida",
+              "marcos",
+              "kenji",
+              "patricia",
+              "tania"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 11,
@@ -555,7 +933,30 @@
               "texto": "Passos: cancelar um pedido e marcar outro como problema > Pedidos. Esperado: aba Problema 1. Obtido: aba Problema 2, topo Problemas 1."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "ColunaKanban.tsx separa os cancelados da coluna problema e monta a seção Cancelados (N) no front. Levou 2 levas: a primeira mudou só o contador do topo.",
+            "sugestao": "Ver a estação pedido_problema: a api devolve Cancelados como coluna ou seção própria.",
+            "motivo": "A regra continua no front e se repete em cada tela que lista problema.",
+            "abordagem": "outro",
+            "ganho": "menos regra no front",
+            "perguntas": [
+              20,
+              25,
+              38
+            ],
+            "chave": "pedido-cancelado-como-problema",
+            "comum_a": [
+              "joana",
+              "cida",
+              "marcos",
+              "kenji",
+              "patricia",
+              "tania"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 11,
@@ -585,9 +986,54 @@
               "texto": "Passos: entrar como Convidado > Pedidos > Mover > Em preparo Voltar. Esperado: botão escondido ou aviso de permissão. Obtido: nada muda, sem mensagem."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Sem pedidos:gerir a tela esconde Novo pedido, Mover e o arrastar. A api devolve 403 em criar, lote, sinal e repetir, com teste.",
+            "sugestao": "",
+            "motivo": "O convidado só lê, e a tela não oferece ação morta.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              5,
+              35
+            ],
+            "chave": "permissao-tela-espelha-api",
+            "comum_a": [
+              "joana",
+              "tania",
+              "marcos",
+              "diego"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "corrigir",
+        "como_esta": "Cancelar grava status problema com problema_tipo cancelamento (migration 0152). A regra \"problema de verdade\" aparece em 37 trechos: 12 arquivos da api, 5 do front e o trigger da migration 0158.",
+        "sugestao": "Crie o status cancelado no enum do pedido, com migration e backfill. O quadro recebe a seção Cancelados da api. Apague os filtros de problema_tipo cancelamento.",
+        "motivo": "O modelo gerou 5 achados nesta trilha (joana-r10-002, r10-004, r11-002, r13-001, r12-001). Cada tela nova que soma problema repete o erro.",
+        "abordagem": "outro",
+        "ganho": "uma regra a menos em 17 arquivos; corta achados de contagem",
+        "perguntas": [
+          20,
+          21,
+          25,
+          29,
+          38
+        ],
+        "chave": "pedido-cancelado-como-problema",
+        "comum_a": [
+          "joana",
+          "cida",
+          "marcos",
+          "kenji",
+          "patricia",
+          "tania"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "cozinha",
@@ -605,7 +1051,21 @@
         "Iniciar preparo e Pronto na fila (r12)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "A fila da Cozinha (kds/pages/Cozinha.tsx) tem um botão por etapa: Iniciar preparo e Pronto. A observação aparece no cartão.",
+        "sugestao": "",
+        "motivo": "Um toque por etapa e nada a digitar serve à cozinha cheia.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          1,
+          11,
+          12
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "despacho",
@@ -625,7 +1085,28 @@
         "atribuir Diego, Saiu para entrega, Entregue e Cliente retirou (r12)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "No cartão do pedido pronto (PedidoProntoCard.tsx), a Joana escolhe o motoboy no seletor, toca Atribuir e depois Saiu para entrega. A Marmitaria tem um motoboy só.",
+        "sugestao": "Escolher no seletor já atribui, sem o botão Atribuir. Com um só motoboy ativo, ele vem escolhido. Saiu para entrega fica ativo logo.",
+        "motivo": "Atribuir e sair são quase sempre o mesmo momento. A troca de motoboy segue possível pelo seletor.",
+        "abordagem": "tela",
+        "ganho": "menos 2 toques por entrega",
+        "perguntas": [
+          1,
+          3,
+          11
+        ],
+        "chave": "despacho-atribuir-e-sair",
+        "comum_a": [
+          "joana",
+          "cida",
+          "marcos",
+          "diego"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "clientes_fiado",
@@ -673,7 +1154,28 @@
               "texto": "Passos: Entrar como atendente > Clientes > abrir cliente (ou detalhe do pedido) > Mostrar número: 'Não foi possível mostrar o número. Tente de novo.' A API dá 403. Esconder o botão e mostrar Sem permissão."
             }
           ],
-          "verificado_na": 10
+          "verificado_na": 10,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Sem dados_sensiveis:revelar, cliente e pedido mostram só o número mascarado, sem o botão Mostrar número.",
+            "sugestao": "",
+            "motivo": "A atendente não precisa do número em claro, e a tela não oferece o botão.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              34,
+              35,
+              36
+            ],
+            "chave": "permissao-tela-espelha-api",
+            "comum_a": [
+              "joana",
+              "tania",
+              "marcos",
+              "diego"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -703,7 +1205,20 @@
               "texto": "Passos: Clicar Mostrar número e logo depois sonda-api POST /clientes/:id/telefone/revelar: 429 'Muitas requisições'; depois de 20 s volta o 403 correto."
             }
           ],
-          "verificado_na": 10
+          "verificado_na": 10,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A api confere a permissão antes do limite de chamadas: sem permissão, 403, nunca 429.",
+            "sugestao": "",
+            "motivo": "A correção está na origem, na ordem dos guardas da api.",
+            "abordagem": "outro",
+            "ganho": "",
+            "perguntas": [
+              20,
+              35
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 10,
@@ -733,7 +1248,30 @@
               "texto": "Passos: lançar pedido manual de R$ 30,00 para um cliente > cancelar > lançar outro de R$ 21,00 (fiado) > Clientes > abrir o cliente. Esperado: Pedidos 1, Gasto R$ 21,00. Obtido: Pedidos 2, Gasto R$ 51,00."
             }
           ],
-          "verificado_na": 11
+          "verificado_na": 11,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "A migration 0158 recalcula pedidos_total e último pedido por trigger, com a condição de cancelamento repetida 3 vezes. A soma do gasto em clientes/repo.ts repete o filtro.",
+            "sugestao": "Com o status cancelado próprio (ver pedido_problema), o trigger e a soma filtram só status <> cancelado.",
+            "motivo": "A correção está no banco, que é a origem certa. A complexidade vem do modelo de cancelamento.",
+            "abordagem": "outro",
+            "ganho": "trigger mais curto",
+            "perguntas": [
+              20,
+              25,
+              27
+            ],
+            "chave": "pedido-cancelado-como-problema",
+            "comum_a": [
+              "joana",
+              "cida",
+              "marcos",
+              "kenji",
+              "patricia",
+              "tania"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 11,
@@ -763,7 +1301,27 @@
               "texto": "Passos: Joana > Clientes > CRM. Esperado: sem o atalho. Obtido: duas faixas \"Sem permissão\"."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O seletor CRM de Clientes aparece só com relatorios:ver. Sem ele, a tela fica na Lista.",
+            "sugestao": "",
+            "motivo": "A atendente vê só a busca e a lista, que é o que usa.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7,
+              14
+            ],
+            "chave": "permissao-tela-espelha-api",
+            "comum_a": [
+              "joana",
+              "tania",
+              "marcos",
+              "diego"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 11,
@@ -793,9 +1351,50 @@
               "texto": "Passos: pedido fiado de R$ 24,00 > Clientes > abrir o cliente. Esperado: saldo fiado. Obtido: só Pedidos, Gasto e Último pedido."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "A ficha (clientes/repo.ts, linhas 150 a 154) conta como fiado em aberto o pedido em problema e só exclui o cancelamento. O comentário diz \"mesma conta do caixa\". O caixa (caixa/repo.ts, listarFiado e o resumo do fiado) exclui todo pedido em problema. Na rodada 12 a ficha da Dona Rita mostrou R$ 48,00, e o caixa conta R$ 24,00.",
+            "sugestao": "Crie uma view ou função única de fiado em aberto no banco e use nas duas telas. Pergunte ao dono se pedido em problema é dívida.",
+            "motivo": "A mesma dívida aparece com dois valores em duas telas da mesma atendente.",
+            "abordagem": "outro",
+            "ganho": "um número só para a dívida",
+            "perguntas": [
+              13,
+              21,
+              22,
+              25
+            ],
+            "chave": "fiado-em-aberto-regra-unica",
+            "comum_a": [
+              "joana",
+              "tania",
+              "cida",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "A ficha do cliente mostra Fiado em aberto, mas não tem ação. Para dar baixa, a Joana vai a Caixa > Fiado: quem deve e acha o pedido.",
+        "sugestao": "Com caixa aberto, a ficha mostra o botão Receber fiado, que abre a mesma baixa do caixa (forma de pagamento) já com o pedido escolhido.",
+        "motivo": "O cliente paga a dívida quando aparece. A Joana está com a ficha dele aberta nesse momento.",
+        "abordagem": "tela",
+        "ganho": "menos 3 toques por baixa",
+        "perguntas": [
+          1,
+          13
+        ],
+        "chave": "fiado-baixa-na-ficha",
+        "comum_a": [
+          "joana",
+          "cida",
+          "marcos"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "caixa",
@@ -847,7 +1446,27 @@
               "texto": "Passos: abrir caixa (50), suprimento 20, venda 15, Incluir no caixa. Esperado: fiado do turno igual ao fiado existente (24). Obtido: R$ 48,00 contra R$ 24,00 em aberto; o resto da conta bate."
             }
           ],
-          "verificado_na": 13
+          "verificado_na": 13,
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "A leva 16 tirou o pedido em problema do fiado marcado e do total que ainda devem, em caixa/repo.ts. A ficha do cliente não mudou.",
+            "sugestao": "Ver joana-r11-005: uma regra única de fiado em aberto no banco.",
+            "motivo": "A correção acertou o caixa e abriu a divergência com a ficha do cliente.",
+            "abordagem": "outro",
+            "ganho": "um número só para a dívida",
+            "perguntas": [
+              21,
+              25
+            ],
+            "chave": "fiado-em-aberto-regra-unica",
+            "comum_a": [
+              "joana",
+              "tania",
+              "cida",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 12,
@@ -877,7 +1496,21 @@
               "texto": "Passos: fechar caixa com 150 (esperado 151), ir a Pedidos e voltar a /caixa. Esperado: ver o último fechamento. Obtido: só \"Nenhum caixa aberto\"."
             }
           ],
-          "verificado_na": 13
+          "verificado_na": 13,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Sem caixa aberto, /caixa mostra o Último caixa fechado pela rota GET /v1/caixa/ultimo-fechado.",
+            "sugestao": "",
+            "motivo": "O dado vem da api, não de estado da tela, e sobrevive à navegação.",
+            "abordagem": "outro",
+            "ganho": "",
+            "perguntas": [
+              6,
+              10,
+              20
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 15,
@@ -907,9 +1540,35 @@
               "texto": "Passos: Caixa > Fechar turno. Esperado: \"Fica para o próximo turno\" cita os códigos dos pedidos com problema. Obtido: só \"3 pedidos com problema (R$ 56,00)\"; é preciso abrir /pedidos para achar quais."
             }
           ],
-          "verificado_na": 16
+          "verificado_na": 16,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "\"Fica para o próximo turno\" cita até 10 códigos dos pedidos com problema e depois \"e mais N\".",
+            "sugestao": "",
+            "motivo": "A atendente acha os pedidos sem abrir /pedidos.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              1,
+              6
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Abrir caixa (AbrirCaixaDialog.tsx) começa com o saldo vazio. A Joana digita o troco da gaveta todo dia. O resto do turno (suprimento, sangria, fechar) bate com os pedidos.",
+        "sugestao": "Preencha o saldo inicial com o troco deixado no último caixa fechado. A Joana só corrige quando muda.",
+        "motivo": "A loja pequena deixa quase sempre o mesmo troco na gaveta. O último fechado já está no banco (GET /v1/caixa/ultimo-fechado).",
+        "abordagem": "reusar_dado",
+        "ganho": "menos 1 campo por dia",
+        "perguntas": [
+          2,
+          3
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "isolamento",
@@ -930,7 +1589,29 @@
         "sonda-api com loja do Kenji dá 404 em pedidos, clientes, caixa, motoboys, zonas e pedido; sem loja ativa dá 403; /plataforma dá Sem permissão; URL de pedido alheio dá 404 (r16)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "A sonda com loja de outra conta dá 404 em pedidos, clientes, caixa, motoboys e zonas. Sem loja ativa dá 403.",
+        "sugestao": "",
+        "motivo": "O isolamento mora na api e o 404 não vaza dado.",
+        "abordagem": "outro",
+        "ganho": "",
+        "perguntas": [
+          35
+        ],
+        "chave": "isolamento-lojas",
+        "comum_a": [
+          "joana",
+          "tania",
+          "marcos",
+          "diego",
+          "cida",
+          "kenji",
+          "patricia"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "celular",
@@ -982,7 +1663,20 @@
               "texto": "Passos: /pedidos no celular, olhar a linha de filtros; /caixa sem caixa aberto. Obtido: \"Toda origem\" cortado sem pista de rolagem; dois botões iguais."
             }
           ],
-          "verificado_na": 13
+          "verificado_na": 13,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Os filtros de /pedidos quebram linha no celular e /caixa vazio tem um só Abrir caixa.",
+            "sugestao": "",
+            "motivo": "Corrigido na tela, onde o defeito estava, e conferido no celular.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              8,
+              13
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 12,
@@ -1012,9 +1706,42 @@
               "texto": "Passos: Dashboard no celular. Obtido: Faturamento e Em andamento sem número ocupam a primeira dobra."
             }
           ],
-          "verificado_na": 13
+          "verificado_na": 13,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O Dashboard não mostra os cartões financeiros sem a permissão.",
+            "sugestao": "",
+            "motivo": "A primeira dobra do celular fica com o que a atendente usa.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              8,
+              14
+            ],
+            "chave": "permissao-tela-espelha-api",
+            "comum_a": [
+              "joana",
+              "tania",
+              "marcos",
+              "diego"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Filtros de /pedidos quebram linha, botões tocáveis, clientes em 1 coluna, fechamento do caixa legível no celular.",
+        "sugestao": "",
+        "motivo": "Todos os pontos de celular da trilha estão verdes e conferidos na tela.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          8,
+          9
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "fim",
@@ -1064,7 +1791,20 @@
               "texto": "Passos: fechar o caixa com pedidos prontos, fiado e problema abertos. Obtido: nenhuma tela ou nota de passagem; o que fica vai no papel."
             }
           ],
-          "verificado_na": 13
+          "verificado_na": 13,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O resumo do caixa fechado tem o cartão Fica para o próximo turno, com pedidos abertos e fiado em aberto, calculados na api.",
+            "sugestao": "",
+            "motivo": "A passagem de turno saiu do papel. Ver a estação fim para levar o cartão ao Abrir caixa.",
+            "abordagem": "outro",
+            "ganho": "",
+            "perguntas": [
+              10,
+              15
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 13,
@@ -1107,9 +1847,44 @@
             }
           ],
           "relatorio": "docs/qa/reports/personas-20261220-rodada14/joana/001-problema-conta-cancelados-no-fica-para-proximo-turno.md",
-          "verificado_na": 15
+          "verificado_na": 15,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Levou 3 levas: a 17 criou a linha de problemas, a 18 tirou os cancelados (pedidosProblemaAbertos) e a 19 pôs os códigos.",
+            "sugestao": "Com o status cancelado próprio (ver pedido_problema), a linha usa status = problema sem filtro extra.",
+            "motivo": "Duas das três levas vieram do cancelado que mora em status problema.",
+            "abordagem": "outro",
+            "ganho": "menos 1 rodada por regra nova de problema",
+            "perguntas": [
+              21,
+              38
+            ],
+            "chave": "pedido-cancelado-como-problema",
+            "comum_a": [
+              "joana",
+              "cida",
+              "marcos",
+              "kenji",
+              "patricia",
+              "tania"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "\"Fica para o próximo turno\" aparece no resumo do último caixa fechado, em /caixa. Quem abre o caixa novo não vê mais esse resumo.",
+        "sugestao": "Mostre \"Ficou do turno anterior\" (pedidos abertos, problemas com códigos, fiado) dentro do diálogo Abrir caixa.",
+        "motivo": "A passagem de turno serve a quem chega. Hoje ela só aparece se a pessoa olhar /caixa antes de abrir.",
+        "abordagem": "tela",
+        "ganho": "a passagem chega sem a pessoa procurar",
+        "perguntas": [
+          10,
+          12
+        ],
+        "analisado_em": "2026-12-21"
+      }
     }
   ],
   "fases_fechadas": {
