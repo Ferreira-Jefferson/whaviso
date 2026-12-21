@@ -212,7 +212,7 @@ export function clienteReconhecer(d: DepsTools): ToolContract<z.infer<typeof Vaz
       return {
         nome: cli.nome,
         ultimo_endereco: end
-          ? { endereco_id: end.id, resumo: [end.logradouro, end.numero, end.bairro].filter(Boolean).join(', ') }
+          ? { endereco_id: end.id, resumo: resumoUltimoEndereco(end) }
           : null,
         pedidos_recentes: peds.map((p) => ({ codigo: p.codigo, status: p.status, total_centavos: p.total_centavos })),
       }
@@ -406,4 +406,15 @@ export function ferramentasPadrao(d: DepsTools): ToolContract<never, unknown>[] 
     escalarHumano(),
     buscarConhecimentoTool(d),
   ] as unknown as ToolContract<never, unknown>[]
+}
+
+const semAcento = (t: string): string => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
+
+/** "rua, número, bairro", sem repetir o bairro que o logradouro já traz (cida-r18-001). */
+export function resumoUltimoEndereco(e: { logradouro: string; numero: string | null; bairro: string | null }): string {
+  const rua = [e.logradouro, e.numero].filter(Boolean).join(', ')
+  const b = semAcento(e.bairro ?? '')
+  const r = semAcento(rua)
+  const repete = b !== '' && (r === b || r.endsWith(`, ${b}`) || r.endsWith(` - ${b}`))
+  return e.bairro && !repete ? `${rua}, ${e.bairro}` : rua
 }
