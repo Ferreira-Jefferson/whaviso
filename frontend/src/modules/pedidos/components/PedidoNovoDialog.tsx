@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { formatarCentavos, OPCOES_FORMA_PAGAMENTO, ROTULO_FORMA_PAGAMENTO, rotuloCliente, rotuloPrecoItem, type FormaPagamentoChave } from '@/shared/format'
-import { AlertaClienteSuspeito, Banner, Button, Dialog, Field, Input, MoneyInput, PhoneInput, SegmentedControl, Select, SeloSuspeito, Textarea, useToast } from '@/shared/ui'
+import { AlertaClienteSuspeito, Banner, Button, Dialog, Field, Input, MoneyInput, PhoneInput, SegmentedControl, Select, SeloSuspeito, Textarea, useToast, VerTaxas } from '@/shared/ui'
 import type { CategoriaResolvida, ItemResolvido } from '@/shared/contracts/_generated/cardapio'
 import type { PedidoCriarManualEntrada } from '@/shared/contracts/_generated/pedidos'
 import { useCriarPedido } from '../api'
@@ -17,6 +17,7 @@ import {
   useLojaTemZonaDeEntrega,
   useRegrasEncomenda,
   useTaxaDaEntrega,
+  useZonasParaTaxas,
   type LocalDaEntrega,
 } from '../api_manual'
 
@@ -244,6 +245,7 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
 
   // Abre na última escolha da dona; sem escolha, em Entrega quando a loja tem zona de entrega.
   const temZona = useLojaTemZonaDeEntrega(true)
+  const zonasDaLoja = useZonasParaTaxas(true)
   const [escolhida, setEscolhida] = useState<'entrega' | 'retirada' | null>(() => lerModalidadeLembrada())
   const modalidade = escolhida ?? (temZona ? 'entrega' : 'retirada')
   const setModalidade = (m: 'entrega' | 'retirada') => {
@@ -456,11 +458,16 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
             </Banner>
           )}
           {zona.data?.fora_da_area === true && !semCoordenada && (
-            <Banner tom="atencao">Este endereço está fora da área de entrega.</Banner>
+            <Banner tom="atencao">
+              Este endereço está fora da área de entrega. <VerTaxas zonas={zonasDaLoja.data?.itens} rotulo="Ver bairros e taxas" />
+            </Banner>
           )}
           <Field label="Taxa de entrega" dica="Vem da zona do endereço. Você pode corrigir o valor.">
             <MoneyInput value={taxa ?? taxaSugerida} onChange={setTaxa} aria-label="Taxa de entrega" />
           </Field>
+          <div className="-mt-1">
+            <VerTaxas zonas={zonasDaLoja.data?.itens} />
+          </div>
         </section>
       )}
 

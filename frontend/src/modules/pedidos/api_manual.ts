@@ -123,6 +123,15 @@ export function useTaxaDaEntrega(local: LocalDaEntrega | null) {
   })
 }
 
+/** GET /v1/zonas: as zonas da loja, para o "Ver taxas" do Novo pedido (leitura; mesma consulta de `useLojaTemZonaDeEntrega`). */
+export function useZonasParaTaxas(ativo: boolean) {
+  return useQuery({
+    queryKey: [RAIZ, 'zonas_ativas'],
+    enabled: ativo,
+    queryFn: ({ signal }) => apiClient.get<z.infer<typeof ZonaListaSaida>>('/zonas', { schema: ZonaListaSaida, signal }),
+  })
+}
+
 /** GET /v1/zonas: a loja entrega? (tem ao menos uma zona ativa). `null` enquanto carrega. */
 export function useLojaTemZonaDeEntrega(ativo: boolean): boolean | null {
   const q = useQuery({
