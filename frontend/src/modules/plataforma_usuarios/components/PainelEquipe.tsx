@@ -4,6 +4,7 @@
 import { useState } from 'react'
 import { Plus, UserCog } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
+import { usePodeEndpointConsole } from '@/shared/permissoes'
 import {
   Avatar,
   Badge,
@@ -40,8 +41,8 @@ export function PainelEquipe() {
   const [alvo, setAlvo] = useState<OperadorDTO | null>(null)
 
   const itens = lista.data?.itens ?? []
-  // A lista só abre para admin (a api nega o resto com 403): quem não é admin nem vê o botão.
-  const podeAdicionar = lista.isSuccess
+  // A chave vem do mapa gerado da api: quem não gere a equipe nem vê o botão (a api nega com 403).
+  const podeAdicionar = usePodeEndpointConsole("POST /plataforma-usuarios/operadores")
 
   const colunas: ReadonlyArray<ColunaTabela<OperadorDTO>> = [
     {
