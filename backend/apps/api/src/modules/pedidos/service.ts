@@ -1,7 +1,7 @@
 // Regra do modulo pedidos. Sem HTTP aqui; erros de dominio via shared/http_errors.
 // Nenhum dado pessoal (nome, telefone, endereco) vai para log, evento ou auditoria.
 import { z } from 'zod'
-import { montarResumoEndereco } from './endereco_resumo'
+import { montarResumoEndereco } from '../../shared/endereco/resumo'
 import { comTransacao, notificar, ErroBanco, type Executor, type Pool, type PoolClient } from '@whaviso/shared/db'
 import { hojeSp } from '@whaviso/shared/datas'
 import type { StatusPedido } from '@whaviso/shared/contracts'

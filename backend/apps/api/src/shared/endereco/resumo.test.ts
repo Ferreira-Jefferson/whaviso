@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { montarResumoEndereco, ruaJaTemBairro } from './endereco_resumo'
+import { bairroSemRepetir, montarResumoEndereco, ruaJaTemBairro } from './resumo'
 
 describe('montarResumoEndereco', () => {
   it('não repete o bairro que já termina a rua, sem acento nem maiúscula', () => {
@@ -15,5 +15,13 @@ describe('montarResumoEndereco', () => {
     expect(montarResumoEndereco('Rua A, 10', null)).toBe('Rua A, 10')
     expect(montarResumoEndereco(null, 'Centro')).toBeNull()
     expect(ruaJaTemBairro('Rua A', '  ')).toBe(false)
+  })
+})
+
+describe('bairroSemRepetir', () => {
+  it('devolve null só quando a rua já traz o bairro', () => {
+    expect(bairroSemRepetir('Rua A, 10, Limão', 'limao')).toBeNull()
+    expect(bairroSemRepetir('Rua A, 10', 'Centro')).toBe('Centro')
+    expect(bairroSemRepetir(null, 'Centro')).toBe('Centro')
   })
 })

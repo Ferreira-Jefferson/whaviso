@@ -18,3 +18,8 @@ export function montarResumoEndereco(rua: string | null, bairro: string | null):
   if (!r) return null
   return b && !ruaJaTemBairro(r, b) ? `${r} · ${b}` : r
 }
+
+/** Bairro para mostrar ao lado do resumo da rua: null quando a rua já o traz (evita "Limão · Limão"). */
+export function bairroSemRepetir(rua: string | null, bairro: string | null): string | null {
+  return rua && ruaJaTemBairro(rua, bairro) ? null : bairro
+}
