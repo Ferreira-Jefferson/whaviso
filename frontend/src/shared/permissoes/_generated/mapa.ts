@@ -232,6 +232,7 @@ export const PERMISSAO_DO_ENDPOINT = {
   'GET /relatorios/cancelamentos': 'relatorios:ver',
   'GET /relatorios/coortes': 'relatorios:ver',
   'GET /relatorios/dimensoes': 'relatorios:ver',
+  'GET /relatorios/faturamento': 'relatorios:ver',
   'GET /relatorios/formas-pagamento': 'relatorios:ver',
   'GET /relatorios/salao': 'relatorios:ver',
   'GET /roteirizacao/config': 'roteirizacao:ver',
