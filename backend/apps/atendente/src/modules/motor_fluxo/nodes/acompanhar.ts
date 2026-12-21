@@ -12,6 +12,7 @@ const MENSAGEM: Record<string, string> = {
   saiu_entrega: 'Seu pedido saiu para entrega e logo chega até você.',
   entregue: 'Seu pedido consta como entregue. Bom apetite!',
   problema: 'Tivemos um imprevisto com seu pedido. Já estamos resolvendo e falamos por aqui.',
+  cancelado: 'Seu pedido foi cancelado. Se quiser pedir de novo ou tirar uma dúvida, é só falar por aqui.',
 }
 
 export const acompanharNode: NodeContract<ConfigVazia, EntradaTurno> = {
