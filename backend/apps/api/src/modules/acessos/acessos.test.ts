@@ -2,7 +2,7 @@
 // catalogo TS x migration 0072, edicao da grade pela API com efeito imediato, anti-lockout
 // (no service e por CHECK no banco) e sem DELETE.
 import { randomUUID } from 'node:crypto'
-import { describe, it, expect, beforeAll, afterAll } from 'vitest'
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest'
 import type { FastifyPluginAsync } from 'fastify'
 import {
   bancoAcessivel, criarConta, criarLoja, criarMembro, criarOperador, criarUsuario, fecharPools, limpar,
@@ -177,6 +177,33 @@ d('modulo acessos (grade editavel)', () => {
     expect((await api(convidado, 'GET', '/v1/sonda/pedidos-gerir', undefined, h)).status).toBe(403)
     expect((await api(atendente, 'GET', '/v1/sonda/pedidos-gerir', undefined, h)).status).toBe(200)
     expect((await api(dono, 'GET', '/v1/sonda/pedidos-gerir', undefined, h)).status).toBe(200)
+  })
+
+  it('mudar a grade de um cargo da loja avisa (acesso.alterado) só quem tem o cargo, e só se o valor mudou', async () => {
+    const ouvinte = await poolSuper.connect()
+    const avisos: { loja_id: string; payload: { user_id: string } }[] = []
+    ouvinte.on('notification', (m) => {
+      const e = JSON.parse(m.payload ?? '{}')
+      if (e.tipo === 'acesso.alterado') avisos.push(e)
+    })
+    await ouvinte.query('LISTEN whaviso_eventos')
+    try {
+      expect((await celula('loja', 'convidado', 'pedidos:gerir', true)).status).toBe(200)
+      await vi.waitFor(() => expect(avisos).toHaveLength(1))
+      expect(avisos[0]!.loja_id).toBe(lojaA)
+      expect(avisos[0]!.payload.user_id).toBe(convidado)
+      // Mesmo valor de novo, ou célula do console: nenhum aviso novo.
+      expect((await celula('loja', 'convidado', 'pedidos:gerir', true)).status).toBe(200)
+      expect((await celula('console', 'suporte', 'funil:ver', true)).status).toBe(200)
+      expect((await celula('loja', 'convidado', 'pedidos:gerir', false)).status).toBe(200)
+      await vi.waitFor(() => expect(avisos).toHaveLength(2))
+      await new Promise((r) => setTimeout(r, 200))
+      expect(avisos).toHaveLength(2)
+      expect(avisos.every((a) => a.payload.user_id === convidado && a.loja_id === lojaA)).toBe(true)
+    } finally {
+      ouvinte.release(true)
+      await celula('console', 'suporte', 'funil:ver', false)
+    }
   })
 
   it('anti-lockout: admin e dono nao sao editaveis; acessos:gerir nao e delegavel; admin segue com acesso', async () => {

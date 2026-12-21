@@ -51,3 +51,17 @@ export async function registrarEvento(
 export async function notificarGrade(exec: Executor, canal: string): Promise<void> {
   await consultar(exec, sql`select pg_notify(${canal}, '')`)
 }
+
+/**
+ * Pares (pessoa, loja) com vínculo ativo no papel. Vínculo "todas as lojas" (loja_id nulo) vale em cada
+ * loja da conta. Serve ao aviso `acesso.alterado` quando a grade do papel muda. Só ids, sem dado pessoal.
+ */
+export function pessoasDoPapelNaLoja(exec: Executor, papel: string): Promise<{ user_id: string; loja_id: string }[]> {
+  return consultar<{ user_id: string; loja_id: string }>(
+    exec,
+    sql`select distinct m.user_id, l.id as loja_id
+          from public.membros m
+          join public.lojas l on l.conta_id = m.conta_id and (m.loja_id is null or m.loja_id = l.id)
+         where m.papel = ${papel} and m.ativo`,
+  )
+}

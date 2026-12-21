@@ -1,7 +1,7 @@
 // Regras do modulo acessos: le e edita a grade GLOBAL (papel x permissao). Papeis sao fixos;
 // `admin` (console) e `dono` (loja) sao sempre tudo e nao editaveis; `acessos:gerir` nao e
 // delegavel (anti-lockout). Cada save audita (so ids/chaves) e invalida o cache da grade.
-import { comTransacao, type Pool } from '@whaviso/shared/db'
+import { comTransacao, notificar, type Pool } from '@whaviso/shared/db'
 import { naoEncontrado, regraNegocio } from '../../shared/http_errors'
 import {
   PAPEIS_CONSOLE,
@@ -84,6 +84,13 @@ export function criarServicoAcessos(pool: Pool) {
         })
         // Todas as instancias da api invalidam o cache ao receber (efeito imediato, sem TTL).
         await repo.notificarGrade(tx, CANAL_GRADE)
+        // Avisa pelo SSE (acesso.alterado) quem tem esse cargo nas lojas: o menu muda na hora. O NOTIFY sai
+        // só no COMMIT. Grade do console não avisa: o SSE só leva eventos de loja.
+        if (d.escopo === 'loja' && antes !== d.permitido) {
+          for (const p of await repo.pessoasDoPapelNaLoja(tx, d.papel)) {
+            await notificar(tx, { tipo: 'acesso.alterado', loja_id: p.loja_id, payload: { user_id: p.user_id, loja_id: p.loja_id } })
+          }
+        }
       })
       // Invalida o cache deste processo ja (as demais recebem o NOTIFY emitido no commit).
       await recarregarGrade()
