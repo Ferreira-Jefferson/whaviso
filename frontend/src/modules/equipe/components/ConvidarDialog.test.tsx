@@ -71,3 +71,24 @@ describe('ConvidarDialog: loja marcada', () => {
     expect(screen.getByText(/Motoboy não entra no painel/)).toBeTruthy()
   })
 })
+
+describe('ConvidarDialog: convite criado', () => {
+  afterEach(() => cleanup())
+
+  it('oferece Copiar e Enviar pelo WhatsApp com o link do convite', () => {
+    render(
+      <ConvidarDialog
+        aberto
+        lojas={[{ id: 'loja-1', nome: 'Loja A' }]}
+        carregando={false}
+        erro={null}
+        link="https://app.whaviso.lab/convite/tok"
+        onConfirmar={() => undefined}
+        onFechar={() => undefined}
+      />,
+    )
+    expect(screen.getByRole('button', { name: /Copiar/ })).toBeTruthy()
+    const a = screen.getByRole('link', { name: /Enviar pelo WhatsApp/ }) as HTMLAnchorElement
+    expect(decodeURIComponent(a.href)).toContain('https://app.whaviso.lab/convite/tok')
+  })
+})

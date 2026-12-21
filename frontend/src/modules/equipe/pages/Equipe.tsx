@@ -32,6 +32,7 @@ import {
   type Membro,
 } from '../api'
 import { ConvidarDialog } from '../components/ConvidarDialog'
+import { EnviarConviteWhats } from '../components/EnviarConviteWhats'
 import { ROTULO_CARGO, agruparConvites, type GrupoConvite } from '../rotulos'
 
 const OPCOES_CARGO: ReadonlyArray<{ value: CargoConvite; label: string }> = [
@@ -294,6 +295,7 @@ export default function Equipe() {
             O convite vale por 7 dias.
           </p>
           {linkNovo && <CopyLinkButton link={linkNovo.link} />}
+          {linkNovo && <EnviarConviteWhats link={linkNovo.link} />}
           <Banner tom="atencao">Copie o link agora. Para ver outro, gere um novo link de novo.</Banner>
         </div>
       </Dialog>

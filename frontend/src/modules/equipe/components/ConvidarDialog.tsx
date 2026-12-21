@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Banner, Button, CopyLinkButton, Dialog, Field, Input, Select, type SelectOption } from '@/shared/ui'
 import type { CargoConvite } from '../api'
 import { RESUMO_CARGOS } from '../rotulos'
+import { EnviarConviteWhats } from './EnviarConviteWhats'
 
 export interface LojaOpcao {
   id: string
@@ -89,6 +90,7 @@ export function ConvidarDialog({ aberto, lojas, carregando, erro, link, podeConv
             esse mesmo e-mail.
           </p>
           <CopyLinkButton link={link} />
+          <EnviarConviteWhats link={link} />
           <Banner tom="atencao">
             Copie o link agora. Por segurança, ele não aparece de novo. Se perder, use "Gerar novo link" na lista de
             convites pendentes.
