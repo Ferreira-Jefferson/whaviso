@@ -3501,9 +3501,15 @@
           "id": "cida-r20-001",
           "sev": "P1",
           "titulo": "Dashboard com 7 ou 30 dias dá erro 500 e todos os blocos mostram \"Não foi possível carregar\"",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada20/cida/001-dashboard-500-7-e-30-dias.md",
           "historico": [
+            {
+              "quando": "Leva 24",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Causa confirmada: os 5 pedidos do cenário Rui Fixo tinham criado_em depois de entregue_em, a média ficava negativa e o schema recusava; a média agora ignora pedido incoerente (teste em dashboard.test.ts) e os 5 pedidos do laboratório ganharam criado_em 40 min antes da entrega; reverificar na rodada 21 (commit 44a44e96)"
+            },
             {
               "quando": "Rodada 20",
               "data": "21/12/2026",
