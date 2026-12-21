@@ -2,7 +2,7 @@
   "persona": "cida",
   "nome": "Dona Cida",
   "resumo": "Marmitaria só WhatsApp, 1 loja, 1 motoboy",
-  "atualizado_em": "2026-12-21",
+  "atualizado_em": "2026-12-20",
   "rodada_atual": 21,
   "estacoes": [
     {
@@ -3066,8 +3066,14 @@
           "id": "cida-r20-002",
           "sev": "P3",
           "titulo": "Acerto de motoboys, Esta loja: os lançamentos do Rui Fixo aparecem fora de ordem de data (20/12 antes de 19/12)",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 25",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "A rodada 21 viu a api antiga: o laboratório subia a api sem --watch. A api foi reiniciada com o código atual e a lista de Esta loja já sai 10, 11, 18, 19, 20/12 pela api; reverificar na rodada 22 (commit be8f87e4; api do laboratório reiniciada em 221e2d81)"
+            },
             {
               "quando": "Rodada 21",
               "data": "21/12/2026",
@@ -3514,9 +3520,15 @@
           "id": "cida-r21-002",
           "sev": "P2",
           "titulo": "Dashboard mostra R$ 264,00 e 12 pedidos (7 dias), Relatórios R$ 174,00 e 9; Mais vendidos soma R$ 174,00",
-          "estado": "aberto",
+          "estado": "corrigido",
           "relatorio": "docs/qa/reports/personas-20261220-rodada21/cida/002-dashboard-faturamento-diferente-dos-relatorios.md",
           "historico": [
+            {
+              "quando": "Leva 25",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Causa: os pedidos RF-1 a RF-5 do cenário foram inseridos por SQL sem itens; o Dashboard soma o subtotal do pedido e os Relatórios somam os itens. O app nunca cria pedido sem item. Cada RF ganhou Marmita G e Refrigerante lata (R$ 30,00, igual ao subtotal); pela api, Dashboard e Relatórios dão R$ 264,00 e 12 pedidos em 7 dias; reverificar na rodada 22 (commit nenhum, só dado do laboratório)"
+            },
             {
               "quando": "Rodada 21",
               "data": "21/12/2026",
