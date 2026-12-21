@@ -308,11 +308,9 @@ d('modulo pedidos (integracao)', () => {
       const p = await criar()
       await deixarPronto(p.id)
       await mover(p.id, 'saiu_entrega')
+      // A entrega grava sozinha o lançamento no ledger, com o valor do motoboy do pedido.
+      await poolSuper.query('update public.pedidos set valor_motoboy_centavos = 700 where id = $1', [p.id])
       await mover(p.id, 'entregue')
-      // O acerto materializa a entrega no ledger (aqui direto, como faz a tela de acerto).
-      await poolSuper.query(
-        `insert into public.motoboy_lancamentos (loja_id, motoboy_id, data, tipo, pedido_id, valor_centavos)
-         values ($1, $2, current_date, 'entrega', $3, 700)`, [m.A.loja, motoboyA!.id, p.id])
       const barrado = await mover(p.id, 'pronto')
       expect(barrado.status).toBe(422)
       expect(barrado.corpo.error.code).toBe('confirmar_voltar_entregue')
