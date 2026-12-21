@@ -3,7 +3,7 @@
   "nome": "Patrícia Rocha",
   "resumo": "Doceria e café, 1 loja em Moema, forte em encomenda com sinal, entrega por aplicativo e salão com 4 mesas",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 18,
+  "rodada_atual": 19,
   "estacoes": [
     {
       "id": "conta",
@@ -3262,7 +3262,8 @@
         3,
         6,
         17,
-        18
+        18,
+        19
       ],
       "verificado": [
         "Caixa abriu com R$ 100,00, contei R$ 98,00 e a diferença de -R$ 2,00 ficou registrada (r2)",
@@ -3274,7 +3275,8 @@
         "Aviso ao abrir o caixa separa entregue de sinais recebidos (r17)",
         "Fechar caixa separa entregue de sinais, igual ao aviso de abertura (r18)",
         "Pagamentos (Pix) mostra o código FDC-... do pedido (r18)",
-        "Abrir com R$ 100,00 e fechar com R$ 100,00: diferença R$ 0,00 (r18)"
+        "Abrir com R$ 100,00 e fechar com R$ 100,00: diferença R$ 0,00 (r18)",
+        "Caixa abre na tela, mostra último caixa fechado e conferência sem erro (r19, passada)"
       ],
       "nao_testado": [],
       "itens": [
@@ -3518,13 +3520,15 @@
       "rodadas": [
         5,
         17,
-        18
+        18,
+        19
       ],
       "verificado": [
         "O acerto de motoboys explica \"vale R$ 0,00\" e aponta Contas a pagar (r5)",
         "repasse a motoboy próprio e acerto pago (fase3_dinheiro_do_dia.test.ts, a13d8d0) (leva 8)",
         "Sem motoboy próprio: \"Nenhuma entrega feita hoje/neste mês\" e, em Contas a pagar > Acerto de motoboys, \"Nada a acertar neste período\" (r17). O texto antigo \"vale R$ 0,00\" não reaparece porque não há motoboy.",
-        "Sem motoboy próprio: \"Nenhuma entrega feita hoje\" (r18)"
+        "Sem motoboy próprio: \"Nenhuma entrega feita hoje\" (r18)",
+        "Acerto do motoboy: \"Nenhuma entrega feita hoje\" sem erro (r19)"
       ],
       "nao_testado": [],
       "itens": []
@@ -3540,7 +3544,8 @@
         5,
         6,
         17,
-        18
+        18,
+        19
       ],
       "verificado": [
         "Data digitada dd/mm/aaaa (05/01/2027) entra (r2)",
@@ -3550,7 +3555,8 @@
         "pagar a conta fixa gera uma só seguinte (fase3_fixas_e_acesso.test.ts, bc83865) (leva 8)",
         "3 contas lançadas (boleto a cada 15 dias, aluguel todo mês, gás sem repetir), em ordem de vencimento e com aviso de quando a próxima entra; gás marcado como pago com confirmação clara (r17)",
         "Precisa cadastrar fornecedor antes do primeiro lançamento: a tela avisa \"Cadastre um na aba Fornecedores\" (r17)",
-        "Lista A pagar com Chocolates Belmonte R$ 820,00 e aluguel R$ 4.500,00, total R$ 5.320,00 (r18)"
+        "Lista A pagar com Chocolates Belmonte R$ 820,00 e aluguel R$ 4.500,00, total R$ 5.320,00 (r18)",
+        "Contas a pagar: R$ 5.320,00 em 2 contas, abas e filtros (r19)"
       ],
       "nao_testado": [],
       "itens": [
@@ -3726,14 +3732,16 @@
         3,
         4,
         17,
-        18
+        18,
+        19
       ],
       "verificado": [
         "Salvar emissor dá 503 claro, sem 500 (r3)",
         "Cadastro de CPF ou CNPJ do cliente existe (\"Informar\") (r3, r4)",
         "nota para CNPJ até o emissor falso (fiscal.test.ts); o serviço real só a produção prova (leva 8)",
         "Emissor salvo pela tela vira \"Emissão ativa\" com CNPJ formatado; aba Itens lista 6 itens com \"Faltam dados\"; pedidos entregues aparecem com campo de CPF/CNPJ (r17)",
-        "Emitir NFC-e com item sem dado fiscal mostra aviso fixo na linha do pedido (r18)"
+        "Emitir NFC-e com item sem dado fiscal mostra aviso fixo na linha do pedido (r18)",
+        "Aviso de Emitir NFC-e com ponto entre o item e a orientação (r19)"
       ],
       "nao_testado": [],
       "itens": [
@@ -3934,8 +3942,15 @@
           "rodada": 18,
           "sev": "P3",
           "titulo": "Aviso fiscal cola o nome do item e a orientação: \"...antes de emitir: Brownie Cadastre esses dados na aba Itens\"",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 19",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Emitir NFC-e no pedido FDC-261220-021 (Brownie sem dado fiscal): o alerta fixo agora diz \"...antes de emitir: Brownie. Cadastre esses dados na aba Itens desta página e tente de novo.\" com ponto. Aba Itens (6 itens com Faltam dados) e aba Emissor (emissão ativa) iguais à r18. Celular sem quebra."
+            },
             {
               "quando": "Leva 22",
               "data": "20/12/2026",
@@ -3948,7 +3963,8 @@
               "tipo": "achado",
               "texto": "Passos: Notas fiscais, Emitir NFC-e em pedido com Brownie sem dado fiscal. Esperado: ponto ou quebra entre o nome do item e a frase seguinte. Obtido: \"Brownie Cadastre esses dados na aba Itens desta página e tente de novo.\" (frase corrida, sem ponto). Polimento de texto."
             }
-          ]
+          ],
+          "verificado_na": 19
         }
       ]
     },
@@ -3963,7 +3979,8 @@
         5,
         6,
         17,
-        18
+        18,
+        19
       ],
       "verificado": [
         "Vendas por item com \"Custo (ficha técnica)\" e \"Lucro\"; bolo 2 kg custo R$ 34,40 (r4)",
@@ -3975,7 +3992,8 @@
         "Pagamentos: Pix 386 + dinheiro 231 + outras 24 = R$ 641,00, 11 transações (r17)",
         "Dashboard: faturamento R$ 288,00 (248 + salão 40) e ticket R$ 57,60 (r17)",
         "Avaliações: média 3,00 de 5 com 2 avaliações e comentário (r17)",
-        "Relatórios abre com filtros de loja, período e agrupamento; Avaliações mostra \"1 estrela\" no singular (r18)"
+        "Relatórios abre com filtros de loja, período e agrupamento; Avaliações mostra \"1 estrela\" no singular (r18)",
+        "Relatórios abre com filtros de loja, período e tipo, sem erro (r19)"
       ],
       "nao_testado": [],
       "itens": [
@@ -4065,7 +4083,8 @@
         4,
         5,
         17,
-        18
+        18,
+        19
       ],
       "verificado": [
         "Ids da Cida e do Kenji com meu token dão 404, sem vazamento (r1 a r5)",
@@ -4074,7 +4093,8 @@
         "varredura de isolamento e rotas novas da leva 7 (isolamento_varredura.test.ts e isolamento_leva7.test.ts, b96123e) (leva 8)",
         "gerente presa a uma loja não muda o despacho da conta nem alcança a outra loja (isolamento_leva7.test.ts, 038c668) (leva 8)",
         "Com meu token: loja de Cida, Joana, Kenji, Marcos e Tânia em /pedidos, /clientes, /caixa, /motoboys, /zonas e /relatorios/vendas dão 404; pedido e cliente alheios com minha loja dão 404; tela com id alheio abre \"Não encontramos esta página\" (r17). Só GET.",
-        "Pedido de outra loja pelo id com a minha loja ativa: 404; lista com loja alheia: 404 (r18)"
+        "Pedido de outra loja pelo id com a minha loja ativa: 404; lista com loja alheia: 404 (r18)",
+        "Sonda com loja de outra persona: 404 em pedidos e clientes; pedido alheio com a minha loja 404 (r19)"
       ],
       "nao_testado": [],
       "itens": [
@@ -4111,7 +4131,8 @@
         5,
         6,
         17,
-        18
+        18,
+        19
       ],
       "verificado": [
         "Perfil já logado abre Pedidos no celular com faixa compacta \"4 de 5 passos\" (r6)",
@@ -4119,7 +4140,8 @@
         "tela de entrada no celular (Entrar.test.tsx); o login real do Google só a produção prova (leva 8)",
         "pedidos, cozinha, caixa e despacho cabem em 375 px (celular_375.mjs, 5ead9c2) (leva 8)",
         "Celular (conta certa): pedidos, caixa, contas a pagar, notas fiscais, relatórios e avaliações abrem sem corte, com barra inferior e menu Mais (r17)",
-        "Contas a pagar no celular: cartões e botões legíveis, menu inferior (r18)"
+        "Contas a pagar no celular: cartões e botões legíveis, menu inferior (r18)",
+        "Notas fiscais no celular sem quebra de layout (r19)"
       ],
       "nao_testado": [],
       "itens": [
@@ -4147,7 +4169,8 @@
       "nome": "Fim do expediente: ciclo completo de ponta a ponta",
       "rodadas": [
         17,
-        18
+        18,
+        19
       ],
       "verificado": [
         "Um expediente inteiro numa sessão: abrir caixa, pedidos de WhatsApp, cozinha, entrega, salão, fechar caixa e conferir o dashboard (r8)",
