@@ -1183,15 +1183,16 @@
             ],
             "analisado_em": "2026-12-21",
             "implementacao": {
-              "estado": "parcial",
-              "leva": "R2",
+              "estado": "feito",
+              "leva": "R4",
               "commits": [
                 "a7078304",
                 "4b1acd65",
                 "14ae722b",
-                "84141b4d"
+                "84141b4d",
+                "bc7e15b3"
               ],
-              "nota": "A conclusão da corrida ainda entrega sem exigir a forma.",
+              "nota": "A conclusão da corrida pergunta só a forma que falta.",
               "em": "2026-12-21"
             }
           }

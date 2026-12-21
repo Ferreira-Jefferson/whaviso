@@ -255,7 +255,11 @@
               "commits": [
                 "b63f7989",
                 "33e47477",
-                "474d75f4"
+                "474d75f4",
+                "fe8c1f5f",
+                "5a3a8646",
+                "0c30c03c",
+                "6575012e"
               ],
               "nota": "Menu e botões leem o mapa de permissões gerado da api.",
               "em": "2026-12-21"
@@ -647,9 +651,10 @@
               "estado": "feito",
               "leva": "R1",
               "commits": [
-                "6ec71181"
+                "6ec71181",
+                "bb89e61e"
               ],
-              "nota": "O acesso da equipe vale em tempo real.",
+              "nota": "O acesso da equipe vale em tempo real. A grade do console ainda relê em até 60 s.",
               "em": "2026-12-21"
             }
           }
@@ -3133,7 +3138,16 @@
           "patricia",
           "marcos"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R4",
+          "commits": [
+            "620e9549"
+          ],
+          "nota": "O Novo pedido já vem com o último endereço e a última forma de pagamento do cliente.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -4509,15 +4523,16 @@
         ],
         "analisado_em": "2026-12-21",
         "implementacao": {
-          "estado": "parcial",
-          "leva": "R2",
+          "estado": "feito",
+          "leva": "R4",
           "commits": [
             "a7078304",
             "4b1acd65",
             "14ae722b",
-            "84141b4d"
+            "84141b4d",
+            "bc7e15b3"
           ],
-          "nota": "A conclusão da corrida ainda entrega sem exigir a forma.",
+          "nota": "A conclusão da corrida pergunta só a forma que falta.",
           "em": "2026-12-21"
         }
       }

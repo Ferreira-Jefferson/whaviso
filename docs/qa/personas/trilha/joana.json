@@ -136,7 +136,11 @@
               "commits": [
                 "b63f7989",
                 "33e47477",
-                "474d75f4"
+                "474d75f4",
+                "fe8c1f5f",
+                "5a3a8646",
+                "0c30c03c",
+                "6575012e"
               ],
               "nota": "Menu e botões leem o mapa de permissões gerado da api.",
               "em": "2026-12-21"
@@ -208,7 +212,11 @@
               "commits": [
                 "b63f7989",
                 "33e47477",
-                "474d75f4"
+                "474d75f4",
+                "fe8c1f5f",
+                "5a3a8646",
+                "0c30c03c",
+                "6575012e"
               ],
               "nota": "Menu e botões leem o mapa de permissões gerado da api.",
               "em": "2026-12-21"
@@ -248,7 +256,11 @@
           "commits": [
             "b63f7989",
             "33e47477",
-            "474d75f4"
+            "474d75f4",
+            "fe8c1f5f",
+            "5a3a8646",
+            "0c30c03c",
+            "6575012e"
           ],
           "nota": "Menu e botões leem o mapa de permissões gerado da api.",
           "em": "2026-12-21"
@@ -335,7 +347,11 @@
               "commits": [
                 "b63f7989",
                 "33e47477",
-                "474d75f4"
+                "474d75f4",
+                "fe8c1f5f",
+                "5a3a8646",
+                "0c30c03c",
+                "6575012e"
               ],
               "nota": "Menu e botões leem o mapa de permissões gerado da api.",
               "em": "2026-12-21"
@@ -782,7 +798,11 @@
               "commits": [
                 "b63f7989",
                 "33e47477",
-                "474d75f4"
+                "474d75f4",
+                "fe8c1f5f",
+                "5a3a8646",
+                "0c30c03c",
+                "6575012e"
               ],
               "nota": "Menu e botões leem o mapa de permissões gerado da api.",
               "em": "2026-12-21"
@@ -1025,7 +1045,11 @@
               "commits": [
                 "b63f7989",
                 "33e47477",
-                "474d75f4"
+                "474d75f4",
+                "fe8c1f5f",
+                "5a3a8646",
+                "0c30c03c",
+                "6575012e"
               ],
               "nota": "Menu e botões leem o mapa de permissões gerado da api.",
               "em": "2026-12-21"
@@ -1215,7 +1239,11 @@
               "commits": [
                 "b63f7989",
                 "33e47477",
-                "474d75f4"
+                "474d75f4",
+                "fe8c1f5f",
+                "5a3a8646",
+                "0c30c03c",
+                "6575012e"
               ],
               "nota": "Menu e botões leem o mapa de permissões gerado da api.",
               "em": "2026-12-21"
@@ -1328,7 +1356,16 @@
           "kenji",
           "joana"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R4",
+          "commits": [
+            "bd1fa372"
+          ],
+          "nota": "Escolher o motoboy já atribui, e com um só motoboy livre um toque atribui e sai.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -1407,7 +1444,11 @@
               "commits": [
                 "b63f7989",
                 "33e47477",
-                "474d75f4"
+                "474d75f4",
+                "fe8c1f5f",
+                "5a3a8646",
+                "0c30c03c",
+                "6575012e"
               ],
               "nota": "Menu e botões leem o mapa de permissões gerado da api.",
               "em": "2026-12-21"
@@ -1577,7 +1618,11 @@
               "commits": [
                 "b63f7989",
                 "33e47477",
-                "474d75f4"
+                "474d75f4",
+                "fe8c1f5f",
+                "5a3a8646",
+                "0c30c03c",
+                "6575012e"
               ],
               "nota": "Menu e botões leem o mapa de permissões gerado da api.",
               "em": "2026-12-21"
@@ -2040,7 +2085,11 @@
               "commits": [
                 "b63f7989",
                 "33e47477",
-                "474d75f4"
+                "474d75f4",
+                "fe8c1f5f",
+                "5a3a8646",
+                "0c30c03c",
+                "6575012e"
               ],
               "nota": "Menu e botões leem o mapa de permissões gerado da api.",
               "em": "2026-12-21"
