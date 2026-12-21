@@ -1,6 +1,6 @@
 // patricia-r12-003: item com preço e tamanhos que somam mostra o total de cada tamanho na lista.
-import { cleanup, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ItemResolvido } from '@/shared/contracts/_generated/cardapio'
 import { ItemLinha } from './ItemLinha'
 
@@ -43,5 +43,18 @@ describe('ItemLinha', () => {
     render(<ItemLinha item={bolo(0)} {...props} />)
     expect(document.body.textContent).not.toMatch(/Total por tamanho/)
     expect(screen.getByText(/a partir de/)).toBeTruthy()
+  })
+
+  it('item que acabou hoje mostra Voltar a vender e religa pelo toque', () => {
+    const religar = vi.fn()
+    const item = { ...bolo(0), disponivel: false, esgotado_ate: new Date(Date.now() + 3600_000).toISOString() } as unknown as ItemResolvido
+    render(<ItemLinha item={item} ocupado={false} aoAlternar={religar} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar a vender' }))
+    expect(religar).toHaveBeenCalledWith(item, true)
+  })
+
+  it('item disponível não mostra Voltar a vender', () => {
+    render(<ItemLinha item={bolo(0)} {...props} />)
+    expect(screen.queryByRole('button', { name: 'Voltar a vender' })).toBeNull()
   })
 })

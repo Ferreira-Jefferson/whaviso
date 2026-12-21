@@ -26,6 +26,7 @@ import { CopiarItensDialog } from '../components/CopiarItensDialog'
 import { ItemDialog } from '../components/ItemDialog'
 import { GrupoDialog } from '../components/GrupoDialog'
 import { OpcaoDialog } from '../components/OpcaoDialog'
+import { DesligarItemDialog, type ModoDesligar } from '../components/DesligarItemDialog'
 
 type Aba = 'cardapio' | 'grupos'
 
@@ -51,6 +52,7 @@ export default function Cardapio() {
   const [dlgGrupo, setDlgGrupo] = useState<{ aberto: boolean; grupo: GrupoSaida | null }>({ aberto: false, grupo: null })
   const [dlgOpcao, setDlgOpcao] = useState<{ aberto: boolean; opcao: OpcaoSaida | null; grupoId: string }>({ aberto: false, opcao: null, grupoId: '' })
   const [importarAberto, setImportarAberto] = useState(false)
+  const [itemADesligar, setItemADesligar] = useState<ItemResolvido | null>(null)
   const [dlgCopiar, setDlgCopiar] = useState<{ aberto: boolean; itemIds: string[]; rotulo: string }>({ aberto: false, itemIds: [], rotulo: '' })
   const { lojas } = useTenant()
   const titulo = useTituloComLoja('Cardápio')
@@ -65,15 +67,32 @@ export default function Cardapio() {
   const ocupadoItemId = dispItem.isPending ? (dispItem.variables?.id ?? null) : null
   const ocupadoOpcaoId = dispOpcao.isPending ? (dispOpcao.variables?.id ?? null) : null
 
-  const aoAlternarItem = useCallback(
-    (item: ItemResolvido, ligado: boolean) => {
+  const mudarItem = useCallback(
+    (id: string, body: { ativo: boolean; esgotado_hoje?: boolean }) => {
       dispItem.mutate(
-        { id: item.id, body: { ativo: ligado } },
-        { onError: (e) => mostrarToast(e instanceof ApiError ? e.message : 'Não foi possível mudar o item.', { tom: 'erro' }) },
+        { id, body },
+        {
+          onSuccess: () => setItemADesligar(null),
+          onError: (e) => mostrarToast(e instanceof ApiError ? e.message : 'Não foi possível mudar o item.', { tom: 'erro' }),
+        },
       )
     },
     [dispItem, mostrarToast],
   )
+
+  // Desligar pergunta até quando ("Acabou hoje" é o padrão); ligar limpa também o esgotado do dia.
+  const aoAlternarItem = useCallback(
+    (item: ItemResolvido, ligado: boolean) => {
+      if (ligado) mudarItem(item.id, { ativo: true, esgotado_hoje: false })
+      else setItemADesligar(item)
+    },
+    [mudarItem],
+  )
+
+  const aoEscolherDesligar = (modo: ModoDesligar) => {
+    if (!itemADesligar) return
+    mudarItem(itemADesligar.id, modo === 'hoje' ? { ativo: true, esgotado_hoje: true } : { ativo: false })
+  }
 
   const aoAlternarOpcao = useCallback(
     (opcao: OpcaoSaida, ligado: boolean) => {
@@ -218,6 +237,13 @@ export default function Cardapio() {
         grupoId={dlgOpcao.grupoId}
         grupos={grupos.data ?? []}
         onFechar={() => setDlgOpcao((s) => ({ ...s, aberto: false }))}
+      />
+      <DesligarItemDialog
+        aberto={itemADesligar !== null}
+        nome={itemADesligar?.nome ?? ''}
+        carregando={dispItem.isPending}
+        onEscolher={aoEscolherDesligar}
+        onCancelar={() => setItemADesligar(null)}
       />
       <ImportarCardapioDialog aberto={importarAberto} onFechar={() => setImportarAberto(false)} />
       </>

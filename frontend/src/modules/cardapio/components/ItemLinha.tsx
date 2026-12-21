@@ -28,6 +28,8 @@ export function totaisPorTamanho(item: ItemResolvido): string[] {
 export function ItemLinha({ item, ocupado, aoAlternar, aoEditar, aoCopiar }: Props) {
   const esgotado = item.ativo && !item.disponivel
   const apagado = !item.disponivel
+  // Esgotado por horário ("Acabou hoje"): a equipe pode voltar a vender antes de amanhã.
+  const esgotadoPorHorario = esgotado && !!item.esgotado_ate && new Date(item.esgotado_ate).getTime() > Date.now()
   const dias = rotuloProgramacao(item.programacao)
   return (
     <div className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-papel-2/50">
@@ -51,6 +53,11 @@ export function ItemLinha({ item, ocupado, aoAlternar, aoEditar, aoCopiar }: Pro
         )}
       </div>
       <span className="flex-none tabular-nums text-sm font-semibold text-tinta">{rotuloPrecoItem(item)}</span>
+      {esgotadoPorHorario && (
+        <Button variante="ghost" onClick={() => aoAlternar(item, true)} disabled={ocupado} className="flex-none px-2.5 text-sm">
+          Voltar a vender
+        </Button>
+      )}
       <Switch
         ligado={item.ativo}
         carregando={ocupado}
