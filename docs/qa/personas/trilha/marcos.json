@@ -3,7 +3,7 @@
   "nome": "Marcos Lima",
   "resumo": "Gerente da Fornada (loja da Patrícia), convidado por link, opera a loja e fecha o dia",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 16,
+  "rodada_atual": 17,
   "estacoes": [
     {
       "id": "conta",
@@ -1325,14 +1325,16 @@
       "rodadas": [
         14,
         15,
-        16
+        16,
+        17
       ],
       "verificado": [
         "abrir, movimentar e fechar o caixa (r8)",
         "relatório de fechamento (r8)",
         "abrir com troco, suprimento, sangria e venda; fechar contando R$ 260 de R$ 265 mostra diferença de -R$ 5,00 com observação; relatório de fechamento com origem e forma de pagamento (r14)",
         "abrir caixa R$ 100,00 e fechar contando R$ 100,00, diferença zero; fechamento anterior mostra 1 pedido com problema, igual ao quadro (r15)",
-        "tela do Caixa do gerente: último fechamento com diferença zero e \"1 pedido com problema\" igual ao quadro (r16)"
+        "tela do Caixa do gerente: último fechamento com diferença zero e \"1 pedido com problema\" igual ao quadro (r16)",
+        "último fechamento com diferença zero e 1 pedido com problema (r17)"
       ],
       "nao_testado": [],
       "itens": []
@@ -1344,14 +1346,16 @@
       "rodadas": [
         14,
         15,
-        16
+        16,
+        17
       ],
       "verificado": [
         "lançar e pagar conta (r8)",
         "cadastrar fornecedor (r8)",
         "fornecedor Moinho Paulista, lançamento de R$ 180,50 e pagamento com confirmação; totais A pagar e Pago certos (r14)",
         "Pagos mostra Moinho Paulista, Farinha 25 kg, Pago R$ 180,50; texto diz que não mexe no caixa (r15)",
-        "Pagos mostra Moinho Paulista, Farinha 25 kg, Pago R$ 180,50 (r16)"
+        "Pagos mostra Moinho Paulista, Farinha 25 kg, Pago R$ 180,50 (r16)",
+        "filtro Pagos mostra Moinho Paulista R$ 180,50 (r17)"
       ],
       "nao_testado": [],
       "itens": []
@@ -1363,12 +1367,14 @@
       "rodadas": [
         14,
         15,
-        16
+        16,
+        17
       ],
       "verificado": [
         "vendas com aviso de que o total não é o do caixa; bloco do salão separado (r14)",
         "Vendas: Faturamento R$ 120,00, 1 pedido (r15)",
-        "Vendas: Faturamento R$ 120,00, 1 pedido, com aviso de que não é o total do caixa (r16)"
+        "Vendas: Faturamento R$ 120,00, 1 pedido, com aviso de que não é o total do caixa (r16)",
+        "tela Relatórios abre com faturamento e aviso (r17)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1411,7 +1417,8 @@
       "rodadas": [
         14,
         15,
-        16
+        16,
+        17
       ],
       "verificado": [
         "só vê a Fornada (r8)",
@@ -1419,7 +1426,8 @@
         "sonda-api com outra loja é negada (r8)",
         "GET com a loja ativa e id de pedido, cliente e zona de Cida e Kenji dá 404; --loja de Cida e Kenji dá 404 em pedidos, clientes, caixa, zonas, contas, motoboys-conta e relatórios (r14)",
         "pedido, cliente e zona de outras lojas dão 404 com a minha loja; --loja de Cida, Kenji, Joana e Tânia dá 404 em pedidos, clientes, caixa, zonas, motoboys, contas a pagar e relatórios; controle 200 (r15)",
-        "--loja de 4 outras lojas dá 404 em pedidos, clientes, zonas, motoboys-conta e contas a pagar (r16)"
+        "--loja de 4 outras lojas dá 404 em pedidos, clientes, zonas, motoboys-conta e contas a pagar (r16)",
+        "sonda com loja de outra persona: 404 em pedidos, clientes, caixa, zonas, contas a pagar (r17)"
       ],
       "nao_testado": [],
       "itens": []
@@ -1431,7 +1439,8 @@
       "rodadas": [
         14,
         15,
-        16
+        16,
+        17
       ],
       "verificado": [
         "rebaixar a atendente e o menu acompanha sem novo login (r8)",
@@ -1442,7 +1451,8 @@
         "remoção com a tela aberta: no clique seguinte, aviso \"Você não tem mais acesso\" e loja fora do cabeçalho, sem F5; reconvite como gerente aceito (r16)",
         "rebaixar e devolver gerente: primeiro clique já atualiza o menu (r16)",
         "mapa do fluxo em fileiras de 3, legível (r16)",
-        "atendente apoio14 vê Caixa e Dashboard (r16)"
+        "atendente apoio14 vê Caixa e Dashboard (r16)",
+        "mapa do fluxo: nomes em 2 linhas, rótulos e minimapa menor (r17)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1780,8 +1790,15 @@
           "id": "marcos-r16-001",
           "sev": "P3",
           "titulo": "Mapa do fluxo: títulos truncados (\"Endereço de entr...\", \"Acompanhar ped...\") e rótulos das saídas em corpo minúsculo",
-          "estado": "corrigido",
+          "estado": "verificado",
           "historico": [
+            {
+              "quando": "Rodada 17",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Fluxo de domingo, 7 etapas: fileiras de 3 mantidas; nomes inteiros em até 2 linhas (Endereço de entrega, Acompanhar pedido); rótulos das saídas legíveis sem zoom; minimapa pequeno no canto, sem cobrir nós. Foto mapa-r17."
+            },
             {
               "quando": "Leva 20",
               "data": "20/12/2026",
@@ -1795,7 +1812,24 @@
               "veredito": "aberto",
               "texto": "Passos: Atendente > Fluxo > Fluxo de domingo, aba Mapa do fluxo. Obtido: nomes das etapas 5 e 7 cortados com reticências, \"Seguir/Repetir/Encerrar\" em corpo muito pequeno e o minimapa cobre parte da área. Esperado: nome inteiro e saídas legíveis sem zoom."
             }
-          ]
+          ],
+          "verificado_na": 17
+        },
+        {
+          "id": "marcos-r17-001",
+          "rodada": 17,
+          "sev": "P3",
+          "titulo": "Mapa do fluxo: rótulo \"Seguir\" da seta fica cortado atrás do cartão (ex.: \"rar pedid\") e rótulos das saídas dentro dos cartões seguem pequenos (~9px)",
+          "estado": "aberto",
+          "historico": [
+            {
+              "quando": "Rodada 17",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Com 7 etapas em 3 fileiras, a seta que volta de Confirmar pedido para Endereço de entrega tem o rótulo coberto pelo cartão; polimento, não impede o uso."
+            }
+          ],
+          "relatorio": ""
         }
       ]
     }
