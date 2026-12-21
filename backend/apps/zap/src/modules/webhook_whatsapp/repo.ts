@@ -40,8 +40,8 @@ export async function resolverNumero(exec: Executor, phoneNumberId: string): Pro
 }
 
 /**
- * Upsert minimo do cliente por (loja_id, telefone_hash). O zap tem insert (nao update) em
- * clientes: grava se novo, senao le o id existente. Telefone so entra hasheado/cifrado.
+ * Upsert minimo do cliente por (loja_id, telefone_hash). O zap tem insert em
+ * clientes: grava se novo, preenche o nome se vazio, senao le o id existente. Telefone so entra hasheado/cifrado.
  */
 export async function upsertCliente(
   exec: Executor,
@@ -50,7 +50,8 @@ export async function upsertCliente(
   telefoneCifrado: Buffer,
   nomePerfil?: string,
 ): Promise<string> {
-  // O nome do perfil só entra no cliente novo: o zap não tem UPDATE em clientes.
+  // O nome do perfil entra no cliente novo e no cliente existente sem nome. Nome já preenchido
+  // (digitado pela loja ou vindo do perfil antes) nunca muda. O zap só tem UPDATE na coluna nome.
   const novo = await consultarUm<{ id: string }>(
     exec,
     sql`insert into public.clientes (loja_id, telefone_hash, telefone_cifrado, nome)
@@ -59,6 +60,17 @@ export async function upsertCliente(
         returning id`,
   )
   if (novo) return novo.id
+  const nomeLimpo = nomePerfil?.trim()
+  if (nomeLimpo) {
+    const preenchido = await consultarUm<{ id: string }>(
+      exec,
+      sql`update public.clientes set nome = ${nomeLimpo}
+          where loja_id = ${lojaId} and telefone_hash = ${telefoneHash}
+            and (nome is null or btrim(nome) = '')
+          returning id`,
+    )
+    if (preenchido) return preenchido.id
+  }
   const existente = await consultarUm<{ id: string }>(
     exec,
     sql`select id from public.clientes where loja_id = ${lojaId} and telefone_hash = ${telefoneHash}`,

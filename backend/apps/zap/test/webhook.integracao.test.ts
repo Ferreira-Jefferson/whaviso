@@ -231,6 +231,28 @@ describe.skipIf(!online)('ZAP-webhook: inbound da Meta', () => {
       [c.lojaId, cifra.hashTelefone(`+${outro}`)],
     )
     expect(rows[0]!.nome).toBeNull()
+
+    // O cliente sem nome ganha o nome do perfil na próxima mensagem; depois disso o nome fica.
+    const c4 = payloadTexto(c.phoneNumberId, `wamid.${randomUUID()}`, outro, 'oi', 'Ana Lima')
+    expect((await post(app, c4, assinar(c4))).statusCode).toBe(200)
+    const nomeOutro = async () =>
+      (await poolSuper.query<{ nome: string | null }>(
+        'select nome from public.clientes where loja_id = $1 and telefone_hash = $2',
+        [c.lojaId, cifra.hashTelefone(`+${outro}`)],
+      )).rows[0]!.nome
+    expect(await nomeOutro()).toBe('Ana Lima')
+    const c5 = payloadTexto(c.phoneNumberId, `wamid.${randomUUID()}`, outro, 'oi', 'Apelido')
+    expect((await post(app, c5, assinar(c5))).statusCode).toBe(200)
+    expect(await nomeOutro()).toBe('Ana Lima')
+
+    // Nome digitado pela loja nunca é sobrescrito.
+    await poolSuper.query(
+      'update public.clientes set nome = $3 where loja_id = $1 and telefone_hash = $2',
+      [c.lojaId, cifra.hashTelefone(`+${outro}`), 'Ana da Loja'],
+    )
+    const c6 = payloadTexto(c.phoneNumberId, `wamid.${randomUUID()}`, outro, 'oi', 'Outro Perfil')
+    expect((await post(app, c6, assinar(c6))).statusCode).toBe(200)
+    expect(await nomeOutro()).toBe('Ana da Loja')
     await app.close()
   })
 
