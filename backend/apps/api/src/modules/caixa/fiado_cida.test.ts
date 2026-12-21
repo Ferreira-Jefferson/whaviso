@@ -103,4 +103,25 @@ d('caixa: fiado da Cida, do pedido até a baixa', () => {
     await poolSuper.query("update public.pedidos set status = 'entregue', entregue_em = now() where id = $1", [p])
     expect((await chamar('GET', '/fiado')).json().itens).toHaveLength(1)
   })
+
+  it('pedido cancelado não é dívida, e o filtro por cliente devolve só as dívidas dele', async () => {
+    const cancelado = await fiado(900, 'cancelado')
+    const aberto = await fiado(2500)
+    const outro = randomUUID()
+    await poolSuper.query(
+      'insert into public.clientes (id, loja_id, telefone_hash, nome) values ($1,$2,$3,$4)',
+      [outro, loja, randomUUID().replace(/-/g, '').padEnd(64, '0'), 'Seu Zé'],
+    )
+    await poolSuper.query('update public.pedidos set cliente_id = $2 where id = $1', [aberto, outro])
+    const todos = (await chamar('GET', '/fiado')).json()
+    expect(todos.itens.map((i: { pedido_id: string }) => i.pedido_id)).not.toContain(cancelado)
+    const doZe = (await chamar('GET', `/fiado?cliente_id=${outro}`)).json()
+    expect(doZe.itens).toHaveLength(1)
+    expect(doZe.itens[0].pedido_id).toBe(aberto)
+    expect(doZe.total_centavos).toBe(2500)
+    const daLourdes = (await chamar('GET', `/fiado?cliente_id=${lourdes}`)).json()
+    expect(daLourdes.itens.map((i: { pedido_id: string }) => i.pedido_id)).not.toContain(aberto)
+    const b = await chamar('POST', `/fiado/${cancelado}/baixa`, { forma_pagamento: 'dinheiro' })
+    expect(b.json().error.code).toBe('fiado_sem_divida')
+  })
 })

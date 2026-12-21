@@ -33,7 +33,7 @@ d('caixa: passagem de turno (joana-r12-005)', () => {
 
   it('não conta cancelado em "fica para o próximo turno" (joana-r13-001)', async () => {
     const cancelado = await c.pedido({ total: 3000, status: 'problema' })
-    await poolSuper.query(`update public.pedidos set problema_tipo = 'cancelamento' where id = $1`, [cancelado])
+    await poolSuper.query(`update public.pedidos set status = 'cancelado' where id = $1`, [cancelado])
     const rel = (await c.chamar('GET', `/${caixaId}/relatorio`)).json()
     expect(rel.pedidos_problema_abertos).toMatchObject({ qtd: 1, total_centavos: 8888 })
   })

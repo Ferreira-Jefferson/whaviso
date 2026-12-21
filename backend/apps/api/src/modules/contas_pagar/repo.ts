@@ -249,7 +249,7 @@ const acertoAgregadoBase = (de: string, ate: string): Consulta => sql`
           select x.*, (x.tipo = 'entrega' and exists (
                    select 1 from public.pedidos pe
                     where pe.id = x.pedido_id and pe.entregue_em is not null
-                      and pe.status in ('entregue', 'problema'))) as viva,
+                      and pe.status in ('entregue', 'problema', 'cancelado'))) as viva,
                  exists (
                    select 1 from public.acertos_motoboy ac
                     where ac.loja_id = x.loja_id and ac.motoboy_id = x.motoboy_id and ac.status = 'pago'
@@ -338,7 +338,7 @@ export async function pendenteDepoisDoPeriodo(exec: Executor, lojaIds: string[],
            and not ${ESTORNO_FIXO('l')}
            and (l.tipo <> 'entrega' or exists (
                  select 1 from public.pedidos pe
-                  where pe.id = l.pedido_id and pe.entregue_em is not null and pe.status in ('entregue', 'problema')))
+                  where pe.id = l.pedido_id and pe.entregue_em is not null and pe.status in ('entregue', 'problema', 'cancelado')))
            and not exists (
                  select 1 from public.acertos_motoboy ac
                   where ac.loja_id = l.loja_id and ac.motoboy_id = l.motoboy_id and ac.status = 'pago'
@@ -375,7 +375,7 @@ export function canceladosDoPeriodo(exec: Executor, lojaId: string, de: string, 
     sql`select p.motoboy_id::text as motoboy_id, p.id::text as pedido_id, p.codigo, p.total_centavos::int as total_centavos,
                p.problema_motivo as motivo
           from public.pedidos p
-         where p.loja_id = ${lojaId} and p.status = 'problema' and p.problema_tipo = 'cancelamento'
+         where p.loja_id = ${lojaId} and p.status = 'cancelado'
            and p.motoboy_id is not null
            and (p.atualizado_em at time zone 'America/Sao_Paulo')::date between ${de}::date and ${ate}::date
          order by p.atualizado_em, p.id`,
@@ -394,7 +394,6 @@ export function problemasDasLojas(exec: Executor, lojaIds: string[], de: string,
           from public.pedidos p
          where p.loja_id = any(${lojaIds}::uuid[]) and p.status = 'problema' and p.motoboy_id is not null
            and p.entregue_em is null
-           and p.problema_tipo is distinct from 'cancelamento'
            and (p.atualizado_em at time zone 'America/Sao_Paulo')::date between ${de}::date and ${ate}::date
          group by p.motoboy_id`,
   )

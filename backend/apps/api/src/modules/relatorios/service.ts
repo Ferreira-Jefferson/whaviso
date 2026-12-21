@@ -200,7 +200,7 @@ export function criarServicoRelatorios(pool: Pool) {
       const [t, motivos, motivosCanc] = await Promise.all([
         repo.cancelamentoTotais(pool, j),
         repo.motivosProblema(pool, j, f.limite),
-        repo.motivosProblema(pool, j, f.limite, 'cancelamento'),
+        repo.motivosProblema(pool, j, f.limite, 'cancelado'),
       ])
       return {
         periodo: saidaPeriodo(p),

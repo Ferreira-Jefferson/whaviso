@@ -4,7 +4,7 @@ import { desfazEntrega, destinosDoPedido, destinosValidos, exigeMotoboy, motivoO
 
 // Mover e livre, como kanban (decisao de 15/12/2026): qualquer etapa para qualquer outra, nas duas
 // direcoes. Rascunho so vira novo; retirada nao tem saiu_entrega.
-const ETAPAS = ['novo', 'em_preparo', 'pronto', 'saiu_entrega', 'entregue', 'problema']
+const ETAPAS = ['novo', 'em_preparo', 'pronto', 'saiu_entrega', 'entregue', 'problema', 'cancelado']
 
 describe('maquina de estados do pedido', () => {
   for (const modalidade of ['entrega', 'retirada'] as const) {
@@ -36,8 +36,8 @@ describe('maquina de estados do pedido', () => {
   })
 
   it('destinosValidos lista todas as outras etapas', () => {
-    expect(destinosValidos('em_preparo', 'entrega').sort()).toEqual(['entregue', 'novo', 'pronto', 'problema', 'saiu_entrega'].sort())
-    expect(destinosValidos('em_preparo', 'retirada').sort()).toEqual(['entregue', 'novo', 'pronto', 'problema'].sort())
+    expect(destinosValidos('em_preparo', 'entrega').sort()).toEqual(['entregue', 'novo', 'pronto', 'problema', 'cancelado', 'saiu_entrega'].sort())
+    expect(destinosValidos('em_preparo', 'retirada').sort()).toEqual(['entregue', 'novo', 'pronto', 'problema', 'cancelado'].sort())
     expect(destinosValidos('rascunho', 'entrega')).toEqual(['novo'])
   })
 
@@ -47,18 +47,20 @@ describe('maquina de estados do pedido', () => {
     expect(desfazEntrega('entregue', 'problema')).toBe(false)
     expect(desfazEntrega('pronto', 'novo')).toBe(false)
     expect(motivoObrigatorio('problema')).toBe(true)
+    expect(motivoObrigatorio('cancelado')).toBe(true)
   })
 
   it('o painel so oferece saiu_entrega com motoboy atribuido', () => {
     expect(destinosDoPedido('pronto', 'entrega', false)).not.toContain('saiu_entrega')
     expect(destinosDoPedido('pronto', 'entrega', true)).toContain('saiu_entrega')
-    expect(destinosDoPedido('pronto', 'retirada', false).sort()).toEqual(['em_preparo', 'entregue', 'novo', 'problema'])
+    expect(destinosDoPedido('pronto', 'retirada', false).sort()).toEqual(['cancelado', 'em_preparo', 'entregue', 'novo', 'problema'])
     expect(exigeMotoboy('saiu_entrega')).toBe(true)
     expect(exigeMotoboy('entregue')).toBe(false)
   })
 
   it('problema exige motivo; linha so cancela em novo/em_preparo', () => {
     expect(motivoObrigatorio('problema')).toBe(true)
+    expect(motivoObrigatorio('cancelado')).toBe(true)
     expect(motivoObrigatorio('entregue')).toBe(false)
     expect(statusPedido.options.filter(permiteCancelarLinha)).toEqual(['novo', 'em_preparo'])
   })

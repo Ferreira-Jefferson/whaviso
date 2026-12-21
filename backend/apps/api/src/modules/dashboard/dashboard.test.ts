@@ -158,7 +158,7 @@ d('modulo dashboard', () => {
 
   it('resumo: pedido cancelado conta em cancelado, não em problema', async () => {
     const id = await pedido(lojaA, { status: 'problema', total: 500, criado: '2026-03-10T17:00:00Z' })
-    await poolSuper.query(`update public.pedidos set problema_tipo = 'cancelamento' where id = $1`, [id])
+    await poolSuper.query(`update public.pedidos set status = 'cancelado' where id = $1`, [id])
     try {
       const j = (await chamar(donoA, lojaA, `/resumo${Q}`)).json()
       expect(j.por_status.problema).toBe(1)

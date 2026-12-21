@@ -108,7 +108,7 @@ d('encomenda: antecedencia minima e sinal', () => {
     const ids = async () =>
       (await chamar(m, m.dono, m.A.loja, 'GET', `/encomendas?de=${de}&ate=${ate}`)).corpo.itens.map((c: { id: string }) => c.id)
     expect(await ids()).toContain(r.corpo.id)
-    const c = await chamar(m, m.dono, m.A.loja, 'POST', `/${r.corpo.id}/status`, { para: 'problema', cancelamento: true, motivo: 'Cliente desistiu' })
+    const c = await chamar(m, m.dono, m.A.loja, 'POST', `/${r.corpo.id}/status`, { para: 'cancelado', motivo: 'Cliente desistiu' })
     expect(c.status, JSON.stringify(c.corpo)).toBe(200)
     expect(await ids()).not.toContain(r.corpo.id)
   })

@@ -384,11 +384,11 @@ export async function cancelamentoTotais(exec: Executor, j: Janela): Promise<Can
   const r = await consultarUm<CancelamentoTotais>(
     exec,
     sql`select count(*)::int as pedidos,
-               (count(*) filter (where status = 'problema' and problema_tipo is distinct from 'cancelamento'))::int as problemas,
-               (count(*) filter (where status = 'problema' and problema_tipo = 'cancelamento'))::int as cancelados,
-               coalesce(sum(total_centavos) filter (where status = 'problema' and problema_tipo is distinct from 'cancelamento'), 0)::float8
+               (count(*) filter (where status = 'problema'))::int as problemas,
+               (count(*) filter (where status = 'cancelado'))::int as cancelados,
+               coalesce(sum(total_centavos) filter (where status = 'problema'), 0)::float8
                  as valor_perdido,
-               coalesce(sum(total_centavos) filter (where status = 'problema' and problema_tipo = 'cancelamento'), 0)::float8
+               coalesce(sum(total_centavos) filter (where status = 'cancelado'), 0)::float8
                  as valor_cancelado
           from public.pedidos
          where loja_id = any(${j.lojaIds}::uuid[]) and status <> 'rascunho'
@@ -405,18 +405,15 @@ export interface MotivoLinha {
 
 /** Motivo normalizado (trim + minusculas) para agrupar variacoes de digitacao. */
 export async function motivosProblema(
-  exec: Executor, j: Janela, limite: number, tipo: 'problema' | 'cancelamento' = 'problema',
+  exec: Executor, j: Janela, limite: number, status: 'problema' | 'cancelado' = 'problema',
 ): Promise<MotivoLinha[]> {
-  const filtroTipo = tipo === 'cancelamento'
-    ? sql`problema_tipo = 'cancelamento'`
-    : sql`problema_tipo is distinct from 'cancelamento'`
   return consultar<MotivoLinha>(
     exec,
     sql`select lower(btrim(problema_motivo)) as motivo,
                count(*)::int as pedidos,
                sum(total_centavos)::float8 as valor
           from public.pedidos
-         where loja_id = any(${j.lojaIds}::uuid[]) and status = 'problema' and ${filtroTipo}
+         where loja_id = any(${j.lojaIds}::uuid[]) and status = ${status}::status_pedido
            and criado_em >= ${j.inicio} and criado_em < ${j.fim}
          group by 1
          order by pedidos desc, valor desc, motivo
@@ -443,7 +440,7 @@ export async function coortes(exec: Executor, lojaIds: string[], de: string, ate
                  date_trunc('month', criado_em at time zone ${TZ})::date as mes
             from public.pedidos
            where loja_id = any(${lojaIds}::uuid[]) and cliente_id is not null
-             and status not in ('rascunho', 'problema')
+             and status not in ('rascunho', 'problema', 'cancelado')
            group by 1, 2
         ), estreia as (
           select cliente_id, min(mes) as coorte from atividade group by 1

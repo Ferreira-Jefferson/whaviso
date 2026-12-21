@@ -94,16 +94,27 @@ export function criarServicoPainel(pool: Pool, opcoes: OpcoesPainel = {}) {
         const falhas = lojas
           .filter((l) => l.falhas_envio_7d > 0)
           .sort((a, b) => b.falhas_envio_7d - a.falhas_envio_7d)
+        // Número pausado não é cadastro incompleto: a loja já aparece em "Número pausado" (helena-r11-002).
+        const incompletos = cadastro
+          .map((l) => (pausadas.has(l.loja_id) ? { ...l, faltando: l.faltando.filter((f) => f !== 'numero') } : l))
+          .filter((l) => l.faltando.length > 0)
+        // Cartões fora de zero, com o total real (as listas abaixo são cortadas em LIMITE_LISTA).
+        const alertas = [
+          { chave: 'numeros_com_problema' as const, titulo: 'Número de WhatsApp pausado', quantidade: numeros.length },
+          { chave: 'inadimplentes' as const, titulo: 'Contas inadimplentes', quantidade: inad.length },
+          { chave: 'falhas_envio' as const, titulo: 'Lojas com falha de envio', quantidade: falhas.length },
+          { chave: 'lojas_paradas' as const, titulo: 'Lojas paradas', quantidade: paradas.length },
+          { chave: 'trials_vencendo' as const, titulo: 'Trials perto de vencer', quantidade: trials.length },
+          { chave: 'cadastro_incompleto' as const, titulo: 'Lojas com cadastro incompleto', quantidade: incompletos.length },
+        ].filter((a) => a.quantidade > 0)
         return {
           calculado_em: new Date(agoraMs).toISOString(),
+          alertas,
           dias_parada: DIAS_LOJA_PARADA,
           lojas_paradas: paradas.slice(0, LIMITE_LISTA).map(alerta),
           inadimplentes: inad.slice(0, LIMITE_LISTA),
           falhas_envio: falhas.slice(0, LIMITE_LISTA).map(alerta),
-          cadastro_incompleto: cadastro
-            // Número pausado não é cadastro incompleto: a loja já aparece em "Número pausado" (helena-r11-002).
-            .map((l) => (pausadas.has(l.loja_id) ? { ...l, faltando: l.faltando.filter((f) => f !== 'numero') } : l))
-            .filter((l) => l.faltando.length > 0)
+          cadastro_incompleto: incompletos
             .sort((a, b) => new Date(a.criada_em).getTime() - new Date(b.criada_em).getTime())
             .slice(0, LIMITE_LISTA)
             .map((l) => ({

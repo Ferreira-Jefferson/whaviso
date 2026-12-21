@@ -5,7 +5,7 @@ import { criarServicoCaixa, type Ator } from './service'
 import {
   CaixaAbrirEntrada, CaixaFecharEntrada, CaixaRelatorioSaida, CaixaSaida, FiadoBaixaEntrada,
   FiadoCandidatosSaida, FiadoListaSaida, FiadoMarcadoSaida, IdParams, MovimentoEntrada, MovimentoSaida,
-  PedidoIdParams, SessaoAbertaSaida,
+  FiadoListaQuery, PedidoIdParams, SessaoAbertaSaida,
 } from './schemas'
 
 /** Loja efetiva = SO a do escopo resolvido (nunca corpo/query). */
@@ -41,8 +41,8 @@ export function criarCaixaRoutes(): FastifyPluginAsync {
     // Fiado (cliente que paga depois). Rotas fixas antes das de :id.
     app.get('/fiado', {
       ...loja(), preHandler: ver,
-      schema: { response: { 200: FiadoListaSaida } },
-    }, async (req) => svc.fiadoLista(ator(req)))
+      schema: { querystring: FiadoListaQuery, response: { 200: FiadoListaSaida } },
+    }, async (req) => svc.fiadoLista(ator(req), req.query.cliente_id))
 
     app.get('/fiado/candidatos', {
       ...loja(), preHandler: ver,

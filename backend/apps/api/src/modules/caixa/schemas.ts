@@ -25,3 +25,5 @@ export {
 
 export const IdParams = z.strictObject({ id: z.uuid() })
 export const PedidoIdParams = z.strictObject({ pedidoId: z.uuid() })
+/** Filtro opcional do fiado em aberto: só as dívidas de um cliente (usado pela ficha do cliente). */
+export const FiadoListaQuery = z.strictObject({ cliente_id: z.uuid().optional() })

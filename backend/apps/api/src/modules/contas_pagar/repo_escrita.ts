@@ -171,7 +171,7 @@ export async function materializarEntregasPeriodo(
           from public.pedidos p
           join public.motoboys m on m.id = p.motoboy_id and m.loja_id = p.loja_id
           left join public.zonas_entrega z on z.id = p.zona_id and z.loja_id = p.loja_id
-         where p.loja_id = ${lojaId} and p.status in ('entregue', 'problema') and p.motoboy_id is not null
+         where p.loja_id = ${lojaId} and p.status in ('entregue', 'problema', 'cancelado') and p.motoboy_id is not null
            and p.entregue_em >= (${de}::date::timestamp at time zone ${TZ})
            and p.entregue_em < ((${ate}::date + 1)::timestamp at time zone ${TZ})
            and not exists (
@@ -202,7 +202,7 @@ async function materializarEntregasDeAcertoPago(exec: Executor, lojaId: string):
           from public.pedidos p
           join public.motoboys m on m.id = p.motoboy_id and m.loja_id = p.loja_id
           left join public.zonas_entrega z on z.id = p.zona_id and z.loja_id = p.loja_id
-         where p.loja_id = ${lojaId} and p.status in ('entregue', 'problema') and p.motoboy_id is not null
+         where p.loja_id = ${lojaId} and p.status in ('entregue', 'problema', 'cancelado') and p.motoboy_id is not null
            and p.entregue_em is not null
            and exists (
              select 1 from public.acertos_motoboy ac

@@ -105,8 +105,8 @@ export async function criarCobranca(
     const pedido = await repo.buscarPedido(client, pedidoId, lojaId, true)
     if (!pedido) throw new NaoEncontrado('Pedido não encontrado')
     // Nao faz sentido cobrar pedido que ainda nao entrou no fluxo (rascunho) ou que saiu dele
-    // por problema/cancelamento (problema). Barra a geracao de um Pix para esses estados.
-    if (pedido.status === 'rascunho' || pedido.status === 'problema') {
+    // por problema ou cancelamento. Barra a geracao de um Pix para esses estados.
+    if (pedido.status === 'rascunho' || pedido.status === 'problema' || pedido.status === 'cancelado') {
       throw regraNegocio('pedido_status_invalido', 'Pedido neste status não pode ser cobrado')
     }
     if (pedido.total_centavos <= 0) {
@@ -388,7 +388,7 @@ export async function criarCobrancaIntermediada(
   return comTransacao(pool, async (client) => {
     const pedido = await repo.buscarPedido(client, pedidoId, lojaId, true)
     if (!pedido) throw new NaoEncontrado('Pedido não encontrado')
-    if (pedido.status === 'rascunho' || pedido.status === 'problema') {
+    if (pedido.status === 'rascunho' || pedido.status === 'problema' || pedido.status === 'cancelado') {
       throw regraNegocio('pedido_status_invalido', 'Pedido neste status não pode ser cobrado')
     }
     if (pedido.total_centavos <= 0) throw regraNegocio('pedido_sem_total', 'Pedido sem valor a cobrar')

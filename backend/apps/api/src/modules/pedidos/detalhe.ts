@@ -39,7 +39,6 @@ export async function carregarDetalhe(
     fiado: p.fiado,
     observacao: p.observacao,
     problema_motivo: p.problema_motivo,
-    problema_tipo: p.problema_tipo === 'cancelamento' || p.problema_tipo === 'problema' ? p.problema_tipo : null,
     problema_em: p.problema_em,
     problema_por: p.problema_por,
     entregue_em: p.entregue_em,

@@ -114,7 +114,7 @@ export function elegiveis(ex: Executor, lojaId: string, ids: string[] | null) {
 export interface PedidoTravado {
   id: string
   codigo: string
-  status: 'rascunho' | 'novo' | 'em_preparo' | 'pronto' | 'saiu_entrega' | 'entregue' | 'problema'
+  status: 'rascunho' | 'novo' | 'em_preparo' | 'pronto' | 'saiu_entrega' | 'entregue' | 'problema' | 'cancelado'
   modalidade: 'entrega' | 'retirada'
   corrida_id: string | null
   motoboy_id: string | null

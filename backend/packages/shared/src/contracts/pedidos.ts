@@ -48,10 +48,9 @@ export const PedidoSinalEntrada = z.strictObject({ sinal_centavos: Centavos, sin
 export type PedidoSinalEntrada = z.infer<typeof PedidoSinalEntrada>
 
 export const PedidoStatusEntrada = z.strictObject({
+  /** `problema` e `cancelado` exigem o motivo. */
   para: statusPedido,
   motivo: texto(300).optional(),
-  /** Cancelar o pedido: vai para Problema com o tipo cancelamento. Exige o motivo. */
-  cancelamento: z.boolean().optional(),
   /** Sair para entrega fora da área e sem taxa: o dono confirma que sabe (mesma trava do despacho). */
   confirmar_fora_da_area: z.boolean().optional(),
   /** Voltar um pedido de Entregue: o dono confirma que sabe do efeito no caixa e no acerto do motoboy. */
@@ -82,8 +81,6 @@ export const PedidoTransicaoLoteEntrada = z.strictObject({
   pedido_ids: z.array(UuidSchema).min(1).max(100),
   para: statusPedido,
   motivo: texto(300).optional(),
-  /** Cancelar os pedidos: vão para Problema com o tipo cancelamento. Exige o motivo. */
-  cancelamento: z.boolean().optional(),
   confirmar_voltar_entregue: z.boolean().optional(),
 })
 export type PedidoTransicaoLoteEntrada = z.infer<typeof PedidoTransicaoLoteEntrada>
@@ -100,7 +97,7 @@ export const PedidoTransicaoLoteSaida = z.strictObject({
 })
 export type PedidoTransicaoLoteSaida = z.infer<typeof PedidoTransicaoLoteSaida>
 
-export const colunaKanban = z.enum(['novo', 'em_preparo', 'pronto', 'saiu_entrega', 'entregue', 'problema'])
+export const colunaKanban = z.enum(['novo', 'em_preparo', 'pronto', 'saiu_entrega', 'entregue', 'problema', 'cancelado'])
 export type ColunaKanban = z.infer<typeof colunaKanban>
 
 export const KanbanQuery = z.strictObject({
@@ -145,7 +142,6 @@ export const PedidoCard = z.strictObject({
   cliente_suspeito: z.boolean(),
   cliente_suspeito_motivo: z.string().nullable(),
   problema_motivo: z.string().nullable(),
-  problema_tipo: z.enum(['problema', 'cancelamento']).nullable().optional(),
   problema_em: DataHoraIso.nullable().optional(),
   motoboy_nome: z.string().nullable(),
   /** Saiu por entregador de aplicativo (sem motoboy da loja). */
@@ -196,6 +192,7 @@ export const PedidoKanbanSaida = z.strictObject({
     saiu_entrega: KanbanColuna.optional(),
     entregue: KanbanColuna.optional(),
     problema: KanbanColuna.optional(),
+    cancelado: KanbanColuna.optional(),
   }),
 })
 export type PedidoKanbanSaida = z.infer<typeof PedidoKanbanSaida>
@@ -251,8 +248,6 @@ export const PedidoDetalheSaida = z.strictObject({
   fiado: z.boolean().optional(),
   observacao: z.string().nullable(),
   problema_motivo: z.string().nullable(),
-  /** Tipo do Problema: problema comum ou cancelamento. Null fora de Problema. */
-  problema_tipo: z.enum(['problema', 'cancelamento']).nullable(),
   problema_em: DataHoraIso.nullable(),
   /** E-mail de quem marcou o problema ou cancelou. */
   problema_por: z.string().nullable(),

@@ -165,25 +165,23 @@ export async function atualizarStatus(
   de: StatusPedido,
   para: StatusPedido,
   motivo: string | null,
-  autor: { userId: string; cancelamento: boolean } | null = null,
+  autor: { userId: string } | null = null,
 ) {
   return consultarUm<{ id: string }>(
     exec,
     sql`update public.pedidos
            set status = ${para}::status_pedido,
-               problema_motivo = case when ${para}::status_pedido = 'problema' then ${motivo}
+               problema_motivo = case when ${para}::status_pedido in ('problema', 'cancelado') then ${motivo}
                                       else problema_motivo end,
-               problema_tipo = case when ${para}::status_pedido = 'problema'
-                                    then ${autor?.cancelamento ? 'cancelamento' : 'problema'} else problema_tipo end,
-               problema_em = case when ${para}::status_pedido = 'problema' then now() else problema_em end,
-               problema_por_user_id = case when ${para}::status_pedido = 'problema' then ${autor?.userId ?? null}::uuid
+               problema_em = case when ${para}::status_pedido in ('problema', 'cancelado') then now() else problema_em end,
+               problema_por_user_id = case when ${para}::status_pedido in ('problema', 'cancelado') then ${autor?.userId ?? null}::uuid
                                            else problema_por_user_id end,
                -- Entregue para Problema mantém a hora da entrega: o motoboy foi, então o acerto paga a
                -- entrega no mesmo valor antes e depois de fechar. Sair de Entregue ou de Problema para
                -- outra etapa desfaz a entrega.
                entregue_em = case when ${para}::status_pedido = 'entregue' then now()
-                                  when ${para}::status_pedido <> 'problema'
-                                       and ${de}::status_pedido in ('entregue', 'problema') then null
+                                  when ${para}::status_pedido not in ('problema', 'cancelado')
+                                       and ${de}::status_pedido in ('entregue', 'problema', 'cancelado') then null
                                   else entregue_em end
          where id = ${id} and loja_id = ${lojaId} and status = ${de}::status_pedido
         returning id`,

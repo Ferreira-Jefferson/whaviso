@@ -62,7 +62,7 @@ d('modulo pedidos (integracao)', () => {
       expect(c.itens[0].opcoes.map((o: { nome_snapshot: string }) => o.nome_snapshot).sort()).toEqual(['Bacon', 'Grande'])
       expect(c.cliente.telefone_mascarado).toMatch(/1234$/)
       expect(JSON.stringify(c)).not.toContain(TELEFONE)
-      expect(c.destinos).toEqual(['em_preparo', 'pronto', 'entregue', 'problema'])
+      expect(c.destinos).toEqual(['em_preparo', 'pronto', 'entregue', 'problema', 'cancelado'])
     })
 
     it('pedido de entrega casa a zona pelo bairro do endereço (cida-r5-002)', async () => {
@@ -218,7 +218,7 @@ d('modulo pedidos (integracao)', () => {
       }
       // Sem motoboy atribuido, o pedido nao sai (regra do despacho) e o destino nem e oferecido.
       const pronto = (await chamar(m, m.dono, m.A.loja, 'GET', `/${p.id}`)).corpo
-      expect(pronto.destinos).toEqual(['novo', 'em_preparo', 'entregue', 'problema'])
+      expect(pronto.destinos).toEqual(['novo', 'em_preparo', 'entregue', 'problema', 'cancelado'])
       const sem = await mover(p.id, 'saiu_entrega')
       expect(sem.status).toBe(422)
       expect(sem.corpo.error.code).toBe('motoboy_obrigatorio')
@@ -231,7 +231,7 @@ d('modulo pedidos (integracao)', () => {
       const f = (await chamar(m, m.dono, m.A.loja, 'GET', `/${p.id}`)).corpo
       expect(f.entregue_em).not.toBeNull()
       // Entregue ainda aceita "problema" (refeicao errada, item faltando).
-      expect(f.destinos).toEqual(['novo', 'em_preparo', 'pronto', 'saiu_entrega', 'problema'])
+      expect(f.destinos).toEqual(['novo', 'em_preparo', 'pronto', 'saiu_entrega', 'problema', 'cancelado'])
     })
 
     it('kanban: entrega fora da área e sem taxa só sai com confirmação, mesmo com zona de raio ativa', async () => {
@@ -293,7 +293,7 @@ d('modulo pedidos (integracao)', () => {
       expect(mov.rows[0].n).toBeLessThanOrEqual(1)
       // Kanban oferece todas as etapas (menos a atual) nas duas direcoes.
       const d = (await chamar(m, m.dono, m.A.loja, 'GET', `/${p.id}`)).corpo
-      expect([...d.destinos].sort()).toEqual(['em_preparo', 'entregue', 'novo', 'problema', 'saiu_entrega'])
+      expect([...d.destinos].sort()).toEqual(['cancelado', 'em_preparo', 'entregue', 'novo', 'problema', 'saiu_entrega'])
     })
 
     it('rascunho so vira novo; ninguem volta a rascunho; repetir a mesma etapa da 409', async () => {
@@ -411,7 +411,7 @@ d('modulo pedidos (integracao)', () => {
       expect(lote.length).toBe(3)
       const card = k.corpo.colunas.novo.itens[0]
       expect(card.cliente_nome).toBe(NOME_CLIENTE)
-      expect(card.destinos).toEqual(['em_preparo', 'pronto', 'entregue', 'problema'])
+      expect(card.destinos).toEqual(['em_preparo', 'pronto', 'entregue', 'problema', 'cancelado'])
       const ret = await chamar(m, m.dono, m.A.loja, 'GET', '/?modalidade=retirada&coluna=novo')
       expect(ret.corpo.colunas.novo.itens.every((i: { modalidade: string }) => i.modalidade === 'retirada')).toBe(true)
       const semCol = await chamar(m, m.dono, m.A.loja, 'GET', `/?cursor=${k.corpo.colunas.novo.proximoCursor}`)
@@ -419,7 +419,7 @@ d('modulo pedidos (integracao)', () => {
       const ruim = await chamar(m, m.dono, m.A.loja, 'GET', '/?coluna=novo&cursor=lixo')
       expect(ruim.status).toBe(400)
       const todas = await chamar(m, m.dono, m.A.loja, 'GET', '/')
-      expect(Object.keys(todas.corpo.colunas)).toEqual(['novo', 'em_preparo', 'pronto', 'saiu_entrega', 'entregue', 'problema'])
+      expect(Object.keys(todas.corpo.colunas)).toEqual(['novo', 'em_preparo', 'pronto', 'saiu_entrega', 'entregue', 'problema', 'cancelado'])
     })
 
     it('kanban: o resumo do endereço não repete o bairro que a rua já traz (cida-r18-001)', async () => {

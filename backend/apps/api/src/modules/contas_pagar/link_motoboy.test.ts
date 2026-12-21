@@ -140,8 +140,8 @@ d('link só de leitura do motoboy', () => {
       [m.A.loja, zona, mb, corrida, codigo])).rows[0]!.id
     const comProblema = await novo('PROB-1')
     const cancelado = await novo('CANC-1')
-    await poolSuper.query("update public.pedidos set status = 'problema', problema_tipo = 'problema', problema_motivo = 'ninguém atendeu' where id = $1", [comProblema])
-    await poolSuper.query("update public.pedidos set status = 'problema', problema_tipo = 'cancelamento', problema_motivo = 'cliente desistiu' where id = $1", [cancelado])
+    await poolSuper.query("update public.pedidos set status = 'problema', problema_motivo = 'ninguém atendeu' where id = $1", [comProblema])
+    await poolSuper.query("update public.pedidos set status = 'cancelado', problema_motivo = 'cliente desistiu' where id = $1", [cancelado])
     const link = await criar(mb)
     const r = await publico(link.token)
     expect(r.status, r.body).toBe(200)

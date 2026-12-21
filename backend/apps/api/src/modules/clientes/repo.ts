@@ -146,12 +146,10 @@ export async function resumoPedidos(exec: Executor, lojaId: string, id: string) 
     sql`select c.pedidos_total as total, ${TS('c.ultimo_pedido_em')} as ultimo,
                (select coalesce(sum(p.total_centavos), 0)::int from public.pedidos p
                  where p.cliente_id = c.id and p.loja_id = c.loja_id and p.status <> 'rascunho'
-                   and not (p.status = 'problema' and p.problema_tipo is not distinct from 'cancelamento')) as gasto,
-               -- Fiado em aberto: marcado como fiado, sem baixa e não cancelado (mesma conta do caixa).
-               (select coalesce(sum(p.total_centavos), 0)::int from public.pedidos p
-                 where p.cliente_id = c.id and p.loja_id = c.loja_id
-                   and p.fiado_em is not null and p.fiado_baixa_em is null
-                   and not (p.status = 'problema' and p.problema_tipo is not distinct from 'cancelamento')) as fiado
+                   and p.status <> 'cancelado') as gasto,
+               -- Fiado em aberto: função única do banco, a mesma do caixa (pedido em problema não é dívida).
+               (select coalesce(sum(f.total_centavos), 0)::int
+                  from public.fiado_em_aberto(c.loja_id, c.id) f) as fiado
           from public.clientes c
          where c.id = ${id} and c.loja_id = ${lojaId}`,
   )

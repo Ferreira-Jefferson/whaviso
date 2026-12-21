@@ -142,7 +142,7 @@ export function criarServicoLinkMotoboy(pool: Pool) {
         sql`select p.codigo, to_char(lc.data, 'YYYY-MM-DD') as data,
                    to_char(coalesce(p.entregue_em, lc.criado_em) at time zone ${TZ}, 'HH24:MI') as hora,
                    e.bairro, lc.valor_centavos,
-                   (p.entregue_em is not null and p.status in ('entregue', 'problema')) as conta
+                   (p.entregue_em is not null and p.status in ('entregue', 'problema', 'cancelado')) as conta
               from public.motoboy_lancamentos lc
               join public.pedidos p on p.id = lc.pedido_id and p.loja_id = lc.loja_id
               left join public.enderecos e on e.id = p.endereco_id and e.loja_id = p.loja_id
@@ -167,7 +167,7 @@ export function criarServicoLinkMotoboy(pool: Pool) {
               left join public.zonas_entrega z on z.id = p.zona_id and z.loja_id = p.loja_id
              where p.loja_id = ${l.loja_id} and p.motoboy_id = ${l.motoboy_id}
                and (p.status = 'saiu_entrega'
-                    or (p.status = 'problema' and p.entregue_em is null and p.problema_tipo is distinct from 'cancelamento'
+                    or (p.status = 'problema' and p.entregue_em is null
                         and exists (select 1 from public.corridas co where co.id = p.corrida_id and co.status = 'despachada')))
              order by p.corrida_id nulls last, p.ordem_parada nulls last, p.criado_em`,
       )

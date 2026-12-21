@@ -4,7 +4,7 @@
 import type { ModalidadePedido, StatusPedido } from '@whaviso/shared/contracts'
 
 // Etapas do kanban. O dono leva o pedido para qualquer uma, nas duas direções (decisão de 15/12/2026).
-const ETAPAS: readonly StatusPedido[] = ['novo', 'em_preparo', 'pronto', 'saiu_entrega', 'entregue', 'problema']
+const ETAPAS: readonly StatusPedido[] = ['novo', 'em_preparo', 'pronto', 'saiu_entrega', 'entregue', 'problema', 'cancelado']
 
 /**
  * true se `de -> para` e permitida para a modalidade. Mover e livre, como kanban: qualquer etapa para
@@ -26,15 +26,15 @@ export function podeTransicionar(
 
 /**
  * Voltar de `entregue` para uma etapa do fluxo desfaz a entrega: sai do caixa do dia e do acerto do
- * motoboy. `problema` fica de fora: reclamacao depois da entrega nao desfaz a entrega (o motoboy foi).
+ * motoboy. `problema` e `cancelado` ficam de fora: reclamacao depois da entrega nao desfaz a entrega (o motoboy foi).
  */
 export function desfazEntrega(de: StatusPedido, para: StatusPedido): boolean {
-  return de === 'entregue' && para !== 'entregue' && para !== 'problema'
+  return de === 'entregue' && para !== 'entregue' && para !== 'problema' && para !== 'cancelado'
 }
 
-/** Sair de `problema` para uma etapa do fluxo: se o pedido tinha sido entregue, o acerto do motoboy estorna. */
+/** Sair de `problema` ou `cancelado` para uma etapa do fluxo: se o pedido tinha sido entregue, o acerto do motoboy estorna. */
 export function saiDeProblema(de: StatusPedido, para: StatusPedido): boolean {
-  return de === 'problema' && para !== 'problema' && para !== 'entregue'
+  return (de === 'problema' || de === 'cancelado') && para !== 'problema' && para !== 'cancelado' && para !== 'entregue'
 }
 
 /** Destinos validos a partir de `de` (para o painel desenhar os botoes). */
@@ -63,9 +63,9 @@ export function exigeMotoboy(para: StatusPedido): boolean {
   return para === 'saiu_entrega'
 }
 
-/** `problema` exige motivo (o check do banco tambem obriga). */
+/** `problema` e `cancelado` exigem motivo. */
 export function motivoObrigatorio(para: StatusPedido): boolean {
-  return para === 'problema'
+  return para === 'problema' || para === 'cancelado'
 }
 
 /** Linha de itens so pode ser cancelada enquanto o pedido esta em novo/em_preparo. */

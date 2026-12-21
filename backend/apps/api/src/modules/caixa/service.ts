@@ -87,7 +87,7 @@ export function criarServicoCaixa(pool: Pool) {
       repo.fiadoRecebidoNoTurno(pool, a.lojaId, inicio, fim),
       repo.fiadoResumo(pool, a.lojaId, inicio, fim),
       repo.problemasNoTurno(pool, a.lojaId, inicio, fim),
-      repo.problemasNoTurno(pool, a.lojaId, inicio, fim, 'cancelamento'),
+      repo.problemasNoTurno(pool, a.lojaId, inicio, fim, 'cancelado'),
       repo.pedidosAbertos(pool, a.lojaId),
       repo.pedidosProblemaAbertos(pool, a.lojaId),
       repo.dinheiroComMotoboys(pool, a.lojaId, inicio, fim),
@@ -270,6 +270,10 @@ export function criarServicoCaixa(pool: Pool) {
         qtd: tr.cancelados.qtd, total_centavos: tr.cancelados.total, pago_online_centavos: tr.cancelados.pagoOnline,
         sinal_pago_centavos: tr.cancelados.sinal,
       },
+      // Sinal e Pix recebidos de pedido cancelado: o dono precisa devolver.
+      a_devolver: {
+        qtd: tr.cancelados.qtdComValor, total_centavos: tr.cancelados.pagoOnline + tr.cancelados.sinal,
+      },
       com_motoboys: {
         entregas_qtd: tr.motoboys.entregasQtd, dinheiro_entregue_centavos: tr.motoboys.entregueTotal,
         na_rua_corridas_qtd: tr.motoboys.naRuaCorridas, na_rua_dinheiro_centavos: tr.motoboys.naRuaTotal,
@@ -297,8 +301,8 @@ export function criarServicoCaixa(pool: Pool) {
 
   // ---- Fiado: cliente que paga depois ------------------------------------------------------
 
-  async function fiadoLista(a: Ator): Promise<FiadoListaSaida> {
-    const itens = await repo.listarFiado(pool, a.lojaId)
+  async function fiadoLista(a: Ator, clienteId?: string): Promise<FiadoListaSaida> {
+    const itens = await repo.listarFiado(pool, a.lojaId, clienteId)
     return { itens, total_centavos: itens.reduce((s, i) => s + i.total_centavos, 0) }
   }
 

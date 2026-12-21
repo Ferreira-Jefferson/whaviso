@@ -283,7 +283,7 @@ d('modulo relatorios', () => {
 
   it('cancelamentos: pedido cancelado fica separado de problema', async () => {
     const id = await pedido(lojaA, { status: 'problema', total: 450, criado: '2026-03-12T16:00:00Z', motivo: 'Cliente desistiu' })
-    await poolSuper.query(`update public.pedidos set problema_tipo = 'cancelamento' where id = $1`, [id])
+    await poolSuper.query(`update public.pedidos set status = 'cancelado' where id = $1`, [id])
     try {
       const j = (await chamar(donoA, lojaA, `/cancelamentos?${Q}`)).json()
       expect(j.total_problemas).toBe(2)

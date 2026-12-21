@@ -261,7 +261,7 @@ export async function pedidosPagosNoTurno(exec: Executor, lojaId: string, inicio
               select coalesce(sum(coalesce(x.valor_pedido_centavos, x.valor_centavos)), 0) as pago, max(x.pago_em) as pago_em
                 from public.pagamentos x
                where x.loja_id = p.loja_id and x.pedido_id = p.id and x.status = 'pago') g on true
-           where p.loja_id = ${lojaId} and p.status not in ('rascunho', 'problema')
+           where p.loja_id = ${lojaId} and p.status not in ('rascunho', 'problema', 'cancelado')
              and p.fiado_em is null
              and not exists (select 1 from public.movimentos_caixa m
                               where m.loja_id = p.loja_id and m.pedido_id = p.id and m.tipo = 'venda')
@@ -307,34 +307,33 @@ export async function pedidosPagosNoTurno(exec: Executor, lojaId: string, inicio
 }
 
 /**
- * Pedidos marcados como `problema` (ou cancelados, com `tipo`) no turno: ficam FORA do total recebido (o dinheiro não é contado
+ * Pedidos marcados como `problema` (ou `cancelado`, conforme `status`) no turno: ficam FORA do total recebido (o dinheiro não é contado
  * como venda). Aparecem à parte para o dono saber que o pedido existe. `pago_online` é a parte que já
  * tinha pagamento online confirmado (Pix pago): esse dinheiro entrou de verdade e pode precisar de devolução.
  * Mesma janela de data dos pedidos pagos (pagamento, entrega ou última atualização).
  */
 export async function problemasNoTurno(
-  exec: Executor, lojaId: string, inicio: Date, fim: Date, tipo: 'problema' | 'cancelamento' = 'problema',
+  exec: Executor, lojaId: string, inicio: Date, fim: Date, status: 'problema' | 'cancelado' = 'problema',
 ) {
-  const filtroTipo = tipo === 'cancelamento'
-    ? sql`p.problema_tipo = 'cancelamento'`
-    : sql`p.problema_tipo is distinct from 'cancelamento'`
-  const r = await consultarUm<{ qtd: number; total: number; pago_online: number; sinal: number }>(
+  const r = await consultarUm<{ qtd: number; total: number; pago_online: number; sinal: number; qtd_com_valor: number }>(
     exec,
     sql`select count(*)::int as qtd,
                coalesce(sum(p.total_centavos), 0)::float8 as total,
                coalesce(sum(least(p.total_centavos, g.pago)) filter (where g.pago_em is not null), 0)::float8 as pago_online,
                -- Sinal da encomenda mora em pedidos.sinal_centavos e inclui o que veio por Pix (que ja
                -- esta em pago_online). Soma so o que ficou de fora do Pix, para nao contar duas vezes.
-               coalesce(sum(greatest(0, least(p.total_centavos, p.sinal_centavos) - least(p.total_centavos, g.pago))), 0)::float8 as sinal
+               coalesce(sum(greatest(0, least(p.total_centavos, p.sinal_centavos) - least(p.total_centavos, g.pago))), 0)::float8 as sinal,
+               -- Pedidos que têm dinheiro recebido (Pix ou sinal) a devolver.
+               (count(*) filter (where g.pago_em is not null or p.sinal_centavos > 0))::int as qtd_com_valor
           from public.pedidos p
           left join lateral (
             select max(x.pago_em) as pago_em, coalesce(sum(coalesce(x.valor_pedido_centavos, x.valor_centavos)), 0) as pago from public.pagamentos x
              where x.loja_id = p.loja_id and x.pedido_id = p.id and x.status = 'pago') g on true
-         where p.loja_id = ${lojaId} and p.status = 'problema' and ${filtroTipo} and p.fiado_em is null
+         where p.loja_id = ${lojaId} and p.status = ${status}::status_pedido and p.fiado_em is null
            and coalesce(g.pago_em, p.entregue_em, p.atualizado_em) >= ${inicio}
            and coalesce(g.pago_em, p.entregue_em, p.atualizado_em) < ${fim}`,
   )
-  return { qtd: r!.qtd, total: r!.total, pagoOnline: r!.pago_online, sinal: r!.sinal }
+  return { qtd: r!.qtd, total: r!.total, pagoOnline: r!.pago_online, sinal: r!.sinal, qtdComValor: r!.qtd_com_valor }
 }
 
 /** Fiado recebido (baixa) no turno, por forma de pagamento escolhida na baixa. */
@@ -352,18 +351,18 @@ export async function fiadoRecebidoNoTurno(exec: Executor, lojaId: string, inici
 }
 
 /**
- * Fiado marcado no turno (sem pedido com problema, que não é dívida), a parte dele que já foi paga
- * (baixa) e o fiado total em aberto da loja, com a contagem.
+ * Fiado marcado no turno, a parte dele que já foi paga (baixa) e o fiado total em aberto da loja, com a
+ * contagem. A regra do que é dívida (pedido em problema ou cancelado não é) mora na função
+ * `fiado_pedidos` do banco, a mesma da ficha do cliente.
  */
 export async function fiadoResumo(exec: Executor, lojaId: string, inicio: Date, fim: Date) {
   const r = await consultarUm<{ marcado: number; quitado: number; em_aberto: number; qtd_aberto: number }>(
     exec,
-    sql`select coalesce(sum(total_centavos) filter (where fiado_em >= ${inicio} and fiado_em < ${fim} and status <> 'problema'), 0)::float8 as marcado,
-               coalesce(sum(total_centavos) filter (where fiado_em >= ${inicio} and fiado_em < ${fim} and status <> 'problema' and fiado_baixa_em is not null), 0)::float8 as quitado,
-               coalesce(sum(total_centavos) filter (where fiado_baixa_em is null and status <> 'problema'), 0)::float8 as em_aberto,
-               (count(*) filter (where fiado_baixa_em is null and status <> 'problema'))::int as qtd_aberto
-          from public.pedidos
-         where loja_id = ${lojaId} and fiado_em is not null`,
+    sql`select coalesce(sum(total_centavos) filter (where fiado_em >= ${inicio} and fiado_em < ${fim}), 0)::float8 as marcado,
+               coalesce(sum(total_centavos) filter (where fiado_em >= ${inicio} and fiado_em < ${fim} and fiado_baixa_em is not null), 0)::float8 as quitado,
+               coalesce(sum(total_centavos) filter (where fiado_baixa_em is null), 0)::float8 as em_aberto,
+               (count(*) filter (where fiado_baixa_em is null))::int as qtd_aberto
+          from public.fiado_pedidos(${lojaId})`,
   )
   return r!
 }
@@ -418,7 +417,7 @@ export async function dinheiroComMotoboys(exec: Executor, lojaId: string, inicio
 
 /**
  * Pedidos com problema ainda não resolvidos (status problema, fiado ou não). Não se sobrepõem a
- * `pedidosAbertos` (status diferente) nem ao fiado em aberto (que exclui problema). Cancelados (problema_tipo cancelamento) ficam fora.
+ * `pedidosAbertos` (status diferente) nem ao fiado em aberto (que exclui problema). Cancelados têm status próprio e ficam fora.
  */
 export async function pedidosProblemaAbertos(exec: Executor, lojaId: string) {
   const r = await consultarUm<{ qtd: number; total: number; codigos: string[] }>(
@@ -426,7 +425,7 @@ export async function pedidosProblemaAbertos(exec: Executor, lojaId: string) {
     sql`select count(*)::int as qtd, coalesce(sum(total_centavos), 0)::float8 as total,
                coalesce((array_agg(codigo order by codigo))[1:10], '{}') as codigos
           from public.pedidos
-         where loja_id = ${lojaId} and status = 'problema' and problema_tipo is distinct from 'cancelamento'`,
+         where loja_id = ${lojaId} and status = 'problema'`,
   )
   return { qtd: r!.qtd, total: r!.total, codigos: r!.codigos }
 }
@@ -441,19 +440,17 @@ export interface FiadoLinha {
 }
 
 /**
- * Quem deve: pedidos fiado sem baixa, do mais antigo ao mais novo. Nome do cliente so para exibir.
+ * Quem deve: o fiado em aberto (função `fiado_em_aberto`), do mais antigo ao mais novo. Nome do cliente so para exibir.
  * Pedido em `problema` (entrega que falhou) nao e divida: sai da lista e volta se o dono o reabrir.
  */
-export async function listarFiado(exec: Executor, lojaId: string) {
+export async function listarFiado(exec: Executor, lojaId: string, clienteId?: string) {
   return consultar<FiadoLinha>(
     exec,
-    sql`select p.id as pedido_id, p.codigo, p.cliente_id, c.nome as cliente_nome, p.total_centavos,
-               ${TS('p.fiado_em')} as fiado_em
-          from public.pedidos p
-          left join public.clientes c on c.id = p.cliente_id and c.loja_id = p.loja_id
-         where p.loja_id = ${lojaId} and p.fiado_em is not null and p.fiado_baixa_em is null
-           and p.status <> 'problema'
-         order by p.fiado_em, p.id
+    sql`select f.pedido_id, f.codigo, f.cliente_id, c.nome as cliente_nome, f.total_centavos,
+               ${TS('f.fiado_em')} as fiado_em
+          from public.fiado_em_aberto(${lojaId}, ${clienteId ?? null}::uuid) f
+          left join public.clientes c on c.id = f.cliente_id and c.loja_id = ${lojaId}
+         order by f.fiado_em, f.pedido_id
          limit 500`,
   )
 }
@@ -474,7 +471,7 @@ export async function listarCandidatosFiado(exec: Executor, lojaId: string) {
                ${TS('p.criado_em')} as criado_em
           from public.pedidos p
           left join public.clientes c on c.id = p.cliente_id and c.loja_id = p.loja_id
-         where p.loja_id = ${lojaId} and p.status not in ('rascunho', 'problema')
+         where p.loja_id = ${lojaId} and p.status not in ('rascunho', 'problema', 'cancelado')
            and p.fiado_em is null and p.criado_em >= now() - interval '14 days'
            and not exists (select 1 from public.movimentos_caixa m
                             where m.loja_id = p.loja_id and m.pedido_id = p.id and m.tipo = 'venda')
@@ -502,7 +499,7 @@ export async function marcarFiado(exec: Executor, lojaId: string, pedidoId: stri
   )
   if (!atual) return { ok: false, motivo: 'nao_encontrado' }
   if (atual.fiado_em) return { ok: false, motivo: 'ja_fiado' }
-  if (atual.status === 'rascunho' || atual.status === 'problema') return { ok: false, motivo: 'status_invalido' }
+  if (atual.status === 'rascunho' || atual.status === 'problema' || atual.status === 'cancelado') return { ok: false, motivo: 'status_invalido' }
   if (atual.pago) return { ok: false, motivo: 'ja_pago' }
   const r = await consultarUm<{ fiado_em: string }>(
     exec,
@@ -516,15 +513,15 @@ export type BaixaFiado =
   | { ok: true; fiado_em: string; fiado_baixa_em: string }
   | { ok: false; motivo: 'nao_encontrado' | 'sem_divida' }
 
-/** Da baixa no fiado: so se o pedido e fiado e ainda sem baixa. */
+/** Da baixa no fiado: so se o pedido esta no fiado em aberto (função `fiado_em_aberto`). */
 export async function baixarFiado(
   exec: Executor, lojaId: string, pedidoId: string, forma: FormaPagamento,
 ): Promise<BaixaFiado> {
   const r = await consultarUm<{ fiado_em: string; fiado_baixa_em: string }>(
     exec,
     sql`update public.pedidos set fiado_baixa_em = now(), fiado_baixa_forma = ${forma}
-         where id = ${pedidoId} and loja_id = ${lojaId} and fiado_em is not null and fiado_baixa_em is null
-           and status <> 'problema'
+         where id = ${pedidoId} and loja_id = ${lojaId}
+           and id in (select pedido_id from public.fiado_em_aberto(${lojaId}))
         returning ${TS('fiado_em')} as fiado_em, ${TS('fiado_baixa_em')} as fiado_baixa_em`,
   )
   if (r) return { ok: true, ...r }

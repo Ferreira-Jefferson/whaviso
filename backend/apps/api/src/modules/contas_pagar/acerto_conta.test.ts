@@ -82,7 +82,7 @@ d('contas a pagar: acerto somado da conta', () => {
       // Pedido cancelado não é "com problema": fica fora do contador.
       const cancelado = await semearPedidoEntregue(lojaC, { motoboyId: diego, zonaId: zona, entregueEmUtc: hojeUtc(18) })
       await poolSuper.query(
-        "update public.pedidos set status = 'problema', problema_tipo = 'cancelamento', problema_motivo = 'cliente desistiu', entregue_em = null, atualizado_em = now() where id = $1",
+        "update public.pedidos set status = 'cancelado', problema_motivo = 'cliente desistiu', entregue_em = null, atualizado_em = now() where id = $1",
         [cancelado],
       )
       const r = await chamar(m, m.dono, lojaC, 'GET', `/acertos/conta?de=${dia}&ate=${dia}`)
@@ -142,7 +142,7 @@ d('contas a pagar: acerto somado da conta', () => {
       await semearPedidoEntregue(lojaC, { motoboyId: diego, zonaId: zona, entregueEmUtc: `${dia}T15:00:00Z` })
       const cancelado = await semearPedidoEntregue(lojaC, { motoboyId: diego, zonaId: zona, entregueEmUtc: `${dia}T16:00:00Z` })
       await poolSuper.query(
-        "update public.pedidos set status = 'problema', problema_tipo = 'cancelamento', problema_motivo = 'cliente desistiu', entregue_em = null, atualizado_em = now() where id = $1",
+        "update public.pedidos set status = 'cancelado', problema_motivo = 'cliente desistiu', entregue_em = null, atualizado_em = now() where id = $1",
         [cancelado],
       )
       const r = await chamar(m, m.dono, lojaC, 'GET', `/acertos?de=${dia}&ate=${dia}`)

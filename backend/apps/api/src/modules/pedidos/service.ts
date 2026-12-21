@@ -47,7 +47,7 @@ export interface Ator {
   userId: string
 }
 
-const COLUNAS: readonly ColunaKanban[] = ['novo', 'em_preparo', 'pronto', 'saiu_entrega', 'entregue', 'problema']
+const COLUNAS: readonly ColunaKanban[] = ['novo', 'em_preparo', 'pronto', 'saiu_entrega', 'entregue', 'problema', 'cancelado']
 const CursorSchema = z.tuple([z.string().min(1).max(40), z.uuid()])
 const TETO_TOTAL = 1_000_000_000
 
@@ -376,7 +376,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra, mapas: Clien
    */
   async function transicaoLote(a: Ator, b: PedidoTransicaoLoteEntrada): Promise<PedidoTransicaoLoteSaida> {
     const ids = [...new Set(b.pedido_ids)]
-    if (motivoObrigatorio(b.para) && !b.motivo) throw regraNegocio('motivo_obrigatorio', b.cancelamento ? 'Informe o motivo do cancelamento' : 'Informe o motivo do problema')
+    if (motivoObrigatorio(b.para) && !b.motivo) throw regraNegocio('motivo_obrigatorio', b.para === 'cancelado' ? 'Informe o motivo do cancelamento' : 'Informe o motivo do problema')
     const resultados = await comTransacao(pool, async (tx) => {
       const pedidos = await escrita.travarPedidos(tx, a.lojaId, ids)
       if (pedidos.length !== ids.length) throw naoEncontrado('Pedido não encontrado')
@@ -398,7 +398,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra, mapas: Clien
           out.push({ pedido_id: p.id, codigo: p.codigo, de: p.status, para: b.para, mudou: false })
           continue
         }
-        const r = await escrita.atualizarStatus(tx, a.lojaId, p.id, p.status, b.para, b.motivo ?? null, { userId: a.userId, cancelamento: b.cancelamento === true })
+        const r = await escrita.atualizarStatus(tx, a.lojaId, p.id, p.status, b.para, b.motivo ?? null, { userId: a.userId })
         // Sob FOR UPDATE nenhuma outra transacao muda o status no meio; a guarda fecha o invariante.
         if (!r) throw conflito('status_alterado', 'Um pedido mudou de status, atualize a tela')
         if (desfazEntrega(p.status, b.para) || saiDeProblema(p.status, b.para) || b.para === 'entregue') {
@@ -481,7 +481,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra, mapas: Clien
     if (!podeTransicionar(p.status, b.para, p.modalidade)) {
       throw conflito('transicao_invalida', 'Mudança de status não permitida')
     }
-    if (motivoObrigatorio(b.para) && !b.motivo) throw regraNegocio('motivo_obrigatorio', b.cancelamento ? 'Informe o motivo do cancelamento' : 'Informe o motivo do problema')
+    if (motivoObrigatorio(b.para) && !b.motivo) throw regraNegocio('motivo_obrigatorio', b.para === 'cancelado' ? 'Informe o motivo do cancelamento' : 'Informe o motivo do problema')
     if (exigeMotoboy(b.para) && !temEntregador(p)) throw semMotoboyErro([p.codigo])
     if (desfazEntrega(p.status, b.para) && !b.confirmar_voltar_entregue) throw voltarDeEntregueErro([p.codigo])
     if (b.para === 'saiu_entrega' && !b.confirmar_fora_da_area) {
@@ -497,7 +497,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra, mapas: Clien
       }
     }
     await comTransacao(pool, async (tx) => {
-      const r = await escrita.atualizarStatus(tx, a.lojaId, id, p.status, b.para, b.motivo ?? null, { userId: a.userId, cancelamento: b.cancelamento === true })
+      const r = await escrita.atualizarStatus(tx, a.lojaId, id, p.status, b.para, b.motivo ?? null, { userId: a.userId })
       if (!r) throw conflito('status_alterado', 'O pedido mudou de status, atualize a tela')
       if (desfazEntrega(p.status, b.para) || saiDeProblema(p.status, b.para) || b.para === 'entregue') {
         await escrita.ajustarAcertoDoPedido(tx, { lojaId: a.lojaId, pedidoId: id, codigo: p.codigo, para: b.para, userId: a.userId })

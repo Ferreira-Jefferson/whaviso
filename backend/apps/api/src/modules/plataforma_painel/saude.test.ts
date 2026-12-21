@@ -182,4 +182,23 @@ d('plataforma_painel: saude das lojas', () => {
     const longe = await get(operador, '/saude')
     expect(longe.corpo.trials_vencendo.map((t: { conta_id: string }) => t.conta_id)).not.toContain(conta)
   })
+
+  it('alertas trazem a contagem real, só o que é maior que zero, na ordem do console', async () => {
+    const r = await get(operador, '/saude')
+    expect(r.status, JSON.stringify(r.corpo)).toBe(200)
+    const alertas = r.corpo.alertas as { chave: string; titulo: string; quantidade: number }[]
+    expect(alertas.length).toBeGreaterThan(0)
+    for (const a of alertas) {
+      expect(a.quantidade).toBeGreaterThan(0)
+      expect(a.titulo).toBeTruthy()
+    }
+    const por = new Map(alertas.map((a) => [a.chave, a.quantidade]))
+    expect(por.get('lojas_paradas')).toBeGreaterThanOrEqual(r.corpo.lojas_paradas.length)
+    expect(por.get('inadimplentes')).toBeGreaterThanOrEqual(1)
+    expect(por.get('falhas_envio')).toBeGreaterThanOrEqual(1)
+    const ordem = ['numeros_com_problema', 'inadimplentes', 'falhas_envio', 'lojas_paradas', 'trials_vencendo', 'cadastro_incompleto']
+    const vistas = alertas.map((a) => ordem.indexOf(a.chave))
+    expect(vistas).toEqual([...vistas].sort((a, b) => a - b))
+    expect(vistas).not.toContain(-1)
+  })
 })

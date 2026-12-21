@@ -167,7 +167,7 @@ export const CancelamentosSaida = z.strictObject({
     pedidos: Contagem,
     valor_centavos: Centavos,
   })),
-  /** Pedidos cancelados (status problema com tipo cancelamento): separados de `total_problemas`. */
+  /** Pedidos cancelados (status cancelado): separados de `total_problemas`. */
   total_cancelados: Contagem,
   taxa_cancelamento: z.number().min(0).max(1).nullable(),
   valor_cancelado_centavos: Centavos,

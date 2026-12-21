@@ -39,7 +39,7 @@ d('modulo pedidos (seguranca)', () => {
     const convidado = await criarUsuario(m.cenario)
     await criarMembro(conta, convidado, 'convidado', m.A.loja)
     expect((await chamar(m, convidado, m.A.loja, 'GET', '/')).status).toBe(200)
-    const cancelar = await chamar(m, convidado, m.A.loja, 'POST', `/${p.id}/status`, { para: 'problema', motivo: 'Desistiu', cancelamento: true })
+    const cancelar = await chamar(m, convidado, m.A.loja, 'POST', `/${p.id}/status`, { para: 'cancelado', motivo: 'Desistiu' })
     expect(cancelar.status).toBe(403)
     expect((await chamar(m, convidado, m.A.loja, 'POST', `/${p.id}/status`, { para: 'em_preparo' })).status).toBe(403)
     // Criar pedido à mão, lote, sinal e repetir também exigem pedidos:gerir (joana-r11-003).

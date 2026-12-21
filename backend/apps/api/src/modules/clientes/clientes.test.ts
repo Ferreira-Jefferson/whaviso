@@ -213,7 +213,7 @@ d('modulo clientes (integracao)', () => {
     await poolSuper.query(`update public.pedidos set fiado_baixa_em = now(), fiado_baixa_forma = 'dinheiro' where id = $1`, [baixado])
     const cancelado = await ins('F5', 900, true)
     await poolSuper.query(
-      `update public.pedidos set status='problema', problema_tipo='cancelamento', problema_motivo='desistiu' where id=$1`,
+      `update public.pedidos set status = 'cancelado', problema_motivo='desistiu' where id=$1`,
       [cancelado],
     )
     const f = (await chamar(donoA, lojaA1, 'GET', `/${cid}`)).json()
@@ -237,7 +237,7 @@ d('modulo clientes (integracao)', () => {
       [lojaA1, cid],
     )
     await poolSuper.query(
-      `update public.pedidos set status='problema', problema_tipo='cancelamento', problema_motivo='desistiu'
+      `update public.pedidos set status = 'cancelado', problema_motivo='desistiu'
         where id=$1`,
       [rows[0].id],
     )
