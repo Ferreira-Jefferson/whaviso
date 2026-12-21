@@ -3,8 +3,8 @@
 // (409/422 voltam como mensagem); aqui so se escolhe quais botoes mostrar.
 import type { OrigemPedido, StatusPedido, TipoVeiculo } from '@/shared/contracts/_generated/enums'
 import type { FormaPagamento } from '@/shared/contracts/_generated/caixa'
-import type { CorridaSaida } from '@/shared/contracts/_generated/despacho'
-import { ROTULO_FORMA_PAGAMENTO } from '@/shared/format'
+import type { CorridaSaida, ParadaSaida } from '@/shared/contracts/_generated/despacho'
+import { ROTULO_FORMA_PAGAMENTO, precisaPerguntarForma } from '@/shared/format'
 
 export const ROTULO_VEICULO: Record<TipoVeiculo, string> = {
   moto: 'Moto',
@@ -29,6 +29,14 @@ export type EstadoCorrida = 'montando' | 'despachada' | 'concluida' | 'cancelada
 /** Corrida cancelada e `concluida` + `cancelada: true` no contrato (sem valor novo de enum). */
 export function estadoDaCorrida(c: Pick<CorridaSaida, 'status' | 'cancelada'>): EstadoCorrida {
   return c.cancelada ? 'cancelada' : c.status
+}
+
+/**
+ * Paradas que ainda estão na rua e não dizem como o cliente paga: só estas precisam de pergunta ao
+ * concluir a corrida. Quem já tem forma informada, fiado ou Pix pago entra direto.
+ */
+export function paradasSemForma(paradas: ReadonlyArray<ParadaSaida>): ParadaSaida[] {
+  return paradas.filter((p) => p.status === 'saiu_entrega' && p.forma_pagamento == null && precisaPerguntarForma(p.situacao_pagamento))
 }
 
 export const ROTULO_ESTADO_CORRIDA: Record<EstadoCorrida, string> = {

@@ -503,13 +503,25 @@ export async function despachar(
 }
 
 /** Concluir: so corrida despachada; idempotente. Entrega os pedidos que estavam na rua. Corrida em `montando` ainda nao saiu (409). */
-export async function concluir(pool: Pool, a0: Ator, corridaId: string): Promise<CorridaDto> {
+export async function concluir(
+  pool: Pool, a0: Ator, corridaId: string, formas: Record<string, FormaPagamento | 'fiado'> = {},
+): Promise<CorridaDto> {
   const a = await comTransacao(pool, async (tx) => {
     const a = await comEscopo(tx, a0)
     const c = await repo.travarCorrida(tx, a.lojas, corridaId)
     if (!c) throw naoEncontrado('Corrida não encontrada')
     if (c.status === 'concluida') return a
     if (c.status === 'montando') throw conflito('corrida_nao_despachada', 'Corrida ainda não foi despachada')
+    // A forma de pagamento é obrigatória em cada entrega: quem já tem forma, fiado ou pagamento
+    // entra direto; o resto exige a forma no corpo. Falta uma? Nada muda (a transação desfaz).
+    const naRua = await repo.pedidosNaRuaDaCorrida(tx, a.lojas, corridaId)
+    const faltam: string[] = []
+    for (const p of naRua) {
+      if (!(await repo.registrarFormaNaEntrega(tx, p.loja_id, p.id, formas[p.id]))) faltam.push(p.codigo)
+    }
+    if (faltam.length > 0) {
+      throw regraNegocio('forma_pagamento_obrigatoria', `Escolha a forma de pagamento para entregar: ${faltam.join(', ')}`)
+    }
     await repo.marcarConcluida(tx, c.loja_id, corridaId)
     // Corrida concluida = o motoboy voltou: os pedidos dela que estavam na rua ficam entregues,
     // senao seguem em "Saiu para entrega" e o motoboy continua contado como ocupado.

@@ -39,8 +39,8 @@ d('despacho: esteira unica e fora da area', () => {
   async function pedido(loja: string, status = 'pronto', extra: { zona?: string | null; taxa?: number } = {}): Promise<string> {
     const taxa = extra.taxa ?? 0
     const id = (await q(
-      `insert into public.pedidos (loja_id, codigo, status, modalidade, subtotal_centavos, taxa_entrega_centavos, total_centavos, zona_id)
-       values ($1,$2,$3,'entrega',2000,$4,$5,$6) returning id`,
+      `insert into public.pedidos (loja_id, codigo, status, modalidade, subtotal_centavos, taxa_entrega_centavos, total_centavos, zona_id, forma_pagamento)
+       values ($1,$2,$3,'entrega',2000,$4,$5,$6,'pix') returning id`,
       [loja, `E${randomUUID().slice(0, 8)}`, status, taxa, 2000 + taxa, extra.zona ?? null],
     )).id
     return id

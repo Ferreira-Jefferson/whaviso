@@ -155,9 +155,9 @@ d('modulo despacho', () => {
   })
 
   it('ciclo da corrida: compor, reordenar, despachar (idempotente), concluir; valor do motoboy da zona', async () => {
-    const p1 = await pedido(lojaA, { zona: zonaA, status: 'pronto' })
-    const p2 = await pedido(lojaA, { zona: zonaA, status: 'pronto' })
-    const p3 = await pedido(lojaA, { status: 'novo' })
+    const p1 = await pedido(lojaA, { zona: zonaA, status: 'pronto', pagamento: 'pix' })
+    const p2 = await pedido(lojaA, { zona: zonaA, status: 'pronto', pagamento: 'pix' })
+    const p3 = await pedido(lojaA, { status: 'novo', pagamento: 'pix' })
     const c = await A('POST', '/corridas', { pedido_ids: [p1, p2] })
     expect(c.status, c.body).toBe(201)
     const id = c.corpo.id
@@ -439,6 +439,37 @@ d('modulo despacho', () => {
     await A('POST', `/corridas/${c.corpo.id}/despachar`)
     const depois = await A('GET', '/')
     expect(depois.corpo.pedidos_na_rua.map((x: { pedido_id: string }) => x.pedido_id)).not.toContain(q2)
+  })
+
+  it('concluir a corrida usa a forma já informada e exige só a que falta; fiado vale', async () => {
+    const comForma = await pedido(lojaA, { status: 'pronto', pagamento: 'debito' })
+    const semForma = await pedido(lojaA, { status: 'pronto' })
+    const fiado = await pedido(lojaA, { status: 'pronto' })
+    const c = await A('POST', '/corridas', { motoboy_id: motoboyA, pedido_ids: [comForma, semForma, fiado] })
+    const id = c.corpo.id
+    expect((await A('POST', `/corridas/${id}/despachar`)).status).toBe(200)
+
+    // Sem a forma dos dois pedidos que faltam: 422 e nada muda (nem o que já tinha forma).
+    const barrado = await A('POST', `/corridas/${id}/concluir`)
+    expect(barrado.status).toBe(422)
+    expect(barrado.corpo.error.code).toBe('forma_pagamento_obrigatoria')
+    for (const p of [comForma, semForma, fiado]) expect((await estado(p)).status).toBe('saiu_entrega')
+
+    // Só um dos dois faltantes informado: ainda barra.
+    const metade = await A('POST', `/corridas/${id}/concluir`, { formas: { [semForma]: 'dinheiro' } })
+    expect(metade.corpo.error.code).toBe('forma_pagamento_obrigatoria')
+    expect((await estado(semForma)).status).toBe('saiu_entrega')
+
+    const ok = await A('POST', `/corridas/${id}/concluir`, { formas: { [semForma]: 'dinheiro', [fiado]: 'fiado' } })
+    expect(ok.status, ok.body).toBe(200)
+    for (const p of [comForma, semForma, fiado]) expect((await estado(p)).status).toBe('entregue')
+    const linhas = (await poolSuper.query(
+      'select id, forma_pagamento, fiado_em is not null as fiado from public.pedidos where id = any($1)', [[comForma, semForma, fiado]],
+    )).rows as Array<{ id: string; forma_pagamento: string | null; fiado: boolean }>
+    const por = new Map(linhas.map((l) => [l.id, l]))
+    expect(por.get(comForma)).toMatchObject({ forma_pagamento: 'debito', fiado: false })
+    expect(por.get(semForma)).toMatchObject({ forma_pagamento: 'dinheiro', fiado: false })
+    expect(por.get(fiado)).toMatchObject({ forma_pagamento: null, fiado: true })
   })
 
   it('despachar corrida vazia: 422; concluir antes de despachar: 409', async () => {

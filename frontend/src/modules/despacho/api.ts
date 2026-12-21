@@ -184,11 +184,15 @@ export type AcaoCorrida = 'despachar' | 'concluir' | 'cancelar'
 /** POST /v1/despacho/corridas/:id/despachar|concluir|cancelar. */
 export function useAcaoCorrida() {
   const invalidar = useInvalidar()
-  return useMutation<unknown, Error, { corridaId: string; acao: AcaoCorrida; confirmarForaDaArea?: boolean }>({
-    mutationFn: ({ corridaId, acao, confirmarForaDaArea }) =>
+  return useMutation<
+    unknown, Error,
+    { corridaId: string; acao: AcaoCorrida; confirmarForaDaArea?: boolean; formas?: Record<string, FormaNaEntrega> }
+  >({
+    mutationFn: ({ corridaId, acao, confirmarForaDaArea, formas }) =>
       apiClient.post<unknown>(
         `/despacho/corridas/${corridaId}/${acao}`,
-        confirmarForaDaArea ? { body: { confirmar_fora_da_area: true } } : undefined,
+        confirmarForaDaArea ? { body: { confirmar_fora_da_area: true } }
+          : formas && Object.keys(formas).length > 0 ? { body: { formas } } : undefined,
       ),
     onSuccess: invalidar,
   })

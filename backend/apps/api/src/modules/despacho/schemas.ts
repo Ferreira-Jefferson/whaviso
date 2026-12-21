@@ -8,6 +8,7 @@ export {
   CorridaEntrada,
   SaidaEntrada,
   RetiradaEntrada,
+  ConcluirCorridaEntrada,
   DespachoModoEntrada,
   DespachoModoSaida,
   EntregaAjusteEntrada,

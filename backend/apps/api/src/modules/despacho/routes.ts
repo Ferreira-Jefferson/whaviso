@@ -2,7 +2,7 @@ import type { FastifyPluginAsync, FastifyRequest } from 'fastify'
 import type { ZodTypeProvider } from 'fastify-type-provider-zod'
 import { HttpError } from '../../shared/http_errors'
 import {
-  AdicionarPedidosEntrada, AtribuirMotoboyEntrada, CorridaEntrada, CorridaPedidoParams, CorridaSaida,
+  AdicionarPedidosEntrada, AtribuirMotoboyEntrada, ConcluirCorridaEntrada, CorridaEntrada, CorridaPedidoParams, CorridaSaida,
   DespachoModoEntrada, DespachoModoSaida, DespachoPainelSaida, EntregaAjusteEntrada, EntregaAjusteSaida, IdParams, MotoboySeletorListaSaida, PedidoDespachoSaida, ReordenarParadasEntrada, RetiradaEntrada, SaidaEntrada,
 } from './schemas'
 import * as service from './service'
@@ -20,6 +20,13 @@ function lerRetirada(corpo: unknown) {
   const r = RetiradaEntrada.safeParse(corpo)
   if (!r.success) throw new HttpError(400, 'entrada_invalida', 'Entrada inválida: (corpo)')
   return r.data.forma_pagamento
+}
+/** Corpo opcional do concluir: a forma de pagamento dos pedidos que ainda não têm. */
+function lerFormas(corpo: unknown) {
+  if (corpo === undefined || corpo === null) return undefined
+  const r = ConcluirCorridaEntrada.safeParse(corpo)
+  if (!r.success) throw new HttpError(400, 'entrada_invalida', 'Entrada inválida: (corpo)')
+  return r.data.formas
 }
 const confirmouForaDaArea = (corpo: unknown) => lerSaida(corpo).confirmou
 import type { Ator } from './service'
@@ -111,7 +118,7 @@ export const despachoRoutes: FastifyPluginAsync = async (instancia) => {
 
   app.post('/corridas/:id/concluir', {
     ...operar, schema: { params: IdParams, response: { 200: CorridaSaida } },
-  }, async (req) => service.concluir(app.pool, ator(req), req.params.id))
+  }, async (req) => service.concluir(app.pool, ator(req), req.params.id, lerFormas(req.body)))
 
   app.post('/corridas/:id/cancelar', {
     ...operar, schema: { params: IdParams, response: { 200: CorridaSaida } },

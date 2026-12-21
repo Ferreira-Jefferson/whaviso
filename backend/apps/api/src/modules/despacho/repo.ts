@@ -297,6 +297,16 @@ export async function motivoAvisoMotoboySemEnvio(
   return r.tem_numero ? 'sem_telefone' : 'sem_numero'
 }
 
+/** Pedidos da corrida que ainda estao na rua (saiu_entrega), com a forma que ja tem. */
+export function pedidosNaRuaDaCorrida(ex: Executor, lojas: string[], corridaId: string) {
+  return consultar<{ id: string; loja_id: string; codigo: string }>(
+    ex,
+    sql`select id, loja_id, codigo from public.pedidos
+         where loja_id = any(${lojas}::uuid[]) and corrida_id = ${corridaId} and status = 'saiu_entrega'
+         order by ordem_parada, id`,
+  )
+}
+
 /** Concluir a corrida entrega os pedidos dela que ainda estao na rua (saiu_entrega -> entregue). */
 export function marcarPedidosEntregues(ex: Executor, lojas: string[], corridaId: string) {
   return consultar<{ id: string; status: StatusPedidoLinha; loja_id: string }>(

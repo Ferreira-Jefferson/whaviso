@@ -42,6 +42,15 @@ export const RetiradaEntrada = z.strictObject({
 })
 export type RetiradaEntrada = z.infer<typeof RetiradaEntrada>
 
+/**
+ * Concluir a corrida: a forma de pagamento de cada pedido que ainda não tem forma, fiado nem pagamento,
+ * por id de pedido. Pedido que já tem forma não precisa entrar aqui.
+ */
+export const ConcluirCorridaEntrada = z.strictObject({
+  formas: z.record(Uuid, z.union([formaPagamento, z.literal('fiado')])).optional(),
+})
+export type ConcluirCorridaEntrada = z.infer<typeof ConcluirCorridaEntrada>
+
 /** Modo do despacho da conta: uma fila por loja, ou uma esteira única com os pedidos de várias lojas. */
 export const DespachoModo = z.enum(['por_loja', 'esteira_unica'])
 export type DespachoModo = z.infer<typeof DespachoModo>

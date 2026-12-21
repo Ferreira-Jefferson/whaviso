@@ -36,8 +36,8 @@ d('despacho: vários motoboys ao mesmo tempo', () => {
 
   async function pedido(): Promise<string> {
     return (await q(
-      `insert into public.pedidos (loja_id, codigo, status, modalidade, subtotal_centavos, taxa_entrega_centavos, total_centavos)
-       values ($1,$2,'pronto','entrega',2000,500,2500) returning id`,
+      `insert into public.pedidos (loja_id, codigo, status, modalidade, subtotal_centavos, taxa_entrega_centavos, total_centavos, forma_pagamento)
+       values ($1,$2,'pronto','entrega',2000,500,2500,'pix') returning id`,
       [loja, `V${randomUUID().slice(0, 8)}`],
     )).id
   }

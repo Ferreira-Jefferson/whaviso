@@ -5,7 +5,8 @@ import { useState } from 'react'
 import { ArrowDown, ArrowUp, X } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { formatarCentavos, formatarHora, textoPagamento } from '@/shared/format'
-import { Badge, Banner, Button, Card, ConfirmDialog, Select, useToast } from '@/shared/ui'
+import { Badge, Banner, Button, Card, ConfirmDialog, FormaEntregaDialog, Select, useToast } from '@/shared/ui'
+import type { FormaNaEntrega } from '@/shared/ui'
 import {
   useAcaoCorrida,
   useReordenarParadas,
@@ -22,6 +23,7 @@ import {
   estadoDaCorrida,
   exigeConfirmarForaDaArea,
   motivoSemAviso,
+  paradasSemForma,
   type MotivoSemAviso,
 } from '../estados'
 
@@ -65,11 +67,30 @@ export function CorridaCard({ corrida, motoboys, lojaNome, lojaPorParada = false
   const { mostrarToast } = useToast()
   const ocupado = acao.isPending || reordenar.isPending || remover.isPending || trocarMotoboy.isPending
 
-  function executar(a: AcaoCorrida, confirmarForaDaArea = false) {
+  // Concluir pergunta a forma só dos pedidos que ainda não têm: um diálogo por pedido, na ordem das paradas.
+  const [formasEscolhidas, setFormasEscolhidas] = useState<Record<string, FormaNaEntrega> | null>(null)
+  const semForma = paradasSemForma(paradas)
+  const perguntando = formasEscolhidas ? (semForma.find((p) => !(p.pedido_id in formasEscolhidas)) ?? null) : null
+
+  function pedirConclusao() {
+    if (semForma.length > 0) setFormasEscolhidas({})
+    else executar('concluir')
+  }
+
+  function escolherForma(forma: FormaNaEntrega) {
+    if (!perguntando || !formasEscolhidas) return
+    const novas = { ...formasEscolhidas, [perguntando.pedido_id]: forma }
+    if (semForma.every((p) => p.pedido_id in novas)) {
+      setFormasEscolhidas(null)
+      executar('concluir', false, novas)
+    } else setFormasEscolhidas(novas)
+  }
+
+  function executar(a: AcaoCorrida, confirmarForaDaArea = false, formas?: Record<string, FormaNaEntrega>) {
     setErro(null)
     aoSemAviso?.(null)
     acao.mutate(
-      { corridaId: corrida.id, acao: a, confirmarForaDaArea },
+      { corridaId: corrida.id, acao: a, confirmarForaDaArea, formas },
       {
         onSuccess: (resposta) => {
           setConfirmarCancelar(false)
@@ -230,7 +251,7 @@ export function CorridaCard({ corrida, motoboys, lojaNome, lojaPorParada = false
       )}
       {estado === 'despachada' && (
         <div className="flex flex-wrap gap-2">
-          <Button loading={acao.isPending} disabled={ocupado} onClick={() => executar('concluir')}>
+          <Button loading={acao.isPending} disabled={ocupado} onClick={pedirConclusao}>
             Concluir corrida
           </Button>
           <p className="basis-full text-xs text-tinta-2">
@@ -238,6 +259,15 @@ export function CorridaCard({ corrida, motoboys, lojaNome, lojaPorParada = false
           </p>
         </div>
       )}
+
+      <FormaEntregaDialog
+        aberto={perguntando !== null}
+        codigo={perguntando?.codigo ?? null}
+        formaInformada={perguntando?.forma_pagamento ?? null}
+        carregando={acao.isPending}
+        onEscolher={escolherForma}
+        onCancelar={() => setFormasEscolhidas(null)}
+      />
 
       <ConfirmDialog
         aberto={confirmarForaDaArea}
