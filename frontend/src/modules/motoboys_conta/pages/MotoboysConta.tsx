@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { Bike, Plus } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { Badge, Banner, Button, Card, ConfirmDialog, EmptyState, ErrorState, PageHeader, Select, Skeleton, useToast } from '@/shared/ui'
+import { Badge, Banner, Button, Card, EmptyState, ErrorState, PageHeader, Select, Skeleton, useToast } from '@/shared/ui'
 import { AcertoDevido } from '../components/AcertoDevido'
 import { MotoboyDialog } from '../components/MotoboyDialog'
 import { useAtenderEm, useDesativar, useMotoboysConta, useReativar, useSeparar, useUnir, type MotoboyContaSaida } from '../api'
@@ -27,8 +27,6 @@ export default function MotoboysConta() {
   const [erro, setErro] = useState<string | null>(null)
   // Diálogo de cadastro (editar = null) ou de edição de uma linha do motoboy numa loja.
   const [dialogo, setDialogo] = useState<{ editar: { pessoaId: string; lojaId: string; lojaNome: string } | null } | null>(null)
-  // Desativar tira o motoboy do despacho: pede confirmação antes.
-  const [paraDesativar, setParaDesativar] = useState<{ id: string; lojaId: string; nome: string; lojaNome: string } | null>(null)
   const lojasGerenciaveis = (lista.data?.lojas ?? []).filter((l) => l.pode_gerir)
 
   const ocupado = atender.isPending || unir.isPending || separar.isPending || desativar.isPending || reativar.isPending
@@ -86,8 +84,23 @@ export default function MotoboysConta() {
                 aoSeparar={(lojaId) => separar.mutate({ id: m.id, lojaId }, { onSuccess: ok('Loja separada.'), onError: falha })}
                 aoMudarAtivo={(lojaId, ativo) => {
                   if (!ativo) {
-                    const loja = m.lojas.find((l) => l.loja_id === lojaId)
-                    return setParaDesativar({ id: m.id, lojaId, nome: m.nome, lojaNome: loja?.loja_nome ?? '' })
+                    // Reversível: desativa na hora e oferece Desfazer (Reativar), sem confirmação.
+                    return desativar.mutate(
+                      { id: m.id, lojaId },
+                      {
+                        onSuccess: () => {
+                          setErro(null)
+                          mostrarToast(`${m.nome} desativado.`, {
+                            tom: 'sucesso',
+                            acao: {
+                              rotulo: 'Desfazer',
+                              aoClicar: () => reativar.mutate({ id: m.id, lojaId }, { onSuccess: ok('Motoboy reativado.'), onError: falha }),
+                            },
+                          })
+                        },
+                        onError: falha,
+                      },
+                    )
                   }
                   reativar.mutate({ id: m.id, lojaId }, { onSuccess: ok('Motoboy reativado.'), onError: falha })
                 }}
@@ -97,22 +110,6 @@ export default function MotoboysConta() {
           ))}
         </ul>
       )}
-
-      <ConfirmDialog
-        aberto={paraDesativar != null}
-        titulo={`Desativar ${paraDesativar?.nome ?? 'motoboy'}?`}
-        textoConfirmar="Desativar"
-        variante="destructive"
-        carregando={desativar.isPending}
-        onCancelar={() => setParaDesativar(null)}
-        onConfirmar={() => {
-          if (!paraDesativar) return
-          const { id, lojaId } = paraDesativar
-          desativar.mutate({ id, lojaId }, { onSuccess: ok('Motoboy desativado.'), onError: falha, onSettled: () => setParaDesativar(null) })
-        }}
-      >
-        Ele deixa de aparecer na tela Entregas{paraDesativar?.lojaNome ? ` em ${paraDesativar.lojaNome}` : ''}. O histórico e o acerto continuam, e você pode reativar depois.
-      </ConfirmDialog>
 
       <MotoboyDialog
         aberto={dialogo != null}

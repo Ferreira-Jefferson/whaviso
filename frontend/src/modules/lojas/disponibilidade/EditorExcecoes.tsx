@@ -4,10 +4,9 @@
 // (nada e apagado). Datas sao de negocio (YYYY-MM-DD, America/Sao_Paulo); o backend decide, a
 // tela so edita o cadastro.
 import { useState, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { CalendarOff, CalendarClock, Plus, X } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { Badge, Banner, Button, ConfirmDialog, DateInput, EmptyState, Field, Input, cn, useToast } from '@/shared/ui'
+import { Badge, Banner, Button, DateInput, EmptyState, Field, Input, cn, useToast } from '@/shared/ui'
 import { dataPtBR, hojeIso } from '@/shared/format'
 import { useCriarExcecao, useDesativarExcecao, type Excecao } from './api'
 import { rotuloFaixa } from './estados'
@@ -62,13 +61,28 @@ export function EditorExcecoes({ itens }: { itens: Excecao[] }) {
     })
   }
 
-  const [paraDesativar, setParaDesativar] = useState<Excecao | null>(null)
-
+  // Reversível: desativa na hora e oferece Desfazer, que recria a mesma exceção.
   function remover(ex: Excecao) {
     desativar.mutate(
       { id: ex.id },
       {
-        onSettled: () => setParaDesativar(null),
+        onSuccess: () =>
+          mostrarToast('Exceção desativada.', {
+            tom: 'sucesso',
+            acao: {
+              rotulo: 'Desfazer',
+              aoClicar: () =>
+                criar.mutate(
+                  {
+                    data: ex.data,
+                    fechado: ex.fechado,
+                    ...(ex.fechado ? {} : { abre: ex.abre ?? undefined, fecha: ex.fecha ?? undefined }),
+                    ...(ex.motivo ? { motivo: ex.motivo } : {}),
+                  },
+                  { onError: (e) => mostrarToast(e instanceof ApiError ? e.message : 'Não foi possível desfazer.', { tom: 'erro' }) },
+                ),
+            },
+          }),
         onError: (e) => mostrarToast(e instanceof ApiError ? e.message : 'Não foi possível desativar a exceção.', { tom: 'erro' }),
       },
     )
@@ -171,7 +185,7 @@ export function EditorExcecoes({ itens }: { itens: Excecao[] }) {
                   variante="ghost"
                   loading={idOcupado === ex.id}
                   aria-label={`Desativar exceção de ${dataPtBR(ex.data)}`}
-                  onClick={() => setParaDesativar(ex)}
+                  onClick={() => remover(ex)}
                   className="min-h-11 flex-none px-2"
                 >
                   <X strokeWidth={1.75} className="size-4" />
@@ -180,25 +194,6 @@ export function EditorExcecoes({ itens }: { itens: Excecao[] }) {
             </li>
           ))}
         </ul>
-      )}
-
-      {/* No body, fora do <dialog> da loja: aninhado, o aviso ficava preso ao diálogo de trás
-          e o clique em "Desativar" caía no botão da loja ao fundo (patricia r14). */}
-      {createPortal(
-        <ConfirmDialog
-          aberto={paraDesativar != null}
-          titulo="Desativar exceção?"
-          textoConfirmar="Desativar"
-          variante="destructive"
-          carregando={desativar.isPending}
-          onConfirmar={() => paraDesativar && remover(paraDesativar)}
-          onCancelar={() => setParaDesativar(null)}
-        >
-          {paraDesativar
-            ? `A loja volta a seguir o horário normal em ${dataPtBR(paraDesativar.data)}.`
-            : ''}
-        </ConfirmDialog>,
-        document.body,
       )}
     </div>
   )

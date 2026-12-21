@@ -8,6 +8,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -27,17 +28,28 @@ const TONS: Record<ToastTom, string> = {
 }
 
 const DURACAO_PADRAO_MS = 4000
+// Com botão, o aviso fica mais tempo: quem quer desfazer precisa de tempo para clicar.
+const DURACAO_COM_ACAO_MS = 8000
 
 interface ToastItem {
   id: number
   mensagem: string
   tom: ToastTom
+  acao?: ToastAcao
+}
+
+/** Botão do aviso, como o "Desfazer" de uma ação reversível. */
+export interface ToastAcao {
+  rotulo: string
+  aoClicar: () => void
 }
 
 export interface MostrarToastOpcoes {
   tom?: ToastTom
   /** Tempo até o auto-dismiss, em ms. */
   duracaoMs?: number
+  /** Botão no aviso (ex.: Desfazer). Clicar chama aoClicar e fecha o aviso. */
+  acao?: ToastAcao
 }
 
 export interface ToastState {
@@ -61,6 +73,20 @@ export function useToast(): ToastState {
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [itens, setItens] = useState<ToastItem[]>([])
   const proximoId = useRef(0)
+  const caixa = useRef<HTMLDivElement>(null)
+
+  // O <dialog> modal fica na camada superior e cobriria o aviso (e o Desfazer). O popover manual
+  // entra na mesma camada, por cima: reabre a cada aviso novo para ficar acima de um diálogo aberto depois.
+  useEffect(() => {
+    const el = caixa.current as (HTMLDivElement & { showPopover?: () => void; hidePopover?: () => void }) | null
+    if (!el?.showPopover || itens.length === 0) return
+    try {
+      el.hidePopover?.()
+    } catch {
+      // já estava fechado
+    }
+    el.showPopover()
+  }, [itens.length])
 
   const remover = useCallback((id: number) => {
     setItens((atual) => atual.filter((item) => item.id !== id))
@@ -70,8 +96,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     (mensagem: string, opcoes?: MostrarToastOpcoes) => {
       const id = proximoId.current++
       const tom = opcoes?.tom ?? 'sucesso'
-      const duracaoMs = opcoes?.duracaoMs ?? DURACAO_PADRAO_MS
-      setItens((atual) => [...atual, { id, mensagem, tom }])
+      const duracaoMs = opcoes?.duracaoMs ?? (opcoes?.acao ? DURACAO_COM_ACAO_MS : DURACAO_PADRAO_MS)
+      setItens((atual) => [...atual, { id, mensagem, tom, acao: opcoes?.acao }])
       window.setTimeout(() => remover(id), duracaoMs)
     },
     [remover],
@@ -84,9 +110,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       {createPortal(
         <div
+          ref={caixa}
+          popover="manual"
           aria-live="polite"
           role="status"
-          className="pointer-events-none fixed inset-x-0 bottom-20 z-50 md:bottom-4 flex flex-col items-center gap-2 px-4"
+          className="pointer-events-none fixed inset-x-0 bottom-20 top-auto z-50 m-0 flex h-auto w-auto flex-col items-center gap-2 overflow-visible border-0 bg-transparent p-0 px-4 md:bottom-4"
         >
           {itens.map((item) => (
             <div
@@ -96,7 +124,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 TONS[item.tom],
               )}
             >
-              {item.mensagem}
+              <span>{item.mensagem}</span>
+              {item.acao && (
+                <button
+                  type="button"
+                  className="ml-3 font-semibold underline underline-offset-2"
+                  onClick={() => {
+                    item.acao?.aoClicar()
+                    remover(item.id)
+                  }}
+                >
+                  {item.acao.rotulo}
+                </button>
+              )}
             </div>
           ))}
         </div>,

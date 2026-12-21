@@ -143,6 +143,7 @@ describe('MotoboysConta: desativar', () => {
     vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
       chamadas.push(`${init?.method ?? 'GET'} ${url.replace(/^.*\/v1/, '')}`)
       if (url.endsWith('/desativar')) return json(lista(false))
+      if (url.endsWith('/reativar')) return json(lista(true))
       if (url.includes('/v1/motoboys-conta')) return json(lista(true))
       return json({ motoboys: [], total_centavos: 0 })
     }))
@@ -153,15 +154,16 @@ describe('MotoboysConta: desativar', () => {
         </ToastProvider>
       </QueryClientProvider>,
     )
+    // Ação que se desfaz: desativa na hora, sem confirmação, e oferece Desfazer.
     fireEvent.click(await screen.findByRole('button', { name: 'Desativar' }))
-    // Pede confirmação: nada foi desativado ainda.
-    expect(chamadas.some((c) => c.endsWith('/desativar'))).toBe(false)
-    const confirmar = (await screen.findAllByRole('button', { name: 'Desativar' })).at(-1)!
-    fireEvent.click(confirmar)
     expect(await screen.findByRole('button', { name: 'Reativar' })).toBeTruthy()
     expect(screen.getByText('Inativo')).toBeTruthy()
     expect(screen.getByText('Rafa errado')).toBeTruthy()
     expect(chamadas).toContain(`POST /motoboys-conta/${GRUPO}/lojas/${L1}/desativar`)
+    // Desfazer reativa o motoboy.
+    fireEvent.click(await screen.findByRole('button', { name: 'Desfazer' }))
+    await waitFor(() => expect(chamadas).toContain(`POST /motoboys-conta/${GRUPO}/lojas/${L1}/reativar`))
+    expect(await screen.findByRole('button', { name: 'Desativar' })).toBeTruthy()
   })
 })
 
