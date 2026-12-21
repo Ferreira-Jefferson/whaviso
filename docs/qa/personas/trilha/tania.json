@@ -29,7 +29,28 @@
         "\"/\" cai em Caixa (Vó Lurdes), menu enxuto: Caixa, Relatórios, Custos, Contas a pagar, Acerto, Notas fiscais (r14)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "A Tânia entra pelo Google com o convite aceito e cai em Caixa. O menu tem só Caixa, Relatórios, Custos, Contas a pagar, Acerto e Notas fiscais. O link do convite já usado leva ao Caixa sem erro.",
+        "sugestao": "",
+        "motivo": "A primeira tela é a do trabalho dela, e o menu não tem área que ela não usa.",
+        "abordagem": "reusar_dado",
+        "ganho": "",
+        "perguntas": [
+          1,
+          2,
+          14
+        ],
+        "chave": "entrada-convite-google",
+        "comum_a": [
+          "joana",
+          "tania",
+          "marcos",
+          "diego"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "loja2",
@@ -110,9 +131,49 @@
             }
           ],
           "rodada_reaberta": 12,
-          "verificado_na": 14
+          "verificado_na": 14,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Levou 4 rodadas (11 a 14) e 3 commits: 899919cc (sondas), e9494c97 (registro no TenantProvider) e 64af4246 (30 s e Entendi). A causa era o timer de 8 s e a remontagem do seletor.",
+            "sugestao": "Ver a estação loja2: aviso só com outra aba aberta, sem timer.",
+            "motivo": "O timer e o registro da troca são a parte frágil. Sem o timer, o defeito não volta.",
+            "abordagem": "tela",
+            "ganho": "menos código frágil; menos rodadas",
+            "perguntas": [
+              26,
+              27,
+              38
+            ],
+            "chave": "troca-de-loja-aviso",
+            "comum_a": [
+              "tania",
+              "kenji",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Trocar de loja muda o título \"Caixa · <loja>\" e os dados. Por baixo do seletor aparece \"Esta aba agora mostra <loja>. As outras abas continuam na loja em que estavam\", por 30 s, com o botão Entendi (shared/tenant/SeletorLoja.tsx).",
+        "sugestao": "Mostre o aviso só quando outra aba do app está aberta (BroadcastChannel). Sem outra aba, o título e o seletor bastam. Sem timer.",
+        "motivo": "A frase só serve a quem tem duas abas. Para os outros, o aviso pede um toque a mais e cobre a tela por 30 s.",
+        "abordagem": "tela",
+        "ganho": "menos 1 toque por troca; menos estado no TenantProvider",
+        "perguntas": [
+          6,
+          12,
+          26
+        ],
+        "chave": "troca-de-loja-aviso",
+        "comum_a": [
+          "tania",
+          "kenji",
+          "marcos"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "equipe",
@@ -167,7 +228,25 @@
               "texto": "achado da PE"
             }
           ],
-          "correcao": "a33847c9"
+          "correcao": "a33847c9",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A migration 0143 criou o cargo financeiro: caixa, contas, acerto, relatórios e fiscal. O resto dá 403.",
+            "sugestao": "",
+            "motivo": "O cargo certo no banco resolveu de uma vez o excesso de acesso do gerente.",
+            "abordagem": "outro",
+            "ganho": "",
+            "perguntas": [
+              35,
+              36
+            ],
+            "chave": "cargo-financeiro",
+            "comum_a": [
+              "tania",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 7,
@@ -197,7 +276,19 @@
               "texto": "Passos: node scripts/personas/semente_etapa.mjs kenji --ate equipe --trecho 18; a saída mostra 'Tânia Ribeiro (gerente)'; semente_etapa.mjs:126 usa papel gerente. Trocar para financeiro e ajustar o README."
             }
           ],
-          "correcao": "c6879417"
+          "correcao": "c6879417",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A semente convida a Tânia como financeiro nas 2 lojas. Não há teste automático.",
+            "sugestao": "",
+            "motivo": "É dado do laboratório, conferido na saída da semente e na tela do dono.",
+            "abordagem": "outro",
+            "ganho": "",
+            "perguntas": [
+              24
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 7,
@@ -227,7 +318,28 @@
               "texto": "Passos: Entrar como financeiro; abrir Estoque (menu). Também em /cardapio, /equipe e em Pagamentos > Chave Pix (sem a faixa de 'só o dono troca', a chave atual mostra o mesmo erro). 403 aparece como erro de servidor; deveria sumir do menu ou dizer 'sem permissão'."
             }
           ],
-          "correcao": "a019a3f5"
+          "correcao": "a019a3f5",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Todo 403 mostra Sem permissão no ErrorState, e o menu do financeiro não tem Estoque.",
+            "sugestao": "",
+            "motivo": "A correção do 403 é genérica e vale para todas as telas.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              5,
+              13,
+              20
+            ],
+            "chave": "permissao-tela-espelha-api",
+            "comum_a": [
+              "joana",
+              "tania",
+              "marcos",
+              "diego"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 7,
@@ -257,7 +369,20 @@
               "texto": "Passos: Entrar como financeiro e olhar o menu lateral; abrir /motoboys pela URL."
             }
           ],
-          "correcao": "3638bc8f"
+          "correcao": "3638bc8f",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O menu do financeiro tem Acerto do motoboy e não tem Lojas nem Agenda.",
+            "sugestao": "",
+            "motivo": "O menu mostra só as telas da função dela.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              1,
+              14
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 7,
@@ -287,7 +412,20 @@
               "texto": "Passos: Dono > Acessos > Convidar, cargo Financeiro, marcar as 2 lojas; a lista de pendentes mostra o e-mail duas vezes."
             }
           ],
-          "correcao": "9c670142"
+          "correcao": "9c670142",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O front junta os convites do mesmo e-mail e cargo numa linha com as lojas (equipe/rotulos.ts, agruparConvites). A api segue com uma linha por loja.",
+            "sugestao": "",
+            "motivo": "O agrupamento é só de leitura e mora numa função testada.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              1,
+              25
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -324,7 +462,27 @@
               "texto": "Passos: Entrar como tania-t27, ir a /equipe: botão Convidar visível; \"Convites pendentes\" diz \"Seu cargo não dá acesso\" e \"Quem tem acesso\" diz \"Só o dono e o gerente veem a equipe\" com Tentar de novo."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "/equipe nega o financeiro nas duas lojas, sem botão Convidar nem texto de convite.",
+            "sugestao": "",
+            "motivo": "A tela fica igual às outras negadas.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              13,
+              35
+            ],
+            "chave": "permissao-tela-espelha-api",
+            "comum_a": [
+              "joana",
+              "tania",
+              "marcos",
+              "diego"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -354,7 +512,20 @@
               "texto": "Passos: Dono > Equipe > Convidar: cargos Gerente, Atendente, Financeiro. POST /conta/convites com papel convidado funciona."
             }
           ],
-          "verificado_na": 9
+          "verificado_na": 9,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Convidar oferece Gerente, Atendente, Financeiro e Convidado (só leitura).",
+            "sugestao": "",
+            "motivo": "O dono dá o cargo certo pela tela, sem api.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              1,
+              33
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "tania-r9-p3-ir-pedidos",
@@ -393,7 +564,21 @@
               "texto": "Passos: entrar como financeiro, abrir /equipe. Esperado: o botão diz para onde leva. Obtido: o botão diz \"Ir para Pedidos\" e abre o Caixa."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O botão da tela Sem permissão diz o destino real, a primeira tela do cargo: Ir para Caixa. Levou 2 levas: a ligação na RotaGuardada voltou em b4bb1a95.",
+            "sugestao": "",
+            "motivo": "O texto do botão vem da mesma regra que escolhe a primeira tela.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              5,
+              13,
+              38
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "tania-r10-p3-avaliacoes",
@@ -430,7 +615,27 @@
               "texto": "Passos: entrar como tania-t10 (financeiro) e abrir o menu. Esperado: o menu do financeiro só tem as telas da função dele. Obtido: o grupo Clientes e marketing lista Avaliações, e a api devolve 200."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A permissão avaliacoes:ver nova vale na api e no menu (avaliacoes/routes.ts e app/rotas.ts).",
+            "sugestao": "",
+            "motivo": "A chave própria resolve, mas foi copiada à mão nos dois lados: ver a chave do mapa de permissões.",
+            "abordagem": "outro",
+            "ganho": "",
+            "perguntas": [
+              25,
+              35
+            ],
+            "chave": "permissao-tela-espelha-api",
+            "comum_a": [
+              "joana",
+              "tania",
+              "marcos",
+              "diego"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "tania-r10-p3-pedidos",
@@ -467,9 +672,42 @@
               "texto": "Passos: como financeiro, abrir /pedidos. Esperado: a mesma tela Sem permissão das outras rotas negadas, com Ir para Caixa. Obtido: o app manda direto ao Caixa, sem explicar."
             }
           ],
-          "verificado_na": 12
+          "verificado_na": 12,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Só a entrada (login ou /) leva o cargo à primeira tela dele. /pedidos digitado mostra Sem permissão com Ir para Caixa.",
+            "sugestao": "",
+            "motivo": "A tela explica em vez de redirecionar sem aviso.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              5,
+              13
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "O cargo financeiro (migration 0143) dá caixa, contas, acerto, relatórios e fiscal. O resto responde 403 e a tela mostra Sem permissão com Ir para Caixa.",
+        "sugestao": "",
+        "motivo": "A causa foi tratada na origem: o cargo certo no banco, não telas escondidas uma a uma.",
+        "abordagem": "outro",
+        "ganho": "",
+        "perguntas": [
+          7,
+          14,
+          35,
+          36
+        ],
+        "chave": "cargo-financeiro",
+        "comum_a": [
+          "tania",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "pedido_whatsapp",
@@ -483,7 +721,21 @@
         "conferiu 3 pedidos entregues (Pix R$ 69,00, dinheiro R$ 12,00, fiado R$ 12,00) pelos Relatórios: Vendas R$ 93,00 e 3 pedidos, Pagamentos R$ 81,00 sem o fiado, Retenção sem dado pessoal; /pedidos Sem permissão (r14)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "A Tânia confere os pedidos pelos Relatórios: Vendas, Pagamentos sem o fiado e Retenção sem dado pessoal. /pedidos dá Sem permissão.",
+        "sugestao": "",
+        "motivo": "O financeiro vê os valores sem telefone e sem a operação.",
+        "abordagem": "outro",
+        "ganho": "",
+        "perguntas": [
+          14,
+          34,
+          36
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "clientes_fiado",
@@ -528,9 +780,50 @@
               "texto": "Passos: Contas a pagar > Fornecedores > abrir um fornecedor > Revelar: o alerta \"Sem permissão para esta ação\". Grade diz que o financeiro não revela; esconder o botão ou liberar."
             }
           ],
-          "verificado_na": 14
+          "verificado_na": 14,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Sem dados_sensiveis:revelar, o fornecedor mostra só \"final 1234\", sem o botão Revelar.",
+            "sugestao": "",
+            "motivo": "O financeiro não precisa do número em claro para pagar.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              34,
+              35
+            ],
+            "chave": "permissao-tela-espelha-api",
+            "comum_a": [
+              "joana",
+              "tania",
+              "marcos",
+              "diego"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "O Caixa mostra Fiado: quem deve, com cliente, pedido e valor, sem telefone. /clientes dá Sem permissão.",
+        "sugestao": "",
+        "motivo": "A lista dá o que o financeiro precisa. A ficha do cliente, que a Tânia não vê, usa outra conta de fiado: ver a chave da regra única.",
+        "abordagem": "outro",
+        "ganho": "",
+        "perguntas": [
+          34,
+          36,
+          13
+        ],
+        "chave": "fiado-em-aberto-regra-unica",
+        "comum_a": [
+          "joana",
+          "tania",
+          "cida",
+          "marcos"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "caixa",
@@ -581,9 +874,35 @@
               "texto": "Passos: Entrar como tania-t27: o primeiro ver mostra \"HTTP 403 GET /v1/pedidos?data=...&limite=100\" sem efeito visível."
             }
           ],
-          "verificado_na": 14
+          "verificado_na": 14,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O hook de pedidos (pedidos/api.ts) só chama GET /v1/pedidos com pedidos:ver. A causa real era a entrada passar por /pedidos antes de ir ao Caixa, resolvida em bc8bc50b.",
+            "sugestao": "",
+            "motivo": "A causa saiu na entrada; o guarda do hook fica como defesa barata.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              20,
+              32
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "O fechamento separa Pix, dinheiro e cartão. Total recebido R$ 113 = balcão 20 + entrega 81 + fiado 12; esperado R$ 74 = contado R$ 74.",
+        "sugestao": "",
+        "motivo": "Os números batem entre si e com os pedidos, conferidos em 4 rodadas.",
+        "abordagem": "outro",
+        "ganho": "",
+        "perguntas": [
+          6,
+          22
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "acerto_motoboy",
@@ -636,7 +955,29 @@
               "texto": "Passos: entrega nova da Kenji (KSB-261220-005) depois de acerto pago; Acerto do motoboy mostra Kenji R$ 5,00 a pagar; Contas a pagar, Todas as lojas, 01/12 a 20/12 mostra R$ 0,00 a pagar (a entrega cai em 21/12). Com Até 21/12 aparece R$ 5,00 de R$ 18,00. Sem aviso na tela."
             }
           ],
-          "verificado_na": 16
+          "verificado_na": 16,
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "Contas a pagar (Todas as lojas) avisa \"Há R$ X em entregas depois deste período\" com o botão Incluir até dd/mm (repo.ts, pendenteDepoisDoPeriodo). A data de corte não mudou.",
+            "sugestao": "Ver a estação acerto_motoboy: a pagar = lançamentos sem acerto, sem período.",
+            "motivo": "A correção explica o sintoma. O valor some do período porque a entrega ganhou uma data que não é a dela.",
+            "abordagem": "outro",
+            "ganho": "menos 1 aviso e 1 botão",
+            "perguntas": [
+              20,
+              22,
+              26
+            ],
+            "chave": "acerto-motoboy-por-periodo",
+            "comum_a": [
+              "tania",
+              "diego",
+              "kenji",
+              "cida",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -687,7 +1028,29 @@
               "texto": "Passos: Contas a pagar > Acerto de motoboys > Todas as lojas (ver R$ 14,00); voltar para Esta loja e Marcar como pago (R$ 10,00); abrir Todas as lojas: segue R$ 14,00 até recarregar; a api já dá R$ 4,00."
             }
           ],
-          "verificado_na": 16
+          "verificado_na": 16,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Levou 2 levas: a 11 pôs staleTime 0, a 18 trocou o total pelo a_pagar_centavos no cartão e por motoboy. O total do período ficou como referência.",
+            "sugestao": "Ver a estação acerto_motoboy: sem período, só existe o valor a pagar.",
+            "motivo": "Dois números (total do período e a pagar) confundem e geraram a segunda leva.",
+            "abordagem": "outro",
+            "ganho": "um número em vez de dois",
+            "perguntas": [
+              6,
+              13,
+              38
+            ],
+            "chave": "acerto-motoboy-por-periodo",
+            "comum_a": [
+              "tania",
+              "diego",
+              "kenji",
+              "cida",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "tania-l18-aviso-caixa-dialogo",
@@ -725,7 +1088,27 @@
               "texto": "Visto no índice da rodada 14 (P3, sem relatório próprio)."
             }
           ],
-          "relatorio": ""
+          "relatorio": "",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Os 2 diálogos Marcar como pago? repetem \"Pagar aqui não mexe no caixa do dia\".",
+            "sugestao": "Ver a estação contas_pagar: a opção \"Paguei com dinheiro do caixa aberto\" registra a sangria e tira o aviso.",
+            "motivo": "O aviso explica uma lacuna. A opção resolve o caso de quem paga pela gaveta.",
+            "abordagem": "deterministico",
+            "ganho": "menos 1 lançamento manual",
+            "perguntas": [
+              1,
+              15
+            ],
+            "chave": "conta-paga-sem-caixa",
+            "comum_a": [
+              "tania",
+              "cida",
+              "marcos",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "tania-r16-001",
@@ -754,9 +1137,58 @@
               "texto": "Passos: Contas a pagar, Acerto de motoboys, Todas as lojas, Incluir até 21/12, abrir o Bruno. Esperado: entregas de hoje datadas 20/12. Obtido: duas entregas da Kenji aparecem como 21/12/2026."
             }
           ],
-          "verificado_na": 17
+          "verificado_na": 17,
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "A entrega feita hoje aparece datada 21/12 no detalhe do acerto. A leva 20 só explicou a regra num aviso e numa nota (AcertoSomado.tsx e PainelAcerto.tsx).",
+            "sugestao": "Ver a estação acerto_motoboy: o lançamento guarda a data real da entrega, e o acerto pago marca o que cobriu.",
+            "motivo": "A tela mostra uma data que não aconteceu. Uma contadora confere datas, e a nota não muda o dado.",
+            "abordagem": "outro",
+            "ganho": "data certa sem nota de explicação",
+            "perguntas": [
+              20,
+              22,
+              38
+            ],
+            "chave": "acerto-motoboy-por-periodo",
+            "comum_a": [
+              "tania",
+              "diego",
+              "kenji",
+              "cida",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "corrigir",
+        "como_esta": "O acerto é por período. A api grava os lançamentos de entrega ao ler a tela (materializarEntregasPeriodo, chamada em contas_pagar/service.ts e link_motoboy.ts). Entrega de dia já pago ganha a data do dia seguinte ao acerto (materializarEntregasDeAcertoPago). O mesmo acerto tem 2 telas: /acerto-motoboy (módulo motoboys_conta) e Contas a pagar > Acerto de motoboys, com Esta loja e Todas as lojas.",
+        "sugestao": "Grave o lançamento quando o pedido vira entregue, com a data real. O acerto pago marca os lançamentos que cobriu (acerto_id). A pagar = lançamentos sem acerto, sem período. Deixe uma tela só de acerto, com filtro de loja.",
+        "motivo": "O modelo por período gerou 4 achados e 5 correções nesta trilha (r8v-31, r15-001, l18, r16-001). Cada correção somou aviso ou botão: \"Há R$ X depois deste período\", \"Incluir até\", a nota do dia seguinte.",
+        "abordagem": "outro",
+        "ganho": "somem 1 aviso, 1 botão, 1 nota, a escrita em GET e 1 tela",
+        "perguntas": [
+          13,
+          14,
+          20,
+          22,
+          25,
+          26,
+          29,
+          38
+        ],
+        "chave": "acerto-motoboy-por-periodo",
+        "comum_a": [
+          "tania",
+          "diego",
+          "kenji",
+          "cida",
+          "marcos"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "contas_pagar",
@@ -806,9 +1238,50 @@
               "texto": "Passos: Contas a pagar > Marcar como pago (R$ 80,50 Frutas) > Caixa da mesma loja: sem movimento nem saída."
             }
           ],
-          "verificado_na": 14
+          "verificado_na": 14,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Contas a pagar diz no topo \"Pagar uma conta aqui não mexe no caixa do dia\". Pagar R$ 150,00 não muda o caixa.",
+            "sugestao": "Ver a estação contas_pagar: a opção de pagar com dinheiro do caixa registra a sangria.",
+            "motivo": "O aviso evita a surpresa, mas deixa o lançamento duplo para quem paga pela gaveta.",
+            "abordagem": "deterministico",
+            "ganho": "menos 1 lançamento manual",
+            "perguntas": [
+              1,
+              15
+            ],
+            "chave": "conta-paga-sem-caixa",
+            "comum_a": [
+              "tania",
+              "cida",
+              "marcos",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Marcar conta como paga não mexe no caixa. A tela avisa isso no topo de Contas a pagar e nos 2 diálogos Marcar como pago? (PainelContas.tsx e PainelAcerto.tsx).",
+        "sugestao": "No diálogo, ofereça \"Paguei com dinheiro do caixa aberto\". Marcado, o sistema registra a sangria no caixa com o nome da conta. Sem a marca, nada muda no caixa.",
+        "motivo": "Hoje quem paga com o dinheiro da gaveta lança duas vezes, na conta e na sangria. Três avisos explicam a separação em vez de resolver o caso.",
+        "abordagem": "deterministico",
+        "ganho": "menos 1 lançamento por conta paga em dinheiro; 3 avisos a menos",
+        "perguntas": [
+          1,
+          6,
+          15
+        ],
+        "chave": "conta-paga-sem-caixa",
+        "comum_a": [
+          "tania",
+          "cida",
+          "marcos",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "fiscal",
@@ -858,9 +1331,49 @@
               "texto": "Passos: Entrar como tania-t27 > Notas fiscais > Emissor: formulário completo e botão Desativar emissão. Clicar em Desativar: nada muda e não aparece aviso de sem permissão. PATCH /fiscal/config dá 403."
             }
           ],
-          "verificado_na": 14
+          "verificado_na": 14,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A aba Emissor mostra ao financeiro só a situação e \"Só o dono cadastra os dados do emissor\", sem formulário, Salvar nem Desativar.",
+            "sugestao": "",
+            "motivo": "A tela não oferece ação que a api nega.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              35,
+              37
+            ],
+            "chave": "permissao-tela-espelha-api",
+            "comum_a": [
+              "joana",
+              "tania",
+              "marcos",
+              "diego"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Notas fiscais abre Documentos, Itens e Emissor. O Emissor mostra só a situação e \"Só o dono cadastra os dados do emissor\".",
+        "sugestao": "",
+        "motivo": "O financeiro confere as notas sem tocar a credencial.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          35,
+          36
+        ],
+        "chave": "permissao-tela-espelha-api",
+        "comum_a": [
+          "joana",
+          "tania",
+          "marcos",
+          "diego"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "relatorios",
@@ -882,7 +1395,21 @@
         "Esta loja e Todas as lojas, 30 dias, Vendas (r17)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Vendas por loja e Todas as lojas, Pagamentos por forma, Custos do Whaviso. A tela avisa que Vendas não é o total do caixa.",
+        "sugestao": "",
+        "motivo": "Os números batem com o caixa e o aviso explica a diferença entre vendido e recebido.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          7,
+          13,
+          31
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "multiloja",
@@ -903,7 +1430,20 @@
         "seletor lista as duas lojas, título e dados da loja ativa (r17)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "O seletor lista as duas lojas. Relatórios agrupa as vendas por loja (Kenji R$ 110,00, 85%; Vó Lurdes R$ 19,00).",
+        "sugestao": "",
+        "motivo": "A comparação existe numa tela só, sem trocar de loja.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          1,
+          13
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "isolamento",
@@ -925,7 +1465,29 @@
         "sonda com loja alheia em /caixa/atual dá 404 (r17)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "A sonda com loja de outra conta dá 404 em caixa, contas, acertos e relatórios. motoboys-conta dá 403.",
+        "sugestao": "",
+        "motivo": "O isolamento mora na api e não vaza dado.",
+        "abordagem": "outro",
+        "ganho": "",
+        "perguntas": [
+          35
+        ],
+        "chave": "isolamento-lojas",
+        "comum_a": [
+          "joana",
+          "tania",
+          "marcos",
+          "diego",
+          "cida",
+          "kenji",
+          "patricia"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "fim",
@@ -945,7 +1507,20 @@
         "fase 3 percorrida inteira (r17)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Caixa, fiado, conta paga, acerto do motoboy e relatórios fecham com os mesmos números.",
+        "sugestao": "",
+        "motivo": "O ciclo do financeiro fecha. A simplificação que falta está no acerto e nas contas pagas.",
+        "abordagem": "outro",
+        "ganho": "",
+        "perguntas": [
+          6,
+          38
+        ],
+        "analisado_em": "2026-12-21"
+      }
     }
   ],
   "fases_fechadas": {
