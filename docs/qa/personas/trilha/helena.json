@@ -3,7 +3,7 @@
   "nome": "Helena Duarte",
   "resumo": "Admin da plataforma: monitora todas as lojas, dá suporte e confere a LGPD (mínimo necessário e auditoria)",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 17,
+  "rodada_atual": 18,
   "estacoes": [
     {
       "id": "conta",
@@ -1277,7 +1277,8 @@
       "fase": 3,
       "rodadas": [
         16,
-        17
+        17,
+        18
       ],
       "verificado": [
         "nenhum telefone ou Pix em claro em tela do console (r8)",
@@ -1286,7 +1287,8 @@
         "finalidade de cada dado exibido (r8)",
         "tela LGPD anonimiza cliente de teste com confirmação e registro (r16)",
         "mensagens de entrada e saída e payload de envio limpos (r16)",
-        "lista Conta com contagem de lojas e data de criação; anonimizar de ponta a ponta (r17)"
+        "lista Conta com contagem de lojas e data de criação; anonimizar de ponta a ponta (r17)",
+        "opção da Conta mostra as lojas; 3 de 4 contas da Cida se distinguem (r18)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1411,12 +1413,19 @@
         },
         {
           "id": "helena-r17-001",
-          "estado": "corrigido",
+          "estado": "verificado",
           "sev": "P3",
           "titulo": "Lista Conta da LGPD ainda repete duas contas idênticas (mesmo nome, 1 loja, mesmo minuto) e não mostra o nome das lojas",
           "rodada": 17,
           "relatorio": "docs/qa/reports/personas-20261220-rodada17/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 18",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "Busca \"Cida\": a opção da Conta mostra \"Nome: lojas\" (ex.: \"Marmitaria da Cida: Marmitaria da Cida, Quentinhas da Cida\"). 3 das 4 contas se distinguem pelas lojas. Duas contas com o mesmo nome e a mesma loja seguem iguais (dado duplicado), registrado como P3 helena-r18-001."
+            },
             {
               "quando": "Leva 21",
               "data": "20/12/2026",
@@ -1429,6 +1438,23 @@
               "tipo": "achado",
               "texto": "Passos: /plataforma/lgpd, buscar \"Cida\", abrir a lista Conta. Esperado: achar a conta certa sem tentativa e erro. Obtido: duas opções \"Marmitaria da Cida (1 loja, criada em 20/12/2026 01:29)\" iguais; o nome da loja só aparece depois de escolher a conta. Pode ser só dado do laboratório (contas criadas no mesmo minuto), mas dono com nome repetido de loja sofreria o mesmo. Sugestão: listar o nome das lojas na opção."
             }
+          ],
+          "verificado_na": 18
+        },
+        {
+          "rodada": 18,
+          "id": "helena-r18-001",
+          "sev": "P3",
+          "titulo": "Duas contas com o mesmo nome e as mesmas lojas continuam idênticas na lista Conta",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada18/helena/_INDEX.md",
+          "historico": [
+            {
+              "quando": "Rodada 18",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: /plataforma/lgpd, buscar \"Cida\", abrir a lista Conta. Esperado: poder escolher a conta certa. Obtido: duas opções \"Marmitaria da Cida: Marmitaria da Cida\" idênticas; ao escolher uma, o campo Loja mostra só \"Marmitaria da Cida\". Sugestão: acrescentar a data de criação só quando o texto da opção repetir. Pode ser limite do laboratório (contas duplicadas de teste)."
+            }
           ]
         }
       ]
@@ -1439,7 +1465,8 @@
       "fase": 3,
       "rodadas": [
         16,
-        17
+        17,
+        18
       ],
       "verificado": [
         "mudar uma célula e ver o efeito na hora (r8)",
@@ -1447,7 +1474,8 @@
         "acessos:gerir não se delega (r8)",
         "sempre resta um admin ativo (r8)",
         "mudar célula (Convidado: Ver assinaturas e faturas) salva e vale na hora; evento plataforma.acesso_alterado com de/para e quem mudou; célula revertida (r16)",
-        "tela Acessos abre com admin travado e sem erro (r17)"
+        "tela Acessos abre com admin travado e sem erro (r17)",
+        "célula Convidado/Cadastrar usuário muda e persiste, evento plataforma.acesso_alterado com de/para gravado nas duas trocas, revertida (r18)"
       ],
       "nao_testado": [],
       "itens": []
@@ -1458,12 +1486,14 @@
       "fase": 3,
       "rodadas": [
         16,
-        17
+        17,
+        18
       ],
       "verificado": [
         "suporte, financeiro, operador e convidado veem só o que a grade permite (r8)",
         "convidado vê só Painel, Usuários e Cobrança com a grade alterada; Planos dá Sem permissão (r16)",
-        "sonda GET /v1/pedidos e /v1/clientes com a operadora: 403 \"Sem acesso a nenhuma loja\" (r17); papéis secundários não reabertos com outra conta"
+        "sonda GET /v1/pedidos e /v1/clientes com a operadora: 403 \"Sem acesso a nenhuma loja\" (r17); papéis secundários não reabertos com outra conta",
+        "suporte: menu com 6 links, /plataforma/acessos restrito ao admin, GET /pedidos 403 (r18)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1496,6 +1526,22 @@
             }
           ],
           "verificado_na": 16
+        },
+        {
+          "rodada": 18,
+          "id": "helena-r18-002",
+          "sev": "P3",
+          "titulo": "Papel suporte abre o formulário de LGPD pela URL; só a api nega (403) ao enviar",
+          "estado": "aberto",
+          "relatorio": "docs/qa/reports/personas-20261220-rodada18/helena/_INDEX.md",
+          "historico": [
+            {
+              "quando": "Rodada 18",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: entrar como suporte, abrir /plataforma/lgpd direto. Esperado: aviso \"Acesso restrito\" como em /plataforma/acessos. Obtido: formulário completo; o link não aparece no menu e a api responde 403 (\"Sem permissão para esta ação\") na ação lgpd:anonimizar."
+            }
+          ]
         }
       ]
     },
@@ -1505,12 +1551,14 @@
       "fase": 3,
       "rodadas": [
         16,
-        17
+        17,
+        18
       ],
       "verificado": [
         "ciclo completo do admin (r8)",
         "passada final: Painel, Usuários, LGPD, Acessos e Configurações abrem sem erro (r16)",
-        "passada r17: Painel, Usuários, Acessos, Acessos de login, LGPD e Configurações abrem sem erro"
+        "passada r17: Painel, Usuários, Acessos, Acessos de login, LGPD e Configurações abrem sem erro",
+        "Painel, Usuários, Acessos, Logins, Configurações e LGPD abrem sem erro (r18)"
       ],
       "nao_testado": [],
       "itens": []
