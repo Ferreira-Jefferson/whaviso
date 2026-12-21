@@ -295,14 +295,20 @@ d('etapas de pedido: mao, plataforma e problema (Kenji e Patricia)', () => {
       expect(cancel.status).toBe(200)
       const depois = (await caixa(L1.id, 'GET', `/${caixaId}/relatorio`)).corpo
       expect(depois.total_recebido_centavos).toBe(6500)
-      expect(depois.pedidos_com_problema).toEqual({ qtd: 1, total_centavos: 6500, pago_online_centavos: 6500, sinal_pago_centavos: 0 })
+      // O caixa novo já traz o que entrou com ele fechado (pedidos problema dos testes anteriores da loja):
+      // compara pela diferença contra o relatório de antes, não por valor absoluto.
+      const p0 = antes.pedidos_com_problema
+      expect(depois.pedidos_com_problema).toEqual({
+        qtd: p0.qtd + 1, total_centavos: p0.total_centavos + 6500,
+        pago_online_centavos: p0.pago_online_centavos + 6500, sinal_pago_centavos: p0.sinal_pago_centavos,
+      })
 
       // Retomar (decisao do dono: o pedido estava certo) devolve a venda ao caixa e some do "a devolver".
       const volta = await pedidos(L1.id, 'POST', `/${pago.id}/status`, { para: 'entregue' })
       expect(volta.status).toBe(200)
       const final = (await caixa(L1.id, 'GET', `/${caixaId}/relatorio`)).corpo
       expect(final.total_recebido_centavos).toBe(13000)
-      expect(final.pedidos_com_problema.qtd).toBe(0)
+      expect(final.pedidos_com_problema.qtd).toBe(p0.qtd)
       await caixa(L1.id, 'POST', `/${caixaId}/fechar`, { saldo_informado_centavos: 6500 })
     })
 
