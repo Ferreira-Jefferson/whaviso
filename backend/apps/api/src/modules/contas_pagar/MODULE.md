@@ -44,3 +44,7 @@ entra o pagavel DIGITADO na mao.
 - **Editar so enquanto `a_pagar`**: conta paga = 409 `conta_ja_paga`. Editar serializa com o pagar
   pelo mesmo `FOR UPDATE`.
 - Fora do escopo = 404 (nao confirma existencia); loja alheia no header = 404 pelo kernel.
+
+## Pagar com dinheiro do caixa (tema 33)
+- `POST /contas/:id/pagar` aceita `saiu_do_caixa: true`. `pagar_do_caixa.ts` marca a conta como paga e grava uma `sangria` ("Conta paga: <descrição>", chave `conta_pagar:<id>`) no caixa aberto, numa transação só. Sem caixa aberto: 409 `caixa_fechado` e a conta continua a pagar.
+- A tela só mostra "Saiu do caixa" com o caixa aberto.
