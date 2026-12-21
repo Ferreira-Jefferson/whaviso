@@ -16,3 +16,7 @@ frontend/dist/
 .claude/refs
 # Claude Code local settings (pessoal, nao versionar)
 .claude/settings.local.json
+
+# Entregas descartáveis geradas em .claude/
+.claude/trilha-mapa/
+.claude/videos-meta/
