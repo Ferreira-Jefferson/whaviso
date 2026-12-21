@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { avaliarQuando, formatarQuando, lerQuando, textoAntecedencia } from './encomenda'
+import { avaliarQuando, textoAntecedencia } from '@whaviso/shared/encomenda'
+import { formatarQuando, formatarQuandoComDia, lerQuando } from './encomenda'
 
 const AGORA = new Date('2026-12-16T15:00:00Z') // quarta, 12:00 em São Paulo
 
@@ -20,6 +21,27 @@ describe('lerQuando', () => {
     expect(quando('Amanhã às 10h')).toBe('2026-12-17T13:00:00.000Z')
     expect(quando('depois de amanhã 8:00')).toBe('2026-12-18T11:00:00.000Z')
     expect(quando('hoje 18h')).toBe('2026-12-16T21:00:00.000Z')
+  })
+  it('lê o dia da semana como a próxima ocorrência', () => {
+    expect(quando('sábado às 15h')).toBe('2026-12-19T18:00:00.000Z')
+    expect(quando('Sabado 15h')).toBe('2026-12-19T18:00:00.000Z')
+    expect(quando('sexta-feira às 9h30')).toBe('2026-12-18T12:30:00.000Z')
+    expect(quando('terça que vem 10h')).toBe('2026-12-22T13:00:00.000Z')
+    // Quarta, no mesmo dia da semana de hoje: a quarta seguinte.
+    expect(quando('quarta 10h')).toBe('2026-12-23T13:00:00.000Z')
+    expect(quando('domingo às 12')).toBe('2026-12-20T15:00:00.000Z')
+  })
+  it('lê o mês por extenso e abreviado', () => {
+    expect(quando('26 de dezembro às 15h')).toBe('2026-12-26T18:00:00.000Z')
+    expect(quando('dia 5 de janeiro 10h')).toBe('2027-01-05T13:00:00.000Z')
+    expect(quando('5 de janeiro de 2028 10h')).toBe('2028-01-05T13:00:00.000Z')
+    expect(quando('24 dez 20h')).toBe('2026-12-24T23:00:00.000Z')
+    expect(quando('10 de março 9h')).toBe('2027-03-10T12:00:00.000Z')
+    expect(lerQuando('31 de fevereiro 10h', AGORA)).toEqual({ ok: false, motivo: 'invalida' })
+    expect(lerQuando('26 de dezembro', AGORA)).toEqual({ ok: false, motivo: 'sem_hora' })
+  })
+  it('texto sem data legível segue sem_data (vai para a LLM no motor)', () => {
+    expect(lerQuando('semana que vem de tarde', AGORA)).toEqual({ ok: false, motivo: 'sem_data' })
   })
   it('data sem ano que já passou vai para o ano seguinte', () => {
     expect(quando('05/01 10h')).toBe('2027-01-05T13:00:00.000Z')
@@ -51,6 +73,9 @@ describe('avaliarQuando', () => {
 })
 
 describe('textos', () => {
+  it('formata com o dia da semana', () => {
+    expect(formatarQuandoComDia(new Date('2026-12-19T18:00:00Z'))).toBe('sábado, 19/12 às 15h')
+  })
   it('formata hora com e sem minutos', () => {
     expect(formatarQuando(new Date('2026-12-20T18:30:00Z'))).toBe('20/12 às 15h30')
   })

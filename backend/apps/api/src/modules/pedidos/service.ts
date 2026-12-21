@@ -1,5 +1,6 @@
 // Regra do modulo pedidos. Sem HTTP aqui; erros de dominio via shared/http_errors.
 // Nenhum dado pessoal (nome, telefone, endereco) vai para log, evento ou auditoria.
+import { avaliarQuando, MAX_DIAS_ENCOMENDA } from '@whaviso/shared/encomenda'
 import { z } from 'zod'
 import { montarResumoEndereco } from '../../shared/endereco/resumo'
 import { comTransacao, notificar, ErroBanco, type Executor, type Pool, type PoolClient } from '@whaviso/shared/db'
@@ -129,20 +130,16 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra, mapas: Clien
       if (sinal > 0) throw regraNegocio('sinal_sem_encomenda', 'Sinal só vale para encomenda com data de entrega')
       return
     }
-    const quando = new Date(agendadoPara).getTime()
-    const agora = Date.now()
-    if (quando <= agora) throw regraNegocio('agendamento_no_passado', 'A data da encomenda precisa ser futura')
-    if (quando > agora + 30 * 86_400_000) {
-      throw regraNegocio('agendamento_muito_distante', 'Encomenda em até 30 dias')
-    }
     const regras = await repo.regrasEncomenda(pool, a.lojaId)
     const horas = regras.antecedencia_min_horas
-    if (horas != null && quando < agora + horas * 3_600_000) {
-      throw regraNegocio(
-        'antecedencia_minima',
-        `Esta loja só aceita encomenda com ${horas} horas de antecedência. Escolha uma data mais distante.`,
-      )
-    }
+    const r = avaliarQuando(new Date(agendadoPara), new Date(), horas)
+    if (r.ok) return
+    if (r.motivo === 'passado') throw regraNegocio('agendamento_no_passado', 'A data da encomenda precisa ser futura')
+    if (r.motivo === 'distante') throw regraNegocio('agendamento_muito_distante', `Encomenda em até ${MAX_DIAS_ENCOMENDA} dias`)
+    throw regraNegocio(
+      'antecedencia_minima',
+      `Esta loja só aceita encomenda com ${horas ?? 0} horas de antecedência. Escolha uma data mais distante.`,
+    )
   }
 
   /**

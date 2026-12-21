@@ -27,6 +27,8 @@ import { classificarConfirmacao } from './confirmacao_llm'
 import { pedeHumano } from '@whaviso/shared/texto'
 import { respostaSimNao } from './entrada'
 import { classificarOpcao } from './opcao_llm'
+import { lerQuando } from './encomenda'
+import { lerQuandoComLlm } from './encomenda_llm'
 import { escolherNoTurno, passoDeLista } from './opcoes'
 import { consultarHarness, elegivelNaSaudacao, elegivelParaHarness, validarRascunho, type LlmMotor } from './texto_livre'
 import { ETAPA_INICIAL, type EntradaTurno, type EstadoFluxo } from './tipos'
@@ -190,6 +192,13 @@ async function rodarTurno(deps: DepsMotor, tx: PoolClient, ctx: ContextoTurno, m
     entradaNode = r
   }
 
+  // Data da encomenda que o leitor determinístico não entendeu: a LLM extrai dia e hora e o node pede a
+  // confirmação do cliente antes de a data valer. Sem chave ou sem leitura clara, o node repete a pergunta.
+  if (deps.llm && elegivelParaDataLlm(etapa, entradaNode)) {
+    const quando = await lerQuandoComLlm(deps.llm, { lojaId: ctx.lojaId, textoCliente: entradaNode.evento.texto!, agora: entradaNode.agora })
+    if (quando) entradaNode = { ...entradaNode, quandoSugerido: quando }
+  }
+
   const nodeCtx: NodeContext = { loja_id: ctx.lojaId, conversa_id: ctx.conversaId }
   // O grafo publicado CONFIGURA o node determinístico (texto da saudacao, metodos de pagamento, ...);
   // sem config publicada, vale o default do node (comportamento do fluxo padrao, inalterado).
@@ -231,6 +240,15 @@ async function rodarTurno(deps: DepsMotor, tx: PoolClient, ctx: ContextoTurno, m
     { conversa_id: ctx.conversaId, etapa_ate: resultado.estado.etapa, respostas: mensagens.length },
     'turno processado',
   )
+}
+
+/** Texto na espera da data da encomenda que o leitor determinístico não lê (sem data ou sem hora). */
+function elegivelParaDataLlm(etapa: string, entrada: EntradaTurno): boolean {
+  const { evento, estado, agora } = entrada
+  if (etapa !== 'confirmar' || estado.aguardando !== 'encomenda_data') return false
+  if (evento.tipo !== 'texto' || !evento.texto) return false
+  const leitura = lerQuando(evento.texto, agora)
+  return !leitura.ok && leitura.motivo !== 'invalida'
 }
 
 /** Texto livre na etapa `confirmar`, fora de sub-passo, que a lista fechada (respostaSimNao) não reconhece. */

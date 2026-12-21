@@ -17,6 +17,7 @@
     "./sinal": "./src/sinal/index.ts",
     "./zonas": "./src/zonas/index.ts",
     "./texto": "./src/texto/index.ts",
+    "./encomenda": "./src/encomenda/index.ts",
     "./conhecimento": "./src/conhecimento/index.ts",
     "./clientes": "./src/clientes/index.ts",
     "./clientes/testing": "./src/clientes/contratos/index.ts"

@@ -10,8 +10,9 @@ import { iniciarEnderecoNovo, menuCategorias, reapresentar } from '../comum'
 import { botaoIgual, escolherBotao, respostaSimNao } from '../entrada'
 import { OPCOES_TIPO_ENCOMENDA } from '../opcoes'
 import { resumoCarrinho } from '../resumo'
-import { avaliarQuando, formatarQuando, lerQuando, textoAntecedencia } from '../encomenda'
-import { BOTAO_CANCELAR, BOTAO_CONFIRMAR, BOTAO_ENC_AGORA, BOTAO_ENC_DATA, BOTAO_END_NOVO, BOTAO_END_ULTIMO, BOTAO_MAIS } from '../ids'
+import { avaliarQuando, textoAntecedencia } from '@whaviso/shared/encomenda'
+import { formatarQuando, formatarQuandoComDia, lerQuando } from '../encomenda'
+import { BOTAO_CANCELAR, BOTAO_CONFIRMAR, BOTAO_DATA_OK, BOTAO_DATA_OUTRA, BOTAO_ENC_AGORA, BOTAO_ENC_DATA, BOTAO_END_NOVO, BOTAO_END_ULTIMO, BOTAO_MAIS } from '../ids'
 import { ConfigVazia, type ConfigEncomenda, type EntradaTurno, type EstadoFluxo } from '../tipos'
 
 export const confirmarNode: NodeContract<ConfigVazia, EntradaTurno> = {
@@ -23,6 +24,7 @@ export const confirmarNode: NodeContract<ConfigVazia, EntradaTurno> = {
 
     // Sub-passos da encomenda (para agora ou data combinada). Cancelar vale em qualquer um.
     if (estado.aguardando === 'encomenda_tipo' && !botaoIgual(evento, BOTAO_CANCELAR)) return escolherTipo(entrada)
+    if (estado.aguardando === 'encomenda_data_ok' && !botaoIgual(evento, BOTAO_CANCELAR)) return conferirQuando(entrada)
     if (estado.aguardando === 'encomenda_data' && !botaoIgual(evento, BOTAO_CANCELAR)) return informarQuando(entrada)
 
     // Respostas curtas em texto ("sim", "ok", "pode", "nao") valem como os botoes Confirmar e Cancelar.
@@ -133,18 +135,24 @@ function escolherTipo(entrada: EntradaTurno): SaidaNode {
 
 /** Le a data e a hora digitadas, recusa antes da antecedencia minima e oferece a primeira data possivel. */
 function informarQuando(entrada: EntradaTurno): SaidaNode {
-  const { evento, estado, agora, encomenda, ultimoEnderecoId, zonasBairros } = entrada
+  const { evento, estado, agora, quandoSugerido } = entrada
   const leitura = evento.texto ? lerQuando(evento.texto, agora) : ({ ok: false, motivo: 'sem_data' } as const)
-  if (!leitura.ok) {
-    const dica =
-      leitura.motivo === 'sem_hora'
-        ? 'Faltou o horário.'
-        : leitura.motivo === 'invalida'
-          ? 'Essa data ou hora não existe.'
-          : 'Não entendi a data.'
-    return reapresentar(estado, texto(`${dica} ${PEDIR_QUANDO}`))
-  }
-  const r = avaliarQuando(leitura.quando, agora, encomenda?.antecedenciaHoras ?? null)
+  if (leitura.ok) return aceitarQuando(entrada, leitura.quando, false)
+  // O leitor não entendeu e a LLM leu uma data: o cliente confirma antes de a data valer.
+  if (quandoSugerido && leitura.motivo !== 'invalida') return aceitarQuando(entrada, quandoSugerido, true)
+  const dica =
+    leitura.motivo === 'sem_hora'
+      ? 'Faltou o horário.'
+      : leitura.motivo === 'invalida'
+        ? 'Essa data ou hora não existe.'
+        : 'Não entendi a data.'
+  return reapresentar(estado, texto(`${dica} ${PEDIR_QUANDO}`))
+}
+
+/** Aplica a regra de antecedência. Data da LLM pede confirmação; data lida pelo leitor segue direto. */
+function aceitarQuando(entrada: EntradaTurno, quando: Date, pedirConfirmacao: boolean): SaidaNode {
+  const { estado, agora, encomenda, ultimoEnderecoId, zonasBairros } = entrada
+  const r = avaliarQuando(quando, agora, encomenda?.antecedenciaHoras ?? null)
   if (!r.ok) {
     const horas = encomenda?.antecedenciaHoras
     const msg =
@@ -154,11 +162,43 @@ function informarQuando(entrada: EntradaTurno): SaidaNode {
           ? 'Fazemos encomenda em até 30 dias.'
           : `Só aceitamos encomenda com ${textoAntecedencia(horas ?? 0)} de antecedência. A primeira data possível é ${formatarQuando(r.primeira)}.`
     const sugestao = r.motivo === 'antecedencia' ? ' Responda com essa data ou outra mais distante.' : ' Informe outra data e horário.'
-    return reapresentar(estado, texto(`${msg}${sugestao}`))
+    return reapresentar({ ...estado, aguardando: 'encomenda_data', agendado_para: null }, texto(`${msg}${sugestao}`))
   }
-  const proximo: EstadoFluxo = { ...estado, aguardando: null, agendado_para: leitura.quando.toISOString(), falhas: 0 }
+  if (pedirConfirmacao) {
+    const proximo: EstadoFluxo = { ...estado, aguardando: 'encomenda_data_ok', agendado_para: quando.toISOString(), falhas: 0 }
+    return saida('confirmar', [botoes(perguntaDataOk(quando), BOTOES_DATA_OK)], [efeitoEstado(proximo)])
+  }
+  const proximo: EstadoFluxo = { ...estado, aguardando: null, agendado_para: quando.toISOString(), falhas: 0 }
   const ir = irParaEndereco(proximo, ultimoEnderecoId, zonasBairros)
-  return saida(ir.proximo, [texto(`Combinado: encomenda para ${formatarQuando(leitura.quando)}.`), ...ir.mensagens], ir.efeitos)
+  return saida(ir.proximo, [texto(`Combinado: encomenda para ${formatarQuando(quando)}.`), ...ir.mensagens], ir.efeitos)
+}
+
+const BOTOES_DATA_OK = [
+  { id: BOTAO_DATA_OK, rotulo: 'Está certo' },
+  { id: BOTAO_DATA_OUTRA, rotulo: 'Outra data' },
+]
+
+function perguntaDataOk(quando: Date): string {
+  return `Entendi: encomenda para ${formatarQuandoComDia(quando)}. Está certo?`
+}
+
+/** Resposta à confirmação da data que a LLM leu. Sem resposta clara, repete a pergunta com os botões. */
+function conferirQuando(entrada: EntradaTurno): SaidaNode {
+  const { evento, estado, agora } = entrada
+  const quando = estado.agendado_para ? new Date(estado.agendado_para) : null
+  const resposta = evento.tipo === 'texto' ? respostaSimNao(evento.texto) : null
+  if (quando && (botaoIgual(evento, BOTAO_DATA_OK) || resposta === 'sim')) {
+    return aceitarQuando({ ...entrada, estado: { ...estado, aguardando: 'encomenda_data' } }, quando, false)
+  }
+  if (botaoIgual(evento, BOTAO_DATA_OUTRA) || resposta === 'nao') {
+    const proximo: EstadoFluxo = { ...estado, aguardando: 'encomenda_data', agendado_para: null, falhas: 0 }
+    return saida('confirmar', [texto(PEDIR_QUANDO)], [efeitoEstado(proximo)])
+  }
+  // Uma data nova no lugar da resposta vale como a data pedida de novo.
+  if (evento.texto && lerQuando(evento.texto, agora).ok) {
+    return informarQuando({ ...entrada, estado: { ...estado, aguardando: 'encomenda_data', agendado_para: null } })
+  }
+  return reapresentar(estado, botoes(quando ? perguntaDataOk(quando) : PEDIR_QUANDO, BOTOES_DATA_OK))
 }
 
 /** Abre a etapa de endereco: se o cliente ja tem endereco, oferece repetir; senao, cadastra um novo. */

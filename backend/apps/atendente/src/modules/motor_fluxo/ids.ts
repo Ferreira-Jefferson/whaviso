@@ -15,3 +15,5 @@ export const BOTAO_PAG_CARTAO = 'pag:cartao'
 
 export const BOTAO_ENC_AGORA = 'enc:agora'
 export const BOTAO_ENC_DATA = 'enc:data'
+export const BOTAO_DATA_OK = 'enc:data_ok'
+export const BOTAO_DATA_OUTRA = 'enc:data_outra'

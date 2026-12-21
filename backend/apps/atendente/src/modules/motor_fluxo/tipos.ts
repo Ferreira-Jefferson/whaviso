@@ -37,7 +37,7 @@ export const EstadoFluxo = z
     endereco_id: z.string().uuid().nullable().default(null),
     /** sub-passo de texto livre aguardado no cadastro de endereco novo. */
     aguardando: z
-      .enum(['endereco_bairro', 'endereco_rua', 'endereco_cidade', 'encomenda_tipo', 'encomenda_data', 'pagamento_troco'])
+      .enum(['endereco_bairro', 'endereco_rua', 'endereco_cidade', 'encomenda_tipo', 'encomenda_data', 'encomenda_data_ok', 'pagamento_troco'])
       .nullable()
       .default(null),
     /** rua e número já informados, enquanto o atendente pede o CEP ou a cidade. */
@@ -172,6 +172,8 @@ export interface EntradaTurno {
   /** status VIVO do pedido corrente da conversa (estado.pedido_id); null se nao ha pedido. */
   readonly pedidoStatus: string | null
   readonly agora: Date
+  /** Data e hora que a LLM leu da mensagem quando o leitor determinístico não entendeu. Só o motor preenche; o node pede a confirmação do cliente. */
+  readonly quandoSugerido?: Date | null
 }
 
 /** Config vazia padrao dos nodes deterministicos (sem parametro). */
