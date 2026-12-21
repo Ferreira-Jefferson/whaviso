@@ -2,12 +2,12 @@
 //   Confirmar      -> segue para o endereco (repetir ultimo ou informar outro)
 //   Adicionar mais -> volta a lista de categorias (novo item)
 //   Cancelar       -> encerra a conversa sem criar pedido
-// Texto livre "confirmar pedido" fora do botao NAO confirma: so o botao no estado certo confirma
-// (SEC-061, o motor nunca trata texto livre como comando). SEM LLM.
+// Texto livre "confirmar pedido" fora do botao NAO confirma (SEC-061, o motor nunca trata texto livre
+// como comando). Excecao: respostas curtas de uma lista fechada ("sim", "ok", "pode", "nao"), ver respostaSimNao. SEM LLM.
 import type { NodeContract, SaidaNode } from '@whaviso/shared/contracts'
 import { botoes, efeitoEncerrar, efeitoEstado, saida, texto } from '../acoes'
 import { iniciarEnderecoNovo, menuCategorias, reapresentar } from '../comum'
-import { botaoIgual } from '../entrada'
+import { botaoIgual, respostaSimNao } from '../entrada'
 import { resumoCarrinho } from '../resumo'
 import { avaliarQuando, formatarQuando, lerQuando, textoAntecedencia } from '../encomenda'
 import { BOTAO_CANCELAR, BOTAO_CONFIRMAR, BOTAO_ENC_AGORA, BOTAO_ENC_DATA, BOTAO_END_NOVO, BOTAO_END_ULTIMO, BOTAO_MAIS } from '../ids'
@@ -24,7 +24,11 @@ export const confirmarNode: NodeContract<ConfigVazia, EntradaTurno> = {
     if (estado.aguardando === 'encomenda_tipo' && !botaoIgual(evento, BOTAO_CANCELAR)) return escolherTipo(entrada)
     if (estado.aguardando === 'encomenda_data' && !botaoIgual(evento, BOTAO_CANCELAR)) return informarQuando(entrada)
 
-    if (botaoIgual(evento, BOTAO_CANCELAR)) {
+    // Respostas curtas em texto ("sim", "ok", "pode", "nao") valem como os botoes Confirmar e Cancelar.
+    // Lista fechada e deterministica: "confirmar pedido" e outros textos continuam sem confirmar (SEC-061).
+    const resposta = evento.tipo === 'texto' ? respostaSimNao(evento.texto) : null
+
+    if (botaoIgual(evento, BOTAO_CANCELAR) || resposta === 'nao') {
       return saida(null, [texto('Tudo bem, pedido cancelado. Quando quiser, é só chamar.')], [efeitoEncerrar()])
     }
 
@@ -44,7 +48,7 @@ export const confirmarNode: NodeContract<ConfigVazia, EntradaTurno> = {
       return saida('pedir_categoria', [texto(menu.texto)], [efeitoEstado(proximo)])
     }
 
-    if (botaoIgual(evento, BOTAO_CONFIRMAR)) {
+    if (botaoIgual(evento, BOTAO_CONFIRMAR) || resposta === 'sim') {
       if (estado.carrinho.length === 0) {
         const menu = menuCategorias(cardapio, 'Seu carrinho está vazio. Escolha uma categoria:')
         return saida(

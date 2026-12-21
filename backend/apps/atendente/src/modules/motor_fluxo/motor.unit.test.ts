@@ -174,6 +174,34 @@ describe('confirmar (SEC-061: texto livre nao confirma)', () => {
     expect(saida.proximo).toBe('confirmar') // reapresenta, nao avanca
   })
 
+  it.each(['sim', 'Sim!', 'S', 'ok', 'pode', 'Confirmo', 'isso', 'pode confirmar'])('texto "%s" confirma como o botao', async (txt) => {
+    const saida = await confirmarNode.executar(
+      entrada({ tipo: 'texto', texto: txt, botaoId: null }, {}),
+      {},
+      { loja_id: 'l1', conversa_id: 'conv1' },
+    )
+    expect(saida.proximo).toBe('endereco')
+  })
+
+  it.each(['não', 'nao', 'N', 'Cancelar'])('texto "%s" cancela como o botao', async (txt) => {
+    const saida = await confirmarNode.executar(
+      entrada({ tipo: 'texto', texto: txt, botaoId: null }, {}),
+      {},
+      { loja_id: 'l1', conversa_id: 'conv1' },
+    )
+    expect(saida.proximo).toBeNull()
+    expect(saida.efeitos.some((e) => e.tipo === EFEITO.encerrar)).toBe(true)
+  })
+
+  it('texto "sim, mas sem cebola" nao confirma', async () => {
+    const saida = await confirmarNode.executar(
+      entrada({ tipo: 'texto', texto: 'sim, mas sem cebola', botaoId: null }, {}),
+      {},
+      { loja_id: 'l1', conversa_id: 'conv1' },
+    )
+    expect(saida.proximo).toBe('confirmar')
+  })
+
   it('botao confirmar no estado certo avanca para endereco', async () => {
     const saida = await confirmarNode.executar(
       entrada({ tipo: 'botao', texto: null, botaoId: 'conf:ok' }, {}),

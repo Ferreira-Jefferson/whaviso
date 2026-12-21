@@ -27,6 +27,27 @@ export function escolherDaLista(evento: EventoTurno, apresentados: readonly stri
   return null
 }
 
+const RESPOSTAS_SIM = new Set(['sim', 's', 'ok', 'pode', 'confirmo', 'isso', 'pode confirmar', 'claro', 'certo', 'confirmar'])
+const RESPOSTAS_NAO = new Set(['nao', 'n', 'cancelar', 'cancela', 'cancelo'])
+
+/**
+ * Resposta curta e comum a uma pergunta de sim/nao ("sim", "ok", "pode", "nao"). Ignora caixa, acento e
+ * pontuacao. So a frase inteira conta ("sim, mas sem cebola" nao). Retorna null para qualquer outro texto.
+ */
+export function respostaSimNao(texto: string | null): 'sim' | 'nao' | null {
+  if (!texto) return null
+  const t = texto
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  if (RESPOSTAS_SIM.has(t)) return 'sim'
+  if (RESPOSTAS_NAO.has(t)) return 'nao'
+  return null
+}
+
 /** true se o cliente clicou exatamente o botao literal `id` (botoes interativos nao indexados). */
 export function botaoIgual(evento: EventoTurno, id: string): boolean {
   return evento.botaoId === id
