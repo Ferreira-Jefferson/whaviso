@@ -49,13 +49,13 @@ describe('Lgpd (guarda de tela)', () => {
     permissoes = ['contas:ver']
     montar()
     expect(await screen.findByText('Acesso restrito', undefined, { timeout: 4000 })).toBeTruthy()
-    expect(screen.queryByLabelText(/buscar a conta/i)).toBeNull()
+    expect(screen.queryByLabelText(/telefone do cliente/i)).toBeNull()
   })
 
   it('papel com a permissão vê o formulário', async () => {
     permissoes = ['lgpd:anonimizar']
     montar()
-    expect(await screen.findByLabelText(/buscar a conta/i, undefined, { timeout: 4000 })).toBeTruthy()
+    expect(await screen.findByLabelText(/telefone do cliente/i, undefined, { timeout: 4000 })).toBeTruthy()
     expect(screen.queryByText('Acesso restrito')).toBeNull()
   })
 })

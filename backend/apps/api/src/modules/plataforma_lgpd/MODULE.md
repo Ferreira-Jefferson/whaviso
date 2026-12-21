@@ -2,15 +2,17 @@
 
 Fluxo de LGPD do console: a operadora anonimiza o cliente final (titular) a pedido (helena-r8v-44).
 
-- **Rota** (`/v1/plataforma-lgpd/*`): `POST /anonimizar-cliente` com `{ loja_alvo_id, telefone, motivo }`.
+- **Rota** (`/v1/plataforma-lgpd/*`): `POST /anonimizar-cliente` com `{ telefone, motivo }`.
   Permissão `lgpd:anonimizar` (migration 0147; operador e admin por padrão), limite de 10 por minuto, `no-store`.
-- **A operadora não lê dado do cliente.** Ela informa a loja e o telefone que o titular passou. O servidor acha o
-  cliente pelo hash do telefone (mesmo kernel `@whaviso/shared/cifra` do módulo `clientes`). Sem cliente: 404.
+- **A operadora não lê dado do cliente.** Ela informa só o telefone que o titular passou. O servidor acha o
+  titular pelo hash do telefone em TODAS as lojas e anonimiza todos de uma vez, numa transação (decisão 16: o
+  direito é da pessoa, não da loja). Mesmo kernel `@whaviso/shared/cifra` do módulo `clientes`. Sem cliente: 404.
+  Nunca logue o telefone.
 - **O que muda:** `clientes.nome` vira "Cliente anonimizado"; `telefone_cifrado`, `documento_cifrado` e
   `documento_resumo` viram nulos; `telefone_hash` vira um hash derivado do id (64 hex, único por loja, sem lembrar o
   número). Os endereços do cliente perdem todos os campos, e o logradouro vira texto neutro.
 - **O que fica:** os pedidos (obrigação fiscal e financeira), com `cliente_id` apontando para o cliente anonimizado.
-- **Log:** evento `cliente.anonimizado` (ator `operador`, `loja_id`, `entidade_id` do cliente) com `{ operador_id, motivo }`.
+- **Log:** um evento `cliente.anonimizado` por loja (ator `operador`, `loja_id`, `entidade_id` do cliente) com `{ operador_id, motivo }`.
   Nunca grava telefone, nome nem endereço.
 - **Escrita em tabelas de outro módulo:** este módulo escreve em `clientes` e `enderecos` por SQL, só para anonimizar
   (precedente: `plataforma_cobranca` escreve `acessos_permitidos`). Não importa o módulo `clientes`.

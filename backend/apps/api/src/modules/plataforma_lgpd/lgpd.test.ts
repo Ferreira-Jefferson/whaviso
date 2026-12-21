@@ -122,22 +122,22 @@ d('plataforma_lgpd: anonimizar cliente (integracao)', () => {
   }
 
   it('sem login 401 e suporte sem a permissão 403', async () => {
-    expect((await chamar(null, { loja_alvo_id: lojaA, telefone: TELEFONE, motivo: 'pedido do titular' })).statusCode).toBe(401)
-    expect((await chamar(suporte, { loja_alvo_id: lojaA, telefone: TELEFONE, motivo: 'pedido do titular' })).statusCode).toBe(403)
+    expect((await chamar(null, { telefone: TELEFONE, motivo: 'pedido do titular' })).statusCode).toBe(401)
+    expect((await chamar(suporte, { telefone: TELEFONE, motivo: 'pedido do titular' })).statusCode).toBe(403)
   })
 
   it('telefone inválido 422 e cliente inexistente 404', async () => {
-    const ruim = await chamar(operador, { loja_alvo_id: lojaA, telefone: '123', motivo: 'pedido do titular' })
+    const ruim = await chamar(operador, { telefone: '123', motivo: 'pedido do titular' })
     expect(ruim.statusCode).toBe(422)
-    const outro = await chamar(operador, { loja_alvo_id: lojaA, telefone: '+5511912345678', motivo: 'pedido do titular' })
+    const outro = await chamar(operador, { telefone: '+5511912345678', motivo: 'pedido do titular' })
     expect(outro.statusCode).toBe(404)
   })
 
-  it('anonimiza só o cliente da loja pedida, mantém os pedidos e grava evento sem dado pessoal', async () => {
-    const res = await chamar(operador, { loja_alvo_id: lojaA, telefone: TELEFONE, motivo: 'pedido do titular por e-mail' })
+  it('anonimiza o titular em todas as lojas só pelo telefone, mantém os pedidos e grava evento sem dado pessoal', async () => {
+    const res = await chamar(operador, { telefone: TELEFONE, motivo: 'pedido do titular por e-mail' })
     expect(res.statusCode).toBe(200)
     expect(res.headers['cache-control']).toBe('no-store')
-    expect(res.json()).toEqual({ cliente_id: clienteA, enderecos_anonimizados: 1, pedidos_mantidos: 1 })
+    expect(res.json()).toEqual({ lojas_anonimizadas: 2, enderecos_anonimizados: 2, pedidos_mantidos: 2 })
 
     const { rows: [cli] } = await poolSuper.query(
       'select nome, telefone_hash, telefone_cifrado, documento_cifrado, documento_resumo from public.clientes where id = $1',
@@ -179,31 +179,35 @@ d('plataforma_lgpd: anonimizar cliente (integracao)', () => {
     expect(textoEnvios).not.toContain('Rua das Flores')
     expect(envs.map((x) => x.status).sort()).toEqual(['cancelado', 'enviado'])
     const { rows: [envB] } = await poolSuper.query('select payload from public.envios where cliente_id = $1 limit 1', [clienteB])
-    expect(JSON.stringify(envB.payload)).toContain('Maria')
+    expect(JSON.stringify(envB.payload)).not.toContain('Maria')
     const { rows: [conv] } = await poolSuper.query('select contexto from public.conversas where cliente_id = $1', [clienteA])
     expect(conv.contexto).toEqual({})
     const { rows: [ped] } = await poolSuper.query('select observacao from public.pedidos where cliente_id = $1', [clienteA])
     expect(ped.observacao).toBe('Observação removida (LGPD)')
-    // A outra loja mantém mensagens e observação.
+    // A outra loja também perde mensagens e observação.
     const { rows: [pb] } = await poolSuper.query('select observacao from public.pedidos where cliente_id = $1', [clienteB])
-    expect(pb.observacao).toBe('Entregar para Maria no portão azul')
+    expect(pb.observacao).toBe('Observação removida (LGPD)')
     const { rows: [mb] } = await poolSuper.query(
       `select m.conteudo from public.mensagens m join public.conversas c on c.id = m.conversa_id
         where c.cliente_id = $1 and m.direcao = 'entrada'`,
       [clienteB],
     )
-    expect(mb.conteudo).toContain('Maria')
+    expect(mb.conteudo).not.toContain('Maria')
 
-    // A outra loja, com o mesmo telefone, não muda.
+    // A outra loja, com o mesmo telefone, também é anonimizada (o direito é da pessoa, não da loja).
     const { rows: [b] } = await poolSuper.query('select nome, telefone_cifrado from public.clientes where id = $1', [clienteB])
-    expect(b.nome).toBe('Maria da Silva')
-    expect(b.telefone_cifrado).not.toBeNull()
+    expect(b.nome).toBe('Cliente anonimizado')
+    expect(b.telefone_cifrado).toBeNull()
 
     const { rows: ev } = await poolSuper.query(
       "select ator, loja_id, entidade_id, detalhes from public.eventos where tipo = 'cliente.anonimizado' and loja_id = $1",
       [lojaA],
     )
     expect(ev).toHaveLength(1)
+    const { rows: evB } = await poolSuper.query(
+      "select entidade_id from public.eventos where tipo = 'cliente.anonimizado' and loja_id = $1", [lojaB],
+    )
+    expect(evB.map((e) => e.entidade_id)).toEqual([clienteB])
     expect(ev[0].ator).toBe('operador')
     expect(ev[0].entidade_id).toBe(clienteA)
     const texto = JSON.stringify(ev[0].detalhes)
@@ -212,6 +216,6 @@ d('plataforma_lgpd: anonimizar cliente (integracao)', () => {
     expect(ev[0].detalhes.motivo).toBe('pedido do titular por e-mail')
 
     // Repetir com o mesmo telefone: o cliente já não é achado.
-    expect((await chamar(operador, { loja_alvo_id: lojaA, telefone: TELEFONE, motivo: 'repetido' })).statusCode).toBe(404)
+    expect((await chamar(operador, { telefone: TELEFONE, motivo: 'repetido' })).statusCode).toBe(404)
   })
 })

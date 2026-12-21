@@ -12,7 +12,7 @@ export default function Lgpd() {
     <div>
       <PageHeader
         titulo="LGPD"
-        descricao="Anonimize o cliente de uma loja quando ele pedir. A operadora não vê os dados do cliente."
+        descricao="Anonimize o titular em todas as lojas quando ele pedir, só pelo telefone. A operadora não vê os dados do cliente."
       />
       {carregando ? (
         <Skeleton className="h-40 max-w-xl" />
