@@ -102,6 +102,8 @@ export async function inserirDocumento(
     titulo: string
     conteudo: string
     origem: 'manual' | 'realimentado'
+    /** Documento da dona nasce aprovado; o que a IA sugere nasce rascunho. */
+    aprovado?: boolean
     versao?: number
     substituiId?: string | null
     fonteConversaId?: string | null
@@ -113,10 +115,12 @@ export async function inserirDocumento(
     exec,
     sql`insert into public.documentos
           (loja_id, tipo, titulo, conteudo, status, origem, versao, substitui_id,
-           fonte_conversa_id, fonte_mensagem_id, hash_conteudo, criado_por)
-        values (${lojaId}, ${d.tipo}::documento_tipo, ${d.titulo}, ${d.conteudo}, 'rascunho',
+           fonte_conversa_id, fonte_mensagem_id, hash_conteudo, criado_por, aprovado_por, aprovado_em)
+        values (${lojaId}, ${d.tipo}::documento_tipo, ${d.titulo}, ${d.conteudo},
+          ${d.aprovado ? 'aprovado' : 'rascunho'}::documento_status,
           ${d.origem}::documento_origem, ${d.versao ?? 1}, ${d.substituiId ?? null},
-          ${d.fonteConversaId ?? null}, ${d.fonteMensagemId ?? null}, ${hashConteudo(d.conteudo)}, ${d.userId})
+          ${d.fonteConversaId ?? null}, ${d.fonteMensagemId ?? null}, ${hashConteudo(d.conteudo)}, ${d.userId},
+          ${d.aprovado ? d.userId : null}, ${d.aprovado ? new Date() : null})
         returning id`,
   )
   return r!.id

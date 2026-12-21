@@ -5,7 +5,7 @@
 import { comTransacao, type Pool } from '@whaviso/shared/db'
 import { conflito, naoEncontrado, regraNegocio } from '../../shared/http_errors'
 import * as repo from './repo'
-import { validarDocumento, validarPergunta } from './validador'
+import { validarDocumento, validarPergunta } from '@whaviso/shared/conhecimento'
 
 export interface Ator {
   lojaId: string
@@ -71,19 +71,27 @@ export function criarServico(pool: Pool) {
       return { versoes: await repo.versoesDoDocumento(pool, a.lojaId, id) }
     },
 
+    /** O documento escrito pela dona nasce aprovado: ela e a dona da informacao. So a IA sugere rascunho. */
     async criarDocumento(a: Ator, e: { tipo: TipoDoc; titulo: string; conteudo: string }) {
       exigirEstavel(e.titulo, e.conteudo)
       return comTransacao(pool, async (tx) => {
-        const id = await repo.inserirDocumento(tx, a.lojaId, { ...e, origem: 'manual', userId: a.userId })
+        const id = await repo.inserirDocumento(tx, a.lojaId, {
+          ...e, origem: 'manual', aprovado: true, userId: a.userId,
+        })
         await repo.auditar(tx, a.lojaId, 'conhecimento.documento_criado', 'documento', id, {
           user_id: a.userId,
           versao: 1,
+        })
+        await repo.auditar(tx, a.lojaId, 'conhecimento.documento_aprovado', 'documento', id, {
+          user_id: a.userId,
+          versao: 1,
+          substitui_id: null,
         })
         return docOuErro(tx, a.lojaId, id)
       })
     },
 
-    /** Rascunho: altera no lugar. Aprovado: cria nova versao (rascunho) e mantem a atual ate aprovar. */
+    /** Rascunho da IA: altera no lugar. Aprovado: a edicao da dona vira nova versao ja aprovada e arquiva a anterior. */
     async atualizarDocumento(
       a: Ator,
       id: string,
@@ -110,14 +118,21 @@ export function criarServico(pool: Pool) {
         if (await repo.sucessorPendente(tx, a.lojaId, id)) {
           throw conflito('versao_pendente', 'Já existe uma nova versão em rascunho deste documento')
         }
+        await repo.marcarArquivado(tx, a.lojaId, id)
         const novoId = await repo.inserirDocumento(tx, a.lojaId, {
           ...novo,
           origem: 'manual',
+          aprovado: true,
           versao: atual.versao + 1,
           substituiId: id,
           userId: a.userId,
         })
         await repo.auditar(tx, a.lojaId, 'conhecimento.documento_criado', 'documento', novoId, {
+          user_id: a.userId,
+          versao: atual.versao + 1,
+          substitui_id: id,
+        })
+        await repo.auditar(tx, a.lojaId, 'conhecimento.documento_aprovado', 'documento', novoId, {
           user_id: a.userId,
           versao: atual.versao + 1,
           substitui_id: id,

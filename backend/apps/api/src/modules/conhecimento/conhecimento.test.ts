@@ -10,7 +10,7 @@ import {
 import { verificadorFake } from '../../../test/app'
 import { construirApp } from '../../app'
 import { envSchema } from '../../env'
-import { validarDocumento, validarPergunta } from './validador'
+import { validarDocumento, validarPergunta } from '@whaviso/shared/conhecimento'
 import { conhecimentoRoutes } from './routes'
 
 describe('validador de conteudo estavel', () => {
@@ -75,6 +75,15 @@ describe.skipIf(!online)('conhecimento (integracao)', () => {
     if (r.statusCode !== 201) throw new Error(r.body)
     return r.json() as { id: string; status: string; versao: number }
   }
+  // Rascunho como a IA sugere (origem realimentado): so ele fica pendente de aprovacao.
+  const rascunhoDaIa = async (loja = lojaA) => {
+    const r = await poolSuper.query(
+      `insert into public.documentos (loja_id, tipo, titulo, conteudo, status, origem)
+       values ($1, 'faq', 'Sugestao', $2, 'rascunho', 'realimentado') returning id`,
+      [loja, `A loja entrega na regiao norte ${'abcdefghij'.split('').sort(() => Math.random() - 0.5).join('')}`],
+    )
+    return { id: r.rows[0].id as string }
+  }
 
   beforeAll(async () => {
     dono = await criarUsuario(cenario)
@@ -109,9 +118,22 @@ describe.skipIf(!online)('conhecimento (integracao)', () => {
     await fecharPools()
   })
 
-  it('cria rascunho, edita no lugar e aprova; gerente tambem pode', async () => {
+  it('documento da dona nasce aprovado e o evento de aprovacao sai sem conteudo', async () => {
     const d = await novoDoc()
-    expect(d.status).toBe('rascunho')
+    expect(d.status).toBe('aprovado')
+    const ev = await poolSuper.query(
+      "select detalhes from public.eventos where tipo = 'conhecimento.documento_aprovado' and entidade_id = $1",
+      [d.id],
+    )
+    expect(ev.rowCount).toBe(1)
+    expect(JSON.stringify(ev.rows[0].detalhes)).not.toContain('regiao central')
+    const linha = await poolSuper.query('select aprovado_por, aprovado_em from public.documentos where id = $1', [d.id])
+    expect(linha.rows[0].aprovado_por).toBe(dono)
+    expect(linha.rows[0].aprovado_em).not.toBeNull()
+  })
+
+  it('sugestao da IA fica em rascunho: edita no lugar e a dona aprova (gerente tambem pode)', async () => {
+    const d = await rascunhoDaIa()
     const ed = await chamar(gerente, lojaA, 'PATCH', `/documentos/${d.id}`, { titulo: 'Entrega 2' })
     expect(ed.statusCode).toBe(200)
     expect(ed.json()).toMatchObject({ id: d.id, titulo: 'Entrega 2', status: 'rascunho', versao: 1 })
@@ -119,12 +141,6 @@ describe.skipIf(!online)('conhecimento (integracao)', () => {
     expect(ap.statusCode).toBe(200)
     expect(ap.json()).toMatchObject({ status: 'aprovado', chunks_indexados: 0 })
     expect((await chamar(dono, lojaA, 'POST', `/documentos/${d.id}/aprovar`)).statusCode).toBe(409)
-    const ev = await poolSuper.query(
-      "select detalhes from public.eventos where tipo = 'conhecimento.documento_aprovado' and entidade_id = $1",
-      [d.id],
-    )
-    expect(ev.rowCount).toBe(1)
-    expect(JSON.stringify(ev.rows[0].detalhes)).not.toContain('regiao central')
   })
 
   it('rejeita dado vivo, telefone e segredo na criacao e na edicao (422)', async () => {
@@ -148,23 +164,21 @@ describe.skipIf(!online)('conhecimento (integracao)', () => {
   })
 
   it('rascunho com dado vivo plantado direto no banco nao e aprovado', async () => {
-    const d = await novoDoc()
+    const d = await rascunhoDaIa()
     await poolSuper.query("update public.documentos set conteudo = 'sai por R$ 10' where id = $1", [d.id])
     const r = await chamar(dono, lojaA, 'POST', `/documentos/${d.id}/aprovar`)
     expect(r.statusCode).toBe(422)
   })
 
-  it('editar aprovado cria versao nova; aprovar arquiva a anterior; historico preservado', async () => {
+  it('editar aprovado da dona cria a versao nova ja aprovada e arquiva a anterior; historico preservado', async () => {
     const d = await novoDoc()
-    await chamar(dono, lojaA, 'POST', `/documentos/${d.id}/aprovar`)
     const v2 = (await chamar(dono, lojaA, 'PATCH', `/documentos/${d.id}`, { conteudo: 'Entrega ate a zona sul' })).json()
-    expect(v2).toMatchObject({ status: 'rascunho', versao: 2, substitui_id: d.id })
-    expect((await chamar(dono, lojaA, 'GET', `/documentos/${d.id}`)).json().status).toBe('aprovado')
-    // segunda edicao com a v2 ainda pendente
-    expect((await chamar(dono, lojaA, 'PATCH', `/documentos/${d.id}`, { titulo: 'Y' })).statusCode).toBe(409)
-    await chamar(dono, lojaA, 'POST', `/documentos/${v2.id}/aprovar`)
+    expect(v2).toMatchObject({ status: 'aprovado', versao: 2, substitui_id: d.id })
     expect((await chamar(dono, lojaA, 'GET', `/documentos/${d.id}`)).json().status).toBe('arquivado')
-    expect((await chamar(dono, lojaA, 'GET', `/documentos/${v2.id}`)).json().status).toBe('aprovado')
+    const ev = await poolSuper.query(
+      "select 1 from public.eventos where tipo = 'conhecimento.documento_aprovado' and entidade_id = $1", [v2.id],
+    )
+    expect(ev.rowCount).toBe(1)
     const h = (await chamar(dono, lojaA, 'GET', `/documentos/${v2.id}/versoes`)).json()
     expect(h.versoes.map((x: { versao: number }) => x.versao)).toEqual([1, 2])
   })
@@ -258,7 +272,7 @@ describe.skipIf(!online)('conhecimento (integracao)', () => {
     const f1 = (await poolSuper.query(
       "insert into public.rag_feedback (loja_id, tipo, texto) values ($1, 'recorrente', 'x') returning id", [lojaA])).rows[0].id
     expect((await chamar(dono, lojaA, 'POST', `/feedback/${f1}/descartar`)).json().status).toBe('descartado')
-    const d = await novoDoc()
+    const d = await rascunhoDaIa()
     const f2 = (await poolSuper.query(
       "insert into public.rag_feedback (loja_id, tipo, texto, documento_rascunho_id) values ($1, 'correcao_humana', 'y', $2) returning id",
       [lojaA, d.id])).rows[0].id

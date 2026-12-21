@@ -15,8 +15,10 @@ A api nao embedda: o vetor e do atendente.
 - `GET /feedback`, `POST /feedback/:id/triar|descartar|promover`
 
 ## Regras
-- Editar rascunho = no lugar; editar aprovado = nova versao (rascunho, `substitui_id`); aprovar a nova
-  arquiva a anterior na mesma transacao (indice nunca fica sem a versao ativa). 409 `versao_pendente`.
+- Documento escrito pela dona nasce `aprovado` (decisao 8). So o que a IA sugere nasce `rascunho`.
+- Editar rascunho = no lugar; editar aprovado = nova versao ja aprovada (`substitui_id`) e a anterior
+  vai para arquivado na mesma transacao. 409 `versao_pendente` so se houver sucessor em rascunho.
+- A trava de conteudo mora em `@whaviso/shared/conhecimento` (api e atendente usam a mesma regra).
 - Aprovar revalida a trava e grava o evento `conhecimento.documento_aprovado` em `eventos` (sem
   conteudo). Elo com a ingestao: ver "Pendencia".
 - `duplicado_de`: aviso (nao bloqueia) por `hash_conteudo` do conteudo normalizado.
