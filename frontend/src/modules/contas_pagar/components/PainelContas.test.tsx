@@ -4,6 +4,8 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const parar = vi.fn()
+const pagarMutate = vi.fn()
+const caixa = { aberto: false }
 const conta = (id: string, repete: boolean, per: 'mensal' | 'quinzenal' = 'mensal') => ({
   id, credor_tipo: 'fornecedor', credor_id: 'f1', credor_nome: 'Imobiliária', descricao: id === 'a' ? 'Aluguel' : 'Avulsa',
   valor_centavos: 450000, vencimento: '2027-01-05', competencia: null, status: 'a_pagar', vencida: false,
@@ -24,7 +26,8 @@ vi.mock('../api', () => ({
     isPending: false, isError: false, isSuccess: true, refetch: vi.fn(),
     data: { itens: f.status === 'pago' ? [gasPago] : [conta('a', true), conta('b', false), boletoQuinzenal] },
   }),
-  usePagarConta: () => ({ mutate: vi.fn(), isPending: false }),
+  usePagarConta: () => ({ mutate: pagarMutate, isPending: false }),
+  useCaixaAberto: () => ({ data: caixa.aberto }),
   usePararRepeticao: () => ({ mutate: parar, isPending: false }),
 }))
 vi.mock('./NovaContaDialog', () => ({ NovaContaDialog: () => null }))
@@ -46,6 +49,7 @@ describe('PainelContas', () => {
   afterEach(() => {
     cleanup()
     parar.mockClear()
+    pagarMutate.mockClear()
   })
 
   it('marca só a conta fixa e explica quando a próxima entra na lista', () => {
@@ -81,10 +85,29 @@ describe('PainelContas', () => {
     expect(parar).toHaveBeenCalledWith({ id: 'a' }, expect.anything())
   }, 60_000)
 
-  it('o diálogo "Marcar como pago?" repete o aviso de que não mexe no caixa (tania-r14)', () => {
+  it('com o caixa fechado: o diálogo explica que precisa abrir o caixa e não oferece "Saiu do caixa" (tema 33)', () => {
+    caixa.aberto = false
     render(<PainelContas />)
     fireEvent.click(screen.getAllByRole('button', { name: 'Marcar como pago' })[0]!)
     expect(screen.getByText('Marcar como pago?')).toBeTruthy()
-    expect(screen.getByText(/Pagar aqui não mexe no caixa do dia/)).toBeTruthy()
+    expect(screen.getByText(/O caixa está fechado\. Para pagar com o dinheiro do caixa, abra o caixa antes/)).toBeTruthy()
+    expect(screen.queryByLabelText(/Saiu do caixa/)).toBeNull()
+  })
+
+  it('com o caixa aberto: "Saiu do caixa" vai junto no pagamento, numa ação só (tema 33)', () => {
+    caixa.aberto = true
+    render(<PainelContas />)
+    fireEvent.click(screen.getAllByRole('button', { name: 'Marcar como pago' })[0]!)
+    fireEvent.click(screen.getByLabelText(/Saiu do caixa/))
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar pagamento' }))
+    expect(pagarMutate).toHaveBeenCalledWith({ id: 'a', valorCentavos: 450000, saiuDoCaixa: true }, expect.anything())
+  })
+
+  it('com o caixa aberto e sem marcar: paga sem mexer no caixa', () => {
+    caixa.aberto = true
+    render(<PainelContas />)
+    fireEvent.click(screen.getAllByRole('button', { name: 'Marcar como pago' })[0]!)
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar pagamento' }))
+    expect(pagarMutate).toHaveBeenCalledWith({ id: 'a', valorCentavos: 450000, saiuDoCaixa: false }, expect.anything())
   })
 })

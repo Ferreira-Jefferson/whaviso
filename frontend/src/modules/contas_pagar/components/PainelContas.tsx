@@ -19,7 +19,7 @@ import {
   useToast,
 } from '@/shared/ui'
 import type { CredorTipo, StatusContaPagar } from '@/shared/contracts/_generated/enums'
-import { usePagarConta, usePararRepeticao, useContas, type Conta } from '../api'
+import { useCaixaAberto, usePagarConta, usePararRepeticao, useContas, type Conta } from '../api'
 import { dataBr, ROTULO_CREDOR } from '../estados'
 import { NovaContaDialog } from './NovaContaDialog'
 
@@ -51,6 +51,9 @@ export function PainelContas() {
     [status, pagas.data],
   )
   const pagar = usePagarConta()
+  const [saiuDoCaixa, setSaiuDoCaixa] = useState(false)
+  const caixaAberto = useCaixaAberto(pagando != null)
+  const temCaixaAberto = caixaAberto.data === true
   const parar = usePararRepeticao()
   const { mostrarToast } = useToast()
   const itens = useMemo(() => contas.data?.itens ?? [], [contas.data])
@@ -72,7 +75,7 @@ export function PainelContas() {
     if (!pagando) return
     setErroPagar(null)
     pagar.mutate(
-      { id: pagando.id, valorCentavos: pagando.valor_centavos },
+      { id: pagando.id, valorCentavos: pagando.valor_centavos, saiuDoCaixa: temCaixaAberto && saiuDoCaixa },
       {
         onSuccess: () => {
           mostrarToast('Pagamento registrado.', { tom: 'sucesso' })
@@ -191,6 +194,7 @@ export function PainelContas() {
                   parando={parar.isPending && parandoConta?.id === c.id}
                   aoPagar={() => {
                     setErroPagar(null)
+                    setSaiuDoCaixa(false)
                     setPagando(c)
                   }}
                 />
@@ -247,9 +251,26 @@ export function PainelContas() {
               {pagando.credor_nome} recebe <strong className="tabular">{formatarCentavos(pagando.valor_centavos)}</strong> por{' '}
               {pagando.descricao}. Depois de pago, o lançamento não aceita mais edição.
             </span>
-            <span className="text-xs text-tinta-2">
-              Pagar aqui não mexe no caixa do dia: o caixa só soma o dinheiro que entra e sai pelo caixa aberto.
-            </span>
+            {temCaixaAberto ? (
+              <label className="flex items-start gap-2 text-sm text-tinta">
+                <input
+                  type="checkbox"
+                  className="mt-1"
+                  checked={saiuDoCaixa}
+                  onChange={(e) => setSaiuDoCaixa(e.target.checked)}
+                />
+                <span>
+                  Saiu do caixa
+                  <span className="block text-xs text-tinta-2">
+                    O sistema grava a saída no caixa aberto. Não lance a sangria à parte.
+                  </span>
+                </span>
+              </label>
+            ) : (
+              <span className="text-xs text-tinta-2">
+                O caixa está fechado. Para pagar com o dinheiro do caixa, abra o caixa antes. Pagar assim não mexe no caixa.
+              </span>
+            )}
             {erroPagar && (
               <span role="alert" className="text-barro">
                 {erroPagar}

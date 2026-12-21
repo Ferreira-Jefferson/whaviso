@@ -77,8 +77,14 @@ export type ContaPagarDto = z.infer<typeof ContaPagarSaida>
 
 export const ContaPagarListaSaida = z.strictObject({ itens: z.array(ContaPagarSaida) })
 
-/** POST /contas-pagar/:id/pagar: envia o total visto; a api recusa (409) se divergiu. */
-export const PagarContaEntrada = z.strictObject({ valor_centavos: z.number().int() })
+/**
+ * POST /contas-pagar/:id/pagar: envia o total visto; a api recusa (409) se divergiu.
+ * `saiu_do_caixa`: o dinheiro saiu do caixa aberto. A api grava a sangria no mesmo ato (409 `caixa_fechado` se não há caixa aberto).
+ */
+export const PagarContaEntrada = z.strictObject({
+  valor_centavos: z.number().int(),
+  saiu_do_caixa: z.boolean().optional(),
+})
 
 // ---------------------------------------------------------------------------------------------
 // Acerto do motoboy POR PERIODO (aplicando o regime de pagamento). O acerto cobre [de, ate]

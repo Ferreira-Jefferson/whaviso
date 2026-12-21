@@ -5,6 +5,7 @@ import { lojasComPermissao } from '../../shared/tenant'
 import { cifraPadrao, type Cifra } from './cripto'
 import { criarServicoContasPagar, type Ator } from './service'
 import { criarServicoLinkMotoboy } from './link_motoboy'
+import { pagarContaDoCaixa } from './pagar_do_caixa'
 import {
   AcertoAjusteEntrada, AcertoContaSaida, AcertoLancamento, AcertoPagoSaida, AcertoPeriodoQuery, AcertoPeriodoSaida,
   ContaPagarAtualizarEntrada, ContaPagarEntrada, ContaPagarListaQuery, ContaPagarListaSaida,
@@ -72,7 +73,12 @@ export function criarContasPagarRoutes(cifra?: Cifra): FastifyPluginAsync {
     app.post('/contas/:id/pagar', {
       ...loja({ rateLimit: { max: 60, timeWindow: '1 minute' } }), preHandler: gerir,
       schema: { params: IdParams, body: PagarContaEntrada, response: { 200: ContaPagarSaida } },
-    }, async (req) => svc.pagarConta(ator(req), req.params.id, req.body.valor_centavos))
+    }, async (req) => {
+      const a = ator(req)
+      // "Saiu do caixa": a sangria e a baixa da conta numa transação só. Depois, `pagarConta` só devolve a conta paga.
+      if (req.body.saiu_do_caixa) await pagarContaDoCaixa(app.pool, a, req.params.id, req.body.valor_centavos)
+      return svc.pagarConta(a, req.params.id, req.body.valor_centavos)
+    })
 
     // --- Acerto do motoboy por periodo (rotas estaticas; antes das rotas /:id de fornecedor) ---
     app.get('/acertos', {

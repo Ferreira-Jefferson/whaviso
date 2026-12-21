@@ -18,7 +18,7 @@
 // Pessoas (credor tipo pessoa): lidas por GET /v1/pessoas pelo api_client (chamada HTTP, nao import
 // do modulo pessoas).
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { z } from 'zod'
+import { z } from 'zod'
 import { apiClient } from '@/shared/api_client'
 import {
   AcertoAjusteEntrada,
@@ -200,16 +200,44 @@ export function useAtualizarConta() {
   })
 }
 
-/** POST /v1/contas-pagar/contas/:id/pagar: confirma o valor visto (409 se divergiu). */
+/** POST /v1/contas-pagar/contas/:id/pagar: confirma o valor visto (409 se divergiu). `saiuDoCaixa` grava a sangria no caixa aberto, no mesmo ato. */
 export function usePagarConta() {
   const invalidar = useInvalidar()
-  return useMutation<Conta, Error, { id: string; valorCentavos: number }>({
-    mutationFn: ({ id, valorCentavos }) =>
+  const qc = useQueryClient()
+  return useMutation<Conta, Error, { id: string; valorCentavos: number; saiuDoCaixa?: boolean }>({
+    mutationFn: ({ id, valorCentavos, saiuDoCaixa }) =>
       apiClient.post<Conta>(`/contas-pagar/contas/${id}/pagar`, {
-        body: { valor_centavos: valorCentavos },
+        body: { valor_centavos: valorCentavos, ...(saiuDoCaixa ? { saiu_do_caixa: true } : {}) },
         schema: ContaPagarSaida,
       }),
-    onSuccess: invalidar,
+    onSuccess: () => {
+      invalidar()
+      // A sangria muda o caixa: a tela do caixa não pode mostrar o saldo velho.
+      void qc.invalidateQueries({ queryKey: ['caixa'] })
+    },
+  })
+}
+
+/**
+ * GET /v1/caixa/aberto: há caixa aberto? Decide se "Saiu do caixa" aparece ao pagar. Sem permissão no caixa
+ * (ou erro), vale como fechado: a opção some e o pagamento segue normal.
+ */
+export function useCaixaAberto(ativo: boolean) {
+  return useQuery({
+    queryKey: ['caixa', 'aberto', 'para-contas-pagar'],
+    enabled: ativo,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      try {
+        const r = await apiClient.get<{ caixa: { id: string } | null }>('/caixa/aberto', {
+          schema: z.object({ caixa: z.object({ id: z.string() }).passthrough().nullable() }),
+          signal,
+        })
+        return r.caixa !== null
+      } catch {
+        return false
+      }
+    },
   })
 }
 
