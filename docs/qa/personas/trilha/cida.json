@@ -2,7 +2,7 @@
   "persona": "cida",
   "nome": "Dona Cida",
   "resumo": "Marmitaria só WhatsApp, 1 loja, 1 motoboy",
-  "atualizado_em": "2026-12-21",
+  "atualizado_em": "2026-12-20",
   "rodada_atual": 22,
   "estacoes": [
     {
@@ -3943,12 +3943,18 @@
         },
         {
           "id": "cida-r22-001",
-          "estado": "aberto",
+          "estado": "corrigido",
           "sev": "P3",
           "titulo": "Atendente não entende \"sim\" na confirmação do pedido (provável limite do laboratório sem LLM)",
           "rodada": 22,
           "relatorio": "docs/qa/reports/personas-20261220-rodada22/cida/001-atendente-nao-entende-sim-na-confirmacao.md",
           "historico": [
+            {
+              "quando": "Leva 26",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "O node confirmar só aceitava o botão; agora sim, s, ok, pode, confirmo, isso, pode confirmar, claro, certo e confirmar confirmam sem LLM, e não, n, cancelar encerram como o botão Cancelar; frase com mais texto segue o caminho antigo; teste em motor.unit.test.ts; atendente do laboratório reiniciado com --watch; reverificar na rodada 23 (commit 197e725c)"
+            },
             {
               "quando": "Rodada 22",
               "data": "21/12/2026",
