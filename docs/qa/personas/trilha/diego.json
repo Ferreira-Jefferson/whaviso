@@ -803,7 +803,17 @@
               "joana",
               "diego"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R1",
+              "commits": [
+                "34588b87",
+                "010a8155"
+              ],
+              "nota": "Cancelamento deixa de ser problema e segue o fluxo normal do pedido.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -856,7 +866,17 @@
               "joana",
               "diego"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R1",
+              "commits": [
+                "34588b87",
+                "010a8155"
+              ],
+              "nota": "Cancelamento deixa de ser problema e segue o fluxo normal do pedido.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -960,7 +980,17 @@
               "joana",
               "diego"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R1",
+              "commits": [
+                "34588b87",
+                "010a8155"
+              ],
+              "nota": "Cancelamento deixa de ser problema e segue o fluxo normal do pedido.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -1087,7 +1117,17 @@
           "joana",
           "diego"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R1",
+          "commits": [
+            "34588b87",
+            "010a8155"
+          ],
+          "nota": "Cancelamento deixa de ser problema e segue o fluxo normal do pedido.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -1188,7 +1228,17 @@
               "joana",
               "diego"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R1",
+              "commits": [
+                "34588b87",
+                "010a8155"
+              ],
+              "nota": "Cancelamento deixa de ser problema e segue o fluxo normal do pedido.",
+              "em": "2026-12-21"
+            }
           }
         }
       ],

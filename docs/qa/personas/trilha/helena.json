@@ -188,7 +188,16 @@
             "comum_a": [
               "helena"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R1",
+              "commits": [
+                "2e712d6a"
+              ],
+              "nota": "O alerta de problema chega à admin sem abrir o painel.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -292,7 +301,16 @@
             "comum_a": [
               "helena"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R1",
+              "commits": [
+                "2e712d6a"
+              ],
+              "nota": "O alerta de problema chega à admin sem abrir o painel.",
+              "em": "2026-12-21"
+            }
           }
         }
       ],
@@ -312,7 +330,16 @@
         "comum_a": [
           "helena"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R1",
+          "commits": [
+            "2e712d6a"
+          ],
+          "nota": "O alerta de problema chega à admin sem abrir o painel.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -390,7 +417,18 @@
               "tania",
               "helena"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R1",
+              "commits": [
+                "b63f7989",
+                "33e47477",
+                "474d75f4"
+              ],
+              "nota": "Menu e botões leem o mapa de permissões gerado da api.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -497,7 +535,18 @@
               "tania",
               "helena"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R1",
+              "commits": [
+                "b63f7989",
+                "33e47477",
+                "474d75f4"
+              ],
+              "nota": "Menu e botões leem o mapa de permissões gerado da api.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -558,7 +607,18 @@
               "tania",
               "helena"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R1",
+              "commits": [
+                "b63f7989",
+                "33e47477",
+                "474d75f4"
+              ],
+              "nota": "Menu e botões leem o mapa de permissões gerado da api.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -619,7 +679,18 @@
               "tania",
               "helena"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R1",
+              "commits": [
+                "b63f7989",
+                "33e47477",
+                "474d75f4"
+              ],
+              "nota": "Menu e botões leem o mapa de permissões gerado da api.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -823,7 +894,18 @@
               "tania",
               "helena"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R1",
+              "commits": [
+                "b63f7989",
+                "33e47477",
+                "474d75f4"
+              ],
+              "nota": "Menu e botões leem o mapa de permissões gerado da api.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -885,7 +967,18 @@
               "tania",
               "helena"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R1",
+              "commits": [
+                "b63f7989",
+                "33e47477",
+                "474d75f4"
+              ],
+              "nota": "Menu e botões leem o mapa de permissões gerado da api.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -1614,7 +1707,18 @@
               "tania",
               "helena"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R1",
+              "commits": [
+                "b63f7989",
+                "33e47477",
+                "474d75f4"
+              ],
+              "nota": "Menu e botões leem o mapa de permissões gerado da api.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -1667,7 +1771,18 @@
               "tania",
               "helena"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R1",
+              "commits": [
+                "b63f7989",
+                "33e47477",
+                "474d75f4"
+              ],
+              "nota": "Menu e botões leem o mapa de permissões gerado da api.",
+              "em": "2026-12-21"
+            }
           }
         }
       ],
@@ -2031,7 +2146,17 @@
             "comum_a": [
               "helena"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R1",
+              "commits": [
+                "e94e14bb",
+                "41c1d6a9"
+              ],
+              "nota": "O pedido LGPD pede só telefone e motivo e vale para todas as lojas.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -2078,7 +2203,17 @@
             "comum_a": [
               "helena"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R1",
+              "commits": [
+                "e94e14bb",
+                "41c1d6a9"
+              ],
+              "nota": "O pedido LGPD pede só telefone e motivo e vale para todas as lojas.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -2125,7 +2260,17 @@
             "comum_a": [
               "helena"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R1",
+              "commits": [
+                "e94e14bb",
+                "41c1d6a9"
+              ],
+              "nota": "O pedido LGPD pede só telefone e motivo e vale para todas as lojas.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -2173,7 +2318,17 @@
             "comum_a": [
               "helena"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R1",
+              "commits": [
+                "e94e14bb",
+                "41c1d6a9"
+              ],
+              "nota": "O pedido LGPD pede só telefone e motivo e vale para todas as lojas.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -2221,7 +2376,17 @@
             "comum_a": [
               "helena"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R1",
+              "commits": [
+                "e94e14bb",
+                "41c1d6a9"
+              ],
+              "nota": "O pedido LGPD pede só telefone e motivo e vale para todas as lojas.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -2270,7 +2435,17 @@
             "comum_a": [
               "helena"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R1",
+              "commits": [
+                "e94e14bb",
+                "41c1d6a9"
+              ],
+              "nota": "O pedido LGPD pede só telefone e motivo e vale para todas as lojas.",
+              "em": "2026-12-21"
+            }
           }
         }
       ],
@@ -2292,7 +2467,17 @@
         "comum_a": [
           "helena"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R1",
+          "commits": [
+            "e94e14bb",
+            "41c1d6a9"
+          ],
+          "nota": "O pedido LGPD pede só telefone e motivo e vale para todas as lojas.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -2338,7 +2523,18 @@
           "tania",
           "helena"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R1",
+          "commits": [
+            "b63f7989",
+            "33e47477",
+            "474d75f4"
+          ],
+          "nota": "Menu e botões leem o mapa de permissões gerado da api.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -2410,7 +2606,18 @@
               "tania",
               "helena"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R1",
+              "commits": [
+                "b63f7989",
+                "33e47477",
+                "474d75f4"
+              ],
+              "nota": "Menu e botões leem o mapa de permissões gerado da api.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -2465,7 +2672,18 @@
               "tania",
               "helena"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R1",
+              "commits": [
+                "b63f7989",
+                "33e47477",
+                "474d75f4"
+              ],
+              "nota": "Menu e botões leem o mapa de permissões gerado da api.",
+              "em": "2026-12-21"
+            }
           }
         }
       ],
@@ -2493,7 +2711,18 @@
           "tania",
           "helena"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R1",
+          "commits": [
+            "b63f7989",
+            "33e47477",
+            "474d75f4"
+          ],
+          "nota": "Menu e botões leem o mapa de permissões gerado da api.",
+          "em": "2026-12-21"
+        }
       }
     },
     {

@@ -2705,7 +2705,18 @@
               "tania",
               "helena"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R1",
+              "commits": [
+                "b63f7989",
+                "33e47477",
+                "474d75f4"
+              ],
+              "nota": "Menu e botões leem o mapa de permissões gerado da api.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -2751,7 +2762,18 @@
               "tania",
               "helena"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R1",
+              "commits": [
+                "b63f7989",
+                "33e47477",
+                "474d75f4"
+              ],
+              "nota": "Menu e botões leem o mapa de permissões gerado da api.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -2793,7 +2815,18 @@
               "tania",
               "helena"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R1",
+              "commits": [
+                "b63f7989",
+                "33e47477",
+                "474d75f4"
+              ],
+              "nota": "Menu e botões leem o mapa de permissões gerado da api.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -2864,7 +2897,18 @@
               "tania",
               "helena"
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R1",
+              "commits": [
+                "b63f7989",
+                "33e47477",
+                "474d75f4"
+              ],
+              "nota": "Menu e botões leem o mapa de permissões gerado da api.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -3371,7 +3415,18 @@
           "marcos",
           "joana"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R1",
+          "commits": [
+            "dd749588",
+            "d46016fb",
+            "ee50a0db"
+          ],
+          "nota": "O atendente entende texto livre e confirma pelo casador, sem chamar a LLM à toa.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -3799,7 +3854,17 @@
           "joana",
           "diego"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R1",
+          "commits": [
+            "34588b87",
+            "010a8155"
+          ],
+          "nota": "Cancelamento deixa de ser problema e segue o fluxo normal do pedido.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -4375,7 +4440,17 @@
           "joana",
           "tania"
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R1",
+          "commits": [
+            "34588b87",
+            "010a8155"
+          ],
+          "nota": "Fiado passa a seguir uma regra única na api e nas telas.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
