@@ -61,7 +61,20 @@
               "tipo": "achado",
               "texto": "Passos: como dona, abrir /plataforma e rodar ver. Esperado: um só alvo. Obtido: link \"Ir para o painel da loja\" contendo button com o mesmo nome (SemPermissao.tsx:36)."
             }
-          ]
+          ],
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Em /plataforma, a tela Sem permissão tem um só botão \"Ir para o painel da loja\" (SemPermissao.tsx).",
+            "sugestao": "",
+            "motivo": "A correção tirou o link em volta do botão, que era a causa dos dois alvos.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              9,
+              20
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r1-p3-google",
@@ -116,7 +129,21 @@
               "texto": "Sem conferência da persona; o diário da r3 e da r4 não cita a faixa."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Conta sem loja não mostra a faixa \"Offline\"; com loja aparece \"Ao vivo\".",
+            "sugestao": "",
+            "motivo": "A faixa depende da loja e o teste conta_console.test.tsx guarda o caso.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              12,
+              20,
+              23
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r1-p3-sair",
@@ -160,7 +187,21 @@
               "texto": "Sem conferência da persona."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Mais > Sair abre \"Sair da conta?\" com Sair e Ficar, no celular e no desktop.",
+            "sugestao": "",
+            "motivo": "A segunda correção tratou a causa (a folha Mais desmontava o diálogo) e menu_papel.test.tsx cobre o celular.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              8,
+              20,
+              23
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r1-p3-403painel",
@@ -191,7 +232,20 @@
               "texto": "Sem conferência da persona."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Conta que não é operadora não chama /plataforma-painel/eu.",
+            "sugestao": "",
+            "motivo": "A tela não pede o que a conta não pode ver, então não há erro no console.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              20,
+              32
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r3-p3-403minhas",
@@ -222,7 +276,20 @@
               "texto": "A r4 não viu o 403 no console (\"corrigido ou não ocorreu\"); nenhuma rodada o reconferiu com intenção."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Criar loja no primeiro acesso abre \"Nova loja\" sem 403 em /acessos/minhas.",
+            "sugestao": "",
+            "motivo": "A chamada só sai quando há loja, e o teste conta_console.test.tsx guarda o caso.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              20,
+              32
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r9-003",
@@ -276,9 +343,46 @@
               "texto": "Passos: como dona, abrir /plataforma/painel. Esperado: Sem permissão com texto certo para a dona. Obtido: \"Peça ao dono ou ao gerente da loja\". Mesma causa do marcos-r9-002 (RequireOperador)."
             }
           ],
-          "verificado_na": 11
+          "verificado_na": 11,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A dona que abre /plataforma vê \"Esta área é da equipe da plataforma Whaviso\" e um botão para /pedidos.",
+            "sugestao": "",
+            "motivo": "A dona só chega lá por link digitado, e a tela explica e devolve em 1 toque. A mesma correção (RequireOperador) vale para o marcos-r9-002.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7,
+              21
+            ],
+            "chave": "sem-permissao",
+            "comum_a": [
+              "cida",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Conta aprovada e sem loja cai em /pedidos com \"Nenhuma loja definida\" e o botão \"Criar loja\", que abre /lojas?novo=1.",
+        "sugestao": "Mande a conta sem loja direto para /lojas?novo=1 com a janela Nova loja aberta.",
+        "motivo": "A conta sem loja só tem uma coisa a fazer: criar a loja. A parada em \"Nenhuma loja definida\" é um toque e uma tela a mais no primeiro uso.",
+        "abordagem": "tela",
+        "ganho": "menos 1 toque e 1 tela no primeiro acesso",
+        "perguntas": [
+          1,
+          14
+        ],
+        "chave": "primeiro-acesso",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "loja",
@@ -324,7 +428,20 @@
               "texto": "A r3 não viu mais o controle com 1 loja."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "\"Mostrar lojas inativas\" só aparece quando há loja inativa.",
+            "sugestao": "",
+            "motivo": "O controle some quando não tem uso.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              13,
+              14
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r9-001",
@@ -356,9 +473,48 @@
               "texto": "Passos: conta aprovada pela operadora, login, Criar loja leva a /lojas?novo=1: só o spinner, sem erro. Esperado: cadastro da primeira loja. Obtido: spinner infinito; /lojas direto e Mais > Configuração > Lojas dão o mesmo. Segui criando a loja pela api (POST /conta e /lojas) só para continuar a rodada."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261219-rodada9/cida/001-lojas-carregando-sem-fim-conta-nova.md"
+          "relatorio": "docs/qa/reports/personas-20261219-rodada9/cida/001-lojas-carregando-sem-fim-conta-nova.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Conta sem loja abre /lojas direto pela RotaGuardada; outras rotas guardadas voltam para /lojas.",
+            "sugestao": "",
+            "motivo": "A correção foi na guarda de rota, causa comum a cida, kenji e patricia, com o teste rota_guardada.test.tsx.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              20,
+              21,
+              23
+            ],
+            "chave": "primeiro-acesso",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Nova loja pede só nome e endereço, sem CNPJ, fuso ou slug, e termina em \"Loja criada. Agora configure a entrega e os horários.\"",
+        "sugestao": "",
+        "motivo": "Pede o mínimo para a loja existir e aponta o próximo passo.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          1,
+          2,
+          3
+        ],
+        "chave": "criar-loja",
+        "comum_a": [
+          "cida",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "primeiros_passos",
@@ -399,7 +555,20 @@
           "correcao": "",
           "verificado_na": 2,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214/cida/002-sem-primeiros-passos.md"
+          "relatorio": "docs/qa/reports/personas-20261214/cida/002-sem-primeiros-passos.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Existe o guia de primeiros passos com faixa e lista.",
+            "sugestao": "",
+            "motivo": "A dona sabe o que falta para abrir a loja.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6,
+              14
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r3-p3-5passos",
@@ -410,7 +579,19 @@
           "correcao": "70f061b",
           "verificado_na": 4,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A lista mostra 5 etapas obrigatórias e as opcionais (motoboy e Pix) fora da conta.",
+            "sugestao": "",
+            "motivo": "A contagem bate com a lista.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              13
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r5-004",
@@ -421,7 +602,19 @@
           "correcao": "8f02316",
           "verificado_na": 6,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/004-aviso-primeiros-passos-nao-atualiza.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/004-aviso-primeiros-passos-nao-atualiza.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A faixa passa de \"0 de 5\" a \"2 de 5\" e \"3 de 5\" sem recarregar.",
+            "sugestao": "",
+            "motivo": "O retorno vem na hora em que a dona configura.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r5-p3-faixa",
@@ -432,7 +625,19 @@
           "correcao": "2735b75",
           "verificado_na": 6,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "No celular, a faixa tem uma linha com \"Ver passos\".",
+            "sugestao": "",
+            "motivo": "Não tira espaço do trabalho no celular.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              8
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r6-p3-pix-passos",
@@ -463,7 +668,20 @@
               "texto": "Sem commit de correção."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada6/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A chave Pix é etapa opcional da lista e o link abre a aba Chave Pix.",
+            "sugestao": "",
+            "motivo": "Fica fora da conta das 5 obrigatórias, então não trava quem não usa Pix.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              3,
+              14
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r9-006",
@@ -495,7 +713,24 @@
               "texto": "Passos: Primeiros passos > Definir horário. Obtido: tela Lojas; preciso achar Editar e a aba Horários."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261219-rodada9/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261219-rodada9/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "\"Definir horário\" abre /lojas?editar=horarios já na aba Horários.",
+            "sugestao": "",
+            "motivo": "Leva direto ao campo, sem procurar Editar.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              1
+            ],
+            "chave": "primeiros-passos",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r10-002",
@@ -525,7 +760,24 @@
               "texto": "Passos: /onboarding, Cadastrar chave Pix. Esperado: aba Chave Pix. Obtido: /pagamentos na aba Cobranças, \"Nenhuma cobrança\"."
             }
           ],
-          "verificado_na": 11
+          "verificado_na": 11,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "\"Cadastrar chave Pix\" abre /pagamentos?aba=pix na aba Chave Pix.",
+            "sugestao": "",
+            "motivo": "Leva direto ao formulário.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              1
+            ],
+            "chave": "primeiros-passos",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r12-001",
@@ -556,9 +808,47 @@
               "tipo": "achado",
               "texto": "Passos: em /onboarding tocar em \"Cadastrar bairros\". Esperado: abrir Editar loja na aba Entrega, como \"Definir horário\" abre a aba Horários. Obtido: vai a /lojas sem diálogo; o texto manda tocar em Editar e abrir a aba Entrega."
             }
-          ]
+          ],
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "\"Cadastrar bairros\" abre /lojas?editar=entrega na aba Entrega. Foi o terceiro link dos primeiros passos corrigido um por um.",
+            "sugestao": "Junte os destinos das etapas numa tabela com teste, como na sugestão da estação.",
+            "motivo": "O defeito é de padrão: cada link novo pode nascer errado de novo.",
+            "abordagem": "tela",
+            "ganho": "menos 1 rodada por link",
+            "perguntas": [
+              21,
+              25,
+              38
+            ],
+            "chave": "primeiros-passos",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "A faixa \"N de 5 passos\" e a lista em /onboarding levam a cada tela por link: /lojas?editar=horarios, /lojas?editar=entrega e /pagamentos?aba=pix. Cada link foi corrigido numa rodada diferente (cida-r9-006, cida-r10-002, cida-r12-001).",
+        "sugestao": "Ponha o destino de cada etapa numa tabela só (etapa, rota, aba) e faça um teste que abre cada link e confere a aba.",
+        "motivo": "Três rodadas acharam o mesmo erro, um link por vez. A tabela com teste acha o próximo link errado antes da persona.",
+        "abordagem": "tela",
+        "ganho": "1 rodada a menos por link errado",
+        "perguntas": [
+          21,
+          25,
+          38
+        ],
+        "chave": "primeiros-passos",
+        "comum_a": [
+          "cida",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "horarios",
@@ -618,7 +908,26 @@
               "tipo": "achado",
               "texto": "Passos: Lojas, Editar, Horários, Abrir neste dia, preencher 10:30 e 14:30, Confirmar horário. Esperado: aviso \"Salvo\". Obtido: a linha vira período sem aviso; editar um período que já existe mostra \"Salvo: 10:30 às 14:00\". (EditorHorarioAtendimento.tsx:103)"
             }
-          ]
+          ],
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O período novo grava em \"Confirmar horário\". O período existente grava ao sair do campo. Cada caminho mostra o \"Salvo\" e o aviso de sobreposição por um código diferente.",
+            "sugestao": "Use um modelo só para gravar: o mesmo botão e o mesmo status \"Salvo\" para período novo e existente. Cheque a sobreposição na tela antes de enviar; a api fica como guarda.",
+            "motivo": "O aviso de \"Salvo\" e de sobreposição gerou 8 itens em 2 personas (cida-r2-p3-salvo, cida-r11-002, kenji-r2-001, kenji-r6-p3-05, kenji-r11-003, kenji-r12-003 e outros). Dois modelos de gravação explicam a repetição.",
+            "abordagem": "tela",
+            "ganho": "um código de gravação a menos",
+            "perguntas": [
+              13,
+              25,
+              38
+            ],
+            "chave": "horario-salvo",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-001",
@@ -629,7 +938,19 @@
           "correcao": "",
           "verificado_na": 2,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214/cida/001-sem-botao-para-abrir-dia.md"
+          "relatorio": "docs/qa/reports/personas-20261214/cida/001-sem-botao-para-abrir-dia.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Cada dia tem \"Abrir neste dia\".",
+            "sugestao": "",
+            "motivo": "Abrir um dia fechado é 1 toque.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              1
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r2-p3-salvo",
@@ -640,7 +961,19 @@
           "correcao": "",
           "verificado_na": 3,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Cada período mostra \"Salvo: HH:mm às HH:mm\".",
+            "sugestao": "",
+            "motivo": "A dona vê que gravou.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r10-p3-abrir-neste-dia",
@@ -670,9 +1003,45 @@
               "texto": "Passos: Horários > exceção > Abrir neste dia. Esperado: a dona escolhe o horário e depois salva. Obtido: o sistema grava 09:00 às 18:00 na hora."
             }
           ],
-          "verificado_na": 11
+          "verificado_na": 11,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "\"Abrir neste dia\" mostra 09:00 às 18:00 sugeridos e só grava em \"Confirmar horário\". O período que já existe grava ao sair do campo.",
+            "sugestao": "Use o mesmo jeito de gravar no período novo e no existente (ver a chave horario-salvo). Sugira o horário dos outros dias da loja, não 09:00 às 18:00.",
+            "motivo": "Dois jeitos de gravar na mesma tela confundem e geraram rodadas de \"Salvo\". O horário dos outros dias acerta o padrão da Cida (10:30 às 14:30).",
+            "abordagem": "reusar_dado",
+            "ganho": "menos 2 campos por dia",
+            "perguntas": [
+              3,
+              13
+            ],
+            "chave": "horario-salvo",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Em Editar loja > Horários, cada dia pede \"Abrir neste dia\", abre, fecha e \"Confirmar horário\". Vários dias com o mesmo horário repetem os mesmos 4 passos por dia.",
+        "sugestao": "Deixe escolher vários dias de uma vez (ex.: segunda a sábado, 10:30 às 14:30), ou \"Copiar para os outros dias\" num dia pronto.",
+        "motivo": "A Cida abre de segunda a sábado com o mesmo horário. Hoje são 24 ações para um dado que ela diria numa frase.",
+        "abordagem": "tela",
+        "ganho": "de 24 ações para cerca de 5",
+        "perguntas": [
+          1,
+          3
+        ],
+        "chave": "horario-varios-dias",
+        "comum_a": [
+          "cida",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "zonas",
@@ -735,7 +1104,19 @@
               "tipo": "achado",
               "texto": "Passos: Lojas, Editar, Entrega, Nova zona (Bairro). Esperado: rótulo ou placeholder dizer que o nome é opcional. Obtido: rótulo \"Nome da zona\", placeholder \"Ex.: Centro\"; o aviso só está no tooltip (Field.tsx:41)."
             }
-          ]
+          ],
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O rótulo diz \"Nome da zona (opcional)\".",
+            "sugestao": "",
+            "motivo": "A dona vê no rótulo, sem abrir a dica.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-009",
@@ -746,7 +1127,24 @@
           "correcao": "",
           "verificado_na": 2,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214/cida/009-bairro-fora-da-area-passa-sem-aviso.md"
+          "relatorio": "docs/qa/reports/personas-20261214/cida/009-bairro-fora-da-area-passa-sem-aviso.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Bairro fora da área mostra \"Fora da área de entrega\".",
+            "sugestao": "",
+            "motivo": "A dona vê o problema antes de sair.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              12
+            ],
+            "chave": "fora-da-area",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r1-p3-zona-fecha",
@@ -777,7 +1175,19 @@
               "texto": "sem conferência nem commit"
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Criar zona mantém o Editar loja aberto.",
+            "sugestao": "",
+            "motivo": "A dona cadastra várias zonas sem reabrir a loja.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              1
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r6-p3-fora-area-taxa0",
@@ -808,7 +1218,25 @@
               "texto": "O aviso existe. Sem commit de correção."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada6/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Pedido fora da área mostra \"Definir taxa e valor do motoboy\" em Entregas.",
+            "sugestao": "",
+            "motivo": "Agora o atendente barra endereço fora da área (cida-r15-001), então o caso sobra só para o pedido à mão e de plataforma. Um botão resolve esse resto.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              12,
+              22
+            ],
+            "chave": "fora-da-area",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 7,
@@ -845,7 +1273,25 @@
               "texto": "o servidor acha o ponto do endereço pelo geocodificador e casa a zona por raio ou polígono; o pedido à mão grava a zona; sem ponto, a tela avisa e deixa digitar a taxa (2e40613, 5a9bcd4); testes zonas_mao_sem_coordenada.test.ts e PedidoNovoDialog.test.tsx. Leva 7 (15/12/2026): achado da verificação V1 (useTaxaDoBairro usa só o bairro)."
             }
           ],
-          "correcao": "2e40613"
+          "correcao": "2e40613",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O servidor geocodifica o endereço do pedido à mão e grava a zona; sem ponto, a tela pede a taxa.",
+            "sugestao": "",
+            "motivo": "A zona sai do servidor, num lugar só, e a queda tem caminho claro.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              19,
+              25
+            ],
+            "chave": "geocodificacao-endereco",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 7,
@@ -890,7 +1336,19 @@
             }
           ],
           "correcao": "b9bbc279",
-          "verificado_na": 9
+          "verificado_na": 9,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Zona por raio usa o endereço da loja como centro e \"Criar zona\" salva sem tocar no mapa.",
+            "sugestao": "",
+            "motivo": "Reusa o ponto que a loja já tem.",
+            "abordagem": "reusar_dado",
+            "ganho": "",
+            "perguntas": [
+              2
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 7,
@@ -920,7 +1378,25 @@
               "texto": "Passos: Entregas > Definir taxa e valor do motoboy num pedido fora da area: campo Taxa de entrega vem 0 e Valor do motoboy vem R$ 0,00, formatos diferentes."
             }
           ],
-          "correcao": "90003b50"
+          "correcao": "90003b50",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "\"Definir taxa e valor do motoboy\" abre os dois campos vazios com o placeholder R$ 0,00.",
+            "sugestao": "",
+            "motivo": "Os dois campos usam o mesmo MoneyInput.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              13
+            ],
+            "chave": "campo-dinheiro",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -950,7 +1426,26 @@
               "texto": "Passos: Cadastre 3 zonas de bairro e 1 Raio, ponha a cobrança em Por distância e converse com o atendente até o endereço: ele pergunta 'Para qual bairro é a entrega?' só com os bairros. 'Rua Augusta 500, Consolação' não casa e a pergunta repete. Desativar os bairros no meio da conversa deixa o menu de bairro vazio."
             }
           ],
-          "verificado_na": 9
+          "verificado_na": 9,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Na loja com raio (ou mista em \"Cobrar pela distância\"), o atendente pede a rua e depois \"Qual é o CEP da entrega? Se não souber, informe a cidade.\" (endereco.ts).",
+            "sugestao": "Use a cidade da loja como padrão e pergunte só quando a geocodificação falhar. Se o cliente mandar o CEP, busque a rua e o bairro no serviço de CEP e peça só o número.",
+            "motivo": "Quase todo cliente mora na cidade da loja. Hoje o cliente responde uma pergunta cujo valor o sistema já conhece.",
+            "abordagem": "reusar_dado",
+            "ganho": "menos 1 pergunta por pedido",
+            "perguntas": [
+              2,
+              3,
+              19
+            ],
+            "chave": "atendente-endereco",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r9-002",
@@ -982,7 +1477,27 @@
               "texto": "Passos: Lojas > Editar > Entrega > Nova zona (já com 1 zona), preencher e tocar Criar zona sem sair do campo do motoboy. Esperado: zona criada ou aviso. Obtido: janela fecha, zona não existe (3 vezes). Com Tab antes do toque, salvou."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261219-rodada9/cida/002-nova-zona-fecha-sem-salvar.md"
+          "relatorio": "docs/qa/reports/personas-20261219-rodada9/cida/002-nova-zona-fecha-sem-salvar.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O MoneyInput tem a linha \"Vale R$\" com altura fixa; \"Criar zona\" logo depois de digitar salva.",
+            "sugestao": "",
+            "motivo": "A correção foi no componente único, causa comum a cida, kenji (kenji-r9-002) e marcos.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              20,
+              21,
+              25
+            ],
+            "chave": "campo-dinheiro",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r10-p3-zona-nome-bairro",
@@ -1012,9 +1527,40 @@
               "texto": "Passos: Nova zona, modo por bairro. Esperado: o bairro basta, ou o nome vem do bairro. Obtido: a dona digita o mesmo valor em Nome da zona e em Bairro."
             }
           ],
-          "verificado_na": 11
+          "verificado_na": 11,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Na zona por bairro, o nome vazio usa o nome do bairro.",
+            "sugestao": "",
+            "motivo": "A dona digita o bairro uma vez só.",
+            "abordagem": "reusar_dado",
+            "ganho": "",
+            "perguntas": [
+              1,
+              2
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Cada Nova zona por bairro pede bairro, taxa e valor do motoboy. A Cida digita R$ 5,00 do motoboy nas 3 zonas.",
+        "sugestao": "Guarde um valor padrão do motoboy na loja e preencha a zona nova com ele, ou com o valor da última zona.",
+        "motivo": "O repasse da Cida é igual em toda zona. O padrão tira um campo de cada zona e mantém a edição livre.",
+        "abordagem": "reusar_dado",
+        "ganho": "menos 1 campo por zona",
+        "perguntas": [
+          2,
+          3
+        ],
+        "chave": "zona-entrega",
+        "comum_a": [
+          "cida",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "motoboys",
@@ -1061,7 +1607,19 @@
               "texto": "Parcial na r2 e na r3; corrigido junto com cida-r3-001."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/cida/006-motoboy-escondido-em-pessoas.md"
+          "relatorio": "docs/qa/reports/personas-20261214/cida/006-motoboy-escondido-em-pessoas.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Motoboys tem tela própria no menu.",
+            "sugestao": "",
+            "motivo": "A dona acha o motoboy pelo nome da tarefa.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r3-001",
@@ -1072,7 +1630,19 @@
           "correcao": "4376234",
           "verificado_na": 4,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/001-novo-motoboy-pede-loja-sem-campo.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/001-novo-motoboy-pede-loja-sem-campo.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O cadastro de motoboy é da conta e mostra as lojas que ele atende.",
+            "sugestao": "",
+            "motivo": "Não pede escolha de loja sem campo.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              13
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r3-p3-motoboys-vazio",
@@ -1083,7 +1653,20 @@
           "correcao": "",
           "verificado_na": 4,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Motoboys vazio aponta para a tela Entregas.",
+            "sugestao": "",
+            "motivo": "O texto usa o nome real da tela.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7,
+              13
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r5-p3-motoboy-telefone",
@@ -1094,9 +1677,39 @@
           "correcao": "3c29653",
           "verificado_na": 6,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O cadastro avisa a falta de telefone.",
+            "sugestao": "",
+            "motivo": "Sem telefone o Diego não recebe a corrida, então o aviso é necessário.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              12
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Novo motoboy pede nome, telefone e veículo; nome repetido avisa e Desativar pede confirmação.",
+        "sugestao": "",
+        "motivo": "Pede o necessário para o aviso de WhatsApp chegar ao motoboy.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          1,
+          5
+        ],
+        "chave": "motoboy-cadastro",
+        "comum_a": [
+          "cida",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "cardapio",
@@ -1158,7 +1771,19 @@
               "tipo": "achado",
               "texto": "Passos: Cardápio, Grupos de opções, Editar Linguiça, Grupo = Adicionais, Salvar. Esperado: aviso de que a opção foi movida. Obtido: o diálogo fecha e a Linguiça aparece sob Adicionais, sem mensagem."
             }
-          ]
+          ],
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Trocar o grupo da opção mostra \"<opção> agora está no grupo <grupo>.\"",
+            "sugestao": "",
+            "motivo": "Retorno curto só quando algo mudou.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r11-001",
@@ -1189,7 +1814,19 @@
               "tipo": "achado",
               "texto": "Passos: Cardápio, Grupos de opções, tocar no primeiro Adicionar opção (Mistura do dia) achando que era Adicionais, salvar Ovo frito. Esperado: título com o grupo; poder apagar ou mover. Obtido: título \"Nova opção\" sem grupo; só dá para Desligar, e o Ovo frito desligado segue em Mistura do dia (OpcaoDialog.tsx:57)."
             }
-          ]
+          ],
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O título diz \"Nova opção em <grupo>\" e Editar opção muda o grupo.",
+            "sugestao": "",
+            "motivo": "Mover desfaz o erro de toque sem DELETE, que a regra de negócio proíbe.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              5
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-003",
@@ -1200,7 +1837,19 @@
           "correcao": "",
           "verificado_na": 2,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214/cida/003-grupo-de-opcoes-sem-ligar-ao-item.md"
+          "relatorio": "docs/qa/reports/personas-20261214/cida/003-grupo-de-opcoes-sem-ligar-ao-item.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O grupo de opções liga ao item.",
+            "sugestao": "",
+            "motivo": "Sem isso a mistura não chega ao pedido.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              14
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r3-003",
@@ -1217,7 +1866,19 @@
               "texto": "Na r5 o grupo novo passou a exigir item antes (P3 da r5, corrigido na r6)."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/003-grupo-de-opcoes-novo-nao-vale-para-nenhum-item.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/003-grupo-de-opcoes-novo-nao-vale-para-nenhum-item.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Grupo novo pede item ou categoria antes de salvar.",
+            "sugestao": "",
+            "motivo": "Grupo solto não serve a nada.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              5
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r3-p3-preco1800",
@@ -1248,7 +1909,26 @@
               "texto": "A tela seleciona tudo ao focar e avisa \"Confira: era R$ 6,00 e agora vale R$ 61.800,00\", mas não impede. Visto de novo na r4 e na r5; continua na r6 (conferência r6)."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O campo é em reais, mostra \"Vale R$ X\" e pede um segundo Salvar a partir de R$ 1.000,00.",
+            "sugestao": "",
+            "motivo": "O caso comum (R$ 18,00) grava num clique; só o valor raro pede confirmação.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              5,
+              37
+            ],
+            "chave": "campo-dinheiro",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r2-p3-importar",
@@ -1259,7 +1939,19 @@
           "correcao": "6ce197c",
           "verificado_na": 3,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "\"Adicionar ao cardápio\" fecha o diálogo de importação.",
+            "sugestao": "",
+            "motivo": "Fecha quando o trabalho acabou.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r4-p3-enter",
@@ -1270,7 +1962,19 @@
           "correcao": "bae7f48",
           "verificado_na": 5,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada4/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Enter no nome da categoria salva.",
+            "sugestao": "",
+            "motivo": "Atalho natural do teclado.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              1
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r5-p3-grupo-sem-item",
@@ -1281,7 +1985,19 @@
           "correcao": "139ce2d",
           "verificado_na": 6,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Grupo e item não exigem um ao outro primeiro.",
+            "sugestao": "",
+            "motivo": "O ciclo que travava o cadastro saiu.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              1
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r5-p3-escolha-livre",
@@ -1292,7 +2008,19 @@
           "correcao": "139ce2d",
           "verificado_na": 6,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O grupo marca obrigatório pela escolha do mínimo.",
+            "sugestao": "",
+            "motivo": "A mistura do dia nasce como a Cida precisa.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              3
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 7,
@@ -1322,7 +2050,25 @@
               "texto": "Passos: Editar Marmita P, digitar 1800 (aviso era R$ 18,00 e agora vale R$ 1.800,00), Cancelar, Adicionar item: o status Confira era R$ 18,00 e agora vale R$ 180.018,00 aparece com o preco R$ 0,00 do item novo."
             }
           ],
-          "correcao": "7e77a648"
+          "correcao": "7e77a648",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O aviso de valor alto zera quando o formulário troca de item.",
+            "sugestao": "",
+            "motivo": "O estado do aviso fica preso ao item, que era a causa.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              20
+            ],
+            "chave": "campo-dinheiro",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "marcos"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 7,
@@ -1352,7 +2098,19 @@
               "texto": "Passos: Adicionar item, nome Teste, deixar Preco vazio, Salvar: o item entra no cardapio ativo com R$ 0,00 sem pedir o preco."
             }
           ],
-          "correcao": "68e28892"
+          "correcao": "68e28892",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Item novo abre sem preço e não salva sem preço, salvo com preço por tamanho.",
+            "sugestao": "",
+            "motivo": "Evita item de graça por descuido.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              5
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 10,
@@ -1382,7 +2140,20 @@
               "texto": "achado da L10D"
             }
           ],
-          "verificado_na": 9
+          "verificado_na": 9,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A api recusa preço 0 sem tamanho com valor (422 preco_obrigatorio); a importação mostra \"Falta o preço\".",
+            "sugestao": "",
+            "motivo": "A regra vive na api, então vale para a tela, a importação e qualquer outra entrada.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              21,
+              25
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 10,
@@ -1412,7 +2183,20 @@
               "texto": "achado da L10D"
             }
           ],
-          "verificado_na": 9
+          "verificado_na": 9,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Item novo nasce com os grupos da categoria marcados.",
+            "sugestao": "",
+            "motivo": "Reusa o vínculo que a dona já fez.",
+            "abordagem": "reusar_dado",
+            "ganho": "",
+            "perguntas": [
+              2,
+              3
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r9-004",
@@ -1444,7 +2228,24 @@
               "texto": "Passos: Grupos de opções > Editar grupo: só lista itens. Esperado: opção de valer para a categoria. Obtido: o vínculo por categoria só existe na api (PUT /cardapio/categorias/:id/grupos)."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261219-rodada9/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261219-rodada9/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "A caixa \"Categoria inteira\" liga o grupo à categoria. Depois de marcada, ela fica fixa, porque a api não remove o vínculo.",
+            "sugestao": "Crie a rota que remove o vínculo de grupo e categoria e deixe a caixa desmarcar.",
+            "motivo": "Hoje um toque errado não tem volta pela tela. Desmarcar é o desfazer natural.",
+            "abordagem": "tela",
+            "ganho": "erro de toque com volta",
+            "perguntas": [
+              5
+            ],
+            "chave": "cardapio-grupos",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r9-005",
@@ -1476,7 +2277,20 @@
               "texto": "Passos: Importar, colar \"Item gratis; 0; Bebidas\" e \"Farofa; 5,00; Marmitas\". Obtido: alerta de preço e \"2 itens prontos em 2 categorias\"."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261219-rodada9/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261219-rodada9/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A importação conta só item com preço e lista os que faltam.",
+            "sugestao": "",
+            "motivo": "Um número e um aviso que não se contradizem.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6,
+              13
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r10-001",
@@ -1506,7 +2320,19 @@
               "texto": "Passos: /cardapio, Importar, colar Brinde;0;Extras, tocar Adicionar ao cardápio, trocar o texto por itens com preço. Esperado: o alerta some. Obtido: o alerta sobre Brinde e Pudim fica junto de \"2 itens prontos\"."
             }
           ],
-          "verificado_na": 11
+          "verificado_na": 11,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O aviso \"Falta o preço\" some ao corrigir a lista.",
+            "sugestao": "",
+            "motivo": "O erro é limpo a cada mudança do texto.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r10-p3-adicional-duplicado",
@@ -1536,9 +2362,45 @@
               "texto": "Passos: cadastrar Ovo frito na categoria Adicionais e no grupo de adicionais. Esperado: um cadastro só serve aos dois usos, ou a tela orienta qual usar. Obtido: a dona cadastra duas vezes, sem orientação."
             }
           ],
-          "verificado_na": 11
+          "verificado_na": 11,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "A dica do nome da opção (OpcaoDialog.tsx) explica que o adicional vive no grupo. Quem começa por \"Adicionar item\" não vê a dica e cadastra o Ovo frito duas vezes.",
+            "sugestao": "Ao salvar um item, compare o nome com as opções da loja por normalizarTexto. Se casar, avise: \"Ovo frito já é opção em Adicionais. Quer mesmo um item separado?\"",
+            "motivo": "A dica só ajuda quem já está no lugar certo. O aviso no item pega o caso que a verificação deixou aberto.",
+            "abordagem": "deterministico",
+            "ganho": "menos 1 cadastro duplicado",
+            "perguntas": [
+              2,
+              13
+            ],
+            "chave": "cardapio-grupos",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Categorias, itens e grupos de opções; a importação por texto cria os itens; a caixa \"Categoria inteira\" liga o grupo a todos os itens da categoria.",
+        "sugestao": "",
+        "motivo": "A Cida monta o cardápio em poucos passos. As sugestões ficam nos itens cida-r9-004 e cida-r10-p3-adicional-duplicado.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          1,
+          4
+        ],
+        "chave": "cardapio-grupos",
+        "comum_a": [
+          "cida",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "pix",
@@ -1578,9 +2440,39 @@
           "correcao": "",
           "verificado_na": 2,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214/cida/007-recebimento-pix-fala-em-taxa-de-intermediacao.md"
+          "relatorio": "docs/qa/reports/personas-20261214/cida/007-recebimento-pix-fala-em-taxa-de-intermediacao.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Recebimento não fala mais de taxa de intermediação.",
+            "sugestao": "",
+            "motivo": "O texto bate com o que acontece.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "A chave Pix é salva e mostrada só como \"•••• 4000\"; Recebimento diz que o Pix cai direto, sem taxa.",
+        "sugestao": "",
+        "motivo": "Mostra o mínimo da chave e explica o custo.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          7,
+          34
+        ],
+        "chave": "pix-chave",
+        "comum_a": [
+          "cida",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "equipe",
@@ -1619,7 +2511,19 @@
           "correcao": "fe44cc6, 46f6ab2",
           "verificado_na": 6,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/003-gerar-novo-link-apaga-convite-e-bloqueia-email.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/003-gerar-novo-link-apaga-convite-e-bloqueia-email.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "\"Gerar novo link\" troca o token sem cancelar o convite.",
+            "sugestao": "",
+            "motivo": "O e-mail continua convidado.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              5
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r3-p3-faixa-gerente",
@@ -1630,7 +2534,19 @@
           "correcao": "",
           "verificado_na": 4,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A faixa do cargo segue o cargo escolhido.",
+            "sugestao": "",
+            "motivo": "O texto não fala de gerente no convite de atendente.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r4-p3-convite-desmarcado",
@@ -1641,7 +2557,19 @@
           "correcao": "846a1b2",
           "verificado_na": 5,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada4/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Com uma loja, a caixa da loja vem marcada.",
+            "sugestao": "",
+            "motivo": "Valor padrão certo para quem tem uma loja.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              3
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r4-p3-link-some",
@@ -1658,7 +2586,19 @@
               "texto": "A r5 viu que o aviso mandava para \"Gerar novo link\", que falhava (cida-r5-003). A r6 confirmou que funciona."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada4/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O link aparece uma vez; depois só \"Gerar novo link\".",
+            "sugestao": "",
+            "motivo": "O token fica só como hash no banco, então o link não pode voltar.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              34
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r6-p3-convite-pendente",
@@ -1689,9 +2629,41 @@
               "texto": "Sem commit de correção."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada6/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A lista da equipe se atualiza a cada 15 s e ao voltar à aba.",
+            "sugestao": "",
+            "motivo": "Custo baixo para uma tela pouco aberta.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6,
+              31
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Convite com a loja única já marcada, link mostrado uma vez, \"Gerar novo link\", \"Cancelar convite\" com confirmação.",
+        "sugestao": "",
+        "motivo": "O dono convida em poucos passos e o link não fica guardado em claro.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          1,
+          3,
+          34
+        ],
+        "chave": "convite-equipe",
+        "comum_a": [
+          "cida",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "canais",
@@ -1761,7 +2733,20 @@
           "correcao": "",
           "verificado_na": 2,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214/cida/005-conectar-numero-erro-interno.md"
+          "relatorio": "docs/qa/reports/personas-20261214/cida/005-conectar-numero-erro-interno.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A conexão sem configuração mostra \"Este recurso ainda não foi ativado na sua conta\".",
+            "sugestao": "",
+            "motivo": "A dona sabe o que fazer: falar com o suporte.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7,
+              33
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r6-001",
@@ -1792,9 +2777,45 @@
               "texto": "Achado da r6. Pode depender da Meta ausente no laboratório; o relatório trata como defeito de tela."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada6/cida/001-conectar-meta-fica-carregando-sem-saida.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada6/cida/001-conectar-meta-fica-carregando-sem-saida.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "\"Conectar com a Meta\" mostra \"Aguardando a janela da Meta\" com Cancelar e o passo manual ativos.",
+            "sugestao": "",
+            "motivo": "A dona sempre tem saída. Ver kenji-r6-p3-04 sobre o tempo limite.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6,
+              10
+            ],
+            "chave": "conectar-whatsapp",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Números mostra \"Nenhum número conectado\" e \"Conectar número\" abre a janela da Meta; o caminho manual valida o código.",
+        "sugestao": "",
+        "motivo": "A conexão é pela Meta oficial, sem QR. O laboratório não prova a Meta real.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          7,
+          32
+        ],
+        "chave": "conectar-whatsapp",
+        "comum_a": [
+          "cida",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "pedido_whatsapp",
@@ -1838,7 +2859,19 @@
           "correcao": "",
           "verificado_na": 2,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214/cida/008-pedido-sem-detalhe-troco-pagamento-endereco.md"
+          "relatorio": "docs/qa/reports/personas-20261214/cida/008-pedido-sem-detalhe-troco-pagamento-endereco.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O pedido mostra troco, pagamento e endereço.",
+            "sugestao": "",
+            "motivo": "A dona tem o que precisa para entregar.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              2
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r3-004",
@@ -1855,7 +2888,20 @@
               "texto": "Repetido em cida-r4-001 (aviso, verificado na r5) e no P3 da r1 (Pedidos abre em Novo vazia) e da r2 (lembra a última aba). Aba ao lançar à mão: parcial na r4 e na r5, corrigido na r6."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/004-aviso-de-pedido-novo-nao-apareceu-e-aba-fica-em-entregue.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/004-aviso-de-pedido-novo-nao-apareceu-e-aba-fica-em-entregue.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "\"Chegou um pedido novo de <cliente>\" aparece sem recarregar.",
+            "sugestao": "",
+            "motivo": "Aviso no momento certo.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6,
+              12
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r3-p3-mover",
@@ -1892,7 +2938,25 @@
               "texto": "Repetido na r4 e na r6. A r6 viu \"Retomar\" no pedido com problema e entrega pronta levando a Entregas, mas Novo, Em preparo e Pronto (retirada) ainda só avançam."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Mover funciona como kanban, nas duas direções; voltar de Entregue pede confirmação e explica caixa, acerto e estoque.",
+            "sugestao": "",
+            "motivo": "Decisão de produto. Só a volta com efeito no dinheiro pede confirmação.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              5,
+              37
+            ],
+            "chave": "mover-pedido",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r4-p3-manual",
@@ -1903,7 +2967,19 @@
           "correcao": "",
           "verificado_na": 5,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada4/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O cartão mostra \"WhatsApp\" sem recarregar.",
+            "sugestao": "",
+            "motivo": "A origem certa chega com o pedido.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 7,
@@ -1946,7 +3022,24 @@
               "texto": "achado da verificação V1 (atendente casa só zona do tipo bairro)."
             }
           ],
-          "correcao": "8fa54d2"
+          "correcao": "8fa54d2",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O atendente casa zona por bairro, raio e polígono, com a escolha de cobrança da loja.",
+            "sugestao": "",
+            "motivo": "A mesma resolverZona serve ao atendente e à criação do pedido.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              25
+            ],
+            "chave": "zona-entrega",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -1989,7 +3082,26 @@
               "texto": "achado da L8Z"
             }
           ],
-          "correcao": "a568a885"
+          "correcao": "a568a885",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Na loja com raio (ou mista em \"Cobrar pela distância\"), o atendente pede a rua e depois \"Qual é o CEP da entrega? Se não souber, informe a cidade.\" (endereco.ts).",
+            "sugestao": "Use a cidade da loja como padrão e pergunte só quando a geocodificação falhar. Se o cliente mandar o CEP, busque a rua e o bairro no serviço de CEP e peça só o número.",
+            "motivo": "Quase todo cliente mora na cidade da loja. Hoje o cliente responde uma pergunta cujo valor o sistema já conhece.",
+            "abordagem": "reusar_dado",
+            "ganho": "menos 1 pergunta por pedido",
+            "perguntas": [
+              2,
+              3,
+              19
+            ],
+            "chave": "atendente-endereco",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -2019,7 +3131,25 @@
               "texto": "Passos: Faça um pedido pelo WhatsApp (resposta: 'Avisamos por aqui quando começar o preparo'). Na tela, passe o pedido por Em preparo, Pronto, Saiu e Entregue. A tabela envios não ganha nenhuma mensagem e o cliente não recebe aviso; só o atendente e o envio manual gravam em envios."
             }
           ],
-          "verificado_na": 14
+          "verificado_na": 14,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A mudança de status enfileira o aviso ao cliente (migration 0150): texto dentro da janela de 24h, template pedido.<status> fora dela.",
+            "sugestao": "",
+            "motivo": "O pedido anda em menos de 1 hora, quase sempre dentro da janela de 24h, então o aviso sai como texto, sem custo de template. O atendente promete o aviso, e agora o aviso sai.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              12,
+              30
+            ],
+            "chave": "aviso-status-cliente",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -2049,7 +3179,25 @@
               "texto": "O aviso sai pela tabela envios, mas não grava em mensagens. A loja não vê na conversa o que o cliente recebeu."
             }
           ],
-          "verificado_na": 14
+          "verificado_na": 14,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O trigger do aviso grava em envios e em mensagens (migration 0153).",
+            "sugestao": "",
+            "motivo": "A conversa do painel mostra o que o cliente recebeu.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              6,
+              33
+            ],
+            "chave": "aviso-status-cliente",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -2100,7 +3248,25 @@
             }
           ],
           "relatorio": "docs/qa/reports/personas-20261220-rodada15/cida/001-mista-area-nao-barra-endereco-fora-do-raio.md",
-          "verificado_na": 16
+          "verificado_na": 16,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O endereço digitado e o último endereço passam pela conferência de área antes do pedido.",
+            "sugestao": "",
+            "motivo": "O cliente fora da área ouve o \"não\" antes de pagar.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              12,
+              18
+            ],
+            "chave": "fora-da-area",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -2149,7 +3315,27 @@
               "texto": "O endereço do cliente não guarda lat/lng. A checagem de área e a criação do pedido chamam o geocodificador cada uma."
             }
           ],
-          "verificado_na": 16
+          "verificado_na": 16,
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "O endereço do cliente não guarda lat e lng. A correção c82ad28e (geocache.ts) evita a segunda chamada só dentro da mesma conversa. Cada conversa nova geocodifica de novo o mesmo \"Último endereço\".",
+            "sugestao": "Grave lat e lng no endereço do cliente na primeira geocodificação. O \"Último endereço\" usa o ponto gravado, e a área é conferida sem chamar o geocodificador.",
+            "motivo": "O cache por conversa trata o sintoma. A causa é o endereço sem ponto, e cada pedido novo do mesmo cliente paga a chamada de novo.",
+            "abordagem": "reusar_dado",
+            "ganho": "uma chamada de geocodificação por endereço, não por conversa",
+            "perguntas": [
+              19,
+              20,
+              30,
+              31
+            ],
+            "chave": "geocodificacao-endereco",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r14-001",
@@ -2180,7 +3366,32 @@
               "texto": "Passos: conversa com o atendente, conf:ok, end:ultimo, pag:dinheiro. Esperado: pedido com Dinheiro (e pergunta de troco). Obtido: pedidos 002 e 004 com \"Pagamento não informado\" no quadro, no detalhe e no despacho."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261220-rodada14/cida/001-pagamento-do-atendente-nao-chega-ao-pedido.md"
+          "relatorio": "docs/qa/reports/personas-20261220-rodada14/cida/001-pagamento-do-atendente-nao-chega-ao-pedido.md",
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "O pedido grava forma_pagamento e troco, e Dinheiro pergunta o troco (lerTroco aceita texto). A forma de pagamento sai só do botão (POR_BOTAO[evento.botaoId] em pagamento.ts): \"pix\" ou \"dinheiro\" escritos repetem a pergunta.",
+            "sugestao": "Case \"pix\", \"dinheiro\", \"cartão\" e sinônimos por normalizarTexto antes de reapresentar, como a confirmação já faz.",
+            "motivo": "É o mesmo defeito do \"sim\" (cida-r22-001). O troco já entende texto e a forma de pagamento não.",
+            "abordagem": "deterministico",
+            "ganho": "menos 1 pergunta repetida",
+            "perguntas": [
+              4,
+              16,
+              21
+            ],
+            "chave": "atendente-entende-texto-livre",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "joana",
+              "tania",
+              "diego",
+              "helena"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-l18-rotulo-automacao",
@@ -2224,7 +3435,20 @@
               "texto": "Visto no índice da rodada 14 (P3, sem relatório próprio)."
             }
           ],
-          "relatorio": ""
+          "relatorio": "",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Toda mensagem de autor sistema mostra \"Automação\" antes do texto.",
+            "sugestao": "",
+            "motivo": "A dona sabe o que a automação mandou.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7,
+              13
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-l18-cliente-sem-nome",
@@ -2255,7 +3479,19 @@
               "texto": "Visto no índice da rodada 14 (P3, sem relatório próprio)."
             }
           ],
-          "relatorio": ""
+          "relatorio": "",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O zap lê o nome do perfil do WhatsApp e grava no cliente novo. O cliente que já existia continua \"Cliente sem nome\".",
+            "sugestao": "Preencha o nome do perfil também no cliente existente quando o nome estiver vazio. Nunca sobrescreva um nome que a dona digitou.",
+            "motivo": "O dado chega em toda mensagem e hoje se perde para os clientes antigos.",
+            "abordagem": "reusar_dado",
+            "ganho": "menos clientes sem nome",
+            "perguntas": [
+              2
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r15-002",
@@ -2286,7 +3522,26 @@
               "tipo": "achado",
               "texto": "Passos: entregar o pedido da Rita e mandar \"oi\" pelo simulador; depois Conversas, Encerrar, \"oi\". Esperado: abre pedido novo. Obtido: 4 respostas \"Seu pedido consta como entregue\" até encerrar a conversa."
             }
-          ]
+          ],
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "contexto.ts zera o estado só quando o último pedido está \"entregue\". Com \"cancelado\" ou \"problema\" o estado não zera, e acompanhar.ts não tem mensagem para \"cancelado\".",
+            "sugestao": "Zere o turno também quando o último pedido está cancelado. Confira o caso \"problema\" e teste os dois em motor.unit.test.ts.",
+            "motivo": "O cliente com pedido cancelado é o caso vizinho do entregue: ele quer pedir de novo e o atendente pode prender a conversa do mesmo jeito.",
+            "abordagem": "deterministico",
+            "ganho": "cliente com pedido cancelado pede de novo",
+            "perguntas": [
+              20,
+              22,
+              23
+            ],
+            "chave": "atendente-novo-pedido",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r15-001",
@@ -2317,7 +3572,25 @@
               "tipo": "achado",
               "texto": "Ver cida-l11-mista-area (reaberto)."
             }
-          ]
+          ],
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Fora de toda zona, o atendente pede outro endereço, sem pedido nem pagamento (efeito criar_endereco com conferirArea).",
+            "sugestao": "",
+            "motivo": "Barra antes de criar o pedido.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              12,
+              18
+            ],
+            "chave": "fora-da-area",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r16-001",
@@ -2348,7 +3621,25 @@
               "tipo": "achado",
               "texto": "Passos: Quentinhas (zona Limão R$ 6 por bairro + Raio 3 km, Cobrar pela distância); simulador conversa oi, 1, 1, conf:ok, \"Rua Doutor Zuquim 100, Limão\", \"São Paulo\". Esperado: zona Limão com taxa R$ 6,00 (\"se nenhuma cobrir, vale a zona do bairro\"). Obtido: \"Infelizmente ainda não entregamos nesse endereço\"."
             }
-          ]
+          ],
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Na loja mista, o atendente acha no texto da rua o bairro de uma zona (bairroDeZonaNoTexto) e usa a zona do bairro quando nenhum raio cobre.",
+            "sugestao": "",
+            "motivo": "O cliente escreve rua e bairro juntos, e o atendente aproveita. O efeito colateral é o bairro repetido no logradouro: ver cida-r17-001.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              4,
+              2
+            ],
+            "chave": "zona-entrega",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 16,
@@ -2378,7 +3669,24 @@
               "texto": "Na Quentinhas, um endereço sem bairro no texto fechou o QC-261220-002 com taxa R$ 0,00. O cartão mostra \"Fora da área de entrega: bairro sem zona\". O atendente deveria barrar ou pedir o bairro, não fechar com taxa zero."
             }
           ],
-          "verificado_na": 17
+          "verificado_na": 17,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Endereço sem ponto no mapa e sem bairro de zona é barrado e o atendente pede a rua de novo.",
+            "sugestao": "",
+            "motivo": "Não fecha pedido com taxa R$ 0,00.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              12
+            ],
+            "chave": "fora-da-area",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 17,
@@ -2408,7 +3716,27 @@
               "texto": "No pedido QC-261220-007 (Rua Doutor Zuquim 100, Limão), a tela de detalhe mostra o bairro duas vezes, \"Limão · Limão\". Visto na passada da fase 2."
             }
           ],
-          "verificado_na": 18
+          "verificado_na": 18,
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "efetivarEndereco (atendente, efeitos.ts) acha o bairro no texto da rua com bairroDeZonaNoTexto, grava o bairro na coluna bairro e deixa o logradouro com o texto inteiro (\"Rua Doutor Zuquim 100, Limão\"). Cada tela tira a repetição depois: api/shared/endereco/resumo.ts, frontend pedidos/endereco_resumo.ts, linhaLocal no DetalhePedidoDialog.tsx, tools/ferramentas.ts do atendente e a migration 0164 do aviso ao motoboy.",
+            "sugestao": "Corrija na origem: efetivarEndereco grava o logradouro sem o bairro que achou. Rode uma migração de dados para os endereços antigos. Depois apague as 5 cópias da regra de tirar a repetição.",
+            "motivo": "A regra de tirar a repetição existe em 5 lugares e levou 2 rodadas e 6 commits. Cada texto novo com endereço (comanda, recibo, aviso) vai repetir o bairro de novo. Dado limpo na origem resolve todos de uma vez.",
+            "abordagem": "deterministico",
+            "ganho": "5 cópias de regra a menos",
+            "perguntas": [
+              20,
+              21,
+              25,
+              29
+            ],
+            "chave": "endereco-bairro-repetido",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r18-001",
@@ -2439,9 +3767,54 @@
               "tipo": "achado",
               "texto": "Cartão do QC-261220-007 na coluna Entregue mostra \"Rua Doutor Zuquim 100, Limão · Limão\". O detalhe está certo."
             }
-          ]
+          ],
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "efetivarEndereco (atendente, efeitos.ts) acha o bairro no texto da rua com bairroDeZonaNoTexto, grava o bairro na coluna bairro e deixa o logradouro com o texto inteiro (\"Rua Doutor Zuquim 100, Limão\"). Cada tela tira a repetição depois: api/shared/endereco/resumo.ts, frontend pedidos/endereco_resumo.ts, linhaLocal no DetalhePedidoDialog.tsx, tools/ferramentas.ts do atendente e a migration 0164 do aviso ao motoboy.",
+            "sugestao": "Corrija na origem: efetivarEndereco grava o logradouro sem o bairro que achou. Rode uma migração de dados para os endereços antigos. Depois apague as 5 cópias da regra de tirar a repetição.",
+            "motivo": "O cartão foi a segunda tela corrigida depois do detalhe, e a migration 0164 fez a terceira para o aviso ao motoboy. É sintoma tratado tela por tela.",
+            "abordagem": "deterministico",
+            "ganho": "5 cópias de regra a menos",
+            "perguntas": [
+              20,
+              21,
+              25,
+              29
+            ],
+            "chave": "endereco-bairro-repetido",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "corrigir",
+        "como_esta": "O atendente aceita texto livre só na confirmação (lista de \"sim\" e \"não\" em entrada.ts e depois a LLM em confirmacao_llm.ts). Em pagamento.ts, endereco.ts (Último endereço ou Informar outro) e no menu de bairro (escolherDaLista) só vale o botão ou o número: \"pix\", \"dinheiro\" ou \"Limão\" repetem a pergunta.",
+        "sugestao": "Em cada pergunta de lista, case primeiro o texto com os rótulos e sinônimos por normalizarTexto (pix, dinheiro, cartão, último, outro) e o bairro por normalizarBairro de @whaviso/shared/zonas. Mande à LLM só o que sobra, com a mesma falha fechada da confirmação. Ponha a regra num helper só, usado por todos os nodes de lista.",
+        "motivo": "É o mesmo defeito do \"sim\" na confirmação (cida-r22-001), em outros 3 nodes. O cliente de WhatsApp escreve a resposta, não toca no botão. A correção de um node só deixa os outros com o mesmo erro.",
+        "abordagem": "deterministico+llm",
+        "ganho": "menos perguntas repetidas por pedido",
+        "perguntas": [
+          4,
+          16,
+          21
+        ],
+        "chave": "atendente-entende-texto-livre",
+        "comum_a": [
+          "cida",
+          "kenji",
+          "patricia",
+          "marcos",
+          "joana",
+          "tania",
+          "diego",
+          "helena"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "pedido_mao",
@@ -2483,7 +3856,19 @@
           "correcao": "",
           "verificado_na": 2,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214/cida/011-sem-tela-para-lancar-pedido-por-telefone.md"
+          "relatorio": "docs/qa/reports/personas-20261214/cida/011-sem-tela-para-lancar-pedido-por-telefone.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Existe Novo pedido para o pedido por telefone.",
+            "sugestao": "",
+            "motivo": "A Cida lança o pedido sem o WhatsApp.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              14
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r2-001",
@@ -2494,7 +3879,19 @@
           "correcao": "",
           "verificado_na": 3,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/001-fiado-nao-aparece-no-novo-pedido.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/001-fiado-nao-aparece-no-novo-pedido.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Fiado é forma de pagamento do Novo pedido.",
+            "sugestao": "",
+            "motivo": "A Dona Lourdes paga depois.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              14
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r5-002",
@@ -2505,7 +3902,19 @@
           "correcao": "ce3ef36",
           "verificado_na": 6,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/002-pedido-a-mao-sem-zona-motoboy-ganha-zero.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/002-pedido-a-mao-sem-zona-motoboy-ganha-zero.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O pedido à mão casa a zona e grava o valor do motoboy.",
+            "sugestao": "",
+            "motivo": "O Diego recebe pela entrega.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              25
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r3-p3-abre-retirada",
@@ -2522,7 +3931,19 @@
               "texto": "Repetido na r4."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Novo pedido abre em Entrega quando a loja tem zona.",
+            "sugestao": "",
+            "motivo": "Valor padrão do caso mais comum.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              3
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r3-p3-troco-menor",
@@ -2539,7 +3960,20 @@
               "texto": "A r4 barrou ao lançar; a r5 avisa ao digitar. Repetido no P3 da r4."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A tela avisa troco menor ao digitar e a api recusa (422).",
+            "sugestao": "",
+            "motivo": "Regra na api e retorno na tela.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              5,
+              25
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r5-p3-adicionar-item",
@@ -2550,7 +3984,19 @@
           "correcao": "",
           "verificado_na": 6,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "\"Adicionar item\" cria uma linha por toque.",
+            "sugestao": "",
+            "motivo": "Sem linha vazia a mais.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              1
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 7,
@@ -2580,9 +4026,45 @@
               "texto": "achado da F6 (reaproveitar TelefoneRevelavel)."
             }
           ],
-          "correcao": "1115276"
+          "correcao": "1115276",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O detalhe do pedido mostra o telefone mascarado com \"Mostrar número\" e auditoria.",
+            "sugestao": "",
+            "motivo": "Reusa TelefoneRevelavel, o mesmo das outras telas.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              25,
+              34
+            ],
+            "chave": "telefone-mascarado",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Novo pedido abre com busca de cliente, em Entrega quando há zona; a zona casa e preenche a taxa; troco menor avisa ao digitar.",
+        "sugestao": "",
+        "motivo": "Os padrões cobrem o pedido por telefone da Cida.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          1,
+          3
+        ],
+        "chave": "pedido-mao",
+        "comum_a": [
+          "cida",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "pedido_problema",
@@ -2622,7 +4104,19 @@
           "correcao": "",
           "verificado_na": 2,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214/cida/010-pedido-entregue-nao-aceita-problema.md"
+          "relatorio": "docs/qa/reports/personas-20261214/cida/010-pedido-entregue-nao-aceita-problema.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Pedido entregue aceita \"problema\".",
+            "sugestao": "",
+            "motivo": "Problema depois da entrega existe na marmitaria.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              22
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-l18-mover-sem-sair",
@@ -2653,9 +4147,40 @@
               "texto": "Visto no índice da rodada 14 (P3, sem relatório próprio)."
             }
           ],
-          "relatorio": ""
+          "relatorio": "",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O diálogo Mover ganhou o botão Fechar (a98a8620). Outros diálogos tiveram o mesmo tipo de falta, cada um corrigido à parte.",
+            "sugestao": "Ponha o botão Fechar no componente de diálogo base, como na chave dialogo-base.",
+            "motivo": "Um diálogo sem saída é defeito de componente, não de tela.",
+            "abordagem": "tela",
+            "ganho": "nenhum diálogo sem saída",
+            "perguntas": [
+              21,
+              25
+            ],
+            "chave": "dialogo-base",
+            "comum_a": [
+              "kenji",
+              "cida",
+              "patricia"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "\"Marcar como problema\" pede motivo e leva à coluna Problema; Mover oferece Retomar.",
+        "sugestao": "",
+        "motivo": "O motivo fica no cartão e o pedido volta ao fluxo em 1 passo.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          5
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "cozinha",
@@ -2681,7 +4206,20 @@
         "Fila 2, preparando 1, botões Iniciar preparo e Pronto (r19)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Cozinha mostra a fila sozinha com \"Iniciar preparo\" e \"Pronto\".",
+        "sugestao": "",
+        "motivo": "Dois botões grandes, um por etapa.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          1,
+          11
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "despacho",
@@ -2724,7 +4262,19 @@
           "correcao": "",
           "verificado_na": 3,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/002-despacho-sem-pagamento-e-troco.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/002-despacho-sem-pagamento-e-troco.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Entregas mostra pagamento e troco.",
+            "sugestao": "",
+            "motivo": "O Diego sabe o que cobrar.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              2
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r3-002",
@@ -2735,7 +4285,19 @@
           "correcao": "3c0a1db",
           "verificado_na": 4,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/002-entregas-nao-mostra-pedido-em-rota.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/002-entregas-nao-mostra-pedido-em-rota.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "\"Na rua\" mostra os pedidos que saíram com o Diego.",
+            "sugestao": "",
+            "motivo": "A dona acompanha a entrega.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r5-001",
@@ -2746,7 +4308,19 @@
           "correcao": "6dc4ec8",
           "verificado_na": 6,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/001-fiado-na-rua-diz-pagamento-nao-informado.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/001-fiado-na-rua-diz-pagamento-nao-informado.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Fiado em \"Na rua\" diz \"não cobrar na porta\".",
+            "sugestao": "",
+            "motivo": "O Diego não cobra quem paga depois.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r1-p3-prontos",
@@ -2777,7 +4351,20 @@
               "texto": "Sem conferência da persona."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "\"Prontos\" só mostra pedido pronto.",
+            "sugestao": "",
+            "motivo": "O nome bate com o estado.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7,
+              13
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r1-p3-retirada",
@@ -2794,7 +4381,19 @@
               "texto": "Repetido na r2 e na r3 (cartão sem quem retirou, verificado na r4: \"Marcos retirou às 08:29\")."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Retirada termina em \"Cliente retirou\".",
+            "sugestao": "",
+            "motivo": "O rótulo diz o que aconteceu.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r3-p3-titulo-entregas",
@@ -2805,7 +4404,26 @@
           "correcao": "",
           "verificado_na": 4,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O título com a loja é feito em 3 jeitos: useTituloComLoja em 6 páginas (Cardápio, Pagamentos, Dashboard, Relatórios, Canais, Números), texto direto em Pedidos.tsx e em Despacho.tsx. Cada tela nova precisa lembrar de chamar.",
+            "sugestao": "Ponha o \" · loja\" no layout, a partir da tabela de rotas por loja (rotas.ts). A página informa só o nome da tela.",
+            "motivo": "Duas rodadas acharam telas sem a loja (kenji-r6-p3-03 e kenji-r10-p3-02), e a cida-r3-p3-titulo-entregas foi outra. Num lugar só, nenhuma tela nova esquece.",
+            "abordagem": "tela",
+            "ganho": "nenhuma tela por loja sem a loja no título",
+            "perguntas": [
+              21,
+              25,
+              29
+            ],
+            "chave": "titulo-com-loja",
+            "comum_a": [
+              "kenji",
+              "cida"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r3-p3-quadro-fora-area",
@@ -2822,7 +4440,25 @@
               "texto": "Mover de entrega pronta leva a Entregas, onde pede \"Sair mesmo assim\"."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Mover de entrega pronta leva a Entregas, que pede \"Sair mesmo assim\" fora da área.",
+            "sugestao": "",
+            "motivo": "A confirmação fica num lugar só, a saída do pedido.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              25,
+              37
+            ],
+            "chave": "fora-da-area",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-l18-pix-pago",
@@ -2853,9 +4489,36 @@
               "texto": "Visto no índice da rodada 14 (P3, sem relatório próprio)."
             }
           ],
-          "relatorio": ""
+          "relatorio": "",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Cartão e despacho mostram \"Pix a confirmar\" ou \"Pix pago\".",
+            "sugestao": "",
+            "motivo": "A dona sabe se cobra na porta.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              2,
+              12
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Em Entregas, a dona atribui o motoboy e depois toca em \"Saiu\". A Cida tem um motoboy só (Diego).",
+        "sugestao": "Com um motoboy ativo e livre, sugira o Diego no pedido pronto e ofereça \"Saiu com Diego\" num toque.",
+        "motivo": "Na marmitaria de um motoboy, a escolha é sempre a mesma.",
+        "abordagem": "reusar_dado",
+        "ganho": "menos 1 passo por entrega",
+        "perguntas": [
+          1,
+          3,
+          11
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "clientes_fiado",
@@ -2895,7 +4558,19 @@
           "correcao": "1e01c5b",
           "verificado_na": 6,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada4/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A baixa diz \"Escolha a forma de pagamento.\"",
+            "sugestao": "",
+            "motivo": "Texto neutro, sem gênero.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r1-p3-telefone",
@@ -2926,7 +4601,25 @@
               "texto": "sem conferência nem commit. Visto de novo na r2 e na r3 (\"continua\"). Pode ser proteção de dado de propósito: decidir antes de corrigir."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Telefone mascarado com \"Mostrar número\" para dono e gerente, com auditoria.",
+            "sugestao": "",
+            "motivo": "Protege o dado e não bloqueia a dona.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              34,
+              35
+            ],
+            "chave": "telefone-mascarado",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -2950,9 +4643,35 @@
               "texto": "achado e corrigido pela V7; teste fiado_cida.test.ts",
               "commit": "5e05070"
             }
-          ]
+          ],
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Pedido fiado que vira problema sai de \"Quem deve\".",
+            "sugestao": "",
+            "motivo": "A regra fica na consulta do fiado, um lugar só.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              22,
+              25
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "\"Quem deve\" no Caixa lista o fiado com \"Dar baixa\"; a ficha do cliente mostra o fiado em aberto.",
+        "sugestao": "",
+        "motivo": "O fiado aparece onde a dona recebe o dinheiro.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          1,
+          6
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "caixa",
@@ -2993,7 +4712,19 @@
           "correcao": "",
           "verificado_na": 2,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214/cida/012-fechar-o-dia-nao-mostra-pix-dinheiro-nem-fiado.md"
+          "relatorio": "docs/qa/reports/personas-20261214/cida/012-fechar-o-dia-nao-mostra-pix-dinheiro-nem-fiado.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Fechar o dia mostra Pix, dinheiro e fiado.",
+            "sugestao": "",
+            "motivo": "A dona confere o dia por forma.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              2
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r2-004",
@@ -3004,7 +4735,25 @@
           "correcao": "",
           "verificado_na": 3,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/004-caixa-ignora-pedidos-antes-de-abrir.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/004-caixa-ignora-pedidos-antes-de-abrir.md",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Ao abrir o caixa, a tela avisa os pedidos entregues antes da abertura e quem abre o caixa toca em \"Incluir no caixa\" para somar.",
+            "sugestao": "Inclua sozinho, ao abrir o caixa, os pedidos entregues desde o último fechamento. Mostre a lista com a opção de tirar um pedido.",
+            "motivo": "Quem abre o caixa sempre inclui esses pedidos: todas as rodadas tocaram em \"Incluir no caixa\". O padrão certo tira 1 passo por dia e o risco de esquecer.",
+            "abordagem": "deterministico",
+            "ganho": "menos 1 passo por dia",
+            "perguntas": [
+              1,
+              15
+            ],
+            "chave": "caixa-fechamento",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r1-p3-caixa-fecha",
@@ -3021,7 +4770,19 @@
               "texto": "A conferência da r2 viu Dinheiro, Pix, fiado e Conferência (esperado 118, contado 115, diferença -3) no caixa fechado."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O caixa fechado mostra esperado, contado e diferença.",
+            "sugestao": "",
+            "motivo": "Retorno do fechamento.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              6
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r4-p3-aviso-problema",
@@ -3038,9 +4799,41 @@
               "texto": "Só o caso de zero pago foi visto."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada4/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada4/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O aviso do pedido com problema diz se o valor foi pago online.",
+            "sugestao": "",
+            "motivo": "A dona sabe se devolve dinheiro.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              2,
+              12
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "Ao abrir o caixa, a tela avisa os pedidos entregues antes da abertura e quem abre o caixa toca em \"Incluir no caixa\" para somar.",
+        "sugestao": "Inclua sozinho, ao abrir o caixa, os pedidos entregues desde o último fechamento. Mostre a lista com a opção de tirar um pedido.",
+        "motivo": "Quem abre o caixa sempre inclui esses pedidos: todas as rodadas tocaram em \"Incluir no caixa\". O padrão certo tira 1 passo por dia e o risco de esquecer.",
+        "abordagem": "deterministico",
+        "ganho": "menos 1 passo por dia",
+        "perguntas": [
+          1,
+          3,
+          15
+        ],
+        "chave": "caixa-fechamento",
+        "comum_a": [
+          "cida",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "acerto_motoboy",
@@ -3109,7 +4902,25 @@
               "texto": "Passos: Contas a pagar > Acerto de motoboys > Esta loja > Rui Fixo > Ver lançamentos. Esperado: lista em ordem de data. Obtido: 10, 11, 18, 20, 19/12. Em Todas as lojas a ordem está certa. P3, não bloqueia."
             }
           ],
-          "verificado_na": 22
+          "verificado_na": 22,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "Esta loja ordenava por motoboy e id; Todas as lojas ordenava por data. São duas consultas para a mesma lista.",
+            "sugestao": "Faça Esta loja ser a consulta de Todas as lojas com filtro de loja.",
+            "motivo": "Duas consultas divergem em cada detalhe, como a ordem, e a correção precisou de 3 rodadas.",
+            "abordagem": "outro",
+            "ganho": "uma consulta a menos",
+            "perguntas": [
+              21,
+              25
+            ],
+            "chave": "acerto-motoboy",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 19,
@@ -3138,7 +4949,19 @@
               "texto": "Passos: Contas a pagar > Acerto de motoboys > Todas as lojas > abrir Diego. Esperado: espaço entre a data e a loja. Obtido: as duas colunas se encostam, em letra pequena."
             }
           ],
-          "verificado_na": 20
+          "verificado_na": 20,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Cada lançamento mostra \"10/12/2026 · Marmitaria da Cida\".",
+            "sugestao": "",
+            "motivo": "Data e loja separadas.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              9
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r2-003",
@@ -3149,7 +4972,19 @@
           "correcao": "",
           "verificado_na": 3,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/003-nao-vejo-quanto-devo-ao-diego.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/003-nao-vejo-quanto-devo-ao-diego.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O acerto mostra quanto a dona deve ao Diego.",
+            "sugestao": "",
+            "motivo": "É a pergunta central da tela.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              14
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r3-005",
@@ -3160,7 +4995,19 @@
           "correcao": "35f97e4, 5f92ff3",
           "verificado_na": 4,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/005-numeros-sem-explicacao-problema-e-motoboy-zero.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada3/cida/005-numeros-sem-explicacao-problema-e-motoboy-zero.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O acerto explica entrega sem taxa e pedido com problema.",
+            "sugestao": "",
+            "motivo": "A dona entende o R$ 0,00.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -3184,7 +5031,19 @@
               "texto": "achado e corrigido pela V8; o ajuste cai no próximo acerto; teste fase3_dinheiro_do_dia.test.ts",
               "commit": "a13d8d0"
             }
-          ]
+          ],
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Voltar de Entregue depois do acerto pago gera ajuste no próximo acerto.",
+            "sugestao": "",
+            "motivo": "O livro de lançamentos só cresce, como pede a regra de auditoria.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              20
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -3214,7 +5073,20 @@
               "texto": "achado da V8 (resultado depende da hora)"
             }
           ],
-          "correcao": "0ee313c2"
+          "correcao": "0ee313c2",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A entrega com problema conta antes e depois de fechar o acerto.",
+            "sugestao": "",
+            "motivo": "Regra única, sem depender da hora.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              13,
+              26
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -3244,7 +5116,19 @@
               "texto": "achado da V8"
             }
           ],
-          "correcao": "0ee313c2"
+          "correcao": "0ee313c2",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O fixo por dia não conta o dia com todas as entregas estornadas.",
+            "sugestao": "",
+            "motivo": "Regra simples e testada.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              22
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 7,
@@ -3274,7 +5158,25 @@
               "texto": "Passos: Marmita Cida Doze: acerto 01-16/12 do Diego pago. Depois levar o pedido 004 (Casa Verde, motoboy Diego) até Entregue. Em Contas a pagar > Acerto de motoboys, nos períodos 16/12 e 17-20/12 não há lançamento do 004 (banco: motoboy_lancamentos só tem 002, 003 e ajustes). /motoboys mostra 2 entregas R$ 10,00 como a pagar enquanto o acerto já está Pago com R$ 10,00, sem os 5 do 004."
             }
           ],
-          "correcao": "22f12d3d"
+          "correcao": "22f12d3d",
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "A entrega concluída depois do acerto pago ganha data do dia seguinte ao fim do período pago.",
+            "sugestao": "Com o acerto por saldo (chave acerto-motoboy), a entrega tardia é só um lançamento sem pagamento, com a data real.",
+            "motivo": "A data artificial existe para caber no modelo por período e confunde quem lê o extrato.",
+            "abordagem": "outro",
+            "ganho": "uma regra especial a menos",
+            "perguntas": [
+              7,
+              26
+            ],
+            "chave": "acerto-motoboy",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 7,
@@ -3304,7 +5206,20 @@
               "texto": "Passos: Marcar 003 como problema; /motoboys ainda soma R$ 10,00 e o texto da regra diz o contrário. Depois de pagar o acerto, /motoboys mostra Total a pagar R$ 10,00."
             }
           ],
-          "correcao": "428024af"
+          "correcao": "428024af",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O cartão diz que problema depois de entregue conta e soma só o que falta pagar.",
+            "sugestao": "",
+            "motivo": "Texto e número batem com a regra.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7,
+              13
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 7,
@@ -3334,7 +5249,19 @@
               "texto": "Passos: Contas a pagar > Acerto de motoboys, trocar 'De' para 17/12/2026 com 'Até' 16/12/2026: aparece 'Não foi possível carregar... O servidor não respondeu', o status diz 'A data inicial não pode ser depois da final'."
             }
           ],
-          "correcao": "eabc16ff"
+          "correcao": "eabc16ff",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Período invertido avisa sem chamar a api.",
+            "sugestao": "",
+            "motivo": "A tela recusa o erro na hora, com texto claro.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              5
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 7,
@@ -3364,7 +5291,19 @@
               "texto": "Passos: Cadastrar Beto, Pessoas > Regime Fixo, Por dia, R$ 50. Entregar 1 pedido com ele, abrir o acerto (Dias 1, Fixo R$ 50), voltar o pedido de Entregue. Acerto mostra Dias 0, Fixo R$ 0,00, Ajustes -R$ 5,00, total -R$ 5,00: o fixo não paga por entrega, então o estorno de R$ 5 não devia existir. O total geral do período também cai R$ 5."
             }
           ],
-          "correcao": "62d9c246"
+          "correcao": "62d9c246",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "No fixo puro, o estorno não gera ajuste negativo.",
+            "sugestao": "",
+            "motivo": "O fixo não paga por entrega.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              22
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 10,
@@ -3401,7 +5340,20 @@
               "texto": "achado da L10C (ledger só aceita registro novo; falta lançamento de compensação)"
             }
           ],
-          "verificado_na": 20
+          "verificado_na": 20,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O acerto do fixo ignora, por código, os estornos negativos antigos já quitados.",
+            "sugestao": "Grave uma vez um lançamento de compensação para os estornos antigos e apague o caso especial do código.",
+            "motivo": "O caso especial existe só por dado antigo e fica para sempre na consulta.",
+            "abordagem": "outro",
+            "ganho": "um caso especial a menos",
+            "perguntas": [
+              20,
+              26
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 10,
@@ -3444,7 +5396,19 @@
               "texto": "achado da L10C"
             }
           ],
-          "verificado_na": 20
+          "verificado_na": 20,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O cartão Hoje conta a entrega da última noite do mês no dia certo de São Paulo; teste de fuso.",
+            "sugestao": "",
+            "motivo": "Data de negócio em America/Sao_Paulo, como pede a convenção.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              23
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -3474,7 +5438,26 @@
               "texto": "Passos: Pague o acerto de 16/12 (2 entregas), conclua mais 1 entrega do Diego e abra Contas a pagar > Acerto de motoboys com 16/12 a 20/12: Diego aparece 'Pago R$ 15,00' mas só R$ 10,00 foi pago (a entrega de R$ 5,00 tem data 17/12). O período padrão 01/12 a 16/12 mostra só 'Pago R$ 10,00' e esconde os R$ 5,00 a pagar: Cida só os vê em 17/12 a 20/12 ou no cartão de /motoboys."
             }
           ],
-          "verificado_na": 19
+          "verificado_na": 19,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "O acerto mostra \"Pago até\", \"Falta R$ 5,00. O que falta começa em 21/12/2026\" e \"Incluir até 21/12\".",
+            "sugestao": "Mostre o saldo: \"Falta pagar ao Diego R$ 5,00\" com o botão Pagar, sem pedir data.",
+            "motivo": "A dona precisa entender datas de período para achar R$ 5,00. Com o saldo, a resposta vem na primeira linha.",
+            "abordagem": "tela",
+            "ganho": "menos 1 escolha de data",
+            "perguntas": [
+              1,
+              7,
+              26
+            ],
+            "chave": "acerto-motoboy",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -3504,9 +5487,41 @@
               "texto": "Passos: Com 2 entregas já pagas e 1 não paga, /motoboys > Hoje mostra Diego '3 entregas concluídas R$ 5,00': a contagem soma as pagas, o valor não."
             }
           ],
-          "verificado_na": 19
+          "verificado_na": 19,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O cartão separa as entregas pagas das a pagar.",
+            "sugestao": "",
+            "motivo": "Contagem e valor batem.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              13
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "O acerto tem duas listas (Esta loja e Todas as lojas) com consultas diferentes, período De e Até, e regras para estorno, fixo por dia, entrega depois do acerto pago (\"data do dia seguinte ao fim do pago\"), \"Pago até\" e \"Incluir até\". Foram 14 itens e 8 rodadas na trilha da cida.",
+        "sugestao": "Trate o acerto como saldo: o que falta pagar é a soma dos lançamentos sem pagamento, sem depender do período. O período fica só para consulta. Esta loja é a mesma consulta de Todas as lojas com filtro de loja.",
+        "motivo": "Com saldo corrente somem o \"Pago até\", o \"Incluir até\", a data artificial do lançamento tardio e a divergência de ordem entre as duas listas. A tela mostra \"Falta pagar ao Diego R$ 5,00\" e o botão Pagar, sem escolher datas.",
+        "abordagem": "outro",
+        "ganho": "menos regras e menos escolha de período",
+        "perguntas": [
+          1,
+          25,
+          26,
+          38
+        ],
+        "chave": "acerto-motoboy",
+        "comum_a": [
+          "cida",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "relatorios",
@@ -3563,7 +5578,27 @@
               "texto": "Passos: Dashboard 7 dias e Relatórios 7 dias, Vendas. Esperado: mesmo faturamento e mesmos pedidos. Obtido: R$ 264,00 e 12 contra R$ 174,00 e 9. Pode ser limite do laboratório (pedidos do Rui Fixo sem itens), não confirmado."
             }
           ],
-          "verificado_na": 22
+          "verificado_na": 22,
+          "revisao": {
+            "tipo": "corrigir",
+            "como_esta": "O Dashboard soma pedidos.subtotal_centavos (dashboard/repo.ts linhas 54, 104 e 138). Os Relatórios somam itens_pedido (relatorios/repo.ts, JOINS_BASE). São duas fontes para o mesmo faturamento.",
+            "sugestao": "Use uma fonte só para o faturamento: uma função ou visão no banco que os dois módulos leem. Os Relatórios podem somar o subtotal do pedido no total e usar os itens só para o detalhe por item.",
+            "motivo": "A correção mudou só o dado do laboratório, sem commit no código. O verde da rodada 22 prova o dado novo, não o código: as duas fontes seguem lá.",
+            "abordagem": "outro",
+            "ganho": "Dashboard e Relatórios sempre iguais",
+            "perguntas": [
+              20,
+              24,
+              25,
+              38
+            ],
+            "chave": "faturamento-fonte-unica",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 20,
@@ -3593,7 +5628,21 @@
               "texto": "Passos: abrir /dashboard (7 dias), depois 30 dias. Esperado: números do período. Obtido: HTTP 500 em /v1/dashboard/geral; api.log: tempo_medio_entrega_minutos não bate com o schema. Só \"Hoje\" carrega. Pode vir do cenário SQL do Rui Fixo (entregue_em antes de criado_em), mas a api devia tratar o dado."
             }
           ],
-          "verificado_na": 21
+          "verificado_na": 21,
+          "revisao": {
+            "tipo": "simplificar",
+            "como_esta": "A média de tempo de entrega ignora o pedido com entregue_em antes de criado_em (dashboard). O dado veio do cenário SQL do laboratório; o app não cria esse pedido.",
+            "sugestao": "Ponha uma constraint no banco (entregue_em >= criado_em) e crie o cenário do laboratório pela api. Depois tire o filtro defensivo da consulta.",
+            "motivo": "O filtro trata dado que só o laboratório produz. A constraint barra a origem e deixa a consulta simples.",
+            "abordagem": "deterministico",
+            "ganho": "um filtro defensivo a menos",
+            "perguntas": [
+              20,
+              24,
+              26
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r1-p3-fatura",
@@ -3610,7 +5659,20 @@
               "texto": "Prova só pelo diário da r6 (os dois batem); nenhuma conferência cita o item."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "\"Faturamento\" no Dashboard e nos Relatórios usa o mesmo critério, sem a taxa.",
+            "sugestao": "",
+            "motivo": "O mesmo nome tem o mesmo sentido.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7,
+              13
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r1-p3-mes",
@@ -3627,7 +5689,19 @@
               "texto": "Repetido na r2 e na r3."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "\"Mês\" com acento.",
+            "sugestao": "",
+            "motivo": "Texto correto.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r1-p3-acentos",
@@ -3658,9 +5732,40 @@
               "texto": "Sem conferência da persona."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Os textos têm acento e o teste acentos_telas.test.ts varre as telas.",
+            "sugestao": "",
+            "motivo": "O teste pega o próximo texto sem acento.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7,
+              23
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "simplificar",
+        "como_esta": "O Dashboard soma pedidos.subtotal_centavos (dashboard/repo.ts linhas 54, 104 e 138). Os Relatórios somam itens_pedido (relatorios/repo.ts, JOINS_BASE). São duas fontes para o mesmo faturamento.",
+        "sugestao": "Use uma fonte só para o faturamento: uma função ou visão no banco que os dois módulos leem. Os Relatórios podem somar o subtotal do pedido no total e usar os itens só para o detalhe por item.",
+        "motivo": "Duas fontes divergem sempre que um pedido não tem itens iguais ao subtotal. A rodada 21 viu R$ 264,00 contra R$ 174,00.",
+        "abordagem": "outro",
+        "ganho": "uma consulta de faturamento a menos",
+        "perguntas": [
+          25,
+          13
+        ],
+        "chave": "faturamento-fonte-unica",
+        "comum_a": [
+          "cida",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "isolamento",
@@ -3692,7 +5797,25 @@
         "Sonda com a loja do Kenji: 404 em pedidos, clientes, zonas, pessoas, caixa/aberto, relatorios/dimensoes, dashboard/resumo e no pedido do Kenji; as mesmas rotas com a minha loja dão 200 (r23)"
       ],
       "nao_testado": [],
-      "itens": []
+      "itens": [],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Sonda com a loja do Kenji dá 404 em pedidos, clientes, zonas, caixa e relatórios; a varredura isolamento_varredura.test.ts cobre mais de 150 rotas.",
+        "sugestao": "",
+        "motivo": "O teste automático cobre toda rota nova.",
+        "abordagem": "deterministico",
+        "ganho": "",
+        "perguntas": [
+          23,
+          35
+        ],
+        "chave": "isolamento-lojas",
+        "comum_a": [
+          "cida",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "celular",
@@ -3731,7 +5854,19 @@
           "correcao": "",
           "verificado_na": 6,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O rótulo \"MOTOBOYS\" cabe inteiro.",
+            "sugestao": "",
+            "motivo": "Texto legível em 360 px.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              8
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r5-p3-mais",
@@ -3742,7 +5877,19 @@
           "correcao": "ac76618",
           "verificado_na": 6,
           "historico": [],
-          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261215-rodada5/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O menu Mais abre com os grupos fechados.",
+            "sugestao": "",
+            "motivo": "O toque faz o que a dona espera.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              8
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r1-p3-cortados",
@@ -3773,7 +5920,19 @@
               "texto": "sem conferência nem commit. O diário da r6 diz \"nada mais cortado\" sem citar os dois."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Abas e chips quebram linha no celular.",
+            "sugestao": "",
+            "motivo": "Nada cortado em 360 px.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              8
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r1-p3-termos",
@@ -3804,7 +5963,19 @@
               "texto": "Parcial por fora: Despacho virou Entregas (215a8d8) e o Mais agora vem em grupos (r2). Os outros termos seguem; sem conferência."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O menu usa Entregas, Atendente, Clientes fiéis, Notas fiscais e Pagamentos, em 6 grupos.",
+            "sugestao": "",
+            "motivo": "Termos da dona, não do sistema; o teste termos_dona.test.tsx guarda.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              7
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r2-p3-lancar-rolagem",
@@ -3835,7 +6006,19 @@
               "texto": "A r3 não conseguiu confirmar. A r6 viu de novo: Cancelar e Lançar pedido só no fim da rolagem, e dá para não ver que há mais."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/_INDEX.md"
+          "relatorio": "docs/qa/reports/personas-20261214-rodada2/cida/_INDEX.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Total e \"Lançar pedido\" ficam num rodapé fixo no celular.",
+            "sugestao": "",
+            "motivo": "O botão final fica sempre à vista.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              8
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r14-002",
@@ -3866,9 +6049,38 @@
               "texto": "Achado da rodada 14 na conversa pelo celular; registrado na trilha quando a fase 3 abriu."
             }
           ],
-          "relatorio": "docs/qa/reports/personas-20261220-rodada14/cida/002-conversa-no-celular-corta-mensagens-e-cabecalho.md"
+          "relatorio": "docs/qa/reports/personas-20261220-rodada14/cida/002-conversa-no-celular-corta-mensagens-e-cabecalho.md",
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "A conversa no celular mostra cabeçalho e mensagens inteiros.",
+            "sugestao": "",
+            "motivo": "A dona assume a conversa pelo celular.",
+            "abordagem": "tela",
+            "ganho": "",
+            "perguntas": [
+              8
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "Entregas cabe em 360 px sem rolagem lateral; menu de baixo com 5 itens; conversa inteira.",
+        "sugestao": "",
+        "motivo": "A dona usa o celular no almoço sem rolar para o lado.",
+        "abordagem": "tela",
+        "ganho": "",
+        "perguntas": [
+          8
+        ],
+        "chave": "celular-layout",
+        "comum_a": [
+          "cida",
+          "kenji"
+        ],
+        "analisado_em": "2026-12-21"
+      }
     },
     {
       "id": "fim",
@@ -3921,7 +6133,24 @@
               "texto": "Passos: abrir Conversas, conversa da Rita Ferraz (encerrada). Esperado: o atendente começa um pedido novo. Obtido: a cada \"oi\", \"menu\" ou \"quero fazer outro pedido\" a resposta é \"Seu pedido consta como entregue. Bom apetite! (MC-261220-007)\". Pode ser limite do atendente falso do laboratório (sem LLM); registro por precaução."
             }
           ],
-          "verificado_na": 20
+          "verificado_na": 20,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "Pedido entregue zera o turno e \"quero fazer outro pedido\" abre o cardápio.",
+            "sugestao": "",
+            "motivo": "O achado veio de mensagens anteriores ao commit 25356341; a rodada 20 confirmou. Ver cida-r15-002 para o caso cancelado.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              24
+            ],
+            "chave": "atendente-novo-pedido",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "rodada": 8,
@@ -3951,7 +6180,24 @@
               "texto": "O pedido entrou pelo número falso da loja (webhook assinado, atendente, pedido MC-261216-007) e a resposta de recebimento saiu pelo zap (envios 'enviado'). Mas mudar o pedido de Em preparo até Entregue não envia nenhum aviso ao cliente, embora o atendente prometa. Ver achado."
             }
           ],
-          "verificado_na": 19
+          "verificado_na": 19,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "O ciclo pelo WhatsApp avisa o cliente a cada etapa.",
+            "sugestao": "",
+            "motivo": "Mesma correção de cida-r8v-02.",
+            "abordagem": "deterministico",
+            "ganho": "",
+            "perguntas": [
+              12
+            ],
+            "chave": "aviso-status-cliente",
+            "comum_a": [
+              "cida",
+              "kenji"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         },
         {
           "id": "cida-r22-001",
@@ -3981,9 +6227,46 @@
               "texto": "Responder \"sim\" a \"Posso confirmar o pedido?\" repete a pergunta; só o botão conf:ok confirma. Pode ser limite do laboratório (sem LLM)."
             }
           ],
-          "verificado_na": 23
+          "verificado_na": 23,
+          "revisao": {
+            "tipo": "ok",
+            "como_esta": "\"sim\", \"ok\", \"pode\" e outros confirmam sem LLM; \"não\" cancela; frase com mais texto vai à LLM (confirmacao_llm.ts) com saída fechada e falha que nunca confirma.",
+            "sugestao": "",
+            "motivo": "Determinístico primeiro e LLM no resto, sem ação sem volta só pela LLM. É o modelo a copiar nos outros nodes.",
+            "abordagem": "deterministico+llm",
+            "ganho": "",
+            "perguntas": [
+              16,
+              17,
+              18
+            ],
+            "chave": "atendente-entende-texto-livre",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "joana",
+              "tania",
+              "diego",
+              "helena"
+            ],
+            "analisado_em": "2026-12-21"
+          }
         }
-      ]
+      ],
+      "revisao": {
+        "tipo": "ok",
+        "como_esta": "O ciclo do dia roda de ponta a ponta: pedido pelo atendente, aviso de etapa, entrega, caixa e acerto.",
+        "sugestao": "",
+        "motivo": "As sugestões abertas estão nos itens e nas estações.",
+        "abordagem": "outro",
+        "ganho": "",
+        "perguntas": [
+          38
+        ],
+        "analisado_em": "2026-12-21"
+      }
     }
   ],
   "fases_fechadas": {
