@@ -1820,8 +1820,14 @@
           "rodada": 17,
           "sev": "P3",
           "titulo": "Mapa do fluxo: rótulo \"Seguir\" da seta fica cortado atrás do cartão (ex.: \"rar pedid\") e rótulos das saídas dentro dos cartões seguem pequenos (~9px)",
-          "estado": "aberto",
+          "estado": "corrigido",
           "historico": [
+            {
+              "quando": "Leva 21",
+              "data": "20/12/2026",
+              "tipo": "correcao",
+              "texto": "Rótulos das saídas no cartão e nas setas em 16px (≥ 11px na tela com zoom 0.7); EdgeFluxo novo põe o rótulo da seta de volta no vão à direita da origem, fora dos cartões; PASSO_Y 175. Sem conferência visual ainda: reverificar o rótulo 'Seguir' e a leitura das saídas no zoom inicial. (commit 57407b86)"
+            },
             {
               "quando": "Rodada 17",
               "data": "20/12/2026",
