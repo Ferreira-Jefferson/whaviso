@@ -95,6 +95,13 @@
             "perguntas": [
               9
             ],
+            "chave": "dialogo-base",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos"
+            ],
             "analisado_em": "2026-12-21"
           }
         },
@@ -231,14 +238,15 @@
               7,
               35
             ],
-            "chave": "tela-sem-permissao",
+            "chave": "permissao-tela-espelha-api",
             "comum_a": [
               "cida",
               "kenji",
               "patricia",
               "marcos",
               "joana",
-              "tania"
+              "tania",
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -290,11 +298,13 @@
               12,
               15
             ],
-            "chave": "conta-aprovacao-operadora",
+            "chave": "primeiro-acesso",
             "comum_a": [
               "cida",
               "kenji",
-              "patricia"
+              "patricia",
+              "diego",
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -339,11 +349,13 @@
               6,
               20
             ],
-            "chave": "conta-aprovacao-operadora",
+            "chave": "primeiro-acesso",
             "comum_a": [
               "cida",
               "kenji",
-              "patricia"
+              "patricia",
+              "diego",
+              "helena"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -352,7 +364,7 @@
       "revisao": {
         "tipo": "simplificar",
         "como_esta": "A conta nova entra como pendente. O dono vê \"Acesso não permitido. Se você deveria ter acesso, entre em contato com o suporte.\" (frontend/src/app/pages/Entrar.tsx:21). A operadora só descobre o pedido se abrir a tela de pendentes.",
-        "sugestao": "Troque a frase por \"Recebemos o seu pedido de acesso. Você recebe um e-mail quando a conta for liberada.\" Enfileire no emails_outbox um aviso à operadora quando nasce um pendente, e outro ao dono quando a operadora aprova.",
+        "sugestao": "Trate a tentativa de entrar sem acesso como pedido de acesso, com uma frase só: \"Recebemos o seu pedido de acesso. Você recebe um e-mail quando a conta for liberada. Se você trabalha numa loja, peça o convite ao dono. O motoboy usa o link que a loja manda.\" A api grava a origem como tipo próprio (tentativa, manual, pagamento, convite). A operadora vê as tentativas numa aba própria, com Aprovar e Ignorar, e recebe um e-mail; o dono recebe outro na aprovação. Aprovada e sem loja, a conta cai em /lojas?novo=1 com a janela Nova loja aberta.",
         "motivo": "O dono acha que o login falhou e chama o suporte. A operadora precisa ficar olhando a tela para aprovar.",
         "abordagem": "deterministico",
         "ganho": "Menos chamado de suporte e aprovação no mesmo dia, sem custo novo: o emails_outbox já existe.",
@@ -361,11 +373,13 @@
           6,
           33
         ],
-        "chave": "conta-aprovacao-operadora",
+        "chave": "primeiro-acesso",
         "comum_a": [
           "cida",
           "kenji",
-          "patricia"
+          "patricia",
+          "diego",
+          "helena"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -418,7 +432,7 @@
               2,
               19
             ],
-            "chave": "endereco-cep-preenche",
+            "chave": "endereco-por-cep",
             "comum_a": [
               "cida",
               "kenji",
@@ -472,6 +486,13 @@
             "ganho": "",
             "perguntas": [
               37
+            ],
+            "chave": "dialogo-base",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -570,11 +591,8 @@
             "chave": "equipe-acesso-tempo-real",
             "comum_a": [
               "cida",
-              "kenji",
               "patricia",
-              "marcos",
-              "joana",
-              "tania"
+              "marcos"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -583,7 +601,7 @@
       "revisao": {
         "tipo": "simplificar",
         "como_esta": "O dono digita rua, bairro, cidade e UF à mão. O campo CEP existe em frontend/src/modules/lojas/components/EditorEndereco.tsx, mas não preenche nada.",
-        "sugestao": "Ao sair do campo CEP com 8 dígitos, consulte ViaCEP ou BrasilAPI e preencha rua, bairro, cidade e UF. O dono digita só o número. Se a consulta falhar, os campos seguem livres.",
+        "sugestao": "Ao sair do campo CEP com 8 dígitos, consulte ViaCEP ou BrasilAPI e preencha rua, bairro, cidade e UF. O dono digita só o número. Se a consulta falhar, os campos seguem livres. O atendente usa o mesmo serviço quando o cliente manda o CEP.",
         "motivo": "O erro \"campos obrigatórios\" (patricia-001) nasceu de endereço incompleto. O CEP evita esse erro e o bairro escrito de dois jeitos.",
         "abordagem": "deterministico",
         "ganho": "De 5 campos para 2. O bairro sai igual ao dos Correios, o que ajuda a zona de entrega por bairro.",
@@ -592,7 +610,7 @@
           19,
           1
         ],
-        "chave": "endereco-cep-preenche",
+        "chave": "endereco-por-cep",
         "comum_a": [
           "cida",
           "kenji",
@@ -714,6 +732,13 @@
             "perguntas": [
               1
             ],
+            "chave": "primeiros-passos",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos"
+            ],
             "analisado_em": "2026-12-21"
           }
         },
@@ -791,8 +816,6 @@
             ],
             "chave": "cardapio-importacao",
             "comum_a": [
-              "cida",
-              "kenji",
               "patricia"
             ],
             "analisado_em": "2026-12-21"
@@ -837,6 +860,13 @@
             "perguntas": [
               1
             ],
+            "chave": "primeiros-passos",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos"
+            ],
             "analisado_em": "2026-12-21"
           }
         }
@@ -844,7 +874,7 @@
       "revisao": {
         "tipo": "simplificar",
         "como_esta": "A faixa \"2 de 5 passos\" leva a cada tela: horário, cardápio, bairros, motoboy e número. O motoboy e o Pix já são opcionais.",
-        "sugestao": "Marque o passo como feito pelo dado do banco, sem reconsulta presa ao cache do cardápio. Ponha o atalho para importar o cardápio por texto já no passo 2. Esconda a faixa quando os passos obrigatórios terminam.",
+        "sugestao": "Crie uma tabela única de etapas no backend: destino (rota e aba), cargo que faz e regra de feito lida do banco. A faixa mostra só as etapas do cargo e some quando as obrigatórias terminam. Um teste abre cada link e confere a aba.",
         "motivo": "A faixa precisou de useReconsultarQuandoCardapioMuda (commit 31b6a41a) porque a importação grava item por item no front.",
         "abordagem": "deterministico",
         "ganho": "Faixa sempre certa sem truque de cache; menos rodadas de QA.",
@@ -927,7 +957,7 @@
               1,
               3
             ],
-            "chave": "horario-atendimento",
+            "chave": "horarios-gravar-semana",
             "comum_a": [
               "cida",
               "kenji",
@@ -967,7 +997,7 @@
               13,
               26
             ],
-            "chave": "horario-atendimento",
+            "chave": "horarios-gravar-semana",
             "comum_a": [
               "cida",
               "kenji",
@@ -981,7 +1011,7 @@
       "revisao": {
         "tipo": "simplificar",
         "como_esta": "A dona clica \"Abrir neste dia\" 6 vezes e ajusta cada dia. frontend/src/modules/lojas/components/EditorHorarioAtendimento.tsx tem 383 linhas, com timers, refs e versão por dia para salvar sozinho.",
-        "sugestao": "Comece com segunda a sábado abertos das 09:00 às 18:00. Ponha \"Copiar este horário para os outros dias\". Troque o salvamento por timer por um botão Salvar da aba, como nas outras abas.",
+        "sugestao": "Grave a semana de um jeito só: um botão Salvar na aba, como em Perfil e Entrega, e o mesmo status \"Salvo\" para período novo e existente. O dono marca vários dias de uma vez ou usa \"Copiar para os outros dias\". A tela confere a sobreposição antes de enviar, e a api fica como guarda. O dia novo sugere o horário dos outros dias da loja.",
         "motivo": "Seis cliques para um padrão comum, e um componente acima do limite de 300 linhas só para salvar sozinho.",
         "abordagem": "tela",
         "ganho": "De 6 cliques para 1 ou 2. Componente menor e sem corrida entre timers.",
@@ -991,7 +1021,7 @@
           25,
           27
         ],
-        "chave": "horario-atendimento",
+        "chave": "horarios-gravar-semana",
         "comum_a": [
           "cida",
           "kenji",
@@ -1060,6 +1090,13 @@
             "ganho": "",
             "perguntas": [
               10
+            ],
+            "chave": "dialogo-base",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1135,13 +1172,12 @@
               13,
               25
             ],
-            "chave": "campo-dinheiro-aviso",
+            "chave": "campo-dinheiro",
             "comum_a": [
               "cida",
               "kenji",
               "patricia",
-              "marcos",
-              "tania"
+              "marcos"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1150,22 +1186,21 @@
       "revisao": {
         "tipo": "simplificar",
         "como_esta": "A dona cria 3 zonas com taxa e repasse. O aviso de valor alto da zona abre um diálogo próprio (fbf567da, ZonaDialog.tsx). O preço do item pede um segundo Salvar. avisoDeValor repete a fórmula de ehSaltoGrande (frontend/src/shared/ui/centavosDeTexto.ts).",
-        "sugestao": "Ponha a confirmação de valor alto dentro do MoneyInput, com um único padrão: o aviso inline e o segundo Salvar. ZonaDialog, o item e as contas usam o mesmo componente.",
+        "sugestao": "Use um MoneyInput único em todo valor em dinheiro. Ele seleciona o valor todo no foco, fica vazio quando apagado, não perde o primeiro clique em Salvar e confirma o valor alto com o aviso inline e um segundo Salvar. ZonaDialog, o item, as contas e o caixa usam esse componente; apague os avisos e diálogos próprios.",
         "motivo": "O tema do valor alto levou cerca de 6 rodadas (r3-p3-04, r4-p3-04, r6-p3-02, r11-002, r12-001, r13-001), cada uma numa tela.",
-        "abordagem": "deterministico",
+        "abordagem": "tela",
         "ganho": "Uma regra só, e a próxima tela com dinheiro já nasce certa.",
         "perguntas": [
           13,
           25,
           38
         ],
-        "chave": "campo-dinheiro-aviso",
+        "chave": "campo-dinheiro",
         "comum_a": [
           "cida",
           "kenji",
           "patricia",
-          "marcos",
-          "tania"
+          "marcos"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -1299,11 +1334,8 @@
             ],
             "chave": "confirmacao-acao-reversivel",
             "comum_a": [
-              "cida",
-              "kenji",
               "patricia",
-              "marcos",
-              "tania"
+              "marcos"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1365,11 +1397,8 @@
         ],
         "chave": "confirmacao-acao-reversivel",
         "comum_a": [
-          "cida",
-          "kenji",
           "patricia",
-          "marcos",
-          "tania"
+          "marcos"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -1444,8 +1473,6 @@
             ],
             "chave": "cardapio-importacao",
             "comum_a": [
-              "cida",
-              "kenji",
               "patricia"
             ],
             "analisado_em": "2026-12-21"
@@ -1546,13 +1573,19 @@
           "revisao": {
             "tipo": "simplificar",
             "como_esta": "\"Escolha obrigatória\" preenche o mínimo 1 sozinha (0e3c915, 139ce2d). Os dois campos seguem na tela.",
-            "sugestao": "Deixe só \"Obrigatória\" (liga mínimo 1) e \"Até quantas escolhas\". Esconda o campo Mínimo em \"Mais opções\".",
+            "sugestao": "Use um controle só: \"Obrigatória\" liga o mínimo 1, e a tela mostra \"obrigatório\" a partir do mínimo. Esconda o campo Mínimo em \"Mais opções\".",
             "motivo": "Dois controles para o mesmo dado confundem.",
             "abordagem": "tela",
             "ganho": "Um campo a menos no grupo.",
             "perguntas": [
               26,
               7
+            ],
+            "chave": "cardapio-grupos",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1751,13 +1784,12 @@
               13,
               25
             ],
-            "chave": "campo-dinheiro-aviso",
+            "chave": "campo-dinheiro",
             "comum_a": [
               "cida",
               "kenji",
               "patricia",
-              "marcos",
-              "tania"
+              "marcos"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1786,14 +1818,19 @@
           ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md",
           "revisao": {
-            "tipo": "ok",
+            "tipo": "remover",
             "como_esta": "O Cancelar do Novo grupo funciona; a falha vinha do comando de teste.",
-            "sugestao": "",
-            "motivo": "Achado falso do laboratório.",
-            "abordagem": "outro",
-            "ganho": "",
+            "sugestao": "Tire o item da trilha do produto e registre o caso na documentação do navegador do laboratório.",
+            "motivo": "Não é defeito que a persona real encontra. Na trilha, ele conta como achado e infla as rodadas.",
+            "abordagem": "remover",
+            "ganho": "Trilha só com o que o usuário vê.",
             "perguntas": [
               24
+            ],
+            "chave": "limite-do-laboratorio",
+            "comum_a": [
+              "kenji",
+              "patricia"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -1935,11 +1972,6 @@
             "perguntas": [
               13
             ],
-            "chave": "preco-a-partir-de",
-            "comum_a": [
-              "patricia",
-              "marcos"
-            ],
             "analisado_em": "2026-12-21"
           }
         },
@@ -1983,13 +2015,12 @@
               25,
               38
             ],
-            "chave": "campo-dinheiro-aviso",
+            "chave": "campo-dinheiro",
             "comum_a": [
               "cida",
               "kenji",
               "patricia",
-              "marcos",
-              "tania"
+              "marcos"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -2034,13 +2065,12 @@
               25,
               38
             ],
-            "chave": "campo-dinheiro-aviso",
+            "chave": "campo-dinheiro",
             "comum_a": [
               "cida",
               "kenji",
               "patricia",
-              "marcos",
-              "tania"
+              "marcos"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -2103,8 +2133,6 @@
         ],
         "chave": "cardapio-importacao",
         "comum_a": [
-          "cida",
-          "kenji",
           "patricia"
         ],
         "analisado_em": "2026-12-21"
@@ -2326,7 +2354,7 @@
       "revisao": {
         "tipo": "simplificar",
         "como_esta": "O convite gera um link que aparece uma vez. A dona copia e manda à mão pelo WhatsApp. O módulo de acessos não envia e-mail.",
-        "sugestao": "Enfileire no emails_outbox o convite para o e-mail digitado, com o mesmo link. Mantenha \"Copiar link\" como segunda opção.",
+        "sugestao": "Use um convite só, por e-mail, na loja e no console. O sistema grava o convite pendente pelo e-mail e envia o link pelo emails_outbox. No primeiro login com o Google, o convite vira acesso. Copiar link fica como segunda opção.",
         "motivo": "O sistema já tem o e-mail e o outbox, e mesmo assim o humano faz o envio.",
         "abordagem": "deterministico",
         "ganho": "Um passo fora do app a menos; o convite não se perde.",
@@ -2335,14 +2363,15 @@
           12,
           15
         ],
-        "chave": "equipe-convite",
+        "chave": "convite-equipe",
         "comum_a": [
           "cida",
           "kenji",
           "patricia",
           "marcos",
           "joana",
-          "tania"
+          "tania",
+          "helena"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -2573,8 +2602,6 @@
             ],
             "chave": "atendente-conhecimento",
             "comum_a": [
-              "cida",
-              "kenji",
               "patricia"
             ],
             "analisado_em": "2026-12-21"
@@ -2688,8 +2715,6 @@
         ],
         "chave": "atendente-conhecimento",
         "comum_a": [
-          "cida",
-          "kenji",
           "patricia"
         ],
         "analisado_em": "2026-12-21"
@@ -2839,7 +2864,7 @@
           "revisao": {
             "tipo": "simplificar",
             "como_esta": "ehSoSaudacao manda só a saudação ao menu e o resto ao harness (e0aebf32).",
-            "sugestao": "Junte as 4 normalizações de texto numa só (entrada.normalizarTexto, texto_livre.ehSoSaudacao, entrada.pedeHumano, encomenda.semAcento).",
+            "sugestao": "Junte as 4 normalizações de texto (entrada.normalizarTexto, texto_livre.ehSoSaudacao, entrada.pedeHumano, encomenda.semAcento) no casador único da estação pedido_whatsapp.",
             "motivo": "A correção é boa (regra primeiro, LLM depois), mas cada função limpa o texto do seu jeito.",
             "abordagem": "deterministico+llm",
             "ganho": "Uma normalização só; \"Olá!!\" e \"ola\" iguais em todo lugar.",
@@ -2852,8 +2877,8 @@
               "cida",
               "kenji",
               "patricia",
-              "joana",
-              "marcos"
+              "marcos",
+              "joana"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -2862,7 +2887,7 @@
       "revisao": {
         "tipo": "corrigir",
         "como_esta": "Só a confirmação final tem LLM para texto livre (confirmacao_llm.ts, elegivelParaConfirmacaoLlm em motor_fluxo/service.ts). Os outros passos aceitam só botão ou número: escolherTipo (nodes/confirmar.ts), decidir (nodes/endereco.ts), o método de pagamento (POR_BOTAO em nodes/pagamento.ts) e escolherDaLista (entrada.ts). Texto como \"pix\" ou \"o de chocolate\" repete a pergunta e, na 3ª falha, vai para humano.",
-        "sugestao": "Crie um casador por rótulo e sinônimo com normalizarTexto (\"pix\", \"dinheiro\", \"agora\", \"encomenda\", o nome do bairro e do item). Se não casar, use um classificador LLM com enum Zod dos ids oferecidos, como classificarConfirmacao. Sem casar, repita a pergunta.",
+        "sugestao": "Ponha um casador único em @whaviso/shared, usado por todo node de lista, pela confirmação e pelo pedido de humano. Ele normaliza o texto (acento, maiúscula, letras repetidas como \"simm\") e casa com o rótulo e os sinônimos de cada opção oferecida. O que não casa vai à LLM com saída enum Zod dos ids oferecidos e falha fechada, como classificarConfirmacao. Sem LLM ou sem casar, o atendente repete a pergunta com as opções. As 4 normalizações de texto viram esse casador.",
         "motivo": "É o mesmo defeito do \"simm\": o cliente escreve e o robô só entende o botão.",
         "abordagem": "deterministico+llm",
         "ganho": "Menos conversas no humano e menos clientes desistindo.",
@@ -2877,8 +2902,8 @@
           "cida",
           "kenji",
           "patricia",
-          "joana",
-          "marcos"
+          "marcos",
+          "joana"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -2907,7 +2932,7 @@
       "revisao": {
         "tipo": "simplificar",
         "como_esta": "Novo pedido com encomenda, taxa pelo bairro (Campo Belo R$ 10,00) e sinal. O atendente digita telefone, nome e endereço.",
-        "sugestao": "Ao digitar o telefone de cliente conhecido, preencha nome e o último endereço, e sugira a última forma de pagamento.",
+        "sugestao": "Ao achar o cliente pelo telefone ou pelo nome, preencha o nome e o último endereço, e sugira a última forma de pagamento.",
         "motivo": "O sistema já tem o cliente e o endereço anterior.",
         "abordagem": "reusar_dado",
         "ganho": "Pedido de cliente fiel em menos campos.",
@@ -2920,7 +2945,6 @@
           "cida",
           "kenji",
           "patricia",
-          "joana",
           "marcos"
         ],
         "analisado_em": "2026-12-21"
@@ -3030,8 +3054,6 @@
             ],
             "chave": "encomenda-sinal",
             "comum_a": [
-              "cida",
-              "kenji",
               "patricia"
             ],
             "analisado_em": "2026-12-21"
@@ -3172,8 +3194,6 @@
             ],
             "chave": "encomenda-sinal",
             "comum_a": [
-              "cida",
-              "kenji",
               "patricia"
             ],
             "analisado_em": "2026-12-21"
@@ -3360,13 +3380,12 @@
               20,
               25
             ],
-            "chave": "selo-pagamento-pedido",
+            "chave": "pagamento-calculado-na-api",
             "comum_a": [
               "cida",
-              "kenji",
               "patricia",
-              "joana",
-              "marcos"
+              "marcos",
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -3411,8 +3430,10 @@
               20,
               21
             ],
-            "chave": "primeiro-clique-salvar",
+            "chave": "campo-dinheiro",
             "comum_a": [
+              "cida",
+              "kenji",
               "patricia",
               "marcos"
             ],
@@ -3501,13 +3522,12 @@
               20,
               25
             ],
-            "chave": "selo-pagamento-pedido",
+            "chave": "pagamento-calculado-na-api",
             "comum_a": [
               "cida",
-              "kenji",
               "patricia",
-              "joana",
-              "marcos"
+              "marcos",
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -3602,7 +3622,7 @@
               "patricia",
               "marcos",
               "joana",
-              "tania"
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -3649,13 +3669,12 @@
               25,
               38
             ],
-            "chave": "selo-pagamento-pedido",
+            "chave": "pagamento-calculado-na-api",
             "comum_a": [
               "cida",
-              "kenji",
               "patricia",
-              "joana",
-              "marcos"
+              "marcos",
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -3701,13 +3720,12 @@
               25,
               38
             ],
-            "chave": "selo-pagamento-pedido",
+            "chave": "pagamento-calculado-na-api",
             "comum_a": [
               "cida",
-              "kenji",
               "patricia",
-              "joana",
-              "marcos"
+              "marcos",
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -3727,8 +3745,6 @@
         ],
         "chave": "encomenda-sinal",
         "comum_a": [
-          "cida",
-          "kenji",
           "patricia"
         ],
         "analisado_em": "2026-12-21"
@@ -3823,9 +3839,9 @@
         }
       ],
       "revisao": {
-        "tipo": "simplificar",
+        "tipo": "corrigir",
         "como_esta": "Pedido com problema sai da conta do caixa e mostra o sinal a devolver. Cancelar é um problema do tipo cancelamento.",
-        "sugestao": "Crie o status cancelado; a devolução do sinal vira uma linha \"a devolver\" no caixa, com \"Devolvi\" de um clique.",
+        "sugestao": "Crie o status cancelado no pedido, com migration e backfill dos pedidos com problema_tipo cancelamento. Cada tela, contagem, caixa, acerto e relatório filtra pelo status. Apague os filtros de problema_tipo cancelamento (37 trechos em 17 arquivos).",
         "motivo": "O cancelamento como subtipo de problema obriga filtros em cada tela.",
         "abordagem": "deterministico",
         "ganho": "Telas e relatórios mais simples.",
@@ -3840,7 +3856,7 @@
           "patricia",
           "marcos",
           "joana",
-          "tania"
+          "diego"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -4171,7 +4187,7 @@
           "revisao": {
             "tipo": "simplificar",
             "como_esta": "O pedido fora da área mostra o aviso e pede \"Sair mesmo assim\".",
-            "sugestao": "Ao criar o pedido, sugira a zona mais próxima e a taxa dela.",
+            "sugestao": "No pedido fora da área, o sistema sugere a zona mais próxima e a taxa dela. No \"Sair mesmo assim\", o dono confirma o valor do motoboy, já preenchido. O pedido grava os dois valores, e o link e o acerto mostram esse valor.",
             "motivo": "Hoje a taxa fica R$ 0,00 até alguém notar.",
             "abordagem": "deterministico",
             "ganho": "A loja não perde a taxa.",
@@ -4179,12 +4195,13 @@
               15,
               2
             ],
-            "chave": "entrega-fora-da-area",
+            "chave": "fora-da-area",
             "comum_a": [
-              "diego",
               "cida",
               "kenji",
-              "patricia"
+              "patricia",
+              "joana",
+              "diego"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -4201,14 +4218,11 @@
           1,
           11
         ],
-        "chave": "pedido-sem-forma-pagamento",
+        "chave": "forma-pagamento",
         "comum_a": [
-          "diego",
-          "cida",
-          "joana",
-          "kenji",
+          "patricia",
           "marcos",
-          "patricia"
+          "diego"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -4259,13 +4273,13 @@
             "perguntas": [
               13
             ],
-            "chave": "salao-comanda-caixa",
+            "chave": "caixa-abertura",
             "comum_a": [
               "cida",
               "kenji",
               "patricia",
-              "joana",
-              "marcos"
+              "marcos",
+              "joana"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -4298,7 +4312,7 @@
       "revisao": {
         "tipo": "simplificar",
         "como_esta": "Fechar comanda sem caixa aberto mostra \"Abrir o caixa\", até no Pix. backend/apps/api/src/modules/salao/service.ts:222 lança caixa_fechado. O pedido entregue sem caixa é aceito e entra no aviso antes da abertura.",
-        "sugestao": "Siga a regra do pedido: feche a comanda e registre no próximo caixa. Ou abra o caixa no próprio diálogo, com o valor do último fechamento.",
+        "sugestao": "Feche a comanda mesmo sem caixa aberto: ela entra sozinha no próximo caixa, como o pedido entregue (ver a estação caixa).",
         "motivo": "Duas regras opostas para o mesmo dinheiro.",
         "abordagem": "deterministico",
         "ganho": "A atendente fecha a mesa sem sair da tela.",
@@ -4306,13 +4320,13 @@
           13,
           1
         ],
-        "chave": "salao-comanda-caixa",
+        "chave": "caixa-abertura",
         "comum_a": [
           "cida",
           "kenji",
           "patricia",
-          "joana",
-          "marcos"
+          "marcos",
+          "joana"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -4465,12 +4479,6 @@
               12,
               30
             ],
-            "chave": "estoque-insumos",
-            "comum_a": [
-              "cida",
-              "kenji",
-              "patricia"
-            ],
             "analisado_em": "2026-12-21"
           }
         }
@@ -4485,12 +4493,6 @@
         "perguntas": [
           12,
           30
-        ],
-        "chave": "estoque-insumos",
-        "comum_a": [
-          "cida",
-          "kenji",
-          "patricia"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -4540,7 +4542,7 @@
           "revisao": {
             "tipo": "simplificar",
             "como_esta": "Os textos sem acento foram corrigidos tela por tela (\"Enderecos\", \"Mes\", \"Entrada invalida: id\").",
-            "sugestao": "Crie uma regra de lint que acusa palavras comuns sem acento nas strings de tela (nao, voce, endereco, mes, invalida).",
+            "sugestao": "O teste acentos_telas.test.ts já varre as strings de tela. Ponha na lista as palavras que voltaram (\"mes\", \"invalida\") e rode a mesma varredura nas mensagens da api e do zap.",
             "motivo": "O mesmo defeito voltou em 3 rodadas.",
             "abordagem": "outro",
             "ganho": "O erro para no lint, não na rodada de QA.",
@@ -4548,27 +4550,35 @@
               7,
               38
             ],
+            "chave": "texto-sem-acento",
+            "comum_a": [
+              "cida",
+              "patricia"
+            ],
             "analisado_em": "2026-12-21"
           }
         }
       ],
       "revisao": {
-        "tipo": "ok",
-        "como_esta": "Endereços, CPF ou CNPJ mascarado, baixa do fiado com forma de pagamento.",
-        "sugestao": "",
-        "motivo": "Fluxo curto. A regra do fiado em aberto está em revisão em outras personas.",
-        "abordagem": "tela",
-        "ganho": "",
+        "tipo": "corrigir",
+        "como_esta": "Endereços, CPF ou CNPJ mascarado, baixa do fiado com forma de pagamento. A ficha e o caixa calculam o fiado em aberto por regras diferentes (joana-r11-005, joana-r12-001).",
+        "sugestao": "Crie uma função no banco que diz o fiado em aberto de cada cliente. A ficha, o caixa (Quem deve e Fiado marcado neste turno) e a baixa leem essa função. A ficha ganha o botão Receber fiado, que abre a mesma baixa do caixa já com o pedido escolhido.",
+        "motivo": "Duas regras para a mesma dívida já mostraram valores diferentes.",
+        "abordagem": "deterministico",
+        "ganho": "O mesmo fiado em toda tela.",
         "perguntas": [
-          7
+          13,
+          21,
+          25
         ],
-        "chave": "fiado-em-aberto-regra-unica",
+        "chave": "fiado-regra-unica",
         "comum_a": [
-          "joana",
-          "tania",
           "cida",
+          "kenji",
+          "patricia",
           "marcos",
-          "patricia"
+          "joana",
+          "tania"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -4674,8 +4684,6 @@
             ],
             "chave": "campanhas-templates",
             "comum_a": [
-              "cida",
-              "kenji",
               "patricia"
             ],
             "analisado_em": "2026-12-21"
@@ -4754,13 +4762,12 @@
               5,
               38
             ],
-            "chave": "campo-dinheiro-aviso",
+            "chave": "campo-dinheiro",
             "comum_a": [
               "cida",
               "kenji",
               "patricia",
-              "marcos",
-              "tania"
+              "marcos"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -4789,14 +4796,19 @@
           ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada4/patricia/_INDEX.md",
           "revisao": {
-            "tipo": "ok",
+            "tipo": "remover",
             "como_esta": "Pelo teclado o combo aceita o item.",
-            "sugestao": "",
-            "motivo": "Falha só do comando de teste.",
-            "abordagem": "outro",
-            "ganho": "",
+            "sugestao": "Tire o item da trilha do produto e registre o caso na documentação do navegador do laboratório.",
+            "motivo": "Não é defeito que a persona real encontra. Na trilha, ele conta como achado e infla as rodadas.",
+            "abordagem": "remover",
+            "ganho": "Trilha só com o que o usuário vê.",
             "perguntas": [
               24
+            ],
+            "chave": "limite-do-laboratorio",
+            "comum_a": [
+              "kenji",
+              "patricia"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -4842,13 +4854,12 @@
               5,
               38
             ],
-            "chave": "campo-dinheiro-aviso",
+            "chave": "campo-dinheiro",
             "comum_a": [
               "cida",
               "kenji",
               "patricia",
-              "marcos",
-              "tania"
+              "marcos"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -5087,8 +5098,6 @@
             ],
             "chave": "campanhas-templates",
             "comum_a": [
-              "cida",
-              "kenji",
               "patricia"
             ],
             "analisado_em": "2026-12-21"
@@ -5137,8 +5146,6 @@
             ],
             "chave": "campanhas-templates",
             "comum_a": [
-              "cida",
-              "kenji",
               "patricia"
             ],
             "analisado_em": "2026-12-21"
@@ -5159,8 +5166,6 @@
         ],
         "chave": "campanhas-templates",
         "comum_a": [
-          "cida",
-          "kenji",
           "patricia"
         ],
         "analisado_em": "2026-12-21"
@@ -5232,13 +5237,13 @@
             "perguntas": [
               20
             ],
-            "chave": "caixa-fechamento",
+            "chave": "caixa-abertura",
             "comum_a": [
               "cida",
               "kenji",
               "patricia",
               "marcos",
-              "tania"
+              "joana"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -5473,13 +5478,13 @@
             "perguntas": [
               25
             ],
-            "chave": "caixa-fechamento",
+            "chave": "caixa-abertura",
             "comum_a": [
               "cida",
               "kenji",
               "patricia",
               "marcos",
-              "tania"
+              "joana"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -5528,23 +5533,24 @@
         }
       ],
       "revisao": {
-        "tipo": "ok",
-        "como_esta": "Abrir, contar e fechar com diferença registrada. O backend já separa qtd_entregues (5f7e9031) e o front só formata.",
-        "sugestao": "",
-        "motivo": "As contas vêm prontas da api.",
+        "tipo": "simplificar",
+        "como_esta": "Abrir, contar e fechar com diferença registrada. O backend já separa qtd_entregues (5f7e9031) e o front só formata. O pedido entregue antes de abrir o caixa só aparece num aviso, e o saldo inicial é digitado a cada abertura.",
+        "sugestao": "Abra o caixa já com o que ficou de fora: o troco do último fechamento como saldo inicial, os pedidos entregues e as comandas fechadas desde o último fechamento (com a opção de tirar um) e o que ficou do turno anterior. Pedido e comanda fechados com o caixa fechado entram sozinhos no próximo caixa.",
+        "motivo": "O dono precisa lembrar de abrir o caixa antes da primeira venda. O que entra antes fica num aviso.",
         "abordagem": "deterministico",
-        "ganho": "",
+        "ganho": "Nenhuma venda fora do caixa e menos digitação na abertura.",
         "perguntas": [
-          20,
-          25
+          2,
+          3,
+          15
         ],
-        "chave": "caixa-fechamento",
+        "chave": "caixa-abertura",
         "comum_a": [
           "cida",
           "kenji",
           "patricia",
           "marcos",
-          "tania"
+          "joana"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -5576,15 +5582,6 @@
         "ganho": "",
         "perguntas": [
           14
-        ],
-        "chave": "acerto-motoboy-por-periodo",
-        "comum_a": [
-          "tania",
-          "diego",
-          "kenji",
-          "cida",
-          "marcos",
-          "patricia"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -5685,11 +5682,8 @@
             ],
             "chave": "contas-pagar-credor-opcional",
             "comum_a": [
-              "cida",
-              "kenji",
               "patricia",
-              "marcos",
-              "tania"
+              "marcos"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -5898,11 +5892,8 @@
         ],
         "chave": "contas-pagar-credor-opcional",
         "comum_a": [
-          "cida",
-          "kenji",
           "patricia",
-          "marcos",
-          "tania"
+          "marcos"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -6066,8 +6057,6 @@
             ],
             "chave": "fiscal-nfce",
             "comum_a": [
-              "cida",
-              "kenji",
               "patricia"
             ],
             "analisado_em": "2026-12-21"
@@ -6256,8 +6245,6 @@
         ],
         "chave": "fiscal-nfce",
         "comum_a": [
-          "cida",
-          "kenji",
           "patricia"
         ],
         "analisado_em": "2026-12-21"
@@ -6312,12 +6299,12 @@
             "perguntas": [
               25
             ],
-            "chave": "relatorios-totais",
+            "chave": "faturamento-fonte-unica",
             "comum_a": [
-              "patricia",
-              "marcos",
               "cida",
               "kenji",
+              "patricia",
+              "marcos",
               "tania"
             ],
             "analisado_em": "2026-12-21"
@@ -6365,6 +6352,14 @@
             "ganho": "",
             "perguntas": [
               25
+            ],
+            "chave": "faturamento-fonte-unica",
+            "comum_a": [
+              "cida",
+              "kenji",
+              "patricia",
+              "marcos",
+              "tania"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -6436,21 +6431,23 @@
         }
       ],
       "revisao": {
-        "tipo": "ok",
-        "como_esta": "Vendas por item com custo e lucro, salão com custo e lucro, faturamento igual à soma de pedidos e salão.",
-        "sugestao": "",
-        "motivo": "As somas vêm da api e batem entre si.",
+        "tipo": "simplificar",
+        "como_esta": "Vendas por item com custo e lucro, salão com custo e lucro, faturamento igual à soma de pedidos e salão. O Dashboard e os Relatórios somam o faturamento em consultas diferentes.",
+        "sugestao": "Crie uma função no banco que calcula o faturamento do período: pedidos entregues e comandas do salão, com a taxa de entrega numa linha própria. Dashboard, Relatórios e Mais vendidos leem essa função; os itens servem só ao detalhe por item. Os Relatórios mostram a ponte até o caixa: faturamento, mais sinais recebidos, mais fiado recebido. A api devolve as parcelas.",
+        "motivo": "Duas consultas para o mesmo número já divergiram (cida-r21-002).",
         "abordagem": "deterministico",
-        "ganho": "",
+        "ganho": "Um número só de faturamento em toda tela.",
         "perguntas": [
+          13,
+          21,
           25
         ],
-        "chave": "relatorios-totais",
+        "chave": "faturamento-fonte-unica",
         "comum_a": [
-          "patricia",
-          "marcos",
           "cida",
           "kenji",
+          "patricia",
+          "marcos",
           "tania"
         ],
         "analisado_em": "2026-12-21"
@@ -6514,16 +6511,6 @@
             "perguntas": [
               35
             ],
-            "chave": "isolamento-lojas",
-            "comum_a": [
-              "cida",
-              "kenji",
-              "patricia",
-              "marcos",
-              "joana",
-              "tania",
-              "diego"
-            ],
             "analisado_em": "2026-12-21"
           }
         }
@@ -6537,16 +6524,6 @@
         "ganho": "",
         "perguntas": [
           35
-        ],
-        "chave": "isolamento-lojas",
-        "comum_a": [
-          "cida",
-          "kenji",
-          "patricia",
-          "marcos",
-          "joana",
-          "tania",
-          "diego"
         ],
         "analisado_em": "2026-12-21"
       }
@@ -6589,14 +6566,19 @@
           ],
           "relatorio": "docs/qa/reports/personas-20261215-rodada5/patricia/_INDEX.md",
           "revisao": {
-            "tipo": "ok",
+            "tipo": "remover",
             "como_esta": "Com o perfil logado o celular abre; o segundo perfil é limite do laboratório.",
-            "sugestao": "",
-            "motivo": "Achado do laboratório.",
-            "abordagem": "outro",
-            "ganho": "",
+            "sugestao": "Tire o item da trilha do produto e registre o caso na documentação do navegador do laboratório.",
+            "motivo": "Não é defeito que a persona real encontra. Na trilha, ele conta como achado e infla as rodadas.",
+            "abordagem": "remover",
+            "ganho": "Trilha só com o que o usuário vê.",
             "perguntas": [
               24
+            ],
+            "chave": "limite-do-laboratorio",
+            "comum_a": [
+              "kenji",
+              "patricia"
             ],
             "analisado_em": "2026-12-21"
           }
@@ -6611,14 +6593,6 @@
         "ganho": "",
         "perguntas": [
           8
-        ],
-        "chave": "celular-375",
-        "comum_a": [
-          "cida",
-          "kenji",
-          "patricia",
-          "joana",
-          "marcos"
         ],
         "analisado_em": "2026-12-21"
       }
