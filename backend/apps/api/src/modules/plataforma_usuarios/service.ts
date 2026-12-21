@@ -40,6 +40,7 @@ function resumo(l: repo.ContaLinha): ContaResumo {
     situacao: l.situacao,
     qtd_lojas: l.qtd_lojas,
     qtd_lojas_ativas: l.qtd_lojas_ativas,
+    nomes_lojas: l.nomes_lojas,
     saude_whatsapp: l.saude_whatsapp,
   }
 }

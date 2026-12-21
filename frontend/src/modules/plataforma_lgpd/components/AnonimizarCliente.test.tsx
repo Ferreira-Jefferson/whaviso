@@ -63,7 +63,7 @@ describe('AnonimizarCliente', () => {
         if (url.includes('/plataforma-usuarios/contas')) {
           return new Response(
             JSON.stringify({
-              itens: [{ id: CONTA, nome: 'Marmitaria', criado_em: '2026-01-01T00:00:00.000Z', situacao: 'ativa', qtd_lojas: 1, qtd_lojas_ativas: 1, saude_whatsapp: 'ok' }],
+              itens: [{ id: CONTA, nome: 'Marmitaria', criado_em: '2026-01-01T00:00:00.000Z', situacao: 'ativa', qtd_lojas: 1, qtd_lojas_ativas: 1, nomes_lojas: ['Marmitaria'], saude_whatsapp: 'ok' }],
               proximoCursor: null,
             }),
             { status: 200 },
@@ -85,7 +85,7 @@ describe('AnonimizarCliente', () => {
     montar()
     fireEvent.change(screen.getByLabelText(/buscar a conta/i), { target: { value: 'Marm' } })
     const conta = await screen.findByRole('combobox', { name: 'Conta' }, { timeout: 4000 })
-    await screen.findByRole('option', { name: /^Marmitaria \(1 loja, criada em/ })
+    await screen.findByRole('option', { name: /^Marmitaria: Marmitaria$/ })
     fireEvent.change(conta, { target: { value: CONTA } })
     const loja = await screen.findByRole('combobox', { name: 'Loja' })
     await screen.findByRole('option', { name: 'Loja Centro' })

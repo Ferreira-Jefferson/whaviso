@@ -36,6 +36,7 @@ export const PlataformaContaResumo = z.strictObject({
   situacao: plataformaSituacaoConta,
   qtd_lojas: z.number().int().nonnegative(),
   qtd_lojas_ativas: z.number().int().nonnegative(),
+  nomes_lojas: z.array(z.string()),
   saude_whatsapp: plataformaSaudeWhatsapp,
 })
 export type PlataformaContaResumo = z.infer<typeof PlataformaContaResumo>

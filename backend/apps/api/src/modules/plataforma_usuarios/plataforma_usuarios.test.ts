@@ -7,7 +7,7 @@ import { chamar, encerrar, logs, montarMundo, online, type Mundo } from './tests
 
 const d = online ? describe : describe.skip
 
-const CHAVES_RESUMO = ['criado_em', 'id', 'nome', 'qtd_lojas', 'qtd_lojas_ativas', 'saude_whatsapp', 'situacao']
+const CHAVES_RESUMO = ['criado_em', 'id', 'nome', 'nomes_lojas', 'qtd_lojas', 'qtd_lojas_ativas', 'saude_whatsapp', 'situacao']
 const CHAVES_FICHA = [
   'assinatura', 'criado_em', 'dono_user_id', 'id', 'lojas', 'membros', 'nome', 'saude_whatsapp', 'situacao',
 ]
@@ -53,6 +53,9 @@ d('modulo plataforma_usuarios', () => {
     expect(a).toMatchObject({ qtd_lojas: 1, qtd_lojas_ativas: 1, situacao: 'sem_assinatura', saude_whatsapp: 'sem_numero' })
     const c = r.corpo.itens.find((x: { id: string }) => x.id === m.contaC)
     expect(c.qtd_lojas).toBe(0) // conta sem loja e valida
+    expect(c.nomes_lojas).toEqual([])
+    expect(a.nomes_lojas).toHaveLength(1) // nomes das lojas da conta (helena-r17-001)
+    expect(typeof a.nomes_lojas[0]).toBe('string')
   })
 
   it('busca por nome de loja, filtro de situacao e entrada maliciosa (SEC-080)', async () => {

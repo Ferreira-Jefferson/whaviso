@@ -17,6 +17,8 @@ export interface ContaLinha {
   situacao: 'trial' | 'ativa' | 'suspensa' | 'cancelada' | 'sem_assinatura'
   qtd_lojas: number
   qtd_lojas_ativas: number
+  /** Até 3 nomes de loja, em ordem alfabética (o resto vem em qtd_lojas). */
+  nomes_lojas: string[]
   saude_whatsapp: 'ok' | 'atencao' | 'sem_numero' | 'pausado'
 }
 
@@ -38,6 +40,9 @@ const COLUNAS_CONTA = sql`
   coalesce(a.status::text, 'sem_assinatura') as situacao,
   (select count(*)::int from public.lojas l where l.conta_id = c.id) as qtd_lojas,
   (select count(*)::int from public.lojas l where l.conta_id = c.id and l.ativo) as qtd_lojas_ativas,
+  coalesce((select array_agg(x.nome order by x.nome) from (
+    select l.nome from public.lojas l where l.conta_id = c.id order by l.nome limit 3
+  ) x), '{}'::text[]) as nomes_lojas,
   case
     when not exists (
       select 1 from public.numeros_whatsapp n join public.lojas l on l.id = n.loja_id
