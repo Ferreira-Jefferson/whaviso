@@ -4,6 +4,7 @@
 // ordem_parada); o `status` do pedido nunca e alterado aqui (fica com o modulo pedidos).
 // Leituras cruzadas (read-model): pedidos, enderecos, zonas_entrega, motoboys, pessoas.
 import { consultar, consultarUm, sql, sqlBruto, type Consulta, type Executor } from '@whaviso/shared/db'
+import type { SituacaoPagamento } from '@whaviso/shared/contracts'
 
 const TS = (col: string): Consulta =>
   sqlBruto(`to_char(${col} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`)
@@ -485,6 +486,11 @@ export interface ParadaLinha {
   sinal_centavos: number
   /** Existe pagamento online (Pix) confirmado para o pedido. */
   pago_online: boolean
+  situacao_pagamento: SituacaoPagamento
+  falta_receber_centavos: number
+  troco_centavos: number | null
+  dinheiro_com_motoboy_centavos: number
+  troco_insuficiente: boolean
   origem: 'whatsapp' | 'ifood' | 'manual' | 'outro'
   cliente_nome: string | null
   endereco_resumo: string | null
@@ -501,11 +507,13 @@ const COLUNAS_PARADA = sql`
   p.motoboy_id, p.motoboy_nome, p.entrega_por_aplicativo, p.modalidade,
   p.taxa_entrega_centavos, p.forma_pagamento, p.troco_para_centavos, (p.fiado_em is not null) as fiado, p.sinal_centavos,
   exists (select 1 from public.pagamentos pgt where pgt.pedido_id = p.id and pgt.loja_id = p.loja_id and pgt.status = 'pago') as pago_online,
+  dn.situacao_pagamento, dn.falta_receber_centavos, dn.troco_centavos, dn.dinheiro_com_motoboy_centavos, dn.troco_insuficiente,
   ${TS('p.agendado_para')} as agendado_para, p.origem, cl.nome as cliente_nome,
   nullif(concat_ws(', ', e.logradouro, e.numero), '') as endereco_resumo, e.bairro,
   e.lat::float8 as lat, e.lng::float8 as lng, ${TS('p.criado_em')} as criado_em`
 
 const JUNTAS_PARADA = sql`
+  cross join lateral public.dinheiro_do_pedido(p) dn
   join public.lojas lj on lj.id = p.loja_id
   left join public.zonas_entrega z on z.id = p.zona_id and z.loja_id = p.loja_id
   left join public.enderecos e on e.id = p.endereco_id and e.loja_id = p.loja_id

@@ -9,7 +9,7 @@
 // O acerto do motoboy NAO passa por aqui (e derivado das entregas, no proprio modulo). Este contrato
 // e so para o pagavel DIGITADO na mao.
 import { z } from 'zod'
-import { UuidSchema } from './primitivos'
+import { camposDinheiroDoPedido, UuidSchema } from './primitivos'
 import {
   credorTipo, periodicidadeFixo, regimePagamento, statusContaPagar, tipoLancamento,
 } from './enums'
@@ -284,8 +284,7 @@ export const MotoboyLinkCorridaAtiva = z.strictObject({
   total_centavos: z.number().int(),
   /** Valor em dinheiro que o cliente vai entregar; só com pagamento em dinheiro. */
   troco_para_centavos: z.number().int().nullable(),
-  /** Quanto o motoboy devolve (troco_para - total); null sem troco. */
-  troco_devolver_centavos: z.number().int().nullable(),
+  ...camposDinheiroDoPedido,
   /** Valor da zona para o motoboy; null quando o pedido não tem zona. */
   valor_centavos: z.number().int().nullable(),
   /** Pedido marcado com problema que ainda está com o motoboy: continua na corrida, com a marca. */

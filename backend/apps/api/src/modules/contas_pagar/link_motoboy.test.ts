@@ -107,14 +107,14 @@ d('link só de leitura do motoboy', () => {
     expect(durante.corpo.em_andamento).toEqual([{
       codigo: 'CORR-1', bairro: 'Jardim', endereco: 'Rua da Corrida 77, apto 3', referencia: 'Casa verde',
       forma_pagamento: 'dinheiro', total_centavos: 3500, troco_para_centavos: 10000,
-      troco_devolver_centavos: 6500, valor_centavos: 700, problema: false, fiado: false,
+      troco_centavos: 6500, situacao_pagamento: 'a_receber', falta_receber_centavos: 3500, dinheiro_com_motoboy_centavos: 3500, troco_insuficiente: false, valor_centavos: 700, problema: false, fiado: false,
     }])
 
     // A loja marca o pedido como fiado depois de despachar: o link deixa de mandar cobrar (diego-r13-001).
     await poolSuper.query('update public.pedidos set fiado_em = now() where id = $1', [ped])
     const fiado = await publico(link.token)
     expect(fiado.corpo.em_andamento).toEqual([expect.objectContaining({
-      codigo: 'CORR-1', forma_pagamento: 'dinheiro', fiado: true, troco_para_centavos: null, troco_devolver_centavos: null,
+      codigo: 'CORR-1', forma_pagamento: 'dinheiro', fiado: true, troco_para_centavos: null, troco_centavos: null, situacao_pagamento: 'fiado', falta_receber_centavos: 3500, dinheiro_com_motoboy_centavos: 0, troco_insuficiente: false,
     })])
     await poolSuper.query('update public.pedidos set fiado_em = null where id = $1', [ped])
     // Telefone e nome do cliente continuam fora da página.

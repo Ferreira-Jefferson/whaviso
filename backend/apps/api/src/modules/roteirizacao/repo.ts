@@ -4,6 +4,7 @@
 // dono), corridas (INSERT sugerida=true), pedidos (APENAS corrida_id/ordem_parada/motoboy_*) e eventos.
 // Leituras cruzadas (read-model): pedidos, itens_pedido, enderecos, zonas_entrega, motoboys, pessoas.
 import { consultar, consultarUm, sql, sqlBruto, type Consulta, type Executor } from '@whaviso/shared/db'
+import type { SituacaoPagamento } from '@whaviso/shared/contracts'
 
 const TS = (col: string): Consulta =>
   sqlBruto(`to_char(${col} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`)
@@ -292,6 +293,11 @@ export interface ParadaLinha {
   forma_pagamento: string | null
   troco_para_centavos: number | null
   fiado: boolean
+  situacao_pagamento: SituacaoPagamento
+  falta_receber_centavos: number
+  troco_centavos: number | null
+  dinheiro_com_motoboy_centavos: number
+  troco_insuficiente: boolean
   origem: string
   cliente_nome: string | null
 }
@@ -303,8 +309,11 @@ export function paradasDaCorrida(ex: Executor, lojaId: string, corridaId: string
                z.nome as zona_nome, coalesce(p.valor_motoboy_centavos, z.valor_motoboy_centavos, 0)::int as valor_motoboy_centavos,
                nullif(concat_ws(', ', e.logradouro, e.numero), '') as endereco_resumo, e.bairro,
                e.lat::float8 as lat, e.lng::float8 as lng,
-               p.taxa_entrega_centavos, p.forma_pagamento, p.troco_para_centavos, (p.fiado_em is not null) as fiado, p.origem, cl.nome as cliente_nome
+               p.taxa_entrega_centavos, p.forma_pagamento, p.troco_para_centavos, (p.fiado_em is not null) as fiado,
+               dn.situacao_pagamento, dn.falta_receber_centavos, dn.troco_centavos, dn.dinheiro_com_motoboy_centavos, dn.troco_insuficiente,
+               p.origem, cl.nome as cliente_nome
           from public.pedidos p
+          cross join lateral public.dinheiro_do_pedido(p) dn
           join public.lojas lj on lj.id = p.loja_id
           left join public.zonas_entrega z on z.id = p.zona_id and z.loja_id = p.loja_id
           left join public.enderecos e on e.id = p.endereco_id and e.loja_id = p.loja_id

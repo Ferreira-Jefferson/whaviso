@@ -4,7 +4,7 @@
 // Contratos de borda do modulo pedidos (fonte unica; o codegen reemite para o front).
 // Preco NUNCA entra: so o servidor calcula. Dinheiro em centavos.
 import { z } from 'zod'
-import { Centavos, DataHoraIso, UuidSchema } from './primitivos'
+import { camposDinheiroDoPedido, Centavos, DataHoraIso, UuidSchema } from './primitivos'
 import { modalidadePedido, origemPedido, statusPedido } from './enums'
 // Mesma lista de formas do caixa (TEXT+CHECK no banco, nao pg_enum): fonte unica no produto.
 import { formaPagamento } from './caixa'
@@ -166,6 +166,7 @@ export const PedidoCard = z.strictObject({
   sinal_centavos: Centavos,
   /** Existe pagamento online (Pix) confirmado: o cartão mostra "Pix pago" ou "Pix a confirmar". */
   pago_online: z.boolean(),
+  ...camposDinheiroDoPedido,
   itens: z.array(PedidoCardItem),
   /** Entrega sem zona e fora das zonas de bairro cadastradas: o dono decide antes de despachar. */
   fora_da_area: z.boolean(),
@@ -257,6 +258,7 @@ export const PedidoDetalheSaida = z.strictObject({
   entregue_em: DataHoraIso.nullable(),
   agendado_para: DataHoraIso.nullable(),
   sinal_centavos: Centavos,
+  ...camposDinheiroDoPedido,
   criado_em: DataHoraIso,
   atualizado_em: DataHoraIso,
   conversa_id: UuidSchema.nullable(),

@@ -27,11 +27,11 @@ function pagamentoLinhas(p: PedidoDetalheSaida): { rotulo: string; trocoPara?: s
   if (!p.forma_pagamento) return null
   const base = { rotulo: ROTULO_PAGAMENTO[p.forma_pagamento] }
   if (p.forma_pagamento !== 'dinheiro' || p.troco_para_centavos == null) return base
-  const diff = p.troco_para_centavos - p.total_centavos
   return {
     ...base,
     trocoPara: formatarValorBr(p.troco_para_centavos),
-    troco: diff > 0 ? formatarValorBr(diff) : 'sem troco',
+    // O troco vem do banco (dinheiro_do_pedido): a comanda não refaz a conta.
+    troco: p.troco_centavos != null ? formatarValorBr(p.troco_centavos) : 'sem troco',
   }
 }
 

@@ -55,3 +55,25 @@ export function paginaDe<T extends z.ZodTypeAny>(item: T) {
     })
     .strict()
 }
+
+/**
+ * Situação do pagamento de um pedido, calculada no banco (função `dinheiro_do_pedido`). O front só
+ * escolhe o texto. `quitado`: nada a receber; `a_receber`: falta receber na entrega ou no balcão.
+ */
+export const situacaoPagamento = z.enum([
+  'fiado', 'pix_pago', 'pix_parcial', 'pix_a_confirmar', 'pix_saldo_a_confirmar', 'quitado', 'a_receber',
+])
+export type SituacaoPagamento = z.infer<typeof situacaoPagamento>
+
+/** Campos do dinheiro do pedido, iguais no cartão, no detalhe, na corrida e no link do motoboy. */
+export const camposDinheiroDoPedido = {
+  situacao_pagamento: situacaoPagamento,
+  /** O que o cliente ainda deve pagar (sinal já descontado). Zero depois de entregue. */
+  falta_receber_centavos: Centavos,
+  /** Troco a devolver na porta (nota menos total). Null sem troco. */
+  troco_centavos: Centavos.nullable(),
+  /** Dinheiro que o motoboy recebe e devolve à loja (o troco já fica de fora). */
+  dinheiro_com_motoboy_centavos: Centavos,
+  /** Dinheiro com a nota menor que o total: o dono confere com o cliente antes de sair. */
+  troco_insuficiente: z.boolean(),
+}

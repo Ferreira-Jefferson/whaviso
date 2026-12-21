@@ -9,7 +9,7 @@
 import { z } from 'zod'
 import { formaPagamento } from './caixa'
 import { origemPedido, statusCorrida, statusPedido, tipoVeiculo } from './enums'
-import { Centavos, UuidSchema } from './primitivos'
+import { camposDinheiroDoPedido, Centavos, UuidSchema } from './primitivos'
 
 const Uuid = UuidSchema
 const DataHora = z.string().min(1)
@@ -128,6 +128,7 @@ export const ParadaSaida = z.strictObject({
   fiado: z.boolean(),
   /** Existe pagamento online (Pix) confirmado: o cartão mostra "Pix pago" ou "Pix a confirmar". */
   pago_online: z.boolean().optional(),
+  ...camposDinheiroDoPedido,
   /** Canal de origem do pedido e nome do cliente (sem telefone), para o cartao dizer de quem e. */
   origem: origemPedido,
   cliente_nome: z.string().nullable(),
@@ -147,6 +148,8 @@ export const CorridaSaida = z.strictObject({
   concluida_em: DataHora.nullable(),
   criado_em: DataHora,
   valor_motoboy_total_centavos: Centavos,
+  /** Dinheiro que o motoboy recebe nas paradas e devolve à loja (soma das paradas; o troco fica de fora). */
+  dinheiro_com_motoboy_centavos: Centavos,
   paradas: z.array(ParadaSaida),
   /** Só ao despachar: presente quando o aviso ao motoboy não foi enfileirado. */
   aviso_motoboy_sem_envio: AvisoMotoboySemEnvio.optional(),
@@ -174,6 +177,7 @@ export const PedidoProntoSaida = z.strictObject({
   fiado: z.boolean(),
   /** Existe pagamento online (Pix) confirmado: o cartão mostra "Pix pago" ou "Pix a confirmar". */
   pago_online: z.boolean(),
+  ...camposDinheiroDoPedido,
   /** Canal de origem do pedido e nome do cliente (sem telefone), para o cartao dizer de quem e. */
   origem: origemPedido,
   cliente_nome: z.string().nullable(),

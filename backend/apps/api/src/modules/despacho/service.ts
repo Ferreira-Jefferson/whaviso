@@ -126,6 +126,11 @@ const camposPagamento = (p: repo.ParadaLinha) => ({
   taxa_entrega_centavos: p.taxa_entrega_centavos,
   forma_pagamento: p.forma_pagamento,
   troco_para_centavos: p.troco_para_centavos,
+  situacao_pagamento: p.situacao_pagamento,
+  falta_receber_centavos: p.falta_receber_centavos,
+  troco_centavos: p.troco_centavos,
+  dinheiro_com_motoboy_centavos: p.dinheiro_com_motoboy_centavos,
+  troco_insuficiente: p.troco_insuficiente,
   fiado: p.fiado,
   pago_online: p.pago_online,
   origem: p.origem,
@@ -164,6 +169,7 @@ function paraCorrida(c: repo.CorridaLinha, todas: repo.ParadaLinha[], zonas: Zon
     concluida_em: c.concluida_em,
     criado_em: c.criado_em,
     valor_motoboy_total_centavos: paradas.reduce((s, p) => s + p.valor_motoboy_centavos, 0),
+    dinheiro_com_motoboy_centavos: paradas.reduce((s, p) => s + p.dinheiro_com_motoboy_centavos, 0),
     paradas: paradas.map((p) => paraParada(p, zonas)),
   }
 }

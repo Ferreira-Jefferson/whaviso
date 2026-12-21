@@ -2,7 +2,7 @@
 // @whaviso/shared/db com sql`...` parametrizado. Toda consulta filtra por loja_id.
 import { consultar, consultarUm, sql, sqlBruto, type Consulta, type Executor } from '@whaviso/shared/db'
 import { TZ } from '@whaviso/shared/datas'
-import type { FormaPagamento, ModalidadePedido, OrigemPedido, StatusPedido } from '@whaviso/shared/contracts'
+import type { FormaPagamento, ModalidadePedido, OrigemPedido, SituacaoPagamento, StatusPedido } from '@whaviso/shared/contracts'
 
 export const TS = (col: string): Consulta =>
   sqlBruto(`to_char(${col} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`)
@@ -92,6 +92,12 @@ export interface CardLinha {
   sinal_centavos: number
   /** Existe pagamento online (Pix) confirmado para o pedido. */
   pago_online: boolean
+  // Dinheiro do pedido, calculado no banco (função dinheiro_do_pedido).
+  situacao_pagamento: SituacaoPagamento
+  falta_receber_centavos: number
+  troco_centavos: number | null
+  dinheiro_com_motoboy_centavos: number
+  troco_insuficiente: boolean
   /** Bairro do endereco (so para calcular o aviso de fora da area; nao sai no DTO). */
   bairro: string | null
   criado_em: string
@@ -166,9 +172,11 @@ export async function listarColuna(exec: Executor, lojaId: string, f: FiltroColu
                  p.ordem_parada::int as ordem_parada, p.zona_id, e.bairro, p.criado_em as criado_ts,
                  p.forma_pagamento, p.troco_para_centavos, (p.fiado_em is not null) as fiado, p.observacao, p.sinal_centavos,
                  exists (select 1 from public.pagamentos pgt where pgt.pedido_id = p.id and pgt.loja_id = p.loja_id and pgt.status = 'pago') as pago_online,
+                 dn.situacao_pagamento, dn.falta_receber_centavos, dn.troco_centavos, dn.dinheiro_com_motoboy_centavos, dn.troco_insuficiente,
                  ${RESUMO_ENDERECO} as endereco_resumo, ${TS('p.agendado_para')} as agendado_para
             from public.pedidos p left join public.clientes c on c.id = p.cliente_id
             left join public.enderecos e on e.id = p.endereco_id and e.loja_id = p.loja_id
+            cross join lateral public.dinheiro_do_pedido(p) dn
            where p.loja_id = ${lojaId} and p.status = ${f.status}::status_pedido${filtroMod}${filtroOri}${filtroData}${filtroCur}
            ${ordem}
            limit ${f.limite + 1}
@@ -183,7 +191,8 @@ export async function listarColuna(exec: Executor, lojaId: string, f: FiltroColu
                coalesce(q.n, 0) as qtd_itens,
                pg.cliente_nome, pg.cliente_suspeito, pg.cliente_suspeito_motivo, pg.problema_motivo, pg.problema_em, pg.motoboy_nome, pg.entrega_por_aplicativo, pg.entregue_em, pg.corrida_id,
                pg.ordem_parada, pg.zona_id, pg.bairro, pg.forma_pagamento, pg.troco_para_centavos, pg.fiado, pg.observacao,
-               pg.sinal_centavos, pg.pago_online, pg.endereco_resumo, pg.agendado_para, t.ts as criado_em, t.ts as cursor_ts
+               pg.sinal_centavos, pg.pago_online,
+               pg.situacao_pagamento, pg.falta_receber_centavos, pg.troco_centavos, pg.dinheiro_com_motoboy_centavos, pg.troco_insuficiente, pg.endereco_resumo, pg.agendado_para, t.ts as criado_em, t.ts as cursor_ts
           from pagina pg
           left join qtd q on q.pedido_id = pg.id
           cross join lateral (select ${TS('pg.criado_ts')} as ts) t
@@ -203,10 +212,12 @@ export async function listarEncomendas(exec: Executor, lojaId: string, de: strin
                p.ordem_parada::int as ordem_parada, p.zona_id, e.bairro,
                p.forma_pagamento, p.troco_para_centavos, (p.fiado_em is not null) as fiado, p.observacao, p.sinal_centavos,
                exists (select 1 from public.pagamentos pgt where pgt.pedido_id = p.id and pgt.loja_id = p.loja_id and pgt.status = 'pago') as pago_online,
+               dn.situacao_pagamento, dn.falta_receber_centavos, dn.troco_centavos, dn.dinheiro_com_motoboy_centavos, dn.troco_insuficiente,
                ${RESUMO_ENDERECO} as endereco_resumo, ${TS('p.agendado_para')} as agendado_para,
                ${TS('p.criado_em')} as criado_em, ${TS('p.criado_em')} as cursor_ts
           from public.pedidos p left join public.clientes c on c.id = p.cliente_id
           left join public.enderecos e on e.id = p.endereco_id and e.loja_id = p.loja_id
+          cross join lateral public.dinheiro_do_pedido(p) dn
          where p.loja_id = ${lojaId} and p.status not in ('rascunho', 'cancelado') and p.agendado_para is not null
            and p.agendado_para >= (${de}::date)::timestamp at time zone ${TZ}
            and p.agendado_para < ((${ate}::date) + 1)::timestamp at time zone ${TZ}
@@ -247,6 +258,11 @@ export interface PedidoLinha {
   entregue_em: string | null
   agendado_para: string | null
   sinal_centavos: number
+  situacao_pagamento: SituacaoPagamento
+  falta_receber_centavos: number
+  troco_centavos: number | null
+  dinheiro_com_motoboy_centavos: number
+  troco_insuficiente: boolean
   criado_em: string
   atualizado_em: string
   conversa_id: string | null
@@ -273,11 +289,12 @@ export async function obterPedido(exec: Executor, lojaId: string, id: string) {
                ${TS('p.problema_em')} as problema_em,
                (select i.email from public.plataforma_auth_info(array[p.problema_por_user_id]::uuid[]) i limit 1) as problema_por,
                ${TS('p.entregue_em')} as entregue_em, ${TS('p.agendado_para')} as agendado_para,
-               p.sinal_centavos, ${TS('p.criado_em')} as criado_em,
+               p.sinal_centavos, dn.situacao_pagamento, dn.falta_receber_centavos, dn.troco_centavos, dn.dinheiro_com_motoboy_centavos, dn.troco_insuficiente, ${TS('p.criado_em')} as criado_em,
                ${TS('p.atualizado_em')} as atualizado_em, p.conversa_id, p.zona_id, p.corrida_id,
                p.ordem_parada::int as ordem_parada, p.motoboy_id, p.motoboy_nome, p.entrega_por_aplicativo,
                p.cliente_id, c.nome as cliente_nome, coalesce(c.suspeito, false) as cliente_suspeito, c.suspeito_motivo as cliente_suspeito_motivo, c.telefone_cifrado, p.endereco_id
           from public.pedidos p left join public.clientes c on c.id = p.cliente_id
+          cross join lateral public.dinheiro_do_pedido(p) dn
          where p.id = ${id} and p.loja_id = ${lojaId}`,
   )
 }
