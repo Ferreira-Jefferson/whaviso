@@ -24,6 +24,7 @@ import {
 } from '../api'
 import type { PedidoPronto } from '../api'
 import { AjustarEntregaDialog } from '../components/AjustarEntregaDialog'
+import { ForaDaAreaDialog } from '../components/ForaDaAreaDialog'
 import { CorridaCard } from '../components/CorridaCard'
 import { PedidoNaRuaCard } from '../components/PedidoNaRuaCard'
 import { PedidoProntoCard } from '../components/PedidoProntoCard'
@@ -54,7 +55,8 @@ export default function Despacho() {
   const lojaTitulo = esteira ? 'todas as lojas' : tenant.lojaAtiva?.nome
   // Retirar encomenda com saldo em aberto ou de data futura pede confirmação (marcos-r12-001).
   const [retirando, setRetirando] = useState<{ id: string; texto: string } | null>(null)
-  const [foraDaArea, setForaDaArea] = useState<{ id: string; porAplicativo: boolean } | null>(null)
+  const [foraDaArea, setForaDaArea] = useState<{ pedido: PedidoPronto; porAplicativo: boolean } | null>(null)
+  const [erroForaDaArea, setErroForaDaArea] = useState<string | null>(null)
 
   const [selecionados, setSelecionados] = useState<ReadonlySet<string>>(new Set())
   const [motoboyNova, setMotoboyNova] = useState('')
@@ -134,7 +136,7 @@ export default function Despacho() {
 
   /** Entrega fora da área e sem taxa pede confirmação antes de sair; as demais saem direto. */
   function pedirSaida(pedido: (typeof prontos)[number], porAplicativo = false) {
-    if (exigeConfirmarForaDaArea(pedido)) setForaDaArea({ id: pedido.pedido_id, porAplicativo })
+    if (exigeConfirmarForaDaArea(pedido)) { setErroForaDaArea(null); setForaDaArea({ pedido, porAplicativo }) }
     else sairPedido(pedido.pedido_id, false, false, porAplicativo)
   }
 
@@ -496,18 +498,25 @@ export default function Despacho() {
         {retirando?.texto}
       </ConfirmDialog>
 
-      <ConfirmDialog
-        aberto={foraDaArea !== null}
-        titulo="Entrega fora da área e sem taxa"
-        textoConfirmar="Sair mesmo assim"
-        textoCancelar="Voltar"
-        carregando={saindoId !== null}
-        onConfirmar={() => foraDaArea && sairPedido(foraDaArea.id, false, true, foraDaArea.porAplicativo)}
-        onCancelar={() => setForaDaArea(null)}
-      >
-        Este pedido está fora da área de entrega e com taxa de R$ 0,00. Combine a taxa com o cliente antes de sair, ou
-        confirme para sair sem cobrar.
-      </ConfirmDialog>
+      <ForaDaAreaDialog
+        pedido={foraDaArea?.pedido ?? null}
+        porAplicativo={foraDaArea?.porAplicativo ?? false}
+        salvando={ajustar.isPending || saindoId !== null}
+        erro={erroForaDaArea}
+        aoFechar={() => setForaDaArea(null)}
+        aoConfirmar={(taxaCentavos, valorMotoboyCentavos) => {
+          const alvo = foraDaArea
+          if (!alvo) return
+          // Grava a taxa e o valor do motoboy no pedido e só depois sai: o acerto nunca fica com R$ 0,00.
+          ajustar.mutate(
+            { pedidoId: alvo.pedido.pedido_id, taxaCentavos, valorMotoboyCentavos },
+            {
+              onSuccess: () => sairPedido(alvo.pedido.pedido_id, false, true, alvo.porAplicativo),
+              onError: (e) => setErroForaDaArea(mensagem(e, 'Não foi possível salvar os valores. Tente de novo.')),
+            },
+          )
+        }}
+      />
     </div>
   )
 }
