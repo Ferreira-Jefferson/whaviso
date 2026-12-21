@@ -16,7 +16,8 @@
 --ink:light-dark(#1f2a1c,#eef5ea);--soft:light-dark(#4b5a45,#b8c7b2);
 --card:light-dark(#ffffff,#13241b);--line:light-dark(#e4ead9,#2a4234);
 --ok:#21a846;--warn:#f2ad00;--bad:#e2343a;--none:light-dark(#b7bdc4,#5d6670);--lock:light-dark(#8d96a3,#434b55);
---candy:#ff5a8a}
+--candy:#ff5a8a;
+--r-corrigir:#f28c28;--r-simplificar:#2f7de1;--r-remover:#8e4fd0;--r-ok:var(--ok)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -71,6 +72,13 @@ main{position:relative}
 .lst>summary{cursor:pointer;font:700 18px Fredoka,Nunito,sans-serif;margin:20px 0 8px}
 .chip{padding:1px 9px;border-radius:999px;font-weight:800;font-size:13px;color:#fff}
 .meta{font-size:14px;color:var(--soft);margin-top:4px;overflow-wrap:anywhere}
+.rev{border:2px solid var(--rc);border-radius:14px;padding:10px 12px;margin:12px 0;background:color-mix(in srgb,var(--rc) 8%,var(--card))}
+.rev .cab{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:800;font-size:14px}
+.rev dl{margin:8px 0 0}.rev dt{font-size:12px;font-weight:800;color:var(--soft);text-transform:uppercase;margin-top:6px}.rev dd{margin:0;overflow-wrap:anywhere}
+.rev .perg{margin:2px 0 0;padding-left:20px}
+.rev>summary{cursor:pointer;list-style:none}.rev>summary::-webkit-details-marker{display:none}
+.rev>summary::after{content:'Ver revisão ▾';display:block;font-size:13px;font-weight:700;color:var(--soft)}
+.rev[open]>summary::after{content:'Fechar revisão ▴'}
 footer{padding:18px max(5vw,16px) 28px;background:var(--land2);color:var(--soft);font-size:14px}
 svg text{font-family:Fredoka,Nunito,sans-serif}
 svg path,svg ellipse{pointer-events:none}
@@ -95,6 +103,9 @@ const COR = {verde:'var(--ok)', amarelo:'var(--warn)', vermelho:'var(--bad)', ci
 const NOME = {verde:'Verificada', amarelo:'Falta reverificar', vermelho:'Problema aberto', cinza:'Não percorrida', bloqueada:'Bloqueada'};
 const CORES = ['verde','amarelo','vermelho','cinza','bloqueada'];
 const EST = {aberto:['Aberto','var(--bad)'], parcial:['Parcial','var(--bad)'], decisao:['Decisão a fazer','var(--warn)'], corrigido:['Corrigido, falta reverificar','var(--warn)'], verificado:['Verificado','var(--ok)'], laboratorio:['Limite do laboratório','#6b7c93']};
+const RV = {corrigir:['Corrigir','var(--r-corrigir)','!'], simplificar:['Simplificar','var(--r-simplificar)','↓'], remover:['Remover','var(--r-remover)','×'], ok:['Analisado, sem mudança','var(--r-ok)','✓']};
+const PERG = (DADOS && DADOS.perguntas) || {};
+const rv = x => x && x.revisao && RV[x.revisao.tipo] ? x.revisao : null;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cor = e => {
   if (e.cor) return e.cor;
@@ -175,11 +186,17 @@ function desenhar() {
     const lx = esq ? x - 44 : x + 44, anc = esq ? 'end' : 'start';
     const linhas = quebrar(e.nome, Math.max(8, Math.floor((esq ? lx : W - lx) - 10) / 8.6));
     const probl = (e.itens || []).filter(t => t.estado === 'aberto' || t.estado === 'parcial').length;
-    return `<g class="no" tabindex="0" role="button" data-i="${i}" aria-label="${esc(e.nome)}: ${esc(NOME[k])}">
+    const r = rv(e), rc = r ? RV[r.tipo] : null;
+    const anel = r && r.tipo !== 'ok' ? `<circle cx="${x}" cy="${y}" r="38" fill="none" stroke="${rc[1]}" stroke-width="6"/>` : '';
+    const selo = r ? `<circle cx="${x + 26}" cy="${y + 24}" r="${r.tipo === 'ok' ? 9 : 12}" fill="${rc[1]}" stroke="#fff" stroke-width="2"/><text x="${x + 26}" y="${y + (r.tipo === 'ok' ? 28 : 30)}" text-anchor="middle" font-size="${r.tipo === 'ok' ? 11 : 15}" font-weight="700" fill="#fff">${rc[2]}</text>` : '';
+    const dica = r ? `<title>${esc(NOME[k])} · Revisão: ${esc(rc[0])}${r.sugestao ? '. ' + esc(r.sugestao) : ''}</title>` : '';
+    return `<g class="no" tabindex="0" role="button" data-i="${i}" aria-label="${esc(e.nome)}: ${esc(NOME[k])}${r ? '. Revisão: ' + esc(rc[0]) : ''}">${dica}
+      ${anel}
       <ellipse cx="${x}" cy="${y + 30}" rx="30" ry="8" fill="rgba(0,0,0,.18)"/>
       <circle class="bola" cx="${x}" cy="${y}" r="30" fill="${COR[k]}" stroke="#fff" stroke-width="5"/>
       <circle cx="${x - 9}" cy="${y - 10}" r="9" fill="rgba(255,255,255,.45)"/>
       <text x="${x}" y="${y + 8}" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">${k === 'bloqueada' ? '🔒' : i + 1}</text>
+      ${selo}
       ${probl ? `<circle cx="${x + 24}" cy="${y - 24}" r="13" fill="#fff"/><text x="${x + 24}" y="${y - 19}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--bad)">${probl}</text>` : ''}
       <text x="${lx}" y="${y + 6 - (linhas.length - 1) * 10}" text-anchor="${anc}" font-size="17" font-weight="600" fill="var(--ink)" paint-order="stroke" stroke="var(--land)" stroke-width="5">${linhas.map((l, k) => `<tspan x="${lx}" dy="${k ? 20 : 0}">${esc(l)}</tspan>`).join('')}</text>
     </g>`;
@@ -222,6 +239,18 @@ function entrada(h) {
   return `<li style="--dot:${c}"><div class="cab">${cab ? '<span>' + cab + '</span>' : ''}<b>${esc(rot)}</b>${h.commit ? '<span>commit ' + esc(h.commit) + '</span>' : ''}</div>${texto(h.texto)}</li>`;
 }
 
+// Bloco da revisão: serve para a estação e para o item.
+function revBloco(x) {
+  const r = rv(x); if (!r) return '';
+  const [nm, c] = RV[r.tipo];
+  const lin = (t, v) => v ? `<dt>${t}</dt><dd>${esc(v)}</dd>` : '';
+  const pg = (r.perguntas || []).map(n => `<li><b>${esc(n)}.</b> ${esc(PERG[n] || '')}</li>`).join('');
+  const com = (r.comum_a || []).join(', ');
+  return `<details class="rev" style="--rc:${c}"${r.tipo === 'ok' ? '' : ' open'}><summary><div class="cab"><span class="chip" style="background:${c}">Revisão: ${esc(nm)}</span>${r.analisado_em ? '<span class="meta">analisado em ' + esc(r.analisado_em) + '</span>' : ''}</div></summary>
+    <dl>${lin('Como está', r.como_esta)}${lin('Sugestão', r.sugestao)}${lin('Motivo', r.motivo)}${lin('Abordagem', String(r.abordagem || '').replace(/_/g, ' '))}${lin('Ganho', r.ganho)}${lin('Comum a', com)}
+    ${pg ? '<dt>Perguntas</dt><dd><ul class="perg">' + pg + '</ul></dd>' : ''}</dl></details>`;
+}
+
 function detalhe(i) {
   const p = ps.find(x => x.persona === atual), e = p.estacoes[i], k = cor(e);
   const lista = a => a && a.length ? '<ul>' + a.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>' : '<p class="meta">Nada registrado.</p>';
@@ -233,14 +262,15 @@ function detalhe(i) {
     const vivo = ['aberto', 'parcial', 'decisao', 'corrigido'].includes(t.estado);
     const corpo = hist.length ? '<ol class="hist">' + entrada(hist[0]) + '</ol>' +
       (hist.length > 1 ? `<details class="antigos"><summary>Rodadas anteriores (${hist.length - 1})</summary><ol class="hist">${hist.slice(1).map(entrada).join('')}</ol></details>` : '') : '';
-    return `<details class="it"${vivo ? ' open' : ''}><summary><div class="top"><span class="chip" style="background:${c}">${esc(nm)}</span><span>${esc(t.sev || '')}</span><span>desde a rodada ${esc(t.rodada)}</span></div>
-      <p class="tit">${esc(t.titulo)}</p></summary>${corpo}
+    return `<details class="it"${vivo ? ' open' : ''}><summary><div class="top"><span class="chip" style="background:${c}">${esc(nm)}</span><span>${esc(t.sev || '')}</span><span>desde a rodada ${esc(t.rodada)}</span>${rv(t) ? `<span class="chip" style="background:${RV[t.revisao.tipo][1]}">Revisão: ${esc(RV[t.revisao.tipo][0])}</span>` : ''}</div>
+      <p class="tit">${esc(t.titulo)}</p></summary>${revBloco(t)}${corpo}
       <div class="meta">${esc(t.id)}${t.correcao ? ' · último commit ' + esc(t.correcao) : ''}${t.relatorio ? ' · ' + esc(t.relatorio) : ''}</div></details>`;
   }).join('') : '<p class="meta">Nenhum problema registrado nesta etapa.</p>';
   document.getElementById('conteudo').innerHTML = `
     <span class="pill" style="background:${COR[k]}">${esc(NOME[k])}</span>
     <h2>${i + 1}. ${esc(e.nome)}</h2>
     <div class="meta">Fase ${esc(e.fase)}${p.fase_aberta <= 3 ? ' · a persona está na fase ' + esc(p.fase_aberta) : ' · ciclo completo'}</div>
+    ${revBloco(e)}
     ${e.motivo ? '<p class="tit">' + esc(e.motivo) + '</p>' : ''}
     <div class="meta">${rodadas(e).length ? 'Percorrida nas rodadas ' + esc(rodadas(e).join(', ')) : 'Nenhuma rodada passou por aqui ainda.'}</div>
     <h3>Problemas e correções (${itens.length})</h3>${its}
