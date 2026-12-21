@@ -189,6 +189,37 @@ export async function atualizarStatus(
 }
 
 /**
+ * A forma de pagamento é obrigatória na entrega. Grava a forma escolhida no toque (ou o fiado) e
+ * devolve se o pedido ficou com forma, fiado ou pagamento registrado. Chamar antes de `atualizarStatus`
+ * na mesma transação: sem forma, o chamador recusa e a transação desfaz.
+ */
+export async function registrarFormaNaEntrega(
+  exec: Executor,
+  lojaId: string,
+  pedidoId: string,
+  forma: FormaPagamento | 'fiado' | undefined,
+): Promise<boolean> {
+  const fiado = forma === 'fiado'
+  const real = forma && !fiado ? forma : null
+  const r = await consultarUm<{ ok: boolean }>(
+    exec,
+    sql`update public.pedidos p
+           set forma_pagamento = coalesce(${real}::text, p.forma_pagamento),
+               troco_para_centavos = case when ${real}::text is not null
+                                           and ${real}::text <> 'dinheiro' then null
+                                          else p.troco_para_centavos end,
+               fiado_em = case when ${fiado} and p.fiado_em is null then now() else p.fiado_em end
+         where p.id = ${pedidoId} and p.loja_id = ${lojaId}
+     returning (p.forma_pagamento is not null or p.fiado_em is not null
+                or exists (select 1 from public.movimentos_caixa m
+                            where m.loja_id = p.loja_id and m.pedido_id = p.id and m.tipo = 'venda')
+                or exists (select 1 from public.pagamentos x
+                            where x.loja_id = p.loja_id and x.pedido_id = p.id and x.status = 'pago')) as ok`,
+  )
+  return r?.ok ?? false
+}
+
+/**
  * Mantem o acerto do motoboy coerente quando o pedido cruza a fronteira de `entregue`. O ledger e
  * append-only, entao nao se apaga a linha `entrega`: voltar de entregue lanca um ajuste NEGATIVO que
  * zera o valor do pedido, e entregar de novo lanca o ajuste positivo que o devolve. So age quando a

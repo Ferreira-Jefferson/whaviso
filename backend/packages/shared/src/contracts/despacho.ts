@@ -36,6 +36,12 @@ export const SaidaEntrada = z.strictObject({
 })
 export type SaidaEntrada = z.infer<typeof SaidaEntrada>
 
+/** Retirada: a forma escolhida no toque, ou `fiado`. Obrigatória se o pedido ainda não tem forma, fiado nem pagamento. */
+export const RetiradaEntrada = z.strictObject({
+  forma_pagamento: z.union([formaPagamento, z.literal('fiado')]).optional(),
+})
+export type RetiradaEntrada = z.infer<typeof RetiradaEntrada>
+
 /** Modo do despacho da conta: uma fila por loja, ou uma esteira única com os pedidos de várias lojas. */
 export const DespachoModo = z.enum(['por_loja', 'esteira_unica'])
 export type DespachoModo = z.infer<typeof DespachoModo>

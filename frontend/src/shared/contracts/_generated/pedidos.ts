@@ -50,6 +50,8 @@ export type PedidoCriarManualEntrada = z.infer<typeof PedidoCriarManualEntrada>
 export const PedidoSinalEntrada = z.strictObject({ sinal_centavos: Centavos, sinal_forma: formaPagamento.optional() })
 export type PedidoSinalEntrada = z.infer<typeof PedidoSinalEntrada>
 
+const formaPagamentoNaEntrega = z.union([formaPagamento, z.literal('fiado')])
+
 export const PedidoStatusEntrada = z.strictObject({
   /** `problema` e `cancelado` exigem o motivo. */
   para: statusPedido,
@@ -58,6 +60,8 @@ export const PedidoStatusEntrada = z.strictObject({
   confirmar_fora_da_area: z.boolean().optional(),
   /** Voltar um pedido de Entregue: o dono confirma que sabe do efeito no caixa e no acerto do motoboy. */
   confirmar_voltar_entregue: z.boolean().optional(),
+  /** Entregue: a forma de pagamento escolhida no toque, ou `fiado`. Obrigatória se o pedido ainda não tem forma, fiado nem pagamento. */
+  forma_pagamento: formaPagamentoNaEntrega.optional(),
 })
 export type PedidoStatusEntrada = z.infer<typeof PedidoStatusEntrada>
 
@@ -85,6 +89,8 @@ export const PedidoTransicaoLoteEntrada = z.strictObject({
   para: statusPedido,
   motivo: texto(300).optional(),
   confirmar_voltar_entregue: z.boolean().optional(),
+  /** Entregue em lote: mesma regra do status de um pedido, vale para todos do lote. */
+  forma_pagamento: formaPagamentoNaEntrega.optional(),
 })
 export type PedidoTransicaoLoteEntrada = z.infer<typeof PedidoTransicaoLoteEntrada>
 

@@ -75,6 +75,12 @@ const voltarDeEntregueErro = (codigos: string[]) =>
     `O pedido ${codigos.join(', ')} já foi entregue. Voltar tira o pedido do caixa do dia e estorna o valor do acerto do motoboy. O estoque já baixado não volta. Confirme para continuar.`,
   )
 
+const formaObrigatoriaErro = (codigos: string[]) =>
+  regraNegocio(
+    'forma_pagamento_obrigatoria',
+    `Escolha a forma de pagamento para entregar: ${codigos.join(', ')}`,
+  )
+
 export function criarServicoPedidos(pool: Pool, cifra: () => Cifra, mapas: ClienteMapas) {
   /** Evento de realtime: so referencia (ids + status), sem PII. Dentro da transacao (sai no COMMIT). */
   const emitir = (exec: Executor, lojaId: string, pedidoId: string, status: StatusPedido) =>
@@ -395,6 +401,9 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra, mapas: Clien
           out.push({ pedido_id: p.id, codigo: p.codigo, de: p.status, para: b.para, mudou: false })
           continue
         }
+        if (b.para === 'entregue' && !(await escrita.registrarFormaNaEntrega(tx, a.lojaId, p.id, b.forma_pagamento))) {
+          throw formaObrigatoriaErro([p.codigo])
+        }
         const r = await escrita.atualizarStatus(tx, a.lojaId, p.id, p.status, b.para, b.motivo ?? null, { userId: a.userId })
         // Sob FOR UPDATE nenhuma outra transacao muda o status no meio; a guarda fecha o invariante.
         if (!r) throw conflito('status_alterado', 'Um pedido mudou de status, atualize a tela')
@@ -494,6 +503,9 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra, mapas: Clien
       }
     }
     await comTransacao(pool, async (tx) => {
+      if (b.para === 'entregue' && !(await escrita.registrarFormaNaEntrega(tx, a.lojaId, id, b.forma_pagamento))) {
+        throw formaObrigatoriaErro([p.codigo])
+      }
       const r = await escrita.atualizarStatus(tx, a.lojaId, id, p.status, b.para, b.motivo ?? null, { userId: a.userId })
       if (!r) throw conflito('status_alterado', 'O pedido mudou de status, atualize a tela')
       if (desfazEntrega(p.status, b.para) || saiDeProblema(p.status, b.para) || b.para === 'entregue') {

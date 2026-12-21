@@ -3,7 +3,7 @@ import type { ZodTypeProvider } from 'fastify-type-provider-zod'
 import { HttpError } from '../../shared/http_errors'
 import {
   AdicionarPedidosEntrada, AtribuirMotoboyEntrada, CorridaEntrada, CorridaPedidoParams, CorridaSaida,
-  DespachoModoEntrada, DespachoModoSaida, DespachoPainelSaida, EntregaAjusteEntrada, EntregaAjusteSaida, IdParams, MotoboySeletorListaSaida, PedidoDespachoSaida, ReordenarParadasEntrada, SaidaEntrada,
+  DespachoModoEntrada, DespachoModoSaida, DespachoPainelSaida, EntregaAjusteEntrada, EntregaAjusteSaida, IdParams, MotoboySeletorListaSaida, PedidoDespachoSaida, ReordenarParadasEntrada, RetiradaEntrada, SaidaEntrada,
 } from './schemas'
 import * as service from './service'
 
@@ -13,6 +13,13 @@ function lerSaida(corpo: unknown): { confirmou: boolean; porAplicativo: boolean 
   const r = SaidaEntrada.safeParse(corpo)
   if (!r.success) throw new HttpError(400, 'entrada_invalida', 'Entrada inválida: (corpo)')
   return { confirmou: r.data.confirmar_fora_da_area === true, porAplicativo: r.data.por_aplicativo === true }
+}
+/** Corpo opcional da retirada: a forma de pagamento escolhida no toque. */
+function lerRetirada(corpo: unknown) {
+  if (corpo === undefined || corpo === null) return undefined
+  const r = RetiradaEntrada.safeParse(corpo)
+  if (!r.success) throw new HttpError(400, 'entrada_invalida', 'Entrada inválida: (corpo)')
+  return r.data.forma_pagamento
 }
 const confirmouForaDaArea = (corpo: unknown) => lerSaida(corpo).confirmou
 import type { Ator } from './service'
@@ -71,7 +78,7 @@ export const despachoRoutes: FastifyPluginAsync = async (instancia) => {
 
   app.post('/pedidos/:id/retirado', {
     ...operar, schema: { params: IdParams, response: { 200: PedidoDespachoSaida } },
-  }, async (req) => service.marcarRetirado(app.pool, ator(req), req.params.id))
+  }, async (req) => service.marcarRetirado(app.pool, ator(req), req.params.id, lerRetirada(req.body)))
 
   // --- Corridas ---
   app.post('/corridas', {

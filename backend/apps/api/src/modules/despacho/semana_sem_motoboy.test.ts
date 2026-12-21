@@ -115,7 +115,7 @@ d('semana de uma loja sem motoboy próprio (só entregador de aplicativo)', () =
     expect(naRua).toMatchObject({ por_aplicativo: true, motoboy_id: null, status: 'saiu_entrega', valor_motoboy_centavos: 0 })
 
     // A entrega fecha o pedido pelo fluxo normal de status.
-    const entrega = await chamar('pedidos', 'POST', `/${p}/status`, { para: 'entregue' })
+    const entrega = await chamar('pedidos', 'POST', `/${p}/status`, { para: 'entregue', forma_pagamento: 'dinheiro' })
     expect(entrega.statusCode, entrega.body).toBe(200)
     expect(entrega.json().status).toBe('entregue')
     entregues.push(p)
@@ -125,7 +125,7 @@ d('semana de uma loja sem motoboy próprio (só entregador de aplicativo)', () =
     for (let dia = 0; dia < 5; dia++) {
       const p = await pedidoPronto(zona, 700)
       expect((await chamar('despacho', 'POST', `/pedidos/${p}/sair`, { por_aplicativo: true })).statusCode).toBe(200)
-      expect((await chamar('pedidos', 'POST', `/${p}/status`, { para: 'entregue' })).statusCode).toBe(200)
+      expect((await chamar('pedidos', 'POST', `/${p}/status`, { para: 'entregue', forma_pagamento: 'dinheiro' })).statusCode).toBe(200)
       entregues.push(p)
     }
     // Bairro sem zona e sem taxa: o app pede confirmação e depois deixa sair por aplicativo.
@@ -135,7 +135,7 @@ d('semana de uma loja sem motoboy próprio (só entregador de aplicativo)', () =
     expect(barrado.json().error.code).toBe('fora_da_area_sem_taxa')
     const ok = await chamar('despacho', 'POST', `/pedidos/${fora}/sair`, { por_aplicativo: true, confirmar_fora_da_area: true })
     expect(ok.statusCode, ok.body).toBe(200)
-    expect((await chamar('pedidos', 'POST', `/${fora}/status`, { para: 'entregue' })).statusCode).toBe(200)
+    expect((await chamar('pedidos', 'POST', `/${fora}/status`, { para: 'entregue', forma_pagamento: 'dinheiro' })).statusCode).toBe(200)
     entregues.push(fora)
 
     const linhas = (await poolSuper.query<{ status: string; motoboy_id: string | null; entrega_por_aplicativo: boolean }>(

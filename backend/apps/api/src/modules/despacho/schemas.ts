@@ -7,6 +7,7 @@ export {
   AtribuirMotoboyEntrada,
   CorridaEntrada,
   SaidaEntrada,
+  RetiradaEntrada,
   DespachoModoEntrada,
   DespachoModoSaida,
   EntregaAjusteEntrada,

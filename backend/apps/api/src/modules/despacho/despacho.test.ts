@@ -281,10 +281,15 @@ d('modulo despacho', () => {
 
   it('retirada pronta: cliente retirou leva a entregue; entrega nao usa; fora de pronto 409', async () => {
     const ret = await pedido(lojaA, { status: 'pronto', modalidade: 'retirada' })
-    const ok = await A('POST', `/pedidos/${ret}/retirado`)
+    // A forma é obrigatória na retirada: sem forma, sem fiado e sem pagamento, o pedido não sai de pronto.
+    const sem = await A('POST', `/pedidos/${ret}/retirado`)
+    expect(sem.status).toBe(422)
+    expect(sem.corpo.error.code).toBe('forma_pagamento_obrigatoria')
+    expect((await estado(ret)).status).toBe('pronto')
+    const ok = await A('POST', `/pedidos/${ret}/retirado`, { forma_pagamento: 'pix' })
     expect(ok.status, ok.body).toBe(200)
     expect((await estado(ret)).status).toBe('entregue')
-    expect((await A('POST', `/pedidos/${ret}/retirado`)).status).toBe(409)
+    expect((await A('POST', `/pedidos/${ret}/retirado`, { forma_pagamento: 'pix' })).status).toBe(409)
     const ent = await pedido(lojaA, { status: 'pronto' })
     expect((await A('POST', `/pedidos/${ent}/retirado`)).corpo.error.code).toBe('pedido_nao_retirada')
     const cozinha = await pedido(lojaA, { status: 'em_preparo', modalidade: 'retirada' })

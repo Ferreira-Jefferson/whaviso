@@ -4,7 +4,7 @@
 // avulso, sempre com motoboy) e pronto -> entregue (retirada: cliente retirou). O resto e do modulo pedidos.
 import { bairroSemRepetir } from '../../shared/endereco/resumo'
 import { comTransacao, notificar, type Executor, type Pool } from '@whaviso/shared/db'
-import type { DespachoModo, StatusPedido } from '@whaviso/shared/contracts'
+import type { DespachoModo, FormaPagamento, StatusPedido } from '@whaviso/shared/contracts'
 import { conflito, naoEncontrado, proibido, regraNegocio } from '../../shared/http_errors'
 import { pedidoForaDaArea, zonasAtivasDaLoja, type ZonaAtiva } from '../../shared/area_entrega'
 import * as repo from './repo'
@@ -283,7 +283,9 @@ export async function sairPedido(
 }
 
 /** Retirada pronta: o cliente buscou. Leva a `entregue`. */
-export async function marcarRetirado(pool: Pool, a0: Ator, pedidoId: string): Promise<PedidoDespachoDto> {
+export async function marcarRetirado(
+  pool: Pool, a0: Ator, pedidoId: string, forma?: FormaPagamento | 'fiado',
+): Promise<PedidoDespachoDto> {
   return comTransacao(pool, async (tx) => {
     const e = await comEscopo(tx, a0)
     const [p] = await repo.travarPedidos(tx, e.lojas, [pedidoId])
@@ -291,6 +293,9 @@ export async function marcarRetirado(pool: Pool, a0: Ator, pedidoId: string): Pr
     const a = naLoja(e, p.loja_id)
     if (p.modalidade !== 'retirada') throw regraNegocio('pedido_nao_retirada', 'Pedido de entrega sai com motoboy')
     if (p.status !== 'pronto') throw conflito('pedido_nao_pronto', 'Só pedido pronto pode ser retirado')
+    if (!(await repo.registrarFormaNaEntrega(tx, a.lojaId, pedidoId, forma))) {
+      throw regraNegocio('forma_pagamento_obrigatoria', `Escolha a forma de pagamento para entregar`)
+    }
     const linha = await repo.moverPedidoPronto(tx, a.lojaId, pedidoId, 'entregue')
     if (!linha) throw conflito('status_alterado', 'O pedido mudou de status, atualize a tela')
     await evento(tx, a, 'pedido.retirado', 'pedido', pedidoId)

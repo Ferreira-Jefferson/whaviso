@@ -6,6 +6,8 @@
 import { consultar, consultarUm, sql, sqlBruto, type Consulta, type Executor } from '@whaviso/shared/db'
 import type { SituacaoPagamento } from '@whaviso/shared/contracts'
 
+type FormaPagamentoOuFiado = 'dinheiro' | 'credito' | 'debito' | 'pix' | 'outro' | 'fiado'
+
 const TS = (col: string): Consulta =>
   sqlBruto(`to_char(${col} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`)
 
@@ -313,6 +315,32 @@ export function pedidosDaCorridaNaCozinha(ex: Executor, lojas: string[], corrida
          where loja_id = any(${lojas}::uuid[]) and corrida_id = ${corridaId} and status in ('novo', 'em_preparo')
          order by ordem_parada, id`,
   )
+}
+
+/**
+ * A forma de pagamento é obrigatória na entrega (mesma regra do módulo pedidos). Grava a forma
+ * escolhida no toque, ou o fiado, e devolve se o pedido ficou com forma, fiado ou pagamento.
+ */
+export async function registrarFormaNaEntrega(
+  ex: Executor, lojaId: string, pedidoId: string, forma: FormaPagamentoOuFiado | undefined,
+): Promise<boolean> {
+  const fiado = forma === 'fiado'
+  const real = forma && !fiado ? forma : null
+  const r = await consultarUm<{ ok: boolean }>(
+    ex,
+    sql`update public.pedidos p
+           set forma_pagamento = coalesce(${real}::text, p.forma_pagamento),
+               troco_para_centavos = case when ${real}::text is not null and ${real}::text <> 'dinheiro' then null
+                                          else p.troco_para_centavos end,
+               fiado_em = case when ${fiado} and p.fiado_em is null then now() else p.fiado_em end
+         where p.id = ${pedidoId} and p.loja_id = ${lojaId}
+     returning (p.forma_pagamento is not null or p.fiado_em is not null
+                or exists (select 1 from public.movimentos_caixa m
+                            where m.loja_id = p.loja_id and m.pedido_id = p.id and m.tipo = 'venda')
+                or exists (select 1 from public.pagamentos x
+                            where x.loja_id = p.loja_id and x.pedido_id = p.id and x.status = 'pago')) as ok`,
+  )
+  return r?.ok ?? false
 }
 
 /** Troca o status de UM pedido pronto (saida avulsa ou retirada). Guarda de origem na propria query. */

@@ -208,7 +208,7 @@ d('etapas de pedido: mao, plataforma e problema (Kenji e Patricia)', () => {
       const zapId = await inserirDeCanal(L1, `${L1.sigla}-ZAP-2`, 'whatsapp')
       for (const id of [ifoodId, zapId]) {
         for (const para of ['em_preparo', 'pronto', 'entregue', 'pronto', 'novo']) {
-          const r = await pedidos(L1.id, 'POST', `/${id}/status`, { para, confirmar_voltar_entregue: true })
+          const r = await pedidos(L1.id, 'POST', `/${id}/status`, { para, confirmar_voltar_entregue: true, ...(para === 'entregue' ? { forma_pagamento: 'dinheiro' } : {}) })
           expect(r.status, `${para}: ${JSON.stringify(r.corpo)}`).toBe(200)
           expect(r.corpo.status).toBe(para)
         }
@@ -278,7 +278,7 @@ d('etapas de pedido: mao, plataforma e problema (Kenji e Patricia)', () => {
           "update public.pedidos set motoboy_id = null, entrega_por_aplicativo = true where id = $1", [id],
         )
         for (const para of ['em_preparo', 'pronto', 'saiu_entrega', 'entregue']) {
-          const r = await pedidos(L1.id, 'POST', `/${id}/status`, { para })
+          const r = await pedidos(L1.id, 'POST', `/${id}/status`, { para, ...(para === 'entregue' && id === dinheiro.id ? { forma_pagamento: 'dinheiro' } : {}) })
           expect(r.status, `${para}: ${JSON.stringify(r.corpo)}`).toBe(200)
         }
       }
@@ -325,12 +325,12 @@ d('etapas de pedido: mao, plataforma e problema (Kenji e Patricia)', () => {
       const p = await criar(L1, { forma_pagamento: 'dinheiro' })
       await poolSuper.query('update public.pedidos set entrega_por_aplicativo = true where id = $1', [p.id])
       for (const para of ['em_preparo', 'pronto', 'saiu_entrega', 'entregue']) {
-        expect((await pedidos(L1.id, 'POST', `/${p.id}/status`, { para })).status).toBe(200)
+        expect((await pedidos(L1.id, 'POST', `/${p.id}/status`, { para, ...(para === 'entregue' ? { forma_pagamento: 'dinheiro' } : {}) })).status).toBe(200)
       }
       const r = await pedidos(L1.id, 'POST', `/${p.id}/status`, { para: 'problema', motivo: 'Cliente reclamou' })
       expect(r.status).toBe(200)
       // Voltar de problema para uma etapa do fluxo nao pede a confirmacao de "desfazer entrega".
-      const retomar = await pedidos(L1.id, 'POST', `/${p.id}/status`, { para: 'entregue' })
+      const retomar = await pedidos(L1.id, 'POST', `/${p.id}/status`, { para: 'entregue', forma_pagamento: 'dinheiro' })
       expect(retomar.status).toBe(200)
     })
 
