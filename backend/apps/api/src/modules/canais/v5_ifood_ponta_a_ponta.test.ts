@@ -190,7 +190,7 @@ d('V5: canal iFood de ponta a ponta (iFood falso)', () => {
     const cartao = (await kanban(dono, lojaA)).find((c) => c.modalidade === 'retirada')!
     const id = cartao.id as string
     for (const para of ['em_preparo', 'pronto', 'entregue']) {
-      const r = await chamar(atendente, lojaA, 'POST', `/v1/pedidos/${id}/status`, { para })
+      const r = await chamar(atendente, lojaA, 'POST', `/v1/pedidos/${id}/status`, { para, ...(para === 'entregue' ? { forma_pagamento: 'dinheiro' } : {}) })
       expect(r.statusCode, r.body).toBe(200)
       expect(r.json().status).toBe(para)
     }

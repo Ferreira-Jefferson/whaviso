@@ -101,7 +101,7 @@ d('acerto do motoboy por saldo', () => {
   it('o lançamento nasce quando o pedido vira entregue, com a data real, sem abrir o acerto', async () => {
     const id = await pedidoPronto('SD-1', porEntrega)
     expect((await lancamentos(porEntrega)).rows).toHaveLength(0)
-    const rs = await status(id, 'entregue'); expect(rs.status, JSON.stringify(rs.corpo)).toBe(200)
+    const rs = await status(id, 'entregue', { forma_pagamento: 'dinheiro' }); expect(rs.status, JSON.stringify(rs.corpo)).toBe(200)
     expect((await lancamentos(porEntrega)).rows).toEqual([{ data: hoje, valor_centavos: 700, acerto_id: null }])
   })
 
@@ -112,7 +112,7 @@ d('acerto do motoboy por saldo', () => {
     expect(cobertos.every((l) => l.acerto_id === pagar.corpo.id)).toBe(true)
     // Entregue depois do pago: fica sem acerto, na data real.
     const id = await pedidoPronto('SD-2', porEntrega)
-    await status(id, 'entregue')
+    await status(id, 'entregue', { forma_pagamento: 'dinheiro' })
     const abertos = (await lancamentos(porEntrega)).rows.filter((l) => l.acerto_id === null)
     expect(abertos).toEqual([{ data: hoje, valor_centavos: 700, acerto_id: null }])
     expect(await acerto(porEntrega)).toMatchObject({ a_pagar_centavos: 700, pago_centavos: 700, pago: false })

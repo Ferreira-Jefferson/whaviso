@@ -129,7 +129,7 @@ d('acerto do motoboy: mesma regra em qualquer hora', () => {
     const f = await pedido('CP-5', porEntrega)
     expect((await acerto(porEntrega))!.total_centavos).toBe(2100)
     await status(f, 'problema', { motivo: 'Reclamou' })
-    expect((await status(f, 'entregue')).status).toBe(200)
+    expect((await status(f, 'entregue', { forma_pagamento: 'dinheiro' })).status).toBe(200)
     expect((await acerto(porEntrega))!.total_centavos).toBe(2100)
   })
 
