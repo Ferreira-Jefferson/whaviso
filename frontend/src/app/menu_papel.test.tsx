@@ -33,7 +33,7 @@ const ONBOARDING = {
   tempo_ate_primeiro_pedido_min: null,
 }
 
-function montar(papel: 'dono' | 'gerente', rota = 'pedidos') {
+function montar(papel: 'dono' | 'gerente', rota = 'pedidos', grade: string[] = ['pedidos:ver', 'loja:gerir', 'pessoas:gerir']) {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
@@ -43,7 +43,7 @@ function montar(papel: 'dono' | 'gerente', rota = 'pedidos') {
       }
       if (url.includes('/v1/acessos/minhas')) {
         return new Response(
-          JSON.stringify({ por_loja: { [L1]: ['pedidos:ver', 'loja:gerir', 'pessoas:gerir'] } }),
+          JSON.stringify({ por_loja: { [L1]: grade } }),
           { status: 200 },
         )
       }
@@ -95,6 +95,17 @@ describe('menu e avisos por papel', () => {
     await waitFor(() => expect(screen.getAllByText('Acessos').length).toBeGreaterThan(0))
     expect(screen.queryByText('Minha fatura')).toBeNull()
     expect(screen.queryByText(/Falta pouco para abrir a sua loja/)).toBeNull()
+  })
+
+  it('gerente com contas_pagar:ver e pagamentos:ver vê o grupo Financeiro só com as telas que abre (kenji-r17-001)', async () => {
+    montar('gerente', 'pedidos', ['pedidos:ver', 'pagamentos:ver', 'contas_pagar:ver'])
+    await screen.findByText('Kenji Sushi Bar')
+    await waitFor(() => expect(screen.getAllByText('Contas a pagar').length).toBeGreaterThan(0))
+    expect(screen.getAllByText('Financeiro').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Acerto do motoboy').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Pagamentos').length).toBeGreaterThan(0)
+    expect(screen.queryByText('Notas fiscais')).toBeNull()
+    expect(screen.queryByText('Minha fatura')).toBeNull()
   })
 
   it('menu Mais do celular: o tema da tela atual não abre sozinho e o toque abre e fecha (cida-r5)', async () => {
