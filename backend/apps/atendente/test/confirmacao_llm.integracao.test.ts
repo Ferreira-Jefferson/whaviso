@@ -85,7 +85,7 @@ describe.skipIf(!online)('atendente: confirmação em texto com LLM', () => {
     return c
   }
 
-  it.each(['pode mandar sim, estou com fome', 'simm', 'cofirmo'])('"%s" confirma quando a LLM classifica confirmar', async (frase) => {
+  it.each(['pode mandar sim, estou com fome', 'cofirmo'])('"%s" confirma quando a LLM classifica confirmar', async (frase) => {
     const c = await novo()
     const { llm, chamadas } = llmFalsa('confirmar')
     await turno(c, llm, 'texto', frase)
@@ -93,10 +93,10 @@ describe.skipIf(!online)('atendente: confirmação em texto com LLM', () => {
     expect(await etapa(c)).not.toBe('confirmar')
   })
 
-  it('resposta da lista fechada não chama a LLM', async () => {
+  it.each(['SIM!', 'simm'])('resposta "%s" da lista fechada (casador tolera letra repetida) não chama a LLM', async (frase) => {
     const c = await novo()
     const { llm, chamadas } = llmFalsa('confirmar')
-    await turno(c, llm, 'texto', 'SIM!')
+    await turno(c, llm, 'texto', frase)
     expect(chamadas()).toBe(0)
     expect(await etapa(c)).not.toBe('confirmar')
   })
