@@ -18,7 +18,7 @@ export default function Entrar() {
         'Seu pagamento ainda não foi aprovado. Assim que confirmarmos, você recebe um e-mail e já pode entrar.',
       )
     } else if (motivo === 'negado') {
-      setErro('Acesso não permitido. Se você deveria ter acesso, entre em contato com o suporte.')
+      setErro('Seu acesso ainda não foi liberado. Peça ao dono da loja para liberar em Equipe.')
     }
   }, [])
 

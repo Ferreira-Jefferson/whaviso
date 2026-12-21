@@ -95,11 +95,11 @@ describe('RequireAcessoApp (gate de entrada)', () => {
     }
   }
 
-  it('nao cadastrado: desloga e volta para /entrar com "acesso nao permitido"', async () => {
+  it('nao cadastrado: desloga e volta para /entrar com a orientação de pedir a liberação ao dono', async () => {
     montarFetch(sondas('nao_cadastrado'))
     renderApp()
     await waitFor(() => expect(h.signOutMock).toHaveBeenCalled())
-    await screen.findByText(/Acesso não permitido/i)
+    await screen.findByText(/Seu acesso ainda não foi liberado. Peça ao dono da loja para liberar em Equipe/i)
     expect(screen.queryByText('CONTEUDO DO SHELL')).toBeNull()
     expect(screen.getByRole('heading', { name: /Entrar no Whaviso/i })).toBeTruthy()
   })
@@ -193,7 +193,7 @@ describe('RedirectSeLogado (espera confirmar acesso antes de redirecionar)', () 
     montarFetch(sondas('nao_cadastrado'))
     renderEntrar()
     await waitFor(() => expect(h.signOutMock).toHaveBeenCalled())
-    await screen.findByText(/Acesso não permitido/i)
+    await screen.findByText(/Seu acesso ainda não foi liberado. Peça ao dono da loja para liberar em Equipe/i)
     expect(screen.queryByText('CONTEUDO DO SHELL')).toBeNull()
   })
 })
