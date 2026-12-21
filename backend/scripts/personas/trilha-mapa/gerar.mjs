@@ -38,7 +38,10 @@ if (existsSync(arqPerguntas)) {
 const dados = JSON.stringify({ personas, perguntas }).replace(/</g, '\\u003c')
 const modelo = readFileSync(join(aqui, 'modelo.html'), 'utf8')
 if (!modelo.includes('/*__DADOS__*/null')) throw new Error('modelo.html sem o marcador /*__DADOS__*/null')
-const html = modelo.replace('/*__DADOS__*/null', () => dados)
+if (!modelo.includes('/*__REVISAO__*/')) throw new Error('modelo.html sem o marcador /*__REVISAO__*/')
+// As regras da revisão vivem em revisao.mjs (testadas); aqui entram como texto, sem "export".
+const regras = readFileSync(join(aqui, 'revisao.mjs'), 'utf8').replace(/^export /gm, '')
+const html = modelo.replace('/*__DADOS__*/null', () => dados).replace('/*__REVISAO__*/', () => regras)
 
 const saida = resolve(raiz, process.argv[2] ?? '.claude/trilha-mapa/index.html')
 mkdirSync(dirname(saida), { recursive: true })
