@@ -3,7 +3,7 @@
   "nome": "Helena Duarte",
   "resumo": "Admin da plataforma: monitora todas as lojas, dá suporte e confere a LGPD (mínimo necessário e auditoria)",
   "atualizado_em": "2026-12-20",
-  "rodada_atual": 16,
+  "rodada_atual": 17,
   "estacoes": [
     {
       "id": "conta",
@@ -1276,7 +1276,8 @@
       "nome": "LGPD: o mínimo necessário",
       "fase": 3,
       "rodadas": [
-        16
+        16,
+        17
       ],
       "verificado": [
         "nenhum telefone ou Pix em claro em tela do console (r8)",
@@ -1284,7 +1285,8 @@
         "api do console não devolve conteúdo de loja (r8)",
         "finalidade de cada dado exibido (r8)",
         "tela LGPD anonimiza cliente de teste com confirmação e registro (r16)",
-        "mensagens de entrada e saída e payload de envio limpos (r16)"
+        "mensagens de entrada e saída e payload de envio limpos (r16)",
+        "lista Conta com contagem de lojas e data de criação; anonimizar de ponta a ponta (r17)"
       ],
       "nao_testado": [],
       "itens": [
@@ -1382,9 +1384,16 @@
           "id": "helena-r16-001",
           "sev": "P3",
           "titulo": "Lista \"Conta\" da tela LGPD repete o mesmo nome sem código",
-          "estado": "corrigido",
+          "estado": "verificado",
           "relatorio": "docs/qa/reports/personas-20261220-rodada16/helena/_INDEX.md",
           "historico": [
+            {
+              "quando": "Rodada 17",
+              "data": "20/12/2026",
+              "tipo": "verificacao",
+              "veredito": "verificado",
+              "texto": "A lista Conta mostra \"Nome (N lojas, criada em dd/mm/aaaa hh:mm)\": 2 lojas 09:05, 2 lojas 01:34, 1 loja 01:29 e 1 loja 01:29. Distingue 3 das 4 contas; duas seguem idênticas (ver helena-r17-001). Anonimizar de ponta a ponta numa conta de teste: confirmação \"Anonimizar este cliente?\", mensagem verde, mensagens de entrada e saída viram \"[removido (LGPD)]\" no banco."
+            },
             {
               "quando": "Leva 20",
               "data": "20/12/2026",
@@ -1397,6 +1406,23 @@
               "tipo": "achado",
               "texto": "A lista \"Conta\" da tela LGPD mostra \"Marmitaria da Cida\" 4 vezes, sem código nem e-mail. A operadora não sabe qual conta escolher. A tela de evals já usa \"Nome (código X)\"."
             }
+          ],
+          "verificado_na": 17
+        },
+        {
+          "id": "helena-r17-001",
+          "estado": "aberto",
+          "sev": "P3",
+          "titulo": "Lista Conta da LGPD ainda repete duas contas idênticas (mesmo nome, 1 loja, mesmo minuto) e não mostra o nome das lojas",
+          "rodada": 17,
+          "relatorio": "docs/qa/reports/personas-20261220-rodada17/helena/_INDEX.md",
+          "historico": [
+            {
+              "quando": "Rodada 17",
+              "data": "20/12/2026",
+              "tipo": "achado",
+              "texto": "Passos: /plataforma/lgpd, buscar \"Cida\", abrir a lista Conta. Esperado: achar a conta certa sem tentativa e erro. Obtido: duas opções \"Marmitaria da Cida (1 loja, criada em 20/12/2026 01:29)\" iguais; o nome da loja só aparece depois de escolher a conta. Pode ser só dado do laboratório (contas criadas no mesmo minuto), mas dono com nome repetido de loja sofreria o mesmo. Sugestão: listar o nome das lojas na opção."
+            }
           ]
         }
       ]
@@ -1406,14 +1432,16 @@
       "nome": "Grade de acessos e equipe da plataforma",
       "fase": 3,
       "rodadas": [
-        16
+        16,
+        17
       ],
       "verificado": [
         "mudar uma célula e ver o efeito na hora (r8)",
         "evento plataforma.acesso_alterado com quem mudou (r8)",
         "acessos:gerir não se delega (r8)",
         "sempre resta um admin ativo (r8)",
-        "mudar célula (Convidado: Ver assinaturas e faturas) salva e vale na hora; evento plataforma.acesso_alterado com de/para e quem mudou; célula revertida (r16)"
+        "mudar célula (Convidado: Ver assinaturas e faturas) salva e vale na hora; evento plataforma.acesso_alterado com de/para e quem mudou; célula revertida (r16)",
+        "tela Acessos abre com admin travado e sem erro (r17)"
       ],
       "nao_testado": [],
       "itens": []
@@ -1423,11 +1451,13 @@
       "nome": "Outros papéis do console",
       "fase": 3,
       "rodadas": [
-        16
+        16,
+        17
       ],
       "verificado": [
         "suporte, financeiro, operador e convidado veem só o que a grade permite (r8)",
-        "convidado vê só Painel, Usuários e Cobrança com a grade alterada; Planos dá Sem permissão (r16)"
+        "convidado vê só Painel, Usuários e Cobrança com a grade alterada; Planos dá Sem permissão (r16)",
+        "sonda GET /v1/pedidos e /v1/clientes com a operadora: 403 \"Sem acesso a nenhuma loja\" (r17); papéis secundários não reabertos com outra conta"
       ],
       "nao_testado": [],
       "itens": [
@@ -1468,11 +1498,13 @@
       "nome": "Fim do dia de monitoramento",
       "fase": 3,
       "rodadas": [
-        16
+        16,
+        17
       ],
       "verificado": [
         "ciclo completo do admin (r8)",
-        "passada final: Painel, Usuários, LGPD, Acessos e Configurações abrem sem erro (r16)"
+        "passada final: Painel, Usuários, LGPD, Acessos e Configurações abrem sem erro (r16)",
+        "passada r17: Painel, Usuários, Acessos, Acessos de login, LGPD e Configurações abrem sem erro"
       ],
       "nao_testado": [],
       "itens": []
