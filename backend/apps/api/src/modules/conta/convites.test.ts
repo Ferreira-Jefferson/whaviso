@@ -61,6 +61,28 @@ d('convites (integracao)', () => {
     expect((await chamar(t.dono, 'GET', '/convites')).json().convites).toEqual([])
   })
 
+  it('o aceite grava o nome do perfil e a lista da equipe devolve esse nome', async () => {
+    const t = await montar(c)
+    const conv = (await chamar(t.dono, 'POST', '/convites', { papel: 'atendente', loja_destino_id: t.lojaA })).json()
+    const convidado = await criarUsuario(c)
+    await poolSuper.query(
+      `update auth.users set raw_user_meta_data = jsonb_build_object('full_name', $2::text) where id = $1`,
+      [convidado, '  Ana Souza  '],
+    )
+    expect((await chamar(convidado, 'POST', '/convites/aceitar', { token: tokenDoLink(conv.link) })).statusCode).toBe(200)
+    const membros = (await chamar(t.dono, 'GET', '/membros')).json().membros
+    expect(membros.find((m: { user_id: string }) => m.user_id === convidado).nome).toBe('Ana Souza')
+  })
+
+  it('perfil sem nome: o membro entra com nome nulo e a lista segue funcionando', async () => {
+    const t = await montar(c)
+    const conv = (await chamar(t.dono, 'POST', '/convites', { papel: 'atendente', loja_destino_id: t.lojaA })).json()
+    const convidado = await criarUsuario(c)
+    expect((await chamar(convidado, 'POST', '/convites/aceitar', { token: tokenDoLink(conv.link) })).statusCode).toBe(200)
+    const membros = (await chamar(t.dono, 'GET', '/membros')).json().membros
+    expect(membros.find((m: { user_id: string }) => m.user_id === convidado).nome).toBeNull()
+  })
+
   it('token errado 404, reuso 409, revogado e expirado 410', async () => {
     const t = await montar(c)
     const u = await criarUsuario(c)

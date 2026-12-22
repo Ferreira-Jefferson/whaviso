@@ -26,6 +26,8 @@ export const MembroSaida = z.strictObject({
   criado_em: dataHora,
   /** E-mail do login (Auth). null se o usuario nao tem e-mail. */
   email: z.string().nullable(),
+  /** Nome do perfil do login (Google/Auth), gravado no aceite do convite. null se o login não tem nome. */
+  nome: z.string().nullable(),
 })
 export const MembrosSaida = z.strictObject({ membros: z.array(MembroSaida) })
 

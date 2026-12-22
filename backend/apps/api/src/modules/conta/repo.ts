@@ -23,6 +23,8 @@ export interface MembroLinha {
   loja_id: string | null
   papel: PapelMembro
   ativo: boolean
+  /** Nome do perfil do login, gravado no aceite do convite. null se o login não tem nome. */
+  nome: string | null
   criado_em: string
 }
 
@@ -179,13 +181,13 @@ export async function renomearConta(exec: Executor, contaId: string, nome: strin
 
 export async function inserirMembro(
   exec: Executor,
-  m: { contaId: string; lojaId: string | null; userId: string; papel: PapelMembro },
+  m: { contaId: string; lojaId: string | null; userId: string; papel: PapelMembro; nome?: string | null },
 ): Promise<MembroLinha> {
   const r = await consultarUm<Bruto<MembroLinha>>(
     exec,
-    sql`insert into public.membros (conta_id, loja_id, user_id, papel)
-         values (${m.contaId}, ${m.lojaId}, ${m.userId}, ${m.papel})
-         returning id, conta_id, user_id, loja_id, papel, ativo, criado_em`,
+    sql`insert into public.membros (conta_id, loja_id, user_id, papel, nome)
+         values (${m.contaId}, ${m.lojaId}, ${m.userId}, ${m.papel}, ${m.nome ?? null})
+         returning id, conta_id, user_id, loja_id, papel, ativo, nome, criado_em`,
   )
   return mapMembro(r!)
 }
@@ -193,7 +195,7 @@ export async function inserirMembro(
 export async function listarMembros(exec: Executor, contaId: string): Promise<MembroLinha[]> {
   const rs = await consultar<Bruto<MembroLinha>>(
     exec,
-    sql`select id, conta_id, user_id, loja_id, papel, ativo, criado_em from public.membros
+    sql`select id, conta_id, user_id, loja_id, papel, ativo, nome, criado_em from public.membros
          where conta_id = ${contaId} order by criado_em, id`,
   )
   return rs.map(mapMembro)
@@ -206,7 +208,7 @@ export async function buscarMembro(
 ): Promise<MembroLinha | null> {
   const r = await consultarUm<Bruto<MembroLinha>>(
     exec,
-    sql`select id, conta_id, user_id, loja_id, papel, ativo, criado_em from public.membros
+    sql`select id, conta_id, user_id, loja_id, papel, ativo, nome, criado_em from public.membros
          where id = ${id} and conta_id = ${contaId}`,
   )
   return r ? mapMembro(r) : null
@@ -231,12 +233,13 @@ export async function atualizarMembro(
   contaId: string,
   papel: PapelMembro,
   ativo: boolean,
+  nome?: string | null,
 ): Promise<MembroLinha> {
   const r = await consultarUm<Bruto<MembroLinha>>(
     exec,
-    sql`update public.membros set papel = ${papel}, ativo = ${ativo}
+    sql`update public.membros set papel = ${papel}, ativo = ${ativo}, nome = coalesce(nome, ${nome ?? null})
           where id = ${id} and conta_id = ${contaId}
-         returning id, conta_id, user_id, loja_id, papel, ativo, criado_em`,
+         returning id, conta_id, user_id, loja_id, papel, ativo, nome, criado_em`,
   )
   return mapMembro(r!)
 }
@@ -250,7 +253,7 @@ export async function membroExato(
 ): Promise<MembroLinha | null> {
   const r = await consultarUm<Bruto<MembroLinha>>(
     exec,
-    sql`select id, conta_id, user_id, loja_id, papel, ativo, criado_em from public.membros
+    sql`select id, conta_id, user_id, loja_id, papel, ativo, nome, criado_em from public.membros
          where user_id = ${userId} and conta_id = ${contaId}
            and loja_id is not distinct from ${lojaId}::uuid`,
   )
@@ -452,6 +455,15 @@ export async function emailsDosUsuarios(exec: Executor, ids: string[]): Promise<
     sql`select user_id, email from public.plataforma_auth_info(${ids}::uuid[])`,
   )
   return new Map(rs.map((r) => [r.user_id, r.email]))
+}
+
+/** Nome do perfil (Google ou metadados do Auth) via função SECURITY DEFINER (0179). null se não há nome. */
+export async function nomeDoUsuario(exec: Executor, userId: string): Promise<string | null> {
+  const r = await consultarUm<{ nome: string | null }>(
+    exec,
+    sql`select nome from public.plataforma_auth_nome(array[${userId}]::uuid[]) limit 1`,
+  )
+  return r?.nome ?? null
 }
 
 /** Revoga um convite pendente. false se ja estava aceito/revogado. */

@@ -33,7 +33,7 @@ import {
 } from '../api'
 import { ConvidarDialog } from '../components/ConvidarDialog'
 import { EnviarConviteWhats } from '../components/EnviarConviteWhats'
-import { ROTULO_CARGO, agruparConvites, type GrupoConvite } from '../rotulos'
+import { ROTULO_CARGO, agruparConvites, rotuloMembro, type GrupoConvite } from '../rotulos'
 
 const OPCOES_CARGO: ReadonlyArray<{ value: CargoConvite; label: string }> = [
   { value: 'gerente', label: 'Gerente' },
@@ -224,7 +224,8 @@ export default function Equipe() {
               <li key={m.id}>
                 <Card className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-tinta">{m.email ?? 'Sem e-mail'}</p>
+                    <p className="truncate text-sm font-medium text-tinta">{rotuloMembro(m)}</p>
+                    {m.nome && m.email && <p className="truncate text-xs text-tinta-2">{m.email}</p>}
                     <div className="mt-1 flex flex-wrap items-center gap-2">
                       <Badge tom={m.papel === 'dono' ? 'marca' : 'neutro'}>{ROTULO_CARGO[m.papel]}</Badge>
                       <span className="text-sm text-tinta-2">{rotuloLoja(m.loja_id)}</span>
@@ -234,7 +235,7 @@ export default function Equipe() {
                     <div className="flex flex-wrap items-center gap-2">
                       <Select
                         className="w-48"
-                        ariaLabel={`Cargo de ${m.email ?? 'sem e-mail'} em ${rotuloLoja(m.loja_id)}`}
+                        ariaLabel={`Cargo de ${rotuloMembro(m)} em ${rotuloLoja(m.loja_id)}`}
                         value={m.papel as CargoConvite}
                         options={opcoesCargo(m)}
                         onChange={(papel) => papel !== m.papel && setATrocar({ membro: m, papel })}
@@ -254,7 +255,7 @@ export default function Equipe() {
               <ul className="mt-2 flex flex-col gap-1">
                 {inativos.map((m) => (
                   <li key={m.id}>
-                    {m.email ?? 'Sem e-mail'} · {ROTULO_CARGO[m.papel]} em {rotuloLoja(m.loja_id)}
+                    {rotuloMembro(m)} · {ROTULO_CARGO[m.papel]} em {rotuloLoja(m.loja_id)}
                   </li>
                 ))}
               </ul>
@@ -322,7 +323,7 @@ export default function Equipe() {
         onConfirmar={confirmarTroca}
         onCancelar={() => setATrocar(null)}
       >
-        {aTrocar?.membro.email ?? 'A pessoa'} passa de {aTrocar ? ROTULO_CARGO[aTrocar.membro.papel] : ''} para{' '}
+        {aTrocar ? rotuloMembro(aTrocar.membro) : 'A pessoa'} passa de {aTrocar ? ROTULO_CARGO[aTrocar.membro.papel] : ''} para{' '}
         {aTrocar ? ROTULO_CARGO[aTrocar.papel] : ''} em {rotuloLoja(aTrocar?.membro.loja_id ?? null)}. A mudança vale na hora.
       </ConfirmDialog>
 
@@ -336,7 +337,7 @@ export default function Equipe() {
         onConfirmar={confirmarRemover}
         onCancelar={() => setARemover(null)}
       >
-        {aRemover?.email ?? 'A pessoa'} perde o acesso a {rotuloLoja(aRemover?.loja_id ?? null)} na hora.
+        {aRemover ? rotuloMembro(aRemover) : 'A pessoa'} perde o acesso a {rotuloLoja(aRemover?.loja_id ?? null)} na hora.
       </ConfirmDialog>
     </div>
   )

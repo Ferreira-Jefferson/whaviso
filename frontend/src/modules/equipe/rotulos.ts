@@ -69,7 +69,12 @@ export const RESUMO_CARGOS: readonly ResumoCargo[] = [
   },
 ]
 
-import type { Convite } from './api'
+import type { Convite, Membro } from './api'
+
+/** Nome do membro na lista: o nome do perfil, senão o e-mail, senão "Sem e-mail". */
+export function rotuloMembro(m: Pick<Membro, 'nome' | 'email'>): string {
+  return m.nome || m.email || 'Sem e-mail'
+}
 
 /** Convites pendentes da mesma pessoa e do mesmo cargo viram uma linha só, com todas as lojas dela. */
 export interface GrupoConvite {

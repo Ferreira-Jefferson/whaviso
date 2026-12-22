@@ -16,6 +16,7 @@ import {
   retirarLiberacaoDeConvite,
   inserirConta,
   inserirMembro,
+  nomeDoUsuario,
   lojasDaConta,
   listarMembros,
   renomearConta,
@@ -67,6 +68,7 @@ export async function criarConta(
       lojaId: null,
       userId,
       papel: 'dono',
+      nome: await nomeDoUsuario(tx, userId),
     })
     await auditar(tx, { tipo: 'conta.criada', entidade: 'conta', entidadeId: conta.id })
     await auditar(tx, {

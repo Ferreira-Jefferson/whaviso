@@ -22,9 +22,9 @@ const L1 = '11111111-1111-4111-8111-111111111111'
 const EU = '44444444-4444-4444-8444-444444444444'
 const OUTRA = '55555555-5555-4555-8555-555555555555'
 
-function membro(id: string, userId: string, email: string, papel: string) {
+function membro(id: string, userId: string, email: string, papel: string, nome: string | null = null) {
   return {
-    id, user_id: userId, loja_id: L1, papel, ativo: true, email, criado_em: '2026-01-01T00:00:00.000Z',
+    id, user_id: userId, loja_id: L1, papel, ativo: true, email, nome, criado_em: '2026-01-01T00:00:00.000Z',
   }
 }
 
@@ -42,7 +42,7 @@ describe('Equipe: Tirar acesso', () => {
             JSON.stringify({
               membros: [
                 membro('66666666-6666-4666-8666-666666666666', EU, 'larissa@x.lab', 'gerente'),
-                membro('77777777-7777-4777-8777-777777777777', OUTRA, 'bruno@x.lab', 'atendente'),
+                membro('77777777-7777-4777-8777-777777777777', OUTRA, 'bruno@x.lab', 'atendente', 'Bruno Alves'),
                 membro('88888888-8888-4888-8888-888888888888', '99999999-9999-4999-8999-999999999999', 'dona@x.lab', 'dono'),
               ],
             }),
@@ -73,7 +73,9 @@ describe('Equipe: Tirar acesso', () => {
         </AuthProvider>
       </QueryClientProvider>,
     )
-    await screen.findByText('bruno@x.lab', {}, { timeout: 8000 })
+    await screen.findByText('Bruno Alves', {}, { timeout: 8000 })
+    expect(screen.getByText('bruno@x.lab')).toBeTruthy()
+    expect(screen.getByText('larissa@x.lab')).toBeTruthy()
     expect(screen.getByText('larissa@x.lab')).toBeTruthy()
     expect(screen.getAllByRole('button', { name: 'Tirar acesso' })).toHaveLength(1)
     // marcos-r10-p3-acesso-sem-dono: o dono aparece na lista, sem botão para tirar o acesso dele.

@@ -18,6 +18,7 @@ import {
   revogarPendentesDoAlvo,
   inserirConvite,
   inserirMembro,
+  nomeDoUsuario,
   listarConvitesPendentes,
   lojaDaConta,
   membroExato,
@@ -205,13 +206,16 @@ async function aplicarConvite(
   if (!(await consumirConvite(tx, convite.id, userId))) {
     throw new Conflito('Convite já utilizado', 'convite_ja_aceito')
   }
+  // O nome vem do perfil do login (Google ou metadados do Auth); sem nome, a lista usa o e-mail.
+  const nome = await nomeDoUsuario(tx, userId)
   const membro = exato
-    ? await atualizarMembro(tx, exato.id, convite.conta_id, convite.papel, true)
+    ? await atualizarMembro(tx, exato.id, convite.conta_id, convite.papel, true, nome)
     : await inserirMembro(tx, {
         contaId: convite.conta_id,
         lojaId: convite.loja_id,
         userId,
         papel: convite.papel,
+        nome,
       })
   await auditar(tx, {
     tipo: 'membro.aceito',
