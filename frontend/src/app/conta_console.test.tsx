@@ -70,9 +70,10 @@ describe('primeiro acesso, conta sem loja', () => {
     expect(screen.queryByText('Offline')).toBeNull()
     expect(screen.queryByRole('status', { name: '' })).toBeNull()
 
-    expect(document.querySelector('dialog')).toBeNull()
+    // A folha "Mais" é um <dialog> nativo sempre presente: fechada e sem conteúdo. Nenhum outro existe.
+    const janelas = [...document.querySelectorAll('dialog')].filter((d) => d.getAttribute('aria-label') !== 'Mais áreas' || d.open || d.childElementCount > 0)
+    expect(janelas).toHaveLength(0)
     expect(document.querySelector('[aria-label="Sair da conta?"]')).toBeNull()
-    expect(screen.queryAllByRole('dialog', { hidden: true })).toHaveLength(0)
 
     expect(urls.filter((u) => u.includes('/acessos/minhas'))).toHaveLength(0)
     expect(urls.filter((u) => u.includes('/realtime/stream'))).toHaveLength(0)

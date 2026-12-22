@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ENTRADA_ESTADO } from '../guards'
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
-import { ArrowRight, ChevronRight, LayoutDashboard, MoreHorizontal, Plus, Rocket, Store } from 'lucide-react'
+import { ArrowRight, ChevronRight, LayoutDashboard, MoreHorizontal, Plus, Rocket, Store, X } from 'lucide-react'
 import { BotaoSair } from './BotaoSair'
 import { SeletorLoja, useTenant } from '@/shared/tenant'
 import { useEstadoRealtime } from '@/shared/realtime'
@@ -266,9 +266,9 @@ function RailColapsado({ onExpandir }: { onExpandir: () => void }) {
               role="menu"
               aria-label={g.rotulo}
               data-aberto={estaAberto}
-              className="whv-pop absolute left-[46px] top-[-8px] z-30 min-w-[184px] rounded-[14px] border border-linha bg-cartao p-[7px] shadow-[0_10px_30px_-8px_rgba(32,50,42,.28),0_2px_8px_rgba(32,50,42,.08)]"
+              className="whv-pop absolute left-[46px] top-[-8px] z-30 min-w-[184px] rounded-[14px] border border-linha bg-cartao p-[7px] shadow-flutuante"
             >
-              <p className="px-[9px] pb-1.5 pt-[5px] text-[10.5px] font-bold uppercase tracking-wider text-tinta-2">{g.rotulo}</p>
+              <p className="px-[9px] pb-1.5 pt-[5px] text-mini font-bold uppercase tracking-wider text-tinta-2">{g.rotulo}</p>
               {g.itens.map((r) => {
                 const IconeItem = r.icone
                 return (
@@ -279,7 +279,7 @@ function RailColapsado({ onExpandir }: { onExpandir: () => void }) {
                     onClick={() => setAberto(null)}
                     className={({ isActive }) =>
                       cn(
-                        'flex items-center gap-2.5 whitespace-nowrap rounded-[9px] px-[9px] py-[7px] text-[13px] font-medium',
+                        'flex items-center gap-2.5 whitespace-nowrap rounded-[9px] px-[9px] py-[7px] text-miudo font-medium',
                         FOCO,
                         isActive ? 'bg-salvia-claro font-bold text-salvia' : 'text-tinta hover:bg-black/5',
                       )
@@ -343,32 +343,54 @@ function BarraInferior() {
   const fixas = visiveis.filter((r) => r.fixoNoMobile).slice(0, 4)
   const resto = visiveis.filter((r) => !fixas.includes(r))
   const restoAtivo = resto.some((r) => pathname.startsWith(`/${r.caminho}`))
-  const painel = useRef<HTMLDivElement>(null)
+  const folha = useRef<HTMLDialogElement>(null)
   // Folha "Mais": uma secao por tema, sempre recolhida ao abrir. Nada abre sozinho: o toque no tema
   // abre, o toque seguinte fecha. O tema da tela atual só ganha destaque na cor (kenji/cida-r5).
   const [secaoAberta, setSecaoAberta] = useState<GrupoNav | null>(null)
 
+  // <dialog> nativo: prende o foco, fecha no Esc (e no gesto de voltar) e devolve o foco ao "Mais".
+  useEffect(() => {
+    const el = folha.current
+    if (!el) return
+    if (aberto && !el.open) el.showModal()
+    else if (!aberto && el.open) el.close()
+  }, [aberto])
+
+  // A folha é só do celular: ao alargar a tela (tablet em pé para deitado) ela fecha, senão a janela
+  // sumiria por CSS e deixaria a página travada.
   useEffect(() => {
     if (!aberto) return
-    const tecla = (e: KeyboardEvent) => e.key === 'Escape' && setAberto(false)
-    document.addEventListener('keydown', tecla)
-    painel.current?.querySelector<HTMLElement>('a')?.focus()
-    return () => document.removeEventListener('keydown', tecla)
+    const larga = window.matchMedia?.('(min-width: 768px)')
+    const aoMudar = () => larga?.matches && setAberto(false)
+    larga?.addEventListener('change', aoMudar)
+    return () => larga?.removeEventListener('change', aoMudar)
   }, [aberto])
 
   const itemBase = cn('relative flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium', FOCO)
 
   return (
     <>
-      {aberto && (
-        <div className="fixed inset-0 z-40 md:hidden">
-          <button type="button" aria-label="Fechar menu" className="absolute inset-0 bg-tinta/30" onClick={() => setAberto(false)} />
-          <div
-            ref={painel}
-            role="dialog"
-            aria-label="Mais áreas"
-            className="animate-sheet absolute inset-x-0 bottom-0 max-h-[80dvh] overflow-y-auto rounded-t-[20px] border-t border-linha bg-papel p-4 pb-[calc(env(safe-area-inset-bottom)+16px)]"
-          >
+      <dialog
+        ref={folha}
+        aria-label="Mais áreas"
+        // Os eventos do aviso "Sair da conta?" (outra janela, aninhada) sobem até aqui: só valem os da folha.
+        onClose={(e) => e.target === e.currentTarget && setAberto(false)}
+        // O miolo cobre a folha inteira: clique no próprio <dialog> só pode ser no fundo escurecido.
+        onClick={(e) => e.target === e.currentTarget && setAberto(false)}
+        className="animate-sheet m-0 mt-auto max-h-[80dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[20px] border-0 border-t border-linha bg-papel p-0 text-tinta backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-tinta/30 md:hidden"
+      >
+        {aberto && (
+          <div className="pb-[calc(env(safe-area-inset-bottom)+16px)] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-2">
+            <div className="flex justify-end">
+              <button
+                type="button"
+                aria-label="Fechar menu"
+                onClick={() => setAberto(false)}
+                className={cn('-mr-2 flex size-11 items-center justify-center rounded-full text-tinta-2 hover:bg-black/5', FOCO)}
+              >
+                <X className="size-5" strokeWidth={1.75} aria-hidden />
+              </button>
+            </div>
             {GRUPOS_NAV.map((g) => {
               const itens = resto.filter((r) => r.grupo === g.id)
               if (itens.length === 0) return null
@@ -392,8 +414,8 @@ function BarraInferior() {
             <LinkConsole onNavegar={() => setAberto(false)} />
             <BotaoSair className="mt-2 w-full border-t border-linha pt-3" />
           </div>
-        </div>
-      )}
+        )}
+      </dialog>
       <nav
         aria-label="Navegação principal"
         className="fixed inset-x-0 bottom-0 z-30 flex h-16 border-t border-linha bg-papel/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"

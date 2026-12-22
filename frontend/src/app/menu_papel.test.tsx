@@ -35,6 +35,17 @@ const ONBOARDING = {
   tempo_ate_primeiro_pedido_min: null,
 }
 
+/** O jsdom não implementa <dialog>: abre e fecha pelo atributo e dispara o `close` como o navegador. */
+function simularDialog() {
+  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+    this.setAttribute('open', '')
+  }
+  HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+    this.removeAttribute('open')
+    this.dispatchEvent(new Event('close'))
+  }
+}
+
 function montar(
   papel: 'dono' | 'gerente',
   rota = 'pedidos',
@@ -129,6 +140,7 @@ describe('menu e avisos por papel', () => {
   })
 
   it('menu Mais do celular: o tema da tela atual não abre sozinho e o toque abre e fecha (cida-r5)', async () => {
+    simularDialog()
     montar('dono', 'equipe')
     await screen.findByText('Kenji Sushi Bar')
     fireEvent.click(await screen.findByRole('button', { name: /^Mais$/ }))
@@ -142,12 +154,7 @@ describe('menu e avisos por papel', () => {
   })
 
   it('celular: Mais > Sair abre a confirmação e Sair desloga (cida-r1-p3-sair)', async () => {
-    HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-      this.setAttribute('open', '')
-    }
-    HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
-      this.removeAttribute('open')
-    }
+    simularDialog()
     montar('dono', 'equipe')
     await screen.findByText('Kenji Sushi Bar')
     fireEvent.click(await screen.findByRole('button', { name: /^Mais$/ }))
