@@ -1,6 +1,6 @@
 // Testes de renderizacao e acessibilidade do ui kit base (papeis, nomes, teclado).
 import { useState } from 'react'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import {
   Badge,
@@ -121,6 +121,30 @@ describe('ui kit', () => {
     )
     expect(screen.getAllByText('Pizza').length).toBeGreaterThan(0)
     expect(screen.getByText('Itens')).toBeTruthy()
+  })
+
+  it('TableResponsive: linha clicável abre por botão na coluna principal, uma vez por clique', () => {
+    const abrir = vi.fn()
+    render(
+      <TableResponsive
+        legenda="Itens"
+        chaveLinha={(l: { id: string; n: string }) => l.id}
+        linhas={[{ id: '1', n: 'Pizza' }]}
+        onRowClick={abrir}
+        colunas={[
+          { chave: 'n', titulo: 'Nome', principal: true, render: (l) => l.n },
+          { chave: 'i', titulo: 'Código', render: (l) => <span>cod {l.id}</span> },
+        ]}
+      />,
+    )
+    // O botão é o que o Tab alcança; na tabela e no card há um para a linha, nunca um dentro do outro.
+    const botao = within(screen.getByRole('table')).getByRole('button', { name: 'Pizza' })
+    expect(botao.querySelector('button')).toBeNull()
+    fireEvent.click(botao)
+    expect(abrir).toHaveBeenCalledTimes(1)
+    // O mouse continua valendo na linha inteira.
+    fireEvent.click(within(screen.getByRole('table')).getByText('cod 1'))
+    expect(abrir).toHaveBeenCalledTimes(2)
   })
 
   it('Toast: regiao aria-live e mensagem', () => {

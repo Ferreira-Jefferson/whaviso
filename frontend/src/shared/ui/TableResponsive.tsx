@@ -1,9 +1,13 @@
-// TableResponsive: tabela em desktop (>=md) e cards empilhados em mobile,
+// TableResponsive: tabela quando o bloco é largo, cards empilhados quando é estreito,
 // SEM scroll horizontal (plano seção 7). Genérico na linha.
 //
-// Cada coluna define como renderizar a célula; no mobile o rótulo da coluna
+// A troca segue a largura do PRÓPRIO bloco (container query), não a da tela: com menu lateral
+// ou dentro de um quadro, o espaço é bem menor que a janela.
+//
+// Cada coluna define como renderizar a célula; no card o rótulo da coluna
 // aparece ao lado do valor (exceto colunas marcadas como `principal`, que
-// viram o título do card). Uma linha inteira pode ser clicável (onRowClick).
+// viram o título do card). Uma linha inteira pode ser clicável (onRowClick): o teclado entra
+// por um botão na coluna `principal` (sem ela, na primeira coluna), que só deve ter texto.
 import { Fragment, type ReactNode } from 'react'
 import { cn } from './cn'
 
@@ -40,11 +44,19 @@ export function TableResponsive<L>({
   legenda,
 }: TableResponsiveProps<L>) {
   const clicavel = Boolean(onRowClick)
+  const colunaDoBotao = (colunas.find((c) => c.principal) ?? colunas[0])?.chave
+  // Mais colunas pedem mais largura antes de virar tabela. Classes inteiras para o Tailwind achar.
+  const corte =
+    colunas.length <= 4
+      ? { tabela: '@xl:table', cards: '@xl:hidden' }
+      : colunas.length <= 5
+        ? { tabela: '@3xl:table', cards: '@3xl:hidden' }
+        : { tabela: '@4xl:table', cards: '@4xl:hidden' }
 
   return (
-    <>
-      {/* Desktop: tabela */}
-      <table className="hidden w-full border-collapse text-sm md:table">
+    <div className="@container w-full min-w-0">
+      {/* Bloco largo: tabela */}
+      <table className={cn('hidden w-full border-collapse text-sm', corte.tabela)}>
         <caption className="sr-only">{legenda}</caption>
         <thead>
           <tr className="border-b border-linha text-left text-xs uppercase tracking-wide text-tinta-2">
@@ -80,7 +92,25 @@ export function TableResponsive<L>({
                     c.alinhar === 'direita' && 'text-right',
                   )}
                 >
-                  {c.render(linha)}
+                  {onRowClick && c.chave === colunaDoBotao ? (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        // Sem parar aqui, o clique também subiria para a linha e abriria duas vezes.
+                        e.stopPropagation()
+                        onRowClick(linha)
+                      }}
+                      className={cn(
+                        'block w-full cursor-pointer rounded-input',
+                        c.alinhar === 'direita' ? 'text-right' : 'text-left',
+                        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia',
+                      )}
+                    >
+                      {c.render(linha)}
+                    </button>
+                  ) : (
+                    c.render(linha)
+                  )}
                 </td>
               ))}
             </tr>
@@ -88,8 +118,8 @@ export function TableResponsive<L>({
         </tbody>
       </table>
 
-      {/* Mobile: cards */}
-      <ul className="flex flex-col gap-3 md:hidden">
+      {/* Bloco estreito: cards */}
+      <ul className={cn('flex flex-col gap-3', corte.cards)}>
         {linhas.map((linha) => {
           // Card clicavel: o botao fica SO na coluna principal e se estica sobre o card (after:inset-0).
           // Assim nao existe <button> dentro de <button>: controles das outras colunas (ex.: Switch)
@@ -148,6 +178,6 @@ export function TableResponsive<L>({
           )
         })}
       </ul>
-    </>
+    </div>
   )
 }
