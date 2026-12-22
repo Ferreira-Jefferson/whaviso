@@ -138,7 +138,7 @@ export async function semearMotoboy(
   return r.rows[0]!.id
 }
 
-/** Pedido entregue (status entregue) numa data/hora UTC, com motoboy e zona opcionais. */
+/** Pedido entregue (status entregue) numa data/hora UTC, com motoboy e zona opcionais. O pedido nasce 1 hora antes: o banco exige entregue_em >= criado_em. */
 export async function semearPedidoEntregue(
   loja: string,
   o: { motoboyId: string | null; zonaId: string | null; entregueEmUtc: string; status?: string },
@@ -146,8 +146,9 @@ export async function semearPedidoEntregue(
   const codigo = `T${randomUUID().slice(0, 8)}`
   const r = await poolSuper.query<{ id: string }>(
     `insert into public.pedidos (loja_id, codigo, status, modalidade, subtotal_centavos, total_centavos,
-                                 motoboy_id, zona_id, entregue_em)
-     values ($1,$2,$3::status_pedido,'entrega',2000,2000,$4,$5,$6) returning id`,
+                                 motoboy_id, zona_id, entregue_em, criado_em)
+     values ($1,$2,$3::status_pedido,'entrega',2000,2000,$4,$5,$6::timestamptz,$6::timestamptz - interval '1 hour')
+     returning id`,
     [loja, codigo, o.status ?? 'entregue', o.motoboyId, o.zonaId, o.entregueEmUtc],
   )
   return r.rows[0]!.id
