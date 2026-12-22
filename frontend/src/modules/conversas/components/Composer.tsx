@@ -9,10 +9,12 @@ interface Props {
   enviando: boolean
   /** Quando preenchido, o campo some e mostramos o motivo (ex.: janela fechada, com a automacao). */
   bloqueio: string | null
+  /** Aviso discreto acima do campo (ex.: o 1o envio assume a conversa). */
+  dica?: string | null
 }
 
 /** Caixa de resposta do atendente. So aparece quando o contrato permite responder (conversa em 'humano'). */
-export function Composer({ aoEnviar, enviando, bloqueio }: Props) {
+export function Composer({ aoEnviar, enviando, bloqueio, dica }: Props) {
   const [texto, setTexto] = useState('')
 
   if (bloqueio) {
@@ -50,6 +52,7 @@ export function Composer({ aoEnviar, enviando, bloqueio }: Props) {
 
   return (
     <form onSubmit={aoSubmeter} className="flex-none border-t border-linha bg-cartao px-3 py-2.5">
+      {dica && <p className="mb-1.5 text-[12px] text-tinta-2">{dica}</p>}
       <div className="flex items-end gap-2">
         <textarea
           value={texto}

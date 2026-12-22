@@ -1,7 +1,7 @@
 // Integracao (Postgres LOCAL whaviso_dev_conversas): resposta humana via outbox, janela, encerrar, eventos e rate limit.
 import { randomUUID } from 'node:crypto'
 import { describe, it, expect } from 'vitest'
-import { bancoAcessivel, poolSuper } from '../../../test/db'
+import { bancoAcessivel, poolSuper, criarUsuario, criarMembro } from '../../../test/db'
 import { criarHarness, bearer, horas } from './tests/harness'
 import { JANELA_MS } from './janela'
 import { criarCliente, criarConversa } from './tests/fixtures'
@@ -135,9 +135,8 @@ d('conversas: escrita (responder e encerrar)', () => {
 
     h.relogio = () => entrada
     const ia = await criarConversa(m, (await criarCliente(m.lojaId, 'H')).id, { status: 'ia', ultimaEntrada: entrada })
-    const rIa = await enviar(ia)
-    expect(rIa.statusCode).toBe(409)
-    expect(rIa.json().error.code).toBe('conversa_com_ia')
+    // Conversa com a IA: o 1o envio assume sozinho (ver os testes de "assume ao responder" abaixo).
+    expect((await enviar(ia)).statusCode).toBe(201)
 
     const enc = await criarConversa(m, (await criarCliente(m.lojaId, 'I')).id, { status: 'encerrada', ultimaEntrada: entrada })
     expect((await enviar(enc)).json().error.code).toBe('conversa_encerrada')
@@ -147,7 +146,7 @@ d('conversas: escrita (responder e encerrar)', () => {
     expect((await enviar(pausado)).json().error.code).toBe('numero_indisponivel')
 
     const { rows } = await poolSuper.query('select count(*)::int n from public.envios where loja_id=$1', [m.lojaId])
-    expect(rows[0].n).toBe(1) // so o envio da borda aberta
+    expect(rows[0].n).toBe(2) // a borda aberta e a conversa da IA (o 1o envio assume); janela, encerrada e numero pausado nao enviam
   })
 
   it('responder: validacao Zod (vazio, gigante, chaves extras, loja_id no corpo e ignorado/recusado)', async () => {
@@ -203,4 +202,58 @@ d('conversas: escrita (responder e encerrar)', () => {
     expect(lida.json()).toEqual({ ok: true })
   })
 
+
+  it('responder: o 1o envio assume a conversa da IA, grava o dono, audita e avisa o handoff', async () => {
+    const m = await h.novo()
+    const c = await criarConversa(m, (await criarCliente(m.lojaId, 'Lia')).id, { status: 'ia', ultimaEntrada: new Date(Date.now() - horas(1)) })
+    await h.montar()
+    const r = await h.app.inject({ method: 'POST', url: `/v1/conversas/${c}/mensagens`, headers: bearer(m.userId), payload: { texto: 'oi, já vou ver' } })
+    expect(r.statusCode).toBe(201)
+    const { rows } = await poolSuper.query('select status, atendido_por_membro_id from public.conversas where id=$1', [c])
+    expect(rows[0]).toMatchObject({ status: 'humano', atendido_por_membro_id: m.membroId })
+    const { rows: aud } = await poolSuper.query(`select tipo from public.eventos where entidade_id=$1 order by criado_em`, [c])
+    expect(aud.map((a: { tipo: string }) => a.tipo)).toEqual(expect.arrayContaining(['conversa.handoff_assumido', 'conversa.resposta_enviada']))
+    await h.esperar(() => h.eventos.some((e) => e.tipo === 'conversa.handoff'))
+    expect(h.eventos.find((e) => e.tipo === 'conversa.handoff')).toMatchObject({ payload: { conversa_id: c, status: 'humano' } })
+    // Segundo envio segue normal, sem assumir de novo.
+    const r2 = await h.app.inject({ method: 'POST', url: `/v1/conversas/${c}/mensagens`, headers: bearer(m.userId), payload: { texto: 'pronto' } })
+    expect(r2.statusCode).toBe(201)
+  })
+
+  it('responder: aguardando e humano sem dono também são assumidos no 1o envio', async () => {
+    const m = await h.novo()
+    const ag = await criarConversa(m, (await criarCliente(m.lojaId, 'Ana')).id, { status: 'aguardando', ultimaEntrada: new Date() })
+    const sd = await criarConversa(m, (await criarCliente(m.lojaId, 'Beto')).id, { status: 'humano', ultimaEntrada: new Date() })
+    await h.montar()
+    for (const id of [ag, sd]) {
+      const r = await h.app.inject({ method: 'POST', url: `/v1/conversas/${id}/mensagens`, headers: bearer(m.userId), payload: { texto: 'oi' } })
+      expect(r.statusCode).toBe(201)
+      const { rows } = await poolSuper.query('select atendido_por_membro_id from public.conversas where id=$1', [id])
+      expect(rows[0].atendido_por_membro_id).toBe(m.membroId)
+    }
+  })
+
+  it('responder: se outra pessoa já assumiu, a api recusa com nao_e_o_atendente e não grava nada', async () => {
+    const m = await h.novo('dono')
+    const outroUser = await criarUsuario(h.cenario)
+    const outroMembro = await criarMembro(m.contaId, outroUser, 'atendente', m.lojaId)
+    const c = await criarConversa(m, (await criarCliente(m.lojaId, 'Caio')).id, { ultimaEntrada: new Date(), atendidoPor: outroMembro })
+    await h.montar()
+    const r = await h.app.inject({ method: 'POST', url: `/v1/conversas/${c}/mensagens`, headers: bearer(m.userId), payload: { texto: 'oi' } })
+    expect(r.statusCode).toBe(403)
+    expect(r.json().error.code).toBe('nao_e_o_atendente')
+    const { rows } = await poolSuper.query('select atendido_por_membro_id from public.conversas where id=$1', [c])
+    expect(rows[0].atendido_por_membro_id).toBe(outroMembro)
+    expect((await poolSuper.query('select 1 from public.mensagens where conversa_id=$1', [c])).rows).toHaveLength(0)
+  })
+
+  it('responder: janela fechada na conversa da IA desfaz o assumir (a conversa continua com a IA)', async () => {
+    const m = await h.novo()
+    const c = await criarConversa(m, (await criarCliente(m.lojaId, 'Duda')).id, { status: 'ia', ultimaEntrada: new Date(Date.now() - horas(30)) })
+    await h.montar()
+    const r = await h.app.inject({ method: 'POST', url: `/v1/conversas/${c}/mensagens`, headers: bearer(m.userId), payload: { texto: 'oi' } })
+    expect(r.json().error.code).toBe('janela_fechada')
+    const { rows } = await poolSuper.query('select status, atendido_por_membro_id from public.conversas where id=$1', [c])
+    expect(rows[0]).toMatchObject({ status: 'ia', atendido_por_membro_id: null })
+  })
 })

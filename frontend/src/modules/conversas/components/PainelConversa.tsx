@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowLeft, CircleCheck, Clock, PackageCheck, Undo2, UserPlus } from 'lucide-react'
+import { ArrowLeft, CircleCheck, Clock, PackageCheck, Undo2 } from 'lucide-react'
 import type { ConversaDetalheSaida } from '@/shared/contracts/_generated/conversas'
 import { ApiError } from '@/shared/api_client'
 import { AlertaClienteSuspeito, cn, ConfirmDialog, ErrorState, SeloSuspeito, Spinner, useToast } from '@/shared/ui'
 import { formatarData } from '@/shared/format'
 import { useRealtime } from '@/shared/realtime'
 import {
-  useAssumir,
   useConversa,
   useDevolver,
   useEncerrar,
@@ -49,7 +48,6 @@ export function PainelConversa({ conversaId, aoVoltar, className }: Props) {
   const mensagens = useMensagens(conversaId)
   const enviar = useEnviarMensagem(conversaId)
   const encerrar = useEncerrar()
-  const assumir = useAssumir()
   const devolver = useDevolver()
   const { mostrarToast } = useToast()
   const [confirmarEncerrar, setConfirmarEncerrar] = useState(false)
@@ -104,14 +102,6 @@ export function PainelConversa({ conversaId, aoVoltar, className }: Props) {
     })
   }, [encerrar, conversaId, mostrarToast])
 
-  const aoAssumir = useCallback(() => {
-    assumir.mutate(conversaId, {
-      onSuccess: () => mostrarToast('Você assumiu o atendimento.', { tom: 'sucesso' }),
-      onError: (err) =>
-        mostrarToast(err instanceof ApiError ? err.message : 'Não foi possível assumir o atendimento.', { tom: 'erro' }),
-    })
-  }, [assumir, conversaId, mostrarToast])
-
   const aoDevolver = useCallback(() => {
     devolver.mutate(conversaId, {
       onSuccess: () => mostrarToast('Atendimento devolvido para a automação.', { tom: 'sucesso' }),
@@ -128,8 +118,6 @@ export function PainelConversa({ conversaId, aoVoltar, className }: Props) {
         aoVoltar={aoVoltar}
         aoEncerrar={() => setConfirmarEncerrar(true)}
         encerrando={encerrar.isPending}
-        aoAssumir={aoAssumir}
-        assumindo={assumir.isPending}
         aoDevolver={aoDevolver}
         devolvendo={devolver.isPending}
       />
@@ -174,7 +162,7 @@ export function PainelConversa({ conversaId, aoVoltar, className }: Props) {
         )}
       </div>
 
-      {d && <Composer aoEnviar={aoEnviar} enviando={enviar.isPending} bloqueio={motivoBloqueio(d)} />}
+      {d && <Composer aoEnviar={aoEnviar} enviando={enviar.isPending} bloqueio={motivoBloqueio(d)} dica={podeAssumir(d) ? 'Ao enviar, você assume o atendimento desta conversa.' : null} />}
 
       <ConfirmDialog
         aberto={confirmarEncerrar}
@@ -193,15 +181,15 @@ export function PainelConversa({ conversaId, aoVoltar, className }: Props) {
 
 /**
  * Por que a caixa de resposta esta bloqueada (ou null se da para responder).
- * So quem assumiu o atendimento responde: a caixa abre apenas quando a conversa esta em
- * 'humano' sob a minha responsabilidade, a janela de 24h esta aberta e o numero conectado.
- * Espelhamos os 409/403 da api (conversa_com_ia, janela_fechada, numero_indisponivel,
+ * Responde quem ja atende a conversa ou quem pode assumi-la (ia, aguardando, humano sem dono):
+ * o 1o envio assume. Bloqueia se outro atendente tem a conversa, se a janela de 24h fechou
+ * ou se o numero esta fora. Espelhamos os 409/403 da api (janela_fechada, numero_indisponivel,
  * nao_e_o_atendente) antes de habilitar.
  */
 function motivoBloqueio(d: ConversaDetalheSaida): string | null {
   if (d.status === 'encerrada') return 'Esta conversa foi encerrada.'
-  if (podeAssumir(d)) return 'Assuma o atendimento para responder ao cliente.'
-  if (!minhaConversa(d)) return 'Esta conversa está com outro atendente.'
+  // O 1o envio assume a conversa (a api assume e envia na mesma transacao): nao ha botao de assumir.
+  if (!podeAssumir(d) && !minhaConversa(d)) return 'Esta conversa está com outro atendente.'
   if (d.numero_whatsapp.status !== 'conectado') return 'O número de WhatsApp desta loja está indisponível no momento.'
   if (!d.janela_aberta) return 'A janela de 24h está fechada. O cliente precisa escrever de novo para liberar a resposta livre.'
   return null
@@ -213,13 +201,11 @@ interface CabProps {
   aoVoltar: () => void
   aoEncerrar: () => void
   encerrando: boolean
-  aoAssumir: () => void
-  assumindo: boolean
   aoDevolver: () => void
   devolvendo: boolean
 }
 
-function Cabecalho({ d, carregando, aoVoltar, aoEncerrar, encerrando, aoAssumir, assumindo, aoDevolver, devolvendo }: CabProps) {
+function Cabecalho({ d, carregando, aoVoltar, aoEncerrar, encerrando, aoDevolver, devolvendo }: CabProps) {
   const nome = d ? (d.cliente.nome ?? d.cliente.rotulo) : carregando ? 'Carregando…' : 'Conversa'
   return (
     <header className="flex flex-none flex-wrap items-center gap-x-3 gap-y-2 border-b border-linha bg-cartao px-3 py-2.5">
@@ -266,18 +252,6 @@ function Cabecalho({ d, carregando, aoVoltar, aoEncerrar, encerrando, aoAssumir,
           </div>
         )}
       </div>
-
-      {d && podeAssumir(d) && (
-        <button
-          type="button"
-          onClick={aoAssumir}
-          disabled={assumindo}
-          className="inline-flex min-h-10 flex-none items-center gap-1.5 rounded-pill bg-salvia px-3.5 text-[13px] font-bold text-papel hover:bg-salvia/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia disabled:opacity-60"
-        >
-          {assumindo ? <Spinner className="text-papel" /> : <UserPlus className="size-4" aria-hidden />}
-          Assumir atendimento
-        </button>
-      )}
 
       {d && minhaConversa(d) && (
         <button

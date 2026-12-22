@@ -21,12 +21,12 @@ sistema), resposta como atendente e encerramento. Rota `/conversas`. Duas coluna
 
 ## Notas
 - PII: os DTOs nunca trazem telefone; o cliente aparece por `nome`/`rotulo`. Nada sensível é exibido ou logado.
-- A caixa de resposta só habilita quando **eu** sou o atendente responsável (`status = humano` e
-  `atendido_por_mim`), com janela de 24h aberta e número conectado; os demais casos mostram o motivo do
-  bloqueio, espelhando os 409/403 da api (`conversa_com_ia`, `nao_e_o_atendente`, `janela_fechada`,
-  `numero_indisponivel`, `conversa_encerrada`).
-- Handoff: o cabeçalho do painel traz **Assumir atendimento** quando a conversa está reivindicável
-  (`ia`, `aguardando`, ou `humano` sem atendente) e **Devolver** quando é a minha conversa. O servidor
+- A caixa de resposta habilita para quem já atende a conversa e para quem pode assumi-la (`ia`, `aguardando`,
+  `humano` sem atendente): o **primeiro envio assume sozinho** (a api assume e envia na mesma transação) e a
+  caixa mostra o aviso "Ao enviar, você assume o atendimento". Os demais casos mostram o motivo do bloqueio,
+  espelhando os 409/403 da api (`nao_e_o_atendente`, `janela_fechada`, `numero_indisponivel`,
+  `conversa_encerrada`).
+- Handoff: o cabeçalho do painel traz **Devolver** quando é a minha conversa (não há botão de assumir). O servidor
   decide o estado (claim atômico, 422 na disputa, 403 se não for o atendente); a tela só espelha os
   botões a partir de `tem_atendente`/`atendido_por_mim`. O realtime `conversa.handoff` já invalida a raiz
   `['conversas']`, então o painel reflete quem assumiu/devolveu ao vivo. **Encerrar** segue disponível em

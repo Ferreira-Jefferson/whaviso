@@ -4,6 +4,7 @@ import { comTransacao, notificar, type Executor, type Pool } from '@whaviso/shar
 import { Conflito, NaoEncontrado, Proibido } from '../../shared/http_errors'
 import { codificarCursor, decodificarCursor } from './cursor'
 import { janela24h } from './janela'
+import { assumirAoResponder } from './handoff'
 import {
   buscarConversa,
   listarConversas,
@@ -191,15 +192,12 @@ export async function responder(
       if (previa) return { mensagem: paraMensagem(previa.mensagem), envio_id: previa.envioId }
     }
     if (c.status === 'encerrada') throw new Conflito('Conversa encerrada', 'conversa_encerrada')
-    if (c.status === 'ia' || c.status === 'aguardando') {
-      throw new Conflito('A conversa está com a automação; assuma o atendimento antes de responder', 'conversa_com_ia')
-    }
-    // status === 'humano': so o atendente que assumiu responde (spec step 6).
-    if (c.atendido_por_membro_id === null) {
-      throw new Conflito('Assuma o atendimento antes de responder', 'conversa_nao_assumida')
-    }
+    // O 1o envio do operador assume a conversa na mesma transacao (ia, aguardando ou humano sem dono).
+    // Se outra pessoa ja assumiu, nao ha o que assumir e cai no erro de conflito abaixo.
+    let donoId = c.atendido_por_membro_id
+    if (c.status !== 'humano' || donoId === null) donoId = await assumirAoResponder(tx, lojaId, conversaId, userId, c)
     const meuMembro = await membroDoUsuarioNaLoja(tx, userId, lojaId)
-    if (meuMembro === null || c.atendido_por_membro_id !== meuMembro) {
+    if (donoId === null || meuMembro === null || donoId !== meuMembro) {
       throw new Proibido('Esta conversa está com outro atendente; só quem assumiu pode responder', 'nao_e_o_atendente')
     }
     if (!janela24h(c.ultima_entrada_em, agora).janela_aberta) {

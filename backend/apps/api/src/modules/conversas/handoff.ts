@@ -3,7 +3,7 @@
 // (humano -> ia). Dono do estado da conversa e o proprio modulo conversas. Sem acesso HTTP
 // aqui; erros de dominio via shared/http_errors. NUNCA loga conteudo nem telefone (SEC-024):
 // so ids e status.
-import { comTransacao, notificar, type Pool } from '@whaviso/shared/db'
+import { comTransacao, notificar, type Executor, type Pool } from '@whaviso/shared/db'
 import { Invalido, NaoEncontrado, Proibido } from '../../shared/http_errors'
 import { membroDoUsuarioNaLoja } from './repo'
 import { assumirConversa, devolverConversa, registrarEvento, travarConversa } from './repo_escrita'
@@ -27,6 +27,53 @@ function transicaoInvalida(acao: AcaoHandoff, atual: StatusConversa): Invalido {
   return new Invalido(msg, 'transicao_invalida')
 }
 
+/** NOTIFY so sai no COMMIT; payload so referencia (ids + status), sem conteudo nem telefone. */
+async function avisarHandoff(tx: Executor, lojaId: string, conversaId: string, status: StatusConversa) {
+  await notificar(tx, {
+    tipo: 'conversa.handoff',
+    loja_id: lojaId,
+    payload: { conversa_id: conversaId, loja_id: lojaId, status },
+  })
+}
+
+/** Grava o dono, audita e avisa. Roda dentro da transacao que ja travou a conversa. */
+async function assumirTravada(
+  tx: Executor,
+  lojaId: string,
+  conversaId: string,
+  userId: string,
+  de: StatusConversa,
+  para: StatusConversa,
+): Promise<string | null> {
+  const membroId = await membroDoUsuarioNaLoja(tx, userId, lojaId)
+  await assumirConversa(tx, lojaId, conversaId, membroId)
+  await registrarEvento(tx, {
+    lojaId,
+    tipo: 'conversa.handoff_assumido',
+    conversaId,
+    detalhes: { de, para },
+  })
+  await avisarHandoff(tx, lojaId, conversaId, para)
+  return membroId
+}
+
+/**
+ * Assume a conversa dentro de uma transacao que ja a travou (usado no 1o envio do operador).
+ * Devolve o membro que passa a atender, ou null se a conversa nao e assumivel (ja tem dono,
+ * ja esta encerrada): quem chama decide o erro.
+ */
+export async function assumirAoResponder(
+  tx: Executor,
+  lojaId: string,
+  conversaId: string,
+  userId: string,
+  c: { status: StatusConversa; atendido_por_membro_id: string | null },
+): Promise<string | null> {
+  const para = proximoStatus('assumir', { status: c.status, temDono: c.atendido_por_membro_id !== null })
+  if (!para) return null
+  return assumirTravada(tx, lojaId, conversaId, userId, c.status, para)
+}
+
 /**
  * Trava a conversa, valida a transicao, aplica, audita e emite o evento realtime.
  * A trava (FOR UPDATE) serializa a disputa: dois humanos assumindo = exatamente um vencedor;
@@ -48,8 +95,7 @@ async function transicionar(
     if (!para) throw transicaoInvalida(acao, c.status)
 
     if (acao === 'assumir') {
-      const membroId = await membroDoUsuarioNaLoja(tx, userId, lojaId)
-      await assumirConversa(tx, lojaId, conversaId, membroId)
+      await assumirTravada(tx, lojaId, conversaId, userId, c.status, para)
     } else {
       // Devolver: so quem assumiu ou um papel de comando (dono|gerente); atendente comum nao
       // devolve conversa de outro (spec step 5).
@@ -62,20 +108,14 @@ async function transicionar(
         )
       }
       await devolverConversa(tx, lojaId, conversaId)
+      await registrarEvento(tx, {
+        lojaId,
+        tipo: 'conversa.handoff_devolvido',
+        conversaId,
+        detalhes: { de: c.status, para },
+      })
+      await avisarHandoff(tx, lojaId, conversaId, para)
     }
-
-    await registrarEvento(tx, {
-      lojaId,
-      tipo: acao === 'assumir' ? 'conversa.handoff_assumido' : 'conversa.handoff_devolvido',
-      conversaId,
-      detalhes: { de: c.status, para },
-    })
-    // NOTIFY so sai no COMMIT; payload so referencia (ids + status), sem conteudo nem telefone.
-    await notificar(tx, {
-      tipo: 'conversa.handoff',
-      loja_id: lojaId,
-      payload: { conversa_id: conversaId, loja_id: lojaId, status: para },
-    })
     return { id: conversaId, status: para }
   })
 }

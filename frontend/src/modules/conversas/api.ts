@@ -96,7 +96,8 @@ export function useEnviarMensagem(conversaId: string) {
         body: { texto, chave_idempotencia: chaveIdempotencia },
         schema: MensagemEnviadaSaida,
       }),
-    onSuccess: () => {
+    // Tambem no erro: se outra pessoa assumiu primeiro, a tela recarrega e mostra quem atende.
+    onSettled: () => {
       void qc.invalidateQueries({ queryKey: [RAIZ] })
     },
   })

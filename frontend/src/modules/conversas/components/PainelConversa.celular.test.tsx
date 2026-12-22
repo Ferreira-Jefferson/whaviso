@@ -21,7 +21,6 @@ vi.mock('../api', () => ({
   mensagensEmOrdem: () => [],
   useEnviarMensagem: () => ({ mutate: vi.fn(), isPending: false }),
   useEncerrar: () => ({ mutate: vi.fn(), isPending: false }),
-  useAssumir: () => ({ mutate: vi.fn(), isPending: false }),
   useDevolver: () => ({ mutate: vi.fn(), isPending: false }),
 }))
 vi.mock('@/shared/realtime', () => ({ useRealtime: () => undefined }))
@@ -37,6 +36,9 @@ describe('conversa no celular (cida-r14-002)', () => {
     expect(painel.className).toContain('min-w-0')
     const cabecalho = painel.querySelector('header')!
     expect(cabecalho.className).toContain('flex-wrap')
-    expect(screen.getByText('Assumir atendimento')).toBeTruthy()
+    // Sem botão "Assumir": o 1º envio assume, e a caixa já aparece com o aviso.
+    expect(screen.queryByText('Assumir atendimento')).toBeNull()
+    expect(screen.getByLabelText('Mensagem para o cliente')).toBeTruthy()
+    expect(screen.getByText(/Ao enviar, você assume o atendimento/)).toBeTruthy()
   })
 })
