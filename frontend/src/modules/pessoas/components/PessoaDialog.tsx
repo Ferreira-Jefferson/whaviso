@@ -16,7 +16,6 @@ import {
   Field,
   Input,
   PhoneInput,
-  Select,
   Skeleton,
   TelefoneRevelavel,
   useToast,
@@ -26,6 +25,7 @@ import type { PessoaEntregaNova, PessoaPatch } from '@/shared/contracts/_generat
 import {
   useAtualizarPessoa,
   useCargos,
+  useCriarCargo,
   useBuscarMotoboyParecido,
   useCriarPessoa,
   useUsarMotoboyExistente,
@@ -39,6 +39,8 @@ import {
 import { entregaInicial, type EntregaForm } from '../estados'
 import { EntregaSecao } from './EntregaSecao'
 import { EscalaEditor } from './EscalaEditor'
+
+const SUGESTOES_CARGO = ['Atendente', 'Cozinheira', 'Confeiteira']
 
 interface Props {
   aberto: boolean
@@ -78,7 +80,8 @@ function Formulario({ pessoa, aoFechar }: { pessoa: PessoaDetalhe | null; aoFech
   const cargos = useCargos()
 
   const [nome, setNome] = useState(pessoa?.nome ?? '')
-  const [cargoId, setCargoId] = useState(pessoa?.cargo_id ?? '')
+  // Cargo é texto livre com sugestões. Texto igual a um cargo existente usa esse cargo; texto novo cria um cargo próprio da loja.
+  const [cargoTexto, setCargoTexto] = useState<string | null>(null)
   // Telefone NOVO digitado (E.164) ou null. Em edicao, vazio = manter o atual.
   const [telefoneNovo, setTelefoneNovo] = useState<string | null>(null)
   const [removerTelefone, setRemoverTelefone] = useState(false)
@@ -88,6 +91,7 @@ function Formulario({ pessoa, aoFechar }: { pessoa: PessoaDetalhe | null; aoFech
   const [confirmarArquivar, setConfirmarArquivar] = useState(false)
 
   const criar = useCriarPessoa()
+  const criarCargo = useCriarCargo()
   const buscarParecido = useBuscarMotoboyParecido()
   const usarExistente = useUsarMotoboyExistente()
   const lojaAtiva = useLojaAtiva()
@@ -96,7 +100,7 @@ function Formulario({ pessoa, aoFechar }: { pessoa: PessoaDetalhe | null; aoFech
   const atualizar = useAtualizarPessoa()
   const definirEntrega = useDefinirEntrega()
   const { mostrarToast } = useToast()
-  const salvando = criar.isPending || atualizar.isPending || definirEntrega.isPending || usarExistente.isPending
+  const salvando = criar.isPending || criarCargo.isPending || atualizar.isPending || definirEntrega.isPending || usarExistente.isPending
 
   // Cargos selecionaveis: ativos + o cargo atual da pessoa (mesmo arquivado, para nao sumir).
   const opcoesCargo = useMemo<ReadonlyArray<Cargo>>(() => {
@@ -104,9 +108,16 @@ function Formulario({ pessoa, aoFechar }: { pessoa: PessoaDetalhe | null; aoFech
     return itens.filter((c) => c.ativo || c.id === pessoa?.cargo_id)
   }, [cargos.data, pessoa?.cargo_id])
 
-  const cargoEfetivo = cargoId || opcoesCargo[0]?.id || ''
+  const nomePadrao = opcoesCargo.find((c) => c.id === pessoa?.cargo_id)?.nome ?? opcoesCargo[0]?.nome ?? ''
+  const textoCargo = (cargoTexto ?? nomePadrao).trim()
+  const cargoEncontrado = opcoesCargo.find((c) => c.nome.trim().toLowerCase() === textoCargo.toLowerCase())
   // A secao de entrega so aparece para o cargo com chave 'motoboy' (a pessoa da entrega).
-  const ehMotoboy = opcoesCargo.find((c) => c.id === cargoEfetivo)?.chave === 'motoboy'
+  const ehMotoboy = cargoEncontrado?.chave === 'motoboy'
+  const sugestoesCargo = useMemo(() => {
+    const nomes = opcoesCargo.map((c) => c.nome)
+    const minusc = new Set(nomes.map((n) => n.toLowerCase()))
+    return [...nomes, ...SUGESTOES_CARGO.filter((n) => !minusc.has(n.toLowerCase()))]
+  }, [opcoesCargo])
   const mudarEntrega = (patch: Partial<EntregaForm>) => setEntrega((e) => ({ ...e, ...patch }))
 
   /** Corpo do PUT /entrega a partir do formulario (placa/Pix: ausente mantem, null limpa, valor troca). */
@@ -140,8 +151,8 @@ function Formulario({ pessoa, aoFechar }: { pessoa: PessoaDetalhe | null; aoFech
       setErro('Informe o nome.')
       return
     }
-    if (!cargoEfetivo) {
-      setErro('Escolha um cargo.')
+    if (!textoCargo) {
+      setErro('Informe o cargo.')
       return
     }
     if (ehMotoboy && entrega.regime !== 'por_entrega' && !(entrega.valorFixo && entrega.valorFixo > 0)) {
@@ -165,6 +176,7 @@ function Formulario({ pessoa, aoFechar }: { pessoa: PessoaDetalhe | null; aoFech
     }
 
     try {
+      const cargoEfetivo = cargoEncontrado?.id ?? (await criarCargo.mutateAsync({ nome: textoCargo })).id
       let pessoaId: string
       if (!ehEdicao) {
         const nova = await criar.mutateAsync({
@@ -244,17 +256,22 @@ function Formulario({ pessoa, aoFechar }: { pessoa: PessoaDetalhe | null; aoFech
           <Input value={nome} onChange={(e) => setNome(e.target.value)} maxLength={120} autoFocus placeholder="Nome da pessoa" />
         </Field>
 
-        <Field label="Cargo" erro={cargos.isError ? 'Não foi possível carregar os cargos.' : undefined}>
-          <Select
-            ariaLabel="Cargo"
-            value={cargoEfetivo}
-            disabled={cargos.isPending || opcoesCargo.length === 0}
-            onChange={setCargoId}
-            options={opcoesCargo.map((c) => ({
-              value: c.id,
-              label: c.ativo ? c.nome : `${c.nome} (arquivado)`,
-            }))}
+        <Field label="Cargo" dica="Escolha uma sugestão ou escreva um cargo novo." erro={cargos.isError ? 'Não foi possível carregar os cargos.' : undefined}>
+          <Input
+            aria-label="Cargo"
+            list="sugestoes-cargo"
+            value={cargoTexto ?? nomePadrao}
+            onChange={(e) => setCargoTexto(e.target.value)}
+            maxLength={60}
+            autoComplete="off"
+            placeholder="Ex.: atendente, cozinheira"
+            disabled={cargos.isPending}
           />
+          <datalist id="sugestoes-cargo">
+            {sugestoesCargo.map((n) => (
+              <option key={n} value={n} />
+            ))}
+          </datalist>
         </Field>
 
         <Field

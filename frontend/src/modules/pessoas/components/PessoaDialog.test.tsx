@@ -14,8 +14,10 @@ vi.mock('@/shared/tenant', () => ({ useLojaAtiva: () => ({ id: L2, nome: 'Vó Lu
 const buscar = vi.fn()
 const criar = vi.fn(async () => ({ id: 'p1' }))
 const usar = vi.fn(async () => undefined)
+const criarCargo = vi.fn(async (b: { nome: string }) => ({ id: 'c-novo', nome: b.nome }))
 vi.mock('../api', () => ({
   useCargos: () => ({ isError: false, data: { itens: [{ id: 'c1', chave: 'motoboy', nome: 'Motoboy', ativo: true }] } }),
+  useCriarCargo: () => ({ isPending: false, mutateAsync: criarCargo }),
   useBuscarMotoboyParecido: () => buscar,
   useCriarPessoa: () => ({ isPending: false, mutateAsync: criar }),
   useUsarMotoboyExistente: () => ({ isPending: false, mutateAsync: usar }),
@@ -59,6 +61,7 @@ describe('PessoaDialog: motoboy repetido', () => {
     buscar.mockReset()
     criar.mockClear()
     usar.mockClear()
+    criarCargo.mockClear()
   })
   afterEach(cleanup)
 
@@ -87,5 +90,40 @@ describe('PessoaDialog: motoboy repetido', () => {
     buscar.mockResolvedValue([])
     abrir()
     await waitFor(() => expect(criar).toHaveBeenCalledTimes(1))
+  })
+
+  it('cargo é campo livre: texto novo cria o cargo da loja e cadastra com ele', async () => {
+    buscar.mockResolvedValue([])
+    render(
+      <MemoryRouter>
+        <ToastProvider>
+          <PessoaDialog aberto pessoaId={null} aoFechar={vi.fn()} />
+        </ToastProvider>
+      </MemoryRouter>,
+    )
+    fireEvent.change(screen.getByPlaceholderText(/nome/i) as HTMLInputElement, { target: { value: 'Lia' } })
+    fireEvent.change(screen.getByLabelText('Cargo') as HTMLInputElement, { target: { value: 'Confeiteira' } })
+    expect(document.querySelector('#sugestoes-cargo option[value="Atendente"]')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /^Cadastrar$/ }))
+    await waitFor(() => expect(criar).toHaveBeenCalledTimes(1))
+    expect(criarCargo).toHaveBeenCalledWith({ nome: 'Confeiteira' })
+    expect(criar).toHaveBeenCalledWith(expect.objectContaining({ cargo_id: 'c-novo' }))
+  })
+
+  it('cargo igual a um existente (sem diferenciar maiúscula) usa o cargo, sem criar outro', async () => {
+    buscar.mockResolvedValue([])
+    render(
+      <MemoryRouter>
+        <ToastProvider>
+          <PessoaDialog aberto pessoaId={null} aoFechar={vi.fn()} />
+        </ToastProvider>
+      </MemoryRouter>,
+    )
+    fireEvent.change(screen.getByPlaceholderText(/nome/i) as HTMLInputElement, { target: { value: 'Rui' } })
+    fireEvent.change(screen.getByLabelText('Cargo') as HTMLInputElement, { target: { value: 'motoboy' } })
+    fireEvent.click(screen.getByRole('button', { name: /^Cadastrar$/ }))
+    await waitFor(() => expect(criar).toHaveBeenCalledTimes(1))
+    expect(criarCargo).not.toHaveBeenCalled()
+    expect(criar).toHaveBeenCalledWith(expect.objectContaining({ cargo_id: 'c1' }))
   })
 })
