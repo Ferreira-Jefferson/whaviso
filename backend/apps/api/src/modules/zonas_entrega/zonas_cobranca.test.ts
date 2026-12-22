@@ -86,20 +86,20 @@ d('zonas_entrega: como a loja cobra a entrega', () => {
   const dentroDoRaio = { bairro: 'Moema', lat: centro.lat + 1 * KM, lng: centro.lng }
 
   it('o padrão é cobrar pelo bairro, como antes', async () => {
-    expect((await chamar(dono, lojaMista, 'GET', '/cobranca')).corpo).toEqual({ modo: 'bairro' })
+    expect((await chamar(dono, lojaMista, 'GET', '/cobranca')).corpo).toMatchObject({ modo: 'bairro' })
     const r = await chamar(dono, lojaMista, 'POST', '/resolver', dentroDoRaio)
     expect(r.corpo).toMatchObject({ fora_da_area: false, nome: 'Moema', taxa_cliente_centavos: 700 })
   })
 
   it('escolha bairro: o bairro cadastrado vence o raio mesmo com o ponto dentro dele', async () => {
-    expect((await chamar(dono, lojaMista, 'PUT', '/cobranca', { modo: 'bairro' })).corpo).toEqual({ modo: 'bairro' })
+    expect((await chamar(dono, lojaMista, 'PUT', '/cobranca', { modo: 'bairro' })).corpo).toMatchObject({ modo: 'bairro' })
     const r = await chamar(dono, lojaMista, 'POST', '/resolver', dentroDoRaio)
     expect(r.corpo).toMatchObject({ nome: 'Moema', taxa_cliente_centavos: 700 })
   })
 
   it('escolha distância: o raio vence o bairro; fora de todo raio, o bairro ainda vale', async () => {
-    expect((await chamar(dono, lojaMista, 'PUT', '/cobranca', { modo: 'distancia' })).corpo).toEqual({ modo: 'distancia' })
-    expect((await chamar(dono, lojaMista, 'GET', '/cobranca')).corpo).toEqual({ modo: 'distancia' })
+    expect((await chamar(dono, lojaMista, 'PUT', '/cobranca', { modo: 'distancia' })).corpo).toMatchObject({ modo: 'distancia' })
+    expect((await chamar(dono, lojaMista, 'GET', '/cobranca')).corpo).toMatchObject({ modo: 'distancia' })
     const dentro = await chamar(dono, lojaMista, 'POST', '/resolver', dentroDoRaio)
     expect(dentro.corpo).toMatchObject({ fora_da_area: false, nome: 'Raio 4 km', taxa_cliente_centavos: 1100 })
     const longe = await chamar(dono, lojaMista, 'POST', '/resolver', { bairro: 'Moema', lat: centro.lat + 9 * KM, lng: centro.lng })
@@ -107,7 +107,7 @@ d('zonas_entrega: como a loja cobra a entrega', () => {
   })
 
   it('a escolha é por loja: a outra loja da conta continua no padrão', async () => {
-    expect((await chamar(dono, lojaBairros, 'GET', '/cobranca')).corpo).toEqual({ modo: 'bairro' })
+    expect((await chamar(dono, lojaBairros, 'GET', '/cobranca')).corpo).toMatchObject({ modo: 'bairro' })
   })
 
   it('loja só com bairro resolve igual nos dois modos', async () => {
@@ -124,6 +124,28 @@ d('zonas_entrega: como a loja cobra a entrega', () => {
     expect((await chamar(atendente, lojaMista, 'GET', '/cobranca')).status).toBe(200)
     expect((await chamar(atendente, lojaMista, 'PUT', '/cobranca', { modo: 'bairro' })).status).toBe(403)
     expect((await chamar(dono, lojaMista, 'PUT', '/cobranca', { modo: 'raio' })).status).toBe(400)
+  })
+
+  it('a loja guarda o valor do motoboy da última zona salva e a cobrança o devolve (cida, zonas)', async () => {
+    // As zonas criadas no beforeAll deixaram o repasse da última (R$ 5,00) como padrão.
+    expect((await chamar(dono, lojaMista, 'GET', '/cobranca')).corpo.valor_motoboy_padrao_centavos).toBe(500)
+    expect((await chamar(dono, lojaBairros, 'GET', '/cobranca')).corpo.valor_motoboy_padrao_centavos).toBe(200)
+    // Zona nova com outro valor muda o padrão; zona sem repasse (R$ 0,00) não zera o padrão.
+    const nova = await chamar(dono, lojaBairros, 'POST', '', { tipo: 'bairro', nome: 'Lapa', bairro: 'Lapa', taxa_cliente_centavos: 600, valor_motoboy_centavos: 450 })
+    expect(nova.status).toBe(201)
+    expect((await chamar(dono, lojaBairros, 'GET', '/cobranca')).corpo.valor_motoboy_padrao_centavos).toBe(450)
+    await chamar(dono, lojaBairros, 'POST', '', { tipo: 'bairro', nome: 'Sé', bairro: 'Sé', taxa_cliente_centavos: 600, valor_motoboy_centavos: 0 })
+    expect((await chamar(dono, lojaBairros, 'GET', '/cobranca')).corpo.valor_motoboy_padrao_centavos).toBe(450)
+    // Editar o repasse de uma zona também atualiza o padrão.
+    await chamar(dono, lojaBairros, 'PATCH', `/${nova.corpo.id}`, { valor_motoboy_centavos: 700 })
+    expect((await chamar(dono, lojaBairros, 'GET', '/cobranca')).corpo.valor_motoboy_padrao_centavos).toBe(700)
+  })
+
+  it('loja nova nasce sem padrão de motoboy (nulo)', async () => {
+    const conta = await criarConta(cenario, dono)
+    const vazia = await criarLoja(conta)
+    const r = await poolSuper.query('select valor_motoboy_padrao_centavos as v from public.lojas where id = $1', [vazia])
+    expect(r.rows[0].v).toBeNull()
   })
 
   it('o banco recusa valor fora de bairro ou distância', async () => {

@@ -6,7 +6,9 @@ import { Dialog, ToastProvider } from '@/shared/ui'
 
 const criar = vi.fn()
 const atualizar = vi.fn()
+let padrao: number | null = null
 vi.mock('./api', () => ({
+  useCobrancaZonas: () => ({ data: { modo: 'bairro', valor_motoboy_padrao_centavos: padrao } }),
   useCriarZona: () => ({ mutate: criar, isPending: false }),
   useAtualizarZona: () => ({ mutate: atualizar, isPending: false }),
   useAlternarZona: () => ({ mutate: vi.fn(), isPending: false }),
@@ -30,6 +32,7 @@ describe('ZonaDialog: valor do motoboy opcional', () => {
   beforeEach(() => {
     criar.mockReset()
     atualizar.mockReset()
+    padrao = null
   })
   afterEach(cleanup)
 
@@ -47,6 +50,20 @@ describe('ZonaDialog: valor do motoboy opcional', () => {
     expect(screen.queryByRole('alert')).toBeNull()
     expect(criar).toHaveBeenCalledTimes(1)
     expect(criar.mock.calls[0]![0]).toMatchObject({ tipo: 'bairro', taxa_cliente_centavos: 500, valor_motoboy_centavos: 0 })
+  })
+
+  it('zona nova abre com o valor padrão do motoboy da loja e salva com ele (cida, zonas)', () => {
+    padrao = 500
+    render(
+      <ToastProvider>
+        <ZonaDialog aberto zona={null} aoFechar={() => undefined} />
+      </ToastProvider>,
+    )
+    fireEvent.change(screen.getByPlaceholderText('Ex.: Vila Madalena'), { target: { value: 'Pinheiros' } })
+    fireEvent.change(screen.getAllByPlaceholderText('R$ 0,00')[0]!, { target: { value: '8' } })
+    expect((screen.getAllByRole('textbox').find((e) => (e as HTMLInputElement).value.includes('5,00')) as HTMLInputElement).value).toContain('5,00')
+    fireEvent.click(screen.getByRole('button', { name: 'Criar zona' }))
+    expect(criar.mock.calls[0]![0]).toMatchObject({ valor_motoboy_centavos: 500 })
   })
 
   it('zona por bairro sem nome usa o bairro como nome (cida-r10-p3-zona-nome-bairro)', () => {

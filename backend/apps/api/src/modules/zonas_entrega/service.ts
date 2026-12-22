@@ -106,6 +106,7 @@ export async function criar(pool: Pool, a: Ator, e: ZonaNova): Promise<ZonaDto> 
     await repo.travarLoja(tx, a.lojaId)
     if (e.tipo === 'bairro') await exigirBairrosLivres(tx, a.lojaId, [e.bairro])
     const novo = await repo.inserir(tx, a.lojaId, paraNova(e))
+    await repo.guardarValorMotoboyPadrao(tx, a.lojaId, e.valor_motoboy_centavos)
     await repo.registrarEvento(tx, {
       lojaId: a.lojaId,
       tipo: 'zona.criada',
@@ -122,6 +123,7 @@ export async function criarLote(pool: Pool, a: Ator, l: ZonaLote) {
   const ids = await comTransacao(pool, async (tx) => {
     await repo.travarLoja(tx, a.lojaId)
     await exigirBairrosLivres(tx, a.lojaId, l.bairros)
+    await repo.guardarValorMotoboyPadrao(tx, a.lojaId, l.valor_motoboy_centavos)
     const criados: string[] = []
     for (const bairro of l.bairros) {
       const id = await repo.inserir(tx, a.lojaId, {
@@ -167,6 +169,7 @@ export async function atualizar(pool: Pool, a: Ator, id: string, p: ZonaPatch): 
     const afetou = await repo.atualizar(tx, a.lojaId, id, p)
     if (!afetou) throw naoEncontrado('Zona não encontrada')
     const campos = Object.keys(p).filter((k) => p[k as keyof ZonaPatch] !== undefined)
+    await repo.guardarValorMotoboyPadrao(tx, a.lojaId, p.valor_motoboy_centavos)
     await repo.registrarEvento(tx, {
       lojaId: a.lojaId,
       tipo: 'zona.atualizada',
@@ -200,12 +203,15 @@ export async function alterarAtivo(pool: Pool, a: Ator, id: string, ativar: bool
 
 /** Como a loja cobra a entrega: pelo bairro (padrão) ou pela distância (raio e polígono). */
 export async function lerCobranca(pool: Pool, a: Ator): Promise<ZonaCobrancaDto> {
-  return { modo: await modoCobrancaDaLoja(pool, a.lojaId) }
+  return {
+    modo: await modoCobrancaDaLoja(pool, a.lojaId),
+    valor_motoboy_padrao_centavos: await repo.lerValorMotoboyPadrao(pool, a.lojaId),
+  }
 }
 
 export async function definirCobranca(pool: Pool, a: Ator, modo: ZonaCobrancaDto['modo']): Promise<ZonaCobrancaDto> {
   await repo.definirModoCobranca(pool, a.lojaId, modo)
-  return { modo }
+  return { modo, valor_motoboy_padrao_centavos: await repo.lerValorMotoboyPadrao(pool, a.lojaId) }
 }
 
 /**

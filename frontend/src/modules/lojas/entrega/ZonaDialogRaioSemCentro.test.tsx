@@ -9,6 +9,7 @@ vi.mock('./api', () => ({
   useCriarZona: () => ({ mutate: criar, isPending: false }),
   useAtualizarZona: () => ({ mutate: vi.fn(), isPending: false }),
   useAlternarZona: () => ({ mutate: vi.fn(), isPending: false }),
+  useCobrancaZonas: () => ({ data: undefined }),
 }))
 vi.mock('@/shared/mapa/SeletorAreaLeaflet', () => ({ default: () => null, SeletorAreaLeaflet: () => null }))
 vi.mock('@/shared/mapa', async (importar) => {

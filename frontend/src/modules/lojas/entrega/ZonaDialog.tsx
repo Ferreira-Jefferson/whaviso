@@ -8,7 +8,7 @@ import { ehSaltoGrande } from '@/shared/ui/centavosDeTexto'
 import { brl } from '@/shared/format'
 import { SeletorArea, useCentroLoja, type AreaGeo } from '@/shared/mapa'
 import type { ZonaNova, ZonaPatch } from '@/shared/contracts/_generated/zonas_entrega'
-import { useAlternarZona, useAtualizarZona, useCriarZona, type Zona } from './api'
+import { useAlternarZona, useAtualizarZona, useCobrancaZonas, useCriarZona, type Zona } from './api'
 import { DESCRICAO_TIPO, ROTULO_TIPO, type TipoZona } from './estados'
 
 interface Props {
@@ -53,7 +53,12 @@ function Formulario({ zona, aoFechar }: { zona: Zona | null; aoFechar: () => voi
   })
   const centro = useCentroLoja().data
   const [taxa, setTaxa] = useState<number | null>(zona?.taxa_cliente_centavos ?? null)
-  const [valorMotoboy, setValorMotoboy] = useState<number | null>(zona?.valor_motoboy_centavos ?? null)
+  // Zona nova abre com o valor padrão da loja; `undefined` = a dona ainda não mexeu no campo.
+  const padraoMotoboy = useCobrancaZonas().data?.valor_motoboy_padrao_centavos ?? null
+  const [motoboyDigitado, setValorMotoboy] = useState<number | null | undefined>(
+    zona ? (zona.valor_motoboy_centavos ?? null) : undefined,
+  )
+  const valorMotoboy = motoboyDigitado === undefined ? padraoMotoboy : motoboyDigitado
   const [minimo, setMinimo] = useState<number | null>(zona?.pedido_minimo_centavos ?? null)
   const [freteGratis, setFreteGratis] = useState<number | null>(zona?.frete_gratis_acima_centavos ?? null)
   const [erro, setErro] = useState<string | null>(null)

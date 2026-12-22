@@ -9,6 +9,7 @@ vi.mock('./api', () => ({
   useCriarZona: () => ({ mutate: criar, isPending: false }),
   useAtualizarZona: () => ({ mutate: vi.fn(), isPending: false }),
   useAlternarZona: () => ({ mutate: vi.fn(), isPending: false }),
+  useCobrancaZonas: () => ({ data: undefined }),
 }))
 
 const CENTRO = { lat: -23.55, lng: -46.63 }

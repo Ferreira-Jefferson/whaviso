@@ -161,7 +161,11 @@ export const ResolverZonaSaida = z.union([
  */
 export const ZonaCobrancaModo = z.enum(['bairro', 'distancia'])
 export const ZonaCobrancaEntrada = z.strictObject({ modo: ZonaCobrancaModo })
-export const ZonaCobrancaSaida = z.strictObject({ modo: ZonaCobrancaModo })
+export const ZonaCobrancaSaida = z.strictObject({
+  modo: ZonaCobrancaModo,
+  // Valor padrão pago ao motoboy por entrega: a zona nova abre preenchida com ele. Nulo = sem padrão ainda.
+  valor_motoboy_padrao_centavos: z.number().int().nonnegative().nullable(),
+})
 export type ZonaCobrancaDto = z.infer<typeof ZonaCobrancaSaida>
 
 export type ZonaNova = z.infer<typeof ZonaEntrada>

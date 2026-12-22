@@ -66,6 +66,21 @@ export async function definirModoCobranca(ex: Executor, lojaId: string, modo: 'b
   await consultar(ex, sql`update public.lojas set zona_cobranca = ${modo} where id = ${lojaId}`)
 }
 
+/** Valor padrao pago ao motoboy por entrega (lojas.valor_motoboy_padrao_centavos); nulo = ainda sem padrao. */
+export async function lerValorMotoboyPadrao(ex: Executor, lojaId: string): Promise<number | null> {
+  const l = await consultarUm<{ v: number | null }>(
+    ex,
+    sql`select valor_motoboy_padrao_centavos as v from public.lojas where id = ${lojaId}`,
+  )
+  return l?.v ?? null
+}
+
+/** A zona salva com repasse maior que zero vira o novo padrao da loja; zero ou ausente nao mexe. */
+export async function guardarValorMotoboyPadrao(ex: Executor, lojaId: string, centavos: number | undefined) {
+  if (centavos === undefined || centavos <= 0) return
+  await consultar(ex, sql`update public.lojas set valor_motoboy_padrao_centavos = ${centavos} where id = ${lojaId}`)
+}
+
 /** Serializa escritas de zona por loja (unicidade logica de bairro checada no service). */
 export async function travarLoja(ex: Executor, lojaId: string): Promise<void> {
   await consultar(ex, sql`select pg_advisory_xact_lock(hashtext(${'zonas:' + lojaId}))`)
