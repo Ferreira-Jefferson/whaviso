@@ -74,9 +74,9 @@ export async function montarContexto(
   let pedidoStatus = estado.pedido_id
     ? await leitura.lerStatusPedido(tx, conversa.loja_id, estado.pedido_id)
     : null
-  // Pedido entregue não prende a conversa: a próxima mensagem começa um pedido novo, do início do
-  // fluxo (cida-r15-002). Mantém a versão do fluxo e a marca de suspeito já tratado.
-  if (pedidoStatus === 'entregue') {
+  // Pedido entregue ou cancelado não prende a conversa: a próxima mensagem começa um pedido novo, do
+  // início do fluxo (cida-r15-002). Mantém a versão do fluxo e a marca de suspeito já tratado.
+  if (pedidoStatus === 'entregue' || pedidoStatus === 'cancelado') {
     estado = { ...estadoInicial(), fluxo_versao_id: estado.fluxo_versao_id, ...(estado.suspeito_tratado ? { suspeito_tratado: true } : {}) }
     pedidoStatus = null
   }

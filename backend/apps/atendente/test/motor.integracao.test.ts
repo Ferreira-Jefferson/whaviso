@@ -117,6 +117,27 @@ describe.skipIf(!online)('motor_fluxo (integracao)', () => {
     expect(await lerPedidos(c.lojaId)).toHaveLength(2)
   }, 30000)
 
+  it('pedido cancelado não prende a conversa: "oi" abre um pedido novo (cida-r15-002)', async () => {
+    const c = await novoCenario({ bairro: 'Centro', taxaZonaCentavos: 700 })
+    await dialogoFeliz(c)
+    const [pedido] = await lerPedidos(c.lojaId)
+    await poolSuper.query("update public.pedidos set status = 'cancelado' where id = $1", [pedido!.id])
+    await turno(c, 'texto', 'oi')
+    const texto = await ultimoTexto(c)
+    expect(texto).not.toContain('cancelado')
+    expect(texto).toContain('categoria')
+    expect((await contexto(c.conversaId))['pedido_id']).toBeNull()
+    // O pedido novo segue o fluxo normal e cria um segundo pedido.
+    await turno(c, 'texto', '1')
+    await turno(c, 'texto', '1')
+    await turno(c, 'texto', '2')
+    await turno(c, 'texto', '0')
+    await turno(c, 'interativo', 'conf:ok')
+    await turno(c, 'interativo', 'end:ultimo')
+    await turno(c, 'interativo', 'pag:pix')
+    expect(await lerPedidos(c.lojaId)).toHaveLength(2)
+  }, 30000)
+
   it('handoff humano: conversa em "humano" nao gera resposta automatica, so marca processada', async () => {
     const c = await novoCenario({ statusConversa: 'humano' })
     const msgId = await inserirEntrada(c, 'texto', 'oi')
