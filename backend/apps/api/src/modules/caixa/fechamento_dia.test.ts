@@ -210,11 +210,11 @@ d('caixa: fechamento do dia com delivery, fiado e salao', () => {
     const velho = await pedido('A4', 4000, { forma: 'dinheiro' })
     // Os pedidos dos testes anteriores ficam mais velhos que o último fechamento; só o `velho` é posterior.
     await poolSuper.query(
-      "update public.pedidos set entregue_em = now() - interval '10 days', atualizado_em = now() - interval '10 days' where loja_id = $1 and id <> $2",
+      "update public.pedidos set criado_em = now() - interval '11 days', entregue_em = now() - interval '10 days', atualizado_em = now() - interval '10 days' where loja_id = $1 and id <> $2",
       [loja, velho],
     )
     await poolSuper.query(
-      "update public.pedidos set entregue_em = now() - interval '3 days', atualizado_em = now() - interval '3 days' where id = $1", [velho],
+      "update public.pedidos set criado_em = now() - interval '4 days', entregue_em = now() - interval '3 days', atualizado_em = now() - interval '3 days' where id = $1", [velho],
     )
     await poolSuper.query(
       "update public.caixas set fechado_em = now() - interval '5 days', aberto_em = now() - interval '6 days' where loja_id = $1",
