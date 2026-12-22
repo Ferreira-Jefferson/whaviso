@@ -88,6 +88,24 @@ d('pedido à mão sem coordenada em loja com zona por raio', { timeout: 30_000 }
     expect(p.corpo.taxa_entrega_centavos).toBe(1100)
   })
 
+  it('a primeira geocodificação grava lat/lng no endereço e a segunda consulta não chama o mapa (cida-l12)', async () => {
+    const id = await enderecoSemPonto('Rua Perto', 'Sítio Novo')
+    const antes = mapas.chamadas.length
+    const r1 = await api('/v1/zonas/resolver', { endereco_id: id })
+    expect(r1.corpo).toMatchObject({ fora_da_area: false, zona_id: zonaRaio })
+    expect(mapas.chamadas.length).toBe(antes + 1)
+    const { rows } = await poolSuper.query('select lat::float8 as lat, lng::float8 as lng, geocodificado_em from public.enderecos where id = $1', [id])
+    expect(rows[0].lat).toBeCloseTo(centro.lat + 1 * KM, 5)
+    expect(rows[0].lng).toBeCloseTo(centro.lng, 5)
+    expect(rows[0].geocodificado_em).not.toBeNull()
+    // Resolver de novo e lançar o pedido usam o ponto gravado: nenhuma consulta nova ao provedor.
+    expect((await api('/v1/zonas/resolver', { endereco_id: id })).corpo).toMatchObject({ zona_id: zonaRaio })
+    const pedido = await api('/v1/pedidos', corpoPadrao(m.A, { endereco_id: id, taxa_entrega_centavos: 1100 }))
+    expect(pedido.status, JSON.stringify(pedido.corpo)).toBe(201)
+    expect(await zonaDoPedido(pedido.corpo.id)).toBe(zonaRaio)
+    expect(mapas.chamadas.length).toBe(antes + 1)
+  })
+
   it('dentro do raio: o resolver também aceita o endereço digitado, ainda não salvo', async () => {
     const r = await api('/v1/zonas/resolver', { endereco: { logradouro: 'Rua Perto', numero: '1', bairro: 'Sítio Novo' } })
     expect(r.corpo).toMatchObject({ fora_da_area: false, zona_id: zonaRaio, taxa_cliente_centavos: 1100 })

@@ -1,8 +1,8 @@
 // Coordenada de um endereço para casar zona por raio ou polígono. Fica em shared porque o resolver
 // (zonas_entrega) e o pedido lançado à mão (pedidos) precisam da mesma regra, e módulo não importa módulo.
 // Só geocodifica quando precisa: sem lat/lng gravados, sem zona de bairro que case e com zona de área
-// ativa. A consulta ao provedor leva SÓ campos de endereço (LGPD). Não grava nada: quem grava lat/lng
-// no endereço é o módulo roteirizacao.
+// ativa. A consulta ao provedor leva SÓ campos de endereço (LGPD). Com `enderecoId`, grava o ponto achado
+// no endereço na primeira geocodificação (depois ele vem gravado e o provedor não é chamado de novo).
 import { criarMapasOsmDoAmbiente, falha, Transitorio, type ClienteMapas } from '@whaviso/shared/clientes'
 import { consultar, sql, type Executor } from '@whaviso/shared/db'
 import { modoCobrancaDaLoja } from './casamento'
@@ -47,6 +47,7 @@ export async function coordenadaDaZona(
   mapas: ClienteMapas,
   lojaId: string,
   e: EnderecoGeo,
+  enderecoId?: string | null,
 ): Promise<CoordenadaDaZona> {
   if (e.lat != null && e.lng != null) return { lat: e.lat, lng: e.lng, semCoordenada: false }
   const zonas = await consultar<{ tipo: string; bairro: string | null }>(
@@ -67,5 +68,14 @@ export async function coordenadaDaZona(
   if (q === null) return { lat: null, lng: null, semCoordenada: false }
   const r = await mapas.geocodificar(q)
   if (!r.ok) return { lat: null, lng: null, semCoordenada: true }
-  return { lat: Math.round(r.valor.lat * 1e6) / 1e6, lng: Math.round(r.valor.lng * 1e6) / 1e6, semCoordenada: false }
+  const lat = Math.round(r.valor.lat * 1e6) / 1e6
+  const lng = Math.round(r.valor.lng * 1e6) / 1e6
+  if (enderecoId) {
+    await consultar(
+      ex,
+      sql`update public.enderecos set lat = ${lat}, lng = ${lng}, geocodificado_em = now()
+           where id = ${enderecoId} and loja_id = ${lojaId} and lat is null and lng is null`,
+    )
+  }
+  return { lat, lng, semCoordenada: false }
 }

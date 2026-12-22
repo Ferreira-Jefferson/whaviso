@@ -4,6 +4,7 @@
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
 import { FakeClienteMapas } from '@whaviso/shared/clientes'
 import { criarLogger } from '@whaviso/shared/logger'
+import { limparGeocache } from '../src/modules/motor_fluxo/geocache'
 import { criarPixDecifra, criarRegistry, processarProximaMensagem, type DepsMotor } from '../src/modules/motor_fluxo'
 import {
   bancoAcessivel, fecharPools, inserirEntrada, lerEnderecos, lerPedidos, limpar, MASTER_KEY, poolAtendente, poolSuper, semear,
@@ -124,6 +125,26 @@ describe.skipIf(!online)('atendente: zona por bairro, raio e polígono', () => {
     // Checagem de área e criação do pedido usam o mesmo ponto: uma consulta só (cida-l12-geocodifica-duas-vezes).
     expect(mapas.chamadas.filter((x) => x.operacao === 'geocodificar')).toHaveLength(1)
   })
+
+  it('a primeira geocodificação grava lat/lng no endereço e o pedido seguinte não chama o geocodificador (cida-l12)', async () => {
+    const mapas = new FakeClienteMapas({ padrao: dentro })
+    const c = await cenario({ bairro: 'Sítio Novo', zonas: [zRaio] })
+    const [p1] = await pedir(c, mapas)
+    expect(p1!.taxa_entrega_centavos).toBe(1100)
+    expect(mapas.chamadas.filter((x) => x.operacao === 'geocodificar')).toHaveLength(1)
+    const { rows } = await poolSuper.query('select lat::float8 as lat, lng::float8 as lng, geocodificado_em from public.enderecos where id = $1', [c.enderecoId])
+    expect(rows[0].lat).toBeCloseTo(dentro.lat, 5)
+    expect(rows[0].lng).toBeCloseTo(dentro.lng, 5)
+    expect(rows[0].geocodificado_em).not.toBeNull()
+    // Outro processo (cache vazio) pede de novo: a área sai do ponto gravado, sem consulta ao provedor.
+    limparGeocache()
+    await poolSuper.query("update public.pedidos set status = 'entregue' where id = $1", [p1!.id])
+    const outro = new FakeClienteMapas({ padrao: longe })
+    const pedidos = await pedir(c, outro)
+    expect(pedidos).toHaveLength(2)
+    expect(pedidos.every((p) => p.taxa_entrega_centavos === 1100)).toBe(true)
+    expect(outro.chamadas.filter((x) => x.operacao === 'geocodificar')).toHaveLength(0)
+  }, 60000)
 
   it('endereço sem ponto e sem geocodificador: sem zona e taxa 0, o pedido não quebra', async () => {
     const c = await cenario({ bairro: 'Sítio Novo', zonas: [zRaio] })

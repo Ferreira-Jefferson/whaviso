@@ -236,7 +236,7 @@ export async function resolver(
     local = { ...e.endereco, lat: e.lat ?? null, lng: e.lng ?? null }
   }
   // Sem lat/lng, o servidor acha o ponto do endereco quando a loja tem zona por raio ou poligono.
-  const c = await coordenadaDaZona(pool, mapas, a.lojaId, local)
+  const c = await coordenadaDaZona(pool, mapas, a.lojaId, local, e.endereco_id)
   const modo = await modoCobrancaDaLoja(pool, a.lojaId)
   const z = escolherZona(ativas, { bairro: local.bairro ?? null, lat: c.lat, lng: c.lng }, modo)
   if (!z) return c.semCoordenada ? { fora_da_area: true, sem_coordenada: true } : { fora_da_area: true }

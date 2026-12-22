@@ -259,6 +259,7 @@ async function resolverZona(
     if (r?.ok) {
       lat = r.valor.lat
       lng = r.valor.lng
+      await escrita.gravarPontoDoEndereco(deps.tx, deps.lojaId, enderecoId, lat, lng)
     }
   }
   const zona = escolherZona(zonas, { bairro: endereco.bairro, lat, lng }, modo)

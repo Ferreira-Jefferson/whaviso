@@ -7,6 +7,7 @@ import { escolherZona, normalizarBairro } from '@whaviso/shared/zonas'
 import { montarConsulta } from './efeitos'
 import { lerCobrancaDaLoja, lerEnderecoParaZona, lerZonas } from './repo_leitura'
 import { geocodificarComCache } from './geocache'
+import { gravarPontoDoEndereco } from './repo_escrita'
 
 /**
  * true só quando há certeza: nenhuma zona casa com o endereço. Sem ponto (nem salvo, nem achado pelo
@@ -35,6 +36,7 @@ export async function enderecoForaDeTodaZona(
     if (r?.ok) {
       lat = r.valor.lat
       lng = r.valor.lng
+      await gravarPontoDoEndereco(tx, lojaId, enderecoId, lat, lng)
     }
   }
   const temPonto = lat !== null && lng !== null

@@ -38,3 +38,8 @@ end $$;
 alter table public.pedidos
   add constraint pedidos_entregue_apos_criado
     check (entregue_em is null or entregue_em >= criado_em);
+
+-- 3) O atendente grava o ponto (lat/lng) do endereço do cliente na primeira geocodificação.
+--    Depois disso, a checagem de área usa o ponto gravado e não chama o geocodificador de novo.
+--    O gatilho trg_enderecos_zerar_geocode não zera o ponto: o texto do endereço não muda nessa gravação.
+grant update (lat, lng, geocodificado_em) on public.enderecos to whaviso_atendente;

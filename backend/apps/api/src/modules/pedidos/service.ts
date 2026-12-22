@@ -242,7 +242,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra, mapas: Clien
     const pre = p.modalidade === 'entrega' && p.enderecoId
       ? await escrita.localDoEndereco(pool, a.lojaId, p.enderecoId)
       : null
-    const ponto = pre ? await coordenadaDaZona(pool, mapas, a.lojaId, pre) : null
+    const ponto = pre ? await coordenadaDaZona(pool, mapas, a.lojaId, pre, p.enderecoId) : null
     for (let tentativa = 0; tentativa < 5; tentativa++) {
       try {
         return await comTransacao(pool, async (tx: PoolClient) => {

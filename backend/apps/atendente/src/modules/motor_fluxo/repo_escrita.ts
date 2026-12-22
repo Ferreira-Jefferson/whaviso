@@ -98,6 +98,20 @@ export async function marcarUsoEndereco(tx: Executor, lojaId: string, enderecoId
 }
 
 /**
+ * Grava o ponto (lat/lng) que o geocodificador achou para o endereço do cliente, na primeira vez. Depois
+ * disso a checagem de área e a taxa usam o ponto gravado, sem chamar o geocodificador de novo
+ * (cida-l12-geocodifica-duas-vezes). Só grava se o endereço ainda não tem ponto.
+ */
+export async function gravarPontoDoEndereco(tx: Executor, lojaId: string, enderecoId: string, lat: number, lng: number): Promise<void> {
+  await consultar(
+    tx,
+    sql`update public.enderecos
+           set lat = ${Math.round(lat * 1e6) / 1e6}, lng = ${Math.round(lng * 1e6) / 1e6}, geocodificado_em = now()
+         where id = ${enderecoId} and loja_id = ${lojaId} and lat is null and lng is null`,
+  )
+}
+
+/**
  * Proximo codigo `SIGLA-AAMMDD-NNN` do dia (sequencia diaria por loja). A sigla e unica na conta, entao
  * o codigo nao repete entre lojas. Conflito = retry no chamador.
  */
