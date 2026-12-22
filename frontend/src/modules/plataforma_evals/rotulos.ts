@@ -122,11 +122,6 @@ export function mensagemErroExecucao(erro: string): string {
   return ERRO_EXECUCAO[erro] ?? erro
 }
 
-/** Rótulo da loja-alvo: o nome sozinho se repete entre contas, então vai com o código da loja. */
-export function rotuloLojaAlvo(l: { nome: string; codigo_publico: string }): string {
-  return `${l.nome} (código ${l.codigo_publico})`
-}
-
 /** Nome acessível do switch da suite: "Suite Suite X ativa" repetia a palavra quando o nome já começa com ela. */
 export function rotuloSwitchSuite(nome: string): string {
   return /^suite\b/i.test(nome.trim()) ? `${nome.trim()} ativa` : `Suite ${nome.trim()} ativa`

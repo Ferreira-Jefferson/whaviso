@@ -84,12 +84,16 @@ export interface FiltroFila {
  * Fila do console: todos os chamados (todas as lojas), por atualizado_em desc, com o nome da loja
  * e da conta (lojas de mesmo nome se distinguem pela conta). `limite + 1`.
  */
-export function listarFila(exec: Executor, f: FiltroFila): Promise<ChamadoFilaItem[]> {
-  return consultar<ChamadoFilaItem>(
+/** Linha da fila antes do rotulo: a api monta `loja_rotulo`/`conta_rotulo` com os codigos. */
+export type LinhaFila = Omit<ChamadoFilaItem, 'loja_rotulo' | 'conta_rotulo'> & { loja_codigo: string; conta_id: string }
+
+export function listarFila(exec: Executor, f: FiltroFila): Promise<LinhaFila[]> {
+  return consultar<LinhaFila>(
     exec,
     sql`select ch.id, ch.loja_id, ch.assunto, ch.status,
                ${TS('ch.criado_em')} as criado_em, ${TS('ch.atualizado_em')} as atualizado_em,
-               l.nome as loja_nome, c.nome as conta_nome
+               l.nome as loja_nome, c.nome as conta_nome,
+               l.codigo_publico as loja_codigo, c.id as conta_id
           from public.chamados_suporte ch
           join public.lojas l on l.id = ch.loja_id
           join public.contas c on c.id = l.conta_id

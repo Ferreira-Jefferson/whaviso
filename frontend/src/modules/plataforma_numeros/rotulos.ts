@@ -21,8 +21,3 @@ export const TOM_SITUACAO: Record<PlataformaSituacaoConta, TomBadge> = {
   cancelada: 'erro',
   sem_assinatura: 'neutro',
 }
-
-/** Contas de mesmo nome são comuns: os 8 primeiros caracteres do id as diferenciam na lista. */
-export function codigoDaConta(id: string): string {
-  return `código ${id.slice(0, 8)}`
-}

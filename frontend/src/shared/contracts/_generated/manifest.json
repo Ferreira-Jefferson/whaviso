@@ -50,11 +50,12 @@
     "promocoes.ts",
     "relatorios.ts",
     "roteirizacao.ts",
+    "rotulo_entidade.ts",
     "salao.ts",
     "sessao.ts",
     "suporte.ts",
     "tool.ts",
     "zonas_entrega.ts"
   ],
-  "hash": "b53273789634f8cae4dbd31926a5da0ea3403c2b4339a08dd84dc540650d861f"
+  "hash": "3fbbe7896b0814d7cf5594525312a54e88a192e0b2fe6b769eeb845b61281839"
 }

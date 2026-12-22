@@ -30,6 +30,8 @@ export type PlataformaContasQuery = z.infer<typeof PlataformaContasQuery>
 export const PlataformaContaResumo = z.strictObject({
   id: UuidSchema,
   nome: z.string(),
+  /** Nome com o codigo da conta: unico nos seletores (o nome sozinho se repete). */
+  rotulo: z.string(),
   criado_em: DataHoraIso,
   situacao: plataformaSituacaoConta,
   qtd_lojas: z.number().int().nonnegative(),
@@ -55,6 +57,8 @@ export const PlataformaNumeroSaude = z.strictObject({
 export const PlataformaLojaResumo = z.strictObject({
   id: UuidSchema,
   nome: z.string(),
+  /** Nome com o codigo publico da loja: unico nos seletores. */
+  rotulo: z.string(),
   ativo: z.boolean(),
   criado_em: DataHoraIso,
   /** Identificador publico curto da loja (futuro link do cardapio virtual; serve hoje tambem
@@ -90,6 +94,7 @@ export const PlataformaAssinaturaResumo = z.strictObject({
 export const PlataformaContaFicha = z.strictObject({
   id: UuidSchema,
   nome: z.string(),
+  rotulo: z.string(),
   criado_em: DataHoraIso,
   /** null ate o primeiro login: conta pre-provisionada pelo admin aguardando o dono entrar. */
   dono_user_id: UuidSchema.nullable(),

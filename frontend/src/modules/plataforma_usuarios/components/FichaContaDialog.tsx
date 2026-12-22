@@ -65,7 +65,7 @@ function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
 
 function Conteudo({ ficha }: { ficha: PlataformaContaFicha }) {
   const nomeLoja = (id: string | null) =>
-    id == null ? 'Todas as lojas' : (ficha.lojas.find((l) => l.id === id)?.nome ?? `Loja ${idCurto(id)}`)
+    id == null ? 'Todas as lojas' : (ficha.lojas.find((l) => l.id === id)?.rotulo ?? `Loja ${idCurto(id)}`)
   const a = ficha.assinatura
 
   return (
@@ -141,7 +141,7 @@ function LojaItem({ loja }: { loja: PlataformaLojaResumo }) {
   return (
     <li className="rounded-input border border-linha p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-medium">{loja.nome}</span>
+        <span className="font-medium">{loja.rotulo}</span>
         {!loja.ativo && <Badge tom="neutro">Desativada pela loja</Badge>}
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-tinta-2">

@@ -2,7 +2,7 @@
 // O operador enxerga metadado/saude agregada, NUNCA conteudo de loja nem contato. Nenhum dado
 // pessoal vai para log/evento (eventos so com ids e papeis).
 import { comTransacao, type Pool } from '@whaviso/shared/db'
-import { estadoDoNumero, estadoPorCodigo, type PapelOperador } from '@whaviso/shared/contracts'
+import { estadoDoNumero, estadoPorCodigo, rotuloConta, rotuloLoja, type PapelOperador } from '@whaviso/shared/contracts'
 import { conflito, naoEncontrado, proibido, regraNegocio } from '../../shared/http_errors'
 import { definirAcessoAdmin } from '../../shared/emails_outbox'
 import { codificarCursor, decodificarCursor } from './cursor'
@@ -36,6 +36,7 @@ function resumo(l: repo.ContaLinha): ContaResumo {
   return {
     id: l.id,
     nome: l.nome,
+    rotulo: rotuloConta(l),
     criado_em: l.criado_em,
     situacao: l.situacao,
     qtd_lojas: l.qtd_lojas,
@@ -76,6 +77,7 @@ export function criarServicoPlataformaUsuarios(pool: Pool) {
       return {
         id: conta.id,
         nome: conta.nome,
+        rotulo: rotuloConta(conta),
         criado_em: conta.criado_em,
         dono_user_id: conta.dono_user_id,
         situacao: conta.situacao,
@@ -83,6 +85,7 @@ export function criarServicoPlataformaUsuarios(pool: Pool) {
         lojas: lojas.map((l) => ({
           id: l.id,
           nome: l.nome,
+          rotulo: rotuloLoja(l),
           ativo: l.ativo,
           criado_em: l.criado_em,
           codigo_publico: l.codigo_publico,

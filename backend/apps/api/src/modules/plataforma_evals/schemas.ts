@@ -19,5 +19,7 @@ export const LojaAlvo = z.strictObject({
   nome: z.string(),
   /** Diferencia lojas de mesmo nome. */
   codigo_publico: z.string(),
+  /** Nome com o codigo da loja: unico nos seletores. */
+  rotulo: z.string(),
 })
 export const LojasAlvoLista = z.array(LojaAlvo)

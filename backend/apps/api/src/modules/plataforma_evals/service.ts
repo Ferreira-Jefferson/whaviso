@@ -1,4 +1,5 @@
 // Regra do modulo. Sem acesso HTTP aqui; erros de dominio via shared/http_errors.
+import { rotuloLoja } from '@whaviso/shared/contracts'
 import type { Pool } from '@whaviso/shared/db'
 import { HttpError, Conflito, NaoEncontrado } from '../../shared/http_errors'
 import { deltasAgregados, diffCasos } from './metricas'
@@ -70,7 +71,7 @@ export function criarServicoEvals(pool: Pool) {
       return r
     },
 
-    listarLojasAlvo: () => repo.listarLojasAlvo(pool),
+    listarLojasAlvo: async () => (await repo.listarLojasAlvo(pool)).map((l) => ({ ...l, rotulo: rotuloLoja(l) })),
 
     async enfileirar(d: EvalExecucaoCriar, operadorUserId: string) {
       await suiteOu404(d.suiteId)

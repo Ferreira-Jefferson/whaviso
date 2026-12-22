@@ -183,7 +183,7 @@ export function useNomesContas() {
         signal,
         ...OP,
       })
-      return new Map(pagina.itens.map((c) => [c.id, c.nome] as const))
+      return new Map(pagina.itens.map((c) => [c.id, c.rotulo] as const))
     },
   })
 }

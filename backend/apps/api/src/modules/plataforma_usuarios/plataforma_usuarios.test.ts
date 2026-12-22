@@ -7,9 +7,9 @@ import { chamar, encerrar, logs, montarMundo, online, type Mundo } from './tests
 
 const d = online ? describe : describe.skip
 
-const CHAVES_RESUMO = ['criado_em', 'id', 'nome', 'nomes_lojas', 'qtd_lojas', 'qtd_lojas_ativas', 'saude_whatsapp', 'situacao']
+const CHAVES_RESUMO = ['criado_em', 'id', 'nome', 'nomes_lojas', 'qtd_lojas', 'qtd_lojas_ativas', 'rotulo', 'saude_whatsapp', 'situacao']
 const CHAVES_FICHA = [
-  'assinatura', 'criado_em', 'dono_user_id', 'id', 'lojas', 'membros', 'nome', 'saude_whatsapp', 'situacao',
+  'assinatura', 'criado_em', 'dono_user_id', 'id', 'lojas', 'membros', 'nome', 'rotulo', 'saude_whatsapp', 'situacao',
 ]
 
 async function statusAllowlist(email: string): Promise<{ status: string; conta_id: string | null } | null> {
@@ -127,6 +127,7 @@ d('modulo plataforma_usuarios', () => {
       expect(r.corpo.saude_whatsapp).toEqual({ codigo: 'ok', rotulo: 'WhatsApp em dia', tom: 'sucesso' })
       expect(r.corpo.dono_user_id).toBe(m.dono)
       expect(typeof r.corpo.lojas[0].codigo_publico).toBe('string')
+      expect(r.corpo.lojas[0].rotulo).toBe(`${r.corpo.lojas[0].nome} (código ${r.corpo.lojas[0].codigo_publico})`)
       expect(r.corpo.lojas[0].codigo_publico.length).toBeGreaterThan(0)
       expect(r.corpo.lojas[0].numero).toMatchObject({ status: 'conectado', verificado: true, estado: { codigo: 'ok' } })
       expect(Object.keys(r.corpo.lojas[0].numero).sort()).toEqual(['criado_em', 'estado', 'status', 'verificado'])

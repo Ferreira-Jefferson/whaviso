@@ -20,7 +20,7 @@ import {
   type EvalStatusExecucao,
 } from '@/shared/contracts/_generated/plataforma_evals'
 import { useExecucoes, useLojasAlvo, useSuites } from '../api'
-import { pct, reais, rotuloLojaAlvo, ROTULO_STATUS_EXECUCAO, TOM_STATUS_EXECUCAO } from '../rotulos'
+import { pct, reais, ROTULO_STATUS_EXECUCAO, TOM_STATUS_EXECUCAO } from '../rotulos'
 import { AreaErro } from './AreaErro'
 
 type FiltroStatus = EvalStatusExecucao | 'todos'
@@ -54,7 +54,7 @@ export function PainelHistorico({ aoAbrir, aoNova }: { aoAbrir: (id: string) => 
   })
 
   const nomeSuite = useMemo(() => new Map((suites.data ?? []).map((s) => [s.id, s.nome])), [suites.data])
-  const nomeLoja = useMemo(() => new Map((lojas.data ?? []).map((l) => [l.id, rotuloLojaAlvo(l)])), [lojas.data])
+  const nomeLoja = useMemo(() => new Map((lojas.data ?? []).map((l) => [l.id, l.rotulo])), [lojas.data])
   const opcoesSuite: ReadonlyArray<SelectOption<string>> = [
     { value: 'todas', label: 'Todas as suites' },
     ...(suites.data ?? []).map((s) => ({ value: s.id, label: s.nome })),

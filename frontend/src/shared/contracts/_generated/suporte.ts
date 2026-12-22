@@ -62,6 +62,9 @@ export type ListaChamados = z.infer<typeof ListaChamados>
 export const ChamadoFilaItem = ChamadoResumo.extend({
   loja_nome: z.string(),
   conta_nome: z.string(),
+  /** Nome com o codigo da loja e da conta: unico na fila (o nome sozinho se repete). */
+  loja_rotulo: z.string(),
+  conta_rotulo: z.string(),
 })
 export type ChamadoFilaItem = z.infer<typeof ChamadoFilaItem>
 

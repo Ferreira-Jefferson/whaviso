@@ -13,6 +13,7 @@ import type {
   AcessoSuporte, ChamadoFicha, ChamadoMensagem, ChamadoResumo, ListaAcessos, ListaChamados, ListaLeituras,
   NovoAcesso, NovoChamado, PedidoAcessoSaida, SuporteChamadosQuery,
 } from '@whaviso/shared/contracts'
+import { rotuloConta, rotuloLoja } from '@whaviso/shared/contracts'
 import { servicoAcessoSuporte } from '../../shared/acesso_suporte'
 import { naoEncontrado } from '../../shared/http_errors'
 import { codificarCursor, decodificarCursor } from './cursor'
@@ -116,7 +117,12 @@ export function criarServicoSuporte(pool: Pool) {
         linhas.length > q.limite && ultima
           ? codificarCursor({ instante: ultima.atualizado_em, id: ultima.id })
           : null
-      return { itens: pagina, proximoCursor }
+      const itens = pagina.map(({ loja_codigo, conta_id, ...item }) => ({
+        ...item,
+        loja_rotulo: rotuloLoja({ nome: item.loja_nome, codigo_publico: loja_codigo }),
+        conta_rotulo: rotuloConta({ nome: item.conta_nome, id: conta_id }),
+      }))
+      return { itens, proximoCursor }
     },
 
     async fichaConsole(chamadoId: string): Promise<ChamadoFicha> {

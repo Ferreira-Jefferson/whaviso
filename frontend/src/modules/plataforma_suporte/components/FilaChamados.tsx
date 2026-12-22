@@ -62,7 +62,7 @@ export function FilaChamados({ filtro, aoMudarFiltro, query, selecionadoId, aoSe
                 <Badge tom={TOM_STATUS[c.status]}>{ROTULO_STATUS[c.status]}</Badge>
               </span>
               <span className="truncate text-xs font-medium text-tinta">
-                {c.loja_nome} · {c.conta_nome}
+                {c.loja_rotulo} · {c.conta_rotulo}
               </span>
               <span className="text-xs text-tinta-2">Atualizado em {formatarDataHora(c.atualizado_em)}</span>
             </button>

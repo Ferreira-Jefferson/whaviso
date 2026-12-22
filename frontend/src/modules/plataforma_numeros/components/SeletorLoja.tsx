@@ -17,7 +17,7 @@ import type {
   PlataformaLojaResumo,
 } from '@/shared/contracts/_generated/plataforma_usuarios'
 import { useContas, useFichaConta } from '../api'
-import { codigoDaConta, ROTULO_SITUACAO, TOM_SITUACAO } from '../rotulos'
+import { ROTULO_SITUACAO, TOM_SITUACAO } from '../rotulos'
 import { AreaErro } from './AreaErro'
 
 export interface LojaAlvo {
@@ -120,10 +120,10 @@ function EscolherConta({ aoEscolher }: { aoEscolher: (conta: PlataformaContaResu
                 >
                   <Avatar nome={c.nome} forma="quadrado" tamanho="md" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium text-tinta">{c.nome}</span>
+                    <span className="block truncate font-medium text-tinta">{c.rotulo}</span>
                     <span className="mt-0.5 block text-xs text-tinta-2">
                       {c.qtd_lojas_ativas} de {c.qtd_lojas} {c.qtd_lojas === 1 ? 'loja ativa' : 'lojas ativas'} · conta desde{' '}
-                      {formatarData(c.criado_em)} · {codigoDaConta(c.id)}
+                      {formatarData(c.criado_em)}
                     </span>
                   </span>
                   <Badge tom={TOM_SITUACAO[c.situacao]}>{ROTULO_SITUACAO[c.situacao]}</Badge>
@@ -198,7 +198,7 @@ function EscolherLoja({
                 <Avatar nome={l.nome} forma="quadrado" tamanho="md" />
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-2">
-                    <span className="truncate font-medium text-tinta">{l.nome}</span>
+                    <span className="truncate font-medium text-tinta">{l.rotulo}</span>
                     {!l.ativo && <Badge tom="neutro">Desativada pela loja</Badge>}
                   </span>
                   <span className="mt-0.5 block text-xs text-tinta-2">
