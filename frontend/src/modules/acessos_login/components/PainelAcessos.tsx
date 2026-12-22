@@ -74,10 +74,16 @@ function mensagem(e: unknown, padrao: string): string {
   return e instanceof ApiError ? e.message : padrao
 }
 
-export function PainelAcessos() {
+/** `tentativas`: aba dos pedidos de primeiro acesso. `liberados`: e-mails cadastrados (manual, pagamento, convite). */
+export type ModoPainelAcessos = 'todos' | 'tentativas' | 'liberados'
+
+const TIPO_DO_MODO: Record<ModoPainelAcessos, FiltroTipo> = { todos: 'todos', tentativas: 'tentativa', liberados: 'manual' }
+
+export function PainelAcessos({ modo = 'todos' }: { modo?: ModoPainelAcessos } = {}) {
   const { mostrarToast } = useToast()
-  const [filtro, setFiltro] = useState<FiltroStatus>('todos')
-  const [tipo, setTipo] = useState<FiltroTipo>('todos')
+  const [filtro, setFiltro] = useState<FiltroStatus>(modo === 'tentativas' ? 'pendente' : 'todos')
+  const [tipoLivre, setTipo] = useState<FiltroTipo>('todos')
+  const tipo = modo === 'todos' ? tipoLivre : TIPO_DO_MODO[modo]
   const [email, setEmail] = useState('')
   const [revogando, setRevogando] = useState<AcessoDTO | null>(null)
   const { permissoes } = usePermissoesConsole()
@@ -173,6 +179,7 @@ export function PainelAcessos() {
 
   return (
     <div className="flex flex-col gap-5">
+      {modo !== 'tentativas' && (
       <form onSubmit={enviar} className="flex flex-col gap-3 rounded-card border border-linha bg-cartao p-4 sm:flex-row sm:items-end">
         <div className="flex-1">
           <Field label="Adicionar e-mail">
@@ -191,6 +198,7 @@ export function PainelAcessos() {
           Adicionar
         </Button>
       </form>
+      )}
 
       <div className="flex items-center gap-3">
         <ShieldCheck className="size-5 text-salvia" />
@@ -200,7 +208,9 @@ export function PainelAcessos() {
           onChange={(v) => setFiltro(v)}
           options={OPCOES_STATUS}
         />
-        <Select ariaLabel="Filtrar por origem" value={tipo} onChange={(v) => setTipo(v)} options={OPCOES_TIPO} />
+        {modo === 'todos' && (
+          <Select ariaLabel="Filtrar por origem" value={tipo} onChange={(v) => setTipo(v)} options={OPCOES_TIPO} />
+        )}
       </div>
 
       {limiteDeTentativasAtingido(itens) && (
@@ -220,7 +230,14 @@ export function PainelAcessos() {
           <EmptyState titulo="Não foi possível carregar" descricao="Tente de novo em instantes." />
         )
       ) : itens.length === 0 ? (
-        <EmptyState titulo="Nenhum e-mail na lista" descricao="Adicione um e-mail para liberar o primeiro acesso." />
+        modo === 'tentativas' ? (
+          <EmptyState
+            titulo="Ninguém tentou entrar"
+            descricao="Quem entra sem acesso aparece aqui. Aprove para liberar o primeiro acesso."
+          />
+        ) : (
+          <EmptyState titulo="Nenhum e-mail na lista" descricao="Adicione um e-mail para liberar o primeiro acesso." />
+        )
       ) : (
         <TableResponsive colunas={colunas} linhas={itens} chaveLinha={(a) => a.id} legenda="Acessos de login" />
       )}

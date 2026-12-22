@@ -16,10 +16,12 @@ import { AuthProvider } from '@/shared/auth'
 import { ToastProvider } from '@/shared/ui'
 import { criarQueryClient } from '@/app/query_client'
 import { PainelAcessos } from './PainelAcessos'
+import AcessosLogin from '../pages/Acessos'
 
 let permissoes: string[] = []
 let linhas: Array<Record<string, unknown>> = []
 const chamadas: string[] = []
+const consultas: string[] = []
 const ACESSO = {
   id: '11111111-1111-4111-8111-111111111111',
   email: 'ana@restaurante.com',
@@ -57,6 +59,7 @@ describe('PainelAcessos', () => {
   beforeEach(() => {
     localStorage.clear()
     chamadas.length = 0
+    consultas.length = 0
     linhas = [ACESSO]
     vi.stubGlobal(
       'fetch',
@@ -68,6 +71,7 @@ describe('PainelAcessos', () => {
           chamadas.push(url)
           return new Response(JSON.stringify({ ...ACESSO, status: 'revogado' }), { status: 200 })
         }
+        consultas.push(url)
         if (permissoes.includes('acessos_login:gerir')) return new Response(JSON.stringify(linhas), { status: 200 })
         return new Response(JSON.stringify({ error: { code: 'forbidden', message: 'Sem permissão' } }), { status: 403 })
       }),
@@ -156,5 +160,30 @@ describe('PainelAcessos', () => {
     fireEvent.click(screen.getByLabelText('Filtrar por origem'))
     expect(await screen.findByText('Manual e pagamento')).toBeTruthy()
     expect(screen.queryByText('Cadastros e pagamentos')).toBeNull()
+  })
+
+  it('a página tem uma aba só das tentativas de primeiro acesso, com os pendentes, e outra dos e-mails liberados', async () => {
+    permissoes = ['acessos_login:gerir']
+    linhas = [
+      { ...ACESSO, id: '22222222-2222-4222-8222-222222222222', email: 'quem@tentou.com', status: 'pendente', tentativa: true, observacao: 'Tentou entrar sem acesso', aprovado_em: null },
+    ]
+    render(
+      <QueryClientProvider client={criarQueryClient()}>
+        <AuthProvider>
+          <ToastProvider>
+            <AcessosLogin />
+          </ToastProvider>
+        </AuthProvider>
+      </QueryClientProvider>,
+    )
+    expect((await screen.findAllByText('quem@tentou.com')).length).toBeGreaterThan(0)
+    expect(screen.getByRole('tab', { name: 'Tentativas de primeiro acesso (1)' })).toBeTruthy()
+    expect(consultas.some((u) => u.includes('tipo=tentativa') && u.includes('status=pendente'))).toBe(true)
+    // Na aba das tentativas não há formulário de cadastro manual nem filtro de origem.
+    expect(screen.queryByLabelText('Adicionar e-mail')).toBeNull()
+    expect(screen.queryByLabelText('Filtrar por origem')).toBeNull()
+    fireEvent.click(screen.getByRole('tab', { name: /E-mails liberados/ }))
+    expect(await screen.findByLabelText('Adicionar e-mail')).toBeTruthy()
+    await waitFor(() => expect(consultas.some((u) => u.includes('tipo=manual'))).toBe(true))
   })
 })
