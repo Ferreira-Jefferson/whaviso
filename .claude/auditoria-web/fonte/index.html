@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Auditoria das telas do Whaviso</title>
+<meta name="claude:search" content="Auditoria das telas do Whaviso em computador, tablet e celular. Mostra o padrão esperado, os ajustes por prioridade com prints, a proposta de um kit de interface próprio e perguntas que o dono do produto responde na própria página.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@400;500;700&family=Lora:wght@500;600&display=swap">
+<style>
+:root{
+  --papel:#faf7f0; --papel2:#f3eee3; --cartao:#fff; --linha:#e5decf; --tinta:#20322a; --tinta2:#5c6b62;
+  --verde:#1e4d3b; --ambar:#8a5d14; --ambar-claro:#f6ebd7; --barro:#8f432f; --barro-claro:#f3e2dd; --folha:#2f6349; --folha-claro:#e0ece3;
+  --titulo:'Lora',Georgia,serif; --texto:'Karla',system-ui,sans-serif;
+  color-scheme:light;
+}
+/* coluna única de leitura, com índice no topo */
+*{box-sizing:border-box}
+body{margin:0;background:var(--papel);color:var(--tinta);font:16px/1.55 var(--texto)}
+main{max-width:880px;margin:0 auto;padding:28px 18px 80px}
+h1,h2,h3{font-family:var(--titulo);color:var(--verde);line-height:1.25;text-wrap:balance;margin:0}
+h1{font-size:2rem}
+h2{font-size:1.45rem;margin:48px 0 14px;padding-top:18px;border-top:1px solid var(--linha);scroll-margin-top:12px}
+h3{font-size:1.08rem}
+p{margin:8px 0;max-width:68ch}
+.sub{color:var(--tinta2)}
+a{color:var(--verde)}
+a:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--verde);outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--linha);border-radius:99px;background:var(--cartao);text-decoration:none;font-weight:500}
+.numeros{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:18px 0}
+.num{background:var(--cartao);border:1px solid var(--linha);border-radius:12px;padding:12px 14px}
+.num b{display:block;font:600 1.7rem/1.2 var(--titulo);font-variant-numeric:tabular-nums}
+.num span{font-size:.9rem;color:var(--tinta2)}
+.rolo{overflow-x:auto;background:var(--cartao);border:1px solid var(--linha);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.94rem}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--linha)}
+th{font-size:.8rem;color:var(--tinta2)}
+tr:last-child td{border-bottom:0}
+.sit{display:inline-block;border-radius:99px;padding:1px 10px;font-size:.82rem;font-weight:700;white-space:nowrap}
+.ok{background:var(--folha-claro);color:var(--folha)} .parc{background:var(--ambar-claro);color:var(--ambar)} .falha{background:var(--barro-claro);color:var(--barro)}
+.aj{background:var(--cartao);border:1px solid var(--linha);border-radius:12px;padding:16px;margin:12px 0;border-left:5px solid var(--tinta2)}
+.aj.p1{border-left-color:var(--barro)} .aj.p2{border-left-color:var(--ambar)}
+.aj .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.aj dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:10px 0 0}
+.aj dt{font-weight:700;font-size:.88rem;color:var(--tinta2)}
+.aj dd{margin:0}
+.onde{font:400 .8rem/1.5 ui-monospace,Consolas,monospace;color:var(--tinta2);overflow-wrap:anywhere}
+figure{margin:12px 0 0}
+figure img{display:block;max-width:100%;height:auto;border:1px solid var(--linha);border-radius:8px}
+figcaption{font-size:.88rem;color:var(--tinta2);margin-top:4px}
+.par{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.par figure{flex:1 1 260px;max-width:390px}
+pre{background:var(--tinta);color:var(--papel);border-radius:10px;padding:14px;overflow-x:auto;font:.82rem/1.55 ui-monospace,Consolas,monospace}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.88em;background:var(--papel2);border-radius:4px;padding:0 4px}
+pre code{background:none;padding:0}
+ul,ol{padding-left:20px;max-width:70ch} li{margin:4px 0}
+fieldset{background:var(--cartao);border:1px solid var(--linha);border-radius:12px;padding:14px 16px;margin:0 0 14px;min-width:0}
+legend{font:600 1.05rem var(--titulo);color:var(--verde);padding:0 6px;float:left;width:100%;padding:0;margin-bottom:6px}
+fieldset>*{clear:both}
+.op{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid #948b7a;border-radius:8px;margin:8px 0;cursor:pointer;min-height:44px}
+.op input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--verde);flex:none}
+.op:has(input:checked){background:var(--folha-claro);border-color:var(--verde)}
+.rec{font-size:.75rem;font-weight:700;background:var(--verde);color:#fff;border-radius:99px;padding:1px 8px;margin-left:6px;white-space:nowrap}
+textarea{width:100%;min-height:52px;font:16px var(--texto);color:var(--tinta);border:1px solid #948b7a;border-radius:8px;padding:8px 10px;background:var(--cartao)}
+.barra{position:sticky;bottom:0;background:var(--papel);border-top:1px solid var(--linha);padding:10px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+button{min-height:44px;border:0;border-radius:99px;background:var(--verde);color:#fff;font:700 1rem var(--texto);padding:0 20px;cursor:pointer}
+@media(max-width:520px){.aj dl{grid-template-columns:1fr}.aj dd{margin-bottom:6px}h1{font-size:1.6rem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Auditoria das telas do Whaviso</h1>
+<p class="sub">Computador (1440), tablet (820) e celular (390), em 22/12/2026. Comparação com o Modern Web Guidance, o conjunto de padrões web do Google Chrome. Nenhum código do sistema foi alterado.</p>
+<nav aria-label="Seções">
+<a href="#conclusao">Conclusão</a><a href="#padrao">Padrão esperado</a><a href="#ajustes">Ajustes</a><a href="#kit">Kit próprio</a><a href="#perguntas">Perguntas</a>
+</nav>
+</header>
+
+<h2 id="conclusao">A base é boa, mas 3 causas geram quase todos os problemas</h2>
+<p>No computador e no celular, nenhuma tela medida cria rolagem lateral na página. No tablet, há telas espremidas ou cortadas. Formulários e teclado têm defeitos que nascem em poucas peças compartilhadas. Por isso, a correção é pequena perto do alcance.</p>
+<ol>
+<li><strong>Peças base com defeito.</strong> Um ajuste no campo, na tabela ou na cor vale para o sistema todo.</li>
+<li><strong>Tablet sem desenho próprio.</strong> A tela decide o layout pela largura do aparelho e ignora o menu lateral, que ocupa 224 pontos.</li>
+<li><strong>Nenhuma trava para quem cria tela nova.</strong> Há um design system, mas falta um guia de uso e uma checagem automática.</li>
+</ol>
+<div class="numeros">
+<div class="num"><b>51 × 3</b><span>telas medidas em três larguras</span></div>
+<div class="num"><b>4</b><span>telas com rolagem lateral no tablet</span></div>
+<div class="num"><b>29</b><span>campos com letra que faz o iPhone dar zoom, em 16 telas</span></div>
+<div class="num"><b>400</b><span>botões e links menores que 44 pontos no celular (28 abaixo de 24)</span></div>
+<div class="num"><b>19</b><span>textos com contraste fraco, em 11 telas</span></div>
+<div class="num"><b>0</b><span>campos sem nome para leitor de tela nas telas medidas</span></div>
+</div>
+<p><strong>Ajustes:</strong> 3 de prioridade 1, 7 de prioridade 2 e 4 de prioridade 3.</p>
+
+<h2 id="padrao">Padrão esperado e situação de cada tema</h2>
+<div class="rolo"><table>
+<thead><tr><th scope="col">Tema</th><th scope="col">Padrão esperado</th><th scope="col">Whaviso hoje</th></tr></thead>
+<tbody>
+<tr><td>Formulários</td><td>Rótulo ligado ao campo, erro lido em voz alta, letra de 16 ou mais, preenchimento automático.</td><td><span class="sit falha">Falha</span><br>Listas de escolha ficam soltas do rótulo. Letra de 14.</td></tr>
+<tr><td>Teclado e foco</td><td>Tudo que o mouse faz, o teclado também faz. Menu aberto prende o foco.</td><td><span class="sit falha">Falha</span><br>Linhas de tabela e menu "Mais".</td></tr>
+<tr><td>Layout responsivo</td><td>O componente se adapta ao espaço que tem, não só à largura da tela.</td><td><span class="sit falha">Falha no tablet</span></td></tr>
+<tr><td>Contraste</td><td>Texto com 4,5 para 1. Borda de campo com 3 para 1.</td><td><span class="sit parc">Parcial</span><br>Texto principal passa. Âmbar, dourado e borda não passam.</td></tr>
+<tr><td>Toque</td><td>Mínimo de 24 pontos. No dedo, 44.</td><td><span class="sit parc">Parcial</span></td></tr>
+<tr><td>Janelas (diálogos)</td><td>Janela nativa do navegador, com título, foco no primeiro campo e sem rolar o fundo.</td><td><span class="sit parc">Quase</span><br>Usa a janela nativa. Falta segurar a rolagem do fundo.</td></tr>
+<tr><td>Cores, letras, sombras</td><td>Todo valor vem de um nome do design system.</td><td><span class="sit parc">Parcial</span><br>Cores bem usadas. Tamanhos de letra e sombras soltos.</td></tr>
+<tr><td>Componentes</td><td>Uma peça para cada função.</td><td><span class="sit parc">Parcial</span><br>Há 40 peças compartilhadas e várias cópias fora delas.</td></tr>
+<tr><td>Estrutura da página</td><td>Título da aba por tela, área principal, atalho para pular o menu.</td><td><span class="sit parc">Quase</span></td></tr>
+<tr><td>Desempenho</td><td>Baixar só o necessário para a tela aberta.</td><td><span class="sit parc">Quase</span><br>Telas carregam sob demanda. Arquivo inicial de 258 KB comprimido.</td></tr>
+<tr><td>Aviso e confirmação</td><td>Aviso que o leitor de tela anuncia. Confirmação antes de apagar.</td><td><span class="sit ok">Atende</span></td></tr>
+</tbody></table></div>
+
+<h2 id="ajustes">Ajustes por prioridade</h2>
+<p class="sub">Prioridade 1: atrapalha o uso de uma função. Prioridade 2: incomoda ou cansa todo dia. Prioridade 3: acabamento e manutenção. Tamanho: pequeno mexe em 1 a 3 arquivos, médio em vários, grande no sistema todo.</p>
+
+<article class="aj p1">
+<div class="tags"><span class="sit falha">Prioridade 1</span><span class="sit ok">Médio</span></div>
+<h3>No tablet, telas ficam espremidas ou cortadas</h3>
+<dl>
+<dt>Problema</dt><dd>A agenda quebra o código do pedido em 3 linhas. Os números dos relatórios saem do quadro. As tabelas de usuários, clientes e painel cortam colunas.</dd>
+<dt>Impacto</dt><dd>Quem usa tablet no balcão não lê a informação.</dd>
+<dt>Correção</dt><dd>Fazer o componente medir o próprio espaço (recurso <em>container query</em>). A tabela vira cartões quando não couber.</dd>
+<dt>Onde</dt><dd class="onde">shared/ui/TableResponsive.tsx:47 e :92 · modules/agendamento/components/LinhaAgenda.tsx:25-46 · modules/agendamento/pages/Agendamento.tsx:52-54 · modules/relatorios/components/SecaoVendas.tsx:246 · modules/plataforma_cobranca/pages/Planos.tsx:54</dd>
+</dl>
+<div class="par">
+<figure><img src="img/agenda-820.jpg" alt="Agenda no tablet com o código do pedido quebrado em três linhas e um filtro cortado"><figcaption>Agenda: o pedido vira uma coluna estreita e o filtro some.</figcaption></figure>
+<figure><img src="img/relatorios-820.jpg" alt="Relatórios no tablet com o texto sem custo cadastrado saindo do quadro"><figcaption>Relatórios: o texto passa da borda do quarto quadro.</figcaption></figure>
+<figure><img src="img/usuarios-820.jpg" alt="Tabela de usuários no tablet com a coluna do WhatsApp cortada"><figcaption>Usuários: a coluna do WhatsApp fica fora da tela.</figcaption></figure>
+<figure><img src="img/planos-820.jpg" alt="Tabela de planos no tablet com a coluna Inclui muito estreita"><figcaption>Planos: a coluna "Inclui" vira uma tira.</figcaption></figure>
+</div>
+</article>
+
+<article class="aj p1">
+<div class="tags"><span class="sit falha">Prioridade 1</span><span class="sit ok">Pequeno</span></div>
+<h3>No computador, o teclado não abre nenhuma linha de tabela</h3>
+<dl>
+<dt>Problema</dt><dd>A linha só responde ao clique do mouse. Em Clientes, 7 linhas e 0 itens alcançáveis com a tecla Tab. No celular, os cartões funcionam.</dd>
+<dt>Impacto</dt><dd>Quem usa teclado ou leitor de tela não abre cliente, pessoa, campanha nem plano. São 11 tabelas com linha clicável.</dd>
+<dt>Correção</dt><dd>Pôr um botão na primeira coluna, como o cartão do celular já faz.</dd>
+<dt>Onde</dt><dd class="onde">shared/ui/TableResponsive.tsx:67-70</dd>
+</dl>
+</article>
+
+<article class="aj p1">
+<div class="tags"><span class="sit falha">Prioridade 1</span><span class="sit ok">Pequeno</span></div>
+<h3>Listas de escolha não ficam ligadas ao rótulo nem ao erro</h3>
+<dl>
+<dt>Problema</dt><dd>A peça de campo entrega um identificador, e a peça de lista o descarta. São 40 listas nessa situação no código. Em 4 janelas testadas, 9 rótulos ficaram soltos, parte deles em grupos de opções.</dd>
+<dt>Impacto</dt><dd>Tocar no rótulo não abre o campo. O leitor de tela não anuncia a mensagem de erro.</dd>
+<dt>Correção</dt><dd>A lista passa a aceitar o identificador e a descrição do erro. Grupos de opções passam a usar o agrupamento nativo (<code>fieldset</code>).</dd>
+<dt>Onde</dt><dd class="onde">shared/ui/Select.tsx:45-59 · shared/ui/Field.tsx:26 · ex.: modules/campanhas/components/NovaCampanhaDialog.tsx:110-135</dd>
+</dl>
+</article>
+
+<article class="aj p2">
+<div class="tags"><span class="sit parc">Prioridade 2</span><span class="sit ok">Pequeno</span></div>
+<h3>O iPhone dá zoom a cada toque num campo</h3>
+<dl>
+<dt>Problema</dt><dd>Campos usam letra de 14. Abaixo de 16, o Safari do iPhone amplia a tela ao focar. Os 32 campos das 5 janelas testadas estão assim.</dd>
+<dt>Impacto</dt><dd>A pessoa precisa reduzir o zoom à mão em todo formulário. Não testei em um iPhone real.</dd>
+<dt>Correção</dt><dd>Letra de 16 nos campos em telas de toque.</dd>
+<dt>Onde</dt><dd class="onde">shared/ui/Input.tsx:18 · shared/ui/Textarea.tsx:15 · shared/ui/Select.tsx:66</dd>
+</dl>
+</article>
+
+<article class="aj p2">
+<div class="tags"><span class="sit parc">Prioridade 2</span><span class="sit ok">Pequeno</span></div>
+<h3>Âmbar, dourado e textos de exemplo são fracos para ler</h3>
+<dl>
+<dt>Problema</dt><dd>Âmbar tem 2,9 a 3,5 para 1 e aparece 35 vezes. Dourado tem 2,8 a 3,3 (10 vezes). O texto de exemplo dos campos tem 2,5. A mínima é 4,5.</dd>
+<dt>Impacto</dt><dd>Avisos importantes somem com sol ou tela fraca. Um deles avisa que anonimizar um cliente não tem volta.</dd>
+<dt>Correção</dt><dd>Criar a cor "âmbar de texto" (<code>#8a5d14</code>, 4,9 para 1 no fundo âmbar). O código já usa esse valor solto em 2 arquivos.</dd>
+<dt>Onde</dt><dd class="onde">index.css:20-25 · shared/ui/Toast.tsx:26 · modules/pedidos/components/CardPedido.tsx:25 · modules/kds/components/CartaoCozinha.tsx:28</dd>
+</dl>
+<div class="par"><figure><img src="img/lgpd-390.jpg" alt="Aviso em âmbar claro sobre fundo âmbar, pouco legível"><figcaption>O aviso de ação sem volta tem contraste 2,9.</figcaption></figure></div>
+</article>
+
+<article class="aj p2">
+<div class="tags"><span class="sit parc">Prioridade 2</span><span class="sit ok">Pequeno</span></div>
+<h3>A borda dos campos quase não aparece</h3>
+<dl>
+<dt>Problema</dt><dd>A borda tem 1,3 para 1 sobre o branco. A mínima para um campo é 3.</dd>
+<dt>Impacto</dt><dd>Com pouca visão, a pessoa não acha onde escrever.</dd>
+<dt>Correção</dt><dd>Uma cor só para borda de campo (ex.: <code>#948b7a</code>). As linhas decorativas continuam claras.</dd>
+<dt>Onde</dt><dd class="onde">index.css:12 (--color-linha), usada por Input, Select e Textarea</dd>
+</dl>
+</article>
+
+<article class="aj p2">
+<div class="tags"><span class="sit parc">Prioridade 2</span><span class="sit ok">Médio</span></div>
+<h3>Alvos de toque pequenos no celular</h3>
+<dl>
+<dt>Problema</dt><dd>O ícone de ajuda (?) mede 14 pontos. Os links do rodapé medem 20 de altura. O botão × das janelas não tem tamanho mínimo. Filtros medem 32 e o menu do console, 36.</dd>
+<dt>Impacto</dt><dd>Toques errados, sobretudo na cozinha e na entrega.</dd>
+<dt>Correção</dt><dd>Área de toque de 44 pontos em aparelhos de dedo, sem mudar o desenho no computador.</dd>
+<dt>Onde</dt><dd class="onde">shared/ui/InfoHint.tsx:75 · shared/ui/Dialog.tsx:119 · shared/ui/SegmentedControl.tsx · app/layouts/OperadorShell.tsx:100</dd>
+</dl>
+</article>
+
+<article class="aj p2">
+<div class="tags"><span class="sit parc">Prioridade 2</span><span class="sit ok">Pequeno</span></div>
+<h3>No menu "Mais" do celular, o foco escapa para trás do menu</h3>
+<dl>
+<dt>Problema</dt><dd>O menu é montado à mão. Depois de alguns toques em Tab, o foco vai para a tela coberta.</dd>
+<dt>Impacto</dt><dd>Quem usa leitor de tela ou teclado se perde.</dd>
+<dt>Correção</dt><dd>Usar a janela nativa do navegador, que já prende o foco. Apagar a peça <code>ModalPortal</code>, que ninguém usa e tem o mesmo defeito.</dd>
+<dt>Onde</dt><dd class="onde">app/layouts/AppShell.tsx:366-369 · shared/ui/ModalPortal.tsx</dd>
+</dl>
+</article>
+
+<article class="aj p2">
+<div class="tags"><span class="sit parc">Prioridade 2</span><span class="sit ok">Pequeno</span></div>
+<h3>No celular, números e menus aparecem cortados</h3>
+<dl>
+<dt>Problema</dt><dd>Na cozinha, o código do pedido quebra em 3 linhas. Em Pedidos, "Cancelados" é cortado. No console, só 4 dos 13 itens do menu aparecem, sem sinal de que há mais.</dd>
+<dt>Impacto</dt><dd>A cozinha lê o código devagar. O administrador não descobre telas.</dd>
+<dt>Correção</dt><dd>Código menor e sem quebra, quadro de totais que encolhe e menu com indicação de rolagem.</dd>
+<dt>Onde</dt><dd class="onde">modules/kds/components/CartaoCozinha.tsx:51 · modules/pedidos/pages/Pedidos.tsx:461-466 · app/layouts/OperadorShell.tsx:100</dd>
+</dl>
+<div class="par">
+<figure><img src="img/cozinha-390.jpg" alt="Cartão da cozinha no celular com o código do pedido em três linhas"><figcaption>Cozinha: o código ocupa 3 linhas.</figcaption></figure>
+<figure><img src="img/pedidos-390.jpg" alt="Totais de pedidos no celular com a palavra Cancelados cortada"><figcaption>Pedidos: o quarto total sai cortado.</figcaption></figure>
+</div>
+</article>
+
+<article class="aj p2">
+<div class="tags"><span class="sit parc">Prioridade 2</span><span class="sit ok">Pequeno</span></div>
+<h3>O guia que as LLMs leem está desatualizado</h3>
+<dl>
+<dt>Problema</dt><dd>Ele diz que a proteção de acesso é simulada, mas ela é real. Cita um teste que não existe. Tem cerca de 3 linhas sobre o visual.</dd>
+<dt>Impacto</dt><dd>A LLM cria tela nova a partir de informação errada e recria peças.</dd>
+<dt>Correção</dt><dd>Atualizar e apontar para o guia do kit (seção abaixo).</dd>
+<dt>Onde</dt><dd class="onde">frontend/AGENTS.md:5, :47, :53 e :59</dd>
+</dl>
+</article>
+
+<article class="aj">
+<div class="tags"><span class="sit ok">Prioridade 3</span><span class="sit ok">Médio</span></div>
+<h3>Valores soltos onde deveria haver um nome</h3>
+<dl>
+<dt>Problema</dt><dd>Há cores escritas à mão, sombras repetidas e mais de 60 tamanhos de letra fora de escala.</dd>
+<dt>Impacto</dt><dd>Cada tela nova sai um pouco diferente.</dd>
+<dt>Correção</dt><dd>Criar nomes para "letra pequena", "sombra" e "texto de alerta".</dd>
+<dt>Onde</dt><dd class="onde">CardPedido.tsx:25, :95, :117, :179 · CartaoCozinha.tsx:23-77 · ColunaKanban.tsx:99 · text-[10px] a text-[15px] em vários módulos</dd>
+</dl>
+</article>
+
+<article class="aj">
+<div class="tags"><span class="sit ok">Prioridade 3</span><span class="sit ok">Médio</span></div>
+<h3>A mesma peça existe várias vezes</h3>
+<dl>
+<dt>Problema</dt><dd>A área de erro do console tem 8 versões, com textos diferentes. O quadro de número tem 4 versões e o seletor de período, 3. A caixa de marcar não é compartilhada (19 usos à mão).</dd>
+<dt>Impacto</dt><dd>Uma correção precisa ser feita várias vezes.</dd>
+<dt>Correção</dt><dd>Levar cada uma para as peças compartilhadas.</dd>
+<dt>Onde</dt><dd class="onde">modules/plataforma_*/**/AreaErro.tsx · Tile e SeletorPeriodo em modules/custos, dashboard e relatorios · modules/cardapio/components/CampoCheck.tsx</dd>
+</dl>
+</article>
+
+<article class="aj">
+<div class="tags"><span class="sit ok">Prioridade 3</span><span class="sit ok">Pequeno</span></div>
+<h3>Detalhes de navegação e de acabamento</h3>
+<dl>
+<dt>Problema</dt><dd>Falta o atalho para pular o menu. No console, o título da aba continua "Pedidos". A área do gesto do iPhone é tratada no código, mas a configuração da página a desliga. Janelas usam uma altura que ignora a barra do navegador e deixam o fundo rolar.</dd>
+<dt>Impacto</dt><dd>Pequeno, mas visível para quem usa todo dia.</dd>
+<dt>Correção</dt><dd>Ajustes pontuais nas peças de estrutura.</dd>
+<dt>Onde</dt><dd class="onde">index.html:6 (viewport-fit) · app/layouts/AppShell.tsx:28-33 · app/layouts/OperadorShell.tsx · shared/ui/Dialog.tsx (max-h-[88vh], sem overscroll)</dd>
+</dl>
+</article>
+
+<article class="aj">
+<div class="tags"><span class="sit ok">Prioridade 3</span><span class="sit ok">Pequeno</span></div>
+<h3>Peso desnecessário na publicação</h3>
+<dl>
+<dt>Problema</dt><dd>Um logo de 7,3 MB e outro de 1 MB vão junto do site, e nenhum arquivo do site os usa. O arquivo inicial tem 258 KB comprimido.</dd>
+<dt>Impacto</dt><dd>Publicação mais pesada. A primeira visita no celular demora mais por causa do arquivo inicial.</dd>
+<dt>Correção</dt><dd>Tirar os logos da pasta pública, se não houver uso externo, e dividir o arquivo inicial.</dd>
+<dt>Onde</dt><dd class="onde">frontend/public/logo-final.png e logo-final-comprimido.png</dd>
+</dl>
+</article>
+
+<h2 id="kit">Kit próprio: evoluir as peças que já existem, sem trocar de biblioteca</h2>
+<p>Recomendo montar o "bootstrap do Whaviso" dentro do próprio sistema. Já há 40 peças compartilhadas, usadas por 340 arquivos, e o design system "Calmo Editorial". Falta ensinar e travar.</p>
+<div class="rolo"><table>
+<thead><tr><th scope="col">Parte</th><th scope="col">Já existe</th><th scope="col">Falta criar</th><th scope="col">Onde fica</th></tr></thead>
+<tbody>
+<tr><td>Cores e letras</td><td>Nomes de cor, 2 fontes, cantos.</td><td>Âmbar de texto, borda de campo, sombra, escala de letra.</td><td><code>frontend/src/index.css</code></td></tr>
+<tr><td>Peças</td><td>Botão, campo, janela, tabela, aviso, abas e outras.</td><td>Caixa de marcar, área de erro, quadro de número, seletor de período, moldura de página.</td><td><code>frontend/src/shared/ui/</code></td></tr>
+<tr><td>Vitrine</td><td>Nada.</td><td>Uma tela <code>/_kit</code>, só no ambiente de desenvolvimento, com cada peça funcionando.</td><td><code>frontend/src/app/</code></td></tr>
+<tr><td>Guia para LLM</td><td><code>frontend/AGENTS.md</code>, desatualizado.</td><td>Qual peça usar, o que é proibido, 4 modelos de tela e a conferência final.</td><td><code>frontend/GUIA-UI.md</code></td></tr>
+<tr><td>Roteiro</td><td>Nada.</td><td>Uma <em>skill</em> (receita que a LLM segue) "tela nova": ler o guia, consultar o Modern Web Guidance, conferir em 390, 820 e 1440.</td><td><code>.claude/skills/tela-nova/</code></td></tr>
+<tr><td>Trava</td><td>A checagem de código (<em>lint</em>) não olha o visual.</td><td>Barrar cor e tamanho soltos, e botão, campo, janela ou tabela feitos fora das peças.</td><td><code>frontend/eslint.config.mjs</code></td></tr>
+</tbody></table></div>
+<p>A trava começa com uma lista das infrações de hoje. Assim nada quebra, e só o código novo é barrado. A lista diminui quando alguém mexe no arquivo.</p>
+
+<h3>Como outra LLM usa</h3>
+<ol>
+<li>Lê o <code>GUIA-UI.md</code>, apontado pelo <code>CLAUDE.md</code> e pelo <code>frontend/AGENTS.md</code>.</li>
+<li>Escolhe um modelo de tela: lista, formulário em janela, painel de números ou quadro.</li>
+<li>Monta a tela só com as peças compartilhadas.</li>
+<li>Roda a trava e confere as três larguras antes de entregar.</li>
+</ol>
+
+<h3>Exemplo de página do guia: campo com lista de escolha</h3>
+<p>O exemplo vale depois da correção do item 3.</p>
+<pre><code>## Lista de escolha (Select)
+
+Use: 1 opção entre 5 ou mais.
+2 a 4 opções que cabem na tela: use SegmentedControl.
+Nunca escreva &lt;select&gt; fora de shared/ui.
+
+&lt;Field label="Número de origem" erro={erros.numero}&gt;
+  &lt;Select
+    ariaLabel="Número de origem"
+    value={numero}
+    onChange={setNumero}
+    options={numeros.map((n) =&gt; ({ value: n.id, label: n.nome }))}
+  /&gt;
+&lt;/Field&gt;
+
+O Field cuida do rótulo e do erro. Não crie &lt;label&gt; à mão.
+Controle dentro de &lt;div&gt; no Field perde a ligação.</code></pre>
+
+<h3>Fases</h3>
+<ol>
+<li><strong>Peças base.</strong> Os 3 itens de prioridade 1, mais contraste, borda e letra dos campos. Resolve o maior volume.</li>
+<li><strong>Guia e vitrine.</strong> <code>GUIA-UI.md</code>, a tela <code>/_kit</code>, a skill e o <code>AGENTS.md</code> em dia.</li>
+<li><strong>Trava.</strong> Regras no lint com a lista de pendências.</li>
+<li><strong>Limpeza.</strong> Juntar as peças repetidas e o restante da prioridade 2 e 3.</li>
+</ol>
+
+<h2 id="perguntas">Perguntas para você</h2>
+<p>Marque uma opção por pergunta. A resposta é salva ao marcar. Quem abre a página com permissão pode ver as respostas. O campo de comentário é opcional.</p>
+<form id="form"></form>
+<div class="barra">
+<button type="button" id="copiar">Copiar todas as respostas</button>
+<span id="estado" role="status"></span>
+</div>
+<textarea id="saida" hidden readonly aria-label="Respostas em texto" rows="8"></textarea>
+
+<h2>O que não foi verificado</h2>
+<ul>
+<li>Testei só 5 janelas: novo pedido, nova campanha, nova promoção, novo item e novo lançamento. O sistema tem cerca de 80.</li>
+<li>Os links de convite e de motoboy só foram vistos com um código inválido. O de convite leva à tela de entrada.</li>
+<li>Várias telas do console e da loja estavam vazias (sem faturas, chamados ou avaliações). Telas cheias podem revelar mais cortes.</li>
+<li>Usei só o dono de loja e o administrador. Não usei atendente nem financeiro.</li>
+<li>Usei o Chromium, o motor do Chrome. Não testei em iPhone, Safari, Firefox nem com leitor de tela.</li>
+<li>Os dados são fictícios, de um laboratório local separado. Telefones e e-mails foram cobertos nos prints.</li>
+<li>Não achei um arquivo de manual de marca no projeto nem nas pastas pessoais de projetos.</li>
+</ul>
+</main>
+
+<script>
+const P=[
+ ['marca','Onde está o manual de marca? Não achei um arquivo.',['Vou enviar o arquivo (diga onde está no comentário)','Não existe separado: escrever a parte de marca no guia a partir do design system','Quero um manual de marca novo, como trabalho à parte'],1],
+ ['cores','Âmbar e dourado são fracos para texto. O que fazer?',['Escurecer só a cor do texto e manter os fundos','Escurecer as duas cores no sistema todo','Manter como está'],0],
+ ['borda','A borda dos campos pode ficar mais escura?',['Sim, só nos campos','Não: manter a borda e pintar o fundo do campo','Manter como está'],0],
+ ['toque','Qual tamanho de botão você quer?',['44 pontos no celular e no tablet, compacto no computador','44 pontos em todos os aparelhos','Só o mínimo de 24 pontos'],0],
+ ['tablet','Quanto o tablet importa para os restaurantes?',['Muito: cozinha e balcão usam, corrigir na primeira fase','Pouco: corrigir depois','Não sei, perguntar aos clientes antes'],0],
+ ['escuro','Quer tema escuro?',['Agora não','Só na tela da cozinha','No sistema todo'],0],
+ ['ordem','Em que ordem fazer o kit?',['Peças base e prioridade 1, depois guia, depois trava','Guia primeiro, para as próximas telas saírem certas','Tudo de uma vez'],0],
+ ['trava','Como a trava deve agir?',['Barrar código novo e listar as infrações antigas','Corrigir tudo antes e barrar o sistema inteiro','Só avisar, sem barrar'],0],
+ ['logo','Os logos grandes da pasta pública são usados fora do site (Meta, redes sociais)?',['Não sei: mover para fora da pasta pública, sem apagar','Sim, o endereço deles é usado: manter','Não são usados: apagar'],0],
+ ['skill','Há uma skill de design genérica no projeto, que pede visual "ousado" e conflita com o seu design system. O que fazer?',['Tirar do projeto e usar a skill "tela nova"','Manter, com a regra de seguir o design system','Manter como está'],0],
+ ['navegadores','Seus clientes usam aparelhos ou navegadores antigos?',['Não sei: usar só recursos que funcionam há cerca de 2 anos e meio em todos os navegadores','Aparelhos recentes: pode usar recursos novos, com alternativa','Há aparelhos antigos (diga quais no comentário)'],0]
+];
+const CHAVE='whaviso-auditoria-respostas';
+let resp={};
+try{resp=JSON.parse(localStorage.getItem(CHAVE))||{}}catch(e){}
+const form=document.getElementById('form'),estado=document.getElementById('estado');
+const el=(t,a={},...f)=>{const e=Object.assign(document.createElement(t),a);e.append(...f);return e};
+P.forEach(([id,q,ops,rec],i)=>{
+ const fs=el('fieldset',{},el('legend',{},(i+1)+'. '+q));
+ ops.forEach((o,k)=>{
+  const inp=el('input',{type:'radio',name:id,value:String(k),id:id+'-'+k});
+  const txt=el('span',{},o); if(k===rec)txt.append(el('span',{className:'rec'},'Recomendo'));
+  fs.append(el('label',{className:'op'},inp,txt));
+ });
+ fs.append(el('textarea',{id:id+'-nota',placeholder:'Comentário (opcional)',ariaLabel:'Comentário da pergunta '+(i+1)}));
+ form.append(fs);
+});
+form.addEventListener('submit',e=>e.preventDefault());
+function pintar(id){
+ const r=resp[id]; if(!r)return;
+ if(r.escolha!=null){const x=document.getElementById(id+'-'+r.escolha);if(x)x.checked=true}
+ const n=document.getElementById(id+'-nota'); if(document.activeElement!==n)n.value=r.comentario||'';
+}
+P.forEach(p=>pintar(p[0]));
+let db=null; const timers={};
+function gravar(id){
+ try{localStorage.setItem(CHAVE,JSON.stringify(resp))}catch(e){}
+ if(!db){estado.textContent='Salvo só neste navegador. Use "Copiar todas as respostas" e envie o texto.';return}
+ db.doc('respostas/'+id).set(resp[id]).then(()=>estado.textContent='Resposta salva.',()=>estado.textContent='Não consegui salvar na página. Use "Copiar todas as respostas".');
+}
+function mudou(ev){
+ const alvo=ev.target,id=alvo.name||alvo.id.replace(/-nota$/,'');
+ const p=P.find(x=>x[0]===id); if(!p)return;
+ const sel=form.querySelector('input[name="'+id+'"]:checked');
+ resp[id]={pergunta:p[1],escolha:sel?Number(sel.value):null,opcao:sel?p[2][Number(sel.value)]:'',comentario:document.getElementById(id+'-nota').value,em:new Date().toISOString()};
+ clearTimeout(timers[id]); timers[id]=setTimeout(()=>gravar(id),alvo.type==='radio'?0:800);
+}
+form.addEventListener('input',mudou);
+document.getElementById('copiar').addEventListener('click',async()=>{
+ const t=P.map(([id,q],i)=>{const r=resp[id]||{};return (i+1)+'. '+q+'\nResposta: '+(r.opcao||'(sem resposta)')+(r.comentario?'\nComentário: '+r.comentario:'')}).join('\n\n');
+ try{await navigator.clipboard.writeText(t);estado.textContent='Respostas copiadas.'}
+ catch(e){const s=document.getElementById('saida');s.hidden=false;s.value=t;s.select();estado.textContent='Selecione o texto abaixo e copie.'}
+});
+(async()=>{
+ try{db=await (window.claude&&window.claude.use?window.claude.use('db'):null)}catch(e){db=null}
+ if(!db)return;
+ db.collection('respostas').onSnapshot(s=>{s.docs.forEach(d=>{const v=d.data(),local=resp[d.id];if(!local||!local.em||v.em>=local.em){resp[d.id]={...v};pintar(d.id)}})},()=>{});
+})();
+</script>
+</body>
+</html>
