@@ -18,6 +18,13 @@ export default defineConfig(({ mode }) => {
   return {
   plugins: [react(), tailwindcss()],
   resolve: { alias },
+  // Contratos e mapa de permissões são só declarações. Sem este aviso, o Rollup trata cada
+  // `z.object()` como efeito colateral e o barrel põe todos os contratos no arquivo inicial.
+  build: {
+    rollupOptions: {
+      treeshake: { moduleSideEffects: (id: string) => !/[\\/]src[\\/]shared[\\/](contracts|permissoes)[\\/]/.test(id) },
+    },
+  },
   server: {
     host: '127.0.0.1',
     port: 5173,
