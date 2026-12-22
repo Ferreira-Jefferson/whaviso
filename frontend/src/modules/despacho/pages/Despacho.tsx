@@ -455,7 +455,7 @@ export default function Despacho() {
                           <span className="truncate text-sm font-medium text-tinta">{m.nome}</span>
                           <span className="text-xs text-tinta-2">{ROTULO_VEICULO[m.veiculo]}</span>
                           {ocupadoFora && (
-                            <span className="text-xs text-ambar">
+                            <span className="text-xs text-ambar-texto">
                               Ocupado em outra loja{m.ocupado_em_lojas.length > 0 ? `: ${m.ocupado_em_lojas.join(', ')}` : ''}
                             </span>
                           )}

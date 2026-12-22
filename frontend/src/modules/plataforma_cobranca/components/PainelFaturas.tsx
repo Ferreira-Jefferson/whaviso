@@ -115,7 +115,7 @@ export function PainelFaturas() {
         {lista.isSuccess && pendentes.length > 0 && (
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-tinta-2">
             <Wallet className="size-4 flex-none text-ambar" strokeWidth={1.75} aria-hidden />
-            <MoneyText centavos={totalPendente} className="text-ambar" />
+            <MoneyText centavos={totalPendente} className="text-ambar-texto" />
             <span>
               a receber em {pendentes.length} {pendentes.length === 1 ? 'fatura' : 'faturas'}
             </span>

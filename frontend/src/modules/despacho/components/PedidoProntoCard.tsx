@@ -84,7 +84,7 @@ export function PedidoProntoCard({ pedido, motoboys, selecionado, aoAlternar, ao
         <span>
           {textoPagamento(pedido, formatarCentavos)}
           {seloPix && <Badge tom={seloPix === 'Pix pago' ? 'sucesso' : 'atencao'} className="ml-1.5">{seloPix}</Badge>}
-          {troco != null && <span className="font-bold text-ambar"> (levar {formatarCentavos(troco)} de troco)</span>}
+          {troco != null && <span className="font-bold text-ambar-texto"> (levar {formatarCentavos(troco)} de troco)</span>}
         </span>
       </p>
 
@@ -96,7 +96,7 @@ export function PedidoProntoCard({ pedido, motoboys, selecionado, aoAlternar, ao
       </p>
 
       {!retirada && pedido.fora_da_area && (
-        <p className="text-xs font-medium text-ambar">
+        <p className="text-xs font-medium text-ambar-texto">
           {semTaxa
             ? 'Fora da área de entrega e sem taxa. Combine a taxa com o cliente ou confirme ao sair.'
             : 'Fora da área de entrega, com taxa definida.'}

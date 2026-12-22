@@ -7,7 +7,7 @@ const TONS: Record<Tom, string> = {
   neutro: 'bg-papel-2 text-tinta-2',
   marca: 'bg-salvia-claro text-salvia',
   sucesso: 'bg-salvia-claro text-folha',
-  atencao: 'bg-ambar-claro text-ambar',
+  atencao: 'bg-ambar-claro text-ambar-texto',
   erro: 'bg-barro/10 text-barro',
   revisao: 'bg-revisao-claro text-revisao',
 }

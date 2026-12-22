@@ -325,7 +325,7 @@ function Origem({ rotulo, centavos, nota }: { rotulo: string; centavos: number; 
   )
 }
 
-const COR_DIFERENCA = { exato: 'text-folha', sobra: 'text-ambar', falta: 'text-barro' } as const
+const COR_DIFERENCA = { exato: 'text-folha', sobra: 'text-ambar-texto', falta: 'text-barro' } as const
 
 /** Esperado x contado e a diferença. Só apresentação: o cálculo vem do servidor. */
 function ConferenciaFechamento(props: {

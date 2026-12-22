@@ -12,7 +12,7 @@ interface BannerProps {
 const TONS: Record<Tom, string> = {
   info: 'bg-salvia-claro text-salvia border-salvia/20',
   sucesso: 'bg-salvia-claro text-folha border-folha/20',
-  atencao: 'bg-ambar-claro text-ambar border-ambar/20',
+  atencao: 'bg-ambar-claro text-ambar-texto border-ambar/20',
   erro: 'bg-barro/10 text-barro border-barro/20',
 }
 

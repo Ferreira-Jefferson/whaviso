@@ -31,7 +31,7 @@ const ERROS_DISPARO: Record<string, string> = {
 // A ordem segue o ciclo de vida da mensagem; a cor de cada etapa é reusada na barra e no marcador.
 type ChaveEntrega = keyof CampanhaDetalhe['entrega']
 const METRICAS: ReadonlyArray<{ chave: ChaveEntrega; rotulo: string; cor: string; texto: string }> = [
-  { chave: 'enfileirados', rotulo: 'Na fila', cor: 'bg-ambar', texto: 'text-ambar' },
+  { chave: 'enfileirados', rotulo: 'Na fila', cor: 'bg-ambar', texto: 'text-ambar-texto' },
   { chave: 'enviados', rotulo: 'Enviadas', cor: 'bg-revisao', texto: 'text-revisao' },
   { chave: 'entregues', rotulo: 'Entregues', cor: 'bg-folha', texto: 'text-folha' },
   { chave: 'lidos', rotulo: 'Lidas', cor: 'bg-salvia', texto: 'text-salvia' },

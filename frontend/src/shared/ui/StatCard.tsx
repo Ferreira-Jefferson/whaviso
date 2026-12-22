@@ -12,7 +12,7 @@ type Tom = 'salvia' | 'folha' | 'ambar' | 'neutro'
 const COR_VALOR: Record<Tom, string> = {
   salvia: 'text-salvia',
   folha: 'text-folha',
-  ambar: 'text-ambar',
+  ambar: 'text-ambar-texto',
   neutro: 'text-tinta',
 }
 

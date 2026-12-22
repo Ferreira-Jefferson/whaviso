@@ -23,7 +23,7 @@ export type ToastTom = 'info' | 'sucesso' | 'atencao' | 'erro'
 const TONS: Record<ToastTom, string> = {
   info: 'bg-salvia-claro text-salvia border-salvia/20',
   sucesso: 'bg-salvia-claro text-folha border-folha/20',
-  atencao: 'bg-ambar-claro text-ambar border-ambar/20',
+  atencao: 'bg-ambar-claro text-ambar-texto border-ambar/20',
   erro: 'bg-ambar-claro text-barro border-barro/20',
 }
 

@@ -9,7 +9,7 @@ type Tom = 'salvia' | 'folha' | 'ambar' | 'barro' | 'neutro'
 const COR: Record<Tom, string> = {
   salvia: 'text-salvia',
   folha: 'text-folha',
-  ambar: 'text-ambar',
+  ambar: 'text-ambar-texto',
   barro: 'text-barro',
   neutro: 'text-tinta',
 }

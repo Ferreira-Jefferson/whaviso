@@ -167,7 +167,7 @@ function LinhaMovimento({ m, modo }: { m: Movimento; modo: Saldo['modo'] }) {
         <span className="text-xs tabular-nums text-tinta-2">{formatarDataHora(m.criado_em)}</span>
       </div>
       <div className="text-right">
-        <span className={`font-medium tabular-nums ${ganho ? 'text-folha' : 'text-ambar'}`}>
+        <span className={`font-medium tabular-nums ${ganho ? 'text-folha' : 'text-ambar-texto'}`}>
           {ganho ? '+' : '-'}
           {unidade(modo, m.valor)}
         </span>

@@ -22,7 +22,7 @@ interface Props {
   aoArrastarFim: () => void
 }
 
-const TOM_TEMPO = { normal: 'text-tinta-2', atencao: 'text-[#8a5d14]', urgente: 'text-barro' } as const
+const TOM_TEMPO = { normal: 'text-tinta-2', atencao: 'text-ambar-texto', urgente: 'text-barro' } as const
 
 const BTN =
   'inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-pill border border-linha bg-cartao px-3 text-sm font-bold ' +
@@ -92,7 +92,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
         <span
           className={cn(
             'inline-flex items-center gap-1.5 rounded-pill py-0.5 pl-1.5 pr-2.5 text-xs font-bold',
-            entrega ? 'bg-revisao-claro text-revisao' : 'bg-ambar-claro text-[#8a5d14]',
+            entrega ? 'bg-revisao-claro text-revisao' : 'bg-ambar-claro text-ambar-texto',
           )}
         >
           {entrega ? <Bike className="size-[15px]" aria-hidden /> : <ShoppingBag className="size-[15px]" aria-hidden />}
@@ -114,7 +114,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
         </p>
       )}
       {card.agendado_para && (
-        <p className="mx-3.5 mb-2 flex items-center gap-1.5 rounded-input bg-ambar-claro px-2.5 py-1.5 text-[13px] font-bold text-[#8a5d14]">
+        <p className="mx-3.5 mb-2 flex items-center gap-1.5 rounded-input bg-ambar-claro px-2.5 py-1.5 text-[13px] font-bold text-ambar-texto">
           <CalendarClock className="size-[15px] flex-none" aria-hidden />
           Encomenda para {formatarData(card.agendado_para)} às {formatarHora(card.agendado_para)}
         </p>
@@ -142,7 +142,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
         <span>
           {pagamento}
           {seloPix && (
-            <span className={cn('ml-1.5 rounded-pill px-2 py-0.5 text-xs font-bold', seloPix === 'Pix pago' ? 'bg-folha/15 text-folha' : 'bg-ambar-claro text-[#8a5d14]')}>
+            <span className={cn('ml-1.5 rounded-pill px-2 py-0.5 text-xs font-bold', seloPix === 'Pix pago' ? 'bg-folha/15 text-folha' : 'bg-ambar-claro text-ambar-texto')}>
               {seloPix}
             </span>
           )}
@@ -150,7 +150,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
         </span>
       </p>
       {card.troco_insuficiente && (
-        <p className="mx-3.5 mb-2 flex gap-2 rounded-input bg-ambar-claro px-2.5 py-2 text-[13px] font-bold text-[#8a5d14]">
+        <p className="mx-3.5 mb-2 flex gap-2 rounded-input bg-ambar-claro px-2.5 py-2 text-[13px] font-bold text-ambar-texto">
           <AlertCircle className="mt-0.5 size-[15px] flex-none" aria-hidden />
           <span>O troco é para menos que o total. Confirme o valor com o cliente.</span>
         </p>
@@ -166,7 +166,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
         </p>
       )}
       {card.fora_da_area && (
-        <p className="mx-3.5 mb-3 flex gap-2 rounded-input bg-ambar-claro px-2.5 py-2 text-[13px] font-bold text-[#8a5d14]">
+        <p className="mx-3.5 mb-3 flex gap-2 rounded-input bg-ambar-claro px-2.5 py-2 text-[13px] font-bold text-ambar-texto">
           <AlertCircle className="mt-0.5 size-[15px] flex-none" aria-hidden />
           <span>Fora da área de entrega: bairro sem zona, a taxa não veio de uma zona</span>
         </p>

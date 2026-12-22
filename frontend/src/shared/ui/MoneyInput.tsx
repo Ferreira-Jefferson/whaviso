@@ -111,7 +111,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(
           (marcos-r9-001, cida-r9-002). */}
       <div data-testid="money-rodape" className="mt-1 min-h-4 text-xs">
         {aviso ? (
-          <p role="status" className="font-medium text-ambar">
+          <p role="status" className="font-medium text-ambar-texto">
             {aviso}
           </p>
         ) : (

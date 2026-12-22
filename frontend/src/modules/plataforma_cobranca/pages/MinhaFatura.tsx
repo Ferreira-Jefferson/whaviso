@@ -46,8 +46,8 @@ function ResumoConta({ itens }: { itens: ReadonlyArray<MinhaFaturaDTO> }) {
   )
   const emDia = abertas.length === 0
 
-  const chip = emDia ? 'bg-folha/10 text-folha' : temAtrasada ? 'bg-barro/10 text-barro' : 'bg-ambar/10 text-ambar'
-  const corValor = temAtrasada ? 'text-barro' : 'text-ambar'
+  const chip = emDia ? 'bg-folha/10 text-folha' : temAtrasada ? 'bg-barro/10 text-barro' : 'bg-ambar/10 text-ambar-texto'
+  const corValor = temAtrasada ? 'text-barro' : 'text-ambar-texto'
 
   return (
     <Card className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

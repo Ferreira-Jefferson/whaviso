@@ -68,7 +68,7 @@ export default function Salao() {
         <dl className="flex w-full justify-between gap-4 md:w-auto md:gap-6" aria-label="Resumo do salão">
           <Numero valor={resumo.ativas} rotulo="Mesas" />
           <Numero valor={resumo.livres} rotulo="Livres" cor="text-folha" />
-          <Numero valor={resumo.ocupadas} rotulo="Ocupadas" cor="text-ambar" />
+          <Numero valor={resumo.ocupadas} rotulo="Ocupadas" cor="text-ambar-texto" />
         </dl>
       </header>
 

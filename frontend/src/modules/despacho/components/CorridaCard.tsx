@@ -203,7 +203,7 @@ export function CorridaCard({ corrida, motoboys, lojaNome, lojaPorParada = false
                 <span className="text-xs font-medium text-tinta">
                   {textoPagamento(p, formatarCentavos)}
                   {p.troco_centavos != null && (
-                    <span className="font-bold text-ambar"> (levar {formatarCentavos(p.troco_centavos)} de troco)</span>
+                    <span className="font-bold text-ambar-texto"> (levar {formatarCentavos(p.troco_centavos)} de troco)</span>
                   )}
                   <span className="font-normal text-tinta-2"> · Total {formatarCentavos(p.total_centavos)}</span>
                 </span>

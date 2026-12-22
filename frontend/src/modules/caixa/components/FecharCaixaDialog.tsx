@@ -22,7 +22,7 @@ interface FecharCaixaDialogProps {
 
 const COR_DIFERENCA: Record<TomDiferenca, string> = {
   exato: 'text-folha',
-  sobra: 'text-ambar',
+  sobra: 'text-ambar-texto',
   falta: 'text-barro',
 }
 

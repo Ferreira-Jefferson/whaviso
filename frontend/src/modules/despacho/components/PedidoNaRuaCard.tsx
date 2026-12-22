@@ -49,11 +49,11 @@ export function PedidoNaRuaCard({ pedido, lojaNome, aoEntregue, entregando = fal
         <Banknote className="mt-0.5 size-3.5 flex-none text-tinta-2" aria-hidden />
         <span>
           {textoPagamento(pedido, formatarCentavos)}
-          {troco != null && <span className="font-bold text-ambar"> (levar {formatarCentavos(troco)} de troco)</span>}
+          {troco != null && <span className="font-bold text-ambar-texto"> (levar {formatarCentavos(troco)} de troco)</span>}
         </span>
       </p>
       {pedido.troco_insuficiente && (
-        <p className="text-sm font-bold text-ambar">O troco é para menos que o total. Confirme o valor com o cliente.</p>
+        <p className="text-sm font-bold text-ambar-texto">O troco é para menos que o total. Confirme o valor com o cliente.</p>
       )}
       <div className="flex">
         <Button loading={entregando} onClick={aoEntregue} aria-label={`Entregue, pedido ${pedido.codigo}`}>

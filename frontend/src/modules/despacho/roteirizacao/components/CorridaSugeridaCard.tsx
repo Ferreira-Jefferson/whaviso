@@ -141,7 +141,7 @@ export function CorridaSugeridaCard({ sugestao, motoboys, aoAceitar }: Props) {
       </ol>
 
       {alterada && (
-        <div className="flex items-start gap-2 rounded-input bg-ambar-claro px-3 py-2 text-xs text-ambar">
+        <div className="flex items-start gap-2 rounded-input bg-ambar-claro px-3 py-2 text-xs text-ambar-texto">
           <Info className="mt-0.5 size-4 flex-none" aria-hidden />
           <span>
             A ordem foi ajustada, os horários de chegada por parada deixam de valer. Use Otimizar ordem para

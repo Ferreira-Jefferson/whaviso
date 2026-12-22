@@ -140,7 +140,7 @@ export function ListaPagamentos() {
         {pendentes.length > 0 && (
           <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm text-tinta-2">
             <Clock className="size-4 flex-none text-ambar" strokeWidth={1.75} aria-hidden />
-            <MoneyText centavos={totalAguardando} className="text-ambar" />
+            <MoneyText centavos={totalAguardando} className="text-ambar-texto" />
             <span>
               aguardando Pix em {pendentes.length} {pendentes.length === 1 ? 'cobrança' : 'cobranças'}
             </span>
