@@ -75,4 +75,19 @@ describe('ConectarNumeroDialog: janela da Meta', () => {
     await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/Não deu para abrir a janela da Meta/))
     expect((screen.getByRole('button', { name: 'Cancelar' }) as HTMLButtonElement).disabled).toBe(false)
   })
+
+  it('depois da falha, o botão sai de "Carregando" e vira "Tentar de novo", que chama a Meta outra vez', async () => {
+    estado.lancar.mockRejectedValueOnce(new Error('A janela da Meta não abriu. Libere pop-ups para este site e tente de novo.'))
+    abrir()
+    fireEvent.click(screen.getByRole('button', { name: 'Conectar com a Meta' }))
+    const tentar = (await screen.findByRole('button', { name: 'Tentar de novo' })) as HTMLButtonElement
+    expect(tentar.disabled).toBe(false)
+    expect(tentar.getAttribute('aria-busy')).toBe('false')
+    expect(screen.queryByRole('button', { name: 'Conectar com a Meta' })).toBeNull()
+    estado.lancar.mockReturnValue(new Promise(() => undefined))
+    fireEvent.click(tentar)
+    await waitFor(() => expect(estado.lancar).toHaveBeenCalledTimes(2))
+    // A nova tentativa limpa o erro antigo.
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
+  })
 })

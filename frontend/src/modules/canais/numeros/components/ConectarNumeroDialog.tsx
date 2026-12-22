@@ -57,7 +57,8 @@ export function ConectarNumeroDialog({
   }, [aberto, modo, disponivel])
 
   const reconectar = modo === 'reconectar'
-  // Só o envio de verdade (mutation) trava a tela; a janela da Meta aberta nunca prende o dono.
+  // O botão gira só enquanto a janela da Meta responde ou o envio roda. A janela que não abre, fecha ou
+  // demora vira erro (20 s, fechada à mão em 3 s, 3 min) e o botão volta como "Tentar de novo".
   const bloqueado = carregando || lancandoPopup
   const enviando = carregando
 
@@ -102,7 +103,8 @@ export function ConectarNumeroDialog({
     }
   }
 
-  const rotuloMeta = reconectar ? 'Reconectar com a Meta' : 'Conectar com a Meta'
+  // Depois de uma falha da janela da Meta, o botão volta ativo com o rótulo "Tentar de novo".
+  const rotuloMeta = erroPopup ? 'Tentar de novo' : reconectar ? 'Reconectar com a Meta' : 'Conectar com a Meta'
   const rotuloManual = reconectar ? 'Reconectar' : 'Conectar'
   const nomeLoja = loja?.nome
 

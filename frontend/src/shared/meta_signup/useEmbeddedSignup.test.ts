@@ -113,4 +113,35 @@ describe('useEmbeddedSignup', () => {
     expect(popup.close).toHaveBeenCalledTimes(1)
     window.open = abrirReal
   })
+
+  it('popup fechado à mão sem resposta da Meta: em poucos segundos para de carregar e avisa', async () => {
+    const popup = { closed: false, close: vi.fn() }
+    const abrirReal = window.open
+    window.open = vi.fn(() => popup as unknown as Window) as unknown as typeof window.open
+    ;(window as { FB?: unknown }).FB = {
+      init: () => undefined,
+      login: () => {
+        window.open('https://www.facebook.com/dialog/oauth?redirect_uri=x')
+      },
+    }
+    const { useEmbeddedSignup, MSG_JANELA_FECHADA } = await carregarHook()
+    const { result } = renderHook(() => useEmbeddedSignup())
+    let erro: unknown
+    const p = result.current.lancar().catch((e: unknown) => (erro = e))
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1_000)
+      window.dispatchEvent(new Event('blur'))
+      await vi.advanceTimersByTimeAsync(5_000)
+    })
+    expect(erro).toBeUndefined()
+    expect(result.current.carregando).toBe(true)
+    popup.closed = true
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5_000)
+      await p
+    })
+    expect((erro as Error).message).toBe(MSG_JANELA_FECHADA)
+    expect(result.current.carregando).toBe(false)
+    window.open = abrirReal
+  })
 })

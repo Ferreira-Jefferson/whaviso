@@ -29,6 +29,10 @@ const LIMITE_LOGIN_MS = 180_000
 // A janela que nunca abriu (popup bloqueado, SDK sem efeito em http) não pode deixar o dono 3 minutos
 // esperando: sem sinal de que ela abriu, o aviso vem em 20 s (patricia-r7v-13).
 const LIMITE_ABRIR_MS = 20_000
+// Popup fechado à mão sem nenhum retorno da Meta: depois dessa folga (o callback pode chegar logo
+// após o fechamento), a espera acaba em vez de seguir até o limite de 3 minutos.
+const VIGIA_POPUP_MS = 1_000
+const FOLGA_POPUP_FECHADO_MS = 3_000
 // Tempo para o aviso com os IDs chegar depois do callback do login, antes de seguir só com o código.
 const ESPERA_IDS_MS = 2_000
 export const MSG_SDK_FALHOU =
@@ -37,6 +41,8 @@ export const MSG_LOGIN_DEMOROU =
   'A janela da Meta não respondeu. Feche a janela da Meta e tente de novo, ou use o passo a passo manual.'
 export const MSG_JANELA_NAO_ABRIU =
   'A janela da Meta não abriu. Libere pop-ups para este site e tente de novo, ou use o passo a passo manual.'
+export const MSG_JANELA_FECHADA =
+  'A janela da Meta foi fechada antes de terminar. Toque em Tentar de novo, ou use o passo a passo manual.'
 /** Erro lançado quando o dono cancela de propósito: a tela não mostra mensagem. */
 export class ConexaoCanceladaError extends Error {
   constructor() {
@@ -222,7 +228,28 @@ export function useEmbeddedSignup() {
           window.removeEventListener('message', aoReceberMensagem)
           window.removeEventListener('blur', marcarAbriu)
           clearTimeout(timerAbrir)
+          clearInterval(vigiaPopup)
         }
+
+        // Popup que o app abriu e o dono fechou sem a Meta responder: libera a tela em poucos segundos.
+        let fechadoDesde: number | null = null
+        const vigiaPopup = setInterval(() => {
+          let fechado = false
+          try {
+            fechado = popup?.closed === true
+          } catch {
+            fechado = false
+          }
+          if (!fechado) {
+            fechadoDesde = null
+            return
+          }
+          fechadoDesde ??= Date.now()
+          if (Date.now() - fechadoDesde >= FOLGA_POPUP_FECHADO_MS) {
+            limpar()
+            reject(new Error(MSG_JANELA_FECHADA))
+          }
+        }, VIGIA_POPUP_MS)
 
         const timerAbrir = setTimeout(() => {
           if (abriu) return
