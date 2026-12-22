@@ -17,7 +17,7 @@
 --card:light-dark(#ffffff,#13241b);--line:light-dark(#e4ead9,#2a4234);
 --ok:#21a846;--warn:#f2ad00;--bad:#e2343a;--none:light-dark(#b7bdc4,#5d6670);--lock:light-dark(#8d96a3,#434b55);
 --candy:#ff5a8a;
---r-corrigir:#f28c28;--r-simplificar:#2f7de1;--r-remover:#8e4fd0;--r-ok:var(--ok)}
+--r-corrigir:#f28c28;--r-simplificar:#2f7de1;--r-remover:#8e4fd0;--r-ok:var(--ok);--concluido:#1d6fe8}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -149,7 +149,7 @@ const barra = c => {
 const pontos = p => p.estacoes.flatMap(e => [e, ...(e.itens || [])]).filter(rv);
 const temRev = ps.some(p => pontos(p).length);
 let soRev = false;
-const IMPL = {feito:['Feito','var(--ok)'], parcial:['Parcial','var(--warn)']};
+const IMPL = {feito:['Feito','var(--concluido)'], parcial:['Parcial','var(--warn)']};
 const txtRev = c => Object.keys(RV).map(k => `${c[k]} ${RV[k][0].toLowerCase()}`).join(' · ') + ` · ${c.feito} feito · ${c.parcial} parcial`;
 
 function painelRev() {
@@ -158,7 +158,7 @@ function painelRev() {
   if (!temRev) return;
   const p = ps.find(x => x.persona === atual), cp = contarRev(pontos(p)), ct = contarRev(ps.flatMap(pontos));
   sec.innerHTML = `<h2>Revisão de simplicidade</h2><div class="leg">${Object.keys(RV).map(k =>
-    `<span class="it2"><i class="pt" style="background:${RV[k][1]}"></i>${esc(RV[k][0])}</span>`).join('')}<span class="it2" title="O ícone do selo mostra se a mudança já foi feita">Ícone do selo: <b>↓ ! ×</b> a fazer · <b>½</b> feita em parte · <b>✓</b> feita</span>
+    `<span class="it2"><i class="pt" style="background:${RV[k][1]}"></i>${esc(RV[k][0])}</span>`).join('')}<span class="it2" title="Só o ✓ azul vale como concluído"><b style="color:var(--concluido)">✓ azul</b>: concluído e testado · <b>½</b>: feito em parte · <b>↓ ! ×</b>: ajuste ainda não feito</span>
     <label><input type="checkbox" id="so-rev"${soRev ? ' checked' : ''}> Mostrar só pontos a mudar (sem os analisados e sem os feitos)</label></div>
     <p class="tot"><b>${esc(p.nome)}:</b> ${esc(txtRev(cp))}</p><p class="tot"><b>Total das personas:</b> ${esc(txtRev(ct))}</p>
     <p class="tot">A cor da borda é a revisão. A cor da bolinha continua sendo o status da etapa.</p>`;
@@ -237,10 +237,11 @@ function desenhar() {
     const linhas = quebrar(e.nome, Math.max(8, Math.floor((esq ? lx : W - lx) - 10) / 8.6));
     const probl = (e.itens || []).filter(t => t.estado === 'aberto' || t.estado === 'parcial').length;
     const r = rv(e), rc = r ? RV[r.tipo] : null;
-    const anel = r && r.tipo !== 'ok' ? `<circle cx="${x}" cy="${y}" r="38" fill="none" stroke="${rc[1]}" stroke-width="6"/>` : '';
     const im = r ? estadoImpl(r) : null;
+    const corRv = r ? corSelo(r.tipo, im, rc[1]) : '';
+    const anel = r && r.tipo !== 'ok' ? `<circle cx="${x}" cy="${y}" r="38" fill="none" stroke="${corRv}" stroke-width="6"/>` : '';
     const gl = r ? glifoSelo(r.tipo, im, rc[2]) : '';
-    const selo = r ? `<circle cx="${x + 26}" cy="${y + 24}" r="${r.tipo === 'ok' ? 9 : 12}" fill="${rc[1]}" stroke="#fff" stroke-width="2"/><text x="${x + 26}" y="${y + (r.tipo === 'ok' ? 28 : 30)}" text-anchor="middle" font-size="${r.tipo === 'ok' ? 11 : 15}" font-weight="700" fill="#fff">${gl}</text>` : '';
+    const selo = r ? `<circle cx="${x + 26}" cy="${y + 24}" r="${r.tipo === 'ok' ? 9 : 12}" fill="${corRv}" stroke="#fff" stroke-width="2"/><text x="${x + 26}" y="${y + (r.tipo === 'ok' ? 28 : 30)}" text-anchor="middle" font-size="${r.tipo === 'ok' ? 11 : 15}" font-weight="700" fill="#fff">${gl}</text>` : '';
     const dica = r ? `<title>${esc(NOME[k])} · Revisão: ${esc(rc[0])}${im ? (im === 'feito' ? ' · já feita (✓)' : ' · feita em parte (½)') : ''}${r.sugestao ? '. ' + esc(r.sugestao) : ''}</title>` : '';
     const fora = soRev && !(aMudar(e) || (e.itens || []).some(aMudar));
     return `<g class="no${fora ? ' fora' : ''}" tabindex="0" role="button" data-i="${i}" aria-label="${esc(e.nome)}: ${esc(NOME[k])}${r ? '. Revisão: ' + esc(rc[0]) + (im ? ', ' + esc(IMPL[im][0].toLowerCase()) : '') : ''}">${dica}

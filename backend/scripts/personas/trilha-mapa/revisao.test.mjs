@@ -31,3 +31,12 @@ test('o ícone do selo: seta sem implementação, ½ no parcial, ✓ no feito', 
   assert.equal(glifoSelo('simplificar', 'feito', '↓'), '✓')
   assert.equal(glifoSelo('ok', 'feito', '✓'), '✓')
 })
+
+test('a cor do selo: feito vira azul em qualquer veredito; o resto mantém o veredito', async () => {
+  const { corSelo } = await import('./revisao.mjs')
+  assert.equal(corSelo('corrigir', 'feito', 'laranja'), 'var(--concluido)')
+  assert.equal(corSelo('remover', 'feito', 'roxo'), 'var(--concluido)')
+  assert.equal(corSelo('corrigir', 'parcial', 'laranja'), 'laranja')
+  assert.equal(corSelo('corrigir', null, 'laranja'), 'laranja')
+  assert.equal(corSelo('ok', null, 'verde'), 'verde')
+})

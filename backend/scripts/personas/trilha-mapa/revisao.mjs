@@ -29,3 +29,7 @@ export const estadoTema = (pts) => {
 // Ícone do selo da revisão. O tipo "ok" mantém o check próprio. Nos outros tipos,
 // o ícone do tipo (seta, "!" ou "×") dá lugar a "✓" (feito) ou "½" (parcial) quando há implementação.
 export const glifoSelo = (tipo, estado, padrao) => (tipo === 'ok' || !estado ? padrao : estado === 'feito' ? '✓' : '½')
+
+// Cor da borda e do selo. Feito vira azul (o único "concluído"), em qualquer veredito.
+// Sem implementação ou parcial, vale a cor do veredito (padrao).
+export const corSelo = (tipo, estado, padrao) => (tipo !== 'ok' && estado === 'feito' ? 'var(--concluido)' : padrao)
