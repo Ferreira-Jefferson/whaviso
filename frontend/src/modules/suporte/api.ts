@@ -113,7 +113,8 @@ export function useConcederAcesso() {
   return useMutation<AcessoSuporte, Error, NovoAcesso>({
     mutationFn: (body) =>
       apiClient.post<AcessoSuporte>('/suporte/acessos', { body, schema: AcessoSuporte }),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: [RAIZ, 'acessos'] }),
+    // O chamado também muda: a concessão apaga o pedido pendente da ficha.
+    onSuccess: () => void qc.invalidateQueries({ queryKey: [RAIZ] }),
   })
 }
 

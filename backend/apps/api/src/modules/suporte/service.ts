@@ -11,12 +11,16 @@
 import { comTransacao, type Pool } from '@whaviso/shared/db'
 import type {
   AcessoSuporte, ChamadoFicha, ChamadoMensagem, ChamadoResumo, ListaAcessos, ListaChamados, ListaLeituras,
-  NovoAcesso, NovoChamado, SuporteChamadosQuery,
+  NovoAcesso, NovoChamado, PedidoAcessoSaida, SuporteChamadosQuery,
 } from '@whaviso/shared/contracts'
 import { servicoAcessoSuporte } from '../../shared/acesso_suporte'
 import { naoEncontrado } from '../../shared/http_errors'
 import { codificarCursor, decodificarCursor } from './cursor'
 import * as repo from './repo'
+
+/** Mensagem fixa no fio quando a equipe pede acesso (o dono ve o botao de permitir no chamado). */
+export const TEXTO_PEDIDO_ACESSO =
+  'Pedimos acesso ao conteúdo da loja para atender este chamado. Você decide: permita por 1 dia ou ignore o pedido.'
 
 export function criarServicoSuporte(pool: Pool) {
   return {
@@ -40,7 +44,11 @@ export function criarServicoSuporte(pool: Pool) {
     async fichaLoja(lojaId: string, chamadoId: string): Promise<ChamadoFicha> {
       const chamado = await repo.buscarPorIdNaLoja(pool, chamadoId, lojaId)
       if (!chamado) throw naoEncontrado('Chamado não encontrado')
-      return { chamado, mensagens: await repo.mensagensDoChamado(pool, chamadoId) }
+      return {
+        chamado,
+        mensagens: await repo.mensagensDoChamado(pool, chamadoId),
+        acesso_pedido_em: await servicoAcessoSuporte.pedidoPendente(pool, lojaId, chamadoId),
+      }
     },
 
     async mensagemLoja(
@@ -83,13 +91,17 @@ export function criarServicoSuporte(pool: Pool) {
         d.duracao_horas !== undefined
           ? new Date(Date.now() + d.duracao_horas * 60 * 60 * 1000).toISOString()
           : d.expira_em!
-      return servicoAcessoSuporte.conceder(pool, {
-        lojaId, concedidoPor: userId, motivo: d.motivo ?? null, expiraEm, chamadoId: d.chamado_id ?? null,
-      })
+      return comTransacao(pool, (tx) =>
+        servicoAcessoSuporte.conceder(tx, {
+          lojaId, concedidoPor: userId, motivo: d.motivo ?? null, expiraEm, chamadoId: d.chamado_id ?? null,
+        }),
+      )
     },
 
     async revogarAcesso(lojaId: string, acessoId: string, userId: string): Promise<AcessoSuporte> {
-      return servicoAcessoSuporte.revogar(pool, { id: acessoId, lojaId, revogadoPor: userId })
+      return comTransacao(pool, (tx) =>
+        servicoAcessoSuporte.revogar(tx, { id: acessoId, lojaId, revogadoPor: userId }),
+      )
     },
 
     // ======================================================================= CONSOLE (operador)
@@ -110,7 +122,11 @@ export function criarServicoSuporte(pool: Pool) {
     async fichaConsole(chamadoId: string): Promise<ChamadoFicha> {
       const chamado = await repo.buscarPorId(pool, chamadoId)
       if (!chamado) throw naoEncontrado('Chamado não encontrado')
-      return { chamado, mensagens: await repo.mensagensDoChamado(pool, chamadoId) }
+      return {
+        chamado,
+        mensagens: await repo.mensagensDoChamado(pool, chamadoId),
+        acesso_pedido_em: await servicoAcessoSuporte.pedidoPendente(pool, chamado.loja_id, chamadoId),
+      }
     },
 
     async mensagemConsole(
@@ -125,6 +141,27 @@ export function criarServicoSuporte(pool: Pool) {
         // Operador respondeu: chamado passa a 'respondido'.
         await repo.atualizarStatus(tx, chamadoId, 'respondido', null)
         return msg
+      })
+    },
+
+    /**
+     * A equipe pede o acesso no chamado: grava o pedido na auditoria e avisa o dono no fio do
+     * chamado. Repetir com pedido pendente nao duplica. Quem concede continua sendo a loja.
+     */
+    async pedirAcesso(chamadoId: string, operadorUserId: string): Promise<PedidoAcessoSaida> {
+      return comTransacao(pool, async (tx) => {
+        const chamado = await repo.buscarPorId(tx, chamadoId)
+        if (!chamado) throw naoEncontrado('Chamado não encontrado')
+        const r = await servicoAcessoSuporte.pedirAcesso(tx, {
+          lojaId: chamado.loja_id, chamadoId, operadorUserId,
+        })
+        if (r.novo) {
+          await repo.inserirMensagem(tx, {
+            chamadoId, autorTipo: 'operador', autorUserId: operadorUserId, texto: TEXTO_PEDIDO_ACESSO,
+          })
+          await repo.atualizarStatus(tx, chamadoId, 'respondido', null)
+        }
+        return { acesso_pedido_em: r.pedido_em }
       })
     },
 

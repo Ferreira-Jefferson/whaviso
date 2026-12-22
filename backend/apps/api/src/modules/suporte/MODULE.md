@@ -39,6 +39,13 @@ nunca do corpo (SEC-002).
   ativo). A ponte que efetivamente libera o conteudo ao operador vive em `shared/tenant` (fora
   deste modulo): quando ha grant ativo, cada leitura grava `acessos_suporte_log` (append-only).
 
+## Pedido de acesso e auditoria
+- A equipe pede o acesso no chamado (`pedir-acesso`). O pedido, a concessão e a revogação vão para
+  `acessos_suporte_eventos` (append-only, migration 0180, dono: kernel `shared/acesso_suporte`).
+  O uso continua em `acessos_suporte_log`.
+- A ficha do chamado traz `acesso_pedido_em` enquanto o pedido não tem concessão depois dele.
+  A loja concede com `POST /acessos` (`duracao_horas: 24`, `chamado_id`); o acesso expira sozinho.
+
 ## SEC-003
 - O operador le a correspondencia de suporte (chamados/mensagens): permitido. Nenhuma rota de
   console devolve conteudo de loja (conversa/pedido/cliente); isso fica para a ponte.
@@ -49,7 +56,8 @@ nunca do corpo (SEC-002).
   `GET /acessos` · `POST /acessos` · `POST /acessos/:id/revogar`
 - CONSOLE (`/v1/plataforma-suporte`): `GET /chamados` (fila; filtro de status + cursor;
   `suporte_plataforma:ver`) · `GET /chamados/:id` (`:ver`) · `POST /chamados/:id/mensagens`
-  (`:atender`) · `GET /lojas/:lojaId/acessos` (`:ver`)
+  (`:atender`) · `POST /chamados/:id/pedir-acesso` (`:atender`; pede o acesso, não concede) ·
+  `GET /lojas/:lojaId/acessos` (`:ver`)
 
 ## Contratos
 - publica (espelhar no front, `contracts/suporte`): `ChamadoResumo`, `ChamadoMensagem`,

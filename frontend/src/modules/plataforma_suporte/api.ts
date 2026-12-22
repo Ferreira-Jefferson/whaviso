@@ -7,6 +7,7 @@
 //   GET  /v1/plataforma-suporte/chamados?status&cursor&limite   fila paginada por cursor
 //   GET  /v1/plataforma-suporte/chamados/:id                    ficha do chamado
 //   POST /v1/plataforma-suporte/chamados/:id/mensagens          responde ao chamado
+//   POST /v1/plataforma-suporte/chamados/:id/pedir-acesso       pede o acesso assistido (o dono concede)
 //   GET  /v1/plataforma-suporte/lojas/:lojaId/acessos           acessos (consentimento) da loja
 //   GET  /v1/conversas            (lojaId override)             lista read-only das conversas da loja
 //   GET  /v1/conversas/:id        (lojaId override)             detalhe read-only
@@ -19,6 +20,7 @@ import {
   ChamadoMensagem,
   ChamadoPagina,
   ListaAcessos,
+  PedidoAcessoSaida,
   type NovaMensagem,
   type StatusChamado,
 } from '@/shared/contracts/_generated/suporte'
@@ -77,6 +79,23 @@ export function useResponder(chamadoId: string) {
       apiClient.post<ChamadoMensagem>(`/plataforma-suporte/chamados/${chamadoId}/mensagens`, {
         body,
         schema: ChamadoMensagem,
+        semLoja: true,
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: [RAIZ, 'chamado', chamadoId] })
+      void qc.invalidateQueries({ queryKey: [RAIZ, 'fila'] })
+    },
+  })
+}
+
+/** POST /v1/plataforma-suporte/chamados/:id/pedir-acesso: a equipe pede o acesso; so o dono concede. */
+export function usePedirAcesso(chamadoId: string) {
+  const qc = useQueryClient()
+  return useMutation<PedidoAcessoSaida, Error, void>({
+    mutationFn: () =>
+      apiClient.post<PedidoAcessoSaida>(`/plataforma-suporte/chamados/${chamadoId}/pedir-acesso`, {
+        body: {},
+        schema: PedidoAcessoSaida,
         semLoja: true,
       }),
     onSuccess: () => {

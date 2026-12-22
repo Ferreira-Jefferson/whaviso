@@ -415,6 +415,7 @@ export const PERMISSAO_DO_ENDPOINT = {
   'POST /plataforma-numeros/lojas/:lojaId/numeros/anexar': 'numeros_plataforma:gerir',
   'POST /plataforma-numeros/numeros/:id/reconectar': 'numeros_plataforma:gerir',
   'POST /plataforma-suporte/chamados/:id/mensagens': 'suporte_plataforma:atender',
+  'POST /plataforma-suporte/chamados/:id/pedir-acesso': 'suporte_plataforma:atender',
   'POST /plataforma-templates': 'numeros_plataforma:gerir',
   'POST /plataforma-usuarios/operadores': 'equipe:gerir',
   'POST /plataforma-usuarios/usuarios': 'usuarios_plataforma:criar',

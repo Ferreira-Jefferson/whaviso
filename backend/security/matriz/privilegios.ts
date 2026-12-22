@@ -34,6 +34,7 @@ export const TABELAS_CONHECIDAS: Readonly<Record<string, { apiDelete: Esperado }
   acessos_permitidos: { apiDelete: 'negado' },
   acessos_suporte: { apiDelete: 'negado' },
   acessos_suporte_log: { apiDelete: 'negado' },
+  acessos_suporte_eventos: { apiDelete: 'negado' },
   assinaturas: { apiDelete: 'negado' },
   avaliacoes: { apiDelete: 'negado' },
   base_avaliacao: { apiDelete: 'negado' },

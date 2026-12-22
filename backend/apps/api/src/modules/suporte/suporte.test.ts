@@ -310,3 +310,62 @@ describe('CONSOLE: operador', () => {
     await app.close()
   })
 })
+
+describe('pedido de acesso no chamado', () => {
+  it('a equipe pede, o dono vê o pedido, concede por 1 dia e o pedido some; tudo vai para a auditoria', async () => {
+    if (!disponivel) return
+    const loja = reg(await seedLoja('dono'))
+    const op = reg(await seedOperador('operador'))
+    const app = await montarApp()
+    const chamado = (await app.inject({ method: 'POST', url: '/v1/suporte/chamados', headers: authLoja(loja.userId, loja.lojaId), payload: { assunto: 'ajuda', mensagem: 'preciso de ajuda' } })).json()
+    const fichaLoja = () => app.inject({ method: 'GET', url: `/v1/suporte/chamados/${chamado.id}`, headers: authLoja(loja.userId, loja.lojaId) })
+    expect((await fichaLoja()).json().acesso_pedido_em).toBeNull()
+
+    const pedir = await app.inject({ method: 'POST', url: `/v1/plataforma-suporte/chamados/${chamado.id}/pedir-acesso`, headers: authOp(op.userId) })
+    expect(pedir.statusCode, pedir.body).toBe(201)
+    const pedidoEm = pedir.json().acesso_pedido_em
+    // Repetir não duplica: mesmo instante, uma só linha de pedido e uma só mensagem no fio.
+    const outra = await app.inject({ method: 'POST', url: `/v1/plataforma-suporte/chamados/${chamado.id}/pedir-acesso`, headers: authOp(op.userId) })
+    expect(outra.json().acesso_pedido_em).toBe(pedidoEm)
+    const ficha = (await fichaLoja()).json()
+    expect(ficha.acesso_pedido_em).toBe(pedidoEm)
+    expect(ficha.mensagens).toHaveLength(2)
+    expect(ficha.chamado.status).toBe('respondido')
+    // Pedir não concede: o operador continua sem acesso.
+    expect(await servicoAcessoSuporte.acessoAtivo(poolApi, loja.lojaId)).toBeNull()
+
+    const concede = await app.inject({ method: 'POST', url: '/v1/suporte/acessos', headers: authLoja(loja.userId, loja.lojaId), payload: { duracao_horas: 24, chamado_id: chamado.id } })
+    expect(concede.statusCode, concede.body).toBe(201)
+    expect((await fichaLoja()).json().acesso_pedido_em).toBeNull()
+    expect((await servicoAcessoSuporte.acessoAtivo(poolApi, loja.lojaId))?.id).toBe(concede.json().id)
+    await app.inject({ method: 'POST', url: `/v1/suporte/acessos/${concede.json().id}/revogar`, headers: authLoja(loja.userId, loja.lojaId) })
+
+    const eventos = await poolSuper.query(
+      'select tipo, user_id from public.acessos_suporte_eventos where loja_id = $1 order by id',
+      [loja.lojaId],
+    )
+    expect(eventos.rows).toEqual([
+      { tipo: 'pedido', user_id: op.userId },
+      { tipo: 'concessao', user_id: loja.userId },
+      { tipo: 'revogacao', user_id: loja.userId },
+    ])
+    // A auditoria é append-only: a api não apaga nem altera.
+    await expect(poolApi.query('delete from public.acessos_suporte_eventos where loja_id = $1', [loja.lojaId])).rejects.toThrow()
+    await expect(poolApi.query("update public.acessos_suporte_eventos set tipo = 'pedido' where loja_id = $1", [loja.lojaId])).rejects.toThrow()
+    await app.close()
+  })
+
+  it('só quem atende pede (convidado 403), a loja não pede e chamado inexistente dá 404', async () => {
+    if (!disponivel) return
+    const loja = reg(await seedLoja('dono'))
+    const conv = reg(await seedOperador('convidado'))
+    const op = reg(await seedOperador('operador'))
+    const app = await montarApp()
+    const chamado = (await app.inject({ method: 'POST', url: '/v1/suporte/chamados', headers: authLoja(loja.userId, loja.lojaId), payload: { assunto: 'a', mensagem: 'b' } })).json()
+    const url = `/v1/plataforma-suporte/chamados/${chamado.id}/pedir-acesso`
+    expect((await app.inject({ method: 'POST', url, headers: authOp(conv.userId) })).statusCode).toBe(403)
+    expect((await app.inject({ method: 'POST', url, headers: authLoja(loja.userId, loja.lojaId) })).statusCode).toBe(403)
+    expect((await app.inject({ method: 'POST', url: `/v1/plataforma-suporte/chamados/${randomUUID()}/pedir-acesso`, headers: authOp(op.userId) })).statusCode).toBe(404)
+    await app.close()
+  })
+})

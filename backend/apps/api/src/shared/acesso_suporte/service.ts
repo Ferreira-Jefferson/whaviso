@@ -86,3 +86,28 @@ export function registrarUso(exec: Executor, e: EntradaUso): Promise<void> {
     recurso: e.recurso ?? null,
   })
 }
+
+export interface EntradaPedido {
+  lojaId: string
+  chamadoId: string
+  operadorUserId: string
+}
+
+/**
+ * A equipe pede o acesso no chamado. Idempotente: com pedido ainda pendente, devolve o instante
+ * dele sem gravar outro. O consentimento continua so com a loja (concessao em `conceder`).
+ */
+export async function pedirAcesso(exec: Executor, e: EntradaPedido): Promise<{ pedido_em: string; novo: boolean }> {
+  const pendente = await repo.pedidoPendente(exec, e.lojaId, e.chamadoId)
+  if (pendente) return { pedido_em: pendente, novo: false }
+  await repo.registrarEvento(exec, {
+    lojaId: e.lojaId, chamadoId: e.chamadoId, acessoId: null, tipo: 'pedido', userId: e.operadorUserId,
+  })
+  const gravado = await repo.pedidoPendente(exec, e.lojaId, e.chamadoId)
+  return { pedido_em: gravado!, novo: true }
+}
+
+/** Instante do pedido de acesso ainda sem concessao do chamado, ou null. */
+export function pedidoPendente(exec: Executor, lojaId: string, chamadoId: string): Promise<string | null> {
+  return repo.pedidoPendente(exec, lojaId, chamadoId)
+}

@@ -13,6 +13,7 @@ import { criarServicoSuporte } from './service'
 import {
   AcessoSuporte, ChamadoFicha, ChamadoMensagem, ChamadoPagina, ChamadoResumo, IdParams,
   ListaAcessos, ListaChamados, ListaLeituras, LojaIdParams, NovaMensagem, NovoAcesso, NovoChamado, PatchChamado,
+  PedidoAcessoSaida,
   SuporteChamadosQuery,
 } from './schemas'
 
@@ -135,6 +136,16 @@ export function criarRotasPlataformaSuporte(): FastifyPluginAsync {
       const m = await svc.mensagemConsole(req.params.id, operadorId(req), req.body.texto)
       void reply.code(201)
       return m
+    })
+
+    // Pede o acesso assistido no chamado. So registra o pedido: quem concede e o dono da loja.
+    app.post('/chamados/:id/pedir-acesso', {
+      ...plataforma({ rateLimit: SENSIVEL }), preHandler: atender,
+      schema: { params: IdParams, response: { 201: PedidoAcessoSaida } },
+    }, async (req, reply) => {
+      const r = await svc.pedirAcesso(req.params.id, operadorId(req))
+      void reply.code(201)
+      return r
     })
 
     // Grants de uma loja (loja alvo SEMPRE de params). O operador so LE: nunca concede nem revoga.

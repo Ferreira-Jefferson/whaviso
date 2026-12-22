@@ -35,6 +35,9 @@ export async function inserir(exec: Executor, d: DadosConcessao): Promise<Acesso
         returning ${COLS}`,
   )
   // RETURNING sempre devolve a linha recem-inserida.
+  await registrarEvento(exec, {
+    lojaId: d.lojaId, chamadoId: d.chamadoId, acessoId: linha!.id, tipo: 'concessao', userId: d.concedidoPor,
+  })
   return linha!
 }
 
@@ -87,7 +90,12 @@ export async function revogar(
          where id = ${id} and loja_id = ${lojaId} and revogado_em is null
          returning ${COLS}`,
   )
-  if (atualizado) return atualizado
+  if (atualizado) {
+    await registrarEvento(exec, {
+      lojaId, chamadoId: atualizado.chamado_id, acessoId: atualizado.id, tipo: 'revogacao', userId: revogadoPor,
+    })
+    return atualizado
+  }
   // Ja estava revogado (ou nao existe nesta loja): idempotente, devolve o estado atual.
   return buscarPorId(exec, id, lojaId)
 }
@@ -129,4 +137,45 @@ export async function listarLeituras(
          order by l.criado_em desc, l.id desc
          limit ${limite}`,
   )
+}
+
+export type TipoEventoAcesso = 'pedido' | 'concessao' | 'revogacao'
+
+export interface DadosEvento {
+  lojaId: string
+  chamadoId: string | null
+  acessoId: string | null
+  tipo: TipoEventoAcesso
+  userId: string
+}
+
+/** Append-only: registra pedido, concessao ou revogacao do acesso assistido. */
+export async function registrarEvento(exec: Executor, d: DadosEvento): Promise<void> {
+  await consultar(
+    exec,
+    sql`insert into public.acessos_suporte_eventos (loja_id, chamado_id, acesso_id, tipo, user_id)
+        values (${d.lojaId}, ${d.chamadoId}, ${d.acessoId}, ${d.tipo}, ${d.userId})`,
+  )
+}
+
+/**
+ * Instante do pedido pendente do chamado, ou null. Pendente = o ultimo pedido do chamado ainda
+ * nao teve concessao da loja depois dele.
+ */
+export async function pedidoPendente(
+  exec: Executor,
+  lojaId: string,
+  chamadoId: string,
+): Promise<string | null> {
+  const linha = await consultarUm<{ criado_em: string }>(
+    exec,
+    sql`select ${TS('p.criado_em')} as criado_em
+          from public.acessos_suporte_eventos p
+         where p.loja_id = ${lojaId} and p.chamado_id = ${chamadoId} and p.tipo = 'pedido'
+           and not exists (
+             select 1 from public.acessos_suporte_eventos c
+              where c.loja_id = p.loja_id and c.tipo = 'concessao' and c.id > p.id)
+         order by p.id desc limit 1`,
+  )
+  return linha?.criado_em ?? null
 }

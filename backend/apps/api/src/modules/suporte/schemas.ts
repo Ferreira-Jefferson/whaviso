@@ -16,6 +16,7 @@ export {
   ListaAcessos,
   ListaLeituras,
   NovoAcesso,
+  PedidoAcessoSaida,
 } from '@whaviso/shared/contracts'
 
 /** Parametro de rota `:id` (chamado ou acesso). */

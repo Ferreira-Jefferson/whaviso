@@ -5,10 +5,10 @@
 import { useMemo, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { ArrowLeft, Eye, EyeOff, Send, ShieldCheck } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { Badge, Banner, cn, Skeleton, Spinner, useToast } from '@/shared/ui'
+import { Badge, Banner, Button, cn, Skeleton, Spinner, useToast } from '@/shared/ui'
 import { formatarDataHora, formatarHora } from '@/shared/format'
 import type { ChamadoMensagem } from '@/shared/contracts/_generated/suporte'
-import { useAcessosLoja, useChamado, useResponder } from '../api'
+import { useAcessosLoja, useChamado, usePedirAcesso, useResponder } from '../api'
 import { AreaErro } from './AreaErro'
 import { VisualizadorConversas } from './VisualizadorConversas'
 import { ROTULO_STATUS, TOM_STATUS } from '../rotulos'
@@ -83,6 +83,8 @@ export function PainelChamado({ chamadoId, aoVoltar, className }: Props) {
 
             {lojaId && (
               <ConsentimentoEConversas
+                chamadoId={chamadoId}
+                acessoPedidoEm={ficha.data?.acesso_pedido_em ?? null}
                 lojaId={lojaId}
                 verConversas={verConversas}
                 aoAlternar={() => setVerConversas((v) => !v)}
@@ -99,15 +101,21 @@ export function PainelChamado({ chamadoId, aoVoltar, className }: Props) {
 
 /** Bloco de consentimento + (quando ativo) o visualizador de conversas da loja. */
 function ConsentimentoEConversas({
+  chamadoId,
+  acessoPedidoEm,
   lojaId,
   verConversas,
   aoAlternar,
 }: {
+  chamadoId: string
+  acessoPedidoEm: string | null
   lojaId: string
   verConversas: boolean
   aoAlternar: () => void
 }) {
   const acessos = useAcessosLoja(lojaId)
+  const pedir = usePedirAcesso(chamadoId)
+  const { mostrarToast } = useToast()
   const ativo = useMemo(() => acessos.data?.itens.find((a) => a.ativo) ?? null, [acessos.data])
 
   return (
@@ -137,10 +145,28 @@ function ConsentimentoEConversas({
                 </button>
               </>
             ) : (
-              <Banner tom="atencao" className="mt-2">
-                Sem acesso assistido ativo. Peça ao cliente para conceder o acesso pela tela de Suporte da loja (aba
-                "Acesso da equipe") para você poder ver as conversas.
-              </Banner>
+              <div className="mt-2 flex flex-col items-start gap-3">
+                <Banner tom="atencao">
+                  {acessoPedidoEm
+                    ? `Pedido enviado em ${formatarDataHora(acessoPedidoEm)}. Aguarde o dono da loja permitir o acesso.`
+                    : 'Sem acesso assistido ativo. Peça o acesso ao dono da loja para poder ver as conversas.'}
+                </Banner>
+                {!acessoPedidoEm && (
+                  <Button
+                    variante="secondary"
+                    loading={pedir.isPending}
+                    onClick={() =>
+                      pedir.mutate(undefined, {
+                        onSuccess: () => mostrarToast('Pedido de acesso enviado ao dono da loja.', { tom: 'sucesso' }),
+                        onError: (e) =>
+                          mostrarToast(e instanceof ApiError ? e.message : 'Não foi possível pedir o acesso.', { tom: 'erro' }),
+                      })
+                    }
+                  >
+                    Pedir acesso
+                  </Button>
+                )}
+              </div>
             )
           )}
         </div>

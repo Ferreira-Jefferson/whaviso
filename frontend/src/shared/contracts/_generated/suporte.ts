@@ -50,6 +50,8 @@ export type ChamadoMensagem = z.infer<typeof ChamadoMensagem>
 export const ChamadoFicha = z.strictObject({
   chamado: ChamadoResumo,
   mensagens: z.array(ChamadoMensagem),
+  /** Instante do pedido de acesso da equipe ainda sem concessao da loja; null sem pedido pendente. */
+  acesso_pedido_em: DataHoraIso.nullable(),
 })
 export type ChamadoFicha = z.infer<typeof ChamadoFicha>
 
@@ -89,6 +91,10 @@ export const PatchChamado = z.strictObject({
   status: z.literal('resolvido'),
 })
 export type PatchChamado = z.infer<typeof PatchChamado>
+
+/** Resposta do pedido de acesso feito pela equipe no chamado. */
+export const PedidoAcessoSaida = z.strictObject({ acesso_pedido_em: DataHoraIso })
+export type PedidoAcessoSaida = z.infer<typeof PedidoAcessoSaida>
 
 // ------------------------------------------------------------------ fila do console
 /** Consulta da fila do console: filtro de status e paginacao por cursor. */

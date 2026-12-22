@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { ArrowLeft, CircleCheck, Send } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { Badge, cn, ConfirmDialog, ErrorState, Spinner, useToast } from '@/shared/ui'
+import { Badge, Banner, Button, cn, ConfirmDialog, ErrorState, Spinner, useToast } from '@/shared/ui'
 import { formatarDataHora, formatarHora } from '@/shared/format'
 import type { ChamadoMensagem } from '@/shared/contracts/_generated/suporte'
-import { useChamado, useEnviarMensagem, useResolverChamado } from '../api'
+import { useChamado, useConcederAcesso, useEnviarMensagem, useResolverChamado } from '../api'
 import { ROTULO_STATUS, TOM_STATUS } from '../rotulos'
 
 const MENSAGEM_MAX = 4000
@@ -21,6 +21,7 @@ export function PainelChamado({ chamadoId, aoVoltar, className }: Props) {
   const ficha = useChamado(chamadoId)
   const enviar = useEnviarMensagem(chamadoId)
   const resolver = useResolverChamado()
+  const conceder = useConcederAcesso()
   const { mostrarToast } = useToast()
   const [confirmarResolver, setConfirmarResolver] = useState(false)
 
@@ -41,6 +42,18 @@ export function PainelChamado({ chamadoId, aoVoltar, className }: Props) {
       {
         onError: (e) =>
           mostrarToast(e instanceof ApiError ? e.message : 'Não foi possível enviar a mensagem.', { tom: 'erro' }),
+      },
+    )
+  }
+
+  /** Concede 1 dia de acesso à equipe, ligado a este chamado. O consentimento é só do dono. */
+  function aoPermitirAcesso() {
+    conceder.mutate(
+      { duracao_horas: 24, chamado_id: chamadoId },
+      {
+        onSuccess: () => mostrarToast('Acesso permitido por 1 dia. Ele expira sozinho.', { tom: 'sucesso' }),
+        onError: (e) =>
+          mostrarToast(e instanceof ApiError ? e.message : 'Não foi possível permitir o acesso.', { tom: 'erro' }),
       },
     )
   }
@@ -109,6 +122,18 @@ export function PainelChamado({ chamadoId, aoVoltar, className }: Props) {
           )
         )}
       </div>
+
+      {chamado && !resolvido && ficha.data?.acesso_pedido_em && (
+        <div className="flex-none border-t border-linha bg-cartao px-4 py-3">
+          <Banner tom="atencao">
+            A equipe Whaviso pediu acesso ao conteúdo da loja para atender este chamado. Você decide: o acesso vale por 1
+            dia, expira sozinho e você pode encerrar antes.
+          </Banner>
+          <Button className="mt-3" loading={conceder.isPending} onClick={aoPermitirAcesso}>
+            Permitir acesso por 1 dia
+          </Button>
+        </div>
+      )}
 
       {chamado && (
         resolvido ? (
