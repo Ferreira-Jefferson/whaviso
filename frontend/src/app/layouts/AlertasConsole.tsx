@@ -24,7 +24,7 @@ export function AlertasConsole() {
             <Link
               to={`/plataforma/painel#alerta-${a.chave}`}
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-pill border border-linha bg-cartao px-2.5 py-1 text-xs font-medium text-tinta hover:underline',
+                'inline-flex items-center gap-1.5 rounded-pill border border-linha bg-cartao px-2.5 py-1 pointer-coarse:min-h-11 pointer-coarse:px-3.5 text-xs font-medium text-tinta hover:underline',
                 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia',
               )}
             >

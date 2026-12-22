@@ -16,6 +16,7 @@ import '@fontsource/karla/500.css'
 import '@fontsource/karla/700.css'
 
 import './index.css'
+import './app/area_segura.css'
 import { App } from './app/providers'
 
 async function bootstrap() {

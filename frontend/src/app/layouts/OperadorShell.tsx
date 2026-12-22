@@ -2,7 +2,8 @@
 // Diferente do AppShell: NAO tem seletor de loja, nao exige loja ativa e nao envia x-loja-id
 // (as telas usam apiClient semLoja). A guarda RequireOperador decide quem entra; a seguranca
 // real e a autorizacao por rota na api. Nav fixa: Painel, Usuários, Cobranca, Planos, Funil, Acessos.
-import { NavLink, Outlet } from 'react-router'
+import { useEffect } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router'
 import { Store } from 'lucide-react'
 import { BotaoSair } from './BotaoSair'
 import { BellLogo, cn } from '@/shared/ui'
@@ -11,8 +12,12 @@ import { useDecisaoAcesso } from '../sonda_acesso'
 import { usePermissoesOperador } from '../sonda_operador'
 import { chaveDoItemConsole, NAV_OPERADOR, type ItemOperador } from '../rotas_console'
 import { AlertasConsole } from './AlertasConsole'
+import { tituloDaAba } from '../titulo_aba'
+import { MenuConsoleMovel } from './MenuConsoleMovel'
+import { ID_CONTEUDO, PularConteudo } from './PularConteudo'
 
 const FOCO = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia'
+const PILULA = cn('inline-flex min-h-11 flex-none items-center whitespace-nowrap rounded-pill border px-3.5 text-sm font-medium', FOCO)
 
 /** Itens que o cargo abre. Sem a grade ainda (carregando), mostra todos: a api barra o resto. */
 function useItensNav(): readonly ItemOperador[] {
@@ -86,8 +91,13 @@ function Sidebar() {
 export function OperadorShell() {
   const podeVerLoja = usePodeVerLoja()
   const itens = useItensNav()
+  const { pathname } = useLocation()
+  useEffect(() => {
+    document.title = tituloDaAba(pathname, null)
+  }, [pathname])
   return (
     <div className="grid min-h-dvh md:grid-cols-[248px_1fr]">
+      <PularConteudo />
       <Sidebar />
       <div className="flex min-w-0 flex-col">
         <header className="sticky top-0 z-20 flex h-[60px] items-center gap-3 border-b border-linha bg-papel/90 px-4 backdrop-blur md:px-6">
@@ -95,30 +105,27 @@ export function OperadorShell() {
           <span className="flex-1" />
         </header>
         {/* Mobile: nav horizontal rolavel (sem barra inferior; console e desktop-first). */}
-        <nav
-          aria-label="Console do operador"
-          className="sticky top-[60px] z-10 flex gap-1 overflow-x-auto border-b border-linha bg-papel/95 px-4 py-2 backdrop-blur md:hidden"
-        >
+        <MenuConsoleMovel>
           {itens.map((item) => (
             <NavLink
               key={item.caminho}
               to={`/plataforma/${item.caminho}`}
               className={({ isActive }) =>
-                cn('whitespace-nowrap rounded-pill border px-3 py-1.5 text-sm font-medium', FOCO, isActive ? 'border-salvia bg-cartao text-salvia' : 'border-linha text-tinta-2')
+                cn(PILULA, isActive ? 'border-salvia bg-cartao text-salvia' : 'border-linha text-tinta-2')
               }
             >
               {item.rotulo}
             </NavLink>
           ))}
           {podeVerLoja && (
-            <NavLink to={ROTA_INICIAL} className={cn('whitespace-nowrap rounded-pill border border-linha px-3 py-1.5 text-sm font-medium text-tinta-2', FOCO)}>
+            <NavLink to={ROTA_INICIAL} className={cn(PILULA, 'border-linha text-tinta-2')}>
               Ver loja
             </NavLink>
           )}
-          <BotaoSair className="shrink-0" />
-        </nav>
+          <BotaoSair className="min-h-11 shrink-0" />
+        </MenuConsoleMovel>
         <AlertasConsole />
-        <main className="w-full px-4 pb-12 pt-5 md:px-[5%] md:pt-7">
+        <main id={ID_CONTEUDO} tabIndex={-1} className="w-full px-4 pb-12 pt-5 focus:outline-none md:px-[5%] md:pt-7">
           <Outlet />
         </main>
       </div>

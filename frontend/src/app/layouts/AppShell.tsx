@@ -14,6 +14,7 @@ import { GRUPOS_NAV, ROTA_INICIAL, ROTAS, ROTAS_SEM_LOJA, podeVerRota, rotaDispo
 import { useEhOperador } from '../sonda_operador'
 import { usePermissoesLojaAtiva } from '../permissoes_loja'
 import { tituloDaAba } from '../titulo_aba'
+import { ID_CONTEUDO, PularConteudo } from './PularConteudo'
 import { useOnboarding } from '@/modules/onboarding/api'
 import { INFO_ETAPA, proximaEtapaDoCargo } from '@/modules/onboarding/estados'
 
@@ -418,7 +419,7 @@ function BarraInferior() {
       </dialog>
       <nav
         aria-label="Navegação principal"
-        className="fixed inset-x-0 bottom-0 z-30 flex h-16 border-t border-linha bg-papel/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 flex h-[calc(4rem+env(safe-area-inset-bottom))] border-t border-linha bg-papel/95 pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] backdrop-blur md:hidden"
       >
         {fixas.map((r) => {
           const Icone = r.icone
@@ -597,6 +598,7 @@ export function AppShell() {
   useTituloDaAba()
   return (
     <div className={cn('grid min-h-dvh', lateral.aberta ? 'md:grid-cols-[248px_1fr]' : 'md:grid-cols-[60px_1fr]')}>
+      <PularConteudo />
       {lateral.aberta ? <Sidebar onRecolher={lateral.alternar} /> : <RailColapsado onExpandir={lateral.alternar} />}
       <div className="flex min-w-0 flex-col">
         <header className="sticky top-0 z-20 flex h-[60px] items-center gap-3 border-b border-linha bg-papel/90 px-4 backdrop-blur md:px-6">
@@ -610,7 +612,7 @@ export function AppShell() {
         </header>
         {/* Conteudo ocupa ~90% da largura util, com ~5% de respiro de cada lado no desktop
             (no mobile mantem a goteira de 16px). As margens iguais ja centralizam. */}
-        <main className="w-full px-4 pb-[calc(64px+32px)] pt-5 md:px-[5%] md:pb-12 md:pt-7">
+        <main id={ID_CONTEUDO} tabIndex={-1} className="w-full px-4 pb-[calc(96px+env(safe-area-inset-bottom))] pt-5 focus:outline-none md:px-[5%] md:pb-12 md:pt-7">
           <ConteudoComLoja />
         </main>
       </div>

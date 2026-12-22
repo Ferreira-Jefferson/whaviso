@@ -1,0 +1,17 @@
+/* Com viewport-fit=cover a página desenha até a borda da tela. Aqui fica o que afasta o conteúdo do
+   recorte da câmera (celular deitado) e da área do gesto. Sem recorte, env() vale 0. */
+body {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* O item focado não fica escondido atrás do cabeçalho nem da barra inferior (WCAG 2.4.11). */
+html {
+  scroll-padding-top: 60px;
+}
+
+@media (max-width: 767.98px) {
+  html {
+    scroll-padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+  }
+}
