@@ -1,4 +1,9 @@
-import { twMerge } from 'tailwind-merge'
+import { extendTailwindMerge } from 'tailwind-merge'
+
+// Nomes próprios do index.css. Sem isto, o merge lê `text-miudo` como cor e apaga a cor do texto.
+const twMerge = extendTailwindMerge({
+  extend: { theme: { text: ['mini', 'miudo'], shadow: ['cartao', 'flutuante', 'janela'] } },
+})
 
 /**
  * Junta classes condicionais e resolve conflitos do Tailwind (o ultimo utilitario do

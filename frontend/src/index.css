@@ -9,7 +9,8 @@
   --color-papel: #faf7f0; /* fundo geral */
   --color-papel-2: #f3eee3; /* superfícies elevadas/hover */
   --color-cartao: #ffffff; /* cards */
-  --color-linha: #e5decf; /* hairlines/bordas */
+  --color-linha: #e5decf; /* hairlines decorativas */
+  --color-linha-campo: #8f8674; /* borda de campo: 3:1 sobre cartão, papel e papel-2 */
 
   /* tinta */
   --color-tinta: #20322a; /* texto principal (verde-quase-preto) */
@@ -19,10 +20,12 @@
   --color-folha: #3e7c5b; /* sucesso/pago-recebido */
   --color-dourado: #b8860b; /* sino da marca (acento dourado, ouro velho) */
   --color-dourado-claro: #f3e7c9; /* fundo suave do dourado (chips/selos) */
+  --color-dourado-texto: #7d5a06; /* dourado para texto e ícone com sentido: 4,5:1 */
 
   /* semânticas (sempre suaves, nunca alarmistas) */
   --color-ambar: #b97e22; /* pendente / no ciclo */
   --color-ambar-claro: #f6ebd7;
+  --color-ambar-texto: #8a5d14; /* âmbar para texto: 4,5:1 sobre cartão, papel e fundos âmbar */
   --color-barro: #a4543f; /* cancelado / destrutivo (terroso) */
   --color-cinza-expirado: #8b9088;
   --color-revisao: #2f6f7a; /* informado como pago / em revisão (teal suave) */
@@ -31,6 +34,15 @@
   /* tipografia */
   --font-display: 'Lora Variable', 'Lora', Georgia, serif;
   --font-sans: 'Karla', system-ui, sans-serif;
+
+  /* letra pequena, abaixo de text-xs (12px). Nome novo aqui também entra em shared/ui/cn.ts. */
+  --text-mini: 0.6875rem; /* 11px: selos e contadores */
+  --text-miudo: 0.8125rem; /* 13px: apoio em cartões densos */
+
+  /* sombras (mesma regra do cn.ts) */
+  --shadow-cartao: 0 1px 2px rgba(32, 50, 42, 0.05);
+  --shadow-flutuante: 0 12px 32px rgba(32, 50, 42, 0.14);
+  --shadow-janela: 0 12px 40px rgba(32, 50, 42, 0.18);
 
   /* raios */
   --radius-card: 12px;
