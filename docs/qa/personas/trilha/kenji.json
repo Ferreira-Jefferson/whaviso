@@ -186,9 +186,10 @@
           "estado": "parcial",
           "leva": "R3",
           "commits": [
-            "499c993b"
+            "499c993b",
+            "b8a5fc68"
           ],
-          "nota": "Falta o aviso por e-mail e a aba de tentativas no console.",
+          "nota": "Falta só o aviso por e-mail ao operador e ao dono: o produto não tem provedor de e-mail. A aba de tentativas no console já existe.",
           "em": "2026-12-21"
         }
       }
@@ -430,9 +431,10 @@
               "estado": "parcial",
               "leva": "R3",
               "commits": [
-                "499c993b"
+                "499c993b",
+                "b8a5fc68"
               ],
-              "nota": "Falta o aviso por e-mail e a aba de tentativas no console.",
+              "nota": "Falta só o aviso por e-mail ao operador e ao dono: o produto não tem provedor de e-mail. A aba de tentativas no console já existe.",
               "em": "2026-12-21"
             }
           }
@@ -3412,7 +3414,16 @@
               6,
               10
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R6",
+              "commits": [
+                "43369658"
+              ],
+              "nota": "A espera da janela da Meta tem tempo limite e mostra Tentar de novo.",
+              "em": "2026-12-21"
+            }
           }
         },
         {

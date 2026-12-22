@@ -759,7 +759,16 @@
               21,
               25
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R6",
+              "commits": [
+                "ab80767a"
+              ],
+              "nota": "O número tem um estado único, o mesmo na loja e no console.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -1179,9 +1188,10 @@
               "estado": "parcial",
               "leva": "R3",
               "commits": [
-                "499c993b"
+                "499c993b",
+                "b8a5fc68"
               ],
-              "nota": "Falta o aviso por e-mail e a aba de tentativas no console.",
+              "nota": "Falta só o aviso por e-mail ao operador e ao dono: o produto não tem provedor de e-mail. A aba de tentativas no console já existe.",
               "em": "2026-12-21"
             }
           }
@@ -1239,9 +1249,10 @@
               "estado": "parcial",
               "leva": "R3",
               "commits": [
-                "499c993b"
+                "499c993b",
+                "b8a5fc68"
               ],
-              "nota": "Falta o aviso por e-mail e a aba de tentativas no console.",
+              "nota": "Falta só o aviso por e-mail ao operador e ao dono: o produto não tem provedor de e-mail. A aba de tentativas no console já existe.",
               "em": "2026-12-21"
             }
           }
@@ -1428,9 +1439,10 @@
               "estado": "parcial",
               "leva": "R3",
               "commits": [
-                "499c993b"
+                "499c993b",
+                "b8a5fc68"
               ],
-              "nota": "Falta o aviso por e-mail e a aba de tentativas no console.",
+              "nota": "Falta só o aviso por e-mail ao operador e ao dono: o produto não tem provedor de e-mail. A aba de tentativas no console já existe.",
               "em": "2026-12-21"
             }
           }
@@ -1461,9 +1473,10 @@
           "estado": "parcial",
           "leva": "R3",
           "commits": [
-            "499c993b"
+            "499c993b",
+            "b8a5fc68"
           ],
-          "nota": "Falta o aviso por e-mail e a aba de tentativas no console.",
+          "nota": "Falta só o aviso por e-mail ao operador e ao dono: o produto não tem provedor de e-mail. A aba de tentativas no console já existe.",
           "em": "2026-12-21"
         }
       }
@@ -1669,7 +1682,16 @@
           33,
           37
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R6",
+          "commits": [
+            "1d1597e2"
+          ],
+          "nota": "O chamado ganhou Pedir acesso à loja (migration 0180), sem a loja ter de achar a tela de Suporte.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -2104,7 +2126,16 @@
               21,
               25
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R6",
+              "commits": [
+                "57b33a7c"
+              ],
+              "nota": "Todo seletor de loja e conta mostra o mesmo rótulo, com nome e código, vindo da api.",
+              "em": "2026-12-21"
+            }
           }
         },
         {

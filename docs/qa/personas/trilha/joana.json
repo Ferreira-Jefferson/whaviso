@@ -719,7 +719,16 @@
           11,
           37
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R6",
+          "commits": [
+            "1b4ee953"
+          ],
+          "nota": "O primeiro envio da atendente assume a conversa; a caixa de resposta não fica mais bloqueada.",
+          "em": "2026-12-21"
+        }
       }
     },
     {

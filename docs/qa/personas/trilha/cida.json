@@ -433,9 +433,10 @@
           "estado": "parcial",
           "leva": "R3",
           "commits": [
-            "499c993b"
+            "499c993b",
+            "b8a5fc68"
           ],
-          "nota": "Falta o aviso por e-mail e a aba de tentativas no console.",
+          "nota": "Falta só o aviso por e-mail ao operador e ao dono: o produto não tem provedor de e-mail. A aba de tentativas no console já existe.",
           "em": "2026-12-21"
         }
       }
@@ -555,9 +556,10 @@
               "estado": "parcial",
               "leva": "R3",
               "commits": [
-                "499c993b"
+                "499c993b",
+                "b8a5fc68"
               ],
-              "nota": "Falta o aviso por e-mail e a aba de tentativas no console.",
+              "nota": "Falta só o aviso por e-mail ao operador e ao dono: o produto não tem provedor de e-mail. A aba de tentativas no console já existe.",
               "em": "2026-12-21"
             }
           }
@@ -1824,7 +1826,16 @@
           2,
           3
         ],
-        "analisado_em": "2026-12-21"
+        "analisado_em": "2026-12-21",
+        "implementacao": {
+          "estado": "feito",
+          "leva": "R6",
+          "commits": [
+            "d41b89bc"
+          ],
+          "nota": "A zona nova já vem com o valor padrão do motoboy da loja; a Cida não digita R$ 5,00 em cada zona.",
+          "em": "2026-12-21"
+        }
       }
     },
     {
@@ -3688,7 +3699,16 @@
               30,
               31
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R6",
+              "commits": [
+                "f50e598d"
+              ],
+              "nota": "A primeira geocodificação grava lat e lng no endereço do cliente; o último endereço e a área usam o ponto gravado.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -3913,7 +3933,16 @@
               22,
               23
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R6",
+              "commits": [
+                "1b118d56"
+              ],
+              "nota": "O turno zera quando o último pedido da conversa é cancelado; a próxima mensagem abre pedido novo.",
+              "em": "2026-12-21"
+            }
           }
         },
         {
@@ -6291,7 +6320,17 @@
               24,
               26
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R6",
+              "commits": [
+                "ac19e7f2",
+                "f595c623"
+              ],
+              "nota": "O banco exige entregue_em depois de criado_em (migration 0178) e o dashboard voltou a calcular a média sem filtro defensivo.",
+              "em": "2026-12-21"
+            }
           }
         },
         {

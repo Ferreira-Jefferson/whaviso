@@ -1897,7 +1897,16 @@
               2,
               20
             ],
-            "analisado_em": "2026-12-21"
+            "analisado_em": "2026-12-21",
+            "implementacao": {
+              "estado": "feito",
+              "leva": "R6",
+              "commits": [
+                "e242d3b7"
+              ],
+              "nota": "O membro guarda o nome (migration 0179) e o pedido mostra quem marcou pelo nome, não pelo e-mail.",
+              "em": "2026-12-21"
+            }
           }
         }
       ],
