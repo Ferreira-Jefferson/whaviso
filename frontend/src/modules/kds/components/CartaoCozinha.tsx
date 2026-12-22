@@ -25,7 +25,7 @@ const BORDA_TOM: Record<TomTempo, string> = {
 }
 const TEXTO_TOM: Record<TomTempo, string> = {
   normal: 'text-tinta-2',
-  atencao: 'text-[#8a5d14]',
+  atencao: 'text-ambar-texto',
   urgente: 'text-barro',
 }
 
@@ -40,15 +40,16 @@ export function CartaoCozinha({ card, detalhe, agora, ocupado, destacado, aoAvan
   return (
     <article
       className={cn(
-        'flex flex-col overflow-hidden rounded-card border border-l-4 border-linha bg-cartao shadow-sm transition-shadow',
+        'flex flex-col overflow-hidden rounded-card border border-l-4 border-linha bg-cartao shadow-cartao transition-shadow',
         BORDA_TOM[tom],
         destacado && 'ring-2 ring-folha ring-offset-2 ring-offset-papel',
       )}
     >
       <header className="flex items-start justify-between gap-3 border-b border-linha px-4 pt-3.5 pb-3">
         <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="font-display text-2xl font-bold leading-none tabular-nums text-tinta">#{card.codigo}</span>
+          {/* O código é lido de longe: nunca quebra. No celular fica menor e os selos descem. */}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="whitespace-nowrap font-display text-xl font-bold leading-none tabular-nums text-tinta sm:text-2xl">#{card.codigo}</span>
             <span
               className={cn(
                 'inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-xs font-bold',
@@ -74,7 +75,7 @@ export function CartaoCozinha({ card, detalhe, agora, ocupado, destacado, aoAvan
 
       <div className="flex-1 px-4 py-3">
         {card.agendado_para && (
-          <p className="mb-3 flex items-center gap-1.5 rounded-input bg-ambar-claro px-2.5 py-1.5 text-sm font-bold text-[#8a5d14]">
+          <p className="mb-3 flex items-center gap-1.5 rounded-input bg-ambar-claro px-2.5 py-1.5 text-sm font-bold text-ambar-texto">
             <CalendarClock className="size-4 flex-none" aria-hidden />
             <span>
               Encomenda para {formatarData(card.agendado_para)} às {formatarHora(card.agendado_para)}

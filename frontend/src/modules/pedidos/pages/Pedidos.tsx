@@ -461,8 +461,8 @@ export default function Pedidos() {
 function Numero({ valor, rotulo, tom }: { valor: number; rotulo: string; tom?: 'erro' }) {
   const alerta = tom === 'erro' && valor > 0
   return (
-    <div className={cn('flex flex-1 flex-col items-center gap-0.5 px-4 py-2 md:flex-none md:items-end md:px-5', alerta && 'bg-barro/5')}>
-      <dt className="order-2 text-[11px] font-bold uppercase tracking-[0.06em] text-tinta-2">{rotulo}</dt>
+    <div className={cn('flex min-w-0 flex-auto flex-col items-center gap-0.5 px-1.5 py-2 sm:px-4 md:flex-none md:items-end md:px-5', alerta && 'bg-barro/5')}>
+      <dt className="order-2 text-mini font-bold uppercase text-tinta-2 sm:tracking-[0.06em]">{rotulo}</dt>
       <dd className={cn('order-1 font-display text-[22px] font-semibold leading-none tabular-nums', alerta ? 'text-barro' : 'text-tinta')}>{valor}</dd>
     </div>
   )
