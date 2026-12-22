@@ -35,6 +35,7 @@ const NUMERO = {
   waba_id: 'W1',
   status: 'conectado',
   verificado: true,
+  estado: { codigo: 'ok', rotulo: 'WhatsApp em dia', tom: 'sucesso' },
   pausado_motivo: null,
   pausado_por: null,
   pausado_em: null,
@@ -112,7 +113,7 @@ describe('Números: conectar é do dono', () => {
 
   it('número pausado mostra motivo, autor e data da pausa', async () => {
     stubApi(['numeros_whatsapp:ver', 'numeros_whatsapp:gerir'], [
-      { ...NUMERO, status: 'pausado', pausado_motivo: 'Chip em revisão', pausado_por: 'Ana', pausado_em: '2026-12-10T15:00:00.000Z' },
+      { ...NUMERO, status: 'pausado', estado: { codigo: 'pausado', rotulo: 'Número pausado', tom: 'atencao' }, pausado_motivo: 'Chip em revisão', pausado_por: 'Ana', pausado_em: '2026-12-10T15:00:00.000Z' },
     ])
     renderizar()
     await screen.findByText(/Motivo: Chip em revisão/)
