@@ -53,10 +53,8 @@ export async function resumo(exec: Executor, j: Janela): Promise<ResumoLinha> {
                (count(*) filter (where modalidade = 'retirada'))::int as retirada,
                coalesce(sum(subtotal_centavos) filter (where status in ('novo', 'em_preparo', 'pronto', 'saiu_entrega')), 0)::float8
                  as fat_andamento,
-               -- entregue_em antes de criado_em é dado incoerente: sai da média (duração negativa quebra o contrato).
                (avg(extract(epoch from (entregue_em - criado_em)) / 60.0)
-                  filter (where status = 'entregue' and entregue_em is not null and entregue_em >= criado_em))::float8
-                 as minutos_medio
+                  filter (where status = 'entregue' and entregue_em is not null))::float8 as minutos_medio
           from public.pedidos
          where loja_id = any(${j.lojaIds}::uuid[]) and status <> 'rascunho'
            and criado_em >= ${j.inicio} and criado_em < ${j.fim}`,
