@@ -37,7 +37,7 @@ export function CopyLinkButton({ link, rotulo = 'Link de aceite', className }: C
         value={link}
         onFocus={(e) => e.currentTarget.select()}
         aria-label={rotulo}
-        className="min-w-0 flex-1 rounded-input border border-linha bg-papel-2 px-3 py-2.5 text-sm text-tinta-2"
+        className="min-w-0 flex-1 rounded-input border border-linha-campo bg-papel-2 px-3 py-2.5 text-sm text-tinta-2"
       />
       <Button
         type="button"

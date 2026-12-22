@@ -141,10 +141,10 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(
           placeholder={ehBR ? '(11) 99999-8888' : 'número'}
           className={cn(
             'min-w-0 flex-1 rounded-input border bg-cartao px-3 py-2.5 text-sm text-tinta',
-            'placeholder:text-tinta-2/60',
+            'placeholder:text-tinta-2/90',
             'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia',
             'disabled:cursor-not-allowed disabled:opacity-60',
-            invalido ? 'border-barro' : 'border-linha',
+            invalido ? 'border-barro' : 'border-linha-campo',
           )}
           {...rest}
         />

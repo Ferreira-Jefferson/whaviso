@@ -30,7 +30,7 @@ export function ProspectoFormDialog({ aberto, prospecto, aoFechar, aoCriar }: Pr
 }
 
 const CLASSE_TEXTAREA =
-  'w-full rounded-input border border-linha bg-cartao px-3 py-2.5 text-sm text-tinta placeholder:text-tinta-2/60 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia'
+  'w-full rounded-input border border-linha-campo bg-cartao px-3 py-2.5 text-sm text-tinta placeholder:text-tinta-2/90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia'
 
 function Formulario({ prospecto, aoFechar, aoCriar }: Omit<Props, 'aberto'>) {
   const [nome, setNome] = useState(prospecto?.nome_restaurante ?? '')

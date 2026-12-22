@@ -76,7 +76,7 @@ export function BrCodeDialog({ pagamento, onFechar }: Props) {
                 value={codigo}
                 aria-label="Código Pix copia e cola"
                 onFocus={(e) => e.currentTarget.select()}
-                className="w-full resize-none break-all rounded-input border border-linha bg-papel-2 p-3 font-mono text-xs text-tinta focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
+                className="w-full resize-none break-all rounded-input border border-linha-campo bg-papel-2 p-3 font-mono text-xs text-tinta focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
               />
               <p className="text-xs text-tinta-2">Envie este código para o cliente pagar pelo app do banco.</p>
             </div>

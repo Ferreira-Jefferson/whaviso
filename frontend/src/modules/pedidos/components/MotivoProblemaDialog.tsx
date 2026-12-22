@@ -50,7 +50,7 @@ function Formulario({ cancelamento = false, sinalPagoCentavos = 0, carregando, e
         value={motivo}
         maxLength={300}
         onChange={(e) => setMotivo(e.target.value)}
-        className="mt-3 min-h-21 w-full resize-none rounded-input border border-linha bg-papel p-2.5 text-tinta focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
+        className="mt-3 min-h-21 w-full resize-none rounded-input border border-linha-campo bg-papel p-2.5 text-tinta focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
       />
       <p className="mt-1 text-right text-xs tabular-nums text-tinta-2" aria-hidden>
         {motivo.length}/300

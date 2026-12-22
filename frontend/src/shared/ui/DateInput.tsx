@@ -333,7 +333,7 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
             'flex w-full items-center gap-2 rounded-input border bg-cartao px-3 text-sm',
             'focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-salvia',
             disabled && 'cursor-not-allowed opacity-60',
-            invalido ? 'border-barro' : 'border-linha',
+            invalido ? 'border-barro' : 'border-linha-campo',
             className,
           )}
         >

@@ -159,7 +159,7 @@ export function ComandaPanel({ comandaId, aoLancarItem, aoFechada, aoVoltar }: P
             <select
               value={formaPagamento}
               onChange={(e) => setFormaPagamento(e.target.value as Forma)}
-              className="rounded-input border border-linha bg-papel px-3 py-2 text-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia"
+              className="rounded-input border border-linha-campo bg-papel px-3 py-2 text-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia"
             >
               {OPCOES_FORMA_PAGAMENTO.map((f) => (
                 <option key={f.value} value={f.value}>{f.label}</option>

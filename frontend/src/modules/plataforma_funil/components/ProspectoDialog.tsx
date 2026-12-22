@@ -310,7 +310,7 @@ function FormAtividade({ prospectoId }: { prospectoId: string }) {
         onChange={(e) => setTexto(e.target.value)}
         rows={2}
         maxLength={2000}
-        className="w-full rounded-input border border-linha bg-cartao px-3 py-2.5 text-sm text-tinta placeholder:text-tinta-2/60 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
+        className="w-full rounded-input border border-linha-campo bg-cartao px-3 py-2.5 text-sm text-tinta placeholder:text-tinta-2/90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
       />
       {erro && <Banner tom="erro">{erro}</Banner>}
       <Button type="submit" className="self-start" loading={criar.isPending}>

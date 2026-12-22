@@ -80,7 +80,7 @@ export function Select<T extends string>({
           'w-full appearance-none rounded-input border bg-cartao py-2.5 pl-3 pr-9 text-sm text-tinta',
           'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia',
           'disabled:cursor-not-allowed disabled:opacity-60',
-          invalido ? 'border-barro' : 'border-linha',
+          invalido ? 'border-barro' : 'border-linha-campo',
         )}
       >
         {options.map((op) => (
@@ -103,7 +103,7 @@ export function Select<T extends string>({
         // nenhuma. pl-2 mantém o rótulo alinhado onde o texto normalmente fica (~12px).
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-y-1 left-1 right-9 flex items-center truncate bg-cartao pl-2 text-sm text-tinta"
+          className="pointer-events-none absolute inset-y-1 left-1 right-9 flex items-center truncate bg-cartao pl-2 text-sm text-tinta pointer-coarse:text-base"
         >
           {displayLabel}
         </span>

@@ -69,7 +69,7 @@ function Formulario({ alvo, aoFechar }: { alvo: AlvoConclusao; aoFechar: () => v
           onChange={(e) => setTexto(e.target.value)}
           rows={3}
           maxLength={2000}
-          className="w-full rounded-input border border-linha bg-cartao px-3 py-2.5 text-sm text-tinta focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
+          className="w-full rounded-input border border-linha-campo bg-cartao px-3 py-2.5 text-sm text-tinta focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
         />
       </Field>
       {erro && <Banner tom="erro">{erro}</Banner>}

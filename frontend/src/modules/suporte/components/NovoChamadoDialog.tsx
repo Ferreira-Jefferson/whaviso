@@ -79,7 +79,7 @@ export function NovoChamadoDialog({ aberto, carregando, erro, onConfirmar, onFec
             maxLength={MENSAGEM_MAX}
             placeholder="Descreva o problema com detalhes."
             aria-label="Mensagem do chamado"
-            className="min-h-28 w-full resize-y rounded-input border border-linha bg-cartao px-3 py-2.5 text-sm text-tinta placeholder:text-tinta-2/60 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
+            className="min-h-28 w-full resize-y rounded-input border border-linha-campo bg-cartao px-3 py-2.5 text-sm text-tinta placeholder:text-tinta-2/90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
           />
         </Field>
       </div>

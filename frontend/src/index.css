@@ -242,3 +242,16 @@
     scroll-behavior: auto !important;
   }
 }
+
+/*
+  Toque: letra de 16px nos campos. Abaixo disso o Safari do iPhone e do iPad amplia a tela ao tocar
+  no campo. No computador (ponteiro fino) a letra continua compacta. Fica fora de @layer de
+  propósito: precisa vencer as classes text-sm dos campos, inclusive os escritos à mão nos módulos.
+*/
+@media (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']),
+  select,
+  textarea {
+    font-size: max(1rem, 1em);
+  }
+}

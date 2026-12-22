@@ -109,7 +109,7 @@ export function SinalEncomenda({ p }: { p: PedidoDetalheSaida }) {
             aria-label="Código Pix copia e cola"
             value={pix.br_code}
             rows={3}
-            className="w-full rounded-md border border-linha p-2 font-mono text-xs"
+            className="w-full rounded-md border border-linha-campo p-2 font-mono text-xs"
           />
           <Button variante="secondary" onClick={() => void copiar()}>
             Copiar código
