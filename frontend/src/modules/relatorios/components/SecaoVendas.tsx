@@ -243,16 +243,19 @@ export function SecaoVendas({ periodo }: { periodo: Periodo }) {
         <ErroRelatorio erro={q.error} aoTentarDeNovo={() => void q.refetch()} />
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-4">
-            <Tile rotulo="Faturamento" carregando={q.isPending} valor={d ? formatarCentavos(d.total_faturamento_centavos) : null} tom="folha" icone={<Wallet className="size-4" aria-hidden />} detalhe="Itens dos pedidos entregues, com os filtros. O total do período está na ponte até o caixa." />
-            <Tile rotulo="Pedidos" carregando={q.isPending} valor={d ? String(d.total_pedidos) : null} icone={<ShoppingBag className="size-4" aria-hidden />} />
-            <Tile rotulo="Ticket médio" carregando={q.isPending} valor={d ? (d.total_pedidos > 0 ? formatarCentavos(Math.round(d.total_faturamento_centavos / d.total_pedidos)) : '-') : null} icone={<Receipt className="size-4" aria-hidden />} />
-            <Tile
-              rotulo="Lucro (pela ficha técnica)"
-              carregando={q.isPending}
-              valor={d ? (d.total_lucro_centavos === null ? SEM_CUSTO : formatarCentavos(d.total_lucro_centavos)) : null}
-              detalhe={d ? detalheLucro(d) : undefined}
-            />
+          {/* As colunas seguem a largura do bloco: no tablet, com o menu lateral, cabem 2. */}
+          <div className="@container">
+            <div className="grid gap-4 @sm:grid-cols-2 @4xl:grid-cols-4">
+              <Tile rotulo="Faturamento" carregando={q.isPending} valor={d ? formatarCentavos(d.total_faturamento_centavos) : null} tom="folha" icone={<Wallet className="size-4" aria-hidden />} detalhe="Itens dos pedidos entregues, com os filtros. O total do período está na ponte até o caixa." />
+              <Tile rotulo="Pedidos" carregando={q.isPending} valor={d ? String(d.total_pedidos) : null} icone={<ShoppingBag className="size-4" aria-hidden />} />
+              <Tile rotulo="Ticket médio" carregando={q.isPending} valor={d ? (d.total_pedidos > 0 ? formatarCentavos(Math.round(d.total_faturamento_centavos / d.total_pedidos)) : '-') : null} icone={<Receipt className="size-4" aria-hidden />} />
+              <Tile
+                rotulo="Lucro (pela ficha técnica)"
+                carregando={q.isPending}
+                valor={d ? (d.total_lucro_centavos === null ? SEM_CUSTO : formatarCentavos(d.total_lucro_centavos)) : null}
+                detalhe={d ? detalheLucro(d) : undefined}
+              />
+            </div>
           </div>
           <div className="grid gap-3">
             <SectionHeader

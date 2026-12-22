@@ -49,27 +49,30 @@ export default function Agendamento() {
         descricao="Pedidos marcados para outro horário. A cozinha vê com antecedência o que vem por aí."
       />
 
-      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        {/* Em telas estreitas os segmentos rolam na horizontal em vez de quebrar linha. */}
-        <div className="-mb-1 overflow-x-auto pb-1">
-          <SegmentedControl
-            semQuebra
-            ariaLabel="Janela da agenda"
-            value={filtro}
-            onChange={setFiltro}
-            options={OPCOES_FILTRO}
-          />
-        </div>
-        <div className="flex flex-none items-center gap-2 text-sm text-tinta-2">
-          <span className="whitespace-nowrap">Liberar com</span>
-          <Select
-            ariaLabel="Antecedência para liberar à cozinha"
-            value={antecedencia}
-            onChange={setAntecedencia}
-            options={OPCOES_ANTECEDENCIA}
-            className="w-28"
-          />
-          <span className="whitespace-nowrap">de antecedência</span>
+      {/* Filtro e antecedência dividem a linha só quando o bloco tem largura para os dois. */}
+      <div className="@container mb-5">
+        <div className="flex flex-col gap-3 @3xl:flex-row @3xl:items-center @3xl:justify-between">
+          {/* Em telas estreitas os segmentos rolam na horizontal em vez de quebrar linha. */}
+          <div className="-mb-1 overflow-x-auto pb-1">
+            <SegmentedControl
+              semQuebra
+              ariaLabel="Janela da agenda"
+              value={filtro}
+              onChange={setFiltro}
+              options={OPCOES_FILTRO}
+            />
+          </div>
+          <div className="flex flex-none flex-wrap items-center gap-2 text-sm text-tinta-2">
+            <span className="whitespace-nowrap">Liberar com</span>
+            <Select
+              ariaLabel="Antecedência para liberar à cozinha"
+              value={antecedencia}
+              onChange={setAntecedencia}
+              options={OPCOES_ANTECEDENCIA}
+              className="w-28"
+            />
+            <span className="whitespace-nowrap">de antecedência</span>
+          </div>
         </div>
       </div>
 
