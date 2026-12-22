@@ -1,6 +1,7 @@
 // Regra do painel de crescimento do operador. Sem acesso HTTP aqui. So agregados: nenhum dado de
 // loja (conteudo, contato, uso) entra no payload nem em log. Cache em memoria por processo
 // (60 s por chave de consulta, sem Redis): o painel nao e tempo real e `calculado_em` informa a idade.
+import { estadoPorCodigo } from '@whaviso/shared/contracts'
 import type { Pool } from '@whaviso/shared/db'
 import * as m from './metricas'
 import * as repo from './repo'
@@ -122,7 +123,8 @@ export function criarServicoPainel(pool: Pool, opcoes: OpcoesPainel = {}) {
             })),
           numeros_com_problema: numeros
             .sort((a, b) => a.conta_nome.localeCompare(b.conta_nome) || a.loja_nome.localeCompare(b.loja_nome))
-            .slice(0, LIMITE_LISTA),
+            .slice(0, LIMITE_LISTA)
+            .map((n) => ({ ...n, estado: estadoPorCodigo(n.status) })),
           dias_trial_vencendo: DIAS_TRIAL_VENCENDO,
           trials_vencendo: trials
             .sort((a, b) => new Date(a.trial_ate).getTime() - new Date(b.trial_ate).getTime())

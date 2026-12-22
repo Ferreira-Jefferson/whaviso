@@ -9,6 +9,7 @@
 // chave se o cliente tentar injeta-la.
 import { z } from 'zod'
 import { statusNumero } from './enums'
+import { estadoNumero } from './numero_estado'
 
 const TEXTO_META = z.string().min(1).max(200)
 
@@ -52,6 +53,8 @@ export const numeroSaida = z.strictObject({
   waba_id: z.string(),
   status: statusNumero,
   verificado: z.boolean(),
+  /** Estado ja resolvido pela api (codigo, rotulo, tom); o front so mostra. */
+  estado: estadoNumero,
   criado_em: z.string(), // ISO (timestamptz serializado)
   /** Rastro da pausa; todos nulos enquanto o número não está pausado. */
   pausado_motivo: z.string().nullable(),

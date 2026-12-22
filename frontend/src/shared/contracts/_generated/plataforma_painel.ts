@@ -6,6 +6,7 @@
 // So agregados: nunca conteudo nem volume de uso de loja (SEC-003). Dinheiro em centavos;
 // razoes (churn, conversao) em fracao 0..1, `null` quando o denominador e zero (nunca 0 falso).
 import { z } from 'zod'
+import { estadoNumero } from './numero_estado'
 import { Centavos, DataHoraIso } from './primitivos'
 
 const Contagem = z.number().int().nonnegative()
@@ -105,6 +106,8 @@ export const PainelNumeroProblema = z.strictObject({
   conta_id: z.uuid(),
   conta_nome: z.string(),
   status: z.enum(['pausado']),
+  /** Estado ja resolvido pela api; o painel so mostra o rotulo. */
+  estado: estadoNumero,
 })
 export type PainelNumeroProblema = z.infer<typeof PainelNumeroProblema>
 

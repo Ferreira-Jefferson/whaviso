@@ -50,7 +50,7 @@ d('modulo plataforma_usuarios', () => {
     expect(ids).toEqual(expect.arrayContaining([m.contaA, m.contaB, m.contaC]))
     for (const it of r.corpo.itens) expect(Object.keys(it).sort()).toEqual(CHAVES_RESUMO)
     const a = r.corpo.itens.find((x: { id: string }) => x.id === m.contaA)
-    expect(a).toMatchObject({ qtd_lojas: 1, qtd_lojas_ativas: 1, situacao: 'sem_assinatura', saude_whatsapp: 'sem_numero' })
+    expect(a).toMatchObject({ qtd_lojas: 1, qtd_lojas_ativas: 1, situacao: 'sem_assinatura', saude_whatsapp: { codigo: 'sem_numero', rotulo: 'Sem número', tom: 'neutro' } })
     const c = r.corpo.itens.find((x: { id: string }) => x.id === m.contaC)
     expect(c.qtd_lojas).toBe(0) // conta sem loja e valida
     expect(c.nomes_lojas).toEqual([])
@@ -105,9 +105,9 @@ d('modulo plataforma_usuarios', () => {
     )
     try {
       const lista = await chamar(m, m.operador, 'GET', `/contas?busca=${m.marca}&limite=100`)
-      expect(lista.corpo.itens.find((x: { id: string }) => x.id === m.contaA).saude_whatsapp).toBe('pausado')
+      expect(lista.corpo.itens.find((x: { id: string }) => x.id === m.contaA).saude_whatsapp).toEqual({ codigo: 'pausado', rotulo: 'Número pausado', tom: 'atencao' })
       const ficha = await chamar(m, m.operador, 'GET', `/contas/${m.contaA}`)
-      expect(ficha.corpo.saude_whatsapp).toBe('pausado')
+      expect(ficha.corpo.saude_whatsapp).toEqual({ codigo: 'pausado', rotulo: 'Número pausado', tom: 'atencao' })
     } finally {
       await poolSuper.query('delete from public.numeros_whatsapp where loja_id = $1', [loja])
     }
@@ -124,12 +124,12 @@ d('modulo plataforma_usuarios', () => {
       const r = await chamar(m, m.operador, 'GET', `/contas/${m.contaA}`)
       expect(r.status, JSON.stringify(r.corpo)).toBe(200)
       expect(Object.keys(r.corpo).sort()).toEqual(CHAVES_FICHA)
-      expect(r.corpo.saude_whatsapp).toBe('ok')
+      expect(r.corpo.saude_whatsapp).toEqual({ codigo: 'ok', rotulo: 'WhatsApp em dia', tom: 'sucesso' })
       expect(r.corpo.dono_user_id).toBe(m.dono)
       expect(typeof r.corpo.lojas[0].codigo_publico).toBe('string')
       expect(r.corpo.lojas[0].codigo_publico.length).toBeGreaterThan(0)
-      expect(r.corpo.lojas[0].numero).toMatchObject({ status: 'conectado', verificado: true })
-      expect(Object.keys(r.corpo.lojas[0].numero).sort()).toEqual(['criado_em', 'status', 'verificado'])
+      expect(r.corpo.lojas[0].numero).toMatchObject({ status: 'conectado', verificado: true, estado: { codigo: 'ok' } })
+      expect(Object.keys(r.corpo.lojas[0].numero).sort()).toEqual(['criado_em', 'estado', 'status', 'verificado'])
       expect(Object.keys(r.corpo.membros[0]).sort()).toEqual(['ativo', 'criado_em', 'loja_id', 'papel', 'user_id'])
       expect(r.corpo.membros.map((x: { papel: string }) => x.papel).sort()).toEqual(['dono', 'gerente'])
       const txt = JSON.stringify(r.corpo)

@@ -209,7 +209,7 @@ export default function Painel() {
                     chave: n.loja_id,
                     contaId: n.conta_id,
                     titulo: n.loja_nome,
-                    detalhe: `${comConta(n.conta_nome, n.loja_nome)}número pausado`,
+                    detalhe: `${comConta(n.conta_nome, n.loja_nome)}${n.estado.rotulo.toLowerCase()}`,
                   }))}
                 />
                 <ListaAtencao

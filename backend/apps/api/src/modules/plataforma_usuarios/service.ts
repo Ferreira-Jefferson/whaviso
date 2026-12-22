@@ -2,7 +2,7 @@
 // O operador enxerga metadado/saude agregada, NUNCA conteudo de loja nem contato. Nenhum dado
 // pessoal vai para log/evento (eventos so com ids e papeis).
 import { comTransacao, type Pool } from '@whaviso/shared/db'
-import type { PapelOperador } from '@whaviso/shared/contracts'
+import { estadoDoNumero, estadoPorCodigo, type PapelOperador } from '@whaviso/shared/contracts'
 import { conflito, naoEncontrado, proibido, regraNegocio } from '../../shared/http_errors'
 import { definirAcessoAdmin } from '../../shared/emails_outbox'
 import { codificarCursor, decodificarCursor } from './cursor'
@@ -41,7 +41,7 @@ function resumo(l: repo.ContaLinha): ContaResumo {
     qtd_lojas: l.qtd_lojas,
     qtd_lojas_ativas: l.qtd_lojas_ativas,
     nomes_lojas: l.nomes_lojas,
-    saude_whatsapp: l.saude_whatsapp,
+    saude_whatsapp: estadoPorCodigo(l.saude_whatsapp),
   }
 }
 
@@ -79,7 +79,7 @@ export function criarServicoPlataformaUsuarios(pool: Pool) {
         criado_em: conta.criado_em,
         dono_user_id: conta.dono_user_id,
         situacao: conta.situacao,
-        saude_whatsapp: conta.saude_whatsapp,
+        saude_whatsapp: estadoPorCodigo(conta.saude_whatsapp),
         lojas: lojas.map((l) => ({
           id: l.id,
           nome: l.nome,
@@ -88,7 +88,12 @@ export function criarServicoPlataformaUsuarios(pool: Pool) {
           codigo_publico: l.codigo_publico,
           numero:
             l.numero_status && l.numero_verificado !== null && l.numero_criado_em
-              ? { status: l.numero_status, verificado: l.numero_verificado, criado_em: l.numero_criado_em }
+              ? {
+                  status: l.numero_status,
+                  verificado: l.numero_verificado,
+                  estado: estadoDoNumero({ status: l.numero_status, verificado: l.numero_verificado }),
+                  criado_em: l.numero_criado_em,
+                }
               : null,
         })),
         membros,

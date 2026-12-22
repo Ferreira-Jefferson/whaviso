@@ -32,7 +32,7 @@ const RESUMO = {
 const SAUDE = {
   calculado_em: AGORA, dias_parada: 7, lojas_paradas: [], inadimplentes: [], falhas_envio: [],
   cadastro_incompleto: [{ loja_id: LOJA, loja_nome: 'Marmitaria da Cida', conta_id: CONTA, conta_nome: 'Marmitaria da Cida', faltando: ['zona'] }],
-  numeros_com_problema: [{ loja_id: LOJA, loja_nome: 'Loja Centro', conta_id: CONTA, conta_nome: 'Grupo Cida', status: 'pausado' }],
+  numeros_com_problema: [{ loja_id: LOJA, loja_nome: 'Loja Centro', conta_id: CONTA, conta_nome: 'Grupo Cida', status: 'pausado', estado: { codigo: 'pausado', rotulo: 'Número pausado', tom: 'atencao' } }],
   dias_trial_vencendo: 7,
   trials_vencendo: [{ conta_id: CONTA, conta_nome: 'Grupo Cida', trial_ate: DAQUI_3 }],
   alertas: [{ chave: 'trials_vencendo', titulo: 'Trial perto de vencer', quantidade: 1 }],

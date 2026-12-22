@@ -309,8 +309,8 @@ const lojasLista = {
 // ---------------------------------------------------------------- numeros
 const numerosLista = {
   numeros: [
-    { id: u(9001), loja_id: LOJA_ATIVA_ID, phone_number_id: '101234567890', waba_id: '209876543210', status: 'conectado', verificado: true, criado_em: iso(43200) },
-    { id: u(9002), loja_id: LOJA_ATIVA_ID, phone_number_id: '101234567891', waba_id: '209876543210', status: 'pausado', verificado: false, criado_em: iso(20000) },
+    { id: u(9001), loja_id: LOJA_ATIVA_ID, phone_number_id: '101234567890', waba_id: '209876543210', status: 'conectado', verificado: true, estado: { codigo: 'ok', rotulo: 'WhatsApp em dia', tom: 'sucesso' }, criado_em: iso(43200) },
+    { id: u(9002), loja_id: LOJA_ATIVA_ID, phone_number_id: '101234567891', waba_id: '209876543210', status: 'pausado', verificado: false, estado: { codigo: 'pausado', rotulo: 'Número pausado', tom: 'atencao' }, criado_em: iso(20000) },
   ],
 }
 

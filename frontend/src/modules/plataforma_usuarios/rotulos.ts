@@ -1,9 +1,8 @@
 // Rotulos e tons de exibicao do console de usuarios. Significado nunca so por cor: sempre texto.
 import type {
-  PlataformaSaudeWhatsapp,
   PlataformaSituacaoConta,
 } from '@/shared/contracts/_generated/plataforma_usuarios'
-import type { PapelMembro, PapelOperador, StatusNumero } from '@/shared/contracts/_generated/enums'
+import type { PapelMembro, PapelOperador } from '@/shared/contracts/_generated/enums'
 
 export type TomBadge = 'neutro' | 'marca' | 'sucesso' | 'atencao' | 'erro'
 
@@ -21,26 +20,6 @@ export const TOM_SITUACAO: Record<PlataformaSituacaoConta, TomBadge> = {
   suspensa: 'atencao',
   cancelada: 'erro',
   sem_assinatura: 'neutro',
-}
-
-export const ROTULO_SAUDE: Record<PlataformaSaudeWhatsapp, string> = {
-  ok: 'WhatsApp em dia',
-  atencao: 'WhatsApp pede atenção',
-  sem_numero: 'Sem número',
-  pausado: 'Número pausado',
-}
-
-export const TOM_SAUDE: Record<PlataformaSaudeWhatsapp, TomBadge> = {
-  ok: 'sucesso',
-  atencao: 'atencao',
-  sem_numero: 'neutro',
-  pausado: 'atencao',
-}
-
-export const ROTULO_STATUS_NUMERO: Record<StatusNumero, string> = {
-  conectado: 'Conectado',
-  pausado: 'Pausado',
-  removido: 'Removido',
 }
 
 export const ROTULO_PAPEL_MEMBRO: Record<PapelMembro, string> = {

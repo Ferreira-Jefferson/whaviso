@@ -9,29 +9,18 @@ import type {
   PlataformaContaFicha,
   PlataformaLojaResumo,
 } from '@/shared/contracts/_generated/plataforma_usuarios'
-import type { StatusNumero } from '@/shared/contracts/_generated/enums'
 import {
   useAtribuirPoolLlm, useChavesApi, useCriarChaveApi, useFichaConta, usePoolLlmAtivo, useRevogarChaveApi,
 } from '../api'
 import type { ChaveApiDTO, SituacaoChave } from '../schemas'
 import {
   ROTULO_PAPEL_MEMBRO,
-  ROTULO_SAUDE,
   ROTULO_SITUACAO,
-  ROTULO_STATUS_NUMERO,
-  TOM_SAUDE,
   TOM_SITUACAO,
   type TomBadge,
   idCurto,
 } from '../rotulos'
 import { AreaErro } from './AreaErro'
-
-/** Tom do selo de status do numero (apresentacao; nunca expoe o numero em si). */
-const TOM_STATUS_NUMERO: Record<StatusNumero, TomBadge> = {
-  conectado: 'sucesso',
-  pausado: 'atencao',
-  removido: 'neutro',
-}
 
 interface Props {
   contaId: string | null
@@ -86,7 +75,7 @@ function Conteudo({ ficha }: { ficha: PlataformaContaFicha }) {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <Badge tom={TOM_SITUACAO[ficha.situacao]}>{ROTULO_SITUACAO[ficha.situacao]}</Badge>
-            <Badge tom={TOM_SAUDE[ficha.saude_whatsapp]}>{ROTULO_SAUDE[ficha.saude_whatsapp]}</Badge>
+            <Badge tom={ficha.saude_whatsapp.tom}>{ficha.saude_whatsapp.rotulo}</Badge>
           </div>
           <p className="mt-1 text-xs text-tinta-2">Conta desde {formatarData(ficha.criado_em)}</p>
         </div>
@@ -158,7 +147,7 @@ function LojaItem({ loja }: { loja: PlataformaLojaResumo }) {
       <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-tinta-2">
         {loja.numero ? (
           <>
-            <Badge tom={TOM_STATUS_NUMERO[loja.numero.status]}>{ROTULO_STATUS_NUMERO[loja.numero.status]}</Badge>
+            <Badge tom={loja.numero.estado.tom}>{loja.numero.estado.rotulo}</Badge>
             <span>{loja.numero.verificado ? 'Verificado' : 'Não verificado'}</span>
             <span aria-hidden>·</span>
             <span>desde {formatarData(loja.numero.criado_em)}</span>

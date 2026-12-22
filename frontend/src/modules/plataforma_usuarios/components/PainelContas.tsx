@@ -22,7 +22,7 @@ import {
 } from '@/shared/contracts/_generated/plataforma_usuarios'
 import { useContas } from '../api'
 import { usePodeNoConsole } from '@/shared/permissoes'
-import { ROTULO_SAUDE, ROTULO_SITUACAO, TOM_SAUDE, TOM_SITUACAO } from '../rotulos'
+import { ROTULO_SITUACAO, TOM_SITUACAO } from '../rotulos'
 import { AreaErro } from './AreaErro'
 import { FichaContaDialog } from './FichaContaDialog'
 import { NovoUsuarioDialog } from './NovoUsuarioDialog'
@@ -63,7 +63,7 @@ const COLUNAS: ReadonlyArray<ColunaTabela<PlataformaContaResumo>> = [
   {
     chave: 'whatsapp',
     titulo: 'WhatsApp',
-    render: (c) => <Badge tom={TOM_SAUDE[c.saude_whatsapp]}>{ROTULO_SAUDE[c.saude_whatsapp]}</Badge>,
+    render: (c) => <Badge tom={c.saude_whatsapp.tom}>{c.saude_whatsapp.rotulo}</Badge>,
   },
   { chave: 'criado', titulo: 'Conta desde', render: (c) => <span className="tabular text-tinta-2">{formatarData(c.criado_em)}</span> },
 ]

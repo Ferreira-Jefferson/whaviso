@@ -7,6 +7,7 @@ import {
   PainelLojaAlerta,
   PainelLojaCadastro as CadastroBase,
 } from '@/shared/contracts/_generated/plataforma_painel'
+import { estadoNumero as EstadoNumero } from '@/shared/contracts/_generated/numero_estado'
 import { DataHoraIso } from '@/shared/contracts/_generated/primitivos'
 
 const Contagem = z.number().int().nonnegative()
@@ -19,6 +20,7 @@ export const PainelNumeroProblema = z.strictObject({
   conta_id: z.uuid(),
   conta_nome: z.string(),
   status: z.enum(['pausado']),
+  estado: EstadoNumero,
 })
 
 export const PainelTrialVencendo = z.strictObject({

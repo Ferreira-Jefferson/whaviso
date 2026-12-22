@@ -5,14 +5,15 @@
 // nem contato (telefone/e-mail). Dinheiro em centavos.
 import { z } from 'zod'
 import { papelMembro, papelOperador, statusAssinatura, statusNumero } from './enums'
+import { estadoNumero } from './numero_estado'
 import { Centavos, DataHoraIso, UuidSchema } from './primitivos'
 
 /** Situacao de cobranca exibida na lista: status da ultima assinatura ou `sem_assinatura`. */
 export const plataformaSituacaoConta = z.enum([...statusAssinatura.options, 'sem_assinatura'])
 export type PlataformaSituacaoConta = z.infer<typeof plataformaSituacaoConta>
 
-/** Saude basica do WhatsApp da conta, derivada so de status/verificado (nunca o numero). */
-export const plataformaSaudeWhatsapp = z.enum(['ok', 'atencao', 'sem_numero', 'pausado'])
+/** Saude basica do WhatsApp da conta: estado ja resolvido pela api (nunca o numero). */
+export const plataformaSaudeWhatsapp = estadoNumero
 export type PlataformaSaudeWhatsapp = z.infer<typeof plataformaSaudeWhatsapp>
 
 // ------------------------------------------------------------------ consulta
@@ -47,6 +48,7 @@ export type PlataformaContaPagina = z.infer<typeof PlataformaContaPagina>
 export const PlataformaNumeroSaude = z.strictObject({
   status: statusNumero,
   verificado: z.boolean(),
+  estado: estadoNumero,
   criado_em: DataHoraIso,
 })
 

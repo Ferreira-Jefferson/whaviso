@@ -6,7 +6,7 @@
 // listas/detalhes selecionam apenas as COLUNAS PUBLICAS. A unica escrita do token acontece
 // em `inserir`/`trocarToken`, que mesmo assim fazem `RETURNING` so das colunas publicas.
 import { consultar, consultarUm, sql, sqlBruto, type Executor } from '@whaviso/shared/db'
-import type { NumeroSaida, StatusNumero } from '@whaviso/shared/contracts'
+import { estadoDoNumero, type NumeroSaida, type StatusNumero } from '@whaviso/shared/contracts'
 
 /** Linha crua das colunas publicas; `criado_em` chega como Date do pg. */
 interface LinhaNumero {
@@ -35,6 +35,7 @@ function mapear(l: LinhaNumero): NumeroSaida {
     waba_id: l.waba_id,
     status: l.status,
     verificado: l.verificado,
+    estado: estadoDoNumero({ status: l.status, verificado: l.verificado }),
     criado_em: l.criado_em instanceof Date ? l.criado_em.toISOString() : String(l.criado_em),
     pausado_motivo: l.pausado_motivo,
     pausado_por: l.pausado_por_nome,
