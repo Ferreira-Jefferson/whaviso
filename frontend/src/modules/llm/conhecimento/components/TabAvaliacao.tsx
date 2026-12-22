@@ -175,7 +175,7 @@ function FormAvaliacao({
         <Textarea rows={4} value={resposta} maxLength={2000} onChange={(e) => setResposta(e.target.value)} />
       </Field>
       <Field label="Tipo de documento esperado">
-        <Select value={tipo} onChange={setTipo} options={OPCOES_TIPO_ESPERADO} ariaLabel="Tipo esperado" />
+        <Select value={tipo} onChange={setTipo} options={OPCOES_TIPO_ESPERADO} />
       </Field>
       <fieldset className="min-w-0">
         <legend className="mb-2 text-sm font-medium text-tinta">Documentos que embasam a resposta</legend>

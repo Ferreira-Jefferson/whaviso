@@ -166,7 +166,7 @@ function FormConvite({ aoFechar }: { aoFechar: () => void }) {
         <Input value={nome} onChange={(e) => setNome(e.target.value)} maxLength={120} />
       </Field>
       <Field label="Papel">
-        <Select ariaLabel="Papel" value={papel} onChange={setPapel} options={OPCOES_PAPEL} />
+        <Select value={papel} onChange={setPapel} options={OPCOES_PAPEL} />
       </Field>
       {erro && <Banner tom="erro">{erro}</Banner>}
       <div className="flex flex-col gap-2">
@@ -217,7 +217,7 @@ function FormEdicao({ operador, aoFechar }: { operador: OperadorDTO; aoFechar: (
   return (
     <div className="flex flex-col gap-4">
       <Field label="Papel">
-        <Select ariaLabel="Papel" value={papel} onChange={setPapel} options={OPCOES_PAPEL} disabled={!operador.ativo} />
+        <Select value={papel} onChange={setPapel} options={OPCOES_PAPEL} disabled={!operador.ativo} />
       </Field>
       {erro && <Banner tom="erro">{erro}</Banner>}
       <div className="flex flex-col gap-2">

@@ -260,7 +260,7 @@ export function ItensFiscais() {
             </Field>
           </div>
           <Field label="Origem da mercadoria">
-            <Select ariaLabel="Origem da mercadoria" value={origem} onChange={setOrigem} options={OPCOES_ORIGEM} />
+            <Select value={origem} onChange={setOrigem} options={OPCOES_ORIGEM} />
           </Field>
           <Field
             label={comCsosn ? 'Imposto do Simples ou MEI (CSOSN)' : 'Imposto do regime normal (CST)'}

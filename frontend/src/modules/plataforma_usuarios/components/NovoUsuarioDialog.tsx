@@ -105,7 +105,6 @@ function FormNovoUsuario({ aoFechar }: { aoFechar: () => void }) {
           <Select
             value={planoId}
             onChange={setPlanoId}
-            ariaLabel="Plano"
             disabled={planos.isPending}
             options={[
               { value: '', label: 'Sem plano' },

@@ -60,7 +60,7 @@ function Corpo({ textoSalvar, aviso, inicial, salvando, erro, onSalvar, onFechar
     <form onSubmit={enviar} className="flex flex-col gap-4 text-tinta">
       {aviso && <Banner tom="info">{aviso}</Banner>}
       <Field label="Tipo">
-        <Select value={tipo} onChange={setTipo} options={OPCOES_TIPO} ariaLabel="Tipo do documento" />
+        <Select value={tipo} onChange={setTipo} options={OPCOES_TIPO} />
       </Field>
       <Field label="Título">
         <Input value={titulo} maxLength={120} onChange={(e) => setTitulo(e.target.value)} />

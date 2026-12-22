@@ -85,7 +85,6 @@ export function CopiarItensDialog({ aberto, itemIds, rotulo, onFechar }: Props) 
               </p>
               <Field label="Loja de destino">
                 <Select
-                  ariaLabel="Loja de destino"
                   value={destino}
                   onChange={setDestino}
                   options={destinos.map((l) => ({ value: l.id, label: l.nome }))}

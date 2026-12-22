@@ -190,7 +190,6 @@ export function FichaTecnicaEditor({ insumos }: Props) {
         ) : (
           <Field label="Item do cardápio" dica="A ficha é a lista de insumos que 1 unidade vendida deste item consome.">
             <Select
-              ariaLabel="Item do cardápio"
               value={itemId}
               onChange={setItemId}
               options={opcoesItem}

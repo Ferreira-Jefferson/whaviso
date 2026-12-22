@@ -430,7 +430,6 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
           {(enderecos.data?.itens.length ?? 0) > 0 && (
             <Field label="Endereço do cliente">
               <Select
-                ariaLabel="Endereço do cliente"
                 value={enderecoId}
                 onChange={setEnderecoId}
                 options={[
@@ -566,7 +565,7 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
 
       <section className="grid gap-2">
         <Field label="Forma de pagamento">
-          <Select ariaLabel="Forma de pagamento" value={forma} onChange={setForma} options={OPCOES_PAGAMENTO} />
+          <Select value={forma} onChange={setForma} options={OPCOES_PAGAMENTO} />
         </Field>
         {forma === 'dinheiro' && (
           <Field label="Troco para quanto? (deixe vazio se não precisa)">
@@ -621,7 +620,7 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
             </Field>
             {sinal != null && sinal > 0 && (
               <Field label="Forma do sinal">
-                <Select ariaLabel="Forma do sinal" value={formaSinal} onChange={setFormaSinal} options={OPCOES_FORMA_SINAL} />
+                <Select value={formaSinal} onChange={setFormaSinal} options={OPCOES_FORMA_SINAL} />
               </Field>
             )}
             {sinal != null && sinal > 0 && <p className="text-tinta-2">Falta receber: {formatarCentavos(Math.max(0, total - sinal))}.</p>}

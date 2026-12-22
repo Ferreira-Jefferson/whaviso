@@ -71,7 +71,7 @@ export function ConcederAcessoDialog({ aberto, carregando, erro, onConfirmar, on
         {erro && <Banner tom="erro">{erro}</Banner>}
 
         <Field label="Por quanto tempo" dica="O acesso expira sozinho ao fim do período. Você também pode revogar antes.">
-          <Select value={duracao} onChange={setDuracao} options={OPCOES_DURACAO} ariaLabel="Duração do acesso" />
+          <Select value={duracao} onChange={setDuracao} options={OPCOES_DURACAO} />
         </Field>
 
         <Field label="Motivo (opcional)" dica="Ajuda a equipe a entender o contexto. Fica visível só para a Whaviso.">

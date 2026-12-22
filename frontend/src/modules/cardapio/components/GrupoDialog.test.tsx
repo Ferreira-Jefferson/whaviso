@@ -99,7 +99,7 @@ describe('GrupoDialog sem item', () => {
   it('tipo Tamanho fixa o máximo em 1 e envia max_escolhas 1', async () => {
     render(<GrupoDialog aberto grupo={null} onFechar={() => {}} />)
     fireEvent.change(screen.getByPlaceholderText(/Tamanho, Adicionais/), { target: { value: 'Tamanho' } })
-    fireEvent.change(screen.getByLabelText('Tipo do grupo'), { target: { value: 'tamanho' } })
+    fireEvent.change(screen.getByRole('combobox', { name: 'Tipo' }), { target: { value: 'tamanho' } })
     const max = screen.getByLabelText(/Máximo de escolhas/) as HTMLInputElement
     expect(max.value).toBe('1')
     expect(max.disabled).toBe(true)

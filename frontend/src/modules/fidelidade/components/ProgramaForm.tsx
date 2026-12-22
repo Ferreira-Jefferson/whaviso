@@ -155,7 +155,6 @@ export function ProgramaForm({ programa }: { programa: Programa }) {
               dica="Escolha um item (ex.: Cappuccino) para contar só ele: cada unidade vale 1 carimbo. Sem item, cada pedido entregue vale 1 carimbo."
             >
               <Select
-                ariaLabel="O que conta carimbo"
                 value={v.carimbo_item_id ?? ''}
                 onChange={(id) => set('carimbo_item_id', id || null)}
                 disabled={itens.isPending}

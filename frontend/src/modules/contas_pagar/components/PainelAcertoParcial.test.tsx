@@ -40,7 +40,7 @@ describe('PainelAcerto: período parcialmente pago', () => {
     expect(screen.queryByText('Pago')).toBeNull()
     expect(screen.queryByText('Marcar como pago')).toBeNull()
     fireEvent.click(screen.getByText('Ver o que falta pagar'))
-    expect((document.getElementById('acerto-de') as HTMLInputElement).value).toBe('2026-12-11')
+    expect((screen.getByRole('textbox', { name: 'De' }) as HTMLInputElement).value).toBe('11/12/2026')
   })
 
   it('período todo pago mostra o selo "Pago" e nenhum botão de pagar', () => {

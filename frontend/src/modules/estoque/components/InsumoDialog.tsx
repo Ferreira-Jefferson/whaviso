@@ -103,7 +103,7 @@ export function InsumoDialog({ aberto, insumo, onFechar }: Props) {
         </Field>
         <div className="grid grid-cols-2 gap-4">
           <Field label="Unidade">
-            <Select ariaLabel="Unidade de medida" value={unidade} onChange={setUnidade} options={OPCOES_UNIDADE} />
+            <Select value={unidade} onChange={setUnidade} options={OPCOES_UNIDADE} />
           </Field>
           <Field label="Estoque mínimo" dica="Avisamos quando o saldo ficar igual ou abaixo deste valor.">
             <Input

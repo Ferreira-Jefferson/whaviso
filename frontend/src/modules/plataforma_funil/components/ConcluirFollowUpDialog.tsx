@@ -58,7 +58,6 @@ function Formulario({ alvo, aoFechar }: { alvo: AlvoConclusao; aoFechar: () => v
       <p>{alvo.nomeRestaurante}</p>
       <Field label="Como foi">
         <Select
-          ariaLabel="Como foi"
           value={tipo}
           onChange={setTipo}
           options={TIPOS_CONCLUSAO.map((t) => ({ value: t, label: ROTULO_ATIVIDADE[t] }))}

@@ -88,7 +88,7 @@ function Formulario({ aoFechar }: { aoFechar: () => void }) {
         salvar()
       }}
     >
-      <Field label="Credor" dica="Opcional. Deixe em Sem credor para uma conta avulsa, como luz ou internet.">
+      <Field grupo label="Credor" dica="Opcional. Deixe em Sem credor para uma conta avulsa, como luz ou internet.">
         <SegmentedControl
           ariaLabel="Tipo de credor"
           value={credorTipo}
@@ -127,7 +127,6 @@ function Formulario({ aoFechar }: { aoFechar: () => void }) {
       ) : (
         <Field label={credorTipo === 'fornecedor' ? 'Fornecedor' : 'Pessoa'}>
           <Select
-            ariaLabel={credorTipo === 'fornecedor' ? 'Fornecedor' : 'Pessoa'}
             value={credorEfetivo}
             onChange={setCredorId}
             options={credores.map((c) => ({ value: c.id, label: c.nome }))}
@@ -150,7 +149,6 @@ function Formulario({ aoFechar }: { aoFechar: () => void }) {
 
       <Field label="Repetir" dica="Para conta fixa, como aluguel, gás ou boleto de fornecedor. O sistema cria a próxima conta sozinho.">
         <Select
-          ariaLabel="Repetir"
           value={repetir}
           onChange={(v) => setRepetir(v as 'nao' | 'mensal' | 'quinzenal')}
           options={[

@@ -185,7 +185,7 @@ function AdicionarLinha({ pessoaId }: { pessoaId: string }) {
     >
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto_auto]">
         <Field label="Dia">
-          <Select ariaLabel="Dia da semana" value={dia} onChange={setDia} options={OPCOES_DIA} />
+          <Select value={dia} onChange={setDia} options={OPCOES_DIA} />
         </Field>
         <Field label="Entrada">
           <Input type="time" value={entrada} onChange={(ev) => setEntrada(ev.target.value)} className="tabular-nums" />

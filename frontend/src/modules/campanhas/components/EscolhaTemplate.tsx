@@ -26,7 +26,6 @@ export function EscolhaTemplate({ value, onChange, erro, aoEscolher }: Props) {
         dica="Opcional agora: você pode salvar o rascunho e escolher depois. O WhatsApp só envia campanha com mensagem aprovada pela Meta."
       >
         <Select
-          ariaLabel="Mensagem (template)"
           value={value}
           onChange={(chave) => {
             onChange(chave)

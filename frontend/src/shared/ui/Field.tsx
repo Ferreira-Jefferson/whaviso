@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from 'react'
 import { cloneElement, isValidElement } from 'react'
 import { InfoHint } from './InfoHint'
+import { CampoCtx } from './campo_ctx'
 
 interface FieldProps {
   label: string
@@ -11,18 +12,27 @@ interface FieldProps {
    * InfoHint), nunca como texto abaixo do campo: assim não desalinha grids nem polui a tela.
    */
   dica?: string
-  /** O controle (Input/Textarea/etc.). Recebe id/aria automaticamente. */
+  /**
+   * O conteúdo é um grupo (vários botões ou caixas, um SegmentedControl, um seletor composto):
+   * vira <fieldset> com <legend>. Sem isto, o rótulo aponta para um controle só.
+   */
+  grupo?: boolean
+  /**
+   * O controle único (Input, Select, DateInput, MoneyInput etc.), como filho DIRETO: ele recebe
+   * id/aria automaticamente. Dentro de uma <div> a ligação se perde (use `grupo`).
+   */
   children: ReactNode
 }
 
 // Envolve um controle com label, dica e mensagem de erro, ligando os ids
 // para acessibilidade. Compatível com react-hook-form (o controle recebe
 // register() via spread no children). A `dica` vira sempre o ícone (?) ao lado do label.
-export function Field({ label, erro, dica, children }: FieldProps) {
+export function Field({ label, erro, dica, grupo = false, children }: FieldProps) {
   const id = useId()
   const erroId = `${id}-erro`
+  const rotuloId = `${id}-rotulo`
 
-  const controle = isValidElement(children)
+  const controle = !grupo && isValidElement(children)
     ? cloneElement(children as React.ReactElement<Record<string, unknown>>, {
         id,
         invalido: Boolean(erro) || undefined,
@@ -30,22 +40,51 @@ export function Field({ label, erro, dica, children }: FieldProps) {
       })
     : children
 
+  const ajuda = dica && <InfoHint texto={dica} rotulo={`Sobre: ${label}`} />
+  const mensagem = erro && (
+    <p id={erroId} className="text-xs text-barro" role="alert">
+      {erro}
+    </p>
+  )
+
+  if (grupo) {
+    return (
+      <CampoCtx.Provider value={{ id, rotuloId, grupo }}>
+        {/* aria-labelledby: o nome do grupo é só o rótulo, sem o botão (?) que mora no <legend>. */}
+        <fieldset
+          aria-labelledby={rotuloId}
+          aria-describedby={erro ? erroId : undefined}
+          className="flex min-w-0 flex-col gap-1.5"
+        >
+          <legend className="mb-1.5 p-0">
+            <span className="flex items-center gap-1.5">
+              <span id={rotuloId} className="text-sm font-medium text-tinta">
+                {label}
+              </span>
+              {ajuda}
+            </span>
+          </legend>
+          {children}
+          {mensagem}
+        </fieldset>
+      </CampoCtx.Provider>
+    )
+  }
+
   return (
+    <CampoCtx.Provider value={{ id, rotuloId, grupo }}>
     <div className="flex flex-col gap-1.5">
       {/* A dica fica fora do <label>: dentro dele o botão (?) entra no nome acessível do
           campo ("Nome Sobre: Nome") e o leitor de tela e os testes leem o rótulo errado. */}
       <div className="flex items-center gap-1.5">
-        <label htmlFor={id} className="text-sm font-medium text-tinta">
+        <label id={rotuloId} htmlFor={id} className="text-sm font-medium text-tinta">
           {label}
         </label>
-        {dica && <InfoHint texto={dica} rotulo={`Sobre: ${label}`} />}
+        {ajuda}
       </div>
       {controle}
-      {erro && (
-        <p id={erroId} className="text-xs text-barro" role="alert">
-          {erro}
-        </p>
-      )}
+      {mensagem}
     </div>
+    </CampoCtx.Provider>
   )
 }

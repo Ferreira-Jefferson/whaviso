@@ -134,7 +134,7 @@ export function ConvidarDialog({ aberto, lojas, carregando, erro, link, podeConv
         </Field>
 
         <Field label="Cargo">
-          <Select value={cargo} onChange={setCargo} options={opcoesCargo} ariaLabel="Cargo" />
+          <Select value={cargo} onChange={setCargo} options={opcoesCargo} />
         </Field>
         <p className="-mt-2 text-xs text-tinta-2">
           Motoboy não entra no painel: ele usa o link da tela Motoboys. Não precisa convidar.

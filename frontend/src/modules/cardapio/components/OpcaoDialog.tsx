@@ -99,7 +99,6 @@ export function OpcaoDialog({ aberto, opcao, grupoId, grupos = [], onFechar }: P
         {podeMover && (
           <Field label="Grupo" dica="Entrou no grupo errado? Escolha outro grupo e toque em Salvar. A opção sai deste grupo e vai para o escolhido.">
             <Select
-              ariaLabel="Grupo da opção"
               value={destinoId}
               onChange={setDestinoId}
               options={gruposDestino.map((g) => ({ value: g.id, label: g.nome }))}

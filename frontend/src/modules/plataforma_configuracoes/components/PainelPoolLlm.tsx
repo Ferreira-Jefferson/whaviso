@@ -156,7 +156,7 @@ function FormNovaChave({ aoFechar }: { aoFechar: () => void }) {
         <Input value={nome} onChange={(e) => setNome(e.target.value)} maxLength={80} />
       </Field>
       <Field label="Provedor">
-        <Select ariaLabel="Provedor da chave" value={provedor} onChange={setProvedor} options={OPCOES_PROVEDOR} />
+        <Select value={provedor} onChange={setProvedor} options={OPCOES_PROVEDOR} />
       </Field>
       <Field label="Chave">
         <Input type="password" autoComplete="off" value={chave} onChange={(e) => setChave(e.target.value)} placeholder="sk-or-..." />

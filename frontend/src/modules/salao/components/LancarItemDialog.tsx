@@ -163,7 +163,7 @@ export function LancarItemDialog({ aberto, comandaId, onFechar }: Props) {
         {podeSalvar && (
           <>
             <Field label="Item do cardápio" dica="O preço e o nome vêm do cardápio, calculados pelo servidor no lançamento.">
-              <Select ariaLabel="Item do cardápio" value={itemId} onChange={escolherItem} options={opcoes} />
+              <Select value={itemId} onChange={escolherItem} options={opcoes} />
             </Field>
 
             {item && indisponivel && (
@@ -197,7 +197,7 @@ export function LancarItemDialog({ aberto, comandaId, onFechar }: Props) {
               )
             })}
 
-            <Field label="Quantidade">
+            <Field grupo label="Quantidade">
               <div className="flex items-center gap-2">
                 <button
                   type="button"

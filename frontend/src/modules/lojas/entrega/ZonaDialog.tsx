@@ -197,6 +197,7 @@ function Formulario({ zona, aoFechar }: { zona: Zona | null; aoFechar: () => voi
 
         {tipo !== 'bairro' && (
           <Field
+            grupo
             label={tipo === 'raio' ? 'Área de entrega (raio)' : 'Área de entrega (polígono)'}
             dica={
               tipo === 'raio'

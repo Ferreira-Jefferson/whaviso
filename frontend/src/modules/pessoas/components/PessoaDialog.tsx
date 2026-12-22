@@ -258,7 +258,6 @@ function Formulario({ pessoa, aoFechar }: { pessoa: PessoaDetalhe | null; aoFech
 
         <Field label="Cargo" dica="Escolha uma sugestão ou escreva um cargo novo." erro={cargos.isError ? 'Não foi possível carregar os cargos.' : undefined}>
           <Input
-            aria-label="Cargo"
             list="sugestoes-cargo"
             value={cargoTexto ?? nomePadrao}
             onChange={(e) => setCargoTexto(e.target.value)}
@@ -267,12 +266,12 @@ function Formulario({ pessoa, aoFechar }: { pessoa: PessoaDetalhe | null; aoFech
             placeholder="Ex.: atendente, cozinheira"
             disabled={cargos.isPending}
           />
-          <datalist id="sugestoes-cargo">
-            {sugestoesCargo.map((n) => (
-              <option key={n} value={n} />
-            ))}
-          </datalist>
         </Field>
+        <datalist id="sugestoes-cargo">
+          {sugestoesCargo.map((n) => (
+            <option key={n} value={n} />
+          ))}
+        </datalist>
 
         <Field
           label="Telefone"

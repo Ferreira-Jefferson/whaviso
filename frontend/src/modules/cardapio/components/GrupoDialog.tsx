@@ -189,7 +189,7 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
           <Input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: Tamanho, Adicionais" maxLength={80} autoFocus />
         </Field>
         <Field label="Tipo" dica="Tamanho muda o preço base; adicional soma ao item; personalizado é livre.">
-          <Select ariaLabel="Tipo do grupo" value={tipo} onChange={setTipo} options={OPCOES_TIPO_GRUPO} />
+          <Select value={tipo} onChange={setTipo} options={OPCOES_TIPO_GRUPO} />
         </Field>
         <CampoCheck
           checked={obrigatorio}
@@ -228,7 +228,7 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
           )}
         </div>
         </details>
-        <Field label="Vale para estes itens" dica="O cliente responde este grupo ao pedir os itens marcados.">
+        <Field grupo label="Vale para estes itens" dica="O cliente responde este grupo ao pedir os itens marcados.">
           {itensMarcados.size === 0 && categoriasMarcadas.size === 0 && categorias.some((c) => c.itens.length > 0) && (
             <p className="mb-2 text-sm text-tinta-2">
               Marque os itens que vão pedir este grupo: sem item marcado, o cliente não vê o grupo.

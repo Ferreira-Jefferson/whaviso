@@ -84,7 +84,6 @@ function SeletorPlano({
   return (
     <Field label="Plano" dica="Ao escolher um plano, o valor dele entra no campo abaixo. Dá para ajustar.">
       <Select
-        ariaLabel="Plano"
         value={value}
         onChange={(id) => onEscolher(id, ativos.find((p) => p.id === id)?.valor_centavos ?? null)}
         options={opcoes}
@@ -231,12 +230,11 @@ function FormCriar({ aoFechar }: { aoFechar: () => void }) {
         salvar()
       }}
     >
-      <Field label="Conta">
+      <Field grupo label="Conta">
         <SeletorConta escolhida={conta} onEscolher={setConta} />
       </Field>
       <Field label="Começa como">
         <Select
-          ariaLabel="Começa como"
           value={tipo}
           onChange={setTipo}
           options={[

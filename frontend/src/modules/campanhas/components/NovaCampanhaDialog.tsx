@@ -109,7 +109,6 @@ function Formulario({ aoFechar, aoCriar }: Pick<Props, 'aoFechar' | 'aoCriar'>) 
 
       <Field label="Número de origem" erro={erros.numero} dica="Opcional agora: você pode escolher na hora de disparar.">
         <Select
-          ariaLabel="Número de origem"
           value={numeroEfetivo}
           onChange={setNumeroId}
           invalido={Boolean(erros.numero)}
@@ -123,7 +122,6 @@ function Formulario({ aoFechar, aoCriar }: Pick<Props, 'aoFechar' | 'aoCriar'>) 
 
       <Field label="Para quem">
         <Select
-          ariaLabel="Segmento"
           value={segmento}
           onChange={(v) => setSegmento(v as CampanhaSegmento | '')}
           options={[

@@ -243,7 +243,7 @@ export function FiscalConfig() {
             />
           </Field>
           <Field label="Regime tributário">
-            <Select ariaLabel="Regime tributário" value={regime} onChange={setRegime} options={OPCOES_REGIME} />
+            <Select value={regime} onChange={setRegime} options={OPCOES_REGIME} />
           </Field>
           <div className="grid grid-cols-2 gap-4">
             <Field label="Série NFC-e" erro={erros.serie_nfce}>
@@ -254,7 +254,7 @@ export function FiscalConfig() {
             </Field>
           </div>
           <Field label="Ambiente">
-            <Select ariaLabel="Ambiente de emissão" value={ambiente} onChange={setAmbiente} options={OPCOES_AMBIENTE} />
+            <Select value={ambiente} onChange={setAmbiente} options={OPCOES_AMBIENTE} />
           </Field>
           {ambiente === 'producao' && (
             <Banner tom="info">Em produção, as notas emitidas têm valor fiscal. Use homologação para testar.</Banner>

@@ -94,7 +94,7 @@ export function MovimentoDialog({ aberto, insumo, onFechar }: Props) {
             </span>
           </div>
 
-          <Field label="Tipo de movimento" dica={DICA_TIPO_MOVIMENTO[tipo]}>
+          <Field grupo label="Tipo de movimento" dica={DICA_TIPO_MOVIMENTO[tipo]}>
             <SegmentedControl
               ariaLabel="Tipo de movimento"
               value={tipo}

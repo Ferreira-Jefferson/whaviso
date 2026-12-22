@@ -123,7 +123,10 @@ function gerarCelulas(
 }
 
 export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
-  ({ className, invalido, value, defaultValue, onChange, min, disabled, ...rest }, ref) => {
+  (
+    { className, invalido, value, defaultValue, onChange, min, disabled, id, 'aria-describedby': descritoPor, ...rest },
+    ref,
+  ) => {
     const inputRef = useRef<HTMLInputElement>(null)
     const gatilhoRef = useRef<HTMLButtonElement>(null)
     const popoverRef = useRef<HTMLDivElement>(null)
@@ -342,9 +345,12 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
             maxLength={10}
             value={texto}
             disabled={disabled}
+            // id e erro vão no campo que se vê: o <label> não pode apontar para o input escondido.
+            id={id}
+            aria-describedby={descritoPor}
             onChange={(e) => aoDigitar(e.target.value)}
             aria-invalid={invalido || undefined}
-            aria-label={(rest['aria-label'] as string) ?? 'Data (dd/mm/aaaa)'}
+            aria-label={rest['aria-label'] ?? (id ? undefined : 'Data (dd/mm/aaaa)')}
             className="min-w-0 flex-1 bg-transparent py-2.5 text-tinta outline-none placeholder:text-tinta-2 disabled:cursor-not-allowed"
           />
           <button

@@ -1,7 +1,9 @@
 // SegmentedControl: seletor de opção única em "pílulas" (segmentos).
 // Reusado para a direção no formulário e para as abas de status na lista.
 // Genérico no tipo do valor (string). Acessível via role=radiogroup.
+import { useContext } from 'react'
 import { cn } from './cn'
+import { CampoCtx } from './campo_ctx'
 
 export interface SegmentOption<T extends string> {
   value: T
@@ -12,7 +14,7 @@ interface SegmentedControlProps<T extends string> {
   value: T
   onChange: (value: T) => void
   options: ReadonlyArray<SegmentOption<T>>
-  /** Rótulo acessível do grupo. */
+  /** Rótulo acessível do grupo. Dentro de um Field com `grupo`, vale o rótulo visível. */
   ariaLabel: string
   /**
    * Mantém os segmentos numa única linha (sem quebrar). Use dentro de um
@@ -37,10 +39,13 @@ export function SegmentedControl<T extends string>({
   preencher = false,
   className,
 }: SegmentedControlProps<T>) {
+  const campo = useContext(CampoCtx)
+  const rotuloVisivel = campo?.grupo ? campo.rotuloId : undefined
   return (
     <div
       role="radiogroup"
-      aria-label={ariaLabel}
+      aria-label={rotuloVisivel ? undefined : ariaLabel}
+      aria-labelledby={rotuloVisivel}
       className={cn(
         // w-fit: num container flex-col (align-items: stretch) o inline-flex
         // esticaria; fit-content trava na largura do conteúdo. Por padrão quebra

@@ -186,7 +186,6 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
           </Field>
           <Field label="Categoria">
             <Select
-              ariaLabel="Categoria do item"
               value={categoriaId}
               onChange={(id) => {
                 setCategoriaId(id)
@@ -205,6 +204,7 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
           dica="O cliente só consegue pedir este item para outro dia, escolhendo a data. Não sai para agora."
         />
         <Field
+          grupo
           label="Escolhas do cliente"
           dica="Marque os grupos de opções que o cliente deve responder neste item (tamanho, borda, adicionais)."
         >
@@ -231,6 +231,7 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
           )}
         </Field>
         <Field
+          grupo
           label="Dias da semana"
           dica={
             horarioEspecial
@@ -238,7 +239,7 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
               : 'Sem nenhum dia marcado, o item vale todos os dias. Os dias seguem o horário de Brasília.'
           }
         >
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Dias da semana em que o item é vendido">
+          <div className="flex flex-wrap gap-2">
             {DIAS_SEMANA.map((d) => {
               const ligado = dias.includes(d.valor)
               return (

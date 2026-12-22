@@ -31,8 +31,8 @@ afterEach(() => {
 describe('PainelAcerto: período e erro', () => {
   it('data inicial depois da final: avisa e não chama a api', () => {
     render(<PainelAcerto />)
-    const de = document.getElementById('acerto-de') as HTMLInputElement
-    fireEvent.change(de, { target: { value: '2099-12-31' } })
+    const de = screen.getByRole('textbox', { name: 'De' })
+    fireEvent.change(de, { target: { value: '31/12/2099' } })
     expect(screen.getByText('A data inicial não pode ser depois da final.')).toBeTruthy()
     expect(estado.ligados.at(-1)).toBe(false)
     expect(screen.queryByText(/O servidor não respondeu/)).toBeNull()

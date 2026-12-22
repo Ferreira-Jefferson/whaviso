@@ -61,7 +61,7 @@ function CartaoGerar() {
         </div>
       </div>
       <Field label="Competência">
-        <Select ariaLabel="Competência" value={competencia} onChange={setCompetencia} options={opcoes} />
+        <Select value={competencia} onChange={setCompetencia} options={opcoes} />
       </Field>
       {erro && <Banner tom="erro">{erro}</Banner>}
       {r && (

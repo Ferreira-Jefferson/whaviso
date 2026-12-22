@@ -283,11 +283,12 @@ function Formulario({ promocao, aoFechar }: Pick<Props, 'promocao' | 'aoFechar'>
         </Field>
         <div className="sm:col-span-2">
           <Field
+            grupo
             label="Dias da semana"
             erro={erros.dias_semana}
             dica="Sem nenhum dia marcado, a promoção vale todos os dias. Os dias seguem o horário de Brasília."
           >
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Dias da semana em que a promoção vale">
+            <div className="flex flex-wrap gap-2">
               {DIAS_SEMANA.map((d) => {
                 const ligado = dias.includes(d.valor)
                 return (

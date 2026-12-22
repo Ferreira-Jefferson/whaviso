@@ -62,7 +62,7 @@ describe('OpcaoDialog', () => {
     mover.mockClear()
     atualizar.mockClear()
     render(<OpcaoDialog aberto opcao={OVO} grupoId="g1" grupos={GRUPOS} onFechar={() => {}} />)
-    const sel = screen.getByLabelText('Grupo da opção') as HTMLSelectElement
+    const sel = screen.getByRole('combobox', { name: 'Grupo' }) as HTMLSelectElement
     expect([...sel.options].map((o) => o.textContent)).toEqual(['Mistura do dia', 'Adicionais'])
     fireEvent.change(sel, { target: { value: 'g2' } })
     fireEvent.click(screen.getByRole('button', { name: /salvar/i }))
@@ -77,7 +77,7 @@ describe('OpcaoDialog', () => {
     expect(screen.queryByText(/agora está no grupo/)).toBeNull()
     unmount()
     render(<OpcaoDialog aberto opcao={OVO} grupoId="g1" grupos={GRUPOS} onFechar={() => {}} />)
-    fireEvent.change(screen.getByLabelText('Grupo da opção'), { target: { value: 'g2' } })
+    fireEvent.change(screen.getByRole('combobox', { name: 'Grupo' }), { target: { value: 'g2' } })
     fireEvent.click(screen.getByRole('button', { name: /salvar/i }))
     expect(await screen.findByText('Ovo frito agora está no grupo Adicionais.')).toBeTruthy()
   })

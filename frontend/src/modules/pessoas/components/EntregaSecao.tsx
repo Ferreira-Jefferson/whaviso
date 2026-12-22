@@ -45,7 +45,6 @@ export function EntregaSecao({ valor, aoMudar, entregaAtual, ehEdicao }: Props) 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Veículo">
           <Select
-            ariaLabel="Veículo"
             value={valor.veiculo}
             onChange={(v: TipoVeiculo) => aoMudar({ veiculo: v })}
             options={OPCOES_VEICULO}
@@ -91,7 +90,6 @@ export function EntregaSecao({ valor, aoMudar, entregaAtual, ehEdicao }: Props) 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-[10rem_1fr]">
           <Field label="Tipo da chave">
             <Select
-              ariaLabel="Tipo da chave Pix"
               value={valor.pixTipo}
               onChange={(t: TipoChavePix) => aoMudar({ pixTipo: t })}
               options={OPCOES_PIX}
@@ -114,7 +112,6 @@ export function EntregaSecao({ valor, aoMudar, entregaAtual, ehEdicao }: Props) 
 
       <Field label="Regime de pagamento" dica="Como a loja paga este motoboy.">
         <Select
-          ariaLabel="Regime de pagamento"
           value={valor.regime}
           onChange={(r: RegimePagamento) => aoMudar({ regime: r })}
           options={OPCOES_REGIME}
@@ -125,7 +122,6 @@ export function EntregaSecao({ valor, aoMudar, entregaAtual, ehEdicao }: Props) 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Periodicidade">
             <Select
-              ariaLabel="Periodicidade"
               value={valor.periodicidade}
               onChange={(p: PeriodicidadeFixo) => aoMudar({ periodicidade: p })}
               options={OPCOES_PERIODICIDADE}

@@ -5,10 +5,13 @@
 // sempre visíveis, prefira o SegmentedControl.
 //
 // Controlado e genérico no tipo do valor. Acessível de graça pelo <select>
-// nativo (teclado + leitor de tela); como não há <label> visível, passe sempre
-// `ariaLabel`. A mesma forma de opção do SegmentedControl ({ value, label }).
+// nativo (teclado + leitor de tela). O nome vem do <label> visível quando há um (dentro de
+// Field, ou `id` + <label htmlFor>); sem rótulo visível, passe `ariaLabel`. A mesma forma de
+// opção do SegmentedControl ({ value, label }).
+import { useContext } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { cn } from './cn'
+import { CampoCtx } from './campo_ctx'
 
 export interface SelectOption<T extends string> {
   value: T
@@ -25,8 +28,12 @@ interface SelectProps<T extends string> {
   value: T
   onChange: (value: T) => void
   options: ReadonlyArray<SelectOption<T>>
-  /** Rótulo acessível do controle (não há <label> visível). */
-  ariaLabel: string
+  /** Nome acessível quando não há <label> visível. Dentro de Field é ignorado: vale o rótulo. */
+  ariaLabel?: string
+  /** Liga o controle a um <label htmlFor>. O Field entrega sozinho. */
+  id?: string
+  /** Id do texto de erro ou de apoio. O Field entrega sozinho. */
+  'aria-describedby'?: string
   /** Marca o campo como inválido (borda barro + aria-invalid). */
   invalido?: boolean
   disabled?: boolean
@@ -52,11 +59,18 @@ export function Select<T extends string>({
   className,
   displayLabel,
   title,
+  id,
+  'aria-describedby': descritoPor,
 }: SelectProps<T>) {
+  const campo = useContext(CampoCtx)
+  // O aria-label venceria o <label> do Field: um nome diferente do que se vê.
+  const nomeDoRotulo = id !== undefined && id === campo?.id
   return (
     <div className={cn('relative', className)}>
       <select
-        aria-label={ariaLabel}
+        id={id}
+        aria-label={nomeDoRotulo ? undefined : ariaLabel}
+        aria-describedby={descritoPor}
         aria-invalid={invalido || undefined}
         disabled={disabled}
         title={title}

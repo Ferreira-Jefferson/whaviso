@@ -174,7 +174,6 @@ function FormNovo() {
           </Field>
           <Field label="Situação na Meta">
             <Select
-              ariaLabel="Situação na Meta"
               value={status}
               onChange={setStatus}
               options={[

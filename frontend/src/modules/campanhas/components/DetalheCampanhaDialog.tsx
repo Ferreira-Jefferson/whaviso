@@ -169,7 +169,6 @@ function Corpo({ campanha }: { campanha: CampanhaDetalhe }) {
             <div className="mt-3">
               <Field label="Número de origem" dica="Escolha de qual WhatsApp a campanha sai.">
                 <Select
-                  ariaLabel="Número de origem"
                   value={numeroEfetivo}
                   onChange={setNumeroId}
                   disabled={numeros.isPending}

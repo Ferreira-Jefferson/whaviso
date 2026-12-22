@@ -142,7 +142,6 @@ function Formulario({
         <div className="flex flex-col gap-2">
           <Field label="Loja" dica="Depois, marque as outras lojas em que ele também entrega.">
             <Select
-              ariaLabel="Loja"
               value={lojaId}
               onChange={setEscolhida}
               options={lojas.map((l) => ({ value: l.id, label: l.nome }))}
@@ -198,7 +197,7 @@ function Formulario({
         </p>
       )}
       <Field label="Veículo">
-        <Select ariaLabel="Veículo" value={veiculo} onChange={(v) => setVeiculo(v as TipoVeiculo)} options={VEICULOS.map((v) => ({ ...v }))} />
+        <Select value={veiculo} onChange={(v) => setVeiculo(v as TipoVeiculo)} options={VEICULOS.map((v) => ({ ...v }))} />
       </Field>
       <Field label="Placa (opcional)">
         <Input value={placa} onChange={(e) => setPlaca(e.target.value)} maxLength={12} placeholder="ABC1D23" />
