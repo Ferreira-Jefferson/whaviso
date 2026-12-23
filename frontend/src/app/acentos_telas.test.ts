@@ -19,11 +19,16 @@ function arquivos(dir: string, acc: string[] = []): string[] {
 
 const semComentarios = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[\s;,{(])\/\/.*$/gm, '$1')
 
+// `${...}` de um template literal é código, não texto de tela (aceita um nível de chaves aninhadas).
+const INTERPOLACAO = /\$\{((?:[^{}]|\{[^{}]*\})*)\}/g
+
 /** Textos que o dono lê: literais com espaço ou iniciados em maiúscula, e texto solto de JSX. */
 function textosDeTela(codigo: string): string[] {
   const saida: string[] = []
   for (const m of codigo.matchAll(/'([^'\\\n]*)'|"([^"\\\n]*)"|`([^`\\]*)`/g)) {
-    const t = m[1] ?? m[2] ?? m[3] ?? ''
+    // Os textos entre aspas dentro da interpolação continuam conferidos, um a um.
+    for (const i of (m[3] ?? '').matchAll(INTERPOLACAO)) saida.push(...textosDeTela(i[1] ?? ''))
+    const t = m[1] ?? m[2] ?? m[3]?.replace(INTERPOLACAO, '§') ?? ''
     if (/^[@./]/.test(t) || /^[a-z0-9_:.-]+$/.test(t) || /^(GET|POST|PUT|PATCH|DELETE) \//.test(t)) continue // import, caminho, chave, endpoint
     if (/\s/.test(t) || /^[A-Z]/.test(t)) saida.push(t)
   }
@@ -69,5 +74,13 @@ describe('textos de tela com acento', () => {
     for (const bom of ['Endereços', 'Último pedido', 'Salão', 'Começar', 'Seções de contas a pagar', 'Novo lançamento']) {
       expect(REGEX.test(bom)).toBe(false)
     }
+  })
+
+  it('ignora o código de ${...} e acusa o texto em volta e o texto de dentro', () => {
+    const acusados = (codigo: string) => textosDeTela(codigo).filter((t) => REGEX.test(t))
+    expect(acusados('`Ver lançamentos (${linha.lancamentos.length})`')).toEqual([])
+    expect(acusados('`${base}/lancamentos`')).toEqual([])
+    expect(acusados('`Ver lancamentos (${n})`')).toEqual(['Ver lancamentos (§)'])
+    expect(acusados('`Total: ${n > 0 ? "Novo lancamento" : ""}`')).toEqual(['Novo lancamento'])
   })
 })
