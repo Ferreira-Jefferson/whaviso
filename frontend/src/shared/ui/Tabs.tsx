@@ -1,5 +1,6 @@
 // Tabs controlado (padrao WAI-ARIA): setas/Home/End movem e ativam; so a aba ativa fica no Tab.
 import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react'
+import { proximaAba } from './abas'
 import { cn } from './cn'
 
 export interface TabItem {
@@ -28,12 +29,8 @@ export function Tabs({ itens, ativa, aoMudar, ariaLabel, className }: TabsProps)
 
   function aoTeclar(e: KeyboardEvent) {
     const i = itens.findIndex((t) => t.id === ativa)
-    let prox = -1
-    if (e.key === 'ArrowRight') prox = (i + 1) % itens.length
-    else if (e.key === 'ArrowLeft') prox = (i - 1 + itens.length) % itens.length
-    else if (e.key === 'Home') prox = 0
-    else if (e.key === 'End') prox = itens.length - 1
-    if (prox < 0) return
+    const prox = proximaAba(e.key, i, itens.length)
+    if (prox === null) return
     e.preventDefault()
     const alvo = itens[prox]
     if (!alvo) return

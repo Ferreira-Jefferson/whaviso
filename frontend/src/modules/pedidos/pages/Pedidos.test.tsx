@@ -175,6 +175,30 @@ describe('Pedidos: aviso de pedido novo', () => {
     expect(screen.queryByText('Ao vivo')).toBeNull()
   })
 
+  it('abas do quadro: setas, Home e End trocam de coluna e só a aba ativa fica no Tab', async () => {
+    cards = [card(1, 'novo', 'Ana')]
+    montar()
+    await screen.findByText('261215-001')
+    const abas = screen.getAllByRole('tab')
+    const ativa = () => abas.findIndex((a) => a.getAttribute('aria-selected') === 'true')
+    expect(abas.map((a) => a.tabIndex)).toEqual(abas.map((_, i) => (i === 0 ? 0 : -1)))
+    const teclar = (key: string) => fireEvent.keyDown(abas[ativa()]!, { key })
+    teclar('ArrowRight')
+    expect(ativa()).toBe(1)
+    expect(document.activeElement).toBe(abas[1])
+    expect(abas[1]!.tabIndex).toBe(0)
+    expect(abas[0]!.tabIndex).toBe(-1)
+    teclar('End')
+    expect(ativa()).toBe(abas.length - 1)
+    teclar('ArrowRight')
+    expect(ativa()).toBe(0)
+    teclar('ArrowLeft')
+    expect(ativa()).toBe(abas.length - 1)
+    teclar('Home')
+    expect(ativa()).toBe(0)
+    expect(document.activeElement).toBe(abas[0])
+  })
+
   it('botão Novo pedido existe (a tela montou inteira)', async () => {
     grade = ['pedidos:ver', 'pedidos:gerir']
     cards = []

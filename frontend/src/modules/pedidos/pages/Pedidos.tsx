@@ -5,7 +5,7 @@ import { ApiError } from '@/shared/api_client'
 import { diaSaoPaulo, formatarCentavos, formatarData, precisaPerguntarForma } from '@/shared/format'
 import { useEstadoRealtime, useRealtime } from '@/shared/realtime'
 import { useLojaAtiva, usePodeNaLojaAtiva } from '@/shared/tenant'
-import { Badge, Button, Card, cn, ConfirmDialog, EmptyState, ErrorState, FormaEntregaDialog, SegmentedControl, Skeleton, useToast, type FormaNaEntrega, Contador } from '@/shared/ui'
+import { Badge, Button, Card, cn, ConfirmDialog, EmptyState, ErrorState, FormaEntregaDialog, proximaAba, SegmentedControl, Skeleton, useToast, type FormaNaEntrega, Contador } from '@/shared/ui'
 import { ClipboardList, Plus } from 'lucide-react'
 import { useKanban, useMudarStatus } from '../api'
 import { ColunaKanban } from '../components/ColunaKanban'
@@ -311,7 +311,18 @@ export default function Pedidos() {
 
       {visao === 'quadro' && kanban.isSuccess && (total > 0 || modalidade !== 'todas' || origem !== 'todas') && (
         <>
-          <div role="tablist" aria-label="Colunas do quadro" className="sticky top-[60px] z-[4] -mx-4 flex flex-wrap gap-1.5 bg-papel px-4 pb-2.5 pt-2 md:hidden">
+          <div
+            role="tablist"
+            aria-label="Colunas do quadro"
+            onKeyDown={(e) => {
+              const prox = proximaAba(e.key, COLUNAS.findIndex((c) => c.chave === colunaAtiva), COLUNAS.length)
+              const coluna = prox === null ? undefined : COLUNAS[prox]
+              if (prox === null || !coluna) return
+              e.preventDefault()
+              escolherColuna(coluna.chave)
+              e.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]')[prox]?.focus()
+            }}
+            className="sticky top-[60px] z-[4] -mx-4 flex flex-wrap gap-1.5 bg-papel px-4 pb-2.5 pt-2 md:hidden">
             {COLUNAS.map((c) => {
               const ativa = colunaAtiva === c.chave
               return (
@@ -321,6 +332,7 @@ export default function Pedidos() {
                   role="tab"
                   aria-selected={ativa}
                   aria-controls={`coluna-${c.chave}`}
+                  tabIndex={ativa ? 0 : -1}
                   onClick={() => escolherColuna(c.chave)}
                   className={cn(
                     'inline-flex min-h-11 flex-none items-center gap-1.5 rounded-pill border px-3.5 text-sm',
