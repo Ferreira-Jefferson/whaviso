@@ -98,20 +98,21 @@ export function CartaoCredencial({ estado, podeAlterar = true }: { estado: Estad
       </dl>
 
       {podeAlterar ? (
-        <div className="flex items-center justify-between gap-3 rounded-input border border-linha bg-papel-2 px-3 py-2.5">
-          <div className="min-w-0">
-            <p className="font-medium text-tinta">Atendente ligado</p>
-            <p className="text-sm text-tinta-2">
+        // O label liga a linha inteira ao interruptor: tocar no texto também alterna.
+        <label className="flex cursor-pointer items-center justify-between gap-3 rounded-input border border-linha bg-papel-2 px-3 py-2.5 transition-colors hover:border-salvia/40">
+          <span className="min-w-0">
+            <span className="block font-medium text-tinta">Atendente ligado</span>
+            <span className="block text-sm text-tinta-2">
               {estado.ativo ? 'Usa a senha de acesso para responder.' : 'Pausado: a senha fica guardada, mas não é usada.'}
-            </p>
-          </div>
+            </span>
+          </span>
           <Switch
             rotulo="Atendente ligado"
             ligado={estado.ativo}
             carregando={ajustar.isPending}
             onMudar={(ativo) => void aplicar({ ativo }, ativo ? 'Atendente ligado.' : 'Atendente pausado.')}
           />
-        </div>
+        </label>
       ) : (
         <p className="rounded-input border border-linha bg-papel-2 px-3 py-2.5 text-sm text-tinta-2">
           <span className="font-medium text-tinta">{estado.ativo ? 'Atendente ligado' : 'Atendente pausado'}</span>
