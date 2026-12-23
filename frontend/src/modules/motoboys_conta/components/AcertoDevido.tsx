@@ -64,13 +64,13 @@ export function AcertoDevido() {
           <ul className="flex flex-col divide-y divide-linha">
             {acerto.data.motoboys.map((m) => (
               <li key={m.motoboy_conta_id} className="flex flex-col gap-1 py-2 first:pt-0 last:pb-0">
-                <div className="flex items-center gap-2">
-                  <span className="min-w-0 flex-1 truncate font-medium text-tinta">{m.motoboy_nome}</span>
+                <div className="flex flex-wrap items-center gap-x-2">
+                  <span className="min-w-0 grow basis-40 wrap-anywhere font-medium text-tinta">{m.motoboy_nome}</span>
                   <span className="text-xs text-tinta-2">
                     {m.qtd_entregas_a_pagar} {m.qtd_entregas_a_pagar === 1 ? 'entrega a pagar' : 'entregas a pagar'}
                     {m.qtd_entregas > m.qtd_entregas_a_pagar && ` (${m.qtd_entregas - m.qtd_entregas_a_pagar} já paga${m.qtd_entregas - m.qtd_entregas_a_pagar === 1 ? '' : 's'})`}
                   </span>
-                  <span className="tabular font-semibold text-tinta">{formatarCentavos(m.a_pagar_centavos)}</span>
+                  <span className="tabular ml-auto font-semibold text-tinta">{formatarCentavos(m.a_pagar_centavos)}</span>
                 </div>
                 {m.entregas_sem_taxa > 0 && (
                   <p className="text-xs text-tinta-2">

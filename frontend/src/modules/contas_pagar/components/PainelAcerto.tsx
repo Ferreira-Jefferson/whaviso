@@ -237,7 +237,7 @@ function LinhaAcerto({
           <ul className="flex flex-col divide-y divide-linha rounded-input border border-linha">
             {linha.lancamentos.map((lc) => (
               <li key={lc.id} className="flex items-center justify-between gap-3 px-3 py-2">
-                <span className="min-w-0 text-tinta-2">
+                <span className="min-w-0 wrap-anywhere text-tinta-2">
                   <span className="mr-2 text-xs text-tinta-2">{dataBr(lc.data)}</span>
                   {lc.tipo === 'entrega' ? 'Entrega' : 'Ajuste'}
                   {lc.descricao ? `: ${lc.descricao}` : ''}
@@ -260,7 +260,7 @@ function LinhaAcerto({
           <ul className="mt-2 flex flex-col divide-y divide-linha rounded-input border border-linha">
             {linha.cancelados.map((c) => (
               <li key={c.pedido_id} className="flex items-center justify-between gap-3 px-3 py-2">
-                <span className="min-w-0 text-tinta-2">
+                <span className="min-w-0 wrap-anywhere text-tinta-2">
                   Pedido {c.codigo}
                   {c.motivo ? `: ${c.motivo}` : ''}
                 </span>
