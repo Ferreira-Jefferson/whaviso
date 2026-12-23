@@ -73,10 +73,12 @@ function Corpo({ cliente }: { cliente: ClienteDetalhe }) {
 
       <EditarDocumento id={cliente.id} resumo={cliente.documento_resumo} />
 
-      <div className="grid grid-cols-3 gap-2.5">
+      {/* Em tela estreita a data não cabe em um terço da janela: o último pedido usa a linha inteira. */}
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
         <StatCard compacto icone={<Package className="size-4" aria-hidden />} rotulo="Pedidos" valor={<span className="tabular-nums">{total}</span>} />
         <StatCard compacto icone={<Wallet className="size-4" aria-hidden />} rotulo="Gasto" valor={<MoneyText centavos={total_gasto_centavos} />} />
         <StatCard compacto
+          className="col-span-2 sm:col-span-1"
           icone={<Package className="size-4" aria-hidden />}
           rotulo="Último pedido"
           valor={<span className="tabular-nums">{ultimo_pedido_em ? formatarData(ultimo_pedido_em) : 'Nenhum'}</span>}
