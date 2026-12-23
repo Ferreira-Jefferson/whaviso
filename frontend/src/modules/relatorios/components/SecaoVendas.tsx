@@ -3,7 +3,7 @@
 // Tudo no grao de item (faturamento = receita dos itens). O salao (mesas) e uma visao a parte.
 import { useMemo, useState } from 'react'
 import { Download, Receipt, ShoppingBag, Utensils, Wallet, X } from 'lucide-react'
-import { Button, Card, EmptyState, MeterBar, SectionHeader, Select, Skeleton, TableResponsive, type ColunaTabela, type SelectOption, StatCard } from '@/shared/ui'
+import { Button, Card, EmptyState, MeterBar, SectionHeader, Select, Skeleton, TableResponsive, type ColunaTabela, type SelectOption, StatCard, BotaoIcone, Input, Field } from '@/shared/ui'
 import { formatarCentavos } from '@/shared/format'
 import type { DimensoesSaida, VendasSaida } from '@/shared/contracts/_generated/relatorios'
 import { useDimensoes, useSalao, useVendas, type ConsultaVendas, type FiltroVendas } from '../api'
@@ -60,25 +60,26 @@ function FiltroLinha({ dim, filtro, aoMudar, aoRemover }: {
     .map((v) => ({ value: v.chave, label: v.rotulo }))
 
   return (
-    <div className="grid gap-2 rounded-lg border border-linha bg-cartao p-3">
+    <Card className="grid gap-2 p-3">
       <div className="flex items-center justify-between gap-2">
         <span className="text-sm font-medium">{dim.rotulo}</span>
-        <button type="button" onClick={aoRemover} className="text-tinta-2 hover:text-tinta" aria-label={`Remover filtro ${dim.rotulo}`}>
+        <BotaoIcone rotulo={`Remover filtro ${dim.rotulo}`} onClick={aoRemover} className="-my-2 -mr-2">
           <X className="size-4" aria-hidden />
-        </button>
+        </BotaoIcone>
       </div>
       {filtro.valores.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {filtro.valores.map((v) => (
-            <button
+            <Button
               key={v}
-              type="button"
+              variante="secondary"
+              tamanho="sm"
               onClick={() => aoMudar(filtro.valores.filter((x) => x !== v))}
-              className="inline-flex items-center gap-1 rounded-full border border-linha px-2 py-0.5 text-xs hover:bg-linha/40"
+              className="gap-1 font-normal"
             >
               {rotuloValor(v)}
               <X className="size-3" aria-hidden />
-            </button>
+            </Button>
           ))}
         </div>
       )}
@@ -92,13 +93,13 @@ function FiltroLinha({ dim, filtro, aoMudar, aoRemover }: {
             setTexto('')
           }}
         >
-          <input
+          <Input
             name={`filtro-${dim.chave}`}
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
             placeholder={`Digite um valor de ${dim.rotulo.toLowerCase()}`}
             aria-label={`Valor de ${dim.rotulo}`}
-            className="h-9 flex-1 rounded-md border border-linha bg-fundo px-3 text-sm"
+            className="min-w-0 flex-1"
           />
           <Button type="submit" variante="secondary">Adicionar</Button>
         </form>
@@ -110,7 +111,7 @@ function FiltroLinha({ dim, filtro, aoMudar, aoRemover }: {
           options={[{ value: '', label: 'Adicionar valor...' }, ...disponiveis]}
         />
       ) : null}
-    </div>
+    </Card>
   )
 }
 
@@ -187,12 +188,13 @@ export function SecaoVendas({ periodo }: { periodo: Periodo }) {
 
   return (
     <div className="grid gap-4">
-      <div className="grid gap-3 rounded-xl border border-linha bg-cartao/60 p-4">
+      <Card className="grid gap-3 bg-cartao/60 p-4">
         <div className="flex flex-wrap items-end gap-3">
-          <label className="grid gap-1">
-            <span className="text-xs text-tinta-2">Agrupar por</span>
-            <Select className="w-full sm:w-72" ariaLabel="Agrupar vendas por" value={agrupamento} onChange={setAgruparPor} options={opcoesAgrupar.length ? opcoesAgrupar : [{ value: 'item', label: 'Item' }]} />
-          </label>
+          <div className="w-full sm:w-72">
+            <Field label="Agrupar por">
+              <Select ariaLabel="Agrupar vendas por" value={agrupamento} onChange={setAgruparPor} options={opcoesAgrupar.length ? opcoesAgrupar : [{ value: 'item', label: 'Item' }]} />
+            </Field>
+          </div>
           <div className="ml-auto">
             <Button variante="secondary" onClick={() => d && baixarCsv(colunaRotulo, d, periodo)} disabled={!d || d.linhas.length === 0}>
               <Download className="size-4" aria-hidden /> Exportar CSV
@@ -236,7 +238,7 @@ export function SecaoVendas({ periodo }: { periodo: Periodo }) {
             <span className="text-xs text-tinta-2">Definições alteradas. Clique em Gerar para atualizar.</span>
           )}
         </div>
-      </div>
+      </Card>
 
       {q.isError ? (
         <ErroRelatorio erro={q.error} aoTentarDeNovo={() => void q.refetch()} />

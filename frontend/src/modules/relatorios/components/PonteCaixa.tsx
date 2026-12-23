@@ -1,6 +1,6 @@
 // Ponte do faturamento até o caixa. A api devolve cada parcela; aqui só formata e mostra o sinal.
 // Substitui o aviso de que o total do relatório não é o do caixa: agora a tela mostra a conta.
-import { Card, SectionHeader, Skeleton } from '@/shared/ui'
+import { Card, SectionHeader, Skeleton, Dado, cn } from '@/shared/ui'
 import { formatarCentavos } from '@/shared/format'
 import { useFaturamento } from '../api'
 import type { Periodo } from '../periodo'
@@ -23,10 +23,14 @@ export function PonteCaixa({ periodo }: { periodo: Periodo }) {
         ) : (
           <dl className="grid gap-1.5 text-sm">
             {linhasDaPonte(q.data).map((l) => (
-              <div key={l.chave} className={`flex items-baseline justify-between gap-3 ${l.destaque ? 'border-t border-linha/60 pt-1.5 font-medium' : ''}`}>
-                <dt className="text-tinta-2">{l.sinal === '+' ? 'Mais: ' : l.sinal === '-' ? 'Menos: ' : ''}{l.rotulo}</dt>
-                <dd className="tabular" data-testid={`ponte-${l.chave}`}>{formatarCentavos(l.valor)}</dd>
-              </div>
+              <Dado
+                key={l.chave}
+                rotulo={`${l.sinal === '+' ? 'Mais: ' : l.sinal === '-' ? 'Menos: ' : ''}${l.rotulo}`}
+                className={cn(l.destaque && 'border-t border-linha/60 pt-1.5 font-medium')}
+                classNameValor="tabular"
+              >
+                <span data-testid={`ponte-${l.chave}`}>{formatarCentavos(l.valor)}</span>
+              </Dado>
             ))}
           </dl>
         )}

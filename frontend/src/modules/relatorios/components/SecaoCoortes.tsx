@@ -35,6 +35,7 @@ export function SecaoCoortes({ periodo }: { periodo: Periodo }) {
         ) : (
           <>
             <div className="overflow-x-auto">
+              {/* kit-excecao: matriz de calor das coortes (um gráfico em grade), não é lista de registros */}
               <table className="w-full border-collapse text-sm">
                 <caption className="sr-only">Retenção de clientes por mês de estreia</caption>
                 <thead>
@@ -61,7 +62,7 @@ export function SecaoCoortes({ periodo }: { periodo: Periodo }) {
                             <td key={i} className="px-1 py-1">
                               <div
                                 className={cn(
-                                  'tabular rounded-sm px-1.5 py-1.5 text-center text-xs',
+                                  'tabular rounded-input px-1.5 py-1.5 text-center text-xs',
                                   // Acima de ~48% o fundo salvia fica escuro: texto claro para manter contraste.
                                   pct >= 48 ? 'text-sobre-marca' : 'text-tinta',
                                 )}
