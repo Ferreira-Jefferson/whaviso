@@ -15,7 +15,7 @@ export function EdgeFluxo(props: EdgeProps) {
         <EdgeLabelRenderer>
           <div
             title={String(label)}
-            className="nodrag nopan pointer-events-none absolute truncate rounded-lg border border-linha bg-papel px-1.5 py-0.5 leading-tight text-tinta-2"
+            className="nodrag nopan pointer-events-none absolute truncate rounded-input border border-linha bg-papel px-1.5 py-0.5 leading-tight text-tinta-2"
             style={{
               fontSize: TAMANHO_ROTULO_SAIDA,
               maxWidth: LARGURA_MAXIMA_ROTULO,

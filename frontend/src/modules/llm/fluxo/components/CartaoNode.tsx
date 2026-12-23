@@ -2,7 +2,7 @@
 // completa (ConfigNode). Handle sem ligação = o atendimento termina naquele ponto (fim do turno).
 import { ChevronDown } from 'lucide-react'
 import { useState } from 'react'
-import { Badge, IconChip, cn } from '@/shared/ui'
+import { Badge, Card, CartaoClicavel, IconChip, cn } from '@/shared/ui'
 import type { FluxoGrafo, FluxoNode, FluxoProblema } from '@/shared/contracts/_generated/fluxo'
 import type { ItemCatalogo } from '../api'
 import { arestaDe } from '../grafo'
@@ -52,18 +52,12 @@ export function CartaoNode({
   }
 
   return (
-    <li
-      id={`node-${node.id}`}
-      className={cn(
-        'overflow-hidden rounded-card border bg-cartao transition-colors',
-        erros > 0 ? 'border-barro/50' : 'border-linha',
-      )}
-    >
-      <button
-        type="button"
+    <li id={`node-${node.id}`}>
+      <Card className={cn('overflow-hidden p-0 transition-colors', erros > 0 && 'border-barro/50')}>
+      <CartaoClicavel
         aria-expanded={aberto}
         onClick={() => setAberto((a) => !a)}
-        className="flex min-h-14 w-full items-center gap-3 rounded-card p-4 text-left hover:bg-papel-2/60 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
+        className="min-h-14 border-0 p-4 hover:bg-papel-2/60"
       >
         <IconChip
           tom={erros > 0 ? 'barro' : inicial ? 'salvia' : item?.irreversivel ? 'ambar' : 'neutro'}
@@ -90,10 +84,10 @@ export function CartaoNode({
           {erros > 0 && <Badge tom="erro">{erros === 1 ? '1 problema' : `${erros} problemas`}</Badge>}
         </span>
         <ChevronDown className={cn('size-5 flex-none text-tinta-2 transition-transform', aberto && 'rotate-180')} aria-hidden />
-      </button>
+      </CartaoClicavel>
 
       {!aberto && item && item.handles.length > 0 && (
-        <p className="-mt-1 px-4 pb-3 pl-[4.25rem] text-xs text-tinta-2">
+        <p className="-mt-1 px-4 pb-3 pl-17 text-xs text-tinta-2">
           {item.handles
             .map((h) => {
               const a = arestaDe(grafo, node.id, h.id)
@@ -119,6 +113,7 @@ export function CartaoNode({
           />
         </div>
       )}
+      </Card>
     </li>
   )
 }

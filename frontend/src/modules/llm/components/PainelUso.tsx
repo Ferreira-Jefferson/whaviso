@@ -1,6 +1,6 @@
 // Consumo do atendente no mes: custo estimado (centavos), tokens, por dia, por origem e por modelo.
 import { TrendingUp } from 'lucide-react'
-import { Banner, EmptyState, MoneyText, StatCard } from '@/shared/ui'
+import { Banner, EmptyState, MoneyText, StatCard, Card } from '@/shared/ui'
 import type { Uso } from '../api'
 
 const nf = new Intl.NumberFormat('pt-BR')
@@ -34,7 +34,7 @@ export function PainelUso({ uso }: { uso: Uso }) {
       <p className="text-xs text-tinta-2">O valor é uma estimativa; a cobrança real vem da sua conta no serviço de IA.</p>
 
       {uso.por_dia.length > 0 && (
-        <div className="rounded-card border border-linha bg-cartao p-4">
+        <Card className="p-4">
           <h3 className="mb-3 text-sm font-medium text-tinta">Por dia</h3>
           <ul className="flex flex-col gap-1.5">
             {uso.por_dia.map((d) => (
@@ -50,7 +50,7 @@ export function PainelUso({ uso }: { uso: Uso }) {
               </li>
             ))}
           </ul>
-        </div>
+        </Card>
       )}
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -63,7 +63,7 @@ export function PainelUso({ uso }: { uso: Uso }) {
 
 function Agregado({ titulo, itens }: { titulo: string; itens: Uso['por_origem'] }) {
   return (
-    <div className="rounded-card border border-linha bg-cartao p-4">
+    <Card className="p-4">
       <h3 className="mb-2 text-sm font-medium text-tinta">{titulo}</h3>
       {itens.length === 0 ? (
         <p className="text-sm text-tinta-2">Sem dados.</p>
@@ -77,6 +77,6 @@ function Agregado({ titulo, itens }: { titulo: string; itens: Uso['por_origem'] 
           ))}
         </ul>
       )}
-    </div>
+    </Card>
   )
 }

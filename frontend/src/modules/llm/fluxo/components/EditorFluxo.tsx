@@ -14,6 +14,7 @@ import {
   Skeleton,
   useToast,
   Pagina,
+  Card,
 } from '@/shared/ui'
 import { FLUXO_LIMITES, FLUXO_PADRAO, type FluxoGrafo, type FluxoValidacao } from '@/shared/contracts/_generated/fluxo'
 import {
@@ -214,13 +215,9 @@ function Corpo({
   return (
     <Pagina
       antes={
-        <button
-          type="button"
-          onClick={onVoltar}
-          className="mb-3 inline-flex min-h-11 items-center gap-1.5 rounded-input text-sm font-medium text-salvia hover:underline"
-        >
+        <Button type="button" variante="ghost" tamanho="sm" onClick={onVoltar} className="-ml-3 mb-3">
           <ArrowLeft className="size-4" aria-hidden /> Todos os fluxos
-        </button>
+        </Button>
       }
       titulo={fluxo.nome}
       descricao={
@@ -279,7 +276,7 @@ function Corpo({
           </span>
         </div>
 
-        <div className="flex flex-col gap-1.5 rounded-card border border-linha bg-cartao p-4">
+        <Card className="flex flex-col gap-1.5 p-4">
           <span className="text-sm font-medium text-tinta">Etapa inicial</span>
           <p className="text-xs text-tinta-2">Por onde a conversa começa quando chega uma mensagem nova.</p>
           <Select
@@ -289,7 +286,7 @@ function Corpo({
             ariaLabel="Etapa inicial"
             className="mt-1 sm:max-w-sm"
           />
-        </div>
+        </Card>
 
         {vista === 'mapa' ? (
           <>

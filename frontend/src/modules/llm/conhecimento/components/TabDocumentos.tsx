@@ -13,6 +13,8 @@ import {
   Select,
   Skeleton,
   useToast,
+  IconChip,
+  Card,
 } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
 import type { DocumentoStatus, DocumentoTipo } from '@/shared/contracts/_generated/conhecimento'
@@ -161,17 +163,12 @@ export function TabDocumentos() {
           {lista.data.map((d) => {
             const Icone = ICONE_TIPO[d.tipo]
             return (
-            <li
-              key={d.id}
-              className="flex flex-col gap-3 rounded-card border border-linha bg-cartao p-4 shadow-cartao transition-shadow hover:shadow-elevado"
-            >
+            <li key={d.id}>
+              <Card className="flex flex-col gap-3 p-4 shadow-cartao transition-shadow hover:shadow-elevado">
               <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className="flex size-9 shrink-0 items-center justify-center rounded-input bg-salvia-claro text-salvia"
-                  aria-hidden
-                >
-                  <Icone className="size-[18px]" strokeWidth={1.75} />
-                </span>
+                <IconChip className="size-9 rounded-input">
+                  <Icone className="size-4.5" strokeWidth={1.75} aria-hidden />
+                </IconChip>
                 <h3 className="min-w-0 flex-1 truncate font-display text-base font-semibold text-tinta">{d.titulo}</h3>
                 <Badge tom={TOM_STATUS[d.status]}>{ROTULO_STATUS[d.status]}</Badge>
                 <Badge>{ROTULO_TIPO[d.tipo]}</Badge>
@@ -212,6 +209,7 @@ export function TabDocumentos() {
                   <History className="size-4" aria-hidden /> Versões
                 </Button>
               </div>
+              </Card>
             </li>
             )
           })}

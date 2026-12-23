@@ -20,7 +20,7 @@ export function montarEdges(
       type: 'fluxo',
       label: saida,
       ariaLabel: `Seta da etapa ${nomes.get(e.de) ?? 'sem nome'} para a etapa ${nomes.get(e.para) ?? 'sem nome'}, saída ${saida}`,
-      style: { stroke: ligadaSelecao ? '#1e4d3b' : '#c9c0ac', strokeWidth: ligadaSelecao ? 2 : 1.5 },
+      style: { stroke: ligadaSelecao ? 'var(--color-salvia)' : 'var(--color-linha-campo)', strokeWidth: ligadaSelecao ? 2 : 1.5 },
     }
   })
 }

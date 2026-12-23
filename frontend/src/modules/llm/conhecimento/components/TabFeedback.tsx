@@ -3,7 +3,7 @@
 // O texto cru da conversa nunca vira documento sozinho.
 import { useState } from 'react'
 import { Inbox } from 'lucide-react'
-import { Badge, Banner, Button, EmptyState, ErrorState, Select, Skeleton, useToast } from '@/shared/ui'
+import { Badge, Banner, Button, EmptyState, ErrorState, Select, Skeleton, useToast, Card } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
 import type { RagFeedbackStatus } from '@/shared/contracts/_generated/conhecimento'
 import { usePromoverFeedback, useFeedback, useTriarFeedback, type Feedback } from '../api'
@@ -78,10 +78,8 @@ export function TabFeedback() {
       {lista.isSuccess && lista.data.length > 0 && (
         <ul className="flex flex-col gap-2">
           {lista.data.map((f) => (
-            <li
-              key={f.id}
-              className="flex flex-col gap-3 rounded-card border border-linha bg-cartao p-4 shadow-cartao transition-shadow hover:shadow-elevado"
-            >
+            <li key={f.id}>
+              <Card className="flex flex-col gap-3 p-4 shadow-cartao transition-shadow hover:shadow-elevado">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge tom="marca">{ROTULO_FEEDBACK_TIPO[f.tipo]}</Badge>
                 <Badge tom={TOM_FEEDBACK[f.status]}>{ROTULO_FEEDBACK_STATUS[f.status]}</Badge>
@@ -111,6 +109,7 @@ export function TabFeedback() {
                   </Button>
                 </div>
               )}
+              </Card>
             </li>
           ))}
         </ul>

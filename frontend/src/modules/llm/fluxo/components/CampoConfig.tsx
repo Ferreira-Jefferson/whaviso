@@ -1,7 +1,7 @@
 // Campos da config de um node, gerados do JSON Schema que o catalogo do servidor devolve
 // (string, boolean, inteiro com limites e lista de opcoes). Propriedade de tipo desconhecido e ignorada.
 // Valor vazio remove a chave: o servidor aplica o padrao.
-import { Field, Input, cn, CaixaMarcar } from '@/shared/ui'
+import { Field, Input, CaixaMarcar, ChipAlternar } from '@/shared/ui'
 import { ROTULO_CONFIG, ROTULO_OPCAO } from '../estados'
 
 interface Props {
@@ -74,24 +74,17 @@ export function CampoConfig({ esquema, valores, onMudar }: Props) {
                 {opcoes.map((op) => {
                   const on = marcadas.includes(op)
                   return (
-                    <button
+                    <ChipAlternar
                       key={op}
-                      type="button"
-                      role="switch"
-                      aria-checked={on}
-                      onClick={() => {
+                      marcado={on}
+                      aoMudar={() => {
                         const prox = on ? marcadas.filter((m) => m !== op) : [...marcadas, op]
                         // minItems 1: nunca deixa a lista vazia.
                         if (prox.length > 0) onMudar(chave, opcoes.filter((o) => prox.includes(o)))
                       }}
-                      className={cn(
-                        'inline-flex min-h-11 items-center rounded-pill border px-4 text-sm font-medium transition-colors',
-                        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia',
-                        on ? 'border-salvia bg-salvia text-papel' : 'border-linha bg-cartao text-tinta-2 hover:bg-papel-2',
-                      )}
                     >
                       {ROTULO_OPCAO[op] ?? op}
-                    </button>
+                    </ChipAlternar>
                   )
                 })}
               </div>

@@ -2,7 +2,7 @@
 // principal: entra só quando a visão "Mapa" está aberta. O container tem altura definida (o React
 // Flow exige) e um fallback enquanto o chunk carrega.
 import { Suspense, lazy } from 'react'
-import { Skeleton } from '@/shared/ui'
+import { Card, Skeleton } from '@/shared/ui'
 import type { FluxoGrafo, FluxoProblema } from '@/shared/contracts/_generated/fluxo'
 import type { ItemCatalogo } from '../api'
 
@@ -18,10 +18,10 @@ interface Props {
 
 export function FluxoCanvas(props: Props) {
   return (
-    <div className="h-[clamp(420px,60vh,680px)] overflow-hidden rounded-card border border-linha bg-papel-2">
+    <Card className="h-[clamp(420px,60vh,680px)] overflow-hidden bg-papel-2 p-0">
       <Suspense fallback={<Skeleton className="size-full" />}>
         <Inner {...props} />
       </Suspense>
-    </div>
+    </Card>
   )
 }

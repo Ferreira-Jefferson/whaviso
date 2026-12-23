@@ -3,7 +3,18 @@
 import { useEffect, useState } from 'react'
 import { KeyRound, ShieldCheck } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { Badge, Banner, Button, Field, Input, SecretField, cn, useToast } from '@/shared/ui'
+import {
+  Badge,
+  Banner,
+  Button,
+  Field,
+  Input,
+  SecretField,
+  useToast,
+  Card,
+  IconChip,
+  Switch,
+} from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
 import { useAjustarCredencial, type Estado } from '../api'
 
@@ -53,12 +64,12 @@ export function CartaoCredencial({ estado, podeAlterar = true }: { estado: Estad
   const modeloAlterado = modelo.trim() !== (estado.modelo_preferido ?? '')
 
   return (
-    <div className="flex flex-col gap-5 rounded-card border border-linha bg-cartao p-4 sm:p-5">
+    <Card className="flex flex-col gap-5 p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <span className="flex size-9 flex-none items-center justify-center rounded-full bg-salvia-claro text-salvia">
+          <IconChip className="size-9">
             <KeyRound className="size-5" strokeWidth={1.75} aria-hidden />
-          </span>
+          </IconChip>
           <span className="font-display text-lg font-semibold text-tinta">
             Serviço de IA
           </span>
@@ -87,31 +98,20 @@ export function CartaoCredencial({ estado, podeAlterar = true }: { estado: Estad
       </dl>
 
       {podeAlterar ? (
-      <button
-        type="button"
-        role="switch"
-        aria-checked={estado.ativo}
-        disabled={ajustar.isPending}
-        onClick={() =>
-          void aplicar({ ativo: !estado.ativo }, estado.ativo ? 'Atendente pausado.' : 'Atendente ligado.')
-        }
-        className="flex min-h-11 items-center justify-between gap-3 rounded-input border border-linha bg-papel-2 px-3 py-2.5 text-left transition-colors hover:border-salvia/40 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia disabled:opacity-60"
-      >
-        <span className="min-w-0">
-          <span className="block font-medium text-tinta">Atendente ligado</span>
-          <span className="block text-sm text-tinta-2">
-            {estado.ativo ? 'Usa a senha de acesso para responder.' : 'Pausado: a senha fica guardada, mas não é usada.'}
-          </span>
-        </span>
-        <span
-          className={cn(
-            'inline-flex h-6 w-11 flex-none items-center rounded-pill p-0.5 transition-colors',
-            estado.ativo ? 'bg-salvia' : 'bg-linha',
-          )}
-        >
-          <span className={cn('size-5 rounded-full bg-cartao shadow-sm transition-transform', estado.ativo && 'translate-x-5')} />
-        </span>
-      </button>
+        <div className="flex items-center justify-between gap-3 rounded-input border border-linha bg-papel-2 px-3 py-2.5">
+          <div className="min-w-0">
+            <p className="font-medium text-tinta">Atendente ligado</p>
+            <p className="text-sm text-tinta-2">
+              {estado.ativo ? 'Usa a senha de acesso para responder.' : 'Pausado: a senha fica guardada, mas não é usada.'}
+            </p>
+          </div>
+          <Switch
+            rotulo="Atendente ligado"
+            ligado={estado.ativo}
+            carregando={ajustar.isPending}
+            onMudar={(ativo) => void aplicar({ ativo }, ativo ? 'Atendente ligado.' : 'Atendente pausado.')}
+          />
+        </div>
       ) : (
         <p className="rounded-input border border-linha bg-papel-2 px-3 py-2.5 text-sm text-tinta-2">
           <span className="font-medium text-tinta">{estado.ativo ? 'Atendente ligado' : 'Atendente pausado'}</span>
@@ -146,6 +146,6 @@ export function CartaoCredencial({ estado, podeAlterar = true }: { estado: Estad
           ? 'Por segurança, a senha guardada nunca é exibida de novo, nem para você. Para alterar, cadastre uma nova.'
           : 'Por segurança, a senha guardada nunca é exibida por inteiro.'}
       </p>
-    </div>
+    </Card>
   )
 }

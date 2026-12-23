@@ -2,7 +2,7 @@
 // saída e ações (tornar inicial, remover). Compartilhado pela lista (cartão expandido) e pelo canvas
 // (painel da etapa selecionada), para a edição ser idêntica nas duas visões.
 import { Flag, Trash2 } from 'lucide-react'
-import { Select } from '@/shared/ui'
+import { Button, Select } from '@/shared/ui'
 import type { FluxoGrafo, FluxoNode, FluxoProblema } from '@/shared/contracts/_generated/fluxo'
 import type { ItemCatalogo } from '../api'
 import { arestaDe } from '../grafo'
@@ -87,21 +87,13 @@ export function ConfigNode({
       {podeEditar && (
         <div className="flex flex-wrap gap-2 border-t border-linha pt-3">
           {!inicial && (
-            <button
-              type="button"
-              onClick={onInicial}
-              className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-linha px-4 text-sm font-medium text-tinta hover:bg-papel-2"
-            >
+            <Button type="button" variante="secondary" onClick={onInicial}>
               <Flag className="size-4" aria-hidden /> Tornar etapa inicial
-            </button>
+            </Button>
           )}
-          <button
-            type="button"
-            onClick={onRemover}
-            className="inline-flex min-h-11 items-center gap-2 rounded-pill px-4 text-sm font-medium text-barro-texto hover:bg-barro/10"
-          >
+          <Button type="button" variante="ghost" onClick={onRemover} className="text-barro-texto hover:bg-barro/10">
             <Trash2 className="size-4" aria-hidden /> Remover etapa
-          </button>
+          </Button>
         </div>
       )}
     </div>

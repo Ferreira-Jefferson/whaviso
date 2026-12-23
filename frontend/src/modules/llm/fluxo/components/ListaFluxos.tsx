@@ -1,6 +1,6 @@
 // Lista de fluxos da loja: nome, estado (ativo, versao publicada, rascunho) e acoes.
 import { ChevronRight, GitBranch, Plus } from 'lucide-react'
-import { Badge, Button, EmptyState, ErrorState, IconChip, Skeleton } from '@/shared/ui'
+import { Badge, Button, CartaoClicavel, EmptyState, ErrorState, IconChip, Skeleton } from '@/shared/ui'
 import { formatarData } from '@/shared/format'
 import { useFluxos } from '../api'
 
@@ -40,11 +40,7 @@ export function ListaFluxos({ onAbrir, onNovo }: Props) {
     <ul className="flex flex-col gap-2">
       {lista.data.map((f) => (
         <li key={f.id}>
-          <button
-            type="button"
-            onClick={() => onAbrir(f.id)}
-            className="group flex min-h-16 w-full flex-wrap items-center gap-3 rounded-card border border-linha bg-cartao p-4 text-left transition-colors hover:border-salvia/40 hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
-          >
+          <CartaoClicavel onClick={() => onAbrir(f.id)} className="group min-h-16 flex-wrap p-4">
             <IconChip tom={f.ativo ? 'salvia' : 'neutro'} tamanho="md">
               <GitBranch strokeWidth={1.75} className="size-5" aria-hidden />
             </IconChip>
@@ -65,7 +61,7 @@ export function ListaFluxos({ onAbrir, onNovo }: Props) {
               className="size-5 flex-none text-tinta-2 transition-transform group-hover:translate-x-0.5 group-hover:text-salvia"
               aria-hidden
             />
-          </button>
+          </CartaoClicavel>
         </li>
       ))}
     </ul>

@@ -26,9 +26,10 @@ function NodeFluxoBase({ data, selected }: NodeProps<FluxoRFNode>) {
   const n = data.handles.length
 
   return (
+    // kit-excecao: nó do mapa do React Flow, com largura fixa e anel de seleção; não é um Card
     <div
       className={cn(
-        'relative w-56 rounded-card border bg-cartao px-3 py-2.5 shadow-sm transition-shadow',
+        'relative w-56 rounded-card border bg-cartao px-3 py-2.5 shadow-cartao transition-shadow',
         temErro ? 'border-barro/60' : selected ? 'border-salvia' : 'border-linha',
         selected && 'ring-2 ring-salvia',
       )}

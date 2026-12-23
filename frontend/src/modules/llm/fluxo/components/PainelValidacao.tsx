@@ -1,6 +1,6 @@
 // Resultado da validacao do rascunho: erros bloqueiam a publicacao; avisos nao.
 import { AlertTriangle, CheckCircle2 } from 'lucide-react'
-import { Banner } from '@/shared/ui'
+import { Banner, LinkTexto } from '@/shared/ui'
 import type { FluxoProblema, FluxoValidacao } from '@/shared/contracts/_generated/fluxo'
 import { ROTULO_PROBLEMA } from '../estados'
 
@@ -25,13 +25,9 @@ function Lista({
           <Banner tom={tom}>
             <span className="font-medium">{ROTULO_PROBLEMA[p.codigo]}.</span> {p.mensagem}
             {p.node_id && (
-              <button
-                type="button"
-                onClick={() => irParaNode(p.node_id as string, aoSelecionar)}
-                className="ml-2 min-h-8 font-medium underline underline-offset-2"
-              >
+              <LinkTexto tom="atual" onClick={() => irParaNode(p.node_id as string, aoSelecionar)} className="ml-2">
                 Ver etapa
-              </button>
+              </LinkTexto>
             )}
           </Banner>
         </li>
@@ -51,19 +47,19 @@ export function PainelValidacao({
   return (
     <section aria-label="Resultado da validação" className="flex flex-col gap-3">
       {resultado.valido ? (
-        <div className="flex items-center gap-2 rounded-input border border-folha/20 bg-folha-claro px-3 py-2.5 text-sm text-folha-texto">
+        <Banner tom="sucesso" className="flex items-center gap-2">
           <CheckCircle2 className="size-5 flex-none" aria-hidden />
           Fluxo válido. Pode publicar.
-        </div>
+        </Banner>
       ) : (
-        <div className="flex items-center gap-2 rounded-input border border-barro/20 bg-barro/10 px-3 py-2.5 text-barro-texto">
+        <Banner tom="erro" className="flex items-center gap-2 text-base">
           <AlertTriangle className="size-5 flex-none" aria-hidden />
           <h3 className="font-display text-base font-semibold">
             {resultado.erros.length === 1
               ? '1 problema impede a publicação'
               : `${resultado.erros.length} problemas impedem a publicação`}
           </h3>
-        </div>
+        </Banner>
       )}
       {resultado.erros.length > 0 && <Lista itens={resultado.erros} tom="erro" aoSelecionar={aoSelecionar} />}
       {resultado.avisos.length > 0 && (

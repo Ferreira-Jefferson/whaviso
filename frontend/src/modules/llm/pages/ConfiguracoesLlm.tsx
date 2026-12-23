@@ -2,7 +2,7 @@
 // metadado e nunca a exibe de volta. Rota 'llm' (grupo config).
 import { useState, type ReactNode } from 'react'
 import { Gauge, KeyRound } from 'lucide-react'
-import { ErrorState, Skeleton, Tabs, type TabItem, Pagina } from '@/shared/ui'
+import { ErrorState, Skeleton, Tabs, type TabItem, Pagina, Card, IconChip } from '@/shared/ui'
 import { useCredencial, usePodeNaLojaAtiva, useUso } from '../api'
 import { CartaoCredencial } from '../components/CartaoCredencial'
 import { FormularioChave } from '../components/FormularioChave'
@@ -12,11 +12,11 @@ type Aba = 'chave' | 'uso'
 
 function Esqueleto() {
   return (
-    <div aria-busy="true" aria-label="Carregando" className="flex flex-col gap-3 rounded-card border border-linha bg-cartao p-4">
+    <Card aria-busy="true" aria-label="Carregando" className="flex flex-col gap-3 p-4">
       <Skeleton className="h-6 w-1/3" />
       <Skeleton className="h-11 w-full" />
       <Skeleton className="h-11 w-full" />
-    </div>
+    </Card>
   )
 }
 
@@ -44,13 +44,13 @@ export default function ConfiguracoesLlm() {
             <>
               <CartaoCredencial estado={credencial.data} podeAlterar={podeConfigurar !== false} />
               {podeConfigurar === false && (
-                <div className="flex flex-col gap-1 rounded-card border border-linha bg-cartao p-4 sm:p-5">
+                <Card className="flex flex-col gap-1 p-4 sm:p-5">
                   <h3 className="font-display text-base font-semibold text-tinta">Só o dono troca a senha de acesso</h3>
                   <p className="text-sm text-tinta-2">
                     A senha de acesso gera gasto na conta do dono. Só o dono da conta cadastra ou troca a senha, e liga
                     ou pausa o atendente. Se algo precisa mudar, peça ao dono.
                   </p>
-                </div>
+                </Card>
               )}
               {podeConfigurar === true && (
                 <>
@@ -93,9 +93,7 @@ export default function ConfiguracoesLlm() {
 function SecaoTitulo({ icone, titulo, descricao }: { icone: ReactNode; titulo: string; descricao: string }) {
   return (
     <div className="flex items-start gap-3">
-      <span className="mt-0.5 flex size-9 flex-none items-center justify-center rounded-full bg-salvia-claro text-salvia">
-        {icone}
-      </span>
+      <IconChip className="mt-0.5 size-9">{icone}</IconChip>
       <div className="min-w-0">
         <h2 className="font-display text-lg font-semibold text-tinta">{titulo}</h2>
         <p className="mt-0.5 text-sm text-tinta-2">{descricao}</p>

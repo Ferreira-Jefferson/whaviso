@@ -17,6 +17,7 @@ import {
   Textarea,
   useToast,
   CaixaMarcar,
+  Card,
 } from '@/shared/ui'
 import { AvaliacaoCriar, type DocumentoTipo } from '@/shared/contracts/_generated/conhecimento'
 import { useAtualizarAvaliacao, useAvaliacoes, useCriarAvaliacao, useDocumentos } from '../api'
@@ -75,10 +76,8 @@ export function TabAvaliacao() {
         </p>
         <ul className="flex flex-col gap-2">
           {lista.data.map((a) => (
-            <li
-              key={a.id}
-              className="flex flex-col gap-2 rounded-card border border-linha bg-cartao p-4 shadow-cartao transition-shadow hover:shadow-elevado"
-            >
+            <li key={a.id}>
+              <Card className="flex flex-col gap-2 p-4 shadow-cartao transition-shadow hover:shadow-elevado">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="min-w-0 flex-1 font-medium text-tinta">{a.pergunta}</p>
                 {a.tipo && <Badge>{ROTULO_TIPO[a.tipo]}</Badge>}
@@ -100,6 +99,7 @@ export function TabAvaliacao() {
                   {a.ativo ? 'Desativar' : 'Reativar'}
                 </Button>
               </div>
+              </Card>
             </li>
           ))}
         </ul>

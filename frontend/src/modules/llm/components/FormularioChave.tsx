@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from 'react'
 import { ShieldCheck } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { Banner, Button, Field, Input, useToast } from '@/shared/ui'
+import { Banner, Button, Field, Input, useToast, Card } from '@/shared/ui'
 import type { ProvedorLlm } from '@/shared/contracts/_generated/enums'
 import { ChaveLlm, type ResultadoValidacaoLlm } from '@/shared/contracts/_generated/configuracoes_llm'
 import { useDefinirCredencial, useTestarChave } from '../api'
@@ -75,57 +75,55 @@ export function FormularioChave({
   const ocupado = definir.isPending || testar.isPending
 
   return (
-    <form
-      onSubmit={(e) => void salvar(e)}
-      autoComplete="off"
-      className="flex flex-col gap-4 rounded-card border border-linha bg-cartao p-4 sm:p-5"
-    >
-      <div className="flex items-start gap-2.5 rounded-input border border-salvia/20 bg-salvia-claro px-3 py-2.5 text-sm text-salvia">
-        <ShieldCheck className="mt-0.5 size-4 flex-none" strokeWidth={1.75} aria-hidden />
-        <p>
-          A senha é guardada protegida e nunca é mostrada de novo, nem para você. Ao salvar, conferimos se ela
-          funciona no serviço antes de gravar.
-        </p>
-      </div>
+    <Card className="p-4 sm:p-5">
+      <form onSubmit={(e) => void salvar(e)} autoComplete="off" className="flex flex-col gap-4">
+        <Banner className="flex items-start gap-2.5">
+          <ShieldCheck className="mt-0.5 size-4 flex-none" strokeWidth={1.75} aria-hidden />
+          <p>
+            A senha é guardada protegida e nunca é mostrada de novo, nem para você. Ao salvar, conferimos se ela
+            funciona no serviço antes de gravar.
+          </p>
+        </Banner>
 
-      <div className="grid gap-4">
-        <Field label="Modelo de IA (opcional)" dica="Deixe vazio para o serviço escolher.">
-          <Input value={modelo} maxLength={120} onChange={(e) => setModelo(e.target.value)} disabled={ocupado} />
+        <div className="grid gap-4">
+          <Field label="Modelo de IA (opcional)" dica="Deixe vazio para o serviço escolher.">
+            <Input value={modelo} maxLength={120} onChange={(e) => setModelo(e.target.value)} disabled={ocupado} />
+          </Field>
+        </div>
+
+        <Field label={configurada ? 'Nova senha de acesso' : 'Senha de acesso do serviço'}>
+          <Input
+            type="password"
+            value={chave}
+            onChange={(e) => setChave(e.target.value)}
+            autoComplete="new-password"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            maxLength={512}
+            disabled={ocupado}
+          />
         </Field>
-      </div>
 
-      <Field label={configurada ? 'Nova senha de acesso' : 'Senha de acesso do serviço'}>
-        <Input
-          type="password"
-          value={chave}
-          onChange={(e) => setChave(e.target.value)}
-          autoComplete="new-password"
-          autoCapitalize="off"
-          autoCorrect="off"
-          spellCheck={false}
-          maxLength={512}
-          disabled={ocupado}
-        />
-      </Field>
+        {msg && <Banner tom={msg.tom}>{msg.texto}</Banner>}
+        {erro && <Banner tom="erro">{erro}</Banner>}
 
-      {msg && <Banner tom={msg.tom}>{msg.texto}</Banner>}
-      {erro && <Banner tom="erro">{erro}</Banner>}
-
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button
-          type="button"
-          variante="secondary"
-          loading={testar.isPending}
-          disabled={definir.isPending || !chave}
-          onClick={() => void testarChave()}
-        >
-          Testar senha
-        </Button>
-        <Button type="submit" loading={definir.isPending} disabled={testar.isPending || !chave}>
-          {configurada ? 'Trocar senha' : 'Salvar senha'}
-        </Button>
-      </div>
-    </form>
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <Button
+            type="button"
+            variante="secondary"
+            loading={testar.isPending}
+            disabled={definir.isPending || !chave}
+            onClick={() => void testarChave()}
+          >
+            Testar senha
+          </Button>
+          <Button type="submit" loading={definir.isPending} disabled={testar.isPending || !chave}>
+            {configurada ? 'Trocar senha' : 'Salvar senha'}
+          </Button>
+        </div>
+      </form>
+    </Card>
   )
 }
 

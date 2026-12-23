@@ -114,14 +114,14 @@ export default function FluxoCanvasReactFlow({
       maxZoom={1.75}
       proOptions={{ hideAttribution: false }}
     >
-      <Background variant={BackgroundVariant.Dots} gap={18} size={1} color="#e5decf" />
+      <Background variant={BackgroundVariant.Dots} gap={18} size={1} color="var(--color-linha)" />
       <Controls showInteractive={false} />
       <MiniMap
         style={MINIMAPA}
         pannable
         zoomable
-        nodeColor={(n) => ((n.data as FluxoNodeData)?.inicial ? '#1e4d3b' : '#c9c0ac')}
-        maskColor="rgba(243,238,227,0.6)"
+        nodeColor={(n) => ((n.data as FluxoNodeData)?.inicial ? 'var(--color-salvia)' : 'var(--color-linha-campo)')}
+        maskColor="color-mix(in srgb, var(--color-papel-2) 60%, transparent)"
       />
     </ReactFlow>
     </div>
