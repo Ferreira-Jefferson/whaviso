@@ -290,7 +290,10 @@ export default function Pedidos() {
 
       <div hidden={visao !== 'quadro'} data-testid="filtros-quadro" className="mb-1 mt-3 flex flex-wrap gap-2.5 md:mb-4 md:mt-3.5">
         <SegmentedControl ariaLabel="Modalidade" value={modalidade} onChange={setModalidade} options={OPCOES_MODALIDADE} />
-        <SegmentedControl ariaLabel="Origem" value={origem} onChange={setOrigem} options={OPCOES_ORIGEM} />
+        {/* Cinco origens não cabem no celular: a pílula rola em vez de quebrar em duas linhas. */}
+        <div className="max-w-full overflow-x-auto">
+          <SegmentedControl ariaLabel="Origem" value={origem} onChange={setOrigem} options={OPCOES_ORIGEM} semQuebra />
+        </div>
       </div>
 
       {visao === 'quadro' && kanban.isPending && <EsqueletoQuadro />}
