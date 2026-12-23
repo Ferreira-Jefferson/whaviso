@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Search, Users } from 'lucide-react'
+import { Users } from 'lucide-react'
 import { formatarData, rotuloCliente } from '@/shared/format'
 import {
   Avatar,
   SeloSuspeito,
-  Button,
+  CampoBusca,
+  CarregarMais,
   cn,
   EmptyState,
   ErrorState,
-  Input,
   Skeleton,
   TableResponsive,
   type ColunaTabela,
@@ -79,17 +79,13 @@ export default function Clientes() {
       titulo="Clientes"
       descricao="Quem pede na sua loja."
       acoes={
-        <div className="relative w-full sm:w-72">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-tinta-2" aria-hidden />
-          <Input
-            type="search"
-            value={busca}
-            onChange={(e) => setBusca(e.target.value)}
-            placeholder="Buscar por nome ou telefone"
-            aria-label="Buscar clientes"
-            className="pl-9"
-          />
-        </div>
+        <CampoBusca
+          rotulo="Buscar clientes"
+          placeholder="Buscar por nome ou telefone"
+          valor={busca}
+          aoMudar={setBusca}
+          className="w-full sm:w-72"
+        />
       }
       classNameAcoes="w-full sm:w-auto"
     >
@@ -122,17 +118,13 @@ export default function Clientes() {
             onRowClick={(c) => setAbertoId(c.id)}
             legenda="Lista de clientes"
           />
-          {lista.hasNextPage && (
-            <div className="mt-4 flex justify-center">
-              <Button
-                variante="secondary"
-                loading={lista.isFetchingNextPage}
-                onClick={() => void lista.fetchNextPage()}
-              >
-                Ver mais
-              </Button>
-            </div>
-          )}
+          <CarregarMais
+            temMais={lista.hasNextPage}
+            carregando={lista.isFetchingNextPage}
+            aoCarregar={() => void lista.fetchNextPage()}
+            rotulo="Ver mais"
+            className="mt-4"
+          />
         </>
       )}
 

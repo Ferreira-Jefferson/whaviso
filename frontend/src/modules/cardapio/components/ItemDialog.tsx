@@ -2,7 +2,7 @@
 // A disponibilidade (ligar/desligar, esgotado) tem fluxo proprio na lista, nao fica aqui.
 import { useEffect, useState } from 'react'
 import { ApiError } from '@/shared/api_client'
-import { Banner, Button, Dialog, Field, Input, MoneyInput, Select, Textarea, CaixaMarcar } from '@/shared/ui'
+import { Banner, Button, Dialog, Field, Input, MoneyInput, Select, Textarea, CaixaMarcar, ChipAlternar } from '@/shared/ui'
 import { LIMITE_AVISO_CENTAVOS } from '@/shared/ui/centavosDeTexto'
 import { brl } from '@/shared/format'
 import type { ItemResolvido } from '@/shared/contracts/_generated/cardapio'
@@ -243,19 +243,14 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
             {DIAS_SEMANA.map((d) => {
               const ligado = dias.includes(d.valor)
               return (
-                <button
+                <ChipAlternar
                   key={d.valor}
-                  type="button"
                   disabled={horarioEspecial}
-                  aria-pressed={ligado}
-                  onClick={() => setDias((a) => (ligado ? a.filter((x) => x !== d.valor) : [...a, d.valor]))}
-                  className={
-                    'min-h-11 min-w-12 rounded-input border px-3 text-sm font-medium transition-colors disabled:opacity-50 ' +
-                    (ligado ? 'border-salvia bg-salvia-claro/40 text-salvia' : 'border-linha text-tinta hover:bg-papel-2')
-                  }
+                  marcado={ligado}
+                  aoMudar={() => setDias((a) => (ligado ? a.filter((x) => x !== d.valor) : [...a, d.valor]))}
                 >
                   {d.curto}
-                </button>
+                </ChipAlternar>
               )
             })}
           </div>

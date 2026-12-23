@@ -2,7 +2,7 @@
 // e ativar/desativar. Sincronizar pode responder 501 (provedor ainda nao integrado): vira aviso.
 import { Link2, RefreshCw, Store, UtensilsCrossed } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { Badge, Button, Card, Banner, IconChip, cn, useToast } from '@/shared/ui'
+import { Badge, Button, Card, Banner, Dado, IconChip, cn, useToast } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
 import type { CanalEstado } from '@/shared/contracts/_generated/canais'
 import { useAjustarCanal, useSincronizarCanal } from '../api'
@@ -77,22 +77,15 @@ export function CardCanal({ info, estado, aoConectar }: Props) {
 
       {estado && (
         <dl className="grid gap-2.5 border-t border-linha pt-4 text-sm">
-          <div className="flex items-center justify-between gap-3">
-            <dt className="flex-none text-tinta-2">Credencial</dt>
-            <dd className="tabular text-tinta">{estado.ultimos4 ? `•••• ${estado.ultimos4}` : 'Cadastrada'}</dd>
-          </div>
+          <Dado rotulo="Credencial" classNameValor="tabular">
+            {estado.ultimos4 ? `•••• ${estado.ultimos4}` : 'Cadastrada'}
+          </Dado>
           {estado.config.merchant_id && (
-            <div className="flex items-center justify-between gap-3">
-              <dt className="flex-none text-tinta-2">Loja no canal</dt>
-              <dd className="min-w-0 truncate text-right text-tinta">{estado.config.merchant_id}</dd>
-            </div>
+            <Dado rotulo="Loja no canal">{estado.config.merchant_id}</Dado>
           )}
-          <div className="flex items-center justify-between gap-3">
-            <dt className="flex-none text-tinta-2">Última sincronização</dt>
-            <dd className="text-right text-tinta">
-              {estado.ultima_sincronizacao_em ? formatarDataHora(estado.ultima_sincronizacao_em) : 'Nunca'}
-            </dd>
-          </div>
+          <Dado rotulo="Última sincronização">
+            {estado.ultima_sincronizacao_em ? formatarDataHora(estado.ultima_sincronizacao_em) : 'Nunca'}
+          </Dado>
         </dl>
       )}
       {erroSync && <Banner tom="erro">{erroSync}</Banner>}

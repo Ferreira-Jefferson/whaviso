@@ -1,7 +1,6 @@
 // 404 amigavel: leva de volta ao painel (a RequireAuth manda para o login se nao houver sessao).
 import { useEffect } from 'react'
-import { Link } from 'react-router'
-import { BellLogo, Button } from '@/shared/ui'
+import { BellLogo, LinkBotao } from '@/shared/ui'
 import { ROTA_INICIAL } from './rotas'
 
 export default function NotFound() {
@@ -17,9 +16,7 @@ export default function NotFound() {
       <p className="font-display text-6xl font-semibold text-linha">404</p>
       <h1 className="font-display text-3xl text-salvia">Não encontramos esta página</h1>
       <p className="max-w-sm text-tinta-2">O link pode ter mudado. Vamos te levar de volta ao painel.</p>
-      <Link to={ROTA_INICIAL}>
-        <Button>Ir para o painel</Button>
-      </Link>
+      <LinkBotao para={ROTA_INICIAL}>Ir para o painel</LinkBotao>
     </div>
   )
 }

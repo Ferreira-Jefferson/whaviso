@@ -20,6 +20,8 @@ import {
   useToast,
   FormaEntregaDialog,
   Pagina,
+  Contador,
+  LinkTexto,
 } from '@/shared/ui'
 import type { FormaNaEntrega } from '@/shared/ui'
 import {
@@ -431,9 +433,7 @@ export default function Despacho() {
                 titulo="Nenhum motoboy ativo"
                 descricao="Cadastre um motoboy para atribuir entregas."
                 acao={
-                  <Link to="/motoboys" className="font-medium text-salvia underline underline-offset-2">
-                    Cadastrar motoboy
-                  </Link>
+                  <LinkTexto para="/motoboys">Cadastrar motoboy</LinkTexto>
                 }
               />
             ) : (
@@ -556,16 +556,4 @@ export default function Despacho() {
 function inicialMotoboy(nome: string): string {
   const letra = nome.trim().charAt(0)
   return letra ? letra.toUpperCase() : '?'
-}
-
-function Contador({ icone, rotulo, valor }: { icone: React.ReactNode; rotulo: string; valor: number }) {
-  return (
-    <div className="flex min-w-0 flex-1 flex-col gap-1.5 px-2 py-3 sm:px-5">
-      <dt className="flex items-center gap-1 text-mini font-bold uppercase tracking-[0.02em] text-tinta-2 sm:gap-1.5 sm:tracking-[0.06em]">
-        <span className="hidden text-salvia min-[400px]:inline">{icone}</span>
-        {rotulo}
-      </dt>
-      <dd className="font-display text-2xl font-semibold leading-none tabular-nums text-tinta">{valor}</dd>
-    </div>
-  )
 }

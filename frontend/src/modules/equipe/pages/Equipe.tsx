@@ -20,6 +20,7 @@ import {
   Skeleton,
   useToast,
   Pagina,
+  Recolhivel,
 } from '@/shared/ui'
 import {
   useAlterarAcesso,
@@ -248,16 +249,15 @@ export default function Equipe() {
             ))}
           </ul>
           {inativos.length > 0 && (
-            <details className="text-sm text-tinta-2">
-              <summary className="cursor-pointer">Acessos removidos ({inativos.length})</summary>
-              <ul className="mt-2 flex flex-col gap-1">
+            <Recolhivel titulo={`Acessos removidos (${inativos.length})`}>
+              <ul className="flex flex-col gap-1 text-tinta-2">
                 {inativos.map((m) => (
                   <li key={m.id}>
                     {rotuloMembro(m)} · {ROTULO_CARGO[m.papel]} em {rotuloLoja(m.loja_id)}
                   </li>
                 ))}
               </ul>
-            </details>
+            </Recolhivel>
           )}
         </section>
 

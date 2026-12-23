@@ -1,7 +1,7 @@
 // Coluna da esquerda do suporte da loja: lista de chamados e o botao de abrir um novo.
 import type { UseQueryResult } from '@tanstack/react-query'
 import { LifeBuoy, Plus } from 'lucide-react'
-import { Badge, Button, cn, EmptyState, ErrorState, Skeleton } from '@/shared/ui'
+import { Badge, Button, cn, EmptyState, ErrorState, ItemLista, Skeleton } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
 import type { ListaChamados as ListaChamadosDto } from '@/shared/contracts/_generated/suporte'
 import { ROTULO_STATUS, TOM_STATUS } from '../rotulos'
@@ -41,23 +41,18 @@ export function ListaChamados({ query, selecionadoId, aoSelecionar, aoAbrirNovo,
 
         {query.isSuccess &&
           itens.map((c) => (
-            <button
+            <ItemLista
               key={c.id}
-              type="button"
-              aria-current={c.id === selecionadoId ? 'true' : undefined}
+              selecionado={c.id === selecionadoId}
               onClick={() => aoSelecionar(c.id)}
-              className={cn(
-                'flex w-full flex-col gap-1.5 border-b border-linha px-4 py-3 text-left transition-colors',
-                'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-salvia',
-                c.id === selecionadoId ? 'bg-salvia-claro shadow-marcador' : 'hover:bg-papel-2',
-              )}
+              className="flex-col gap-1.5"
             >
-              <span className="flex items-start justify-between gap-2">
+              <span className="flex w-full items-start justify-between gap-2">
                 <span className="min-w-0 flex-1 truncate font-bold text-tinta">{c.assunto}</span>
                 <Badge tom={TOM_STATUS[c.status]}>{ROTULO_STATUS[c.status]}</Badge>
               </span>
               <span className="text-xs text-tinta-2">Atualizado em {formatarDataHora(c.atualizado_em)}</span>
-            </button>
+            </ItemLista>
           ))}
       </div>
     </section>

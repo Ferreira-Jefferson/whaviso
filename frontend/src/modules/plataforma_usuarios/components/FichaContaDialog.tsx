@@ -1,9 +1,9 @@
 // Ficha da conta (operador): lojas, saude do WhatsApp, membros e ultima assinatura. So metadado:
 // sem contato (telefone/e-mail) e sem nenhum conteudo da loja (conversa, pedido, cliente final).
 // Suspender/reativar assinatura NAO mora aqui (modulo de cobranca).
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { ApiError } from '@/shared/api_client'
-import { AreaErroConsole, Avatar, Badge, Banner, ConfirmDialog, Dialog, Button, Field, Input, Select, Skeleton, useToast } from '@/shared/ui'
+import { AreaErroConsole, Avatar, Badge, Banner, ConfirmDialog, Dialog, Button, Field, Input, Select, Skeleton, useToast, SecaoJanela } from '@/shared/ui'
 import { brl, formatarData, formatarDataHora } from '@/shared/format'
 import type {
   PlataformaContaFicha,
@@ -54,15 +54,6 @@ export function FichaContaDialog({ contaId, aoFechar }: Props) {
   )
 }
 
-function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
-  return (
-    <section className="mt-5 first:mt-0">
-      <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-tinta-2">{titulo}</h3>
-      {children}
-    </section>
-  )
-}
-
 function Conteudo({ ficha }: { ficha: PlataformaContaFicha }) {
   const nomeLoja = (id: string | null) =>
     id == null ? 'Todas as lojas' : (ficha.lojas.find((l) => l.id === id)?.rotulo ?? `Loja ${idCurto(id)}`)
@@ -81,7 +72,7 @@ function Conteudo({ ficha }: { ficha: PlataformaContaFicha }) {
         </div>
       </div>
 
-      <Secao titulo="Assinatura">
+      <SecaoJanela titulo="Assinatura">
         {a ? (
           <dl className="grid grid-cols-1 gap-x-6 gap-y-1.5 rounded-input border border-linha bg-papel-2 p-4 text-sm sm:grid-cols-2">
             <Linha rotulo="Situação" valor={ROTULO_SITUACAO[a.status]} />
@@ -95,9 +86,9 @@ function Conteudo({ ficha }: { ficha: PlataformaContaFicha }) {
         ) : (
           <p className="text-sm text-tinta-2">Esta conta ainda não tem assinatura.</p>
         )}
-      </Secao>
+      </SecaoJanela>
 
-      <Secao titulo={`Lojas (${ficha.lojas.length})`}>
+      <SecaoJanela titulo={`Lojas (${ficha.lojas.length})`}>
         {ficha.lojas.length === 0 ? (
           <p className="text-sm text-tinta-2">Cadastro sem loja ainda.</p>
         ) : (
@@ -107,9 +98,9 @@ function Conteudo({ ficha }: { ficha: PlataformaContaFicha }) {
             ))}
           </ul>
         )}
-      </Secao>
+      </SecaoJanela>
 
-      <Secao titulo={`Membros (${ficha.membros.length})`}>
+      <SecaoJanela titulo={`Membros (${ficha.membros.length})`}>
         {ficha.membros.length === 0 ? (
           <p className="text-sm text-tinta-2">Nenhum membro.</p>
         ) : (
@@ -129,7 +120,7 @@ function Conteudo({ ficha }: { ficha: PlataformaContaFicha }) {
           </ul>
         )}
         <p className="mt-2 text-xs text-tinta-2">Por privacidade, o console não mostra contato nem dados de uso da loja.</p>
-      </Secao>
+      </SecaoJanela>
 
       <SecaoChavesApi contaId={ficha.id} />
     </div>
@@ -247,7 +238,7 @@ function SecaoChavesApi({ contaId }: { contaId: string }) {
   const semPermissao = chaves.error instanceof ApiError && chaves.error.status === 403
 
   return (
-    <Secao titulo="Chaves de API">
+    <SecaoJanela titulo="Chaves de API">
       {chaves.isPending && <Skeleton className="h-12 w-full" />}
       {semPermissao && <p className="text-sm text-tinta-2">Apenas administradores gerenciam as chaves de API.</p>}
       {chaves.isError && !semPermissao && (
@@ -325,7 +316,7 @@ function SecaoChavesApi({ contaId }: { contaId: string }) {
           A chave {alvo?.mascara} deixa de funcionar agora e não volta a valer. O cliente precisará de uma chave nova.
         </p>
       </ConfirmDialog>
-    </Secao>
+    </SecaoJanela>
   )
 }
 

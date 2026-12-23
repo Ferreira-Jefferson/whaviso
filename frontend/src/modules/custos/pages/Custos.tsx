@@ -3,7 +3,7 @@
 // Periodo maximo de 92 dias (limite da api). Mobile-first (390 a 1280).
 import { useMemo, useState } from 'react'
 import { CalendarDays, Flame, Wallet } from 'lucide-react'
-import { Card, EmptyState, StatCard, SeletorPeriodo, Pagina } from '@/shared/ui'
+import { Card, EmptyState, StatCard, SeletorPeriodo, Pagina, BlocoPainel } from '@/shared/ui'
 import { formatarCentavos } from '@/shared/format'
 import { useResumoCustos } from '../api'
 import { BarrasVerticais, type Coluna } from '../components/BarrasVerticais'
@@ -102,7 +102,7 @@ export default function Custos() {
             </ul>
           </Secao>
 
-          <Secao titulo="Por origem" descricao="De qual parte do sistema veio o gasto." carregando={q.isPending}>
+          <BlocoPainel titulo="Por origem" descricao="De qual parte do sistema veio o gasto." carregando={q.isPending}>
             <ul className="divide-y divide-linha">
               {r?.por_origem.map((o) => (
                 <li key={o.origem} className="flex items-center gap-3 py-2 text-sm">
@@ -111,7 +111,7 @@ export default function Custos() {
                 </li>
               ))}
             </ul>
-          </Secao>
+          </BlocoPainel>
           </div>
 
           <Card>

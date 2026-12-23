@@ -1,9 +1,21 @@
 // Painel do chamado selecionado (lado da loja): cabecalho com status, o fio de mensagens e a caixa
 // de resposta. Quem fechou (resolvido) nao responde mais; abrir de novo = abrir outro chamado.
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
-import { ArrowLeft, CircleCheck, Send } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowLeft, CircleCheck } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { Badge, Banner, Button, cn, ConfirmDialog, ErrorState, Spinner, useToast } from '@/shared/ui'
+import {
+  Badge,
+  Banner,
+  BolhaMensagem,
+  BotaoIcone,
+  Button,
+  CampoMensagem,
+  cn,
+  ConfirmDialog,
+  ErrorState,
+  Spinner,
+  useToast,
+} from '@/shared/ui'
 import { formatarDataHora, formatarHora } from '@/shared/format'
 import type { ChamadoMensagem } from '@/shared/contracts/_generated/suporte'
 import { useChamado, useConcederAcesso, useEnviarMensagem, useResolverChamado } from '../api'
@@ -70,16 +82,11 @@ export function PainelChamado({ chamadoId, aoVoltar, className }: Props) {
   }
 
   return (
-    <section aria-label="Chamado" className={cn('flex min-h-0 flex-col bg-papel-2', className)}>
+    <section aria-label="Chamado" className={cn('flex min-h-0 min-w-0 flex-col bg-papel-2', className)}>
       <header className="flex flex-none items-center gap-3 border-b border-linha bg-cartao px-3 py-2.5">
-        <button
-          type="button"
-          onClick={aoVoltar}
-          aria-label="Voltar para a lista"
-          className="inline-flex size-10 flex-none items-center justify-center rounded-pill text-tinta-2 hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia md:hidden"
-        >
+        <BotaoIcone rotulo="Voltar para a lista" onClick={aoVoltar} className="md:hidden">
           <ArrowLeft className="size-5" aria-hidden />
-        </button>
+        </BotaoIcone>
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold text-tinta">{chamado?.assunto ?? (ficha.isPending ? 'Carregando…' : 'Chamado')}</p>
           {chamado && (
@@ -90,15 +97,16 @@ export function PainelChamado({ chamadoId, aoVoltar, className }: Props) {
           )}
         </div>
         {chamado && !resolvido && (
-          <button
-            type="button"
+          <Button
+            variante="secondary"
+            tamanho="sm"
+            className="flex-none"
+            loading={resolver.isPending}
             onClick={() => setConfirmarResolver(true)}
-            disabled={resolver.isPending}
-            className="inline-flex min-h-10 flex-none items-center gap-1.5 rounded-pill border border-linha bg-cartao px-3 text-miudo font-bold text-tinta-2 hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia disabled:opacity-60"
           >
-            {resolver.isPending ? <Spinner /> : <CircleCheck className="size-4" aria-hidden />}
+            {!resolver.isPending && <CircleCheck className="size-4" aria-hidden />}
             Marcar resolvido
-          </button>
+          </Button>
         )}
       </header>
 
@@ -116,7 +124,7 @@ export function PainelChamado({ chamadoId, aoVoltar, className }: Props) {
           ) : (
             <div className="space-y-1.5">
               {mensagens.map((m) => (
-                <BolhaMensagem key={m.id} mensagem={m} />
+                <Mensagem key={m.id} mensagem={m} />
               ))}
             </div>
           )
@@ -143,7 +151,12 @@ export function PainelChamado({ chamadoId, aoVoltar, className }: Props) {
             </p>
           </div>
         ) : (
-          <Composer aoEnviar={aoEnviar} enviando={enviar.isPending} />
+          <CampoMensagem
+            rotulo="Mensagem para a equipe Whaviso"
+            maximo={MENSAGEM_MAX}
+            aoEnviar={aoEnviar}
+            enviando={enviar.isPending}
+          />
         )
       )}
 
@@ -162,76 +175,15 @@ export function PainelChamado({ chamadoId, aoVoltar, className }: Props) {
 }
 
 /** Uma bolha: a loja sai pela direita; a equipe Whaviso entra pela esquerda. */
-function BolhaMensagem({ mensagem }: { mensagem: ChamadoMensagem }) {
+function Mensagem({ mensagem }: { mensagem: ChamadoMensagem }) {
   const daLoja = mensagem.autor_tipo === 'loja'
-  const hora = formatarHora(mensagem.criado_em)
   return (
-    <div className={cn('flex', daLoja ? 'justify-end' : 'justify-start')}>
-      <div
-        className={cn(
-          'max-w-[82%] rounded-2xl px-3 py-2 text-sm shadow-sm sm:max-w-[72%]',
-          daLoja ? 'rounded-tr-sm bg-salvia text-papel' : 'rounded-tl-sm border border-linha bg-cartao text-tinta',
-        )}
-      >
-        <p className={cn('mb-0.5 text-mini font-bold', daLoja ? 'text-papel/80' : 'text-salvia')}>
-          {daLoja ? 'Você' : 'Equipe Whaviso'}
-        </p>
-        <p className="whitespace-pre-wrap break-words">{mensagem.texto}</p>
-        <span
-          className={cn('mt-1 flex items-center justify-end gap-1 text-mini tabular-nums', daLoja ? 'text-papel/70' : 'text-tinta-2')}
-        >
-          {hora}
-        </span>
-      </div>
-    </div>
-  )
-}
-
-/** Caixa de resposta do chamado (Enter envia; Shift+Enter quebra linha). */
-function Composer({ aoEnviar, enviando }: { aoEnviar: (texto: string) => void; enviando: boolean }) {
-  const [texto, setTexto] = useState('')
-  const limpo = texto.trim()
-  const podeEnviar = limpo.length > 0 && limpo.length <= MENSAGEM_MAX && !enviando
-
-  function enviar() {
-    if (!podeEnviar) return
-    aoEnviar(limpo)
-    setTexto('')
-  }
-
-  function aoSubmeter(e: FormEvent) {
-    e.preventDefault()
-    enviar()
-  }
-
-  function aoTeclar(e: KeyboardEvent<HTMLTextAreaElement>) {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault()
-      enviar()
-    }
-  }
-
-  return (
-    <form onSubmit={aoSubmeter} className="flex-none border-t border-linha bg-cartao px-3 py-2.5">
-      <div className="flex items-end gap-2">
-        <textarea
-          value={texto}
-          onChange={(e) => setTexto(e.target.value.slice(0, MENSAGEM_MAX))}
-          onKeyDown={aoTeclar}
-          rows={1}
-          placeholder="Escreva uma mensagem"
-          aria-label="Mensagem para a equipe Whaviso"
-          className="max-h-32 min-h-11 w-full flex-1 resize-none rounded-input border border-linha-campo bg-cartao px-3 py-2.5 text-sm text-tinta [field-sizing:content] placeholder:text-tinta-2/90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
-        />
-        <button
-          type="submit"
-          disabled={!podeEnviar}
-          aria-label="Enviar mensagem"
-          className="inline-flex size-11 flex-none items-center justify-center rounded-pill bg-salvia text-papel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia disabled:cursor-not-allowed disabled:bg-salvia/50"
-        >
-          {enviando ? <Spinner className="text-papel" /> : <Send className="size-5" aria-hidden />}
-        </button>
-      </div>
-    </form>
+    <BolhaMensagem
+      lado={daLoja ? 'direita' : 'esquerda'}
+      autor={daLoja ? 'Você' : 'Equipe Whaviso'}
+      hora={formatarHora(mensagem.criado_em)}
+    >
+      {mensagem.texto}
+    </BolhaMensagem>
   )
 }

@@ -1,10 +1,9 @@
 // "Quanto devo a cada motoboy": o acerto do período somado nas lojas da conta. Só leitura; para
 // pagar ou ajustar, o dono segue para Contas a pagar. Este módulo nunca importa outro módulo.
 import { useState } from 'react'
-import { Link } from 'react-router'
 import { ApiError } from '@/shared/api_client'
 import { formatarCentavos } from '@/shared/format'
-import { Badge, Card, SegmentedControl, Skeleton } from '@/shared/ui'
+import { Badge, Card, LinkTexto, SegmentedControl, Skeleton } from '@/shared/ui'
 import { useAcertoDevido } from '../api'
 
 type Periodo = 'hoje' | 'mes'
@@ -114,9 +113,9 @@ export function AcertoDevido() {
             <span className="text-sm text-tinta">
               Total a pagar: <strong className="tabular">{formatarCentavos(acerto.data.a_pagar_centavos)}</strong>
             </span>
-            <Link to="/contas-a-pagar" className="text-sm font-medium text-salvia underline underline-offset-2">
+            <LinkTexto para="/contas-a-pagar" className="text-sm">
               Pagar ou ajustar em Contas a pagar
-            </Link>
+            </LinkTexto>
           </div>
         </Card>
       )}

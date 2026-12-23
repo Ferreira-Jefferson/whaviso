@@ -1,6 +1,6 @@
 // Historico de importacoes da loja: status em tempo quase real (polling no hook) e atalho para abrir.
 import { FileText, Image as ImagemIcone } from 'lucide-react'
-import { Badge, EmptyState, ErrorState, Skeleton, cn } from '@/shared/ui'
+import { Badge, CartaoClicavel, EmptyState, ErrorState, Skeleton } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
 import { useImportacoes } from '../api'
 import { ROTULO_STATUS, TOM_STATUS, formatarTamanho } from '../estados'
@@ -39,18 +39,7 @@ export function ListaImportacoes({ selecionada, aoAbrir }: Props) {
         const Icone = i.tipo_arquivo === 'pdf' ? FileText : ImagemIcone
         return (
           <li key={i.id}>
-            <button
-              type="button"
-              onClick={() => aoAbrir(i.id)}
-              aria-current={selecionada === i.id || undefined}
-              className={cn(
-                'flex w-full items-center gap-3 rounded-card border p-3 text-left transition-colors',
-                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia',
-                selecionada === i.id
-                  ? 'border-salvia bg-salvia-claro/50'
-                  : 'border-linha bg-cartao hover:bg-papel-2',
-              )}
-            >
+            <CartaoClicavel onClick={() => aoAbrir(i.id)} selecionado={selecionada === i.id}>
               <Icone strokeWidth={1.75} className="size-5 flex-none text-tinta-2" aria-hidden />
               <span className="min-w-0 flex-1">
                 <span className="block text-sm text-tinta">{formatarDataHora(i.criado_em)}</span>
@@ -59,7 +48,7 @@ export function ListaImportacoes({ selecionada, aoAbrir }: Props) {
                 </span>
               </span>
               <Badge tom={TOM_STATUS[i.status]}>{ROTULO_STATUS[i.status]}</Badge>
-            </button>
+            </CartaoClicavel>
           </li>
         )
       })}
