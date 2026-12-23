@@ -5,7 +5,7 @@
 import { useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { Button, Field, Input, Select, useToast, type SelectOption } from '@/shared/ui'
+import { Button, Field, Input, Select, useToast, type SelectOption, BotaoIcone } from '@/shared/ui'
 import {
   useAtualizarEscala,
   useCriarEscala,
@@ -108,15 +108,14 @@ function LinhaEscala({ escala }: { escala: Escala }) {
               Salvar
             </Button>
           )}
-          <button
-            type="button"
-            aria-label={`Remover ${dia}`}
+          <BotaoIcone
+            rotulo={`Remover ${dia}`}
+            variante="perigo"
             disabled={remover.isPending}
             onClick={() => remover.mutate({ id: escala.id }, { onError: (e) => setErro(mensagem(e, 'Não foi possível remover.')) })}
-            className="inline-flex size-11 flex-none items-center justify-center rounded-input text-tinta-2 hover:bg-barro/10 hover:text-barro focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia disabled:opacity-60"
           >
             <Trash2 className="size-4" aria-hidden />
-          </button>
+          </BotaoIcone>
         </div>
       </div>
       <div className="flex items-center gap-2">

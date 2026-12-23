@@ -19,6 +19,8 @@ import {
   Skeleton,
   TelefoneRevelavel,
   useToast,
+  LinkTexto,
+  Textarea,
 } from '@/shared/ui'
 import { useLojaAtiva, usePodeNaLojaAtiva } from '@/shared/tenant'
 import type { PessoaEntregaNova, PessoaPatch } from '@/shared/contracts/_generated/pessoas'
@@ -301,16 +303,15 @@ function Formulario({ pessoa, aoFechar }: { pessoa: PessoaDetalhe | null; aoFech
                   )}
                 </span>
                 {pessoa.telefone_mascarado && (
-                  <button
-                    type="button"
+                  <LinkTexto
+                    tom="perigo"
                     onClick={() => {
                       setRemoverTelefone(true)
                       setTelefoneNovo(null)
                     }}
-                    className="font-medium text-barro-texto underline underline-offset-2 hover:opacity-80"
                   >
                     Remover
-                  </button>
+                  </LinkTexto>
                 )}
               </>
             )}
@@ -318,13 +319,12 @@ function Formulario({ pessoa, aoFechar }: { pessoa: PessoaDetalhe | null; aoFech
         )}
 
         <Field label="Observações">
-          <textarea
+          <Textarea
             value={observacoes}
             onChange={(e) => setObservacoes(e.target.value)}
             maxLength={500}
             rows={3}
             placeholder="Anotações internas "
-            className="w-full resize-y rounded-input border border-linha-campo bg-cartao px-3 py-2.5 text-sm text-tinta placeholder:text-tinta-2/90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
           />
         </Field>
 

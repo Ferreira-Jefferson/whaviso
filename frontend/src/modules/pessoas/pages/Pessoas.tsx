@@ -6,7 +6,6 @@ import { Plus, Users } from 'lucide-react'
 import {
   Badge,
   Button,
-  cn,
   EmptyState,
   ErrorState,
   SegmentedControl,
@@ -16,6 +15,7 @@ import {
   type ColunaTabela,
   type TabItem,
   Pagina,
+  Avatar,
 } from '@/shared/ui'
 import { usePessoas, type Pessoa } from '../api'
 import { PessoaDialog } from '../components/PessoaDialog'
@@ -36,25 +36,6 @@ export default function Pessoas() {
     >
       <Tabs itens={abas} ativa={aba} aoMudar={setAba} ariaLabel="Seções de pessoas" />
     </Pagina>
-  )
-}
-
-/** Monograma com as iniciais da pessoa: dá hierarquia e rosto à lista sem precisar de foto. */
-function Avatar({ nome, inativo }: { nome: string; inativo?: boolean }) {
-  const partes = nome.trim().split(/\s+/).filter(Boolean)
-  const iniciais =
-    ((partes[0]?.[0] ?? '') + (partes.length > 1 ? (partes[partes.length - 1]?.[0] ?? '') : ''))
-      .toUpperCase() || '?'
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        'flex size-9 flex-none items-center justify-center rounded-full bg-salvia-claro text-xs font-bold text-salvia',
-        inativo && 'opacity-50',
-      )}
-    >
-      {iniciais}
-    </span>
   )
 }
 
@@ -82,7 +63,7 @@ const COLUNAS: ReadonlyArray<ColunaTabela<Pessoa>> = [
     chave: 'telefone',
     titulo: 'Telefone',
     render: (p) => (
-      <span className={cn('tabular', p.telefone_mascarado ? 'text-tinta-2' : 'text-tinta-2/60')}>
+      <span className="tabular text-tinta-2">
         {p.telefone_mascarado ?? 'Não informado'}
       </span>
     ),

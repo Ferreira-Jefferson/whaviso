@@ -3,7 +3,7 @@
 // Componente controlado: estado e salvamento ficam no PessoaDialog. PII: o Pix so aparece mascarado
 // (ultimos 4); para trocar, digita-se uma chave nova. Dinheiro em centavos (MoneyInput).
 import { Lock } from 'lucide-react'
-import { Field, Input, MoneyInput, Select } from '@/shared/ui'
+import { Field, Input, MoneyInput, Select, LinkTexto } from '@/shared/ui'
 import type {
   PeriodicidadeFixo,
   RegimePagamento,
@@ -74,13 +74,9 @@ export function EntregaSecao({ valor, aoMudar, entregaAtual, ehEdicao }: Props) 
                   Atual: {entregaAtual.pix_tipo ? ROTULO_PIX[entregaAtual.pix_tipo] : 'Pix'} final{' '}
                   {entregaAtual.pix_ultimos4}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => aoMudar({ removerPix: true, pix: '' })}
-                  className="font-medium text-barro-texto underline underline-offset-2 hover:opacity-80"
-                >
+                <LinkTexto tom="perigo" onClick={() => aoMudar({ removerPix: true, pix: '' })}>
                   Remover
-                </button>
+                </LinkTexto>
               </>
             ) : (
               <span>Nenhum Pix cadastrado.</span>
