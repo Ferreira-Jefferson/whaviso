@@ -38,7 +38,7 @@ export function DetalheClienteDialog({ id, aoFechar }: Props) {
 
   return (
     <Dialog aberto={id != null} onFechar={aoFechar} titulo="Cliente" className="max-w-lg">
-      {consulta.isPending && <EsqueletoDetalhe />}
+      {consulta.isPending && id != null && <EsqueletoDetalhe />}
       {consulta.isError && (
         <ErrorState aoTentarDeNovo={() => void consulta.refetch()} />
       )}
