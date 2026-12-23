@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Minus, Plus } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { Banner, Button, Dialog, Field, Input, Select, Skeleton } from '@/shared/ui'
+import { Banner, BotaoIcone, Button, Dialog, Field, Input, OpcaoComPreco, Select, Skeleton } from '@/shared/ui'
 import { formatarCentavos, rotuloPrecoItem } from '@/shared/format'
 import { useItensCardapio, useLancarItem, type ItemCardapioResumo } from '../api'
 
@@ -182,16 +182,16 @@ export function LancarItemDialog({ aberto, comandaId, onFechar }: Props) {
                   {g.opcoes
                     .filter((o) => o.disponivel)
                     .map((o) => (
-                      <label key={o.id} className="flex min-h-11 items-center gap-2 text-sm">
-                        <input
-                          type={unica ? 'radio' : 'checkbox'}
-                          name={`g-${g.id}`}
-                          checked={opcoesEscolhidas.has(o.id)}
-                          onChange={() => alternarOpcao(ids, o.id, unica)}
-                        />
-                        <span className="flex-1">{o.nome}</span>
-                        {o.preco_centavos > 0 && <span className="text-tinta-2">+{formatarCentavos(o.preco_centavos)}</span>}
-                      </label>
+                      <OpcaoComPreco
+                        key={o.id}
+                        className="min-h-11"
+                        tipo={unica ? 'radio' : 'checkbox'}
+                        name={`g-${g.id}`}
+                        nome={o.nome}
+                        precoCentavos={o.preco_centavos}
+                        checked={opcoesEscolhidas.has(o.id)}
+                        onChange={() => alternarOpcao(ids, o.id, unica)}
+                      />
                     ))}
                 </fieldset>
               )
@@ -199,14 +199,13 @@ export function LancarItemDialog({ aberto, comandaId, onFechar }: Props) {
 
             <Field grupo label="Quantidade">
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  aria-label="Diminuir quantidade"
+                <BotaoIcone
+                  variante="borda"
+                  rotulo="Diminuir quantidade"
                   onClick={() => setQuantidade((q) => Math.max(1, q - 1))}
-                  className="inline-flex size-11 flex-none items-center justify-center rounded-pill border border-linha bg-cartao text-tinta hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia"
                 >
                   <Minus strokeWidth={1.75} className="size-4" aria-hidden />
-                </button>
+                </BotaoIcone>
                 <Input
                   value={String(quantidade)}
                   onChange={(e) => {
@@ -217,14 +216,13 @@ export function LancarItemDialog({ aberto, comandaId, onFechar }: Props) {
                   aria-label="Quantidade"
                   className="w-16 text-center tabular-nums"
                 />
-                <button
-                  type="button"
-                  aria-label="Aumentar quantidade"
+                <BotaoIcone
+                  variante="borda"
+                  rotulo="Aumentar quantidade"
                   onClick={() => setQuantidade((q) => Math.min(99, q + 1))}
-                  className="inline-flex size-11 flex-none items-center justify-center rounded-pill border border-linha bg-cartao text-tinta hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia"
                 >
                   <Plus strokeWidth={1.75} className="size-4" aria-hidden />
-                </button>
+                </BotaoIcone>
               </div>
             </Field>
 

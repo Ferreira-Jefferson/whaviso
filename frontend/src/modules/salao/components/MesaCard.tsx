@@ -3,7 +3,7 @@
 // mostra o total da comanda aberta. Acao primaria (largura total) muda com o estado:
 // livre -> abrir comanda; ocupada -> ver comanda. O lapis (44px) edita o cadastro.
 import { Pencil, Users } from 'lucide-react'
-import { Badge, cn } from '@/shared/ui'
+import { Badge, BotaoIcone, Button, Card, cn } from '@/shared/ui'
 import { formatarCentavos } from '@/shared/format'
 import type { MesaSaida } from '@/shared/contracts/_generated/salao'
 import { ACENTO_ESTADO, ROTULO_ESTADO, TOM_ESTADO, estadoDaMesa, rotuloCapacidade } from '../estados'
@@ -27,12 +27,12 @@ export function MesaCard({ mesa, selecionada, abrindo, aoAbrirComanda, aoVerComa
   const inativa = estado === 'inativa'
 
   return (
-    <div
+    <Card
       className={cn(
-        'flex flex-col gap-3 rounded-card border-y border-r border-linha border-l-4 p-4 transition-colors',
+        'flex flex-col gap-3 border-l-4 p-4 transition-colors',
         ACENTO_ESTADO[estado],
-        ocupada ? 'bg-ambar-claro/30' : 'bg-cartao',
-        inativa && 'opacity-70',
+        ocupada && 'bg-ambar-claro/30',
+        inativa && 'bg-papel',
         selecionada && 'ring-2 ring-salvia',
       )}
     >
@@ -50,14 +50,9 @@ export function MesaCard({ mesa, selecionada, abrindo, aoAbrirComanda, aoVerComa
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => aoEditar(mesa)}
-          aria-label={`Editar mesa ${mesa.nome}`}
-          className="inline-flex size-11 flex-none items-center justify-center rounded-pill text-tinta-2 hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia"
-        >
+        <BotaoIcone rotulo={`Editar mesa ${mesa.nome}`} onClick={() => aoEditar(mesa)}>
           <Pencil strokeWidth={1.75} className="size-4" aria-hidden />
-        </button>
+        </BotaoIcone>
       </div>
 
       {ocupada && total != null && (
@@ -69,27 +64,17 @@ export function MesaCard({ mesa, selecionada, abrindo, aoAbrirComanda, aoVerComa
 
       <div className="mt-auto">
         {ocupada && mesa.comanda_aberta_id ? (
-          <button
-            type="button"
-            onClick={() => aoVerComanda(mesa.comanda_aberta_id as string)}
-            className="inline-flex min-h-11 w-full items-center justify-center rounded-pill border border-linha bg-cartao px-4 text-sm font-medium text-tinta hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia"
-          >
+          <Button variante="secondary" className="w-full px-4" onClick={() => aoVerComanda(mesa.comanda_aberta_id as string)}>
             {selecionada ? 'Comanda aberta' : 'Ver comanda'}
-          </button>
+          </Button>
         ) : estado === 'livre' ? (
-          <button
-            type="button"
-            onClick={() => aoAbrirComanda(mesa)}
-            disabled={abrindo}
-            aria-busy={abrindo}
-            className="inline-flex min-h-11 w-full items-center justify-center rounded-pill bg-salvia px-4 text-sm font-medium text-papel hover:bg-tinta disabled:cursor-not-allowed disabled:bg-salvia/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia"
-          >
+          <Button className="w-full px-4" loading={abrindo} onClick={() => aoAbrirComanda(mesa)}>
             {abrindo ? 'Abrindo...' : 'Abrir comanda'}
-          </button>
+          </Button>
         ) : (
           <span className="block py-2.5 text-center text-sm text-tinta-2">Mesa desativada</span>
         )}
       </div>
-    </div>
+    </Card>
   )
 }

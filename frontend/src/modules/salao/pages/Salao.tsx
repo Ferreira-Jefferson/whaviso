@@ -6,7 +6,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { LayoutGrid, Plus } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { useLojaAtiva } from '@/shared/tenant'
-import { Button, EmptyState, ErrorState, Skeleton, cn, useToast, Contador, Pagina } from '@/shared/ui'
+import { Button, Card, EmptyState, ErrorState, Skeleton, cn, useToast, Contador, Pagina } from '@/shared/ui'
 import type { MesaSaida } from '@/shared/contracts/_generated/salao'
 import { useAbrirComanda, useMesas } from '../api'
 import { estadoDaMesa } from '../estados'
@@ -143,11 +143,11 @@ function Esqueleto() {
   return (
     <div aria-busy="true" aria-label="Carregando mesas" className="grid grid-cols-2 gap-3 sm:gap-3.5 lg:grid-cols-3">
       {[0, 1, 2, 3, 4, 5].map((i) => (
-        <div key={i} className="rounded-card border-y border-r border-linha border-l-4 border-l-linha bg-cartao p-4">
+        <Card key={i} className="border-l-4 p-4">
           <Skeleton className="h-6 w-1/2" />
           <Skeleton className="mt-3 h-4 w-1/3" />
           <Skeleton className="mt-4 h-11" />
-        </div>
+        </Card>
       ))}
     </div>
   )

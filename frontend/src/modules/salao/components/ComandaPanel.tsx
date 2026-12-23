@@ -3,9 +3,10 @@
 // para limpar a selecao. Fechar e pessimista (ConfirmDialog): a mesa volta a ficar livre.
 import { useState } from 'react'
 import { Plus, Receipt, X } from 'lucide-react'
-import { Link } from 'react-router'
 import { ApiError } from '@/shared/api_client'
-import { Button, ConfirmDialog, ErrorState, Skeleton, useToast } from '@/shared/ui'
+import {
+  Banner, BotaoIcone, Button, Card, ConfirmDialog, EmptyState, ErrorState, Field, LinkTexto, Select, Skeleton, useToast,
+} from '@/shared/ui'
 import { formatarCentavos, formatarHora, OPCOES_FORMA_PAGAMENTO, type FormaPagamentoChave } from '@/shared/format'
 import { useComanda, useFecharComanda } from '../api'
 
@@ -51,10 +52,7 @@ export function ComandaPanel({ comandaId, aoLancarItem, aoFechada, aoVoltar }: P
   const c = comanda.data
 
   return (
-    <section
-      aria-label="Comanda aberta"
-      className="flex flex-col gap-4 rounded-card border border-linha bg-papel-2 p-4 md:sticky md:top-[76px]"
-    >
+    <Card como="section" aria-label="Comanda aberta" className="flex flex-col gap-4 bg-papel-2 p-4 md:sticky md:top-[76px]">
       <header className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h2 className="font-display text-lg font-semibold text-salvia">
@@ -62,14 +60,9 @@ export function ComandaPanel({ comandaId, aoLancarItem, aoFechada, aoVoltar }: P
           </h2>
           {c && <p className="mt-0.5 text-xs text-tinta-2">Aberta às {formatarHora(c.aberta_em)}</p>}
         </div>
-        <button
-          type="button"
-          onClick={aoVoltar}
-          aria-label="Fechar painel"
-          className="inline-flex size-11 flex-none items-center justify-center rounded-pill text-tinta-2 hover:bg-cartao focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia md:hidden"
-        >
+        <BotaoIcone rotulo="Fechar painel" onClick={aoVoltar} className="hover:bg-cartao md:hidden">
           <X strokeWidth={1.75} className="size-4" aria-hidden />
-        </button>
+        </BotaoIcone>
       </header>
 
       {comanda.isPending && (
@@ -87,11 +80,12 @@ export function ComandaPanel({ comandaId, aoLancarItem, aoFechada, aoVoltar }: P
           {c.observacoes && <p className="rounded-input bg-cartao px-3 py-2 text-sm text-tinta-2">{c.observacoes}</p>}
 
           {c.itens.length === 0 ? (
-            <div className="flex flex-col items-center gap-1 rounded-card border border-dashed border-linha bg-cartao px-4 py-8 text-center">
-              <Receipt className="mb-1 size-6 text-salvia" aria-hidden />
-              <p className="text-sm text-tinta">Nenhum item lançado ainda.</p>
-              <p className="text-xs text-tinta-2">Use "Lançar item" para começar a comanda.</p>
-            </div>
+            <EmptyState
+              className="px-4 py-8"
+              icone={<Receipt className="size-6" aria-hidden />}
+              titulo="Nenhum item lançado ainda."
+              descricao='Use "Lançar item" para começar a comanda.'
+            />
           ) : (
             <ul className="grid gap-1.5">
               {c.itens.map((item) => (
@@ -147,27 +141,22 @@ export function ComandaPanel({ comandaId, aoLancarItem, aoFechada, aoVoltar }: P
         <div className="flex flex-col gap-3">
           <p>A comanda será encerrada e a mesa volta a ficar livre. O recebimento entra no caixa aberto.</p>
           {semCaixa && (
-            <p role="alert" className="rounded-input border border-barro/40 bg-barro/5 px-3 py-2 text-sm text-barro-texto">
+            <Banner tom="erro">
               Não há caixa aberto. Abra o caixa e volte aqui para fechar a comanda.{' '}
-              <Link to="/caixa" className="font-medium underline underline-offset-2">
+              <LinkTexto para="/caixa" tom="atual">
                 Abrir o caixa
-              </Link>
-            </p>
+              </LinkTexto>
+            </Banner>
           )}
-          <label className="flex flex-col gap-1 text-sm text-tinta">
-            <span className="text-tinta-2">Forma de pagamento</span>
-            <select
+          <Field label="Forma de pagamento">
+            <Select
               value={formaPagamento}
-              onChange={(e) => setFormaPagamento(e.target.value as Forma)}
-              className="rounded-input border border-linha-campo bg-papel px-3 py-2 text-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia"
-            >
-              {OPCOES_FORMA_PAGAMENTO.map((f) => (
-                <option key={f.value} value={f.value}>{f.label}</option>
-              ))}
-            </select>
-          </label>
+              onChange={(v) => setFormaPagamento(v as Forma)}
+              options={OPCOES_FORMA_PAGAMENTO}
+            />
+          </Field>
         </div>
       </ConfirmDialog>
-    </section>
+    </Card>
   )
 }
