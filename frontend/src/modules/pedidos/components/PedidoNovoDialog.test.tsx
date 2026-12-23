@@ -179,7 +179,7 @@ describe('PedidoNovoDialog', () => {
     await abrirNoFormulario()
     const rodape = screen.getByTestId('rodape-lancar')
     expect(rodape.className).toContain('sticky')
-    expect(rodape.className).toContain('bottom-0')
+    expect(rodape.className).toContain('-bottom-6')
     expect(rodape.contains(screen.getByRole('button', { name: 'Lançar pedido' }))).toBe(true)
     expect(rodape.textContent).toContain('Total:')
   })
