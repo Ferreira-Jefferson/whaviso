@@ -25,7 +25,7 @@ export const BORDA_JANELA: Record<JanelaAgendamentoValor, string> = {
 /** Cor do horário em destaque por janela: o estado se lê no próprio número, não só no selo. */
 export const COR_HORA_JANELA: Record<JanelaAgendamentoValor, string> = {
   futuro: 'text-salvia',
-  liberar: 'text-ambar',
+  liberar: 'text-ambar-texto',
   atrasado: 'text-barro',
 }
 
