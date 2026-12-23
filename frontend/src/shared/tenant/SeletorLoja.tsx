@@ -1,6 +1,8 @@
 // Seletor de loja do topo do shell (ver docs/pivot/mocks/shell/shell.html).
 import { useEffect, useId, useRef, useState } from 'react'
 import { Check, ChevronDown } from 'lucide-react'
+import { Button } from '../ui/Button'
+import { Card } from '../ui/Card'
 import { cn } from '../ui/cn'
 import { calcularBranding } from './branding'
 import { iniciais } from './iniciais'
@@ -63,13 +65,13 @@ export function SeletorLoja() {
 
   return (
     <div ref={raiz} className="relative min-w-0" onKeyDown={aoTeclar}>
-      <button
-        type="button"
+      <Button
+        variante="secondary"
         aria-haspopup="menu"
         aria-expanded={aberto}
         aria-controls={menuId}
         onClick={() => setAberto((v) => !v)}
-        className="flex min-h-11 w-full max-w-[340px] items-center gap-2.5 rounded-pill border border-linha bg-cartao py-1.5 pl-1.5 pr-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia"
+        className="w-full max-w-[340px] justify-start gap-2.5 py-1.5 pl-1.5 pr-3 text-left text-base font-normal"
       >
         <AvatarLoja loja={lojaAtiva} />
         <span className="min-w-0 flex-1">
@@ -79,30 +81,30 @@ export function SeletorLoja() {
           </span>
         </span>
         {lojas.length > 1 && <ChevronDown className="size-5 flex-none text-tinta-2" strokeWidth={1.75} aria-hidden />}
-      </button>
+      </Button>
 
       {outraAba && (
         <p
           role="status"
-          className="absolute left-0 top-[calc(100%+4px)] z-10 w-[min(340px,calc(100vw-32px))] rounded-input border border-linha bg-cartao px-3 py-1.5 text-xs text-tinta-2 shadow-sm"
+          className="absolute left-0 top-[calc(100%+4px)] z-10 w-[min(340px,calc(100vw-32px))] rounded-input border border-linha bg-cartao px-3 py-1.5 text-xs text-tinta-2 shadow-cartao"
         >
           Outra aba mostra "{outraAba}". Cada aba tem a sua loja ativa.
         </p>
       )}
 
       {aberto && lojas.length > 1 && (
-        <div
+        <Card
           id={menuId}
           role="menu"
           aria-label="Lojas"
-          className="absolute left-0 top-[calc(100%+6px)] z-30 w-[min(340px,calc(100vw-32px))] rounded-[14px] border border-linha bg-cartao p-2 shadow-flutuante"
+          className="absolute left-0 top-[calc(100%+6px)] z-30 w-[min(340px,calc(100vw-32px))] p-2 shadow-flutuante"
         >
           {lojas.map((l) => {
             const ativa = l.id === lojaAtiva.id
             return (
-              <button
+              <Button
                 key={l.id}
-                type="button"
+                variante="ghost"
                 role="menuitemradio"
                 aria-checked={ativa}
                 onClick={() => {
@@ -110,17 +112,17 @@ export function SeletorLoja() {
                   setAberto(false)
                 }}
                 className={cn(
-                  'flex min-h-12 w-full items-center gap-3 rounded-[10px] p-2.5 text-left hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-salvia',
+                  'min-h-12 w-full justify-start gap-3 rounded-input p-2.5 text-left text-base font-normal text-tinta hover:bg-papel-2',
                   ativa && 'bg-papel-2',
                 )}
               >
                 <AvatarLoja loja={l} />
                 <span className="min-w-0 flex-1 truncate font-bold">{l.nome}</span>
                 {ativa && <Check className="size-5 text-salvia" strokeWidth={1.75} aria-hidden />}
-              </button>
+              </Button>
             )
           })}
-        </div>
+        </Card>
       )}
     </div>
   )

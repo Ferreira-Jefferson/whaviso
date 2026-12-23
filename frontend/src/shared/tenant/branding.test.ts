@@ -13,10 +13,10 @@ describe('branding da loja', () => {
 
   it('calcula suave (mais claro) e cor de texto com contraste', () => {
     const escuro = calcularBranding({ primaria: '#1e4d3b' })
-    expect(escuro?.sobrePrimaria).toBe('#faf7f0')
+    expect(escuro?.sobrePrimaria).toBe('var(--color-papel)')
     expect(escuro?.primariaSuave).toMatch(/^#[0-9a-f]{6}$/)
     const claro = calcularBranding({ primaria: '#ffe066' })
-    expect(claro?.sobrePrimaria).toBe('#20322a')
+    expect(claro?.sobrePrimaria).toBe('var(--color-tinta)')
   })
 
   it('aplica e limpa as variaveis CSS', () => {

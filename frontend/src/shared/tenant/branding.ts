@@ -32,7 +32,7 @@ function clarear(hex: string, fracaoBranco: number): string {
 
 /** Escolhe texto claro ou escuro com melhor contraste sobre a primaria. */
 function corSobre(hex: string): string {
-  return luminancia(rgb(hex)) > 0.4 ? '#20322a' : '#faf7f0'
+  return luminancia(rgb(hex)) > 0.4 ? 'var(--color-tinta)' : 'var(--color-papel)'
 }
 
 /** Le a cor primaria de `cores` (aceita `primaria`/`primary`); null se ausente ou invalida. */
