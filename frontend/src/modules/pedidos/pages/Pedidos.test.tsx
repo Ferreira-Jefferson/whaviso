@@ -154,6 +154,27 @@ describe('Pedidos: aviso de pedido novo', () => {
     expect(screen.queryByText(/Chegou um pedido novo/)).toBeNull()
   })
 
+  it('o selo diz "Ao vivo" só com o canal aberto; se a conexão cai, diz "Reconectando"', async () => {
+    cards = [card(1, 'novo', 'Ana')]
+    let cair: () => void = () => undefined
+    const base = globalThis.fetch as unknown as (url: string) => Promise<Response>
+    let aberturas = 0
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      if (!url.endsWith('/realtime/stream')) return base(url)
+      aberturas += 1
+      // Depois da queda, o canal não volta: a tela tem de continuar avisando.
+      if (aberturas > 1) return new Response('{}', { status: 503 })
+      return new Response(new ReadableStream<Uint8Array>({ start(c) { cair = () => c.close() } }), { status: 200 })
+    }))
+    montar()
+    await screen.findByText('261215-001')
+    expect(await screen.findByText('Ao vivo')).toBeTruthy()
+    expect(screen.queryByText('Reconectando')).toBeNull()
+    await act(async () => cair())
+    expect(await screen.findByText('Reconectando')).toBeTruthy()
+    expect(screen.queryByText('Ao vivo')).toBeNull()
+  })
+
   it('botão Novo pedido existe (a tela montou inteira)', async () => {
     grade = ['pedidos:ver', 'pedidos:gerir']
     cards = []

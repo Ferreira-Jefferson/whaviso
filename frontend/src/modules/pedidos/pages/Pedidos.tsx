@@ -3,7 +3,7 @@ import type { PedidoCard } from '@/shared/contracts/_generated/pedidos'
 import type { ModalidadePedido, OrigemPedido, StatusPedido } from '@/shared/contracts/_generated/enums'
 import { ApiError } from '@/shared/api_client'
 import { diaSaoPaulo, formatarCentavos, formatarData, precisaPerguntarForma } from '@/shared/format'
-import { useRealtime } from '@/shared/realtime'
+import { useEstadoRealtime, useRealtime } from '@/shared/realtime'
 import { useLojaAtiva, usePodeNaLojaAtiva } from '@/shared/tenant'
 import { Badge, Button, Card, cn, ConfirmDialog, EmptyState, ErrorState, FormaEntregaDialog, SegmentedControl, Skeleton, useToast, type FormaNaEntrega, Contador } from '@/shared/ui'
 import { ClipboardList, Plus } from 'lucide-react'
@@ -67,6 +67,7 @@ export default function Pedidos() {
   const [erroProblema, setErroProblema] = useState<string | null>(null)
   const [destacados, setDestacados] = useState<ReadonlySet<string>>(new Set())
   const loja = useLojaAtiva()
+  const aoVivo = useEstadoRealtime() === 'ao_vivo'
   const agora = useAgora()
   const { mostrarToast } = useToast()
 
@@ -262,12 +263,12 @@ export default function Pedidos() {
         <div>
           <h1 className="text-2xl text-salvia md:text-3xl">Pedidos{loja ? ` · ${loja.nome}` : ''}</h1>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-tinta-2">
-            <Badge tom="sucesso" className="gap-1.5 px-2 leading-4">
+            <Badge tom={aoVivo ? 'sucesso' : 'erro'} className="gap-1.5 px-2 leading-4">
               <span className="relative flex size-1.5" aria-hidden>
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-folha opacity-60" />
-                <span className="relative inline-flex size-1.5 rounded-full bg-folha" />
+                {aoVivo && <span className="absolute inline-flex size-full animate-ping rounded-full bg-folha opacity-60" />}
+                <span className={cn('relative inline-flex size-1.5 rounded-full', aoVivo ? 'bg-folha' : 'bg-barro')} />
               </span>
-              Ao vivo
+              {aoVivo ? 'Ao vivo' : 'Reconectando'}
             </Badge>
             <span>Hoje, {formatarData(new Date(agora).toISOString())}. Atualiza sozinho quando um pedido muda.</span>
           </p>
