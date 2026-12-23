@@ -18,11 +18,11 @@ export interface Ator {
 /** Motivo legivel e curto do 422 grafo_invalido (codigo + node/aresta, sem valores de config). */
 function motivo(v: FluxoValidacao): string {
   const partes = v.erros.slice(0, 5).map((e) => {
-    const onde = e.node_id ? ` [node ${e.node_id}]` : e.edge_id ? ` [conexão ${e.edge_id}]` : ''
+    const onde = e.node_id ? ` [etapa ${e.node_id}]` : e.edge_id ? ` [conexão ${e.edge_id}]` : ''
     return `${e.codigo}${onde}: ${e.mensagem}`
   })
   const resto = v.erros.length > 5 ? ` (+${v.erros.length - 5} erros)` : ''
-  return `Grafo inválido: ${partes.join('; ')}${resto}`
+  return `Fluxo inválido: ${partes.join('; ')}${resto}`
 }
 
 export function criarServicoFluxo(pool: Pool) {

@@ -40,20 +40,20 @@ export function validarGrafo(g: FluxoGrafo): FluxoValidacao {
 
   // 1. limites (curto-circuito: nao analisa grafo gigante).
   if (g.nodes.length > FLUXO_LIMITES.nodes) {
-    erros.push(problema('limite_excedido', `Máximo de ${FLUXO_LIMITES.nodes} nodes`))
+    erros.push(problema('limite_excedido', `Máximo de ${FLUXO_LIMITES.nodes} etapas`))
   }
   if (g.edges.length > FLUXO_LIMITES.arestas) {
     erros.push(problema('limite_excedido', `Máximo de ${FLUXO_LIMITES.arestas} conexões`))
   }
   if (Buffer.byteLength(JSON.stringify(g), 'utf8') > FLUXO_LIMITES.bytes) {
-    erros.push(problema('limite_excedido', `Grafo acima de ${FLUXO_LIMITES.bytes} bytes`))
+    erros.push(problema('limite_excedido', `Fluxo acima de ${FLUXO_LIMITES.bytes} bytes`))
   }
   if (erros.length > 0) return { valido: false, erros, avisos: [] }
 
   // 2. ids unicos.
   const nodes = new Map<string, FluxoGrafo['nodes'][number]>()
   for (const n of g.nodes) {
-    if (nodes.has(n.id)) erros.push(problema('id_duplicado', 'Id de node repetido', n.id))
+    if (nodes.has(n.id)) erros.push(problema('id_duplicado', 'Id de etapa repetido', n.id))
     else nodes.set(n.id, n)
   }
   const idsArestas = new Set<string>()
@@ -66,7 +66,7 @@ export function validarGrafo(g: FluxoGrafo): FluxoValidacao {
   for (const n of nodes.values()) {
     const d = DESCRITORES.get(n.tipo)
     if (!d) {
-      erros.push(problema('no_desconhecido', 'Tipo de node fora do catálogo', n.id))
+      erros.push(problema('no_desconhecido', 'Tipo de etapa fora do catálogo', n.id))
       continue
     }
     if (profundidade(n.config) > FLUXO_LIMITES.profundidadeConfig) {
@@ -88,23 +88,23 @@ export function validarGrafo(g: FluxoGrafo): FluxoValidacao {
     const de = nodes.get(e.de)
     const para = nodes.get(e.para)
     if (!de || !para) {
-      erros.push(problema('aresta_invalida', 'Conexão com node de origem ou destino inexistente', null, e.id))
+      erros.push(problema('aresta_invalida', 'Conexão com etapa de origem ou destino inexistente', null, e.id))
       continue
     }
     const d = DESCRITORES.get(de.tipo)
     if (!d) continue // ja reportado como no_desconhecido
     const handle = d.handles.find((x) => x.id === e.handle)
     if (!handle) {
-      erros.push(problema('aresta_invalida', 'Handle inexistente no node de origem', e.de, e.id))
+      erros.push(problema('aresta_invalida', 'Saída inexistente na etapa de origem', e.de, e.id))
       continue
     }
     if (handle.encerra) {
-      erros.push(problema('aresta_invalida', 'O handle de encerramento não pode ser conectado', e.de, e.id))
+      erros.push(problema('aresta_invalida', 'A saída de encerramento não pode ser conectada', e.de, e.id))
       continue
     }
     const chave = `${e.de}\u0000${e.handle}`
     if (usados.has(chave)) {
-      erros.push(problema('aresta_invalida', 'Handle com mais de uma conexão', e.de, e.id))
+      erros.push(problema('aresta_invalida', 'Saída com mais de uma conexão', e.de, e.id))
       continue
     }
     usados.add(chave)
@@ -113,21 +113,21 @@ export function validarGrafo(g: FluxoGrafo): FluxoValidacao {
 
   // 5. inicio.
   if (!nodes.has(g.inicial)) {
-    erros.push(problema('sem_inicio', 'Node inicial inexistente', g.inicial))
+    erros.push(problema('sem_inicio', 'Etapa inicial inexistente', g.inicial))
     return fechar(erros)
   }
 
   // 6. alcancabilidade.
   const alcancados = alcance([g.inicial], adj)
   for (const id of nodes.keys()) {
-    if (!alcancados.has(id)) erros.push(problema('no_inalcancavel', 'Node inalcançável a partir do início', id))
+    if (!alcancados.has(id)) erros.push(problema('no_inalcancavel', 'Etapa inalcançável a partir do início', id))
   }
 
   // 7. nodes obrigatorios (alcancaveis).
   for (const d of CATALOGO_NODES) {
     if (!d.obrigatorio) continue
     const existe = [...alcancados].some((id) => nodes.get(id)?.tipo === d.tipo)
-    if (!existe) erros.push(problema('no_obrigatorio_ausente', `Node obrigatório ausente: ${d.tipo}`))
+    if (!existe) erros.push(problema('no_obrigatorio_ausente', `Etapa obrigatória ausente: ${d.rotulo}`))
   }
 
   // 8. todo node alcancavel precisa de caminho ate um node terminal (o fluxo tem que poder concluir;
@@ -145,7 +145,7 @@ export function validarGrafo(g: FluxoGrafo): FluxoValidacao {
     erros.push(
       emCiclo
         ? problema('ciclo_sem_saida', 'Ciclo sem saída: nenhum caminho leva ao fim do fluxo', id)
-        : problema('sem_saida', 'Nenhum caminho deste node leva a um node terminal', id),
+        : problema('sem_saida', 'Nenhum caminho desta etapa leva ao fim do fluxo', id),
     )
   }
 
