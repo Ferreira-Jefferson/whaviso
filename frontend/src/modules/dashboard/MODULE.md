@@ -16,5 +16,5 @@ saúde do atendimento (autonomia da IA). Rota `/dashboard` (grupo painel). Somen
 
 ## Notas
 - Períodos (Hoje, 7, 30 dias) calculados em America/Sao_Paulo (`hojeIso`); agregação é do servidor.
-- Gráficos em CSS puro (`BarrasVerticais` local) e `GraficoBarras` do design system; sem lib.
+- Gráficos: `GraficoBarras` de `shared/ui`; sem lib.
 - Dinheiro em centavos, exibido por `formatarCentavos`.
