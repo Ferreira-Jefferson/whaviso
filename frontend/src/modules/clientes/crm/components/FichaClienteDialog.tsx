@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { BellOff, BellRing } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { formatarData, formatarDataHora, rotuloCliente } from '@/shared/format'
-import { Badge, Button, Dialog, ErrorState, Field, Input, MoneyText, Skeleton, useToast, StatCard } from '@/shared/ui'
+import { Badge, Button, Dialog, ErrorState, Field, Input, MoneyText, Skeleton, useToast, StatCard, Card, cn } from '@/shared/ui'
 import { useAlterarConsentimento, useCrmDetalhe, type CrmDetalhe } from '../api'
 import { DICA_SEGMENTO } from '../segmentos'
 import { SeloSegmento } from './SeloSegmento'
@@ -156,7 +156,7 @@ function Consentimento({ id, consentimento }: { id: string; consentimento: CrmDe
   const desde = optOut ? consentimento.opt_out_em : consentimento.opt_in_em
 
   return (
-    <section className="rounded-card border border-linha bg-papel-2 p-4">
+    <Card como="section" className="bg-papel-2 p-4">
       <h3 className="flex items-center gap-1.5 text-sm font-medium text-tinta">
         {optOut ? <BellOff className="size-4 text-barro" aria-hidden /> : <BellRing className="size-4 text-salvia" aria-hidden />}
         Mensagens de marketing
@@ -205,7 +205,7 @@ function Consentimento({ id, consentimento }: { id: string; consentimento: CrmDe
           </div>
         </div>
       )}
-    </section>
+    </Card>
   )
 }
 
@@ -217,7 +217,7 @@ function Nota({ rotulo, nota }: { rotulo: string; nota: number | null }) {
         <span className="text-base font-semibold tabular-nums text-tinta">{nota ?? '-'}</span>
         <div className="flex gap-0.5" aria-hidden>
           {[1, 2, 3, 4, 5].map((n) => (
-            <span key={n} className={`h-1.5 w-3 rounded-pill ${nota != null && n <= nota ? 'bg-salvia' : 'bg-linha'}`} />
+            <span key={n} className={cn('h-1.5 w-3 rounded-pill', nota != null && n <= nota ? 'bg-salvia' : 'bg-linha')} />
           ))}
         </div>
       </div>

@@ -1,19 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Users } from 'lucide-react'
 import { formatarData, rotuloCliente } from '@/shared/format'
-import {
-  Avatar,
-  SeloSuspeito,
-  CampoBusca,
-  CarregarMais,
-  cn,
-  EmptyState,
-  ErrorState,
-  Skeleton,
-  TableResponsive,
-  type ColunaTabela,
-  Pagina,
-} from '@/shared/ui'
+import { Avatar, SeloSuspeito, CampoBusca, CarregarMais, cn, EmptyState, ErrorState, Skeleton, TableResponsive, type ColunaTabela, Pagina, Card } from '@/shared/ui'
 import { useClientes, type ClienteItem } from '../api'
 import { CelulaPedidos } from '../components/CelulaPedidos'
 import { DetalheClienteDialog } from '../components/DetalheClienteDialog'
@@ -137,14 +125,14 @@ function EsqueletoLista() {
   return (
     <div aria-busy="true" aria-label="Carregando clientes" className="mt-4 flex flex-col gap-3">
       {[0, 1, 2, 3, 4].map((i) => (
-        <div
+        <Card
           key={i}
-          className="flex items-center gap-3 rounded-card border border-linha bg-cartao p-4 md:rounded-none md:border-0 md:border-b md:px-3 md:py-3"
+          className="flex items-center gap-3 p-4 md:rounded-none md:border-0 md:border-b md:px-3 md:py-3"
         >
           <Skeleton className="size-9 flex-none rounded-full" />
           <Skeleton className="h-4 w-40 max-w-[50%]" />
           <Skeleton className="ml-auto hidden h-4 w-24 md:block" />
-        </div>
+        </Card>
       ))}
     </div>
   )

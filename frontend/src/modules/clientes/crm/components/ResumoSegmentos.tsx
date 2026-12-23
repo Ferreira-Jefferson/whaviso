@@ -1,7 +1,7 @@
 // Faixa de resumo do CRM: total de clientes, quantos pediram para nao receber marketing e a
 // quebra por segmento. Cada segmento e um filtro clicavel da lista.
 import { BellOff, Users } from 'lucide-react'
-import { Card, Skeleton, cn } from '@/shared/ui'
+import { Card, Skeleton, cn, IconChip } from '@/shared/ui'
 import { brl } from '@/shared/format'
 import type { CrmResumo, CrmSegmento } from '../api'
 import { DICA_SEGMENTO, ROTULO_SEGMENTO, SEGMENTOS, TOM_SEGMENTO, type TomSegmento } from '../segmentos'
@@ -48,9 +48,9 @@ export function ResumoSegmentos({ resumo, carregando, segmentoAtivo, aoEscolher 
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Card className="flex items-center gap-3">
-          <span className="flex size-10 flex-none items-center justify-center rounded-pill bg-salvia-claro">
-            <Users className="size-5 text-salvia" aria-hidden />
-          </span>
+          <IconChip>
+            <Users className="size-5" aria-hidden />
+          </IconChip>
           <div className="min-w-0">
             <p className="text-2xl font-semibold tabular-nums leading-tight text-tinta">{resumo.clientes_total}</p>
             <p className="text-xs text-tinta-2">
@@ -59,9 +59,9 @@ export function ResumoSegmentos({ resumo, carregando, segmentoAtivo, aoEscolher 
           </div>
         </Card>
         <Card className="flex items-center gap-3">
-          <span className="flex size-10 flex-none items-center justify-center rounded-pill bg-papel-2">
-            <BellOff className="size-5 text-tinta-2" aria-hidden />
-          </span>
+          <IconChip tom="neutro">
+            <BellOff className="size-5" aria-hidden />
+          </IconChip>
           <div className="min-w-0">
             <p className="text-2xl font-semibold tabular-nums leading-tight text-tinta">{resumo.opt_out_total}</p>
             <p className="text-xs text-tinta-2">pediram para não receber marketing</p>
@@ -77,6 +77,7 @@ export function ResumoSegmentos({ resumo, carregando, segmentoAtivo, aoEscolher 
           const ativo = segmentoAtivo === seg
           const vazio = clientes === 0
           return (
+            // kit-excecao: cartão de filtro do resumo de segmentos, composição só do CRM
             <button
               key={seg}
               type="button"
@@ -90,7 +91,7 @@ export function ResumoSegmentos({ resumo, carregando, segmentoAtivo, aoEscolher 
                 ativo
                   ? 'border-salvia bg-salvia-claro ring-1 ring-salvia'
                   : 'border-linha bg-cartao hover:border-salvia/40 hover:bg-papel-2',
-                vazio && !ativo && 'opacity-55',
+                vazio && !ativo && 'bg-papel-2',
               )}
             >
               <span className="flex w-full items-center gap-1.5">
