@@ -40,11 +40,11 @@ export function BaixaFiadoDialog({ alvo, aoFechar }: { alvo: FiadoItem | null; a
       titulo="Dar baixa no fiado"
       acoes={
         <>
-          <Button variante="secondary" onClick={fechar}>
-            Cancelar
-          </Button>
-          <Button variante="primary" onClick={confirmar} disabled={baixa.isPending}>
+          <Button variante="primary" className="w-full" loading={baixa.isPending} onClick={confirmar}>
             Confirmar baixa
+          </Button>
+          <Button variante="secondary" className="w-full" disabled={baixa.isPending} onClick={fechar}>
+            Cancelar
           </Button>
         </>
       }
