@@ -68,8 +68,8 @@ O índice do guia é gerado destes comentários. Ninguém escreve o índice à m
 
 - A cada item: lint, `tsc` e testes relacionados. Teste que quebrou por mudança correta: atualize sem enfraquecer.
 - Suíte inteira do front: só quando o seu prompt pedir. Ela fica instável com a máquina cheia. Falhou por prazo? Repita o arquivo isolado e relate os dois resultados.
-- Comandos lentos: divida em partes independentes e rode juntas numa só chamada, até 2 processos por agente. Script de medição: cerca de 1 minuto. Não pule verificação para ganhar tempo.
-- Telas: laboratório local das personas (`backend/scripts/personas/`, `docs/qa/personas/`), com banco, portas e pasta de scratchpad próprios, com o seu rótulo no nome (ex.: `whaviso_a7`, `scratchpad/a7`). Mede com `.claude/auditoria-web/fonte/medir.cjs` em 390, 820 e 1440. Olhe os prints: a medição não vê sobreposição.
+- A máquina tem 4 núcleos e atende 7 agentes. Rode 1 processo pesado por vez (medidor, `tsc`, lint ou vitest). No vitest, use `--maxWorkers=2` e só os testes das suas pastas. Script de medição: cerca de 1 minuto. Não pule verificação para ganhar tempo.
+- Telas: use o laboratório comum (seção abaixo). Não suba outro laboratório. Confira em 390, 820 e 1440. Olhe os prints: a medição não vê sobreposição.
 - Atenção: o api e o zap de dev apontam para o Supabase CLOUD. Não grave, não envie mensagem e não rode migration contra o cloud.
 - Pare só os processos que você iniciou, pelo PID. Antes de apagar algo que não criou, olhe o conteúdo e relate.
 
@@ -117,3 +117,38 @@ O número é a contagem aproximada de usos antes do enxame. Os exemplos ficam em
 - `pessoas/pages/Pessoas.tsx`: "Não informado" sai com opacidade (contraste 2,42 a 2,5). Use `text-tinta-2`, sem opacidade.
 - Regra geral: texto que a pessoa precisa ler não leva opacidade. Fundo de sucesso é `bg-folha-claro`, fixo. `bg-salvia-claro` segue a cor da loja.
 - Não ponha `text-ambar-texto` em fundo `dourado-claro` nem em `ambar/10` sobre `papel-2`: o contraste fica abaixo de 4,5.
+
+## Territórios
+
+Cada agente edita só as suas pastas, e os testes seguem a pasta. `shared/ui` é comum, com a regra de reserva. Os caminhos ficam em `frontend/src/`; sem prefixo, a pasta é de `modules/`.
+
+| T | Agente | Pastas | Erros |
+| --- | --- | --- | --- |
+| T1 base e app | A10 | `app/`, `main.tsx`, `shared/tenant`, `shared/auth`, `shared/permissoes`, auth, acessos, acessos_login, dashboard, custos | 63 |
+| T2 pedidos e salão | A11 | pedidos, salao, kds, `shared/realtime`, `shared/format`, `shared/api_client`, `shared/supabase`, `shared/contracts` | 45 |
+| T3 entrega e lojas | A12 | despacho, lojas, pessoas, motoboys_conta, `shared/mapa`, `shared/cep`, `shared/convite` | 62 |
+| T4 IA e conversas | A13 | llm, conversas, canais, avaliacoes, `shared/meta_signup` | 49 |
+| T5 suporte e plataforma | A14 | suporte e todas as `plataforma_*` | 47 |
+| T6 vitrine e gestão | A15 | landing, relatorios, contas_pagar, cardapio, estoque, clientes, caixa, fidelidade, pagamentos, promocoes, campanhas, equipe, fiscal, onboarding, agendamento, legal, `shared/fiado` | 45 |
+
+- `app/kit/prova_tmp/` espera decisão do dono: não edite, não apague, não commite. Desconte os achados dela.
+- `frontend/GUIA-UI.md` tem um índice gerado. Quem criar ou mudar o cabeçalho de uma peça roda `npm run kit:indice` e commita o guia junto com a peça, na hora.
+- `app/kit/Kit.tsx` é do T1, mas quem cria uma peça acrescenta o exemplo dela ali. Leia de novo antes de editar e commite na hora.
+
+## Quando usar `kit-excecao`
+
+- A exceção é rara. Vale só para: item da lista "Ficam no módulo", cor oficial de marca de terceiro (ex.: logo do Google) e acusação errada da regra.
+- Escreva o motivo concreto na linha: `kit-excecao: abas do kanban, composição só de pedidos`. "Não dá" não é motivo.
+- Antes da exceção, tente a peça e tente uma variante. Relate toda exceção na resposta final.
+
+## Laboratório comum (dono: A16)
+
+Um só laboratório local serve a todos. Ele tem banco local e dados fictícios. Nada toca o Supabase cloud.
+
+- `http://localhost:5411`: o front ANTES do enxame (commit `014f9980`), parado no tempo.
+- `http://localhost:5412`: o front AGORA, com o código do disco. Outro agente pode estar no meio de uma edição: tela quebrada? Espere 1 minuto e repita.
+- Print: `node .claude/kit-ui/fonte/print.cjs <antes|agora> <rota> <390|820|1440> <pasta-de-saida>`. O cabeçalho do script explica as opções, inclusive como abrir uma janela.
+- Grave os prints em `scratchpad/a<n>`, nunca no repo.
+- Comece pelo código. O laboratório demora alguns minutos para subir. Os dois endereços respondem 200 quando ele está pronto.
+- Abra janelas à vontade, mas não salve nem apague dados: os outros usam a mesma base.
+- O laboratório caiu? Deixe recado para o orquestrador na sua resposta final ou espere. Não suba outro.
