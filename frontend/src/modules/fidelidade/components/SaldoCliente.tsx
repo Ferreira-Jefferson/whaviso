@@ -1,9 +1,9 @@
 // Saldo por cliente: busca o cliente (nome ou telefone, mostrado mascarado), mostra o saldo do livro
 // e o extrato (acumulos e resgates). Somente leitura: acumular e resgatar sao do fluxo de pedidos.
 import { useEffect, useState } from 'react'
-import { Search, Wallet } from 'lucide-react'
+import { Wallet } from 'lucide-react'
 import { formatarDataHora, brl, rotuloCliente } from '@/shared/format'
-import { Badge, Button, Card, EmptyState, ErrorState, Input, Skeleton } from '@/shared/ui'
+import { Badge, Button, Card, EmptyState, ErrorState, Skeleton, CampoBusca, CartaoClicavel, Avatar, IconChip } from '@/shared/ui'
 import { useBuscaCliente, useMovimentos, useSaldo, type ClienteBusca, type Movimento, type Saldo } from '../api'
 
 function useDebounce(valor: string, ms = 300): string {
@@ -29,17 +29,7 @@ export function SaldoCliente() {
 
   return (
     <div className="flex max-w-2xl flex-col gap-4">
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-tinta-2" aria-hidden />
-        <Input
-          type="search"
-          value={busca}
-          onChange={(e) => setBusca(e.target.value)}
-          placeholder="Buscar cliente por nome ou telefone"
-          aria-label="Buscar cliente"
-          className="pl-9"
-        />
-      </div>
+      <CampoBusca rotulo="Buscar cliente" placeholder="Buscar cliente por nome ou telefone" valor={busca} aoMudar={setBusca} />
 
       {termo.trim().length >= 2 && !cliente && (
         <>
@@ -52,14 +42,10 @@ export function SaldoCliente() {
             <ul className="flex flex-col gap-2" aria-label="Resultados da busca">
               {resultado.data.itens.map((c) => (
                 <li key={c.id}>
-                  <button
-                    type="button"
-                    onClick={() => setCliente(c)}
-                    className="flex min-h-11 w-full items-center justify-between gap-3 rounded-input border border-linha bg-cartao px-3 py-2 text-left text-sm hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
-                  >
+                  <CartaoClicavel denso onClick={() => setCliente(c)} className="justify-between">
                     <span className="font-medium text-tinta">{rotuloCliente(c.nome)}</span>
                     <span className="tabular text-tinta-2">{c.telefone_mascarado ?? 'Sem telefone'}</span>
-                  </button>
+                  </CartaoClicavel>
                 </li>
               ))}
             </ul>
@@ -93,12 +79,7 @@ function PainelSaldo({ cliente, aoTrocar }: { cliente: ClienteBusca; aoTrocar: (
     <div className="flex flex-col gap-4">
       <Card className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <span
-            aria-hidden
-            className="flex size-10 flex-none items-center justify-center rounded-pill bg-salvia-claro text-sm font-semibold text-salvia"
-          >
-            {(cliente.nome?.trim()?.[0] ?? '?').toUpperCase()}
-          </span>
+          <Avatar nome={cliente.nome} className="size-10" />
           <div className="min-w-0">
             <p className="truncate font-display text-lg font-semibold text-tinta">{rotuloCliente(cliente.nome)}</p>
             <p className="tabular text-sm text-tinta-2">{cliente.telefone_mascarado ?? 'Sem telefone'}</p>
@@ -113,12 +94,9 @@ function PainelSaldo({ cliente, aoTrocar }: { cliente: ClienteBusca; aoTrocar: (
       {saldo.isError && <ErrorState aoTentarDeNovo={() => void saldo.refetch()} />}
       {saldo.isSuccess && (
         <Card className="flex items-center gap-4">
-          <span
-            aria-hidden
-            className="flex size-11 flex-none items-center justify-center rounded-pill bg-salvia-claro text-salvia"
-          >
-            <Wallet strokeWidth={1.75} className="size-5" />
-          </span>
+          <IconChip className="size-11">
+            <Wallet strokeWidth={1.75} className="size-5" aria-hidden />
+          </IconChip>
           <div className="min-w-0">
             <p className="text-sm text-tinta-2">Saldo atual</p>
             <p className="font-display text-3xl font-semibold tabular-nums text-salvia">
