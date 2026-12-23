@@ -1,5 +1,4 @@
-// Contador do cabeçalho de uma tela ("12 abertas"): número grande e rótulo miúdo, dentro de um <dl>.
-// Para cartão de métrica use o StatCard.
+import type { ReactNode } from 'react'
 import { cn } from './cn'
 
 interface ContadorProps {
@@ -11,10 +10,32 @@ interface ContadorProps {
   denso?: boolean
   /** Pinta o número de barro e o fundo de barro claro (ex.: atrasados acima de zero). */
   alerta?: boolean
+  /** Ícone antes do rótulo. Muda o arranjo para rótulo em cima e número embaixo, em faixa de partes iguais. */
+  icone?: ReactNode
   className?: string
 }
 
-export function Contador({ valor, rotulo, cor, denso = false, alerta = false, className }: ContadorProps) {
+/**
+ * @peca Contador
+ * @use Número do cabeçalho de uma tela ("12 abertas"), com rótulo miúdo, dentro de um <dl>.
+ * @nao Cartão de métrica é StatCard. Par rótulo e valor de uma ficha é Dado.
+ * @exemplo <dl className="flex"><Contador valor={12} rotulo="Abertos" denso /></dl>
+ */
+export function Contador({ valor, rotulo, cor, denso = false, alerta = false, icone, className }: ContadorProps) {
+  if (icone) {
+    return (
+      <div className={cn('flex min-w-0 flex-1 flex-col gap-1.5 px-2 py-3 sm:px-5', alerta && 'bg-barro/5', className)}>
+        <dt className="flex items-center gap-1 text-mini font-bold uppercase tracking-[0.02em] text-tinta-2 sm:gap-1.5 sm:tracking-[0.06em]">
+          {/* Em tela muito estreita o ícone sai para o rótulo caber. */}
+          <span className="hidden text-salvia min-[400px]:inline">{icone}</span>
+          {rotulo}
+        </dt>
+        <dd className={cn('font-display text-2xl font-semibold leading-none tabular-nums', alerta ? 'text-barro-texto' : (cor ?? 'text-tinta'))}>
+          {valor}
+        </dd>
+      </div>
+    )
+  }
   return (
     <div
       className={cn(
