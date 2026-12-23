@@ -54,7 +54,7 @@ Os tokens ficam no `@theme` de `src/index.css`. Use a classe do token. Não escr
 
 <!-- indice:inicio (gerado por npm run kit:indice, não edite) -->
 
-64 peças. Importe de `@/shared/ui`. O código de cada uma está em `src/shared/ui/`.
+66 peças. Importe de `@/shared/ui`. O código de cada uma está em `src/shared/ui/`.
 
 - **AlertaClienteSuspeito** (`ClienteSuspeito.tsx`): Alerta de cliente suspeito no pedido ou na conversa, com o motivo. Não: Lista densa: SeloSuspeito. Ex.: `<AlertaClienteSuspeito motivo={motivo} />`
 - **AreaErroConsole** (`AreaErroConsole.tsx`): Falha ao carregar uma área do console da plataforma. Não: Telas da loja: ErrorState. Ex.: `<AreaErroConsole erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />`
@@ -87,6 +87,7 @@ Os tokens ficam no `@theme` de `src/index.css`. Use a classe do token. Não escr
 - **Field** (`Field.tsx`): Rótulo, dica e erro de um campo. Use grupo para vários controles. Não: Caixa de marcar solta: CaixaMarcar. Ex.: `<Field label="Nome" erro={erro}><Input /></Field>`
 - **FormaEntregaDialog** (`FormaEntregaDialog.tsx`): Perguntar como o cliente pagou ao marcar o pedido como entregue. Não: Outra confirmação: ConfirmDialog. Ex.: `<FormaEntregaDialog aberto codigo="A12" formaInformada={null} onEscolher={entregar} onCancelar={fechar} />`
 - **GraficoBarras** (`GraficoBarras.tsx`): Comparar valores por categoria em barras, com o percentual do total. Não: Uma só proporção: MeterBar. Ex.: `<GraficoBarras dados={[{ rotulo: "Balcão", valor: 4 }]} />`
+- **GraficoColunas** (`GraficoColunas.tsx`): Série no tempo (por dia, por hora) em colunas verticais. Não: Comparar categorias: GraficoBarras. Uma só proporção: MeterBar. Ex.: `<GraficoColunas resumo="Pedidos por hora" dados={[{ chave: "12", rotulo: "12h", valor: 4, dica: "12h: 4 pedidos" }]} />`
 - **IconChip** (`IconChip.tsx`): Ícone num círculo colorido, ao lado de um texto que dá o significado. Não: Pessoa: Avatar. Status com texto: Badge. Ex.: `<IconChip tom="folha"><Check aria-hidden /></IconChip>`
 - **InfoHint** (`InfoHint.tsx`): Explicação curta num ícone (?). Dentro de Field, use a prop dica. Não: Informação que a pessoa precisa ler sempre: texto visível ou Banner. Ex.: `<InfoHint texto="O que este número conta." />`
 - **Input** (`Input.tsx`): Campo de uma linha, dentro de um Field. Não: Dinheiro: MoneyInput. Telefone: PhoneInput. Data: DateInput. Chave Pix: ChavePixInput. Ex.: `<Input value={nome} onChange={(e) => setNome(e.target.value)} />`
@@ -96,6 +97,7 @@ Os tokens ficam no `@theme` de `src/index.css`. Use a classe do token. Não escr
 - **MeterBar** (`MeterBar.tsx`): Barra fina de proporção: uso, progresso ou meta. O `rotulo` não aparece na tela: é só o nome para o leitor de tela. Não: Comparar vários valores: GraficoBarras. Ex.: `<MeterBar valor={8} max={10} rotulo="Uso do cupom" />`
 - **MoneyInput** (`MoneyInput.tsx`): Digitar dinheiro. Entrega centavos. Não: Mostrar dinheiro: MoneyText. Número que não é dinheiro: Input. Ex.: `<MoneyInput value={centavos} onChange={setCentavos} />`
 - **MoneyText** (`MoneyText.tsx`): Mostrar um valor em centavos como R$. Não: Quadro de painel: StatCard. Digitar: MoneyInput. Ex.: `<MoneyText centavos={1250} />`
+- **OpcaoComPreco** (`OpcaoComPreco.tsx`): Opção de item (adicional, tamanho, sabor) com o acréscimo no preço, em radio ou checkbox. Não: Sem preço: CaixaMarcar. Poucas escolhas lado a lado: SegmentedControl. Ex.: `<OpcaoComPreco tipo="radio" name="tamanho" nome="Grande" precoCentavos={500} checked={v} onChange={escolher} />`
 - **Pagina** (`Pagina.tsx`): Moldura de toda tela do app: título, descrição, ações e conteúdo. Não: Quadro de pedidos, cozinha, conversas, landing e páginas públicas têm desenho próprio. Ex.: `<Pagina titulo="Clientes" descricao="Quem já pediu.">conteúdo</Pagina>`
 - **PhoneInput** (`PhoneInput.tsx`): Digitar telefone com país. Entrega E.164. Não: Mostrar telefone protegido: TelefoneRevelavel. Ex.: `<PhoneInput value={fone} onChange={setFone} />`
 - **Placeholder** (`Placeholder.tsx`): Rota que ainda não tem tela. Não: Lista vazia: EmptyState. Ex.: `<Placeholder titulo="Relatórios" />`

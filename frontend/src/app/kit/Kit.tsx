@@ -6,8 +6,8 @@ import css from '@/index.css?raw'
 import {
   AlertaClienteSuspeito, AreaErroConsole, Avatar, Badge, Banner, BellLogo, Button, CaixaMarcar, Card,
   ChavePixInput, ConfirmDialog, Contador, CopyLinkButton, DateInput, DicaTipoChave, Dialog, BotaoFecharDialog,
-  EmptyState, ErrorState, Field, FormaEntregaDialog, GraficoBarras, IconChip, InfoHint, Input, MeterBar,
-  MoneyInput, MoneyText, Pagina, PhoneInput, Placeholder, RodapeSite, SecretField, SectionHeader,
+  EmptyState, ErrorState, Field, FormaEntregaDialog, GraficoBarras, GraficoColunas, IconChip, InfoHint, Input, MeterBar,
+  MoneyInput, MoneyText, OpcaoComPreco, Pagina, PhoneInput, Placeholder, RodapeSite, SecretField, SectionHeader,
   SegmentedControl, Select, SeletorPeriodo, SeloSuspeito, Skeleton, Spinner, StatCard, Switch, TableResponsive,
   Tabs, TelefoneRevelavel, Textarea, VerTaxas, useToast,
   BlocoPainel, BolhaMensagem, BotaoIcone, CampoBusca, CampoMensagem, CarregarMais, CartaoClicavel,
@@ -164,6 +164,12 @@ export default function Kit() {
             <CaixaMarcar rotulo="Linha" dica="Com dica." checked={marcado} onChange={(e) => setMarcado(e.target.checked)} />
             <CaixaMarcar variante="cartao" rotulo="Cartão" checked={marcado} onChange={(e) => setMarcado(e.target.checked)} />
           </Peca>
+          <Peca nome="OpcaoComPreco">
+            <div className="w-full max-w-xs">
+              <OpcaoComPreco tipo="checkbox" nome="Bacon" precoCentavos={400} checked={marcado} onChange={(e) => setMarcado(e.target.checked)} />
+              <OpcaoComPreco tipo="radio" name="kit-ponto" nome="Ao ponto" precoCentavos={0} defaultChecked />
+            </div>
+          </Peca>
           <Peca nome="ChavePixInput, DicaTipoChave e SecretField">
             <div className="w-full">
               <ChavePixInput chave={chave} onChaveChange={setChave} escolha={tipo} onEscolhaChange={setTipo} />
@@ -255,11 +261,16 @@ export default function Kit() {
               <IconChip key={t} tom={t}><Check aria-hidden className="size-4" /></IconChip>
             ))}
           </Peca>
-          <Peca nome="MeterBar e GraficoBarras">
+          <Peca nome="MeterBar, GraficoBarras e GraficoColunas">
             <div className="flex w-full flex-col gap-3">
               <MeterBar valor={65} rotulo="Uso" />
               <GraficoBarras dados={[{ rotulo: 'Balcão', valor: 4 }, { rotulo: 'Entrega', valor: 9 }]} />
               <GraficoBarras dados={[]} />
+              <GraficoColunas
+                resumo="Pedidos por hora"
+                topo="maximo"
+                dados={[2, 5, 9, 4].map((valor, i) => ({ chave: String(i), rotulo: `${11 + i}h`, valor, dica: `${11 + i}h: ${valor} pedidos` }))}
+              />
             </div>
           </Peca>
           <TableResponsive
