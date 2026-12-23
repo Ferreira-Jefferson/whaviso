@@ -61,14 +61,14 @@ export function EncomendasSemana({ aoAbrirDetalhe }: Props) {
                     <li key={c.id}>
                       <CartaoClicavel denso onClick={() => aoAbrirDetalhe(c)} className="p-2 text-miudo">
                         <span className="min-w-0 flex-1">
-                        <b className="tabular-nums">{c.agendado_para ? formatarHora(c.agendado_para) : ''}</b> · {c.codigo}
-                        <span className="block text-tinta-2">{rotuloCliente(c.cliente_nome)}</span>
-                        <span className="block tabular-nums">{formatarCentavos(c.total_centavos)}</span>
-                        <span className="block text-tinta-2">
-                          {c.sinal_centavos > 0
-                            ? textoSinalDoCard(c.total_centavos, c.sinal_centavos, c.falta_receber_centavos, c.status, formatarCentavos, c.forma_pagamento ?? null)
-                            : 'Sem sinal'}
-                        </span>
+                          <b className="tabular-nums">{c.agendado_para ? formatarHora(c.agendado_para) : ''}</b> · {c.codigo}
+                          <span className="block text-tinta-2">{rotuloCliente(c.cliente_nome)}</span>
+                          <span className="block tabular-nums">{formatarCentavos(c.total_centavos)}</span>
+                          <span className="block text-tinta-2">
+                            {c.sinal_centavos > 0
+                                ? textoSinalDoCard(c.total_centavos, c.sinal_centavos, c.falta_receber_centavos, c.status, formatarCentavos, c.forma_pagamento ?? null)
+                              : 'Sem sinal'}
+                          </span>
                         </span>
                       </CartaoClicavel>
                     </li>
