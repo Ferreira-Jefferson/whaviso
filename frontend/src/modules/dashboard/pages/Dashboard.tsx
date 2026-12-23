@@ -3,14 +3,13 @@
 // Financeiro vem null para atendente: os tiles mostram "-". Mobile-first (390 a 1280).
 import { useMemo, useState } from 'react'
 import { Bot, Clock, Receipt, ShoppingBag, TrendingUp, Wallet } from 'lucide-react'
-import { Card, EmptyState, GraficoBarras, PageHeader, StatCard } from '@/shared/ui'
+import { Card, EmptyState, GraficoBarras, PageHeader, StatCard, SeletorPeriodo } from '@/shared/ui'
 import { formatarCentavos } from '@/shared/format'
 import { SeletorAlcance, useTituloComLoja, type Alcance } from '@/shared/tenant'
 import { useDashboardGeral } from '../api'
 import { BarrasVerticais, type Coluna } from '../components/BarrasVerticais'
 import { Secao } from '../components/Secao'
 import { TabelaPorLoja } from '../components/TabelaPorLoja'
-import { SeletorPeriodo } from '../components/SeletorPeriodo'
 import { diaMes, diasDoPeriodo, periodoDosUltimosDias } from '../periodo'
 import { detalheFaturamento } from '../faturamento'
 

@@ -3,13 +3,12 @@
 // Periodo maximo de 92 dias (limite da api). Mobile-first (390 a 1280).
 import { useMemo, useState } from 'react'
 import { CalendarDays, Flame, Wallet } from 'lucide-react'
-import { Card, EmptyState, PageHeader, StatCard } from '@/shared/ui'
+import { Card, EmptyState, PageHeader, StatCard, SeletorPeriodo } from '@/shared/ui'
 import { formatarCentavos } from '@/shared/format'
 import { useResumoCustos } from '../api'
 import { BarrasVerticais, type Coluna } from '../components/BarrasVerticais'
 import { EventosCusto } from '../components/EventosCusto'
 import { Secao } from '../components/Secao'
-import { SeletorPeriodo } from '../components/SeletorPeriodo'
 import { diaMes, diasDoPeriodo, periodoDosUltimosDias } from '../periodo'
 import { COR_CATEGORIA, ROTULO_CATEGORIA } from '../rotulos'
 

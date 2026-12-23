@@ -1,13 +1,12 @@
 // /relatorios: BI de fundo da loja (vendas por dimensao, formas de pagamento, problemas e
 // coortes). Cada aba so busca quando aberta. Exige `relatorios:ver` (dono/gerente).
 import { useMemo, useState } from 'react'
-import { PageHeader, SegmentedControl } from '@/shared/ui'
+import { PageHeader, SegmentedControl, SeletorPeriodo } from '@/shared/ui'
 import { SeletorAlcance, useTituloComLoja, type Alcance } from '@/shared/tenant'
 import { SecaoCancelamentos } from '../components/SecaoCancelamentos'
 import { SecaoCoortes } from '../components/SecaoCoortes'
 import { SecaoPagamentos } from '../components/SecaoPagamentos'
 import { SecaoVendas } from '../components/SecaoVendas'
-import { SeletorPeriodo } from '../components/SeletorPeriodo'
 import { periodoDosUltimosDias } from '../periodo'
 
 type Aba = 'vendas' | 'pagamentos' | 'problemas' | 'coortes'
