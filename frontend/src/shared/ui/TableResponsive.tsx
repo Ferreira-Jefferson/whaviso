@@ -34,6 +34,11 @@ interface TableResponsiveProps<L> {
   onRowClick?: (linha: L) => void
   /** Rótulo acessível da tabela. */
   legenda: string
+  /**
+   * Grade de muitas linhas com um controle por coluna (ex.: permissão × papel). A linha fica baixa,
+   * a coluna principal vira cabeçalho de linha e, no card, as colunas ficam lado a lado.
+   */
+  denso?: boolean
 }
 
 /**
@@ -48,6 +53,7 @@ export function TableResponsive<L>({
   chaveLinha,
   onRowClick,
   legenda,
+  denso = false,
 }: TableResponsiveProps<L>) {
   const clicavel = Boolean(onRowClick)
   const colunaDoBotao = (colunas.find((c) => c.principal) ?? colunas[0])?.chave
@@ -91,11 +97,16 @@ export function TableResponsive<L>({
                 clicavel && 'cursor-pointer transition-colors hover:bg-papel-2',
               )}
             >
-              {colunas.map((c) => (
-                <td
+              {colunas.map((c) => {
+                const Celula = denso && c.principal ? 'th' : 'td'
+                return (
+                <Celula
                   key={c.chave}
+                  scope={Celula === 'th' ? 'row' : undefined}
                   className={cn(
-                    'px-3 py-3 text-tinta',
+                    'px-3 text-left text-tinta',
+                    denso ? 'py-0.5' : 'py-3',
+                    Celula === 'th' && 'font-medium',
                     c.alinhar === 'direita' && 'text-right',
                     c.alinhar === 'centro' && 'text-center',
                   )}
@@ -119,8 +130,9 @@ export function TableResponsive<L>({
                   ) : (
                     c.render(linha)
                   )}
-                </td>
-              ))}
+                </Celula>
+                )
+              })}
             </tr>
           ))}
         </tbody>
@@ -153,15 +165,18 @@ export function TableResponsive<L>({
                 ) : (
                   <div
                     key={c.chave}
-                    className="relative flex items-center justify-between gap-3 text-sm"
+                    className={cn(
+                      'relative flex items-center text-sm',
+                      denso ? 'flex-col justify-end gap-0.5 text-center' : 'justify-between gap-3',
+                    )}
                   >
                     {!c.ocultarRotuloMobile && (
-                      <span className="text-tinta-2">{c.titulo}</span>
+                      <span className={cn('text-tinta-2', denso && 'text-mini')}>{c.titulo}</span>
                     )}
                     <span
                       className={cn(
                         'text-tinta',
-                        c.ocultarRotuloMobile && 'ml-auto',
+                        c.ocultarRotuloMobile && !denso && 'ml-auto',
                       )}
                     >
                       {c.render(linha)}
@@ -171,14 +186,18 @@ export function TableResponsive<L>({
               )}
             </Fragment>
           )
+          // No denso, o título ocupa a linha inteira e o resto se divide em colunas iguais.
+          const caixa = denso
+            ? 'grid grid-cols-[repeat(auto-fit,minmax(3.5rem,1fr))] items-end gap-1 rounded-card border border-linha bg-cartao p-3 *:first:col-span-full'
+            : 'flex flex-col gap-2 rounded-card border border-linha bg-cartao p-4'
           return (
             <li key={chaveLinha(linha)}>
               {onRowClick ? (
-                <div className="relative flex w-full flex-col gap-2 rounded-card border border-linha bg-cartao p-4 text-left transition-colors hover:bg-papel-2">
+                <div className={cn('relative w-full text-left transition-colors hover:bg-papel-2', caixa)}>
                   {conteudo}
                 </div>
               ) : (
-                <div className="flex flex-col gap-2 rounded-card border border-linha bg-cartao p-4">
+                <div className={caixa}>
                   {conteudo}
                 </div>
               )}

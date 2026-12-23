@@ -70,7 +70,7 @@ function GrupoGrade({ escopo, titulo, descricao, dados, valor, alterado, aoMudar
       ),
       render: (p) => (
         // Célula mudada e ainda não salva fica marcada.
-        <span className={cn('inline-flex rounded-input px-2', alterado(escopo, papel, p.chave) && 'bg-ambar-claro')}>
+        <span className={cn('inline-flex rounded-input align-middle', alterado(escopo, papel, p.chave) && 'bg-ambar-claro')}>
           <Switch
             ligado={valor(escopo, papel, p.chave)}
             disabled={papel === fixo || p.travada || desabilitado}
@@ -90,6 +90,7 @@ function GrupoGrade({ escopo, titulo, descricao, dados, valor, alterado, aoMudar
       </div>
       <div className="p-2">
         <TableResponsive
+          denso
           legenda={`Permissões por papel: ${titulo}`}
           colunas={colunas}
           linhas={permissoes}

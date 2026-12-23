@@ -123,6 +123,22 @@ describe('ui kit', () => {
     expect(screen.getByText('Itens')).toBeTruthy()
   })
 
+  it('TableResponsive: denso usa a coluna principal como cabeçalho de linha', () => {
+    render(
+      <TableResponsive
+        denso
+        legenda="Grade"
+        colunas={[
+          { chave: 'nome', titulo: 'Permissão', principal: true, render: (l: { nome: string }) => l.nome },
+          { chave: 'papel', titulo: 'Gerente', render: () => 'sim' },
+        ]}
+        linhas={[{ nome: 'Ver pedidos' }]}
+        chaveLinha={(l) => l.nome}
+      />,
+    )
+    expect(screen.getByRole('rowheader', { name: 'Ver pedidos' })).toBeTruthy()
+  })
+
   it('TableResponsive: linha clicável abre por botão na coluna principal, uma vez por clique', () => {
     const abrir = vi.fn()
     render(
