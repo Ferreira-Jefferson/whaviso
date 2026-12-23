@@ -72,6 +72,7 @@ export function FiltroEstado({ value, onChange }: Props) {
 
   return (
     <div ref={raiz} className="relative" onKeyDown={aoTeclar}>
+      {/* kit-excecao: gatilho do menu de filtro de conversas, que fica no módulo */}
       <button
         type="button"
         aria-haspopup="menu"
@@ -90,11 +91,12 @@ export function FiltroEstado({ value, onChange }: Props) {
       </button>
 
       {aberto && (
+        // kit-excecao: caixa do menu de filtro de conversas, que fica no módulo
         <div
           id={menuId}
           role="menu"
           aria-label="Filtrar por estado"
-          className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 rounded-[14px] border border-linha bg-cartao p-2 shadow-flutuante"
+          className="absolute left-0 right-0 top-full mt-1.5 z-30 rounded-card border border-linha bg-cartao p-2 shadow-flutuante"
         >
           <ItemFiltro status="todas" rotulo={ROTULO_FILTRO.todas} marcado={value === 'todas'} aoEscolher={selecionar} />
 
@@ -127,13 +129,14 @@ function ItemFiltro({
   aoEscolher: (v: FiltroStatus) => void
 }) {
   return (
+    // kit-excecao: opção do menu de filtro de conversas, que fica no módulo
     <button
       type="button"
       role="menuitemradio"
       aria-checked={marcado}
       onClick={() => aoEscolher(status)}
       className={cn(
-        'flex min-h-10 pointer-coarse:min-h-11 w-full items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left text-sm hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-salvia',
+        'flex min-h-10 pointer-coarse:min-h-11 w-full items-center gap-2.5 rounded-input px-2.5 py-2 text-left text-sm hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-salvia',
         marcado && 'bg-papel-2 font-bold',
       )}
     >

@@ -1,6 +1,6 @@
-import { MessageCircle, Search } from 'lucide-react'
+import { MessageCircle } from 'lucide-react'
 import type { UseQueryResult } from '@tanstack/react-query'
-import { cn, EmptyState, ErrorState, Input, Skeleton } from '@/shared/ui'
+import { cn, CampoBusca, EmptyState, ErrorState, Skeleton } from '@/shared/ui'
 import type { ConversaLista } from '../api'
 import type { FiltroStatus } from '../estados'
 import { FiltroEstado } from './FiltroEstado'
@@ -34,17 +34,7 @@ export function ListaConversas({
   return (
     <section aria-label="Conversas" className={cn('flex min-h-0 flex-col bg-cartao', className)}>
       <div className="flex-none border-b border-linha px-4 py-3">
-        <label className="relative block">
-          <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-tinta-2" />
-          <Input
-            type="search"
-            value={busca}
-            onChange={(e) => aoMudarBusca(e.target.value)}
-            placeholder="Buscar por nome"
-            aria-label="Buscar conversas por nome"
-            className="pl-9"
-          />
-        </label>
+        <CampoBusca valor={busca} aoMudar={aoMudarBusca} rotulo="Buscar conversas por nome" placeholder="Buscar por nome" />
         <div className="mt-3">
           <FiltroEstado value={status} onChange={aoMudarStatus} />
         </div>

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { CheckCheck } from 'lucide-react'
 import type { MensagemSaida } from '@/shared/contracts/_generated/conversas'
-import { cn } from '@/shared/ui'
+import { BolhaMensagem } from '@/shared/ui'
 import { formatarHora } from '@/shared/format'
 import { tokenizarWhatsApp } from '@/shared/format/whatsapp'
 import { conteudoExibido, ladoDaBolha, ROTULO_AUTOR } from '../estados'
@@ -35,36 +35,17 @@ export function Mensagem({ mensagem, mostrarAutor = true }: { mensagem: Mensagem
   }
 
   const direita = lado === 'direita'
-  const humano = mensagem.autor === 'humano'
 
   return (
-    <div className={cn('flex', direita ? 'justify-end' : 'justify-start')}>
-      <div
-        className={cn(
-          'min-w-0 max-w-[82%] rounded-2xl px-3 py-2 text-sm shadow-sm sm:max-w-[72%]',
-          direita
-            ? humano
-              ? 'rounded-tr-sm bg-salvia text-papel'
-              : 'rounded-tr-sm bg-salvia-claro text-tinta'
-            : 'rounded-tl-sm border border-linha bg-cartao text-tinta',
-        )}
-      >
-        {direita && mostrarAutor && (
-          <p className={cn('mb-0.5 text-mini font-bold', humano ? 'text-papel/80' : 'text-salvia')}>
-            {ROTULO_AUTOR[mensagem.autor]}
-          </p>
-        )}
-        <p className={cn('whitespace-pre-wrap break-words', placeholder && 'italic opacity-80')}>{formatar(texto)}</p>
-        <span
-          className={cn(
-            'mt-1 flex items-center justify-end gap-1 text-mini tabular-nums',
-            direita ? (humano ? 'text-papel/70' : 'text-tinta-2') : 'text-tinta-2',
-          )}
-        >
-          {hora}
-          {direita && <CheckCheck strokeWidth={2} className="size-3" aria-hidden />}
-        </span>
-      </div>
-    </div>
+    <BolhaMensagem
+      lado={lado}
+      suave={mensagem.autor !== 'humano'}
+      autor={direita && mostrarAutor ? ROTULO_AUTOR[mensagem.autor] : undefined}
+      hora={hora}
+      selo={direita ? <CheckCheck strokeWidth={2} className="size-3" aria-hidden /> : undefined}
+      italico={placeholder}
+    >
+      {formatar(texto)}
+    </BolhaMensagem>
   )
 }

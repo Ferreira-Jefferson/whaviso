@@ -1,5 +1,5 @@
 import type { ConversaListaItem } from '@/shared/contracts/_generated/conversas'
-import { cn, SeloSuspeito } from '@/shared/ui'
+import { Avatar, Badge, cn, ItemLista, SeloSuspeito } from '@/shared/ui'
 import { formatarHora } from '@/shared/format'
 import { previaLista, ROTULO_STATUS, TOM_STATUS } from '../estados'
 
@@ -24,26 +24,8 @@ export function ItemConversa({ item, selecionada, aoSelecionar }: Props) {
   const temNaoLidas = item.nao_lidas > 0
 
   return (
-    <button
-      type="button"
-      aria-current={selecionada ? 'true' : undefined}
-      onClick={() => aoSelecionar(item.id)}
-      className={cn(
-        'flex w-full items-start gap-3 border-b border-linha px-4 py-3 text-left transition-colors',
-        'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-salvia',
-        selecionada
-          ? 'bg-salvia-claro shadow-marcador'
-          : 'hover:bg-papel-2',
-      )}
-    >
-      <span
-        className={cn(
-          'mt-0.5 flex size-9 flex-none items-center justify-center rounded-full text-sm font-bold',
-          selecionada ? 'bg-cartao text-salvia' : 'bg-salvia-claro text-salvia',
-        )}
-      >
-        {inicial(nome)}
-      </span>
+    <ItemLista selecionado={selecionada} onClick={() => aoSelecionar(item.id)}>
+      <Avatar nome={nome} className={cn('mt-0.5', selecionada && 'bg-cartao')} />
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline gap-2">
           <span className="min-w-0 flex-1 truncate font-bold text-tinta">{nome}</span>
@@ -54,28 +36,23 @@ export function ItemConversa({ item, selecionada, aoSelecionar }: Props) {
         </span>
         <span className="mt-0.5 flex items-center gap-1.5">
           <span className={cn('min-w-0 flex-1 truncate text-miudo', temNaoLidas ? 'font-medium text-tinta' : 'text-tinta-2')}>
-            {saida && <span className="font-normal text-tinta-2/70">Você: </span>}
+            {saida && <span className="font-normal text-tinta-2">Você: </span>}
             {previa}
           </span>
           {temNaoLidas && (
-            <span
-              className="inline-flex min-w-5 flex-none items-center justify-center rounded-pill bg-salvia px-1.5 py-0.5 text-mini font-bold leading-none tabular-nums text-papel"
-              aria-label={`${item.nao_lidas} ${item.nao_lidas === 1 ? 'mensagem não lida' : 'mensagens não lidas'}`}
-            >
-              {item.nao_lidas > 99 ? '99+' : item.nao_lidas}
-            </span>
+            <Badge tom="marca" className="min-w-5 flex-none justify-center bg-salvia px-1.5 py-0.5 text-mini leading-none tabular-nums text-papel">
+              <span aria-hidden>{item.nao_lidas > 99 ? '99+' : item.nao_lidas}</span>
+              <span className="sr-only">
+                {item.nao_lidas} {item.nao_lidas === 1 ? 'mensagem não lida' : 'mensagens não lidas'}
+              </span>
+            </Badge>
           )}
         </span>
-        <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-pill bg-papel-2 py-0.5 pl-1.5 pr-2 text-mini font-bold text-tinta-2">
+        <Badge className="mt-1.5 gap-1.5 py-0.5 pl-1.5 pr-2 text-mini">
           <span aria-hidden className={cn('size-2 rounded-full', TOM_PONTO[TOM_STATUS[item.status]])} />
           {ROTULO_STATUS[item.status]}
-        </span>
+        </Badge>
       </span>
-    </button>
+    </ItemLista>
   )
-}
-
-function inicial(nome: string): string {
-  const letra = nome.trim().charAt(0)
-  return letra ? letra.toUpperCase() : '?'
 }

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, CircleCheck, Clock, PackageCheck, Undo2 } from 'lucide-react'
 import type { ConversaDetalheSaida } from '@/shared/contracts/_generated/conversas'
 import { ApiError } from '@/shared/api_client'
-import { AlertaClienteSuspeito, cn, ConfirmDialog, ErrorState, SeloSuspeito, Spinner, useToast } from '@/shared/ui'
+import { AlertaClienteSuspeito, Avatar, Badge, BotaoIcone, Button, CarregarMais, cn, ConfirmDialog, ErrorState, SeloSuspeito, Spinner, useToast } from '@/shared/ui'
 import { formatarData } from '@/shared/format'
 import { useRealtime } from '@/shared/realtime'
 import {
@@ -16,14 +16,6 @@ import {
 import { mostrarRotuloAutor, ROTULO_STATUS, TOM_STATUS } from '../estados'
 import { Composer } from './Composer'
 import { Mensagem } from './Mensagem'
-
-const TOM_BADGE: Record<string, string> = {
-  marca: 'bg-salvia-claro text-salvia',
-  sucesso: 'bg-folha-claro text-folha-texto',
-  atencao: 'bg-dourado-claro text-barro-texto',
-  erro: 'bg-papel-2 text-barro-texto',
-  neutro: 'bg-papel-2 text-tinta-2',
-}
 
 /** A conversa pode ser assumida por um humano: automacao, aguardando, ou humano sem dono. */
 function podeAssumir(d: ConversaDetalheSaida): boolean {
@@ -135,19 +127,14 @@ export function PainelConversa({ conversaId, aoVoltar, className }: Props) {
 
         {mensagens.isSuccess && (
           <>
-            {mensagens.hasNextPage && (
-              <div className="mb-3 flex justify-center">
-                <button
-                  type="button"
-                  onClick={() => void mensagens.fetchNextPage()}
-                  disabled={mensagens.isFetchingNextPage}
-                  className="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-2 rounded-pill border border-linha bg-cartao px-4 text-miudo font-bold text-tinta-2 disabled:opacity-60"
-                >
-                  {mensagens.isFetchingNextPage ? <Spinner /> : null}
-                  Ver mensagens anteriores
-                </button>
-              </div>
-            )}
+            <CarregarMais
+              temMais={mensagens.hasNextPage}
+              carregando={mensagens.isFetchingNextPage}
+              aoCarregar={() => void mensagens.fetchNextPage()}
+              rotulo="Ver mensagens anteriores"
+              tamanho="sm"
+              className="mb-3"
+            />
             {lista.length === 0 ? (
               <p className="py-10 text-center text-sm text-tinta-2">Nenhuma mensagem nesta conversa ainda.</p>
             ) : (
@@ -209,23 +196,11 @@ function Cabecalho({ d, carregando, aoVoltar, aoEncerrar, encerrando, aoDevolver
   const nome = d ? (d.cliente.nome ?? d.cliente.rotulo) : carregando ? 'Carregando…' : 'Conversa'
   return (
     <header className="flex flex-none flex-wrap items-center gap-x-3 gap-y-2 border-b border-linha bg-cartao px-3 py-2.5">
-      <button
-        type="button"
-        onClick={aoVoltar}
-        aria-label="Voltar para a lista"
-        className="inline-flex size-10 pointer-coarse:size-11 flex-none items-center justify-center rounded-pill text-tinta-2 hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia md:hidden"
-      >
+      <BotaoIcone rotulo="Voltar para a lista" onClick={aoVoltar} className="md:hidden">
         <ArrowLeft className="size-5" aria-hidden />
-      </button>
+      </BotaoIcone>
 
-      {d && (
-        <span
-          aria-hidden
-          className="flex size-9 flex-none items-center justify-center rounded-full bg-salvia-claro text-sm font-bold text-salvia"
-        >
-          {inicial(nome)}
-        </span>
-      )}
+      {d && <Avatar nome={nome} />}
 
       <div className="min-w-0 flex-1 basis-40">
         <p className="flex items-center gap-2 font-bold text-tinta">
@@ -234,9 +209,9 @@ function Cabecalho({ d, carregando, aoVoltar, aoEncerrar, encerrando, aoDevolver
         </p>
         {d && (
           <div className="mt-0.5 flex flex-wrap items-center gap-2 text-mini">
-            <span className={cn('inline-flex items-center rounded-pill px-2 py-0.5 font-bold', TOM_BADGE[TOM_STATUS[d.status]])}>
+            <Badge tom={TOM_STATUS[d.status]} className="px-2 text-mini">
               {ROTULO_STATUS[d.status]}
-            </span>
+            </Badge>
             {d.status !== 'encerrada' && (
               <span className={cn('inline-flex items-center gap-1 text-tinta-2', !d.janela_aberta && 'text-barro-texto')}>
                 <Clock className="size-3" aria-hidden />
@@ -254,27 +229,17 @@ function Cabecalho({ d, carregando, aoVoltar, aoEncerrar, encerrando, aoDevolver
       </div>
 
       {d && minhaConversa(d) && (
-        <button
-          type="button"
-          onClick={aoDevolver}
-          disabled={devolvendo}
-          className="inline-flex min-h-10 pointer-coarse:min-h-11 flex-none items-center gap-1.5 rounded-pill border border-linha bg-cartao px-3 text-miudo font-bold text-tinta-2 hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia disabled:opacity-60"
-        >
-          {devolvendo ? <Spinner /> : <Undo2 className="size-4" aria-hidden />}
+        <Button type="button" variante="secondary" tamanho="sm" loading={devolvendo} onClick={aoDevolver}>
+          {!devolvendo && <Undo2 className="size-4" aria-hidden />}
           Devolver
-        </button>
+        </Button>
       )}
 
       {d && d.status !== 'encerrada' && (
-        <button
-          type="button"
-          onClick={aoEncerrar}
-          disabled={encerrando}
-          className="inline-flex min-h-10 pointer-coarse:min-h-11 flex-none items-center gap-1.5 rounded-pill border border-linha bg-cartao px-3 text-miudo font-bold text-tinta-2 hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia disabled:opacity-60"
-        >
-          {encerrando ? <Spinner /> : <CircleCheck className="size-4" aria-hidden />}
+        <Button type="button" variante="secondary" tamanho="sm" loading={encerrando} onClick={aoEncerrar}>
+          {!encerrando && <CircleCheck className="size-4" aria-hidden />}
           Encerrar
-        </button>
+        </Button>
       )}
 
       {d?.status === 'encerrada' && d.atualizado_em && (
@@ -282,9 +247,4 @@ function Cabecalho({ d, carregando, aoVoltar, aoEncerrar, encerrando, aoDevolver
       )}
     </header>
   )
-}
-
-function inicial(nome: string): string {
-  const letra = nome.trim().charAt(0)
-  return letra ? letra.toUpperCase() : '?'
 }
