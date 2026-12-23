@@ -3,13 +3,14 @@
 // dashboard e relatorios. Decorativa por padrao; passe `rotulo` para dar nome acessivel.
 import { cn } from './cn'
 
-type Tom = 'salvia' | 'folha' | 'ambar' | 'barro'
+type Tom = 'salvia' | 'folha' | 'ambar' | 'barro' | 'revisao'
 
 const COR: Record<Tom, string> = {
   salvia: 'bg-salvia',
   folha: 'bg-folha',
   ambar: 'bg-ambar',
   barro: 'bg-barro',
+  revisao: 'bg-revisao',
 }
 
 interface MeterBarProps {
