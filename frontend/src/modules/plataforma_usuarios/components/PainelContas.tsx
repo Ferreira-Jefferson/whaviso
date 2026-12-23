@@ -44,7 +44,7 @@ const COLUNAS: ReadonlyArray<ColunaTabela<PlataformaContaResumo>> = [
     render: (c) => (
       <span className="flex items-center gap-3">
         <Avatar nome={c.nome} forma="quadrado" tamanho="md" />
-        <span className="min-w-0 truncate font-medium text-tinta">{c.rotulo}</span>
+        <span className="min-w-0 break-words font-medium text-tinta">{c.rotulo}</span>
       </span>
     ),
   },
