@@ -91,7 +91,7 @@ function ListaAtencao({ id, titulo, icone, vazio, itens }: {
               {i.contaId ? (
                 <Link
                   to={`/plataforma/usuarios?conta=${i.contaId}`}
-                  className="flex flex-col rounded-sm hover:underline focus-visible:outline-2"
+                  className="flex flex-col pointer-coarse:min-h-11 pointer-coarse:justify-center rounded-sm hover:underline focus-visible:outline-2"
                 >
                   <span className="font-medium text-tinta">{i.titulo}</span>
                   <span className="text-xs text-tinta-2">{i.detalhe}</span>

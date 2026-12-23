@@ -60,7 +60,7 @@ export function Planos() {
                 )}
                 <Link
                   to="/entrar"
-                  className="mt-6 rounded-input bg-salvia px-6 py-2.5 text-center text-sm font-semibold text-papel hover:bg-tinta"
+                  className="mt-6 rounded-input bg-salvia px-6 py-2.5 text-center text-sm font-semibold text-papel hover:bg-tinta pointer-coarse:min-h-11"
                 >
                   Começar
                 </Link>

@@ -29,7 +29,8 @@ export function Switch({ ligado, onMudar, rotulo, carregando, disabled, compacto
       onClick={() => onMudar(!ligado)}
       className={cn(
         'relative inline-flex items-center px-1.5',
-        !compacto && 'min-h-11',
+        // No toque, o compacto ganha a área de 44px sem mudar o espaço que ocupa.
+        compacto ? 'pointer-coarse:-my-2.5 pointer-coarse:min-h-11' : 'min-h-11',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia',
         inativo ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
       )}

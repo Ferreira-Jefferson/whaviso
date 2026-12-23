@@ -45,7 +45,7 @@ export function SeletorConta({
           type="button"
           onClick={() => onEscolher(null)}
           aria-label="Trocar conta"
-          className="rounded-pill p-1 text-tinta-2 hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-salvia"
+          className="rounded-pill p-1 pointer-coarse:inline-flex pointer-coarse:size-11 pointer-coarse:items-center pointer-coarse:justify-center text-tinta-2 hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-salvia"
         >
           <X className="size-4" aria-hidden />
         </button>

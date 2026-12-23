@@ -1,6 +1,6 @@
 // Toast: aviso curto e temporário no rodapé da tela (ex.: "Combinado enviado"), fora do
 // fluxo do formulário. Mesmo padrão de contexto de `shared/auth` (createContext + hook
-// que exige o Provider). Portal fixo no body (mesmo motivo do ModalPortal: páginas vivem
+// que exige o Provider). Portal fixo no body (páginas vivem
 // dentro de um `.animate-rise` com `transform`, que vira bloco de contenção do
 // `position: fixed`). `aria-live="polite"` para leitores de tela anunciarem sem
 // interromper o que está sendo lido. Auto-dismiss configurável por chamada.
@@ -131,7 +131,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           popover="manual"
           aria-live="polite"
           role="status"
-          className="pointer-events-none fixed inset-x-0 bottom-20 top-auto z-50 m-0 flex h-auto w-auto flex-col items-center gap-2 overflow-visible border-0 bg-transparent p-0 px-4 md:bottom-4"
+          className="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] top-auto z-50 m-0 flex h-auto w-auto flex-col items-center gap-2 overflow-visible border-0 bg-transparent p-0 px-4 md:bottom-4"
         >
           {itens.map((item) => (
             <div
@@ -145,7 +145,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               {item.acao && (
                 <button
                   type="button"
-                  className="ml-3 font-semibold underline underline-offset-2"
+                  className="ml-3 font-semibold underline underline-offset-2 pointer-coarse:min-h-11 pointer-coarse:min-w-11"
                   onClick={() => {
                     item.acao?.aoClicar()
                     remover(item.id)

@@ -67,7 +67,7 @@ export function SegmentedControl<T extends string>({
             aria-checked={ativo}
             onClick={() => onChange(op.value)}
             className={cn(
-              'whitespace-nowrap rounded-pill py-1.5 text-center transition-colors',
+              'whitespace-nowrap rounded-pill py-1.5 text-center transition-colors pointer-coarse:min-h-11 pointer-coarse:min-w-11',
               preencher ? 'min-w-0 flex-1 px-2 text-[13px]' : 'px-4 text-sm',
               !preencher && semQuebra && 'flex-none',
               'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia',

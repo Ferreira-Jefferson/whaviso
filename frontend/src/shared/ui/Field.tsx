@@ -57,7 +57,7 @@ export function Field({ label, erro, dica, grupo = false, children }: FieldProps
           className="flex min-w-0 flex-col gap-1.5"
         >
           <legend className="mb-1.5 p-0">
-            <span className="flex items-center gap-1.5">
+            <span className="flex items-center gap-1.5 pointer-coarse:min-h-8">
               <span id={rotuloId} className="text-sm font-medium text-tinta">
                 {label}
               </span>
@@ -76,7 +76,8 @@ export function Field({ label, erro, dica, grupo = false, children }: FieldProps
     <div className="flex flex-col gap-1.5">
       {/* A dica fica fora do <label>: dentro dele o botão (?) entra no nome acessível do
           campo ("Nome Sobre: Nome") e o leitor de tela e os testes leem o rótulo errado. */}
-      <div className="flex items-center gap-1.5">
+      {/* No toque, a linha tem a mesma altura com ou sem o (?), para os campos lado a lado não desalinharem. */}
+      <div className="flex items-center gap-1.5 pointer-coarse:min-h-8">
         <label id={rotuloId} htmlFor={id} className="text-sm font-medium text-tinta">
           {label}
         </label>

@@ -183,7 +183,7 @@ export function Comparador() {
               <span className="text-sm font-semibold text-tinta">Ticket médio</span>
               <span className="tabular text-sm font-semibold text-salvia">{brl(ticket)}</span>
             </div>
-            <div className="rounded-pill border border-linha bg-papel-2 px-4 py-2.5">
+            <div className="rounded-pill border border-linha bg-papel-2 px-4 py-2.5 pointer-coarse:py-0">
               <input
                 type="range"
                 min={10}
@@ -192,7 +192,7 @@ export function Comparador() {
                 value={Math.round(ticket / 100)}
                 onChange={(e) => setTicketCentavos(Number(e.target.value) * 100)}
                 aria-label="Ticket médio"
-                className="block w-full cursor-pointer accent-salvia"
+                className="block w-full cursor-pointer accent-salvia pointer-coarse:h-11"
               />
             </div>
           </label>
@@ -203,7 +203,7 @@ export function Comparador() {
                 {pedidos.toLocaleString('pt-BR')}
               </span>
             </div>
-            <div className="rounded-pill border border-linha bg-papel-2 px-4 py-2.5">
+            <div className="rounded-pill border border-linha bg-papel-2 px-4 py-2.5 pointer-coarse:py-0">
               <input
                 type="range"
                 min={10}
@@ -212,7 +212,7 @@ export function Comparador() {
                 value={pedidos}
                 onChange={(e) => setPedidos(Number(e.target.value))}
                 aria-label="Pedidos por mês"
-                className="block w-full cursor-pointer accent-salvia"
+                className="block w-full cursor-pointer accent-salvia pointer-coarse:h-11"
               />
             </div>
           </label>

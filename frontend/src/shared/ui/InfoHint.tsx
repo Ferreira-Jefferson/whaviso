@@ -62,7 +62,8 @@ export function InfoHint({ texto, rotulo }: { texto: string; rotulo?: string }) 
         type="button"
         aria-label={rotulo ?? 'Mais informações'}
         aria-describedby={aberto ? id : undefined}
-        className="rounded-full text-tinta-2 transition-colors hover:text-salvia focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
+        // No toque, o alvo tem 44px; a margem negativa evita que a linha do rótulo cresça o mesmo tanto.
+        className="rounded-full pointer-coarse:-mx-1.5 pointer-coarse:-my-1.5 pointer-coarse:inline-flex pointer-coarse:size-11 pointer-coarse:items-center pointer-coarse:justify-center text-tinta-2 transition-colors hover:text-salvia focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
         onMouseEnter={() => setAberto(true)}
         onMouseLeave={() => setAberto(false)}
         onFocus={() => setAberto(true)}

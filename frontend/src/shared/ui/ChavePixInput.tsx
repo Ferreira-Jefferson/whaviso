@@ -50,10 +50,10 @@ export function ChavePixInput({
       {inferencia.ambigua ? (
         <div role="group" aria-label="Esta chave é CPF ou celular?" className="flex flex-wrap items-center gap-2 rounded-input border border-linha bg-salvia-claro px-3 py-2 text-xs text-tinta-2">
           <span className="flex-1">São 11 números. Esta chave é:</span>
-          <button type="button" onClick={() => onEscolhaChange('cpf')} className="rounded-full bg-salvia px-3 py-1 font-medium text-papel">
+          <button type="button" onClick={() => onEscolhaChange('cpf')} className="rounded-full bg-salvia px-3 py-1 font-medium text-papel pointer-coarse:min-h-11 pointer-coarse:px-4">
             CPF
           </button>
-          <button type="button" onClick={() => onEscolhaChange('telefone')} className="rounded-full bg-salvia px-3 py-1 font-medium text-papel">
+          <button type="button" onClick={() => onEscolhaChange('telefone')} className="rounded-full bg-salvia px-3 py-1 font-medium text-papel pointer-coarse:min-h-11 pointer-coarse:px-4">
             Celular
           </button>
         </div>

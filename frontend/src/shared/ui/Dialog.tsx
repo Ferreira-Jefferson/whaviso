@@ -118,7 +118,7 @@ export function Dialog({
             type="button"
             aria-label="Fechar"
             onClick={pedirFechar}
-            className="-mr-2 -mt-1 rounded-full px-2 text-xl leading-none text-tinta-2 hover:text-tinta"
+            className="-mr-2 -mt-1 rounded-full px-2 text-xl leading-none text-tinta-2 hover:text-tinta pointer-coarse:-mr-3 pointer-coarse:-mt-2 pointer-coarse:inline-flex pointer-coarse:size-11 pointer-coarse:shrink-0 pointer-coarse:items-center pointer-coarse:justify-center"
           >
             ×
           </button>

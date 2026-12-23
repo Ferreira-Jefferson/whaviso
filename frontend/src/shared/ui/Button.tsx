@@ -40,7 +40,7 @@ export function Button({
   return (
     <button
       className={cn(
-        'inline-flex min-h-11 items-center justify-center gap-2 rounded-pill',
+        'inline-flex min-h-11 items-center justify-center gap-2 rounded-pill pointer-coarse:min-w-11',
         'text-sm font-medium transition-[background-color,opacity] duration-150',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia',
         'disabled:cursor-not-allowed',

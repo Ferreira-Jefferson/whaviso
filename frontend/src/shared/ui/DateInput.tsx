@@ -361,7 +361,7 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
             aria-haspopup="dialog"
             aria-expanded={aberto}
             aria-label="Abrir calendário"
-            className="rounded-input p-1 text-tinta-2 hover:text-tinta focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
+            className="rounded-input p-1 text-tinta-2 hover:text-tinta pointer-coarse:-mr-2 pointer-coarse:inline-flex pointer-coarse:size-11 pointer-coarse:shrink-0 pointer-coarse:items-center pointer-coarse:justify-center focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
           >
             <CalendarDays strokeWidth={1.75} aria-hidden className="size-4 shrink-0" />
           </button>
@@ -383,7 +383,7 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
                   type="button"
                   onClick={() => irMes(-1)}
                   aria-label="Mês anterior"
-                  className="rounded-input p-1.5 text-tinta-2 transition-colors hover:bg-papel-2 hover:text-tinta focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
+                  className="rounded-input p-1.5 text-tinta-2 transition-colors hover:bg-papel-2 hover:text-tinta pointer-coarse:inline-flex pointer-coarse:size-11 pointer-coarse:items-center pointer-coarse:justify-center focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
                 >
                   <ChevronLeft strokeWidth={1.75} className="size-4" />
                 </button>
@@ -394,7 +394,7 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
                   type="button"
                   onClick={() => irMes(1)}
                   aria-label="Próximo mês"
-                  className="rounded-input p-1.5 text-tinta-2 transition-colors hover:bg-papel-2 hover:text-tinta focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
+                  className="rounded-input p-1.5 text-tinta-2 transition-colors hover:bg-papel-2 hover:text-tinta pointer-coarse:inline-flex pointer-coarse:size-11 pointer-coarse:items-center pointer-coarse:justify-center focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
                 >
                   <ChevronRight strokeWidth={1.75} className="size-4" />
                 </button>
@@ -423,7 +423,7 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
                     onClick={() => selecionar(c.iso)}
                     onFocus={() => setAtivo(c.iso)}
                     className={cn(
-                      'flex h-9 items-center justify-center rounded-input text-sm transition-colors',
+                      'flex h-9 items-center justify-center rounded-input text-sm transition-colors pointer-coarse:h-11',
                       'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia',
                       'disabled:cursor-not-allowed disabled:opacity-30',
                       // Cor do texto: UMA escolha só (cn não faz merge do Tailwind, então
@@ -450,7 +450,7 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
                 <button
                   type="button"
                   onClick={() => selecionar('')}
-                  className="rounded-input px-2 py-1 text-tinta-2 transition-colors hover:text-barro focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
+                  className="rounded-input px-2 py-1 pointer-coarse:min-h-11 pointer-coarse:min-w-11 text-tinta-2 transition-colors hover:text-barro focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
                 >
                   Limpar
                 </button>
@@ -458,7 +458,7 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
                   type="button"
                   disabled={Boolean(min0) && hoje < min0!}
                   onClick={() => selecionar(hoje)}
-                  className="rounded-input px-2 py-1 font-medium text-salvia transition-colors hover:bg-salvia-claro disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
+                  className="rounded-input px-2 py-1 pointer-coarse:min-h-11 pointer-coarse:min-w-11 font-medium text-salvia transition-colors hover:bg-salvia-claro disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
                 >
                   Hoje
                 </button>

@@ -35,19 +35,19 @@ export default function Landing() {
         <nav className="flex items-center gap-1 sm:gap-2">
           <a
             href="#comparar"
-            className="hidden rounded-input px-3 py-2 text-sm font-medium text-tinta-2 hover:text-tinta sm:block"
+            className="hidden rounded-input px-3 py-2 text-sm font-medium text-tinta-2 hover:text-tinta sm:block pointer-coarse:min-h-11 pointer-coarse:content-center"
           >
             Comparar custos
           </a>
           <a
             href="#planos"
-            className="hidden rounded-input px-3 py-2 text-sm font-medium text-tinta-2 hover:text-tinta sm:block"
+            className="hidden rounded-input px-3 py-2 text-sm font-medium text-tinta-2 hover:text-tinta sm:block pointer-coarse:min-h-11 pointer-coarse:content-center"
           >
             Planos
           </a>
           <Link
             to="/entrar"
-            className="rounded-input bg-salvia px-5 py-2.5 text-sm font-semibold text-papel hover:bg-tinta"
+            className="rounded-input bg-salvia px-5 py-2.5 text-sm font-semibold text-papel hover:bg-tinta pointer-coarse:min-h-11 pointer-coarse:content-center"
           >
             Entrar
           </Link>

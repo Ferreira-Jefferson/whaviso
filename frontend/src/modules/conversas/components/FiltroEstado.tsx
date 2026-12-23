@@ -78,7 +78,7 @@ export function FiltroEstado({ value, onChange }: Props) {
         aria-expanded={aberto}
         aria-controls={menuId}
         onClick={() => setAberto((v) => !v)}
-        className="flex w-full items-center gap-2.5 rounded-input border border-linha bg-cartao py-2.5 pl-3 pr-3 text-left text-sm text-tinta focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
+        className="flex w-full items-center gap-2.5 rounded-input border border-linha bg-cartao py-2.5 pl-3 pr-3 text-left text-sm text-tinta pointer-coarse:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
       >
         <Ponto status={value} />
         <span className="min-w-0 flex-1 truncate">{rotuloAtual}</span>
@@ -133,7 +133,7 @@ function ItemFiltro({
       aria-checked={marcado}
       onClick={() => aoEscolher(status)}
       className={cn(
-        'flex min-h-10 w-full items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left text-sm hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-salvia',
+        'flex min-h-10 pointer-coarse:min-h-11 w-full items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left text-sm hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-salvia',
         marcado && 'bg-papel-2 font-bold',
       )}
     >

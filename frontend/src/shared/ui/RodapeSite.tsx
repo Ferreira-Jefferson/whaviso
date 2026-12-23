@@ -21,7 +21,7 @@ export function RodapeSite() {
     <footer className="border-t border-linha">
       <div className="mx-auto w-full max-w-5xl px-4 py-6">
         <div className="flex flex-col items-center gap-3 text-center">
-          <Link to="/" className="inline-flex items-center gap-2 text-salvia">
+          <Link to="/" className="inline-flex items-center gap-2 text-salvia pointer-coarse:min-h-11">
             <BellLogo className="size-5 text-dourado" />
             <span className="font-display font-semibold">whaviso</span>
           </Link>
@@ -30,23 +30,23 @@ export function RodapeSite() {
               href={FACEBOOK_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 hover:text-salvia hover:underline"
+              className="inline-flex items-center justify-center gap-1.5 hover:text-salvia hover:underline pointer-coarse:min-h-11 pointer-coarse:min-w-11"
             >
               <IconeFacebook className="size-4" />
               Facebook
             </a>
-            <Link to="/politica-de-privacidade" className="hover:text-salvia hover:underline">
+            <Link to="/politica-de-privacidade" className="inline-flex items-center justify-center pointer-coarse:min-h-11 pointer-coarse:min-w-11 hover:text-salvia hover:underline">
               Privacidade
             </Link>
-            <Link to="/termos-de-uso" className="hover:text-salvia hover:underline">
+            <Link to="/termos-de-uso" className="inline-flex items-center justify-center pointer-coarse:min-h-11 pointer-coarse:min-w-11 hover:text-salvia hover:underline">
               Termos
             </Link>
-            <Link to="/exclusao-de-dados" className="hover:text-salvia hover:underline">
+            <Link to="/exclusao-de-dados" className="inline-flex items-center justify-center pointer-coarse:min-h-11 pointer-coarse:min-w-11 hover:text-salvia hover:underline">
               Exclusão de dados
             </Link>
           </nav>
         </div>
-        <p className="mt-3 text-center text-[10px] leading-relaxed text-tinta-2 opacity-60">
+        <p className="mt-3 text-center text-[10px] leading-relaxed text-tinta-2">
           CNPJ 56.883.976/0001-04 · Caçapava/SP, Brasil.
         </p>
       </div>

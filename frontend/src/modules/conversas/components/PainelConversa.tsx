@@ -141,7 +141,7 @@ export function PainelConversa({ conversaId, aoVoltar, className }: Props) {
                   type="button"
                   onClick={() => void mensagens.fetchNextPage()}
                   disabled={mensagens.isFetchingNextPage}
-                  className="inline-flex min-h-9 items-center gap-2 rounded-pill border border-linha bg-cartao px-4 text-[13px] font-bold text-tinta-2 disabled:opacity-60"
+                  className="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-2 rounded-pill border border-linha bg-cartao px-4 text-[13px] font-bold text-tinta-2 disabled:opacity-60"
                 >
                   {mensagens.isFetchingNextPage ? <Spinner /> : null}
                   Ver mensagens anteriores
@@ -213,7 +213,7 @@ function Cabecalho({ d, carregando, aoVoltar, aoEncerrar, encerrando, aoDevolver
         type="button"
         onClick={aoVoltar}
         aria-label="Voltar para a lista"
-        className="inline-flex size-10 flex-none items-center justify-center rounded-pill text-tinta-2 hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia md:hidden"
+        className="inline-flex size-10 pointer-coarse:size-11 flex-none items-center justify-center rounded-pill text-tinta-2 hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia md:hidden"
       >
         <ArrowLeft className="size-5" aria-hidden />
       </button>
@@ -258,7 +258,7 @@ function Cabecalho({ d, carregando, aoVoltar, aoEncerrar, encerrando, aoDevolver
           type="button"
           onClick={aoDevolver}
           disabled={devolvendo}
-          className="inline-flex min-h-10 flex-none items-center gap-1.5 rounded-pill border border-linha bg-cartao px-3 text-[13px] font-bold text-tinta-2 hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia disabled:opacity-60"
+          className="inline-flex min-h-10 pointer-coarse:min-h-11 flex-none items-center gap-1.5 rounded-pill border border-linha bg-cartao px-3 text-[13px] font-bold text-tinta-2 hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia disabled:opacity-60"
         >
           {devolvendo ? <Spinner /> : <Undo2 className="size-4" aria-hidden />}
           Devolver
@@ -270,7 +270,7 @@ function Cabecalho({ d, carregando, aoVoltar, aoEncerrar, encerrando, aoDevolver
           type="button"
           onClick={aoEncerrar}
           disabled={encerrando}
-          className="inline-flex min-h-10 flex-none items-center gap-1.5 rounded-pill border border-linha bg-cartao px-3 text-[13px] font-bold text-tinta-2 hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia disabled:opacity-60"
+          className="inline-flex min-h-10 pointer-coarse:min-h-11 flex-none items-center gap-1.5 rounded-pill border border-linha bg-cartao px-3 text-[13px] font-bold text-tinta-2 hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia disabled:opacity-60"
         >
           {encerrando ? <Spinner /> : <CircleCheck className="size-4" aria-hidden />}
           Encerrar
