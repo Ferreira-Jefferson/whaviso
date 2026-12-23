@@ -26,8 +26,8 @@ export function PonteCaixa({ periodo }: { periodo: Periodo }) {
               <Dado
                 key={l.chave}
                 rotulo={`${l.sinal === '+' ? 'Mais: ' : l.sinal === '-' ? 'Menos: ' : ''}${l.rotulo}`}
-                className={cn(l.destaque && 'border-t border-linha/60 pt-1.5 font-medium')}
-                classNameValor="tabular"
+                className={cn('[&>dt]:min-w-0 [&>dt]:max-w-none [&>dt]:flex-auto', l.destaque && 'border-t border-linha/60 pt-1.5 font-medium')}
+                classNameValor="tabular flex-none"
               >
                 <span data-testid={`ponte-${l.chave}`}>{formatarCentavos(l.valor)}</span>
               </Dado>
