@@ -12,6 +12,14 @@ const grafo: FluxoGrafo = {
 } as unknown as FluxoGrafo
 
 const mutacao = { isPending: false, mutateAsync: vi.fn() }
+const validar = {
+  isPending: false,
+  mutateAsync: vi.fn().mockResolvedValue({
+    valido: false,
+    erros: [{ codigo: 'node_inalcancavel', mensagem: 'Etapa solta.', node_id: 'pedir_categoria' }],
+    avisos: [],
+  }),
+}
 
 vi.mock('../api', () => ({
   useFluxo: () => ({
@@ -19,8 +27,8 @@ vi.mock('../api', () => ({
     isError: false,
     data: { id: 'f1', nome: 'Padrão', ativo: false, rascunho: null, publicada: { versao: 1, grafo } },
   }),
-  useSalvarRascunho: () => mutacao,
-  useValidarRascunho: () => mutacao,
+  useSalvarRascunho: () => ({ isPending: false, mutateAsync: vi.fn().mockResolvedValue({ rascunho: null }) }),
+  useValidarRascunho: () => validar,
   usePublicarFluxo: () => mutacao,
   useAtivarFluxo: () => mutacao,
   useRestaurarVersao: () => mutacao,
@@ -73,5 +81,19 @@ describe('mapa do fluxo só leitura', () => {
     expect(screen.queryByText(/canvas/)).toBeNull()
     const cartao = document.getElementById('node-pedir_categoria')!
     expect(cartao.querySelector('button')?.getAttribute('aria-expanded')).toBe('true')
+  })
+
+  it('"Ver etapa" abre o cartão que já está na lista, também depois de fechado', async () => {
+    abrir()
+    fireEvent.click(screen.getByRole('button', { name: 'Validar' }))
+    const ver = await screen.findByRole('button', { name: 'Ver etapa' })
+    const cabecalho = document.getElementById('node-pedir_categoria')!.querySelector('button')!
+    for (let vez = 0; vez < 2; vez++) {
+      fireEvent.click(ver)
+      expect(cabecalho.getAttribute('aria-expanded')).toBe('true')
+      expect(document.activeElement).toBe(cabecalho)
+      fireEvent.click(cabecalho)
+      expect(cabecalho.getAttribute('aria-expanded')).toBe('false')
+    }
   })
 })

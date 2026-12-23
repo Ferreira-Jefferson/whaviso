@@ -16,8 +16,8 @@ interface Props {
   catalogo: ItemCatalogo[]
   problemas: FluxoProblema[]
   indice: number
-  /** Abre já expandido (vindo do mapa ou do painel de validação). */
-  iniciarAberto?: boolean
+  /** Pedido do mapa ou do painel de validação para abrir. Cada pedido é um objeto novo. */
+  pedidoAbrir?: object | null
   podeEditar: boolean
   onTrocarTipo: (tipo: string) => void
   onConfig: (chave: string, valor: unknown) => void
@@ -32,7 +32,7 @@ export function CartaoNode({
   catalogo,
   problemas,
   indice,
-  iniciarAberto = false,
+  pedidoAbrir = null,
   podeEditar,
   onTrocarTipo,
   onConfig,
@@ -40,7 +40,13 @@ export function CartaoNode({
   onInicial,
   onRemover,
 }: Props) {
-  const [aberto, setAberto] = useState(iniciarAberto)
+  const [aberto, setAberto] = useState(pedidoAbrir !== null)
+  // Ajuste na renderização: o cartão já montado também abre quando chega um pedido novo.
+  const [atendido, setAtendido] = useState(pedidoAbrir)
+  if (pedidoAbrir !== atendido) {
+    setAtendido(pedidoAbrir)
+    if (pedidoAbrir) setAberto(true)
+  }
   const item = catalogo.find((c) => c.tipo === node.tipo)
   const inicial = grafo.inicial === node.id
   const erros = problemas.length

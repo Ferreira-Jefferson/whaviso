@@ -99,7 +99,9 @@ function Corpo({
   const [restaurar, setRestaurar] = useState<ResumoVersao | null>(null)
   const [novoTipo, setNovoTipo] = useState(catalogo[0]?.tipo ?? 'saudacao')
   const [vista, setVista] = useState<'mapa' | 'lista'>('lista')
-  const [selecionado, setSelecionado] = useState<string | null>(null)
+  // Objeto novo a cada pedido: pedir a mesma etapa de novo abre o cartão de novo.
+  const [alvo, setAlvo] = useState<{ id: string } | null>(null)
+  const selecionado = alvo?.id ?? null
 
   const dirty = !grafosIguais(grafo, salvo)
   const ocupado =
@@ -199,18 +201,20 @@ function Corpo({
   // Erros e avisos num array so (a UI marca a etapa; a validade e do servidor).
   const problemas = (validacao?.erros ?? []).concat(validacao?.avisos ?? [])
 
-  /** O mapa só mostra o desenho: tocar numa etapa leva à lista, onde ela se edita. */
+  /** Do mapa e do painel de validação: leva à lista, com a etapa aberta, onde ela se edita. */
   function irParaEtapa(id: string) {
-    setSelecionado(id)
+    setAlvo({ id })
     setVista('lista')
   }
 
-  // A lista remonta ao trocar de vista: rola até o cartão da etapa escolhida depois de montar.
+  // A lista remonta ao trocar de vista: depois de montar, rola até a etapa escolhida e leva o foco
+  // para ela (quem veio pelo teclado continua dali).
   useEffect(() => {
-    if (vista === 'lista' && selecionado) {
-      document.getElementById(`node-${selecionado}`)?.scrollIntoView({ block: 'center' })
-    }
-  }, [vista, selecionado])
+    if (vista !== 'lista' || !alvo) return
+    const cartao = document.getElementById(`node-${alvo.id}`)
+    cartao?.scrollIntoView({ block: 'center' })
+    cartao?.querySelector('button')?.focus({ preventScroll: true })
+  }, [vista, alvo])
 
   return (
     <Pagina
@@ -311,7 +315,7 @@ function Corpo({
                 catalogo={catalogo}
                 problemas={problemas.filter((p) => p.node_id === n.id)}
                 indice={i + 1}
-                iniciarAberto={n.id === selecionado}
+                pedidoAbrir={alvo?.id === n.id ? alvo : null}
                 podeEditar
                 onTrocarTipo={(tipo) =>
                   editar((g) =>
