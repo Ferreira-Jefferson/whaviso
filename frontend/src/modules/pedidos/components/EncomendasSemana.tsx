@@ -66,7 +66,7 @@ export function EncomendasSemana({ aoAbrirDetalhe }: Props) {
                           <span className="block tabular-nums">{formatarCentavos(c.total_centavos)}</span>
                           <span className="block text-tinta-2">
                             {c.sinal_centavos > 0
-                                ? textoSinalDoCard(c.total_centavos, c.sinal_centavos, c.falta_receber_centavos, c.status, formatarCentavos, c.forma_pagamento ?? null)
+                              ? textoSinalDoCard(c.total_centavos, c.sinal_centavos, c.falta_receber_centavos, c.status, formatarCentavos, c.forma_pagamento ?? null)
                               : 'Sem sinal'}
                           </span>
                         </span>
