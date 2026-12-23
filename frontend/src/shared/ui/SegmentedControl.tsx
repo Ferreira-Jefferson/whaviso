@@ -51,7 +51,8 @@ export function SegmentedControl<T extends string>({
         // esticaria; fit-content trava na largura do conteúdo. Por padrão quebra
         // linha quando não cabe; `semQuebra` fica numa linha só (o container de
         // fora rola na horizontal); `preencher` estica e divide por igual.
-        'gap-1 rounded-pill border border-linha bg-papel-2 p-1',
+        // Raio de meia altura: pílula em uma linha, cantos redondos (não um oval) quando quebra.
+        'gap-1 rounded-[1.625rem] border border-linha bg-papel-2 p-1',
         preencher ? 'flex w-full' : 'inline-flex w-fit',
         preencher || semQuebra ? 'flex-nowrap' : 'flex-wrap',
         className,
