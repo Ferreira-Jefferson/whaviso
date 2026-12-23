@@ -29,6 +29,20 @@ interface Props {
   onSelecionar: (id: string | null) => void
 }
 
+// Textos da biblioteca para teclado e leitor de tela. O padrão é em inglês e fala em apagar e mover,
+// que o mapa (só leitura) não faz.
+const DESCRICAO_ETAPA = 'Aperte Enter ou Espaço para abrir a etapa na lista.'
+const TEXTOS_DO_MAPA = {
+  'node.a11yDescription.default': DESCRICAO_ETAPA,
+  'node.a11yDescription.keyboardDisabled': DESCRICAO_ETAPA,
+  'controls.ariaLabel': 'Controles do mapa',
+  'controls.zoomIn.ariaLabel': 'Aproximar',
+  'controls.zoomOut.ariaLabel': 'Afastar',
+  'controls.fitView.ariaLabel': 'Ver o fluxo inteiro',
+  'minimap.ariaLabel': 'Miniatura do fluxo',
+  'handle.ariaLabel': 'Ponto de ligação',
+}
+
 function montarNodes(
   grafo: FluxoGrafo,
   catalogo: ItemCatalogo[],
@@ -95,7 +109,18 @@ export default function FluxoCanvasReactFlow({
   const edges = useMemo(() => montarEdges(grafo, catalogo, selecionado), [grafo, catalogo, selecionado])
 
   return (
-    <div className="size-full" style={{ width: '100%', height: '100%' }}>
+    <div
+      className="size-full"
+      style={{ width: '100%', height: '100%' }}
+      // A biblioteca só "seleciona" a etapa com o teclado: aqui ela abre, como no toque.
+      onKeyDown={(e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return
+        const etapa = e.target as HTMLElement
+        if (!etapa.classList.contains('react-flow__node')) return
+        e.preventDefault()
+        onSelecionar(etapa.dataset.id ?? null)
+      }}
+    >
     <ReactFlow<FluxoRFNode>
       nodes={nodes}
       edges={edges}
@@ -107,6 +132,8 @@ export default function FluxoCanvasReactFlow({
       nodesDraggable={false}
       nodesConnectable={false}
       elementsSelectable
+      edgesFocusable={false}
+      ariaLabelConfig={TEXTOS_DO_MAPA}
       fitView
       fitViewOptions={{ padding: 0.15, minZoom: ZOOM_MINIMO_LEGIVEL, maxZoom: 1.1 }}
       onInit={(rf) => window.requestAnimationFrame(() => void rf.fitView({ padding: 0.15, minZoom: ZOOM_MINIMO_LEGIVEL, maxZoom: 1.1 }))}
@@ -115,7 +142,8 @@ export default function FluxoCanvasReactFlow({
       proOptions={{ hideAttribution: false }}
     >
       <Background variant={BackgroundVariant.Dots} gap={18} size={1} color="var(--color-linha)" />
-      <Controls showInteractive={false} />
+      {/* A folha da biblioteca vence as classes: no toque, o botão de 26 px precisa do "!". */}
+      <Controls showInteractive={false} className="pointer-coarse:[&_button]:!h-11 pointer-coarse:[&_button]:!w-11" />
       <MiniMap
         style={MINIMAPA}
         pannable
