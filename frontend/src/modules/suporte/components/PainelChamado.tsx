@@ -87,7 +87,7 @@ export function PainelChamado({ chamadoId, aoVoltar, className }: Props) {
         <BotaoIcone rotulo="Voltar para a lista" onClick={aoVoltar} className="md:hidden">
           <ArrowLeft className="size-5" aria-hidden />
         </BotaoIcone>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 grow basis-48">
           <p className="line-clamp-2 break-words font-bold text-tinta">{chamado?.assunto ?? (ficha.isPending ? 'Carregando…' : 'Chamado')}</p>
           {chamado && (
             <div className="mt-0.5 flex flex-wrap items-center gap-2 text-mini text-tinta-2">
