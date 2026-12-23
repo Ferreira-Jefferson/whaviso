@@ -128,15 +128,7 @@ export function ListaPagamentos() {
   return (
     <div>
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="-mx-1 overflow-x-auto px-1 pb-1 sm:mx-0 sm:px-0 sm:pb-0">
-          <SegmentedControl
-            ariaLabel="Status da cobrança"
-            value={filtro}
-            onChange={setFiltro}
-            options={OPCOES}
-            semQuebra
-          />
-        </div>
+        <SegmentedControl ariaLabel="Status da cobrança" value={filtro} onChange={setFiltro} options={OPCOES} />
         {pendentes.length > 0 && (
           <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm text-tinta-2">
             <Clock className="size-4 flex-none text-ambar" strokeWidth={1.75} aria-hidden />
