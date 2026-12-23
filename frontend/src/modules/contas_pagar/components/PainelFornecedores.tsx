@@ -10,8 +10,7 @@ import {
   SegmentedControl,
   Skeleton,
   TableResponsive,
-  type ColunaTabela,
-} from '@/shared/ui'
+  type ColunaTabela, cn, } from '@/shared/ui'
 import { useFornecedores, type Fornecedor } from '../api'
 import { FornecedorDialog } from './FornecedorDialog'
 
@@ -30,13 +29,13 @@ const COLUNAS: ReadonlyArray<ColunaTabela<Fornecedor>> = [
   {
     chave: 'documento',
     titulo: 'Documento',
-    render: (f) => <span className="tabular text-tinta-2">{f.documento ?? 'Não informado'}</span>,
+    render: (f) => <span className={cn('tabular text-tinta-2', !f.documento && 'font-normal')}>{f.documento ?? 'Não informado'}</span>,
   },
   {
     chave: 'telefone',
     titulo: 'Telefone',
     render: (f) => (
-      <span className="tabular text-tinta-2">
+      <span className={cn('tabular text-tinta-2', !f.telefone_ultimos4 && 'font-normal')}>
         {f.telefone_ultimos4 ? `final ${f.telefone_ultimos4}` : 'Não informado'}
       </span>
     ),
