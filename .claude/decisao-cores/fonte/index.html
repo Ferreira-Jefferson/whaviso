@@ -2,8 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>whaviso: decidir as cores e a trava</title>
-<meta name="claude:search" content="whaviso: comparação visual das cores de texto e da borda dos campos, explicação da trava do código e respostas do dono">
+<title>whaviso: conferir as cores no meio-termo</title>
+<meta name="claude:search" content="whaviso: comparação lado a lado das cores de texto originais, escuras e no meio-termo aplicado, com recortes de tela, borda dos campos, regra da trava do código e respostas do dono">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@400;500;700&family=Lora:wght@500;600&display=swap">
 <style>
@@ -11,7 +11,8 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--papel);color:var(--tinta);font:400 1rem/1.55 Karla,system-ui,sans-serif}
-main{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+main>p,section>p,section>ul,.caixa p,.caixa ol{max-width:72ch}
 h1,h2,h3{font-family:Lora,Georgia,serif;color:var(--salvia);line-height:1.25;text-wrap:balance}
 h1{font-size:1.75rem;margin:0 0 12px}
 h2{font-size:1.375rem;margin:0 0 8px}
@@ -38,8 +39,12 @@ nav a{display:inline-block;min-height:32px;padding:4px 0}
 .recortes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:4px 12px;margin:8px 0 16px}
 figure{margin:0;min-width:0}
 figure img{display:block;width:100%;max-width:358px;height:auto;background:#fff;outline:1px solid var(--linha)}
-.amostras{display:grid;grid-template-columns:1fr 1fr;margin:8px 0;border:1px solid var(--linha);border-radius:12px;overflow:hidden;background:#fff}
-.amostra{padding:0 0 10px;min-width:0}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.tres figure img{max-width:100%}
+@media (max-width:640px){.tres{grid-template-columns:minmax(0,1fr)}.tres figure img{max-width:358px}}
+.num-t{font-family:Karla,system-ui,sans-serif;color:var(--n)}
+.amostras{display:grid;grid-template-columns:repeat(var(--col,2),minmax(0,1fr));margin:8px 0;border:1px solid var(--linha);border-radius:12px;overflow:hidden;background:#fff}
+.amostra{padding:0 0 10px;min-width:0;font-size:.875rem;overflow-wrap:break-word}
 .amostra i{display:block;height:64px;background:var(--c)}
 .amostra span{display:block;padding:0 10px}
 .amostra b{font-size:1.0625rem}
@@ -71,116 +76,110 @@ th,td{border:1px solid var(--linha);padding:6px 8px;text-align:left;vertical-ali
 </head>
 <body>
 <main>
-<h1>Cinco cores e uma trava para você decidir</h1>
-<p>Olhe cada par, marque uma opção e, se quiser, escreva um comentário. No fim, o botão copia todas as respostas.</p>
+<h1>As cores no meio-termo, para você conferir</h1>
+<p>O âmbar e o verde de texto ficaram no meio-termo que você pediu: mais vivos que a versão escura e ainda fáceis de ler. Olhe os três tons, marque uma opção por cor e, se quiser, comente.</p>
 <div class="caixa">
-<p><b>Já mudou na versão de desenvolvimento:</b> o texto âmbar, a borda e o texto de exemplo dos campos e um dourado reservado para texto. Os restaurantes ainda não veem isso.</p>
-<p><b>Não mudou e espera você:</b> o verde e o terroso usados em texto.</p>
-<p style="margin:0">Em todos os casos mudam só as letras (e a borda dos campos). Fundos, ícones e botões ficam iguais.</p>
+<p><b>Já mudou na versão de desenvolvimento:</b> âmbar, verde e terroso de texto, borda e texto de exemplo dos campos. Os restaurantes ainda não veem isso.</p>
+<p style="margin:0">Mudam as letras, o ícone que acompanha o texto de um aviso e a borda dos campos. Fundos, botões e ícones decorativos ficam iguais.</p>
 </div>
-<p><b>O que é contraste:</b> o número diz quanto o texto se destaca do fundo. Vai de 1 (invisível) a 21 (preto no branco). Texto precisa de pelo menos 4,5. Borda de campo precisa de 3.</p>
-<nav aria-label="Perguntas"><ol>
-<li><a href="#s-ambar">Âmbar</a></li><li><a href="#s-dourado">Dourado</a></li><li><a href="#s-verde">Verde</a></li>
-<li><a href="#s-terroso">Terroso</a></li><li><a href="#s-campos">Borda e exemplo dos campos</a></li><li><a href="#s-trava">A trava</a></li>
+<p><b>O que é contraste:</b> o número diz quanto o texto se destaca do fundo. Vai de 1 (invisível) a 21 (preto no branco). Letra pequena precisa de pelo menos 4,5. Texto grande e borda de campo precisam de 3.</p>
+<nav aria-label="Seções"><ol>
+<li><a href="#s-ambar">Âmbar</a></li><li><a href="#s-verde">Verde</a></li><li><a href="#s-terroso">Terroso</a></li>
+<li><a href="#s-campos">Borda e exemplo dos campos</a></li><li><a href="#s-dourado">Dourado</a></li><li><a href="#s-trava">A trava</a></li>
 </ol></nav>
 
 <section id="s-ambar" aria-labelledby="h-ambar">
-<h2 id="h-ambar">1. Âmbar: o texto antigo era difícil de ler, o novo passa</h2>
-<div class="par" data-rot="Antes|Depois" data-cor="#b97e22|#8a5d14"><template>
-<div class="cartao"><span class="selo c" style="background:#f6ebd7">Pix a confirmar</span></div>
+<h2 id="h-ambar">1. Âmbar: o meio-termo devolve a cor viva e continua legível</h2>
+<p><b>São dois tons porque a letra pequena precisa de mais contraste (4,5) que o número grande (3).</b> Assim o número grande fica mais vivo sem prejudicar a leitura do texto miúdo.</p>
+<div class="par tres-tons" data-rot="Original|Escuro (versão anterior)|Meio-termo (aplicado)" data-cor="#b97e22|#8a5d14|#946000" data-num="#b97e22|#8a5d14|#a26e1b"><template>
+<div class="cartao"><p class="fino">Letra pequena</p><span class="selo c" style="background:#f6ebd7">Pix a confirmar</span></div>
 <p class="aviso c" style="background:#f6ebd7;border-color:rgba(185,126,34,.2);font-weight:700">Fora da área de entrega: bairro sem zona</p>
-<div class="cartao"><p class="fino">Em andamento</p><p class="num c" style="font-family:Karla,system-ui,sans-serif">R$ 146,00</p></div>
+<div class="cartao"><p class="fino">Número grande</p><p class="num num-t">R$ 146,00</p></div>
 </template></div>
-<h3>Na tela real: cartão de pedido e painel</h3>
-<div class="recortes">
-<figure><figcaption class="rot">Antes</figcaption><img src="img/ambar-pedido-antes.png" width="716" height="686" alt="Cartão de pedido com o selo e o aviso em âmbar claro, o antigo"></figure>
-<figure><figcaption class="rot">Depois</figcaption><img src="img/ambar-pedido-depois.png" width="716" height="686" alt="O mesmo cartão com o selo e o aviso em âmbar mais escuro"></figure>
-<figure><figcaption class="rot">Antes</figcaption><img src="img/ambar-dashboard-antes.png" width="716" height="276" alt="Valor Em andamento em âmbar antigo"></figure>
-<figure><figcaption class="rot">Depois</figcaption><img src="img/ambar-dashboard-depois.png" width="716" height="276" alt="Valor Em andamento em âmbar mais escuro"></figure>
+<h3>Na tela real</h3>
+<p class="rot">Cartão de pedido: letra pequena</p>
+<div class="tres">
+<figure><figcaption class="rot">Original</figcaption><img src="img/ambar-pedido-original.png" width="358" height="363" alt="Cartão de pedido com selo e aviso âmbar na cor: Original"></figure>
+<figure><figcaption class="rot">Escuro (versão anterior)</figcaption><img src="img/ambar-pedido-escuro.png" width="358" height="363" alt="Cartão de pedido com selo e aviso âmbar na cor: Escuro (versão anterior)"></figure>
+<figure><figcaption class="rot">Meio-termo (aplicado)</figcaption><img src="img/ambar-pedido-meio.png" width="358" height="363" alt="Cartão de pedido com selo e aviso âmbar na cor: Meio-termo (aplicado)"></figure>
 </div>
-<div class="amostras">
-<div class="amostra" style="--c:#b97e22"><i></i><span><b>Antes #b97e22</b></span><span>No aviso: 2,92</span><span>Nos fundos: 2,92 a 3,45</span><span class="falha">✕ Não passa (mínimo 4,5)</span></div>
-<div class="amostra" style="--c:#8a5d14"><i></i><span><b>Depois #8a5d14</b></span><span>No aviso: 4,86</span><span>Nos fundos: 4,51 a 5,74</span><span class="passa">✓ Passa</span></div>
+<p class="rot">Painel: número grande "Em andamento"</p>
+<div class="tres">
+<figure><figcaption class="rot">Original</figcaption><img src="img/ambar-dashboard-original.png" width="358" height="138" alt="Valor Em andamento na cor: Original"></figure>
+<figure><figcaption class="rot">Escuro (versão anterior)</figcaption><img src="img/ambar-dashboard-escuro.png" width="358" height="138" alt="Valor Em andamento na cor: Escuro (versão anterior)"></figure>
+<figure><figcaption class="rot">Meio-termo (aplicado)</figcaption><img src="img/ambar-dashboard-meio.png" width="358" height="138" alt="Valor Em andamento na cor: Meio-termo (aplicado)"></figure>
 </div>
-<p><b>Onde aparece:</b> cartão de pedido (Retirada, Encomenda, "Pix a confirmar", troco, "Fora da área"), tempo de atenção na cozinha, avisos de troco em Entregas, "Em andamento" no painel, "Ocupadas" no salão, cobrança e avisos rápidos.</p>
-<div data-pergunta="ambar" data-titulo="Âmbar do texto" data-nota="Manter a original desfaz a mudança que já está na versão de desenvolvimento."></div>
-</section>
-
-<section id="s-dourado" aria-labelledby="h-dourado">
-<h2 id="h-dourado">2. Dourado: nenhuma tela escreve em dourado hoje</h2>
-<p>Criamos um dourado escuro para texto, mas <b>nenhuma tela o usa</b>. Você não vê diferença no sistema. A decisão vale para telas futuras.</p>
-<p class="rot">Exemplo inventado: como ficaria um texto dourado</p>
-<div class="par" data-rot="Antes|Depois" data-cor="#b8860b|#7d5a06"><template>
-<div class="cartao"><span class="selo c" style="background:#f3e7c9">Destaque</span></div>
-<p class="aviso c" style="background:#f3e7c9;border-color:#f3e7c9">Pico de pedidos às 12h</p>
-<div class="cartao"><p class="num c">R$ 146,00</p><p class="fino c">Melhor hora do dia</p></div>
-</template></div>
-<h3>Na tela real: o dourado que existe hoje não muda</h3>
-<div class="recortes">
-<figure><figcaption class="rot">Barras do gráfico "Pedidos por hora"</figcaption><img src="img/dourado-grafico.png" width="716" height="612" alt="Gráfico de pedidos por hora com barras douradas"></figure>
-<figure><figcaption class="rot">Sino da marca, na tela de entrada</figcaption><img src="img/dourado-sino.png" width="128" height="128" style="max-width:64px" alt="Sino dourado dentro de um círculo"></figure>
+<div class="amostras" style="--col:3">
+<div class="amostra" style="--c:#b97e22"><i></i><span><b>Original #b97e22</b></span><span>No aviso: 2,92</span><span>Nos fundos: 2,92 a 3,45</span><span><span class="falha">✕ Não passa</span></span></div>
+<div class="amostra" style="--c:#8a5d14"><i></i><span><b>Escuro #8a5d14</b></span><span>No aviso: 4,86</span><span>Nos fundos: 4,51 a 5,74</span><span><span class="passa">✓ Passa</span></span></div>
+<div class="amostra" style="--c:#946000"><i></i><span><b>Meio-termo #946000</b></span><span>No aviso: 4,52</span><span>Nos fundos: 4,52 a 5,34</span><span><span class="passa">✓ Passa, no limite do aviso</span></span></div>
 </div>
-<div class="amostras">
-<div class="amostra" style="--c:#b8860b"><i></i><span><b>Antes #b8860b</b></span><span>Como texto: 2,64 a 3,25</span><span class="falha">✕ Não passa como texto</span></div>
-<div class="amostra" style="--c:#7d5a06"><i></i><span><b>Depois #7d5a06</b></span><span>Como texto: 5,11 a 6,29</span><span class="passa">✓ Passa</span></div>
-</div>
-<p><b>Onde o dourado aparece:</b> sino da marca (entrada, página inicial, textos legais, rodapé e página não encontrada), barras de gráficos e o fundo de um aviso numa conversa. Nada disso é texto.</p>
-<div data-pergunta="dourado" data-titulo="Dourado do texto" data-nota="Usar a nova guarda o tom escuro para quando alguma tela escrever em dourado. Manter a original desfaz a mudança: a reserva sai."></div>
+<p>O número grande usa <b>#a26e1b</b>, o meio exato entre o original e o escuro. O contraste dele vai de 3,79 a 4,39, acima do mínimo de 3.</p>
+<p><b>Letra pequena:</b> cartão de pedido (Retirada, Encomenda, "Pix a confirmar", troco, "Fora da área"), cozinha, Entregas, cobrança e avisos. <b>Número grande:</b> quadros do painel e de custos, "Ocupadas" no salão, saldo baixo no estoque e total da fatura.</p>
+<div data-pergunta="ambar2" data-titulo="Âmbar"></div>
 </section>
 
 <section id="s-verde" aria-labelledby="h-verde">
-<h2 id="h-verde">3. Verde: o "Livre" e o "Ao vivo" ficam abaixo do mínimo</h2>
-<div class="par" data-rot="Hoje|Proposta" data-cor="#3e7c5b|#2f6349"><template>
+<h2 id="h-verde">2. Verde: perto do original, agora passa em "Livre" e "Ao vivo"</h2>
+<div class="par tres-tons" data-rot="Original|Escuro (versão anterior)|Meio-termo (aplicado)" data-cor="#3e7c5b|#2f6349|#367052"><template>
 <div class="cartao"><span class="selo c" style="background:#dceae0">Livre</span> <span class="selo c" style="background:#dceae0">Ativo</span></div>
 <div><span class="selo c" style="background:rgba(62,124,91,.1)">● Ao vivo</span></div>
 <p class="aviso c" style="background:#dceae0;border-color:rgba(62,124,91,.2)">WhatsApp em dia</p>
 <div class="cartao"><p class="num c">3</p><p class="leg">Livres</p></div>
 </template></div>
-<h3>Na tela real: entregador e Entregas</h3>
-<div class="recortes">
-<figure><figcaption class="rot">Hoje</figcaption><img src="img/verde-motoboy-antes.png" width="716" height="150" alt="Entregador com selo Livre no verde de hoje"></figure>
-<figure><figcaption class="rot">Proposta</figcaption><img src="img/verde-motoboy-depois.png" width="716" height="150" alt="Entregador com selo Livre em verde mais escuro"></figure>
-<figure><figcaption class="rot">Hoje</figcaption><img src="img/verde-aovivo-antes.png" width="764" height="248" alt="Título de Entregas com selo Ao vivo no verde de hoje"></figure>
-<figure><figcaption class="rot">Proposta</figcaption><img src="img/verde-aovivo-depois.png" width="764" height="248" alt="O mesmo título com Ao vivo em verde mais escuro"></figure>
-<figure><figcaption class="rot">Hoje</figcaption><img src="img/verde-salao-antes.png" width="764" height="134" alt="Contador de mesas livres no verde de hoje"></figure>
-<figure><figcaption class="rot">Proposta</figcaption><img src="img/verde-salao-depois.png" width="764" height="134" alt="Contador de mesas livres em verde mais escuro"></figure>
+<h3>Na tela real</h3>
+<p class="rot">Entregador com selo "Livre"</p>
+<div class="tres">
+<figure><figcaption class="rot">Original</figcaption><img src="img/verde-motoboy-original.png" width="358" height="75" alt="Entregador com selo Livre na cor: Original"></figure>
+<figure><figcaption class="rot">Escuro (versão anterior)</figcaption><img src="img/verde-motoboy-escuro.png" width="358" height="75" alt="Entregador com selo Livre na cor: Escuro (versão anterior)"></figure>
+<figure><figcaption class="rot">Meio-termo (aplicado)</figcaption><img src="img/verde-motoboy-meio.png" width="358" height="75" alt="Entregador com selo Livre na cor: Meio-termo (aplicado)"></figure>
 </div>
-<div class="amostras">
-<div class="amostra" style="--c:#3e7c5b"><i></i><span><b>Hoje #3e7c5b</b></span><span>Selo "Livre": 3,98</span><span>"Ao vivo": 4,09</span><span class="falha">✕ Não passa nesses dois</span><div class="grande">Livre · Ao vivo</div></div>
-<div class="amostra" style="--c:#2f6349"><i></i><span><b>Proposta #2f6349</b></span><span>Selo "Livre": 5,62</span><span>"Ao vivo": 5,78</span><span class="passa">✓ Passa em todos os fundos</span><div class="grande">Livre · Ao vivo</div></div>
+<p class="rot">Título de Entregas com "Ao vivo"</p>
+<div class="tres">
+<figure><figcaption class="rot">Original</figcaption><img src="img/verde-aovivo-original.png" width="382" height="124" alt="Título com selo Ao vivo na cor: Original"></figure>
+<figure><figcaption class="rot">Escuro (versão anterior)</figcaption><img src="img/verde-aovivo-escuro.png" width="382" height="124" alt="Título com selo Ao vivo na cor: Escuro (versão anterior)"></figure>
+<figure><figcaption class="rot">Meio-termo (aplicado)</figcaption><img src="img/verde-aovivo-meio.png" width="382" height="124" alt="Título com selo Ao vivo na cor: Meio-termo (aplicado)"></figure>
 </div>
-<p><b>Onde aparece:</b> selos "Ativo", "Ativa", "Livre" e "WhatsApp em dia", "Ao vivo", "Pix pago", mesas livres, avisos de sucesso, faturamento e "Tudo em dia".</p>
-<p>O contador de mesas livres já passa hoje (4,63). Ele muda junto para o verde ficar um só. O fundo do selo segue a cor de cada loja, então o número do selo varia de loja para loja.</p>
-<div data-pergunta="verde" data-titulo="Verde do texto"></div>
+<p class="rot">Contador de mesas livres</p>
+<div class="tres">
+<figure><figcaption class="rot">Original</figcaption><img src="img/verde-salao-original.png" width="382" height="70" alt="Contador de mesas livres na cor: Original"></figure>
+<figure><figcaption class="rot">Escuro (versão anterior)</figcaption><img src="img/verde-salao-escuro.png" width="382" height="70" alt="Contador de mesas livres na cor: Escuro (versão anterior)"></figure>
+<figure><figcaption class="rot">Meio-termo (aplicado)</figcaption><img src="img/verde-salao-meio.png" width="382" height="70" alt="Contador de mesas livres na cor: Meio-termo (aplicado)"></figure>
+</div>
+<div class="amostras" style="--col:3">
+<div class="amostra" style="--c:#3e7c5b"><i></i><span><b>Original #3e7c5b</b></span><span>Selo "Livre": 3,98</span><span>"Ao vivo": 4,09</span><span><span class="falha">✕ Não passa nesses dois</span></span></div>
+<div class="amostra" style="--c:#2f6349"><i></i><span><b>Escuro #2f6349</b></span><span>Selo "Livre": 5,62</span><span>"Ao vivo": 5,78</span><span><span class="passa">✓ Passa</span></span></div>
+<div class="amostra" style="--c:#367052"><i></i><span><b>Meio-termo #367052</b></span><span>Selo "Livre": 4,69</span><span>"Ao vivo": 4,82</span><span><span class="passa">✓ Passa</span></span></div>
+</div>
+<p><b>Uma mudança a mais:</b> o fundo verde claro dos avisos de sucesso agora é fixo. Antes ele seguia a cor de cada loja, e numa loja de cor escura o verde caía para 4,1. Na loja com a cor padrão você não vê diferença.</p>
+<div data-pergunta="verde2" data-titulo="Verde"></div>
 </section>
 
 <section id="s-terroso" aria-labelledby="h-terroso">
-<h2 id="h-terroso">4. Terroso: a diferença é pequena de propósito</h2>
-<p>O tom de hoje reprova por pouco em alguns fundos. A proposta é quase igual, só um pouco mais escura. <b>Se você mal perceber a diferença, é o esperado.</b></p>
-<div class="par" data-rot="Hoje|Proposta" data-cor="#a4543f|#984d3a"><template>
+<h2 id="h-terroso">3. Terroso: a recomendação foi aplicada</h2>
+<p>O tom ficou um pouco mais escuro, quase igual. Se quiser o anterior, marque "Voltar como era".</p>
+<div class="par" data-rot="Antes|Depois (aplicado)" data-cor="#a4543f|#984d3a"><template>
 <div class="cartao"><span class="selo c" style="background:rgba(164,84,63,.15)">Cancelado</span></div>
 <p class="aviso c" style="background:rgba(164,84,63,.1);border-color:rgba(164,84,63,.2)">Este link não funciona mais.</p>
 <div class="cartao"><p class="num c">1</p><p class="leg">Problemas</p></div>
 </template></div>
 <h3>Na tela real: contadores e link vencido</h3>
 <div class="recortes">
-<figure><figcaption class="rot">Hoje</figcaption><img src="img/terroso-contadores-antes.png" width="716" height="120" alt="Contadores com Problemas no terroso de hoje"></figure>
-<figure><figcaption class="rot">Proposta</figcaption><img src="img/terroso-contadores-depois.png" width="716" height="120" alt="Contadores com Problemas em terroso um pouco mais escuro"></figure>
-<figure><figcaption class="rot">Hoje</figcaption><img src="img/terroso-link-antes.png" width="716" height="124" alt="Aviso de link vencido no terroso de hoje"></figure>
-<figure><figcaption class="rot">Proposta</figcaption><img src="img/terroso-link-depois.png" width="716" height="124" alt="Aviso de link vencido em terroso um pouco mais escuro"></figure>
+<figure><figcaption class="rot">Antes</figcaption><img src="img/terroso-contadores-antes.png" width="358" height="62" alt="Contadores com Problemas no terroso anterior"></figure>
+<figure><figcaption class="rot">Depois</figcaption><img src="img/terroso-contadores-depois.png" width="358" height="62" alt="Contadores com Problemas no terroso aplicado"></figure>
+<figure><figcaption class="rot">Antes</figcaption><img src="img/terroso-link-antes.png" width="358" height="62" alt="Aviso de link vencido no terroso anterior"></figure>
+<figure><figcaption class="rot">Depois</figcaption><img src="img/terroso-link-depois.png" width="358" height="62" alt="Aviso de link vencido no terroso aplicado"></figure>
 </div>
-<p class="rot">As duas cores encostadas: hoje à esquerda, proposta à direita</p>
-<div class="amostras">
-<div class="amostra" style="--c:#a4543f"><i></i><span><b>Hoje #a4543f</b></span><span>Link vencido: 4,39</span><span>Selo "Cancelado": 4,35</span><span class="falha">✕ Não passa nesses dois</span></div>
-<div class="amostra" style="--c:#984d3a"><i></i><span><b>Proposta #984d3a</b></span><span>Link vencido: 4,98</span><span>Selo "Cancelado": 4,92</span><span class="passa">✓ Passa em todos os fundos</span></div>
+<div class="amostras" style="--col:2">
+<div class="amostra" style="--c:#a4543f"><i></i><span><b>Antes #a4543f</b></span><span>Link vencido: 4,39</span><span>Selo "Cancelado": 4,35</span><span><span class="falha">✕ Não passa nesses dois</span></span></div>
+<div class="amostra" style="--c:#984d3a"><i></i><span><b>Depois #984d3a</b></span><span>Link vencido: 4,98</span><span>Selo "Cancelado": 4,92</span><span><span class="passa">✓ Passa</span></span></div>
 </div>
-<p><b>Onde aparece:</b> erros embaixo dos campos, avisos de erro e de link vencido, "Cancelado", "Problemas", tempo urgente, valores negativos e os botões de texto "Apagar" e "Desativar".</p>
-<div data-pergunta="terroso" data-titulo="Terroso do texto"></div>
+<div data-pergunta="terroso2" data-titulo="Terroso"></div>
 </section>
 
 <section id="s-campos" aria-labelledby="h-campos">
-<h2 id="h-campos">5. Campos: agora dá para ver onde tocar</h2>
-<p>A borda antiga quase sumia no branco. O texto de exemplo, aquele cinza dentro do campo, também ficou mais forte.</p>
+<h2 id="h-campos">4. Campos: a recomendação foi aplicada</h2>
+<p>Agora dá para ver onde tocar. A borda antiga quase sumia no branco. O texto de exemplo, aquele cinza dentro do campo, também ficou mais forte. Se quiser o anterior, marque "Voltar como era".</p>
 <div class="par" data-rot="Antes|Depois" data-cor="#e5decf|#8f8674" data-ex="#9da6a1|#6c7a72"><template>
 <div class="cartao">
 <p class="fino" style="color:var(--tinta)">Nome</p>
@@ -205,56 +204,30 @@ th,td{border:1px solid var(--linha);padding:6px 8px;text-align:left;vertical-ali
 <div class="amostra" style="--c:#6c7a72"><i></i><span><b>Depois #6c7a72</b></span><span>No branco: 4,50</span><span class="passa">✓ Passa, no limite</span></div>
 </div>
 <p><b>Onde aparece:</b> em todos os campos de preencher do sistema, como cadastro, pedido, cardápio e configurações.</p>
-<div data-pergunta="campos" data-titulo="Borda e exemplo dos campos" data-nota="Manter a original desfaz a mudança que já está na versão de desenvolvimento."></div>
+<div data-pergunta="campos2" data-titulo="Borda e exemplo dos campos"></div>
+</section>
+
+<section id="s-dourado" aria-labelledby="h-dourado">
+<h2 id="h-dourado">5. Dourado: nenhuma tela escreve em dourado</h2>
+<p>O sino e as barras dos gráficos continuam no dourado vivo. O tom escuro #7d5a06 fica reservado para um texto dourado futuro. Não há nada para decidir agora.</p>
 </section>
 
 <section id="s-trava" aria-labelledby="h-trava">
-<h2 id="h-trava">6. A trava: um conferente que recusa tela fora do padrão</h2>
-<h3>O que é</h3>
-<p>O whaviso tem um <b>kit</b>: botões, campos, selos e cores já prontos. Quando uma LLM cria uma tela, ela deve usar essas peças. Às vezes ela inventa as próprias.</p>
-<p>A <b>trava</b> é uma checagem automática do código. Ela lê cada tela nova e recusa a que foge do kit.</p>
-<ul>
-<li>O restaurante <b>nunca vê</b> a trava.</li>
-<li>Ela age só enquanto o sistema está sendo construído.</li>
-<li>Ela <b>não julga se a tela é bonita</b>. Ela só confere se as peças e as cores são as do kit.</li>
-</ul>
-<h3>Um exemplo</h3>
-<p class="fino">Ilustração: a trava ainda não existe.</p>
+<h2 id="h-trava">6. A trava: primeiro corrigir tudo, depois ligar</h2>
+<p><b>Você decidiu:</b> corrigir todas as telas antigas e só então ligar a trava.</p>
+<p>A trava é uma checagem automática do código. Ela recusa a tela nova que foge do kit (botões, campos, selos e cores prontos). O restaurante nunca vê a trava.</p>
 <div class="duas">
 <div class="lado"><span class="rot">Botão do kit</span><div class="tela"><span class="botao-kit">Confirmar</span><p class="fino">Verde da marca, cantos redondos.</p></div></div>
 <div class="lado"><span class="rot">Botão inventado</span><div class="tela"><span class="botao-fora">Confirmar</span><p class="fino">Outro verde, cantos retos, outra letra.</p></div></div>
 </div>
 <div class="msg" role="figure" aria-label="Exemplo de mensagem da trava"><b>✕ Tela recusada: PedidoNovo, linha 12</b><br>A cor #0b7a34 não está no kit.<br>Botão feito à mão: use o Button do kit.</div>
-<p style="margin-top:12px">Quem lê essa mensagem é a LLM (ou o programador), que corrige e tenta de novo.</p>
-
-<h3>O problema: as telas antigas</h3>
-<p>Algumas telas que já existem também fogem do kit em um ponto ou outro. Por isso há três caminhos.</p>
-
-<div class="caixa">
-<h3 style="margin-top:0">Opção 1: barrar só o novo e listar o antigo (recomendo)</h3>
-<div class="mundo">
-<div><b>Telas antigas</b><div class="minis" aria-hidden="true"><span class="mini ok">✓</span><span class="mini ja">≡</span><span class="mini ja">≡</span></div>Continuam como estão. O que foge entra numa lista.</div>
-<div><b>Telas novas</b><div class="minis" aria-hidden="true"><span class="mini ok">✓</span><span class="mini nao">✕</span></div>Fora do kit, não entra.</div>
-</div>
-<p style="margin:0"><b>Consequência:</b> protege desde o primeiro dia e não atrasa nada. O antigo se corrige aos poucos e a lista só diminui.</p>
-</div>
-<div class="caixa">
-<h3 style="margin-top:0">Opção 2: corrigir tudo antes e barrar tudo</h3>
-<div class="mundo">
-<div><b>Telas antigas</b><div class="minis" aria-hidden="true"><span class="mini ok">✓</span><span class="mini ok">✓</span><span class="mini ok">✓</span></div>Todas corrigidas primeiro.</div>
-<div><b>Telas novas</b><div class="minis" aria-hidden="true"><span class="mini ok">✓</span><span class="mini nao">✕</span></div>Fora do kit, não entra.</div>
-</div>
-<p style="margin:0"><b>Consequência:</b> fica tudo limpo de uma vez, mas a trava só liga depois desse trabalho. Muitas telas mudam juntas e precisam de nova conferência.</p>
-</div>
-<div class="caixa">
-<h3 style="margin-top:0">Opção 3: só avisar</h3>
-<div class="mundo">
-<div><b>Telas antigas</b><div class="minis" aria-hidden="true"><span class="mini ok">✓</span><span class="mini ja">!</span><span class="mini ja">!</span></div>Recebem aviso. Nada é obrigatório.</div>
-<div><b>Telas novas</b><div class="minis" aria-hidden="true"><span class="mini ok">✓</span><span class="mini ja">!</span></div>Fora do kit, entra com aviso.</div>
-</div>
-<p style="margin:0"><b>Consequência:</b> nunca trava o trabalho, mas os avisos se acumulam e o padrão se perde com o tempo.</p>
-</div>
-<div data-pergunta="trava" data-titulo="Como a trava funciona"></div>
+<p class="fino">Ilustração: a trava ainda não está ligada.</p>
+<h3>Os passos da biblioteca, antes de criar qualquer peça</h3>
+<div class="caixa"><ol>
+<li><b>Usar:</b> a peça já existe na biblioteca? Use.</li>
+<li><b>Variar:</b> existe uma parecida? Acrescente uma variante a ela, sem copiar.</li>
+<li><b>Criar dentro da biblioteca:</b> não existe? Crie ali, com as mesmas regras, para a próxima tela achar.</li>
+</ol></div>
 </section>
 
 <section aria-labelledby="h-fim">
@@ -269,19 +242,20 @@ th,td{border:1px solid var(--linha);padding:6px 8px;text-align:left;vertical-ali
 (()=>{
 for(const par of document.querySelectorAll('.par')){
   const t=par.querySelector('template'),rot=par.dataset.rot.split('|'),cor=par.dataset.cor.split('|'),ex=(par.dataset.ex||'|').split('|')
-  par.classList.add('duas')
+  const num=(par.dataset.num||'').split('|')
+  par.classList.add(rot.length===3?'tres':'duas')
   rot.forEach((r,i)=>{
-    const l=document.createElement('div');l.className='lado';l.style.setProperty('--c',cor[i]);if(ex[i])l.style.setProperty('--ex',ex[i])
+    const l=document.createElement('div');l.className='lado';l.style.setProperty('--c',cor[i]);if(ex[i])l.style.setProperty('--ex',ex[i]);if(num[i])l.style.setProperty('--n',num[i])
     l.innerHTML='<span class="rot"></span><div class="tela"></div>';l.firstChild.textContent=r;l.lastChild.append(t.content.cloneNode(true));par.append(l)
   })
 }
-const COR=[['nova','Usar a nova (recomendo)'],['original','Manter a original'],['outro','Quero outro tom']]
-const TRAVA=[['novo','1. Barrar só o novo e listar o antigo (recomendo)'],['tudo','2. Corrigir tudo antes e barrar tudo'],['avisar','3. Só avisar']]
+const COR=[['gostei','Gostei'],['vivo','Quero mais vivo'],['escuro','Quero mais escuro']]
+const VOLTA=[...COR,['voltar','Voltar como era']]
 const CHAVE='whaviso-decisao-cores'
 let resp={},db=null
 try{resp=JSON.parse(localStorage.getItem(CHAVE))||{}}catch(e){}
 const perguntas=[...document.querySelectorAll('[data-pergunta]')].map(el=>{
-  const id=el.dataset.pergunta,titulo=el.dataset.titulo,ops=id==='trava'?TRAVA:COR
+  const id=el.dataset.pergunta,titulo=el.dataset.titulo,ops=id==='terroso2'||id==='campos2'?VOLTA:COR
   el.innerHTML='<fieldset><legend></legend>'+(el.dataset.nota?'<p class="fino"></p>':'')+
     ops.map(([v,t])=>`<label class="op"><input type="radio" name="${id}" id="${id}-${v}" value="${v}"><span>${t}</span></label>`).join('')+
     `<label class="com" for="${id}-com">Comentário (opcional)</label><textarea id="${id}-com" maxlength="1000"></textarea><p class="estado" role="status"></p></fieldset>`
@@ -310,7 +284,7 @@ perguntas.forEach(p=>{
   p.el.addEventListener('input',e=>salvar(p,e.target.type==='radio'?0:800))
 })
 document.getElementById('copiar').addEventListener('click',async()=>{
-  const texto='Respostas: cores e trava do whaviso\n\n'+perguntas.map(p=>{
+  const texto='Respostas: cores do whaviso\n\n'+perguntas.map(p=>{
     const v=resp[p.id]||{},op=p.ops.find(o=>o[0]===v.opcao)
     return p.titulo+': '+(op?op[1]:'sem resposta')+(v.comentario?'\n  Comentário: '+v.comentario:'')
   }).join('\n')

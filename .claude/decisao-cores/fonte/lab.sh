@@ -4,7 +4,7 @@
 # Uso: bash lab.sh <pasta-temporaria>   (parar: matar os PIDs que o script lista)
 set -euo pipefail
 RAIZ="$(cd "$(dirname "$0")/../../.." && pwd)"; BACKEND="$RAIZ/backend"; T="$1"
-C=whaviso-personas-db; DB=whaviso_cores; AUTH=54598; API=3621; FRONT=5403
+C=whaviso-personas-db; DB=${DB:-whaviso_cores}; AUTH=${AUTH:-54598}; API=${API:-3621}; FRONT=${FRONT:-5403}
 export PERSONAS_ESTADO="$T/estado"; mkdir -p "$T/estado" "$T/logs" "$T/snap"
 P() { docker exec -i -e PGCLIENTENCODING=UTF8 "$C" psql -v ON_ERROR_STOP=1 -q -U postgres "$@"; }
 P -d postgres -c "drop database if exists $DB with (force);" ; P -d postgres -c "create database $DB;"
