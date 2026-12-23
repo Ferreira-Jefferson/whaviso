@@ -5,7 +5,7 @@
 //   - modo 'reconectar':  so um novo code para rotacionar o token (POST .../numeros/:id/reconectar).
 // Segredo: o `codigo` e sensivel (SEC-020) -> autoComplete off, nunca persistido nem exibido de
 // volta; o token nunca aparece nesta tela.
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Info, ShieldCheck } from 'lucide-react'
 import { Banner, Button, Dialog, Field, Input } from '@/shared/ui'
 
@@ -34,6 +34,7 @@ export function ConectarNumeroDialog({
   onFechar,
 }: ConectarNumeroDialogProps) {
   const [form, setForm] = useState(VAZIO)
+  const idForm = useId()
 
   // Limpa o formulario sempre que o dialog abre (nao guarda credencial entre usos).
   useEffect(() => {
@@ -61,7 +62,7 @@ export function ConectarNumeroDialog({
       titulo={reconectar ? 'Reconectar número' : 'Conectar número'}
       acoes={
         <>
-          <Button variante="primary" className="w-full" loading={carregando} onClick={enviar} disabled={!podeEnviar}>
+          <Button variante="primary" className="w-full" loading={carregando} disabled={!podeEnviar} type="submit" form={idForm}>
             {reconectar ? 'Reconectar' : 'Conectar'}
           </Button>
           <Button variante="secondary" className="w-full" disabled={carregando} onClick={onFechar}>
@@ -71,6 +72,7 @@ export function ConectarNumeroDialog({
       }
     >
       <form
+        id={idForm}
         className="flex flex-col gap-4 text-left"
         onSubmit={(e) => {
           e.preventDefault()
@@ -134,9 +136,6 @@ export function ConectarNumeroDialog({
           <ShieldCheck strokeWidth={1.75} className="mt-0.5 size-3.5 flex-none" aria-hidden />
           O código é usado uma vez para fazer a conexão e nunca fica guardado.
         </p>
-
-        {/* Submit implicito pelo Enter dentro do form; o botao visivel fica no rodape do Dialog. */}
-        <button type="submit" className="hidden" aria-hidden tabIndex={-1} />
       </form>
     </Dialog>
   )

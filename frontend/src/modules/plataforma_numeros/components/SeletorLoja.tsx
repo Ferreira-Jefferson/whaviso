@@ -2,13 +2,15 @@
 // depois escolhe a LOJA daquela conta. Reusa os endpoints de contas do console por HTTP
 // (apiClient, semLoja); modulo nunca importa modulo. Apos escolher, chama `aoSelecionar` com a loja.
 import { useEffect, useMemo, useState } from 'react'
-import { Search, Store } from 'lucide-react'
+import { Store } from 'lucide-react'
 import {
   Avatar,
   Badge,
   Button,
+  CampoBusca,
+  CarregarMais,
+  CartaoClicavel,
   EmptyState,
-  Input,
   Skeleton,
   AreaErroConsole,
 } from '@/shared/ui'
@@ -78,18 +80,13 @@ function EscolherConta({ aoEscolher }: { aoEscolher: (conta: PlataformaContaResu
         </p>
       </div>
 
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-tinta-2" aria-hidden />
-        <Input
-          type="search"
-          value={texto}
-          onChange={(e) => setTexto(e.target.value)}
-          placeholder="Buscar por nome da conta ou da loja"
-          aria-label="Buscar contas"
-          maxLength={80}
-          className="pl-9"
-        />
-      </div>
+      <CampoBusca
+        rotulo="Buscar contas"
+        placeholder="Buscar por nome da conta ou da loja"
+        valor={texto}
+        aoMudar={setTexto}
+        maxLength={80}
+      />
       {texto.trim().length === 1 && <p className="-mt-2 text-xs text-tinta-2">Digite ao menos 2 letras para buscar.</p>}
 
       {lista.isPending && (
@@ -114,10 +111,8 @@ function EscolherConta({ aoEscolher }: { aoEscolher: (conta: PlataformaContaResu
           <ul className="flex flex-col gap-2">
             {itens.map((c) => (
               <li key={c.id}>
-                <button
-                  type="button"
+                <CartaoClicavel
                   onClick={() => aoEscolher(c)}
-                  className="flex w-full items-center gap-3 rounded-card border border-linha bg-cartao p-3 text-left transition hover:border-salvia focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia"
                 >
                   <Avatar nome={c.nome} forma="quadrado" tamanho="md" />
                   <span className="min-w-0 flex-1">
@@ -128,17 +123,15 @@ function EscolherConta({ aoEscolher }: { aoEscolher: (conta: PlataformaContaResu
                     </span>
                   </span>
                   <Badge tom={TOM_SITUACAO[c.situacao]}>{ROTULO_SITUACAO[c.situacao]}</Badge>
-                </button>
+                </CartaoClicavel>
               </li>
             ))}
           </ul>
-          {lista.hasNextPage && (
-            <div className="flex justify-center">
-              <Button variante="secondary" loading={lista.isFetchingNextPage} onClick={() => void lista.fetchNextPage()}>
-                Carregar mais
-              </Button>
-            </div>
-          )}
+          <CarregarMais
+            temMais={lista.hasNextPage}
+            carregando={lista.isFetchingNextPage}
+            aoCarregar={() => void lista.fetchNextPage()}
+          />
         </>
       )}
     </div>
@@ -191,10 +184,8 @@ function EscolherLoja({
         <ul className="flex flex-col gap-2">
           {ficha.data.lojas.map((l) => (
             <li key={l.id}>
-              <button
-                type="button"
+              <CartaoClicavel
                 onClick={() => aoSelecionar(l)}
-                className="flex w-full items-center gap-3 rounded-card border border-linha bg-cartao p-3 text-left transition hover:border-salvia focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia"
               >
                 <Avatar nome={l.nome} forma="quadrado" tamanho="md" />
                 <span className="min-w-0 flex-1">
@@ -206,7 +197,7 @@ function EscolherLoja({
                     {l.numero ? 'Tem número de WhatsApp' : 'Sem número de WhatsApp'} · código {l.codigo_publico}
                   </span>
                 </span>
-              </button>
+              </CartaoClicavel>
             </li>
           ))}
         </ul>

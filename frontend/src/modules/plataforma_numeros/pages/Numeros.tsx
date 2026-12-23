@@ -15,6 +15,7 @@ import {
   useToast,
   AreaErroConsole,
   Pagina,
+  SectionHeader,
 } from '@/shared/ui'
 import { ApiError } from '@/shared/api_client'
 import {
@@ -183,25 +184,27 @@ function GestaoNumeros({ alvo, aoTrocarLoja }: { alvo: LojaAlvo; aoTrocarLoja: (
         </Button>
       </Card>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-display text-lg font-bold text-tinta">Números da loja</h2>
-        {numeros.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            <Button variante="secondary" onClick={abrirAnexar}>
-              Anexar WABA existente
-            </Button>
-            <Button variante="primary" onClick={abrirConectar}>
-              <Plus strokeWidth={1.75} className="size-4" aria-hidden />
-              Conectar número
-            </Button>
-          </div>
-        )}
-      </div>
+      <SectionHeader
+        titulo="Números da loja"
+        acao={
+          numeros.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              <Button variante="secondary" onClick={abrirAnexar}>
+                Anexar WABA existente
+              </Button>
+              <Button variante="primary" onClick={abrirConectar}>
+                <Plus strokeWidth={1.75} className="size-4" aria-hidden />
+                Conectar número
+              </Button>
+            </div>
+          )
+        }
+      />
 
       {lista.isPending && (
         <div className="grid gap-4 md:grid-cols-2" aria-busy="true" aria-label="Carregando números">
           {[0, 1].map((i) => (
-            <div key={i} className="flex flex-col gap-4 rounded-card border border-linha bg-cartao p-5">
+            <Card key={i} className="flex flex-col gap-4">
               <div className="flex items-start gap-3">
                 <Skeleton className="size-10 flex-none rounded-full" />
                 <div className="flex flex-col gap-2">
@@ -211,7 +214,7 @@ function GestaoNumeros({ alvo, aoTrocarLoja }: { alvo: LojaAlvo; aoTrocarLoja: (
               </div>
               <Skeleton className="h-px w-full" />
               <Skeleton className="h-9 w-full" />
-            </div>
+            </Card>
           ))}
         </div>
       )}

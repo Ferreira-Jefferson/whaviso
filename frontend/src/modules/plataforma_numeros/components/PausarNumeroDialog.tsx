@@ -1,6 +1,6 @@
 // Dialog do CONSOLE para pausar um número. O motivo é obrigatório: a ficha do número mostra
 // motivo, autor e data a quem abrir depois (suporte, outro operador).
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Button, Dialog, Field, Textarea } from '@/shared/ui'
 
 interface PausarNumeroDialogProps {
@@ -12,6 +12,7 @@ interface PausarNumeroDialogProps {
 
 export function PausarNumeroDialog({ aberto, carregando, onConfirmar, onFechar }: PausarNumeroDialogProps) {
   const [motivo, setMotivo] = useState('')
+  const idForm = useId()
 
   useEffect(() => {
     if (aberto) setMotivo('')
@@ -32,7 +33,8 @@ export function PausarNumeroDialog({ aberto, carregando, onConfirmar, onFechar }
             className="w-full"
             loading={carregando}
             disabled={!podeEnviar}
-            onClick={() => podeEnviar && onConfirmar(limpo)}
+            type="submit"
+            form={idForm}
           >
             Pausar número
           </Button>
@@ -43,6 +45,7 @@ export function PausarNumeroDialog({ aberto, carregando, onConfirmar, onFechar }
       }
     >
       <form
+        id={idForm}
         className="flex flex-col gap-4 text-left"
         onSubmit={(e) => {
           e.preventDefault()

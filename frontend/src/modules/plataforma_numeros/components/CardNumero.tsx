@@ -3,7 +3,7 @@
 // identificadores da Meta, status, verificacao e data. O numero em claro e o token NUNCA vem no
 // contrato, entao nao ha o que mascarar aqui: o cuidado e nunca exibir mais do que o contrato entrega.
 import { Pause, Play, RotateCw, ShieldCheck, Smartphone, Trash2 } from 'lucide-react'
-import { Badge, Button, Card, IconChip, cn } from '@/shared/ui'
+import { Badge, Banner, Button, Card, Dado, IconChip, cn } from '@/shared/ui'
 import { dataHoraPtBR } from '@/shared/format'
 import { StatusNumeroBadge } from './StatusNumeroBadge'
 import type { NumeroSaida } from '../api'
@@ -30,7 +30,7 @@ export function CardNumero({ numero, ocupado, onPausar, onReativar, onReconectar
   const removido = numero.status === 'removido'
 
   return (
-    <Card className={cn('flex flex-col gap-4', removido && 'opacity-70')}>
+    <Card className={cn('flex flex-col gap-4', removido && 'bg-papel-2')}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
           <IconChip tom={TOM_AVATAR[numero.estado.tom]} tamanho="md" className="mt-0.5">
@@ -45,35 +45,32 @@ export function CardNumero({ numero, ocupado, onPausar, onReativar, onReconectar
       </div>
 
       <dl className="grid gap-2.5 border-t border-linha pt-4 text-sm">
-        <div className="flex items-center justify-between gap-3">
-          <dt className="flex-none text-tinta-2">ID do número</dt>
-          <dd className="min-w-0 break-all text-right font-mono text-xs text-tinta">{numero.phone_number_id}</dd>
-        </div>
-        <div className="flex items-center justify-between gap-3">
-          <dt className="flex-none text-tinta-2">Conta (WABA)</dt>
-          <dd className="min-w-0 break-all text-right font-mono text-xs text-tinta">{numero.waba_id}</dd>
-        </div>
-        <div className="flex items-center justify-between gap-3">
-          <dt className="flex-none text-tinta-2">Verificação</dt>
-          <dd>
-            {numero.verificado ? (
-              <Badge tom="sucesso" className="gap-1">
-                <ShieldCheck strokeWidth={1.75} className="size-3.5" aria-hidden />
-                Verificado
-              </Badge>
-            ) : (
-              <Badge tom="atencao">Pendente na Meta</Badge>
-            )}
-          </dd>
-        </div>
+        <Dado rotulo="ID do número" classNameValor="break-all font-mono text-xs">
+          {numero.phone_number_id}
+        </Dado>
+        <Dado rotulo="Conta (WABA)" classNameValor="break-all font-mono text-xs">
+          {numero.waba_id}
+        </Dado>
+        <Dado rotulo="Verificação">
+          {numero.verificado ? (
+            <Badge tom="sucesso" className="gap-1">
+              <ShieldCheck strokeWidth={1.75} className="size-3.5" aria-hidden />
+              Verificado
+            </Badge>
+          ) : (
+            <Badge tom="atencao">Pendente na Meta</Badge>
+          )}
+        </Dado>
       </dl>
 
       {numero.status === 'pausado' && numero.pausado_em && (
-        <div className="flex flex-col gap-1 rounded-input border border-ambar/30 bg-ambar/10 px-3.5 py-3 text-sm" data-testid="pausa-detalhe">
-          <p className="font-medium text-tinta">Motivo: {numero.pausado_motivo ?? 'não informado'}</p>
-          <p className="text-xs text-tinta-2">
-            Pausado por {numero.pausado_por ?? 'equipe da loja'} em {dataHoraPtBR(numero.pausado_em)}
-          </p>
+        <div data-testid="pausa-detalhe">
+          <Banner tom="atencao">
+            <p className="font-medium text-tinta">Motivo: {numero.pausado_motivo ?? 'não informado'}</p>
+            <p className="text-xs text-tinta-2">
+              Pausado por {numero.pausado_por ?? 'equipe da loja'} em {dataHoraPtBR(numero.pausado_em)}
+            </p>
+          </Banner>
         </div>
       )}
 

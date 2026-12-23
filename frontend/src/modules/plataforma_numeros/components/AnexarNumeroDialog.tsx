@@ -3,7 +3,7 @@
 // informa os ids da WABA/numero e um access_token de system user com acesso a WABA.
 // Segredo: o access_token e sensivel (SEC-020) -> autoComplete off, nunca persistido nem exibido de
 // volta; limpa ao abrir/fechar. Os ids (waba/phone) sao identificadores da Meta, nao o telefone.
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Info, ShieldCheck } from 'lucide-react'
 import { Banner, Button, Dialog, Field, Input } from '@/shared/ui'
 
@@ -27,6 +27,7 @@ export function AnexarNumeroDialog({
   onFechar,
 }: AnexarNumeroDialogProps) {
   const [form, setForm] = useState(VAZIO)
+  const idForm = useId()
 
   // Nunca guarda credencial entre usos: limpa sempre que o dialog abre.
   useEffect(() => {
@@ -55,7 +56,7 @@ export function AnexarNumeroDialog({
       titulo="Anexar WABA existente"
       acoes={
         <>
-          <Button variante="primary" className="w-full" loading={carregando} disabled={!podeEnviar} onClick={enviar}>
+          <Button variante="primary" className="w-full" loading={carregando} disabled={!podeEnviar} type="submit" form={idForm}>
             Anexar número
           </Button>
           <Button variante="secondary" className="w-full" disabled={carregando} onClick={onFechar}>
@@ -65,6 +66,7 @@ export function AnexarNumeroDialog({
       }
     >
       <form
+        id={idForm}
         className="flex flex-col gap-4 text-left"
         onSubmit={(e) => {
           e.preventDefault()
@@ -124,9 +126,6 @@ export function AnexarNumeroDialog({
           <ShieldCheck strokeWidth={1.75} className="mt-0.5 size-3.5 flex-none" aria-hidden />
           O token é guardado cifrado e nunca aparece de volta nesta tela.
         </p>
-
-        {/* Submit implicito pelo Enter; o botao visivel fica no rodape do Dialog. */}
-        <button type="submit" className="hidden" aria-hidden tabIndex={-1} />
       </form>
     </Dialog>
   )
