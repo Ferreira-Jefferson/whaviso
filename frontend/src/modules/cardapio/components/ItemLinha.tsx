@@ -32,9 +32,9 @@ export function ItemLinha({ item, ocupado, aoAlternar, aoEditar, aoCopiar }: Pro
   const esgotadoPorHorario = esgotado && !!item.esgotado_ate && new Date(item.esgotado_ate).getTime() > Date.now()
   const dias = rotuloProgramacao(item.programacao)
   return (
-    <div className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-papel-2/50">
-      <div className="min-w-0 flex-1">
-        <div className="flex min-w-0 items-center gap-2">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 transition-colors hover:bg-papel-2/50">
+      <div className="min-w-0 flex-1 basis-40">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <span className={cn('min-w-0 truncate font-medium', apagado ? 'text-tinta-2' : 'text-tinta')}>{item.nome}</span>
           {!item.ativo && <Badge tom="neutro" className="shrink-0">Desligado</Badge>}
           {esgotado && <Badge tom="atencao" className="shrink-0">Esgotado</Badge>}
@@ -52,28 +52,30 @@ export function ItemLinha({ item, ocupado, aoAlternar, aoEditar, aoCopiar }: Pro
           </p>
         )}
       </div>
-      <span className="flex-none tabular-nums text-sm font-semibold text-tinta">{rotuloPrecoItem(item)}</span>
-      {esgotadoPorHorario && (
-        <Button variante="ghost" onClick={() => aoAlternar(item, true)} disabled={ocupado} className="flex-none px-2.5 text-sm">
-          Voltar a vender
-        </Button>
-      )}
-      <Switch
-        ligado={item.ativo}
-        carregando={ocupado}
-        onMudar={(ligado) => aoAlternar(item, ligado)}
-        rotulo={`${item.ativo ? 'Desligar' : 'Ligar'} ${item.nome}`}
-      />
-      {aoCopiar && (
-        <Button variante="ghost" aria-label={`Copiar ${item.nome} para outra loja`} onClick={() => aoCopiar(item)} className="flex-none px-2.5">
-          <Copy strokeWidth={1.75} className="size-4" aria-hidden />
-        </Button>
-      )}
-      {aoEditar && (
-        <Button variante="ghost" aria-label={`Editar ${item.nome}`} onClick={() => aoEditar(item)} className="flex-none px-2.5">
-          <Pencil strokeWidth={1.75} className="size-4" aria-hidden />
-        </Button>
-      )}
+      <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-x-3 gap-y-1">
+        <span className="flex-none tabular-nums text-sm font-semibold text-tinta">{rotuloPrecoItem(item)}</span>
+        {esgotadoPorHorario && (
+          <Button variante="ghost" onClick={() => aoAlternar(item, true)} disabled={ocupado} className="flex-none px-2.5 text-sm">
+            Voltar a vender
+          </Button>
+        )}
+        <Switch
+          ligado={item.ativo}
+          carregando={ocupado}
+          onMudar={(ligado) => aoAlternar(item, ligado)}
+          rotulo={`${item.ativo ? 'Desligar' : 'Ligar'} ${item.nome}`}
+        />
+        {aoCopiar && (
+          <Button variante="ghost" aria-label={`Copiar ${item.nome} para outra loja`} onClick={() => aoCopiar(item)} className="flex-none px-2.5">
+            <Copy strokeWidth={1.75} className="size-4" aria-hidden />
+          </Button>
+        )}
+        {aoEditar && (
+          <Button variante="ghost" aria-label={`Editar ${item.nome}`} onClick={() => aoEditar(item)} className="flex-none px-2.5">
+            <Pencil strokeWidth={1.75} className="size-4" aria-hidden />
+          </Button>
+        )}
+      </div>
     </div>
   )
 }
