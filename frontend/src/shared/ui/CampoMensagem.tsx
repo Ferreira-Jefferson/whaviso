@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type KeyboardEvent } from 'react'
-import { Send } from 'lucide-react'
+import { Info, Send } from 'lucide-react'
 import { BotaoIcone } from './BotaoIcone'
 import { Spinner } from './Spinner'
 import { cn } from './cn'
@@ -15,6 +15,8 @@ interface CampoMensagemProps {
   rotuloEnviar?: string
   /** Aviso discreto acima do campo. */
   dica?: string | null
+  /** Motivo para não responder agora: o aviso toma o lugar do campo e o rascunho fica guardado. */
+  bloqueio?: string | null
   className?: string
 }
 
@@ -22,7 +24,7 @@ interface CampoMensagemProps {
  * @peca CampoMensagem
  * @use Caixa de resposta no rodapé de uma conversa: Enter envia, Shift+Enter quebra a linha.
  * @nao Para texto longo de formulário, use Field com Textarea.
- * @exemplo <CampoMensagem rotulo="Resposta ao chamado" maximo={2000} enviando={false} aoEnviar={enviar} />
+ * @exemplo <CampoMensagem rotulo="Resposta ao chamado" maximo={2000} enviando={false} bloqueio={motivo} aoEnviar={enviar} />
  */
 export function CampoMensagem({
   rotulo,
@@ -32,6 +34,7 @@ export function CampoMensagem({
   enviando,
   rotuloEnviar = 'Enviar mensagem',
   dica,
+  bloqueio,
   className,
 }: CampoMensagemProps) {
   const [texto, setTexto] = useState('')
@@ -51,6 +54,18 @@ export function CampoMensagem({
     // Enter que só confirma a escrita assistida (IME) não envia. O 229 cobre o Safari.
     if (e.nativeEvent.isComposing || e.keyCode === 229) return
     e.currentTarget.form?.requestSubmit()
+  }
+
+  // Desmontar a peça apagaria o rascunho: o bloqueio troca só o que ela desenha.
+  if (bloqueio) {
+    return (
+      <div className={cn('flex-none border-t border-linha bg-papel-2 px-4 py-3', className)}>
+        <p className="flex items-start gap-2 text-miudo text-tinta-2">
+          <Info className="mt-0.5 size-4 flex-none" aria-hidden />
+          <span>{bloqueio}</span>
+        </p>
+      </div>
+    )
   }
 
   return (

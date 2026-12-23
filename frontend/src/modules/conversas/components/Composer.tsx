@@ -1,4 +1,3 @@
-import { Info } from 'lucide-react'
 import { CampoMensagem } from '@/shared/ui'
 
 const TEXTO_MAX = 4096
@@ -14,17 +13,6 @@ interface Props {
 
 /** Caixa de resposta do atendente. So aparece quando o contrato permite responder (conversa em 'humano'). */
 export function Composer({ aoEnviar, enviando, bloqueio, dica }: Props) {
-  if (bloqueio) {
-    return (
-      <div className="flex-none border-t border-linha bg-papel-2 px-4 py-3">
-        <p className="flex items-start gap-2 text-miudo text-tinta-2">
-          <Info className="mt-0.5 size-4 flex-none" aria-hidden />
-          <span>{bloqueio}</span>
-        </p>
-      </div>
-    )
-  }
-
   return (
     <CampoMensagem
       rotulo="Mensagem para o cliente"
@@ -32,6 +20,7 @@ export function Composer({ aoEnviar, enviando, bloqueio, dica }: Props) {
       aoEnviar={aoEnviar}
       enviando={enviando}
       dica={dica}
+      bloqueio={bloqueio}
     />
   )
 }
