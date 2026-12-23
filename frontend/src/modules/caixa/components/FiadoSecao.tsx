@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { HandCoins } from 'lucide-react'
 import { Banner, Button, Card, Dialog, ErrorState, LinkTexto, MoneyText, Skeleton, useToast } from '@/shared/ui'
 import { ApiError } from '@/shared/api_client'
-import { dataHoraPtBR, formatarCentavos } from '@/shared/format'
+import { brl, dataHoraPtBR, formatarCentavos } from '@/shared/format'
 import type { FiadoItem } from '@/shared/contracts/_generated/caixa'
 import { BaixaFiadoDialog } from '@/shared/fiado'
 import { useFiado, useFiadoCandidatos, useMarcarFiado } from '../api'
@@ -139,7 +139,7 @@ function MarcarFiadoDialog({ onFechar }: { onFechar: () => void }) {
                 {c.codigo}
                 <span className="text-tinta-2">
                   {' '}
-                  {c.cliente_nome ?? 'Sem cliente'}, {formatarCentavos(c.total_centavos)}
+                  {c.cliente_nome ?? 'Sem cliente'}, {brl(c.total_centavos)}
                 </span>
               </span>
               <Button variante="secondary" disabled={marcar.isPending} onClick={() => marcarPedido(c.pedido_id)}>
