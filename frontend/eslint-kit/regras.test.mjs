@@ -83,7 +83,7 @@ const CASOS = {
   },
   'cor-de-texto-aviso': {
     validos: [tela('<p className="text-barro">a</p>'), tela('<Trash2 className="text-barro" />', "import { Trash2 } from 'lucide-react'")],
-    invalidos: ["const COR = { ruim: 'text-barro' }", tela('<span className="text-folha" />')],
+    invalidos: ["const COR = { ruim: 'text-barro' }", tela('<span className="text-folha" />'), "const cor = 'text-ambar-numero'", tela('<Contador cor="text-ambar-numero" />')],
   },
   'elemento-a-mao': {
     validos: [

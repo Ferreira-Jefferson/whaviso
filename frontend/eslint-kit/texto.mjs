@@ -57,11 +57,15 @@ export function regraDeTexto(soDuvidas) {
             } else if (tipo === 'duvida' && soDuvidas) {
               relatar(node, `Confira "${token}": se colore texto, use "${troca}"; se colore só ícone decorativo, mantenha.`)
             }
-          } else if (base === 'text-ambar-numero' && !soDuvidas) {
+          } else if (base === 'text-ambar-numero') {
             const dono = donoDoClassName(node)
             const classes = (dono ? classesDoElemento(context, dono) : classesDe(texto)).filter((c) => !c.variantes).map((c) => c.base)
             const grande = classes.some((c) => /^text-[2-9]xl$/.test(c)) || (classes.includes('text-xl') && classes.some((c) => c === 'font-bold' || c === 'tabular'))
-            if (!grande) relatar(node, `"${token}" só serve para texto grande (text-2xl, ou text-xl em negrito), na mesma lista de classes. Em letra menor use text-ambar-texto.`)
+            // Fora de um className (constante ou prop de peça), o tamanho é decidido em outro lugar.
+            if (grande || soDuvidas === Boolean(dono)) continue
+            relatar(node, dono
+              ? `"${token}" só serve para texto grande (text-2xl, ou text-xl em negrito), na mesma lista de classes. Em letra menor use text-ambar-texto.`
+              : `Confira "${token}": só vale se quem recebe a classe usar text-2xl (ou text-xl em negrito). Se não, use text-ambar-texto.`)
           }
         }
       })
