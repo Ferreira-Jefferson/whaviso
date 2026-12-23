@@ -67,8 +67,7 @@ function Formulario({ linha, aoFechar }: { linha: AcertoLinha; aoFechar: () => v
       <p className="text-sm text-tinta-2">
         {linha.motoboy_nome}. O ajuste não pode ser editado depois: para corrigir, lance outro de sinal oposto.
       </p>
-      <div className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-tinta">Tipo do ajuste</span>
+      <Field grupo label="Tipo do ajuste">
         <SegmentedControl<Sentido>
           ariaLabel="Tipo do ajuste"
           value={sentido}
@@ -78,7 +77,7 @@ function Formulario({ linha, aoFechar }: { linha: AcertoLinha; aoFechar: () => v
             { value: 'desconto', label: 'Desconto (subtrai)' },
           ]}
         />
-      </div>
+      </Field>
       <Field label="Valor">
         <MoneyInput value={valor} onChange={setValor} autoFocus />
       </Field>

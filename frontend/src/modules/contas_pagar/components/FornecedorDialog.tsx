@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { Eye, Lock } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { usePodeNaLojaAtiva } from '@/shared/tenant'
-import { Banner, Button, ConfirmDialog, Dialog, Field, Input, Textarea, useToast } from '@/shared/ui'
+import { Banner, Button, ConfirmDialog, Dialog, Field, Input, Textarea, useToast, LinkTexto } from '@/shared/ui'
 import type { FornecedorNovo, FornecedorPatch } from '@/shared/contracts/_generated/fornecedores'
 import {
   useAlternarFornecedor,
@@ -157,27 +157,25 @@ function Formulario({ fornecedor, aoFechar }: { fornecedor: Fornecedor | null; a
             ) : fornecedor.telefone_ultimos4 ? (
               <>
                 <span className="tabular">Atual: final {fornecedor.telefone_ultimos4}</span>
-                {podeRevelar && <><button
-                  type="button"
-                  onClick={aoRevelar}
-                  disabled={revelar.isPending}
-                  className="inline-flex items-center gap-1 font-medium text-salvia underline underline-offset-2 hover:opacity-80 disabled:opacity-50"
-                >
-                  <Eye className="size-3.5" aria-hidden />
-                  Revelar
-                </button>
-                <span>Este acesso fica registrado.</span></>}
-                <button
-                  type="button"
+                {podeRevelar && (
+                  <>
+                    <LinkTexto onClick={aoRevelar} disabled={revelar.isPending}>
+                      <Eye className="size-3.5" aria-hidden />
+                      Revelar
+                    </LinkTexto>
+                    <span>Este acesso fica registrado.</span>
+                  </>
+                )}
+                <LinkTexto
+                  tom="perigo"
                   onClick={() => {
                     setRemoverTelefone(true)
                     setTelefone('')
                     setTelefoneRevelado(null)
                   }}
-                  className="font-medium text-barro-texto underline underline-offset-2 hover:opacity-80"
                 >
                   Remover
-                </button>
+                </LinkTexto>
               </>
             ) : (
               <span>Nenhum telefone cadastrado.</span>

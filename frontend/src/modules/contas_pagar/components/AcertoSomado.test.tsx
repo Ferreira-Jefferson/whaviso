@@ -46,7 +46,7 @@ describe('AcertoSomado', () => {
   it('separa a data da loja nos lançamentos do motoboy (cida-r19-002)', () => {
     mockLancamentos = [{ id: 'l1', data: '2026-12-20', loja_nome: 'Marmitaria da Cida', descricao: null, valor_centavos: 500 }]
     render(<AcertoSomado de="2026-12-01" ate="2026-12-20" />)
-    fireEvent.click(screen.getByRole('button', { name: /Bruno/ }))
+    fireEvent.click(screen.getByText('Bruno'))
     const data = screen.getByText('20/12/2026')
     const linha = data.closest('li')!
     expect(data.nextElementSibling?.textContent).toBe('·')

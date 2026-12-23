@@ -28,7 +28,7 @@ export function Recolhivel({ titulo, tom = 'neutro', children, className, classN
         )}
       >
         <ChevronDown className="size-4 flex-none transition-transform group-open:rotate-180" aria-hidden />
-        <span className="min-w-0 break-words">{titulo}</span>
+        <span className="min-w-0 flex-1 break-words">{titulo}</span>
       </summary>
       <div className="mt-2">{children}</div>
     </details>

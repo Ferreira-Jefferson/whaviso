@@ -5,7 +5,6 @@ import { Plus, Store } from 'lucide-react'
 import {
   Badge,
   Button,
-  cn,
   EmptyState,
   ErrorState,
   SegmentedControl,
@@ -31,13 +30,13 @@ const COLUNAS: ReadonlyArray<ColunaTabela<Fornecedor>> = [
   {
     chave: 'documento',
     titulo: 'Documento',
-    render: (f) => <span className={cn('tabular', f.documento ? 'text-tinta-2' : 'text-tinta-2/60')}>{f.documento ?? 'Não informado'}</span>,
+    render: (f) => <span className="tabular text-tinta-2">{f.documento ?? 'Não informado'}</span>,
   },
   {
     chave: 'telefone',
     titulo: 'Telefone',
     render: (f) => (
-      <span className={cn('tabular', f.telefone_ultimos4 ? 'text-tinta-2' : 'text-tinta-2/60')}>
+      <span className="tabular text-tinta-2">
         {f.telefone_ultimos4 ? `final ${f.telefone_ultimos4}` : 'Não informado'}
       </span>
     ),

@@ -1,11 +1,9 @@
 // "Todas as lojas" do acerto de motoboys: a mesma pessoa que roda em várias lojas aparece uma vez,
 // com o total somado e a loja de cada entrega. Só leitura: pagar e ajustar seguem por loja, na
 // visão "Esta loja". Só entram as lojas da conta que o usuário enxerga.
-import { useState } from 'react'
-import { ChevronDown } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { formatarCentavos } from '@/shared/format'
-import { Badge, Banner, Button, Card, cn, EmptyState, ErrorState, Skeleton, StatCard } from '@/shared/ui'
+import { Badge, Banner, Button, Card, EmptyState, ErrorState, Skeleton, StatCard, Recolhivel } from '@/shared/ui'
 import { useAcertoConta } from '../api'
 import { dataBr } from '../estados'
 
@@ -18,7 +16,6 @@ interface Props {
 
 export function AcertoSomado({ de, ate, aoEstender }: Props) {
   const acerto = useAcertoConta(de, ate, de <= ate)
-  const [aberto, setAberto] = useState<string | null>(null)
 
   if (acerto.isPending) return <Skeleton className="h-24 w-full" />
   if (acerto.isError) {
@@ -54,34 +51,30 @@ export function AcertoSomado({ de, ate, aoEstender }: Props) {
       {avisoDepois}
       <StatCard rotulo="Total a pagar nas lojas" centavos={acerto.data.a_pagar_centavos} tom="salvia" destaque />
       <ul className="flex flex-col gap-3">
-        {motoboys.map((m) => {
-          const expandido = aberto === m.motoboy_conta_id
-          return (
+        {motoboys.map((m) => (
             <li key={m.motoboy_conta_id}>
               <Card>
-                <button
-                  type="button"
-                  className="flex w-full items-center gap-3 text-left"
-                  aria-expanded={expandido}
-                  onClick={() => setAberto(expandido ? null : m.motoboy_conta_id)}
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium text-tinta">{m.motoboy_nome}</span>
-                    <span className="text-xs text-tinta-2">
-                      {m.qtd_entregas} {m.qtd_entregas === 1 ? 'entrega' : 'entregas'} em {m.lojas.length}{' '}
-                      {m.lojas.length === 1 ? 'loja' : 'lojas'}
+                <Recolhivel
+                  classNameTitulo="gap-3"
+                  titulo={
+                    <span className="flex items-center gap-3 text-base font-normal">
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-medium text-tinta">{m.motoboy_nome}</span>
+                        <span className="text-xs text-tinta-2">
+                          {m.qtd_entregas} {m.qtd_entregas === 1 ? 'entrega' : 'entregas'} em {m.lojas.length}{' '}
+                          {m.lojas.length === 1 ? 'loja' : 'lojas'}
+                        </span>
+                      </span>
+                      <span className="flex flex-col items-end">
+                        <span className="tabular text-tinta">{formatarCentavos(m.a_pagar_centavos)}</span>
+                        {m.a_pagar_centavos !== m.total_centavos && (
+                          <span className="tabular text-xs text-tinta-2">de {formatarCentavos(m.total_centavos)} no período</span>
+                        )}
+                      </span>
                     </span>
-                  </span>
-                  <span className="flex flex-col items-end">
-                    <span className="tabular text-tinta">{formatarCentavos(m.a_pagar_centavos)}</span>
-                    {m.a_pagar_centavos !== m.total_centavos && (
-                      <span className="tabular text-xs text-tinta-2">de {formatarCentavos(m.total_centavos)} no período</span>
-                    )}
-                  </span>
-                  <ChevronDown className={cn('size-4 text-tinta-2 transition-transform', expandido && 'rotate-180')} aria-hidden />
-                </button>
-                {expandido && (
-                  <div className="mt-3 flex flex-col gap-3 border-t border-papel-2 pt-3">
+                  }
+                >
+                  <div className="flex flex-col gap-3 border-t border-papel-2 pt-3">
                     <ul className="flex flex-col gap-1 text-sm">
                       {m.lojas.map((l) => (
                         <li key={l.motoboy_id} className="flex items-center gap-2">
@@ -109,11 +102,10 @@ export function AcertoSomado({ de, ate, aoEstender }: Props) {
                       ))}
                     </ul>
                   </div>
-                )}
+                </Recolhivel>
               </Card>
             </li>
-          )
-        })}
+        ))}
       </ul>
     </div>
   )

@@ -3,9 +3,8 @@
 // MoneyInput; data de negocio 'YYYY-MM-DD' pelo DateInput. Pessoas vem por chamada HTTP ao modulo
 // pessoas (api_client), nunca por import de modulo.
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router'
 import { ApiError } from '@/shared/api_client'
-import { Banner, Button, DateInput, Dialog, Field, Input, MoneyInput, SegmentedControl, Select, Skeleton, useToast } from '@/shared/ui'
+import { Banner, Button, DateInput, Dialog, Field, Input, MoneyInput, SegmentedControl, Select, Skeleton, useToast, LinkTexto } from '@/shared/ui'
 import type { CredorTipo } from '@/shared/contracts/_generated/enums'
 import type { ContaPagarNovo } from '@/shared/contracts/_generated/contas_pagar'
 import { useCriarConta, useFornecedoresAtivos, usePessoasCredor, type Credor } from '../api'
@@ -117,9 +116,9 @@ function Formulario({ aoFechar }: { aoFechar: () => void }) {
           ) : (
             <>
               Nenhuma pessoa ativa. Cadastre a equipe em{' '}
-              <Link to="/pessoas" className="font-medium underline underline-offset-2">
+              <LinkTexto para="/pessoas" tom="atual">
                 Pessoas
-              </Link>
+              </LinkTexto>
               .
             </>
           )}

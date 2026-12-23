@@ -3,7 +3,7 @@
 // servidor; ao pagar enviamos o total que o dono viu e o servidor recusa (409 total_divergente ou
 // periodo_sobreposto) se mudou. Default do periodo: do dia 1 do mes corrente ate hoje (America/Sao_Paulo).
 import { useState } from 'react'
-import { Bike, CalendarCheck, ChevronDown, Plus } from 'lucide-react'
+import { Bike, CalendarCheck, Plus } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { formatarCentavos } from '@/shared/format'
 import {
@@ -19,6 +19,9 @@ import {
   Skeleton,
   StatCard,
   useToast,
+  Dado,
+  Field,
+  Recolhivel,
 } from '@/shared/ui'
 import { useAcertoPeriodo, usePagarAcerto, type AcertoLinha } from '../api'
 import { dataBr, hojeSaoPaulo, primeiroDiaDoMesSaoPaulo, rotuloRegime, somarDias } from '../estados'
@@ -63,16 +66,14 @@ export function PainelAcerto() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end gap-3">
         <div className="w-full sm:w-48">
-          <label className="mb-1.5 block text-sm font-medium text-tinta" htmlFor="acerto-de">
-            De
-          </label>
-          <DateInput id="acerto-de" value={de} onChange={(e) => e.target.value && setDe(e.target.value)} />
+          <Field label="De">
+            <DateInput value={de} onChange={(e) => e.target.value && setDe(e.target.value)} />
+          </Field>
         </div>
         <div className="w-full sm:w-48">
-          <label className="mb-1.5 block text-sm font-medium text-tinta" htmlFor="acerto-ate">
-            Até
-          </label>
-          <DateInput id="acerto-ate" value={ate} min={de} onChange={(e) => e.target.value && setAte(e.target.value)} />
+          <Field label="Até">
+            <DateInput value={ate} min={de} onChange={(e) => e.target.value && setAte(e.target.value)} />
+          </Field>
         </div>
         <SeletorAlcance value={alcance} onChange={setAlcance} />
       </div>
@@ -168,6 +169,13 @@ export function PainelAcerto() {
   )
 }
 
+// No celular o par fica numa linha; a partir de sm o valor desce para baixo do rótulo.
+const DADO = {
+  arranjo: 'coluna',
+  className: 'max-sm:flex-row max-sm:items-baseline max-sm:justify-between max-sm:gap-2',
+  classNameValor: 'tabular',
+} as const
+
 function LinhaAcerto({
   linha,
   aoAjustar,
@@ -209,26 +217,24 @@ function LinhaAcerto({
       <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-4">
         {incluiEntrega && (
           <>
-            <Dado rotulo="Entregas" valor={`${linha.qtd_entregas}`} />
-            <Dado rotulo="Valor das entregas" valor={formatarCentavos(linha.entregas_centavos)} />
+            <Dado rotulo="Entregas" {...DADO}>{linha.qtd_entregas}</Dado>
+            <Dado rotulo="Valor das entregas" {...DADO}>{formatarCentavos(linha.entregas_centavos)}</Dado>
           </>
         )}
         {incluiFixo && (
           <>
-            <Dado rotulo="Dias trabalhados" valor={`${linha.dias_trabalhados}`} />
-            <Dado rotulo="Fixo" valor={formatarCentavos(linha.fixo_centavos)} />
+            <Dado rotulo="Dias trabalhados" {...DADO}>{linha.dias_trabalhados}</Dado>
+            <Dado rotulo="Fixo" {...DADO}>{formatarCentavos(linha.fixo_centavos)}</Dado>
           </>
         )}
-        <Dado rotulo="Ajustes" valor={formatarCentavos(linha.ajustes_centavos)} negativo={linha.ajustes_centavos < 0} />
+        <Dado rotulo="Ajustes" {...DADO} classNameValor={cn('tabular', linha.ajustes_centavos < 0 && 'text-barro-texto')}>
+          {formatarCentavos(linha.ajustes_centavos)}
+        </Dado>
       </dl>
 
       {linha.lancamentos.length > 0 && (
-        <details className="group text-sm">
-          <summary className="flex cursor-pointer list-none items-center gap-1.5 font-medium text-salvia [&::-webkit-details-marker]:hidden">
-            <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
-            Ver lançamentos ({linha.lancamentos.length})
-          </summary>
-          <ul className="mt-2 flex flex-col divide-y divide-linha rounded-input border border-linha">
+        <Recolhivel tom="marca" titulo={`Ver lançamentos (${linha.lancamentos.length})`}>
+          <ul className="flex flex-col divide-y divide-linha rounded-input border border-linha">
             {linha.lancamentos.map((lc) => (
               <li key={lc.id} className="flex items-center justify-between gap-3 px-3 py-2">
                 <span className="min-w-0 text-tinta-2">
@@ -236,7 +242,7 @@ function LinhaAcerto({
                   {lc.tipo === 'entrega' ? 'Entrega' : 'Ajuste'}
                   {lc.descricao ? `: ${lc.descricao}` : ''}
                 </span>
-                <span className={`tabular flex-none ${lc.valor_centavos < 0 ? 'text-barro-texto' : 'text-tinta'}`}>
+                <span className={cn('tabular flex-none', lc.valor_centavos < 0 ? 'text-barro-texto' : 'text-tinta')}>
                   {formatarCentavos(lc.valor_centavos)}
                 </span>
               </li>
@@ -245,16 +251,12 @@ function LinhaAcerto({
           <p className="mt-2 text-xs text-tinta-2">
             Entrega feita num dia que já foi pago entra no dia seguinte, porque o acerto pago fica fechado.
           </p>
-        </details>
+        </Recolhivel>
       )}
 
       {linha.cancelados.length > 0 && (
-        <details className="group text-sm">
-          <summary className="flex cursor-pointer list-none items-center gap-1.5 font-medium text-tinta-2 [&::-webkit-details-marker]:hidden">
-            <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
-            Cancelados ({linha.cancelados.length})
-          </summary>
-          <p className="mt-2 text-xs text-tinta-2">Estes pedidos não entram no total. Se o motoboy foi até o cliente, lance um ajuste.</p>
+        <Recolhivel titulo={`Cancelados (${linha.cancelados.length})`}>
+          <p className="text-xs text-tinta-2">Estes pedidos não entram no total. Se o motoboy foi até o cliente, lance um ajuste.</p>
           <ul className="mt-2 flex flex-col divide-y divide-linha rounded-input border border-linha">
             {linha.cancelados.map((c) => (
               <li key={c.pedido_id} className="flex items-center justify-between gap-3 px-3 py-2">
@@ -266,7 +268,7 @@ function LinhaAcerto({
               </li>
             ))}
           </ul>
-        </details>
+        </Recolhivel>
       )}
 
       {!linha.pago && (
@@ -283,14 +285,5 @@ function LinhaAcerto({
         </div>
       )}
     </Card>
-  )
-}
-
-function Dado({ rotulo, valor, negativo }: { rotulo: string; valor: string; negativo?: boolean }) {
-  return (
-    <div className="flex items-baseline justify-between gap-2 sm:flex-col sm:items-start sm:justify-start">
-      <dt className="text-tinta-2">{rotulo}</dt>
-      <dd className={cn('tabular font-medium', negativo ? 'text-barro-texto' : 'text-tinta')}>{valor}</dd>
-    </div>
   )
 }
