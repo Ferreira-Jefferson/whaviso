@@ -58,7 +58,7 @@ export function MesaCard({ mesa, selecionada, abrindo, aoAbrirComanda, aoVerComa
       {ocupada && total != null && (
         <p className="text-sm text-tinta-2">
           Total da comanda{' '}
-          <span className="font-semibold tabular-nums text-tinta">{formatarCentavos(total)}</span>
+          <span className="font-semibold whitespace-nowrap tabular-nums text-tinta">{formatarCentavos(total)}</span>
         </p>
       )}
 
