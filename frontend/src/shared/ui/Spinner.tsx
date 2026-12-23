@@ -1,5 +1,11 @@
 import { cn } from './cn'
 
+/**
+ * @peca Spinner
+ * @use Espera curta sem formato conhecido.
+ * @nao Área de conteúdo: Skeleton. Botão: prop loading.
+ * @exemplo <Spinner />
+ */
 export function Spinner({ className }: { className?: string }) {
   return (
     <span

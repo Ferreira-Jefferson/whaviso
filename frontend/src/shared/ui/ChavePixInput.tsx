@@ -21,6 +21,12 @@ interface ChavePixInputProps {
   rotuloChave?: string
 }
 
+/**
+ * @peca ChavePixInput
+ * @use Digitar chave Pix. Descobre o tipo sozinho.
+ * @nao Só a dica do tipo: DicaTipoChave. Chave já salva: SecretField.
+ * @exemplo <ChavePixInput chave={c} onChaveChange={setC} escolha={t} onEscolhaChange={setT} />
+ */
 export function ChavePixInput({
   chave,
   onChaveChange,
@@ -68,6 +74,12 @@ export function ChavePixInput({
   )
 }
 
+/**
+ * @peca DicaTipoChave
+ * @use Dica do tipo de chave Pix sob um campo próprio.
+ * @nao Campo completo de chave: ChavePixInput.
+ * @exemplo <DicaTipoChave chave={chave} />
+ */
 // Mensagem passiva sob um campo de chave: diz o tipo que parece ser e, quando há
 // um tipo escolhido, se bate ou diverge. Usável sozinha (ex.: chave de terceiro
 // no "vou pagar", sem seletor de tipo) passando só `chave`.

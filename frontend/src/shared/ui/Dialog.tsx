@@ -13,6 +13,12 @@ export function useFecharDialog(): () => void {
   return f ?? (() => undefined)
 }
 
+/**
+ * @peca BotaoFecharDialog
+ * @use Botão Cancelar ou Fechar dentro de um Dialog, com o aviso de descarte.
+ * @nao Fora de um Dialog: Button.
+ * @exemplo <BotaoFecharDialog>Cancelar</BotaoFecharDialog>
+ */
 /** Botão que fecha a janela atual pelo mesmo caminho do Esc (com o aviso de descarte). */
 export function BotaoFecharDialog({ children = 'Fechar', variante = 'secondary', disabled }: { children?: ReactNode; variante?: 'secondary' | 'ghost'; disabled?: boolean }) {
   const fechar = useFecharDialog()
@@ -43,6 +49,12 @@ interface DialogProps {
   botaoFechar?: boolean
 }
 
+/**
+ * @peca Dialog
+ * @use Janela sobre a tela, para formulário ou detalhe.
+ * @nao Só confirmar uma ação: ConfirmDialog.
+ * @exemplo <Dialog aberto={aberto} onFechar={fechar} titulo="Novo item">conteúdo</Dialog>
+ */
 export function Dialog({
   aberto, onFechar, titulo, children, acoes, className, alteracaoNaoSalva, avisoDescarte, botaoFechar,
 }: DialogProps) {
@@ -190,6 +202,12 @@ interface ConfirmDialogProps {
   onCancelar: () => void
 }
 
+/**
+ * @peca ConfirmDialog
+ * @use Confirmar uma ação antes de fazer, em especial a que apaga ou cancela.
+ * @nao Ação que dá para desfazer: faça e ofereça Desfazer no useToast.
+ * @exemplo <ConfirmDialog aberto={aberto} titulo="Apagar item?" variante="destructive" onConfirmar={apagar} onCancelar={fechar} />
+ */
 export function ConfirmDialog({
   aberto,
   titulo,

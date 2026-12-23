@@ -30,6 +30,12 @@ function topoDoContainer(node: HTMLElement): number {
   return 0
 }
 
+/**
+ * @peca InfoHint
+ * @use Explicação curta num ícone (?). Dentro de Field, use a prop dica.
+ * @nao Informação que a pessoa precisa ler sempre: texto visível ou Banner.
+ * @exemplo <InfoHint texto="O que este número conta." />
+ */
 export function InfoHint({ texto, rotulo }: { texto: string; rotulo?: string }) {
   const id = useId()
   const [aberto, setAberto] = useState(false)

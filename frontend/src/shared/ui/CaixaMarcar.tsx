@@ -22,6 +22,12 @@ export interface CaixaMarcarProps extends Omit<InputHTMLAttributes<HTMLInputElem
   ref?: Ref<HTMLInputElement>
 }
 
+/**
+ * @peca CaixaMarcar
+ * @use Caixa de marcar com rótulo, dica e erro.
+ * @nao Ligar algo que vale na hora: Switch.
+ * @exemplo <CaixaMarcar rotulo="Aceito" checked={v} onChange={(e) => setV(e.target.checked)} />
+ */
 export function CaixaMarcar({
   rotulo,
   dica,

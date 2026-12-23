@@ -13,6 +13,12 @@ interface SeletorPeriodoProps {
   opcoes: ReadonlyArray<OpcaoPeriodo>
 }
 
+/**
+ * @peca SeletorPeriodo
+ * @use Escolher o período em dias (últimos N dias).
+ * @nao Data exata: DateInput.
+ * @exemplo <SeletorPeriodo dias={dias} onChange={setDias} opcoes={opcoes} />
+ */
 export function SeletorPeriodo({ dias, onChange, opcoes }: SeletorPeriodoProps) {
   return (
     <SegmentedControl

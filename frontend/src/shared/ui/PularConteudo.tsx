@@ -3,6 +3,12 @@ import type { MouseEvent } from 'react'
 
 export const ID_CONTEUDO = 'conteudo'
 
+/**
+ * @peca PularConteudo
+ * @use Atalho de teclado para o conteúdo. Só nos layouts.
+ * @nao Telas não usam esta peça.
+ * @exemplo <PularConteudo />
+ */
 export function PularConteudo() {
   // Foca sem gravar "#conteudo" na URL, que o roteador trataria como navegação.
   function pular(e: MouseEvent) {

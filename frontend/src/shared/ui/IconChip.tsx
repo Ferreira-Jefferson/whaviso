@@ -23,6 +23,12 @@ const DIMENSOES: Record<Tamanho, string> = {
   md: 'size-10',
 }
 
+/**
+ * @peca IconChip
+ * @use Ícone num círculo colorido, ao lado de um texto que dá o significado.
+ * @nao Pessoa: Avatar. Status com texto: Badge.
+ * @exemplo <IconChip tom="folha"><Check aria-hidden /></IconChip>
+ */
 export function IconChip({
   children,
   tom = 'salvia',

@@ -21,6 +21,12 @@ interface MeterBarProps {
   className?: string
 }
 
+/**
+ * @peca MeterBar
+ * @use Barra fina de proporção: uso, progresso ou meta.
+ * @nao Comparar vários valores: GraficoBarras.
+ * @exemplo <MeterBar valor={8} max={10} rotulo="Uso do cupom" />
+ */
 export function MeterBar({ valor, max = 100, tom = 'salvia', rotulo, className }: MeterBarProps) {
   const pct = max > 0 ? Math.max(0, Math.min(100, Math.round((valor / max) * 100))) : 0
   const semantica = rotulo

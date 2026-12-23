@@ -13,6 +13,12 @@ interface SectionHeaderProps {
   className?: string
 }
 
+/**
+ * @peca SectionHeader
+ * @use Título de um bloco dentro da página, com contagem e ação opcionais.
+ * @nao Título da página: Pagina.
+ * @exemplo <SectionHeader titulo="Itens" meta="12 itens" />
+ */
 export function SectionHeader({ titulo, meta, acao, className }: SectionHeaderProps) {
   return (
     <div className={cn('flex flex-wrap items-center justify-between gap-2', className)}>

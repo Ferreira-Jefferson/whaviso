@@ -1,5 +1,11 @@
 import { cn } from './cn'
 
+/**
+ * @peca BellLogo
+ * @use O sino da marca.
+ * @nao Ícone de aviso ou notificação: ícone do lucide-react.
+ * @exemplo <BellLogo className="size-6 text-dourado" />
+ */
 // Logo da marca: o sino (lucide bell) dentro de um circulo vazado.
 // Usa currentColor para herdar a cor pela classe (ex.: text-dourado), igual
 // aos icones do lucide. Espelha o public/bell.svg usado como favicon.

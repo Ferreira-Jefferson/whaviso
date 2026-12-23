@@ -9,6 +9,12 @@ interface EmptyStateProps {
   className?: string
 }
 
+/**
+ * @peca EmptyState
+ * @use Lista ou área sem nada, com o próximo passo.
+ * @nao Falha ao carregar: ErrorState.
+ * @exemplo <EmptyState titulo="Nenhum cliente" descricao="Os clientes aparecem no primeiro pedido." />
+ */
 export function EmptyState({ titulo, descricao, icone, acao, className }: EmptyStateProps) {
   return (
     <div

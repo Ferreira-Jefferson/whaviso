@@ -75,6 +75,12 @@ function dialogoModalAberto(): HTMLElement | null {
   return abertos.length ? (abertos[abertos.length - 1] ?? null) : null
 }
 
+/**
+ * @peca ToastProvider
+ * @use Já está em app/providers. Numa tela, chame useToast().mostrarToast.
+ * @nao Não monte outro. Aviso fixo: Banner.
+ * @exemplo <ToastProvider><App /></ToastProvider>
+ */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [itens, setItens] = useState<ToastItem[]>([])
   const proximoId = useRef(0)

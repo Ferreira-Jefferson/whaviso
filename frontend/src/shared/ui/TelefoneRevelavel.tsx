@@ -31,6 +31,12 @@ function mensagemDeErro(e: unknown, mensagemSemPermissao?: string): string {
   return 'Não foi possível mostrar o número. Tente de novo.'
 }
 
+/**
+ * @peca TelefoneRevelavel
+ * @use Telefone mascarado com o botão Mostrar, auditado pela api.
+ * @nao Digitar telefone: PhoneInput.
+ * @exemplo <TelefoneRevelavel mascarado="•••• 1234" aoRevelar={revelar} />
+ */
 export function TelefoneRevelavel({ mascarado, aoRevelar, podeRevelar = true, className, mensagemSemPermissao }: TelefoneRevelavelProps) {
   const [claro, setClaro] = useState<string | null>(null)
   const [carregando, setCarregando] = useState(false)

@@ -5,6 +5,12 @@ import { cn } from './cn'
 
 type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & { invalido?: boolean }
 
+/**
+ * @peca Textarea
+ * @use Texto de várias linhas, dentro de um Field.
+ * @nao Uma linha: Input.
+ * @exemplo <Textarea value={obs} onChange={(e) => setObs(e.target.value)} />
+ */
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
   ({ className, invalido, rows = 4, ...rest }, ref) => (
     <textarea

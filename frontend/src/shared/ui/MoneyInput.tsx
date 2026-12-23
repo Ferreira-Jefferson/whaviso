@@ -37,6 +37,12 @@ type MoneyInputProps = Omit<
   valorSalvo?: number | null
 }
 
+/**
+ * @peca MoneyInput
+ * @use Digitar dinheiro. Entrega centavos.
+ * @nao Mostrar dinheiro: MoneyText. Número que não é dinheiro: Input.
+ * @exemplo <MoneyInput value={centavos} onChange={setCentavos} />
+ */
 export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(
   ({ value, onChange, className, invalido, avisarValorAlto = false, valorSalvo, onFocus, onBlur, ...rest }, ref) => {
     // Texto em edição (só enquanto o campo tem foco); fora disso mostra o valor formatado.

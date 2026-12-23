@@ -16,6 +16,12 @@ const TONS: Record<Tom, string> = {
   erro: 'bg-barro/10 text-barro-texto border-barro/20',
 }
 
+/**
+ * @peca Banner
+ * @use Aviso curto que fica na tela: erro de ação, atenção ou sucesso.
+ * @nao Aviso que some sozinho: useToast. Falha ao carregar: ErrorState.
+ * @exemplo <Banner tom="erro">Não foi possível salvar.</Banner>
+ */
 // Aviso curto no topo de um formulário/página (sucesso, erro amigável, info).
 export function Banner({ tom = 'info', children, className }: BannerProps) {
   return (

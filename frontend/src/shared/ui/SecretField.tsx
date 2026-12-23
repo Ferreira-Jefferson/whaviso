@@ -12,6 +12,12 @@ interface SecretFieldProps {
   className?: string
 }
 
+/**
+ * @peca SecretField
+ * @use Mostrar que um dado secreto está cadastrado, só com o final.
+ * @nao Campo para digitar: Input. Telefone que o dono pode ver: TelefoneRevelavel.
+ * @exemplo <SecretField ultimos4="1234" />
+ */
 export function SecretField({ ultimos4, rotulo = 'Protegida', className }: SecretFieldProps) {
   const mascarado = ultimos4 ? `•••• ${ultimos4}` : 'Cadastrada'
   const aria = ultimos4 ? `Dado protegido, terminado em ${ultimos4}` : 'Dado protegido cadastrado'

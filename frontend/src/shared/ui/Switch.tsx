@@ -16,6 +16,12 @@ interface SwitchProps {
   compacto?: boolean
 }
 
+/**
+ * @peca Switch
+ * @use Ligar e desligar algo que vale na hora.
+ * @nao Marcar opção de um formulário: CaixaMarcar.
+ * @exemplo <Switch ligado={ativo} onMudar={setAtivo} rotulo="Item ativo" />
+ */
 export function Switch({ ligado, onMudar, rotulo, carregando, disabled, compacto = false }: SwitchProps) {
   const inativo = disabled || carregando
   return (

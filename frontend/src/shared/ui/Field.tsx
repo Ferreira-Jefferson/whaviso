@@ -24,6 +24,12 @@ interface FieldProps {
   children: ReactNode
 }
 
+/**
+ * @peca Field
+ * @use Rótulo, dica e erro de um campo. Use grupo para vários controles.
+ * @nao Caixa de marcar solta: CaixaMarcar.
+ * @exemplo <Field label="Nome" erro={erro}><Input /></Field>
+ */
 // Envolve um controle com label, dica e mensagem de erro, ligando os ids
 // para acessibilidade. Compatível com react-hook-form (o controle recebe
 // register() via spread no children). A `dica` vira sempre o ícone (?) ao lado do label.

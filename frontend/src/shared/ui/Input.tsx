@@ -6,6 +6,12 @@ type InputProps = InputHTMLAttributes<HTMLInputElement> & {
   invalido?: boolean
 }
 
+/**
+ * @peca Input
+ * @use Campo de uma linha, dentro de um Field.
+ * @nao Dinheiro: MoneyInput. Telefone: PhoneInput. Data: DateInput. Chave Pix: ChavePixInput.
+ * @exemplo <Input value={nome} onChange={(e) => setNome(e.target.value)} />
+ */
 // Input base do design system: raio 8px, hairline, foco sálvia.
 // Encaminha ref para integrar com o register() do react-hook-form.
 export const Input = forwardRef<HTMLInputElement, InputProps>(

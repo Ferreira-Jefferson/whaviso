@@ -19,6 +19,12 @@ interface GraficoBarrasProps {
   className?: string
 }
 
+/**
+ * @peca GraficoBarras
+ * @use Comparar valores por categoria em barras, com o percentual do total.
+ * @nao Uma só proporção: MeterBar.
+ * @exemplo <GraficoBarras dados={[{ rotulo: "Balcão", valor: 4 }]} />
+ */
 export function GraficoBarras({
   dados,
   cor = 'var(--color-salvia)',

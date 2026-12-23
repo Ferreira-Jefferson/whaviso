@@ -35,6 +35,12 @@ interface AvatarProps {
   className?: string
 }
 
+/**
+ * @peca Avatar
+ * @use Inicial do nome de uma pessoa, conta ou loja, ao lado do nome escrito.
+ * @nao Ícone de área ou de métrica: IconChip.
+ * @exemplo <Avatar nome="Maria" />
+ */
 export function Avatar({ nome, tamanho = 'md', forma = 'redondo', tom = 'marca', inativo = false, className }: AvatarProps) {
   return (
     <span

@@ -66,6 +66,12 @@ function montarE164(pais: Pais, nacional: string): string | null {
   return total >= 10 && total <= 15 ? `+${pais.dial}${nacional}` : null
 }
 
+/**
+ * @peca PhoneInput
+ * @use Digitar telefone com país. Entrega E.164.
+ * @nao Mostrar telefone protegido: TelefoneRevelavel.
+ * @exemplo <PhoneInput value={fone} onChange={setFone} />
+ */
 export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(
   ({ value, onChange, onDigitos, className, invalido, ...rest }, ref) => {
     const [iso, setIso] = useState(() => separarPais(value).iso)

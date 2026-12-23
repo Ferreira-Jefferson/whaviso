@@ -21,6 +21,12 @@ interface PaginaProps {
   children?: ReactNode
 }
 
+/**
+ * @peca Pagina
+ * @use Moldura de toda tela do app: título, descrição, ações e conteúdo.
+ * @nao Quadro de pedidos, cozinha, conversas, landing e páginas públicas têm desenho próprio.
+ * @exemplo <Pagina titulo="Clientes" descricao="Quem já pediu.">conteúdo</Pagina>
+ */
 export function Pagina({
   titulo,
   descricao,

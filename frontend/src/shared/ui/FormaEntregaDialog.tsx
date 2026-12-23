@@ -16,6 +16,12 @@ interface Props {
   onCancelar: () => void
 }
 
+/**
+ * @peca FormaEntregaDialog
+ * @use Perguntar como o cliente pagou ao marcar o pedido como entregue.
+ * @nao Outra confirmação: ConfirmDialog.
+ * @exemplo <FormaEntregaDialog aberto codigo="A12" formaInformada={null} onEscolher={entregar} onCancelar={fechar} />
+ */
 export function FormaEntregaDialog({ aberto, codigo, formaInformada, carregando = false, onEscolher, onCancelar }: Props) {
   const opcoes: ReadonlyArray<{ value: FormaNaEntrega; label: string }> = [
     ...OPCOES_FORMA_PAGAMENTO.filter((o) => o.value !== 'outro'),

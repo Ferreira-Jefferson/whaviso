@@ -16,6 +16,12 @@ interface TabsProps {
   className?: string
 }
 
+/**
+ * @peca Tabs
+ * @use Abas que trocam o conteúdo na mesma tela.
+ * @nao Filtro de uma lista: SegmentedControl.
+ * @exemplo <Tabs ariaLabel="Áreas" ativa={aba} aoMudar={setAba} itens={itens} />
+ */
 export function Tabs({ itens, ativa, aoMudar, ariaLabel, className }: TabsProps) {
   const base = useId()
   const lista = useRef<HTMLDivElement>(null)

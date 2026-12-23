@@ -122,6 +122,12 @@ function gerarCelulas(
   })
 }
 
+/**
+ * @peca DateInput
+ * @use Escolher uma data de negócio (AAAA-MM-DD).
+ * @nao Período em dias: SeletorPeriodo.
+ * @exemplo <DateInput value={data} onChange={(e) => setData(e.target.value)} />
+ */
 export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
   (
     { className, invalido, value, defaultValue, onChange, min, disabled, id, 'aria-describedby': descritoPor, ...rest },

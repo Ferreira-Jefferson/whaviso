@@ -13,6 +13,12 @@ export interface ZonaParaTaxa {
   ativo: boolean
 }
 
+/**
+ * @peca VerTaxas
+ * @use Ver as taxas de entrega da loja ao lançar um pedido.
+ * @nao Editar zonas: telas do módulo de despacho ou da loja.
+ * @exemplo <VerTaxas zonas={zonas} />
+ */
 export function VerTaxas({ zonas, rotulo = 'Ver taxas' }: { zonas: ReadonlyArray<ZonaParaTaxa> | undefined; rotulo?: string }) {
   const [aberto, setAberto] = useState(false)
   const ativas = (zonas ?? []).filter((z) => z.ativo).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))

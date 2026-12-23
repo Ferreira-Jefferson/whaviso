@@ -30,6 +30,12 @@ interface SegmentedControlProps<T extends string> {
   className?: string
 }
 
+/**
+ * @peca SegmentedControl
+ * @use Uma escolha entre 2 a 5 opções curtas.
+ * @nao Muitas opções: Select. Trocar de painel de conteúdo: Tabs.
+ * @exemplo <SegmentedControl ariaLabel="Situação" value={v} onChange={setV} options={opcoes} />
+ */
 export function SegmentedControl<T extends string>({
   value,
   onChange,

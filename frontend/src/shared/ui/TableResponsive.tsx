@@ -36,6 +36,12 @@ interface TableResponsiveProps<L> {
   legenda: string
 }
 
+/**
+ * @peca TableResponsive
+ * @use Lista em colunas que vira cartões quando o bloco é estreito.
+ * @nao Lista de 1 ou 2 informações por linha: lista com Card.
+ * @exemplo <TableResponsive legenda="Clientes" colunas={colunas} linhas={linhas} chaveLinha={(l) => l.id} />
+ */
 export function TableResponsive<L>({
   colunas,
   linhas,

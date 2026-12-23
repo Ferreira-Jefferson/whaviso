@@ -57,6 +57,12 @@ interface StatCardProps {
   carregando?: boolean
 }
 
+/**
+ * @peca StatCard
+ * @use Quadro de número num painel: dinheiro, contagem ou percentual.
+ * @nao Contador no cabeçalho da tela: Contador.
+ * @exemplo <StatCard rotulo="Vendas" centavos={12500} carregando={isPending} />
+ */
 export function StatCard({
   rotulo,
   centavos,

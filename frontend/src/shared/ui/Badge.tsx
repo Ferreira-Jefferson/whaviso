@@ -12,6 +12,12 @@ const TONS: Record<Tom, string> = {
   revisao: 'bg-revisao-claro text-revisao',
 }
 
+/**
+ * @peca Badge
+ * @use Selo curto de status ou contagem, sempre com texto.
+ * @nao Cliente suspeito: SeloSuspeito. Ação: Button.
+ * @exemplo <Badge tom="sucesso">Pago</Badge>
+ */
 /** Selo curto de status/contagem. O significado nunca depende so da cor: sempre leva texto. */
 export function Badge({ tom = 'neutro', children, className }: { tom?: Tom; children: ReactNode; className?: string }) {
   return (

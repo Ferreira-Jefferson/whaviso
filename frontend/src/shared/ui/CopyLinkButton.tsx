@@ -13,6 +13,12 @@ interface CopyLinkButtonProps {
   className?: string
 }
 
+/**
+ * @peca CopyLinkButton
+ * @use Mostrar um link e copiar.
+ * @nao Link de navegação: Link do react-router.
+ * @exemplo <CopyLinkButton link={url} rotulo="Link da loja" />
+ */
 export function CopyLinkButton({ link, rotulo = 'Link de aceite', className }: CopyLinkButtonProps) {
   const [copiado, setCopiado] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)

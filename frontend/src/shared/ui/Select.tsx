@@ -49,6 +49,12 @@ interface SelectProps<T extends string> {
   title?: string
 }
 
+/**
+ * @peca Select
+ * @use Uma escolha entre muitas opções.
+ * @nao Até 5 opções curtas: SegmentedControl.
+ * @exemplo <Select ariaLabel="Situação" value={v} onChange={setV} options={opcoes} />
+ */
 export function Select<T extends string>({
   value,
   onChange,

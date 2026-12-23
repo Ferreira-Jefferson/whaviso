@@ -9,6 +9,12 @@ interface MoneyTextProps {
   className?: string
 }
 
+/**
+ * @peca MoneyText
+ * @use Mostrar um valor em centavos como R$.
+ * @nao Quadro de painel: StatCard. Digitar: MoneyInput.
+ * @exemplo <MoneyText centavos={1250} />
+ */
 export function MoneyText({ centavos, className }: MoneyTextProps) {
   return <span className={cn('tabular', className)}>{brl(centavos)}</span>
 }

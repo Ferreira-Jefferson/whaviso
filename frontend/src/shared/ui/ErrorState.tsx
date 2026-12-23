@@ -31,6 +31,12 @@ function useSoErroDePermissao(): boolean {
   return comErro.length > 0 && comErro.every((q) => q.state.error instanceof ApiError && q.state.error.isForbidden)
 }
 
+/**
+ * @peca ErrorState
+ * @use Falha ao carregar uma área. Trata o 403 sozinho.
+ * @nao Console da plataforma: AreaErroConsole. Erro de ação: Banner.
+ * @exemplo <ErrorState aoTentarDeNovo={() => void consulta.refetch()} />
+ */
 /** Estado de erro de uma area (nao da pagina toda). Anunciado a leitores de tela via role=alert. */
 export function ErrorState({
   titulo: tituloProp,

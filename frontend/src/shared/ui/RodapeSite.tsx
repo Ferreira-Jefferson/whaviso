@@ -16,6 +16,12 @@ function IconeFacebook({ className }: { className?: string }) {
   )
 }
 
+/**
+ * @peca RodapeSite
+ * @use Rodapé das páginas públicas do site.
+ * @nao Telas do app logado não têm rodapé.
+ * @exemplo <RodapeSite />
+ */
 export function RodapeSite() {
   return (
     <footer className="border-t border-linha">

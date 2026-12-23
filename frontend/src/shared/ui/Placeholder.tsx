@@ -3,6 +3,12 @@
 import { Card } from './Card'
 import { Pagina } from './Pagina'
 
+/**
+ * @peca Placeholder
+ * @use Rota que ainda não tem tela.
+ * @nao Lista vazia: EmptyState.
+ * @exemplo <Placeholder titulo="Relatórios" />
+ */
 export function Placeholder({ titulo, nota }: { titulo: string; nota?: string }) {
   return (
     <Pagina titulo={titulo} descricao="Em construção (Fase 0: fundação)." className="animate-rise">
