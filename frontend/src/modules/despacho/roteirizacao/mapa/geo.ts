@@ -68,7 +68,7 @@ export interface TrajetoCorrida {
 }
 
 // Paleta on-brand (tokens Calmo Editorial), estável por índice de corrida.
-const CORES = ['#1e4d3b', '#b97e22', '#2f6f7a', '#a4543f', '#3e7c5b', '#b8860b', '#5c6b62'] as const
+const CORES = ['salvia', 'ambar', 'revisao', 'barro', 'folha', 'dourado', 'tinta-2'].map((nome) => `var(--color-${nome})`)
 
 export function corDaCorrida(indice: number): string {
   return CORES[indice % CORES.length] as string

@@ -4,7 +4,6 @@
 import { useMemo, useState } from 'react'
 import { diaSaoPaulo, formatarCentavos, precisaPerguntarForma } from '@/shared/format'
 import { Bike, PackageCheck, Route } from 'lucide-react'
-import { Link } from 'react-router'
 import { ApiError } from '@/shared/api_client'
 import { useTenant } from '@/shared/tenant'
 import {
@@ -22,6 +21,8 @@ import {
   Pagina,
   Contador,
   LinkTexto,
+  Avatar,
+  SectionHeader,
 } from '@/shared/ui'
 import type { FormaNaEntrega } from '@/shared/ui'
 import {
@@ -203,13 +204,13 @@ export default function Despacho() {
       titulo={lojaTitulo ? `Entregas · ${lojaTitulo}` : 'Entregas'}
       descricao={
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="inline-flex items-center gap-1.5 rounded-pill bg-folha/10 px-2 py-0.5 text-xs font-bold text-folha-texto">
+          <Badge tom="sucesso" className="gap-1.5 px-2">
             <span className="relative flex size-1.5" aria-hidden>
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-folha opacity-60" />
               <span className="relative inline-flex size-1.5 rounded-full bg-folha" />
             </span>
             Ao vivo
-          </span>
+          </Badge>
           <span>Pedidos prontos, pedidos na rua e corridas. Atualiza sozinho.</span>
         </span>
       }
@@ -259,22 +260,23 @@ export default function Despacho() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span>
                   {textoSemAviso(semAviso)}{' '}
-                  <Link to="/motoboys" className="font-medium underline underline-offset-2">
+                  <LinkTexto para="/motoboys" tom="atual">
                     Abrir Motoboys
-                  </Link>
+                  </LinkTexto>
                 </span>
-                <button type="button" className="text-sm font-medium underline underline-offset-2" onClick={() => setSemAviso(null)}>
+                <LinkTexto tom="atual" onClick={() => setSemAviso(null)}>
                   Entendi
-                </button>
+                </LinkTexto>
               </div>
             </Banner>
           )}
 
           <section aria-labelledby="titulo-prontos" className="flex flex-col gap-3">
-            <h2 id="titulo-prontos" className="flex items-baseline gap-2 text-xl text-salvia">
-              Prontos para sair
-              {prontos.length > 0 && <span className="text-sm font-normal tabular-nums text-tinta-2">{prontos.length}</span>}
-            </h2>
+            <SectionHeader
+              id="titulo-prontos"
+              titulo="Prontos para sair"
+              meta={prontos.length > 0 ? <span className="tabular-nums">{prontos.length}</span> : undefined}
+            />
 
             {idsSelecionados.length > 0 && (
               <Card className="flex flex-col gap-3 border-salvia bg-salvia-claro p-4">
@@ -353,10 +355,11 @@ export default function Despacho() {
 
           {retiradas.length > 0 && (
             <section aria-labelledby="titulo-retiradas" className="flex flex-col gap-3">
-              <h2 id="titulo-retiradas" className="flex items-baseline gap-2 text-xl text-salvia">
-                Retiradas prontas
-                <span className="text-sm font-normal tabular-nums text-tinta-2">{retiradas.length}</span>
-              </h2>
+              <SectionHeader
+                id="titulo-retiradas"
+                titulo="Retiradas prontas"
+                meta={<span className="tabular-nums">{retiradas.length}</span>}
+              />
               <ul className="grid grid-cols-1 gap-3 xl:grid-cols-2">
                 {retiradas.map((p) => (
                   <li key={p.pedido_id}>
@@ -379,10 +382,11 @@ export default function Despacho() {
           )}
 
  <section aria-labelledby="titulo-na-rua" className="flex flex-col gap-3">
-            <h2 id="titulo-na-rua" className="flex items-baseline gap-2 text-xl text-salvia">
-              Na rua
-              {naRua.length > 0 && <span className="text-sm font-normal tabular-nums text-tinta-2">{naRua.length}</span>}
-            </h2>
+            <SectionHeader
+              id="titulo-na-rua"
+              titulo="Na rua"
+              meta={naRua.length > 0 ? <span className="tabular-nums">{naRua.length}</span> : undefined}
+            />
             {naRua.length === 0 ? (
               <EmptyState
                 icone={<Bike className="size-7" aria-hidden />}
@@ -401,10 +405,11 @@ export default function Despacho() {
           </section>
 
           <section aria-labelledby="titulo-corridas" className="flex flex-col gap-3">
-            <h2 id="titulo-corridas" className="flex items-baseline gap-2 text-xl text-salvia">
-              Corridas
-              {corridas.length > 0 && <span className="text-sm font-normal tabular-nums text-tinta-2">{corridas.length}</span>}
-            </h2>
+            <SectionHeader
+              id="titulo-corridas"
+              titulo="Corridas"
+              meta={corridas.length > 0 ? <span className="tabular-nums">{corridas.length}</span> : undefined}
+            />
             {corridas.length === 0 ? (
               <EmptyState
                 icone={<Route className="size-7" aria-hidden />}
@@ -423,10 +428,11 @@ export default function Despacho() {
           </section>
 
           <section aria-labelledby="titulo-motoboys" className="flex flex-col gap-3">
-            <h2 id="titulo-motoboys" className="flex items-baseline gap-2 text-xl text-salvia">
-              Motoboys
-              {motoboys.length > 0 && <span className="text-sm font-normal tabular-nums text-tinta-2">{motoboys.length}</span>}
-            </h2>
+            <SectionHeader
+              id="titulo-motoboys"
+              titulo="Motoboys"
+              meta={motoboys.length > 0 ? <span className="tabular-nums">{motoboys.length}</span> : undefined}
+            />
             {motoboys.length === 0 ? (
               <EmptyState
                 icone={<Bike className="size-7" aria-hidden />}
@@ -444,12 +450,7 @@ export default function Despacho() {
                   return (
                     <li key={m.id}>
                       <Card className="flex items-center gap-3 p-4">
-                        <span
-                          aria-hidden
-                          className="flex size-10 flex-none items-center justify-center rounded-full bg-papel-2 text-sm font-bold text-tinta-2"
-                        >
-                          {inicialMotoboy(m.nome)}
-                        </span>
+                        <Avatar nome={m.nome} tom="neutro" className="size-10" />
                         <span className="flex min-w-0 flex-1 flex-col">
                           <span className="truncate text-sm font-medium text-tinta">{m.nome}</span>
                           <span className="text-xs text-tinta-2">{ROTULO_VEICULO[m.veiculo]}</span>
@@ -550,10 +551,4 @@ export default function Despacho() {
       />
     </Pagina>
   )
-}
-
-/** Primeira letra do nome do motoboy (avatar decorativo); `?` quando vazio. */
-function inicialMotoboy(nome: string): string {
-  const letra = nome.trim().charAt(0)
-  return letra ? letra.toUpperCase() : '?'
 }

@@ -1,7 +1,7 @@
 // Entrega fora da área não tem zona, então chega com taxa e repasse zerados. O dono define aqui
 // a taxa que o cliente paga e o valor que o motoboy recebe por esta entrega.
 import { useState } from 'react'
-import { Button, Dialog, MoneyInput } from '@/shared/ui'
+import { Button, Dialog, MoneyInput, Banner } from '@/shared/ui'
 import { formatarCentavos } from '@/shared/format'
 import type { PedidoPronto } from '../api'
 
@@ -47,7 +47,7 @@ function Formulario({ pedido, salvando, erro, aoSalvar, aoFechar }: Omit<Props, 
         <MoneyInput value={valor} onChange={setValor} aria-label="Valor do motoboy" />
       </label>
       <p className="tabular text-xs text-tinta-2">Total do pedido: {formatarCentavos(subtotal + (taxa ?? 0))}</p>
-      {erro && <p role="alert" className="text-sm text-erro">{erro}</p>}
+      {erro && <Banner tom="erro">{erro}</Banner>}
       <div className="flex flex-col gap-2">
         <Button type="submit" loading={salvando}>Salvar</Button>
         <Button type="button" variante="secondary" onClick={aoFechar}>Cancelar</Button>

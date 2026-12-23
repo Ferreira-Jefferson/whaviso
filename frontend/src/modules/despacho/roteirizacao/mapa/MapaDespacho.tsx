@@ -5,7 +5,7 @@
 // mapa é também o seletor por teclado das corridas (destacar sem depender de mouse).
 import { Suspense, lazy, useMemo } from 'react'
 import { MapPinned } from 'lucide-react'
-import { Banner, Skeleton, cn } from '@/shared/ui'
+import { Banner, Skeleton, cn, ChipAlternar, Card } from '@/shared/ui'
 import type { CorridaSugerida, DespachoConfigSaida } from '@/shared/contracts/_generated/roteirizacao'
 import { pontoOrigem, trajetoDaCorrida } from './geo'
 
@@ -31,7 +31,7 @@ export function MapaDespacho({ corridas, config, ativa, onAtiva }: Props) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative h-[clamp(280px,42vh,460px)] overflow-hidden rounded-card border border-linha bg-papel-2">
+      <Card className="relative h-[clamp(280px,42vh,460px)] overflow-hidden bg-papel-2 p-0">
         <Suspense
           fallback={
             <div className="flex size-full items-center justify-center">
@@ -41,7 +41,7 @@ export function MapaDespacho({ corridas, config, ativa, onAtiva }: Props) {
         >
           <MapaLeaflet origem={origem} trajetos={trajetos} ativa={ativa} onAtiva={onAtiva} />
         </Suspense>
-      </div>
+      </Card>
 
       {comPonto === 0 && (
         <Banner tom="info">
@@ -66,18 +66,16 @@ export function MapaDespacho({ corridas, config, ativa, onAtiva }: Props) {
             const nParadas = t.paradas.length + t.semPonto.length
             return (
               <li key={t.ordemSaida}>
-                <button
-                  type="button"
-                  aria-pressed={destaque}
+                <ChipAlternar
+                  marcado={destaque}
+                  aoMudar={(marcar) => onAtiva(marcar ? t.ordemSaida : null)}
                   onMouseEnter={() => onAtiva(t.ordemSaida)}
                   onMouseLeave={() => onAtiva(null)}
                   onFocus={() => onAtiva(t.ordemSaida)}
                   onBlur={() => onAtiva(null)}
-                  onClick={() => onAtiva(destaque ? null : t.ordemSaida)}
                   className={cn(
-                    'inline-flex min-h-9 items-center gap-2 rounded-pill border px-3 text-sm font-medium transition-colors',
-                    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia',
-                    destaque ? 'border-tinta bg-papel-2 text-tinta' : 'border-linha text-tinta-2 hover:bg-papel-2',
+                    'min-h-9 gap-2 px-3 pointer-coarse:min-h-11',
+                    destaque ? 'border-tinta bg-papel-2 text-tinta hover:bg-papel-2' : 'text-tinta-2',
                   )}
                 >
                   <span className="size-3 flex-none rounded-full" style={{ backgroundColor: t.cor }} aria-hidden />
@@ -86,7 +84,7 @@ export function MapaDespacho({ corridas, config, ativa, onAtiva }: Props) {
                   <span className="text-xs text-tinta-2">
                     {nParadas === 1 ? '1 parada' : `${nParadas} paradas`}
                   </span>
-                </button>
+                </ChipAlternar>
               </li>
             )
           })}

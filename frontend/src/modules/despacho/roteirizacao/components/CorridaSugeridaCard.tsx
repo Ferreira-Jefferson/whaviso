@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { ArrowDown, ArrowUp, Clock, Info, Route, Store } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { formatarHora } from '@/shared/format'
-import { Badge, Banner, Button, Card, Select, cn, useToast } from '@/shared/ui'
+import { Badge, Banner, Button, Card, Select, cn, useToast, BotaoIcone } from '@/shared/ui'
 import { useAceitarSugestao, useOtimizarOrdem, type CorridaSugerida, type MotoboyOpcao } from '../api'
 import { formatarDistancia, formatarMinutos } from '../estados'
 
@@ -123,13 +123,13 @@ export function CorridaSugeridaCard({ sugestao, motoboys, aoAceitar }: Props) {
                   </span>
                 </span>
                 <span className="flex flex-none items-center">
-                  <BotaoIcone rotulo={`Subir pedido ${p.codigo}`} desabilitado={ocupado || i === 0} aoClicar={() => mover(i, -1)}>
+                  <BotaoIcone rotulo={`Subir pedido ${p.codigo}`} disabled={ocupado || i === 0} onClick={() => mover(i, -1)}>
                     <ArrowUp className="size-4" aria-hidden />
                   </BotaoIcone>
                   <BotaoIcone
                     rotulo={`Descer pedido ${p.codigo}`}
-                    desabilitado={ocupado || i === ordem.length - 1}
-                    aoClicar={() => mover(i, 1)}
+                    disabled={ocupado || i === ordem.length - 1}
+                    onClick={() => mover(i, 1)}
                   >
                     <ArrowDown className="size-4" aria-hidden />
                   </BotaoIcone>
@@ -141,13 +141,15 @@ export function CorridaSugeridaCard({ sugestao, motoboys, aoAceitar }: Props) {
       </ol>
 
       {alterada && (
-        <div className="flex items-start gap-2 rounded-input bg-ambar-claro px-3 py-2 text-xs text-ambar-texto">
-          <Info className="mt-0.5 size-4 flex-none" aria-hidden />
-          <span>
-            A ordem foi ajustada, os horários de chegada por parada deixam de valer. Use Otimizar ordem para
-            recalcular o tempo e a distância totais.
+        <Banner tom="atencao" className="text-xs">
+          <span className="flex items-start gap-2">
+            <Info className="mt-0.5 size-4 flex-none" aria-hidden />
+            <span>
+              A ordem foi ajustada, os horários de chegada por parada deixam de valer. Use Otimizar ordem para
+              recalcular o tempo e a distância totais.
+            </span>
           </span>
-        </div>
+        </Banner>
       )}
 
       <div className="flex flex-col gap-1.5">
@@ -189,30 +191,5 @@ function MetricaChip({ icone, rotulo, valor }: { icone: React.ReactNode; rotulo:
         <span className="tabular text-sm font-semibold text-tinta">{valor}</span>
       </span>
     </span>
-  )
-}
-
-function BotaoIcone({
-  rotulo,
-  desabilitado,
-  aoClicar,
-  children,
-}: {
-  rotulo: string
-  desabilitado: boolean
-  aoClicar: () => void
-  children: React.ReactNode
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={rotulo}
-      title={rotulo}
-      disabled={desabilitado}
-      onClick={aoClicar}
-      className="inline-flex size-11 items-center justify-center rounded-pill text-tinta-2 hover:bg-papel-2 hover:text-tinta focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia disabled:cursor-not-allowed disabled:opacity-30 sm:size-9"
-    >
-      {children}
-    </button>
   )
 }

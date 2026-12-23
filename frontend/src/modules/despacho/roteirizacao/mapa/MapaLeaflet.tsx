@@ -24,8 +24,7 @@ interface Props {
 
 function iconeLoja(): L.DivIcon {
   const html =
-    '<span style="display:flex;align-items:center;justify-content:center;width:30px;height:30px;' +
-    'border-radius:9999px;background:var(--color-tinta);color:var(--color-papel);box-shadow:0 1px 4px rgba(0,0,0,.35)">' +
+    '<span class="flex size-[30px] items-center justify-center rounded-pill bg-tinta text-papel shadow-elevado">' +
     '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
     'stroke-linecap="round" stroke-linejoin="round"><path d="M3 9 4 4h16l1 5"/><path d="M4 9v11h16V9"/>' +
     '<path d="M9 20v-6h6v6"/></svg></span>'
@@ -34,11 +33,10 @@ function iconeLoja(): L.DivIcon {
 
 function iconeParada(numero: number, cor: string, destaque: boolean): L.DivIcon {
   const tam = destaque ? 28 : 24
-  const op = destaque ? '1' : '0.9'
+  const classes = destaque ? 'size-7' : 'size-6 opacity-90'
   const html =
-    `<span style="display:flex;align-items:center;justify-content:center;width:${tam}px;height:${tam}px;` +
-    `border-radius:9999px;background:${cor};color:#fff;opacity:${op};font:700 12px/1 Karla,system-ui,sans-serif;` +
-    `border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3)">${numero}</span>`
+    `<span class="flex ${classes} items-center justify-center rounded-pill border-2 border-cartao font-sans ` +
+    `text-xs font-bold leading-none text-cartao shadow-elevado" style="background:${cor}">${numero}</span>`
   return L.divIcon({ html, className: 'whv-mapa-parada', iconSize: [tam, tam], iconAnchor: [tam / 2, tam / 2] })
 }
 

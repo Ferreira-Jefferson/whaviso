@@ -1,7 +1,7 @@
 // "Sair mesmo assim" de uma entrega fora da área: o dono confirma a taxa e o valor do motoboy antes de sair.
 // A taxa vem da zona mais próxima e o valor do motoboy é o maior entre as zonas da loja. Os dois podem mudar aqui.
 import { useState } from 'react'
-import { Button, Dialog, MoneyInput } from '@/shared/ui'
+import { Button, Dialog, MoneyInput, Banner } from '@/shared/ui'
 import { formatarCentavos } from '@/shared/format'
 import type { PedidoPronto } from '../api'
 
@@ -52,7 +52,7 @@ function Formulario({ pedido, porAplicativo, salvando, erro, aoConfirmar, aoFech
         </label>
       )}
       <p className="tabular text-xs text-tinta-2">Total do pedido: {formatarCentavos(subtotal + (taxa ?? 0))}</p>
-      {erro && <p role="alert" className="text-sm text-erro">{erro}</p>}
+      {erro && <Banner tom="erro">{erro}</Banner>}
       <div className="flex flex-col gap-2">
         <Button type="submit" loading={salvando}>Sair mesmo assim</Button>
         <Button type="button" variante="secondary" onClick={aoFechar}>Voltar</Button>

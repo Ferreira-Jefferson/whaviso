@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { ArrowDown, ArrowUp, X } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { formatarCentavos, formatarHora, textoPagamento } from '@/shared/format'
-import { Badge, Banner, Button, Card, ConfirmDialog, FormaEntregaDialog, Select, useToast } from '@/shared/ui'
+import { Badge, Banner, Button, Card, ConfirmDialog, FormaEntregaDialog, Select, useToast, BotaoIcone } from '@/shared/ui'
 import type { FormaNaEntrega } from '@/shared/ui'
 import {
   useAcaoCorrida,
@@ -213,17 +213,17 @@ export function CorridaCard({ corrida, motoboys, lojaNome, lojaPorParada = false
               </span>
               {editavel && (
                 <span className="flex flex-none items-center">
-                  <BotaoIcone rotulo={`Subir pedido ${p.codigo}`} desabilitado={ocupado || i === 0} aoClicar={() => mover(i, -1)}>
+                  <BotaoIcone rotulo={`Subir pedido ${p.codigo}`} disabled={ocupado || i === 0} onClick={() => mover(i, -1)}>
                     <ArrowUp className="size-4" aria-hidden />
                   </BotaoIcone>
                   <BotaoIcone
                     rotulo={`Descer pedido ${p.codigo}`}
-                    desabilitado={ocupado || i === paradas.length - 1}
-                    aoClicar={() => mover(i, 1)}
+                    disabled={ocupado || i === paradas.length - 1}
+                    onClick={() => mover(i, 1)}
                   >
                     <ArrowDown className="size-4" aria-hidden />
                   </BotaoIcone>
-                  <BotaoIcone rotulo={`Tirar pedido ${p.codigo} da corrida`} desabilitado={ocupado} aoClicar={() => tirar(p.pedido_id)}>
+                  <BotaoIcone rotulo={`Tirar pedido ${p.codigo} da corrida`} disabled={ocupado} onClick={() => tirar(p.pedido_id)}>
                     <X className="size-4" aria-hidden />
                   </BotaoIcone>
                 </span>
@@ -296,30 +296,5 @@ export function CorridaCard({ corrida, motoboys, lojaNome, lojaPorParada = false
         Os pedidos voltam para a lista de prontos e podem entrar em outra corrida.
       </ConfirmDialog>
     </Card>
-  )
-}
-
-function BotaoIcone({
-  rotulo,
-  desabilitado,
-  aoClicar,
-  children,
-}: {
-  rotulo: string
-  desabilitado: boolean
-  aoClicar: () => void
-  children: React.ReactNode
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={rotulo}
-      title={rotulo}
-      disabled={desabilitado}
-      onClick={aoClicar}
-      className="inline-flex size-11 items-center justify-center rounded-pill text-tinta-2 hover:bg-papel-2 hover:text-tinta focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia disabled:cursor-not-allowed disabled:opacity-30 sm:size-9"
-    >
-      {children}
-    </button>
   )
 }
