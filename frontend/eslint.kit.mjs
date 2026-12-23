@@ -1,6 +1,6 @@
 // Regras do kit de interface: nada de cor, medida ou peça inventada fora de src/shared/ui.
-// Hoje é o medidor (`npm run kit:medir`). Para ligar a trava, o eslint.config.mjs acrescenta
-// `...kit` à lista. Não há `ignores` global aqui, para a soma não desligar outras regras.
+// O eslint.config.mjs soma esta lista no fim (a trava do `npm run lint`) e o medidor
+// (`npm run kit:medir`) usa a mesma. Não há `ignores` global aqui, para a soma não desligar outras regras.
 import tseslint from 'typescript-eslint'
 import plugin from './eslint-kit/plugin.mjs'
 

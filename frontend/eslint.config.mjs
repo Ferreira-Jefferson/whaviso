@@ -9,6 +9,7 @@ import tseslint from 'typescript-eslint'
 import boundaries from 'eslint-plugin-boundaries'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
+import kit from './eslint.kit.mjs'
 
 // Regra de escrita do repositorio: barra travessao (em/en dash). O vocabulario proibido
 // da era cobranca (divida/atraso/cobranca/inadimplencia) foi REMOVIDO no pivo: "cobranca"
@@ -165,4 +166,6 @@ export default tseslint.config(
       ],
     },
   },
+  // Trava do padrão visual (frontend/GUIA-UI.md). Vale para o que está fora de src/shared/ui.
+  ...kit,
 )
