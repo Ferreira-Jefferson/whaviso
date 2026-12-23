@@ -15,7 +15,7 @@ export interface ColunaTabela<L> {
   /** Chave estável da coluna. */
   chave: string
   /** Cabeçalho da coluna (desktop) e rótulo no card (mobile). */
-  titulo: string
+  titulo: ReactNode
   /** Renderiza a célula para uma linha. */
   render: (linha: L) => ReactNode
   /** Coluna-título do card no mobile (sem rótulo). */
@@ -23,7 +23,7 @@ export interface ColunaTabela<L> {
   /** Esconde o rótulo no mobile (ex.: badge/ação que se explica). */
   ocultarRotuloMobile?: boolean
   /** Alinhamento do conteúdo na coluna (desktop). */
-  alinhar?: 'esquerda' | 'direita'
+  alinhar?: 'esquerda' | 'direita' | 'centro'
 }
 
 interface TableResponsiveProps<L> {
@@ -73,6 +73,7 @@ export function TableResponsive<L>({
                 className={cn(
                   'px-3 py-2 font-medium',
                   c.alinhar === 'direita' && 'text-right',
+                  c.alinhar === 'centro' && 'text-center',
                 )}
               >
                 {c.titulo}
@@ -96,6 +97,7 @@ export function TableResponsive<L>({
                   className={cn(
                     'px-3 py-3 text-tinta',
                     c.alinhar === 'direita' && 'text-right',
+                    c.alinhar === 'centro' && 'text-center',
                   )}
                 >
                   {onRowClick && c.chave === colunaDoBotao ? (

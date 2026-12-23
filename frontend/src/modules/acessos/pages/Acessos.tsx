@@ -4,7 +4,7 @@
 import { useMemo, useState } from 'react'
 import { ShieldCheck } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { Badge, Banner, Button, Card, ErrorState, Skeleton, Switch, useToast, Pagina } from '@/shared/ui'
+import { Badge, Banner, Button, Card, ErrorState, SectionHeader, Skeleton, Switch, TableResponsive, useToast, Pagina, cn, type ColunaTabela } from '@/shared/ui'
 import { useAcessos, useSalvarAcessos } from '../api'
 import type { AcessosSaida, EscopoAcesso, PermissaoDTO } from '../schemas'
 
@@ -46,51 +46,55 @@ function GrupoGrade({ escopo, titulo, descricao, dados, valor, alterado, aoMudar
   const papeis = dados.papeis[escopo]
   const fixo = dados.fixos[escopo]
   const permissoes = dados.permissoes.filter((p: PermissaoDTO) => p.escopo === escopo)
+
+  const colunas: ColunaTabela<PermissaoDTO>[] = [
+    {
+      chave: 'permissao',
+      titulo: 'Permissão',
+      principal: true,
+      render: (p) => (
+        <span className="font-medium">
+          {p.rotulo}
+          {p.travada && <Badge tom="neutro" className="ml-2">só admin</Badge>}
+        </span>
+      ),
+    },
+    ...papeis.map((papel): ColunaTabela<PermissaoDTO> => ({
+      chave: papel,
+      alinhar: 'centro',
+      titulo: (
+        <>
+          {ROTULO_PAPEL[papel] ?? papel}
+          {papel === fixo && <span className="block text-mini font-medium normal-case tracking-normal">sempre tudo</span>}
+        </>
+      ),
+      render: (p) => (
+        // Célula mudada e ainda não salva fica marcada.
+        <span className={cn('inline-flex rounded-input px-2', alterado(escopo, papel, p.chave) && 'bg-ambar-claro')}>
+          <Switch
+            ligado={valor(escopo, papel, p.chave)}
+            disabled={papel === fixo || p.travada || desabilitado}
+            rotulo={`${ROTULO_PAPEL[papel] ?? papel}: ${p.rotulo}`}
+            onMudar={(v) => aoMudar(escopo, papel, p.chave, v)}
+          />
+        </span>
+      ),
+    })),
+  ]
+
   return (
     <Card className="p-0">
       <div className="border-b border-linha px-5 py-4">
-        <h2 className="text-lg font-bold text-tinta">{titulo}</h2>
+        <SectionHeader titulo={titulo} />
         <p className="mt-0.5 text-sm text-tinta-2">{descricao}</p>
       </div>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px] text-left text-sm">
-          <caption className="sr-only">{`Permissões por papel: ${titulo}`}</caption>
-          <thead>
-            <tr className="border-b border-linha text-xs uppercase tracking-wider text-tinta-2">
-              <th scope="col" className="px-5 py-3 font-bold">Permissão</th>
-              {papeis.map((papel) => (
-                <th key={papel} scope="col" className="px-3 py-3 text-center font-bold">
-                  {ROTULO_PAPEL[papel] ?? papel}
-                  {papel === fixo && <span className="block text-mini font-medium normal-case tracking-normal">sempre tudo</span>}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {permissoes.map((p) => (
-              <tr key={p.chave} className="border-b border-linha last:border-b-0">
-                <th scope="row" className="px-5 py-2 font-medium text-tinta">
-                  {p.rotulo}
-                  {p.travada && <Badge tom="neutro" className="ml-2">só admin</Badge>}
-                </th>
-                {papeis.map((papel) => {
-                  const travada = papel === fixo || p.travada
-                  const ligado = valor(escopo, papel, p.chave)
-                  return (
-                    <td key={papel} className={alterado(escopo, papel, p.chave) ? 'bg-ambar-claro text-center' : 'text-center'}>
-                      <Switch
-                        ligado={ligado}
-                        disabled={travada || desabilitado}
-                        rotulo={`${ROTULO_PAPEL[papel] ?? papel}: ${p.rotulo}`}
-                        onMudar={(v) => aoMudar(escopo, papel, p.chave, v)}
-                      />
-                    </td>
-                  )
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="p-2">
+        <TableResponsive
+          legenda={`Permissões por papel: ${titulo}`}
+          colunas={colunas}
+          linhas={permissoes}
+          chaveLinha={(p) => p.chave}
+        />
       </div>
     </Card>
   )

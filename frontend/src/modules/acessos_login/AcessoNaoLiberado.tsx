@@ -1,6 +1,6 @@
 // Tela exibida quando a api responde `acesso_nao_aprovado` ao criar/resolver a conta: o login
 // ocorreu, mas o e-mail ainda nao foi liberado na allowlist. Mostramos isto NO LUGAR do app.
-import { BellLogo, Banner, Button } from '@/shared/ui'
+import { BellLogo, Banner, Button, Card } from '@/shared/ui'
 import { useSessao } from '@/shared/auth'
 
 export function AcessoNaoLiberado() {
@@ -17,7 +17,7 @@ export function AcessoNaoLiberado() {
         </p>
       </div>
 
-      <div className="rounded-card border border-linha bg-cartao p-6">
+      <Card className="p-6">
         <Banner tom="info" className="mb-4">
           Se você já conversou com a equipe, a liberação pode levar alguns instantes. Entre de novo
           mais tarde com o mesmo e-mail.
@@ -25,7 +25,7 @@ export function AcessoNaoLiberado() {
         <Button type="button" variante="ghost" onClick={() => void signOut()}>
           Sair
         </Button>
-      </div>
+      </Card>
     </main>
   )
 }

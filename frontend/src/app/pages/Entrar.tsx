@@ -2,7 +2,7 @@
 // devolve o JWT; a sessão resultante move o app pela RedirectSeLogado. O login por
 // WhatsApp/OTP foi removido (decisão 2026-10-29): uma conta por pessoa, sempre com e-mail.
 import { useEffect, useState } from 'react'
-import { BellLogo, Banner } from '@/shared/ui'
+import { BellLogo, Banner, Card } from '@/shared/ui'
 import { GoogleLoginButton } from '@/modules/auth'
 import { consumirBarrado } from '../sonda_acesso'
 
@@ -32,14 +32,14 @@ export default function Entrar() {
         </p>
       </div>
 
-      <div className="rounded-card border border-linha bg-cartao p-6">
+      <Card className="p-6">
         {erro && (
           <Banner tom="erro" className="mb-4">
             {erro}
           </Banner>
         )}
         <GoogleLoginButton onErro={setErro} />
-      </div>
+      </Card>
     </main>
   )
 }

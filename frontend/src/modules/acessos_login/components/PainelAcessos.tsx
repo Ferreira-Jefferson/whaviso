@@ -6,6 +6,7 @@ import { ApiError } from '@/shared/api_client'
 import {
   Badge,
   Button,
+  Card,
   ConfirmDialog,
   EmptyState,
   ErrorState,
@@ -180,24 +181,26 @@ export function PainelAcessos({ modo = 'todos' }: { modo?: ModoPainelAcessos } =
   return (
     <div className="flex flex-col gap-5">
       {modo !== 'tentativas' && (
-      <form onSubmit={enviar} className="flex flex-col gap-3 rounded-card border border-linha bg-cartao p-4 sm:flex-row sm:items-end">
-        <div className="flex-1">
-          <Field label="Adicionar e-mail">
-            <Input
-              id="novo-email"
-              type="email"
-              inputMode="email"
-              autoComplete="off"
-              placeholder="pessoa@restaurante.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </Field>
-        </div>
-        <Button type="submit" loading={adicionar.isPending}>
-          Adicionar
-        </Button>
-      </form>
+      <Card className="p-4">
+        <form onSubmit={enviar} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="flex-1">
+            <Field label="Adicionar e-mail">
+              <Input
+                id="novo-email"
+                type="email"
+                inputMode="email"
+                autoComplete="off"
+                placeholder="pessoa@restaurante.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </Field>
+          </div>
+          <Button type="submit" loading={adicionar.isPending}>
+            Adicionar
+          </Button>
+        </form>
+      </Card>
       )}
 
       <div className="flex items-center gap-3">
@@ -214,10 +217,10 @@ export function PainelAcessos({ modo = 'todos' }: { modo?: ModoPainelAcessos } =
       </div>
 
       {limiteDeTentativasAtingido(itens) && (
-        <p role="status" className="rounded-card border border-linha bg-cartao p-3 text-sm text-tinta-2">
+        <Card role="status" className="p-3 text-sm text-tinta-2">
           Limite de {LIMITE_TENTATIVAS_HORA} tentativas de login por hora atingido. Novas tentativas não aparecem na lista
           até a próxima hora.
-        </p>
+        </Card>
       )}
 
       {lista.isPending ? (
@@ -227,7 +230,7 @@ export function PainelAcessos({ modo = 'todos' }: { modo?: ModoPainelAcessos } =
         lista.error instanceof ApiError && lista.error.isForbidden ? (
           <ErrorState descricao={DESCRICAO_SEM_PERMISSAO} />
         ) : (
-          <EmptyState titulo="Não foi possível carregar" descricao="Tente de novo em instantes." />
+          <ErrorState titulo="Não foi possível carregar" descricao="Tente de novo em instantes." aoTentarDeNovo={() => void lista.refetch()} />
         )
       ) : itens.length === 0 ? (
         modo === 'tentativas' ? (

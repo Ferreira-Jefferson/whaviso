@@ -8,7 +8,7 @@ export function PaginaSlot({ rota }: { rota: RotaModulo }) {
     <Pagina titulo={rota.rotulo} descricao={rota.descricao}>
       <EmptyState
         icone={
-          <span className="flex size-14 items-center justify-center rounded-2xl bg-salvia-claro">
+          <span className="flex size-14 items-center justify-center rounded-card bg-salvia-claro">
             <Icone className="size-7" strokeWidth={1.75} aria-hidden />
           </span>
         }
