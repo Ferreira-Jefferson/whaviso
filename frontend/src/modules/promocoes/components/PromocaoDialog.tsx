@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { brl } from '@/shared/format'
-import { Button, Dialog, Field, Input, MoneyInput, Select, SegmentedControl, Switch, useToast } from '@/shared/ui'
+import { Button, Dialog, Field, Input, MoneyInput, Select, SegmentedControl, Switch, useToast, ChipAlternar } from '@/shared/ui'
 import { PromocaoAtualizarEntrada, PromocaoCriarEntrada } from '@/shared/contracts/_generated/promocoes'
 import {
   useAtualizarPromocao,
@@ -292,18 +292,13 @@ function Formulario({ promocao, aoFechar }: Pick<Props, 'promocao' | 'aoFechar'>
               {DIAS_SEMANA.map((d) => {
                 const ligado = dias.includes(d.valor)
                 return (
-                  <button
+                  <ChipAlternar
                     key={d.valor}
-                    type="button"
-                    aria-pressed={ligado}
-                    onClick={() => setDias((a) => (ligado ? a.filter((x) => x !== d.valor) : [...a, d.valor]))}
-                    className={
-                      'min-h-11 min-w-12 rounded-input border px-3 text-sm font-medium transition-colors ' +
-                      (ligado ? 'border-salvia bg-salvia-claro/40 text-salvia' : 'border-linha text-tinta hover:bg-papel-2')
-                    }
+                    marcado={ligado}
+                    aoMudar={() => setDias((a) => (ligado ? a.filter((x) => x !== d.valor) : [...a, d.valor]))}
                   >
                     {d.curto}
-                  </button>
+                  </ChipAlternar>
                 )
               })}
             </div>

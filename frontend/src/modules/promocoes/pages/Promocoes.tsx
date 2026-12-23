@@ -4,21 +4,7 @@ import { useMemo, useState } from 'react'
 import { FlaskConical, Package, Plus, Tag, TicketPercent } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { brl, formatarDataHora } from '@/shared/format'
-import {
-  Badge,
-  Button,
-  cn,
-  EmptyState,
-  ErrorState,
-  SegmentedControl,
-  Select,
-  Skeleton,
-  Switch,
-  TableResponsive,
-  useToast,
-  type ColunaTabela,
-  Pagina,
-} from '@/shared/ui'
+import { Badge, Button, cn, EmptyState, ErrorState, SegmentedControl, Select, Skeleton, Switch, TableResponsive, useToast, type ColunaTabela, Pagina, MeterBar } from '@/shared/ui'
 import { useAtualizarPromocao, usePromocoes, type Promocao, type PromocaoTipo } from '../api'
 import { PromocaoDialog } from '../components/PromocaoDialog'
 import { TestarCupomDialog } from '../components/TestarCupomDialog'
@@ -107,19 +93,13 @@ export default function Promocoes() {
         if (p.limite_total == null || p.limite_total <= 0) {
           return <span className="tabular-nums text-tinta-2">{p.usos_total}</span>
         }
-        const pct = Math.min(100, Math.round((p.usos_total / p.limite_total) * 100))
         const cheio = p.usos_total >= p.limite_total
         return (
           <span className="inline-flex flex-col items-end gap-1">
             <span className="tabular-nums">
               {p.usos_total} / {p.limite_total}
             </span>
-            <span className="h-1 w-16 overflow-hidden rounded-pill bg-linha">
-              <span
-                className={cn('block h-full rounded-pill', cheio ? 'bg-ambar' : 'bg-salvia')}
-                style={{ width: `${pct}%` }}
-              />
-            </span>
+            <MeterBar valor={p.usos_total} max={p.limite_total} tom={cheio ? 'ambar' : 'salvia'} className="h-1 w-16 bg-linha" />
           </span>
         )
       },
