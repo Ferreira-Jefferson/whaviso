@@ -20,3 +20,7 @@ frontend/dist/
 # Entregas descartáveis geradas em .claude/
 .claude/trilha-mapa/
 .claude/videos-meta/
+
+# Cache do tsc e tela de prova descartável
+*.tsbuildinfo
+prova_tmp/
