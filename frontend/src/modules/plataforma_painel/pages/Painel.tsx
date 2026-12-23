@@ -5,7 +5,6 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import {
   Banknote,
-  BarChart3,
   ClipboardList,
   Clock,
   Filter,
@@ -24,9 +23,11 @@ import {
   Wallet,
 } from 'lucide-react'
 import {
+  Badge,
   Banner,
   Card,
   MoneyText,
+  SectionHeader,
   SegmentedControl,
   Skeleton,
   TableResponsive,
@@ -91,7 +92,7 @@ function ListaAtencao({ id, titulo, icone, vazio, itens }: {
               {i.contaId ? (
                 <Link
                   to={`/plataforma/usuarios?conta=${i.contaId}`}
-                  className="flex flex-col pointer-coarse:min-h-11 pointer-coarse:justify-center rounded-sm hover:underline focus-visible:outline-2"
+                  className="flex flex-col pointer-coarse:min-h-11 pointer-coarse:justify-center rounded-input hover:underline focus-visible:outline-2"
                 >
                   <span className="font-medium text-tinta">{i.titulo}</span>
                   <span className="text-xs text-tinta-2">{i.detalhe}</span>
@@ -131,12 +132,11 @@ export default function Painel() {
       descricao={r ? `Base de clientes em ${mesLongo(r.mes)}.` : 'Base de clientes da Whaviso.'}
       acoes={
         r ? (
-          <span
-            className="inline-flex items-center gap-1.5 rounded-pill bg-papel-2 px-2.5 py-1 text-xs font-medium text-tinta-2"
-            title={`Atualizado em ${formatarDataHora(r.calculado_em)}`}
-          >
-            <Clock className="size-3.5" aria-hidden />
-            Atualizado às {formatarHora(r.calculado_em)}
+          <span title={`Atualizado em ${formatarDataHora(r.calculado_em)}`}>
+            <Badge tom="neutro" className="gap-1.5">
+              <Clock className="size-3.5" aria-hidden />
+              Atualizado às {formatarHora(r.calculado_em)}
+            </Badge>
           </span>
         ) : undefined
       }
@@ -147,7 +147,7 @@ export default function Painel() {
       ) : (
         <div className="flex flex-col gap-8">
           <section aria-labelledby="sec-atencao" className="flex flex-col gap-3">
-            <h2 id="sec-atencao" className="text-lg text-salvia">Lojas que pedem atenção</h2>
+            <SectionHeader id="sec-atencao" titulo="Lojas que pedem atenção" />
             {saude.isError ? (
               <AreaErroConsole erro={saude.error} aoTentarDeNovo={() => void saude.refetch()} />
             ) : saude.isPending ? (
@@ -228,7 +228,7 @@ export default function Painel() {
           </section>
 
           <section aria-labelledby="sec-indicadores" className="flex flex-col gap-3">
-            <h2 id="sec-indicadores" className="text-lg text-salvia">Indicadores do mês</h2>
+            <SectionHeader id="sec-indicadores" titulo="Indicadores do mês" />
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <StatCard iconeEmChip rotulo="MRR" tom="salvia" destaque icone={<Wallet className="size-4" aria-hidden />} carregando={resumo.isPending} valor={r && brl(r.mrr_centavos)} detalhe="Assinaturas ativas (trial e suspensas ficam de fora)" />
               <StatCard iconeEmChip rotulo="Ticket médio (ARPA)" icone={<Receipt className="size-4" aria-hidden />} carregando={resumo.isPending} valor={r && (r.arpa_centavos === null ? 'Sem base' : brl(r.arpa_centavos))} detalhe="MRR por conta ativa" />
@@ -249,7 +249,7 @@ export default function Painel() {
           </section>
 
           <section aria-labelledby="sec-receita" className="flex flex-col gap-3">
-            <h2 id="sec-receita" className="text-lg text-salvia">Receita e inadimplência</h2>
+            <SectionHeader id="sec-receita" titulo="Receita e inadimplência" />
             <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
               <StatCard iconeEmChip rotulo="Receita realizada no mês" tom="folha" icone={<Banknote className="size-4" aria-hidden />} carregando={resumo.isPending} valor={r && brl(r.receita_realizada_centavos)} detalhe="Faturas baixadas como pagas no mês" />
               <StatCard iconeEmChip
@@ -289,13 +289,11 @@ export default function Painel() {
           </section>
 
           <section aria-labelledby="sec-serie" className="flex flex-col gap-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 id="sec-serie" className="flex items-center gap-2 text-lg text-salvia">
-                <BarChart3 className="size-5 text-tinta-2" aria-hidden />
-                Evolução mensal
-              </h2>
-              <SegmentedControl ariaLabel="Período da série" value={meses} onChange={setMeses} options={PERIODOS} />
-            </div>
+            <SectionHeader
+              id="sec-serie"
+              titulo="Evolução mensal"
+              acao={<SegmentedControl ariaLabel="Período da série" value={meses} onChange={setMeses} options={PERIODOS} />}
+            />
 
             {serie.isError && <AreaErroConsole erro={serie.error} aoTentarDeNovo={() => void serie.refetch()} />}
             {serie.isPending && <Skeleton className="h-56 w-full" />}
@@ -320,6 +318,7 @@ export default function Painel() {
                     })()}
                   </div>
                   <GraficoSerie
+                    resumo="MRR por mês"
                     pontos={serie.data.meses.map((m) => ({
                       rotulo: mesCurto(m.mes),
                       valor: m.mrr_centavos,
