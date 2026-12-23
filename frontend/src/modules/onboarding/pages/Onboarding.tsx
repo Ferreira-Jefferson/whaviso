@@ -1,7 +1,7 @@
 // Onboarding da loja ativa (/onboarding): checklist de configuracao e o tempo ate o primeiro pedido.
 // Tudo vem pronto do servidor (GET /v1/onboarding); a tela so apresenta.
 import { Timer } from 'lucide-react'
-import { Badge, Card, ErrorState, Skeleton, Pagina } from '@/shared/ui'
+import { Badge, Card, ErrorState, Skeleton, Pagina, IconChip } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
 import { usePermissoesDaLojaAtiva } from '@/shared/tenant'
 import { useOnboarding } from '../api'
@@ -32,9 +32,9 @@ export default function Onboarding() {
           <Card className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2">
               <span className="text-sm text-tinta-2">Tempo até o primeiro pedido</span>
-              <span className="inline-flex size-8 flex-none items-center justify-center rounded-full bg-salvia/10 text-salvia">
+              <IconChip tamanho="sm">
                 <Timer strokeWidth={1.75} className="size-4" aria-hidden />
-              </span>
+              </IconChip>
             </div>
             {consulta.data.tempo_ate_primeiro_pedido_min !== null ? (
               <div>

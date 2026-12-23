@@ -1,7 +1,6 @@
 // Checklist guiado: cabecalho com progresso + uma linha por etapa (concluida, atual ou futura).
-import { Link } from 'react-router'
 import { ArrowRight, Check } from 'lucide-react'
-import { Card, cn } from '@/shared/ui'
+import { Card, LinkBotao, cn } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
 import type { OnboardingSaida } from '@/shared/contracts/_generated/onboarding'
 import type { ChavePermissao } from '@/shared/permissoes'
@@ -117,19 +116,10 @@ export function ChecklistOnboarding({
                 )}
               </div>
               {!etapa.concluida && (
-                <Link
-                  to={info.destino}
-                  className={cn(
-                    'inline-flex min-h-11 flex-none items-center gap-1.5 self-center rounded-pill px-4 text-sm font-medium transition-colors',
-                    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia',
-                    destaque
-                      ? 'bg-salvia text-papel hover:bg-tinta'
-                      : 'border border-linha bg-cartao text-tinta hover:bg-papel-2',
-                  )}
-                >
+                <LinkBotao para={info.destino} variante={destaque ? 'primary' : 'secondary'} className="flex-none self-center">
                   {info.acao}
                   <ArrowRight strokeWidth={1.75} className="size-4" aria-hidden />
-                </Link>
+                </LinkBotao>
               )}
             </li>
           )
