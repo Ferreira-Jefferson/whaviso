@@ -204,7 +204,7 @@ interface ConfirmDialogProps {
 
 /**
  * @peca ConfirmDialog
- * @use Confirmar uma ação antes de fazer, em especial a que apaga ou cancela.
+ * @use Confirmar uma ação antes de fazer, em especial a que apaga ou cancela. Explicação em `children`, espera em `carregando`, botão em `textoConfirmar`. Não fecha sozinho: quem chama fecha.
  * @nao Ação que dá para desfazer: faça e ofereça Desfazer no useToast.
  * @exemplo <ConfirmDialog aberto={aberto} titulo="Apagar item?" variante="destructive" onConfirmar={apagar} onCancelar={fechar} />
  */

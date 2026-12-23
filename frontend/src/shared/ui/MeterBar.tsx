@@ -23,7 +23,7 @@ interface MeterBarProps {
 
 /**
  * @peca MeterBar
- * @use Barra fina de proporção: uso, progresso ou meta.
+ * @use Barra fina de proporção: uso, progresso ou meta. O `rotulo` não aparece na tela: é só o nome para o leitor de tela.
  * @nao Comparar vários valores: GraficoBarras.
  * @exemplo <MeterBar valor={8} max={10} rotulo="Uso do cupom" />
  */

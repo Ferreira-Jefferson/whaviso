@@ -1,6 +1,6 @@
 // Modelo de tela: formulário em janela. Base real: modules/contas_pagar/components/FornecedorDialog.tsx.
 import { useState } from 'react'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ApiError } from '@/shared/api_client'
 import { Banner, BotaoFecharDialog, Button, CaixaMarcar, Dialog, Field, Input, MoneyInput, Select, Textarea, useToast } from '@/shared/ui'
 
@@ -29,9 +29,12 @@ function Janela({ aoFechar }: { aoFechar: () => void }) {
   const [avisar, setAvisar] = useState(true)
   const [erroNome, setErroNome] = useState<string>()
   const { mostrarToast } = useToast()
+  const cliente = useQueryClient()
   const salvar = useMutation({
     mutationFn: async () => undefined, // no módulo real: apiClient.post(...)
-    onSuccess: () => {
+    onSuccess: async () => {
+      // Atualiza a lista atrás da janela.
+      await cliente.invalidateQueries({ queryKey: ['kit', 'lista'] })
       mostrarToast('Fornecedor cadastrado.')
       aoFechar()
     },

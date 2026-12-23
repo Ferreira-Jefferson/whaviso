@@ -75,7 +75,7 @@ Os tokens ficam no `@theme` de `src/index.css`. Use a classe do token. Não escr
 - **CartaoClicavel** (`CartaoClicavel.tsx`): Cartão inteiro que é um botão: escolher loja, conta, cliente, fluxo ou importação. Não: Cartão com botões dentro é Card. Linha de painel mestre e detalhe é ItemLista. Ex.: `<CartaoClicavel onClick={escolher}><span className="min-w-0 flex-1 truncate">Loja Centro</span></CartaoClicavel>`
 - **ChavePixInput** (`ChavePixInput.tsx`): Digitar chave Pix. Descobre o tipo sozinho. Não: Só a dica do tipo: DicaTipoChave. Chave já salva: SecretField. Ex.: `<ChavePixInput chave={c} onChaveChange={setC} escolha={t} onEscolhaChange={setT} />`
 - **ChipAlternar** (`ChipAlternar.tsx`): Pílula que liga e desliga, em grupo de várias escolhas (dias da semana, opções). Ponha o grupo em Field com `grupo`. Não: Uma só escolha entre poucas é SegmentedControl. Ligar uma configuração é Switch. Ex.: `<ChipAlternar marcado={ligado} aoMudar={mudar} rotulo="Segunda-feira">Seg</ChipAlternar>`
-- **ConfirmDialog** (`Dialog.tsx`): Confirmar uma ação antes de fazer, em especial a que apaga ou cancela. Não: Ação que dá para desfazer: faça e ofereça Desfazer no useToast. Ex.: `<ConfirmDialog aberto={aberto} titulo="Apagar item?" variante="destructive" onConfirmar={apagar} onCancelar={fechar} />`
+- **ConfirmDialog** (`Dialog.tsx`): Confirmar uma ação antes de fazer, em especial a que apaga ou cancela. Explicação em `children`, espera em `carregando`, botão em `textoConfirmar`. Não fecha sozinho: quem chama fecha. Não: Ação que dá para desfazer: faça e ofereça Desfazer no useToast. Ex.: `<ConfirmDialog aberto={aberto} titulo="Apagar item?" variante="destructive" onConfirmar={apagar} onCancelar={fechar} />`
 - **Contador** (`Contador.tsx`): Número do cabeçalho de uma tela ("12 abertas"), com rótulo miúdo, dentro de um <dl>. Não: Cartão de métrica é StatCard. Par rótulo e valor de uma ficha é Dado. Ex.: `<dl className="flex"><Contador valor={12} rotulo="Abertos" denso /></dl>`
 - **CopyLinkButton** (`CopyLinkButton.tsx`): Mostrar um link e copiar. Não: Navegar: LinkTexto ou LinkBotao. Ex.: `<CopyLinkButton link={url} rotulo="Link da loja" />`
 - **Dado** (`Dado.tsx`): Par rótulo e valor dentro de um <dl>: ficha, resumo, credencial. Não: Número de destaque é StatCard ou Contador. Várias linhas com as mesmas colunas são TableResponsive. Ex.: `<dl className="grid gap-2 text-sm"><Dado rotulo="Total">R$ 10,00</Dado></dl>`
@@ -93,7 +93,7 @@ Os tokens ficam no `@theme` de `src/index.css`. Use a classe do token. Não escr
 - **ItemLista** (`ItemLista.tsx`): Linha de uma lista que abre o detalhe ao lado (conversas, chamados). Encosta nas bordas do painel. Não: Item solto com borda própria é CartaoClicavel. Dados em colunas são TableResponsive. Ex.: `<ItemLista selecionado={id === aberto} onClick={() => abrir(id)}>...</ItemLista>`
 - **LinkBotao** (`LinkBotao.tsx`): Navegação com cara de botão: rota do app (`para`) ou endereço externo (`href`). Não: Se o clique executa algo na tela, use Button. Nunca ponha Button dentro de Link. Ex.: `<LinkBotao para="/entrar">Entrar</LinkBotao>`
 - **LinkTexto** (`LinkTexto.tsx`): Ação ou navegação escrita como texto sublinhado: "Remover", "Revelar", "Abrir o caixa". Não: Se deve parecer botão, use Button (ação) ou LinkBotao (navegação). Ex.: `<LinkTexto para="/pessoas">Pessoas</LinkTexto>`
-- **MeterBar** (`MeterBar.tsx`): Barra fina de proporção: uso, progresso ou meta. Não: Comparar vários valores: GraficoBarras. Ex.: `<MeterBar valor={8} max={10} rotulo="Uso do cupom" />`
+- **MeterBar** (`MeterBar.tsx`): Barra fina de proporção: uso, progresso ou meta. O `rotulo` não aparece na tela: é só o nome para o leitor de tela. Não: Comparar vários valores: GraficoBarras. Ex.: `<MeterBar valor={8} max={10} rotulo="Uso do cupom" />`
 - **MoneyInput** (`MoneyInput.tsx`): Digitar dinheiro. Entrega centavos. Não: Mostrar dinheiro: MoneyText. Número que não é dinheiro: Input. Ex.: `<MoneyInput value={centavos} onChange={setCentavos} />`
 - **MoneyText** (`MoneyText.tsx`): Mostrar um valor em centavos como R$. Não: Quadro de painel: StatCard. Digitar: MoneyInput. Ex.: `<MoneyText centavos={1250} />`
 - **Pagina** (`Pagina.tsx`): Moldura de toda tela do app: título, descrição, ações e conteúdo. Não: Quadro de pedidos, cozinha, conversas, landing e páginas públicas têm desenho próprio. Ex.: `<Pagina titulo="Clientes" descricao="Quem já pediu.">conteúdo</Pagina>`
@@ -142,6 +142,8 @@ Utilitários do mesmo import: `cn`, `useToast`, `useFecharDialog`, `inferirChave
 - Dentro da página, separe blocos com `SectionHeader` e `Card`. Não ponha `Card` dentro de `Card`.
 - Número no cabeçalho: `Contador`. A prop `icone` faz a faixa do Despacho, com o rótulo em cima. Não crie um contador local.
 - Formulário: `useState`, `Field` e os campos da biblioteca. Janela de formulário leva `alteracaoNaoSalva`.
+- Editar usa a mesma janela de criar. Inicie o `useState` com o item e compare com o item em `alteracaoNaoSalva`.
+- Número inteiro: `Input` com `inputMode="numeric"`. Guarde como texto e valide ao salvar.
 - Dados: TanStack Query. A chamada fica em `modules/<modulo>/api.ts`, com `apiClient` e schema Zod.
 - Formatação: `@/shared/format` (`formatarCentavos`, `formatarData`, `formatarHora`, `telefone`, `rotuloCliente`).
 - Cargo: esconda a ação com `usePodeNaLojaAtiva` de `@/shared/tenant`. A api é quem autoriza.
@@ -168,7 +170,7 @@ Os modelos compilam. Copie o mais parecido e troque os dados.
 ```tsx
 // Modelo de tela: formulário em janela. Base real: modules/contas_pagar/components/FornecedorDialog.tsx.
 import { useState } from 'react'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ApiError } from '@/shared/api_client'
 import { Banner, BotaoFecharDialog, Button, CaixaMarcar, Dialog, Field, Input, MoneyInput, Select, Textarea, useToast } from '@/shared/ui'
 
@@ -197,9 +199,12 @@ function Janela({ aoFechar }: { aoFechar: () => void }) {
   const [avisar, setAvisar] = useState(true)
   const [erroNome, setErroNome] = useState<string>()
   const { mostrarToast } = useToast()
+  const cliente = useQueryClient()
   const salvar = useMutation({
     mutationFn: async () => undefined, // no módulo real: apiClient.post(...)
-    onSuccess: () => {
+    onSuccess: async () => {
+      // Atualiza a lista atrás da janela.
+      await cliente.invalidateQueries({ queryKey: ['kit', 'lista'] })
       mostrarToast('Fornecedor cadastrado.')
       aoFechar()
     },
@@ -245,11 +250,11 @@ function Janela({ aoFechar }: { aoFechar: () => void }) {
 ### ModeloLista (`src/app/kit/modelos/ModeloLista.tsx`)
 
 ```tsx
-// Modelo de tela: lista com busca. Base real: modules/clientes/pages/Clientes.tsx.
+// Modelo de tela: lista com busca, ações por linha e apagar. Base real: modules/clientes/pages/Clientes.tsx.
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { Plus, Users } from 'lucide-react'
-import { Badge, Button, CampoBusca, EmptyState, ErrorState, MoneyText, Pagina, Skeleton, TableResponsive, type ColunaTabela } from '@/shared/ui'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Pencil, Plus, Trash2, Users } from 'lucide-react'
+import { Badge, BotaoIcone, Button, CampoBusca, ConfirmDialog, EmptyState, ErrorState, MoneyText, Pagina, Skeleton, TableResponsive, useToast, type ColunaTabela } from '@/shared/ui'
 
 interface Item {
   id: string
@@ -258,7 +263,7 @@ interface Item {
   ativo: boolean
 }
 
-// Constante fora do componente. A tabela vira cartões quando o bloco fica estreito.
+// Colunas sem ação ficam fora do componente. A tabela vira cartões quando o bloco fica estreito.
 const COLUNAS: ReadonlyArray<ColunaTabela<Item>> = [
   { chave: 'nome', titulo: 'Nome', principal: true, render: (i) => i.nome },
   { chave: 'total', titulo: 'Total', alinhar: 'direita', render: (i) => <MoneyText centavos={i.total_centavos} /> },
@@ -277,6 +282,38 @@ export function ModeloLista() {
   const [busca, setBusca] = useState('')
   const lista = useQuery({ queryKey: ['kit', 'lista'], queryFn: buscar })
   const itens = (lista.data ?? []).filter((i) => i.nome.toLowerCase().includes(busca.trim().toLowerCase()))
+  const [apagando, setApagando] = useState<Item | null>(null)
+  const cliente = useQueryClient()
+  const { mostrarToast } = useToast()
+  const apagar = useMutation({
+    mutationFn: async (id: string) => void id, // no módulo real: apiClient.del(...)
+    onSuccess: async () => {
+      setApagando(null) // o ConfirmDialog não fecha sozinho
+      mostrarToast('Fornecedor apagado.')
+      await cliente.invalidateQueries({ queryKey: ['kit', 'lista'] })
+    },
+    onError: () => mostrarToast('Não foi possível apagar.', { tom: 'erro' }),
+  })
+  // Ações: última coluna, só com BotaoIcone. O rótulo diz de qual item é.
+  const colunas: ReadonlyArray<ColunaTabela<Item>> = [
+    ...COLUNAS,
+    {
+      chave: 'acoes',
+      titulo: 'Ações',
+      alinhar: 'direita',
+      ocultarRotuloMobile: true,
+      render: (i) => (
+        <span className="flex justify-end gap-1">
+          <BotaoIcone rotulo={`Editar ${i.nome}`}>
+            <Pencil className="size-4" aria-hidden />
+          </BotaoIcone>
+          <BotaoIcone variante="perigo" rotulo={`Apagar ${i.nome}`} onClick={() => setApagando(i)}>
+            <Trash2 className="size-4" aria-hidden />
+          </BotaoIcone>
+        </span>
+      ),
+    },
+  ]
 
   return (
     <Pagina
@@ -306,7 +343,18 @@ export function ModeloLista() {
           descricao={busca ? 'Tente outro nome.' : 'Cadastre o primeiro em "Novo".'}
         />
       )}
-      {itens.length > 0 && <TableResponsive legenda="Lista de fornecedores" colunas={COLUNAS} linhas={itens} chaveLinha={(i) => i.id} />}
+      {itens.length > 0 && <TableResponsive legenda="Lista de fornecedores" colunas={colunas} linhas={itens} chaveLinha={(i) => i.id} />}
+      <ConfirmDialog
+        aberto={apagando !== null}
+        titulo={`Apagar ${apagando?.nome ?? ''}?`}
+        textoConfirmar="Apagar"
+        variante="destructive"
+        carregando={apagar.isPending}
+        onConfirmar={() => apagando && apagar.mutate(apagando.id)}
+        onCancelar={() => setApagando(null)}
+      >
+        Esta ação não volta.
+      </ConfirmDialog>
     </Pagina>
   )
 }
@@ -448,7 +496,7 @@ Não há manual de marca em arquivo. Esta seção descreve o código. Na dúvida
 
 ## 8. Conferência final
 
-1. `npm run kit:medir -- <modulo> --detalhe`: nenhuma infração no que você criou ou mudou. Sem saída possível? Escreva na linha `kit-excecao: <motivo>`. Não use `eslint-disable`.
+1. `npm run kit:medir -- <modulo> --detalhe`: nenhuma infração no que você criou ou mudou. Fora de `modules/`, o nome é `app` ou `shared/<pasta>`. Sem saída possível? Escreva na linha `kit-excecao: <motivo>`. Não use `eslint-disable`.
 2. `npm run kit:indice -- --conferir`: o guia está em dia.
 3. `npm run lint`, `npm run typecheck` e os testes do módulo (`npx vitest run src/modules/<modulo>`).
 4. A tela em 390, 820 e 1440, com carregando, vazio, erro e um conteúdo longo. Olhe os prints.

@@ -1,8 +1,8 @@
-// Modelo de tela: lista com busca. Base real: modules/clientes/pages/Clientes.tsx.
+// Modelo de tela: lista com busca, ações por linha e apagar. Base real: modules/clientes/pages/Clientes.tsx.
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { Plus, Users } from 'lucide-react'
-import { Badge, Button, CampoBusca, EmptyState, ErrorState, MoneyText, Pagina, Skeleton, TableResponsive, type ColunaTabela } from '@/shared/ui'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Pencil, Plus, Trash2, Users } from 'lucide-react'
+import { Badge, BotaoIcone, Button, CampoBusca, ConfirmDialog, EmptyState, ErrorState, MoneyText, Pagina, Skeleton, TableResponsive, useToast, type ColunaTabela } from '@/shared/ui'
 
 interface Item {
   id: string
@@ -11,7 +11,7 @@ interface Item {
   ativo: boolean
 }
 
-// Constante fora do componente. A tabela vira cartões quando o bloco fica estreito.
+// Colunas sem ação ficam fora do componente. A tabela vira cartões quando o bloco fica estreito.
 const COLUNAS: ReadonlyArray<ColunaTabela<Item>> = [
   { chave: 'nome', titulo: 'Nome', principal: true, render: (i) => i.nome },
   { chave: 'total', titulo: 'Total', alinhar: 'direita', render: (i) => <MoneyText centavos={i.total_centavos} /> },
@@ -30,6 +30,38 @@ export function ModeloLista() {
   const [busca, setBusca] = useState('')
   const lista = useQuery({ queryKey: ['kit', 'lista'], queryFn: buscar })
   const itens = (lista.data ?? []).filter((i) => i.nome.toLowerCase().includes(busca.trim().toLowerCase()))
+  const [apagando, setApagando] = useState<Item | null>(null)
+  const cliente = useQueryClient()
+  const { mostrarToast } = useToast()
+  const apagar = useMutation({
+    mutationFn: async (id: string) => void id, // no módulo real: apiClient.del(...)
+    onSuccess: async () => {
+      setApagando(null) // o ConfirmDialog não fecha sozinho
+      mostrarToast('Fornecedor apagado.')
+      await cliente.invalidateQueries({ queryKey: ['kit', 'lista'] })
+    },
+    onError: () => mostrarToast('Não foi possível apagar.', { tom: 'erro' }),
+  })
+  // Ações: última coluna, só com BotaoIcone. O rótulo diz de qual item é.
+  const colunas: ReadonlyArray<ColunaTabela<Item>> = [
+    ...COLUNAS,
+    {
+      chave: 'acoes',
+      titulo: 'Ações',
+      alinhar: 'direita',
+      ocultarRotuloMobile: true,
+      render: (i) => (
+        <span className="flex justify-end gap-1">
+          <BotaoIcone rotulo={`Editar ${i.nome}`}>
+            <Pencil className="size-4" aria-hidden />
+          </BotaoIcone>
+          <BotaoIcone variante="perigo" rotulo={`Apagar ${i.nome}`} onClick={() => setApagando(i)}>
+            <Trash2 className="size-4" aria-hidden />
+          </BotaoIcone>
+        </span>
+      ),
+    },
+  ]
 
   return (
     <Pagina
@@ -59,7 +91,18 @@ export function ModeloLista() {
           descricao={busca ? 'Tente outro nome.' : 'Cadastre o primeiro em "Novo".'}
         />
       )}
-      {itens.length > 0 && <TableResponsive legenda="Lista de fornecedores" colunas={COLUNAS} linhas={itens} chaveLinha={(i) => i.id} />}
+      {itens.length > 0 && <TableResponsive legenda="Lista de fornecedores" colunas={colunas} linhas={itens} chaveLinha={(i) => i.id} />}
+      <ConfirmDialog
+        aberto={apagando !== null}
+        titulo={`Apagar ${apagando?.nome ?? ''}?`}
+        textoConfirmar="Apagar"
+        variante="destructive"
+        carregando={apagar.isPending}
+        onConfirmar={() => apagando && apagar.mutate(apagando.id)}
+        onCancelar={() => setApagando(null)}
+      >
+        Esta ação não volta.
+      </ConfirmDialog>
     </Pagina>
   )
 }
