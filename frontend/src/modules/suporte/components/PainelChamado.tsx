@@ -143,21 +143,15 @@ export function PainelChamado({ chamadoId, aoVoltar, className }: Props) {
         </div>
       )}
 
+      {/* Sempre a mesma peça: desmontar no "resolvido" apagaria o rascunho, e a resposta da equipe reabre o chamado. */}
       {chamado && (
-        resolvido ? (
-          <div className="flex-none border-t border-linha bg-papel-2 px-4 py-3">
-            <p className="text-miudo text-tinta-2">
-              Este chamado foi resolvido. Se precisar de mais ajuda, abra um novo chamado.
-            </p>
-          </div>
-        ) : (
-          <CampoMensagem
-            rotulo="Mensagem para a equipe Whaviso"
-            maximo={MENSAGEM_MAX}
-            aoEnviar={aoEnviar}
-            enviando={enviar.isPending}
-          />
-        )
+        <CampoMensagem
+          rotulo="Mensagem para a equipe Whaviso"
+          maximo={MENSAGEM_MAX}
+          aoEnviar={aoEnviar}
+          enviando={enviar.isPending}
+          bloqueio={resolvido ? 'Este chamado foi resolvido. Se precisar de mais ajuda, abra um novo chamado.' : null}
+        />
       )}
 
       <ConfirmDialog

@@ -1,5 +1,6 @@
 // "Permitir acesso por 1 dia" no chamado (loja): aparece só com pedido pendente da equipe e concede
 // 24 horas ligadas ao chamado. Sem pedido, não aparece.
+// Chamado resolvido no meio da digitação: o rascunho da resposta fica guardado.
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -88,5 +89,50 @@ describe('Loja: permitir acesso no chamado', () => {
     renderizar()
     await screen.findByText('Ajuda')
     expect(screen.queryByRole('button', { name: 'Permitir acesso por 1 dia' })).toBeNull()
+  })
+})
+
+describe('Loja: rascunho da resposta', () => {
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+  })
+
+  it('o que foi digitado volta se o chamado resolvido reabrir', async () => {
+    let status = 'respondido'
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({
+              chamado: { id: CHAMADO, loja_id: LOJA, assunto: 'Ajuda', status, criado_em: AGORA, atualizado_em: AGORA },
+              mensagens: [],
+              acesso_pedido_em: null,
+            }),
+            { status: 200 },
+          ),
+      ),
+    )
+    const cliente = criarQueryClient()
+    render(
+      <QueryClientProvider client={cliente}>
+        <ToastProvider>
+          <PainelChamado chamadoId={CHAMADO} aoVoltar={() => undefined} />
+        </ToastProvider>
+      </QueryClientProvider>,
+    )
+    const campo = { name: 'Mensagem para a equipe Whaviso' }
+    fireEvent.change(await screen.findByRole('textbox', campo), { target: { value: 'ainda falta um detalhe' } })
+
+    status = 'resolvido'
+    await cliente.refetchQueries()
+    await screen.findByText(/Este chamado foi resolvido/)
+    expect(screen.queryByRole('textbox', campo)).toBeNull()
+
+    // A resposta da equipe tira o chamado de "resolvido".
+    status = 'respondido'
+    await cliente.refetchQueries()
+    expect(await screen.findByRole('textbox', campo)).toHaveProperty('value', 'ainda falta um detalhe')
   })
 })
