@@ -452,7 +452,7 @@ export default function Despacho() {
                       <Card className="flex items-center gap-3 p-4">
                         <Avatar nome={m.nome} tom="neutro" className="size-10" />
                         <span className="flex min-w-0 flex-1 flex-col">
-                          <span className="truncate text-sm font-medium text-tinta">{m.nome}</span>
+                          <span className="break-words text-sm font-medium text-tinta">{m.nome}</span>
                           <span className="text-xs text-tinta-2">{ROTULO_VEICULO[m.veiculo]}</span>
                           {ocupadoFora && (
                             <span className="text-xs text-ambar-texto">
