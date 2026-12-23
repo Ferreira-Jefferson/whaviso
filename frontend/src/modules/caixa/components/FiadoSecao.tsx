@@ -2,7 +2,7 @@
 // Só apresentação: as regras (pago, já fiado, status) são do servidor; o erro dele aparece no diálogo.
 import { useMemo, useState } from 'react'
 import { HandCoins } from 'lucide-react'
-import { Button, Card, Dialog, MoneyText, Skeleton, useToast } from '@/shared/ui'
+import { Banner, Button, Card, Dialog, ErrorState, LinkTexto, MoneyText, Skeleton, useToast } from '@/shared/ui'
 import { ApiError } from '@/shared/api_client'
 import { dataHoraPtBR, formatarCentavos } from '@/shared/format'
 import type { FiadoItem } from '@/shared/contracts/_generated/caixa'
@@ -57,9 +57,9 @@ export function FiadoSecao() {
       {fiado.isError && (
         <p className="text-sm text-barro-texto">
           Não foi possível carregar o fiado.{' '}
-          <button type="button" className="underline" onClick={() => void fiado.refetch()}>
+          <LinkTexto tom="atual" onClick={() => void fiado.refetch()}>
             Tentar de novo
-          </button>
+          </LinkTexto>
         </p>
       )}
       {fiado.isSuccess && grupos.length === 0 && (
@@ -128,6 +128,7 @@ function MarcarFiadoDialog({ onFechar }: { onFechar: () => void }) {
           Escolha o pedido que o cliente vai pagar depois. Ele sai do recebido do dia e entra na lista de quem deve.
         </p>
         {candidatos.isPending && <Skeleton className="h-16 w-full" />}
+        {candidatos.isError && <ErrorState aoTentarDeNovo={() => void candidatos.refetch()} />}
         {candidatos.isSuccess && itens.length === 0 && (
           <p className="text-sm text-tinta-2">Nenhum pedido recente pode virar fiado.</p>
         )}
@@ -147,7 +148,7 @@ function MarcarFiadoDialog({ onFechar }: { onFechar: () => void }) {
             </li>
           ))}
         </ul>
-        {erro && <p role="alert" className="text-sm text-barro-texto">{erro}</p>}
+        {erro && <Banner tom="erro">{erro}</Banner>}
       </div>
     </Dialog>
   )

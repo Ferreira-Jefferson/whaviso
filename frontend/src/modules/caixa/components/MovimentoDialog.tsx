@@ -3,7 +3,7 @@
 // - sangria:     valor retirado da gaveta + observacao.
 // - suprimento:  valor adicionado a gaveta + observacao.
 // Valor sempre positivo e em CENTAVOS (MoneyInput). O `ajuste` nao entra aqui (nasce do fechamento).
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useId } from 'react'
 import { Banner, Button, Dialog, Field, Input, MoneyInput, SegmentedControl } from '@/shared/ui'
 import type { FormaPagamento } from '@/shared/contracts/_generated/caixa'
 import type { MovimentoEntrada } from '@/shared/contracts/_generated/caixa'
@@ -22,6 +22,7 @@ const OPCOES_FORMA = FORMAS_PAGAMENTO.map((forma) => ({ value: forma, label: ROT
 
 export function MovimentoDialog({ aberto, tipo, carregando, erro, onConfirmar, onFechar }: MovimentoDialogProps) {
   const cfg = CONFIG_MOVIMENTO[tipo]
+  const idForm = useId()
   const [valor, setValor] = useState<number | null>(null)
   const [forma, setForma] = useState<FormaPagamento>('dinheiro')
   const [motivo, setMotivo] = useState('')
@@ -58,7 +59,7 @@ export function MovimentoDialog({ aberto, tipo, carregando, erro, onConfirmar, o
       titulo={cfg.titulo}
       acoes={
         <>
-          <Button variante="primary" className="w-full" loading={carregando} disabled={!podeEnviar} onClick={enviar}>
+          <Button type="submit" form={idForm} variante="primary" className="w-full" loading={carregando} disabled={!podeEnviar}>
             {cfg.confirmar}
           </Button>
           <Button variante="secondary" className="w-full" disabled={carregando} onClick={onFechar}>
@@ -68,6 +69,7 @@ export function MovimentoDialog({ aberto, tipo, carregando, erro, onConfirmar, o
       }
     >
       <form
+        id={idForm}
         className="flex flex-col gap-4 text-left"
         onSubmit={(e) => {
           e.preventDefault()
@@ -81,8 +83,7 @@ export function MovimentoDialog({ aberto, tipo, carregando, erro, onConfirmar, o
         </Field>
 
         {cfg.comForma && (
-          <div className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-tinta">Forma de pagamento</span>
+          <Field grupo label="Forma de pagamento">
             <SegmentedControl
               value={forma}
               onChange={setForma}
@@ -90,7 +91,7 @@ export function MovimentoDialog({ aberto, tipo, carregando, erro, onConfirmar, o
               ariaLabel="Forma de pagamento da venda"
               preencher
             />
-          </div>
+          </Field>
         )}
 
         <Field label="Observação " dica="Anotação curta sobre este movimento. Ajuda a conferir o caixa depois.">
@@ -104,8 +105,6 @@ export function MovimentoDialog({ aberto, tipo, carregando, erro, onConfirmar, o
         </Field>
 
         {erro && <Banner tom="erro">{erro}</Banner>}
-
-        <button type="submit" className="hidden" aria-hidden tabIndex={-1} />
       </form>
     </Dialog>
   )

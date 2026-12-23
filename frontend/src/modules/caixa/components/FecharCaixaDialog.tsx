@@ -2,7 +2,7 @@
 // Enquanto digita, mostramos a DIFERENCA prevista (informado - esperado em dinheiro), so como
 // apresentacao; o calculo oficial (saldo_calculado/diferenca) vem do servidor na resposta.
 // Valor em CENTAVOS. `saldoEsperadoCentavos` vem do relatorio da sessao.
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useId } from 'react'
 import { Banner, Button, Dialog, Field, Input, MoneyInput, MoneyText } from '@/shared/ui'
 import { cn } from '@/shared/ui'
 import { formatarCentavos } from '@/shared/format'
@@ -42,6 +42,7 @@ export function FecharCaixaDialog({
   onConfirmar,
   onFechar,
 }: FecharCaixaDialogProps) {
+  const idForm = useId()
   const [saldo, setSaldo] = useState<number | null>(null)
   const [observacoes, setObservacoes] = useState('')
 
@@ -72,7 +73,7 @@ export function FecharCaixaDialog({
       titulo="Fechar caixa"
       acoes={
         <>
-          <Button variante="primary" className="w-full" loading={carregando} disabled={!podeEnviar} onClick={enviar}>
+          <Button type="submit" form={idForm} variante="primary" className="w-full" loading={carregando} disabled={!podeEnviar}>
             Fechar caixa
           </Button>
           <Button variante="secondary" className="w-full" disabled={carregando} onClick={onFechar}>
@@ -82,6 +83,7 @@ export function FecharCaixaDialog({
       }
     >
       <form
+        id={idForm}
         className="flex flex-col gap-4 text-left"
         onSubmit={(e) => {
           e.preventDefault()
@@ -126,8 +128,6 @@ export function FecharCaixaDialog({
 
         {erro && <Banner tom="erro">{erro}</Banner>}
         {aviso && <Banner tom="atencao">{aviso}</Banner>}
-
-        <button type="submit" className="hidden" aria-hidden tabIndex={-1} />
       </form>
     </Dialog>
   )

@@ -4,7 +4,7 @@
 // Estados loading/empty/error; mobile-first. Rota 'caixa' (grupo painel).
 import { useState } from 'react'
 import { Lock, Minus, Plus, TrendingUp, Wallet } from 'lucide-react'
-import { Banner, Button, EmptyState, ErrorState, Skeleton, useToast, Pagina } from '@/shared/ui'
+import { Banner, Button, Card, EmptyState, ErrorState, Pagina, SectionHeader, Skeleton, useToast } from '@/shared/ui'
 import { ApiError } from '@/shared/api_client'
 import { useLojaAtiva } from '@/shared/tenant'
 import { formatarCentavos } from '@/shared/format'
@@ -153,10 +153,10 @@ export default function Caixa() {
         <div className="grid gap-4" aria-busy="true" aria-label="Carregando caixa">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="grid gap-3 rounded-card border border-linha bg-cartao p-5">
+              <Card key={i} className="grid gap-3">
                 <Skeleton className="h-4 w-1/2" />
                 <Skeleton className="h-8 w-24" />
-              </div>
+              </Card>
             ))}
           </div>
           <Skeleton className="h-40 w-full rounded-card" />
@@ -214,7 +214,7 @@ export default function Caixa() {
 
       {sessao.isSuccess && !caixa && relatorioFechado.isSuccess && (
         <div className="mb-5 grid gap-3">
-          <h2 className="font-display text-lg font-semibold text-tinta">Último caixa fechado</h2>
+          <SectionHeader titulo="Último caixa fechado" />
           <ResumoSessao relatorio={relatorioFechado.data} />
         </div>
       )}

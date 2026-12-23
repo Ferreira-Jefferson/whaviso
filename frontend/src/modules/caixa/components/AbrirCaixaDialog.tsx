@@ -1,6 +1,6 @@
 // Dialog de abertura do caixa: o operador informa o saldo inicial (troco em gaveta).
 // Valor em CENTAVOS via MoneyInput. Saldo inicial pode ser zero (abrir sem troco).
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useId } from 'react'
 import { Banner, Button, Dialog, Field, MoneyInput } from '@/shared/ui'
 
 interface AbrirCaixaDialogProps {
@@ -12,6 +12,7 @@ interface AbrirCaixaDialogProps {
 }
 
 export function AbrirCaixaDialog({ aberto, carregando, erro, onConfirmar, onFechar }: AbrirCaixaDialogProps) {
+  const idForm = useId()
   const [saldo, setSaldo] = useState<number | null>(null)
 
   // Zera o valor sempre que o dialog abre.
@@ -31,7 +32,7 @@ export function AbrirCaixaDialog({ aberto, carregando, erro, onConfirmar, onFech
       titulo="Abrir caixa"
       acoes={
         <>
-          <Button variante="primary" className="w-full" loading={carregando} onClick={enviar}>
+          <Button type="submit" form={idForm} variante="primary" className="w-full" loading={carregando}>
             Abrir caixa
           </Button>
           <Button variante="secondary" className="w-full" disabled={carregando} onClick={onFechar}>
@@ -41,6 +42,7 @@ export function AbrirCaixaDialog({ aberto, carregando, erro, onConfirmar, onFech
       }
     >
       <form
+        id={idForm}
         className="flex flex-col gap-4 text-left"
         onSubmit={(e) => {
           e.preventDefault()
@@ -56,8 +58,6 @@ export function AbrirCaixaDialog({ aberto, carregando, erro, onConfirmar, onFech
         </Field>
 
         {erro && <Banner tom="erro">{erro}</Banner>}
-
-        <button type="submit" className="hidden" aria-hidden tabIndex={-1} />
       </form>
     </Dialog>
   )

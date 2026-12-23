@@ -1,7 +1,7 @@
 // Resumo (relatorio) da sessao de caixa aberta: cartoes de totais, vendas por forma de
 // pagamento e a lista de movimentos. So apresentacao; os numeros vem do relatorio do servidor.
 import { Banknote, CreditCard, Clock, Receipt, TrendingDown, TrendingUp, Wallet } from 'lucide-react'
-import { Badge, Card, MoneyText, StatCard, cn } from '@/shared/ui'
+import { Badge, Card, Dado, EmptyState, MoneyText, StatCard, cn } from '@/shared/ui'
 import { dataHoraPtBR, formatarCentavos } from '@/shared/format'
 import type { CaixaRelatorioSaida, MovimentoSaida } from '@/shared/contracts/_generated/caixa'
 import {
@@ -95,7 +95,7 @@ export function ResumoSessao({ relatorio }: ResumoSessaoProps) {
 
       <Card className="flex flex-col gap-3">
         <h3 className="font-display text-base font-semibold text-tinta">De onde veio</h3>
-        <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-4">
           <Origem rotulo="Balcão" centavos={relatorio.por_origem.balcao} />
           <Origem rotulo="Salão" centavos={relatorio.por_origem.salao} />
           <Origem
@@ -137,22 +137,20 @@ export function ResumoSessao({ relatorio }: ResumoSessaoProps) {
           <CreditCard className="size-4 text-tinta-2" strokeWidth={1.75} aria-hidden />
           <h3 className="font-display text-base font-semibold text-tinta">Entrou por forma de pagamento</h3>
         </div>
-        <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+        <dl className="grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-5">
           {FORMAS_PAGAMENTO.map((forma) => {
             const zerado = total_por_forma[forma] === 0
             return (
-              <div
+              <Dado
                 key={forma}
-                className="flex items-center justify-between gap-2 rounded-input border border-linha bg-papel-2 px-3 py-2"
+                rotulo={ROTULO_FORMA[forma]}
+                className="items-center rounded-input border border-linha bg-papel-2 px-3 py-2"
               >
-                <dt className="text-sm text-tinta-2">{ROTULO_FORMA[forma]}</dt>
-                <dd>
-                  <MoneyText
-                    centavos={total_por_forma[forma]}
-                    className={cn('text-sm', zerado ? 'font-normal text-tinta-2' : 'font-medium text-tinta')}
-                  />
-                </dd>
-              </div>
+                <MoneyText
+                  centavos={total_por_forma[forma]}
+                  className={cn(zerado ? 'font-normal text-tinta-2' : 'font-medium text-tinta')}
+                />
+              </Dado>
             )
           })}
         </dl>
@@ -166,10 +164,11 @@ export function ResumoSessao({ relatorio }: ResumoSessaoProps) {
         </div>
 
         {movimentos.length === 0 ? (
-          <div className="rounded-input border border-dashed border-linha bg-papel-2 px-4 py-8 text-center">
-            <p className="text-sm text-tinta-2">Nenhum movimento registrado ainda nesta sessão.</p>
-            <p className="mt-1 text-xs text-tinta-2">Registre uma venda, sangria ou suprimento para começar.</p>
-          </div>
+          <EmptyState
+            titulo="Nenhum movimento registrado ainda nesta sessão."
+            descricao="Registre uma venda, sangria ou suprimento para começar."
+            className="bg-papel-2 px-4 py-8"
+          />
         ) : (
           <ul className="flex flex-col divide-y divide-linha">
             {movimentos.map((m) => {
@@ -310,18 +309,15 @@ export function ProximoTurno({ relatorio }: { relatorio: CaixaRelatorioSaida }) 
   )
 }
 
+/** Quadro de um valor dentro de um <dl>. */
+const QUADRO = 'gap-0.5 rounded-input border border-linha bg-papel-2 px-3 py-2'
+
 function Origem({ rotulo, centavos, nota }: { rotulo: string; centavos: number; nota?: string }) {
   return (
-    <div className="flex flex-col gap-0.5 rounded-input border border-linha bg-papel-2 px-3 py-2">
-      <dt className="text-sm text-tinta-2">{rotulo}</dt>
-      <dd>
-        <MoneyText
-          centavos={centavos}
-          className={cn('text-sm', centavos === 0 ? 'font-normal text-tinta-2' : 'font-medium text-tinta')}
-        />
-      </dd>
-      {nota && <span className="text-xs text-tinta-2">{nota}</span>}
-    </div>
+    <Dado arranjo="coluna" rotulo={rotulo} className={QUADRO}>
+      <MoneyText centavos={centavos} className={cn(centavos === 0 ? 'font-normal text-tinta-2' : 'font-medium text-tinta')} />
+      {nota && <span className="block text-xs font-normal text-tinta-2">{nota}</span>}
+    </Dado>
   )
 }
 
@@ -339,17 +335,14 @@ function ConferenciaFechamento(props: {
   return (
     <Card className="flex flex-col gap-3">
       <h3 className="font-display text-base font-semibold text-tinta">Conferência do caixa</h3>
-      <dl className="grid gap-2 sm:grid-cols-3">
+      <dl className="grid gap-2 text-sm sm:grid-cols-3">
         <Origem rotulo="Esperado em dinheiro" centavos={esperado} />
         <Origem rotulo="Contado na gaveta" centavos={contado} />
-        <div className="flex flex-col gap-0.5 rounded-input border border-linha bg-papel-2 px-3 py-2">
-          <dt className="text-sm text-tinta-2">Diferença</dt>
-          <dd className={cn('tabular text-sm font-semibold', COR_DIFERENCA[tom])}>
-            {diferenca > 0 ? '+' : diferenca < 0 ? '-' : ''}
-            {formatarCentavos(Math.abs(diferenca))}
-          </dd>
-          <span className="text-xs text-tinta-2">{ROTULO_DIFERENCA[tom]}</span>
-        </div>
+        <Dado arranjo="coluna" rotulo="Diferença" className={QUADRO} classNameValor={cn('tabular font-semibold', COR_DIFERENCA[tom])}>
+          {diferenca > 0 ? '+' : diferenca < 0 ? '-' : ''}
+          {formatarCentavos(Math.abs(diferenca))}
+          <span className="block text-xs font-normal text-tinta-2">{ROTULO_DIFERENCA[tom]}</span>
+        </Dado>
       </dl>
       {observacoes && <p className="text-sm text-tinta-2">Observações: {observacoes}</p>}
     </Card>
