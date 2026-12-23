@@ -6,7 +6,7 @@
 //    botoes "Desfazer ultimo ponto" e "Limpar".
 // O leaflet entra por import() lazy (chunk pesado fora do bundle principal), igual ao MapaDespacho.
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
-import { Button, Field, Input, Skeleton, CaixaMarcar } from '@/shared/ui'
+import { Button, Field, Input, Skeleton, CaixaMarcar, Card, Banner } from '@/shared/ui'
 import {
   CENTRO_PADRAO,
   anelParaVertices,
@@ -53,8 +53,7 @@ function lerKm(texto: string): number | null {
   return Number.isFinite(n) ? n : null
 }
 
-const moldura =
-  'relative h-[clamp(280px,42vh,460px)] overflow-hidden rounded-card border border-linha bg-papel-2'
+const moldura = 'relative h-[clamp(280px,42vh,460px)] overflow-hidden bg-papel-2 p-0'
 
 const carregando = (
   <div className="flex size-full items-center justify-center">
@@ -209,10 +208,10 @@ function SeletorRaio({
 
       {semCentro && (
         <div className="flex flex-col gap-3" data-testid="centro-nao-achado">
-          <p className="rounded-input border border-barro/40 bg-papel-2 p-3 text-sm text-tinta" role="status">
+          <Banner tom="atencao">
             Não achamos o endereço da loja no mapa. Marque no mapa o ponto de onde a entrega sai. O raio vale a partir
             dele.
-          </p>
+          </Banner>
           <div className="flex items-end gap-2">
             <div className="flex-1">
               <Field label="Buscar por endereço (opcional)">
@@ -289,7 +288,7 @@ function SeletorRaio({
         {` · raio de ${formatarKm(metrosParaKm(area.metros))} km`}
       </p>
 
-      <div className={moldura}>
+      <Card className={moldura}>
         <Suspense fallback={carregando}>
           <SeletorAreaLeaflet
             modo="raio"
@@ -306,7 +305,7 @@ function SeletorRaio({
             onRemoverVertice={() => undefined}
           />
         </Suspense>
-      </div>
+      </Card>
       <p className="text-sm text-tinta-2">
         {ajustarCentro
           ? 'Arraste a borda do círculo para ajustar o raio; arraste o ponto da loja para mover o centro.'
@@ -334,7 +333,7 @@ export function SeletorPonto({
   const centro = valor ?? centroLoja ?? CENTRO_PADRAO
   return (
     <div className="flex flex-col gap-3">
-      <div className={moldura}>
+      <Card className={moldura}>
         <Suspense fallback={carregando}>
           <SeletorAreaLeaflet
             modo="ponto"
@@ -351,7 +350,7 @@ export function SeletorPonto({
             onRemoverVertice={() => undefined}
           />
         </Suspense>
-      </div>
+      </Card>
       <p className="text-sm text-tinta-2">
         Clique no mapa para marcar o ponto, ou arraste para ajustar.
       </p>
@@ -389,7 +388,7 @@ function SeletorPoligono({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className={moldura}>
+      <Card className={moldura}>
         <Suspense fallback={carregando}>
           <SeletorAreaLeaflet
             modo="poligono"
@@ -405,7 +404,7 @@ function SeletorPoligono({
             onRemoverVertice={(i) => aplicar(vertices.filter((_, j) => j !== i))}
           />
         </Suspense>
-      </div>
+      </Card>
       <div className="flex flex-wrap items-center gap-2">
         <Button
           type="button"

@@ -39,11 +39,10 @@ interface Props {
   onRemoverVertice: (indice: number) => void
 }
 
-// Icone da loja: mesmo visual do MapaLeaflet (circulo verde #20322a com a lojinha em #faf7f0).
+// Icone da loja: mesmo visual do MapaLeaflet (circulo na cor tinta com a lojinha na cor papel).
 function iconeLoja(): L.DivIcon {
   const html =
-    '<span style="display:flex;align-items:center;justify-content:center;width:30px;height:30px;' +
-    'border-radius:9999px;background:var(--color-tinta);color:var(--color-papel);box-shadow:0 1px 4px rgba(0,0,0,.35)">' +
+    '<span class="flex size-[30px] items-center justify-center rounded-pill bg-tinta text-papel shadow-elevado">' +
     '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
     'stroke-linecap="round" stroke-linejoin="round"><path d="M3 9 4 4h16l1 5"/><path d="M4 9v11h16V9"/>' +
     '<path d="M9 20v-6h6v6"/></svg></span>'
@@ -53,8 +52,7 @@ function iconeLoja(): L.DivIcon {
 // Handle de borda do circulo: botaozinho branco com miolo verde (arrastar = ajustar o raio).
 function iconeHandle(): L.DivIcon {
   const html =
-    '<span style="display:block;width:16px;height:16px;border-radius:9999px;background:var(--color-papel);' +
-    'border:3px solid var(--color-tinta);box-shadow:0 1px 3px rgba(0,0,0,.35);cursor:ew-resize"></span>'
+    '<span class="block size-4 cursor-ew-resize rounded-pill border-[3px] border-tinta bg-papel shadow-elevado"></span>'
   return L.divIcon({ html, className: 'whv-mapa-handle', iconSize: [16, 16], iconAnchor: [8, 8] })
 }
 
@@ -67,9 +65,8 @@ function rotuloKm(metros: number): string {
 // Vertice numerado do poligono (arrastavel).
 function iconeVertice(numero: number): L.DivIcon {
   const html =
-    '<span style="display:flex;align-items:center;justify-content:center;width:22px;height:22px;' +
-    'border-radius:9999px;background:var(--color-tinta);color:var(--color-papel);border:2px solid var(--color-papel);' +
-    "font:700 11px/1 Karla,system-ui,sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.3);cursor:grab\">" +
+    '<span class="flex size-[22px] cursor-grab items-center justify-center rounded-pill border-2 border-papel bg-tinta ' +
+    'font-sans text-mini font-bold leading-none text-papel shadow-elevado">' +
     `${numero}</span>`
   return L.divIcon({ html, className: 'whv-mapa-vertice', iconSize: [22, 22], iconAnchor: [11, 11] })
 }
@@ -140,9 +137,9 @@ export default function SeletorAreaLeaflet(props: Props) {
     const c = centroRef.current
     const circulo = L.circle([c.lat, c.lng], {
       radius: metrosRef.current,
-      color: '#20322a',
+      color: 'var(--color-tinta)',
       weight: 2,
-      fillColor: '#20322a',
+      fillColor: 'var(--color-tinta)',
       fillOpacity: 0.12,
     }).addTo(map)
     circuloRef.current = circulo
@@ -339,7 +336,7 @@ export default function SeletorAreaLeaflet(props: Props) {
     if (vertices.length >= 2) {
       poligonoRef.current = L.polygon(
         vertices.map((v) => [v.lat, v.lng] as [number, number]),
-        { color: '#20322a', weight: 2, dashArray: '6 6', fillColor: '#20322a', fillOpacity: 0.1 },
+        { color: 'var(--color-tinta)', weight: 2, dashArray: '6 6', fillColor: 'var(--color-tinta)', fillOpacity: 0.1 },
       ).addTo(map)
     } else {
       poligonoRef.current = null
