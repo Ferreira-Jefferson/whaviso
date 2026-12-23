@@ -139,7 +139,7 @@ function Lista({ lojaId, status, aoMudarStatus, busca, aoMudarBusca, filtros, se
                 className={cn(
                   'flex w-full items-start gap-3 border-b border-linha px-4 py-3 text-left transition-colors',
                   'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-salvia',
-                  item.id === selecionadaId ? 'bg-salvia-claro shadow-[inset_3px_0_0_0_var(--cor-primaria)]' : 'hover:bg-papel-2',
+                  item.id === selecionadaId ? 'bg-salvia-claro shadow-marcador' : 'hover:bg-papel-2',
                 )}
               >
                 <span className="mt-0.5 flex size-9 flex-none items-center justify-center rounded-full bg-salvia-claro text-sm font-bold text-salvia">

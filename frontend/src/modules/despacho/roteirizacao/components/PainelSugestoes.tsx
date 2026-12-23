@@ -153,7 +153,7 @@ export function PainelSugestoes() {
                       onBlur={() => setAtiva(null)}
                       className={cn(
                         'rounded-card transition-shadow',
-                        ativa === c.ordem_saida && 'shadow-[0_0_0_2px_var(--color-salvia)]',
+                        ativa === c.ordem_saida && 'ring-2 ring-salvia',
                       )}
                     >
                       <CorridaSugeridaCard

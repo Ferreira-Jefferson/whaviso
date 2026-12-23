@@ -20,7 +20,7 @@ interface Props {
 
 const BORDA_TOM: Record<TomTempo, string> = {
   normal: 'border-l-salvia',
-  atencao: 'border-l-[#c7901f]',
+  atencao: 'border-l-ambar',
   urgente: 'border-l-barro',
 }
 const TEXTO_TOM: Record<TomTempo, string> = {

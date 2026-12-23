@@ -163,7 +163,7 @@ export function TabDocumentos() {
             return (
             <li
               key={d.id}
-              className="flex flex-col gap-3 rounded-card border border-linha bg-cartao p-4 shadow-[0_1px_2px_rgba(32,50,42,0.05)] transition-shadow hover:shadow-[0_6px_16px_-8px_rgba(32,50,42,0.18)]"
+              className="flex flex-col gap-3 rounded-card border border-linha bg-cartao p-4 shadow-cartao transition-shadow hover:shadow-elevado"
             >
               <div className="flex flex-wrap items-center gap-2">
                 <span

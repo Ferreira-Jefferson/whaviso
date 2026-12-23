@@ -77,7 +77,7 @@ export function TabAvaliacao() {
           {lista.data.map((a) => (
             <li
               key={a.id}
-              className="flex flex-col gap-2 rounded-card border border-linha bg-cartao p-4 shadow-[0_1px_2px_rgba(32,50,42,0.05)] transition-shadow hover:shadow-[0_6px_16px_-8px_rgba(32,50,42,0.18)]"
+              className="flex flex-col gap-2 rounded-card border border-linha bg-cartao p-4 shadow-cartao transition-shadow hover:shadow-elevado"
             >
               <div className="flex flex-wrap items-center gap-2">
                 <p className="min-w-0 flex-1 font-medium text-tinta">{a.pergunta}</p>

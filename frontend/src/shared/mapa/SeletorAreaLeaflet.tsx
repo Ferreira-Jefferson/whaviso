@@ -43,7 +43,7 @@ interface Props {
 function iconeLoja(): L.DivIcon {
   const html =
     '<span style="display:flex;align-items:center;justify-content:center;width:30px;height:30px;' +
-    'border-radius:9999px;background:#20322a;color:#faf7f0;box-shadow:0 1px 4px rgba(0,0,0,.35)">' +
+    'border-radius:9999px;background:var(--color-tinta);color:var(--color-papel);box-shadow:0 1px 4px rgba(0,0,0,.35)">' +
     '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
     'stroke-linecap="round" stroke-linejoin="round"><path d="M3 9 4 4h16l1 5"/><path d="M4 9v11h16V9"/>' +
     '<path d="M9 20v-6h6v6"/></svg></span>'
@@ -53,8 +53,8 @@ function iconeLoja(): L.DivIcon {
 // Handle de borda do circulo: botaozinho branco com miolo verde (arrastar = ajustar o raio).
 function iconeHandle(): L.DivIcon {
   const html =
-    '<span style="display:block;width:16px;height:16px;border-radius:9999px;background:#faf7f0;' +
-    'border:3px solid #20322a;box-shadow:0 1px 3px rgba(0,0,0,.35);cursor:ew-resize"></span>'
+    '<span style="display:block;width:16px;height:16px;border-radius:9999px;background:var(--color-papel);' +
+    'border:3px solid var(--color-tinta);box-shadow:0 1px 3px rgba(0,0,0,.35);cursor:ew-resize"></span>'
   return L.divIcon({ html, className: 'whv-mapa-handle', iconSize: [16, 16], iconAnchor: [8, 8] })
 }
 
@@ -68,7 +68,7 @@ function rotuloKm(metros: number): string {
 function iconeVertice(numero: number): L.DivIcon {
   const html =
     '<span style="display:flex;align-items:center;justify-content:center;width:22px;height:22px;' +
-    'border-radius:9999px;background:#20322a;color:#faf7f0;border:2px solid #faf7f0;' +
+    'border-radius:9999px;background:var(--color-tinta);color:var(--color-papel);border:2px solid var(--color-papel);' +
     "font:700 11px/1 Karla,system-ui,sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.3);cursor:grab\">" +
     `${numero}</span>`
   return L.divIcon({ html, className: 'whv-mapa-vertice', iconSize: [22, 22], iconAnchor: [11, 11] })

@@ -94,7 +94,7 @@ export function FiltroEstado({ value, onChange }: Props) {
           id={menuId}
           role="menu"
           aria-label="Filtrar por estado"
-          className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 rounded-[14px] border border-linha bg-cartao p-2 shadow-[0_12px_32px_rgba(32,50,42,0.14)]"
+          className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 rounded-[14px] border border-linha bg-cartao p-2 shadow-flutuante"
         >
           <ItemFiltro status="todas" rotulo={ROTULO_FILTRO.todas} marcado={value === 'todas'} aoEscolher={selecionar} />
 

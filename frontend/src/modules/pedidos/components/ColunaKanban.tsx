@@ -96,9 +96,9 @@ export function ColunaKanban({
       className={cn(
         'min-w-0 flex-col md:flex md:min-h-50 md:rounded-[14px] md:border md:transition-colors',
         ativaNoMobile ? 'flex' : 'hidden',
-        problema ? 'md:border-[#e8cfc5] md:bg-[#f8ece7]' : 'md:border-linha md:bg-papel-2',
+        problema ? 'md:border-barro/20 md:bg-barro-claro' : 'md:border-linha md:bg-papel-2',
         aceita && !sobre && 'md:border-salvia/50',
-        sobre && 'md:border-salvia md:bg-salvia/5 md:shadow-[0_0_0_2px_var(--cor-primaria)]',
+        sobre && 'md:border-salvia md:bg-salvia/5 md:ring-2 ring-salvia',
       )}
     >
       <header className="relative hidden items-center gap-2 border-b border-linha px-3.5 pb-2.5 pt-3 md:flex">

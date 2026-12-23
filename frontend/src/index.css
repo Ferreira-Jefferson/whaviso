@@ -27,6 +27,8 @@
   --color-ambar-claro: #f6ebd7;
   --color-ambar-texto: #8a5d14; /* âmbar para texto: 4,5:1 sobre cartão, papel e fundos âmbar */
   --color-barro: #a4543f; /* cancelado / destrutivo (terroso) */
+  --color-barro-claro: #f8ece7; /* fundo de área com problema */
+  --color-barro-forte: #7c3a29; /* texto de problema sobre fundo barro */
   --color-cinza-expirado: #8b9088;
   --color-revisao: #2f6f7a; /* informado como pago / em revisão (teal suave) */
   --color-revisao-claro: #d9eaed;
@@ -41,6 +43,8 @@
 
   /* sombras (mesma regra do cn.ts) */
   --shadow-cartao: 0 1px 2px rgba(32, 50, 42, 0.05);
+  --shadow-elevado: 0 6px 16px -8px rgba(32, 50, 42, 0.18); /* cartão sob o ponteiro ou selecionado */
+  --shadow-marcador: inset 3px 0 0 0 var(--cor-primaria); /* barra do item selecionado numa lista */
   --shadow-flutuante: 0 12px 32px rgba(32, 50, 42, 0.14);
   --shadow-janela: 0 12px 40px rgba(32, 50, 42, 0.18);
 

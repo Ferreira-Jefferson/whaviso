@@ -49,7 +49,7 @@ export function ListaChamados({ query, selecionadoId, aoSelecionar, aoAbrirNovo,
               className={cn(
                 'flex w-full flex-col gap-1.5 border-b border-linha px-4 py-3 text-left transition-colors',
                 'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-salvia',
-                c.id === selecionadoId ? 'bg-salvia-claro shadow-[inset_3px_0_0_0_var(--cor-primaria)]' : 'hover:bg-papel-2',
+                c.id === selecionadoId ? 'bg-salvia-claro shadow-marcador' : 'hover:bg-papel-2',
               )}
             >
               <span className="flex items-start justify-between gap-2">

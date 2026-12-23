@@ -85,7 +85,7 @@ function ItemNav({ rota, onNavegar }: { rota: RotaModulo; onNavegar?: () => void
           'flex min-h-11 items-center gap-3 rounded-[10px] px-3 py-2.5 font-medium',
           FOCO,
           isActive
-            ? 'bg-cartao font-bold text-salvia shadow-[inset_0_0_0_1px_var(--color-linha)]'
+            ? 'bg-cartao font-bold text-salvia inset-ring inset-ring-linha'
             : 'text-tinta hover:bg-black/5',
         )
       }
@@ -257,7 +257,7 @@ function RailColapsado({ onExpandir }: { onExpandir: () => void }) {
                 'flex size-10 items-center justify-center rounded-[11px]',
                 FOCO,
                 ehAtivo
-                  ? 'bg-cartao text-salvia shadow-[inset_0_0_0_1px_var(--color-linha)]'
+                  ? 'bg-cartao text-salvia inset-ring inset-ring-linha'
                   : 'text-tinta-2 hover:bg-black/5 hover:text-tinta',
               )}
             >
@@ -328,7 +328,7 @@ function EstadoAoVivo() {
       role="status"
       className="inline-flex min-h-9 items-center gap-2 rounded-pill border border-linha bg-cartao px-3 py-1.5 text-[13px] text-tinta-2"
     >
-      <span className={cn('size-2 rounded-full', ok ? 'bg-folha shadow-[0_0_0_3px_rgba(62,124,91,.18)]' : 'bg-ambar shadow-[0_0_0_3px_rgba(185,126,34,.2)]')} aria-hidden />
+      <span className={cn('size-2 rounded-full', ok ? 'bg-folha ring-3 ring-folha/18' : 'bg-ambar ring-3 ring-ambar/20')} aria-hidden />
       <span className="max-md:sr-only">{rotulo}</span>
     </span>
   )

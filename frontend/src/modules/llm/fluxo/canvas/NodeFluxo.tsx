@@ -30,7 +30,7 @@ function NodeFluxoBase({ data, selected }: NodeProps<FluxoRFNode>) {
       className={cn(
         'relative w-56 rounded-card border bg-cartao px-3 py-2.5 shadow-sm transition-shadow',
         temErro ? 'border-barro/60' : selected ? 'border-salvia' : 'border-linha',
-        selected && 'shadow-[0_0_0_2px_var(--color-salvia)]',
+        selected && 'ring-2 ring-salvia',
       )}
     >
       <Handle type="target" position={Position.Left} className="!size-2.5 !border-2 !border-cartao !bg-tinta-2" />

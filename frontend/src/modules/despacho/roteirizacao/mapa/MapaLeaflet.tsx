@@ -25,7 +25,7 @@ interface Props {
 function iconeLoja(): L.DivIcon {
   const html =
     '<span style="display:flex;align-items:center;justify-content:center;width:30px;height:30px;' +
-    'border-radius:9999px;background:#20322a;color:#faf7f0;box-shadow:0 1px 4px rgba(0,0,0,.35)">' +
+    'border-radius:9999px;background:var(--color-tinta);color:var(--color-papel);box-shadow:0 1px 4px rgba(0,0,0,.35)">' +
     '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
     'stroke-linecap="round" stroke-linejoin="round"><path d="M3 9 4 4h16l1 5"/><path d="M4 9v11h16V9"/>' +
     '<path d="M9 20v-6h6v6"/></svg></span>'

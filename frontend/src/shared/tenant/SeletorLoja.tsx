@@ -95,7 +95,7 @@ export function SeletorLoja() {
           id={menuId}
           role="menu"
           aria-label="Lojas"
-          className="absolute left-0 top-[calc(100%+6px)] z-30 w-[min(340px,calc(100vw-32px))] rounded-[14px] border border-linha bg-cartao p-2 shadow-[0_12px_32px_rgba(32,50,42,0.14)]"
+          className="absolute left-0 top-[calc(100%+6px)] z-30 w-[min(340px,calc(100vw-32px))] rounded-[14px] border border-linha bg-cartao p-2 shadow-flutuante"
         >
           {lojas.map((l) => {
             const ativa = l.id === lojaAtiva.id

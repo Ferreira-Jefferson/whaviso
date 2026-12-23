@@ -36,7 +36,7 @@ function ItemNav({ item }: { item: ItemOperador }) {
           'flex min-h-11 items-center gap-3 rounded-[10px] px-3 py-2.5 font-medium',
           FOCO,
           isActive
-            ? 'bg-cartao font-bold text-salvia shadow-[inset_0_0_0_1px_var(--color-linha)]'
+            ? 'bg-cartao font-bold text-salvia inset-ring inset-ring-linha'
             : 'text-tinta hover:bg-black/5',
         )
       }

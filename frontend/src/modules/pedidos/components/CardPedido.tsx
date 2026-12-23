@@ -62,8 +62,8 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
         'group relative rounded-card border bg-cartao transition-shadow',
         arrastavel && 'md:cursor-grab md:active:cursor-grabbing',
         destacado
-          ? 'border-salvia shadow-[0_0_0_2px_var(--cor-primaria),0_8px_20px_-6px_rgba(32,50,42,0.18)]'
-          : 'border-linha shadow-[0_1px_2px_rgba(32,50,42,0.05)]',
+          ? 'border-salvia ring-2 ring-salvia shadow-elevado'
+          : 'border-linha shadow-cartao',
       )}
     >
       {arrastavel && (
@@ -176,7 +176,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
       )}
       </button>
       {(card.status === 'problema' || card.status === 'cancelado') && card.problema_motivo && (
-        <p className="mx-3.5 mb-3 flex gap-2 rounded-input bg-barro/10 px-2.5 py-2 text-[13px] text-[#7c3a29]">
+        <p className="mx-3.5 mb-3 flex gap-2 rounded-input bg-barro/10 px-2.5 py-2 text-[13px] text-barro-forte">
           <AlertCircle className="mt-0.5 size-[15px] flex-none" aria-hidden />
           <span>
             <b>{card.status === 'cancelado' ? 'Cancelado' : 'Motivo'}:</b> {card.problema_motivo}
