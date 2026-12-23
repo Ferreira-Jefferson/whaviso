@@ -110,3 +110,10 @@ O número é a contagem aproximada de usos antes do enxame. Os exemplos ficam em
 
 - Em 390 px, o título do chamado corta cedo por causa do botão "Marcar resolvido".
 - Em 390 px, o campo de resposta fica atrás da barra inferior até a pessoa rolar.
+
+## Textos fracos abertos, para os donos dos territórios
+
+- `conversas/components/ItemConversa.tsx`: "Você:" usa `text-tinta-2/70` (contraste 3,02). Use `text-tinta-2`, sem opacidade.
+- `pessoas/pages/Pessoas.tsx`: "Não informado" sai com opacidade (contraste 2,42 a 2,5). Use `text-tinta-2`, sem opacidade.
+- Regra geral: texto que a pessoa precisa ler não leva opacidade. Fundo de sucesso é `bg-folha-claro`, fixo. `bg-salvia-claro` segue a cor da loja.
+- Não ponha `text-ambar-texto` em fundo `dourado-claro` nem em `ambar/10` sobre `papel-2`: o contraste fica abaixo de 4,5.
