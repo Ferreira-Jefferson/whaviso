@@ -155,24 +155,26 @@ function CartaoMotoboy({ m, todos, lojasDaConta, ocupado, aoEditar, aoAtender, a
 
       <ul className="flex flex-col gap-1 text-sm">
         {m.lojas.map((l) => (
-          <li key={l.motoboy_id} className="flex items-center gap-2">
-            <span className="min-w-0 flex-1 truncate text-tinta">{l.loja_nome}</span>
+          <li key={l.motoboy_id} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="min-w-0 flex-1 basis-48 break-words text-tinta">{l.loja_nome}</span>
             {!l.ativo && <Badge tom="neutro">Inativo</Badge>}
-            {l.pode_gerir && l.pessoa_id && (
-              <Button variante="ghost" disabled={ocupado} onClick={() => aoEditar(l)}>
-                Editar
-              </Button>
-            )}
-            {l.pode_gerir && (
-              <Button variante="ghost" disabled={ocupado} onClick={() => aoMudarAtivo(l.loja_id, !l.ativo)}>
-                {l.ativo ? 'Desativar' : 'Reativar'}
-              </Button>
-            )}
-            {l.pode_gerir && m.lojas.length > 1 && (
-              <Button variante="ghost" disabled={ocupado} onClick={() => aoSeparar(l.loja_id)}>
-                Separar
-              </Button>
-            )}
+            <span className="ml-auto flex flex-wrap items-center gap-1">
+              {l.pode_gerir && l.pessoa_id && (
+                <Button variante="ghost" disabled={ocupado} onClick={() => aoEditar(l)}>
+                  Editar
+                </Button>
+              )}
+              {l.pode_gerir && (
+                <Button variante="ghost" disabled={ocupado} onClick={() => aoMudarAtivo(l.loja_id, !l.ativo)}>
+                  {l.ativo ? 'Desativar' : 'Reativar'}
+                </Button>
+              )}
+              {l.pode_gerir && m.lojas.length > 1 && (
+                <Button variante="ghost" disabled={ocupado} onClick={() => aoSeparar(l.loja_id)}>
+                  Separar
+                </Button>
+              )}
+            </span>
           </li>
         ))}
       </ul>
