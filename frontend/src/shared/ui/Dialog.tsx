@@ -104,8 +104,8 @@ export function Dialog({
         if (e.target === ref.current) pedirFechar()
       }}
       className={cn(
-        'm-auto max-h-[88vh] w-[calc(100vw-2rem)] max-w-sm overflow-y-auto rounded-card border border-linha bg-cartao p-6',
-        'text-tinta shadow-[0_12px_40px_rgba(32,50,42,0.18)] backdrop:bg-tinta/30',
+        'm-auto max-h-[88dvh] w-[calc(100vw-2rem)] max-w-sm overflow-y-auto rounded-card border border-linha bg-cartao p-6',
+        'text-tinta shadow-janela backdrop:bg-tinta/30',
         className,
       )}
     >
@@ -167,7 +167,7 @@ function JanelaSimples({ aberto, onFechar, titulo, children, acoes }: Pick<Dialo
       onClick={(e) => {
         if (e.target === ref.current) onFechar()
       }}
-      className="m-auto max-h-[88vh] w-[calc(100vw-2rem)] max-w-sm overflow-y-auto rounded-card border border-linha bg-cartao p-6 text-tinta shadow-[0_12px_40px_rgba(32,50,42,0.18)] backdrop:bg-tinta/30"
+      className="m-auto max-h-[88dvh] w-[calc(100vw-2rem)] max-w-sm overflow-y-auto rounded-card border border-linha bg-cartao p-6 text-tinta shadow-janela backdrop:bg-tinta/30"
     >
       <h2 id={idTitulo} className="font-display text-xl font-semibold text-salvia">
         {titulo}

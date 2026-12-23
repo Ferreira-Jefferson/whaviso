@@ -375,7 +375,7 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
               role="dialog"
               aria-label="Escolher data"
               style={{ top: coords.top, left: coords.left, width: 288 }}
-              className="fixed z-[60] rounded-card border border-linha bg-cartao p-3 text-tinta shadow-[0_12px_40px_rgba(32,50,42,0.18)]"
+              className="fixed z-[60] rounded-card border border-linha bg-cartao p-3 text-tinta shadow-janela"
             >
               {/* Cabeçalho: mês/ano + navegação. */}
               <div className="mb-2 flex items-center justify-between">

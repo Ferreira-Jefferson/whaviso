@@ -255,3 +255,16 @@
     font-size: max(1rem, 1em);
   }
 }
+
+/*
+  Janela aberta: a rolagem não passa para a página de trás. O ::backdrop precisa de overflow: hidden
+  para honrar o overscroll-behavior. Sem travar <html>/<body>: isso faz a página pular. No Safari,
+  vale só quando o conteúdo da própria janela rola.
+*/
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
