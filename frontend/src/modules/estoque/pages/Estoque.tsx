@@ -5,7 +5,7 @@
 // Dados pela api REST (raiz de cache ['estoque']); nada e decidido no cliente.
 import { useState } from 'react'
 import { Boxes, Plus } from 'lucide-react'
-import { Badge, Button, EmptyState, ErrorState, SegmentedControl, Skeleton, Pagina } from '@/shared/ui'
+import { Badge, Button, EmptyState, ErrorState, SegmentedControl, Skeleton, Pagina, Card } from '@/shared/ui'
 import type { InsumoDto } from '@/shared/contracts/_generated/estoque_insumos'
 import { useInsumos } from '../api'
 import { InsumoLinha } from '../components/InsumoLinha'
@@ -114,9 +114,9 @@ function Esqueleto() {
   return (
     <div aria-busy="true" aria-label="Carregando insumos" className="grid gap-3">
       {[0, 1, 2].map((i) => (
-        <div
+        <Card
           key={i}
-          className="flex flex-col gap-3 rounded-card border border-linha bg-cartao p-4 md:flex-row md:items-center md:justify-between md:gap-6"
+          className="flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between md:gap-6"
         >
           <div className="min-w-0 flex-1">
             <Skeleton className="h-5 w-40" />
@@ -132,7 +132,7 @@ function Esqueleto() {
               <Skeleton className="h-11 w-11 rounded-pill" />
             </div>
           </div>
-        </div>
+        </Card>
       ))}
     </div>
   )

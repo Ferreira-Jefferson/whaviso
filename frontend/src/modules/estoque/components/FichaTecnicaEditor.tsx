@@ -9,18 +9,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Boxes, Plus, Trash2 } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import {
-  Banner,
-  Button,
-  EmptyState,
-  ErrorState,
-  Field,
-  Input,
-  MoneyText,
-  Select,
-  Skeleton,
-  useToast,
-} from '@/shared/ui'
+import { Banner, Button, EmptyState, ErrorState, Field, Input, MoneyText, Select, Skeleton, useToast, Card } from '@/shared/ui'
 import type { InsumoDto } from '@/shared/contracts/_generated/estoque_insumos'
 import type { FichaTecnicaSaida } from '@/shared/contracts/_generated/ficha_tecnica'
 import { useDefinirFichaTecnica, useFichaTecnica, useItensCardapio } from '../api'
@@ -178,7 +167,7 @@ export function FichaTecnicaEditor({ insumos }: Props) {
 
   return (
     <div className="grid gap-4">
-      <div className="rounded-card border border-linha bg-cartao p-4">
+      <Card className="p-4">
         {itens.isPending && <Skeleton className="h-11" />}
         {itens.isError && <ErrorState aoTentarDeNovo={() => void itens.refetch()} />}
         {itens.isSuccess && (itens.data.length === 0 ? (
@@ -196,7 +185,7 @@ export function FichaTecnicaEditor({ insumos }: Props) {
             />
           </Field>
         ))}
-      </div>
+      </Card>
 
       {erro && <Banner tom="erro">{erro}</Banner>}
 
@@ -210,7 +199,7 @@ export function FichaTecnicaEditor({ insumos }: Props) {
       {itemId && ficha.isError && <ErrorState aoTentarDeNovo={() => void ficha.refetch()} />}
 
       {itemId && ficha.isSuccess && (
-        <div className="rounded-card border border-linha bg-cartao p-4">
+        <Card className="p-4">
           {linhas.length === 0 ? (
             <EmptyState
               icone={<Boxes className="size-7" aria-hidden />}
@@ -294,7 +283,7 @@ export function FichaTecnicaEditor({ insumos }: Props) {
               </div>
             </div>
           )}
-        </div>
+        </Card>
       )}
 
       {!itemId && itens.isSuccess && itens.data.length > 0 && (

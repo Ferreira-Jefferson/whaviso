@@ -2,7 +2,7 @@
 // destaque quando esta abaixo do minimo. Acoes: registrar movimento e editar. Mobile-first
 // (empilha no celular, linha no desktop), alvos de toque >= 44px.
 import { ArrowDownUp, Pencil } from 'lucide-react'
-import { Badge, Button, MoneyText, cn } from '@/shared/ui'
+import { Badge, Button, MoneyText, cn, Card } from '@/shared/ui'
 import type { InsumoDto } from '@/shared/contracts/_generated/estoque_insumos'
 import { saldoComUnidade } from '../estados'
 
@@ -15,11 +15,11 @@ interface Props {
 export function InsumoLinha({ insumo, aoMovimentar, aoEditar }: Props) {
   const baixo = insumo.abaixo_minimo
   return (
-    <div
+    <Card
       className={cn(
-        'flex flex-col gap-3 rounded-card border bg-cartao p-4 md:flex-row md:items-center md:justify-between md:gap-6',
-        baixo ? 'border-ambar/50 bg-ambar-claro/30' : 'border-linha',
-        !insumo.ativo && 'opacity-60',
+        'flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between md:gap-6',
+        !insumo.ativo && 'bg-papel-2',
+        baixo && 'border-ambar/50 bg-ambar-claro/30',
       )}
     >
       <div className="min-w-0">
@@ -36,9 +36,9 @@ export function InsumoLinha({ insumo, aoMovimentar, aoEditar }: Props) {
           {insumo.custo_unitario_centavos !== null && (
             <>
               {/* Separador no texto (sem aria-hidden): leitor de tela e cópia de texto não colam as duas partes. */}
-              <span className="mx-1.5 text-tinta-2/50">{' · '}</span>
+              <span className="mx-1.5">{' · '}</span>
               Custo: <MoneyText centavos={insumo.custo_unitario_centavos} />
-              <span className="text-tinta-2/80">{` / ${insumo.unidade}`}</span>
+              <span>{` / ${insumo.unidade}`}</span>
             </>
           )}
         </p>
@@ -61,6 +61,6 @@ export function InsumoLinha({ insumo, aoMovimentar, aoEditar }: Props) {
           </Button>
         </div>
       </div>
-    </div>
+    </Card>
   )
 }

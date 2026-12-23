@@ -4,7 +4,7 @@
 import { useState } from 'react'
 import { Boxes } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { Badge, Button, EmptyState, ErrorState, Input, Skeleton, Switch, cn } from '@/shared/ui'
+import { Badge, Button, EmptyState, ErrorState, Input, Skeleton, Switch, cn, Card } from '@/shared/ui'
 import type { EstoqueItemDto } from '@/shared/contracts/_generated/estoque_itens'
 import { useDefinirControleItem, useItensEstoque } from '../api'
 
@@ -69,11 +69,11 @@ function LinhaItem({ item }: { item: EstoqueItemDto }) {
   }
 
   return (
-    <div
+    <Card
       className={cn(
-        'flex flex-col gap-3 rounded-card border bg-cartao p-4 md:flex-row md:items-center md:justify-between md:gap-6',
-        zerado ? 'border-ambar/50 bg-ambar-claro/30' : 'border-linha',
-        !item.ativo && 'opacity-60',
+        'flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between md:gap-6',
+        !item.ativo && 'bg-papel-2',
+        zerado && 'border-ambar/50 bg-ambar-claro/30',
       )}
     >
       <div className="min-w-0">
@@ -106,7 +106,7 @@ function LinhaItem({ item }: { item: EstoqueItemDto }) {
           </>
         )}
       </div>
-    </div>
+    </Card>
   )
 }
 

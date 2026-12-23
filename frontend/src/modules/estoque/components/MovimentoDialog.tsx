@@ -136,7 +136,7 @@ export function MovimentoDialog({ aberto, insumo, onFechar }: Props) {
                           {ROTULO_TIPO_MOVIMENTO[m.tipo]}
                         </Badge>
                         {m.motivo && <p className="mt-1 truncate text-xs text-tinta-2">{m.motivo}</p>}
-                        <p className="mt-0.5 text-xs text-tinta-2/80">{dataHoraPtBR(m.criado_em)}</p>
+                        <p className="mt-0.5 text-xs text-tinta-2">{dataHoraPtBR(m.criado_em)}</p>
                       </div>
                       <div className="shrink-0 text-right">
                         <p className={cn('tabular text-sm leading-tight', corValor)}>
