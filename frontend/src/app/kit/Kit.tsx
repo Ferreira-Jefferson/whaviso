@@ -297,6 +297,7 @@ export default function Kit() {
           <AlertaClienteSuspeito motivo="Exemplo de motivo." />
           <Skeleton className="h-16 w-full" />
           <EmptyState titulo="Nada por aqui" descricao="Diga o próximo passo." icone={<Inbox aria-hidden className="size-8" />} acao={<Button>Criar</Button>} />
+          <EmptyState compacto titulo="Nenhum movimento" descricao="Dentro de um cartão." />
           <ErrorState aoTentarDeNovo={() => undefined} />
           <ErrorState compacto titulo="Itens não carregaram" aoTentarDeNovo={() => undefined} />
           <AreaErroConsole erro={null} aoTentarDeNovo={() => undefined} />

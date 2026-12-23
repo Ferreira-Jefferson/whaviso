@@ -24,7 +24,7 @@ export function SecaoPagamentos({ periodo }: { periodo: Periodo }) {
         {q.isPending ? (
           <div className="grid gap-3" aria-busy="true"><Skeleton className="h-8 w-full" /><Skeleton className="h-8 w-full" /><Skeleton className="h-8 w-2/3" /></div>
         ) : d && d.linhas.length === 0 ? (
-          <EmptyState icone={<CreditCard className="size-7" aria-hidden />} titulo="Nenhum pagamento no período" descricao="Vendas lançadas no caixa e Pix confirmados aparecem aqui." />
+          <EmptyState compacto titulo="Nenhum pagamento no período" descricao="Vendas lançadas no caixa e Pix confirmados aparecem aqui." />
         ) : (
           <ul className="flex flex-col gap-4">
             {[...(d?.linhas ?? [])].sort((a, b) => b.valor_centavos - a.valor_centavos).map((l) => {

@@ -26,7 +26,7 @@ export function ListaImportacoes({ selecionada, aoAbrir }: Props) {
   if (consulta.isError) return <ErrorState aoTentarDeNovo={() => void consulta.refetch()} />
   if (lista.length === 0) {
     return (
-      <EmptyState
+      <EmptyState compacto
         titulo="Nenhuma importação ainda"
         descricao="Envie a foto ou o PDF do cardápio para começar."
       />

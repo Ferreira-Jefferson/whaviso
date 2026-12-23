@@ -17,7 +17,7 @@ function ListaMotivos({ titulo, vazio, carregando, motivos }: { titulo: string; 
         {carregando ? (
           <div className="grid gap-2" aria-busy="true"><Skeleton className="h-6 w-full" /><Skeleton className="h-6 w-2/3" /></div>
         ) : motivos && motivos.length === 0 ? (
-          <EmptyState icone={<CircleAlert className="size-7" aria-hidden />} titulo={vazio} descricao="Os pedidos aparecem aqui, agrupados pelo motivo." />
+          <EmptyState compacto titulo={vazio} descricao="Os pedidos aparecem aqui, agrupados pelo motivo." />
         ) : (
           <ul className="flex flex-col gap-3.5">
             {motivos?.map((m) => (

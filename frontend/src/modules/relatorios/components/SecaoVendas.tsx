@@ -271,7 +271,7 @@ export function SecaoVendas({ periodo }: { periodo: Periodo }) {
                   ))}
                 </div>
               ) : d && d.linhas.length === 0 ? (
-                <EmptyState icone={<ShoppingBag className="size-7" aria-hidden />} titulo="Sem vendas no período" descricao="Só pedidos entregues entram aqui. Ajuste o período ou os filtros." />
+                <EmptyState compacto titulo="Sem vendas no período" descricao="Só pedidos entregues entram aqui. Ajuste o período ou os filtros." />
               ) : (
                 d && <TableResponsive legenda="Vendas" colunas={colunas} linhas={d.linhas} chaveLinha={(l) => l.chave} />
               )}

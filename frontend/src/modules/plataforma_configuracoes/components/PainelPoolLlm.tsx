@@ -107,8 +107,7 @@ export function PainelPoolLlm() {
       )}
       {lista.isError && <AreaErroConsole semPermissao={SEM_PERMISSAO} erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />}
       {lista.isSuccess && itens.length === 0 && (
-        <EmptyState
-          icone={<Sparkles className="size-7" aria-hidden />}
+        <EmptyState compacto
           titulo="Nenhuma chave no pool ainda"
           descricao="Crie a primeira chave para poder atribuí-la a uma loja."
         />

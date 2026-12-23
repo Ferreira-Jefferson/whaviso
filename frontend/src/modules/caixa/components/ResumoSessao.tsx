@@ -165,9 +165,10 @@ export function ResumoSessao({ relatorio }: ResumoSessaoProps) {
 
         {movimentos.length === 0 ? (
           <EmptyState
+            compacto
             titulo="Nenhum movimento registrado ainda nesta sessão."
             descricao="Registre uma venda, sangria ou suprimento para começar."
-            className="bg-papel-2 px-4 py-8"
+            className="bg-papel-2"
           />
         ) : (
           <ul className="flex flex-col divide-y divide-linha">

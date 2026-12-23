@@ -171,8 +171,7 @@ export function FichaTecnicaEditor({ insumos }: Props) {
         {itens.isPending && <Skeleton className="h-11" />}
         {itens.isError && <ErrorState aoTentarDeNovo={() => void itens.refetch()} />}
         {itens.isSuccess && (itens.data.length === 0 ? (
-          <EmptyState
-            icone={<Boxes className="size-7" aria-hidden />}
+          <EmptyState compacto
             titulo="Nenhum item no cardápio"
             descricao="Cadastre itens no cardápio primeiro: a ficha técnica descreve o que cada item consome."
           />
@@ -201,8 +200,7 @@ export function FichaTecnicaEditor({ insumos }: Props) {
       {itemId && ficha.isSuccess && (
         <Card className="p-4">
           {linhas.length === 0 ? (
-            <EmptyState
-              icone={<Boxes className="size-7" aria-hidden />}
+            <EmptyState compacto
               titulo="Este item ainda não tem ficha"
               descricao="Adicione os insumos que uma unidade do item consome para dar baixa no estoque a cada venda."
               acao={

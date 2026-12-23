@@ -1,7 +1,6 @@
 // Razao de eventos de custo (so categoria, origem, valor, quantidade e id de referencia:
 // nunca conteudo de conversa nem telefone). Filtro por categoria e "carregar mais".
 import { useState } from 'react'
-import { Receipt } from 'lucide-react'
 import { Badge, CarregarMais, EmptyState, ErrorState, Select, Skeleton } from '@/shared/ui'
 import { formatarCentavos, formatarDataHora } from '@/shared/format'
 import { useEventosCusto, type CategoriaCusto } from '../api'
@@ -29,7 +28,7 @@ export function EventosCusto({ periodo }: { periodo: Periodo }) {
       ) : q.isPending ? (
         <div className="grid gap-2" aria-busy="true"><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-2/3" /></div>
       ) : itens.length === 0 ? (
-        <EmptyState icone={<Receipt className="size-7" aria-hidden />} titulo="Nenhum custo registrado" descricao="Quando houver uso de IA, mensagens ou outros serviços, cada evento aparece aqui." />
+        <EmptyState compacto titulo="Nenhum custo registrado" descricao="Quando houver uso de IA, mensagens ou outros serviços, cada evento aparece aqui." />
       ) : (
         <>
           <ul className="divide-y divide-linha">

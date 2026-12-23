@@ -1,6 +1,5 @@
 // Coortes mensais de clientes (mes do primeiro pedido) e retencao nos meses seguintes.
 // So contagens: nenhum cliente e identificado. A matriz rola dentro do proprio cartao.
-import { Users } from 'lucide-react'
 import { Card, EmptyState, Skeleton, cn } from '@/shared/ui'
 import { useCoortes } from '../api'
 import type { Periodo } from '../periodo'
@@ -31,7 +30,7 @@ export function SecaoCoortes({ periodo }: { periodo: Periodo }) {
         {q.isPending ? (
           <div className="grid gap-2" aria-busy="true"><Skeleton className="h-6 w-full" /><Skeleton className="h-6 w-full" /><Skeleton className="h-6 w-2/3" /></div>
         ) : d && d.coortes.length === 0 ? (
-          <EmptyState icone={<Users className="size-7" aria-hidden />} titulo="Ainda não há coortes" descricao="Quando houver clientes com pedidos em mais de um mês, a retenção aparece aqui." />
+          <EmptyState compacto titulo="Ainda não há coortes" descricao="Quando houver clientes com pedidos em mais de um mês, a retenção aparece aqui." />
         ) : (
           <>
             <div className="overflow-x-auto">

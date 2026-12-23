@@ -2,7 +2,7 @@
 // Busca o detalhe por id (useComanda); loading/empty/error proprios. Ao fechar, avisa o pai
 // para limpar a selecao. Fechar e pessimista (ConfirmDialog): a mesa volta a ficar livre.
 import { useState } from 'react'
-import { Plus, Receipt, X } from 'lucide-react'
+import { Plus, X } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import {
   Banner, BotaoIcone, Button, Card, ConfirmDialog, EmptyState, ErrorState, Field, LinkTexto, Select, Skeleton, useToast,
@@ -81,8 +81,7 @@ export function ComandaPanel({ comandaId, aoLancarItem, aoFechada, aoVoltar }: P
 
           {c.itens.length === 0 ? (
             <EmptyState
-              className="px-4 py-8"
-              icone={<Receipt className="size-6" aria-hidden />}
+              compacto
               titulo="Nenhum item lançado ainda."
               descricao='Use "Lançar item" para começar a comanda.'
             />
