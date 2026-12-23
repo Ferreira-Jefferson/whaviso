@@ -148,7 +148,7 @@ function Formulario({ fornecedor, aoFechar }: { fornecedor: Fornecedor | null; a
 
       <div className="flex flex-col gap-2">
         {ehEdicao && (
-          <div className="flex flex-wrap items-center gap-2 text-xs text-tinta-2">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-tinta-2 pointer-coarse:gap-x-4 pointer-coarse:gap-y-7 pointer-coarse:py-2">
             <Lock className="size-3.5 flex-none" aria-hidden />
             {removerTelefone ? (
               <span>O telefone será removido ao salvar.</span>
