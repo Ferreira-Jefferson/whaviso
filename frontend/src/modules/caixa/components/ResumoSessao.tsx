@@ -144,7 +144,7 @@ export function ResumoSessao({ relatorio }: ResumoSessaoProps) {
               <Dado
                 key={forma}
                 rotulo={ROTULO_FORMA[forma]}
-                className="items-center rounded-input border border-linha bg-papel-2 px-3 py-2"
+                className="items-center rounded-input border border-linha bg-papel-2 px-3 py-2 [&>dt]:max-w-none [&>dt]:flex-auto"
               >
                 <MoneyText
                   centavos={total_por_forma[forma]}
