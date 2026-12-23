@@ -152,3 +152,4 @@ Um só laboratório local serve a todos. Ele tem banco local e dados fictícios.
 - Comece pelo código. O laboratório demora alguns minutos para subir. Os dois endereços respondem 200 quando ele está pronto.
 - Abra janelas à vontade, mas não salve nem apague dados: os outros usam a mesma base.
 - O laboratório caiu? Deixe recado para o orquestrador na sua resposta final ou espere. Não suba outro.
+- Atenção: a pasta `scratchpad/a16` tem uma junção para `frontend/node_modules`. Não apague essa pasta com remoção recursiva: ela pode apagar as dependências reais do front. No fim, o orquestrador derruba o laboratório e remove a junção antes.
