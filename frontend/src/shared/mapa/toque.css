@@ -1,6 +1,16 @@
-/* Mapa no toque: botões de zoom e alças de arrastar com 44 px. No computador nada muda.
+/* Mapa no toque: botões de zoom, alças de arrastar e paradas com 44 px. No computador nada muda.
    Importar depois de 'leaflet/dist/leaflet.css'. */
+/* Acerto extra das paradas (MapaLeaflet do despacho): só existe no toque. */
+.leaflet-marker-icon.whv-mapa-acerto {
+  display: none;
+}
+
 @media (pointer: coarse) {
+  .leaflet-marker-icon.whv-mapa-acerto {
+    display: block;
+    border-radius: 50%;
+  }
+
   .leaflet-container.leaflet-touch .leaflet-bar a {
     width: 44px;
     height: 44px;

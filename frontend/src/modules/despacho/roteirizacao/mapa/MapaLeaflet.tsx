@@ -41,6 +41,12 @@ function iconeParada(numero: number, cor: string, destaque: boolean): L.DivIcon 
   return L.divIcon({ html, className: 'whv-mapa-parada', iconSize: [tam, tam], iconAnchor: [tam / 2, tam / 2] })
 }
 
+// Área de acerto de 44 px da parada, só no toque (toque.css). Fica num marcador próprio, abaixo de
+// todos os outros: o desenho de uma parada sempre vence a margem da vizinha.
+function iconeAcerto(): L.DivIcon {
+  return L.divIcon({ className: 'whv-mapa-acerto', iconSize: [44, 44], iconAnchor: [22, 22] })
+}
+
 export default function MapaLeaflet({ origem, trajetos, ativa, onAtiva }: Props) {
   const elRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<L.Map | null>(null)
@@ -116,14 +122,18 @@ export default function MapaLeaflet({ origem, trajetos, ativa, onAtiva }: Props)
           .addTo(camada)
       }
       for (const p of t.paradas) {
-        const m = L.marker([p.ponto.lat, p.ponto.lng], {
+        const ponto: L.LatLngTuple = [p.ponto.lat, p.ponto.lng]
+        const marcador = L.marker(ponto, {
           icon: iconeParada(p.ordem, t.cor, destaque),
           opacity: apagado ? 0.4 : 1,
           title: `Corrida ${t.ordemSaida} · parada ${p.ordem} · pedido ${p.parada.codigo}`,
         })
-          .bindTooltip(`Pedido ${p.parada.codigo}`, { direction: 'top' })
-          .on('click', () => onAtivaRef.current(t.ordemSaida))
-        m.addTo(camada)
+        const acerto = L.marker(ponto, { icon: iconeAcerto(), keyboard: false, zIndexOffset: -100_000 })
+        for (const m of [acerto, marcador]) {
+          m.bindTooltip(`Pedido ${p.parada.codigo}`, { direction: 'top' })
+            .on('click', () => onAtivaRef.current(t.ordemSaida))
+            .addTo(camada)
+        }
       }
     }
   }, [origem, trajetos, ativa])
