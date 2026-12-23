@@ -45,7 +45,7 @@ export function InsumoLinha({ insumo, aoMovimentar, aoEditar }: Props) {
       </div>
 
       <div className="flex items-center justify-between gap-3 md:justify-end md:gap-5">
-        <div className="md:text-right">
+        <div className="shrink-0 whitespace-nowrap md:text-right">
           <p className={cn('tabular text-xl leading-none', baixo ? 'text-ambar-numero' : 'text-tinta')}>
             {saldoComUnidade(insumo.quantidade_atual, insumo.unidade)}
           </p>
