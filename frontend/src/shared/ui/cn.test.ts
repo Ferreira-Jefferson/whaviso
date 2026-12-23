@@ -9,4 +9,8 @@ describe('cn com os nomes do index.css', () => {
     expect(cn('text-sm', 'text-mini')).toBe('text-mini')
     expect(cn('shadow-janela', 'shadow-cartao')).toBe('shadow-cartao')
   })
+  it('o raio passado por último vence o raio de base da peça', () => {
+    expect(cn('rounded-pill', 'rounded-card')).toBe('rounded-card')
+    expect(cn('rounded-input', 'rounded-pill')).toBe('rounded-pill')
+  })
 })
