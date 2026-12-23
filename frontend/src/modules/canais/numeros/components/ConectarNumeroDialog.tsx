@@ -6,7 +6,7 @@
 //   - modo 'reconectar':  so um novo code para rotacionar o token (POST /numeros/:id/reconectar).
 // Segredo: o `codigo` e sensivel (SEC-020) -> autoComplete off, nunca persistido nem exibido
 // de volta; o token nunca aparece nesta tela.
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Info, PencilLine, ShieldCheck } from 'lucide-react'
 import { Banner, Button, Dialog, Field, Input } from '@/shared/ui'
 import { ConexaoCanceladaError, useEmbeddedSignup } from '@/shared/meta_signup'
@@ -26,9 +26,6 @@ interface ConectarNumeroDialogProps {
 
 const VAZIO = { codigo: '', phone_number_id: '', waba_id: '' }
 
-const botaoLink =
-  'inline-flex items-center gap-1.5 self-start text-sm font-medium text-salvia transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia disabled:cursor-not-allowed disabled:opacity-50'
-
 export function ConectarNumeroDialog({
   aberto,
   modo,
@@ -39,6 +36,7 @@ export function ConectarNumeroDialog({
 }: ConectarNumeroDialogProps) {
   const { disponivel, carregando: lancandoPopup, lancar, cancelar } = useEmbeddedSignup()
   const loja = useLojaAtiva()
+  const idForm = useId()
   const [form, setForm] = useState(VAZIO)
   // Sem o popup disponivel, ja comeca no modo manual; com ele, o manual e opcional (recolhido).
   const [manual, setManual] = useState(!disponivel)
@@ -121,7 +119,7 @@ export function ConectarNumeroDialog({
               {rotuloMeta}
             </Button>
           ) : (
-            <Button variante="primary" className="w-full" loading={bloqueado} onClick={enviarManual}>
+            <Button type="submit" form={idForm} variante="primary" className="w-full" loading={bloqueado}>
               {rotuloManual}
             </Button>
           )}
@@ -159,22 +157,25 @@ export function ConectarNumeroDialog({
             {erroPopup && <Banner tom="erro">{erroPopup}</Banner>}
             {erro && <Banner tom="erro">{erro}</Banner>}
 
-            <button
+            <Button
               type="button"
+              variante="ghost"
+              tamanho="sm"
+              className="-ml-3 self-start"
               onClick={() => {
                 cancelar()
                 setErroPopup(null)
                 setManual(true)
               }}
               disabled={enviando}
-              className={botaoLink}
             >
               <PencilLine strokeWidth={1.75} className="size-4" aria-hidden />
               Prefiro o passo a passo manual
-            </button>
+            </Button>
           </>
         ) : (
           <form
+            id={idForm}
             className="flex flex-col gap-4"
             noValidate
             onSubmit={(e) => {
@@ -241,21 +242,20 @@ export function ConectarNumeroDialog({
             {erro && <Banner tom="erro">{erro}</Banner>}
 
             {disponivel && (
-              <button
+              <Button
                 type="button"
+                variante="ghost"
+                tamanho="sm"
+                className="-ml-3 self-start"
                 onClick={() => {
                   setErroPopup(null)
                   setManual(false)
                 }}
                 disabled={bloqueado}
-                className={botaoLink}
               >
                 Voltar para a conexão pela janela da Meta
-              </button>
+              </Button>
             )}
-
-            {/* Submit implicito pelo Enter dentro do form; o botao visivel fica no rodape do Dialog. */}
-            <button type="submit" className="hidden" aria-hidden tabIndex={-1} />
           </form>
         )}
 

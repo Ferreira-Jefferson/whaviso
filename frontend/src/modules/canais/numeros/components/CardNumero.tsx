@@ -3,7 +3,7 @@
 // vem no contrato, entao nao ha o que mascarar aqui: o cuidado e nunca exibir mais do que
 // o contrato entrega.
 import { Pause, Play, RotateCw, ShieldCheck, Smartphone, Trash2 } from 'lucide-react'
-import { Badge, Button, Card, IconChip, cn } from '@/shared/ui'
+import { Badge, Button, Card, Dado, IconChip, cn } from '@/shared/ui'
 import { dataHoraPtBR } from '@/shared/format'
 import { StatusNumeroBadge } from './StatusNumeroBadge'
 import type { NumeroSaida } from '../api'
@@ -31,7 +31,7 @@ export function CardNumero({ numero, ocupado, onPausar, onReativar, onReconectar
   const removido = numero.status === 'removido'
 
   return (
-    <Card className={cn('flex flex-col gap-4', removido && 'opacity-70')}>
+    <Card className={cn('flex flex-col gap-4', removido && 'bg-papel-2')}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
           <IconChip tom={TOM_POR_STATUS[numero.status]} tamanho="md" className="mt-0.5">
@@ -46,14 +46,12 @@ export function CardNumero({ numero, ocupado, onPausar, onReativar, onReconectar
       </div>
 
       <dl className="grid gap-2.5 border-t border-linha pt-4 text-sm">
-        <div className="flex items-center justify-between gap-3">
-          <dt className="flex-none text-tinta-2">ID do número</dt>
-          <dd className="min-w-0 break-all text-right font-mono text-xs text-tinta">{numero.phone_number_id}</dd>
-        </div>
-        <div className="flex items-center justify-between gap-3">
-          <dt className="flex-none text-tinta-2">Conta (WABA)</dt>
-          <dd className="min-w-0 break-all text-right font-mono text-xs text-tinta">{numero.waba_id}</dd>
-        </div>
+        <Dado rotulo="ID do número" classNameValor="break-all font-mono text-xs font-normal">
+          {numero.phone_number_id}
+        </Dado>
+        <Dado rotulo="Conta (WABA)" classNameValor="break-all font-mono text-xs font-normal">
+          {numero.waba_id}
+        </Dado>
         <div className="flex items-center justify-between gap-3">
           <dt className="flex-none text-tinta-2">Verificação</dt>
           <dd>

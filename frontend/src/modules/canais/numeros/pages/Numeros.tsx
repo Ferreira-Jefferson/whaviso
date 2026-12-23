@@ -3,7 +3,7 @@
 // por credenciais, sem QR). Estados loading/empty/error; mobile-first. Rota 'numeros' (config).
 import { useState } from 'react'
 import { Plus, Smartphone } from 'lucide-react'
-import { Banner, Button, ConfirmDialog, EmptyState, ErrorState, Skeleton, useToast, Pagina } from '@/shared/ui'
+import { Banner, Button, Card, ConfirmDialog, EmptyState, ErrorState, Skeleton, useToast, Pagina } from '@/shared/ui'
 import { mensagemDeErro } from '@/shared/api_client'
 import { useEmbeddedSignup } from '@/shared/meta_signup'
 import { useTituloComLoja } from '@/shared/tenant'
@@ -139,7 +139,7 @@ export default function Numeros() {
       {lista.isPending && (
         <div className="grid gap-4 md:grid-cols-2" aria-busy="true" aria-label="Carregando números">
           {[0, 1].map((i) => (
-            <div key={i} className="flex flex-col gap-4 rounded-card border border-linha bg-cartao p-5">
+            <Card key={i} className="flex flex-col gap-4">
               <div className="flex items-start gap-3">
                 <Skeleton className="size-10 flex-none rounded-full" />
                 <div className="flex flex-col gap-2">
@@ -149,7 +149,7 @@ export default function Numeros() {
               </div>
               <Skeleton className="h-px w-full" />
               <Skeleton className="h-9 w-full" />
-            </div>
+            </Card>
           ))}
         </div>
       )}

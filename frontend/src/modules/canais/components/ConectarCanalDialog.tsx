@@ -1,6 +1,6 @@
 // Conecta um canal ou troca a credencial. A credencial e WRITE-ONLY: campo de senha, sem
 // autocompletar, e limpo assim que o envio termina (com sucesso ou nao). Nunca e exibida de volta.
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { ApiError, mensagemDeErro } from '@/shared/api_client'
 import { Banner, Button, Dialog, Field, Input, useToast } from '@/shared/ui'
 import { CredencialCanal, type CanalEstado } from '@/shared/contracts/_generated/canais'
@@ -19,6 +19,7 @@ export function ConectarCanalDialog({ canal, atual, onFechar }: Props) {
   const conectar = useConectarCanal()
   const { mostrarToast } = useToast()
   const loja = useLojaAtiva()
+  const idForm = useId()
   const [credencial, setCredencial] = useState('')
   const [merchant, setMerchant] = useState('')
   const [rotulo, setRotulo] = useState('')
@@ -77,7 +78,7 @@ export function ConectarCanalDialog({ canal, atual, onFechar }: Props) {
       className="max-w-md"
       acoes={
         <>
-          <Button className="w-full" loading={conectar.isPending} onClick={() => void salvar()}>
+          <Button type="submit" form={idForm} className="w-full" loading={conectar.isPending}>
             {atual ? 'Trocar credencial' : 'Conectar'}
           </Button>
           <Button variante="secondary" className="w-full" disabled={conectar.isPending} onClick={onFechar}>
@@ -87,10 +88,11 @@ export function ConectarCanalDialog({ canal, atual, onFechar }: Props) {
       }
     >
       <form
+        id={idForm}
         className="flex flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault()
-          void salvar()
+          if (!conectar.isPending) void salvar()
         }}
         noValidate
       >

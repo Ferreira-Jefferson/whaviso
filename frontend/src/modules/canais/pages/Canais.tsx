@@ -6,6 +6,7 @@ import { Inbox } from 'lucide-react'
 import {
   Badge,
   Banner,
+  Card,
   EmptyState,
   ErrorState,
   MoneyText,
@@ -55,7 +56,7 @@ export default function Canais() {
       {canais.isPending && (
         <div className="grid gap-4 md:grid-cols-2" aria-busy="true" aria-label="Carregando canais">
           {[0, 1].map((i) => (
-            <div key={i} className="flex flex-col gap-4 rounded-card border border-linha bg-cartao p-5">
+            <Card key={i} className="flex flex-col gap-4">
               <div className="flex items-start gap-3">
                 <Skeleton className="size-10 flex-none rounded-full" />
                 <div className="flex flex-col gap-2">
@@ -65,7 +66,7 @@ export default function Canais() {
               </div>
               <Skeleton className="h-px w-full" />
               <Skeleton className="h-9 w-full" />
-            </div>
+            </Card>
           ))}
         </div>
       )}
