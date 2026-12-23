@@ -1,7 +1,7 @@
 // Conclui um follow-up. Atividade e imutavel: concluir = registrar uma NOVA atividade que referencia
 // o follow-up. O tipo diz como foi feito (nota exige texto, como no servidor).
 import { useState } from 'react'
-import { Banner, Button, Dialog, Field, Select, useToast } from '@/shared/ui'
+import { Banner, Button, Dialog, Field, Select, Textarea, useToast } from '@/shared/ui'
 import type { TipoAtividadeProspecto } from '@/shared/contracts/_generated/enums'
 import { useCriarAtividade } from '../api'
 import { ROTULO_ATIVIDADE, TIPOS_CONCLUSAO } from '../rotulos'
@@ -64,13 +64,7 @@ function Formulario({ alvo, aoFechar }: { alvo: AlvoConclusao; aoFechar: () => v
         />
       </Field>
       <Field label="O que aconteceu">
-        <textarea
-          value={texto}
-          onChange={(e) => setTexto(e.target.value)}
-          rows={3}
-          maxLength={2000}
-          className="w-full rounded-input border border-linha-campo bg-cartao px-3 py-2.5 text-sm text-tinta focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
-        />
+        <Textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={3} maxLength={2000} />
       </Field>
       {erro && <Banner tom="erro">{erro}</Banner>}
       <div className="flex flex-col gap-2">

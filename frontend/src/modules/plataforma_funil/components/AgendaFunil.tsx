@@ -2,7 +2,7 @@
 // dia (America/Sao_Paulo). Por padrao so os do operador logado; "Equipe toda" mostra todos.
 import { useMemo, useState } from 'react'
 import { AlertTriangle, CalendarCheck, Clock } from 'lucide-react'
-import { AreaErroConsole, Badge, Button, EmptyState, SegmentedControl, Skeleton, cn } from '@/shared/ui'
+import { AreaErroConsole, Badge, Button, Card, CartaoClicavel, EmptyState, SegmentedControl, Skeleton, cn } from '@/shared/ui'
 import { diaSaoPaulo, formatarData, formatarHora } from '@/shared/format'
 import type { AgendaFollowUpDto } from '@/shared/contracts/_generated/plataforma_funil'
 import { useAgenda } from '../api'
@@ -56,17 +56,12 @@ export function AgendaFunil({ aoAbrir }: { aoAbrir: (id: string) => void }) {
   }, [agenda.data])
 
   const linha = (f: AgendaFollowUpDto) => (
-    <li
-      key={f.atividade_id}
-      className={cn(
-        'flex flex-wrap items-center justify-between gap-3 rounded-card border bg-cartao p-4',
-        f.atrasado ? 'border-linha border-l-2 border-l-barro' : 'border-linha',
-      )}
-    >
-      <button
-        type="button"
+    <li key={f.atividade_id}>
+      <Card className={cn('flex flex-wrap items-center justify-between gap-3 p-4', f.atrasado && 'border-l-2 border-l-barro')}>
+      <CartaoClicavel
+        denso
         onClick={() => aoAbrir(f.prospecto_id)}
-        className="min-w-0 flex-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia"
+        className="w-auto min-w-0 flex-1 flex-col items-start justify-center gap-0 border-0 bg-transparent p-0 text-base hover:bg-transparent"
       >
         <span className="flex flex-wrap items-center gap-2">
           <span className="font-medium text-tinta">{f.nome_restaurante}</span>
@@ -80,14 +75,15 @@ export function AgendaFunil({ aoAbrir }: { aoAbrir: (id: string) => void }) {
             {f.descricao ? ` · ${f.descricao}` : ''}
           </span>
         </span>
-      </button>
+      </CartaoClicavel>
       <Button
         variante="secondary"
-        className="min-h-9 px-4 py-1.5"
+        tamanho="sm"
         onClick={() => setConcluindo({ prospectoId: f.prospecto_id, atividadeId: f.atividade_id, nomeRestaurante: f.nome_restaurante })}
       >
         Concluir
       </Button>
+      </Card>
     </li>
   )
 

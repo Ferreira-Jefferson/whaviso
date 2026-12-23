@@ -1,10 +1,11 @@
 // Lista de prospectos: busca (nome do restaurante/contato), filtro por estagio e cidade, paginacao
 // por cursor. Telefone aparece so mascarado.
 import { useEffect, useMemo, useState } from 'react'
-import { Search, UserSearch } from 'lucide-react'
+import { UserSearch } from 'lucide-react'
 import {
   Badge,
-  Button,
+  CampoBusca,
+  CarregarMais,
   EmptyState,
   Input,
   Select,
@@ -63,18 +64,14 @@ export function ListaProspectos({ aoAbrir }: { aoAbrir: (id: string) => void }) 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="relative min-w-56 flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-tinta-2" aria-hidden />
-          <Input
-            type="search"
-            value={texto}
-            onChange={(e) => setTexto(e.target.value)}
-            placeholder="Buscar restaurante ou contato"
-            aria-label="Buscar prospectos"
-            maxLength={120}
-            className="pl-9"
-          />
-        </div>
+        <CampoBusca
+          rotulo="Buscar prospectos"
+          placeholder="Buscar restaurante ou contato"
+          valor={texto}
+          aoMudar={setTexto}
+          maxLength={120}
+          className="min-w-56 flex-1"
+        />
         <Input
           value={cidadeTexto}
           onChange={(e) => setCidadeTexto(e.target.value)}
@@ -109,13 +106,7 @@ export function ListaProspectos({ aoAbrir }: { aoAbrir: (id: string) => void }) 
             {filtrando ? ' no filtro atual' : ''}
           </p>
           <TableResponsive colunas={COLUNAS} linhas={itens} chaveLinha={(p) => p.id} onRowClick={(p) => aoAbrir(p.id)} legenda="Prospectos" />
-          {lista.hasNextPage && (
-            <div className="flex justify-center">
-              <Button variante="secondary" loading={lista.isFetchingNextPage} onClick={() => void lista.fetchNextPage()}>
-                Carregar mais
-              </Button>
-            </div>
-          )}
+          <CarregarMais temMais={lista.hasNextPage} carregando={lista.isFetchingNextPage} aoCarregar={() => void lista.fetchNextPage()} />
         </>
       )}
     </div>

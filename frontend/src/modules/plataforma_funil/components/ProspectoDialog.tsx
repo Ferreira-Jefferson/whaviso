@@ -1,19 +1,24 @@
 // Detalhe do prospecto (operador): contato (telefone mascarado, "Mostrar número" para ligar), estagio com
 // historico, vinculo com a conta e linha do tempo de atividades (append-only) com follow-ups.
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState } from 'react'
 import { Pencil, UserRound } from 'lucide-react'
 import {
   Badge,
   Banner,
   Button,
+  CarregarMais,
+  cn,
   ConfirmDialog,
+  Dado,
   DateInput,
   Dialog,
   Field,
   Input,
+  SecaoJanela,
   Select,
   Skeleton,
   TelefoneRevelavel,
+  Textarea,
   useToast,
   AreaErroConsole,
 } from '@/shared/ui'
@@ -69,15 +74,6 @@ export function ProspectoDialog({ prospectoId, aoFechar }: Props) {
   )
 }
 
-function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
-  return (
-    <section className="mt-5 first:mt-0">
-      <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-tinta-2">{titulo}</h3>
-      {children}
-    </section>
-  )
-}
-
 function Conteudo({ prospecto: p, aoFechar }: { prospecto: ProspectoDetalhe; aoFechar: () => void }) {
   const [editando, setEditando] = useState(false)
   const [destino, setDestino] = useState<EstagioProspecto | null>(null)
@@ -115,38 +111,35 @@ function Conteudo({ prospecto: p, aoFechar }: { prospecto: ProspectoDetalhe; aoF
           <UserRound className="size-3.5 flex-none" aria-hidden />
           {p.responsavel_nome ?? 'sem responsável'}
         </span>
-        <Button variante="ghost" className="ml-auto min-h-9 px-3 py-1.5" onClick={() => setEditando(true)}>
+        <Button variante="ghost" tamanho="sm" className="ml-auto" onClick={() => setEditando(true)}>
           <Pencil className="size-4" aria-hidden />
           Editar
         </Button>
       </div>
 
-      <Secao titulo="Contato">
+      <SecaoJanela titulo="Contato">
         <dl className="grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
-          <Linha rotulo="Nome" valor={p.contato_nome} />
-          <div className="flex items-baseline justify-between gap-3">
-            <dt className="text-tinta-2">Telefone</dt>
-            <dd className="tabular font-medium">
-              <TelefoneRevelavel
-                mascarado={p.contato_telefone_mascarado}
-                aoRevelar={() => revelarTelefoneProspecto(p.id)}
-                mensagemSemPermissao="Sem permissão para ver o número inteiro."
-              />
-            </dd>
-          </div>
-          <Linha rotulo="E-mail" valor={p.contato_email} />
-          <Linha rotulo="Cidade" valor={p.cidade} />
-          <Linha rotulo="Como chegou" valor={p.origem} />
+          <Dado rotulo="Nome">{p.contato_nome ?? 'Não informado'}</Dado>
+          <Dado rotulo="Telefone" classNameValor="tabular">
+            <TelefoneRevelavel
+              mascarado={p.contato_telefone_mascarado}
+              aoRevelar={() => revelarTelefoneProspecto(p.id)}
+              mensagemSemPermissao="Sem permissão para ver o número inteiro."
+            />
+          </Dado>
+          <Dado rotulo="E-mail">{p.contato_email ?? 'Não informado'}</Dado>
+          <Dado rotulo="Cidade">{p.cidade ?? 'Não informado'}</Dado>
+          <Dado rotulo="Como chegou">{p.origem ?? 'Não informado'}</Dado>
         </dl>
         {p.observacoes && <p className="mt-2 whitespace-pre-line text-sm text-tinta-2">{p.observacoes}</p>}
-      </Secao>
+      </SecaoJanela>
 
-      <Secao titulo="Estágio">
+      <SecaoJanela titulo="Estágio">
         {erro && <Banner tom="erro" className="mb-3">{erro}</Banner>}
         {proximos.length > 0 ? (
           <div className="flex flex-wrap gap-2">
             {proximos.map((e) => (
-              <Button key={e} variante={e === 'perdido' ? 'secondary' : 'primary'} className="min-h-9 px-4 py-1.5" disabled={mudar.isPending} onClick={() => setDestino(e)}>
+              <Button key={e} variante={e === 'perdido' ? 'secondary' : 'primary'} tamanho="sm" disabled={mudar.isPending} onClick={() => setDestino(e)}>
                 {ACAO_ESTAGIO[e]}
               </Button>
             ))}
@@ -155,15 +148,15 @@ function Conteudo({ prospecto: p, aoFechar }: { prospecto: ProspectoDetalhe; aoF
           <p className="text-sm text-tinta-2">Virou cliente. O estágio não muda mais por aqui.</p>
         )}
         {p.estagio !== 'ativo' && !p.conta_id && <VincularConta prospectoId={p.id} />}
-      </Secao>
+      </SecaoJanela>
 
-      <Secao titulo="Registrar atividade">
+      <SecaoJanela titulo="Registrar atividade">
         <FormAtividade prospectoId={p.id} />
-      </Secao>
+      </SecaoJanela>
 
-      <Secao titulo="Histórico">
+      <SecaoJanela titulo="Histórico">
         <LinhaDoTempo prospectoId={p.id} nomeRestaurante={p.nome_restaurante} aoConcluir={setConcluindo} />
-      </Secao>
+      </SecaoJanela>
 
       <div className="mt-6">
         <Button variante="secondary" className="w-full" onClick={aoFechar}>
@@ -199,15 +192,6 @@ function Conteudo({ prospecto: p, aoFechar }: { prospecto: ProspectoDetalhe; aoF
   )
 }
 
-function Linha({ rotulo, valor }: { rotulo: string; valor: string | null }) {
-  return (
-    <div className="flex items-baseline justify-between gap-3">
-      <dt className="text-tinta-2">{rotulo}</dt>
-      <dd className="font-medium">{valor ?? 'Não informado'}</dd>
-    </div>
-  )
-}
-
 function VincularConta({ prospectoId }: { prospectoId: string }) {
   const [conta, setConta] = useState<ContaEscolhida | null>(null)
   const [erro, setErro] = useState<string | null>(null)
@@ -222,7 +206,8 @@ function VincularConta({ prospectoId }: { prospectoId: string }) {
       {erro && <Banner tom="erro" className="mt-2">{erro}</Banner>}
       {conta && (
         <Button
-          className="mt-3 min-h-9 px-4 py-1.5"
+          tamanho="sm"
+          className="mt-3"
           loading={vincular.isPending}
           onClick={() => {
             setErro(null)
@@ -303,14 +288,13 @@ function FormAtividade({ prospectoId }: { prospectoId: string }) {
           </Field>
         </div>
       )}
-      <textarea
+      <Textarea
         aria-label="Descrição"
         placeholder={ehFollowUp ? 'O que combinar ' : 'O que aconteceu'}
         value={texto}
         onChange={(e) => setTexto(e.target.value)}
         rows={2}
         maxLength={2000}
-        className="w-full rounded-input border border-linha-campo bg-cartao px-3 py-2.5 text-sm text-tinta placeholder:text-tinta-2/90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
       />
       {erro && <Banner tom="erro">{erro}</Banner>}
       <Button type="submit" className="self-start" loading={criar.isPending}>
@@ -350,7 +334,7 @@ function LinhaDoTempo({
               : 'border-salvia bg-salvia'
           return (
             <li key={a.id} className="relative">
-              <span className={`absolute -left-[21px] top-1.5 size-2.5 rounded-full border ${corPonto}`} aria-hidden />
+              <span className={cn('absolute -left-[21px] top-1.5 size-2.5 rounded-full border', corPonto)} aria-hidden />
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="font-medium">{ROTULO_ATIVIDADE[a.tipo]}</span>
                 {a.tipo === 'follow_up' && (
@@ -366,7 +350,8 @@ function LinhaDoTempo({
               {emAberto && (
                 <Button
                   variante="secondary"
-                  className="mt-2 min-h-9 px-3 py-1.5"
+                  tamanho="sm"
+                  className="mt-2"
                   onClick={() => aoConcluir({ prospectoId, atividadeId: a.id, nomeRestaurante })}
                 >
                   Concluir
@@ -376,11 +361,14 @@ function LinhaDoTempo({
           )
         })}
       </ol>
-      {lista.hasNextPage && (
-        <Button variante="ghost" className="self-start" loading={lista.isFetchingNextPage} onClick={() => void lista.fetchNextPage()}>
-          Ver mais antigas
-        </Button>
-      )}
+      <CarregarMais
+        temMais={lista.hasNextPage}
+        carregando={lista.isFetchingNextPage}
+        aoCarregar={() => void lista.fetchNextPage()}
+        rotulo="Ver mais antigas"
+        variante="ghost"
+        className="justify-start"
+      />
     </div>
   )
 }

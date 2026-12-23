@@ -2,7 +2,7 @@
 // operador acabou de digitar ou abriu o detalhe para ligar; nunca vai para lista nem log. O
 // servidor valida o telefone BR (422 telefone_invalido) e recusa duplicata (409 com o id existente).
 import { useState } from 'react'
-import { Banner, Button, Dialog, Field, Input, useToast } from '@/shared/ui'
+import { Banner, Button, Dialog, Field, Input, Textarea, useToast } from '@/shared/ui'
 import type { ProspectoAtualizacao, ProspectoNovo } from '@/shared/contracts/_generated/plataforma_funil'
 import { useAtualizarProspecto, useCriarProspecto, type ProspectoDetalhe } from '../api'
 import { mensagemDeErro } from '../erros'
@@ -28,9 +28,6 @@ export function ProspectoFormDialog({ aberto, prospecto, aoFechar, aoCriar }: Pr
     </Dialog>
   )
 }
-
-const CLASSE_TEXTAREA =
-  'w-full rounded-input border border-linha-campo bg-cartao px-3 py-2.5 text-sm text-tinta placeholder:text-tinta-2/90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia'
 
 function Formulario({ prospecto, aoFechar, aoCriar }: Omit<Props, 'aberto'>) {
   const [nome, setNome] = useState(prospecto?.nome_restaurante ?? '')
@@ -133,13 +130,7 @@ function Formulario({ prospecto, aoFechar, aoCriar }: Omit<Props, 'aberto'>) {
         <Input value={origem} onChange={(e) => setOrigem(e.target.value)} maxLength={80} />
       </Field>
       <Field label="Observações">
-        <textarea
-          value={observacoes}
-          onChange={(e) => setObservacoes(e.target.value)}
-          rows={3}
-          maxLength={4000}
-          className={CLASSE_TEXTAREA}
-        />
+        <Textarea value={observacoes} onChange={(e) => setObservacoes(e.target.value)} rows={3} maxLength={4000} />
       </Field>
       <p className="text-xs text-tinta-2">Guarde só o necessário para o contato comercial. Esses dados são de terceiros.</p>
       {erro && <Banner tom="erro">{erro}</Banner>}

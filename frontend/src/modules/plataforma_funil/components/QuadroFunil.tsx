@@ -2,7 +2,7 @@
 // Telefone nunca aparece aqui (so mascara na lista; claro so no detalhe). Mudar de estagio e no
 // detalhe (a transicao e validada pelo servidor). Em telas estreitas as colunas rolam na horizontal.
 import { Kanban, MapPin, UserRound } from 'lucide-react'
-import { AreaErroConsole, Badge, EmptyState, Skeleton, cn } from '@/shared/ui'
+import { AreaErroConsole, Badge, Card, CartaoClicavel, EmptyState, IconChip, Skeleton, cn } from '@/shared/ui'
 import type { EstagioProspecto } from '@/shared/contracts/_generated/enums'
 import { useQuadro } from '../api'
 import { ROTULO_ESTAGIO, TOM_ESTAGIO } from '../rotulos'
@@ -51,34 +51,35 @@ export function QuadroFunil({ aoAbrir }: { aoAbrir: (id: string) => void }) {
 
   const emAndamento = (porEstagio.get('novo') ?? 0) + (porEstagio.get('contato') ?? 0) + (porEstagio.get('proposta') ?? 0)
   const resumo = [
-    { rotulo: 'No funil', valor: total, cor: 'bg-tinta', chip: 'bg-papel-2 text-tinta-2' },
-    { rotulo: 'Em andamento', valor: emAndamento, cor: 'bg-salvia', chip: 'bg-salvia-claro text-salvia' },
-    { rotulo: 'Viraram cliente', valor: porEstagio.get('ativo') ?? 0, cor: 'bg-folha', chip: 'bg-salvia-claro text-folha' },
-    { rotulo: 'Perdidos', valor: porEstagio.get('perdido') ?? 0, cor: 'bg-barro', chip: 'bg-barro/10 text-barro' },
-  ]
+    { rotulo: 'No funil', valor: total, cor: 'bg-tinta', tom: 'neutro' },
+    { rotulo: 'Em andamento', valor: emAndamento, cor: 'bg-salvia', tom: 'salvia' },
+    { rotulo: 'Viraram cliente', valor: porEstagio.get('ativo') ?? 0, cor: 'bg-folha', tom: 'folha' },
+    { rotulo: 'Perdidos', valor: porEstagio.get('perdido') ?? 0, cor: 'bg-barro', tom: 'barro' },
+  ] as const
 
   return (
     <div className="flex flex-col gap-4">
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {resumo.map((r) => (
-          <div key={r.rotulo} className="flex items-center gap-3 rounded-card border border-linha bg-cartao p-3">
-            <span className={cn('flex size-9 flex-none items-center justify-center rounded-pill', r.chip)} aria-hidden>
-              <span className={cn('size-2.5 rounded-pill', r.cor)} />
-            </span>
+          <Card key={r.rotulo} className="flex items-center gap-3 p-3">
+            <IconChip tom={r.tom} className="size-9">
+              <span className={cn('size-2.5 rounded-pill', r.cor)} aria-hidden />
+            </IconChip>
             <div className="min-w-0">
               <dd className="text-2xl font-semibold leading-none tabular-nums text-tinta">{r.valor}</dd>
               <dt className="mt-1 truncate text-xs text-tinta-2">{r.rotulo}</dt>
             </div>
-          </div>
+          </Card>
         ))}
       </dl>
 
       <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
         {quadro.data.colunas.map((col) => (
-          <section
+          <Card
             key={col.estagio}
+            role="region"
             aria-label={`${ROTULO_ESTAGIO[col.estagio]}, ${col.total} prospectos`}
-            className="flex w-64 flex-none snap-start flex-col gap-2 overflow-hidden rounded-card border border-linha bg-papel-2 lg:min-w-0 lg:flex-1"
+            className="flex w-64 flex-none snap-start flex-col gap-2 overflow-hidden bg-papel-2 p-0 lg:min-w-0 lg:flex-1"
           >
             <header className="flex items-center justify-between gap-2 border-b border-linha px-3 py-2.5">
               <span className="flex min-w-0 items-center gap-2">
@@ -96,11 +97,7 @@ export function QuadroFunil({ aoAbrir }: { aoAbrir: (id: string) => void }) {
               <ul className="flex flex-col gap-2">
                 {col.itens.map((p) => (
                   <li key={p.id}>
-                    <button
-                      type="button"
-                      onClick={() => aoAbrir(p.id)}
-                      className="flex w-full flex-col gap-1.5 rounded-input border border-linha bg-cartao p-3 text-left text-sm transition-colors hover:border-salvia/40 hover:bg-papel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia"
-                    >
+                    <CartaoClicavel denso onClick={() => aoAbrir(p.id)} className="flex-col items-stretch gap-1.5 p-3">
                       <span className="font-medium text-tinta">{p.nome_restaurante}</span>
                       <span className="flex items-center gap-1.5 text-xs text-tinta-2">
                         <MapPin className="size-3.5 flex-none" aria-hidden />
@@ -110,7 +107,7 @@ export function QuadroFunil({ aoAbrir }: { aoAbrir: (id: string) => void }) {
                         <UserRound className="size-3.5 flex-none" aria-hidden />
                         <span className="truncate">{p.responsavel_nome ?? 'Sem responsável'}</span>
                       </span>
-                    </button>
+                    </CartaoClicavel>
                   </li>
                 ))}
               </ul>
@@ -120,7 +117,7 @@ export function QuadroFunil({ aoAbrir }: { aoAbrir: (id: string) => void }) {
                 </p>
               )}
             </div>
-          </section>
+          </Card>
         ))}
       </div>
     </div>
