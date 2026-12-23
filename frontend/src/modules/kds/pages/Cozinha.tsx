@@ -5,7 +5,7 @@ import { ApiError } from '@/shared/api_client'
 import { diaSaoPaulo } from '@/shared/format'
 import { useEstadoRealtime, useRealtime } from '@/shared/realtime'
 import { useTenant } from '@/shared/tenant'
-import { cn, EmptyState, ErrorState, Skeleton, useToast } from '@/shared/ui'
+import { Badge, Card, cn, EmptyState, ErrorState, Skeleton, useToast } from '@/shared/ui'
 import { useAvancarPedido, useDetalhesPedidos, useQuadroCozinha } from '../api'
 import { CartaoCozinha } from '../components/CartaoCozinha'
 import { acaoPrincipal, LANES } from '../estados'
@@ -90,18 +90,13 @@ export default function Cozinha() {
             <ChefHat className="size-7" aria-hidden /> Cozinha{lojaNome ? ` · ${lojaNome}` : ''}
           </h1>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-tinta-2">
-            <span
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-pill px-2 py-0.5 text-xs font-bold',
-                estadoVivo === 'ao_vivo' ? 'bg-folha/10 text-folha-texto' : 'bg-barro/10 text-barro-texto',
-              )}
-            >
+            <Badge tom={estadoVivo === 'ao_vivo' ? 'sucesso' : 'erro'} className="gap-1.5 px-2 leading-4">
               <span className="relative flex size-1.5" aria-hidden>
                 {estadoVivo === 'ao_vivo' && <span className="absolute inline-flex size-full animate-ping rounded-full bg-folha opacity-60" />}
                 <span className={cn('relative inline-flex size-1.5 rounded-full', estadoVivo === 'ao_vivo' ? 'bg-folha' : 'bg-barro')} />
               </span>
               {estadoVivo === 'ao_vivo' ? 'Ao vivo' : 'Reconectando'}
-            </span>
+            </Badge>
             <span>Pedidos entram e avançam sozinhos. Toque para iniciar o preparo ou marcar como pronto.</span>
           </p>
         </div>
@@ -127,7 +122,7 @@ export default function Cozinha() {
               <section key={lane.chave} aria-label={lane.titulo} className="min-w-0">
                 <div className="mb-3 flex items-center gap-2">
                   <h2 className="text-lg font-bold text-tinta">{lane.titulo}</h2>
-                  <span className="rounded-pill bg-papel-2 px-2 py-0.5 text-sm font-bold tabular-nums text-tinta-2">{itens.length}</span>
+                  <Badge className="px-2 text-sm tabular-nums">{itens.length}</Badge>
                 </div>
                 {itens.length === 0 ? (
                   <p className="rounded-card border border-dashed border-linha px-4 py-8 text-center text-sm text-tinta-2">
@@ -170,11 +165,11 @@ function Esqueleto() {
       {[0, 1].map((lane) => (
         <div key={lane} className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
           {[0, 1].map((i) => (
-            <div key={i} className="grid content-start gap-3 rounded-card border border-linha bg-papel-2 p-4">
+            <Card key={i} className="grid content-start gap-3 bg-papel-2 p-4">
               <Skeleton className="h-7 w-1/3" />
               <Skeleton className="h-20" />
               <Skeleton className="h-14" />
-            </div>
+            </Card>
           ))}
         </div>
       ))}

@@ -1,7 +1,7 @@
 import { Bike, CalendarClock, Check, ChefHat, Clock, ShoppingBag } from 'lucide-react'
 import type { PedidoCard, PedidoDetalheSaida } from '@/shared/contracts/_generated/pedidos'
 import { formatarCentavos, formatarData, formatarHora } from '@/shared/format'
-import { cn, Spinner } from '@/shared/ui'
+import { Badge, Button, Card, cn, Spinner } from '@/shared/ui'
 import { acaoPrincipal, minutosDesde, ROTULO_ORIGEM, rotuloTempo, tomDoTempo, type TomTempo } from '../estados'
 
 interface Props {
@@ -38,9 +38,10 @@ export function CartaoCozinha({ card, detalhe, agora, ocupado, destacado, aoAvan
   const itens = (detalhe?.itens ?? []).filter((i) => !i.cancelado)
 
   return (
-    <article
+    <Card
+      como="article"
       className={cn(
-        'flex flex-col overflow-hidden rounded-card border border-l-4 border-linha bg-cartao shadow-cartao transition-shadow',
+        'flex flex-col overflow-hidden border-l-4 p-0 shadow-cartao transition-shadow',
         BORDA_TOM[tom],
         destacado && 'ring-2 ring-folha ring-offset-2 ring-offset-papel',
       )}
@@ -55,18 +56,11 @@ export function CartaoCozinha({ card, detalhe, agora, ocupado, destacado, aoAvan
           </div>
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <span
-            className={cn(
-              'inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-xs font-bold',
-              entrega ? 'bg-salvia/10 text-salvia' : 'bg-folha/10 text-folha-texto',
-            )}
-          >
+          <Badge tom={entrega ? 'marca' : 'sucesso'} className="gap-1 px-2 leading-4">
             {entrega ? <Bike className="size-3.5" aria-hidden /> : <ShoppingBag className="size-3.5" aria-hidden />}
             {entrega ? 'Entrega' : 'Retirada'}
-          </span>
-          <span className="inline-flex items-center rounded-pill bg-papel-2 px-2 py-0.5 text-xs font-bold text-tinta-2">
-            {ROTULO_ORIGEM[card.origem]}
-          </span>
+          </Badge>
+          <Badge className="px-2 leading-4">{ROTULO_ORIGEM[card.origem]}</Badge>
         </div>
         {(lojaNome || card.cliente_nome) && (
           <p className="mt-1 truncate text-sm text-tinta-2">{[lojaNome, card.cliente_nome].filter(Boolean).join(' · ')}</p>
@@ -101,7 +95,7 @@ export function CartaoCozinha({ card, detalhe, agora, ocupado, destacado, aoAvan
                   </ul>
                 )}
                 {i.observacao && (
-                  <p className="mt-1 ml-8 rounded-md bg-barro/8 px-2 py-1 text-base font-medium text-barro-texto">
+                  <p className="mt-1 ml-8 rounded-input bg-barro/8 px-2 py-1 text-base font-medium text-barro-texto">
                     Obs: {i.observacao}
                   </p>
                 )}
@@ -115,7 +109,7 @@ export function CartaoCozinha({ card, detalhe, agora, ocupado, destacado, aoAvan
         )}
 
         {detalhe?.observacao && (
-          <p className="mt-3 rounded-md border border-dashed border-linha bg-papel-2 px-2.5 py-1.5 text-sm text-tinta-2">
+          <p className="mt-3 rounded-input border border-dashed border-linha bg-papel-2 px-2.5 py-1.5 text-sm text-tinta-2">
             <span className="font-bold text-tinta">Pedido:</span> {detalhe.observacao}
           </p>
         )}
@@ -123,30 +117,22 @@ export function CartaoCozinha({ card, detalhe, agora, ocupado, destacado, aoAvan
 
       {acao && (
         <div className="border-t border-linha p-3">
-          <button
-            type="button"
+          <Button
+            loading={ocupado}
             onClick={() => aoAvancar(card)}
-            disabled={ocupado}
             className={cn(
-              'flex min-h-14 w-full items-center justify-center gap-2 rounded-card px-4 text-lg font-bold',
-              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia',
-              'disabled:cursor-not-allowed disabled:opacity-60',
+              'min-h-14 w-full rounded-card text-lg font-bold text-sobre-marca disabled:opacity-60',
               card.status === 'novo'
-                ? 'bg-salvia text-sobre-marca hover:bg-salvia/90'
-                : 'bg-folha text-sobre-marca hover:bg-folha/90',
+                ? 'hover:bg-salvia/90 disabled:bg-salvia'
+                : 'bg-folha hover:bg-folha/90 disabled:bg-folha',
             )}
           >
-            {ocupado ? (
-              <Spinner className="size-5" />
-            ) : card.status === 'novo' ? (
-              <ChefHat className="size-5" aria-hidden />
-            ) : (
-              <Check className="size-5" aria-hidden />
-            )}
+            {!ocupado &&
+              (card.status === 'novo' ? <ChefHat className="size-5" aria-hidden /> : <Check className="size-5" aria-hidden />)}
             {acao.rotulo}
-          </button>
+          </Button>
         </div>
       )}
-    </article>
+    </Card>
   )
 }
