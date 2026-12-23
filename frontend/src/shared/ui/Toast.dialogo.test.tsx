@@ -1,6 +1,7 @@
 // Um <dialog> modal deixa inerte o que está fora dele. O aviso com "Desfazer" precisa ficar DENTRO do
 // diálogo aberto para continuar clicável; sem diálogo aberto, fica no body.
 import { fireEvent, render, screen } from '@testing-library/react'
+import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { ToastProvider, useToast } from './Toast'
 
@@ -39,5 +40,43 @@ describe('Toast e diálogo aberto', () => {
     fireEvent.click(screen.getByText('disparar'))
     const desfazer = screen.getByRole('button', { name: 'Desfazer' })
     expect(desfazer.closest('dialog')).toBeNull()
+  })
+
+  it('o diálogo sai da tela junto com o aviso: o aviso vai para o body, sem erro', () => {
+    // O jsdom não tem popover: simula o navegador, que lança erro num elemento fora da página.
+    const proto = HTMLElement.prototype as HTMLElement & { showPopover?: () => void }
+    proto.showPopover = function (this: HTMLElement) {
+      if (!this.isConnected) throw new DOMException('popover solto', 'InvalidStateError')
+    }
+    function Criar() {
+      const { mostrarToast } = useToast()
+      const [criado, setCriado] = useState(false)
+      if (criado) return <p>editor</p>
+      return (
+        <dialog open>
+          <button
+            type="button"
+            onClick={() => {
+              setCriado(true)
+              mostrarToast('Criado')
+            }}
+          >
+            criar
+          </button>
+        </dialog>
+      )
+    }
+    try {
+      render(
+        <ToastProvider>
+          <Criar />
+        </ToastProvider>,
+      )
+      fireEvent.click(screen.getByText('criar'))
+      expect(screen.getByText('editor')).toBeTruthy()
+      expect(screen.getByText('Criado').closest('dialog')).toBeNull()
+    } finally {
+      delete proto.showPopover
+    }
   })
 })

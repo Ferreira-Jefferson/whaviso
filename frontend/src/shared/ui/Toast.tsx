@@ -93,6 +93,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   // entra na mesma camada, por cima: reabre a cada aviso novo para ficar acima de um diálogo aberto depois.
   useEffect(() => {
     const el = caixa.current as (HTMLDivElement & { showPopover?: () => void; hidePopover?: () => void }) | null
+    // O diálogo que hospedava o aviso saiu da tela no mesmo passo (ex.: criar e abrir o editor): o aviso
+    // volta para o body. showPopover num elemento solto lança erro e derruba a tela.
+    if (alvo && !alvo.isConnected) {
+      setAlvo(null)
+      return
+    }
     if (!el?.showPopover || itens.length === 0) return
     try {
       el.hidePopover?.()
