@@ -83,9 +83,9 @@ export function PainelPoolLlm() {
 
   return (
     <Card className="flex flex-col gap-4">
-      <div className="flex items-start gap-3">
+      <div className="flex flex-wrap items-start gap-3">
         <Sparkles className="size-5 flex-none text-salvia" aria-hidden />
-        <div className="flex flex-1 flex-col gap-1">
+        <div className="flex min-w-0 flex-1 basis-64 flex-col gap-1">
           <h2 className="text-lg text-salvia">Pool de chaves de IA</h2>
           <p className="text-sm text-tinta-2">
             Chaves da plataforma que uma loja pode usar em vez de cadastrar a própria. Quem escolhe
