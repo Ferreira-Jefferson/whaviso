@@ -1,7 +1,7 @@
 // Catálogo vivo da biblioteca (/_kit). Só existe em desenvolvimento: ver app/arvore.tsx.
 // Peça nova em shared/ui entra aqui com as variantes e os estados.
 import { useState, type ReactNode } from 'react'
-import { Check, Inbox, Wallet } from 'lucide-react'
+import { ArrowLeft, Check, Clock, Inbox, Trash2, Wallet } from 'lucide-react'
 import css from '@/index.css?raw'
 import {
   AlertaClienteSuspeito, AreaErroConsole, Avatar, Badge, Banner, BellLogo, Button, CaixaMarcar, Card,
@@ -10,6 +10,8 @@ import {
   MoneyInput, MoneyText, Pagina, PhoneInput, Placeholder, RodapeSite, SecretField, SectionHeader,
   SegmentedControl, Select, SeletorPeriodo, SeloSuspeito, Skeleton, Spinner, StatCard, Switch, TableResponsive,
   Tabs, TelefoneRevelavel, Textarea, VerTaxas, useToast,
+  BlocoPainel, BolhaMensagem, BotaoIcone, CampoBusca, CampoMensagem, CarregarMais, CartaoClicavel,
+  ChipAlternar, Dado, ItemLista, LinkBotao, LinkTexto, Recolhivel, SecaoJanela, SeletorBusca,
 } from '@/shared/ui'
 import { ModeloFormulario } from './modelos/ModeloFormulario'
 import { ModeloLista } from './modelos/ModeloLista'
@@ -57,6 +59,9 @@ export default function Kit() {
   const [tipo, setTipo] = useState<Parameters<typeof ChavePixInput>[0]['escolha']>('')
   const [janela, setJanela] = useState<'dialogo' | 'confirma' | 'entrega' | null>(null)
   const fechar = () => setJanela(null)
+  const [busca, setBusca] = useState('')
+  const [termo, setTermo] = useState('')
+  const [conta, setConta] = useState<{ nome: string } | null>(null)
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-6">
@@ -96,9 +101,34 @@ export default function Kit() {
             <Button variante="destructive">Apagar</Button>
             <Button loading>Salvando</Button>
             <Button disabled>Desabilitado</Button>
+            <Button tamanho="sm">Pequeno</Button>
             <Button tamanho="icone" variante="secondary" aria-label="Confirmar">
               <Check aria-hidden className="size-4" />
             </Button>
+          </Peca>
+          <Peca nome="BotaoIcone">
+            {(['neutro', 'borda', 'cheio', 'perigo'] as const).map((v) => (
+              <BotaoIcone key={v} variante={v} rotulo={v}>
+                {v === 'perigo' ? <Trash2 aria-hidden className="size-5" /> : <ArrowLeft aria-hidden className="size-5" />}
+              </BotaoIcone>
+            ))}
+            <BotaoIcone variante="borda" rotulo="Salvando" carregando>
+              <Check aria-hidden className="size-5" />
+            </BotaoIcone>
+          </Peca>
+          <Peca nome="LinkBotao e LinkTexto">
+            <LinkBotao para="/_kit" variante="secondary">Ir para a rota</LinkBotao>
+            <LinkTexto para="/_kit">Texto de marca</LinkTexto>
+            <LinkTexto tom="perigo" onClick={() => undefined}>Remover</LinkTexto>
+            <LinkTexto onClick={() => undefined} disabled>Desabilitado</LinkTexto>
+          </Peca>
+          <Peca nome="ChipAlternar">
+            <ChipAlternar marcado={marcado} aoMudar={setMarcado} rotulo="Segunda-feira">Seg</ChipAlternar>
+            <ChipAlternar marcado={false} aoMudar={() => undefined} disabled>Ter</ChipAlternar>
+          </Peca>
+          <Peca nome="CarregarMais">
+            <CarregarMais temMais carregando={false} aoCarregar={() => undefined} />
+            <CarregarMais temMais carregando aoCarregar={() => undefined} tamanho="sm" />
           </Peca>
           <Peca nome="CopyLinkButton">
             <CopyLinkButton link="https://exemplo.com.br/loja" rotulo="Link da loja" className="w-full" />
@@ -143,6 +173,62 @@ export default function Kit() {
           </Peca>
         </Secao>
 
+        <Secao titulo="Busca e conversa">
+          <Peca nome="CampoBusca e SeletorBusca">
+            <CampoBusca rotulo="Buscar clientes" placeholder="Buscar por nome" valor={busca} aoMudar={setBusca} className="w-full" />
+            <SeletorBusca
+              className="w-full"
+              rotulo="Buscar conta"
+              placeholder="Digite 2 letras"
+              escolhido={conta}
+              itens={termo.length >= 2 ? [{ id: '1', nome: 'Loja Centro', extra: <Badge tom="sucesso">ativa</Badge> }] : []}
+              carregando={false}
+              textoVazio="Nenhuma conta."
+              aoBuscar={setTermo}
+              aoEscolher={() => setConta({ nome: 'Loja Centro' })}
+              aoLimpar={() => setConta(null)}
+            />
+          </Peca>
+          <Peca nome="ItemLista e CartaoClicavel">
+            <div className="w-full">
+              <ItemLista selecionado onClick={() => undefined}>Conversa aberta</ItemLista>
+              <ItemLista selecionado={false} onClick={() => undefined}>Outra conversa</ItemLista>
+            </div>
+            <CartaoClicavel selecionado>Escolhido</CartaoClicavel>
+            <CartaoClicavel>Loja Centro</CartaoClicavel>
+            <CartaoClicavel denso disabled>Denso e desabilitado</CartaoClicavel>
+          </Peca>
+          <Peca nome="BolhaMensagem e CampoMensagem">
+            <div className="flex w-full flex-col gap-2">
+              <BolhaMensagem lado="esquerda" autor="Maria" hora="14:01">Meu pedido saiu?</BolhaMensagem>
+              <BolhaMensagem lado="direita" autor="Você" hora="14:02">Já saiu.</BolhaMensagem>
+              <BolhaMensagem lado="direita" suave hora="14:02">Mensagem da automação.</BolhaMensagem>
+              <BolhaMensagem lado="esquerda" italico hora="14:03">Áudio não suportado.</BolhaMensagem>
+              <CampoMensagem rotulo="Resposta" maximo={2000} enviando={false} dica="Enter envia." aoEnviar={() => undefined} />
+            </div>
+          </Peca>
+        </Secao>
+
+        <Secao titulo="Blocos">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <BlocoPainel titulo="Vendas" descricao="Com conteúdo.">Conteúdo.</BlocoPainel>
+            <BlocoPainel titulo="Carregando" carregando />
+            <BlocoPainel titulo="Com erro" erro aoTentarDeNovo={() => undefined} />
+          </div>
+          <Peca nome="Dado, SecaoJanela e Recolhivel">
+            <div className="w-full">
+              <SecaoJanela titulo="Pagamento">
+                <dl className="grid gap-2 text-sm">
+                  <Dado rotulo="Total">R$ 10,00</Dado>
+                  <Dado rotulo="Forma" arranjo="coluna">Pix</Dado>
+                </dl>
+              </SecaoJanela>
+              <Recolhivel titulo="Cancelados (2)">Dois itens.</Recolhivel>
+              <Recolhivel titulo="Mais opções" tom="marca">Outras opções.</Recolhivel>
+            </div>
+          </Peca>
+        </Secao>
+
         <Secao titulo="Dados">
           <div className="grid gap-3 sm:grid-cols-3">
             <StatCard rotulo="Vendas" centavos={125000} detalhe="32 pedidos" icone={<Wallet aria-hidden className="size-4" />} iconeEmChip tom="folha" destaque />
@@ -153,6 +239,8 @@ export default function Kit() {
             <dl className="flex gap-6">
               <Contador valor={12} rotulo="abertas" />
               <Contador valor={2} rotulo="atrasadas" alerta />
+              <Contador valor={5} rotulo="em rota" denso />
+              <Contador valor={3} rotulo="prazo" icone={<Clock aria-hidden className="size-4" />} />
             </dl>
             <MoneyText centavos={4590} />
           </Peca>
