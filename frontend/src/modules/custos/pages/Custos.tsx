@@ -53,7 +53,7 @@ export default function Custos() {
       {q.isError ? (
         <BlocoPainel titulo="Resumo" erro aoTentarDeNovo={() => void q.refetch()} />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <StatCard rotulo="Total no período" carregando={q.isPending} valor={r ? formatarCentavos(r.total_centavos) : null} tom="ambar" icone={<Wallet className="size-4" aria-hidden />} detalhe={r ? `${diaMes(r.de)} a ${diaMes(r.ate)}` : undefined} />
           <StatCard rotulo="Média por dia" carregando={q.isPending} valor={r ? formatarCentavos(r.media_dia_centavos) : null} icone={<CalendarDays className="size-4" aria-hidden />} />
           <StatCard rotulo="Dia de maior custo" carregando={q.isPending} valor={r ? (r.pico_dia ? formatarCentavos(r.pico_dia.total_centavos) : '-') : null} icone={<Flame className="size-4" aria-hidden />} detalhe={r?.pico_dia ? `Em ${diaMes(r.pico_dia.dia)}` : 'Sem custo no período'} />
@@ -79,7 +79,7 @@ export default function Custos() {
             />
           </BlocoPainel>
 
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <BlocoPainel titulo="Por categoria" carregando={q.isPending}>
             <ul className="flex flex-col gap-3">
               {categorias.map((c) => {
@@ -108,7 +108,7 @@ export default function Custos() {
             <ul className="divide-y divide-linha">
               {r?.por_origem.map((o) => (
                 <li key={o.origem} className="flex items-center gap-3 py-2 text-sm">
-                  <span className="min-w-0 flex-1 truncate text-tinta" title={o.origem}>{o.origem}</span>
+                  <span className="min-w-0 flex-1 wrap-anywhere text-tinta">{o.origem}</span>
                   <span className="tabular flex-none text-tinta">{formatarCentavos(o.total_centavos)}</span>
                 </li>
               ))}

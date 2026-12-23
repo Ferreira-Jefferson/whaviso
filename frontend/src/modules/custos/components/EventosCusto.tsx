@@ -20,7 +20,7 @@ export function EventosCusto({ periodo }: { periodo: Periodo }) {
   const itens = q.data?.pages.flatMap((p) => p.itens) ?? []
 
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-1 gap-3">
       <Select className="w-full sm:w-72" ariaLabel="Filtrar eventos por categoria" value={filtro} onChange={setFiltro} options={OPCOES} />
 
       {q.isError ? (
@@ -35,9 +35,9 @@ export function EventosCusto({ periodo }: { periodo: Periodo }) {
             {itens.map((e) => (
               <li key={e.id} className="flex items-start justify-between gap-3 py-2.5 text-sm">
                 <div className="min-w-0 flex-1">
-                  <div className="flex min-w-0 items-center gap-2">
+                  <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                     <Badge tom="neutro">{ROTULO_CATEGORIA[e.categoria]}</Badge>
-                    <span className="min-w-0 truncate text-tinta" title={e.origem}>
+                    <span className="min-w-0 wrap-anywhere text-tinta">
                       {e.origem}{e.quantidade > 1 ? ` · ${e.quantidade.toLocaleString('pt-BR')} un.` : ''}
                     </span>
                   </div>
