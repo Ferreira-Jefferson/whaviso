@@ -131,6 +131,8 @@ export function TableResponsive<L>({
                       }}
                       className={cn(
                         'block w-full cursor-pointer rounded-input',
+                        // No toque, 44px de acerto: o padding e a margem negativa se anulam e a linha não cresce.
+                        !denso && 'pointer-coarse:-my-3 pointer-coarse:py-3',
                         c.alinhar === 'direita' ? 'text-right' : 'text-left',
                         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia',
                       )}
@@ -163,7 +165,7 @@ export function TableResponsive<L>({
                       key={c.chave}
                       type="button"
                       onClick={() => onRowClick(linha)}
-                      className="block w-full rounded-card text-left text-base text-tinta after:absolute after:inset-0 after:rounded-card after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-salvia"
+                      className="block w-full rounded-card text-left text-base pointer-coarse:-my-2.5 pointer-coarse:py-2.5 text-tinta after:absolute after:inset-0 after:rounded-card after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-salvia"
                     >
                       {c.render(linha)}
                     </button>
