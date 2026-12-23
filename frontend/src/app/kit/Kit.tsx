@@ -236,10 +236,11 @@ export default function Kit() {
         </Secao>
 
         <Secao titulo="Dados">
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <StatCard rotulo="Vendas" centavos={125000} detalhe="32 pedidos" icone={<Wallet aria-hidden className="size-4" />} iconeEmChip tom="folha" destaque />
             <StatCard rotulo="Carregando" centavos={0} carregando />
             <StatCard rotulo="Sem permissão" valor={null} />
+            <StatCard rotulo="Lucro" valor="sem custo cadastrado" valorTexto />
           </div>
           <Peca nome="Contador e MoneyText">
             <dl className="flex gap-6">
