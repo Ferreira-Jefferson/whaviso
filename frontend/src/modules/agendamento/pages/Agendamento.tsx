@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { CalendarClock } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { Button, ConfirmDialog, EmptyState, ErrorState, PageHeader, Select, SegmentedControl, Skeleton, useToast } from '@/shared/ui'
+import { Button, ConfirmDialog, EmptyState, ErrorState, Select, SegmentedControl, Skeleton, useToast, Pagina } from '@/shared/ui'
 import type { AgendamentoDto, JanelaAgendamentoValor } from '@/shared/contracts/_generated/agendamento'
 import { useAgenda, useLimparAgendamento } from '../api'
 import { LinhaAgenda } from '../components/LinhaAgenda'
@@ -43,12 +43,10 @@ export default function Agendamento() {
   }
 
   return (
-    <div>
-      <PageHeader
-        titulo="Agenda"
-        descricao="Pedidos marcados para outro horário. A cozinha vê com antecedência o que vem por aí."
-      />
-
+    <Pagina
+      titulo="Agenda"
+      descricao="Pedidos marcados para outro horário. A cozinha vê com antecedência o que vem por aí."
+    >
       {/* Filtro e antecedência dividem a linha só quando o bloco tem largura para os dois. */}
       <div className="@container mb-5">
         <div className="flex flex-col gap-3 @3xl:flex-row @3xl:items-center @3xl:justify-between">
@@ -124,6 +122,6 @@ export default function Agendamento() {
       >
         O pedido {limpar?.codigo} sai da agenda e segue o fluxo normal, sem horário marcado.
       </ConfirmDialog>
-    </div>
+    </Pagina>
   )
 }

@@ -2,7 +2,7 @@
 // prospecto abre num dialog (estagio, vinculo com conta, atividades e follow-ups).
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
-import { Button, PageHeader, Tabs, type TabItem } from '@/shared/ui'
+import { Button, Tabs, type TabItem, Pagina } from '@/shared/ui'
 import { AgendaFunil } from '../components/AgendaFunil'
 import { ListaProspectos } from '../components/ListaProspectos'
 import { ProspectoDialog } from '../components/ProspectoDialog'
@@ -21,20 +21,19 @@ export default function Funil() {
   ]
 
   return (
-    <div>
-      <PageHeader
-        titulo="Funil de aquisição"
-        descricao="Restaurantes que a Whaviso quer conquistar, do primeiro contato ao cadastro."
-        acoes={
-          <Button onClick={() => setCriando(true)}>
-            <Plus className="size-4" aria-hidden />
-            Novo prospecto
-          </Button>
-        }
-      />
+    <Pagina
+      titulo="Funil de aquisição"
+      descricao="Restaurantes que a Whaviso quer conquistar, do primeiro contato ao cadastro."
+      acoes={
+        <Button onClick={() => setCriando(true)}>
+          <Plus className="size-4" aria-hidden />
+          Novo prospecto
+        </Button>
+      }
+    >
       <Tabs itens={abas} ativa={aba} aoMudar={setAba} ariaLabel="Seções do funil" />
       <ProspectoDialog prospectoId={aberto} aoFechar={() => setAberto(null)} />
       <ProspectoFormDialog aberto={criando} prospecto={null} aoFechar={() => setCriando(false)} aoCriar={setAberto} />
-    </div>
+    </Pagina>
   )
 }

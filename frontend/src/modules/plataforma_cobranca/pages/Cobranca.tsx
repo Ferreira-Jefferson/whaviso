@@ -2,7 +2,7 @@
 // Conferencia de pagamento manual na v1 (o operador da baixa na fatura), sem gateway.
 import { useState } from 'react'
 import { ApiError } from '@/shared/api_client'
-import { AreaErroConsole, PageHeader, Tabs, type TabItem } from '@/shared/ui'
+import { AreaErroConsole, Tabs, type TabItem, Pagina } from '@/shared/ui'
 import { useAssinaturas } from '../api'
 import { SEM_PERMISSAO } from '../components/semPermissao'
 import { PainelAssinaturas } from '../components/PainelAssinaturas'
@@ -16,10 +16,9 @@ export default function Cobranca() {
   const acesso = useAssinaturas(undefined)
   if (acesso.error instanceof ApiError && acesso.error.isForbidden) {
     return (
-      <div>
-        <PageHeader titulo="Cobrança" descricao="Assinaturas, faturas e suspensão dos restaurantes clientes." />
+      <Pagina titulo="Cobrança" descricao="Assinaturas, faturas e suspensão dos restaurantes clientes.">
         <AreaErroConsole semPermissao={SEM_PERMISSAO} erro={acesso.error} aoTentarDeNovo={() => void acesso.refetch()} />
-      </div>
+      </Pagina>
     )
   }
   const abas: ReadonlyArray<TabItem> = [
@@ -28,9 +27,8 @@ export default function Cobranca() {
     { id: 'rotinas', rotulo: 'Rotinas', conteudo: <PainelRotinas /> },
   ]
   return (
-    <div>
-      <PageHeader titulo="Cobrança" descricao="Assinaturas, faturas e suspensão dos restaurantes clientes." />
+    <Pagina titulo="Cobrança" descricao="Assinaturas, faturas e suspensão dos restaurantes clientes.">
       <Tabs itens={abas} ativa={aba} aoMudar={setAba} ariaLabel="Seções de cobrança" />
-    </div>
+    </Pagina>
   )
 }

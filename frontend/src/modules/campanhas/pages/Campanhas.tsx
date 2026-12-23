@@ -8,10 +8,10 @@ import {
   Button,
   EmptyState,
   ErrorState,
-  PageHeader,
   Skeleton,
   TableResponsive,
   type ColunaTabela,
+  Pagina,
 } from '@/shared/ui'
 import { useCampanhas, type Campanha } from '../api'
 import { DetalheCampanhaDialog } from '../components/DetalheCampanhaDialog'
@@ -52,9 +52,7 @@ export default function Campanhas() {
   )
 
   return (
-    <div>
-      <PageHeader titulo="Campanhas" descricao="Mensagens de WhatsApp para quem já pediu na sua loja." acoes={botaoNova} />
-
+    <Pagina titulo="Campanhas" descricao="Mensagens de WhatsApp para quem já pediu na sua loja." acoes={botaoNova}>
       {lista.isPending && (
         <div aria-busy="true" aria-label="Carregando campanhas" className="flex flex-col gap-3">
           {[0, 1, 2, 3].map((i) => (
@@ -88,6 +86,6 @@ export default function Campanhas() {
 
       <NovaCampanhaDialog aberto={criando} aoFechar={() => setCriando(false)} aoCriar={setAbertoId} />
       <DetalheCampanhaDialog id={abertoId} aoFechar={() => setAbertoId(null)} />
-    </div>
+    </Pagina>
   )
 }

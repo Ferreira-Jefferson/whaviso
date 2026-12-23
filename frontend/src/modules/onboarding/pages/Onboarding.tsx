@@ -1,7 +1,7 @@
 // Onboarding da loja ativa (/onboarding): checklist de configuracao e o tempo ate o primeiro pedido.
 // Tudo vem pronto do servidor (GET /v1/onboarding); a tela so apresenta.
 import { Timer } from 'lucide-react'
-import { Badge, Card, ErrorState, PageHeader, Skeleton } from '@/shared/ui'
+import { Badge, Card, ErrorState, Skeleton, Pagina } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
 import { usePermissoesDaLojaAtiva } from '@/shared/tenant'
 import { useOnboarding } from '../api'
@@ -14,13 +14,11 @@ export default function Onboarding() {
   const permissoes = usePermissoesDaLojaAtiva()
 
   return (
-    <div>
-      <PageHeader
-        titulo="Primeiros passos"
-        descricao="Acompanhe o que falta para sua loja começar a receber pedidos."
-        acoes={consulta.data?.completo ? <Badge tom="sucesso">Configuração completa</Badge> : undefined}
-      />
-
+    <Pagina
+      titulo="Primeiros passos"
+      descricao="Acompanhe o que falta para sua loja começar a receber pedidos."
+      acoes={consulta.data?.completo ? <Badge tom="sucesso">Configuração completa</Badge> : undefined}
+    >
       {consulta.isPending && (
         <div aria-busy="true" aria-label="Carregando onboarding" className="grid gap-4">
           <Skeleton className="h-40 w-full" />
@@ -60,6 +58,6 @@ export default function Onboarding() {
           </Card>
         </div>
       )}
-    </div>
+    </Pagina>
   )
 }

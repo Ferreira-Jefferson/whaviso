@@ -1,6 +1,6 @@
 // Console do operador: configuracoes da PLATAFORMA (segredos/credenciais que nao sao de loja).
 import { useState } from 'react'
-import { PageHeader, Tabs, type TabItem } from '@/shared/ui'
+import { Tabs, type TabItem, Pagina } from '@/shared/ui'
 import { CartaoAsaas } from '../components/CartaoAsaas'
 import { CartaoEmail } from '../components/CartaoEmail'
 import { CartaoWhatsappOficial } from '../components/CartaoWhatsappOficial'
@@ -16,12 +16,12 @@ const ABAS: ReadonlyArray<TabItem> = [
 export default function Configuracoes() {
   const [aba, setAba] = useState('asaas')
   return (
-    <div className="flex flex-col gap-4">
-      <PageHeader
-        titulo="Configurações"
-        descricao="Credenciais e segredos da plataforma: não são de uma loja específica, só quem administra o whaviso mexe aqui."
-      />
+    <Pagina
+      titulo="Configurações"
+      descricao="Credenciais e segredos da plataforma: não são de uma loja específica, só quem administra o whaviso mexe aqui."
+      className="flex flex-col gap-4"
+    >
       <Tabs itens={ABAS} ativa={aba} aoMudar={setAba} ariaLabel="Áreas de configuração da plataforma" />
-    </div>
+    </Pagina>
   )
 }

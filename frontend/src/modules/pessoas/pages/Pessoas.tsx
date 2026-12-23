@@ -15,6 +15,7 @@ import {
   Tabs,
   type ColunaTabela,
   type TabItem,
+  Pagina,
 } from '@/shared/ui'
 import { usePessoas, type Pessoa } from '../api'
 import { PessoaDialog } from '../components/PessoaDialog'
@@ -29,15 +30,12 @@ export default function Pessoas() {
   ]
 
   return (
-    <div>
-      <header className="mb-6">
-        <h1 className="text-2xl text-salvia sm:text-3xl">Pessoas</h1>
-        <p className="mt-1 text-sm text-tinta-2">Quem trabalha a favor da sua loja.</p>
-        <div className="mt-4 h-px w-full bg-linha" />
-      </header>
-
+    <Pagina
+      titulo="Pessoas"
+      descricao="Quem trabalha a favor da sua loja."
+    >
       <Tabs itens={abas} ativa={aba} aoMudar={setAba} ariaLabel="Seções de pessoas" />
-    </div>
+    </Pagina>
   )
 }
 

@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import { MessageSquareHeart } from 'lucide-react'
 import { formatarDataHora, rotuloCliente } from '@/shared/format'
-import { Button, Card, EmptyState, ErrorState, PageHeader, SegmentedControl, Skeleton } from '@/shared/ui'
+import { Button, Card, EmptyState, ErrorState, SegmentedControl, Skeleton, Pagina } from '@/shared/ui'
 import { useAvaliacoes, useResumoAvaliacoes } from '../api'
 import { Estrelas } from '../components/Estrelas'
 import { ResumoAvaliacoes } from '../components/ResumoAvaliacoes'
@@ -28,9 +28,7 @@ export default function Avaliacoes() {
   const itens = useMemo(() => lista.data?.pages.flatMap((p) => p.itens) ?? [], [lista.data])
 
   return (
-    <div>
-      <PageHeader titulo="Avaliações" descricao="O que os clientes acharam dos pedidos entregues." />
-
+    <Pagina titulo="Avaliações" descricao="O que os clientes acharam dos pedidos entregues.">
       <div className="flex flex-col gap-5">
         <ResumoAvaliacoes
           resumo={resumo.data}
@@ -109,6 +107,6 @@ export default function Avaliacoes() {
           </>
         )}
       </div>
-    </div>
+    </Pagina>
   )
 }

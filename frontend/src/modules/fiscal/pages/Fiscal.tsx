@@ -1,6 +1,6 @@
 // Fiscal da loja (/fiscal): documentos emitidos (NFC-e/NFS-e) e configuracao do emissor.
 import { useState } from 'react'
-import { PageHeader, SegmentedControl } from '@/shared/ui'
+import { SegmentedControl, Pagina } from '@/shared/ui'
 import { FiscalConfig } from '../components/FiscalConfig'
 import { ItensFiscais } from '../components/ItensFiscais'
 import { ListaDocumentos } from '../components/ListaDocumentos'
@@ -18,8 +18,7 @@ export default function Fiscal() {
   const [aba, setAba] = useState<Aba>('documentos')
 
   return (
-    <div className="animate-rise">
-      <PageHeader titulo="Notas fiscais" descricao="As notas dos pedidos, emitidas pelo serviço emissor da sua loja." />
+    <Pagina titulo="Notas fiscais" descricao="As notas dos pedidos, emitidas pelo serviço emissor da sua loja." className="animate-rise">
       <div className="mb-4">
         <SegmentedControl ariaLabel="Seção das notas fiscais" value={aba} onChange={setAba} options={ABAS} />
       </div>
@@ -31,6 +30,6 @@ export default function Fiscal() {
       )}
       {aba === 'itens' && <ItensFiscais />}
       {aba === 'config' && <FiscalConfig />}
-    </div>
+    </Pagina>
   )
 }

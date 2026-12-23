@@ -2,7 +2,7 @@
 // (rascunho, aprovado, arquivado), perguntas de teste (golden set) e sugestoes (triagem da
 // realimentacao). Rota 'conhecimento' (grupo config).
 import { useState } from 'react'
-import { PageHeader, Tabs, type TabItem } from '@/shared/ui'
+import { Tabs, type TabItem, Pagina } from '@/shared/ui'
 import { TabAvaliacao } from '../components/TabAvaliacao'
 import { TabDocumentos } from '../components/TabDocumentos'
 import { TabFeedback } from '../components/TabFeedback'
@@ -17,12 +17,11 @@ export default function Conhecimento() {
     { id: 'sugestoes', rotulo: 'Sugestões', conteudo: <TabFeedback /> },
   ]
   return (
-    <div>
-      <PageHeader
-        titulo="Conhecimento"
-        descricao="O que o atendente sabe sobre a sua loja. Só conteúdo que não muda toda hora."
-      />
+    <Pagina
+      titulo="Conhecimento"
+      descricao="O que o atendente sabe sobre a sua loja. Só conteúdo que não muda toda hora."
+    >
       <Tabs itens={itens} ativa={aba} aoMudar={(id) => setAba(id as Aba)} ariaLabel="Seções do conhecimento" />
-    </div>
+    </Pagina>
   )
 }

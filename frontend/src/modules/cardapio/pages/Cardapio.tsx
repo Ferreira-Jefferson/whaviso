@@ -5,7 +5,7 @@ import { useCallback, useState } from 'react'
 import { FileUp, Plus, UtensilsCrossed, SlidersHorizontal } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { usePodeNaLojaAtiva, useTenant, useTituloComLoja } from '@/shared/tenant'
-import { Button, EmptyState, ErrorState, SegmentedControl, Skeleton, useToast } from '@/shared/ui'
+import { Button, EmptyState, ErrorState, SegmentedControl, Skeleton, useToast, Pagina } from '@/shared/ui'
 import type {
   CategoriaResolvida,
   GrupoSaida,
@@ -105,13 +105,11 @@ export default function Cardapio() {
   )
 
   return (
-    <div>
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-linha pb-4">
-        <div>
-          <h1 className="text-2xl text-salvia md:text-3xl">{titulo}</h1>
-          <p className="mt-1 text-sm text-tinta-2">Categorias, itens e grupos de opções. Ligue e desligue o que está disponível na hora.</p>
-        </div>
-        {!podeEditar ? null : aba === 'cardapio' ? (
+    <Pagina
+      titulo={titulo}
+      descricao="Categorias, itens e grupos de opções. Ligue e desligue o que está disponível na hora."
+      acoes={
+        !podeEditar ? null : aba === 'cardapio' ? (
           <div className="flex flex-wrap gap-2 max-md:w-full">
             <Button variante="secondary" onClick={() => setImportarAberto(true)} className="max-md:flex-1">
               <FileUp strokeWidth={1.75} className="size-4" aria-hidden />
@@ -127,9 +125,11 @@ export default function Cardapio() {
             <Plus strokeWidth={1.75} className="size-4" aria-hidden />
             Novo grupo
           </Button>
-        )}
-      </header>
-
+        )
+      }
+      classNameAcoes="max-md:w-full"
+      classNameCabecalho="mb-0"
+    >
       <div className="mb-4 mt-3.5">
         <SegmentedControl ariaLabel="Seção do cardápio" value={aba} onChange={setAba} options={ABAS} />
       </div>
@@ -248,7 +248,7 @@ export default function Cardapio() {
       <ImportarCardapioDialog aberto={importarAberto} onFechar={() => setImportarAberto(false)} />
       </>
       )}
-    </div>
+    </Pagina>
   )
 }
 

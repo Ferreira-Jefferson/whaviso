@@ -10,7 +10,6 @@ import {
   cn,
   EmptyState,
   ErrorState,
-  PageHeader,
   SegmentedControl,
   Select,
   Skeleton,
@@ -18,6 +17,7 @@ import {
   TableResponsive,
   useToast,
   type ColunaTabela,
+  Pagina,
 } from '@/shared/ui'
 import { useAtualizarPromocao, usePromocoes, type Promocao, type PromocaoTipo } from '../api'
 import { PromocaoDialog } from '../components/PromocaoDialog'
@@ -175,9 +175,7 @@ export default function Promocoes() {
   const filtrando = tipo !== '' || estado !== 'todas'
 
   return (
-    <div className="animate-rise">
-      <PageHeader titulo="Promoções" descricao="Cupons e combos para vender mais." acoes={botoes} />
-
+    <Pagina titulo="Promoções" descricao="Cupons e combos para vender mais." acoes={botoes} className="animate-rise">
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <SegmentedControl<Estado>
           ariaLabel="Situação"
@@ -250,6 +248,6 @@ export default function Promocoes() {
         aoFechar={() => setDialogo((d) => ({ ...d, aberto: false }))}
       />
       <TestarCupomDialog aberto={testando} aoFechar={() => setTestando(false)} />
-    </div>
+    </Pagina>
   )
 }

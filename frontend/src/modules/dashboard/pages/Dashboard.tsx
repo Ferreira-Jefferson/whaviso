@@ -3,7 +3,7 @@
 // Financeiro vem null para atendente: os tiles mostram "-". Mobile-first (390 a 1280).
 import { useMemo, useState } from 'react'
 import { Bot, Clock, Receipt, ShoppingBag, TrendingUp, Wallet } from 'lucide-react'
-import { Card, EmptyState, GraficoBarras, PageHeader, StatCard, SeletorPeriodo } from '@/shared/ui'
+import { Card, EmptyState, GraficoBarras, StatCard, SeletorPeriodo, Pagina } from '@/shared/ui'
 import { formatarCentavos } from '@/shared/format'
 import { SeletorAlcance, useTituloComLoja, type Alcance } from '@/shared/tenant'
 import { useDashboardGeral } from '../api'
@@ -92,18 +92,17 @@ export default function Dashboard() {
   const carregando = resumo.isPending
 
   return (
-    <div className="animate-rise">
-      <PageHeader
-        titulo={titulo}
-        descricao={alcance === 'todas' ? 'Números do dia e do período de todas as suas lojas.' : 'Números do dia e do período da sua loja.'}
-        acoes={
-          <div className="flex flex-wrap items-center gap-2">
-            <SeletorAlcance value={alcance} onChange={setAlcance} />
-            <SeletorPeriodo dias={dias} onChange={setDias} opcoes={OPCOES_PERIODO} />
-          </div>
-        }
-      />
-
+    <Pagina
+      titulo={titulo}
+      descricao={alcance === 'todas' ? 'Números do dia e do período de todas as suas lojas.' : 'Números do dia e do período da sua loja.'}
+      acoes={
+        <div className="flex flex-wrap items-center gap-2">
+          <SeletorAlcance value={alcance} onChange={setAlcance} />
+          <SeletorPeriodo dias={dias} onChange={setDias} opcoes={OPCOES_PERIODO} />
+        </div>
+      }
+      className="animate-rise"
+    >
       {resumo.isError ? (
         <Secao titulo="Resumo" erro aoTentarDeNovo={() => void resumo.refetch()} />
       ) : (
@@ -237,6 +236,6 @@ export default function Dashboard() {
           </Secao>
         </div>
       )}
-    </div>
+    </Pagina>
   )
 }

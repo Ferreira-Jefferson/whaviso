@@ -3,7 +3,7 @@
 // Periodo maximo de 92 dias (limite da api). Mobile-first (390 a 1280).
 import { useMemo, useState } from 'react'
 import { CalendarDays, Flame, Wallet } from 'lucide-react'
-import { Card, EmptyState, PageHeader, StatCard, SeletorPeriodo } from '@/shared/ui'
+import { Card, EmptyState, StatCard, SeletorPeriodo, Pagina } from '@/shared/ui'
 import { formatarCentavos } from '@/shared/format'
 import { useResumoCustos } from '../api'
 import { BarrasVerticais, type Coluna } from '../components/BarrasVerticais'
@@ -46,13 +46,12 @@ export default function Custos() {
     : `Custo por dia, ${colunas.length} dias`
 
   return (
-    <div className="animate-rise">
-      <PageHeader
-        titulo="Custos do Whaviso"
-        descricao="Gasto de uso da plataforma: IA, WhatsApp e mapas. Aluguel, fornecedores e outras despesas fixas ficam em Contas a pagar."
-        acoes={<SeletorPeriodo dias={dias} onChange={setDias} opcoes={OPCOES_PERIODO} />}
-      />
-
+    <Pagina
+      titulo="Custos do Whaviso"
+      descricao="Gasto de uso da plataforma: IA, WhatsApp e mapas. Aluguel, fornecedores e outras despesas fixas ficam em Contas a pagar."
+      acoes={<SeletorPeriodo dias={dias} onChange={setDias} opcoes={OPCOES_PERIODO} />}
+      className="animate-rise"
+    >
       {q.isError ? (
         <Secao titulo="Resumo" erro aoTentarDeNovo={() => void q.refetch()} />
       ) : (
@@ -122,6 +121,6 @@ export default function Custos() {
           </Card>
         </div>
       )}
-    </div>
+    </Pagina>
   )
 }

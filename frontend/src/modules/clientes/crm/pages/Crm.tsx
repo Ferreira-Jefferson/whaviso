@@ -10,12 +10,12 @@ import {
   EmptyState,
   ErrorState,
   MoneyText,
-  PageHeader,
   SegmentedControl,
   Skeleton,
   TableResponsive,
   Tabs,
   type ColunaTabela,
+  Pagina,
 } from '@/shared/ui'
 import { useCrmClientes, useCrmResumo, type CrmCliente, type CrmSegmento } from '../api'
 import { FichaClienteDialog } from '../components/FichaClienteDialog'
@@ -132,8 +132,7 @@ export default function Crm() {
   )
 
   return (
-    <div>
-      <PageHeader titulo="CRM" descricao="Quem compra, quanto e com que frequência." />
+    <Pagina titulo="CRM" descricao="Quem compra, quanto e com que frequência.">
       <Tabs
         ariaLabel="Visões do CRM"
         ativa={visao}
@@ -144,6 +143,6 @@ export default function Crm() {
         ]}
       />
       <FichaClienteDialog id={abertoId} aoFechar={() => setAbertoId(null)} />
-    </div>
+    </Pagina>
   )
 }

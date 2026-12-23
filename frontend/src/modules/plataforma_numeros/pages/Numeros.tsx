@@ -11,10 +11,10 @@ import {
   Card,
   ConfirmDialog,
   EmptyState,
-  PageHeader,
   Skeleton,
   useToast,
   AreaErroConsole,
+  Pagina,
 } from '@/shared/ui'
 import { ApiError } from '@/shared/api_client'
 import {
@@ -36,12 +36,11 @@ export default function Numeros() {
   const [alvo, setAlvo] = useState<LojaAlvo | null>(null)
 
   return (
-    <div className="animate-rise">
-      <PageHeader
-        titulo="Números"
-        descricao="Gestão pela plataforma: a equipe Whaviso vê e gerencia os números de WhatsApp de qualquer loja, para dar suporte."
-      />
-
+    <Pagina
+      titulo="Números"
+      descricao="Gestão pela plataforma: a equipe Whaviso vê e gerencia os números de WhatsApp de qualquer loja, para dar suporte."
+      className="animate-rise"
+    >
       {alvo == null ? (
         <Card>
           <SeletorLoja aoSelecionar={setAlvo} />
@@ -49,7 +48,7 @@ export default function Numeros() {
       ) : (
         <GestaoNumeros alvo={alvo} aoTrocarLoja={() => setAlvo(null)} />
       )}
-    </div>
+    </Pagina>
   )
 }
 

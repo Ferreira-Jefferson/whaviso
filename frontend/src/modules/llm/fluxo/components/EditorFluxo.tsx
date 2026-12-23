@@ -9,11 +9,11 @@ import {
   Button,
   ConfirmDialog,
   ErrorState,
-  PageHeader,
   SegmentedControl,
   Select,
   Skeleton,
   useToast,
+  Pagina,
 } from '@/shared/ui'
 import { FLUXO_LIMITES, FLUXO_PADRAO, type FluxoGrafo, type FluxoValidacao } from '@/shared/contracts/_generated/fluxo'
 import {
@@ -212,29 +212,29 @@ function Corpo({
   }, [vista, selecionado])
 
   return (
-    <div>
-      <button
-        type="button"
-        onClick={onVoltar}
-        className="mb-3 inline-flex min-h-11 items-center gap-1.5 rounded-input text-sm font-medium text-salvia hover:underline"
-      >
-        <ArrowLeft className="size-4" aria-hidden /> Todos os fluxos
-      </button>
-      <PageHeader
-        titulo={fluxo.nome}
-        descricao={
-          fluxo.publicada
-            ? `Versão ${fluxo.publicada.versao} publicada${temRascunho || dirty ? ', com alterações em rascunho.' : '.'}`
-            : 'Ainda não publicado.'
-        }
-        acoes={
-          <>
-            {ativo && <Badge tom="sucesso">Ativo</Badge>}
-            {(temRascunho || dirty) && <Badge tom="atencao">{dirty ? 'Alterações não salvas' : 'Rascunho'}</Badge>}
-          </>
-        }
-      />
-
+    <Pagina
+      antes={
+        <button
+          type="button"
+          onClick={onVoltar}
+          className="mb-3 inline-flex min-h-11 items-center gap-1.5 rounded-input text-sm font-medium text-salvia hover:underline"
+        >
+          <ArrowLeft className="size-4" aria-hidden /> Todos os fluxos
+        </button>
+      }
+      titulo={fluxo.nome}
+      descricao={
+        fluxo.publicada
+          ? `Versão ${fluxo.publicada.versao} publicada${temRascunho || dirty ? ', com alterações em rascunho.' : '.'}`
+          : 'Ainda não publicado.'
+      }
+      acoes={
+        <>
+          {ativo && <Badge tom="sucesso">Ativo</Badge>}
+          {(temRascunho || dirty) && <Badge tom="atencao">{dirty ? 'Alterações não salvas' : 'Rascunho'}</Badge>}
+        </>
+      }
+    >
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap gap-2">
           <Button variante="secondary" loading={salvarMut.isPending} disabled={ocupado || !dirty} onClick={() => void aoSalvar()}>
@@ -367,6 +367,6 @@ function Corpo({
       >
         Ela vira o seu rascunho e substitui o rascunho atual e qualquer alteração não salva. A versão publicada não muda.
       </ConfirmDialog>
-    </div>
+    </Pagina>
   )
 }

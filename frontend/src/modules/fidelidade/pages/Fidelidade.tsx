@@ -1,7 +1,7 @@
 // Fidelidade: configuracao do programa (pontos ou cashback) e saldo por cliente.
 // Rota /fidelidade. Dados pela api REST (raiz ['fidelidade']); a regra de calculo e do backend.
 import { useState } from 'react'
-import { ErrorState, PageHeader, Skeleton, Tabs } from '@/shared/ui'
+import { ErrorState, Skeleton, Tabs, Pagina } from '@/shared/ui'
 import { usePrograma } from '../api'
 import { ProgramaForm } from '../components/ProgramaForm'
 import { SaldoCliente } from '../components/SaldoCliente'
@@ -21,8 +21,7 @@ export default function Fidelidade() {
   )
 
   return (
-    <div>
-      <PageHeader titulo="Clientes fiéis" descricao="Pontos, cashback ou carimbo (a cada N compras ou N itens, 1 grátis) para quem volta a pedir." />
+    <Pagina titulo="Clientes fiéis" descricao="Pontos, cashback ou carimbo (a cada N compras ou N itens, 1 grátis) para quem volta a pedir.">
       <Tabs
         ariaLabel="Clientes fiéis"
         ativa={aba}
@@ -32,6 +31,6 @@ export default function Fidelidade() {
           { id: 'saldo', rotulo: 'Saldo por cliente', conteudo: <SaldoCliente /> },
         ]}
       />
-    </div>
+    </Pagina>
   )
 }

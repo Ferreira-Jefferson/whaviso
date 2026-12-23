@@ -5,7 +5,7 @@
 import { useState } from 'react'
 import { LifeBuoy } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { cn, PageHeader, Tabs, useToast, type TabItem } from '@/shared/ui'
+import { cn, Tabs, useToast, type TabItem, Pagina } from '@/shared/ui'
 import { useAbrirChamado, useChamados } from '../api'
 import { ListaChamados } from '../components/ListaChamados'
 import { PainelChamado } from '../components/PainelChamado'
@@ -19,13 +19,12 @@ export default function Suporte() {
     { id: 'acesso', rotulo: 'Acesso da equipe', conteudo: <PainelAcessos /> },
   ]
   return (
-    <div>
-      <PageHeader
-        titulo="Suporte"
-        descricao="Fale com a equipe Whaviso e gerencie o acesso temporário dela às suas conversas."
-      />
+    <Pagina
+      titulo="Suporte"
+      descricao="Fale com a equipe Whaviso e gerencie o acesso temporário dela às suas conversas."
+    >
       <Tabs itens={abas} ativa={aba} aoMudar={setAba} ariaLabel="Seções do suporte" />
-    </div>
+    </Pagina>
   )
 }
 

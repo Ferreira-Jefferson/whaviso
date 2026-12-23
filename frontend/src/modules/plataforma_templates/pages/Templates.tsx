@@ -3,7 +3,7 @@
 // nome aprovado, o texto e os nomes das variáveis. O template vale para todas as lojas: o api_client
 // proíbe `loja_id` no corpo, então o formulário nunca o envia (a api assume o padrão da plataforma).
 import { useState, type FormEvent } from 'react'
-import { Badge, Banner, Button, Card, EmptyState, ErrorState, Field, Input, MoneyInput, PageHeader, Select, Skeleton, Textarea, useToast } from '@/shared/ui'
+import { Badge, Banner, Button, Card, EmptyState, ErrorState, Field, Input, MoneyInput, Select, Skeleton, Textarea, useToast, Pagina } from '@/shared/ui'
 import { mensagemDeErro } from '@/shared/api_client'
 import {
   useCadastrarTemplate,
@@ -24,11 +24,11 @@ const STATUS_TOM = { pendente: 'atencao', aprovado: 'sucesso', rejeitado: 'erro'
 export default function Templates() {
   const consulta = useTemplatesConsole()
   return (
-    <div className="animate-rise">
-      <PageHeader
-        titulo="Templates de campanha"
-        descricao="Cadastre a mensagem que a Meta aprovou. A loja vê os templates aprovados ao criar uma campanha."
-      />
+    <Pagina
+      titulo="Templates de campanha"
+      descricao="Cadastre a mensagem que a Meta aprovou. A loja vê os templates aprovados ao criar uma campanha."
+      className="animate-rise"
+    >
       <div className="flex flex-col gap-6">
         <FormNovo />
         {consulta.isPending ? (
@@ -45,7 +45,7 @@ export default function Templates() {
           </ul>
         )}
       </div>
-    </div>
+    </Pagina>
   )
 }
 

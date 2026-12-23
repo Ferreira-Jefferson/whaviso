@@ -4,7 +4,7 @@
 import { useMemo, useState } from 'react'
 import { ShieldCheck } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { Badge, Banner, Button, Card, ErrorState, PageHeader, Skeleton, Switch, useToast } from '@/shared/ui'
+import { Badge, Banner, Button, Card, ErrorState, Skeleton, Switch, useToast, Pagina } from '@/shared/ui'
 import { useAcessos, useSalvarAcessos } from '../api'
 import type { AcessosSaida, EscopoAcesso, PermissaoDTO } from '../schemas'
 
@@ -150,21 +150,21 @@ export default function Acessos() {
 
   const pendentes = rascunho.size
   return (
-    <div className="flex flex-col gap-5">
-      <PageHeader
-        titulo="Acessos"
-        descricao="Defina o que cada papel pode fazer. A grade vale para todas as contas."
-        acoes={
-          <>
-            <Button variante="secondary" disabled={pendentes === 0 || salvar.isPending} onClick={() => setRascunho(new Map())}>
-              Descartar
-            </Button>
-            <Button disabled={pendentes === 0} loading={salvar.isPending} onClick={aoSalvar}>
-              {pendentes > 0 ? `Salvar (${pendentes})` : 'Salvar'}
-            </Button>
-          </>
-        }
-      />
+    <Pagina
+      titulo="Acessos"
+      descricao="Defina o que cada papel pode fazer. A grade vale para todas as contas."
+      acoes={
+        <>
+          <Button variante="secondary" disabled={pendentes === 0 || salvar.isPending} onClick={() => setRascunho(new Map())}>
+            Descartar
+          </Button>
+          <Button disabled={pendentes === 0} loading={salvar.isPending} onClick={aoSalvar}>
+            {pendentes > 0 ? `Salvar (${pendentes})` : 'Salvar'}
+          </Button>
+        </>
+      }
+      className="flex flex-col gap-5"
+    >
       <Banner tom="info">
         <span className="inline-flex items-center gap-2">
           <ShieldCheck className="size-4 flex-none" aria-hidden />
@@ -186,6 +186,6 @@ export default function Acessos() {
           />
         ))
       )}
-    </div>
+    </Pagina>
   )
 }

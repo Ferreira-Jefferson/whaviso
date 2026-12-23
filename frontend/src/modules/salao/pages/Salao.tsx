@@ -6,7 +6,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { LayoutGrid, Plus } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { useLojaAtiva } from '@/shared/tenant'
-import { Button, EmptyState, ErrorState, Skeleton, cn, useToast, Contador } from '@/shared/ui'
+import { Button, EmptyState, ErrorState, Skeleton, cn, useToast, Contador, Pagina } from '@/shared/ui'
 import type { MesaSaida } from '@/shared/contracts/_generated/salao'
 import { useAbrirComanda, useMesas } from '../api'
 import { estadoDaMesa } from '../estados'
@@ -59,19 +59,19 @@ export default function Salao() {
   const temSelecao = comandaSelecionada != null
 
   return (
-    <div>
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-linha pb-4">
-        <div>
-          <h1 className="text-2xl text-salvia md:text-3xl">Salão{lojaNome ? ` · ${lojaNome}` : ''}</h1>
-          <p className="mt-1 text-sm text-tinta-2">Mesas e comandas. Abra uma comanda numa mesa livre e lance os itens do atendimento.</p>
-        </div>
+    <Pagina
+      titulo={lojaNome ? `Salão · ${lojaNome}` : 'Salão'}
+      descricao="Mesas e comandas. Abra uma comanda numa mesa livre e lance os itens do atendimento."
+      acoes={
         <dl className="flex w-full justify-between gap-4 md:w-auto md:gap-6" aria-label="Resumo do salão">
           <Contador valor={resumo.ativas} rotulo="Mesas" />
           <Contador valor={resumo.livres} rotulo="Livres" cor="text-folha" />
           <Contador valor={resumo.ocupadas} rotulo="Ocupadas" cor="text-ambar-texto" />
         </dl>
-      </header>
-
+      }
+      classNameAcoes="w-full md:w-auto"
+      classNameCabecalho="mb-0"
+    >
       <div className={cn('mb-4 mt-3.5 flex justify-end', temSelecao && 'max-md:hidden')}>
         <Button onClick={() => setDlgMesa({ aberto: true, mesa: null })} className="max-md:w-full">
           <Plus strokeWidth={1.75} className="size-4" aria-hidden />
@@ -135,7 +135,7 @@ export default function Salao() {
         comandaId={comandaSelecionada}
         onFechar={() => setDlgLancar(false)}
       />
-    </div>
+    </Pagina>
   )
 }
 

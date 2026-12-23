@@ -5,7 +5,7 @@
 // Dados pela api REST (raiz de cache ['estoque']); nada e decidido no cliente.
 import { useState } from 'react'
 import { Boxes, Plus } from 'lucide-react'
-import { Badge, Button, EmptyState, ErrorState, SegmentedControl, Skeleton } from '@/shared/ui'
+import { Badge, Button, EmptyState, ErrorState, SegmentedControl, Skeleton, Pagina } from '@/shared/ui'
 import type { InsumoDto } from '@/shared/contracts/_generated/estoque_insumos'
 import { useInsumos } from '../api'
 import { InsumoLinha } from '../components/InsumoLinha'
@@ -37,22 +37,20 @@ export default function Estoque() {
   const baixo = lista.filter((i) => i.abaixo_minimo && i.ativo).length
 
   return (
-    <div>
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-linha pb-4">
-        <div>
-          <h1 className="text-2xl text-salvia md:text-3xl">Estoque</h1>
-          <p className="mt-1 text-sm text-tinta-2">
-            Matéria-prima da cozinha, a contagem de cada item e a ficha técnica (o que cada venda consome).
-          </p>
-        </div>
-        {aba === 'insumos' && (
+    <Pagina
+      titulo="Estoque"
+      descricao="Matéria-prima da cozinha, a contagem de cada item e a ficha técnica (o que cada venda consome)."
+      acoes={
+        aba === 'insumos' && (
           <Button onClick={() => setDlgInsumo({ aberto: true, insumo: null })} className="max-md:w-full">
             <Plus strokeWidth={1.75} className="size-4" aria-hidden />
             Novo insumo
           </Button>
-        )}
-      </header>
-
+        )
+      }
+      classNameAcoes="max-md:w-full"
+      classNameCabecalho="mb-0"
+    >
       <div className="mb-4 mt-3.5 flex flex-wrap items-center gap-3">
         <SegmentedControl ariaLabel="Seção do estoque" value={aba} onChange={setAba} options={abas} />
         {aba === 'insumos' && baixo > 0 && (
@@ -108,7 +106,7 @@ export default function Estoque() {
         insumo={dlgMovimento.insumo}
         onFechar={() => setDlgMovimento((s) => ({ ...s, aberto: false }))}
       />
-    </div>
+    </Pagina>
   )
 }
 

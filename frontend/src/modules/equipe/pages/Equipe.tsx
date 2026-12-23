@@ -16,10 +16,10 @@ import {
   Dialog,
   EmptyState,
   ErrorState,
-  PageHeader,
   Select,
   Skeleton,
   useToast,
+  Pagina,
 } from '@/shared/ui'
 import {
   useAlterarAcesso,
@@ -144,22 +144,20 @@ export default function Equipe() {
   const pendentes = agruparConvites(convites.data ?? [])
 
   return (
-    <div>
-      <PageHeader
-        titulo="Acessos da equipe"
-        descricao={
-          lojas.some((l) => l.papel === 'dono')
-            ? 'Convide gerentes, atendentes e o financeiro e escolha em quais lojas cada um entra.'
-            : 'Convide atendentes e o financeiro e escolha em quais das suas lojas cada um entra.'
-        }
-        acoes={
-          <Button variante="primary" onClick={abrir}>
-            <UserPlus strokeWidth={1.75} className="size-4" aria-hidden />
-            Convidar
-          </Button>
-        }
-      />
-
+    <Pagina
+      titulo="Acessos da equipe"
+      descricao={
+        lojas.some((l) => l.papel === 'dono')
+          ? 'Convide gerentes, atendentes e o financeiro e escolha em quais lojas cada um entra.'
+          : 'Convide atendentes e o financeiro e escolha em quais das suas lojas cada um entra.'
+      }
+      acoes={
+        <Button variante="primary" onClick={abrir}>
+          <UserPlus strokeWidth={1.75} className="size-4" aria-hidden />
+          Convidar
+        </Button>
+      }
+    >
       <div className="flex flex-col gap-8">
         <section className="flex flex-col gap-3" aria-labelledby="eq-pendentes">
           <h2 id="eq-pendentes" className="font-display text-lg font-bold text-tinta">
@@ -339,6 +337,6 @@ export default function Equipe() {
       >
         {aRemover ? rotuloMembro(aRemover) : 'A pessoa'} perde o acesso a {rotuloLoja(aRemover?.loja_id ?? null)} na hora.
       </ConfirmDialog>
-    </div>
+    </Pagina>
   )
 }

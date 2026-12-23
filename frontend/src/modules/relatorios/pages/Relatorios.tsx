@@ -1,7 +1,7 @@
 // /relatorios: BI de fundo da loja (vendas por dimensao, formas de pagamento, problemas e
 // coortes). Cada aba so busca quando aberta. Exige `relatorios:ver` (dono/gerente).
 import { useMemo, useState } from 'react'
-import { PageHeader, SegmentedControl, SeletorPeriodo } from '@/shared/ui'
+import { SegmentedControl, SeletorPeriodo, Pagina } from '@/shared/ui'
 import { SeletorAlcance, useTituloComLoja, type Alcance } from '@/shared/tenant'
 import { SecaoCancelamentos } from '../components/SecaoCancelamentos'
 import { SecaoCoortes } from '../components/SecaoCoortes'
@@ -33,17 +33,17 @@ export default function Relatorios() {
   const periodo = useMemo(() => ({ ...periodoDosUltimosDias(dias), lojas: alcance }), [dias, alcance])
 
   return (
-    <div className="animate-rise">
-      <PageHeader
-        titulo={titulo}
-        descricao="Vendas, pagamentos, problemas e retenção de clientes."
-        acoes={
-          <div className="flex flex-wrap items-center gap-2">
-            <SeletorAlcance value={alcance} onChange={setAlcance} />
-            <SeletorPeriodo dias={dias} onChange={setDias} opcoes={OPCOES_PERIODO} />
-          </div>
-        }
-      />
+    <Pagina
+      titulo={titulo}
+      descricao="Vendas, pagamentos, problemas e retenção de clientes."
+      acoes={
+        <div className="flex flex-wrap items-center gap-2">
+          <SeletorAlcance value={alcance} onChange={setAlcance} />
+          <SeletorPeriodo dias={dias} onChange={setDias} opcoes={OPCOES_PERIODO} />
+        </div>
+      }
+      className="animate-rise"
+    >
       <div className="mb-4 sm:max-w-xl">
         <SegmentedControl ariaLabel="Relatório" value={aba} onChange={setAba} options={ABAS} preencher />
       </div>
@@ -51,6 +51,6 @@ export default function Relatorios() {
       {aba === 'pagamentos' && <SecaoPagamentos periodo={periodo} />}
       {aba === 'problemas' && <SecaoCancelamentos periodo={periodo} />}
       {aba === 'coortes' && <SecaoCoortes periodo={periodo} />}
-    </div>
+    </Pagina>
   )
 }

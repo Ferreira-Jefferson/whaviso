@@ -27,7 +27,6 @@ import {
   Banner,
   Card,
   MoneyText,
-  PageHeader,
   SegmentedControl,
   Skeleton,
   TableResponsive,
@@ -35,6 +34,7 @@ import {
   type ColunaTabela,
   AreaErroConsole,
   StatCard,
+  Pagina,
 } from '@/shared/ui'
 import { brl, formatarData, formatarDataHora, formatarHora } from '@/shared/format'
 import type { PainelSerieMes } from '@/shared/contracts/_generated/plataforma_painel'
@@ -126,23 +126,22 @@ export default function Painel() {
   }, [carregou])
 
   return (
-    <div className="animate-rise">
-      <PageHeader
-        titulo="Crescimento"
-        descricao={r ? `Base de clientes em ${mesLongo(r.mes)}.` : 'Base de clientes da Whaviso.'}
-        acoes={
-          r ? (
-            <span
-              className="inline-flex items-center gap-1.5 rounded-pill bg-papel-2 px-2.5 py-1 text-xs font-medium text-tinta-2"
-              title={`Atualizado em ${formatarDataHora(r.calculado_em)}`}
-            >
-              <Clock className="size-3.5" aria-hidden />
-              Atualizado às {formatarHora(r.calculado_em)}
-            </span>
-          ) : undefined
-        }
-      />
-
+    <Pagina
+      titulo="Crescimento"
+      descricao={r ? `Base de clientes em ${mesLongo(r.mes)}.` : 'Base de clientes da Whaviso.'}
+      acoes={
+        r ? (
+          <span
+            className="inline-flex items-center gap-1.5 rounded-pill bg-papel-2 px-2.5 py-1 text-xs font-medium text-tinta-2"
+            title={`Atualizado em ${formatarDataHora(r.calculado_em)}`}
+          >
+            <Clock className="size-3.5" aria-hidden />
+            Atualizado às {formatarHora(r.calculado_em)}
+          </span>
+        ) : undefined
+      }
+      className="animate-rise"
+    >
       {resumo.isError ? (
         <AreaErroConsole erro={resumo.error} aoTentarDeNovo={() => void resumo.refetch()} />
       ) : (
@@ -339,6 +338,6 @@ export default function Painel() {
           </section>
         </div>
       )}
-    </div>
+    </Pagina>
   )
 }

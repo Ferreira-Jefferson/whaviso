@@ -9,11 +9,11 @@ import {
   EmptyState,
   ErrorState,
   MoneyText,
-  PageHeader,
   SectionHeader,
   Skeleton,
   TableResponsive,
   type ColunaTabela,
+  Pagina,
 } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
 import { useTituloComLoja } from '@/shared/tenant'
@@ -40,12 +40,11 @@ export default function Canais() {
   const titulo = useTituloComLoja('Canais de pedidos')
 
   return (
-    <div className="animate-rise">
-      <PageHeader
-        titulo={titulo}
-        descricao="Traga os pedidos do iFood e de outros canais para o mesmo painel."
-      />
-
+    <Pagina
+      titulo={titulo}
+      descricao="Traga os pedidos do iFood e de outros canais para o mesmo painel."
+      className="animate-rise"
+    >
       <Banner tom="info" className="mb-5">
         A integração com cada canal só funciona depois que o Whaviso a libera para a sua conta. Até lá, nada é guardado
         nem importado. Se ao conectar aparecer "recurso não ativado", a integração ainda não foi liberada: fale com o
@@ -116,6 +115,6 @@ export default function Canais() {
         atual={conectando ? canais.data?.find((c) => c.canal === conectando.canal) : undefined}
         onFechar={() => setConectando(null)}
       />
-    </div>
+    </Pagina>
   )
 }

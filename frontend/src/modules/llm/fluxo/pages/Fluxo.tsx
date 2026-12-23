@@ -2,7 +2,7 @@
 // estruturado (etapas, configuracao e saidas), com validar, publicar e ativar. Rota 'fluxo' (config).
 import { useState, type FormEvent } from 'react'
 import { Plus } from 'lucide-react'
-import { Banner, Button, Dialog, ErrorState, Field, Input, PageHeader, Skeleton, useToast } from '@/shared/ui'
+import { Banner, Button, Dialog, ErrorState, Field, Input, Skeleton, useToast, Pagina } from '@/shared/ui'
 import { useCatalogo, useCriarFluxo } from '../api'
 import { mensagemErro } from '../estados'
 import { EditorFluxo } from '../components/EditorFluxo'
@@ -46,21 +46,20 @@ export default function Fluxo() {
   }
 
   return (
-    <div>
-      <PageHeader
-        titulo="Fluxo de conversa"
-        descricao="As etapas que o atendente segue com o cliente, da saudação ao acompanhamento do pedido."
-        acoes={
-          <Button
-            onClick={() => {
-              setErro(null)
-              setNovo(true)
-            }}
-          >
-            <Plus className="size-4" aria-hidden /> Novo fluxo
-          </Button>
-        }
-      />
+    <Pagina
+      titulo="Fluxo de conversa"
+      descricao="As etapas que o atendente segue com o cliente, da saudação ao acompanhamento do pedido."
+      acoes={
+        <Button
+          onClick={() => {
+            setErro(null)
+            setNovo(true)
+          }}
+        >
+          <Plus className="size-4" aria-hidden /> Novo fluxo
+        </Button>
+      }
+    >
       <ListaFluxos
         onAbrir={setAberto}
         onNovo={() => {
@@ -88,6 +87,6 @@ export default function Fluxo() {
           </form>
         )}
       </Dialog>
-    </div>
+    </Pagina>
   )
 }

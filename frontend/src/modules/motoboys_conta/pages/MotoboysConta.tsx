@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { Bike, Plus } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { Badge, Banner, Button, Card, EmptyState, ErrorState, PageHeader, Select, Skeleton, useToast } from '@/shared/ui'
+import { Badge, Banner, Button, Card, EmptyState, ErrorState, Select, Skeleton, useToast, Pagina } from '@/shared/ui'
 import { AcertoDevido } from '../components/AcertoDevido'
 import { MotoboyDialog } from '../components/MotoboyDialog'
 import { useAtenderEm, useDesativar, useMotoboysConta, useReativar, useSeparar, useUnir, type MotoboyContaSaida } from '../api'
@@ -37,19 +37,19 @@ export default function MotoboysConta() {
   }
 
   return (
-    <div className="animate-rise">
-      <PageHeader
-        titulo="Motoboys da conta"
-        descricao="Cadastre os motoboys e veja quanto pagar a cada um. Quem entrega em mais de uma loja tem um cadastro só."
-        acoes={
-          lojasGerenciaveis.length > 0 ? (
-            <Button variante="primary" onClick={() => setDialogo({ editar: null })}>
-              <Plus strokeWidth={1.75} className="size-4" aria-hidden />
-              Novo motoboy
-            </Button>
-          ) : undefined
-        }
-      />
+    <Pagina
+      titulo="Motoboys da conta"
+      descricao="Cadastre os motoboys e veja quanto pagar a cada um. Quem entrega em mais de uma loja tem um cadastro só."
+      acoes={
+        lojasGerenciaveis.length > 0 ? (
+          <Button variante="primary" onClick={() => setDialogo({ editar: null })}>
+            <Plus strokeWidth={1.75} className="size-4" aria-hidden />
+            Novo motoboy
+          </Button>
+        ) : undefined
+      }
+      className="animate-rise"
+    >
       <AcertoDevido />
       {erro && <div className="mb-4"><Banner tom="atencao">{erro}</Banner></div>}
 
@@ -117,7 +117,7 @@ export default function MotoboysConta() {
         lojas={lojasGerenciaveis}
         editar={dialogo?.editar ?? null}
       />
-    </div>
+    </Pagina>
   )
 }
 

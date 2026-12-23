@@ -7,12 +7,12 @@ import {
   Card,
   EmptyState,
   MoneyText,
-  PageHeader,
   Skeleton,
   TableResponsive,
   cn,
   type ColunaTabela,
   AreaErroConsole,
+  Pagina,
 } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
 import type { MinhaFaturaDTO } from '@/shared/contracts/_generated/plataforma_cobranca'
@@ -94,8 +94,7 @@ export default function MinhaFatura() {
   const faturas = useMinhasFaturas()
   const itens = faturas.data ?? []
   return (
-    <div>
-      <PageHeader titulo="Minha fatura" descricao="Cobrança da Whaviso para a sua conta." />
+    <Pagina titulo="Minha fatura" descricao="Cobrança da Whaviso para a sua conta.">
       {faturas.isPending && (
         <div aria-busy="true" aria-label="Carregando faturas" className="flex flex-col gap-3">
           <Skeleton className="h-20 w-full" />
@@ -114,6 +113,6 @@ export default function MinhaFatura() {
           <TableResponsive colunas={COLUNAS} linhas={itens} chaveLinha={(f) => f.id} legenda="Minhas faturas" />
         </>
       )}
-    </div>
+    </Pagina>
   )
 }

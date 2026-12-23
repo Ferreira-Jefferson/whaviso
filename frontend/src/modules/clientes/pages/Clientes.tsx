@@ -12,6 +12,7 @@ import {
   Skeleton,
   TableResponsive,
   type ColunaTabela,
+  Pagina,
 } from '@/shared/ui'
 import { useClientes, type ClienteItem } from '../api'
 import { CelulaPedidos } from '../components/CelulaPedidos'
@@ -74,9 +75,24 @@ export default function Clientes() {
   const vazio = lista.isSuccess && itens.length === 0
 
   return (
-    <div>
-      <PageHeaderBusca busca={busca} aoBuscar={setBusca} />
-
+    <Pagina
+      titulo="Clientes"
+      descricao="Quem pede na sua loja."
+      acoes={
+        <div className="relative w-full sm:w-72">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-tinta-2" aria-hidden />
+          <Input
+            type="search"
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            placeholder="Buscar por nome ou telefone"
+            aria-label="Buscar clientes"
+            className="pl-9"
+          />
+        </div>
+      }
+      classNameAcoes="w-full sm:w-auto"
+    >
       {lista.isPending && <EsqueletoLista />}
       {lista.isError && <ErrorState aoTentarDeNovo={() => void lista.refetch()} className="mt-4" />}
 
@@ -121,32 +137,7 @@ export default function Clientes() {
       )}
 
       <DetalheClienteDialog id={abertoId} aoFechar={() => setAbertoId(null)} />
-    </div>
-  )
-}
-
-function PageHeaderBusca({ busca, aoBuscar }: { busca: string; aoBuscar: (v: string) => void }) {
-  return (
-    <header className="mb-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl text-salvia sm:text-3xl">Clientes</h1>
-          <p className="mt-1 text-sm text-tinta-2">Quem pede na sua loja.</p>
-        </div>
-        <div className="relative w-full sm:w-72">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-tinta-2" aria-hidden />
-          <Input
-            type="search"
-            value={busca}
-            onChange={(e) => aoBuscar(e.target.value)}
-            placeholder="Buscar por nome ou telefone"
-            aria-label="Buscar clientes"
-            className="pl-9"
-          />
-        </div>
-      </div>
-      <div className="mt-4 h-px w-full bg-linha" />
-    </header>
+    </Pagina>
   )
 }
 

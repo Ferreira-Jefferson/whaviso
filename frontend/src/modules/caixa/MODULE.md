@@ -35,4 +35,4 @@ gaveta contra o esperado. Mostra o relatório da sessão aberta. Rota `/caixa` (
 ## Notas
 - Não há primitivo novo: a tela usa só `@/shared/ui` (Button, Card, Field, Input, MoneyInput,
   MoneyText, Dialog, SegmentedControl, Badge, StatCard, EmptyState, ErrorState, Skeleton,
-  PageHeader, useToast, cn). Módulo não importa módulo; não importa `@whaviso/shared`.
+  Pagina, useToast, cn). Módulo não importa módulo; não importa `@whaviso/shared`.

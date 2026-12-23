@@ -5,9 +5,24 @@ import { useEffect, useState } from 'react'
 import { Package, Plus } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import {
-  Badge, Banner, Button, Card, Dialog, EmptyState, Field, Input, MoneyInput, MoneyText, PageHeader, Skeleton,
-  Switch, TableResponsive, Textarea, useToast, type ColunaTabela,
+  Badge,
+  Banner,
+  Button,
+  Card,
+  Dialog,
+  EmptyState,
+  Field,
+  Input,
+  MoneyInput,
+  MoneyText,
+  Skeleton,
+  Switch,
+  TableResponsive,
+  Textarea,
+  useToast,
+  type ColunaTabela,
   AreaErroConsole,
+  Pagina,
 } from '@/shared/ui'
 import { useAlterarPlano, useConfigTaxa, useCriarPlano, usePlanos, useSalvarConfigTaxa } from '../api'
 import { SEM_PERMISSAO } from '../components/semPermissao'
@@ -78,8 +93,7 @@ export default function Planos() {
   ]
 
   return (
-    <div className="flex flex-col gap-4">
-      <PageHeader titulo="Planos" descricao="Catálogo de planos oferecidos aos restaurantes clientes." />
+    <Pagina titulo="Planos" descricao="Catálogo de planos oferecidos aos restaurantes clientes." className="flex flex-col gap-4">
       <TaxaPadraoCard />
       <div className="flex justify-end">
         <Button className="max-sm:w-full" onClick={() => setCriando(true)}>
@@ -113,7 +127,7 @@ export default function Planos() {
       <Dialog aberto={editando != null} onFechar={() => setEditando(null)} titulo="Editar plano" className="max-w-md">
         {editando && <FormPlano key={editando.id} plano={editando} aoFechar={() => setEditando(null)} />}
       </Dialog>
-    </div>
+    </Pagina>
   )
 }
 

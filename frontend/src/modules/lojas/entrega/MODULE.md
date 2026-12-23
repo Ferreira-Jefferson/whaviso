@@ -6,7 +6,7 @@ antigo módulo solto `zonas` (rota `/zonas`, removida): entrega passou a morar n
 
 ## Entry point
 - `GestaoEntrega`: conteúdo da aba Entrega (resumo + lista + "Nova zona" + "Importar bairros" +
-  editar/desativar). Sem `PageHeader` de página inteira (é conteúdo de aba).
+  editar/desativar). Sem `Pagina` (moldura de página inteira) (é conteúdo de aba).
 
 ## Dados (`api.ts`)
 - Escopo = loja ativa do shell, via header `x-loja-id` do `api_client` (NUNCA loja no corpo). O editor

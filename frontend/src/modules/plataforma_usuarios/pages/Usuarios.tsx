@@ -3,7 +3,7 @@
 // conteudo de loja.
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { PageHeader, Tabs, type TabItem } from '@/shared/ui'
+import { Tabs, type TabItem, Pagina } from '@/shared/ui'
 import { PainelContas } from '../components/PainelContas'
 import { PainelEquipe } from '../components/PainelEquipe'
 
@@ -27,9 +27,8 @@ export default function Usuarios() {
     { id: 'equipe', rotulo: 'Equipe Whaviso', conteudo: <PainelEquipe /> },
   ]
   return (
-    <div>
-      <PageHeader titulo="Usuários" descricao="Restaurantes que usam a Whaviso e a equipe que opera a plataforma." />
+    <Pagina titulo="Usuários" descricao="Restaurantes que usam a Whaviso e a equipe que opera a plataforma.">
       <Tabs itens={abas} ativa={aba} aoMudar={setAba} ariaLabel="Seções de usuários" />
-    </div>
+    </Pagina>
   )
 }

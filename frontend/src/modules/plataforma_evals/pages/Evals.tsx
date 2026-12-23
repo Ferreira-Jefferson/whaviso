@@ -2,7 +2,7 @@
 // Execucoes, Comparar e Progressao. Casos de uma suite e o detalhe de uma execucao substituem as
 // abas ate o usuario voltar.
 import { useState } from 'react'
-import { PageHeader, Tabs, type TabItem } from '@/shared/ui'
+import { Tabs, type TabItem, Pagina } from '@/shared/ui'
 import type { EvalSuite } from '@/shared/contracts/_generated/plataforma_evals'
 import { Comparacao } from '../components/Comparacao'
 import { DetalheExecucao } from '../components/DetalheExecucao'
@@ -42,8 +42,7 @@ export default function Evals() {
   ]
 
   return (
-    <div>
-      <PageHeader titulo="Evals" descricao="Meça e compare a LLM e o RAG do atendente: crie suites, execute, acompanhe a evolução e veja se uma mudança ajudou." />
+    <Pagina titulo="Evals" descricao="Meça e compare a LLM e o RAG do atendente: crie suites, execute, acompanhe a evolução e veja se uma mudança ajudou.">
       {execAberta ? (
         <DetalheExecucao id={execAberta} aoVoltar={() => setExecAberta(null)} aoComparar={comparar} />
       ) : suiteAberta ? (
@@ -52,6 +51,6 @@ export default function Evals() {
         <Tabs itens={abas} ativa={aba} aoMudar={setAba} ariaLabel="Seções da Central de Evals" />
       )}
       <NovaExecucaoDialog aberto={nova != null} aoFechar={() => setNova(null)} suiteInicial={nova?.suiteId ?? null} aoCriada={abrirExecucao} />
-    </div>
+    </Pagina>
   )
 }

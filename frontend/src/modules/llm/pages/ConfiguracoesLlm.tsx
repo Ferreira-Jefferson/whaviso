@@ -2,7 +2,7 @@
 // metadado e nunca a exibe de volta. Rota 'llm' (grupo config).
 import { useState, type ReactNode } from 'react'
 import { Gauge, KeyRound } from 'lucide-react'
-import { ErrorState, PageHeader, Skeleton, Tabs, type TabItem } from '@/shared/ui'
+import { ErrorState, Skeleton, Tabs, type TabItem, Pagina } from '@/shared/ui'
 import { useCredencial, usePodeNaLojaAtiva, useUso } from '../api'
 import { CartaoCredencial } from '../components/CartaoCredencial'
 import { FormularioChave } from '../components/FormularioChave'
@@ -84,10 +84,9 @@ export default function ConfiguracoesLlm() {
   ]
 
   return (
-    <div>
-      <PageHeader titulo="Atendente" descricao="Ligue o serviço de IA que responde seus clientes e acompanhe o gasto." />
+    <Pagina titulo="Atendente" descricao="Ligue o serviço de IA que responde seus clientes e acompanhe o gasto.">
       <Tabs itens={itens} ativa={aba} aoMudar={(id) => setAba(id as Aba)} ariaLabel="Seções do serviço de IA" />
-    </div>
+    </Pagina>
   )
 }
 

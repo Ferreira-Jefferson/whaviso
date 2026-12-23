@@ -4,7 +4,7 @@
 // visualizador READ-ONLY das conversas daquela loja. A api decide o acesso real (403 vira aviso).
 import { useState } from 'react'
 import { LifeBuoy } from 'lucide-react'
-import { cn, PageHeader } from '@/shared/ui'
+import { cn, Pagina } from '@/shared/ui'
 import { useFilaChamados } from '../api'
 import { FilaChamados } from '../components/FilaChamados'
 import { PainelChamado } from '../components/PainelChamado'
@@ -16,12 +16,11 @@ export default function Suporte() {
   const fila = useFilaChamados(filtro === 'todas' ? undefined : filtro)
 
   return (
-    <div className="animate-rise">
-      <PageHeader
-        titulo="Suporte"
-        descricao="Chamados de todas as lojas. Com o consentimento da loja, veja as conversas dela (somente leitura) para ajudar."
-      />
-
+    <Pagina
+      titulo="Suporte"
+      descricao="Chamados de todas as lojas. Com o consentimento da loja, veja as conversas dela (somente leitura) para ajudar."
+      className="animate-rise"
+    >
       <div className="flex h-[calc(100dvh-200px)] min-h-[520px] overflow-hidden rounded-card border border-linha bg-cartao">
         <FilaChamados
           filtro={filtro}
@@ -41,6 +40,6 @@ export default function Suporte() {
           </div>
         )}
       </div>
-    </div>
+    </Pagina>
   )
 }

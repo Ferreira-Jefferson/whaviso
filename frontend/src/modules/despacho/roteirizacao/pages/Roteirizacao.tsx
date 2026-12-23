@@ -1,7 +1,7 @@
 // /roteirizacao: sugestao automatica de corridas (tempo de preparo + proximidade). Duas abas:
 // "Sugestões" (gerar, ajustar a ordem e aceitar) e "Configuração" (parametros da loja).
 import { useState } from 'react'
-import { PageHeader, Tabs, type TabItem } from '@/shared/ui'
+import { Tabs, type TabItem, Pagina } from '@/shared/ui'
 import { PainelConfig } from '../components/PainelConfig'
 import { PainelSugestoes } from '../components/PainelSugestoes'
 
@@ -14,12 +14,11 @@ export default function Roteirizacao() {
   ]
 
   return (
-    <div>
-      <PageHeader
-        titulo="Roteirização"
-        descricao="Sugestões de corridas por tempo de preparo e proximidade dos endereços."
-      />
+    <Pagina
+      titulo="Roteirização"
+      descricao="Sugestões de corridas por tempo de preparo e proximidade dos endereços."
+    >
       <Tabs itens={abas} ativa={aba} aoMudar={setAba} ariaLabel="Seções da roteirização" />
-    </div>
+    </Pagina>
   )
 }

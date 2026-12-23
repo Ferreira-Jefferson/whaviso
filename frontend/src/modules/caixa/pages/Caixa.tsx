@@ -4,7 +4,7 @@
 // Estados loading/empty/error; mobile-first. Rota 'caixa' (grupo painel).
 import { useState } from 'react'
 import { Lock, Minus, Plus, TrendingUp, Wallet } from 'lucide-react'
-import { Banner, Button, EmptyState, ErrorState, PageHeader, Skeleton, useToast } from '@/shared/ui'
+import { Banner, Button, EmptyState, ErrorState, Skeleton, useToast, Pagina } from '@/shared/ui'
 import { ApiError } from '@/shared/api_client'
 import { useLojaAtiva } from '@/shared/tenant'
 import { formatarCentavos } from '@/shared/format'
@@ -132,24 +132,23 @@ export default function Caixa() {
   const saldoEsperado = relatorio.data?.saldo_esperado_dinheiro_centavos ?? caixa?.saldo_inicial_centavos ?? 0
 
   return (
-    <div className="animate-rise">
-      <PageHeader
-        titulo={lojaNome ? `Caixa · ${lojaNome}` : 'Caixa'}
-        descricao={
-          caixa
-            ? 'Registre vendas, sangrias e suprimentos e feche conferindo a gaveta.'
-            : 'Abra o caixa para começar a registrar as vendas do turno.'
-        }
-        acoes={
-          caixa ? (
-            <Button variante="primary" onClick={() => abrirDialog('venda')}>
-              <Plus strokeWidth={1.75} className="size-4" aria-hidden />
-              Registrar venda
-            </Button>
-          ) : undefined
-        }
-      />
-
+    <Pagina
+      titulo={lojaNome ? `Caixa · ${lojaNome}` : 'Caixa'}
+      descricao={
+        caixa
+          ? 'Registre vendas, sangrias e suprimentos e feche conferindo a gaveta.'
+          : 'Abra o caixa para começar a registrar as vendas do turno.'
+      }
+      acoes={
+        caixa ? (
+          <Button variante="primary" onClick={() => abrirDialog('venda')}>
+            <Plus strokeWidth={1.75} className="size-4" aria-hidden />
+            Registrar venda
+          </Button>
+        ) : undefined
+      }
+      className="animate-rise"
+    >
       {sessao.isPending && (
         <div className="grid gap-4" aria-busy="true" aria-label="Carregando caixa">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -252,6 +251,6 @@ export default function Caixa() {
         onConfirmar={confirmarFechamento}
         onFechar={fecharDialog}
       />
-    </div>
+    </Pagina>
   )
 }

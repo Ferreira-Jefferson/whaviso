@@ -16,6 +16,7 @@ import {
   useToast,
   Contador,
   CaixaMarcar,
+  Pagina,
 } from '@/shared/ui'
 import type { LojaSaida as Loja } from '@/shared/contracts/_generated/lojas'
 import { useAlterarAtivo, useLojas, useMinhasPermissoes } from '../api'
@@ -96,19 +97,19 @@ export default function Lojas() {
   }
 
   return (
-    <div>
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-linha pb-4">
-        <div>
-          <h1 className="text-2xl text-salvia md:text-3xl">Lojas</h1>
-          <p className="mt-1 text-sm text-tinta-2">Perfil, horários e área de entrega de cada loja da sua conta.</p>
-        </div>
+    <Pagina
+      titulo="Lojas"
+      descricao="Perfil, horários e área de entrega de cada loja da sua conta."
+      acoes={
         <dl className="flex w-full justify-between gap-4 md:w-auto md:gap-6" aria-label="Resumo das lojas">
           <Contador valor={total} rotulo="Lojas" />
           <Contador valor={abertas} rotulo="Abertas" />
           <Contador valor={conectados} rotulo="Números" />
         </dl>
-      </header>
-
+      }
+      classNameAcoes="w-full md:w-auto"
+      classNameCabecalho="mb-0"
+    >
       <div className="mb-4 mt-3.5 flex flex-wrap items-center justify-between gap-3">
         {algumDono && (temInativas || incluirInativas) ? (
           <CaixaMarcar
@@ -187,7 +188,7 @@ export default function Lojas() {
         A loja <strong className="text-tinta">{paraDesativar?.nome}</strong> deixa de aparecer no painel e para de
         receber pedidos. Nada é apagado: você pode reativar quando quiser.
       </ConfirmDialog>
-    </div>
+    </Pagina>
   )
 }
 

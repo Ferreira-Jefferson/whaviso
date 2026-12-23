@@ -3,7 +3,7 @@
 // por credenciais, sem QR). Estados loading/empty/error; mobile-first. Rota 'numeros' (config).
 import { useState } from 'react'
 import { Plus, Smartphone } from 'lucide-react'
-import { Banner, Button, ConfirmDialog, EmptyState, ErrorState, PageHeader, Skeleton, useToast } from '@/shared/ui'
+import { Banner, Button, ConfirmDialog, EmptyState, ErrorState, Skeleton, useToast, Pagina } from '@/shared/ui'
 import { mensagemDeErro } from '@/shared/api_client'
 import { useEmbeddedSignup } from '@/shared/meta_signup'
 import { useTituloComLoja } from '@/shared/tenant'
@@ -116,20 +116,19 @@ export default function Numeros() {
   const idOcupado = mudarStatus.isPending ? (mudarStatus.variables?.id ?? null) : null
 
   return (
-    <div className="animate-rise">
-      <PageHeader
-        titulo={titulo}
-        descricao="Números de WhatsApp conectados à sua loja."
-        acoes={
-          numeros.length > 0 && podeConectar ? (
-            <Button variante="primary" onClick={abrirConectar}>
-              <Plus strokeWidth={1.75} className="size-4" aria-hidden />
-              Conectar número
-            </Button>
-          ) : undefined
-        }
-      />
-
+    <Pagina
+      titulo={titulo}
+      descricao="Números de WhatsApp conectados à sua loja."
+      acoes={
+        numeros.length > 0 && podeConectar ? (
+          <Button variante="primary" onClick={abrirConectar}>
+            <Plus strokeWidth={1.75} className="size-4" aria-hidden />
+            Conectar número
+          </Button>
+        ) : undefined
+      }
+      className="animate-rise"
+    >
       {permissaoConectar === false && (
         <Banner tom="info" className="mb-5">
           Só o dono da conta conecta ou reconecta o número de WhatsApp. Pausar e reativar continuam com você. Peça ao dono
@@ -216,6 +215,6 @@ export default function Numeros() {
       >
         Este número para de enviar e receber mensagens pela loja. Você pode conectar outro quando quiser.
       </ConfirmDialog>
-    </div>
+    </Pagina>
   )
 }
