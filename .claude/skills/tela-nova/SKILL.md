@@ -12,7 +12,7 @@ O whaviso tem uma biblioteca única. Reconheça o padrão que existe e use esse 
 3. Procure a peça no índice do guia. Abra o arquivo da peça para ver as props.
 4. Falta uma peça? Siga "Para criar uma peça", na seção 1 do guia. A peça nasce em `shared/ui`, antes da tela.
 5. Monte a tela a partir do modelo mais parecido (seção 5). Trate carregando, erro, vazio e conteúdo.
-6. Meça com `npm run kit:medir <modulo>`, dentro de `frontend/`. Zere as infrações do que você mudou.
+6. Meça com `npm run kit:medir -- <modulo> --detalhe`, dentro de `frontend/`. Zere as infrações do que você mudou.
 7. Confira a tela em 390, 820 e 1440 px. Olhe os prints.
 8. Rode `npm run kit:indice -- --conferir`, lint, typecheck e os testes do módulo.
 

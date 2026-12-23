@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Plus, Users } from 'lucide-react'
-import { Badge, Button, EmptyState, ErrorState, Input, MoneyText, Pagina, Skeleton, TableResponsive, type ColunaTabela } from '@/shared/ui'
+import { Badge, Button, CampoBusca, EmptyState, ErrorState, MoneyText, Pagina, Skeleton, TableResponsive, type ColunaTabela } from '@/shared/ui'
 
 interface Item {
   id: string
@@ -38,7 +38,7 @@ export function ModeloLista() {
       classNameAcoes="w-full flex-wrap sm:w-auto"
       acoes={
         <>
-          <Input type="search" aria-label="Buscar fornecedor" placeholder="Buscar por nome" value={busca} onChange={(e) => setBusca(e.target.value)} className="min-w-0 flex-1 sm:w-64" />
+          <CampoBusca rotulo="Buscar fornecedor" placeholder="Buscar por nome" valor={busca} aoMudar={setBusca} className="min-w-0 flex-1 sm:w-64" />
           <Button>
             <Plus className="size-4" aria-hidden /> Novo
           </Button>

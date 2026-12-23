@@ -28,7 +28,7 @@ export function ModeloQuadro() {
           {ETAPAS.map((e) => {
             const itens = CARTOES.filter((c) => c.etapa === e.value)
             return (
-              <section key={e.value} aria-label={e.label} className={cn('min-w-0 flex-col gap-2.5 rounded-card border border-linha bg-papel-2 p-2.5 @3xl:flex', ativa === e.value ? 'flex' : 'hidden')}>
+              <Card key={e.value} role="region" aria-label={e.label} className={cn('min-w-0 flex-col gap-2.5 bg-papel-2 p-2.5 @3xl:flex', ativa === e.value ? 'flex' : 'hidden')}>
                 <h2 className="hidden font-sans text-base font-bold @3xl:block">
                   {e.label} <Badge>{itens.length}</Badge>
                 </h2>
@@ -39,7 +39,7 @@ export function ModeloQuadro() {
                     <Button variante="secondary">Ver pedido</Button>
                   </Card>
                 ))}
-              </section>
+              </Card>
             )
           })}
         </div>
