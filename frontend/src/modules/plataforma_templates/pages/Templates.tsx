@@ -3,7 +3,7 @@
 // nome aprovado, o texto e os nomes das variáveis. O template vale para todas as lojas: o api_client
 // proíbe `loja_id` no corpo, então o formulário nunca o envia (a api assume o padrão da plataforma).
 import { useState, type FormEvent } from 'react'
-import { Badge, Banner, Button, Card, EmptyState, ErrorState, Field, Input, MoneyInput, Select, Skeleton, Textarea, useToast, Pagina } from '@/shared/ui'
+import { AreaErroConsole, Badge, Banner, Button, Card, EmptyState, Field, Input, MoneyInput, SectionHeader, Select, Skeleton, Textarea, useToast, Pagina } from '@/shared/ui'
 import { mensagemDeErro } from '@/shared/api_client'
 import {
   useCadastrarTemplate,
@@ -34,7 +34,7 @@ export default function Templates() {
         {consulta.isPending ? (
           <Skeleton className="h-24 w-full" />
         ) : consulta.isError ? (
-          <ErrorState aoTentarDeNovo={() => void consulta.refetch()} />
+          <AreaErroConsole erro={consulta.error} aoTentarDeNovo={() => void consulta.refetch()} />
         ) : consulta.data.itens.length === 0 ? (
           <EmptyState titulo="Nenhum template de campanha cadastrado" descricao="Cadastre o primeiro acima, depois que a Meta aprovar." />
         ) : (
@@ -148,7 +148,7 @@ function FormNovo() {
   return (
     <Card>
       <form className="flex flex-col gap-4" onSubmit={aoEnviar}>
-        <h2 className="text-lg text-salvia">Cadastrar template aprovado</h2>
+        <SectionHeader titulo="Cadastrar template aprovado" />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Chave" dica='Comece com "camp." (ex.: camp.promo_dia).'>
             <Input value={chave} onChange={(e) => setChave(e.target.value)} maxLength={45} />
