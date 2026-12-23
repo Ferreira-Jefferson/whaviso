@@ -5,7 +5,7 @@ const FIM = 'Se nenhuma peça serve, acrescente uma prop ou variante à peça, o
 
 const INPUTS = {
   checkbox: 'Use CaixaMarcar (ou Switch para ligar e desligar).',
-  radio: 'Use SegmentedControl ou uma peça de opção de shared/ui.',
+  radio: 'Use SegmentedControl (poucas opções) ou ChipAlternar.',
   date: 'Use DateInput.',
   tel: 'Use PhoneInput dentro de Field.',
   file: 'Use a peça de envio de arquivo de shared/ui.',
@@ -13,9 +13,9 @@ const INPUTS = {
 }
 
 const PECA_DE = {
-  button: 'Use Button (variante primary, secondary, ghost ou destructive; tamanho="icone" para só ícone). Para alternar opções use SegmentedControl ou Tabs.',
+  button: 'Ação com texto: Button. Só ícone: BotaoIcone. Texto sublinhado: LinkTexto. Cartão inteiro clicável: CartaoClicavel. Linha de lista mestre e detalhe: ItemLista. Liga e desliga: ChipAlternar ou Switch. Opções: SegmentedControl ou Tabs. Abrir e fechar: Recolhivel. Carregar mais: CarregarMais.',
   select: 'Use Select, dentro de Field.',
-  textarea: 'Use Textarea, dentro de Field.',
+  textarea: 'Use Textarea, dentro de Field. Resposta de conversa ou chamado: CampoMensagem.',
   table: 'Use TableResponsive (vira cartões no celular).',
   dialog: 'Use Dialog ou ConfirmDialog.',
 }
@@ -41,7 +41,7 @@ export default {
         if (nome === 'input') {
           const tipo = valorFixo(atributo(node, 'type'))
           if (tipo === 'hidden') return
-          const troca = INPUTS[tipo] ?? 'Use Input dentro de Field (MoneyInput para dinheiro, PhoneInput para telefone, DateInput para data).'
+          const troca = INPUTS[tipo] ?? 'Use Input dentro de Field (CampoBusca para busca, SeletorBusca para achar um registro, MoneyInput para dinheiro, PhoneInput para telefone, DateInput para data).'
           relatar(node, `<input${tipo ? ` type="${tipo}"` : ''}> feito à mão. ${troca} ${FIM}`)
         } else if (nome in PECA_DE) {
           relatar(node, `<${nome}> feito à mão. ${PECA_DE[nome]} ${FIM}`)

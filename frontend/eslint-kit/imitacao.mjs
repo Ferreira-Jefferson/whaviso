@@ -18,7 +18,7 @@ export default {
         const tem = (re) => fixas.some((c) => re.test(c))
 
         if (CAIXAS.test(nome) && tem(/^rounded-(card|xl|2xl|\[1[1-4]px\])$/) && tem(/^border(-linha(\/\d+)?)?$/) && !tem(/^border-dashed$/)) {
-          relatar(node, `<${nome}> imita Card (rounded-card + border). Use Card e passe só o que muda em className. Se precisar de outra tag, acrescente a prop à peça Card.`)
+          relatar(node, `<${nome}> imita Card (rounded-card + border). Use Card e passe só o que muda em className (BlocoPainel se tiver carregamento próprio, CartaoClicavel se o cartão inteiro for botão). Se precisar de outra tag, acrescente a prop à peça Card.`)
         } else if (
           SELOS.test(nome) &&
           tem(/^rounded-(pill|full)$/) && tem(/^text-(mini|xs|miudo)$/) && tem(/^font-(medium|semibold|bold)$/) && tem(/^px-/) && tem(/^bg-/)
@@ -29,7 +29,7 @@ export default {
           tem(/^rounded-(pill|input|lg|md|full|\[\d+px\])$/) && tem(/^(px-|min-h-|h-)/) &&
           (tem(/^bg-(salvia|barro|tinta)$/) || (tem(/^rounded-(pill|full)$/) && tem(/^border$/) && tem(/^bg-cartao$/)))
         ) {
-          relatar(node, `<${nome}> imita Button. Use a peça de botão de shared/ui; para navegar, acrescente a Button a variante de link em vez de copiar as classes.`)
+          relatar(node, `<${nome}> imita Button. Para navegar use LinkBotao; para executar uma ação use Button.`)
         }
       },
     }
