@@ -15,6 +15,7 @@ import {
   Input,
   MoneyInput,
   MoneyText,
+  SectionHeader,
   Skeleton,
   Switch,
   TableResponsive,
@@ -220,7 +221,7 @@ function TaxaPadraoCard() {
   return (
     <Card className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <h2 className="text-lg text-salvia">Taxa de intermediação padrão</h2>
+        <SectionHeader titulo="Taxa de intermediação padrão" />
         <p className="text-sm text-tinta-2">
           Cobrada por transação quando o pagamento passa pelo Whaviso. Cada plano pode ter a sua; em branco, o plano usa esta.
         </p>

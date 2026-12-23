@@ -95,11 +95,11 @@ export function PainelFaturas() {
       alinhar: 'direita',
       render: (f) =>
         faturaPendente(f.status) ? (
-          <span className="flex flex-wrap justify-end gap-2 max-md:w-full" onClick={(e) => e.stopPropagation()}>
-            <Button variante="secondary" className="min-h-9 px-3 py-1.5 max-md:flex-1" onClick={() => setPagando(f)}>
+          <span className="flex flex-wrap justify-end gap-2 max-md:w-full">
+            <Button variante="secondary" tamanho="sm" className="max-md:flex-1" onClick={() => setPagando(f)}>
               Dar baixa
             </Button>
-            <Button variante="ghost" className="min-h-9 px-3 py-1.5 max-md:flex-1" onClick={() => setCancelando(f)}>
+            <Button variante="ghost" tamanho="sm" className="max-md:flex-1" onClick={() => setCancelando(f)}>
               Cancelar
             </Button>
           </span>
@@ -122,10 +122,10 @@ export function PainelFaturas() {
               a receber em {pendentes.length} {pendentes.length === 1 ? 'fatura' : 'faturas'}
             </span>
             {qtdAtrasadas > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-pill bg-barro/10 px-2.5 py-0.5 text-xs font-bold text-barro-texto">
+              <Badge tom="erro" className="gap-1">
                 <AlertTriangle className="size-3.5" strokeWidth={2} aria-hidden />
                 {qtdAtrasadas} {qtdAtrasadas === 1 ? 'atrasada' : 'atrasadas'}
-              </span>
+              </Badge>
             )}
           </div>
         )}

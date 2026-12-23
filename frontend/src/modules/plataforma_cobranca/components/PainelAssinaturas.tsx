@@ -143,9 +143,9 @@ export function PainelAssinaturas() {
               por mês em {ativas.length} {ativas.length === 1 ? 'assinatura ativa' : 'assinaturas ativas'}
             </span>
             {qtdSuspensas > 0 && (
-              <span className="inline-flex items-center rounded-pill bg-ambar-claro px-2.5 py-0.5 text-xs font-bold text-ambar-texto">
+              <Badge tom="atencao">
                 {qtdSuspensas} {qtdSuspensas === 1 ? 'suspensa' : 'suspensas'}
-              </span>
+              </Badge>
             )}
           </div>
         )}
