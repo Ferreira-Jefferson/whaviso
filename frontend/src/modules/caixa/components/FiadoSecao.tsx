@@ -122,7 +122,7 @@ function MarcarFiadoDialog({ onFechar }: { onFechar: () => void }) {
 
   const itens = candidatos.data?.itens ?? []
   return (
-    <Dialog aberto onFechar={onFechar} titulo="Marcar pedido como fiado">
+    <Dialog aberto onFechar={onFechar} titulo="Marcar pedido como fiado" botaoFechar>
       <div className="grid gap-2">
         <p className="text-sm text-tinta-2">
           Escolha o pedido que o cliente vai pagar depois. Ele sai do recebido do dia e entra na lista de quem deve.
