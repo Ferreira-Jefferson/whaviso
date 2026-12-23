@@ -28,7 +28,15 @@ export function FilaChamados({ filtro, aoMudarFiltro, query, selecionadoId, aoSe
   return (
     <section aria-label="Fila de chamados" className={cn('flex min-h-0 flex-col bg-cartao', className)}>
       <div className="flex-none border-b border-linha px-3 py-3">
-        <SegmentedControl value={filtro} onChange={aoMudarFiltro} options={OPCOES} ariaLabel="Filtrar chamados por status" preencher />
+        {/* Largura pelo texto de cada filtro: em partes iguais, "Respondidos" encostava em "Resolvidos". */}
+        <SegmentedControl
+          value={filtro}
+          onChange={aoMudarFiltro}
+          options={OPCOES}
+          ariaLabel="Filtrar chamados por status"
+          preencher
+          className="[&>button]:flex-auto [&>button]:px-1"
+        />
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto">

@@ -115,14 +115,19 @@ function EscolherConta({ aoEscolher }: { aoEscolher: (conta: PlataformaContaResu
                   onClick={() => aoEscolher(c)}
                 >
                   <Avatar nome={c.nome} forma="quadrado" tamanho="md" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium text-tinta">{c.rotulo}</span>
-                    <span className="mt-0.5 block text-xs text-tinta-2">
-                      {c.qtd_lojas_ativas} de {c.qtd_lojas} {c.qtd_lojas === 1 ? 'loja ativa' : 'lojas ativas'} · conta desde{' '}
-                      {formatarData(c.criado_em)}
+                  {/* No cartão estreito o selo desce: ao lado, ele cortava o nome e o código da conta. */}
+                  <span className="@container min-w-0 flex-1">
+                    <span className="flex flex-col items-start gap-1 @md:flex-row @md:items-center @md:gap-3">
+                      <span className="min-w-0 max-w-full @md:flex-1">
+                        <span className="block break-words font-medium text-tinta @md:truncate">{c.rotulo}</span>
+                        <span className="mt-0.5 block text-xs text-tinta-2">
+                          {c.qtd_lojas_ativas} de {c.qtd_lojas} {c.qtd_lojas === 1 ? 'loja ativa' : 'lojas ativas'} · conta desde{' '}
+                          {formatarData(c.criado_em)}
+                        </span>
+                      </span>
+                      <Badge tom={TOM_SITUACAO[c.situacao]}>{ROTULO_SITUACAO[c.situacao]}</Badge>
                     </span>
                   </span>
-                  <Badge tom={TOM_SITUACAO[c.situacao]}>{ROTULO_SITUACAO[c.situacao]}</Badge>
                 </CartaoClicavel>
               </li>
             ))}
