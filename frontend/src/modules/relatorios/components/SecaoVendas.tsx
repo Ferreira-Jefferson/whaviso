@@ -254,6 +254,7 @@ export function SecaoVendas({ periodo }: { periodo: Periodo }) {
                 rotulo="Lucro (pela ficha técnica)"
                 carregando={q.isPending}
                 valor={d ? (d.total_lucro_centavos === null ? SEM_CUSTO : formatarCentavos(d.total_lucro_centavos)) : null}
+                valorTexto={d?.total_lucro_centavos === null}
                 detalhe={d ? detalheLucro(d) : undefined}
               />
             </div>

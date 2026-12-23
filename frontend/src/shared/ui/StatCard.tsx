@@ -35,6 +35,8 @@ interface StatCardProps {
    * `null` = métrica indisponível para o cargo: mostra traço e `textoIndisponivel`.
    */
   valor?: ReactNode
+  /** O `valor` é uma frase, não um número (ex.: "sem custo cadastrado"): sai no tamanho de texto. */
+  valorTexto?: boolean
   /** Texto auxiliar (ex.: "3 pedidos"). */
   detalhe?: string
   /** Explicação mostrada no lugar do detalhe quando `valor` é `null`. */
@@ -67,6 +69,7 @@ export function StatCard({
   rotulo,
   centavos,
   valor,
+  valorTexto = false,
   detalhe,
   textoIndisponivel = 'Disponível para dono e gerente.',
   icone,
@@ -114,6 +117,8 @@ export function StatCard({
         <Skeleton className={cn(destaque ? 'h-9 w-28' : 'h-8 w-24')} />
       ) : indisponivel ? (
         <span className={cn('tabular text-tinta-2', tamanho)}>-</span>
+      ) : valorTexto ? (
+        <span className="text-base text-tinta-2">{valor}</span>
       ) : valor !== undefined ? (
         <span className={cn('tabular', tamanho, COR_VALOR[tom])}>{valor}</span>
       ) : (

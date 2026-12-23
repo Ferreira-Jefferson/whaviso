@@ -17,6 +17,12 @@ describe('StatCard', () => {
     expect(screen.queryByText('3 pedidos')).toBeNull()
   })
 
+  it('valorTexto mostra a frase no tamanho de texto, não no de número', () => {
+    render(<StatCard rotulo="Lucro" valor="sem custo cadastrado" valorTexto />)
+    expect(screen.getByText('sem custo cadastrado').className).toContain('text-base')
+    expect(screen.getByText('sem custo cadastrado').className).not.toContain('text-2xl')
+  })
+
   it('carregando esconde o valor', () => {
     render(<StatCard rotulo="Pedidos" valor="7" carregando />)
     expect(screen.queryByText('7')).toBeNull()
