@@ -68,7 +68,7 @@ function LinhaTemplate({ t }: { t: PlataformaTemplateDTO }) {
             <p className="mt-1 text-xs text-tinta-2">{t.loja_nome ? `Só a loja ${t.loja_nome}` : 'Todas as lojas'}</p>
             <p className="mt-2 whitespace-pre-line break-words text-sm text-tinta">{t.texto}</p>
           </div>
-          <div className="flex flex-col items-end gap-2">
+          <div className="flex flex-wrap items-center gap-2 sm:flex-col sm:items-end">
             <Badge tom={STATUS_TOM[t.status_meta]}>{STATUS_ROTULO[t.status_meta]}</Badge>
             <Badge tom={t.ativo ? 'marca' : 'neutro'}>{t.ativo ? 'Ativo' : 'Inativo'}</Badge>
           </div>
