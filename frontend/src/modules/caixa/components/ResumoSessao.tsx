@@ -43,7 +43,7 @@ export function ResumoSessao({ relatorio }: ResumoSessaoProps) {
   )
 
   return (
-    <div className="grid gap-4">
+    <div className="grid min-w-0 grid-cols-1 gap-4">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <Badge tom={fechado ? 'neutro' : 'sucesso'}>{fechado ? 'Caixa fechado' : 'Caixa aberto'}</Badge>
         <span className="inline-flex items-center gap-1.5 text-sm text-tinta-2">
@@ -183,7 +183,7 @@ export function ResumoSessao({ relatorio }: ResumoSessaoProps) {
                         <span className="text-xs text-tinta-2">{ROTULO_FORMA[m.forma_pagamento]}</span>
                       )}
                     </div>
-                    {m.motivo && <span className="truncate text-sm text-tinta-2">{m.motivo}</span>}
+                    {m.motivo && <span className="text-sm break-words text-tinta-2">{m.motivo}</span>}
                     <span className="text-xs text-tinta-2">{dataHoraPtBR(m.criado_em)}</span>
                   </div>
                   <span className={cn('tabular shrink-0 text-sm font-semibold', valor.classe)}>{valor.texto}</span>

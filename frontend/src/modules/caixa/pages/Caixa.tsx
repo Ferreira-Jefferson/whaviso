@@ -180,7 +180,7 @@ export default function Caixa() {
       )}
 
       {sessao.isSuccess && caixa && (
-        <div className="grid gap-5">
+        <div className="grid grid-cols-1 gap-5">
           <div className="flex flex-wrap items-center gap-2">
             <Button variante="secondary" onClick={() => abrirDialog('suprimento')}>
               <TrendingUp strokeWidth={1.75} className="size-4" aria-hidden />
@@ -213,7 +213,7 @@ export default function Caixa() {
       )}
 
       {sessao.isSuccess && !caixa && relatorioFechado.isSuccess && (
-        <div className="mb-5 grid gap-3">
+        <div className="mb-5 grid grid-cols-1 gap-3">
           <SectionHeader titulo="Último caixa fechado" />
           <ResumoSessao relatorio={relatorioFechado.data} />
         </div>
