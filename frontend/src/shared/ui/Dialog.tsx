@@ -61,6 +61,8 @@ export function Dialog({
   const ref = useRef<HTMLDialogElement>(null)
   const idTitulo = useId()
   const [confirmandoDescarte, setConfirmandoDescarte] = useState(false)
+  // Quem tinha o foco antes de abrir.
+  const retorno = useRef<HTMLElement | null>(null)
   const abertoAgora = useRef(aberto)
   abertoAgora.current = aberto
 
@@ -87,6 +89,7 @@ export function Dialog({
     const el = ref.current
     if (!el) return
     if (aberto && !el.open) {
+      retorno.current = document.activeElement as HTMLElement | null
       el.showModal()
       // showModal() foca por padrao o PRIMEIRO elemento focavel do dialog, que pode ser o
       // botao de dica (?) de um campo (InfoHint), antes do proprio input: isso abre a dica
@@ -96,6 +99,17 @@ export function Dialog({
       el.close()
     }
   }, [aberto])
+
+  // A janela montada só enquanto aberta sai da página sem close(): o navegador não devolve o foco.
+  useEffect(() => {
+    const el = ref.current
+    return () => {
+      setTimeout(() => {
+        const perdido = !el?.isConnected && document.activeElement === document.body
+        if (perdido && retorno.current?.isConnected) retorno.current.focus()
+      })
+    }
+  }, [])
 
   return (
     <>
