@@ -1,7 +1,7 @@
 // Elemento de interface escrito à mão quando a biblioteca tem (ou deve ter) a peça.
 import { atributo, nomeJsx, relator, valorFixo } from './comum.mjs'
 
-const FIM = 'Se nenhuma peça serve, acrescente uma prop ou variante à peça, ou crie a peça em src/shared/ui (veja frontend/GUIA-UI.md). Padrão que fica no módulo (mapa do ENXAME.md): comentário na linha com kit-excecao: <motivo>.'
+const FIM = 'Se nenhuma peça serve, acrescente uma prop ou variante à peça, ou crie a peça em src/shared/ui (veja frontend/GUIA-UI.md). Padrão que fica no módulo (seção 9 do guia): comentário na linha com kit-excecao: <motivo>.'
 
 const INPUTS = {
   checkbox: 'Use CaixaMarcar (ou Switch para ligar e desligar).',

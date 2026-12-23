@@ -503,3 +503,56 @@ Não há manual de marca em arquivo. Esta seção descreve o código. Na dúvida
 3. `npm run lint`, `npm run typecheck` e os testes do módulo (`npx vitest run src/modules/<modulo>`).
 4. A tela em 390, 820 e 1440, com carregando, vazio, erro e um conteúdo longo. Olhe os prints.
 5. Teclado: percorra com Tab, abra e feche a janela com Esc.
+
+## 9. A trava no lint
+
+A trava está ligada: `npm run lint` reprova tela fora do padrão. O CI roda o mesmo lint antes do deploy.
+As regras ficam em `eslint.kit.mjs` e `eslint-kit/`. Para contar por módulo: `npm run kit:medir -- <modulo> --detalhe`.
+
+### O que a trava barra
+
+- `<button>`, `<input>`, `<select>`, `<textarea>`, `<table>` e `<dialog>` crus. A exceção é `<input type="hidden">`.
+- `role="dialog"`, `"alertdialog"`, `"switch"`, `"tab"` ou `"checkbox"` escrito num elemento HTML.
+- Classes que imitam `Card`, `Badge` ou `Button` num elemento comum.
+- Componente com o nome de uma peça, ou com um sinônimo (`Modal`, `Selo`, `Tabela`), que não usa a peça.
+- Cor fora dos tokens: hex, `rgb()`, cor arbitrária e paleta do Tailwind (`text-red-600`, `bg-white`).
+- Cor viva em texto (`text-folha`, `text-barro`, `text-ambar`, `text-dourado`): use a variante `-texto`.
+- Letra, sombra, canto ou espaçamento arbitrário (`text-[13px]`, `rounded-[3px]`, `p-[7px]`).
+- `kit-excecao` sem motivo e `eslint-disable` de regra `kit/`.
+
+Canto e sombra da escala padrão (`rounded-md`, `shadow-lg`) e as dúvidas de cor geram só aviso.
+
+### O que a trava não vê
+
+A revisão de quem escreve a tela continua a cobrir estes casos:
+
+- CSS puro (arquivos `.css`).
+- O código de `shared/ui`, os testes, `src/qa` e `src/dev`.
+- Classe montada por concatenação (`'text-' + cor`).
+- `div` ou `span` com `onClick` no lugar de um botão.
+- Cópia de peça com outro nome.
+- Layout diferente do padrão: ordem, espaçamento e estados de carregando, erro e vazio.
+- `<a>` sublinhado e `<details>` feitos à mão (use `LinkTexto` e `Recolhivel`).
+- `eslint-disable` sem nome de regra, que desliga a trava. Não use.
+
+### Falta uma peça
+
+Não monte a peça na tela. Acrescente uma prop ou variante à peça parecida, ou crie a peça em `src/shared/ui` (seção 1).
+
+### Como pedir exceção
+
+Escreva o motivo concreto, com pelo menos 10 letras, na linha acusada ou na linha de cima:
+
+```tsx
+{/* kit-excecao: abas do kanban, composição só de pedidos */}
+<button type="button">
+```
+
+A exceção é rara e vale só em 3 casos:
+
+1. Cor oficial de marca de terceiro (ex.: logo do Google).
+2. Acusação errada da regra.
+3. Composição que fica no módulo: menu de filtro de conversas, menus do AppShell, sliders da landing e envio de arquivo.
+   Também: passo a passo, abas do kanban, ações do `CardPedido`, contador de quantidade do salão e cartões de filtro ou de escolha.
+
+Antes da exceção, tente a peça e tente uma variante.
