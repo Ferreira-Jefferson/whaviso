@@ -101,7 +101,7 @@ export function InsumoDialog({ aberto, insumo, onFechar }: Props) {
         <Field label="Nome">
           <Input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: Arroz, Carne moída" maxLength={120} autoFocus />
         </Field>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Unidade">
             <Select value={unidade} onChange={setUnidade} options={OPCOES_UNIDADE} />
           </Field>
