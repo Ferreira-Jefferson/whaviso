@@ -153,3 +153,11 @@ Um só laboratório local serve a todos. Ele tem banco local e dados fictícios.
 - Abra janelas à vontade, mas não salve nem apague dados: os outros usam a mesma base.
 - O laboratório caiu? Deixe recado para o orquestrador na sua resposta final ou espere. Não suba outro.
 - Atenção: a pasta `scratchpad/a16` tem uma junção para `frontend/node_modules`. Não apague essa pasta com remoção recursiva: ela pode apagar as dependências reais do front. No fim, o orquestrador derruba o laboratório e remove a junção antes.
+
+## Trocar a peça sem perder comportamento (achado na primeira entrega)
+
+Em Conversas, o texto digitado passou a morar dentro da peça. Quando o bloqueio aparecia, a peça saía da tela e o rascunho sumia. O teste e o print não viram. Antes de fechar um item, compare o código antigo com o novo:
+
+- Estado que foi para dentro da peça: a peça sai da tela por alguma condição? O que a pessoa digitou precisa sobreviver, como antes.
+- Área clicável: se a linha inteira clicava, ela continua clicando.
+- Continua igual: `disabled`, `type="submit"`, foco inicial, atalhos de teclado, `aria-*`, texto do leitor de tela e proteção contra clique duplo.
