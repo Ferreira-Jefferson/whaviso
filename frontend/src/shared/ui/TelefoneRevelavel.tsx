@@ -84,7 +84,7 @@ export function TelefoneRevelavel({ mascarado, aoRevelar, podeRevelar = true, cl
       )}
       <span className="basis-full text-xs text-tinta-2">Este acesso fica registrado.</span>
       {erro && (
-        <span role="alert" className="basis-full text-xs text-barro">
+        <span role="alert" className="basis-full text-xs text-barro-texto">
           {erro}
         </span>
       )}

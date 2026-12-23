@@ -53,9 +53,9 @@ export function ErrorState({
       role="alert"
       className={cn('flex items-start gap-4 rounded-card border border-barro/30 bg-barro/10 p-6', className)}
     >
-      <AlertCircle className="mt-0.5 size-7 flex-none text-barro" strokeWidth={1.75} aria-hidden />
+      <AlertCircle className="mt-0.5 size-7 flex-none text-barro-texto" strokeWidth={1.75} aria-hidden />
       <div className="min-w-0">
-        <h3 className="text-lg text-barro">{titulo}</h3>
+        <h3 className="text-lg text-barro-texto">{titulo}</h3>
         <p className="mt-1 text-sm text-tinta">{descricao}</p>
         {(aoTentarDeNovo || acao) && (
           <div className="mt-3 flex flex-wrap gap-2">

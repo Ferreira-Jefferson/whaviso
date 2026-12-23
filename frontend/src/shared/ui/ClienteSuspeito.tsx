@@ -31,7 +31,7 @@ export function AlertaClienteSuspeito({
   return (
     <div
       role="alert"
-      className={cn('rounded-input border-2 border-barro bg-barro/10 px-3 py-2 text-sm text-barro', className)}
+      className={cn('rounded-input border-2 border-barro bg-barro/10 px-3 py-2 text-sm text-barro-texto', className)}
     >
       <p className="flex items-center gap-1.5 font-bold">
         <ShieldAlert className="size-4 flex-none" aria-hidden />

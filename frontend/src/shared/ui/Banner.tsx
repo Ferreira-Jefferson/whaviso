@@ -11,9 +11,9 @@ interface BannerProps {
 
 const TONS: Record<Tom, string> = {
   info: 'bg-salvia-claro text-salvia border-salvia/20',
-  sucesso: 'bg-salvia-claro text-folha border-folha/20',
+  sucesso: 'bg-folha-claro text-folha-texto border-folha/20',
   atencao: 'bg-ambar-claro text-ambar-texto border-ambar/20',
-  erro: 'bg-barro/10 text-barro border-barro/20',
+  erro: 'bg-barro/10 text-barro-texto border-barro/20',
 }
 
 // Aviso curto no topo de um formulário/página (sucesso, erro amigável, info).

@@ -91,7 +91,7 @@ export function DicaTipoChave({
   }
   if (tipo && tipo !== detectado) {
     return (
-      <p className="mt-1.5 text-xs text-barro">
+      <p className="mt-1.5 text-xs text-barro-texto">
         Isto parece {ROTULO_TIPO_CHAVE[detectado]}, mas o tipo escolhido é outro.
       </p>
     )

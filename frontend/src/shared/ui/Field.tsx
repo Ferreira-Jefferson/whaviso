@@ -42,7 +42,7 @@ export function Field({ label, erro, dica, grupo = false, children }: FieldProps
 
   const ajuda = dica && <InfoHint texto={dica} rotulo={`Sobre: ${label}`} />
   const mensagem = erro && (
-    <p id={erroId} className="text-xs text-barro" role="alert">
+    <p id={erroId} className="text-xs text-barro-texto" role="alert">
       {erro}
     </p>
   )

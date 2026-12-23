@@ -87,7 +87,7 @@ export function CaixaMarcar({
   return (
     <div className="flex flex-col gap-1.5">
       {linha}
-      <p id={erroId} className="text-xs text-barro" role="alert">
+      <p id={erroId} className="text-xs text-barro-texto" role="alert">
         {erro}
       </p>
     </div>

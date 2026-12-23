@@ -450,7 +450,7 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
                 <button
                   type="button"
                   onClick={() => selecionar('')}
-                  className="rounded-input px-2 py-1 pointer-coarse:min-h-11 pointer-coarse:min-w-11 text-tinta-2 transition-colors hover:text-barro focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
+                  className="rounded-input px-2 py-1 pointer-coarse:min-h-11 pointer-coarse:min-w-11 text-tinta-2 transition-colors hover:text-barro-texto focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
                 >
                   Limpar
                 </button>

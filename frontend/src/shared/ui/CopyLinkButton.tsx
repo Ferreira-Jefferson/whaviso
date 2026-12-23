@@ -43,7 +43,7 @@ export function CopyLinkButton({ link, rotulo = 'Link de aceite', className }: C
         type="button"
         variante="secondary"
         onClick={copiar}
-        className={cn('shrink-0 transition-colors', copiado && 'text-folha')}
+        className={cn('shrink-0 transition-colors', copiado && 'text-folha-texto')}
         aria-live="polite"
       >
         {copiado ? (

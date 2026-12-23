@@ -5,7 +5,7 @@ import { cn } from './cn'
 interface ContadorProps {
   valor: number
   rotulo: string
-  /** Cor do número (ex.: `text-folha`). Sem efeito quando `alerta` está ligado. */
+  /** Cor do número (ex.: `text-folha-texto`). Sem efeito quando `alerta` está ligado. */
   cor?: string
   /** Faixa estreita que divide a linha no celular (ex.: quadro de pedidos): centrado, com folga própria. */
   denso?: boolean
@@ -29,7 +29,7 @@ export function Contador({ valor, rotulo, cor, denso = false, alerta = false, cl
         className={cn(
           'order-1 font-display text-2xl font-semibold tabular-nums',
           denso ? 'leading-none' : 'leading-tight',
-          alerta ? 'text-barro' : (cor ?? (denso && 'text-tinta')),
+          alerta ? 'text-barro-texto' : (cor ?? (denso && 'text-tinta')),
         )}
       >
         {valor}

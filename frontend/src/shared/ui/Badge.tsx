@@ -6,9 +6,9 @@ type Tom = 'neutro' | 'marca' | 'sucesso' | 'atencao' | 'erro' | 'revisao'
 const TONS: Record<Tom, string> = {
   neutro: 'bg-papel-2 text-tinta-2',
   marca: 'bg-salvia-claro text-salvia',
-  sucesso: 'bg-salvia-claro text-folha',
+  sucesso: 'bg-folha-claro text-folha-texto',
   atencao: 'bg-ambar-claro text-ambar-texto',
-  erro: 'bg-barro/10 text-barro',
+  erro: 'bg-barro/10 text-barro-texto',
   revisao: 'bg-revisao-claro text-revisao',
 }
 
