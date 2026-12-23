@@ -2,7 +2,7 @@
 // memoria enquanto o dialog esta aberto: nao e logado, nao vai para URL nem storage.
 import { useState } from 'react'
 import { Check, Copy, Info } from 'lucide-react'
-import { Badge, Button, Dialog, MoneyText, useToast } from '@/shared/ui'
+import { Badge, Button, Dialog, MoneyText, useToast, Textarea } from '@/shared/ui'
 import type { PagamentoSaida } from '@/shared/contracts/_generated/pagamentos'
 import { ROTULO_STATUS, TOM_STATUS, refPedido } from '../estados'
 
@@ -70,13 +70,13 @@ export function BrCodeDialog({ pagamento, onFechar }: Props) {
           {codigo ? (
             <div className="flex flex-col gap-1.5">
               <span className="text-xs font-medium text-tinta-2">Pix copia e cola</span>
-              <textarea
+              <Textarea
                 readOnly
                 rows={5}
                 value={codigo}
                 aria-label="Código Pix copia e cola"
                 onFocus={(e) => e.currentTarget.select()}
-                className="w-full resize-none break-all rounded-input border border-linha-campo bg-papel-2 p-3 font-mono text-xs text-tinta focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
+                className="resize-none break-all bg-papel-2 p-3 font-mono text-xs"
               />
               <p className="text-xs text-tinta-2">Envie este código para o cliente pagar pelo app do banco.</p>
             </div>
