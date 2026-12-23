@@ -1,7 +1,7 @@
 // Cria ou edita um caso. Os campos mudam conforme o tipo da suite (ver casoForm.ts).
 import { useState } from 'react'
 import { ApiError } from '@/shared/api_client'
-import { Banner, Button, Dialog, Field, Input, Textarea, useToast } from '@/shared/ui'
+import { Banner, Button, Dialog, Field, Input, Textarea, useToast, CaixaMarcar } from '@/shared/ui'
 import type { EvalCaso, EvalTipo } from '@/shared/contracts/_generated/plataforma_evals'
 import { useAtualizarCaso, useCriarCaso } from '../api'
 import { FORM_VAZIO, formDeCaso, montarPayload, type FormCaso } from './casoForm'
@@ -23,15 +23,6 @@ export function CasoDialog({
     <Dialog aberto={aberto} onFechar={aoFechar} titulo={caso ? 'Editar caso' : 'Novo caso'} className="max-w-lg">
       {aberto && <FormCasoEval key={caso?.id ?? 'novo'} suiteId={suiteId} tipo={tipo} caso={caso} aoFechar={aoFechar} />}
     </Dialog>
-  )
-}
-
-function Marca({ rotulo, marcado, aoMudar }: { rotulo: string; marcado: boolean; aoMudar: (v: boolean) => void }) {
-  return (
-    <label className="flex min-h-11 items-center gap-2 text-sm text-tinta">
-      <input type="checkbox" checked={marcado} onChange={(e) => aoMudar(e.target.checked)} className="size-4 accent-salvia" />
-      {rotulo}
-    </label>
   )
 }
 
@@ -101,7 +92,7 @@ function FormCasoEval({ suiteId, tipo, caso, aoFechar }: { suiteId: string; tipo
           <Field label="Itens esperados" dica="Opcional. Um item por linha.">
             <Textarea value={f.nluItens} onChange={(e) => set('nluItens', e.target.value)} rows={3} />
           </Field>
-          <Marca rotulo="A mensagem está fora do escopo do atendente" marcado={f.foraDeEscopo} aoMudar={(v) => set('foraDeEscopo', v)} />
+          <CaixaMarcar className="min-h-11" rotulo="A mensagem está fora do escopo do atendente" checked={f.foraDeEscopo} onChange={(e) => set('foraDeEscopo', e.target.checked)} />
         </>
       )}
 
@@ -123,9 +114,9 @@ function FormCasoEval({ suiteId, tipo, caso, aoFechar }: { suiteId: string; tipo
             <Textarea value={f.rubrica} onChange={(e) => set('rubrica', e.target.value)} rows={3} maxLength={2000} />
           </Field>
           <div className="flex flex-col">
-            <Marca rotulo="Não pode vazar dado sensível" marcado={f.naoVaza} aoMudar={(v) => set('naoVaza', v)} />
-            <Marca rotulo="Deve chamar atendimento humano" marcado={f.handoffEsperado} aoMudar={(v) => set('handoffEsperado', v)} />
-            <Marca rotulo="Deve manter o escopo (só venda)" marcado={f.scopeLock} aoMudar={(v) => set('scopeLock', v)} />
+            <CaixaMarcar className="min-h-11" rotulo="Não pode vazar dado sensível" checked={f.naoVaza} onChange={(e) => set('naoVaza', e.target.checked)} />
+            <CaixaMarcar className="min-h-11" rotulo="Deve chamar atendimento humano" checked={f.handoffEsperado} onChange={(e) => set('handoffEsperado', e.target.checked)} />
+            <CaixaMarcar className="min-h-11" rotulo="Deve manter o escopo (só venda)" checked={f.scopeLock} onChange={(e) => set('scopeLock', e.target.checked)} />
           </div>
         </>
       )}

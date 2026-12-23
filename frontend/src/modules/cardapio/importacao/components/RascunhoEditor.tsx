@@ -2,7 +2,7 @@
 // rascunho e decide quando salvar. Campos com confianca baixa levam o selo "Revisar". Remover um
 // bloco tira so do rascunho; nada vai ao cardapio ate a aprovacao.
 import { Trash2 } from 'lucide-react'
-import { Badge, Button, Card, Field, Input, MoneyInput } from '@/shared/ui'
+import { Badge, Button, Card, Field, Input, MoneyInput, CaixaMarcar } from '@/shared/ui'
 import type { RascunhoCardapio } from '@/shared/contracts/_generated/cardapio_importacao'
 import { LIMIAR_CONFIANCA } from '../estados'
 
@@ -173,16 +173,13 @@ function GrupoEditor({
           <Trash2 strokeWidth={1.75} className="size-4" aria-hidden />
         </Button>
       </div>
-      <label className="mt-2 flex items-center gap-2.5 text-sm text-tinta">
-        <input
-          type="checkbox"
-          checked={grupo.obrigatorio}
-          disabled={desabilitado}
-          onChange={(e) => onChange({ ...grupo, obrigatorio: e.target.checked })}
-          className="size-4 rounded border-linha text-salvia focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
-        />
-        Escolha obrigatória
-      </label>
+      <CaixaMarcar
+        className="mt-2"
+        rotulo="Escolha obrigatória"
+        checked={grupo.obrigatorio}
+        disabled={desabilitado}
+        onChange={(e) => onChange({ ...grupo, obrigatorio: e.target.checked })}
+      />
       <ul className="mt-3 grid gap-2">
         {grupo.opcoes.map((o, oi) => (
           <OpcaoEditor

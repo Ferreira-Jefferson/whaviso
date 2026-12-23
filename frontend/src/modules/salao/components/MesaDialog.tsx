@@ -2,7 +2,7 @@
 // tambem permite ativar/desativar (desativar = "apagar" o cadastro; o servidor nao faz DELETE).
 import { useEffect, useState } from 'react'
 import { ApiError } from '@/shared/api_client'
-import { Banner, Button, Dialog, Field, Input } from '@/shared/ui'
+import { Banner, Button, Dialog, Field, Input, CaixaMarcar } from '@/shared/ui'
 import type { MesaSaida } from '@/shared/contracts/_generated/salao'
 import { useAtualizarMesa, useCriarMesa, useCriarMesasEmLote } from '../api'
 
@@ -116,15 +116,11 @@ export function MesaDialog({ aberto, mesa, onFechar }: Props) {
           />
         </Field>
         {mesa && (
-          <label className="flex items-center gap-2.5 text-sm text-tinta">
-            <input
-              type="checkbox"
-              checked={ativo}
-              onChange={(e) => setAtivo(e.target.checked)}
-              className="size-4 rounded border-linha text-salvia focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
-            />
-            Mesa ativa (desmarque para esconder do salão)
-          </label>
+          <CaixaMarcar
+            rotulo="Mesa ativa (desmarque para esconder do salão)"
+            checked={ativo}
+            onChange={(e) => setAtivo(e.target.checked)}
+          />
         )}
       </div>
     </Dialog>

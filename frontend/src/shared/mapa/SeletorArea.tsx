@@ -6,7 +6,7 @@
 //    botoes "Desfazer ultimo ponto" e "Limpar".
 // O leaflet entra por import() lazy (chunk pesado fora do bundle principal), igual ao MapaDespacho.
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
-import { Button, Field, Input, Skeleton } from '@/shared/ui'
+import { Button, Field, Input, Skeleton, CaixaMarcar } from '@/shared/ui'
 import {
   CENTRO_PADRAO,
   anelParaVertices,
@@ -243,15 +243,12 @@ function SeletorRaio({
       )}
 
       {!semCentro && (<>
-      <label className="flex min-h-9 cursor-pointer items-center gap-2 text-sm text-tinta">
-        <input
-          type="checkbox"
-          checked={ajustarCentro}
-          onChange={(e) => setAjustarCentro(e.target.checked)}
-          className="size-4 accent-salvia"
-        />
-        Mudar o ponto de origem da entrega
-      </label>
+      <CaixaMarcar
+        className="min-h-9"
+        rotulo="Mudar o ponto de origem da entrega"
+        checked={ajustarCentro}
+        onChange={(e) => setAjustarCentro(e.target.checked)}
+      />
 
       {ajustarCentro && (
         <div className="flex flex-col gap-2 rounded-input border border-linha bg-papel-2 p-3">

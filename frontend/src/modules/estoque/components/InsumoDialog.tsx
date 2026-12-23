@@ -3,7 +3,7 @@
 // (dialog proprio). Ao editar, tambem da para ativar/desativar o insumo.
 import { useEffect, useState } from 'react'
 import { ApiError } from '@/shared/api_client'
-import { Banner, Button, Dialog, Field, Input, MoneyInput, Select } from '@/shared/ui'
+import { Banner, Button, Dialog, Field, Input, MoneyInput, Select, CaixaMarcar } from '@/shared/ui'
 import type { InsumoDto } from '@/shared/contracts/_generated/estoque_insumos'
 import { useAtualizarInsumo, useCriarInsumo } from '../api'
 import { OPCOES_UNIDADE, parseQuantidade } from '../estados'
@@ -130,15 +130,7 @@ export function InsumoDialog({ aberto, insumo, onFechar }: Props) {
           )}
         </div>
         {insumo && (
-          <label className="flex items-center gap-2.5 text-sm text-tinta">
-            <input
-              type="checkbox"
-              checked={ativo}
-              onChange={(e) => setAtivo(e.target.checked)}
-              className="size-4 rounded border-linha text-salvia focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
-            />
-            Insumo ativo
-          </label>
+          <CaixaMarcar rotulo="Insumo ativo" checked={ativo} onChange={(e) => setAtivo(e.target.checked)} />
         )}
       </div>
     </Dialog>

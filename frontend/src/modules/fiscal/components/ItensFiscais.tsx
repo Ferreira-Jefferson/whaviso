@@ -18,6 +18,7 @@ import {
   TableResponsive,
   useToast,
   type ColunaTabela,
+  CaixaMarcar,
 } from '@/shared/ui'
 import type { ItemFiscalLinhaDto } from '@/shared/contracts/_generated/fiscal'
 import { useDefinirItemFiscal, useDefinirItensFiscaisEmLote, useFiscalConfig, useItensFiscais } from '../api'
@@ -126,9 +127,7 @@ export function ItensFiscais() {
       titulo: 'Marcar',
       ocultarRotuloMobile: true,
       render: (i) => (
-        <input
-          type="checkbox"
-          className="size-4"
+        <CaixaMarcar
           aria-label={`Marcar ${i.nome}`}
           checked={selecionados.has(i.item_id)}
           onChange={(e) => alternar(i.item_id, e.target.checked)}

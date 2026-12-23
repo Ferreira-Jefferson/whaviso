@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { MapPinOff, Route, Sparkles } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { formatarHora } from '@/shared/format'
-import { Banner, Button, Card, EmptyState, Field, Input, cn, useToast } from '@/shared/ui'
+import { Banner, Button, Card, EmptyState, Field, Input, cn, useToast, CaixaMarcar } from '@/shared/ui'
 import { useConfig, useGeocodificarPendentes, useMotoboysAtivos, useSugerir, type Sugestao } from '../api'
 import { ROTULO_MOTIVO } from '../estados'
 import { MapaDespacho } from '../mapa/MapaDespacho'
@@ -85,15 +85,12 @@ export function PainelSugestoes() {
               <Input value={disponiveis} onChange={(e) => setDisponiveis(e.target.value.replace(/\D/g, ''))} inputMode="numeric" placeholder="Sem limite" />
             </Field>
           </div>
-          <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-tinta">
-            <input
-              type="checkbox"
-              checked={geocodificar}
-              onChange={(e) => setGeocodificar(e.target.checked)}
-              className="size-5 accent-salvia"
-            />
-            Localizar endereços novos no mapa
-          </label>
+          <CaixaMarcar
+            className="min-h-11 gap-3"
+            rotulo="Localizar endereços novos no mapa"
+            checked={geocodificar}
+            onChange={(e) => setGeocodificar(e.target.checked)}
+          />
           <Button type="submit" loading={sugerir.isPending} className="sm:ml-auto">
             <Sparkles className="size-4" aria-hidden />
             Sugerir corridas

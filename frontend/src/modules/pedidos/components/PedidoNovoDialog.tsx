@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { formatarCentavos, OPCOES_FORMA_PAGAMENTO, ROTULO_FORMA_PAGAMENTO, rotuloCliente, rotuloPrecoItem, type FormaPagamentoChave } from '@/shared/format'
-import { AlertaClienteSuspeito, Banner, Button, Dialog, Field, Input, MoneyInput, PhoneInput, SegmentedControl, Select, SeloSuspeito, Textarea, useToast, VerTaxas } from '@/shared/ui'
+import { AlertaClienteSuspeito, Banner, Button, Dialog, Field, Input, MoneyInput, PhoneInput, SegmentedControl, Select, SeloSuspeito, Textarea, useToast, VerTaxas, CaixaMarcar } from '@/shared/ui'
 import type { CategoriaResolvida, ItemResolvido } from '@/shared/contracts/_generated/cardapio'
 import type { PedidoCriarManualEntrada } from '@/shared/contracts/_generated/pedidos'
 import { useCriarPedido } from '../api'
@@ -585,15 +585,13 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
       </section>
 
       <section className="grid gap-2">
-        <label className="flex min-h-11 items-center gap-2 font-bold">
-          <input
-            type="checkbox"
-            checked={encomenda}
-            disabled={forcaEncomenda}
-            onChange={(e) => setEncomendaMarcada(e.target.checked)}
-          />
-          É uma encomenda (entrega em outra data)
-        </label>
+        <CaixaMarcar
+          className="min-h-11 text-base font-bold"
+          rotulo="É uma encomenda (entrega em outra data)"
+          checked={encomenda}
+          disabled={forcaEncomenda}
+          onChange={(e) => setEncomendaMarcada(e.target.checked)}
+        />
         {forcaEncomenda && (
           <p className="text-tinta-2">
             {[...new Set(nomesSoEncomenda)].join(', ')} só sai por encomenda. Informe o dia e a hora da entrega.

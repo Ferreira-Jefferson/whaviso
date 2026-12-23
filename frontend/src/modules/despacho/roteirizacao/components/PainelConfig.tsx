@@ -3,7 +3,7 @@
 // mensagem). Valores validados de novo no servidor; aqui so o basico para nao enviar lixo.
 import { useState } from 'react'
 import { ApiError } from '@/shared/api_client'
-import { Banner, Button, Card, ErrorState, Field, Input, Skeleton, useToast } from '@/shared/ui'
+import { Banner, Button, Card, ErrorState, Field, Input, Skeleton, useToast, CaixaMarcar } from '@/shared/ui'
 import { SeletorPonto, useCentroLoja, type PontoMapa } from '@/shared/mapa'
 import { useConfig, useSalvarConfig, type Config } from '../api'
 
@@ -120,15 +120,12 @@ function Formulario({ config }: { config: Config }) {
               <Input value={desvio} onChange={(e) => setDesvio(e.target.value)} {...numerico} />
             </Field>
           </div>
-          <label className="mt-4 flex min-h-11 cursor-pointer items-center gap-3 text-sm text-tinta">
-            <input
-              type="checkbox"
-              checked={volta}
-              onChange={(e) => setVolta(e.target.checked)}
-              className="size-5 accent-salvia"
-            />
-            O motoboy volta para a loja ao fim da corrida
-          </label>
+          <CaixaMarcar
+            className="mt-4 min-h-11 gap-3"
+            rotulo="O motoboy volta para a loja ao fim da corrida"
+            checked={volta}
+            onChange={(e) => setVolta(e.target.checked)}
+          />
         </fieldset>
 
         <fieldset>

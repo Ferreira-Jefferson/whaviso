@@ -4,7 +4,7 @@
 // Retirada pronta usa o mesmo card com a acao "Cliente retirou". Endereco so em resumo/bairro, sem telefone nem nome do cliente.
 import { Banknote, MapPin, ShoppingBag } from 'lucide-react'
 import { formatarCentavos, formatarHora, seloDaSituacao, textoPagamento } from '@/shared/format'
-import { Badge, Button, Card, Select, cn } from '@/shared/ui'
+import { Badge, Button, Card, Select, cn, CaixaMarcar } from '@/shared/ui'
 import { motoboysDasLojas, type MotoboyCarga, type PedidoPronto } from '../api'
 import { ROTULO_ORIGEM, ROTULO_STATUS_PEDIDO, exigeConfirmarForaDaArea } from '../estados'
 
@@ -42,40 +42,46 @@ export function PedidoProntoCard({ pedido, motoboys, selecionado, aoAlternar, ao
   const semTaxa = exigeConfirmarForaDaArea(pedido)
   const seloPix = seloDaSituacao(pedido.situacao_pagamento)
 
+  const resumo = (
+    <span className="flex min-w-0 flex-col gap-1">
+          <span className="flex flex-wrap items-center gap-2 text-base font-medium text-tinta">
+            Pedido {pedido.codigo}
+            <Badge tom="marca">{ROTULO_STATUS_PEDIDO[pedido.status]}</Badge>
+            <Badge tom="neutro">{ROTULO_ORIGEM[pedido.origem]}</Badge>
+            {!retirada && pedido.fora_da_area && <Badge tom="atencao">Fora da área</Badge>}
+          </span>
+          {(lojaNome || pedido.cliente_nome) && (
+            <span className="text-sm text-tinta-2">{[lojaNome, pedido.cliente_nome].filter(Boolean).join(' · ')}</span>
+          )}
+          {retirada ? (
+            <span className="flex items-start gap-1 text-sm text-tinta-2">
+              <ShoppingBag className="mt-0.5 size-3.5 flex-none" aria-hidden />
+              <span>Retirada no balcão</span>
+            </span>
+          ) : (
+            <span className="flex items-start gap-1 text-sm text-tinta-2">
+              <MapPin className="mt-0.5 size-3.5 flex-none" aria-hidden />
+              <span className="min-w-0 break-words">{destino || 'Endereço não informado'}</span>
+            </span>
+          )}
+        </span>
+  )
+
   return (
     <Card className={cn('flex flex-col gap-3 p-4', selecionado && 'border-salvia ring-1 ring-salvia')}>
       <div className="flex items-start justify-between gap-3">
-        <label className="flex min-w-0 cursor-pointer items-start gap-3">
-          {!retirada && <input
-            type="checkbox"
+        {retirada ? (
+          resumo
+        ) : (
+          <CaixaMarcar
+            alinhar="topo"
+            className="min-w-0 gap-3 pointer-coarse:py-0"
             checked={selecionado}
             onChange={aoAlternar}
-            className="mt-1 size-5 flex-none accent-salvia"
             aria-label={`Selecionar pedido ${pedido.codigo} para montar corrida`}
-          />}
-          <span className="flex min-w-0 flex-col gap-1">
-            <span className="flex flex-wrap items-center gap-2 text-base font-medium text-tinta">
-              Pedido {pedido.codigo}
-              <Badge tom="marca">{ROTULO_STATUS_PEDIDO[pedido.status]}</Badge>
-              <Badge tom="neutro">{ROTULO_ORIGEM[pedido.origem]}</Badge>
-              {!retirada && pedido.fora_da_area && <Badge tom="atencao">Fora da área</Badge>}
-            </span>
-            {(lojaNome || pedido.cliente_nome) && (
-              <span className="text-sm text-tinta-2">{[lojaNome, pedido.cliente_nome].filter(Boolean).join(' · ')}</span>
-            )}
-            {retirada ? (
-              <span className="flex items-start gap-1 text-sm text-tinta-2">
-                <ShoppingBag className="mt-0.5 size-3.5 flex-none" aria-hidden />
-                <span>Retirada no balcão</span>
-              </span>
-            ) : (
-              <span className="flex items-start gap-1 text-sm text-tinta-2">
-                <MapPin className="mt-0.5 size-3.5 flex-none" aria-hidden />
-                <span className="min-w-0 break-words">{destino || 'Endereço não informado'}</span>
-              </span>
-            )}
-          </span>
-        </label>
+            rotulo={resumo}
+          />
+        )}
         <span className="tabular flex-none text-sm font-medium text-tinta">{formatarCentavos(pedido.total_centavos)}</span>
       </div>
 

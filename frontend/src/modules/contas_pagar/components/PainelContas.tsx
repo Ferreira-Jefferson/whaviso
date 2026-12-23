@@ -17,6 +17,7 @@ import {
   Skeleton,
   StatCard,
   useToast,
+  CaixaMarcar,
 } from '@/shared/ui'
 import type { CredorTipo, StatusContaPagar } from '@/shared/contracts/_generated/enums'
 import { useCaixaAberto, usePagarConta, usePararRepeticao, useContas, type Conta } from '../api'
@@ -252,20 +253,12 @@ export function PainelContas() {
               {pagando.descricao}. Depois de pago, o lançamento não aceita mais edição.
             </span>
             {temCaixaAberto ? (
-              <label className="flex items-start gap-2 text-sm text-tinta">
-                <input
-                  type="checkbox"
-                  className="mt-1"
-                  checked={saiuDoCaixa}
-                  onChange={(e) => setSaiuDoCaixa(e.target.checked)}
-                />
-                <span>
-                  Saiu do caixa
-                  <span className="block text-xs text-tinta-2">
-                    O sistema grava a saída no caixa aberto. Não lance a sangria à parte.
-                  </span>
-                </span>
-              </label>
+              <CaixaMarcar
+                rotulo="Saiu do caixa"
+                dica="O sistema grava a saída no caixa aberto. Não lance a sangria à parte."
+                checked={saiuDoCaixa}
+                onChange={(e) => setSaiuDoCaixa(e.target.checked)}
+              />
             ) : (
               <span className="text-xs text-tinta-2">
                 O caixa está fechado. Para pagar com o dinheiro do caixa, abra o caixa antes. Pagar assim não mexe no caixa.

@@ -18,6 +18,7 @@ import {
   type ColunaTabela,
   type SelectOption,
   AreaErroConsole,
+  CaixaMarcar,
 } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
 import { statusFatura, type FaturaDTO, type StatusFatura } from '@/shared/contracts/_generated/plataforma_cobranca'
@@ -198,18 +199,12 @@ function FormBaixa({
     <div className="flex flex-col gap-4">
       <Resumo f={fatura} nomeConta={nomeConta} />
       <p>Confirme só depois de conferir o Pix da conta. A baixa não pode ser desfeita.</p>
-      <label className="flex items-start gap-2 text-sm text-tinta">
-        <input
-          type="checkbox"
-          checked={reativar}
-          onChange={(e) => setReativar(e.target.checked)}
-          className="mt-0.5 size-4 accent-[var(--color-salvia)]"
-        />
-        <span>
-          Reativar a assinatura se ela estiver suspensa por atraso
-          <span className="block text-xs text-tinta-2">Só reativa quando não restarem outras faturas atrasadas.</span>
-        </span>
-      </label>
+      <CaixaMarcar
+        rotulo="Reativar a assinatura se ela estiver suspensa por atraso"
+        dica="Só reativa quando não restarem outras faturas atrasadas."
+        checked={reativar}
+        onChange={(e) => setReativar(e.target.checked)}
+      />
       {erro && <Banner tom="erro">{erro}</Banner>}
       <div className="flex flex-col gap-2">
         <Button

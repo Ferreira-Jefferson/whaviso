@@ -15,6 +15,7 @@ import {
   cn,
   useToast,
   Contador,
+  CaixaMarcar,
 } from '@/shared/ui'
 import type { LojaSaida as Loja } from '@/shared/contracts/_generated/lojas'
 import { useAlterarAtivo, useLojas, useMinhasPermissoes } from '../api'
@@ -110,15 +111,12 @@ export default function Lojas() {
 
       <div className="mb-4 mt-3.5 flex flex-wrap items-center justify-between gap-3">
         {algumDono && (temInativas || incluirInativas) ? (
-          <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-tinta-2">
-            <input
-              type="checkbox"
-              checked={incluirInativas}
-              onChange={(e) => setIncluirInativas(e.target.checked)}
-              className="size-4 accent-salvia"
-            />
-            Mostrar lojas inativas
-          </label>
+          <CaixaMarcar
+            className="inline-flex text-tinta-2"
+            rotulo="Mostrar lojas inativas"
+            checked={incluirInativas}
+            onChange={(e) => setIncluirInativas(e.target.checked)}
+          />
         ) : (
           <span />
         )}

@@ -1,7 +1,7 @@
 // Campos da config de um node, gerados do JSON Schema que o catalogo do servidor devolve
 // (string, boolean, inteiro com limites e lista de opcoes). Propriedade de tipo desconhecido e ignorada.
 // Valor vazio remove a chave: o servidor aplica o padrao.
-import { Field, Input, cn } from '@/shared/ui'
+import { Field, Input, cn, CaixaMarcar } from '@/shared/ui'
 import { ROTULO_CONFIG, ROTULO_OPCAO } from '../estados'
 
 interface Props {
@@ -34,15 +34,13 @@ export function CampoConfig({ esquema, valores, onMudar }: Props) {
         if (p.type === 'boolean') {
           const ligado = typeof atual === 'boolean' ? atual : p.default !== false
           return (
-            <label key={chave} className="flex min-h-11 items-center gap-3 text-sm text-tinta">
-              <input
-                type="checkbox"
-                checked={ligado}
-                onChange={(e) => onMudar(chave, e.target.checked)}
-                className="size-4 accent-salvia"
-              />
-              {rotulo}
-            </label>
+            <CaixaMarcar
+              key={chave}
+              className="min-h-11 gap-3"
+              rotulo={rotulo}
+              checked={ligado}
+              onChange={(e) => onMudar(chave, e.target.checked)}
+            />
           )
         }
 

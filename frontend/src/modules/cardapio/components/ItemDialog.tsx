@@ -2,7 +2,7 @@
 // A disponibilidade (ligar/desligar, esgotado) tem fluxo proprio na lista, nao fica aqui.
 import { useEffect, useState } from 'react'
 import { ApiError } from '@/shared/api_client'
-import { Banner, Button, Dialog, Field, Input, MoneyInput, Select, Textarea } from '@/shared/ui'
+import { Banner, Button, Dialog, Field, Input, MoneyInput, Select, Textarea, CaixaMarcar } from '@/shared/ui'
 import { LIMITE_AVISO_CENTAVOS } from '@/shared/ui/centavosDeTexto'
 import { brl } from '@/shared/format'
 import type { ItemResolvido } from '@/shared/contracts/_generated/cardapio'
@@ -15,7 +15,6 @@ import {
   gruposDoItem,
   programacaoDeDias,
 } from '../ligacoes'
-import { CampoCheck } from './CampoCheck'
 
 interface Props {
   aberto: boolean
@@ -196,11 +195,11 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
             />
           </Field>
         </div>
-        <CampoCheck checked={sugerivel} onChange={setSugerivel} titulo="O atendente pode sugerir este item no WhatsApp" />
-        <CampoCheck
+        <CaixaMarcar variante="cartao" checked={sugerivel} onChange={(e) => setSugerivel(e.target.checked)} rotulo="O atendente pode sugerir este item no WhatsApp" />
+        <CaixaMarcar variante="cartao"
           checked={soEncomenda}
-          onChange={setSoEncomenda}
-          titulo="Só por encomenda"
+          onChange={(e) => setSoEncomenda(e.target.checked)}
+          rotulo="Só por encomenda"
           dica="O cliente só consegue pedir este item para outro dia, escolhendo a data. Não sai para agora."
         />
         <Field
@@ -213,18 +212,19 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
           ) : (
             <div className="flex flex-col gap-2">
               {gruposAtivos.map((g) => (
-                <CampoCheck
+                <CaixaMarcar variante="cartao"
                   key={g.id}
                   checked={gruposMarcados.has(g.id)}
-                  onChange={(v) =>
+                  onChange={(e) => {
+                    const v = e.target.checked
                     setGruposMarcados((atual) => {
                       const novo = new Set(atual)
                       if (v) novo.add(g.id)
                       else novo.delete(g.id)
                       return novo
                     })
-                  }
-                  titulo={g.obrigatorio ? `${g.nome} (obrigatório)` : g.nome}
+                  }}
+                  rotulo={g.obrigatorio ? `${g.nome} (obrigatório)` : g.nome}
                 />
               ))}
             </div>

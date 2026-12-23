@@ -2,12 +2,11 @@
 // As opcoes do grupo sao gerenciadas na lista (nao aqui).
 import { useEffect, useState } from 'react'
 import { ApiError } from '@/shared/api_client'
-import { Banner, Button, ConfirmDialog, Dialog, Field, Input, Select } from '@/shared/ui'
+import { Banner, Button, ConfirmDialog, Dialog, Field, Input, Select, CaixaMarcar } from '@/shared/ui'
 import type { TipoGrupo } from '@/shared/contracts/_generated/enums'
 import type { GrupoSaida } from '@/shared/contracts/_generated/cardapio'
 import { useApagarGrupo, useAtualizarGrupo, useCardapio, useCriarGrupo, useDefinirGruposDaCategoria, useDefinirGruposDoItem } from '../api'
 import { calcularExcecoes, excecoesAtuais } from '../ligacoes'
-import { CampoCheck } from './CampoCheck'
 import { OPCOES_TIPO_GRUPO } from '../estados'
 
 interface Props {
@@ -191,16 +190,17 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
         <Field label="Tipo" dica="Tamanho muda o preço base; adicional soma ao item; personalizado é livre.">
           <Select value={tipo} onChange={setTipo} options={OPCOES_TIPO_GRUPO} />
         </Field>
-        <CampoCheck
+        <CaixaMarcar variante="cartao"
           checked={obrigatorio}
-          onChange={(v) => {
+          onChange={(e) => {
+            const v = e.target.checked
             setObrigatorio(v)
             if (v && (numero(min) ?? 0) < 1) setMin('1')
             // Obrigatório quase sempre é "escolha 1": sugere o máximo 1 (o dono pode mudar).
             if (v && max.trim() === '' && tipo !== 'tamanho') setMax('1')
             if (!v && (numero(min) ?? 0) >= 1) setMin('0')
           }}
-          titulo="Obrigatória"
+          rotulo="Obrigatória"
         />
         <details className="rounded-input border border-linha px-3 py-2">
           <summary className="cursor-pointer text-sm font-medium text-tinta">Mais opções (mínimo e máximo)</summary>
@@ -249,9 +249,10 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
                   return (
                   <fieldset key={c.id} className="flex flex-col gap-1.5">
                     <legend className="mb-1 text-xs font-semibold uppercase tracking-wide text-tinta-2">{c.nome}</legend>
-                    <CampoCheck
+                    <CaixaMarcar variante="cartao"
                       checked={categoriaToda}
-                      onChange={(v) => {
+                      onChange={(e) => {
+                        const v = e.target.checked
                         setAvisoSemItem(false)
                         if (grupo && c.grupos.some((g) => g.grupo_id === grupo.id)) {
                           setCategoriasSoltas((atual) => {
@@ -269,7 +270,7 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
                           return novo
                         })
                       }}
-                      titulo={`Categoria inteira: ${c.nome}`}
+                      rotulo={`Categoria inteira: ${c.nome}`}
                       dica={
                         jaLigada
                           ? 'O grupo vale para a categoria. Desmarque para tirar da categoria inteira.'
@@ -277,11 +278,12 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
                       }
                     />
                     {c.itens.map((i) => (
-                      <CampoCheck
+                      <CaixaMarcar variante="cartao"
                         key={i.id}
                         checked={(!jaLigada && categoriasMarcadas.has(c.id)) || itensMarcados.has(i.id)}
                         disabled={!jaLigada && categoriasMarcadas.has(c.id)}
-                        onChange={(v) => {
+                        onChange={(e) => {
+                          const v = e.target.checked
                           setAvisoSemItem(false)
                           setItensMarcados((atual) => {
                             const novo = new Set(atual)
@@ -290,7 +292,7 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
                             return novo
                           })
                         }}
-                        titulo={i.nome}
+                        rotulo={i.nome}
                       />
                     ))}
                   </fieldset>
@@ -301,7 +303,7 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
         </Field>
         {grupo && (
           <>
-            <CampoCheck checked={ligado} onChange={setLigado} titulo="Grupo ligado (o cliente vê este grupo)" />
+            <CaixaMarcar variante="cartao" checked={ligado} onChange={(e) => setLigado(e.target.checked)} rotulo="Grupo ligado (o cliente vê este grupo)" />
             <Button variante="ghost" className="w-full text-barro" disabled={salvando} onClick={() => setConfirmaApagar(true)}>
               Apagar grupo
             </Button>

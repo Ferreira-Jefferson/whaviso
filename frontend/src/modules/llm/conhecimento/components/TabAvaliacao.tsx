@@ -16,6 +16,7 @@ import {
   Skeleton,
   Textarea,
   useToast,
+  CaixaMarcar,
 } from '@/shared/ui'
 import { AvaliacaoCriar, type DocumentoTipo } from '@/shared/contracts/_generated/conhecimento'
 import { useAtualizarAvaliacao, useAvaliacoes, useCriarAvaliacao, useDocumentos } from '../api'
@@ -185,17 +186,16 @@ function FormAvaliacao({
         {aprovados.data && aprovados.data.length > 0 && (
         <div className="flex max-h-40 flex-col overflow-y-auto rounded-input border border-linha">
           {aprovados.data.map((d, i) => (
-            <label
+            <CaixaMarcar
               key={d.id}
               className={cn(
-                'flex min-h-11 cursor-pointer items-center gap-2.5 px-3 text-sm transition-colors hover:bg-papel-2/50',
+                'min-h-11 gap-2.5 px-3 transition-colors hover:bg-papel-2/50',
                 i > 0 && 'border-t border-linha',
-                docs.includes(d.id) && 'text-tinta',
               )}
-            >
-              <input type="checkbox" checked={docs.includes(d.id)} onChange={() => alternarDoc(d.id)} className="size-4 accent-salvia" />
-              <span className="min-w-0 truncate">{d.titulo}</span>
-            </label>
+              rotulo={<span className="block truncate">{d.titulo}</span>}
+              checked={docs.includes(d.id)}
+              onChange={() => alternarDoc(d.id)}
+            />
           ))}
         </div>
         )}

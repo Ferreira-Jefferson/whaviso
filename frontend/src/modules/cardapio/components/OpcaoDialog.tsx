@@ -2,10 +2,9 @@
 // A disponibilidade (ligar/desligar) tem fluxo proprio na lista.
 import { useEffect, useState } from 'react'
 import { ApiError } from '@/shared/api_client'
-import { Banner, Button, Dialog, Field, Input, MoneyInput, Select, useToast } from '@/shared/ui'
+import { Banner, Button, Dialog, Field, Input, MoneyInput, Select, useToast, CaixaMarcar } from '@/shared/ui'
 import type { GrupoSaida, OpcaoSaida } from '@/shared/contracts/_generated/cardapio'
 import { useAtualizarOpcao, useCriarOpcao, useMoverOpcao } from '../api'
-import { CampoCheck } from './CampoCheck'
 
 interface Props {
   aberto: boolean
@@ -105,7 +104,7 @@ export function OpcaoDialog({ aberto, opcao, grupoId, grupos = [], onFechar }: P
             />
           </Field>
         )}
-        <CampoCheck checked={padrao} onChange={setPadrao} titulo="Vem marcada por padrão" />
+        <CaixaMarcar variante="cartao" checked={padrao} onChange={(e) => setPadrao(e.target.checked)} rotulo="Vem marcada por padrão" />
       </div>
     </Dialog>
   )
