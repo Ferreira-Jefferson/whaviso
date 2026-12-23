@@ -2,7 +2,7 @@
 // login). A URL com o token aparece uma vez, logo após gerar: depois, a lista mostra só o estado.
 import { useState } from 'react'
 import { ApiError } from '@/shared/api_client'
-import { Banner, Button, CopyLinkButton, Select, Skeleton, useToast } from '@/shared/ui'
+import { Banner, Button, CopyLinkButton, Select, Skeleton, useToast, LinkTexto } from '@/shared/ui'
 import { dataHoraPtBR } from '@/shared/format'
 import { useGerarLinkMotoboy, useLinksMotoboy, useRevogarLinkMotoboy } from '../api'
 
@@ -81,13 +81,9 @@ export function LinkMotoboy({ pessoaId, lojaId }: { pessoaId: string; lojaId: st
                 {l.estado === 'ativo' && ` · vale até ${dataHoraPtBR(l.expira_em)}`}
               </span>
               {l.estado === 'ativo' && (
-                <button
-                  type="button"
-                  onClick={() => cancelar(l.id)}
-                  className="font-medium text-barro-texto underline underline-offset-2 hover:opacity-80"
-                >
+                <LinkTexto tom="perigo" onClick={() => cancelar(l.id)}>
                   Cancelar link
-                </button>
+                </LinkTexto>
               )}
             </li>
           ))}

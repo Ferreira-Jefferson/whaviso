@@ -2,9 +2,8 @@
 // veículo e placa. Pix, regime de pagamento e escala ficam na tela Pessoas (o aviso diz onde).
 // O telefone atual aparece mascarado (dono/gerente tocam em "Mostrar número"); para trocar, digite um número novo.
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
 import { ApiError, lerLojaAtiva } from '@/shared/api_client'
-import { Banner, BotaoFecharDialog, Button, Dialog, ErrorState, Field, Input, PhoneInput, Select, Skeleton, TelefoneRevelavel, useToast } from '@/shared/ui'
+import { Banner, BotaoFecharDialog, Button, Dialog, ErrorState, Field, Input, PhoneInput, Select, Skeleton, TelefoneRevelavel, useToast, LinkTexto } from '@/shared/ui'
 import type { TipoVeiculo } from '@/shared/contracts/_generated/enums'
 import { LinkMotoboy } from './LinkMotoboy'
 import { revelarTelefoneMotoboy, useDetalheMotoboy, useMotoboysConta, useSalvarMotoboy } from '../api'
@@ -204,7 +203,7 @@ function Formulario({
       </Field>
       <p className="text-xs text-tinta-2">
         Pix, forma de pagamento e escala ficam em{' '}
-        <Link to="/pessoas" className="font-medium underline underline-offset-2">Pessoas</Link>.
+        <LinkTexto para="/pessoas" tom="atual">Pessoas</LinkTexto>.
       </p>
       {editar && <LinkMotoboy pessoaId={editar.pessoaId} lojaId={editar.lojaId} />}
       {erro && <p role="alert" className="text-sm text-barro-texto">{erro}</p>}
