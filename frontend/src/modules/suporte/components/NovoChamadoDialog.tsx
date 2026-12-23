@@ -1,7 +1,7 @@
 // Dialog para a loja abrir um chamado de suporte: assunto + a primeira mensagem. Validacao espelha
 // o contrato (NovoChamado): assunto 1..160, mensagem 1..4000. Erro inline do envelope {error}.
 import { useEffect, useState } from 'react'
-import { Button, Dialog, Field, Input, Banner } from '@/shared/ui'
+import { Button, Dialog, Field, Input, Banner, Textarea } from '@/shared/ui'
 
 const ASSUNTO_MAX = 160
 const MENSAGEM_MAX = 4000
@@ -72,14 +72,14 @@ export function NovoChamadoDialog({ aberto, carregando, erro, onConfirmar, onFec
         </Field>
 
         <Field label="Mensagem">
-          <textarea
+          <Textarea
             value={mensagem}
             onChange={(e) => setMensagem(e.target.value.slice(0, MENSAGEM_MAX))}
             rows={5}
             maxLength={MENSAGEM_MAX}
             placeholder="Descreva o problema com detalhes."
             aria-label="Mensagem do chamado"
-            className="min-h-28 w-full resize-y rounded-input border border-linha-campo bg-cartao px-3 py-2.5 text-sm text-tinta placeholder:text-tinta-2/90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
+            className="min-h-28"
           />
         </Field>
       </div>

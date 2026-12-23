@@ -82,13 +82,13 @@ export function PainelChamado({ chamadoId, aoVoltar, className }: Props) {
   }
 
   return (
-    <section aria-label="Chamado" className={cn('flex min-h-0 min-w-0 flex-col bg-papel-2', className)}>
-      <header className="flex flex-none items-center gap-3 border-b border-linha bg-cartao px-3 py-2.5">
+    <section aria-label="Chamado" className={cn('@container flex min-h-0 min-w-0 flex-col bg-papel-2', className)}>
+      <header className="flex flex-none flex-wrap items-center gap-3 border-b border-linha bg-cartao px-3 py-2.5">
         <BotaoIcone rotulo="Voltar para a lista" onClick={aoVoltar} className="md:hidden">
           <ArrowLeft className="size-5" aria-hidden />
         </BotaoIcone>
         <div className="min-w-0 flex-1">
-          <p className="truncate font-bold text-tinta">{chamado?.assunto ?? (ficha.isPending ? 'Carregando…' : 'Chamado')}</p>
+          <p className="line-clamp-2 break-words font-bold text-tinta">{chamado?.assunto ?? (ficha.isPending ? 'Carregando…' : 'Chamado')}</p>
           {chamado && (
             <div className="mt-0.5 flex flex-wrap items-center gap-2 text-mini text-tinta-2">
               <Badge tom={TOM_STATUS[chamado.status]}>{ROTULO_STATUS[chamado.status]}</Badge>
@@ -100,7 +100,7 @@ export function PainelChamado({ chamadoId, aoVoltar, className }: Props) {
           <Button
             variante="secondary"
             tamanho="sm"
-            className="flex-none"
+            className="ml-auto flex-none"
             loading={resolver.isPending}
             onClick={() => setConfirmarResolver(true)}
           >

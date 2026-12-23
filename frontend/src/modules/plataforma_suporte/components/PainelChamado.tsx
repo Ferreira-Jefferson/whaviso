@@ -2,10 +2,23 @@
 // bloco de CONSENTIMENTO: mostra se a loja do chamado concedeu acesso assistido ativo. Com acesso
 // ativo, libera o VISUALIZADOR READ-ONLY de conversas da loja; sem acesso, orienta a pedir ao
 // cliente. Nenhuma acao de escrita sobre conteudo da loja mora aqui (so a resposta ao chamado).
-import { useMemo, useState, type FormEvent, type KeyboardEvent } from 'react'
-import { ArrowLeft, Eye, EyeOff, Send, ShieldCheck } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { ArrowLeft, Eye, EyeOff, ShieldCheck } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { AreaErroConsole, Badge, Banner, Button, cn, Skeleton, Spinner, useToast } from '@/shared/ui'
+import {
+  AreaErroConsole,
+  Badge,
+  Banner,
+  BolhaMensagem,
+  BotaoIcone,
+  Button,
+  CampoMensagem,
+  Card,
+  cn,
+  Skeleton,
+  Spinner,
+  useToast,
+} from '@/shared/ui'
 import { formatarDataHora, formatarHora } from '@/shared/format'
 import type { ChamadoMensagem } from '@/shared/contracts/_generated/suporte'
 import { useAcessosLoja, useChamado, usePedirAcesso, useResponder } from '../api'
@@ -42,16 +55,11 @@ export function PainelChamado({ chamadoId, aoVoltar, className }: Props) {
   }
 
   return (
-    <section aria-label="Chamado" className={cn('flex min-h-0 flex-col', className)}>
+    <section aria-label="Chamado" className={cn('flex min-h-0 min-w-0 flex-col bg-papel-2', className)}>
       <header className="flex flex-none items-center gap-3 border-b border-linha bg-cartao px-3 py-2.5">
-        <button
-          type="button"
-          onClick={aoVoltar}
-          aria-label="Voltar para a fila"
-          className="inline-flex size-10 flex-none items-center justify-center rounded-pill text-tinta-2 hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia lg:hidden"
-        >
+        <BotaoIcone rotulo="Voltar para a fila" onClick={aoVoltar} className="lg:hidden">
           <ArrowLeft className="size-5" aria-hidden />
-        </button>
+        </BotaoIcone>
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold text-tinta">{chamado?.assunto ?? (ficha.isPending ? 'Carregando…' : 'Chamado')}</p>
           {chamado && (
@@ -77,7 +85,7 @@ export function PainelChamado({ chamadoId, aoVoltar, className }: Props) {
               {mensagens.length === 0 ? (
                 <p className="py-6 text-center text-sm text-tinta-2">Nenhuma mensagem neste chamado ainda.</p>
               ) : (
-                mensagens.map((m) => <BolhaMensagem key={m.id} mensagem={m} />)
+                mensagens.map((m) => <Mensagem key={m.id} mensagem={m} />)
               )}
             </div>
 
@@ -94,7 +102,16 @@ export function PainelChamado({ chamadoId, aoVoltar, className }: Props) {
         )}
       </div>
 
-      {chamado && <Composer aoEnviar={aoResponder} enviando={responder.isPending} />}
+      {chamado && (
+        <CampoMensagem
+          rotulo="Resposta ao chamado"
+          placeholder="Responder ao chamado"
+          rotuloEnviar="Enviar resposta"
+          maximo={MENSAGEM_MAX}
+          aoEnviar={aoResponder}
+          enviando={responder.isPending}
+        />
+      )}
     </section>
   )
 }
@@ -119,7 +136,8 @@ function ConsentimentoEConversas({
   const ativo = useMemo(() => acessos.data?.itens.find((a) => a.ativo) ?? null, [acessos.data])
 
   return (
-    <div className="rounded-card border border-linha bg-cartao p-4">
+    <>
+    <Card className="p-4">
       <div className="flex items-start gap-2.5">
         <ShieldCheck strokeWidth={1.75} className="mt-0.5 size-5 flex-none text-salvia" aria-hidden />
         <div className="min-w-0 flex-1">
@@ -135,14 +153,10 @@ function ConsentimentoEConversas({
                   A loja concedeu acesso às conversas até {formatarDataHora(ativo.expira_em)}. A leitura é somente leitura e
                   fica registrada (auditada).
                 </p>
-                <button
-                  type="button"
-                  onClick={aoAlternar}
-                  className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-pill bg-salvia px-4 text-miudo font-bold text-papel hover:bg-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia"
-                >
+                <Button tamanho="sm" onClick={aoAlternar} className="mt-3">
                   {verConversas ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
                   {verConversas ? 'Ocultar conversas' : 'Ver conversas da loja'}
-                </button>
+                </Button>
               </>
             ) : (
               <div className="mt-2 flex flex-col items-start gap-3">
@@ -172,84 +186,24 @@ function ConsentimentoEConversas({
         </div>
       </div>
 
-      {acessos.isSuccess && ativo && verConversas && (
-        <div className="mt-4 border-t border-linha pt-4">
-          <VisualizadorConversas lojaId={lojaId} />
-        </div>
-      )}
-    </div>
+    </Card>
+
+    {/* Fora do cartão: o visualizador já tem a própria caixa. */}
+    {acessos.isSuccess && ativo && verConversas && <VisualizadorConversas lojaId={lojaId} />}
+    </>
   )
 }
 
 /** Uma bolha: o operador (equipe) sai pela direita; a loja entra pela esquerda. */
-function BolhaMensagem({ mensagem }: { mensagem: ChamadoMensagem }) {
+function Mensagem({ mensagem }: { mensagem: ChamadoMensagem }) {
   const doOperador = mensagem.autor_tipo === 'operador'
-  const hora = formatarHora(mensagem.criado_em)
   return (
-    <div className={cn('flex', doOperador ? 'justify-end' : 'justify-start')}>
-      <div
-        className={cn(
-          'max-w-[82%] rounded-2xl px-3 py-2 text-sm shadow-sm sm:max-w-[72%]',
-          doOperador ? 'rounded-tr-sm bg-salvia text-papel' : 'rounded-tl-sm border border-linha bg-cartao text-tinta',
-        )}
-      >
-        <p className={cn('mb-0.5 text-mini font-bold', doOperador ? 'text-papel/80' : 'text-salvia')}>
-          {doOperador ? 'Você (equipe)' : 'Loja'}
-        </p>
-        <p className="whitespace-pre-wrap break-words">{mensagem.texto}</p>
-        <span className={cn('mt-1 flex items-center justify-end gap-1 text-mini tabular-nums', doOperador ? 'text-papel/70' : 'text-tinta-2')}>
-          {hora}
-        </span>
-      </div>
-    </div>
-  )
-}
-
-/** Caixa de resposta do operador (Enter envia; Shift+Enter quebra linha). */
-function Composer({ aoEnviar, enviando }: { aoEnviar: (texto: string) => void; enviando: boolean }) {
-  const [texto, setTexto] = useState('')
-  const limpo = texto.trim()
-  const podeEnviar = limpo.length > 0 && limpo.length <= MENSAGEM_MAX && !enviando
-
-  function enviar() {
-    if (!podeEnviar) return
-    aoEnviar(limpo)
-    setTexto('')
-  }
-
-  function aoSubmeter(e: FormEvent) {
-    e.preventDefault()
-    enviar()
-  }
-
-  function aoTeclar(e: KeyboardEvent<HTMLTextAreaElement>) {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault()
-      enviar()
-    }
-  }
-
-  return (
-    <form onSubmit={aoSubmeter} className="flex-none border-t border-linha bg-cartao px-3 py-2.5">
-      <div className="flex items-end gap-2">
-        <textarea
-          value={texto}
-          onChange={(e) => setTexto(e.target.value.slice(0, MENSAGEM_MAX))}
-          onKeyDown={aoTeclar}
-          rows={1}
-          placeholder="Responder ao chamado"
-          aria-label="Resposta ao chamado"
-          className="max-h-32 min-h-11 w-full flex-1 resize-none rounded-input border border-linha-campo bg-cartao px-3 py-2.5 text-sm text-tinta [field-sizing:content] placeholder:text-tinta-2/90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
-        />
-        <button
-          type="submit"
-          disabled={!podeEnviar}
-          aria-label="Enviar resposta"
-          className="inline-flex size-11 flex-none items-center justify-center rounded-pill bg-salvia text-papel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia disabled:cursor-not-allowed disabled:bg-salvia/50"
-        >
-          {enviando ? <Spinner className="text-papel" /> : <Send className="size-5" aria-hidden />}
-        </button>
-      </div>
-    </form>
+    <BolhaMensagem
+      lado={doOperador ? 'direita' : 'esquerda'}
+      autor={doOperador ? 'Você (equipe)' : 'Loja'}
+      hora={formatarHora(mensagem.criado_em)}
+    >
+      {mensagem.texto}
+    </BolhaMensagem>
   )
 }

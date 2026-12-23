@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { KeyRound, ShieldCheck } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { Badge, Banner, Button, Card, ConfirmDialog, EmptyState, ErrorState, Skeleton, useToast } from '@/shared/ui'
+import { Badge, Banner, Button, Card, ConfirmDialog, EmptyState, ErrorState, SectionHeader, Skeleton, useToast } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
 import type { AcessoSuporte } from '@/shared/contracts/_generated/suporte'
 import { useAcessos, useConcederAcesso, useLeituras, useRevogarAcesso } from '../api'
@@ -55,13 +55,15 @@ export function PainelAcessos() {
         só enquanto você autorizar. Tudo que a equipe acessa fica registrado, e você pode revogar quando quiser.
       </Banner>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-display text-lg font-bold text-tinta">Acessos concedidos</h2>
-        <Button variante="primary" onClick={() => { setErroConceder(null); setAbrirConceder(true) }}>
-          <KeyRound strokeWidth={1.75} className="size-4" aria-hidden />
-          Conceder acesso
-        </Button>
-      </div>
+      <SectionHeader
+        titulo="Acessos concedidos"
+        acao={
+          <Button variante="primary" onClick={() => { setErroConceder(null); setAbrirConceder(true) }}>
+            <KeyRound strokeWidth={1.75} className="size-4" aria-hidden />
+            Conceder acesso
+          </Button>
+        }
+      />
 
       {temAtivo && (
         <Banner tom="atencao">
@@ -115,26 +117,26 @@ export function PainelAcessos() {
         </ul>
       )}
 
-      <section aria-labelledby="titulo-leituras" className="flex flex-col gap-3">
-        <h2 id="titulo-leituras" className="font-display text-lg font-bold text-tinta">
-          O que a equipe leu
-        </h2>
+      <section aria-label="O que a equipe leu" className="flex flex-col gap-3">
+        <SectionHeader titulo="O que a equipe leu" />
         {leituras.isPending && <Skeleton className="h-16 w-full" aria-busy="true" />}
         {leituras.isError && <ErrorState aoTentarDeNovo={() => void leituras.refetch()} />}
         {leituras.isSuccess && leituras.data.itens.length === 0 && (
           <p className="text-sm text-tinta-2">Nenhuma leitura registrada até agora.</p>
         )}
         {leituras.isSuccess && leituras.data.itens.length > 0 && (
-          <ul className="flex flex-col divide-y divide-linha rounded-card border border-linha bg-cartao">
-            {leituras.data.itens.map((l) => (
-              <li key={l.id} className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-2.5 text-sm">
-                <span className="text-tinta">
-                  <span className="font-medium">{l.operador_nome}</span> · {rotuloLeitura(l.acao)}
-                </span>
-                <span className="tabular-nums text-tinta-2">{formatarDataHora(l.criado_em)}</span>
-              </li>
-            ))}
-          </ul>
+          <Card className="p-0">
+            <ul className="flex flex-col divide-y divide-linha">
+              {leituras.data.itens.map((l) => (
+                <li key={l.id} className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-2.5 text-sm">
+                  <span className="text-tinta">
+                    <span className="font-medium">{l.operador_nome}</span> · {rotuloLeitura(l.acao)}
+                  </span>
+                  <span className="tabular-nums text-tinta-2">{formatarDataHora(l.criado_em)}</span>
+                </li>
+              ))}
+            </ul>
+          </Card>
         )}
       </section>
 

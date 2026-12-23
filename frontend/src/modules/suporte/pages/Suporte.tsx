@@ -5,7 +5,7 @@
 import { useState } from 'react'
 import { LifeBuoy } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { cn, Tabs, useToast, type TabItem, Pagina } from '@/shared/ui'
+import { Card, cn, Tabs, useToast, type TabItem, Pagina } from '@/shared/ui'
 import { useAbrirChamado, useChamados } from '../api'
 import { ListaChamados } from '../components/ListaChamados'
 import { PainelChamado } from '../components/PainelChamado'
@@ -49,8 +49,8 @@ function PainelChamados() {
   }
 
   return (
-    <div className="flex h-[calc(100dvh-220px)] min-h-[480px] flex-col">
-      <div className="flex min-h-0 flex-1 overflow-hidden rounded-card border border-linha bg-cartao">
+    <div className="flex h-[calc(100dvh-340px)] min-h-80 flex-col md:h-[calc(100dvh-280px)] md:min-h-[480px]">
+      <Card className="flex min-h-0 flex-1 overflow-hidden p-0">
         <ListaChamados
           query={chamados}
           selecionadoId={selecionadoId}
@@ -67,7 +67,7 @@ function PainelChamados() {
             <p className="max-w-xs text-sm">Escolha um chamado à esquerda ou abra um novo para falar com a equipe Whaviso.</p>
           </div>
         )}
-      </div>
+      </Card>
 
       <NovoChamadoDialog
         aberto={abrirNovo}

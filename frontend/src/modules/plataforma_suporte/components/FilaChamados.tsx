@@ -2,7 +2,7 @@
 // todas as lojas (paginacao por cursor) e "Carregar mais".
 import type { UseInfiniteQueryResult, InfiniteData } from '@tanstack/react-query'
 import { LifeBuoy } from 'lucide-react'
-import { AreaErroConsole, Badge, Button, cn, EmptyState, SegmentedControl, Skeleton, type SegmentOption } from '@/shared/ui'
+import { AreaErroConsole, Badge, CarregarMais, cn, EmptyState, ItemLista, SegmentedControl, Skeleton, type SegmentOption } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
 import type { ChamadoPagina } from '@/shared/contracts/_generated/suporte'
 import { SEM_PERMISSAO } from './semPermissao'
@@ -46,35 +46,29 @@ export function FilaChamados({ filtro, aoMudarFiltro, query, selecionadoId, aoSe
 
         {query.isSuccess &&
           itens.map((c) => (
-            <button
+            <ItemLista
               key={c.id}
-              type="button"
-              aria-current={c.id === selecionadoId ? 'true' : undefined}
+              selecionado={c.id === selecionadoId}
               onClick={() => aoSelecionar(c.id)}
-              className={cn(
-                'flex w-full flex-col gap-1.5 border-b border-linha px-4 py-3 text-left transition-colors',
-                'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-salvia',
-                c.id === selecionadoId ? 'bg-salvia-claro shadow-marcador' : 'hover:bg-papel-2',
-              )}
+              className="flex-col gap-1.5"
             >
-              <span className="flex items-start justify-between gap-2">
+              <span className="flex w-full items-start justify-between gap-2">
                 <span className="min-w-0 flex-1 truncate font-bold text-tinta">{c.assunto}</span>
                 <Badge tom={TOM_STATUS[c.status]}>{ROTULO_STATUS[c.status]}</Badge>
               </span>
-              <span className="truncate text-xs font-medium text-tinta">
+              <span className="w-full truncate text-xs font-medium text-tinta">
                 {c.loja_rotulo} · {c.conta_rotulo}
               </span>
               <span className="text-xs text-tinta-2">Atualizado em {formatarDataHora(c.atualizado_em)}</span>
-            </button>
+            </ItemLista>
           ))}
 
-        {query.hasNextPage && (
-          <div className="flex justify-center p-3">
-            <Button variante="secondary" loading={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>
-              Carregar mais
-            </Button>
-          </div>
-        )}
+        <CarregarMais
+          temMais={query.hasNextPage}
+          carregando={query.isFetchingNextPage}
+          aoCarregar={() => void query.fetchNextPage()}
+          className="p-3"
+        />
       </div>
     </section>
   )
