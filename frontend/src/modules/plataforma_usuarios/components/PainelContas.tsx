@@ -107,7 +107,7 @@ export function PainelContas({
           valor={texto}
           aoMudar={setTexto}
           maxLength={80}
-          className="min-w-56 flex-1"
+          className="min-w-80 flex-1"
         />
         <Select ariaLabel="Filtrar por situação" value={situacao} onChange={setSituacao} options={OPCOES_SITUACAO} className="w-full sm:w-56" />
         {podeCriar && (
