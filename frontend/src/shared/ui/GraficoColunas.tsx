@@ -1,7 +1,9 @@
 // GraficoColunas: gráfico de colunas (série no tempo) em CSS puro, sem lib de gráfico.
-// Junta as duas cópias de dashboard e custos. O conjunto é um role="img" com resumo e
-// cada coluna tem a dica nativa (title). A trilha fica visível mesmo sem valor, para o
-// eixo nunca sumir.
+// Junta as duas cópias de dashboard e custos. A dica da coluna aparece no mouse, no toque
+// e no teclado. A área das colunas é uma parada só de Tab (as setas andam entre elas), e o
+// leitor de tela recebe todas as dicas numa lista. A trilha fica visível mesmo sem valor,
+// para o eixo nunca sumir.
+import { useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
 import { cn } from './cn'
 
 export interface ColunaGrafico {
@@ -9,7 +11,7 @@ export interface ColunaGrafico {
   /** Texto do eixo. */
   rotulo: string
   valor: number
-  /** Texto da dica ao passar o mouse (ex.: "14h: 7 pedidos"). */
+  /** Rótulo e valor por extenso (ex.: "14h: 7 pedidos"). */
   dica: string
   destaque?: boolean
 }
@@ -46,6 +48,40 @@ export function GraficoColunas({
 }: GraficoColunasProps) {
   const max = Math.max(1, ...dados.map((d) => d.valor))
   const temDados = dados.some((d) => d.valor > 0)
+  const [ativa, setAtiva] = useState<number | null>(null)
+  const escolhida = ativa === null ? undefined : dados[ativa]
+  const ultima = dados.length - 1
+
+  /** Ao receber o foco, começa pela coluna em destaque; sem destaque, pela última. */
+  function aoFocar() {
+    const destaque = dados.findIndex((d) => d.destaque)
+    setAtiva((a) => a ?? (destaque >= 0 ? destaque : ultima))
+  }
+
+  function aoTeclar(e: KeyboardEvent<HTMLDivElement>) {
+    const de = ativa ?? ultima
+    const para = { ArrowLeft: de - 1, ArrowRight: de + 1, Home: 0, End: ultima }[e.key]
+    if (e.key === 'Escape') setAtiva(null)
+    if (para === undefined) return
+    e.preventDefault()
+    setAtiva(Math.min(ultima, Math.max(0, para)))
+  }
+
+  function indiceDe(alvo: EventTarget): number | null {
+    const coluna = (alvo as Element).closest<HTMLElement>('[data-coluna]')
+    return coluna ? Number(coluna.dataset.coluna) : null
+  }
+
+  // Clique, e não "pointerdown": rolar a página a partir do gráfico não escolhe coluna.
+  function aoClicar(e: MouseEvent) {
+    const i = indiceDe(e.target)
+    if (i !== null) setAtiva(i)
+  }
+
+  function aoPassar(e: PointerEvent) {
+    const i = indiceDe(e.target)
+    if (e.pointerType === 'mouse' && i !== null) setAtiva(i)
+  }
 
   // Com cor própria para o destaque, o resto fica inteiro: a tendência continua legível.
   function opacidade(d: ColunaGrafico): number {
@@ -55,7 +91,7 @@ export function GraficoColunas({
   }
 
   return (
-    <div role="img" aria-label={resumo} className={cn('w-full', className)}>
+    <div role="group" aria-label={resumo} className={cn('w-full', className)}>
       {topo === 'maximo' && (
         <div className="mb-1 flex h-4 items-end justify-end">
           {temDados && (
@@ -72,24 +108,60 @@ export function GraficoColunas({
           <span className="tabular">{topo.valor}</span>
         </div>
       )}
-      <div className="flex h-40 items-end gap-px border-b border-linha sm:gap-0.5">
-        {dados.map((d) => (
-          <div
-            key={d.chave}
-            title={d.dica}
-            className="group flex h-full min-w-0 flex-1 items-end rounded-t-sm transition-colors hover:bg-papel-2/70"
-          >
+      <div className="relative">
+        <div
+          role="group"
+          aria-label="Colunas: use as setas para ler cada valor"
+          tabIndex={0}
+          onFocus={aoFocar}
+          onBlur={() => setAtiva(null)}
+          onKeyDown={aoTeclar}
+          onClick={aoClicar}
+          onPointerOver={aoPassar}
+          onPointerLeave={(e) => e.pointerType === 'mouse' && setAtiva(null)}
+          className="flex h-40 items-end gap-px border-b border-linha focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia sm:gap-0.5"
+        >
+          {dados.map((d, i) => (
             <div
-              className="w-full rounded-t-sm transition-[height] duration-300 ease-out group-hover:brightness-95"
-              style={{
-                height: `${d.valor > 0 ? Math.max(4, (d.valor / max) * 100) : 0}%`,
-                backgroundColor: (d.destaque && corDestaque) || cor,
-                opacity: opacidade(d),
-              }}
-            />
-          </div>
-        ))}
+              key={d.chave}
+              data-coluna={i}
+              aria-hidden
+              className={cn(
+                'flex h-full min-w-0 flex-1 items-end rounded-t-sm transition-colors',
+                i === ativa && 'bg-papel-2',
+              )}
+            >
+              <div
+                className={cn('w-full rounded-t-sm transition-[height] duration-300 ease-out', i === ativa && 'brightness-90')}
+                style={{
+                  height: `${d.valor > 0 ? Math.max(4, (d.valor / max) * 100) : 0}%`,
+                  backgroundColor: (d.destaque && corDestaque) || cor,
+                  opacity: opacidade(d),
+                }}
+              />
+            </div>
+          ))}
+        </div>
+        {/* O balão fica no lado oposto ao da coluna escolhida, para não cobrir o que se lê. */}
+        <p
+          role="status"
+          className={cn(
+            'pointer-events-none absolute top-0 flex max-w-[70%]',
+            ativa !== null && ativa > ultima / 2 ? 'left-0' : 'right-0',
+          )}
+        >
+          {escolhida && (
+            <span className="tabular rounded-input border border-linha bg-cartao px-2 py-1 text-mini text-tinta shadow-sm">
+              {escolhida.dica}
+            </span>
+          )}
+        </p>
       </div>
+      <ul className="sr-only">
+        {dados.map((d) => (
+          <li key={d.chave}>{d.dica}</li>
+        ))}
+      </ul>
       <div className="mt-1.5 flex gap-px sm:gap-0.5" aria-hidden>
         {dados.map((d, i) => (
           <span key={d.chave} className="min-w-0 flex-1 overflow-visible whitespace-nowrap text-center text-mini text-tinta-2">
