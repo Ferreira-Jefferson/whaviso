@@ -88,7 +88,7 @@ export default function Caixa() {
       {
         onSuccess: () => {
           fecharDialog()
-          mostrarToast(`${CONFIG_MOVIMENTO[entrada.tipo as TipoMovimentoManual].confirmar} concluída.`)
+          mostrarToast(CONFIG_MOVIMENTO[entrada.tipo as TipoMovimentoManual].sucesso)
         },
         onError: (e) => setErroDialog(mensagemErro(e, 'Não foi possível registrar o movimento.')),
       },

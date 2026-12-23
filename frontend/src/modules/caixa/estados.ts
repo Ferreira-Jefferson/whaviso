@@ -22,6 +22,8 @@ export type TipoMovimentoManual = 'venda' | 'sangria' | 'suprimento'
 export interface ConfigMovimento {
   titulo: string
   confirmar: string
+  /** Aviso depois de registrar. */
+  sucesso: string
   descricao: string
   rotuloValor: string
   /** Venda escolhe forma de pagamento; sangria/suprimento nao. */
@@ -32,6 +34,7 @@ export const CONFIG_MOVIMENTO: Record<TipoMovimentoManual, ConfigMovimento> = {
   venda: {
     titulo: 'Registrar venda',
     confirmar: 'Registrar venda',
+    sucesso: 'Venda registrada.',
     descricao: 'Lance uma venda e escolha a forma de pagamento.',
     rotuloValor: 'Valor da venda',
     comForma: true,
@@ -39,6 +42,7 @@ export const CONFIG_MOVIMENTO: Record<TipoMovimentoManual, ConfigMovimento> = {
   sangria: {
     titulo: 'Sangria',
     confirmar: 'Registrar sangria',
+    sucesso: 'Sangria registrada.',
     descricao: 'Retirada de dinheiro da gaveta (sem venda).',
     rotuloValor: 'Valor retirado',
     comForma: false,
@@ -46,6 +50,7 @@ export const CONFIG_MOVIMENTO: Record<TipoMovimentoManual, ConfigMovimento> = {
   suprimento: {
     titulo: 'Suprimento',
     confirmar: 'Registrar suprimento',
+    sucesso: 'Suprimento registrado.',
     descricao: 'Entrada de troco ou reforço na gaveta (sem venda).',
     rotuloValor: 'Valor adicionado',
     comForma: false,
