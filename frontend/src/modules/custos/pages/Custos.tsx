@@ -3,14 +3,12 @@
 // Periodo maximo de 92 dias (limite da api). Mobile-first (390 a 1280).
 import { useMemo, useState } from 'react'
 import { CalendarDays, Flame, Wallet } from 'lucide-react'
-import { Card, EmptyState, StatCard, SeletorPeriodo, Pagina, BlocoPainel } from '@/shared/ui'
+import { Card, EmptyState, StatCard, SeletorPeriodo, SectionHeader, Pagina, BlocoPainel, GraficoColunas, MeterBar, type ColunaGrafico } from '@/shared/ui'
 import { formatarCentavos } from '@/shared/format'
 import { useResumoCustos } from '../api'
-import { BarrasVerticais, type Coluna } from '../components/BarrasVerticais'
 import { EventosCusto } from '../components/EventosCusto'
-import { Secao } from '../components/Secao'
 import { diaMes, diasDoPeriodo, periodoDosUltimosDias } from '../periodo'
-import { COR_CATEGORIA, ROTULO_CATEGORIA } from '../rotulos'
+import { ROTULO_CATEGORIA, TOM_CATEGORIA } from '../rotulos'
 
 const OPCOES_PERIODO = [
   { dias: 7, rotulo: '7 dias' },
@@ -24,7 +22,7 @@ export default function Custos() {
   const q = useResumoCustos(periodo)
   const r = q.data
 
-  const colunas: Coluna[] = useMemo(() => {
+  const colunas: ColunaGrafico[] = useMemo(() => {
     const porDia = new Map((r?.por_dia ?? []).map((d) => [d.dia, d.total_centavos]))
     const pico = r?.pico_dia?.dia
     return diasDoPeriodo(periodo).map((dia) => {
@@ -53,7 +51,7 @@ export default function Custos() {
       className="animate-rise"
     >
       {q.isError ? (
-        <Secao titulo="Resumo" erro aoTentarDeNovo={() => void q.refetch()} />
+        <BlocoPainel titulo="Resumo" erro aoTentarDeNovo={() => void q.refetch()} />
       ) : (
         <div className="grid gap-4 sm:grid-cols-3">
           <StatCard rotulo="Total no período" carregando={q.isPending} valor={r ? formatarCentavos(r.total_centavos) : null} tom="ambar" icone={<Wallet className="size-4" aria-hidden />} detalhe={r ? `${diaMes(r.de)} a ${diaMes(r.ate)}` : undefined} />
@@ -70,19 +68,19 @@ export default function Custos() {
 
       {!semCusto && !q.isError && (
         <div className="mt-4 flex flex-col gap-4">
-          <Secao titulo="Custo por dia" descricao={r?.pico_dia ? 'O dia de maior custo fica em destaque.' : undefined} carregando={q.isPending}>
-            <BarrasVerticais
+          <BlocoPainel titulo="Custo por dia" descricao={r?.pico_dia ? 'O dia de maior custo fica em destaque.' : undefined} carregando={q.isPending}>
+            <GraficoColunas
               dados={colunas}
               passo={Math.max(1, Math.ceil(colunas.length / 6))}
               resumo={resumoGrafico}
               cor="var(--color-ambar)"
               corDestaque="var(--color-dourado)"
-              rotuloMax={r?.pico_dia ? formatarCentavos(r.pico_dia.total_centavos) : undefined}
+              topo={r?.pico_dia ? { rotulo: 'Maior custo no dia', valor: formatarCentavos(r.pico_dia.total_centavos) } : undefined}
             />
-          </Secao>
+          </BlocoPainel>
 
           <div className="grid gap-4 lg:grid-cols-2">
-          <Secao titulo="Por categoria" carregando={q.isPending}>
+          <BlocoPainel titulo="Por categoria" carregando={q.isPending}>
             <ul className="flex flex-col gap-3">
               {categorias.map((c) => {
                 const p = r && r.total_centavos > 0 ? Math.round((c.total_centavos / r.total_centavos) * 100) : 0
@@ -92,15 +90,19 @@ export default function Custos() {
                       <span className="text-tinta">{ROTULO_CATEGORIA[c.categoria]}</span>
                       <span className="tabular text-tinta-2">{formatarCentavos(c.total_centavos)} · {p}%</span>
                     </div>
-                    <div className="h-2 w-full overflow-hidden rounded-pill bg-papel-2" role="img" aria-label={`${ROTULO_CATEGORIA[c.categoria]}: ${formatarCentavos(c.total_centavos)} (${p}%)`}>
-                      <div className="h-full rounded-pill" style={{ width: `${Math.round((c.total_centavos / maxCategoria) * 100)}%`, backgroundColor: COR_CATEGORIA[c.categoria] }} />
-                    </div>
+                    <MeterBar
+                      valor={c.total_centavos}
+                      max={maxCategoria}
+                      tom={TOM_CATEGORIA[c.categoria]}
+                      rotulo={`${ROTULO_CATEGORIA[c.categoria]}: ${formatarCentavos(c.total_centavos)} (${p}%)`}
+                      className="h-2"
+                    />
                     <span className="mt-1 block text-xs text-tinta-2">{c.eventos.toLocaleString('pt-BR')} {c.eventos === 1 ? 'evento' : 'eventos'}</span>
                   </li>
                 )
               })}
             </ul>
-          </Secao>
+          </BlocoPainel>
 
           <BlocoPainel titulo="Por origem" descricao="De qual parte do sistema veio o gasto." carregando={q.isPending}>
             <ul className="divide-y divide-linha">
@@ -115,7 +117,7 @@ export default function Custos() {
           </div>
 
           <Card>
-            <h2 className="text-lg text-salvia">Eventos</h2>
+            <SectionHeader titulo="Eventos" />
             <p className="mt-0.5 text-xs text-tinta-2">Cada cobrança registrada, sem conteúdo de conversa.</p>
             <div className="mt-4"><EventosCusto periodo={periodo} /></div>
           </Card>

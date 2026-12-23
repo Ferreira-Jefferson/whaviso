@@ -1,5 +1,5 @@
 // Kenji r3-005: a coluna Faturamento da tabela "Por loja" soma o total do cartão (salão incluído).
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { TabelaPorLoja } from './TabelaPorLoja'
 
@@ -22,9 +22,11 @@ describe('TabelaPorLoja', () => {
       />,
     )
     expect(screen.getByText(/pedidos entregues mais o salão/)).toBeTruthy()
-    expect(screen.getByText('Do salão')).toBeTruthy()
-    expect(screen.getByText(/515,00/)).toBeTruthy()
-    expect(screen.getByText(/291,00/)).toBeTruthy()
-    expect(screen.getByText(/115,00/)).toBeTruthy()
+    // Tabela e cartões ficam os dois no DOM (quem escolhe é o CSS): olha só a tabela.
+    const tabela = within(screen.getByRole('table', { name: 'Números por loja' }))
+    expect(tabela.getByRole('columnheader', { name: 'Do salão' })).toBeTruthy()
+    expect(tabela.getByText(/515,00/)).toBeTruthy()
+    expect(tabela.getByText(/291,00/)).toBeTruthy()
+    expect(tabela.getByText(/115,00/)).toBeTruthy()
   })
 })

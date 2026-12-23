@@ -3,12 +3,10 @@
 // Financeiro vem null para atendente: os tiles mostram "-". Mobile-first (390 a 1280).
 import { useMemo, useState } from 'react'
 import { Bot, Clock, Receipt, ShoppingBag, TrendingUp, Wallet } from 'lucide-react'
-import { Card, EmptyState, GraficoBarras, StatCard, SeletorPeriodo, Pagina } from '@/shared/ui'
+import { Card, EmptyState, GraficoBarras, StatCard, SeletorPeriodo, Pagina, BlocoPainel, GraficoColunas, MeterBar, type ColunaGrafico } from '@/shared/ui'
 import { formatarCentavos } from '@/shared/format'
 import { SeletorAlcance, useTituloComLoja, type Alcance } from '@/shared/tenant'
 import { useDashboardGeral } from '../api'
-import { BarrasVerticais, type Coluna } from '../components/BarrasVerticais'
-import { Secao } from '../components/Secao'
 import { TabelaPorLoja } from '../components/TabelaPorLoja'
 import { diaMes, diasDoPeriodo, periodoDosUltimosDias } from '../periodo'
 import { detalheFaturamento } from '../faturamento'
@@ -60,7 +58,7 @@ export default function Dashboard() {
   const r = resumo.data
   const semPedidos = resumo.isSuccess && r?.total_pedidos === 0
 
-  const colunasDia: Coluna[] = useMemo(() => {
+  const colunasDia: ColunaGrafico[] = useMemo(() => {
     const porDia = new Map((diaria.data?.dias ?? []).map((d) => [d.data, d]))
     return diasDoPeriodo(periodo).map((data) => {
       const d = porDia.get(data)
@@ -76,7 +74,7 @@ export default function Dashboard() {
     })
   }, [diaria.data, periodo])
 
-  const colunasHora: Coluna[] = useMemo(() => {
+  const colunasHora: ColunaGrafico[] = useMemo(() => {
     const porHora = new Map((horaria.data?.horas ?? []).map((h) => [h.hora, h]))
     return Array.from({ length: 24 }, (_, hora) => {
       const n = porHora.get(hora)?.pedidos ?? 0
@@ -104,7 +102,7 @@ export default function Dashboard() {
       className="animate-rise"
     >
       {resumo.isError ? (
-        <Secao titulo="Resumo" erro aoTentarDeNovo={() => void resumo.refetch()} />
+        <BlocoPainel titulo="Resumo" erro aoTentarDeNovo={() => void resumo.refetch()} />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {mostra(r?.faturamento_realizado_centavos, carregando) && (
@@ -138,24 +136,24 @@ export default function Dashboard() {
 
       {!semPedidos && (
         <div className="mt-6 grid gap-4 lg:grid-cols-2 lg:gap-5">
-          <Secao titulo="Pedidos por dia" carregando={diaria.isPending} erro={diaria.isError} aoTentarDeNovo={() => void diaria.refetch()}>
-            <BarrasVerticais dados={colunasDia} passo={Math.max(1, Math.ceil(colunasDia.length / 6))} resumo={`Pedidos por dia, ${colunasDia.length} dias`} />
-          </Secao>
+          <BlocoPainel titulo="Pedidos por dia" carregando={diaria.isPending} erro={diaria.isError} aoTentarDeNovo={() => void diaria.refetch()}>
+            <GraficoColunas topo="maximo" dados={colunasDia} passo={Math.max(1, Math.ceil(colunasDia.length / 6))} resumo={`Pedidos por dia, ${colunasDia.length} dias`} />
+          </BlocoPainel>
 
-          <Secao titulo="Pedidos por hora" descricao={horaPico ? `Pico às ${horaPico.rotulo}, com ${plural(horaPico.valor, 'pedido', 'pedidos')}.` : undefined} carregando={horaria.isPending} erro={horaria.isError} aoTentarDeNovo={() => void horaria.refetch()}>
-            <BarrasVerticais dados={colunasHora} passo={3} resumo="Pedidos por hora do dia" cor="var(--color-dourado)" />
-          </Secao>
+          <BlocoPainel titulo="Pedidos por hora" descricao={horaPico ? `Pico às ${horaPico.rotulo}, com ${plural(horaPico.valor, 'pedido', 'pedidos')}.` : undefined} carregando={horaria.isPending} erro={horaria.isError} aoTentarDeNovo={() => void horaria.refetch()}>
+            <GraficoColunas topo="maximo" dados={colunasHora} passo={3} resumo="Pedidos por hora do dia" cor="var(--color-dourado)" />
+          </BlocoPainel>
 
-          <Secao titulo="Situação dos pedidos" carregando={carregando} erro={resumo.isError}>
+          <BlocoPainel titulo="Situação dos pedidos" carregando={carregando} erro={resumo.isError}>
             {r && (
               <GraficoBarras
                 dados={(Object.keys(ROTULO_STATUS) as Array<keyof typeof ROTULO_STATUS>).map((k) => ({ rotulo: ROTULO_STATUS[k], valor: r.por_status[k] }))}
                 vazio="Sem pedidos no período."
               />
             )}
-          </Secao>
+          </BlocoPainel>
 
-          <Secao titulo="De onde vêm" carregando={carregando} erro={resumo.isError}>
+          <BlocoPainel titulo="De onde vêm" carregando={carregando} erro={resumo.isError}>
             {r && (
               <div className="grid gap-5">
                 <GraficoBarras
@@ -168,16 +166,15 @@ export default function Dashboard() {
                 />
               </div>
             )}
-          </Secao>
+          </BlocoPainel>
 
-          <Secao titulo="Mais vendidos" descricao="Pedidos entregues e salão, a mesma base do faturamento." carregando={top.isPending} erro={top.isError} aoTentarDeNovo={() => void top.refetch()}>
+          <BlocoPainel titulo="Mais vendidos" descricao="Pedidos entregues e salão, a mesma base do faturamento." carregando={top.isPending} erro={top.isError} aoTentarDeNovo={() => void top.refetch()}>
             {top.data && top.data.itens.length === 0 ? (
               <p className="text-sm text-tinta-2">Nenhum item vendido no período.</p>
             ) : (
               <ol className="flex flex-col gap-3">
                 {top.data?.itens.map((it, i) => {
                   const maxQtd = Math.max(1, ...(top.data?.itens.map((x) => x.quantidade) ?? [1]))
-                  const prop = Math.max(4, Math.round((it.quantidade / maxQtd) * 100))
                   return (
                     <li key={it.nome}>
                       <div className="flex items-center gap-3 text-sm">
@@ -190,17 +187,17 @@ export default function Dashboard() {
                           <span className="tabular w-24 flex-none text-right text-tinta">{formatarCentavos(it.receita_centavos)}</span>
                         )}
                       </div>
-                      <div className="mt-1.5 ml-8 h-1 overflow-hidden rounded-pill bg-papel-2" aria-hidden>
-                        <div className="h-full rounded-pill bg-salvia/70" style={{ width: `${prop}%` }} />
+                      <div className="mt-1.5 pl-8">
+                        <MeterBar valor={Math.max(maxQtd * 0.04, it.quantidade)} max={maxQtd} className="h-1" />
                       </div>
                     </li>
                   )
                 })}
               </ol>
             )}
-          </Secao>
+          </BlocoPainel>
 
-          <Secao titulo="Atendimento" descricao="Quanto da conversa o atendente automático resolve sem ajuda." carregando={atend.isPending} erro={atend.isError} aoTentarDeNovo={() => void atend.refetch()}>
+          <BlocoPainel titulo="Atendimento" descricao="Quanto da conversa o atendente automático resolve sem ajuda." carregando={atend.isPending} erro={atend.isError} aoTentarDeNovo={() => void atend.refetch()}>
             {atend.data && (
               <div className="grid gap-4">
                 <div className="grid grid-cols-2 gap-3">
@@ -233,7 +230,7 @@ export default function Dashboard() {
                 />
               </div>
             )}
-          </Secao>
+          </BlocoPainel>
         </div>
       )}
     </Pagina>

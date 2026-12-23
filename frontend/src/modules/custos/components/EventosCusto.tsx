@@ -2,7 +2,7 @@
 // nunca conteudo de conversa nem telefone). Filtro por categoria e "carregar mais".
 import { useState } from 'react'
 import { Receipt } from 'lucide-react'
-import { Badge, Button, EmptyState, ErrorState, Select, Skeleton } from '@/shared/ui'
+import { Badge, CarregarMais, EmptyState, ErrorState, Select, Skeleton } from '@/shared/ui'
 import { formatarCentavos, formatarDataHora } from '@/shared/format'
 import { useEventosCusto, type CategoriaCusto } from '../api'
 import type { Periodo } from '../periodo'
@@ -48,13 +48,12 @@ export function EventosCusto({ periodo }: { periodo: Periodo }) {
               </li>
             ))}
           </ul>
-          {q.hasNextPage && (
-            <div className="flex justify-center pt-1">
-              <Button variante="secondary" onClick={() => void q.fetchNextPage()} disabled={q.isFetchingNextPage} loading={q.isFetchingNextPage}>
-                {q.isFetchingNextPage ? 'Carregando...' : 'Carregar mais'}
-              </Button>
-            </div>
-          )}
+          <CarregarMais
+            temMais={q.hasNextPage}
+            carregando={q.isFetchingNextPage}
+            aoCarregar={() => void q.fetchNextPage()}
+            className="pt-1"
+          />
         </>
       )}
     </div>
