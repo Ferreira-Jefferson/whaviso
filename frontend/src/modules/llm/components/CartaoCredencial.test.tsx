@@ -14,6 +14,7 @@ vi.mock('@/shared/ui', async (original) => ({
 
 const estado = {
   configurada: true,
+  provedor: null,
   criado_em: '2026-01-01T00:00:00Z',
   ativo: true,
   ultimos4: '1234',
