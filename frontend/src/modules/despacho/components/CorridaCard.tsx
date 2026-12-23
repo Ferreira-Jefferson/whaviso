@@ -184,20 +184,20 @@ export function CorridaCard({ corrida, motoboys, lojaNome, lojaPorParada = false
       ) : (
         <ol className="flex flex-col divide-y divide-linha rounded-input border border-linha">
           {paradas.map((p, i) => (
-            <li key={p.pedido_id} className="flex items-center gap-3 px-3 py-2">
+            <li key={p.pedido_id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
               <span className="tabular flex size-7 flex-none items-center justify-center rounded-pill bg-salvia-claro text-xs font-bold text-salvia">
                 {i + 1}
               </span>
-              <span className="flex min-w-0 flex-1 flex-col">
+              <span className="flex min-w-0 flex-1 basis-44 flex-col">
                 <span className="flex flex-wrap items-center gap-2 text-sm font-medium text-tinta">
                   Pedido {p.codigo}
                   <Badge tom="neutro">{ROTULO_ORIGEM[p.origem]}</Badge>
                   {p.fora_da_area && <Badge tom="atencao">Fora da área</Badge>}
                 </span>
                 {(lojaPorParada || lojaNome || p.cliente_nome) && (
-                  <span className="truncate text-xs text-tinta-2">{[lojaPorParada ? p.loja_nome : lojaNome, p.cliente_nome].filter(Boolean).join(' · ')}</span>
+                  <span className="break-words text-xs text-tinta-2">{[lojaPorParada ? p.loja_nome : lojaNome, p.cliente_nome].filter(Boolean).join(' · ')}</span>
                 )}
-                <span className="truncate text-xs text-tinta-2">
+                <span className="break-words text-xs text-tinta-2">
                   {[p.endereco.resumo, p.endereco.bairro].filter(Boolean).join(' · ') || 'Endereço não informado'}
                 </span>
                 <span className="text-xs font-medium text-tinta">
@@ -208,11 +208,13 @@ export function CorridaCard({ corrida, motoboys, lojaNome, lojaPorParada = false
                   <span className="font-normal text-tinta-2"> · Total {formatarCentavos(p.total_centavos)}</span>
                 </span>
               </span>
-              <span className="tabular hidden flex-none text-xs text-tinta-2 sm:block">
-                {formatarCentavos(p.valor_motoboy_centavos)}
-              </span>
+              {p.valor_motoboy_centavos > 0 && (
+                <span className="tabular hidden flex-none text-xs text-tinta-2 sm:block">
+                  Motoboy {formatarCentavos(p.valor_motoboy_centavos)}
+                </span>
+              )}
               {editavel && (
-                <span className="flex flex-none items-center">
+                <span className="ml-auto flex flex-none items-center">
                   <BotaoIcone rotulo={`Subir pedido ${p.codigo}`} disabled={ocupado || i === 0} onClick={() => mover(i, -1)}>
                     <ArrowUp className="size-4" aria-hidden />
                   </BotaoIcone>
