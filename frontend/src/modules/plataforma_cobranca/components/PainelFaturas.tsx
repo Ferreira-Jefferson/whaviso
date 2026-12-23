@@ -17,6 +17,7 @@ import {
   useToast,
   type ColunaTabela,
   type SelectOption,
+  AreaErroConsole,
 } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
 import { statusFatura, type FaturaDTO, type StatusFatura } from '@/shared/contracts/_generated/plataforma_cobranca'
@@ -30,7 +31,7 @@ import {
   idCurto,
   ultimasCompetencias,
 } from '../rotulos'
-import { AreaErro } from './AreaErro'
+import { SEM_PERMISSAO } from './semPermissao'
 
 type FiltroStatus = StatusFatura | 'todas'
 
@@ -136,7 +137,7 @@ export function PainelFaturas() {
           ))}
         </div>
       )}
-      {lista.isError && <AreaErro erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />}
+      {lista.isError && <AreaErroConsole semPermissao={SEM_PERMISSAO} erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />}
       {lista.isSuccess && itens.length === 0 && (
         <EmptyState
           icone={<Receipt className="size-7" aria-hidden />}

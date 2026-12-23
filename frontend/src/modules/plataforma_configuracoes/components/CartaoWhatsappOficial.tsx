@@ -4,10 +4,10 @@
 import { useState } from 'react'
 import { MessageCircle } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { Badge, Banner, Button, Card, Field, Input, SecretField, Skeleton, useToast } from '@/shared/ui'
+import { AreaErroConsole, Badge, Banner, Button, Card, Field, Input, SecretField, Skeleton, useToast } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
 import { useSalvarWhatsappOficial, useWhatsappOficial } from '../api'
-import { AreaErro } from './AreaErro'
+import { SEM_PERMISSAO } from './semPermissao'
 
 function mensagem(e: unknown, padrao: string): string {
   return e instanceof ApiError ? e.message : padrao
@@ -49,7 +49,7 @@ export function CartaoWhatsappOficial() {
       </div>
 
       {status.isPending && <Skeleton className="h-10 w-48" />}
-      {status.isError && <AreaErro erro={status.error} aoTentarDeNovo={() => void status.refetch()} />}
+      {status.isError && <AreaErroConsole semPermissao={SEM_PERMISSAO} erro={status.error} aoTentarDeNovo={() => void status.refetch()} />}
       {status.isSuccess && (
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center gap-2">

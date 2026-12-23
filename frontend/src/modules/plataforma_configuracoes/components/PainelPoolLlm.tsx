@@ -7,10 +7,11 @@ import { ApiError } from '@/shared/api_client'
 import {
   Badge, Button, Card, Dialog, EmptyState, Field, Input, Select, Skeleton, Switch,
   TableResponsive, useToast, type ColunaTabela, type SelectOption,
+  AreaErroConsole,
 } from '@/shared/ui'
 import { useAjustarPoolLlm, useCriarPoolLlm, usePoolLlm } from '../api'
 import type { PoolLlmItem, ProvedorLlm } from '../contracts'
-import { AreaErro } from './AreaErro'
+import { SEM_PERMISSAO } from './semPermissao'
 
 function mensagem(e: unknown, padrao: string): string {
   return e instanceof ApiError ? e.message : padrao
@@ -104,7 +105,7 @@ export function PainelPoolLlm() {
           ))}
         </div>
       )}
-      {lista.isError && <AreaErro erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />}
+      {lista.isError && <AreaErroConsole semPermissao={SEM_PERMISSAO} erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />}
       {lista.isSuccess && itens.length === 0 && (
         <EmptyState
           icone={<Sparkles className="size-7" aria-hidden />}

@@ -15,6 +15,7 @@ import {
   Skeleton,
   TelefoneRevelavel,
   useToast,
+  AreaErroConsole,
 } from '@/shared/ui'
 import type { EstagioProspecto, TipoAtividadeProspecto } from '@/shared/contracts/_generated/enums'
 import type { AtividadeDto } from '@/shared/contracts/_generated/plataforma_funil'
@@ -37,7 +38,6 @@ import {
   quando,
 } from '../rotulos'
 import { mensagemDeErro } from '../erros'
-import { AreaErro } from './AreaErro'
 import { ConcluirFollowUpDialog, type AlvoConclusao } from './ConcluirFollowUpDialog'
 import { ProspectoFormDialog } from './ProspectoFormDialog'
 import { SeletorConta, type ContaEscolhida } from './SeletorConta'
@@ -63,7 +63,7 @@ export function ProspectoDialog({ prospectoId, aoFechar }: Props) {
           <Skeleton className="h-24 w-full" />
         </div>
       )}
-      {detalhe.isError && <AreaErro erro={detalhe.error} aoTentarDeNovo={() => void detalhe.refetch()} />}
+      {detalhe.isError && <AreaErroConsole erro={detalhe.error} aoTentarDeNovo={() => void detalhe.refetch()} />}
       {detalhe.data && <Conteudo prospecto={detalhe.data} aoFechar={aoFechar} />}
     </Dialog>
   )
@@ -335,7 +335,7 @@ function LinhaDoTempo({
   const concluidos = useMemo(() => new Set(itens.flatMap((a) => (a.conclui_atividade_id != null ? [a.conclui_atividade_id] : []))), [itens])
 
   if (lista.isPending) return <Skeleton className="h-20 w-full" />
-  if (lista.isError) return <AreaErro erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />
+  if (lista.isError) return <AreaErroConsole erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />
   if (itens.length === 0) return <p className="text-sm text-tinta-2">Nenhuma atividade ainda.</p>
 
   return (

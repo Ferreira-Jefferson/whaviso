@@ -14,6 +14,7 @@ import {
   PageHeader,
   Skeleton,
   useToast,
+  AreaErroConsole,
 } from '@/shared/ui'
 import { ApiError } from '@/shared/api_client'
 import {
@@ -27,7 +28,7 @@ import {
 import { CardNumero } from '../components/CardNumero'
 import { AnexarNumeroDialog } from '../components/AnexarNumeroDialog'
 import { ConectarNumeroDialog, type ModoConexao } from '../components/ConectarNumeroDialog'
-import { AreaErro } from '../components/AreaErro'
+import { SEM_PERMISSAO } from '../components/semPermissao'
 import { PausarNumeroDialog } from '../components/PausarNumeroDialog'
 import { SeletorLoja, type LojaAlvo } from '../components/SeletorLoja'
 
@@ -216,7 +217,7 @@ function GestaoNumeros({ alvo, aoTrocarLoja }: { alvo: LojaAlvo; aoTrocarLoja: (
         </div>
       )}
 
-      {lista.isError && <AreaErro erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />}
+      {lista.isError && <AreaErroConsole semPermissao={SEM_PERMISSAO} erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />}
 
       {lista.isSuccess && numeros.length === 0 && (
         <EmptyState

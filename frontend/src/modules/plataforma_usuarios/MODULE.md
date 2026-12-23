@@ -30,4 +30,4 @@ tela de loja.
 - Suspender/reativar assinatura NAO mora aqui: e do modulo plataforma_cobranca.
 
 ## Primitivos locais
-`AreaErro` (403 -> acesso restrito), `rotulos.ts` (situacao, saude, papeis).
+`AreaErroConsole` (de `shared/ui`) (403 -> acesso restrito), `rotulos.ts` (situacao, saude, papeis).

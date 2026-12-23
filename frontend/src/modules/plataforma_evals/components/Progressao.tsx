@@ -2,12 +2,11 @@
 // para mostrar se o conhecimento e o modelo melhoram com o tempo.
 import { useMemo, useState } from 'react'
 import { LineChart } from 'lucide-react'
-import { Card, EmptyState, Select, Skeleton, type SelectOption } from '@/shared/ui'
+import { AreaErroConsole, Card, EmptyState, Select, Skeleton, type SelectOption } from '@/shared/ui'
 import { formatarData, formatarDataHora } from '@/shared/format'
 import type { EvalExecucao } from '@/shared/contracts/_generated/plataforma_evals'
 import { useExecucoes, useSuites } from '../api'
 import { pct } from '../rotulos'
-import { AreaErro } from './AreaErro'
 import { GraficoSerie, type PontoSerie } from './GraficoSerie'
 
 const MAX_PONTOS = 20
@@ -47,8 +46,8 @@ export function Progressao({ suiteInicial }: { suiteInicial: string }) {
         <Select ariaLabel="Suite da progressão" value={suiteId} onChange={setEscolhida} options={opcoes} disabled={opcoes.length === 0} />
       </div>
 
-      {suites.isError && <AreaErro erro={suites.error} aoTentarDeNovo={() => void suites.refetch()} />}
-      {lista.isError && <AreaErro erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />}
+      {suites.isError && <AreaErroConsole erro={suites.error} aoTentarDeNovo={() => void suites.refetch()} />}
+      {lista.isError && <AreaErroConsole erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />}
       {suites.isSuccess && opcoes.length === 0 && (
         <EmptyState icone={<LineChart className="size-7" aria-hidden />} titulo="Nenhuma suite ainda" descricao="Crie uma suite e execute para acompanhar a progressão." />
       )}

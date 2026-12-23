@@ -15,6 +15,7 @@ import {
   useToast,
   type ColunaTabela,
   type SelectOption,
+  AreaErroConsole,
 } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
 import type { EvalExecucao, EvalResultado, EvalResumo } from '@/shared/contracts/_generated/plataforma_evals'
@@ -33,7 +34,6 @@ import {
   TOM_STATUS_EXECUCAO,
   TOM_STATUS_RESULTADO,
 } from '../rotulos'
-import { AreaErro } from './AreaErro'
 
 function Kpis({ resumo }: { resumo: EvalResumo }) {
   const taxa = resumo.total > 0 ? resumo.passou / resumo.total : null
@@ -223,7 +223,7 @@ export function DetalheExecucao({
     return (
       <div className="flex flex-col gap-4">
         {voltar}
-        <AreaErro erro={detalhe.error} aoTentarDeNovo={() => void detalhe.refetch()} />
+        <AreaErroConsole erro={detalhe.error} aoTentarDeNovo={() => void detalhe.refetch()} />
       </div>
     )
   }

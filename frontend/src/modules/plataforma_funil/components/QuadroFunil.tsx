@@ -2,11 +2,10 @@
 // Telefone nunca aparece aqui (so mascara na lista; claro so no detalhe). Mudar de estagio e no
 // detalhe (a transicao e validada pelo servidor). Em telas estreitas as colunas rolam na horizontal.
 import { Kanban, MapPin, UserRound } from 'lucide-react'
-import { Badge, EmptyState, Skeleton, cn } from '@/shared/ui'
+import { AreaErroConsole, Badge, EmptyState, Skeleton, cn } from '@/shared/ui'
 import type { EstagioProspecto } from '@/shared/contracts/_generated/enums'
 import { useQuadro } from '../api'
 import { ROTULO_ESTAGIO, TOM_ESTAGIO } from '../rotulos'
-import { AreaErro } from './AreaErro'
 
 /** Cor cheia do ponto do estagio (espelha a cor do selo TOM_ESTAGIO). */
 const COR_ESTAGIO: Record<EstagioProspecto, string> = {
@@ -36,7 +35,7 @@ export function QuadroFunil({ aoAbrir }: { aoAbrir: (id: string) => void }) {
       </div>
     )
   }
-  if (quadro.isError) return <AreaErro erro={quadro.error} aoTentarDeNovo={() => void quadro.refetch()} />
+  if (quadro.isError) return <AreaErroConsole erro={quadro.error} aoTentarDeNovo={() => void quadro.refetch()} />
 
   const porEstagio = new Map(quadro.data.colunas.map((c) => [c.estagio, c.total]))
   const total = quadro.data.colunas.reduce((s, c) => s + c.total, 0)

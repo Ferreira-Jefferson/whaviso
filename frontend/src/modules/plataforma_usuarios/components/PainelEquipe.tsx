@@ -20,13 +20,14 @@ import {
   TableResponsive,
   useToast,
   type ColunaTabela,
+  AreaErroConsole,
 } from '@/shared/ui'
 import { formatarData } from '@/shared/format'
 import { papelOperador, type PapelOperador } from '@/shared/contracts/_generated/enums'
 import { useAtualizarOperador, useConvidarOperador, useOperadores } from '../api'
 import { ROTULO_METODO_LOGIN, ROTULO_PAPEL_OPERADOR } from '../rotulos'
 import type { OperadorDTO } from '../schemas'
-import { AreaErro } from './AreaErro'
+import { SEM_PERMISSAO } from './semPermissao'
 
 const OPCOES_PAPEL = papelOperador.options.map((p) => ({ value: p, label: ROTULO_PAPEL_OPERADOR[p] }))
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -96,7 +97,7 @@ export function PainelEquipe() {
           ))}
         </div>
       )}
-      {lista.isError && <AreaErro erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />}
+      {lista.isError && <AreaErroConsole semPermissao={SEM_PERMISSAO} erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />}
 
       {lista.isSuccess && itens.length === 0 && (
         <EmptyState icone={<UserCog className="size-7" aria-hidden />} titulo="Equipe vazia" descricao="Adicione quem vai operar o console." />

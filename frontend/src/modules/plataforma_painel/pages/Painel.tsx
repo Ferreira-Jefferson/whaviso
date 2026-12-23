@@ -33,12 +33,12 @@ import {
   TableResponsive,
   cn,
   type ColunaTabela,
+  AreaErroConsole,
 } from '@/shared/ui'
 import { brl, formatarData, formatarDataHora, formatarHora } from '@/shared/format'
 import type { PainelSerieMes } from '@/shared/contracts/_generated/plataforma_painel'
 import { usePainelResumo, usePainelSaude, usePainelSerie } from '../api'
 import { comConta, mesCurto, mesLongo, percentual, textoTrial } from '../formato'
-import { AreaErro } from '../components/AreaErro'
 import { GraficoSerie } from '../components/GraficoSerie'
 import { Kpi } from '../components/Kpi'
 
@@ -144,13 +144,13 @@ export default function Painel() {
       />
 
       {resumo.isError ? (
-        <AreaErro erro={resumo.error} aoTentarDeNovo={() => void resumo.refetch()} />
+        <AreaErroConsole erro={resumo.error} aoTentarDeNovo={() => void resumo.refetch()} />
       ) : (
         <div className="flex flex-col gap-8">
           <section aria-labelledby="sec-atencao" className="flex flex-col gap-3">
             <h2 id="sec-atencao" className="text-lg text-salvia">Lojas que pedem atenção</h2>
             {saude.isError ? (
-              <AreaErro erro={saude.error} aoTentarDeNovo={() => void saude.refetch()} />
+              <AreaErroConsole erro={saude.error} aoTentarDeNovo={() => void saude.refetch()} />
             ) : saude.isPending ? (
               <Skeleton className="h-28 w-full" />
             ) : (
@@ -298,7 +298,7 @@ export default function Painel() {
               <SegmentedControl ariaLabel="Período da série" value={meses} onChange={setMeses} options={PERIODOS} />
             </div>
 
-            {serie.isError && <AreaErro erro={serie.error} aoTentarDeNovo={() => void serie.refetch()} />}
+            {serie.isError && <AreaErroConsole erro={serie.error} aoTentarDeNovo={() => void serie.refetch()} />}
             {serie.isPending && <Skeleton className="h-56 w-full" />}
             {serie.data && (
               <>

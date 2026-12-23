@@ -12,6 +12,7 @@ import {
   TableResponsive,
   type ColunaTabela,
   type SelectOption,
+  AreaErroConsole,
 } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
 import {
@@ -21,7 +22,6 @@ import {
 } from '@/shared/contracts/_generated/plataforma_evals'
 import { useExecucoes, useLojasAlvo, useSuites } from '../api'
 import { pct, reais, ROTULO_STATUS_EXECUCAO, TOM_STATUS_EXECUCAO } from '../rotulos'
-import { AreaErro } from './AreaErro'
 
 type FiltroStatus = EvalStatusExecucao | 'todos'
 
@@ -102,7 +102,7 @@ export function PainelHistorico({ aoAbrir, aoNova }: { aoAbrir: (id: string) => 
           ))}
         </div>
       )}
-      {lista.isError && <AreaErro erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />}
+      {lista.isError && <AreaErroConsole erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />}
       {lista.isSuccess && lista.data.length === 0 && (
         <EmptyState
           icone={<History className="size-7" aria-hidden />}

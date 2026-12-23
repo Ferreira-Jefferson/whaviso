@@ -10,6 +10,7 @@ import {
   EmptyState,
   Input,
   Skeleton,
+  AreaErroConsole,
 } from '@/shared/ui'
 import { formatarData } from '@/shared/format'
 import type {
@@ -18,7 +19,7 @@ import type {
 } from '@/shared/contracts/_generated/plataforma_usuarios'
 import { useContas, useFichaConta } from '../api'
 import { ROTULO_SITUACAO, TOM_SITUACAO } from '../rotulos'
-import { AreaErro } from './AreaErro'
+import { SEM_PERMISSAO } from './semPermissao'
 
 export interface LojaAlvo {
   contaId: string
@@ -98,7 +99,7 @@ function EscolherConta({ aoEscolher }: { aoEscolher: (conta: PlataformaContaResu
           ))}
         </div>
       )}
-      {lista.isError && <AreaErro erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />}
+      {lista.isError && <AreaErroConsole semPermissao={SEM_PERMISSAO} erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />}
 
       {lista.isSuccess && itens.length === 0 && (
         <EmptyState
@@ -176,7 +177,7 @@ function EscolherLoja({
           ))}
         </div>
       )}
-      {ficha.isError && <AreaErro erro={ficha.error} aoTentarDeNovo={() => void ficha.refetch()} />}
+      {ficha.isError && <AreaErroConsole semPermissao={SEM_PERMISSAO} erro={ficha.error} aoTentarDeNovo={() => void ficha.refetch()} />}
 
       {ficha.isSuccess && ficha.data.lojas.length === 0 && (
         <EmptyState

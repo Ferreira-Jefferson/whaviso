@@ -3,11 +3,10 @@
 // pagina leva para o detalhe da execucao.
 import { useState } from 'react'
 import { ApiError } from '@/shared/api_client'
-import { Banner, Button, Dialog, Field, Input, Select, Skeleton, useToast } from '@/shared/ui'
+import { AreaErroConsole, Banner, Button, Dialog, Field, Input, Select, Skeleton, useToast } from '@/shared/ui'
 import type { EvalExecucaoCriar } from '@/shared/contracts/_generated/plataforma_evals'
 import { useCriarExecucao, useLojasAlvo, useSuites } from '../api'
 import { ROTULO_TIPO } from '../rotulos'
-import { AreaErro } from './AreaErro'
 
 export function NovaExecucaoDialog({
   aberto,
@@ -40,8 +39,8 @@ function FormExecucao({ suiteInicial, aoFechar, aoCriada }: { suiteInicial: stri
   const [k, setK] = useState('')
   const [erro, setErro] = useState<string | null>(null)
 
-  if (suites.isError) return <AreaErro erro={suites.error} aoTentarDeNovo={() => void suites.refetch()} />
-  if (lojas.isError) return <AreaErro erro={lojas.error} aoTentarDeNovo={() => void lojas.refetch()} />
+  if (suites.isError) return <AreaErroConsole erro={suites.error} aoTentarDeNovo={() => void suites.refetch()} />
+  if (lojas.isError) return <AreaErroConsole erro={lojas.error} aoTentarDeNovo={() => void lojas.refetch()} />
   if (suites.isPending || lojas.isPending) return <Skeleton className="h-40 w-full" />
 
   const ativas = suites.data.filter((s) => s.ativo)

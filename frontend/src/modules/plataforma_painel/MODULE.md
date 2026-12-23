@@ -21,7 +21,7 @@ Console do OPERADOR (equipe Whaviso): painel de crescimento da base de clientes.
 - Razao `null` = "Sem base" (nunca "0%" falso). Dinheiro em centavos via `brl`/`MoneyText`.
 - Serie com `mrr_aproximado` mostra aviso. `calculado_em` aparece como "Atualizado em".
 - So agregados: nenhuma metrica de uso de loja (SEC-003).
-- 403 (usuario nao e operador) vira "Acesso restrito a equipe Whaviso" (`components/AreaErro.tsx`).
+- 403 (usuario nao e operador) vira "Acesso restrito a equipe Whaviso" (`AreaErroConsole` de `shared/ui`).
 
 ## Primitivos locais
-`Kpi` (StatCard so mostra dinheiro), `GraficoSerie` (barras verticais CSS), `AreaErro`.
+`Kpi` (StatCard so mostra dinheiro), `GraficoSerie` (barras verticais CSS), `AreaErroConsole` (de `shared/ui`).

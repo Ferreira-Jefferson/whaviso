@@ -13,6 +13,7 @@ import {
   TableResponsive,
   type ColunaTabela,
   type SelectOption,
+  AreaErroConsole,
 } from '@/shared/ui'
 import { formatarData } from '@/shared/format'
 import {
@@ -23,7 +24,7 @@ import {
 import { useContas } from '../api'
 import { usePodeNoConsole } from '@/shared/permissoes'
 import { ROTULO_SITUACAO, TOM_SITUACAO } from '../rotulos'
-import { AreaErro } from './AreaErro'
+import { SEM_PERMISSAO } from './semPermissao'
 import { FichaContaDialog } from './FichaContaDialog'
 import { NovoUsuarioDialog } from './NovoUsuarioDialog'
 
@@ -128,7 +129,7 @@ export function PainelContas({
           ))}
         </div>
       )}
-      {lista.isError && <AreaErro erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />}
+      {lista.isError && <AreaErroConsole semPermissao={SEM_PERMISSAO} erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />}
 
       {lista.isSuccess && itens.length === 0 && (
         <EmptyState

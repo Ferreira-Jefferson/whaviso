@@ -22,6 +22,7 @@ import {
   useToast,
   type ColunaTabela,
   type SelectOption,
+  AreaErroConsole,
 } from '@/shared/ui'
 import { formatarCentavos, formatarData } from '@/shared/format'
 import {
@@ -39,7 +40,7 @@ import {
   TRANSICOES,
   idCurto,
 } from '../rotulos'
-import { AreaErro } from './AreaErro'
+import { SEM_PERMISSAO } from './semPermissao'
 import { SeletorConta, type ContaEscolhida } from './SeletorConta'
 
 type FiltroStatus = StatusAssinatura | 'todas'
@@ -157,7 +158,7 @@ export function PainelAssinaturas() {
           ))}
         </div>
       )}
-      {lista.isError && <AreaErro erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />}
+      {lista.isError && <AreaErroConsole semPermissao={SEM_PERMISSAO} erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />}
       {lista.isSuccess && itens.length === 0 && (
         <EmptyState
           icone={<CreditCard className="size-7" aria-hidden />}

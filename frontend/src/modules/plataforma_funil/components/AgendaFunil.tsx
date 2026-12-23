@@ -2,12 +2,11 @@
 // dia (America/Sao_Paulo). Por padrao so os do operador logado; "Equipe toda" mostra todos.
 import { useMemo, useState } from 'react'
 import { AlertTriangle, CalendarCheck, Clock } from 'lucide-react'
-import { Badge, Button, EmptyState, SegmentedControl, Skeleton, cn } from '@/shared/ui'
+import { AreaErroConsole, Badge, Button, EmptyState, SegmentedControl, Skeleton, cn } from '@/shared/ui'
 import { diaSaoPaulo, formatarData, formatarHora } from '@/shared/format'
 import type { AgendaFollowUpDto } from '@/shared/contracts/_generated/plataforma_funil'
 import { useAgenda } from '../api'
 import { ROTULO_ESTAGIO, TOM_ESTAGIO } from '../rotulos'
-import { AreaErro } from './AreaErro'
 import { ConcluirFollowUpDialog, type AlvoConclusao } from './ConcluirFollowUpDialog'
 
 const JANELAS = [
@@ -106,7 +105,7 @@ export function AgendaFunil({ aoAbrir }: { aoAbrir: (id: string) => void }) {
           ))}
         </div>
       )}
-      {agenda.isError && <AreaErro erro={agenda.error} aoTentarDeNovo={() => void agenda.refetch()} />}
+      {agenda.isError && <AreaErroConsole erro={agenda.error} aoTentarDeNovo={() => void agenda.refetch()} />}
 
       {agenda.isSuccess && atrasados.length === 0 && porDia.length === 0 && (
         <EmptyState

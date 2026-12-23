@@ -12,12 +12,12 @@ import {
   TableResponsive,
   type ColunaTabela,
   type SelectOption,
+  AreaErroConsole,
 } from '@/shared/ui'
 import type { EstagioProspecto } from '@/shared/contracts/_generated/enums'
 import type { ProspectoDto } from '@/shared/contracts/_generated/plataforma_funil'
 import { useProspectos } from '../api'
 import { ESTAGIOS, ROTULO_ESTAGIO, TOM_ESTAGIO, quando } from '../rotulos'
-import { AreaErro } from './AreaErro'
 
 type FiltroEstagio = EstagioProspecto | 'todos'
 
@@ -93,7 +93,7 @@ export function ListaProspectos({ aoAbrir }: { aoAbrir: (id: string) => void }) 
           ))}
         </div>
       )}
-      {lista.isError && <AreaErro erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />}
+      {lista.isError && <AreaErroConsole erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />}
       {lista.isSuccess && itens.length === 0 && (
         <EmptyState
           icone={<UserSearch className="size-7" aria-hidden />}

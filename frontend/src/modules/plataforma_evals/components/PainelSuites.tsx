@@ -11,11 +11,11 @@ import {
   TableResponsive,
   useToast,
   type ColunaTabela,
+  AreaErroConsole,
 } from '@/shared/ui'
 import type { EvalSuite } from '@/shared/contracts/_generated/plataforma_evals'
 import { useAtualizarSuite, useSuites } from '../api'
 import { ROTULO_FAMILIA, ROTULO_TIPO, rotuloSwitchSuite, TOM_FAMILIA } from '../rotulos'
-import { AreaErro } from './AreaErro'
 import { SuiteDialog } from './SuiteDialog'
 
 export function PainelSuites({
@@ -98,7 +98,7 @@ export function PainelSuites({
           ))}
         </div>
       )}
-      {lista.isError && <AreaErro erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />}
+      {lista.isError && <AreaErroConsole erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />}
       {lista.isSuccess && lista.data.length === 0 && (
         <EmptyState icone={<FlaskConical className="size-7" aria-hidden />} titulo="Nenhuma suite ainda" descricao="Crie a primeira suite para começar a medir o atendente." />
       )}

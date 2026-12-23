@@ -3,7 +3,7 @@
 // Suspender/reativar assinatura NAO mora aqui (modulo de cobranca).
 import { useState, type ReactNode } from 'react'
 import { ApiError } from '@/shared/api_client'
-import { Avatar, Badge, Banner, ConfirmDialog, Dialog, Button, Field, Input, Select, Skeleton, useToast } from '@/shared/ui'
+import { AreaErroConsole, Avatar, Badge, Banner, ConfirmDialog, Dialog, Button, Field, Input, Select, Skeleton, useToast } from '@/shared/ui'
 import { brl, formatarData, formatarDataHora } from '@/shared/format'
 import type {
   PlataformaContaFicha,
@@ -20,7 +20,7 @@ import {
   type TomBadge,
   idCurto,
 } from '../rotulos'
-import { AreaErro } from './AreaErro'
+import { SEM_PERMISSAO } from './semPermissao'
 
 interface Props {
   contaId: string | null
@@ -48,7 +48,7 @@ export function FichaContaDialog({ contaId, aoFechar }: Props) {
           <Skeleton className="h-20 w-full" />
         </div>
       )}
-      {ficha.isError && <AreaErro erro={ficha.error} aoTentarDeNovo={() => void ficha.refetch()} />}
+      {ficha.isError && <AreaErroConsole semPermissao={SEM_PERMISSAO} erro={ficha.error} aoTentarDeNovo={() => void ficha.refetch()} />}
       {ficha.data && <Conteudo ficha={ficha.data} />}
     </Dialog>
   )
@@ -251,7 +251,7 @@ function SecaoChavesApi({ contaId }: { contaId: string }) {
       {chaves.isPending && <Skeleton className="h-12 w-full" />}
       {semPermissao && <p className="text-sm text-tinta-2">Apenas administradores gerenciam as chaves de API.</p>}
       {chaves.isError && !semPermissao && (
-        <AreaErro erro={chaves.error} aoTentarDeNovo={() => void chaves.refetch()} />
+        <AreaErroConsole semPermissao={SEM_PERMISSAO} erro={chaves.error} aoTentarDeNovo={() => void chaves.refetch()} />
       )}
       {chaves.data && (
         <>

@@ -29,4 +29,4 @@ visualizador READ-ONLY de conversas de uma loja SOB CONSENTIMENTO ativo (acesso 
 ## Fronteiras
 Modulo nunca importa modulo. A apresentacao read-only das conversas (`conversas_ro.ts`) e uma replica
 enxuta de `modules/conversas/estados.ts`, nao um import. 403 (sem `suporte_plataforma:*`) vira "Acesso
-restrito a equipe Whaviso" (`AreaErro`).
+restrito a equipe Whaviso" (`AreaErroConsole` (de `shared/ui`)).

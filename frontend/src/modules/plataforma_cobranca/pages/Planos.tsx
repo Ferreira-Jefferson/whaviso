@@ -7,9 +7,10 @@ import { ApiError } from '@/shared/api_client'
 import {
   Badge, Banner, Button, Card, Dialog, EmptyState, Field, Input, MoneyInput, MoneyText, PageHeader, Skeleton,
   Switch, TableResponsive, Textarea, useToast, type ColunaTabela,
+  AreaErroConsole,
 } from '@/shared/ui'
 import { useAlterarPlano, useConfigTaxa, useCriarPlano, usePlanos, useSalvarConfigTaxa } from '../api'
-import { AreaErro } from '../components/AreaErro'
+import { SEM_PERMISSAO } from '../components/semPermissao'
 import type { PlanoDTO } from '../planos'
 
 function mensagem(e: unknown, padrao: string): string {
@@ -94,7 +95,7 @@ export default function Planos() {
           ))}
         </div>
       )}
-      {lista.isError && <AreaErro erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />}
+      {lista.isError && <AreaErroConsole semPermissao={SEM_PERMISSAO} erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />}
       {lista.isSuccess && itens.length === 0 && (
         <EmptyState
           icone={<Package className="size-7" aria-hidden />}
@@ -211,7 +212,7 @@ function TaxaPadraoCard() {
         </p>
       </div>
       {config.isPending && <Skeleton className="h-10 w-48" />}
-      {config.isError && <AreaErro erro={config.error} aoTentarDeNovo={() => void config.refetch()} />}
+      {config.isError && <AreaErroConsole semPermissao={SEM_PERMISSAO} erro={config.error} aoTentarDeNovo={() => void config.refetch()} />}
       {config.isSuccess && (
         <div className="flex flex-wrap items-end gap-3">
           <div className="w-44">

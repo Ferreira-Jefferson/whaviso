@@ -5,11 +5,11 @@
 import { useMemo, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { ArrowLeft, Eye, EyeOff, Send, ShieldCheck } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { Badge, Banner, Button, cn, Skeleton, Spinner, useToast } from '@/shared/ui'
+import { AreaErroConsole, Badge, Banner, Button, cn, Skeleton, Spinner, useToast } from '@/shared/ui'
 import { formatarDataHora, formatarHora } from '@/shared/format'
 import type { ChamadoMensagem } from '@/shared/contracts/_generated/suporte'
 import { useAcessosLoja, useChamado, usePedirAcesso, useResponder } from '../api'
-import { AreaErro } from './AreaErro'
+import { SEM_PERMISSAO } from './semPermissao'
 import { VisualizadorConversas } from './VisualizadorConversas'
 import { ROTULO_STATUS, TOM_STATUS } from '../rotulos'
 
@@ -69,7 +69,7 @@ export function PainelChamado({ chamadoId, aoVoltar, className }: Props) {
             <Spinner className="size-6 text-salvia" />
           </div>
         )}
-        {ficha.isError && <AreaErro erro={ficha.error} aoTentarDeNovo={() => void ficha.refetch()} />}
+        {ficha.isError && <AreaErroConsole semPermissao={SEM_PERMISSAO} erro={ficha.error} aoTentarDeNovo={() => void ficha.refetch()} />}
 
         {ficha.isSuccess && chamado && (
           <div className="flex flex-col gap-4 px-4 py-4">
@@ -126,7 +126,7 @@ function ConsentimentoEConversas({
           <h3 className="font-bold text-tinta">Acesso assistido</h3>
 
           {acessos.isPending && <Skeleton className="mt-2 h-4 w-48" />}
-          {acessos.isError && <AreaErro erro={acessos.error} aoTentarDeNovo={() => void acessos.refetch()} />}
+          {acessos.isError && <AreaErroConsole semPermissao={SEM_PERMISSAO} erro={acessos.error} aoTentarDeNovo={() => void acessos.refetch()} />}
 
           {acessos.isSuccess && (
             ativo ? (

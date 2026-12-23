@@ -12,11 +12,12 @@ import {
   TableResponsive,
   cn,
   type ColunaTabela,
+  AreaErroConsole,
 } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
 import type { MinhaFaturaDTO } from '@/shared/contracts/_generated/plataforma_cobranca'
 import { useMinhasFaturas } from '../api'
-import { AreaErro } from '../components/AreaErro'
+import { SEM_PERMISSAO } from '../components/semPermissao'
 import { ROTULO_STATUS_FATURA, TOM_STATUS_FATURA, competenciaLonga, dataNegocio } from '../rotulos'
 
 const COLUNAS: ReadonlyArray<ColunaTabela<MinhaFaturaDTO>> = [
@@ -103,7 +104,7 @@ export default function MinhaFatura() {
           ))}
         </div>
       )}
-      {faturas.isError && <AreaErro erro={faturas.error} aoTentarDeNovo={() => void faturas.refetch()} />}
+      {faturas.isError && <AreaErroConsole semPermissao={SEM_PERMISSAO} erro={faturas.error} aoTentarDeNovo={() => void faturas.refetch()} />}
       {faturas.isSuccess && itens.length === 0 && (
         <EmptyState icone={<Receipt className="size-7" aria-hidden />} titulo="Nenhuma fatura ainda" descricao="Quando a primeira fatura for emitida, ela aparece aqui." />
       )}

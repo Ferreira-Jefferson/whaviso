@@ -2,10 +2,10 @@
 // todas as lojas (paginacao por cursor) e "Carregar mais".
 import type { UseInfiniteQueryResult, InfiniteData } from '@tanstack/react-query'
 import { LifeBuoy } from 'lucide-react'
-import { Badge, Button, cn, EmptyState, SegmentedControl, Skeleton, type SegmentOption } from '@/shared/ui'
+import { AreaErroConsole, Badge, Button, cn, EmptyState, SegmentedControl, Skeleton, type SegmentOption } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
 import type { ChamadoPagina } from '@/shared/contracts/_generated/suporte'
-import { AreaErro } from './AreaErro'
+import { SEM_PERMISSAO } from './semPermissao'
 import { FILTROS_ORDEM, ROTULO_FILTRO, ROTULO_STATUS, TOM_STATUS, type FiltroStatus } from '../rotulos'
 
 interface Props {
@@ -33,7 +33,7 @@ export function FilaChamados({ filtro, aoMudarFiltro, query, selecionadoId, aoSe
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         {query.isPending && <EsqueletoLista />}
-        {query.isError && <AreaErro erro={query.error} aoTentarDeNovo={() => void query.refetch()} />}
+        {query.isError && <AreaErroConsole semPermissao={SEM_PERMISSAO} erro={query.error} aoTentarDeNovo={() => void query.refetch()} />}
 
         {query.isSuccess && itens.length === 0 && (
           <EmptyState

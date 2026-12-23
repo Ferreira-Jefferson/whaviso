@@ -28,7 +28,7 @@ Nao e a tela self-service da loja (`canais/numeros`): aqui o operador escolhe a 
 ## Privacidade
 - So metadados do numero (identificadores da Meta, status, verificacao, data). Nunca o numero em
   claro, o token, nem conteudo da loja. 403 (sem `numeros_plataforma:ver`/`:gerir`) vira "Acesso
-  restrito a equipe Whaviso" (`AreaErro`).
+  restrito a equipe Whaviso" (`AreaErroConsole` (de `shared/ui`)).
 
 ## Primitivos locais (replicam o modulo de loja; modulo nunca importa modulo)
-`CardNumero`, `StatusNumeroBadge`, `ConectarNumeroDialog`, `SeletorLoja`, `AreaErro`, `rotulos.ts`.
+`CardNumero`, `StatusNumeroBadge`, `ConectarNumeroDialog`, `SeletorLoja`, `AreaErroConsole` (de `shared/ui`), `rotulos.ts`.

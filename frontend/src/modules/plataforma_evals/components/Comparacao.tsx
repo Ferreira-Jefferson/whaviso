@@ -2,7 +2,7 @@
 // ambar piora (custo e latencia menores sao melhores). Tabela por caso destaca os que mudaram.
 import { useMemo } from 'react'
 import { GitCompare } from 'lucide-react'
-import { Badge, Card, EmptyState, Select, Skeleton, StatCard, TableResponsive, type ColunaTabela, type SelectOption } from '@/shared/ui'
+import { AreaErroConsole, Badge, Card, EmptyState, Select, Skeleton, StatCard, TableResponsive, type ColunaTabela, type SelectOption } from '@/shared/ui'
 import type { EvalDeltasAgregados, EvalDiffCaso } from '@/shared/contracts/_generated/plataforma_evals'
 import { useComparacao, useExecucoes, useSuites } from '../api'
 import {
@@ -16,7 +16,6 @@ import {
   tomDelta,
   TOM_STATUS_RESULTADO,
 } from '../rotulos'
-import { AreaErro } from './AreaErro'
 
 type TomCard = 'folha' | 'ambar' | 'neutro'
 
@@ -110,13 +109,13 @@ export function Comparacao({ a, b, aoMudar }: { a: string; b: string; aoMudar: (
         </div>
       </div>
 
-      {execs.isError && <AreaErro erro={execs.error} aoTentarDeNovo={() => void execs.refetch()} />}
+      {execs.isError && <AreaErroConsole erro={execs.error} aoTentarDeNovo={() => void execs.refetch()} />}
       {a !== '' && a === b && <p className="text-sm text-barro">Escolha duas execuções diferentes.</p>}
       {par === null && !(a !== '' && a === b) && (
         <EmptyState icone={<GitCompare className="size-7" aria-hidden />} titulo="Escolha duas execuções" descricao="A comparação aparece aqui." />
       )}
       {par !== null && cmp.isPending && <Skeleton className="h-40 w-full" />}
-      {cmp.isError && <AreaErro erro={cmp.error} aoTentarDeNovo={() => void cmp.refetch()} />}
+      {cmp.isError && <AreaErroConsole erro={cmp.error} aoTentarDeNovo={() => void cmp.refetch()} />}
       {cmp.isSuccess && (
         <>
           <p className="text-sm text-tinta-2">

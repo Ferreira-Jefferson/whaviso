@@ -5,12 +5,12 @@
 // so libera leitura com acesso assistido ativo (403 caso contrario).
 import { useEffect, useRef, useState } from 'react'
 import { Eye, MessageCircle, Search, ShieldAlert } from 'lucide-react'
-import { Banner, cn, EmptyState, Input, SegmentedControl, Skeleton, Spinner, type SegmentOption } from '@/shared/ui'
+import { AreaErroConsole, Banner, cn, EmptyState, Input, SegmentedControl, Skeleton, Spinner, type SegmentOption } from '@/shared/ui'
 import { formatarData, formatarHora } from '@/shared/format'
 import type { MensagemSaida } from '@/shared/contracts/_generated/conversas'
 import type { StatusConversa } from '@/shared/contracts/_generated/enums'
 import { useConversaLoja, useConversasLoja, useMensagensLoja, mensagensEmOrdem, type FiltrosConversas } from '../api'
-import { AreaErro } from './AreaErro'
+import { SEM_PERMISSAO } from './semPermissao'
 import {
   conteudoExibido,
   ladoDaBolha,
@@ -114,7 +114,7 @@ function Lista({ lojaId, status, aoMudarStatus, busca, aoMudarBusca, filtros, se
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         {query.isPending && <EsqueletoLista />}
-        {query.isError && <AreaErro erro={query.error} aoTentarDeNovo={() => void query.refetch()} />}
+        {query.isError && <AreaErroConsole semPermissao={SEM_PERMISSAO} erro={query.error} aoTentarDeNovo={() => void query.refetch()} />}
 
         {query.isSuccess && itens.length === 0 && (
           <EmptyState
@@ -214,7 +214,7 @@ function Thread({ lojaId, conversaId, aoVoltar, className }: { lojaId: string; c
             <Spinner className="size-6 text-salvia" />
           </div>
         )}
-        {mensagens.isError && <AreaErro erro={mensagens.error} aoTentarDeNovo={() => void mensagens.refetch()} />}
+        {mensagens.isError && <AreaErroConsole semPermissao={SEM_PERMISSAO} erro={mensagens.error} aoTentarDeNovo={() => void mensagens.refetch()} />}
 
         {mensagens.isSuccess && (
           <>

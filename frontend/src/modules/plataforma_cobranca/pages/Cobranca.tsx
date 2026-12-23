@@ -2,9 +2,9 @@
 // Conferencia de pagamento manual na v1 (o operador da baixa na fatura), sem gateway.
 import { useState } from 'react'
 import { ApiError } from '@/shared/api_client'
-import { PageHeader, Tabs, type TabItem } from '@/shared/ui'
+import { AreaErroConsole, PageHeader, Tabs, type TabItem } from '@/shared/ui'
 import { useAssinaturas } from '../api'
-import { AreaErro } from '../components/AreaErro'
+import { SEM_PERMISSAO } from '../components/semPermissao'
 import { PainelAssinaturas } from '../components/PainelAssinaturas'
 import { PainelFaturas } from '../components/PainelFaturas'
 import { PainelRotinas } from '../components/PainelRotinas'
@@ -18,7 +18,7 @@ export default function Cobranca() {
     return (
       <div>
         <PageHeader titulo="Cobrança" descricao="Assinaturas, faturas e suspensão dos restaurantes clientes." />
-        <AreaErro erro={acesso.error} aoTentarDeNovo={() => void acesso.refetch()} />
+        <AreaErroConsole semPermissao={SEM_PERMISSAO} erro={acesso.error} aoTentarDeNovo={() => void acesso.refetch()} />
       </div>
     )
   }

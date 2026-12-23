@@ -20,4 +20,4 @@ RAG do atendente. Espelha `backend/apps/api/src/modules/plataforma_evals`. Nao e
 - Toda chamada e de operador: `semLoja: true` (sem `x-loja-id`).
 
 ## Primitivos locais
-`AreaErro` (403 -> acesso restrito), `rotulos.ts` (rotulos pt-BR, pct/reais/ms), `GraficoSerie` (CSS puro, sem lib).
+`AreaErroConsole` (de `shared/ui`) (403 -> acesso restrito), `rotulos.ts` (rotulos pt-BR, pct/reais/ms), `GraficoSerie` (CSS puro, sem lib).

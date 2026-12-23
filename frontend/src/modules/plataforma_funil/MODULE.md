@@ -28,4 +28,4 @@ Console do OPERADOR (equipe Whaviso): CRM de aquisicao. Espelha
   (telefone invalido) mostram a mensagem do servidor.
 
 ## Primitivos locais
-`AreaErro`, `SeletorConta`, `rotulos.ts`.
+`AreaErroConsole` (de `shared/ui`), `SeletorConta`, `rotulos.ts`.

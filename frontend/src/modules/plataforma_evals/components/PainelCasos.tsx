@@ -11,11 +11,11 @@ import {
   TableResponsive,
   useToast,
   type ColunaTabela,
+  AreaErroConsole,
 } from '@/shared/ui'
 import type { EvalCaso, EvalSuite } from '@/shared/contracts/_generated/plataforma_evals'
 import { useAtualizarCaso, useCasos } from '../api'
 import { ROTULO_FAMILIA, ROTULO_TIPO, TOM_FAMILIA } from '../rotulos'
-import { AreaErro } from './AreaErro'
 import { CasoDialog } from './CasoDialog'
 
 /** Resumo de uma linha do que o caso pergunta (entrada.texto ou entrada.consulta). */
@@ -101,7 +101,7 @@ export function PainelCasos({ suite, aoVoltar, aoExecutar }: { suite: EvalSuite;
           ))}
         </div>
       )}
-      {lista.isError && <AreaErro erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />}
+      {lista.isError && <AreaErroConsole erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />}
       {lista.isSuccess && lista.data.length === 0 && (
         <EmptyState icone={<ListChecks className="size-7" aria-hidden />} titulo="Nenhum caso ainda" descricao="Adicione casos para esta suite medir alguma coisa." />
       )}

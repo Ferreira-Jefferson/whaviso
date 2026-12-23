@@ -28,4 +28,4 @@ DONO DA LOJA (`MinhaFaturaPage`). Espelha `backend/apps/api/src/modules/platafor
 - Transicoes em `rotulos.ts` espelham o servidor so para UX; o servidor decide (409).
 
 ## Primitivos locais
-`AreaErro`, `SeletorConta`, `rotulos.ts`.
+`AreaErroConsole` (de `shared/ui`), `SeletorConta`, `rotulos.ts`.
