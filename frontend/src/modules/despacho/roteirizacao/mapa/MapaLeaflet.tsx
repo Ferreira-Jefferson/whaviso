@@ -6,6 +6,7 @@
 import { useEffect, useRef } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import '@/shared/mapa/toque.css'
 import type { Ponto, TrajetoCorrida } from './geo'
 import { CENTRO_PADRAO, limites } from './geo'
 

@@ -7,6 +7,7 @@
 import { useEffect, useRef } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import './toque.css'
 import { CENTRO_PADRAO, type PontoMapa } from './tipos'
 
 // Host de tiles: OpenStreetMap (livre), ja liberado no img-src do CSP. Trocar de provedor e so aqui.
