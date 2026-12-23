@@ -1,7 +1,7 @@
 // Landing publica: apresenta o produto e leva ao login. Sem dado de servidor.
 import { useEffect } from 'react'
 import { Link } from 'react-router'
-import { BellLogo, ID_CONTEUDO, PularConteudo, RodapeSite } from '@/shared/ui'
+import { BellLogo, ID_CONTEUDO, PularConteudo, RodapeSite, LinkBotao, Card } from '@/shared/ui'
 import { Comparador } from '../components/Comparador'
 import { Planos } from '../components/Planos'
 
@@ -46,12 +46,7 @@ export default function Landing() {
           >
             Planos
           </a>
-          <Link
-            to="/entrar"
-            className="rounded-input bg-salvia px-5 py-2.5 text-sm font-semibold text-papel hover:bg-tinta pointer-coarse:min-h-11 pointer-coarse:content-center"
-          >
-            Entrar
-          </Link>
+          <LinkBotao para="/entrar">Entrar</LinkBotao>
         </nav>
       </header>
 
@@ -65,20 +60,17 @@ export default function Landing() {
             O Whaviso automatiza o atendimento dos pedidos e reúne tudo num painel simples, para você
             vender mais e perder menos tempo.
           </p>
-          <Link
-            to="/entrar"
-            className="rounded-input bg-salvia px-8 py-3 text-base font-semibold text-papel hover:bg-tinta"
-          >
+          <LinkBotao para="/entrar" className="px-8 py-3 text-base font-semibold">
             Entrar
-          </Link>
+          </LinkBotao>
         </section>
 
         <section className="mx-auto grid w-full max-w-7xl gap-4 px-4 pb-16 md:grid-cols-3">
           {BENEFICIOS.map((b) => (
-            <div key={b.titulo} className="rounded-card border border-linha bg-cartao p-6">
+            <Card key={b.titulo} className="p-6">
               <h2 className="font-display text-xl text-salvia">{b.titulo}</h2>
               <p className="mt-2 text-sm text-tinta-2">{b.texto}</p>
-            </div>
+            </Card>
           ))}
         </section>
 

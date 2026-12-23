@@ -6,7 +6,7 @@
 // repo). As taxas das plataformas são as de 2026 (ver notas por plataforma). Os valores
 // do Asaas são os REAIS, sem promoção (a promo acaba, o preço real permanece).
 import { useState } from 'react'
-import { SegmentedControl, Switch } from '@/shared/ui'
+import { SegmentedControl, Switch, Card, cn } from '@/shared/ui'
 import { brl } from '@/shared/format'
 import { usePlanosPublicos } from '../planos'
 
@@ -176,7 +176,7 @@ export function Comparador() {
       </div>
 
       {/* Filtros globais: ticket, pedidos e plano do whaviso */}
-      <div className="mt-10 rounded-card border border-linha bg-cartao p-6">
+      <Card className="mt-10 p-6">
         <div className="grid gap-5 md:grid-cols-3">
           <label className="block">
             <div className="mb-1.5 flex items-baseline justify-between gap-2">
@@ -184,6 +184,7 @@ export function Comparador() {
               <span className="tabular text-sm font-semibold text-salvia">{brl(ticket)}</span>
             </div>
             <div className="rounded-pill border border-linha bg-papel-2 px-4 py-2.5 pointer-coarse:py-0">
+              {/* kit-excecao: controle deslizante da landing, que fica no módulo */}
               <input
                 type="range"
                 min={10}
@@ -204,6 +205,7 @@ export function Comparador() {
               </span>
             </div>
             <div className="rounded-pill border border-linha bg-papel-2 px-4 py-2.5 pointer-coarse:py-0">
+              {/* kit-excecao: controle deslizante da landing, que fica no módulo */}
               <input
                 type="range"
                 min={10}
@@ -243,7 +245,7 @@ export function Comparador() {
           cards mostram o <span className="font-semibold text-tinta">custo mensal</span> (mensalidade + taxas)
           de cada canal, não o faturamento.
         </p>
-      </div>
+      </Card>
 
       {/* Quatro canais lado a lado, ordem fixa: whaviso como primeiro card */}
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -317,7 +319,7 @@ export function Comparador() {
           const diff = r.total - totalWhaviso
           const diffPorPedido = pedidos > 0 ? Math.round(diff / pedidos) : 0
           return (
-            <div key={key} className="flex flex-col rounded-card border border-linha bg-cartao p-5">
+            <Card key={key} className="flex flex-col">
               <span className="font-display text-lg text-tinta">{p.nome}</span>
               <span className="mt-3 text-xs font-semibold uppercase tracking-wide text-tinta-2">
                 Custo por mês
@@ -366,7 +368,7 @@ export function Comparador() {
 
               <div className="mt-auto border-t border-linha pt-3 text-sm">
                 <span className="text-tinta-2">vs whaviso: </span>
-                <span className={`tabular font-semibold ${diff >= 0 ? 'text-barro-texto' : 'text-folha-texto'}`}>
+                <span className={cn('tabular font-semibold', diff >= 0 ? 'text-barro-texto' : 'text-folha-texto')}>
                   {sinalBrl(diff)}
                 </span>
                 <span className="text-tinta-2">/mês</span>
@@ -376,7 +378,7 @@ export function Comparador() {
                   </span>
                 )}
               </div>
-            </div>
+            </Card>
           )
         })}
       </div>
