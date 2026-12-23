@@ -46,7 +46,7 @@ export function MapaDespacho({ corridas, config, ativa, onAtiva }: Props) {
       {comPonto === 0 && (
         <Banner tom="info">
           {totalParadas > 0
-            ? 'Os pedidos ainda não têm coordenada no mapa: eles ficam na lista das corridas ao lado. Assim que o endereço for localizado, as paradas aparecem aqui.'
+            ? 'Os pedidos ainda não têm coordenada no mapa: eles ficam na lista das corridas. Assim que o endereço for localizado, as paradas aparecem aqui.'
             : 'Gere uma sugestão para ver as corridas no mapa.'}
           {!origem && ' A loja ainda não tem origem configurada: informe a localização na aba Configuração para centrar o mapa na saída.'}
         </Banner>
