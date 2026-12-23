@@ -13,3 +13,7 @@ When the user types `/chrome-qa-loop`, or asks to explore/QA/test the running ap
 # testes
 - **testes** (`.claude/skills/testes/SKILL.md`) - como rodar e escrever testes no backend (vitest + Postgres): loop rápido (test:changed), suíte cheia, gate, e o padrão obrigatório de teste de integração (banco por worker, pools via test-support, isolamento por cenário). Trigger: `/testes` (ou "rodar testes", "testes lentos", "escrever teste", "teste de integração")
 When the user types `/testes`, or asks to run/write/fix tests in the backend ("rodar testes", "testes lentos", "escrever teste", "teste de integração"), invoke the Skill tool with `skill: "testes"` before doing anything else.
+
+# tela-nova
+- **tela-nova** (`.claude/skills/tela-nova/SKILL.md`) - roteiro para criar ou mudar tela, componente ou layout do frontend com a biblioteca única de `shared/ui` e o guia [frontend/GUIA-UI.md](../frontend/GUIA-UI.md). Trigger: `/tela-nova` (ou "criar tela", "nova tela", "ajustar o layout")
+When the user types `/tela-nova`, or asks to create or change a screen, component or layout in the frontend, invoke the Skill tool with `skill: "tela-nova"` before doing anything else.

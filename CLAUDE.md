@@ -10,7 +10,7 @@ Este CLAUDE.md cobre arquitetura, comandos e ferramentas de desenvolvimento. O c
 
 As três peças (frontend, `api`, `zap`) são **independentes**: o front só consome a API REST (nunca conhece implementação do backend); `api` e `zap` se integram pelo **banco Supabase compartilhado** (outbox), nunca importando um ao outro.
 
-Leia sob demanda: fronteiras/especialistas do backend → [backend/AGENTS.md](backend/AGENTS.md) · visão de produto (referência, pode estar desatualizada) → [PROJETO.md](PROJETO.md).
+Leia sob demanda: fronteiras/especialistas do backend → [backend/AGENTS.md](backend/AGENTS.md) · visão de produto (referência, pode estar desatualizada) → [PROJETO.md](PROJETO.md) · **tela, componente ou layout** (leia antes de mexer) → [frontend/GUIA-UI.md](frontend/GUIA-UI.md).
 
 ## Comandos (sempre verifique o trabalho)
 
