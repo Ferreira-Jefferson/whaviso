@@ -28,7 +28,7 @@ export function VerTaxas({ zonas, rotulo = 'Ver taxas' }: { zonas: ReadonlyArray
       <button
         type="button"
         onClick={() => setAberto(true)}
-        className="text-sm font-medium text-tinta underline underline-offset-2"
+        className="text-sm font-medium text-tinta underline underline-offset-2 pointer-coarse:-my-3 pointer-coarse:py-3"
       >
         {rotulo}
       </button>
