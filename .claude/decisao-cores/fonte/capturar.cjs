@@ -36,7 +36,6 @@ const CSS={
   const b=await alvo.boundingBox();console.log(nome,Math.round(b.width)+'x'+Math.round(b.height))
  }
  await p.goto(F+'/entrar');await p.waitForTimeout(1500)
- await p.locator('main, body').first().locator('svg').first().screenshot({path:`${OUT}/dourado-sino.png`})
  await p.locator('#gis-lab').click({force:true});await p.waitForURL(u=>!u.pathname.startsWith('/entrar'));await p.waitForTimeout(1500)
  // menor caixa (div, li, article) que contém o texto e tem borda arredondada de cartão
  const cartao=(txt)=>p.locator('.rounded-card').filter({hasText:txt}).locator('visible=true').last()
@@ -46,7 +45,6 @@ const CSS={
  await par('terroso-contadores','terroso',p.locator('dl').filter({hasText:'Problemas'}).locator('visible=true').first())
  await ir('/dashboard')
  await par('ambar-dashboard','ambar',cartao('Em andamento'))
- const graf=cartao('Pedidos por hora');await graf.scrollIntoViewIfNeeded();await graf.screenshot({path:`${OUT}/dourado-grafico.png`})
  await ir('/despacho')
  await par('verde-motoboy','verde',p.locator('.rounded-card').filter({hasText:'Diego'}).filter({hasText:'Moto'}).locator('visible=true').last())
  await par('verde-aovivo','verde',p.locator('h1').first().locator('xpath=..'),12)
