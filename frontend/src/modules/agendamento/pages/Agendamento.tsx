@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { CalendarClock } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { Button, ConfirmDialog, EmptyState, ErrorState, Select, SegmentedControl, Skeleton, useToast, Pagina } from '@/shared/ui'
+import { ConfirmDialog, EmptyState, ErrorState, Select, SegmentedControl, Skeleton, useToast, Pagina, CarregarMais } from '@/shared/ui'
 import type { AgendamentoDto, JanelaAgendamentoValor } from '@/shared/contracts/_generated/agendamento'
 import { useAgenda, useLimparAgendamento } from '../api'
 import { LinhaAgenda } from '../components/LinhaAgenda'
@@ -98,16 +98,12 @@ export default function Agendamento() {
           {lista.map((p) => (
             <LinhaAgenda key={p.pedido_id} pedido={p} aoReagendar={setReagendar} aoLimpar={setLimpar} />
           ))}
-          {agenda.hasNextPage && (
-            <Button
-              variante="secondary"
-              className="mx-auto"
-              loading={agenda.isFetchingNextPage}
-              onClick={() => void agenda.fetchNextPage()}
-            >
-              Carregar mais
-            </Button>
-          )}
+          <CarregarMais
+            temMais={agenda.hasNextPage}
+            carregando={agenda.isFetchingNextPage}
+            aoCarregar={() => void agenda.fetchNextPage()}
+            rotulo="Carregar mais"
+          />
         </div>
       )}
 
