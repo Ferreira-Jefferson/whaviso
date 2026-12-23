@@ -1,7 +1,7 @@
 // Dialog para convidar alguém por e-mail: escolhe o cargo e as lojas liberadas. Depois de enviar,
 // mostra o link do convite uma única vez (a api não guarda o link, só o hash).
 import { useEffect, useState } from 'react'
-import { Banner, Button, CopyLinkButton, Dialog, Field, Input, Select, type SelectOption, CaixaMarcar } from '@/shared/ui'
+import { Banner, Button, CopyLinkButton, Dialog, Field, Input, Select, type SelectOption, CaixaMarcar, Card } from '@/shared/ui'
 import type { CargoConvite } from '../api'
 import { RESUMO_CARGOS } from '../rotulos'
 import { EnviarConviteWhats } from './EnviarConviteWhats'
@@ -148,11 +148,11 @@ export function ConvidarDialog({ aberto, lojas, carregando, erro, link, podeConv
           {tentou && marcadas.size === 0 && <p className="text-sm text-barro-texto">Escolha ao menos uma loja.</p>}
         </fieldset>
 
-        <div className="rounded-card border border-linha bg-papel-2 p-3 text-sm">
+        <Card className="bg-papel-2 p-3 text-sm">
           <p className="font-medium text-tinta">{resumo.titulo}</p>
           <p className="mt-1 text-tinta-2">Pode: {resumo.pode.join('; ')}.</p>
           <p className="mt-1 text-tinta-2">Não pode: {resumo.naoPode.join('; ')}.</p>
-        </div>
+        </Card>
       </div>
     </Dialog>
   )
