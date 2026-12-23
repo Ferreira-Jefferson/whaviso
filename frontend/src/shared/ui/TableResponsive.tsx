@@ -36,7 +36,9 @@ interface TableResponsiveProps<L> {
   legenda: string
   /**
    * Grade de muitas linhas com um controle por coluna (ex.: permissão × papel). A linha fica baixa,
-   * a coluna principal vira cabeçalho de linha e, no card, as colunas ficam lado a lado.
+   * a coluna principal vira cabeçalho de linha e as células ficam apertadas, por isso vira tabela
+   * num bloco menor (448 px). Abaixo disso, sem cartão: linhas separadas por um fio, com as colunas
+   * lado a lado.
    */
   denso?: boolean
 }
@@ -58,8 +60,10 @@ export function TableResponsive<L>({
   const clicavel = Boolean(onRowClick)
   const colunaDoBotao = (colunas.find((c) => c.principal) ?? colunas[0])?.chave
   // Mais colunas pedem mais largura antes de virar tabela. Classes inteiras para o Tailwind achar.
-  const corte =
-    colunas.length <= 4
+  // A grade densa tem um controle por coluna e células justas: cabe bem antes.
+  const corte = denso
+    ? { tabela: '@md:table', cards: '@md:hidden' }
+    : colunas.length <= 4
       ? { tabela: '@xl:table', cards: '@xl:hidden' }
       : colunas.length <= 5
         ? { tabela: '@3xl:table', cards: '@3xl:hidden' }
@@ -71,13 +75,19 @@ export function TableResponsive<L>({
       <table className={cn('hidden w-full border-collapse text-sm', corte.tabela)}>
         <caption className="sr-only">{legenda}</caption>
         <thead>
-          <tr className="border-b border-linha text-left text-xs uppercase tracking-wide text-tinta-2">
+          <tr
+            className={cn(
+              'border-b border-linha text-left text-xs text-tinta-2',
+              !denso && 'uppercase tracking-wide',
+            )}
+          >
             {colunas.map((c) => (
               <th
                 key={c.chave}
                 scope="col"
                 className={cn(
-                  'px-3 py-2 font-medium',
+                  'py-2 font-medium',
+                  !denso ? 'px-3' : c.principal ? 'px-2' : 'px-0.5',
                   c.alinhar === 'direita' && 'text-right',
                   c.alinhar === 'centro' && 'text-center',
                 )}
@@ -104,8 +114,8 @@ export function TableResponsive<L>({
                   key={c.chave}
                   scope={Celula === 'th' ? 'row' : undefined}
                   className={cn(
-                    'px-3 text-left text-tinta',
-                    denso ? 'py-0.5' : 'py-3',
+                    'text-left text-tinta',
+                    !denso ? 'px-3 py-3' : c.principal ? 'px-2 py-0.5' : 'px-0.5 py-0.5',
                     Celula === 'th' && 'font-medium',
                     c.alinhar === 'direita' && 'text-right',
                     c.alinhar === 'centro' && 'text-center',
@@ -139,7 +149,7 @@ export function TableResponsive<L>({
       </table>
 
       {/* Bloco estreito: cards */}
-      <ul className={cn('flex flex-col gap-3', corte.cards)}>
+      <ul className={cn('flex flex-col', denso ? 'divide-y divide-linha' : 'gap-3', corte.cards)}>
         {linhas.map((linha) => {
           // Card clicavel: o botao fica SO na coluna principal e se estica sobre o card (after:inset-0).
           // Assim nao existe <button> dentro de <button>: controles das outras colunas (ex.: Switch)
@@ -158,7 +168,7 @@ export function TableResponsive<L>({
                       {c.render(linha)}
                     </button>
                   ) : (
-                    <div key={c.chave} className="text-base text-tinta">
+                    <div key={c.chave} className={cn('text-tinta', denso ? 'text-sm' : 'text-base')}>
                       {c.render(linha)}
                     </div>
                   )
@@ -188,7 +198,7 @@ export function TableResponsive<L>({
           )
           // No denso, o título ocupa a linha inteira e o resto se divide em colunas iguais.
           const caixa = denso
-            ? 'grid grid-cols-[repeat(auto-fit,minmax(3.5rem,1fr))] items-end gap-1 rounded-card border border-linha bg-cartao p-3 *:first:col-span-full'
+            ? 'grid grid-cols-[repeat(auto-fit,minmax(3.5rem,1fr))] items-end gap-x-1 px-2 py-2 *:first:col-span-full'
             : 'flex flex-col gap-2 rounded-card border border-linha bg-cartao p-4'
           return (
             <li key={chaveLinha(linha)}>
