@@ -52,7 +52,7 @@ export function CartaoCozinha({ card, detalhe, aoTentarDeNovo, agora, ocupado, d
         {/* O código é lido de longe: nunca quebra. No cartão estreito, o tempo desce para a linha de baixo,
             e a letra só cresce quando o cartão tem largura para o código com a mesma folga dos dois lados. */}
         <div className="@container flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-          <span className="whitespace-nowrap font-display text-xl font-bold leading-none tabular-nums text-tinta sm:@3xs:text-2xl">#{card.codigo}</span>
+          <span className="whitespace-nowrap font-display text-xl font-bold leading-none tabular-nums text-tinta @3xs:text-2xl @xs:text-3xl">#{card.codigo}</span>
           <div className={cn('flex shrink-0 items-center gap-1 text-sm font-bold tabular-nums', TEXTO_TOM[tom])}>
             <Clock className="size-4" aria-hidden />
             <span aria-label={`Há ${rotuloTempo(minutos)} na cozinha`}>{rotuloTempo(minutos)}</span>
