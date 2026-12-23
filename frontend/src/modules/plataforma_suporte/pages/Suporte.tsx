@@ -21,7 +21,7 @@ export default function Suporte() {
       descricao="Chamados de todas as lojas. Com o consentimento da loja, veja as conversas dela (somente leitura) para ajudar."
       className="animate-rise"
     >
-      <Card className="flex h-[calc(100dvh-200px)] min-h-[520px] overflow-hidden p-0">
+      <Card className="flex h-[calc(100dvh-376px)] min-h-96 md:h-[calc(100dvh-340px)] md:min-h-[520px] overflow-hidden p-0">
         <FilaChamados
           filtro={filtro}
           aoMudarFiltro={setFiltro}
