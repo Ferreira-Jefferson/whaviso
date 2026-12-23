@@ -2,7 +2,7 @@
 // (atendimento, agendamento ou fechado)? Tudo decidido no servidor (fuso America/Sao_Paulo);
 // aqui so exibimos o que a api devolveu. Fonte unica na loja: o atendente nao tem horario proprio.
 import { CalendarClock, CheckCircle2, Clock, MessageSquareDot, MessageSquareOff, XCircle } from 'lucide-react'
-import { Skeleton, cn } from '@/shared/ui'
+import { Skeleton, cn, Card } from '@/shared/ui'
 import { formatarHora } from '@/shared/format'
 import type { DisponibilidadeAgoraSaida } from '@/shared/contracts/_generated/disponibilidade'
 
@@ -22,10 +22,10 @@ export function EstadoAgora({
 }) {
   if (carregando && !dados) {
     return (
-      <div className="flex flex-col gap-3 rounded-card border border-linha bg-cartao p-4 sm:flex-row sm:items-center sm:gap-4">
+      <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4">
         <Skeleton className="h-6 w-40" />
         <Skeleton className="h-6 w-48" />
-      </div>
+      </Card>
     )
   }
   if (!dados) return null
@@ -35,10 +35,10 @@ export function EstadoAgora({
   const ativo = dados.modo_atendente !== 'fechado'
 
   return (
-    <div
+    <Card
       role="status"
       className={cn(
-        'flex flex-col gap-3 rounded-card border p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4',
+        'flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4',
         aceita ? 'border-folha/30 bg-folha-claro' : 'border-barro/30 bg-ambar-claro',
       )}
     >
@@ -68,6 +68,6 @@ export function EstadoAgora({
         <modo.Icone className="size-4 flex-none" strokeWidth={1.75} aria-hidden />
         {modo.texto}
       </p>
-    </div>
+    </Card>
   )
 }

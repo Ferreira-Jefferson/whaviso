@@ -6,7 +6,21 @@
 import { useState, type ReactNode } from 'react'
 import { CalendarOff, CalendarClock, Plus, X } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { Badge, Banner, Button, DateInput, EmptyState, Field, Input, cn, useToast } from '@/shared/ui'
+import {
+  Badge,
+  Banner,
+  Button,
+  DateInput,
+  EmptyState,
+  Field,
+  Input,
+  cn,
+  useToast,
+  Card,
+  CartaoClicavel,
+  IconChip,
+  BotaoIcone,
+} from '@/shared/ui'
 import { dataPtBR, hojeIso } from '@/shared/format'
 import { useCriarExcecao, useDesativarExcecao, type Excecao } from './api'
 import { rotuloFaixa } from './estados'
@@ -100,7 +114,7 @@ export function EditorExcecoes({ itens }: { itens: Excecao[] }) {
       )}
 
       {abrindo && (
-        <div className="flex flex-col gap-4 rounded-card border border-linha bg-cartao p-4 sm:p-5">
+        <Card className="flex flex-col gap-4 p-4 sm:p-5">
           <Field label="Data">
             <DateInput value={data} min={hojeIso()} onChange={(e) => setData(e.target.value)} aria-label="Data da exceção" />
           </Field>
@@ -154,7 +168,7 @@ export function EditorExcecoes({ itens }: { itens: Excecao[] }) {
               Cancelar
             </Button>
           </div>
-        </div>
+        </Card>
       )}
 
       {ordenadas.length === 0 ? (
@@ -164,12 +178,13 @@ export function EditorExcecoes({ itens }: { itens: Excecao[] }) {
           descricao="Marque um feriado ou uma data com horário diferente e a loja respeita isso sozinha no dia."
         />
       ) : (
-        <ul className="flex flex-col divide-y divide-linha rounded-card border border-linha bg-cartao">
+        <Card className="p-0">
+        <ul className="flex flex-col divide-y divide-linha">
           {ordenadas.map((ex) => (
-            <li key={ex.id} className={cn('flex items-center gap-3 p-3', !ex.ativo && 'opacity-60')}>
-              <span className={cn('flex size-9 flex-none items-center justify-center rounded-full', ex.fechado ? 'bg-barro/10 text-barro' : 'bg-salvia-claro text-salvia')}>
+            <li key={ex.id} className="flex items-center gap-3 p-3">
+              <IconChip tom={ex.fechado ? 'barro' : 'salvia'} className="size-9">
                 {ex.fechado ? <CalendarOff className="size-4" strokeWidth={1.75} aria-hidden /> : <CalendarClock className="size-4" strokeWidth={1.75} aria-hidden />}
-              </span>
+              </IconChip>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium text-tinta">{dataPtBR(ex.data)}</p>
                 <p className="truncate text-sm text-tinta-2 tabular-nums">
@@ -180,20 +195,14 @@ export function EditorExcecoes({ itens }: { itens: Excecao[] }) {
               {!ex.ativo ? (
                 <Badge tom="neutro">Desativada</Badge>
               ) : (
-                <Button
-                  type="button"
-                  variante="ghost"
-                  loading={idOcupado === ex.id}
-                  aria-label={`Desativar exceção de ${dataPtBR(ex.data)}`}
-                  onClick={() => remover(ex)}
-                  className="min-h-11 flex-none px-2"
-                >
+                <BotaoIcone rotulo={`Desativar exceção de ${dataPtBR(ex.data)}`} carregando={idOcupado === ex.id} onClick={() => remover(ex)}>
                   <X strokeWidth={1.75} className="size-4" />
-                </Button>
+                </BotaoIcone>
               )}
             </li>
           ))}
         </ul>
+        </Card>
       )}
     </div>
   )
@@ -211,18 +220,9 @@ function SegBotao({
   children: ReactNode
 }) {
   return (
-    <button
-      type="button"
-      aria-pressed={ativo}
-      onClick={onClick}
-      className={cn(
-        'inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-input border px-3 text-sm font-medium transition-colors',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia',
-        ativo ? 'border-salvia bg-salvia-claro text-salvia' : 'border-linha bg-cartao text-tinta-2 hover:bg-papel-2',
-      )}
-    >
-      {icone}
+    <CartaoClicavel denso selecionado={ativo} aria-pressed={ativo} onClick={onClick} className={cn('flex-1 justify-center gap-2 font-medium', ativo ? 'bg-salvia-claro text-salvia' : 'text-tinta-2')}>
+      <span className={cn('flex-none', ativo ? 'text-salvia' : 'text-tinta-2')}>{icone}</span>
       {children}
-    </button>
+    </CartaoClicavel>
   )
 }

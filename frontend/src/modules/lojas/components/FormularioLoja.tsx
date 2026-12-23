@@ -8,7 +8,7 @@
 import { useEffect, useState } from 'react'
 import { ApiError } from '@/shared/api_client'
 import { useTenant } from '@/shared/tenant'
-import { Banner, BotaoFecharDialog, Button, Dialog, Field, Input, Switch, Tabs, useToast, type TabItem } from '@/shared/ui'
+import { Banner, BotaoFecharDialog, Button, Dialog, Field, Input, Switch, Tabs, useToast, type TabItem, Card } from '@/shared/ui'
 import {
   LojaAtualizarEntrada,
   LojaCriarEntrada,
@@ -147,13 +147,13 @@ export function FormularioLoja({
   }
 
   const dicaConfig = (
-    <div className="rounded-card border border-linha bg-papel-2 p-4 text-sm text-tinta-2">
+    <Card className="bg-papel-2 p-4 text-sm text-tinta-2">
       Salve o perfil para configurar a entrega e os horários desta loja.
-    </div>
+    </Card>
   )
 
   const preparando = (
-    <div className="rounded-card border border-linha bg-papel-2 p-4 text-sm text-tinta-2">Preparando a loja...</div>
+    <Card className="bg-papel-2 p-4 text-sm text-tinta-2">Preparando a loja...</Card>
   )
 
   const painelPerfil = (

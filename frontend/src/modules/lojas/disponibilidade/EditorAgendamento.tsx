@@ -8,7 +8,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { CalendarClock, CalendarOff, Clock } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { Badge, Banner, Button, Field, Input, cn, useToast } from '@/shared/ui'
+import { Badge, Banner, Button, Field, Input, cn, useToast, Card, ChipAlternar, CartaoClicavel } from '@/shared/ui'
 import type { AgendamentoEntrada } from '@/shared/contracts/_generated/disponibilidade'
 import { useDefinirAgendamento, type Agendamento } from './api'
 import { DIAS_CURTOS, DIAS_SEMANA, ORDEM_DIAS } from './estados'
@@ -98,7 +98,7 @@ export function EditorAgendamento({ agendamento }: { agendamento: Agendamento })
   }
 
   return (
-    <div className="flex flex-col gap-5 rounded-card border border-linha bg-cartao p-4 sm:p-5">
+    <Card className="flex flex-col gap-5 p-4 sm:p-5">
       <fieldset className="min-w-0">
         <legend className="mb-2 text-sm font-medium text-tinta">Como a loja aceita agendamento</legend>
         <div className="flex flex-col gap-2 sm:flex-row sm:gap-2.5">
@@ -107,7 +107,7 @@ export function EditorAgendamento({ agendamento }: { agendamento: Agendamento })
             return (
               <SegBotao key={m} ativo={modo === m} onClick={() => setModo(m)} icone={<info.Icone className="size-4" strokeWidth={1.75} aria-hidden />}>
                 <span className="block font-medium">{info.titulo}</span>
-                <span className="block text-xs font-normal opacity-80">{info.descricao}</span>
+                <span className="block text-xs font-normal text-tinta-2">{info.descricao}</span>
               </SegBotao>
             )
           })}
@@ -119,26 +119,17 @@ export function EditorAgendamento({ agendamento }: { agendamento: Agendamento })
           <fieldset className="min-w-0">
             <legend className="mb-2 text-sm font-medium text-tinta">Dias que aceita agendamento</legend>
             <div className="flex flex-wrap gap-1.5">
-              {ORDEM_DIAS.map((dia) => {
-                const marcado = dias.includes(dia)
-                return (
-                  <button
-                    key={dia}
-                    type="button"
-                    role="switch"
-                    aria-checked={marcado}
-                    aria-label={DIAS_SEMANA[dia]}
-                    onClick={() => alternarDia(dia)}
-                    className={cn(
-                      'inline-flex min-h-11 min-w-11 items-center justify-center rounded-pill border px-3 text-sm font-medium transition-colors',
-                      'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia',
-                      marcado ? 'border-salvia bg-salvia text-papel' : 'border-linha bg-cartao text-tinta-2 hover:bg-papel-2',
-                    )}
-                  >
-                    {DIAS_CURTOS[dia]}
-                  </button>
-                )
-              })}
+              {ORDEM_DIAS.map((dia) => (
+                <ChipAlternar
+                  key={dia}
+                  marcado={dias.includes(dia)}
+                  aoMudar={() => alternarDia(dia)}
+                  rotulo={DIAS_SEMANA[dia]}
+                  className="px-3"
+                >
+                  {DIAS_CURTOS[dia]}
+                </ChipAlternar>
+              ))}
             </div>
           </fieldset>
 
@@ -213,7 +204,7 @@ export function EditorAgendamento({ agendamento }: { agendamento: Agendamento })
           Salvar agendamento
         </Button>
       </div>
-    </div>
+    </Card>
   )
 }
 
@@ -229,18 +220,9 @@ function SegBotao({
   children: ReactNode
 }) {
   return (
-    <button
-      type="button"
-      aria-pressed={ativo}
-      onClick={onClick}
-      className={cn(
-        'flex min-h-11 flex-1 items-center gap-2 rounded-input border px-3 py-2 text-left text-sm transition-colors',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia',
-        ativo ? 'border-salvia bg-salvia-claro text-salvia' : 'border-linha bg-cartao text-tinta-2 hover:bg-papel-2',
-      )}
-    >
-      <span className="flex-none">{icone}</span>
+    <CartaoClicavel denso selecionado={ativo} aria-pressed={ativo} onClick={onClick} className={cn('flex-1 gap-2', ativo ? 'bg-salvia-claro text-salvia' : 'text-tinta-2')}>
+      <span className={cn('flex-none', ativo ? 'text-salvia' : 'text-tinta-2')}>{icone}</span>
       <span className="min-w-0">{children}</span>
-    </button>
+    </CartaoClicavel>
   )
 }

@@ -8,13 +8,13 @@ import { Bike, Circle, Hexagon, ListPlus, MapPin, MapPinned, Plus, Wallet } from
 import {
   Badge,
   Button,
-  Card,
   EmptyState,
   ErrorState,
   SegmentedControl,
   Skeleton,
   TableResponsive,
   type ColunaTabela,
+  StatCard,
 } from '@/shared/ui'
 import { formatarCentavos } from '@/shared/format'
 import { useZonas, type Zona } from './api'
@@ -104,21 +104,6 @@ function faixaCentavos(valores: ReadonlyArray<number>): string {
   return min === max ? formatarCentavos(min) : `${formatarCentavos(min)} a ${formatarCentavos(max)}`
 }
 
-function ResumoZona({ rotulo, valor, detalhe, icone }: { rotulo: string; valor: string; detalhe?: string; icone: ReactNode }) {
-  return (
-    <Card className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-sm text-tinta-2">{rotulo}</span>
-        <span className="inline-flex size-8 flex-none items-center justify-center rounded-full bg-papel-2 text-tinta-2">
-          {icone}
-        </span>
-      </div>
-      <span className="tabular text-2xl tracking-tight text-tinta">{valor}</span>
-      {detalhe && <span className="text-xs text-tinta-2">{detalhe}</span>}
-    </Card>
-  )
-}
-
 function Resumo({ itens, incluirInativas }: { itens: ReadonlyArray<Zona>; incluirInativas: boolean }) {
   const ativas = itens.filter((z) => z.ativo).length
   const comFreteGratis = itens.filter((z) => z.frete_gratis_acima_centavos != null).length
@@ -129,18 +114,21 @@ function Resumo({ itens, incluirInativas }: { itens: ReadonlyArray<Zona>; inclui
       : undefined
   return (
     <div className="grid gap-3 sm:grid-cols-3">
-      <ResumoZona
+      <StatCard
+        iconeEmChip
         rotulo={incluirInativas ? 'Zonas cadastradas' : 'Zonas ativas'}
         valor={String(itens.length)}
         detalhe={detalheContagem}
         icone={<MapPinned className="size-4" aria-hidden />}
       />
-      <ResumoZona
+      <StatCard
+        iconeEmChip
         rotulo="Taxa do cliente"
         valor={faixaCentavos(itens.map((z) => z.taxa_cliente_centavos))}
         icone={<Wallet className="size-4" aria-hidden />}
       />
-      <ResumoZona
+      <StatCard
+        iconeEmChip
         rotulo="Motoboy recebe"
         valor={itens.every((z) => z.valor_motoboy_centavos === 0) ? 'Sem repasse' : faixaCentavos(itens.map((z) => z.valor_motoboy_centavos))}
         icone={<Bike className="size-4" aria-hidden />}

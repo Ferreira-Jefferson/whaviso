@@ -12,11 +12,11 @@ import {
   EmptyState,
   ErrorState,
   Skeleton,
-  cn,
   useToast,
   Contador,
   CaixaMarcar,
   Pagina,
+  Card,
 } from '@/shared/ui'
 import type { LojaSaida as Loja } from '@/shared/contracts/_generated/lojas'
 import { useAlterarAtivo, useLojas, useMinhasPermissoes } from '../api'
@@ -196,7 +196,7 @@ function EsqueletoLista() {
   return (
     <div aria-busy="true" aria-label="Carregando lojas" className="mt-2 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {[0, 1, 2].map((i) => (
-        <div key={i} className={cn('flex flex-col gap-4 rounded-card border border-linha bg-cartao p-5')}>
+        <Card key={i} className="flex flex-col gap-4">
           <div className="flex items-center gap-3">
             <Skeleton className="size-11 rounded-full" />
             <Skeleton className="h-5 w-1/2" />
@@ -204,7 +204,7 @@ function EsqueletoLista() {
           <Skeleton className="h-4 w-3/4" />
           <Skeleton className="h-4 w-2/3" />
           <Skeleton className="h-9 w-28" />
-        </div>
+        </Card>
       ))}
     </div>
   )

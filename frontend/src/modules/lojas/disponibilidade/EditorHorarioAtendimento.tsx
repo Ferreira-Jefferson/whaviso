@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Copy, Plus, X } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { Badge, Button, Input, useToast } from '@/shared/ui'
+import { Badge, Button, Input, useToast, Card, BotaoIcone } from '@/shared/ui'
 import { useAtualizarHorario, useCriarHorario, useDesativarHorario, type Horario } from './api'
 import { DIAS_SEMANA, ORDEM_DIAS, rotuloFaixa, sugerirProximaFaixa } from './estados'
 import {
@@ -120,13 +120,14 @@ export function EditorHorarioAtendimento({ itens }: { itens: Horario[] }) {
   return (
     <div className="flex flex-col gap-3">
       {sugestao && (
-        <p role="status" className="rounded-card border border-linha bg-cartao p-3 text-sm text-tinta-2">
+        <Card role="status" className="p-3 text-sm text-tinta-2">
           Esta loja ainda não tem horário salvo. A semana abaixo é uma sugestão. Ajuste os horários e toque em
           Salvar horários para abrir a loja.
-        </p>
+        </Card>
       )}
 
-      <ul className="flex flex-col divide-y divide-linha rounded-card border border-linha bg-cartao">
+      <Card className="p-0">
+      <ul className="flex flex-col divide-y divide-linha">
         {ORDEM_DIAS.map((dia) => {
           const faixas = semana[dia] ?? []
           const rotulo = DIAS_SEMANA[dia]
@@ -158,15 +159,9 @@ export function EditorHorarioAtendimento({ itens }: { itens: Horario[] }) {
                         aria-label={`${rotulo}: fecha`}
                         className="min-h-11 min-w-0 flex-1 px-2.5 tabular-nums [color-scheme:light] sm:w-32 sm:flex-none"
                       />
-                      <Button
-                        type="button"
-                        variante="ghost"
-                        aria-label={`Remover período ${rotuloFaixa(f.abre, f.fecha)} de ${rotulo}`}
-                        onClick={() => remover(dia, i)}
-                        className="min-h-11 shrink-0 px-2"
-                      >
+                      <BotaoIcone rotulo={`Remover período ${rotuloFaixa(f.abre, f.fecha)} de ${rotulo}`} onClick={() => remover(dia, i)}>
                         <X strokeWidth={1.75} className="size-4" />
-                      </Button>
+                      </BotaoIcone>
                     </div>
                     {f.fecha <= f.abre && f.fecha !== f.abre && (
                       <p className="text-xs text-tinta-2">Termina no dia seguinte.</p>
@@ -185,7 +180,7 @@ export function EditorHorarioAtendimento({ itens }: { itens: Horario[] }) {
                     type="button"
                     variante="ghost"
                     onClick={() => adicionar(dia)}
-                    className="min-h-9 px-2 text-sm"
+                    className="min-h-9 px-2 text-sm pointer-coarse:min-h-11"
                   >
                     <Plus strokeWidth={1.75} className="size-4" />
                     {faixas.length === 0 ? 'Abrir neste dia' : 'Mais um período'}
@@ -196,7 +191,7 @@ export function EditorHorarioAtendimento({ itens }: { itens: Horario[] }) {
                       variante="ghost"
                       aria-label={`Copiar ${rotulo} para os outros dias`}
                       onClick={() => copiarParaOutros(dia)}
-                      className="min-h-9 px-2 text-sm"
+                      className="min-h-9 px-2 text-sm pointer-coarse:min-h-11"
                     >
                       <Copy strokeWidth={1.75} className="size-4" />
                       Copiar para os outros dias
@@ -208,6 +203,7 @@ export function EditorHorarioAtendimento({ itens }: { itens: Horario[] }) {
           )
         })}
       </ul>
+      </Card>
 
       {erroGeral && (
         <p role="alert" className="text-sm text-barro-texto">

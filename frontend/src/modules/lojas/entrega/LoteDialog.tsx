@@ -1,7 +1,7 @@
 // Importacao rapida: varios bairros com os mesmos valores (transacional: tudo ou nada).
 import { useState } from 'react'
 import { ApiError } from '@/shared/api_client'
-import { Banner, Button, Dialog, Field, MoneyInput, useToast } from '@/shared/ui'
+import { Banner, Button, Dialog, Field, MoneyInput, useToast, Textarea } from '@/shared/ui'
 import { useCriarZonasEmLote } from './api'
 
 interface Props {
@@ -62,12 +62,11 @@ function Formulario({ aoFechar }: { aoFechar: () => void }) {
       }}
     >
       <Field label="Bairros" dica="Um por linha, ou separados por vírgula. Cada bairro vira uma zona com os mesmos valores.">
-        <textarea
+        <Textarea
           value={texto}
           onChange={(e) => setTexto(e.target.value)}
           rows={6}
           placeholder={'Centro\nVila Madalena\nPinheiros'}
-          className="w-full resize-y rounded-input border border-linha-campo bg-cartao px-3 py-2.5 text-sm text-tinta placeholder:text-tinta-2/90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
         />
       </Field>
       <p className="-mt-2 text-xs text-tinta-2">

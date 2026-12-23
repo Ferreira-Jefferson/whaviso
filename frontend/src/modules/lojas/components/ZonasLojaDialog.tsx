@@ -2,7 +2,7 @@
 // As zonas operam na loja ativa do shell (header x-loja-id): abrir o diálogo torna a loja ativa.
 import { useEffect } from 'react'
 import { useTenant } from '@/shared/tenant'
-import { Dialog } from '@/shared/ui'
+import { Dialog, Card } from '@/shared/ui'
 import type { LojaSaida as Loja } from '@/shared/contracts/_generated/lojas'
 import { GestaoEntrega } from '../entrega/GestaoEntrega'
 
@@ -18,7 +18,7 @@ export function ZonasLojaDialog({ loja, onFechar }: { loja: Loja; onFechar: () =
       {lojaAtiva?.id === loja.id ? (
         <GestaoEntrega />
       ) : (
-        <div className="rounded-card border border-linha bg-papel-2 p-4 text-sm text-tinta-2">Preparando a loja...</div>
+        <Card className="bg-papel-2 p-4 text-sm text-tinta-2">Preparando a loja...</Card>
       )}
     </Dialog>
   )

@@ -6,7 +6,7 @@
 // (America/Sao_Paulo): o backend decide, a tela so edita o cadastro.
 import { useState, type ReactNode } from 'react'
 import { CalendarClock, Clock, CalendarPlus2 } from 'lucide-react'
-import { ErrorState, Skeleton, Tabs, type TabItem } from '@/shared/ui'
+import { ErrorState, Skeleton, Tabs, type TabItem, Card, IconChip } from '@/shared/ui'
 import { useAgendamento, useAgora, useExcecoes, useHorarios } from './api'
 import { EstadoAgora } from './EstadoAgora'
 import { EditorHorarioAtendimento } from './EditorHorarioAtendimento'
@@ -111,9 +111,7 @@ function Secao({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 flex size-9 flex-none items-center justify-center rounded-full bg-salvia-claro text-salvia">
-          {icone}
-        </span>
+        <IconChip className="mt-0.5 size-9">{icone}</IconChip>
         <div className="min-w-0">
           <h3 className="font-display text-lg font-semibold text-tinta">{titulo}</h3>
           <p className="mt-0.5 text-sm text-tinta-2">{descricao}</p>
@@ -126,10 +124,10 @@ function Secao({
 
 function EsqueletoLinhas() {
   return (
-    <div aria-busy="true" aria-label="Carregando" className="flex flex-col gap-2 rounded-card border border-linha bg-cartao p-4">
+    <Card aria-busy="true" aria-label="Carregando" className="flex flex-col gap-2 p-4">
       {[0, 1, 2, 3].map((i) => (
         <Skeleton key={i} className="h-11 w-full" />
       ))}
-    </div>
+    </Card>
   )
 }

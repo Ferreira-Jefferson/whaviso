@@ -38,7 +38,7 @@ export function CardLoja({
   // Quem gerencia vê as zonas pelo Editar; os demais com a permissão de ver ganham a visão de leitura.
   const verZonas = !podeGerir && podeVerZonas && onVerZonas != null
   return (
-    <Card className={cn('flex flex-col gap-4', !loja.ativo && 'opacity-70')}>
+    <Card className="flex flex-col gap-4">
       <div className="flex items-start gap-3">
         <AvatarLoja loja={loja} className="size-11" />
         <div className="min-w-0 flex-1">
