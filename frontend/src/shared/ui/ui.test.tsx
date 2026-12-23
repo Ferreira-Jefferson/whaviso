@@ -31,8 +31,13 @@ describe('ui kit', () => {
       </Button>,
     )
     const b = screen.getByRole('button', { name: /Salvar/ }) as HTMLButtonElement
-    expect(b.disabled).toBe(true)
+    // aria-disabled, não disabled: o foco fica no botão, e o clique não passa.
+    expect(b.disabled).toBe(false)
+    expect(b.getAttribute('aria-disabled')).toBe('true')
     expect(b.getAttribute('aria-busy')).toBe('true')
+    fireEvent.click(b)
+    fireEvent.click(b)
+    expect(onClick).toHaveBeenCalledTimes(1)
   })
 
   it('Input: aria-invalid quando invalido', () => {

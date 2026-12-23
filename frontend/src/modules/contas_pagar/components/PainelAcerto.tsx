@@ -19,6 +19,7 @@ import {
   Skeleton,
   StatCard,
   useToast,
+  useLevarFoco,
   Dado,
   Field,
   Recolhivel,
@@ -40,6 +41,8 @@ export function PainelAcerto() {
   const acerto = useAcertoPeriodo(de, ate, de <= ate)
   const pagar = usePagarAcerto()
   const { mostrarToast } = useToast()
+  // Pago, o botão "Marcar como pago" some: o foco vai para o cartão do motoboy.
+  const levarFoco = useLevarFoco()
   const linhas = acerto.data?.linhas ?? []
   const periodoInvalido = de > ate
 
@@ -51,6 +54,7 @@ export function PainelAcerto() {
       {
         onSuccess: () => {
           mostrarToast('Pagamento registrado.', { tom: 'sucesso' })
+          levarFoco(() => document.querySelector<HTMLElement>(`[data-acerto="${pagando.motoboy_id}"]`))
           setPagando(null)
         },
         onError: (e) => {
@@ -121,7 +125,13 @@ export function PainelAcerto() {
           </div>
           <ul className="flex flex-col gap-3">
             {linhas.map((l) => (
-              <li key={l.motoboy_id}>
+              <li
+                key={l.motoboy_id}
+                data-acerto={l.motoboy_id}
+                tabIndex={-1}
+                aria-label={`Acerto de ${l.motoboy_nome}`}
+                className="rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia"
+              >
                 <LinhaAcerto
                   linha={l}
                   aoAjustar={() => setAjustando(l)}

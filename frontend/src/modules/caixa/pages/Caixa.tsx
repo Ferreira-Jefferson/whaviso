@@ -2,9 +2,9 @@
 // (saldo inicial). Com sessao aberta: resumo (totais por forma, movimentos) e as acoes
 // Registrar venda / Sangria / Suprimento / Fechar caixa. Tudo em centavos.
 // Estados loading/empty/error; mobile-first. Rota 'caixa' (grupo painel).
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Lock, Minus, Plus, TrendingUp, Wallet } from 'lucide-react'
-import { Banner, Button, Card, EmptyState, ErrorState, Pagina, SectionHeader, Skeleton, useToast } from '@/shared/ui'
+import { Banner, Button, Card, EmptyState, ErrorState, Pagina, SectionHeader, Skeleton, useLevarFoco, useToast } from '@/shared/ui'
 import { ApiError } from '@/shared/api_client'
 import { useLojaAtiva } from '@/shared/tenant'
 import { formatarCentavos } from '@/shared/format'
@@ -42,6 +42,10 @@ export default function Caixa() {
   const fechar = useFecharCaixa()
   const incluirAnteriores = useIncluirAnteriores()
   const { mostrarToast } = useToast()
+  // Abrir e fechar o caixa trocam os botões da tela: o foco vai para a próxima ação.
+  const levarFoco = useLevarFoco()
+  const botaoAbrir = useRef<HTMLButtonElement>(null)
+  const botaoVender = useRef<HTMLButtonElement>(null)
 
   const [dialog, setDialog] = useState<DialogAtivo>(null)
   const [erroDialog, setErroDialog] = useState<string | null>(null)
@@ -72,6 +76,7 @@ export default function Caixa() {
       {
         onSuccess: () => {
           setFechadoId(null)
+          levarFoco(() => botaoVender.current)
           fecharDialog()
           mostrarToast('Caixa aberto.')
         },
@@ -102,6 +107,7 @@ export default function Caixa() {
       { caixaId: caixa.id, saldo_informado_centavos: dados.saldoInformadoCentavos, observacoes: dados.observacoes },
       {
         onSuccess: (resultado) => {
+          levarFoco(() => botaoAbrir.current)
           fecharDialog()
           setFechadoId(resultado.id)
           const dif = resultado.diferenca_centavos ?? 0
@@ -141,7 +147,7 @@ export default function Caixa() {
       }
       acoes={
         caixa ? (
-          <Button variante="primary" onClick={() => abrirDialog('venda')}>
+          <Button ref={botaoVender} variante="primary" onClick={() => abrirDialog('venda')}>
             <Plus strokeWidth={1.75} className="size-4" aria-hidden />
             Registrar venda
           </Button>
@@ -171,7 +177,7 @@ export default function Caixa() {
           titulo="Nenhum caixa aberto"
           descricao="Abra o caixa informando o troco que já está na gaveta. Ao fechar, o dia soma balcão, salão, delivery e fiado recebido."
           acao={
-            <Button variante="primary" onClick={() => abrirDialog('abrir')}>
+            <Button ref={botaoAbrir} variante="primary" onClick={() => abrirDialog('abrir')}>
               <Wallet strokeWidth={1.75} className="size-4" aria-hidden />
               Abrir caixa
             </Button>

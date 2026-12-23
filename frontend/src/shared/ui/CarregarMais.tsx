@@ -1,6 +1,6 @@
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Button } from './Button'
 import { cn } from './cn'
-import { Spinner } from './Spinner'
 
 interface CarregarMaisProps {
   /** Há próxima página? Sem ela, nada aparece. */
@@ -28,22 +28,42 @@ export function CarregarMais({
   tamanho = 'md',
   className,
 }: CarregarMaisProps) {
-  if (!temMais) return null
+  // O botão some na última página: o foco vai para o aviso de fim, no mesmo lugar.
+  const [usado, setUsado] = useState(false)
+  const fim = useRef<HTMLParagraphElement>(null)
+  const acabou = temMais === false && usado
+  useLayoutEffect(() => {
+    if (acabou && document.activeElement === document.body) fim.current?.focus()
+  }, [acabou])
+
+  if (!temMais) {
+    if (!acabou) return null
+    return (
+      <div className={cn('flex justify-center', className)}>
+        <p
+          ref={fim}
+          tabIndex={-1}
+          onBlur={() => setUsado(false)}
+          className="rounded-input px-2 py-1 text-miudo text-tinta-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia"
+        >
+          Não há mais para carregar.
+        </p>
+      </div>
+    )
+  }
   return (
     <div className={cn('flex justify-center', className)}>
-      {/* aria-disabled, não disabled: o botão mantém o foco do teclado enquanto a página chega. */}
       <Button
         type="button"
         variante={variante}
         tamanho={tamanho}
-        aria-disabled={carregando || undefined}
-        aria-busy={carregando}
+        loading={carregando}
+        onBlur={() => setUsado(false)}
         onClick={() => {
-          if (!carregando) aoCarregar()
+          setUsado(true)
+          aoCarregar()
         }}
-        className="aria-disabled:cursor-progress aria-disabled:opacity-70"
       >
-        {carregando && <Spinner />}
         {rotulo}
       </Button>
     </div>

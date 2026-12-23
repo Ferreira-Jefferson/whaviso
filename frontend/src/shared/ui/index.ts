@@ -2,6 +2,7 @@
 // (MoneyInput, CycleTimeline, WhatsAppPreview, etc.) entram quando usados.
 export { cn } from './cn'
 export { Button } from './Button'
+export { useLevarFoco } from './useLevarFoco'
 export { Card } from './Card'
 export { Avatar } from './Avatar'
 export { IconChip } from './IconChip'

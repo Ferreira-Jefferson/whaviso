@@ -1,11 +1,11 @@
 // Card de uma corrida (1 motoboy, N pedidos, ordem de parada). Em `montando` da para trocar o
 // motoboy, reordenar (subir/descer), remover paradas, despachar ou cancelar; em `despachada`
 // da para concluir. As regras (409/422) sao da api: a mensagem volta num Banner no card.
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, X } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { formatarCentavos, formatarHora, textoPagamento } from '@/shared/format'
-import { Badge, Banner, Button, Card, ConfirmDialog, FormaEntregaDialog, Select, useToast, BotaoIcone } from '@/shared/ui'
+import { Badge, Banner, Button, Card, ConfirmDialog, FormaEntregaDialog, Select, useToast, BotaoIcone, useLevarFoco } from '@/shared/ui'
 import type { FormaNaEntrega } from '@/shared/ui'
 import {
   useAcaoCorrida,
@@ -37,6 +37,8 @@ interface Props {
   /** Despachou, mas o aviso ao motoboy não saiu: a página mostra o alerta com o motivo. */
   /** Chamada no início de toda ação da corrida com null (limpa o aviso antigo) e, se o despacho não avisou o motoboy, com o motivo. */
   aoSemAviso?: (motivo: MotivoSemAviso | null) => void
+  /** Corrida concluída ou cancelada: o cartão vai sair da tela e a página leva o foco. */
+  aoEncerrar?: () => void
 }
 
 const TOM = { montando: 'atencao', despachada: 'marca', concluida: 'sucesso', cancelada: 'neutro' } as const
@@ -51,7 +53,7 @@ function mensagem(e: unknown, padrao: string): string {
   return e instanceof ApiError ? e.message : padrao
 }
 
-export function CorridaCard({ corrida, motoboys, lojaNome, lojaPorParada = false, aoSemAviso }: Props) {
+export function CorridaCard({ corrida, motoboys, lojaNome, lojaPorParada = false, aoSemAviso, aoEncerrar }: Props) {
   const estado = estadoDaCorrida(corrida)
   const editavel = estado === 'montando'
   const paradas = [...corrida.paradas].sort((a, b) => (a.ordem_parada ?? 0) - (b.ordem_parada ?? 0))
@@ -65,6 +67,8 @@ export function CorridaCard({ corrida, motoboys, lojaNome, lojaPorParada = false
   const remover = useRemoverPedidoDaCorrida()
   const trocarMotoboy = useTrocarMotoboyDaCorrida()
   const { mostrarToast } = useToast()
+  const levarFoco = useLevarFoco()
+  const botaoConcluir = useRef<HTMLButtonElement>(null)
   const ocupado = acao.isPending || reordenar.isPending || remover.isPending || trocarMotoboy.isPending
 
   // Concluir pergunta a forma só dos pedidos que ainda não têm: um diálogo por pedido, na ordem das paradas.
@@ -95,6 +99,9 @@ export function CorridaCard({ corrida, motoboys, lojaNome, lojaPorParada = false
         onSuccess: (resposta) => {
           setConfirmarCancelar(false)
           setConfirmarForaDaArea(false)
+          // Despachada, a ação seguinte é concluir; concluída ou cancelada, o cartão sai da tela.
+          if (a === 'despachar') levarFoco(() => botaoConcluir.current)
+          else aoEncerrar?.()
           mostrarToast(TEXTO_SUCESSO[a], { tom: 'sucesso' })
           const semAviso = a === 'despachar' ? motivoSemAviso(resposta) : null
           if (semAviso) aoSemAviso?.(semAviso)
@@ -253,7 +260,7 @@ export function CorridaCard({ corrida, motoboys, lojaNome, lojaPorParada = false
       )}
       {estado === 'despachada' && (
         <div className="flex flex-wrap gap-2">
-          <Button loading={acao.isPending} disabled={ocupado} onClick={pedirConclusao}>
+          <Button ref={botaoConcluir} loading={acao.isPending} disabled={ocupado} onClick={pedirConclusao}>
             Concluir corrida
           </Button>
           <p className="basis-full text-xs text-tinta-2">

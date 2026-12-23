@@ -31,8 +31,12 @@ export function Switch({ ligado, onMudar, rotulo, carregando, disabled, compacto
       aria-checked={ligado}
       aria-label={rotulo}
       aria-busy={carregando || undefined}
-      disabled={inativo}
-      onClick={() => onMudar(!ligado)}
+      // Na espera, aria-disabled: o foco do teclado fica no interruptor (ver Button).
+      disabled={disabled && !carregando}
+      aria-disabled={carregando || undefined}
+      onClick={() => {
+        if (!carregando) onMudar(!ligado)
+      }}
       className={cn(
         'relative inline-flex items-center px-1.5',
         // No toque, o compacto ganha a área de 44px sem mudar o espaço que ocupa.

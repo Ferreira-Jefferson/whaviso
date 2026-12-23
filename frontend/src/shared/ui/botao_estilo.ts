@@ -13,7 +13,7 @@ const TAMANHOS: Record<TamanhoBotao, string> = {
 }
 
 const VARIANTES: Record<VarianteBotao, string> = {
-  primary: 'bg-salvia text-papel hover:bg-tinta disabled:bg-salvia/60',
+  primary: 'bg-salvia text-papel hover:bg-tinta disabled:bg-salvia/60 aria-disabled:bg-salvia/60',
   secondary: 'bg-cartao text-tinta border border-linha hover:bg-papel-2',
   ghost: 'bg-transparent text-salvia hover:bg-salvia-claro',
   destructive: 'bg-barro text-papel hover:opacity-90',
@@ -24,7 +24,7 @@ export function classesBotao(variante: VarianteBotao = 'primary', tamanho: Taman
     'inline-flex min-h-11 items-center justify-center gap-2 rounded-pill pointer-coarse:min-w-11',
     'text-sm font-medium transition-[background-color,opacity] duration-150',
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia',
-    'disabled:cursor-not-allowed',
+    'disabled:cursor-not-allowed aria-disabled:cursor-not-allowed',
     TAMANHOS[tamanho],
     VARIANTES[variante],
     className,

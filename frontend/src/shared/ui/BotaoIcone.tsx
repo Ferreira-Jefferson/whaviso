@@ -7,7 +7,7 @@ type Variante = 'neutro' | 'borda' | 'cheio' | 'perigo'
 const VARIANTES: Record<Variante, string> = {
   neutro: 'text-tinta-2 hover:bg-papel-2 hover:text-tinta',
   borda: 'border border-linha bg-cartao text-tinta hover:bg-papel-2',
-  cheio: 'bg-salvia text-papel hover:bg-tinta disabled:bg-salvia/50',
+  cheio: 'bg-salvia text-papel hover:bg-tinta disabled:bg-salvia/50 aria-disabled:bg-salvia/50',
   perigo: 'text-barro-texto hover:bg-barro/10',
 }
 
@@ -36,6 +36,7 @@ export function BotaoIcone({
   className,
   type = 'button',
   title,
+  onClick,
   ...rest
 }: BotaoIconeProps) {
   return (
@@ -44,15 +45,25 @@ export function BotaoIcone({
       aria-label={rotulo}
       title={title ?? rotulo}
       aria-busy={carregando || undefined}
-      disabled={disabled || carregando}
+      // Na espera, aria-disabled: o foco do teclado fica no botão (ver Button).
+      disabled={disabled && !carregando}
+      aria-disabled={carregando || undefined}
       className={cn(
         'inline-flex size-11 flex-none items-center justify-center rounded-pill transition-colors',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia',
-        'disabled:cursor-not-allowed disabled:opacity-60',
+        'disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60',
         VARIANTES[variante],
         className,
       )}
       {...rest}
+      onClick={(e) => {
+        if (carregando) {
+          e.preventDefault()
+          e.stopPropagation()
+          return
+        }
+        onClick?.(e)
+      }}
     >
       {carregando ? <Spinner /> : children}
     </button>

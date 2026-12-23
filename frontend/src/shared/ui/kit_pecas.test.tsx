@@ -31,7 +31,10 @@ describe('BotaoIcone', () => {
     fireEvent.click(botao)
     expect(onClick).toHaveBeenCalledTimes(1)
     rerender(<BotaoIcone rotulo="Voltar" carregando onClick={onClick}>x</BotaoIcone>)
-    expect(screen.getByRole('button', { name: 'Voltar' })).toHaveProperty('disabled', true)
+    const depois = screen.getByRole('button', { name: 'Voltar' })
+    expect(depois.getAttribute('aria-disabled')).toBe('true')
+    fireEvent.click(depois)
+    expect(onClick).toHaveBeenCalledTimes(1)
   })
 })
 

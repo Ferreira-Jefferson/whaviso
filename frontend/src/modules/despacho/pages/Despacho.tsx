@@ -23,6 +23,7 @@ import {
   LinkTexto,
   Avatar,
   SectionHeader,
+  useLevarFoco,
 } from '@/shared/ui'
 import type { FormaNaEntrega } from '@/shared/ui'
 import {
@@ -70,6 +71,12 @@ export default function Despacho() {
   const [erro, setErro] = useState<string | null>(null)
   const [semAviso, setSemAviso] = useState<MotivoSemAviso | null>(null)
   const [atribuindoId, setAtribuindoId] = useState<string | null>(null)
+  // Criar ou completar a corrida tira o cartão da seleção da tela: o foco vai para a corrida.
+  const levarFoco = useLevarFoco()
+  const focarCorrida = (id: string | undefined) => levarFoco(() => document.querySelector<HTMLElement>(`[data-corrida="${id}"]`))
+  // O cartão que sai da lista leva o botão junto: o foco vai para o bloco onde o pedido estava ou entrou.
+  const focarBloco = (bloco: 'prontos' | 'na-rua' | 'corridas') =>
+    levarFoco(() => document.querySelector<HTMLElement>(`[aria-labelledby="titulo-${bloco}"]`))
 
   const prontos = useMemo(() => painel.data?.pedidos_prontos ?? [], [painel.data])
   const retiradas = useMemo(() => painel.data?.retiradas_prontas ?? [], [painel.data])
@@ -112,6 +119,7 @@ export default function Despacho() {
     setSaindoId(pedidoId)
     const opcoes = {
       onSuccess: (resposta: unknown) => {
+        focarBloco(retirada ? 'prontos' : 'na-rua')
         mostrarToast(retirada ? 'Retirada registrada.' : 'Pedido saiu para entrega.', { tom: 'sucesso' })
         const motivo = retirada ? null : motivoSemAviso(resposta)
         if (motivo) setSemAviso(motivo)
@@ -147,7 +155,10 @@ export default function Despacho() {
     entregue.mutate(
       { pedidoId, forma },
       {
-        onSuccess: () => mostrarToast('Pedido entregue.', { tom: 'sucesso' }),
+        onSuccess: () => {
+          focarBloco('na-rua')
+          mostrarToast('Pedido entregue.', { tom: 'sucesso' })
+        },
         onError: (e) => setErro(mensagem(e, 'Não foi possível marcar como entregue. Tente de novo.')),
         onSettled: () => setSaindoId(null),
       },
@@ -173,7 +184,8 @@ export default function Despacho() {
     criar.mutate(
       { motoboyId: motoboyNova || undefined, pedidoIds: idsSelecionados },
       {
-        onSuccess: () => {
+        onSuccess: (corrida) => {
+          focarCorrida(corrida?.id)
           setSelecionados(new Set())
           setMotoboyNova('')
           mostrarToast('Corrida criada. Confira a ordem das paradas e despache.', { tom: 'sucesso' })
@@ -191,6 +203,7 @@ export default function Despacho() {
       { corridaId: alvoValido, pedidoIds: idsSelecionados },
       {
         onSuccess: () => {
+          focarCorrida(alvoValido)
           setSelecionados(new Set())
           mostrarToast('Pedidos adicionados à corrida.', { tom: 'sucesso' })
         },
@@ -271,7 +284,11 @@ export default function Despacho() {
             </Banner>
           )}
 
-          <section aria-labelledby="titulo-prontos" className="flex flex-col gap-3">
+          <section
+            aria-labelledby="titulo-prontos"
+            tabIndex={-1}
+            className="flex flex-col gap-3 rounded-card focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-salvia"
+          >
             <SectionHeader
               id="titulo-prontos"
               titulo="Prontos para sair"
@@ -381,7 +398,11 @@ export default function Despacho() {
             </section>
           )}
 
- <section aria-labelledby="titulo-na-rua" className="flex flex-col gap-3">
+ <section
+            aria-labelledby="titulo-na-rua"
+            tabIndex={-1}
+            className="flex flex-col gap-3 rounded-card focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-salvia"
+          >
             <SectionHeader
               id="titulo-na-rua"
               titulo="Na rua"
@@ -404,7 +425,11 @@ export default function Despacho() {
             )}
           </section>
 
-          <section aria-labelledby="titulo-corridas" className="flex flex-col gap-3">
+          <section
+            aria-labelledby="titulo-corridas"
+            tabIndex={-1}
+            className="flex flex-col gap-3 rounded-card focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-salvia"
+          >
             <SectionHeader
               id="titulo-corridas"
               titulo="Corridas"
@@ -418,9 +443,15 @@ export default function Despacho() {
               />
             ) : (
               <ul className="grid grid-cols-1 gap-3 xl:grid-cols-2">
-                {corridas.map((c) => (
-                  <li key={c.id}>
-                    <CorridaCard corrida={c} motoboys={motoboys} lojaNome={lojaNome} lojaPorParada={esteira} aoSemAviso={setSemAviso} />
+                {corridas.map((c, i) => (
+                  <li
+                    key={c.id}
+                    data-corrida={c.id}
+                    tabIndex={-1}
+                    aria-label={`Corrida ${i + 1}${c.motoboy_nome ? ` (${c.motoboy_nome})` : ''}`}
+                    className="rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia"
+                  >
+                    <CorridaCard corrida={c} motoboys={motoboys} lojaNome={lojaNome} lojaPorParada={esteira} aoSemAviso={setSemAviso} aoEncerrar={() => focarBloco('corridas')} />
                   </li>
                 ))}
               </ul>
