@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ApiError } from '@/shared/api_client'
 import { formatarCentavos, OPCOES_FORMA_PAGAMENTO, type FormaPagamentoChave } from '@/shared/format'
-import { Button, MoneyInput, Select, useToast } from '@/shared/ui'
+import { Banner, Button, Field, MoneyInput, SecaoJanela, Select, Textarea, useToast } from '@/shared/ui'
 import type { PedidoDetalheSaida } from '@/shared/contracts/_generated/pedidos'
 import type { PagamentoSaida } from '@/shared/contracts/_generated/pagamentos'
 import { useCobrarPixDoPedido, useModoPix, useRegistrarSinal } from '../api'
@@ -66,8 +66,7 @@ export function SinalEncomenda({ p }: { p: PedidoDetalheSaida }) {
   }
 
   return (
-    <section>
-      <h3 className="mb-1 text-mini font-bold uppercase tracking-[0.06em] text-tinta-2">Sinal da encomenda</h3>
+    <SecaoJanela titulo="Sinal da encomenda" className="mt-0">
       <p>
         Sinal pago: <b>{formatarCentavos(p.sinal_centavos)}</b> · Falta receber: <b>{formatarCentavos(falta)}</b>
       </p>
@@ -104,13 +103,7 @@ export function SinalEncomenda({ p }: { p: PedidoDetalheSaida }) {
           <p>
             Pix de <b>{formatarCentavos(pix.valor_centavos)}</b> gerado. Envie o código para o cliente pagar.
           </p>
-          <textarea
-            readOnly
-            aria-label="Código Pix copia e cola"
-            value={pix.br_code}
-            rows={3}
-            className="w-full rounded-md border border-linha-campo p-2 font-mono text-xs"
-          />
+          <Textarea readOnly aria-label="Código Pix copia e cola" value={pix.br_code} rows={3} className="font-mono text-xs" />
           <Button variante="secondary" onClick={() => void copiar()}>
             Copiar código
           </Button>
@@ -125,14 +118,14 @@ export function SinalEncomenda({ p }: { p: PedidoDetalheSaida }) {
       )}
 
       <div className="mt-3 flex items-end gap-2">
-        <label className="grid flex-1 gap-1 text-sm text-tinta-2">
-          Valor do sinal recebido
-          <MoneyInput value={valor} onChange={setValor} aria-label="Valor do sinal recebido" className="min-h-11" />
-        </label>
-        <label className="grid gap-1 text-sm text-tinta-2">
-          Forma do sinal
+        <div className="min-w-0 flex-1">
+          <Field label="Valor do sinal recebido">
+            <MoneyInput value={valor} onChange={setValor} aria-label="Valor do sinal recebido" className="min-h-11" />
+          </Field>
+        </div>
+        <Field label="Forma do sinal">
           <Select ariaLabel="Forma do sinal" value={forma} onChange={setForma} options={OPCOES_FORMA_SINAL} />
-        </label>
+        </Field>
         {/* Sem o mousedown, o clique tira o foco do campo: o eco "Vale R$" some, a linha encolhe, o botão
             sobe e o primeiro clique se perde (patricia-r7v-16). */}
         <Button variante="secondary" loading={registrar.isPending} onMouseDown={(e) => e.preventDefault()} onClick={salvar}>
@@ -140,10 +133,10 @@ export function SinalEncomenda({ p }: { p: PedidoDetalheSaida }) {
         </Button>
       </div>
       {erro && (
-        <p role="alert" className="mt-2 text-barro-texto">
+        <Banner tom="erro" className="mt-2">
           {erro}
-        </p>
+        </Banner>
       )}
-    </section>
+    </SecaoJanela>
   )
 }

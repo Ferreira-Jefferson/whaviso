@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { PedidoCard } from '@/shared/contracts/_generated/pedidos'
 import { diaSaoPaulo, formatarCentavos, formatarHora, rotuloCliente } from '@/shared/format'
-import { Button, EmptyState, ErrorState, Skeleton } from '@/shared/ui'
+import { BotaoIcone, Card, CartaoClicavel, EmptyState, ErrorState, Skeleton } from '@/shared/ui'
 import { useEncomendas } from '../api'
 import { semanaDe, somarDias, textoSinalDoCard } from '../estados'
 
@@ -28,15 +28,15 @@ export function EncomendasSemana({ aoAbrirDetalhe }: Props) {
   return (
     <section aria-label="Encomendas da semana" className="mt-4">
       <div className="mb-3 flex items-center gap-2">
-        <Button variante="secondary" aria-label="Semana anterior" onClick={() => setAncora(somarDias(de, -7))}>
+        <BotaoIcone variante="borda" rotulo="Semana anterior" onClick={() => setAncora(somarDias(de, -7))}>
           <ChevronLeft className="size-4" aria-hidden />
-        </Button>
+        </BotaoIcone>
         <p className="flex-1 text-center text-sm font-bold">
           {rotuloDia(de)} a {rotuloDia(ate)}
         </p>
-        <Button variante="secondary" aria-label="Próxima semana" onClick={() => setAncora(somarDias(de, 7))}>
+        <BotaoIcone variante="borda" rotulo="Próxima semana" onClick={() => setAncora(somarDias(de, 7))}>
           <ChevronRight className="size-4" aria-hidden />
-        </Button>
+        </BotaoIcone>
       </div>
 
       {consulta.isPending && <Skeleton className="h-40 w-full" />}
@@ -51,19 +51,16 @@ export function EncomendasSemana({ aoAbrirDetalhe }: Props) {
             const dia = somarDias(de, i)
             const cards = porDia.get(dia) ?? []
             return (
-              <div key={dia} className="rounded-card border border-linha bg-cartao p-2.5">
-                <h3 className="mb-2 text-xs font-bold uppercase tracking-[0.06em] text-tinta-2">
+              <Card key={dia} className="p-2.5">
+                <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-tinta-2">
                   {nome} <span className="font-normal">{rotuloDia(dia)}</span>
                 </h3>
                 {cards.length === 0 && <p className="text-xs text-tinta-2">Sem encomendas.</p>}
                 <ul className="grid gap-2">
                   {cards.map((c) => (
                     <li key={c.id}>
-                      <button
-                        type="button"
-                        onClick={() => aoAbrirDetalhe(c)}
-                        className="w-full rounded-input border border-linha p-2 text-left text-miudo hover:border-salvia focus-visible:outline-2 focus-visible:outline-salvia"
-                      >
+                      <CartaoClicavel denso onClick={() => aoAbrirDetalhe(c)} className="p-2 text-miudo">
+                        <span className="min-w-0 flex-1">
                         <b className="tabular-nums">{c.agendado_para ? formatarHora(c.agendado_para) : ''}</b> · {c.codigo}
                         <span className="block text-tinta-2">{rotuloCliente(c.cliente_nome)}</span>
                         <span className="block tabular-nums">{formatarCentavos(c.total_centavos)}</span>
@@ -72,11 +69,12 @@ export function EncomendasSemana({ aoAbrirDetalhe }: Props) {
                             ? textoSinalDoCard(c.total_centavos, c.sinal_centavos, c.falta_receber_centavos, c.status, formatarCentavos, c.forma_pagamento ?? null)
                             : 'Sem sinal'}
                         </span>
-                      </button>
+                        </span>
+                      </CartaoClicavel>
                     </li>
                   ))}
                 </ul>
-              </div>
+              </Card>
             )
           })}
         </div>

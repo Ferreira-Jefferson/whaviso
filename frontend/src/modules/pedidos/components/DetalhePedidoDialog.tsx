@@ -1,7 +1,8 @@
-import { Link } from 'react-router'
 import { formatarCentavos, formatarData, formatarHora, rotuloCliente, textoPagamento } from '@/shared/format'
 import { useLojaAtiva, usePodeNaLojaAtiva } from '@/shared/tenant'
-import { AlertaClienteSuspeito, Banner, Button, Dialog, ErrorState, Skeleton, TelefoneRevelavel } from '@/shared/ui'
+import {
+  AlertaClienteSuspeito, Badge, Banner, Button, Dialog, ErrorState, LinkTexto, SecaoJanela, Skeleton, TelefoneRevelavel,
+} from '@/shared/ui'
 import type { PedidoDetalheSaida } from '@/shared/contracts/_generated/pedidos'
 import { usePedido } from '../api'
 import { revelarTelefoneDoCliente } from '../api_manual'
@@ -62,7 +63,7 @@ function Ficha({ p }: { p: PedidoDetalheSaida }) {
         </Banner>
       )}
 
-      <Secao titulo="Cliente">
+      <SecaoJanela className="mt-0" titulo="Cliente">
         <p className="font-bold">{rotuloCliente(p.cliente?.nome)}</p>
         {p.cliente?.telefone_mascarado && (
           <p className="text-tinta-2">
@@ -73,10 +74,10 @@ function Ficha({ p }: { p: PedidoDetalheSaida }) {
             />
           </p>
         )}
-      </Secao>
+      </SecaoJanela>
 
       {entrega && (
-        <Secao titulo="Endereço de entrega">
+        <SecaoJanela className="mt-0" titulo="Endereço de entrega">
           {p.endereco ? (
             <>
               <p>
@@ -92,10 +93,10 @@ function Ficha({ p }: { p: PedidoDetalheSaida }) {
           ) : (
             <p className="text-tinta-2">Sem endereço cadastrado.</p>
           )}
-        </Secao>
+        </SecaoJanela>
       )}
 
-      <Secao titulo="Itens">
+      <SecaoJanela className="mt-0" titulo="Itens">
         <ul className="grid gap-2">
           {ativos.map((it) => (
             <li key={it.id}>
@@ -118,26 +119,26 @@ function Ficha({ p }: { p: PedidoDetalheSaida }) {
             </li>
           ))}
         </ul>
-      </Secao>
+      </SecaoJanela>
 
       {p.observacao && (
-        <Secao titulo="Observação do pedido">
+        <SecaoJanela className="mt-0" titulo="Observação do pedido">
           <p>{p.observacao}</p>
-        </Secao>
+        </SecaoJanela>
       )}
 
       {p.status !== 'rascunho' && podeFiscal && (
-        <Secao titulo="Nota fiscal">
+        <SecaoJanela className="mt-0" titulo="Nota fiscal">
           <p className="text-sm text-tinta-2">
             Para pôr o CPF ou o CNPJ do comprador na nota, informe o documento no cadastro do cliente ou digite na hora de emitir.
           </p>
-          <Link to="/fiscal" className="mt-1 inline-block text-sm font-medium text-salvia underline">
+          <LinkTexto para="/fiscal" className="mt-1 text-sm">
             Emitir nota deste pedido
-          </Link>
-        </Secao>
+          </LinkTexto>
+        </SecaoJanela>
       )}
 
-      <Secao titulo="Pagamento">
+      <SecaoJanela className="mt-0" titulo="Pagamento">
         <p className="font-bold">{textoPagamento(p, formatarCentavos)}</p>
         {troco != null && <p>Levar {formatarCentavos(troco)} de troco.</p>}
         <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-4 text-sm tabular-nums">
@@ -152,7 +153,7 @@ function Ficha({ p }: { p: PedidoDetalheSaida }) {
           <dt className="font-bold">Total</dt>
           <dd className="font-bold">{formatarCentavos(p.total_centavos)}</dd>
         </dl>
-      </Secao>
+      </SecaoJanela>
 
       {entrega && p.fora_da_area && (
         <Banner tom="atencao">
@@ -166,9 +167,9 @@ function Ficha({ p }: { p: PedidoDetalheSaida }) {
       {(p.status === 'problema' || p.status === 'cancelado') && p.problema_motivo && (
         <Banner tom="erro">
           {p.status === 'cancelado' && (
-            <span className="mr-2 inline-flex items-center rounded-pill bg-barro/15 px-2.5 py-0.5 text-xs font-bold text-barro-texto">
+            <Badge tom="erro" className="mr-2 bg-barro/15 leading-4">
               Cancelado
-            </span>
+            </Badge>
           )}
           <b>{p.status === 'cancelado' ? 'Motivo do cancelamento' : 'Motivo do problema'}:</b> {p.problema_motivo}
           {(p.problema_por || p.problema_em) && (
@@ -183,13 +184,3 @@ function Ficha({ p }: { p: PedidoDetalheSaida }) {
     </div>
   )
 }
-
-function Secao({ titulo, children }: { titulo: string; children: React.ReactNode }) {
-  return (
-    <section>
-      <h3 className="mb-1 text-mini font-bold uppercase tracking-[0.06em] text-tinta-2">{titulo}</h3>
-      {children}
-    </section>
-  )
-}
-

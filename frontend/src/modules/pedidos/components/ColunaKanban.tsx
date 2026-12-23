@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ColunaKanban as Coluna, PedidoCard } from '@/shared/contracts/_generated/pedidos'
-import { cn } from '@/shared/ui'
+import { Badge, cn, Recolhivel } from '@/shared/ui'
 import { CardPedido } from './CardPedido'
 
 const FIO: Record<string, string> = {
@@ -94,7 +94,7 @@ export function ColunaKanban({
         aoSoltar(chave)
       }}
       className={cn(
-        'min-w-0 flex-col md:flex md:min-h-50 md:rounded-[14px] md:border md:transition-colors',
+        'min-w-0 flex-col md:flex md:min-h-50 md:rounded-card md:border md:transition-colors',
         ativaNoMobile ? 'flex' : 'hidden',
         problema ? 'md:border-barro/20 md:bg-barro-claro' : 'md:border-linha md:bg-papel-2',
         aceita && !sobre && 'md:border-salvia/50',
@@ -102,17 +102,18 @@ export function ColunaKanban({
       )}
     >
       <header className="relative hidden items-center gap-2 border-b border-linha px-3.5 pb-2.5 pt-3 md:flex">
-        <span aria-hidden className={cn('absolute -top-px left-3.5 h-[3px] w-9 rounded-b-[3px]', FIO[chave])} />
+        <span aria-hidden className={cn('absolute -top-px left-3.5 h-[3px] w-9 rounded-b-pill', FIO[chave])} />
         <h2 className="font-sans text-base font-bold">{titulo}</h2>
-        <span
+        <Badge
+          tom={problema && itens.length > 0 ? 'erro' : 'neutro'}
           className={cn(
-            'ml-auto min-w-6.5 rounded-pill border px-2 text-center text-miudo font-bold tabular-nums',
-            problema && itens.length > 0 ? 'border-barro/25 bg-barro/10 text-barro-texto' : 'border-linha bg-cartao text-tinta-2',
+            'ml-auto min-w-6.5 justify-center border px-2 text-miudo tabular-nums',
+            problema && itens.length > 0 ? 'border-barro/25' : 'border-linha bg-cartao',
           )}
         >
           {itens.length}
           {temMais ? '+' : ''}
-        </span>
+        </Badge>
       </header>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5 md:p-2.5">
         {itens.length === 0 && (
@@ -122,10 +123,13 @@ export function ColunaKanban({
         )}
         {itens.map(renderCard)}
         {cancelados.length > 0 && (
-          <details className="rounded-card border border-linha bg-cartao/60 p-2">
-            <summary className="min-h-11 cursor-pointer py-2.5 text-sm font-bold text-tinta-2">Cancelados ({cancelados.length})</summary>
-            <div className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-2.5">{cancelados.map(renderCard)}</div>
-          </details>
+          <Recolhivel
+            titulo={`Cancelados (${cancelados.length})`}
+            className="rounded-card border border-linha bg-cartao/60 p-2"
+            classNameTitulo="min-h-11 font-bold"
+          >
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5">{cancelados.map(renderCard)}</div>
+          </Recolhivel>
         )}
         {temMais && <p className="px-2 py-2 text-center text-sm text-tinta-2">Mostrando os mais recentes</p>}
       </div>

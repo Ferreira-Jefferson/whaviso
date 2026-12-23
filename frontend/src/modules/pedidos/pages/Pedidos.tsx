@@ -5,7 +5,7 @@ import { ApiError } from '@/shared/api_client'
 import { diaSaoPaulo, formatarCentavos, formatarData, precisaPerguntarForma } from '@/shared/format'
 import { useRealtime } from '@/shared/realtime'
 import { useLojaAtiva, usePodeNaLojaAtiva } from '@/shared/tenant'
-import { Button, cn, ConfirmDialog, EmptyState, ErrorState, FormaEntregaDialog, SegmentedControl, Skeleton, useToast, type FormaNaEntrega, Contador } from '@/shared/ui'
+import { Badge, Button, Card, cn, ConfirmDialog, EmptyState, ErrorState, FormaEntregaDialog, SegmentedControl, Skeleton, useToast, type FormaNaEntrega, Contador } from '@/shared/ui'
 import { ClipboardList, Plus } from 'lucide-react'
 import { useKanban, useMudarStatus } from '../api'
 import { ColunaKanban } from '../components/ColunaKanban'
@@ -262,13 +262,13 @@ export default function Pedidos() {
         <div>
           <h1 className="text-2xl text-salvia md:text-3xl">Pedidos{loja ? ` · ${loja.nome}` : ''}</h1>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-tinta-2">
-            <span className="inline-flex items-center gap-1.5 rounded-pill bg-folha/10 px-2 py-0.5 text-xs font-bold text-folha-texto">
+            <Badge tom="sucesso" className="gap-1.5 px-2 leading-4">
               <span className="relative flex size-1.5" aria-hidden>
                 <span className="absolute inline-flex size-full animate-ping rounded-full bg-folha opacity-60" />
                 <span className="relative inline-flex size-1.5 rounded-full bg-folha" />
               </span>
               Ao vivo
-            </span>
+            </Badge>
             <span>Hoje, {formatarData(new Date(agora).toISOString())}. Atualiza sozinho quando um pedido muda.</span>
           </p>
         </div>
@@ -314,7 +314,7 @@ export default function Pedidos() {
             {COLUNAS.map((c) => {
               const ativa = colunaAtiva === c.chave
               return (
-                <button
+                <button // kit-excecao: abas do kanban, composição só de pedidos
                   key={c.chave}
                   type="button"
                   role="tab"
@@ -329,14 +329,14 @@ export default function Pedidos() {
                   )}
                 >
                   {c.chave === 'entregue' ? 'Concluído' : c.tituloCurto}
-                  <span
+                  <Badge
                     className={cn(
-                      'rounded-pill px-1.5 text-xs font-bold tabular-nums',
+                      'px-1.5 leading-4 tabular-nums',
                       ativa ? 'bg-sobre-marca/20 text-sobre-marca' : c.chave === 'problema' && problemas > 0 ? 'bg-barro/10 text-barro-texto' : 'bg-papel-2 text-tinta-2',
                     )}
                   >
                     {c.chave === 'problema' ? problemas : (colunas?.[c.chave]?.itens.length ?? 0)}
-                  </span>
+                  </Badge>
                 </button>
               )
             })}
@@ -465,11 +465,11 @@ function EsqueletoQuadro() {
   return (
     <div aria-busy="true" aria-label="Carregando pedidos" className="mt-4 grid gap-3.5 md:auto-cols-[minmax(284px,1fr)] md:grid-flow-col md:overflow-hidden">
       {[0, 1, 2].map((i) => (
-        <div key={i} className="grid content-start gap-2.5 rounded-[14px] border border-linha bg-papel-2 p-3">
+        <Card key={i} className="grid content-start gap-2.5 bg-papel-2 p-3">
           <Skeleton className="h-5 w-1/2" />
           <Skeleton className="h-26" />
           <Skeleton className="h-26" />
-        </div>
+        </Card>
       ))}
     </div>
   )

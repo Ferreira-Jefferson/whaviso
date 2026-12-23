@@ -2,7 +2,10 @@ import { useEffect, useMemo, useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { formatarCentavos, OPCOES_FORMA_PAGAMENTO, ROTULO_FORMA_PAGAMENTO, rotuloCliente, rotuloPrecoItem, type FormaPagamentoChave } from '@/shared/format'
-import { AlertaClienteSuspeito, Banner, Button, Dialog, Field, Input, MoneyInput, PhoneInput, SegmentedControl, Select, SeloSuspeito, Textarea, useToast, VerTaxas, CaixaMarcar } from '@/shared/ui'
+import {
+  AlertaClienteSuspeito, Banner, BotaoIcone, Button, CaixaMarcar, CartaoClicavel, DateInput, Dialog, Field, Input, MoneyInput,
+  OpcaoComPreco, PhoneInput, SegmentedControl, Select, SeloSuspeito, Skeleton, Textarea, useToast, VerTaxas,
+} from '@/shared/ui'
 import type { CategoriaResolvida, ItemResolvido } from '@/shared/contracts/_generated/cardapio'
 import type { PedidoCriarManualEntrada } from '@/shared/contracts/_generated/pedidos'
 import { useCriarPedido } from '../api'
@@ -178,24 +181,27 @@ function EtapaCliente({ aoEscolher, aoFechar }: { aoEscolher: (id: string, nome:
         {busca.trim().length >= 2 && pareceTelefone(busca) && !telefoneCompleto(busca) && (
           <p className="text-sm text-tinta-2">Para buscar por telefone, digite o número completo com DDD.</p>
         )}
-        {achados.isError && (
-          <p role="alert" className="text-sm text-barro-texto">Não foi possível buscar o cliente. Tente de novo.</p>
+        {achados.isLoading && (
+          <div aria-busy="true" aria-label="Buscando cliente">
+            <Skeleton className="h-11" />
+          </div>
         )}
+        {achados.isError && <Banner tom="erro">Não foi possível buscar o cliente. Tente de novo.</Banner>}
         {achados.data && achados.data.itens.length === 0 && busca.trim().length >= 2 && (
           <p className="text-sm text-tinta-2">Nenhum cliente encontrado. Cadastre abaixo.</p>
         )}
         <ul className="grid gap-1.5">
           {achados.data?.itens.map((c) => (
             <li key={c.id}>
-              <button
-                type="button"
+              <CartaoClicavel
+                denso
+                className="justify-between"
                 onClick={() => aoEscolher(c.id, rotuloCliente(c.nome), c.suspeito ? { motivo: c.suspeito_motivo ?? null } : undefined)}
-                className="flex min-h-11 w-full items-center justify-between rounded-input border border-linha bg-cartao px-3 text-left text-sm hover:border-salvia focus-visible:outline-2 focus-visible:outline-salvia"
               >
                 <b>{rotuloCliente(c.nome)}</b>
                 {c.suspeito && <SeloSuspeito />}
                 <span className="ml-auto text-tinta-2">{c.telefone_mascarado}</span>
-              </button>
+              </CartaoClicavel>
             </li>
           ))}
         </ul>
@@ -209,11 +215,7 @@ function EtapaCliente({ aoEscolher, aoFechar }: { aoEscolher: (id: string, nome:
         <Field label="Telefone (WhatsApp)">
           <PhoneInput value={telefone} onChange={setTelefone} />
         </Field>
-        {erro && (
-          <p role="alert" className="text-sm text-barro-texto">
-            {erro}
-          </p>
-        )}
+        {erro && <Banner tom="erro">{erro}</Banner>}
         <div className="flex gap-2">
           <Button variante="secondary" onClick={aoFechar}>
             Cancelar
@@ -478,6 +480,22 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
 
       <section className="grid gap-3">
         <h3 className="text-sm font-bold text-tinta">Itens</h3>
+        {cardapio.isPending && (
+          <div aria-busy="true" aria-label="Carregando itens do cardápio">
+            <Skeleton className="h-11" />
+          </div>
+        )}
+        {cardapio.isError && (
+          <div className="grid gap-2">
+            <Banner tom="erro">Não foi possível carregar o cardápio.</Banner>
+            <Button variante="secondary" onClick={() => void cardapio.refetch()}>
+              Tentar de novo
+            </Button>
+          </div>
+        )}
+        {cardapio.isSuccess && itens.size === 0 && bloqueados.length === 0 && (
+          <Banner tom="info">Nenhum item disponível no cardápio. Cadastre ou ative itens no Cardápio.</Banner>
+        )}
         {linhas.map((l) => {
           const it = itens.get(l.itemId)
           return (
@@ -496,14 +514,13 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
                   className="w-16"
                 />
                 {linhas.length > 1 && (
-                  <button
-                    type="button"
-                    aria-label="Remover item"
+                  <BotaoIcone
+                    variante="perigo"
+                    rotulo="Remover item"
                     onClick={() => setLinhas((ls) => ls.filter((x) => x.chave !== l.chave))}
-                    className="min-h-11 min-w-11 text-barro"
                   >
-                    <Trash2 className="mx-auto size-4" aria-hidden />
-                  </button>
+                    <Trash2 className="size-4" aria-hidden />
+                  </BotaoIcone>
                 )}
               </div>
               {it?.grupos.map((g) => {
@@ -516,16 +533,15 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
                       {g.obrigatorio ? ' (obrigatório)' : ''}
                     </legend>
                     {g.opcoes.filter((o) => o.disponivel).map((o) => (
-                      <label key={o.id} className="flex min-h-9 items-center gap-2">
-                        <input
-                          type={unica ? 'radio' : 'checkbox'}
-                          name={`g-${l.chave}-${g.id}`}
-                          checked={l.opcoes.has(o.id)}
-                          onChange={() => alternarOpcao(l, ids, o.id, unica)}
-                        />
-                        <span className="flex-1">{o.nome}</span>
-                        {o.preco_centavos > 0 && <span className="text-tinta-2">+{formatarCentavos(o.preco_centavos)}</span>}
-                      </label>
+                      <OpcaoComPreco
+                        key={o.id}
+                        tipo={unica ? 'radio' : 'checkbox'}
+                        name={`g-${l.chave}-${g.id}`}
+                        nome={o.nome}
+                        precoCentavos={o.preco_centavos}
+                        checked={l.opcoes.has(o.id)}
+                        onChange={() => alternarOpcao(l, ids, o.id, unica)}
+                      />
                     ))}
                   </fieldset>
                 )
@@ -604,7 +620,7 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
             )}
             <div className="grid grid-cols-2 gap-2">
               <Field label="Dia">
-                <Input type="date" value={dia} onChange={(e) => setDia(e.target.value)} />
+                <DateInput value={dia} onChange={(e) => setDia(e.target.value)} />
               </Field>
               <Field label="Hora">
                 <Input type="time" value={hora} onChange={(e) => setHora(e.target.value)} />
@@ -636,11 +652,7 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
           Total: {formatarCentavos(total)}
           {taxaFinal > 0 && <span className="text-sm font-normal text-tinta-2"> (com entrega de {formatarCentavos(taxaFinal)})</span>}
         </p>
-        {erro && (
-          <p role="alert" className="text-barro-texto">
-            {erro}
-          </p>
-        )}
+        {erro && <Banner tom="erro">{erro}</Banner>}
         <div className="flex gap-2">
           <Button variante="secondary" onClick={aoFechar}>
             Cancelar

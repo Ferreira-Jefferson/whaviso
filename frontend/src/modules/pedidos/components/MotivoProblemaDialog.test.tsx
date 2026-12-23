@@ -21,14 +21,14 @@ describe('MotivoProblemaDialog: aviso de sinal', () => {
 
   it('cancelar com sinal pago diz quanto devolver', () => {
     montar({ cancelamento: true, sinal: 7500 })
-    expect(screen.getByRole('note').textContent).toMatch(/já pagou R\$\s*75,00 de sinal\. Esse valor precisa ser devolvido/)
+    expect(screen.getByRole('status').textContent).toMatch(/já pagou R\$\s*75,00 de sinal\. Esse valor precisa ser devolvido/)
   })
 
   it('sem sinal ou marcando problema, não mostra o aviso', () => {
     montar({ cancelamento: true, sinal: 0 })
-    expect(screen.queryByRole('note')).toBeNull()
+    expect(screen.queryByRole('status')).toBeNull()
     cleanup()
     montar({ cancelamento: false, sinal: 7500 })
-    expect(screen.queryByRole('note')).toBeNull()
+    expect(screen.queryByRole('status')).toBeNull()
   })
 })

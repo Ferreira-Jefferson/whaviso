@@ -1,7 +1,7 @@
 import { AlertCircle, ArrowLeftRight, Ban, Banknote, Bike, CalendarClock, Check, Clock, GripVertical, MapPin, ShoppingBag } from 'lucide-react'
 import type { PedidoCard } from '@/shared/contracts/_generated/pedidos'
 import { useTenant } from '@/shared/tenant'
-import { AlertaClienteSuspeito, cn, Spinner } from '@/shared/ui'
+import { AlertaClienteSuspeito, Badge, BotaoIcone, Button, Card, cn } from '@/shared/ui'
 import { formatarCentavos, formatarData, formatarHora, rotuloCliente, seloDaSituacao, textoPagamento } from '@/shared/format'
 import { acoesDoCard, aguardaMotoboy, destinosMover, minutosDesde, ROTULO_ORIGEM, rotuloEntregador, rotuloTempo, textoSinalDoCard, temMover, textoRetirada, tomDoTempo } from '../estados'
 
@@ -24,10 +24,6 @@ interface Props {
 
 const TOM_TEMPO = { normal: 'text-tinta-2', atencao: 'text-ambar-texto', urgente: 'text-barro-texto' } as const
 
-const BTN =
-  'inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-pill border border-linha bg-cartao px-3 text-sm font-bold ' +
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia disabled:cursor-not-allowed disabled:opacity-60'
-
 /** Comanda: codigo, cliente, modalidade, total e como mover (arrastar no desktop, botao Mover em qualquer lugar). */
 export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, aoCancelarPedido, aoAbrirMover, aoAbrirDetalhe, aoArrastarInicio, aoArrastarFim }: Props) {
   const tenant = useTenant()
@@ -49,7 +45,8 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
   const maisItens = Math.max(0, card.itens.length - 4)
 
   return (
-    <article
+    <Card
+      como="article"
       aria-label={`Pedido ${card.codigo}`}
       draggable={arrastavel}
       onDragStart={(e) => {
@@ -59,7 +56,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
       }}
       onDragEnd={aoArrastarFim}
       className={cn(
-        'group relative rounded-card border bg-cartao transition-shadow',
+        'group relative p-0 transition-shadow',
         arrastavel && 'md:cursor-grab md:active:cursor-grabbing',
         destacado
           ? 'border-salvia ring-2 ring-salvia shadow-elevado'
@@ -72,7 +69,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
           className="pointer-events-none absolute right-0 top-3 hidden size-3.5 text-tinta-2 opacity-0 transition-opacity group-hover:opacity-70 md:block"
         />
       )}
-      <button
+      <button // kit-excecao: ações do CardPedido, composição só de pedidos (a área clicável é só o miolo do cartão)
         type="button"
         onClick={() => aoAbrirDetalhe(card)}
         aria-label={`Ver detalhes do pedido ${card.codigo}`}
@@ -89,20 +86,15 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
       <p className="truncate px-3.5 pt-0.5 text-base font-bold">{rotuloCliente(card.cliente_nome)}</p>
       {card.cliente_suspeito && <AlertaClienteSuspeito motivo={card.cliente_suspeito_motivo} className="mx-3.5 mb-1 mt-1.5" />}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 px-3.5 pb-3 pt-1 text-miudo text-tinta-2">
-        <span
-          className={cn(
-            'inline-flex items-center gap-1.5 rounded-pill py-0.5 pl-1.5 pr-2.5 text-xs font-bold',
-            entrega ? 'bg-revisao-claro text-revisao' : 'bg-ambar-claro text-ambar-texto',
-          )}
-        >
+        <Badge tom={entrega ? 'revisao' : 'atencao'} className="gap-1.5 pl-1.5 pr-2.5 leading-4">
           {entrega ? <Bike className="size-[15px]" aria-hidden /> : <ShoppingBag className="size-[15px]" aria-hidden />}
           {entrega ? rotuloEntregador(card) : 'Retirada'}
-        </span>
+        </Badge>
         {card.status === 'cancelado' && (
-          <span className="inline-flex items-center gap-1 rounded-pill bg-barro/15 px-2.5 py-0.5 text-xs font-bold text-barro-texto">
+          <Badge tom="erro" className="gap-1 bg-barro/15 leading-4">
             <Ban className="size-[13px]" aria-hidden />
             Cancelado
-          </span>
+          </Badge>
         )}
         <span>{itens}</span>
         <span>{ROTULO_ORIGEM[card.origem]}</span>
@@ -142,9 +134,9 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
         <span>
           {pagamento}
           {seloPix && (
-            <span className={cn('ml-1.5 rounded-pill px-2 py-0.5 text-xs font-bold', seloPix === 'Pix pago' ? 'bg-folha/15 text-folha-texto' : 'bg-ambar-claro text-ambar-texto')}>
+            <Badge tom={seloPix === 'Pix pago' ? 'sucesso' : 'atencao'} className="ml-1.5 px-2 leading-4">
               {seloPix}
-            </span>
+            </Badge>
           )}
           {troco != null && <span className="font-normal text-tinta-2"> (levar {formatarCentavos(troco)} de troco)</span>}
         </span>
@@ -197,41 +189,42 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
         <span className="whitespace-nowrap text-lg font-bold tabular-nums">{formatarCentavos(card.total_centavos)}</span>
         <div className="ml-auto flex flex-none gap-1.5">
           {acoes.problema && aoCancelarPedido && (
-            <button
-              type="button"
+            <BotaoIcone
+              variante="borda"
+              rotulo={`Cancelar ${card.codigo}`}
               disabled={ocupado}
               onClick={() => aoCancelarPedido(card)}
-              aria-label={`Cancelar ${card.codigo}`}
-              className={cn(BTN, 'w-11 border-barro/30 px-0 text-barro')}
+              className="border-barro/30 text-barro"
             >
               <Ban className="size-5" aria-hidden />
-            </button>
+            </BotaoIcone>
           )}
           {acoes.problema && aoMarcarProblema && (
-            <button
-              type="button"
+            <BotaoIcone
+              variante="borda"
+              rotulo={`Marcar ${card.codigo} como problema`}
               disabled={ocupado}
               onClick={() => aoMarcarProblema(card)}
-              aria-label={`Marcar ${card.codigo} como problema`}
-              className={cn(BTN, 'w-11 border-barro/30 px-0 text-barro')}
+              className="border-barro/30 text-barro"
             >
               <AlertCircle className="size-5" aria-hidden />
-            </button>
+            </BotaoIcone>
           )}
           {podeMover && (
-            <button
-              type="button"
-              disabled={ocupado}
+            <Button
+              variante="secondary"
+              tamanho="sm"
+              loading={ocupado}
               onClick={() => aoAbrirMover?.(card)}
               aria-label={`Mover pedido ${card.codigo}`}
-              className={cn(BTN, 'gap-1.5 px-3')}
+              className="min-h-11 gap-1.5 whitespace-nowrap px-3 text-sm"
             >
-              {ocupado ? <Spinner /> : <ArrowLeftRight className="size-[15px]" aria-hidden />}
+              {!ocupado && <ArrowLeftRight className="size-[15px]" aria-hidden />}
               Mover
-            </button>
+            </Button>
           )}
         </div>
       </div>
-    </article>
+    </Card>
   )
 }
