@@ -298,6 +298,7 @@ export default function Kit() {
           <Skeleton className="h-16 w-full" />
           <EmptyState titulo="Nada por aqui" descricao="Diga o próximo passo." icone={<Inbox aria-hidden className="size-8" />} acao={<Button>Criar</Button>} />
           <ErrorState aoTentarDeNovo={() => undefined} />
+          <ErrorState compacto titulo="Itens não carregaram" aoTentarDeNovo={() => undefined} />
           <AreaErroConsole erro={null} aoTentarDeNovo={() => undefined} />
           <Peca nome="Spinner e Toast">
             <Spinner />
