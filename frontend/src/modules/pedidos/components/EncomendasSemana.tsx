@@ -62,7 +62,7 @@ export function EncomendasSemana({ aoAbrirDetalhe }: Props) {
                     <li key={c.id}>
                       <CartaoClicavel denso onClick={() => aoAbrirDetalhe(c)} className="p-2 text-miudo">
                         <span className="min-w-0 flex-1">
-                          <b className="tabular-nums">{c.agendado_para ? formatarHora(c.agendado_para) : ''}</b> · {c.codigo}
+                          <b className="tabular-nums">{c.agendado_para ? formatarHora(c.agendado_para) : ''}</b> · <span className="whitespace-nowrap">{c.codigo}</span>
                           <span className="block text-tinta-2">{rotuloCliente(c.cliente_nome)}</span>
                           <span className="block tabular-nums">{centavosSemQuebra(c.total_centavos)}</span>
                           <span className="block text-tinta-2">
