@@ -643,10 +643,11 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
       </section>
 
       {/* Rodapé fixo: no celular o formulário é longo e o botão ficava no fim da rolagem
-          (cida-r2-p3-lancar-rolagem). Total, erro e ações ficam sempre à vista. */}
+          (cida-r2-p3-lancar-rolagem). Total, erro e ações ficam sempre à vista.
+          O -bottom-6 anula o p-6 da janela: com bottom-0 sobravam 24 px por onde o conteúdo aparecia. */}
       <div
         data-testid="rodape-lancar"
-        className="sticky bottom-0 z-10 -mx-6 -mb-6 grid gap-2 border-t border-linha bg-cartao px-6 pb-4 pt-3"
+        className="sticky -bottom-6 z-10 -mx-6 -mb-6 grid gap-2 border-t border-linha bg-cartao px-6 pb-4 pt-3"
       >
         <p className="text-base font-bold tabular-nums">
           Total: {formatarCentavos(total)}
