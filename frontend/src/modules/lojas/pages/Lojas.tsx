@@ -149,11 +149,12 @@ export default function Lojas() {
       )}
 
       {consulta.isSuccess && total > 0 && (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="@container">
+        <ul className={GRADE_LOJAS}>
           {lojas.map((loja) => {
             const ativaNoShell = lojaAtiva?.id === loja.id
             return (
-              <li key={loja.id} className="flex">
+              <li key={loja.id} className="flex min-w-0">
                 <CardLoja
                   loja={loja}
                   ativaNoShell={ativaNoShell}
@@ -170,6 +171,7 @@ export default function Lojas() {
             )
           })}
         </ul>
+        </div>
       )}
 
       {form && <FormularioLoja key={form.loja?.id ?? 'nova'} loja={form.loja} abaInicial={form.aba} onFechar={() => setForm(null)} />}
@@ -192,9 +194,13 @@ export default function Lojas() {
   )
 }
 
+/** Colunas pela largura do bloco (@container), não da tela: o menu lateral come 248 px e um cartão cobria o outro. */
+const GRADE_LOJAS = 'grid gap-4 @xl:grid-cols-2 @5xl:grid-cols-3'
+
 function EsqueletoLista() {
   return (
-    <div aria-busy="true" aria-label="Carregando lojas" className="mt-2 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div aria-busy="true" aria-label="Carregando lojas" className="@container mt-2">
+     <div className={GRADE_LOJAS}>
       {[0, 1, 2].map((i) => (
         <Card key={i} className="flex flex-col gap-4">
           <div className="flex items-center gap-3">
@@ -206,6 +212,7 @@ function EsqueletoLista() {
           <Skeleton className="h-9 w-28" />
         </Card>
       ))}
+     </div>
     </div>
   )
 }
