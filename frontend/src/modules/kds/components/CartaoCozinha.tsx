@@ -45,32 +45,32 @@ export function CartaoCozinha({ card, detalhe, agora, ocupado, destacado, aoAvan
         destacado && 'ring-2 ring-folha ring-offset-2 ring-offset-papel',
       )}
     >
-      <header className="flex items-start justify-between gap-3 border-b border-linha px-4 pt-3.5 pb-3">
-        <div className="min-w-0">
-          {/* O código é lido de longe: nunca quebra. No celular fica menor e os selos descem. */}
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="whitespace-nowrap font-display text-xl font-bold leading-none tabular-nums text-tinta sm:text-2xl">#{card.codigo}</span>
-            <span
-              className={cn(
-                'inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-xs font-bold',
-                entrega ? 'bg-salvia/10 text-salvia' : 'bg-folha/10 text-folha',
-              )}
-            >
-              {entrega ? <Bike className="size-3.5" aria-hidden /> : <ShoppingBag className="size-3.5" aria-hidden />}
-              {entrega ? 'Entrega' : 'Retirada'}
-            </span>
-            <span className="inline-flex items-center rounded-pill bg-papel-2 px-2 py-0.5 text-xs font-bold text-tinta-2">
-              {ROTULO_ORIGEM[card.origem]}
-            </span>
+      <header className="border-b border-linha px-4 pt-3.5 pb-3">
+        {/* O código é lido de longe: nunca quebra. No cartão estreito, o tempo desce para a linha de baixo. */}
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+          <span className="whitespace-nowrap font-display text-xl font-bold leading-none tabular-nums text-tinta sm:text-2xl">#{card.codigo}</span>
+          <div className={cn('flex shrink-0 items-center gap-1 text-sm font-bold tabular-nums', TEXTO_TOM[tom])}>
+            <Clock className="size-4" aria-hidden />
+            <span aria-label={`Há ${rotuloTempo(minutos)} na cozinha`}>{rotuloTempo(minutos)}</span>
           </div>
-          {(lojaNome || card.cliente_nome) && (
-            <p className="mt-1 truncate text-sm text-tinta-2">{[lojaNome, card.cliente_nome].filter(Boolean).join(' · ')}</p>
-          )}
         </div>
-        <div className={cn('flex shrink-0 items-center gap-1 text-sm font-bold tabular-nums', TEXTO_TOM[tom])}>
-          <Clock className="size-4" aria-hidden />
-          <span aria-label={`Há ${rotuloTempo(minutos)} na cozinha`}>{rotuloTempo(minutos)}</span>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <span
+            className={cn(
+              'inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-xs font-bold',
+              entrega ? 'bg-salvia/10 text-salvia' : 'bg-folha/10 text-folha',
+            )}
+          >
+            {entrega ? <Bike className="size-3.5" aria-hidden /> : <ShoppingBag className="size-3.5" aria-hidden />}
+            {entrega ? 'Entrega' : 'Retirada'}
+          </span>
+          <span className="inline-flex items-center rounded-pill bg-papel-2 px-2 py-0.5 text-xs font-bold text-tinta-2">
+            {ROTULO_ORIGEM[card.origem]}
+          </span>
         </div>
+        {(lojaNome || card.cliente_nome) && (
+          <p className="mt-1 truncate text-sm text-tinta-2">{[lojaNome, card.cliente_nome].filter(Boolean).join(' · ')}</p>
+        )}
       </header>
 
       <div className="flex-1 px-4 py-3">

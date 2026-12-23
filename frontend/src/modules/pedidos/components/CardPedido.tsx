@@ -79,9 +79,9 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
         className="block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-salvia"
       >
       <div className="flex items-baseline gap-2 px-3.5 pt-3">
-        <span className="font-display text-[19px] font-bold tabular-nums">{card.codigo}</span>
+        <span className="shrink-0 whitespace-nowrap font-display text-[19px] font-bold tabular-nums">{card.codigo}</span>
         {lojaNome && <span className="truncate text-xs font-bold text-tinta-2">{lojaNome}</span>}
-        <span className={cn('ml-auto inline-flex items-center gap-1.5 text-[13px] font-bold tabular-nums', TOM_TEMPO[tom])}>
+        <span className={cn('ml-auto inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[13px] font-bold tabular-nums', TOM_TEMPO[tom])}>
           {entregue ? <Check className="size-[15px]" aria-hidden /> : <Clock className="size-[15px]" aria-hidden />}
           {rotuloTempo(minutos, entregue)}
         </span>
@@ -193,7 +193,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
         <span aria-hidden className="absolute -left-2 -top-2 size-3.5 rounded-full border border-linha bg-papel-2 [clip-path:inset(0_0_0_50%)]" />
         <span aria-hidden className="absolute -right-2 -top-2 size-3.5 rounded-full border border-linha bg-papel-2 [clip-path:inset(0_50%_0_0)]" />
       </div>
-      <div className="flex items-center gap-2 py-2.5 pl-3.5 pr-2.5">
+      <div className="flex flex-wrap items-center gap-2 py-2.5 pl-3.5 pr-2.5">
         <span className="whitespace-nowrap text-[17px] font-bold tabular-nums">{formatarCentavos(card.total_centavos)}</span>
         <div className="ml-auto flex flex-none gap-1.5">
           {acoes.problema && aoCancelarPedido && (
