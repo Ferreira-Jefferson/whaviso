@@ -1,11 +1,11 @@
 // Aba de sugestoes: o operador pede ao servidor para agrupar os pedidos prontos em corridas
 // (tempo de preparo + proximidade), confere/ajusta e aceita cada uma. A sugestao NAO e
 // persistida: vive neste estado e some ao sair da tela; so o aceite grava a corrida.
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { MapPinOff, Route, Sparkles } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { formatarHora } from '@/shared/format'
-import { Banner, Button, Card, EmptyState, Field, Input, cn, useToast, CaixaMarcar } from '@/shared/ui'
+import { Banner, Button, Card, EmptyState, Field, Input, cn, useToast, CaixaMarcar, useLevarFoco } from '@/shared/ui'
 import { useConfig, useGeocodificarPendentes, useMotoboysAtivos, useSugerir, type Sugestao } from '../api'
 import { ROTULO_MOTIVO } from '../estados'
 import { MapaDespacho } from '../mapa/MapaDespacho'
@@ -26,6 +26,9 @@ export function PainelSugestoes() {
   const motoboys = useMotoboysAtivos()
   const config = useConfig()
   const { mostrarToast } = useToast()
+  // Aceitar tira o cartão da tela: o foco vai para a seção, não para o topo da página.
+  const levarFoco = useLevarFoco()
+  const sugeridas = useRef<HTMLElement>(null)
 
   function gerar() {
     setErro(null)
@@ -124,48 +127,60 @@ export function PainelSugestoes() {
             />
           )}
 
-          {resultado.corridas.length > 0 && corridas.length === 0 && (
-            <Banner tom="sucesso">Todas as corridas sugeridas foram aceitas. Acompanhe em Entregas.</Banner>
-          )}
+          {resultado.corridas.length > 0 && (
+            <section
+              ref={sugeridas}
+              tabIndex={-1}
+              aria-label="Corridas sugeridas"
+              className="flex flex-col gap-4 rounded-card focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-salvia"
+            >
+              {corridas.length === 0 && (
+                <Banner tom="sucesso">Todas as corridas sugeridas foram aceitas. Acompanhe em Entregas.</Banner>
+              )}
 
-          {corridas.length > 0 && (
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="flex items-center gap-2 text-lg text-salvia">
-                  <Route className="size-5" aria-hidden />
-                  Corridas sugeridas
-                </h2>
-                <span className="text-sm text-tinta-2">
-                  {corridas.length} {corridas.length === 1 ? 'corrida' : 'corridas'}
-                </span>
-              </div>
-              <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-                <div className="lg:sticky lg:top-4">
-                  <MapaDespacho corridas={corridas} config={config.data} ativa={ativa} onAtiva={setAtiva} />
+              {corridas.length > 0 && (
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <h2 className="flex items-center gap-2 text-lg text-salvia">
+                      <Route className="size-5" aria-hidden />
+                      Corridas sugeridas
+                    </h2>
+                    <span className="text-sm text-tinta-2">
+                      {corridas.length} {corridas.length === 1 ? 'corrida' : 'corridas'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+                    <div className="lg:sticky lg:top-4">
+                      <MapaDespacho corridas={corridas} config={config.data} ativa={ativa} onAtiva={setAtiva} />
+                    </div>
+                    <ul className="flex flex-col gap-3">
+                      {corridas.map((c) => (
+                        <li
+                          key={c.ordem_saida}
+                          onMouseEnter={() => setAtiva(c.ordem_saida)}
+                          onMouseLeave={() => setAtiva(null)}
+                          onFocus={() => setAtiva(c.ordem_saida)}
+                          onBlur={() => setAtiva(null)}
+                          className={cn(
+                            'rounded-card transition-shadow',
+                            ativa === c.ordem_saida && 'ring-2 ring-salvia',
+                          )}
+                        >
+                          <CorridaSugeridaCard
+                            sugestao={c}
+                            motoboys={motoboys.data ?? []}
+                            aoAceitar={() => {
+                              levarFoco(() => sugeridas.current)
+                              setAceitas((atual) => new Set(atual).add(c.ordem_saida))
+                            }}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
-                <ul className="flex flex-col gap-3">
-                  {corridas.map((c) => (
-                    <li
-                      key={c.ordem_saida}
-                      onMouseEnter={() => setAtiva(c.ordem_saida)}
-                      onMouseLeave={() => setAtiva(null)}
-                      onFocus={() => setAtiva(c.ordem_saida)}
-                      onBlur={() => setAtiva(null)}
-                      className={cn(
-                        'rounded-card transition-shadow',
-                        ativa === c.ordem_saida && 'ring-2 ring-salvia',
-                      )}
-                    >
-                      <CorridaSugeridaCard
-                        sugestao={c}
-                        motoboys={motoboys.data ?? []}
-                        aoAceitar={() => setAceitas((atual) => new Set(atual).add(c.ordem_saida))}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+              )}
+            </section>
           )}
 
           {semLocalizacao.length > 0 && (
