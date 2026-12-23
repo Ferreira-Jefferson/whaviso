@@ -69,7 +69,7 @@ function medir(toque) {
     if (r.width < 43.5 || r.height < 43.5) pequenos.push(`${e.tagName.toLowerCase()} "${(e.getAttribute('aria-label') || e.innerText || e.getAttribute('placeholder') || e.type || '').trim().replace(/\s+/g, ' ').slice(0, 30)}" ${Math.round(r.width)}x${Math.round(r.height)}`)
   }
   const d = document.documentElement
-  return { rolagemLateral: Math.max(0, d.scrollWidth - d.clientWidth), alvosMenores44: [...new Set(pequenos)], contrasteFraco: [...new Set(fracos)] }
+  return { ponteiroGrosso: matchMedia('(pointer: coarse)').matches, rolagemLateral: Math.max(0, d.scrollWidth - d.clientWidth), alvosMenores44: [...new Set(pequenos)], contrasteFraco: [...new Set(fracos)] }
 }
 
 ;(async () => {
@@ -122,7 +122,13 @@ function medir(toque) {
     const nome = [versao, rota.replace(/[^\w-]+/g, '_') || 'inicio', larg, op.sufixo].filter(Boolean).join('-')
     const arq = path.join(saida, nome + '.png')
     const janela = await p.locator('dialog[open]').count()
-    await p.screenshot({ path: arq, fullPage: !janela })
+    // Não use fullPage: no Chromium ele desliga o toque (pointer: coarse vira false) no print e na medição.
+    // Para pegar a página inteira, a janela cresce até a altura do conteúdo.
+    if (!janela) {
+      const altura = await p.evaluate(() => document.documentElement.scrollHeight)
+      if (altura > vp[1]) { await p.setViewportSize({ width: vp[0], height: altura }); await p.waitForTimeout(400) }
+    }
+    await p.screenshot({ path: arq })
     console.log(arq)
     console.log('caminho:', new URL(p.url()).pathname, '| hosts:', [...hosts].join(', '))
     if (op.medir) console.log(JSON.stringify(await p.evaluate(medir, vp[2]), null, 1))
