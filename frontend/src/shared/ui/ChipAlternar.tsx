@@ -29,7 +29,7 @@ export function ChipAlternar({ marcado, aoMudar, children, rotulo, disabled, cla
         'inline-flex min-h-11 min-w-11 items-center justify-center rounded-pill border px-4 text-sm font-medium transition-colors',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia',
         'disabled:cursor-not-allowed disabled:opacity-50',
-        marcado ? 'border-salvia bg-salvia text-papel' : 'border-linha bg-cartao text-tinta-2 hover:bg-papel-2',
+        marcado ? 'border-salvia bg-salvia text-papel' : 'border-linha bg-cartao text-tinta hover:bg-papel-2',
         className,
       )}
     >
