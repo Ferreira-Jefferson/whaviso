@@ -72,3 +72,41 @@ O índice do guia é gerado destes comentários. Ninguém escreve o índice à m
 - Telas: laboratório local das personas (`backend/scripts/personas/`, `docs/qa/personas/`), com banco, portas e pasta de scratchpad próprios, com o seu rótulo no nome (ex.: `whaviso_a7`, `scratchpad/a7`). Mede com `.claude/auditoria-web/fonte/medir.cjs` em 390, 820 e 1440. Olhe os prints: a medição não vê sobreposição.
 - Atenção: o api e o zap de dev apontam para o Supabase CLOUD. Não grave, não envie mensagem e não rode migration contra o cloud.
 - Pare só os processos que você iniciou, pelo PID. Antes de apagar algo que não criou, olhe o conteúdo e relate.
+
+## Mapa: padrão feito à mão → peça certa
+
+O número é a contagem aproximada de usos antes do enxame. Os exemplos ficam em `frontend/src/modules/` (salvo `app/`), e a linha pode ter mudado: procure pelo padrão. As props de cada peça estão no arquivo dela, em `shared/ui`.
+
+| Padrão feito à mão | Peça | Exemplos |
+| --- | --- | --- |
+| Botão pequeno de texto (6) | `Button tamanho="sm"` | conversas/PainelConversa, llm/ConfigNode |
+| Botão só com ícone (18) | `BotaoIcone` | despacho/CorridaCard, salao/MesaCard |
+| `<a>`, `<Link>` ou `<button>` sublinhado (20) | `LinkTexto` | contas_pagar/FornecedorDialog, caixa/FiadoSecao |
+| Link com cara de botão, ou `Button` dentro de `Link` (12) | `LinkBotao` | landing/Planos, app/AppShell |
+| Input com lupa (7 módulos) | `CampoBusca` | conversas/ListaConversas, fidelidade/SaldoCliente |
+| "Ver mais", "Carregar mais" (9) | `CarregarMais`, com `rotulo` para outro texto | crm/Crm, avaliacoes/Avaliacoes, conversas/PainelConversa |
+| `<details>` à mão (6) | `Recolhivel` | contas_pagar/PainelAcerto, cardapio/GrupoDialog |
+| Textarea com botão de enviar (3) | `CampoMensagem` | conversas/Composer, plataforma_suporte/PainelChamado |
+| Bolha de conversa (4) | `BolhaMensagem` | conversas/Mensagem, VisualizadorConversas |
+| Linha de lista que abre o detalhe (4) | `ItemLista` | conversas/ItemConversa, plataforma_suporte/FilaChamados |
+| Cartão inteiro clicável (7) | `CartaoClicavel` | pedidos/PedidoNovoDialog, llm/ListaFluxos |
+| Pílula que liga e desliga (4) | `ChipAlternar` | promocoes/PromocaoDialog, lojas/EditorAgendamento |
+| Buscar pelo nome e escolher um (2) | `SeletorBusca` | plataforma_cobranca/SeletorConta |
+| Par rótulo e valor num `<dl>` (7) | `Dado` | contas_pagar/PainelAcerto, plataforma_funil/ProspectoDialog |
+| Título miúdo dentro de janela (3) | `SecaoJanela` | plataforma_funil/ProspectoDialog, pedidos/DetalhePedidoDialog |
+| Cartão com título, erro e carregamento (2) | `BlocoPainel` | dashboard/Secao |
+| Número com ícone numa faixa | `Contador icone` | despacho/Despacho (já trocado) |
+| Submit escondido para o botão do rodapé da janela | `<Button type="submit" form={id}>` | caixa, canais, plataforma_numeros |
+| `textarea` e `select` à mão | `Textarea`, `Select` | salao/ComandaPanel |
+| Campo de copiar | `CopyLinkButton` | |
+| Aviso em faixa | `Banner`; falha ao carregar: `ErrorState` | |
+| Linha de radio ou checkbox com nome e preço (2 módulos) | `OpcaoComPreco`, ainda por criar | salao/LancarItemDialog, pedidos/PedidoNovoDialog |
+
+- `OpcaoComPreco`: quem chegar primeiro reserva e cria, com `tipo` (`radio` ou `checkbox`), nome, preço em centavos e toque de 44 px. O outro usa.
+- Trocar `role="switch"` por `ChipAlternar` muda o papel para o leitor de tela. Se a ação liga uma configuração que vale na hora, a peça é `Switch`.
+- Ficam no módulo, montados com peças e tokens: menu de filtro de conversas, menus do AppShell, sliders da landing, envio de arquivo, passo a passo, abas do kanban, ações do CardPedido, contador de quantidade do salão, cartões de filtro de resumos e cartões de escolha da disponibilidade.
+
+## Defeitos abertos, para o dono do território `suporte`
+
+- Em 390 px, o título do chamado corta cedo por causa do botão "Marcar resolvido".
+- Em 390 px, o campo de resposta fica atrás da barra inferior até a pessoa rolar.
