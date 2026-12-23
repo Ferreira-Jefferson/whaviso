@@ -96,7 +96,7 @@ migrations) que recria só o que sobra. Tabelas/conceitos que **saem** do novo b
   `shared/format` (formatadores brl/data/telefone).
 - **Infra/dev:** `deploy/` inteiro (nginx, systemd, scripts, `CICD.md`, `META_CLOUD_API.md`,
   envs), `docs/seguranca/*`, `backend/scripts/*`, `secrets/`,
-  `package.json` raiz, `.gitignore`, skills `frontend-design`/`deploy`.
+  `package.json` raiz, `.gitignore`, skill `deploy`.
 
 ## 4. ADAPTA (mantém a casca, reescreve o conteúdo)
 
