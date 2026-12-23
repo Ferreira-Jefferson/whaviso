@@ -2,6 +2,7 @@
 // alinhado ao design system "Calmo Editorial": titulo em Lora (salvia), corpo
 // em Karla (tinta-2), secoes numeradas. Sem regra de negocio aqui, so tipografia.
 import { type ReactNode, useEffect } from 'react'
+import { LinkTexto } from '@/shared/ui'
 
 export function DocumentoLegal({
   titulo,
@@ -68,25 +69,15 @@ export function BaseLegal({ children }: { children: ReactNode }) {
 // Link externo (politica de terceiro): abre em nova aba, cor da marca.
 export function LinkExterno({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="font-medium text-salvia underline underline-offset-2 hover:text-folha-texto"
-    >
+    <LinkTexto href={href} target="_blank">
       {children}
-    </a>
+    </LinkTexto>
   )
 }
 
 // E-mail de contato como link mailto (cor da marca).
 export function Email({ endereco }: { endereco: string }) {
   return (
-    <a
-      href={`mailto:${endereco}`}
-      className="font-medium text-salvia underline underline-offset-2 hover:text-folha-texto"
-    >
-      {endereco}
-    </a>
+    <LinkTexto href={`mailto:${endereco}`}>{endereco}</LinkTexto>
   )
 }

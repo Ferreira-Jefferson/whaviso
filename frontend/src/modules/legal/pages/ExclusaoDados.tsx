@@ -3,7 +3,7 @@
 // restaurante por WhatsApp: processa o numero e as mensagens dos clientes finais em nome do
 // restaurante (que e o controlador), e os dados de acesso da equipe do restaurante. Linguagem
 // das Regras de Ouro: vocabulario aprovado, sem travessao, neutro quanto a genero.
-import { Link } from 'react-router'
+import { LinkTexto } from '@/shared/ui'
 import { DocumentoLegal, Secao, Sub, P, Lista, Email } from '../components/legal-ui'
 
 const CONTATO = 'contato@whaviso.com'
@@ -87,13 +87,13 @@ export default function ExclusaoDadosPage() {
       <Secao n={6} titulo="Documentos relacionados">
         <P>
           Veja também a nossa{' '}
-          <Link to="/politica-de-privacidade" className="text-salvia underline">
+          <LinkTexto para="/politica-de-privacidade">
             Política de Privacidade
-          </Link>{' '}
+          </LinkTexto>{' '}
           e os{' '}
-          <Link to="/termos-de-uso" className="text-salvia underline">
+          <LinkTexto para="/termos-de-uso">
             Termos de Uso
-          </Link>
+          </LinkTexto>
           .
         </P>
       </Secao>

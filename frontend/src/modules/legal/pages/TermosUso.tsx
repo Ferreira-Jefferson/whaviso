@@ -3,7 +3,7 @@
 // transaciona dinheiro: o cliente paga o restaurante direto (Pix). A loja paga a Whaviso
 // por assinatura mensal. Linguagem das Regras de Ouro: vocabulario aprovado, sem
 // travessao, neutro quanto a genero.
-import { Link } from 'react-router'
+import { LinkTexto } from '@/shared/ui'
 import { DocumentoLegal, Secao, P, Lista, Email } from '../components/legal-ui'
 
 const CONTATO = 'contato@whaviso.com'
@@ -111,12 +111,9 @@ export default function TermosUsoPage() {
       <Secao n={8} titulo="Privacidade">
         <P>
           O tratamento de dados pessoais é descrito na nossa{' '}
-          <Link
-            to="/politica-de-privacidade"
-            className="font-medium text-salvia underline underline-offset-2 hover:text-folha-texto"
-          >
+          <LinkTexto para="/politica-de-privacidade">
             Política de Privacidade
-          </Link>
+          </LinkTexto>
           .
         </P>
       </Secao>
