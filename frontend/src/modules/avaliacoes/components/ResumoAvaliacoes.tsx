@@ -42,13 +42,14 @@ export function ResumoAvaliacoes({ resumo, carregando, notaAtiva, aoEscolher }: 
           const ativo = notaAtiva === n
           return (
             <li key={n}>
+              {/* kit-excecao: linha da distribuição de notas que filtra a lista, composição só de avaliações */}
               <button
                 type="button"
                 aria-pressed={ativo}
                 aria-label={`${n} ${n === 1 ? 'estrela' : 'estrelas'}: ${qtd} ${qtd === 1 ? 'avaliação' : 'avaliações'} (${pct}%). Filtrar por esta nota`}
                 onClick={() => aoEscolher(ativo ? null : n)}
                 className={cn(
-                  'flex min-h-9 w-full items-center gap-3 rounded-input px-2 text-sm transition-colors',
+                  'flex min-h-9 w-full items-center pointer-coarse:min-h-11 gap-3 rounded-input px-2 text-sm transition-colors',
                   'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia',
                   ativo ? 'bg-salvia-claro' : 'hover:bg-papel-2',
                 )}

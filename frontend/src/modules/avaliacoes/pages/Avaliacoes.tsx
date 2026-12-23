@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import { MessageSquareHeart } from 'lucide-react'
 import { formatarDataHora, rotuloCliente } from '@/shared/format'
-import { Button, Card, EmptyState, ErrorState, SegmentedControl, Skeleton, Pagina } from '@/shared/ui'
+import { Avatar, CarregarMais, Card, EmptyState, ErrorState, SegmentedControl, Skeleton, Pagina } from '@/shared/ui'
 import { useAvaliacoes, useResumoAvaliacoes } from '../api'
 import { Estrelas } from '../components/Estrelas'
 import { ResumoAvaliacoes } from '../components/ResumoAvaliacoes'
@@ -63,17 +63,11 @@ export default function Avaliacoes() {
           <>
             <ul className="flex flex-col gap-3" aria-label="Avaliações">
               {itens.map((a) => {
-                const inicial = (a.cliente_nome?.trim()?.[0] ?? '?').toUpperCase()
                 return (
                   <li key={a.id}>
                     <Card className="flex flex-col gap-3">
                       <div className="flex items-start gap-3">
-                        <span
-                          aria-hidden
-                          className="flex size-9 flex-none items-center justify-center rounded-pill bg-salvia-claro text-sm font-semibold text-salvia"
-                        >
-                          {inicial}
-                        </span>
+                        <Avatar nome={a.cliente_nome} />
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
                             <p className="text-sm text-tinta">
@@ -97,13 +91,12 @@ export default function Avaliacoes() {
                 )
               })}
             </ul>
-            {lista.hasNextPage && (
-              <div className="flex justify-center">
-                <Button variante="secondary" loading={lista.isFetchingNextPage} onClick={() => void lista.fetchNextPage()}>
-                  Ver mais
-                </Button>
-              </div>
-            )}
+            <CarregarMais
+              temMais={lista.hasNextPage}
+              carregando={lista.isFetchingNextPage}
+              aoCarregar={() => void lista.fetchNextPage()}
+              rotulo="Ver mais"
+            />
           </>
         )}
       </div>
