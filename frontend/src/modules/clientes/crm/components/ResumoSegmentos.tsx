@@ -98,7 +98,7 @@ export function ResumoSegmentos({ resumo, carregando, segmentoAtivo, aoEscolher 
                 <span className="min-w-0 truncate text-xs font-medium text-tinta-2">{ROTULO_SEGMENTO[seg]}</span>
               </span>
               <span className="text-lg font-semibold tabular-nums leading-none text-tinta">{clientes}</span>
-              <span className="text-[11px] leading-tight text-tinta-2">
+              <span className="text-mini leading-tight text-tinta-2">
                 <span className="tabular-nums">{brl(gasto)}</span> em 180 dias
               </span>
             </button>

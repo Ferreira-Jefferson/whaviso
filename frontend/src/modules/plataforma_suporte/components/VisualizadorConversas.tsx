@@ -150,8 +150,8 @@ function Lista({ lojaId, status, aoMudarStatus, busca, aoMudarBusca, filtros, se
                     <span className="min-w-0 flex-1 truncate font-bold text-tinta">{nome}</span>
                     <span className="flex-none text-xs tabular-nums text-tinta-2">{ultima ? formatarHora(ultima.criado_em) : ''}</span>
                   </span>
-                  <span className="mt-0.5 block truncate text-[13px] text-tinta-2">{previa}</span>
-                  <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-pill bg-papel-2 px-2 py-0.5 text-[11px] font-bold text-tinta-2">
+                  <span className="mt-0.5 block truncate text-miudo text-tinta-2">{previa}</span>
+                  <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-pill bg-papel-2 px-2 py-0.5 text-mini font-bold text-tinta-2">
                     {ROTULO_STATUS_CONVERSA[item.status]}
                   </span>
                 </span>
@@ -196,13 +196,13 @@ function Thread({ lojaId, conversaId, aoVoltar, className }: { lojaId: string; c
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold text-tinta">{nome}</p>
           {d && (
-            <p className="mt-0.5 text-[11px] text-tinta-2">
+            <p className="mt-0.5 text-mini text-tinta-2">
               {ROTULO_STATUS_CONVERSA[d.status]}
               {d.status === 'encerrada' && d.atualizado_em ? ` · encerrada em ${formatarData(d.atualizado_em)}` : ''}
             </p>
           )}
         </div>
-        <span className="inline-flex flex-none items-center gap-1 rounded-pill bg-papel-2 px-2.5 py-1 text-[11px] font-bold text-tinta-2">
+        <span className="inline-flex flex-none items-center gap-1 rounded-pill bg-papel-2 px-2.5 py-1 text-mini font-bold text-tinta-2">
           <Eye className="size-3.5" aria-hidden />
           Somente leitura
         </span>
@@ -224,7 +224,7 @@ function Thread({ lojaId, conversaId, aoVoltar, className }: { lojaId: string; c
                   type="button"
                   onClick={() => void mensagens.fetchNextPage()}
                   disabled={mensagens.isFetchingNextPage}
-                  className="inline-flex min-h-9 items-center gap-2 rounded-pill border border-linha bg-cartao px-4 text-[13px] font-bold text-tinta-2 disabled:opacity-60"
+                  className="inline-flex min-h-9 items-center gap-2 rounded-pill border border-linha bg-cartao px-4 text-miudo font-bold text-tinta-2 disabled:opacity-60"
                 >
                   {mensagens.isFetchingNextPage ? <Spinner /> : null}
                   Ver mensagens anteriores
@@ -247,7 +247,7 @@ function Thread({ lojaId, conversaId, aoVoltar, className }: { lojaId: string; c
 
       {/* Sem caixa de resposta: o visualizador e somente leitura. */}
       <div className="flex-none border-t border-linha bg-papel-2 px-4 py-3">
-        <p className="text-[13px] text-tinta-2">Visualização somente leitura. Responder ao cliente é feito pela própria loja.</p>
+        <p className="text-miudo text-tinta-2">Visualização somente leitura. Responder ao cliente é feito pela própria loja.</p>
       </div>
     </section>
   )
@@ -285,10 +285,10 @@ function Bolha({ mensagem, mostrarAutor }: { mensagem: MensagemSaida; mostrarAut
         )}
       >
         {direita && mostrarAutor && (
-          <p className={cn('mb-0.5 text-[11px] font-bold', humano ? 'text-papel/80' : 'text-salvia')}>{ROTULO_AUTOR[mensagem.autor]}</p>
+          <p className={cn('mb-0.5 text-mini font-bold', humano ? 'text-papel/80' : 'text-salvia')}>{ROTULO_AUTOR[mensagem.autor]}</p>
         )}
         <p className={cn('whitespace-pre-wrap break-words', placeholder && 'italic opacity-80')}>{texto}</p>
-        <span className={cn('mt-1 flex items-center justify-end gap-1 text-[10px] tabular-nums', direita ? (humano ? 'text-papel/70' : 'text-tinta-2') : 'text-tinta-2')}>
+        <span className={cn('mt-1 flex items-center justify-end gap-1 text-mini tabular-nums', direita ? (humano ? 'text-papel/70' : 'text-tinta-2') : 'text-tinta-2')}>
           {hora}
         </span>
       </div>

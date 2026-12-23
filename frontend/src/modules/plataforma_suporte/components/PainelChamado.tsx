@@ -55,7 +55,7 @@ export function PainelChamado({ chamadoId, aoVoltar, className }: Props) {
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold text-tinta">{chamado?.assunto ?? (ficha.isPending ? 'Carregando…' : 'Chamado')}</p>
           {chamado && (
-            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-tinta-2">
+            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-mini text-tinta-2">
               <Badge tom={TOM_STATUS[chamado.status]}>{ROTULO_STATUS[chamado.status]}</Badge>
               <span>Aberto em {formatarDataHora(chamado.criado_em)}</span>
             </div>
@@ -138,7 +138,7 @@ function ConsentimentoEConversas({
                 <button
                   type="button"
                   onClick={aoAlternar}
-                  className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-pill bg-salvia px-4 text-[13px] font-bold text-papel hover:bg-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia"
+                  className="mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-pill bg-salvia px-4 text-miudo font-bold text-papel hover:bg-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia"
                 >
                   {verConversas ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
                   {verConversas ? 'Ocultar conversas' : 'Ver conversas da loja'}
@@ -193,11 +193,11 @@ function BolhaMensagem({ mensagem }: { mensagem: ChamadoMensagem }) {
           doOperador ? 'rounded-tr-sm bg-salvia text-papel' : 'rounded-tl-sm border border-linha bg-cartao text-tinta',
         )}
       >
-        <p className={cn('mb-0.5 text-[11px] font-bold', doOperador ? 'text-papel/80' : 'text-salvia')}>
+        <p className={cn('mb-0.5 text-mini font-bold', doOperador ? 'text-papel/80' : 'text-salvia')}>
           {doOperador ? 'Você (equipe)' : 'Loja'}
         </p>
         <p className="whitespace-pre-wrap break-words">{mensagem.texto}</p>
-        <span className={cn('mt-1 flex items-center justify-end gap-1 text-[10px] tabular-nums', doOperador ? 'text-papel/70' : 'text-tinta-2')}>
+        <span className={cn('mt-1 flex items-center justify-end gap-1 text-mini tabular-nums', doOperador ? 'text-papel/70' : 'text-tinta-2')}>
           {hora}
         </span>
       </div>

@@ -141,7 +141,7 @@ export function PainelConversa({ conversaId, aoVoltar, className }: Props) {
                   type="button"
                   onClick={() => void mensagens.fetchNextPage()}
                   disabled={mensagens.isFetchingNextPage}
-                  className="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-2 rounded-pill border border-linha bg-cartao px-4 text-[13px] font-bold text-tinta-2 disabled:opacity-60"
+                  className="inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-2 rounded-pill border border-linha bg-cartao px-4 text-miudo font-bold text-tinta-2 disabled:opacity-60"
                 >
                   {mensagens.isFetchingNextPage ? <Spinner /> : null}
                   Ver mensagens anteriores
@@ -233,7 +233,7 @@ function Cabecalho({ d, carregando, aoVoltar, aoEncerrar, encerrando, aoDevolver
           {d?.cliente_suspeito && <SeloSuspeito className="flex-none" />}
         </p>
         {d && (
-          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px]">
+          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-mini">
             <span className={cn('inline-flex items-center rounded-pill px-2 py-0.5 font-bold', TOM_BADGE[TOM_STATUS[d.status]])}>
               {ROTULO_STATUS[d.status]}
             </span>
@@ -258,7 +258,7 @@ function Cabecalho({ d, carregando, aoVoltar, aoEncerrar, encerrando, aoDevolver
           type="button"
           onClick={aoDevolver}
           disabled={devolvendo}
-          className="inline-flex min-h-10 pointer-coarse:min-h-11 flex-none items-center gap-1.5 rounded-pill border border-linha bg-cartao px-3 text-[13px] font-bold text-tinta-2 hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia disabled:opacity-60"
+          className="inline-flex min-h-10 pointer-coarse:min-h-11 flex-none items-center gap-1.5 rounded-pill border border-linha bg-cartao px-3 text-miudo font-bold text-tinta-2 hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia disabled:opacity-60"
         >
           {devolvendo ? <Spinner /> : <Undo2 className="size-4" aria-hidden />}
           Devolver
@@ -270,7 +270,7 @@ function Cabecalho({ d, carregando, aoVoltar, aoEncerrar, encerrando, aoDevolver
           type="button"
           onClick={aoEncerrar}
           disabled={encerrando}
-          className="inline-flex min-h-10 pointer-coarse:min-h-11 flex-none items-center gap-1.5 rounded-pill border border-linha bg-cartao px-3 text-[13px] font-bold text-tinta-2 hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia disabled:opacity-60"
+          className="inline-flex min-h-10 pointer-coarse:min-h-11 flex-none items-center gap-1.5 rounded-pill border border-linha bg-cartao px-3 text-miudo font-bold text-tinta-2 hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia disabled:opacity-60"
         >
           {encerrando ? <Spinner /> : <CircleCheck className="size-4" aria-hidden />}
           Encerrar
@@ -278,7 +278,7 @@ function Cabecalho({ d, carregando, aoVoltar, aoEncerrar, encerrando, aoDevolver
       )}
 
       {d?.status === 'encerrada' && d.atualizado_em && (
-        <span className="hidden flex-none text-[11px] text-tinta-2 sm:inline">Encerrada em {formatarData(d.atualizado_em)}</span>
+        <span className="hidden flex-none text-mini text-tinta-2 sm:inline">Encerrada em {formatarData(d.atualizado_em)}</span>
       )}
     </header>
   )

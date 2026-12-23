@@ -27,7 +27,7 @@ export function Contador({ valor, rotulo, cor, denso = false, alerta = false, cl
     >
       <dd
         className={cn(
-          'order-1 font-display text-[22px] font-semibold tabular-nums',
+          'order-1 font-display text-2xl font-semibold tabular-nums',
           denso ? 'leading-none' : 'leading-tight',
           alerta ? 'text-barro' : (cor ?? (denso && 'text-tinta')),
         )}

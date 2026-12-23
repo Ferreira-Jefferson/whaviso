@@ -326,7 +326,7 @@ function EstadoAoVivo() {
   return (
     <span
       role="status"
-      className="inline-flex min-h-9 items-center gap-2 rounded-pill border border-linha bg-cartao px-3 py-1.5 text-[13px] text-tinta-2"
+      className="inline-flex min-h-9 items-center gap-2 rounded-pill border border-linha bg-cartao px-3 py-1.5 text-miudo text-tinta-2"
     >
       <span className={cn('size-2 rounded-full', ok ? 'bg-folha ring-3 ring-folha/18' : 'bg-ambar ring-3 ring-ambar/20')} aria-hidden />
       <span className="max-md:sr-only">{rotulo}</span>

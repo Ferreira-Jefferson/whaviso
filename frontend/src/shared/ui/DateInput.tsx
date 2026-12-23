@@ -403,7 +403,7 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
               {/* Cabeçalho dos dias da semana (D S T Q Q S S). */}
               <div className="grid grid-cols-7 gap-0.5 pb-1">
                 {DIAS_SEMANA.map((d, i) => (
-                  <span key={i} className="py-1 text-center text-[11px] font-medium text-tinta-2">
+                  <span key={i} className="py-1 text-center text-mini font-medium text-tinta-2">
                     {d}
                   </span>
                 ))}

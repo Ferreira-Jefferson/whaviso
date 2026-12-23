@@ -36,7 +36,7 @@ export function GraficoSerie({
               className={cn('w-full rounded-t-[4px] transition-opacity group-hover:opacity-100', recente ? 'opacity-100' : 'opacity-55')}
               style={{ height: `${altura}%`, backgroundColor: cor }}
             />
-            <span className={cn('w-full truncate text-center text-[10px] sm:text-xs', recente ? 'font-semibold text-tinta' : 'text-tinta-2')}>{p.rotulo}</span>
+            <span className={cn('w-full truncate text-center text-mini sm:text-xs', recente ? 'font-semibold text-tinta' : 'text-tinta-2')}>{p.rotulo}</span>
           </li>
         )
       })}

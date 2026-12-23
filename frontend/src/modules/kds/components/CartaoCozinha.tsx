@@ -94,14 +94,14 @@ export function CartaoCozinha({ card, detalhe, agora, ocupado, destacado, aoAvan
                   <span className="text-lg font-semibold leading-tight text-tinta">{i.nome_snapshot}</span>
                 </div>
                 {i.opcoes.length > 0 && (
-                  <ul className="mt-0.5 ml-8 list-disc text-[15px] text-tinta-2 marker:text-linha">
+                  <ul className="mt-0.5 ml-8 list-disc text-base text-tinta-2 marker:text-linha">
                     {i.opcoes.map((o) => (
                       <li key={o.id}>{o.nome_snapshot}</li>
                     ))}
                   </ul>
                 )}
                 {i.observacao && (
-                  <p className="mt-1 ml-8 rounded-md bg-barro/8 px-2 py-1 text-[15px] font-medium text-barro">
+                  <p className="mt-1 ml-8 rounded-md bg-barro/8 px-2 py-1 text-base font-medium text-barro">
                     Obs: {i.observacao}
                   </p>
                 )}

@@ -29,7 +29,7 @@ export function BarrasVerticais({ dados, resumo, passo = 1, cor = 'var(--color-s
     <div role="img" aria-label={resumo} className={cn('w-full', className)}>
       <div className="mb-1 flex h-4 items-end justify-end">
         {temDados && (
-          <span className="tabular text-[10px] leading-none text-tinta-2">
+          <span className="tabular text-mini leading-none text-tinta-2">
             máx <span className="text-tinta">{max}</span>
           </span>
         )}
@@ -58,7 +58,7 @@ export function BarrasVerticais({ dados, resumo, passo = 1, cor = 'var(--color-s
       </div>
       <div className="mt-1.5 flex gap-px sm:gap-0.5" aria-hidden>
         {dados.map((d, i) => (
-          <span key={d.chave} className="min-w-0 flex-1 overflow-visible whitespace-nowrap text-center text-[10px] text-tinta-2">
+          <span key={d.chave} className="min-w-0 flex-1 overflow-visible whitespace-nowrap text-center text-mini text-tinta-2">
             {i % passo === 0 ? d.rotulo : ''}
           </span>
         ))}

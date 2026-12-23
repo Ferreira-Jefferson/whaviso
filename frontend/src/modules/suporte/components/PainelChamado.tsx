@@ -83,7 +83,7 @@ export function PainelChamado({ chamadoId, aoVoltar, className }: Props) {
         <div className="min-w-0 flex-1">
           <p className="truncate font-bold text-tinta">{chamado?.assunto ?? (ficha.isPending ? 'Carregando…' : 'Chamado')}</p>
           {chamado && (
-            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-tinta-2">
+            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-mini text-tinta-2">
               <Badge tom={TOM_STATUS[chamado.status]}>{ROTULO_STATUS[chamado.status]}</Badge>
               <span>Aberto em {formatarDataHora(chamado.criado_em)}</span>
             </div>
@@ -94,7 +94,7 @@ export function PainelChamado({ chamadoId, aoVoltar, className }: Props) {
             type="button"
             onClick={() => setConfirmarResolver(true)}
             disabled={resolver.isPending}
-            className="inline-flex min-h-10 flex-none items-center gap-1.5 rounded-pill border border-linha bg-cartao px-3 text-[13px] font-bold text-tinta-2 hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia disabled:opacity-60"
+            className="inline-flex min-h-10 flex-none items-center gap-1.5 rounded-pill border border-linha bg-cartao px-3 text-miudo font-bold text-tinta-2 hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia disabled:opacity-60"
           >
             {resolver.isPending ? <Spinner /> : <CircleCheck className="size-4" aria-hidden />}
             Marcar resolvido
@@ -138,7 +138,7 @@ export function PainelChamado({ chamadoId, aoVoltar, className }: Props) {
       {chamado && (
         resolvido ? (
           <div className="flex-none border-t border-linha bg-papel-2 px-4 py-3">
-            <p className="text-[13px] text-tinta-2">
+            <p className="text-miudo text-tinta-2">
               Este chamado foi resolvido. Se precisar de mais ajuda, abra um novo chamado.
             </p>
           </div>
@@ -173,12 +173,12 @@ function BolhaMensagem({ mensagem }: { mensagem: ChamadoMensagem }) {
           daLoja ? 'rounded-tr-sm bg-salvia text-papel' : 'rounded-tl-sm border border-linha bg-cartao text-tinta',
         )}
       >
-        <p className={cn('mb-0.5 text-[11px] font-bold', daLoja ? 'text-papel/80' : 'text-salvia')}>
+        <p className={cn('mb-0.5 text-mini font-bold', daLoja ? 'text-papel/80' : 'text-salvia')}>
           {daLoja ? 'Você' : 'Equipe Whaviso'}
         </p>
         <p className="whitespace-pre-wrap break-words">{mensagem.texto}</p>
         <span
-          className={cn('mt-1 flex items-center justify-end gap-1 text-[10px] tabular-nums', daLoja ? 'text-papel/70' : 'text-tinta-2')}
+          className={cn('mt-1 flex items-center justify-end gap-1 text-mini tabular-nums', daLoja ? 'text-papel/70' : 'text-tinta-2')}
         >
           {hora}
         </span>

@@ -40,7 +40,7 @@ export function BarrasVerticais({
   return (
     <div role="img" aria-label={resumo} className={cn('w-full', className)}>
       {rotuloMax && (
-        <div className="mb-2 flex items-center gap-2 text-[10px] text-tinta-2" aria-hidden>
+        <div className="mb-2 flex items-center gap-2 text-mini text-tinta-2" aria-hidden>
           <span>Maior custo no dia</span>
           <span className="h-px flex-1 bg-linha" />
           <span className="tabular">{rotuloMax}</span>
@@ -61,7 +61,7 @@ export function BarrasVerticais({
       </div>
       <div className="mt-1.5 flex gap-px sm:gap-0.5" aria-hidden>
         {dados.map((d, i) => (
-          <span key={d.chave} className="min-w-0 flex-1 overflow-visible whitespace-nowrap text-center text-[10px] text-tinta-2">
+          <span key={d.chave} className="min-w-0 flex-1 overflow-visible whitespace-nowrap text-center text-mini text-tinta-2">
             {i % passo === 0 ? d.rotulo : ''}
           </span>
         ))}

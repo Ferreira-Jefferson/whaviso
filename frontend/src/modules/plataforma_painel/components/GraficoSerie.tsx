@@ -44,7 +44,7 @@ export function GraficoSerie({
             />
             <span
               className={cn(
-                'w-full truncate text-center text-[10px] sm:text-xs',
+                'w-full truncate text-center text-mini sm:text-xs',
                 recente ? 'font-semibold text-tinta' : 'text-tinta-2',
               )}
             >

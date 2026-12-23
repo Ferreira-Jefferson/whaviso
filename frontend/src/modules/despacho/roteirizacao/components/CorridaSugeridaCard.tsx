@@ -185,7 +185,7 @@ function MetricaChip({ icone, rotulo, valor }: { icone: React.ReactNode; rotulo:
     <span className="inline-flex items-center gap-2 rounded-input bg-papel-2 px-3 py-1.5">
       <span className="text-salvia">{icone}</span>
       <span className="flex flex-col leading-tight">
-        <span className="text-[11px] uppercase tracking-wide text-tinta-2">{rotulo}</span>
+        <span className="text-mini uppercase tracking-wide text-tinta-2">{rotulo}</span>
         <span className="tabular text-sm font-semibold text-tinta">{valor}</span>
       </span>
     </span>

@@ -100,7 +100,7 @@ export function ChecklistOnboarding({
               </span>
               <div className="min-w-0 flex-1">
                 {destaque && (
-                  <p className="text-[0.7rem] font-bold uppercase tracking-wide text-salvia">Próximo passo</p>
+                  <p className="text-mini font-bold uppercase tracking-wide text-salvia">Próximo passo</p>
                 )}
                 <p className="text-sm font-medium text-tinta">
                   {/* O título da etapa opcional já diz "(opcional)": não repete o aviso para o leitor de tela. */}

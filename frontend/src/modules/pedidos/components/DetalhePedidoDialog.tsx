@@ -49,7 +49,7 @@ function Ficha({ p }: { p: PedidoDetalheSaida }) {
   const entrega = p.modalidade === 'entrega'
   const ativos = p.itens.filter((i) => !i.cancelado)
   return (
-    <div className="grid gap-4 text-[15px]">
+    <div className="grid gap-4 text-base">
       {p.cliente_suspeito && <AlertaClienteSuspeito motivo={p.cliente_suspeito_motivo} />}
       <p className="text-sm text-tinta-2">
         {ROTULO_ORIGEM[p.origem]} · {entrega ? 'Entrega' : 'Retirada'}
@@ -172,7 +172,7 @@ function Ficha({ p }: { p: PedidoDetalheSaida }) {
           )}
           <b>{p.status === 'cancelado' ? 'Motivo do cancelamento' : 'Motivo do problema'}:</b> {p.problema_motivo}
           {(p.problema_por || p.problema_em) && (
-            <span className="mt-1 block text-[13px]">
+            <span className="mt-1 block text-miudo">
               {p.status === 'cancelado' ? 'Cancelado' : 'Marcado'}
               {p.problema_por ? ` por ${nomeDeQuemMarcou(p.problema_por)}` : ''}
               {p.problema_em ? ` em ${formatarData(p.problema_em)} às ${formatarHora(p.problema_em)}` : ''}
@@ -187,7 +187,7 @@ function Ficha({ p }: { p: PedidoDetalheSaida }) {
 function Secao({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
     <section>
-      <h3 className="mb-1 text-[11px] font-bold uppercase tracking-[0.06em] text-tinta-2">{titulo}</h3>
+      <h3 className="mb-1 text-mini font-bold uppercase tracking-[0.06em] text-tinta-2">{titulo}</h3>
       {children}
     </section>
   )

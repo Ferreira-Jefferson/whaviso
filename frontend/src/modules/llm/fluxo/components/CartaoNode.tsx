@@ -73,7 +73,7 @@ export function CartaoNode({
           <Icone strokeWidth={1.75} className="size-5" aria-hidden />
           <span
             aria-hidden
-            className="absolute -bottom-1 -right-1 flex size-4 items-center justify-center rounded-full bg-cartao text-[10px] font-bold leading-none text-tinta-2 ring-1 ring-linha"
+            className="absolute -bottom-1 -right-1 flex size-4 items-center justify-center rounded-full bg-cartao text-mini font-bold leading-none text-tinta-2 ring-1 ring-linha"
           >
             {indice}
           </span>

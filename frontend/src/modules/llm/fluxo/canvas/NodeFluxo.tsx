@@ -45,7 +45,7 @@ function NodeFluxoBase({ data, selected }: NodeProps<FluxoRFNode>) {
         <div className="min-w-0 flex-1">
           <div title={data.rotulo} className="line-clamp-2 break-words font-display text-sm font-semibold leading-tight text-tinta">{data.rotulo}</div>
         </div>
-        <span className="tabular flex size-5 flex-none items-center justify-center rounded-full bg-papel-2 text-[10px] font-bold text-tinta-2">
+        <span className="tabular flex size-5 flex-none items-center justify-center rounded-full bg-papel-2 text-mini font-bold text-tinta-2">
           {data.indice}
         </span>
       </div>
@@ -79,7 +79,7 @@ function NodeFluxoBase({ data, selected }: NodeProps<FluxoRFNode>) {
           ))}
         </div>
       ) : (
-        <div className="mt-2 border-t border-linha pt-2 text-right text-[11px] text-tinta-2">Etapa final</div>
+        <div className="mt-2 border-t border-linha pt-2 text-right text-mini text-tinta-2">Etapa final</div>
       )}
     </div>
   )

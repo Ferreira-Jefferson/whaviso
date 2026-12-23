@@ -46,7 +46,7 @@ export function RodapeSite() {
             </Link>
           </nav>
         </div>
-        <p className="mt-3 text-center text-[10px] leading-relaxed text-tinta-2">
+        <p className="mt-3 text-center text-mini leading-relaxed text-tinta-2">
           CNPJ 56.883.976/0001-04 · Caçapava/SP, Brasil.
         </p>
       </div>

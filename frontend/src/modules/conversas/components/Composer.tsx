@@ -20,7 +20,7 @@ export function Composer({ aoEnviar, enviando, bloqueio, dica }: Props) {
   if (bloqueio) {
     return (
       <div className="flex-none border-t border-linha bg-papel-2 px-4 py-3">
-        <p className="flex items-start gap-2 text-[13px] text-tinta-2">
+        <p className="flex items-start gap-2 text-miudo text-tinta-2">
           <Info className="mt-0.5 size-4 flex-none" aria-hidden />
           <span>{bloqueio}</span>
         </p>
@@ -52,7 +52,7 @@ export function Composer({ aoEnviar, enviando, bloqueio, dica }: Props) {
 
   return (
     <form onSubmit={aoSubmeter} className="flex-none border-t border-linha bg-cartao px-3 py-2.5">
-      {dica && <p className="mb-1.5 text-[12px] text-tinta-2">{dica}</p>}
+      {dica && <p className="mb-1.5 text-xs text-tinta-2">{dica}</p>}
       <div className="flex items-end gap-2">
         <textarea
           value={texto}

@@ -67,7 +67,7 @@ export function SinalEncomenda({ p }: { p: PedidoDetalheSaida }) {
 
   return (
     <section>
-      <h3 className="mb-1 text-[11px] font-bold uppercase tracking-[0.06em] text-tinta-2">Sinal da encomenda</h3>
+      <h3 className="mb-1 text-mini font-bold uppercase tracking-[0.06em] text-tinta-2">Sinal da encomenda</h3>
       <p>
         Sinal pago: <b>{formatarCentavos(p.sinal_centavos)}</b> · Falta receber: <b>{formatarCentavos(falta)}</b>
       </p>

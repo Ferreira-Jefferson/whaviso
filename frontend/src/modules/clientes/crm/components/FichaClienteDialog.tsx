@@ -81,7 +81,7 @@ function Corpo({ ficha }: { ficha: CrmDetalhe }) {
                 className="flex items-center justify-between gap-3 rounded-input border border-linha bg-papel-2 px-3 py-2 text-sm"
               >
                 <span className="flex min-w-0 items-center gap-2.5">
-                  <span className="flex size-5 flex-none items-center justify-center rounded-pill bg-salvia-claro text-[11px] font-bold tabular-nums text-salvia">
+                  <span className="flex size-5 flex-none items-center justify-center rounded-pill bg-salvia-claro text-mini font-bold tabular-nums text-salvia">
                     {idx + 1}
                   </span>
                   <span className="min-w-0 truncate text-tinta">{i.nome}</span>

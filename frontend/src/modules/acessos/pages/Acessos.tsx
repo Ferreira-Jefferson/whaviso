@@ -61,7 +61,7 @@ function GrupoGrade({ escopo, titulo, descricao, dados, valor, alterado, aoMudar
               {papeis.map((papel) => (
                 <th key={papel} scope="col" className="px-3 py-3 text-center font-bold">
                   {ROTULO_PAPEL[papel] ?? papel}
-                  {papel === fixo && <span className="block text-[10px] font-medium normal-case tracking-normal">sempre tudo</span>}
+                  {papel === fixo && <span className="block text-mini font-medium normal-case tracking-normal">sempre tudo</span>}
                 </th>
               ))}
             </tr>

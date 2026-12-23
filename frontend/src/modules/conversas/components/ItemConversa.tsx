@@ -53,20 +53,20 @@ export function ItemConversa({ item, selecionada, aoSelecionar }: Props) {
           </span>
         </span>
         <span className="mt-0.5 flex items-center gap-1.5">
-          <span className={cn('min-w-0 flex-1 truncate text-[13px]', temNaoLidas ? 'font-medium text-tinta' : 'text-tinta-2')}>
+          <span className={cn('min-w-0 flex-1 truncate text-miudo', temNaoLidas ? 'font-medium text-tinta' : 'text-tinta-2')}>
             {saida && <span className="font-normal text-tinta-2/70">Você: </span>}
             {previa}
           </span>
           {temNaoLidas && (
             <span
-              className="inline-flex min-w-5 flex-none items-center justify-center rounded-pill bg-salvia px-1.5 py-0.5 text-[11px] font-bold leading-none tabular-nums text-papel"
+              className="inline-flex min-w-5 flex-none items-center justify-center rounded-pill bg-salvia px-1.5 py-0.5 text-mini font-bold leading-none tabular-nums text-papel"
               aria-label={`${item.nao_lidas} ${item.nao_lidas === 1 ? 'mensagem não lida' : 'mensagens não lidas'}`}
             >
               {item.nao_lidas > 99 ? '99+' : item.nao_lidas}
             </span>
           )}
         </span>
-        <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-pill bg-papel-2 py-0.5 pl-1.5 pr-2 text-[11px] font-bold text-tinta-2">
+        <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-pill bg-papel-2 py-0.5 pl-1.5 pr-2 text-mini font-bold text-tinta-2">
           <span aria-hidden className={cn('size-2 rounded-full', TOM_PONTO[TOM_STATUS[item.status]])} />
           {ROTULO_STATUS[item.status]}
         </span>

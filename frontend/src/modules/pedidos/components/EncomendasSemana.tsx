@@ -62,7 +62,7 @@ export function EncomendasSemana({ aoAbrirDetalhe }: Props) {
                       <button
                         type="button"
                         onClick={() => aoAbrirDetalhe(c)}
-                        className="w-full rounded-input border border-linha p-2 text-left text-[13px] hover:border-salvia focus-visible:outline-2 focus-visible:outline-salvia"
+                        className="w-full rounded-input border border-linha p-2 text-left text-miudo hover:border-salvia focus-visible:outline-2 focus-visible:outline-salvia"
                       >
                         <b className="tabular-nums">{c.agendado_para ? formatarHora(c.agendado_para) : ''}</b> · {c.codigo}
                         <span className="block text-tinta-2">{rotuloCliente(c.cliente_nome)}</span>

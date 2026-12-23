@@ -50,14 +50,14 @@ export function Mensagem({ mensagem, mostrarAutor = true }: { mensagem: Mensagem
         )}
       >
         {direita && mostrarAutor && (
-          <p className={cn('mb-0.5 text-[11px] font-bold', humano ? 'text-papel/80' : 'text-salvia')}>
+          <p className={cn('mb-0.5 text-mini font-bold', humano ? 'text-papel/80' : 'text-salvia')}>
             {ROTULO_AUTOR[mensagem.autor]}
           </p>
         )}
         <p className={cn('whitespace-pre-wrap break-words', placeholder && 'italic opacity-80')}>{formatar(texto)}</p>
         <span
           className={cn(
-            'mt-1 flex items-center justify-end gap-1 text-[10px] tabular-nums',
+            'mt-1 flex items-center justify-end gap-1 text-mini tabular-nums',
             direita ? (humano ? 'text-papel/70' : 'text-tinta-2') : 'text-tinta-2',
           )}
         >
