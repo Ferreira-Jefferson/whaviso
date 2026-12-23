@@ -307,7 +307,7 @@ function Formulario({ pessoa, aoFechar }: { pessoa: PessoaDetalhe | null; aoFech
                       setRemoverTelefone(true)
                       setTelefoneNovo(null)
                     }}
-                    className="font-medium text-barro underline underline-offset-2 hover:opacity-80"
+                    className="font-medium text-barro-texto underline underline-offset-2 hover:opacity-80"
                   >
                     Remover
                   </button>
@@ -348,7 +348,7 @@ function Formulario({ pessoa, aoFechar }: { pessoa: PessoaDetalhe | null; aoFech
         />}
 
         {erro && (
-          <p className="text-sm text-barro" role="alert">
+          <p className="text-sm text-barro-texto" role="alert">
             {erro}
           </p>
         )}

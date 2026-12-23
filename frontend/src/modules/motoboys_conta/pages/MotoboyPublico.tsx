@@ -56,7 +56,7 @@ export default function MotoboyPublico() {
                   <div className="flex items-center justify-between gap-3">
                     <p className="text-sm font-medium text-tinta">
                       Pedido {c.codigo}
-                      {c.problema && <span className="ml-2 text-xs font-semibold text-barro">Com problema, fale com a loja</span>}
+                      {c.problema && <span className="ml-2 text-xs font-semibold text-barro-texto">Com problema, fale com a loja</span>}
                     </p>
                     {c.valor_centavos !== null && (
                       <p className="text-sm font-semibold text-tinta">{brl(c.valor_centavos)}</p>
@@ -114,7 +114,7 @@ export default function MotoboyPublico() {
                       {dataPtBR(e.data)} às {e.hora}
                       {e.bairro ? ` · ${e.bairro}` : ''}
                     </p>
-                    {!e.conta && <p className="text-xs text-barro">Estornada: não entra no acerto.</p>}
+                    {!e.conta && <p className="text-xs text-barro-texto">Estornada: não entra no acerto.</p>}
                     {e.conta && e.valor_centavos === 0 && a.regime_pagamento !== 'fixo' && (
                       <p className="text-xs text-tinta-2">
                         Sem taxa: esta entrega ficou fora da área da loja. Fale com a loja se ela deve pagar.

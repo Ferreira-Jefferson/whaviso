@@ -42,7 +42,7 @@ export function EscolhaTemplate({ value, onChange, erro, aoEscolher }: Props) {
           ]}
         />
       </Field>
-      {consulta.isError && <p role="alert" className="text-xs text-barro">Não foi possível carregar as mensagens.</p>}
+      {consulta.isError && <p role="alert" className="text-xs text-barro-texto">Não foi possível carregar as mensagens.</p>}
       {!consulta.isPending && lista.length === 0 && (
         <div className="rounded-input border border-linha bg-papel-2 px-3 py-2.5 text-xs text-tinta-2">
           <p className="font-medium text-tinta">Ainda não há mensagem de divulgação nesta loja</p>

@@ -122,7 +122,7 @@ export function PainelFaturas() {
               a receber em {pendentes.length} {pendentes.length === 1 ? 'fatura' : 'faturas'}
             </span>
             {qtdAtrasadas > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-pill bg-barro/10 px-2.5 py-0.5 text-xs font-bold text-barro">
+              <span className="inline-flex items-center gap-1 rounded-pill bg-barro/10 px-2.5 py-0.5 text-xs font-bold text-barro-texto">
                 <AlertTriangle className="size-3.5" strokeWidth={2} aria-hidden />
                 {qtdAtrasadas} {qtdAtrasadas === 1 ? 'atrasada' : 'atrasadas'}
               </span>

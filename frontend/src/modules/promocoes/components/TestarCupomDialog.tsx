@@ -60,7 +60,7 @@ function Formulario({ aoFechar }: { aoFechar: () => void }) {
       </Field>
 
       {erro && (
-        <p role="alert" className="text-sm text-barro">
+        <p role="alert" className="text-sm text-barro-texto">
           {erro}
         </p>
       )}

@@ -96,7 +96,7 @@ export function CardLoja({
               variante="ghost"
               loading={alterandoAtivo}
               onClick={onAlternarAtivo}
-              className={cn(loja.ativo && 'text-barro hover:bg-barro/10')}
+              className={cn(loja.ativo && 'text-barro-texto hover:bg-barro/10')}
             >
               {loja.ativo ? 'Desativar' : 'Reativar'}
             </Button>

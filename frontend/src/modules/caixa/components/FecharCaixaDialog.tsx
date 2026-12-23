@@ -21,14 +21,14 @@ interface FecharCaixaDialogProps {
 }
 
 const COR_DIFERENCA: Record<TomDiferenca, string> = {
-  exato: 'text-folha',
+  exato: 'text-folha-texto',
   sobra: 'text-ambar-texto',
-  falta: 'text-barro',
+  falta: 'text-barro-texto',
 }
 
 /** Fundo/borda suave do box de diferenca, reforcando o sinal (nunca so pela cor: leva texto). */
 const FUNDO_DIFERENCA: Record<TomDiferenca, string> = {
-  exato: 'border-folha/30 bg-salvia-claro/40',
+  exato: 'border-folha/30 bg-folha-claro/40',
   sobra: 'border-ambar/30 bg-ambar-claro/60',
   falta: 'border-barro/30 bg-barro/5',
 }

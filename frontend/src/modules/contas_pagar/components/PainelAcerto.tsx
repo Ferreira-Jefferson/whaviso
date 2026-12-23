@@ -157,7 +157,7 @@ export function PainelAcerto() {
               Pagar aqui não mexe no caixa do dia: o caixa só soma o dinheiro que entra e sai pelo caixa aberto.
             </span>
             {erroPagar && (
-              <span role="alert" className="text-barro">
+              <span role="alert" className="text-barro-texto">
                 {erroPagar}
               </span>
             )}
@@ -236,7 +236,7 @@ function LinhaAcerto({
                   {lc.tipo === 'entrega' ? 'Entrega' : 'Ajuste'}
                   {lc.descricao ? `: ${lc.descricao}` : ''}
                 </span>
-                <span className={`tabular flex-none ${lc.valor_centavos < 0 ? 'text-barro' : 'text-tinta'}`}>
+                <span className={`tabular flex-none ${lc.valor_centavos < 0 ? 'text-barro-texto' : 'text-tinta'}`}>
                   {formatarCentavos(lc.valor_centavos)}
                 </span>
               </li>
@@ -290,7 +290,7 @@ function Dado({ rotulo, valor, negativo }: { rotulo: string; valor: string; nega
   return (
     <div className="flex items-baseline justify-between gap-2 sm:flex-col sm:items-start sm:justify-start">
       <dt className="text-tinta-2">{rotulo}</dt>
-      <dd className={cn('tabular font-medium', negativo ? 'text-barro' : 'text-tinta')}>{valor}</dd>
+      <dd className={cn('tabular font-medium', negativo ? 'text-barro-texto' : 'text-tinta')}>{valor}</dd>
     </div>
   )
 }

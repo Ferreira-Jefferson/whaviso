@@ -117,7 +117,7 @@ export function AgendaFunil({ aoAbrir }: { aoAbrir: (id: string) => void }) {
 
       {atrasados.length > 0 && (
         <section aria-label="Follow-ups atrasados" className="flex flex-col gap-2">
-          <h3 className="flex items-center gap-2 text-sm font-bold text-barro">
+          <h3 className="flex items-center gap-2 text-sm font-bold text-barro-texto">
             <AlertTriangle className="size-4 flex-none" aria-hidden />
             Atrasados
             <Badge tom="erro">{atrasados.length}</Badge>

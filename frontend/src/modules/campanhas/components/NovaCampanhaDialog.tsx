@@ -185,7 +185,7 @@ function Formulario({ aoFechar, aoCriar }: Pick<Props, 'aoFechar' | 'aoCriar'>) 
           </div>
         ))}
         {erros.variaveis && (
-          <p role="alert" className="text-xs text-barro">
+          <p role="alert" className="text-xs text-barro-texto">
             {erros.variaveis}
           </p>
         )}
@@ -196,7 +196,7 @@ function Formulario({ aoFechar, aoCriar }: Pick<Props, 'aoFechar' | 'aoCriar'>) 
       </fieldset>
 
       {erroGeral && (
-        <p role="alert" className="text-sm text-barro">
+        <p role="alert" className="text-sm text-barro-texto">
           {erroGeral}
         </p>
       )}

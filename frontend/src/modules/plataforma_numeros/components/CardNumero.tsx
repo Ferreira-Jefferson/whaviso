@@ -96,7 +96,7 @@ export function CardNumero({ numero, ocupado, onPausar, onReativar, onReconectar
           </Button>
           <Button
             variante="ghost"
-            className="w-full text-barro hover:bg-barro/10 sm:ml-auto sm:w-auto"
+            className="w-full text-barro-texto hover:bg-barro/10 sm:ml-auto sm:w-auto"
             disabled={ocupado}
             onClick={onRemover}
           >

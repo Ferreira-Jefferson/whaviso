@@ -262,7 +262,7 @@ export default function Pedidos() {
         <div>
           <h1 className="text-2xl text-salvia md:text-3xl">Pedidos{loja ? ` · ${loja.nome}` : ''}</h1>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-tinta-2">
-            <span className="inline-flex items-center gap-1.5 rounded-pill bg-folha/10 px-2 py-0.5 text-xs font-bold text-folha">
+            <span className="inline-flex items-center gap-1.5 rounded-pill bg-folha/10 px-2 py-0.5 text-xs font-bold text-folha-texto">
               <span className="relative flex size-1.5" aria-hidden>
                 <span className="absolute inline-flex size-full animate-ping rounded-full bg-folha opacity-60" />
                 <span className="relative inline-flex size-1.5 rounded-full bg-folha" />
@@ -325,14 +325,14 @@ export default function Pedidos() {
                     'inline-flex min-h-11 flex-none items-center gap-1.5 rounded-pill border px-3.5 text-sm',
                     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia',
                     ativa ? 'border-salvia bg-salvia font-bold text-sobre-marca' : 'border-linha bg-cartao text-tinta-2',
-                    c.chave === 'novo' && novoNaoVisto && !ativa && 'border-folha bg-folha/10 font-bold text-folha',
+                    c.chave === 'novo' && novoNaoVisto && !ativa && 'border-folha bg-folha/10 font-bold text-folha-texto',
                   )}
                 >
                   {c.chave === 'entregue' ? 'Concluído' : c.tituloCurto}
                   <span
                     className={cn(
                       'rounded-pill px-1.5 text-xs font-bold tabular-nums',
-                      ativa ? 'bg-sobre-marca/20 text-sobre-marca' : c.chave === 'problema' && problemas > 0 ? 'bg-barro/10 text-barro' : 'bg-papel-2 text-tinta-2',
+                      ativa ? 'bg-sobre-marca/20 text-sobre-marca' : c.chave === 'problema' && problemas > 0 ? 'bg-barro/10 text-barro-texto' : 'bg-papel-2 text-tinta-2',
                     )}
                   >
                     {c.chave === 'problema' ? problemas : (colunas?.[c.chave]?.itens.length ?? 0)}

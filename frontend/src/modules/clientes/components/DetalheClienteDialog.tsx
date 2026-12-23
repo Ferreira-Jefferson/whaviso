@@ -359,7 +359,7 @@ function MarcaSuspeito({
             </Button>
           </div>
         )}
-        {erro && <p className="text-sm text-barro">{erro}</p>}
+        {erro && <p className="text-sm text-barro-texto">{erro}</p>}
       </div>
     )
   }

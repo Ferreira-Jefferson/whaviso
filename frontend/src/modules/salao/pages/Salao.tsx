@@ -65,8 +65,8 @@ export default function Salao() {
       acoes={
         <dl className="flex w-full justify-between gap-4 md:w-auto md:gap-6" aria-label="Resumo do salão">
           <Contador valor={resumo.ativas} rotulo="Mesas" />
-          <Contador valor={resumo.livres} rotulo="Livres" cor="text-folha" />
-          <Contador valor={resumo.ocupadas} rotulo="Ocupadas" cor="text-ambar-texto" />
+          <Contador valor={resumo.livres} rotulo="Livres" cor="text-folha-texto" />
+          <Contador valor={resumo.ocupadas} rotulo="Ocupadas" cor="text-ambar-numero" />
         </dl>
       }
       classNameAcoes="w-full md:w-auto"

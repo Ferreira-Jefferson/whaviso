@@ -22,7 +22,7 @@ interface Props {
   aoArrastarFim: () => void
 }
 
-const TOM_TEMPO = { normal: 'text-tinta-2', atencao: 'text-ambar-texto', urgente: 'text-barro' } as const
+const TOM_TEMPO = { normal: 'text-tinta-2', atencao: 'text-ambar-texto', urgente: 'text-barro-texto' } as const
 
 const BTN =
   'inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-pill border border-linha bg-cartao px-3 text-sm font-bold ' +
@@ -99,7 +99,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
           {entrega ? rotuloEntregador(card) : 'Retirada'}
         </span>
         {card.status === 'cancelado' && (
-          <span className="inline-flex items-center gap-1 rounded-pill bg-barro/15 px-2.5 py-0.5 text-xs font-bold text-barro">
+          <span className="inline-flex items-center gap-1 rounded-pill bg-barro/15 px-2.5 py-0.5 text-xs font-bold text-barro-texto">
             <Ban className="size-[13px]" aria-hidden />
             Cancelado
           </span>
@@ -142,7 +142,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
         <span>
           {pagamento}
           {seloPix && (
-            <span className={cn('ml-1.5 rounded-pill px-2 py-0.5 text-xs font-bold', seloPix === 'Pix pago' ? 'bg-folha/15 text-folha' : 'bg-ambar-claro text-ambar-texto')}>
+            <span className={cn('ml-1.5 rounded-pill px-2 py-0.5 text-xs font-bold', seloPix === 'Pix pago' ? 'bg-folha/15 text-folha-texto' : 'bg-ambar-claro text-ambar-texto')}>
               {seloPix}
             </span>
           )}

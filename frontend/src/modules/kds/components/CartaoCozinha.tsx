@@ -26,7 +26,7 @@ const BORDA_TOM: Record<TomTempo, string> = {
 const TEXTO_TOM: Record<TomTempo, string> = {
   normal: 'text-tinta-2',
   atencao: 'text-ambar-texto',
-  urgente: 'text-barro',
+  urgente: 'text-barro-texto',
 }
 
 /** Um ticket da cozinha: codigo, tempo, modalidade, itens e a acao grande para avancar. */
@@ -58,7 +58,7 @@ export function CartaoCozinha({ card, detalhe, agora, ocupado, destacado, aoAvan
           <span
             className={cn(
               'inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-xs font-bold',
-              entrega ? 'bg-salvia/10 text-salvia' : 'bg-folha/10 text-folha',
+              entrega ? 'bg-salvia/10 text-salvia' : 'bg-folha/10 text-folha-texto',
             )}
           >
             {entrega ? <Bike className="size-3.5" aria-hidden /> : <ShoppingBag className="size-3.5" aria-hidden />}
@@ -101,7 +101,7 @@ export function CartaoCozinha({ card, detalhe, agora, ocupado, destacado, aoAvan
                   </ul>
                 )}
                 {i.observacao && (
-                  <p className="mt-1 ml-8 rounded-md bg-barro/8 px-2 py-1 text-base font-medium text-barro">
+                  <p className="mt-1 ml-8 rounded-md bg-barro/8 px-2 py-1 text-base font-medium text-barro-texto">
                     Obs: {i.observacao}
                   </p>
                 )}

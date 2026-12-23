@@ -263,7 +263,7 @@ export function ProgramaForm({ programa }: { programa: Programa }) {
       </Card>
 
       {erroGeral && (
-        <p role="alert" className="text-sm text-barro">
+        <p role="alert" className="text-sm text-barro-texto">
           {erroGeral}
         </p>
       )}

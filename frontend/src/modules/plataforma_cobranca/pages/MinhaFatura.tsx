@@ -48,7 +48,7 @@ function ResumoConta({ itens }: { itens: ReadonlyArray<MinhaFaturaDTO> }) {
   const emDia = abertas.length === 0
 
   const chip = emDia ? 'bg-folha/10 text-folha' : temAtrasada ? 'bg-barro/10 text-barro' : 'bg-ambar/10 text-ambar-texto'
-  const corValor = temAtrasada ? 'text-barro' : 'text-ambar-texto'
+  const corValor = temAtrasada ? 'text-barro-texto' : 'text-ambar-numero'
 
   return (
     <Card className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -59,7 +59,7 @@ function ResumoConta({ itens }: { itens: ReadonlyArray<MinhaFaturaDTO> }) {
         <div>
           <span className="text-sm text-tinta-2">{emDia ? 'Situação da conta' : 'Em aberto'}</span>
           {emDia ? (
-            <p className="font-display text-xl text-folha">Tudo em dia</p>
+            <p className="font-display text-xl text-folha-texto">Tudo em dia</p>
           ) : (
             <MoneyText centavos={total} className={cn('block font-display text-3xl tracking-tight', corValor)} />
           )}

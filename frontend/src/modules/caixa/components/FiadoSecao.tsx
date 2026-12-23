@@ -55,7 +55,7 @@ export function FiadoSecao() {
 
       {fiado.isPending && <Skeleton className="h-16 w-full" />}
       {fiado.isError && (
-        <p className="text-sm text-barro">
+        <p className="text-sm text-barro-texto">
           Não foi possível carregar o fiado.{' '}
           <button type="button" className="underline" onClick={() => void fiado.refetch()}>
             Tentar de novo
@@ -70,7 +70,7 @@ export function FiadoSecao() {
         <div key={g.chave} className="rounded-input border border-linha bg-papel-2 px-3 py-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm font-medium text-tinta">{g.nome}</span>
-            <MoneyText centavos={g.total} className="text-sm font-semibold text-barro" />
+            <MoneyText centavos={g.total} className="text-sm font-semibold text-barro-texto" />
           </div>
           <ul className="mt-1 flex flex-col divide-y divide-linha">
             {g.itens.map((it) => (
@@ -147,7 +147,7 @@ function MarcarFiadoDialog({ onFechar }: { onFechar: () => void }) {
             </li>
           ))}
         </ul>
-        {erro && <p role="alert" className="text-sm text-barro">{erro}</p>}
+        {erro && <p role="alert" className="text-sm text-barro-texto">{erro}</p>}
       </div>
     </Dialog>
   )

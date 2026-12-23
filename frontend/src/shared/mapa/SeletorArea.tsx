@@ -234,7 +234,7 @@ function SeletorRaio({
               Localizar
             </Button>
           </div>
-          {avisoEndereco && <p className="text-xs text-barro">{avisoEndereco}</p>}
+          {avisoEndereco && <p className="text-xs text-barro-texto">{avisoEndereco}</p>}
           <p className="text-sm text-tinta" data-testid="centro-do-raio">
             <span className="font-medium">Centro do raio: </span>ainda não definido
           </p>
@@ -277,7 +277,7 @@ function SeletorRaio({
               Localizar
             </Button>
           </div>
-          {avisoEndereco && <p className="text-xs text-barro">{avisoEndereco}</p>}
+          {avisoEndereco && <p className="text-xs text-barro-texto">{avisoEndereco}</p>}
         </div>
       )}
 

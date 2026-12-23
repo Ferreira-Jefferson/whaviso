@@ -139,7 +139,7 @@ function LinhaEscala({ escala }: { escala: Escala }) {
         />
       </div>
       {erro && (
-        <p className="text-xs text-barro" role="alert">
+        <p className="text-xs text-barro-texto" role="alert">
           {erro}
         </p>
       )}
@@ -195,7 +195,7 @@ function AdicionarLinha({ pessoaId }: { pessoaId: string }) {
         </Field>
       </div>
       {erro && (
-        <p className="text-xs text-barro" role="alert">
+        <p className="text-xs text-barro-texto" role="alert">
           {erro}
         </p>
       )}

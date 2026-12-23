@@ -71,7 +71,7 @@ function Corpo({ textoSalvar, aviso, inicial, salvando, erro, onSalvar, onFechar
       >
         <Textarea rows={8} value={conteudo} maxLength={4000} onChange={(e) => setConteudo(e.target.value)} />
       </Field>
-      <p className={cn('-mt-2 text-right text-xs tabular', conteudo.length > 3600 ? 'text-barro' : 'text-tinta-2')}>
+      <p className={cn('-mt-2 text-right text-xs tabular', conteudo.length > 3600 ? 'text-barro-texto' : 'text-tinta-2')}>
         {conteudo.length}/4000
       </p>
       {(local ?? erro) && <Banner tom="erro">{local ?? erro}</Banner>}

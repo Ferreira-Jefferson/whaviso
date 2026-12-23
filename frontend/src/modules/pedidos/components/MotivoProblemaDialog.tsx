@@ -56,7 +56,7 @@ function Formulario({ cancelamento = false, sinalPagoCentavos = 0, carregando, e
         {motivo.length}/300
       </p>
       {erro && (
-        <p role="alert" className="mt-2 text-barro">
+        <p role="alert" className="mt-2 text-barro-texto">
           {erro}
         </p>
       )}

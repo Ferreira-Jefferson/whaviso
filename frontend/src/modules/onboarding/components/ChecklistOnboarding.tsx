@@ -39,7 +39,7 @@ export function ChecklistOnboarding({
             <p className="mt-1 text-sm text-tinta-2">{subtitulo}</p>
           </div>
           <div className="flex flex-none items-baseline gap-0.5">
-            <span className={cn('font-display text-3xl leading-none tabular', dados.completo ? 'text-folha' : 'text-salvia')}>
+            <span className={cn('font-display text-3xl leading-none tabular', dados.completo ? 'text-folha-texto' : 'text-salvia')}>
               {dados.percentual}
             </span>
             <span className="text-sm text-tinta-2">%</span>
@@ -110,7 +110,7 @@ export function ChecklistOnboarding({
                 </p>
                 <p className="mt-0.5 text-sm text-tinta-2">{info.descricao}</p>
                 {etapa.concluida && etapa.concluida_em && (
-                  <p className="mt-1 inline-flex items-center gap-1 text-xs text-folha">
+                  <p className="mt-1 inline-flex items-center gap-1 text-xs text-folha-texto">
                     <Check strokeWidth={2.25} className="size-3.5 flex-none" aria-hidden />
                     Concluída em {formatarDataHora(etapa.concluida_em)}
                   </p>

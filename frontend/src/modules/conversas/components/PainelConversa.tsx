@@ -19,9 +19,9 @@ import { Mensagem } from './Mensagem'
 
 const TOM_BADGE: Record<string, string> = {
   marca: 'bg-salvia-claro text-salvia',
-  sucesso: 'bg-salvia-claro text-folha',
-  atencao: 'bg-dourado-claro text-barro',
-  erro: 'bg-papel-2 text-barro',
+  sucesso: 'bg-folha-claro text-folha-texto',
+  atencao: 'bg-dourado-claro text-barro-texto',
+  erro: 'bg-papel-2 text-barro-texto',
   neutro: 'bg-papel-2 text-tinta-2',
 }
 
@@ -238,7 +238,7 @@ function Cabecalho({ d, carregando, aoVoltar, aoEncerrar, encerrando, aoDevolver
               {ROTULO_STATUS[d.status]}
             </span>
             {d.status !== 'encerrada' && (
-              <span className={cn('inline-flex items-center gap-1 text-tinta-2', !d.janela_aberta && 'text-barro')}>
+              <span className={cn('inline-flex items-center gap-1 text-tinta-2', !d.janela_aberta && 'text-barro-texto')}>
                 <Clock className="size-3" aria-hidden />
                 {d.janela_aberta ? 'Janela de 24h aberta' : 'Janela de 24h fechada'}
               </span>

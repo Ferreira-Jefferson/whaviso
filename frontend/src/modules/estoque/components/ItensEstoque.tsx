@@ -83,7 +83,7 @@ function LinhaItem({ item }: { item: EstoqueItemDto }) {
           {!item.ativo && <Badge tom="neutro">Inativo</Badge>}
         </div>
         {erro && (
-          <p role="alert" className="mt-1 text-sm text-barro">
+          <p role="alert" className="mt-1 text-sm text-barro-texto">
             {erro}
           </p>
         )}

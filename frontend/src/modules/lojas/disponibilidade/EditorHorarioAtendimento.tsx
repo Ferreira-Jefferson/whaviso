@@ -175,7 +175,7 @@ export function EditorHorarioAtendimento({ itens }: { itens: Horario[] }) {
                 ))}
 
                 {erros[dia] && (
-                  <p role="alert" className="text-sm text-barro">
+                  <p role="alert" className="text-sm text-barro-texto">
                     {erros[dia]}
                   </p>
                 )}
@@ -210,7 +210,7 @@ export function EditorHorarioAtendimento({ itens }: { itens: Horario[] }) {
       </ul>
 
       {erroGeral && (
-        <p role="alert" className="text-sm text-barro">
+        <p role="alert" className="text-sm text-barro-texto">
           {erroGeral}
         </p>
       )}

@@ -304,7 +304,7 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
         {grupo && (
           <>
             <CaixaMarcar variante="cartao" checked={ligado} onChange={(e) => setLigado(e.target.checked)} rotulo="Grupo ligado (o cliente vê este grupo)" />
-            <Button variante="ghost" className="w-full text-barro" disabled={salvando} onClick={() => setConfirmaApagar(true)}>
+            <Button variante="ghost" className="w-full text-barro-texto" disabled={salvando} onClick={() => setConfirmaApagar(true)}>
               Apagar grupo
             </Button>
           </>

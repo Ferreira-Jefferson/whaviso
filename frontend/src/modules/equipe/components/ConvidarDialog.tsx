@@ -145,7 +145,7 @@ export function ConvidarDialog({ aberto, lojas, carregando, erro, link, podeConv
           {lojas.map((l) => (
             <CaixaMarcar key={l.id} rotulo={l.nome} checked={marcadas.has(l.id)} onChange={() => alternar(l.id)} />
           ))}
-          {tentou && marcadas.size === 0 && <p className="text-sm text-barro">Escolha ao menos uma loja.</p>}
+          {tentou && marcadas.size === 0 && <p className="text-sm text-barro-texto">Escolha ao menos uma loja.</p>}
         </fieldset>
 
         <div className="rounded-card border border-linha bg-papel-2 p-3 text-sm">

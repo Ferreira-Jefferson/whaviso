@@ -191,7 +191,7 @@ function Consentimento({ id, consentimento }: { id: string; consentimento: CrmDe
             </Field>
           )}
           {optOut && erro && (
-            <p role="alert" className="text-xs text-barro">
+            <p role="alert" className="text-xs text-barro-texto">
               {erro}
             </p>
           )}

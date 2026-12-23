@@ -47,7 +47,7 @@ export function ConfigNode({
   return (
     <div className="flex flex-col gap-4">
       {problemas.length > 0 && (
-        <ul className="flex flex-col gap-1 text-sm text-barro">
+        <ul className="flex flex-col gap-1 text-sm text-barro-texto">
           {problemas.map((p, i) => (
             <li key={i}>{p.mensagem}</li>
           ))}
@@ -98,7 +98,7 @@ export function ConfigNode({
           <button
             type="button"
             onClick={onRemover}
-            className="inline-flex min-h-11 items-center gap-2 rounded-pill px-4 text-sm font-medium text-barro hover:bg-barro/10"
+            className="inline-flex min-h-11 items-center gap-2 rounded-pill px-4 text-sm font-medium text-barro-texto hover:bg-barro/10"
           >
             <Trash2 className="size-4" aria-hidden /> Remover etapa
           </button>

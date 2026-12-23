@@ -253,7 +253,7 @@ export function Comparador() {
           <span className="mt-3 text-xs font-semibold uppercase tracking-wide text-tinta-2">
             Custo por mês
           </span>
-          <span className="tabular text-3xl font-bold text-folha">{brl(totalWhaviso)}</span>
+          <span className="tabular text-3xl font-bold text-folha-texto">{brl(totalWhaviso)}</span>
 
           <div className="mt-4">
             <span className="mb-1.5 block text-sm font-semibold text-tinta">Como você recebe</span>
@@ -322,7 +322,7 @@ export function Comparador() {
               <span className="mt-3 text-xs font-semibold uppercase tracking-wide text-tinta-2">
                 Custo por mês
               </span>
-              <span className="tabular text-3xl font-bold text-barro">{brl(r.total)}</span>
+              <span className="tabular text-3xl font-bold text-barro-texto">{brl(r.total)}</span>
 
               <div className="mt-4 grid gap-5">
                 <div className="flex items-center justify-between gap-3">
@@ -366,7 +366,7 @@ export function Comparador() {
 
               <div className="mt-auto border-t border-linha pt-3 text-sm">
                 <span className="text-tinta-2">vs whaviso: </span>
-                <span className={`tabular font-semibold ${diff >= 0 ? 'text-barro' : 'text-folha'}`}>
+                <span className={`tabular font-semibold ${diff >= 0 ? 'text-barro-texto' : 'text-folha-texto'}`}>
                   {sinalBrl(diff)}
                 </span>
                 <span className="text-tinta-2">/mês</span>

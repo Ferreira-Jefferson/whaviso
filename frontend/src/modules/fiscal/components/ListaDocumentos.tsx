@@ -92,7 +92,7 @@ export function ListaDocumentos() {
         const link = linkSeguro(d.link)
         return (
           <div className="flex flex-col items-end gap-2">
-            {d.status === 'erro' && d.erro && <span className="text-xs text-barro">{d.erro}</span>}
+            {d.status === 'erro' && d.erro && <span className="text-xs text-barro-texto">{d.erro}</span>}
             {d.status === 'cancelado' && (
               <span className="text-xs text-tinta-2">
                 Cancelada em {d.cancelado_em ? formatarDataHora(d.cancelado_em) : '-'}. Motivo: {d.cancelamento_motivo}

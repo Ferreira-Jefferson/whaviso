@@ -201,7 +201,7 @@ export default function Despacho() {
       titulo={lojaTitulo ? `Entregas · ${lojaTitulo}` : 'Entregas'}
       descricao={
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="inline-flex items-center gap-1.5 rounded-pill bg-folha/10 px-2 py-0.5 text-xs font-bold text-folha">
+          <span className="inline-flex items-center gap-1.5 rounded-pill bg-folha/10 px-2 py-0.5 text-xs font-bold text-folha-texto">
             <span className="relative flex size-1.5" aria-hidden>
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-folha opacity-60" />
               <span className="relative inline-flex size-1.5 rounded-full bg-folha" />

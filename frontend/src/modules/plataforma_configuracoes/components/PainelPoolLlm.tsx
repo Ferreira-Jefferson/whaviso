@@ -162,7 +162,7 @@ function FormNovaChave({ aoFechar }: { aoFechar: () => void }) {
       <Field label="Chave">
         <Input type="password" autoComplete="off" value={chave} onChange={(e) => setChave(e.target.value)} placeholder="sk-or-..." />
       </Field>
-      {erro && <p className="text-sm text-barro">{erro}</p>}
+      {erro && <p className="text-sm text-barro-texto">{erro}</p>}
       <div className="flex flex-col gap-2">
         <Button type="submit" loading={criar.isPending}>Criar chave</Button>
         <Button type="button" variante="secondary" disabled={criar.isPending} onClick={aoFechar}>Cancelar</Button>
@@ -201,7 +201,7 @@ function FormRotacionar({ item, aoFechar }: { item: PoolLlmItem; aoFechar: () =>
       <Field label="Nova chave">
         <Input type="password" autoComplete="off" value={chave} onChange={(e) => setChave(e.target.value)} placeholder="sk-or-..." />
       </Field>
-      {erro && <p className="text-sm text-barro">{erro}</p>}
+      {erro && <p className="text-sm text-barro-texto">{erro}</p>}
       <div className="flex flex-col gap-2">
         <Button type="submit" loading={ajustar.isPending}>Rotacionar</Button>
         <Button type="button" variante="secondary" disabled={ajustar.isPending} onClick={aoFechar}>Cancelar</Button>

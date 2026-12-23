@@ -179,7 +179,7 @@ function EtapaCliente({ aoEscolher, aoFechar }: { aoEscolher: (id: string, nome:
           <p className="text-sm text-tinta-2">Para buscar por telefone, digite o número completo com DDD.</p>
         )}
         {achados.isError && (
-          <p role="alert" className="text-sm text-barro">Não foi possível buscar o cliente. Tente de novo.</p>
+          <p role="alert" className="text-sm text-barro-texto">Não foi possível buscar o cliente. Tente de novo.</p>
         )}
         {achados.data && achados.data.itens.length === 0 && busca.trim().length >= 2 && (
           <p className="text-sm text-tinta-2">Nenhum cliente encontrado. Cadastre abaixo.</p>
@@ -210,7 +210,7 @@ function EtapaCliente({ aoEscolher, aoFechar }: { aoEscolher: (id: string, nome:
           <PhoneInput value={telefone} onChange={setTelefone} />
         </Field>
         {erro && (
-          <p role="alert" className="text-sm text-barro">
+          <p role="alert" className="text-sm text-barro-texto">
             {erro}
           </p>
         )}
@@ -637,7 +637,7 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
           {taxaFinal > 0 && <span className="text-sm font-normal text-tinta-2"> (com entrega de {formatarCentavos(taxaFinal)})</span>}
         </p>
         {erro && (
-          <p role="alert" className="text-barro">
+          <p role="alert" className="text-barro-texto">
             {erro}
           </p>
         )}

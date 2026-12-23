@@ -174,7 +174,7 @@ function Formulario({ fornecedor, aoFechar }: { fornecedor: Fornecedor | null; a
                     setTelefone('')
                     setTelefoneRevelado(null)
                   }}
-                  className="font-medium text-barro underline underline-offset-2 hover:opacity-80"
+                  className="font-medium text-barro-texto underline underline-offset-2 hover:opacity-80"
                 >
                   Remover
                 </button>

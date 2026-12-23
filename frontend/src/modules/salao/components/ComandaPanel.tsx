@@ -147,7 +147,7 @@ export function ComandaPanel({ comandaId, aoLancarItem, aoFechada, aoVoltar }: P
         <div className="flex flex-col gap-3">
           <p>A comanda será encerrada e a mesa volta a ficar livre. O recebimento entra no caixa aberto.</p>
           {semCaixa && (
-            <p role="alert" className="rounded-input border border-barro/40 bg-barro/5 px-3 py-2 text-sm text-barro">
+            <p role="alert" className="rounded-input border border-barro/40 bg-barro/5 px-3 py-2 text-sm text-barro-texto">
               Não há caixa aberto. Abra o caixa e volte aqui para fechar a comanda.{' '}
               <Link to="/caixa" className="font-medium underline underline-offset-2">
                 Abrir o caixa

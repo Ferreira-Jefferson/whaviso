@@ -33,9 +33,9 @@ type ChaveEntrega = keyof CampanhaDetalhe['entrega']
 const METRICAS: ReadonlyArray<{ chave: ChaveEntrega; rotulo: string; cor: string; texto: string }> = [
   { chave: 'enfileirados', rotulo: 'Na fila', cor: 'bg-ambar', texto: 'text-ambar-texto' },
   { chave: 'enviados', rotulo: 'Enviadas', cor: 'bg-revisao', texto: 'text-revisao' },
-  { chave: 'entregues', rotulo: 'Entregues', cor: 'bg-folha', texto: 'text-folha' },
+  { chave: 'entregues', rotulo: 'Entregues', cor: 'bg-folha', texto: 'text-folha-texto' },
   { chave: 'lidos', rotulo: 'Lidas', cor: 'bg-salvia', texto: 'text-salvia' },
-  { chave: 'falhas', rotulo: 'Falhas', cor: 'bg-barro', texto: 'text-barro' },
+  { chave: 'falhas', rotulo: 'Falhas', cor: 'bg-barro', texto: 'text-barro-texto' },
   { chave: 'cancelados', rotulo: 'Canceladas', cor: 'bg-cinza-expirado', texto: 'text-cinza-expirado' },
 ]
 

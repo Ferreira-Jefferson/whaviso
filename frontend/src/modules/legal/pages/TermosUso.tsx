@@ -113,7 +113,7 @@ export default function TermosUsoPage() {
           O tratamento de dados pessoais é descrito na nossa{' '}
           <Link
             to="/politica-de-privacidade"
-            className="font-medium text-salvia underline underline-offset-2 hover:text-folha"
+            className="font-medium text-salvia underline underline-offset-2 hover:text-folha-texto"
           >
             Política de Privacidade
           </Link>

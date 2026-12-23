@@ -214,7 +214,7 @@ function LinhaCargo({ cargo }: { cargo: Cargo }) {
         </span>
       )}
       {erro && (
-        <p className="w-full text-xs text-barro" role="alert">
+        <p className="w-full text-xs text-barro-texto" role="alert">
           {erro}
         </p>
       )}

@@ -200,7 +200,7 @@ export function EditorAgendamento({ agendamento }: { agendamento: Agendamento })
 
       {erro && <Banner tom="erro">{erro}</Banner>}
       {salvo && !erro && (
-        <p role="status" className="text-sm font-medium text-folha">
+        <p role="status" className="text-sm font-medium text-folha-texto">
           Salvo: o agendamento da loja foi atualizado.
         </p>
       )}

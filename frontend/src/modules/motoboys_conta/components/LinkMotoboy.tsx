@@ -68,7 +68,7 @@ export function LinkMotoboy({ pessoaId, lojaId }: { pessoaId: string; lojaId: st
           </div>
         </Banner>
       )}
-      {erro && <p role="alert" className="text-sm text-barro">{erro}</p>}
+      {erro && <p role="alert" className="text-sm text-barro-texto">{erro}</p>}
       {links.isPending && <Skeleton className="h-10 w-full" />}
       {links.data && links.data.itens.length > 0 && (
         <ul className="flex flex-col gap-1.5 text-xs text-tinta-2">
@@ -84,7 +84,7 @@ export function LinkMotoboy({ pessoaId, lojaId }: { pessoaId: string; lojaId: st
                 <button
                   type="button"
                   onClick={() => cancelar(l.id)}
-                  className="font-medium text-barro underline underline-offset-2 hover:opacity-80"
+                  className="font-medium text-barro-texto underline underline-offset-2 hover:opacity-80"
                 >
                   Cancelar link
                 </button>

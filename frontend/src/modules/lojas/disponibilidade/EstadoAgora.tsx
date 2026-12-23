@@ -39,17 +39,17 @@ export function EstadoAgora({
       role="status"
       className={cn(
         'flex flex-col gap-3 rounded-card border p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4',
-        aceita ? 'border-folha/30 bg-salvia-claro' : 'border-barro/30 bg-ambar-claro',
+        aceita ? 'border-folha/30 bg-folha-claro' : 'border-barro/30 bg-ambar-claro',
       )}
     >
       <div className="flex items-start gap-3">
         {aceita ? (
-          <CheckCircle2 className="mt-0.5 size-6 flex-none text-folha" strokeWidth={1.75} aria-hidden />
+          <CheckCircle2 className="mt-0.5 size-6 flex-none text-folha-texto" strokeWidth={1.75} aria-hidden />
         ) : (
-          <XCircle className="mt-0.5 size-6 flex-none text-barro" strokeWidth={1.75} aria-hidden />
+          <XCircle className="mt-0.5 size-6 flex-none text-barro-texto" strokeWidth={1.75} aria-hidden />
         )}
         <div className="min-w-0">
-          <p className={cn('font-display text-lg font-semibold leading-tight', aceita ? 'text-folha' : 'text-barro')}>
+          <p className={cn('font-display text-lg font-semibold leading-tight', aceita ? 'text-folha-texto' : 'text-barro-texto')}>
             {aceita ? 'Aceitando pedidos agora' : 'Fora do horário agora'}
           </p>
           <p className="mt-0.5 flex items-center gap-1.5 text-sm text-tinta-2">

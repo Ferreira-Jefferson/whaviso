@@ -57,7 +57,7 @@ function ResumoCusto({ ficha }: { ficha: FichaTecnicaSaida }) {
       {margem !== null && (
         <div className="flex items-center justify-between gap-3 border-t border-linha pt-2">
           <span className="text-tinta-2">Sobra por unidade (margem)</span>
-          <span className={margem < 0 ? 'font-semibold text-barro' : 'font-semibold text-tinta'}>
+          <span className={margem < 0 ? 'font-semibold text-barro-texto' : 'font-semibold text-tinta'}>
             <MoneyText centavos={margem} />
             {ficha.margem_percentual !== null && ` (${String(ficha.margem_percentual).replace('.', ',')}%)`}
           </span>

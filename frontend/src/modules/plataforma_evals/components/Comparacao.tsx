@@ -110,7 +110,7 @@ export function Comparacao({ a, b, aoMudar }: { a: string; b: string; aoMudar: (
       </div>
 
       {execs.isError && <AreaErroConsole erro={execs.error} aoTentarDeNovo={() => void execs.refetch()} />}
-      {a !== '' && a === b && <p className="text-sm text-barro">Escolha duas execuções diferentes.</p>}
+      {a !== '' && a === b && <p className="text-sm text-barro-texto">Escolha duas execuções diferentes.</p>}
       {par === null && !(a !== '' && a === b) && (
         <EmptyState icone={<GitCompare className="size-7" aria-hidden />} titulo="Escolha duas execuções" descricao="A comparação aparece aqui." />
       )}

@@ -130,7 +130,7 @@ export function PedidosEmitir({ aoConfigurar }: { aoConfigurar?: () => void } = 
               </Button>
             </div>
             {erros[p.pedido_id] && (
-              <p role="alert" className="w-full text-sm text-barro">
+              <p role="alert" className="w-full text-sm text-barro-texto">
                 {erros[p.pedido_id]!.faltaDado
                   ? `${erros[p.pedido_id]!.texto.replace(/[\s.:;,]+$/, '')}. Cadastre esses dados na aba Itens desta página e tente de novo.`
                   : erros[p.pedido_id]!.texto}

@@ -56,7 +56,7 @@ export function BaixaFiadoDialog({ alvo, aoFechar }: { alvo: FiadoItem | null; a
             Escolha a forma de pagamento.
           </p>
           <Select value={forma} onChange={setForma} options={[...OPCOES_FORMA_PAGAMENTO]} ariaLabel="Forma de pagamento da baixa" />
-          {erro && <p role="alert" className="text-sm text-barro">{erro}</p>}
+          {erro && <p role="alert" className="text-sm text-barro-texto">{erro}</p>}
         </div>
       )}
     </Dialog>

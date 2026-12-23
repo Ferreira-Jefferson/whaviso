@@ -166,7 +166,7 @@ function Ficha({ p }: { p: PedidoDetalheSaida }) {
       {(p.status === 'problema' || p.status === 'cancelado') && p.problema_motivo && (
         <Banner tom="erro">
           {p.status === 'cancelado' && (
-            <span className="mr-2 inline-flex items-center rounded-pill bg-barro/15 px-2.5 py-0.5 text-xs font-bold text-barro">
+            <span className="mr-2 inline-flex items-center rounded-pill bg-barro/15 px-2.5 py-0.5 text-xs font-bold text-barro-texto">
               Cancelado
             </span>
           )}

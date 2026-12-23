@@ -265,7 +265,7 @@ export function PainelContas() {
               </span>
             )}
             {erroPagar && (
-              <span role="alert" className="text-barro">
+              <span role="alert" className="text-barro-texto">
                 {erroPagar}
               </span>
             )}
@@ -294,7 +294,7 @@ function LinhaConta({
             {conta.repete && <Badge tom="neutro">{conta.repete === 'quinzenal' ? 'Repete a cada 15 dias' : 'Repete todo mês'}</Badge>}
           </span>
           <span className="text-sm text-tinta-2">{conta.descricao}</span>
-          <span className={cn('text-xs', atrasada ? 'font-medium text-barro' : 'text-tinta-2')}>
+          <span className={cn('text-xs', atrasada ? 'font-medium text-barro-texto' : 'text-tinta-2')}>
             {conta.vencimento
               ? `${atrasada ? 'Venceu em' : 'Vence em'} ${dataBr(conta.vencimento)}`
               : 'Sem vencimento'}

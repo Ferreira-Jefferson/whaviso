@@ -77,7 +77,7 @@ export function EntregaSecao({ valor, aoMudar, entregaAtual, ehEdicao }: Props) 
                 <button
                   type="button"
                   onClick={() => aoMudar({ removerPix: true, pix: '' })}
-                  className="font-medium text-barro underline underline-offset-2 hover:opacity-80"
+                  className="font-medium text-barro-texto underline underline-offset-2 hover:opacity-80"
                 >
                   Remover
                 </button>

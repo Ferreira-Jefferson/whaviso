@@ -72,7 +72,7 @@ export function LinkExterno({ href, children }: { href: string; children: ReactN
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="font-medium text-salvia underline underline-offset-2 hover:text-folha"
+      className="font-medium text-salvia underline underline-offset-2 hover:text-folha-texto"
     >
       {children}
     </a>
@@ -84,7 +84,7 @@ export function Email({ endereco }: { endereco: string }) {
   return (
     <a
       href={`mailto:${endereco}`}
-      className="font-medium text-salvia underline underline-offset-2 hover:text-folha"
+      className="font-medium text-salvia underline underline-offset-2 hover:text-folha-texto"
     >
       {endereco}
     </a>

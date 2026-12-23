@@ -207,7 +207,7 @@ function Formulario({
         <Link to="/pessoas" className="font-medium underline underline-offset-2">Pessoas</Link>.
       </p>
       {editar && <LinkMotoboy pessoaId={editar.pessoaId} lojaId={editar.lojaId} />}
-      {erro && <p role="alert" className="text-sm text-barro">{erro}</p>}
+      {erro && <p role="alert" className="text-sm text-barro-texto">{erro}</p>}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" loading={salvar.isPending} disabled={precisaConfirmar}>{editar ? 'Salvar' : 'Cadastrar'}</Button>
         <BotaoFecharDialog disabled={salvar.isPending}>Cancelar</BotaoFecharDialog>

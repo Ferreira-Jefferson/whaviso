@@ -26,7 +26,7 @@ export const BORDA_JANELA: Record<JanelaAgendamentoValor, string> = {
 export const COR_HORA_JANELA: Record<JanelaAgendamentoValor, string> = {
   futuro: 'text-salvia',
   liberar: 'text-ambar-texto',
-  atrasado: 'text-barro',
+  atrasado: 'text-barro-texto',
 }
 
 export const ROTULO_MODALIDADE = { entrega: 'Entrega', retirada: 'Retirada' } as const

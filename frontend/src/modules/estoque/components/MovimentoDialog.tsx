@@ -125,7 +125,7 @@ export function MovimentoDialog({ aberto, insumo, onFechar }: Props) {
                   const entrada = m.tipo === 'entrada'
                   const ajuste = m.tipo === 'ajuste'
                   const sinal = entrada ? '+' : ajuste ? '' : '−'
-                  const corValor = entrada ? 'text-folha' : ajuste ? 'text-tinta' : 'text-barro'
+                  const corValor = entrada ? 'text-folha-texto' : ajuste ? 'text-tinta' : 'text-barro-texto'
                   return (
                     <li
                       key={m.id}

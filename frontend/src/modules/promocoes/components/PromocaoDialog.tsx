@@ -263,9 +263,9 @@ function Formulario({ promocao, aoFechar }: Pick<Props, 'promocao' | 'aoFechar'>
               {semPreco === 1 ? '1 item fica fora' : `${semPreco} itens ficam fora`} da lista: o preço base é R$ 0,00 (o preço vem do tamanho).
             </p>
           )}
-          {itensCardapio.isError && <p className="text-xs text-barro">Não foi possível carregar o cardápio.</p>}
+          {itensCardapio.isError && <p className="text-xs text-barro-texto">Não foi possível carregar o cardápio.</p>}
           {erros.itens && (
-            <p role="alert" className="text-xs text-barro">
+            <p role="alert" className="text-xs text-barro-texto">
               {erros.itens}
             </p>
           )}
@@ -335,7 +335,7 @@ function Formulario({ promocao, aoFechar }: Pick<Props, 'promocao' | 'aoFechar'>
       </div>
 
       {erroGeral && (
-        <p role="alert" className="text-sm text-barro">
+        <p role="alert" className="text-sm text-barro-texto">
           {erroGeral}
         </p>
       )}

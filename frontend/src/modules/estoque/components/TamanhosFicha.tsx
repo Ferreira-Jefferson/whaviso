@@ -34,7 +34,7 @@ export function TamanhosFicha({ tamanhos, valores, onChange }: Props) {
               <span className="text-xs text-tinta-2">
                 Vende por <MoneyText centavos={t.preco_centavos} /> · custo <MoneyText centavos={t.custo_centavos} />
               </span>
-              <span className={t.lucro_centavos !== null && t.lucro_centavos < 0 ? 'font-semibold text-barro' : 'font-semibold text-tinta'}>
+              <span className={t.lucro_centavos !== null && t.lucro_centavos < 0 ? 'font-semibold text-barro-texto' : 'font-semibold text-tinta'}>
                 {t.lucro_centavos === null ? (
                   'Lucro: salve a ficha para calcular'
                 ) : (

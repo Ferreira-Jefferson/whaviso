@@ -140,7 +140,7 @@ export function SinalEncomenda({ p }: { p: PedidoDetalheSaida }) {
         </Button>
       </div>
       {erro && (
-        <p role="alert" className="mt-2 text-barro">
+        <p role="alert" className="mt-2 text-barro-texto">
           {erro}
         </p>
       )}
