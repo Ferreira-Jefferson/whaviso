@@ -68,19 +68,19 @@ export function PainelSugestoes() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Card className="flex flex-col gap-4">
+      <Card className="@container flex flex-col gap-4">
         <p className="text-sm text-tinta-2">
           Agrupa os pedidos de entrega prontos (ou quase) em corridas, pelo tempo de preparo e pela proximidade dos endereços.
           Nada é criado até você aceitar.
         </p>
         <form
-          className="flex flex-col gap-4 sm:flex-row sm:items-end"
+          className="flex flex-col gap-4 @2xl:flex-row @2xl:items-end"
           onSubmit={(e) => {
             e.preventDefault()
             gerar()
           }}
         >
-          <div className="w-full sm:w-56">
+          <div className="w-full @2xl:w-56">
             <Field label="Motoboys disponíveis " dica="Corridas além desse número aparecem como 'sem motoboy livre'. Vazio = sem limite.">
               <Input value={disponiveis} onChange={(e) => setDisponiveis(e.target.value.replace(/\D/g, ''))} inputMode="numeric" placeholder="Sem limite" />
             </Field>
@@ -91,7 +91,7 @@ export function PainelSugestoes() {
             checked={geocodificar}
             onChange={(e) => setGeocodificar(e.target.checked)}
           />
-          <Button type="submit" loading={sugerir.isPending} className="sm:ml-auto">
+          <Button type="submit" loading={sugerir.isPending} className="@2xl:ml-auto">
             <Sparkles className="size-4" aria-hidden />
             Sugerir corridas
           </Button>
