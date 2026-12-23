@@ -54,7 +54,7 @@ export default function Planos() {
       chave: 'inclui',
       titulo: 'Inclui',
       render: (p) => (
-        <span className="text-sm text-tinta-2">{p.inclui.length > 0 ? p.inclui.join(', ') : 'Sem itens listados'}</span>
+        <span className="inline-block min-w-48 text-sm text-tinta-2">{p.inclui.length > 0 ? p.inclui.join(', ') : 'Sem itens listados'}</span>
       ),
     },
     {
