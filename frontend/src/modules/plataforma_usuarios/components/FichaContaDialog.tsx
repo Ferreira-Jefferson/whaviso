@@ -3,7 +3,10 @@
 // Suspender/reativar assinatura NAO mora aqui (modulo de cobranca).
 import { useState } from 'react'
 import { ApiError } from '@/shared/api_client'
-import { AreaErroConsole, Avatar, Badge, Banner, ConfirmDialog, Dialog, Button, Field, Input, Select, Skeleton, useToast, SecaoJanela } from '@/shared/ui'
+import {
+  AreaErroConsole, Avatar, Badge, Banner, Button, Card, ConfirmDialog, Dado, Dialog, Field, Input, LinkTexto, SecaoJanela, Select,
+  Skeleton, TableResponsive, useToast, type ColunaTabela,
+} from '@/shared/ui'
 import { brl, formatarData, formatarDataHora } from '@/shared/format'
 import type {
   PlataformaContaFicha,
@@ -75,13 +78,13 @@ function Conteudo({ ficha }: { ficha: PlataformaContaFicha }) {
       <SecaoJanela titulo="Assinatura">
         {a ? (
           <dl className="grid grid-cols-1 gap-x-6 gap-y-1.5 rounded-input border border-linha bg-papel-2 p-4 text-sm sm:grid-cols-2">
-            <Linha rotulo="Situação" valor={ROTULO_SITUACAO[a.status]} />
-            <Linha rotulo="Valor mensal" valor={brl(a.valor_mensal_centavos)} />
-            <Linha rotulo="Vencimento" valor={`Todo dia ${a.dia_vencimento}`} />
-            <Linha rotulo="Abrangência" valor={nomeLoja(a.loja_id)} />
-            {a.trial_ate && <Linha rotulo="Teste até" valor={formatarData(a.trial_ate)} />}
-            {a.inicio_em && <Linha rotulo="Início" valor={formatarData(a.inicio_em)} />}
-            {a.cancelada_em && <Linha rotulo="Cancelada em" valor={formatarDataHora(a.cancelada_em)} />}
+            <Dado rotulo="Situação" classNameValor="tabular">{ROTULO_SITUACAO[a.status]}</Dado>
+            <Dado rotulo="Valor mensal" classNameValor="tabular">{brl(a.valor_mensal_centavos)}</Dado>
+            <Dado rotulo="Vencimento" classNameValor="tabular">{`Todo dia ${a.dia_vencimento}`}</Dado>
+            <Dado rotulo="Abrangência" classNameValor="tabular">{nomeLoja(a.loja_id)}</Dado>
+            {a.trial_ate && <Dado rotulo="Teste até" classNameValor="tabular">{formatarData(a.trial_ate)}</Dado>}
+            {a.inicio_em && <Dado rotulo="Início" classNameValor="tabular">{formatarData(a.inicio_em)}</Dado>}
+            {a.cancelada_em && <Dado rotulo="Cancelada em" classNameValor="tabular">{formatarDataHora(a.cancelada_em)}</Dado>}
           </dl>
         ) : (
           <p className="text-sm text-tinta-2">Esta conta ainda não tem assinatura.</p>
@@ -130,7 +133,8 @@ function Conteudo({ ficha }: { ficha: PlataformaContaFicha }) {
 function LojaItem({ loja }: { loja: PlataformaLojaResumo }) {
   const [copiado, setCopiado] = useState(false)
   return (
-    <li className="rounded-input border border-linha p-3">
+    <li>
+      <Card className="p-3">
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-medium">{loja.rotulo}</span>
         {!loja.ativo && <Badge tom="neutro">Desativada pela loja</Badge>}
@@ -150,9 +154,7 @@ function LojaItem({ loja }: { loja: PlataformaLojaResumo }) {
       <div className="mt-2 flex items-center gap-2 text-xs text-tinta-2">
         <span>Código da loja:</span>
         <code className="rounded bg-papel-2 px-1.5 py-0.5 font-mono text-tinta">{loja.codigo_publico}</code>
-        <button
-          type="button"
-          className="font-medium text-salvia underline-offset-2 hover:underline"
+        <LinkTexto
           onClick={() => {
             void navigator.clipboard
               .writeText(loja.codigo_publico)
@@ -164,9 +166,10 @@ function LojaItem({ loja }: { loja: PlataformaLojaResumo }) {
           }}
         >
           {copiado ? 'Copiado!' : 'Copiar'}
-        </button>
+        </LinkTexto>
       </div>
       <AtribuicaoPoolLlm lojaId={loja.id} />
+      </Card>
     </li>
   )
 }
@@ -215,15 +218,6 @@ function AtribuicaoPoolLlm({ lojaId }: { lojaId: string }) {
   )
 }
 
-function Linha({ rotulo, valor }: { rotulo: string; valor: string }) {
-  return (
-    <div className="flex items-baseline justify-between gap-3">
-      <dt className="text-tinta-2">{rotulo}</dt>
-      <dd className="tabular font-medium">{valor}</dd>
-    </div>
-  )
-}
-
 const ROTULO_SITUACAO_CHAVE: Record<SituacaoChave, string> = { ativa: 'Ativa', expirada: 'Expirada', revogada: 'Revogada' }
 const TOM_SITUACAO_CHAVE: Record<SituacaoChave, TomBadge> = { ativa: 'sucesso', expirada: 'atencao', revogada: 'neutro' }
 
@@ -237,6 +231,26 @@ function SecaoChavesApi({ contaId }: { contaId: string }) {
 
   const semPermissao = chaves.error instanceof ApiError && chaves.error.status === 403
 
+  const colunas: ReadonlyArray<ColunaTabela<ChaveApiDTO>> = [
+    { chave: 'nome', titulo: 'Nome', principal: true, render: (c) => <span className="font-medium">{c.nome}</span> },
+    { chave: 'chave', titulo: 'Chave', render: (c) => <code className="text-xs">{c.mascara}</code> },
+    { chave: 'criacao', titulo: 'Criação', render: (c) => <span className="tabular">{formatarData(c.criado_em)}</span> },
+    { chave: 'validade', titulo: 'Validade', render: (c) => <span className="tabular">{c.expira_em ? formatarData(c.expira_em) : 'Sem validade'}</span> },
+    { chave: 'situacao', titulo: 'Situação', render: (c) => <Badge tom={TOM_SITUACAO_CHAVE[c.situacao]}>{ROTULO_SITUACAO_CHAVE[c.situacao]}</Badge> },
+    {
+      chave: 'acoes',
+      titulo: 'Ações',
+      alinhar: 'direita',
+      ocultarRotuloMobile: true,
+      render: (c) =>
+        c.situacao !== 'revogada' && (
+          <Button type="button" variante="secondary" tamanho="sm" onClick={() => setAlvo(c)}>
+            Revogar
+          </Button>
+        ),
+    },
+  ]
+
   return (
     <SecaoJanela titulo="Chaves de API">
       {chaves.isPending && <Skeleton className="h-12 w-full" />}
@@ -249,41 +263,7 @@ function SecaoChavesApi({ contaId }: { contaId: string }) {
           {chaves.data.itens.length === 0 ? (
             <p className="text-sm text-tinta-2">Esta conta ainda não tem chave de API.</p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <caption className="sr-only">Chaves de API da conta</caption>
-                <thead className="text-xs text-tinta-2">
-                  <tr>
-                    <th scope="col" className="py-1.5 pr-3 font-medium">Nome</th>
-                    <th scope="col" className="py-1.5 pr-3 font-medium">Chave</th>
-                    <th scope="col" className="py-1.5 pr-3 font-medium">Criação</th>
-                    <th scope="col" className="py-1.5 pr-3 font-medium">Validade</th>
-                    <th scope="col" className="py-1.5 pr-3 font-medium">Situação</th>
-                    <th scope="col" className="py-1.5 font-medium"><span className="sr-only">Ações</span></th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-linha">
-                  {chaves.data.itens.map((c) => (
-                    <tr key={c.id}>
-                      <td className="py-2 pr-3 font-medium">{c.nome}</td>
-                      <td className="py-2 pr-3"><code className="text-xs">{c.mascara}</code></td>
-                      <td className="tabular py-2 pr-3">{formatarData(c.criado_em)}</td>
-                      <td className="tabular py-2 pr-3">{c.expira_em ? formatarData(c.expira_em) : 'Sem validade'}</td>
-                      <td className="py-2 pr-3">
-                        <Badge tom={TOM_SITUACAO_CHAVE[c.situacao]}>{ROTULO_SITUACAO_CHAVE[c.situacao]}</Badge>
-                      </td>
-                      <td className="py-2 text-right">
-                        {c.situacao !== 'revogada' && (
-                          <Button type="button" variante="secondary" onClick={() => setAlvo(c)}>
-                            Revogar
-                          </Button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <TableResponsive colunas={colunas} linhas={chaves.data.itens} chaveLinha={(c) => c.id} legenda="Chaves de API da conta" />
           )}
           <div className="mt-3">
             <Button type="button" variante="secondary" onClick={() => setCriando(true)}>
@@ -340,12 +320,12 @@ function FormNovaChave({ contaId, aoFechar }: { contaId: string; aoFechar: () =>
     return (
       <div className="flex flex-col gap-4">
         <Banner tom="atencao">Copie a chave agora. Por segurança, ela não será mostrada de novo.</Banner>
-        <input
+        <Input
           readOnly
           value={valor}
           aria-label="Chave de API"
           onFocus={(e) => e.currentTarget.select()}
-          className="min-w-0 rounded-input border border-linha-campo bg-papel-2 px-3 py-2.5 font-mono text-sm text-tinta"
+          className="bg-papel-2 font-mono"
         />
         <Button
           type="button"

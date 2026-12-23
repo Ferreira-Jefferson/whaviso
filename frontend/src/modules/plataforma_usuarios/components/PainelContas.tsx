@@ -1,13 +1,14 @@
 // Lista de contas (restaurantes que usam a Whaviso): busca por nome (min. 2 caracteres, com debounce),
 // filtro por situacao da assinatura, paginacao por cursor ("Carregar mais") e ficha ao clicar.
 import { useEffect, useMemo, useState } from 'react'
-import { Plus, Search, Store } from 'lucide-react'
+import { Plus, Store } from 'lucide-react'
 import {
   Avatar,
   Badge,
   Button,
+  CampoBusca,
+  CarregarMais,
   EmptyState,
-  Input,
   Select,
   Skeleton,
   TableResponsive,
@@ -100,18 +101,14 @@ export function PainelContas({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="relative min-w-56 flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-tinta-2" aria-hidden />
-          <Input
-            type="search"
-            value={texto}
-            onChange={(e) => setTexto(e.target.value)}
-            placeholder="Buscar por nome da conta ou da loja"
-            aria-label="Buscar contas"
-            maxLength={80}
-            className="pl-9"
-          />
-        </div>
+        <CampoBusca
+          rotulo="Buscar contas"
+          placeholder="Buscar por nome da conta ou da loja"
+          valor={texto}
+          aoMudar={setTexto}
+          maxLength={80}
+          className="min-w-56 flex-1"
+        />
         <Select ariaLabel="Filtrar por situação" value={situacao} onChange={setSituacao} options={OPCOES_SITUACAO} className="w-full sm:w-56" />
         {podeCriar && (
           <Button onClick={() => setCriando(true)}>
@@ -147,13 +144,11 @@ export function PainelContas({
             {filtrando ? ' no filtro atual' : ''}
           </p>
           <TableResponsive colunas={COLUNAS} linhas={itens} chaveLinha={(c) => c.id} onRowClick={(c) => setAberta(c.id)} legenda="Contas" />
-          {lista.hasNextPage && (
-            <div className="flex justify-center">
-              <Button variante="secondary" loading={lista.isFetchingNextPage} onClick={() => void lista.fetchNextPage()}>
-                Carregar mais
-              </Button>
-            </div>
-          )}
+          <CarregarMais
+            temMais={lista.hasNextPage}
+            carregando={lista.isFetchingNextPage}
+            aoCarregar={() => void lista.fetchNextPage()}
+          />
         </>
       )}
 

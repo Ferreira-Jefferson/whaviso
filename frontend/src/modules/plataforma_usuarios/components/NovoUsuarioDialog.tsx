@@ -68,8 +68,7 @@ function FormNovoUsuario({ aoFechar }: { aoFechar: () => void }) {
         salvar()
       }}
     >
-      <div className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-tinta">Tipo de cadastro</span>
+      <Field grupo label="Tipo de cadastro">
         <SegmentedControl
           value={modo}
           onChange={setModo}
@@ -80,7 +79,7 @@ function FormNovoUsuario({ aoFechar }: { aoFechar: () => void }) {
             { value: 'vincular_loja', label: 'Vincular a loja existente' },
           ]}
         />
-      </div>
+      </Field>
 
       <Field label="Nome">
         <Input value={nome} onChange={(e) => setNome(e.target.value)} maxLength={120} />
