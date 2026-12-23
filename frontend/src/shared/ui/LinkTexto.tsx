@@ -33,7 +33,8 @@ type LinkTextoProps = Comum &
 export function LinkTexto(props: LinkTextoProps) {
   const { children, tom = 'marca', className } = props
   const classes = cn(
-    'inline-flex items-center gap-1 rounded-sm font-medium underline underline-offset-2 hover:opacity-80',
+    // Só o link com ícone é caixa flex. O de texto quebra junto com a frase: o "(" não fica sozinho no fim da linha.
+    'inline items-center gap-1 has-[>svg]:inline-flex rounded-sm font-medium underline underline-offset-2 hover:opacity-80',
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia',
     // No toque, a área de acerto tem 44px sem mudar a altura da linha do texto.
     'relative pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:top-1/2 pointer-coarse:after:h-11 pointer-coarse:after:-translate-y-1/2',

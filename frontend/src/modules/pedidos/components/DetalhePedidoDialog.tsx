@@ -132,7 +132,7 @@ function Ficha({ p }: { p: PedidoDetalheSaida }) {
           <p className="text-sm text-tinta-2">
             Para pôr o CPF ou o CNPJ do comprador na nota, informe o documento no cadastro do cliente ou digite na hora de emitir.
           </p>
-          <LinkTexto para="/fiscal" className="mt-1 text-sm">
+          <LinkTexto para="/fiscal" className="mt-1 inline-block text-sm">
             Emitir nota deste pedido
           </LinkTexto>
         </SecaoJanela>

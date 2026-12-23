@@ -56,7 +56,7 @@ export default function ExclusaoDadosPage() {
         <Sub>Se você conversou com um restaurante pelo WhatsApp</Sub>
         <P>
           Os dados da sua conversa pertencem ao restaurante com quem você falou. Você pode pedir a
-          exclusão diretamente a esse restaurante ou escrever para <Email endereco={CONTATO} />
+          exclusão diretamente a esse restaurante ou escrever para <Email endereco={CONTATO} />{' '}
           informando com qual estabelecimento você conversou e o número de telefone usado, para que
           possamos localizar e encaminhar ou atender o pedido.
         </P>
