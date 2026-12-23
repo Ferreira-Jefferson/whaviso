@@ -1,9 +1,7 @@
 import { useState } from 'react'
 import { LogOut } from 'lucide-react'
 import { useSessao } from '@/shared/auth'
-import { ConfirmDialog, cn } from '@/shared/ui'
-
-const FOCO = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia'
+import { Button, ConfirmDialog, cn } from '@/shared/ui'
 
 /**
  * Botao de sair: fica no FIM do menu lateral e exige confirmacao num modal, para nao deslogar
@@ -16,20 +14,17 @@ export function BotaoSair({ className }: { className?: string }) {
   const [saindo, setSaindo] = useState(false)
   return (
     <>
-      <button
-        type="button"
-        onClick={() => {
-          setAberto(true)
-        }}
+      <Button
+        variante="ghost"
+        onClick={() => setAberto(true)}
         className={cn(
-          'flex items-center gap-2.5 rounded-lg px-3 py-2 pointer-coarse:min-h-11 text-sm font-medium text-tinta-2 hover:bg-black/5 hover:text-tinta',
-          FOCO,
+          'min-h-9 justify-start gap-2.5 rounded-input px-3 py-2 text-tinta-2 hover:bg-linha/60 hover:text-tinta pointer-coarse:min-h-11',
           className,
         )}
       >
         <LogOut className="size-5" strokeWidth={1.75} aria-hidden />
         Sair
-      </button>
+      </Button>
       {/* So existe no DOM com o modal aberto: fechado, o titulo "Sair da conta?" nao deve aparecer
           como janela na arvore de acessibilidade das demais telas. */}
       {aberto && (

@@ -1,4 +1,5 @@
 import { useRouteError } from 'react-router'
+import { Button, LinkTexto } from '@/shared/ui'
 
 function isChunkError(error: unknown): boolean {
   if (!(error instanceof Error)) return false
@@ -26,16 +27,12 @@ export function AppError() {
       <p className="max-w-sm text-tinta-2">
         Tivemos um contratempo ao montar esta tela. Recarregar costuma resolver.
       </p>
-      <button
-        type="button"
-        onClick={() => window.location.reload()}
-        className="inline-flex items-center justify-center rounded-pill bg-salvia px-6 py-2.5 text-sm font-medium text-papel transition-colors hover:bg-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia"
-      >
+      <Button className="px-6" onClick={() => window.location.reload()}>
         Recarregar a página
-      </button>
-      <a href="/" className="text-sm font-medium text-salvia hover:underline">
+      </Button>
+      <LinkTexto href="/" className="text-sm">
         Voltar ao início
-      </a>
+      </LinkTexto>
     </div>
   )
 }

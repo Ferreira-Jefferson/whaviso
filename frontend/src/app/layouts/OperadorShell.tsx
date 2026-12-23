@@ -33,11 +33,11 @@ function ItemNav({ item }: { item: ItemOperador }) {
       to={`/plataforma/${item.caminho}`}
       className={({ isActive }) =>
         cn(
-          'flex min-h-11 items-center gap-3 rounded-[10px] px-3 py-2.5 font-medium',
+          'flex min-h-11 items-center gap-3 rounded-input px-3 py-2.5 font-medium',
           FOCO,
           isActive
             ? 'bg-cartao font-bold text-salvia inset-ring inset-ring-linha'
-            : 'text-tinta hover:bg-black/5',
+            : 'text-tinta hover:bg-linha/60',
         )
       }
     >
@@ -58,7 +58,7 @@ function usePodeVerLoja(): boolean {
 
 function LinkVerLoja({ className }: { className?: string }) {
   return (
-    <NavLink to={ROTA_INICIAL} className={cn('flex min-h-11 items-center gap-3 rounded-[10px] px-3 py-2.5 font-medium text-tinta hover:bg-black/5', FOCO, className)}>
+    <NavLink to={ROTA_INICIAL} className={cn('flex min-h-11 items-center gap-3 rounded-input px-3 py-2.5 font-medium text-tinta hover:bg-linha/60', FOCO, className)}>
       <Store className="size-5 flex-none" strokeWidth={1.75} aria-hidden />
       Ver loja
     </NavLink>
@@ -71,7 +71,7 @@ function Sidebar() {
   return (
     <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r border-linha bg-papel-2 px-3 py-4 md:flex">
       <div className="flex items-center gap-2.5 px-2.5 pb-4 font-display text-xl font-bold">
-        <span className="flex size-[30px] items-center justify-center rounded-[9px] bg-salvia text-sobre-marca">
+        <span className="flex size-[30px] items-center justify-center rounded-input bg-salvia text-sobre-marca">
           <BellLogo className="size-5" />
         </span>
         Whaviso
@@ -125,7 +125,7 @@ export function OperadorShell() {
           <BotaoSair className="min-h-11 shrink-0" />
         </MenuConsoleMovel>
         <AlertasConsole />
-        <main id={ID_CONTEUDO} tabIndex={-1} className="w-full px-4 pb-12 pt-5 focus:outline-none md:px-[5%] md:pt-7">
+        <main id={ID_CONTEUDO} tabIndex={-1} className="w-full px-4 pb-12 pt-5 focus:outline-none md:px-8 lg:px-10 xl:px-14 md:pt-7">
           <Outlet />
         </main>
       </div>

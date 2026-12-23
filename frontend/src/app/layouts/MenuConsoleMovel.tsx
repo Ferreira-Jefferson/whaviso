@@ -3,12 +3,12 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { cn } from '@/shared/ui'
+import { BotaoIcone, cn } from '@/shared/ui'
 
 /** Largura do esmaecido e da seta: o item à vista nunca para embaixo deles. */
 const FAIXA = 44
 
-const SETA = 'absolute inset-y-0 flex w-11 items-center justify-center text-salvia'
+const SETA = 'absolute inset-y-0 h-auto rounded-none text-salvia hover:bg-transparent hover:text-salvia'
 
 export function MenuConsoleMovel({ children }: { children: ReactNode }) {
   const trilho = useRef<HTMLElement>(null)
@@ -68,14 +68,14 @@ export function MenuConsoleMovel({ children }: { children: ReactNode }) {
       </nav>
       {/* Atalho de toque e mouse; pelo teclado, o Tab já traz cada item à vista. */}
       {mais.antes && (
-        <button type="button" tabIndex={-1} aria-hidden="true" data-testid="menu-antes" onClick={() => andar(-1)} className={cn(SETA, 'left-0')}>
+        <BotaoIcone rotulo="Ver itens anteriores" tabIndex={-1} aria-hidden="true" data-testid="menu-antes" onClick={() => andar(-1)} className={cn(SETA, 'left-0')}>
           <ChevronLeft className="size-5" strokeWidth={2} />
-        </button>
+        </BotaoIcone>
       )}
       {mais.depois && (
-        <button type="button" tabIndex={-1} aria-hidden="true" data-testid="menu-depois" onClick={() => andar(1)} className={cn(SETA, 'right-0')}>
+        <BotaoIcone rotulo="Ver próximos itens" tabIndex={-1} aria-hidden="true" data-testid="menu-depois" onClick={() => andar(1)} className={cn(SETA, 'right-0')}>
           <ChevronRight className="size-5" strokeWidth={2} />
-        </button>
+        </BotaoIcone>
       )}
     </div>
   )

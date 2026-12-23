@@ -4,12 +4,12 @@
 // mostra carregando, erro ou o estado "sem loja".
 import { useEffect, useRef, useState } from 'react'
 import { ENTRADA_ESTADO } from '../guards'
-import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
+import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { ArrowRight, ChevronLeft, ChevronRight, LayoutDashboard, MoreHorizontal, Plus, Rocket, Store, X } from 'lucide-react'
 import { BotaoSair } from './BotaoSair'
 import { SeletorLoja, useTenant } from '@/shared/tenant'
 import { useEstadoRealtime } from '@/shared/realtime'
-import { BellLogo, Button, EmptyState, ErrorState, Skeleton, cn } from '@/shared/ui'
+import { BellLogo, BotaoIcone, Button, Card, EmptyState, ErrorState, LinkBotao, LinkTexto, Skeleton, cn } from '@/shared/ui'
 import { GRUPOS_NAV, ROTA_INICIAL, ROTAS, ROTAS_SEM_LOJA, podeVerRota, rotaDisponivelNaLoja, type GrupoNav, type RotaModulo } from '../rotas'
 import { useEhOperador } from '../sonda_operador'
 import { usePermissoesLojaAtiva } from '../permissoes_loja'
@@ -82,11 +82,11 @@ function ItemNav({ rota, onNavegar }: { rota: RotaModulo; onNavegar?: () => void
       onClick={onNavegar}
       className={({ isActive }) =>
         cn(
-          'flex min-h-11 items-center gap-3 rounded-[10px] px-3 py-2.5 font-medium',
+          'flex min-h-11 items-center gap-3 rounded-input px-3 py-2.5 font-medium',
           FOCO,
           isActive
             ? 'bg-cartao font-bold text-salvia inset-ring inset-ring-linha'
-            : 'text-tinta hover:bg-black/5',
+            : 'text-tinta hover:bg-linha/60',
         )
       }
     >
@@ -105,12 +105,13 @@ function GrupoSecao({ id, rotulo, aberto, ativo, onAlternar, granted, semLoja }:
   const expandido = aberto || ativo
   return (
     <div className="flex flex-col">
+      {/* kit-excecao: cabeçalho de grupo do menu do AppShell */}
       <button
         type="button"
         onClick={() => onAlternar(id)}
         aria-expanded={expandido}
         className={cn(
-          'flex min-h-9 items-center gap-1.5 rounded-lg px-3 py-2 pointer-coarse:min-h-11 text-xs font-bold uppercase tracking-wider text-tinta-2 hover:bg-black/5 hover:text-tinta',
+          'flex min-h-9 items-center gap-1.5 rounded-input px-3 py-2 pointer-coarse:min-h-11 text-xs font-bold uppercase tracking-wider text-tinta-2 hover:bg-linha/60 hover:text-tinta',
           FOCO,
         )}
       >
@@ -136,7 +137,7 @@ function LinkConsole({ onNavegar }: { onNavegar?: () => void }) {
     <NavLink
       to="/plataforma"
       onClick={onNavegar}
-      className={cn('flex min-h-11 items-center gap-3 rounded-[10px] px-3 py-2.5 font-medium text-tinta hover:bg-black/5', FOCO)}
+      className={cn('flex min-h-11 items-center gap-3 rounded-input px-3 py-2.5 font-medium text-tinta hover:bg-linha/60', FOCO)}
     >
       <LayoutDashboard className="size-5 flex-none" strokeWidth={1.75} aria-hidden />
       Console
@@ -155,7 +156,7 @@ function Sidebar({ onRecolher }: { onRecolher: () => void }) {
     <aside className="sticky top-0 hidden h-dvh border-r border-linha bg-papel-2 md:flex">
       <div className="flex flex-1 flex-col overflow-y-auto px-3 py-4">
         <div className="flex items-center gap-2.5 px-2.5 pb-4 font-display text-xl font-bold">
-          <span className="flex size-[30px] flex-none items-center justify-center rounded-[9px] bg-salvia text-sobre-marca">
+          <span className="flex size-[30px] flex-none items-center justify-center rounded-input bg-salvia text-sobre-marca">
             <BellLogo className="size-5" />
           </span>
           Whaviso
@@ -172,25 +173,19 @@ function Sidebar({ onRecolher }: { onRecolher: () => void }) {
       </div>
       {/* Puxador de recolher: a borda direita inteira. Hover-intent no CSS (whv-edge): a cor so troca
           para verde depois de ~0,3s pousado; clicar em qualquer ponto recolhe. */}
-      <div
+      {/* kit-excecao: alça de borda do menu do AppShell (classe whv-edge) */}
+      <button
+        type="button"
         // Com o dedo não há hover: a alça vira um botão de 44 px sobre a borda, com a seta à vista.
-        className="whv-edge absolute right-[-6px] top-0 z-[16] h-full w-3.5 cursor-pointer pointer-coarse:right-[-22px] pointer-coarse:top-1 pointer-coarse:flex pointer-coarse:size-11 pointer-coarse:items-center pointer-coarse:justify-center"
-        role="button"
-        tabIndex={0}
+        className={cn('whv-edge absolute right-[-6px] top-0 z-[16] h-full w-3.5 cursor-pointer pointer-coarse:right-[-22px] pointer-coarse:top-1 pointer-coarse:flex pointer-coarse:size-11 pointer-coarse:items-center pointer-coarse:justify-center', FOCO)}
         title="Recolher menu"
         aria-label="Ocultar menu lateral"
         onClick={onRecolher}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault()
-            onRecolher()
-          }
-        }}
       >
         <span aria-hidden className="hidden size-6 items-center justify-center rounded-full border border-linha bg-cartao text-tinta-2 pointer-coarse:flex">
           <ChevronLeft className="size-4" />
         </span>
-      </div>
+      </button>
     </aside>
   )
 }
@@ -229,7 +224,7 @@ function RailColapsado({ onExpandir }: { onExpandir: () => void }) {
 
   return (
     <aside className="sticky top-0 hidden h-dvh flex-col items-center gap-1 overflow-visible border-r border-linha bg-papel-2 py-3 md:flex">
-      <span className="mb-2.5 flex size-[30px] flex-none items-center justify-center rounded-[9px] bg-salvia text-sobre-marca">
+      <span className="mb-2.5 flex size-[30px] flex-none items-center justify-center rounded-input bg-salvia text-sobre-marca">
         <BellLogo className="size-5" />
       </span>
       {grupos.map((g) => {
@@ -252,6 +247,7 @@ function RailColapsado({ onExpandir }: { onExpandir: () => void }) {
             }}
             onBlur={agendarFechar}
           >
+            {/* kit-excecao: ícone de grupo do menu do AppShell */}
             <button
               type="button"
               onClick={() => primeiro && navegar(`/${primeiro.caminho}`)}
@@ -259,22 +255,22 @@ function RailColapsado({ onExpandir }: { onExpandir: () => void }) {
               aria-haspopup="menu"
               aria-expanded={estaAberto}
               className={cn(
-                'flex size-10 items-center justify-center rounded-[11px]',
+                'flex size-10 items-center justify-center rounded-card pointer-coarse:size-11',
                 FOCO,
                 ehAtivo
                   ? 'bg-cartao text-salvia inset-ring inset-ring-linha'
-                  : 'text-tinta-2 hover:bg-black/5 hover:text-tinta',
+                  : 'text-tinta-2 hover:bg-linha/60 hover:text-tinta',
               )}
             >
               <Icone className="size-5" strokeWidth={1.75} aria-hidden />
             </button>
-            <div
+            <Card
               role="menu"
               aria-label={g.rotulo}
               data-aberto={estaAberto}
-              className="whv-pop absolute left-[46px] top-[-8px] z-30 min-w-[184px] rounded-[14px] border border-linha bg-cartao p-[7px] shadow-flutuante"
+              className="whv-pop absolute left-[46px] top-[-8px] z-30 min-w-[184px] p-2 shadow-flutuante"
             >
-              <p className="px-[9px] pb-1.5 pt-[5px] text-mini font-bold uppercase tracking-wider text-tinta-2">{g.rotulo}</p>
+              <p className="px-2 pb-1.5 pt-1 text-mini font-bold uppercase tracking-wider text-tinta-2">{g.rotulo}</p>
               {g.itens.map((r) => {
                 const IconeItem = r.icone
                 return (
@@ -285,9 +281,9 @@ function RailColapsado({ onExpandir }: { onExpandir: () => void }) {
                     onClick={() => setAberto(null)}
                     className={({ isActive }) =>
                       cn(
-                        'flex items-center gap-2.5 whitespace-nowrap rounded-[9px] px-[9px] py-[7px] text-miudo font-medium',
+                        'flex items-center gap-2.5 whitespace-nowrap rounded-input px-2 py-2 text-miudo font-medium pointer-coarse:min-h-11',
                         FOCO,
-                        isActive ? 'bg-salvia-claro font-bold text-salvia' : 'text-tinta hover:bg-black/5',
+                        isActive ? 'bg-salvia-claro font-bold text-salvia' : 'text-tinta hover:bg-linha/60',
                       )
                     }
                   >
@@ -300,29 +296,23 @@ function RailColapsado({ onExpandir }: { onExpandir: () => void }) {
                   </NavLink>
                 )
               })}
-            </div>
+            </Card>
           </div>
         )
       })}
-      <div
+      {/* kit-excecao: alça de borda do menu do AppShell (classe whv-edge) */}
+      <button
+        type="button"
         // Com o dedo não há hover: a alça vira um botão de 44 px sobre a borda, com a seta à vista.
-        className="whv-edge absolute right-[-6px] top-0 z-[16] h-full w-3.5 cursor-pointer pointer-coarse:right-[-22px] pointer-coarse:top-1 pointer-coarse:flex pointer-coarse:size-11 pointer-coarse:items-center pointer-coarse:justify-center"
-        role="button"
-        tabIndex={0}
+        className={cn('whv-edge absolute right-[-6px] top-0 z-[16] h-full w-3.5 cursor-pointer pointer-coarse:right-[-22px] pointer-coarse:top-1 pointer-coarse:flex pointer-coarse:size-11 pointer-coarse:items-center pointer-coarse:justify-center', FOCO)}
         title="Expandir menu"
         aria-label="Mostrar menu lateral"
         onClick={onExpandir}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault()
-            onExpandir()
-          }
-        }}
       >
         <span aria-hidden className="hidden size-6 items-center justify-center rounded-full border border-linha bg-cartao text-tinta-2 pointer-coarse:flex">
           <ChevronRight className="size-4" />
         </span>
-      </div>
+      </button>
     </aside>
   )
 }
@@ -381,6 +371,7 @@ function BarraInferior() {
 
   return (
     <>
+      {/* kit-excecao: folha do menu do AppShell presa ao rodapé, Dialog é centrado */}
       <dialog
         ref={folha}
         aria-label="Mais áreas"
@@ -388,19 +379,14 @@ function BarraInferior() {
         onClose={(e) => e.target === e.currentTarget && setAberto(false)}
         // O miolo cobre a folha inteira: clique no próprio <dialog> só pode ser no fundo escurecido.
         onClick={(e) => e.target === e.currentTarget && setAberto(false)}
-        className="animate-sheet m-0 mt-auto max-h-[80dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-[20px] border-0 border-t border-linha bg-papel p-0 text-tinta backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-tinta/30 md:hidden"
+        className="animate-sheet m-0 mt-auto max-h-[80dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-card border-0 border-t border-linha bg-papel p-0 text-tinta backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-tinta/30 md:hidden"
       >
         {aberto && (
           <div className="pb-[calc(env(safe-area-inset-bottom)+16px)] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-2">
             <div className="flex justify-end">
-              <button
-                type="button"
-                aria-label="Fechar menu"
-                onClick={() => setAberto(false)}
-                className={cn('-mr-2 flex size-11 items-center justify-center rounded-full text-tinta-2 hover:bg-black/5', FOCO)}
-              >
+              <BotaoIcone rotulo="Fechar menu" onClick={() => setAberto(false)} className="-mr-2">
                 <X className="size-5" strokeWidth={1.75} aria-hidden />
-              </button>
+              </BotaoIcone>
             </div>
             {GRUPOS_NAV.map((g) => {
               const itens = resto.filter((r) => r.grupo === g.id)
@@ -409,6 +395,7 @@ function BarraInferior() {
               const temaAtual = itens.some((r) => pathname.startsWith(`/${r.caminho}`))
               return (
                 <nav key={g.id} aria-label={g.rotulo} className="mb-1 flex flex-col gap-0.5">
+                  {/* kit-excecao: cabeçalho de grupo do menu do AppShell */}
                   <button
                     type="button"
                     aria-expanded={expandido}
@@ -423,7 +410,7 @@ function BarraInferior() {
               )
             })}
             <LinkConsole onNavegar={() => setAberto(false)} />
-            <BotaoSair className="mt-2 w-full border-t border-linha pt-3" />
+            <BotaoSair className="mt-2 w-full rounded-none border-t border-linha pt-3" />
           </div>
         )}
       </dialog>
@@ -437,7 +424,7 @@ function BarraInferior() {
             <NavLink key={r.caminho} to={`/${r.caminho}`} className={({ isActive }) => cn(itemBase, isActive ? 'font-bold text-salvia' : 'text-tinta-2')}>
               {({ isActive }) => (
                 <>
-                  {isActive && <span className="absolute top-0 h-[3px] w-7 rounded-b-[3px] bg-salvia" aria-hidden />}
+                  {isActive && <span className="absolute top-0 h-[3px] w-7 rounded-b-pill bg-salvia" aria-hidden />}
                   <Icone className="size-5" strokeWidth={1.75} aria-hidden />
                   {r.rotulo}
                 </>
@@ -445,6 +432,7 @@ function BarraInferior() {
             </NavLink>
           )
         })}
+        {/* kit-excecao: item "Mais" da barra inferior do AppShell */}
         <button
           type="button"
           aria-haspopup="dialog"
@@ -473,27 +461,21 @@ function AvisoPrimeirosPassos() {
   const info = INFO_ETAPA[proxima.chave]
   return (
     // No celular a faixa cabe numa linha só (antes ocupava um quarto da tela em todas as telas).
-    <div className="mb-3 flex items-center gap-2 rounded-card border border-linha bg-salvia-claro/60 p-2 sm:mb-4 sm:flex-wrap sm:gap-3 sm:p-3.5">
+    <Card className="mb-3 flex items-center gap-2 bg-salvia-claro/60 p-2 sm:mb-4 sm:flex-wrap sm:gap-3 sm:p-3.5">
       <Rocket className="size-5 flex-none text-salvia" strokeWidth={1.75} aria-hidden />
       <p className="min-w-0 flex-1 text-sm text-tinta">
         <span className="hidden font-semibold sm:inline">Falta pouco para abrir a sua loja.{' '}</span>
         <span className="font-semibold sm:font-normal">{data.concluidas} de {data.total} passos</span>
         <span className="hidden sm:inline"> obrigatórios feitos. Próximo: {info.titulo.toLowerCase()}.</span>
       </p>
-      <Link
-        to="/onboarding"
-        className={cn('hidden min-h-11 flex-none items-center text-sm font-medium text-salvia underline sm:inline-flex', FOCO)}
-      >
+      <LinkTexto para="/onboarding" className="hidden min-h-11 flex-none text-sm sm:inline-flex">
         Ver todos
-      </Link>
-      <Link
-        to={info.destino}
-        className={cn('inline-flex min-h-11 flex-none items-center gap-1.5 rounded-pill bg-salvia px-3 text-sm font-medium text-papel hover:bg-tinta sm:px-4', FOCO)}
-      >
+      </LinkTexto>
+      <LinkBotao para={info.destino} tamanho="sm" className="min-h-11 flex-none gap-1.5 text-sm font-medium sm:px-4">
         {info.acao}
         <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden />
-      </Link>
-    </div>
+      </LinkBotao>
+    </Card>
   )
 }
 
@@ -520,12 +502,12 @@ function ConteudoComLoja() {
     return (
       <div aria-busy="true" aria-label="Carregando" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="grid gap-3.5 rounded-card border border-linha bg-cartao p-5">
+          <Card key={i} className="grid gap-3.5">
             <Skeleton className="h-4 w-1/2" />
             <Skeleton className="h-4" />
             <Skeleton className="h-4 w-3/4" />
             <Skeleton className="h-14" />
-          </div>
+          </Card>
         ))}
       </div>
     )
@@ -622,7 +604,7 @@ export function AppShell() {
         </header>
         {/* Conteudo ocupa ~90% da largura util, com ~5% de respiro de cada lado no desktop
             (no mobile mantem a goteira de 16px). As margens iguais ja centralizam. */}
-        <main id={ID_CONTEUDO} tabIndex={-1} className="w-full px-4 pb-[calc(96px+env(safe-area-inset-bottom))] pt-5 focus:outline-none md:px-[5%] md:pb-12 md:pt-7">
+        <main id={ID_CONTEUDO} tabIndex={-1} className="w-full px-4 pb-[calc(96px+env(safe-area-inset-bottom))] pt-5 focus:outline-none md:px-8 lg:px-10 xl:px-14 md:pb-12 md:pt-7">
           <ConteudoComLoja />
         </main>
       </div>
