@@ -30,7 +30,7 @@ export function SecaoCoortes({ periodo }: { periodo: Periodo }) {
         {q.isPending ? (
           <div className="grid gap-2" aria-busy="true"><Skeleton className="h-6 w-full" /><Skeleton className="h-6 w-full" /><Skeleton className="h-6 w-2/3" /></div>
         ) : d && d.coortes.length === 0 ? (
-          <EmptyState compacto titulo="Ainda não há coortes" descricao="Quando houver clientes com pedidos em mais de um mês, a retenção aparece aqui." />
+          <EmptyState compacto titulo="Ainda não há retenção para mostrar" descricao="Quando houver clientes com pedidos em mais de um mês, a retenção aparece aqui." />
         ) : (
           <>
             <div className="overflow-x-auto">
