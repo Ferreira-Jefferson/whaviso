@@ -75,9 +75,10 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
         aria-label={`Ver detalhes do pedido ${card.codigo}`}
         className="block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-salvia"
       >
-      <div className="flex items-baseline gap-2 px-3.5 pt-3">
+      {/* Na coluna estreita, o tempo longo ("1 h 14 min") desce para a linha de baixo, sem vazar do cartão. */}
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 px-3.5 pt-3">
         <span className="shrink-0 whitespace-nowrap font-display text-lg font-bold tabular-nums">{card.codigo}</span>
-        {lojaNome && <span className="truncate text-xs font-bold text-tinta-2">{lojaNome}</span>}
+        {lojaNome && <span className="min-w-0 flex-1 truncate text-xs font-bold text-tinta-2">{lojaNome}</span>}
         <span className={cn('ml-auto inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-miudo font-bold tabular-nums', TOM_TEMPO[tom])}>
           {entregue ? <Check className="size-[15px]" aria-hidden /> : <Clock className="size-[15px]" aria-hidden />}
           {rotuloTempo(minutos, entregue)}
