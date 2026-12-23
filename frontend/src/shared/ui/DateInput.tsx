@@ -357,7 +357,7 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
             onChange={(e) => aoDigitar(e.target.value)}
             aria-invalid={invalido || undefined}
             aria-label={rest['aria-label'] ?? (id ? undefined : 'Data (dd/mm/aaaa)')}
-            className="min-w-0 flex-1 bg-transparent py-2.5 text-tinta outline-none placeholder:text-tinta-2 disabled:cursor-not-allowed"
+            className="min-w-0 flex-1 bg-transparent py-2.5 pointer-coarse:min-h-11 text-tinta outline-none placeholder:text-tinta-2 disabled:cursor-not-allowed"
           />
           <button
             ref={gatilhoRef}
