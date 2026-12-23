@@ -1,9 +1,7 @@
 // Cartão do pedido: alerta de cliente suspeito bem visível, com o motivo.
 import { cleanup, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import type { PedidoCard } from '@/shared/contracts/_generated/pedidos'
-
-vi.mock('@/shared/tenant', () => ({ useTenant: () => ({ lojas: [], lojaAtiva: null }) }))
 
 import { CardPedido } from './CardPedido'
 
