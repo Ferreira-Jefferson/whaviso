@@ -3,18 +3,7 @@
 import { useState } from 'react'
 import { Ban, ExternalLink, FilePlus2, FileText, RotateCcw } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import {
-  Badge,
-  Button,
-  EmptyState,
-  ErrorState,
-  MoneyText,
-  SegmentedControl,
-  Skeleton,
-  TableResponsive,
-  useToast,
-  type ColunaTabela,
-} from '@/shared/ui'
+import { Badge, Button, EmptyState, ErrorState, MoneyText, SegmentedControl, Skeleton, TableResponsive, useToast, type ColunaTabela, LinkBotao } from '@/shared/ui'
 import { formatarDataHora } from '@/shared/format'
 import type { DocumentoFiscalDto, StatusDocumentoFiscal } from '@/shared/contracts/_generated/fiscal'
 import { useDocumentosFiscais, useEmitirDocumento } from '../api'
@@ -108,15 +97,10 @@ export function ListaDocumentos() {
             )}
             <div className="flex flex-wrap justify-end gap-2">
               {link && (
-                <a
-                  href={link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-pill border border-linha bg-cartao px-4 text-sm font-medium text-tinta hover:bg-papel-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia"
-                >
+                <LinkBotao href={link} target="_blank" variante="secondary">
                   <ExternalLink strokeWidth={1.75} className="size-4" aria-hidden />
                   Abrir documento
-                </a>
+                </LinkBotao>
               )}
               {d.status === 'emitido' && d.tipo === 'nfce' && d.cancelavel_ate && (
                 <Button variante="secondary" onClick={() => setCancelando(d)}>
