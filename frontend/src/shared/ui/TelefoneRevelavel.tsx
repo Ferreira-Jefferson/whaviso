@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { Eye, EyeOff, Lock } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { cn } from './cn'
+import { LinkTexto } from './LinkTexto'
 
 interface TelefoneRevelavelProps {
   /** Telefone mascarado que a api devolve na ficha. Sem ele, mostra "não informado". */
@@ -69,24 +70,15 @@ export function TelefoneRevelavel({ mascarado, aoRevelar, podeRevelar = true, cl
       {claro ? null : <Lock className="size-3.5 flex-none text-tinta-2" aria-hidden />}
       <span className="tabular-nums text-tinta">{claro ?? mascarado}</span>
       {claro ? (
-        <button
-          type="button"
-          onClick={() => setClaro(null)}
-          className="inline-flex items-center gap-1 text-xs font-medium text-salvia underline underline-offset-2 hover:opacity-80"
-        >
+        <LinkTexto onClick={() => setClaro(null)} className="text-xs pointer-coarse:-my-3.5 pointer-coarse:py-3.5">
           <EyeOff className="size-3.5" aria-hidden />
           Ocultar
-        </button>
+        </LinkTexto>
       ) : (
-        <button
-          type="button"
-          onClick={() => void mostrar()}
-          disabled={carregando}
-          className="inline-flex items-center gap-1 text-xs font-medium text-salvia underline underline-offset-2 hover:opacity-80 disabled:opacity-50"
-        >
+        <LinkTexto onClick={() => void mostrar()} disabled={carregando} className="text-xs pointer-coarse:-my-3.5 pointer-coarse:py-3.5">
           <Eye className="size-3.5" aria-hidden />
           Mostrar número
-        </button>
+        </LinkTexto>
       )}
       <span className="basis-full text-xs text-tinta-2">Este acesso fica registrado.</span>
       {erro && (
