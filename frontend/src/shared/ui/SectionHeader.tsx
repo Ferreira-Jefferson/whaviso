@@ -6,6 +6,8 @@ import { cn } from './cn'
 
 interface SectionHeaderProps {
   titulo: string
+  /** Id do h2, para a `section` apontar com aria-labelledby. */
+  id?: string
   /** Texto curto a direita do titulo (ex.: "12 itens"). */
   meta?: ReactNode
   /** Acao a direita (ex.: um Button). */
@@ -19,10 +21,10 @@ interface SectionHeaderProps {
  * @nao Título da página: Pagina.
  * @exemplo <SectionHeader titulo="Itens" meta="12 itens" />
  */
-export function SectionHeader({ titulo, meta, acao, className }: SectionHeaderProps) {
+export function SectionHeader({ titulo, id, meta, acao, className }: SectionHeaderProps) {
   return (
     <div className={cn('flex flex-wrap items-center justify-between gap-2', className)}>
-      <h2 className="flex items-baseline gap-2 font-display text-lg font-semibold text-salvia">
+      <h2 id={id} className="flex items-baseline gap-2 font-display text-lg font-semibold text-salvia">
         {titulo}
         {meta != null && <span className="text-sm font-normal text-tinta-2">{meta}</span>}
       </h2>

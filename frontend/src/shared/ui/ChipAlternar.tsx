@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react'
+import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { cn } from './cn'
 
-interface ChipAlternarProps {
+interface ChipAlternarProps
+  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick' | 'aria-pressed' | 'type' | 'children'> {
   marcado: boolean
   aoMudar: (marcado: boolean) => void
   children: ReactNode
@@ -17,9 +18,10 @@ interface ChipAlternarProps {
  * @nao Uma só escolha entre poucas é SegmentedControl. Ligar uma configuração é Switch.
  * @exemplo <ChipAlternar marcado={ligado} aoMudar={mudar} rotulo="Segunda-feira">Seg</ChipAlternar>
  */
-export function ChipAlternar({ marcado, aoMudar, children, rotulo, disabled, className }: ChipAlternarProps) {
+export function ChipAlternar({ marcado, aoMudar, children, rotulo, disabled, className, ...resto }: ChipAlternarProps) {
   return (
     <button
+      {...resto}
       type="button"
       aria-pressed={marcado}
       aria-label={rotulo}
