@@ -9,10 +9,10 @@ describe('Pagina', () => {
         <p>conteúdo</p>
       </Pagina>,
     );
-    expect(screen.getByRole('heading', { level: 1, name: 'Estoque' })).toBeInTheDocument();
-    expect(screen.getByText('Seus insumos.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Novo' })).toBeInTheDocument();
-    expect(screen.getByText('conteúdo')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Estoque' })).toBeTruthy();
+    expect(screen.getByText('Seus insumos.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Novo' })).toBeTruthy();
+    expect(screen.getByText('conteúdo')).toBeTruthy();
   });
 
   it('põe o que vem antes acima do cabeçalho', () => {
