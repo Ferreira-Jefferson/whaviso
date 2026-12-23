@@ -1,7 +1,7 @@
-// Barras verticais em CSS puro (sem lib de grafico, como o resto do app) para a progressao de uma
-// metrica 0..1 ao longo das execucoes. Escala fixa em 0..100% (o score e uma razao, nao um total).
-// Cada barra e um role="img" com o valor por extenso; a tabela ao lado repete os numeros.
-import { cn } from '@/shared/ui'
+// Progressão de uma métrica 0..1 ao longo das execuções, sobre o GraficoColunas. A escala fica em
+// 0..100% porque o GraficoColunas nunca usa teto menor que 1 (o score é uma razão, não um total).
+// A tabela ao lado repete os números.
+import { GraficoColunas } from '@/shared/ui'
 
 export interface PontoSerie {
   chave: string
@@ -13,33 +13,28 @@ export interface PontoSerie {
 
 export function GraficoSerie({
   pontos,
-  cor = 'var(--color-salvia)',
-  className,
+  resumo,
+  cor,
 }: {
   pontos: ReadonlyArray<PontoSerie>
+  /** Nome acessível do gráfico. */
+  resumo: string
   cor?: string
-  className?: string
 }) {
   if (pontos.length === 0) return <p className="text-sm text-tinta-2">Sem execuções concluídas.</p>
-  const ultimo = pontos.length - 1
+  const ultimo = pontos[pontos.length - 1] as PontoSerie
   return (
-    <ul className={cn('flex h-44 items-end gap-1.5 border-b border-linha sm:gap-2', className)}>
-      {pontos.map((p, i) => {
-        const altura = p.valor == null ? 2 : Math.max(2, Math.round(Math.min(1, Math.max(0, p.valor)) * 100))
-        const recente = i === ultimo
-        return (
-          <li key={p.chave} className="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
-            <div
-              role="img"
-              aria-label={p.descricao}
-              title={p.descricao}
-              className={cn('w-full rounded-t-[4px] transition-opacity group-hover:opacity-100', recente ? 'opacity-100' : 'opacity-55')}
-              style={{ height: `${altura}%`, backgroundColor: cor }}
-            />
-            <span className={cn('w-full truncate text-center text-mini sm:text-xs', recente ? 'font-semibold text-tinta' : 'text-tinta-2')}>{p.rotulo}</span>
-          </li>
-        )
-      })}
-    </ul>
+    <GraficoColunas
+      resumo={`${resumo}. ${ultimo.descricao}`}
+      cor={cor}
+      passo={Math.ceil(pontos.length / 6)}
+      dados={pontos.map((p) => ({
+        chave: p.chave,
+        rotulo: p.rotulo,
+        valor: Math.min(1, Math.max(0, p.valor ?? 0)),
+        dica: p.descricao,
+        destaque: p === ultimo,
+      }))}
+    />
   )
 }

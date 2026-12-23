@@ -1,13 +1,14 @@
 // Detalhe de uma execucao: KPIs do resumo, score por metrica, tabela de resultados por caso (cada
 // linha expande para mostrar a saida e o erro) e as acoes de baseline, comparacao e cancelamento.
 import { useMemo, useState } from 'react'
-import { ArrowLeft, ChevronDown, ChevronRight } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import {
   Badge,
   Banner,
   Button,
   Card,
   MeterBar,
+  Recolhivel,
   Select,
   Skeleton,
   StatCard,
@@ -90,15 +91,6 @@ function Saida({ r }: { r: EvalResultado }) {
 function TabelaResultados({ resultados, suiteId, ehRetrieval }: { resultados: ReadonlyArray<EvalResultado>; suiteId: string; ehRetrieval: boolean }) {
   const casos = useCasos(ehRetrieval ? null : suiteId)
   const nomes = useMemo(() => new Map((casos.data ?? []).map((c) => [c.id, c.nome])), [casos.data])
-  const [abertos, setAbertos] = useState<ReadonlySet<string>>(new Set())
-  const alternar = (id: string) =>
-    setAbertos((a) => {
-      const n = new Set(a)
-      if (n.has(id)) n.delete(id)
-      else n.add(id)
-      return n
-    })
-
   const colunas: ReadonlyArray<ColunaTabela<EvalResultado>> = [
     {
       chave: 'caso',
@@ -107,21 +99,10 @@ function TabelaResultados({ resultados, suiteId, ehRetrieval }: { resultados: Re
       render: (r) => {
         const idx = resultados.indexOf(r) + 1
         const nome = r.caso_id ? (nomes.get(r.caso_id) ?? 'Caso') : `Pergunta ${idx}`
-        const aberto = abertos.has(r.id)
-        const Seta = aberto ? ChevronDown : ChevronRight
         return (
-          <div>
-            <button
-              type="button"
-              aria-expanded={aberto}
-              onClick={() => alternar(r.id)}
-              className="flex min-h-11 items-center gap-1.5 text-left font-medium text-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia"
-            >
-              <Seta className="size-4 flex-none text-tinta-2" aria-hidden />
-              {nome}
-            </button>
-            {aberto && <Saida r={r} />}
-          </div>
+          <Recolhivel titulo={nome} classNameTitulo="min-h-11 text-tinta">
+            <Saida r={r} />
+          </Recolhivel>
         )
       },
     },

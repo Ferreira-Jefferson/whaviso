@@ -59,12 +59,12 @@ export function Progressao({ suiteInicial }: { suiteInicial: string }) {
         <>
           <Card>
             <h3 className="mb-3 text-base text-salvia">Score médio por execução</h3>
-            <GraficoSerie pontos={pontos(execs, (e) => e.resumo?.scoreMedio ?? null, 'Score médio')} />
+            <GraficoSerie resumo="Score médio por execução" pontos={pontos(execs, (e) => e.resumo?.scoreMedio ?? null, 'Score médio')} />
           </Card>
           {chaveHit && (
             <Card>
               <h3 className="mb-3 text-base text-salvia">{`Acerto na recuperação (${chaveHit})`}</h3>
-              <GraficoSerie cor="var(--color-folha)" pontos={pontos(execs, (e) => e.resumo?.porMetrica[chaveHit] ?? null, chaveHit)} />
+              <GraficoSerie resumo={`Acerto na recuperação (${chaveHit})`} cor="var(--color-folha)" pontos={pontos(execs, (e) => e.resumo?.porMetrica[chaveHit] ?? null, chaveHit)} />
             </Card>
           )}
           <p className="text-xs text-tinta-2">{`Últimas ${execs.length} execuções concluídas, da mais antiga para a mais recente.`}</p>
