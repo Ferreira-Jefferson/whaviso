@@ -9,6 +9,7 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import './toque.css'
 import { CENTRO_PADRAO, type PontoMapa } from './tipos'
+import { verticeTocado } from './toqueVertice'
 
 // Host de tiles: OpenStreetMap (livre), ja liberado no img-src do CSP. Trocar de provedor e so aqui.
 const TILES_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
@@ -36,7 +37,7 @@ interface Props {
   vertices: PontoMapa[]
   onAdicionarVertice: (p: PontoMapa) => void
   onMoverVertice: (indice: number, p: PontoMapa) => void
-  /** Clicar em cima de um vertice ja marcado remove ele. */
+  /** Clicar em cima do desenho de um vértice já marcado remove ele. */
   onRemoverVertice: (indice: number) => void
 }
 
@@ -362,9 +363,16 @@ export default function SeletorAreaLeaflet(props: Props) {
         const p = mk.getLatLng()
         cbRef.current.onMoverVertice(i, { lat: p.lat, lng: p.lng })
       })
-      // Clicar em cima de um vertice ja marcado remove ele (clique no marcador nao propaga ao mapa,
-      // entao nao adiciona outro ponto). Um clique coloca, clique em cima tira.
-      mk.on('click', () => cbRef.current.onRemoverVertice(i))
+      // Clicar em cima de um vértice já marcado remove ele; na margem de arrasto (toque), adiciona um
+      // ponto ali. O clique no marcador não propaga ao mapa, e o e.latlng dele é o do marcador:
+      // a posição do toque vem do evento do navegador.
+      mk.on('click', (e: L.LeafletMouseEvent) => {
+        const toque = map.mouseEventToContainerPoint(e.originalEvent)
+        const tocado = verticeTocado(toque, vertices.map((vv) => map.latLngToContainerPoint([vv.lat, vv.lng])))
+        if (tocado !== null) return cbRef.current.onRemoverVertice(tocado)
+        const p = map.containerPointToLatLng(toque)
+        cbRef.current.onAdicionarVertice({ lat: p.lat, lng: p.lng })
+      })
     })
     // verticesKey (derivado de vertices) e a dependencia real; vertices entra como snapshot.
     // eslint-disable-next-line react-hooks/exhaustive-deps
