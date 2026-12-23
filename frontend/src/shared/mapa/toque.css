@@ -1,9 +1,22 @@
-/* Botões de zoom do mapa com 44 px no toque. O leaflet desenha 30 px; no computador nada muda.
+/* Mapa no toque: botões de zoom e alças de arrastar com 44 px. No computador nada muda.
    Importar depois de 'leaflet/dist/leaflet.css'. */
 @media (pointer: coarse) {
   .leaflet-container.leaflet-touch .leaflet-bar a {
     width: 44px;
     height: 44px;
     line-height: 44px;
+  }
+
+  /* Só a área de acerto cresce: o desenho e a âncora do ícone ficam como estão. A classe
+     leaflet-marker-draggable só existe enquanto o marcador pode ser arrastado. */
+  .leaflet-marker-icon.leaflet-marker-draggable::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    translate: -50% -50%;
+    border-radius: 50%;
   }
 }
