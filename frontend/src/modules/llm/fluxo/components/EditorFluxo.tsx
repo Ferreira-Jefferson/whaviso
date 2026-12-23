@@ -195,6 +195,15 @@ function Corpo({
     }
   }
 
+  /** O cartão removido levava o foco junto: passa para o cartão que ficou no lugar dele. */
+  function remover(id: string, posicao: number) {
+    editar((g) => removerNode(g, id))
+    requestAnimationFrame(() => {
+      const cabecalhos = document.querySelectorAll<HTMLElement>('li[id^="node-"] button[aria-expanded]')
+      cabecalhos[Math.min(posicao, cabecalhos.length - 1)]?.focus()
+    })
+  }
+
   const tipos = catalogo.map((c) => ({ value: c.tipo, label: rotuloNode(c.tipo, c.rotulo) }))
   const ativo = fluxo.ativo
   const podePublicar = temRascunho || dirty
@@ -325,7 +334,7 @@ function Corpo({
                 onConfig={(c, v) => editar((g) => definirConfig(g, n.id, c, v))}
                 onTransicao={(h, para) => editar((g) => definirTransicao(g, n.id, h, para))}
                 onInicial={() => editar((g) => ({ ...g, inicial: n.id }))}
-                onRemover={() => editar((g) => removerNode(g, n.id))}
+                onRemover={() => remover(n.id, i)}
               />
             ))}
           </ol>
