@@ -173,6 +173,48 @@ describe('exceção', () => {
   })
 })
 
+describe('comentário que desliga a trava', () => {
+  // Com os comentários do ESLint valendo, como no `npm run lint`.
+  let lint
+  beforeAll(() => {
+    lint = new ESLint({ cwd: RAIZ, overrideConfigFile: fileURLToPath(new URL('../eslint.kit.mjs', import.meta.url)) })
+  })
+  const acusa = async (codigo, filePath = 'src/modules/teste/Tela.tsx') => {
+    const [r] = await lint.lintText(codigo, { filePath })
+    return (r?.messages ?? []).some((m) => m.ruleId === 'kit/disable-sem-regra')
+  }
+  const linha = "const c = '#4285F4'"
+
+  it.each([
+    ['arquivo inteiro, na primeira linha', `/* eslint-disable */\n${linha}`],
+    ['arquivo inteiro, no meio', `${linha}\n/* eslint-disable */\n${linha}`],
+    ['próxima linha', `// eslint-disable-next-line\n${linha}`],
+    ['mesma linha', `${linha} // eslint-disable-line`],
+    ['mesma linha, em bloco', `${linha} /* eslint-disable-line */`],
+    ['só com descrição', `// eslint-disable-next-line -- porque sim\n${linha}`],
+    ['dentro do JSX', 'export const A = () => (\n  <div>\n    {/* eslint-disable-next-line */}\n    <button />\n  </div>\n)'],
+    ['regra do kit ajustada', `/* eslint kit/cor-solta: off */\n${linha}`],
+    ['o próprio relato desligado', `/* eslint kit/disable-sem-regra: off */\n/* eslint-disable */\n${linha}`],
+  ])('reprova: %s', async (_, codigo) => {
+    expect(await acusa(codigo)).toBe(true)
+  })
+
+  it.each([
+    ['com o nome da regra', '// eslint-disable-next-line react-hooks/exhaustive-deps\nconst a = 1'],
+    ['com o nome e a descrição', '// eslint-disable-next-line react-refresh/only-export-components -- motivo\nconst a = 1'],
+    ['o enable', '/* eslint-enable */\nconst a = 1'],
+    ['comentário de linha sem -line, que o ESLint ignora', '// eslint-disable\nconst a = 1'],
+    ['texto que só cita', "const a = '/* eslint-disable */'"],
+  ])('aceita: %s', async (_, codigo) => {
+    expect(await acusa(codigo)).toBe(false)
+  })
+
+  it('vale nos testes e não vale na biblioteca', async () => {
+    expect(await acusa('/* eslint-disable */\nconst a = 1', 'src/modules/teste/Tela.test.tsx')).toBe(true)
+    expect(await acusa('/* eslint-disable */\nconst a = 1', 'src/shared/ui/Peca.tsx')).toBe(false)
+  })
+})
+
 describe('território', () => {
   it.each(['src/shared/ui/Peca.tsx', 'src/modules/teste/Tela.test.tsx', 'src/qa/mocks.ts'])('não mede %s', async (arquivo) => {
     expect(await regrasEm("const c = '#fff000'", arquivo)).not.toContain('cor-solta')

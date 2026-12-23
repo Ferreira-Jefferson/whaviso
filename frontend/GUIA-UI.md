@@ -519,6 +519,7 @@ As regras ficam em `eslint.kit.mjs` e `eslint-kit/`. Para contar por módulo: `n
 - Cor viva em texto (`text-folha`, `text-barro`, `text-ambar`, `text-dourado`): use a variante `-texto`.
 - Letra, sombra, canto ou espaçamento arbitrário (`text-[13px]`, `rounded-[3px]`, `p-[7px]`).
 - `kit-excecao` sem motivo e `eslint-disable` de regra `kit/`.
+- `eslint-disable`, `-line` ou `-next-line` sem nome de regra, e `/* eslint kit/...: off */`. Vale também nos testes.
 
 Canto e sombra da escala padrão (`rounded-md`, `shadow-lg`) e as dúvidas de cor geram só aviso.
 
@@ -533,7 +534,6 @@ A revisão de quem escreve a tela continua a cobrir estes casos:
 - Cópia de peça com outro nome.
 - Layout diferente do padrão: ordem, espaçamento e estados de carregando, erro e vazio.
 - `<a>` sublinhado e `<details>` feitos à mão (use `LinkTexto` e `Recolhivel`).
-- `eslint-disable` sem nome de regra, que desliga a trava. Não use.
 
 ### Falta uma peça
 

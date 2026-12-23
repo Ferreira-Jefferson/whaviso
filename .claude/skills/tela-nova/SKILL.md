@@ -20,7 +20,7 @@ O whaviso tem uma biblioteca única. Reconheça o padrão que existe e use esse 
 
 - Ela barra: elemento cru (botão, campo, janela, tabela), imitação e cópia de peça, cor fora dos tokens e medida arbitrária.
 - Ela não vê: CSS puro, o código de `shared/ui`, classe concatenada, `div` com `onClick`, cópia com outro nome e layout diferente. Confira esses casos você mesmo.
-- Não use `eslint-disable`. Exceção: comentário `kit-excecao: <motivo>` na linha ou na linha de cima, só nos casos da seção 9 do guia. Relate cada exceção.
+- Não use `eslint-disable` para a trava: sem nome de regra, o lint reprova. Exceção: comentário `kit-excecao: <motivo>` na linha ou na linha de cima, só nos casos da seção 9 do guia. Relate cada exceção.
 
 O catálogo com cada peça funcionando fica em `/_kit`, com `npm run dev`.
 

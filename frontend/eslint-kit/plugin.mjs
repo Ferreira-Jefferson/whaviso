@@ -1,3 +1,4 @@
+import comentarios from './comentarios.mjs'
 import cor from './cor.mjs'
 import copia from './copia.mjs'
 import elemento from './elemento.mjs'
@@ -9,6 +10,7 @@ import { regraDeTexto } from './texto.mjs'
 
 export default {
   meta: { name: 'eslint-plugin-kit' },
+  processors: { comentarios },
   rules: {
     'cor-solta': cor,
     'medida-solta': medida,

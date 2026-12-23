@@ -7,6 +7,14 @@ import plugin from './eslint-kit/plugin.mjs'
 const AVISOS = new Set(['cor-de-texto-aviso', 'escala-fora-do-kit'])
 
 export default [
+  // Comentário que desliga a trava reprova em todo o src fora da biblioteca, inclusive nos testes.
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/shared/ui/**', 'src/shared/contracts/_generated/**'],
+    languageOptions: { parser: tseslint.parser, parserOptions: { ecmaFeatures: { jsx: true } } },
+    plugins: { kit: plugin },
+    processor: 'kit/comentarios',
+  },
   {
     files: ['src/**/*.{ts,tsx}'],
     // Fora do medidor: a biblioteca, os testes, o harness de QA e os contratos gerados.
