@@ -59,19 +59,22 @@ export function QuadroFunil({ aoAbrir }: { aoAbrir: (id: string) => void }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {resumo.map((r) => (
-          <Card key={r.rotulo} className="flex items-center gap-3 p-3">
-            <IconChip tom={r.tom} className="size-9">
-              <span className={cn('size-2.5 rounded-pill', r.cor)} aria-hidden />
-            </IconChip>
-            <div className="min-w-0">
-              <dd className="text-2xl font-semibold leading-none tabular-nums text-tinta">{r.valor}</dd>
-              <dt className="mt-1 truncate text-xs text-tinta-2">{r.rotulo}</dt>
-            </div>
-          </Card>
-        ))}
-      </dl>
+      {/* Quatro em linha só quando a coluna comporta os rótulos inteiros: conta a largura da tela menos o menu. */}
+      <div className="@container">
+        <dl className="grid grid-cols-2 gap-3 @xl:grid-cols-4">
+          {resumo.map((r) => (
+            <Card key={r.rotulo} className="flex items-center gap-3 p-3">
+              <IconChip tom={r.tom} className="size-9">
+                <span className={cn('size-2.5 rounded-pill', r.cor)} aria-hidden />
+              </IconChip>
+              <div className="min-w-0">
+                <dd className="text-2xl font-semibold leading-none tabular-nums text-tinta">{r.valor}</dd>
+                <dt className="mt-1 truncate text-xs text-tinta-2">{r.rotulo}</dt>
+              </div>
+            </Card>
+          ))}
+        </dl>
+      </div>
 
       <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
         {quadro.data.colunas.map((col) => (
