@@ -22,7 +22,7 @@ export function BotaoSair({ className }: { className?: string }) {
           setAberto(true)
         }}
         className={cn(
-          'flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-tinta-2 hover:bg-black/5 hover:text-tinta',
+          'flex items-center gap-2.5 rounded-lg px-3 py-2 pointer-coarse:min-h-11 text-sm font-medium text-tinta-2 hover:bg-black/5 hover:text-tinta',
           FOCO,
           className,
         )}

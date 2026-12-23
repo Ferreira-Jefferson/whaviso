@@ -10,7 +10,7 @@ export function LegalLayout() {
     <div className="flex min-h-dvh flex-col">
       <PularConteudo />
       <header className="mx-auto flex w-full max-w-3xl items-center px-4 py-5">
-        <Link to="/" className="inline-flex items-center gap-2 text-salvia">
+        <Link to="/" className="inline-flex items-center gap-2 text-salvia pointer-coarse:min-h-11">
           <BellLogo className="size-6 text-dourado" />
           <span className="font-display text-xl font-semibold">whaviso</span>
         </Link>

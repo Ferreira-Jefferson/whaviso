@@ -110,7 +110,7 @@ function GrupoSecao({ id, rotulo, aberto, ativo, onAlternar, granted, semLoja }:
         onClick={() => onAlternar(id)}
         aria-expanded={expandido}
         className={cn(
-          'flex min-h-9 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold uppercase tracking-wider text-tinta-2 hover:bg-black/5 hover:text-tinta',
+          'flex min-h-9 items-center gap-1.5 rounded-lg px-3 py-2 pointer-coarse:min-h-11 text-xs font-bold uppercase tracking-wider text-tinta-2 hover:bg-black/5 hover:text-tinta',
           FOCO,
         )}
       >

@@ -8,7 +8,7 @@ export function PublicLayout() {
     <div className="flex min-h-dvh flex-col items-center px-4 py-8">
       <PularConteudo />
       <header className="mb-8 w-full max-w-md">
-        <Link to="/" className="inline-flex items-center gap-2 text-salvia">
+        <Link to="/" className="inline-flex items-center gap-2 text-salvia pointer-coarse:min-h-11">
           <BellLogo className="size-6 text-dourado" />
           <span className="font-display text-xl font-semibold">whaviso</span>
         </Link>
