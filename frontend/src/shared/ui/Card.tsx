@@ -3,6 +3,8 @@ import { cn } from './cn'
 
 interface CardProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode
+  /** Elemento HTML, quando o bloco é uma seção ou um item com sentido próprio. */
+  como?: 'div' | 'section' | 'article'
 }
 
 /**
@@ -11,9 +13,9 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
  * @nao Número de painel: StatCard. Não ponha Card dentro de Card.
  * @exemplo <Card>conteúdo</Card>
  */
-export function Card({ className, children, ...rest }: CardProps) {
+export function Card({ como: Tag = 'div', className, children, ...rest }: CardProps) {
   return (
-    <div
+    <Tag
       className={cn(
         'rounded-card border border-linha bg-cartao p-5',
         className,
@@ -21,6 +23,6 @@ export function Card({ className, children, ...rest }: CardProps) {
       {...rest}
     >
       {children}
-    </div>
+    </Tag>
   )
 }
