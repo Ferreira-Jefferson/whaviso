@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { PedidoCard } from '@/shared/contracts/_generated/pedidos'
-import { diaSaoPaulo, formatarCentavos, formatarHora, rotuloCliente } from '@/shared/format'
+import { diaSaoPaulo, formatarHora, rotuloCliente } from '@/shared/format'
 import { BotaoIcone, Card, CartaoClicavel, EmptyState, ErrorState, Skeleton } from '@/shared/ui'
 import { useEncomendas } from '../api'
-import { semanaDe, somarDias, textoSinalDoCard } from '../estados'
+import { semanaDe, somarDias, textoSinalDoCard, centavosSemQuebra } from '../estados'
 
 const NOMES = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'] as const
 
@@ -64,10 +64,10 @@ export function EncomendasSemana({ aoAbrirDetalhe }: Props) {
                         <span className="min-w-0 flex-1">
                           <b className="tabular-nums">{c.agendado_para ? formatarHora(c.agendado_para) : ''}</b> · {c.codigo}
                           <span className="block text-tinta-2">{rotuloCliente(c.cliente_nome)}</span>
-                          <span className="block tabular-nums">{formatarCentavos(c.total_centavos)}</span>
+                          <span className="block tabular-nums">{centavosSemQuebra(c.total_centavos)}</span>
                           <span className="block text-tinta-2">
                             {c.sinal_centavos > 0
-                              ? textoSinalDoCard(c.total_centavos, c.sinal_centavos, c.falta_receber_centavos, c.status, formatarCentavos, c.forma_pagamento ?? null)
+                              ? textoSinalDoCard(c.total_centavos, c.sinal_centavos, c.falta_receber_centavos, c.status, centavosSemQuebra, c.forma_pagamento ?? null)
                               : 'Sem sinal'}
                           </span>
                         </span>

@@ -3,7 +3,7 @@ import type { PedidoCard } from '@/shared/contracts/_generated/pedidos'
 import { useTenant } from '@/shared/tenant'
 import { AlertaClienteSuspeito, Badge, BotaoIcone, Button, Card, cn } from '@/shared/ui'
 import { formatarCentavos, formatarData, formatarHora, rotuloCliente, seloDaSituacao, textoPagamento } from '@/shared/format'
-import { acoesDoCard, aguardaMotoboy, destinosMover, minutosDesde, ROTULO_ORIGEM, rotuloEntregador, rotuloTempo, textoSinalDoCard, temMover, textoRetirada, tomDoTempo } from '../estados'
+import { acoesDoCard, aguardaMotoboy, destinosMover, minutosDesde, ROTULO_ORIGEM, rotuloEntregador, rotuloTempo, textoSinalDoCard, centavosSemQuebra, temMover, textoRetirada, tomDoTempo } from '../estados'
 
 interface Props {
   card: PedidoCard
@@ -150,7 +150,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
       )}
       {card.agendado_para && card.sinal_centavos > 0 && (
         <p className="mx-3.5 mb-2 text-miudo text-tinta-2">
-          {textoSinalDoCard(card.total_centavos, card.sinal_centavos, card.falta_receber_centavos, card.status, formatarCentavos, card.forma_pagamento ?? null)}
+          {textoSinalDoCard(card.total_centavos, card.sinal_centavos, card.falta_receber_centavos, card.status, centavosSemQuebra, card.forma_pagamento ?? null)}
         </p>
       )}
       {card.observacao && (

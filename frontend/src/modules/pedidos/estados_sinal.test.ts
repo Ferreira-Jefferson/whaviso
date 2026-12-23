@@ -1,6 +1,6 @@
 // Patrícia (L10A): o card da encomenda entregue não diz que falta receber.
 import { describe, expect, it } from 'vitest'
-import { avisoConclusaoEncomenda, nomeDeQuemMarcou, textoSinalDoCard } from './estados'
+import { avisoConclusaoEncomenda, nomeDeQuemMarcou, textoSinalDoCard, centavosSemQuebra } from './estados'
 
 const brl = (c: number) => `R$ ${(c / 100).toFixed(2).replace('.', ',')}`
 
@@ -42,4 +42,9 @@ describe('nome de quem marcou (marcos-r12-004)', () => {
     expect(nomeDeQuemMarcou('marcos@fornada.com')).toBe('Marcos')
     expect(nomeDeQuemMarcou('loja123@fornada.com')).toBe('loja123@fornada.com')
   })
+})
+
+it('o valor do sinal não quebra entre o "R$" e o número', () => {
+  const texto = textoSinalDoCard(15000, 7500, 7500, 'em_preparo', centavosSemQuebra)
+  expect(texto).toContain('Falta receber R$\u00a075,00')
 })

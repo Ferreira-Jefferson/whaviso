@@ -2,7 +2,7 @@
 // A transicao em si e decidida pelo servidor (card.destinos); aqui so escolhemos o que destacar.
 import type { ColunaKanban, PedidoCard } from '@/shared/contracts/_generated/pedidos'
 import type { StatusPedido } from '@/shared/contracts/_generated/enums'
-import { ROTULO_FORMA_PAGAMENTO, type FormaPagamentoChave } from '@/shared/format'
+import { formatarCentavos, ROTULO_FORMA_PAGAMENTO, type FormaPagamentoChave } from '@/shared/format'
 
 export const COLUNAS: readonly { chave: ColunaKanban; titulo: string; tituloCurto: string }[] = [
   { chave: 'novo', titulo: 'Novo', tituloCurto: 'Novo' },
@@ -145,6 +145,9 @@ export const ROTULO_ORIGEM = { whatsapp: 'WhatsApp', ifood: 'iFood', manual: 'Ma
 /** Sinal que a loja pede: percentual do total, centavo mais próximo (metade sobe). Espelha a api, que decide o valor. */
 export const sinalDaEncomenda = (total: number, pct: number): number =>
   Math.min(total, Math.floor((total * pct + 50) / 100))
+
+/** Valor em reais que não quebra entre o "R$" e o número quando o cartão é estreito. */
+export const centavosSemQuebra = (centavos: number): string => formatarCentavos(centavos).replace(' ', '\u00a0')
 
 /** Linha de sinal do card: "Falta receber" some quando o pedido já foi entregue. */
 export function textoSinalDoCard(
