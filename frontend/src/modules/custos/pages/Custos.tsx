@@ -3,14 +3,13 @@
 // Periodo maximo de 92 dias (limite da api). Mobile-first (390 a 1280).
 import { useMemo, useState } from 'react'
 import { CalendarDays, Flame, Wallet } from 'lucide-react'
-import { Card, EmptyState, PageHeader } from '@/shared/ui'
+import { Card, EmptyState, PageHeader, StatCard } from '@/shared/ui'
 import { formatarCentavos } from '@/shared/format'
 import { useResumoCustos } from '../api'
 import { BarrasVerticais, type Coluna } from '../components/BarrasVerticais'
 import { EventosCusto } from '../components/EventosCusto'
 import { Secao } from '../components/Secao'
 import { SeletorPeriodo } from '../components/SeletorPeriodo'
-import { Tile } from '../components/Tile'
 import { diaMes, diasDoPeriodo, periodoDosUltimosDias } from '../periodo'
 import { COR_CATEGORIA, ROTULO_CATEGORIA } from '../rotulos'
 
@@ -59,9 +58,9 @@ export default function Custos() {
         <Secao titulo="Resumo" erro aoTentarDeNovo={() => void q.refetch()} />
       ) : (
         <div className="grid gap-4 sm:grid-cols-3">
-          <Tile rotulo="Total no período" carregando={q.isPending} valor={r ? formatarCentavos(r.total_centavos) : null} tom="ambar" icone={<Wallet className="size-4" aria-hidden />} detalhe={r ? `${diaMes(r.de)} a ${diaMes(r.ate)}` : undefined} />
-          <Tile rotulo="Média por dia" carregando={q.isPending} valor={r ? formatarCentavos(r.media_dia_centavos) : null} icone={<CalendarDays className="size-4" aria-hidden />} />
-          <Tile rotulo="Dia de maior custo" carregando={q.isPending} valor={r ? (r.pico_dia ? formatarCentavos(r.pico_dia.total_centavos) : '-') : null} icone={<Flame className="size-4" aria-hidden />} detalhe={r?.pico_dia ? `Em ${diaMes(r.pico_dia.dia)}` : 'Sem custo no período'} />
+          <StatCard rotulo="Total no período" carregando={q.isPending} valor={r ? formatarCentavos(r.total_centavos) : null} tom="ambar" icone={<Wallet className="size-4" aria-hidden />} detalhe={r ? `${diaMes(r.de)} a ${diaMes(r.ate)}` : undefined} />
+          <StatCard rotulo="Média por dia" carregando={q.isPending} valor={r ? formatarCentavos(r.media_dia_centavos) : null} icone={<CalendarDays className="size-4" aria-hidden />} />
+          <StatCard rotulo="Dia de maior custo" carregando={q.isPending} valor={r ? (r.pico_dia ? formatarCentavos(r.pico_dia.total_centavos) : '-') : null} icone={<Flame className="size-4" aria-hidden />} detalhe={r?.pico_dia ? `Em ${diaMes(r.pico_dia.dia)}` : 'Sem custo no período'} />
         </div>
       )}
 

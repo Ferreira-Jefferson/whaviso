@@ -3,7 +3,7 @@
 // Financeiro vem null para atendente: os tiles mostram "-". Mobile-first (390 a 1280).
 import { useMemo, useState } from 'react'
 import { Bot, Clock, Receipt, ShoppingBag, TrendingUp, Wallet } from 'lucide-react'
-import { Card, EmptyState, GraficoBarras, PageHeader } from '@/shared/ui'
+import { Card, EmptyState, GraficoBarras, PageHeader, StatCard } from '@/shared/ui'
 import { formatarCentavos } from '@/shared/format'
 import { SeletorAlcance, useTituloComLoja, type Alcance } from '@/shared/tenant'
 import { useDashboardGeral } from '../api'
@@ -11,7 +11,6 @@ import { BarrasVerticais, type Coluna } from '../components/BarrasVerticais'
 import { Secao } from '../components/Secao'
 import { TabelaPorLoja } from '../components/TabelaPorLoja'
 import { SeletorPeriodo } from '../components/SeletorPeriodo'
-import { Tile } from '../components/Tile'
 import { diaMes, diasDoPeriodo, periodoDosUltimosDias } from '../periodo'
 import { detalheFaturamento } from '../faturamento'
 
@@ -111,14 +110,14 @@ export default function Dashboard() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {mostra(r?.faturamento_realizado_centavos, carregando) && (
-            <Tile rotulo="Faturamento realizado" destaque carregando={carregando} valor={dinheiro(r?.faturamento_realizado_centavos)} tom="folha" icone={<Wallet className="size-4" aria-hidden />} detalhe={detalheFaturamento(r)} />
+            <StatCard iconeEmChip rotulo="Faturamento realizado" destaque carregando={carregando} valor={dinheiro(r?.faturamento_realizado_centavos)} tom="folha" icone={<Wallet className="size-4" aria-hidden />} detalhe={detalheFaturamento(r)} />
           )}
           {mostra(r?.faturamento_em_andamento_centavos, carregando) && (
-            <Tile rotulo="Em andamento" carregando={carregando} valor={dinheiro(r?.faturamento_em_andamento_centavos)} tom="ambar" icone={<TrendingUp className="size-4" aria-hidden />} detalhe="Novos, em preparo e a caminho" />
+            <StatCard iconeEmChip rotulo="Em andamento" carregando={carregando} valor={dinheiro(r?.faturamento_em_andamento_centavos)} tom="ambar" icone={<TrendingUp className="size-4" aria-hidden />} detalhe="Novos, em preparo e a caminho" />
           )}
-          <Tile rotulo="Pedidos" carregando={carregando} valor={r ? String(r.total_pedidos) : null} icone={<ShoppingBag className="size-4" aria-hidden />} detalhe={r ? `${r.por_status.entregue} entregues` : undefined} />
+          <StatCard iconeEmChip rotulo="Pedidos" carregando={carregando} valor={r ? String(r.total_pedidos) : null} icone={<ShoppingBag className="size-4" aria-hidden />} detalhe={r ? `${r.por_status.entregue} entregues` : undefined} />
           {mostra(r?.ticket_medio_centavos, carregando) && (
-            <Tile rotulo="Ticket médio" carregando={carregando} valor={dinheiro(r?.ticket_medio_centavos)} icone={<Receipt className="size-4" aria-hidden />} detalhe={['Faturamento por pedido entregue e comanda do salão', r?.tempo_medio_entrega_minutos != null ? `Entrega em ${Math.round(r.tempo_medio_entrega_minutos)} min, em média` : null].filter(Boolean).join('. ')} />
+            <StatCard iconeEmChip rotulo="Ticket médio" carregando={carregando} valor={dinheiro(r?.ticket_medio_centavos)} icone={<Receipt className="size-4" aria-hidden />} detalhe={['Faturamento por pedido entregue e comanda do salão', r?.tempo_medio_entrega_minutos != null ? `Entrega em ${Math.round(r.tempo_medio_entrega_minutos)} min, em média` : null].filter(Boolean).join('. ')} />
           )}
         </div>
       )}

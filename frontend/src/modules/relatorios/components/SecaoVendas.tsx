@@ -3,7 +3,7 @@
 // Tudo no grao de item (faturamento = receita dos itens). O salao (mesas) e uma visao a parte.
 import { useMemo, useState } from 'react'
 import { Download, Receipt, ShoppingBag, Utensils, Wallet, X } from 'lucide-react'
-import { Button, Card, EmptyState, MeterBar, SectionHeader, Select, Skeleton, TableResponsive, type ColunaTabela, type SelectOption } from '@/shared/ui'
+import { Button, Card, EmptyState, MeterBar, SectionHeader, Select, Skeleton, TableResponsive, type ColunaTabela, type SelectOption, StatCard } from '@/shared/ui'
 import { formatarCentavos } from '@/shared/format'
 import type { DimensoesSaida, VendasSaida } from '@/shared/contracts/_generated/relatorios'
 import { useDimensoes, useSalao, useVendas, type ConsultaVendas, type FiltroVendas } from '../api'
@@ -11,7 +11,6 @@ import type { Periodo } from '../periodo'
 import { avisoParcial, textoCusto, textoLucro, SEM_CUSTO } from '../custo'
 import { ErroRelatorio } from './ErroRelatorio'
 import { PonteCaixa } from './PonteCaixa'
-import { Tile } from './Tile'
 
 type Dimensao = DimensoesSaida['dimensoes'][number]
 type Linha = VendasSaida['linhas'][number]
@@ -246,10 +245,10 @@ export function SecaoVendas({ periodo }: { periodo: Periodo }) {
           {/* As colunas seguem a largura do bloco: no tablet, com o menu lateral, cabem 2. */}
           <div className="@container">
             <div className="grid gap-4 @sm:grid-cols-2 @4xl:grid-cols-4">
-              <Tile rotulo="Faturamento" carregando={q.isPending} valor={d ? formatarCentavos(d.total_faturamento_centavos) : null} tom="folha" icone={<Wallet className="size-4" aria-hidden />} detalhe="Itens dos pedidos entregues, com os filtros. O total do período está na ponte até o caixa." />
-              <Tile rotulo="Pedidos" carregando={q.isPending} valor={d ? String(d.total_pedidos) : null} icone={<ShoppingBag className="size-4" aria-hidden />} />
-              <Tile rotulo="Ticket médio" carregando={q.isPending} valor={d ? (d.total_pedidos > 0 ? formatarCentavos(Math.round(d.total_faturamento_centavos / d.total_pedidos)) : '-') : null} icone={<Receipt className="size-4" aria-hidden />} />
-              <Tile
+              <StatCard rotulo="Faturamento" carregando={q.isPending} valor={d ? formatarCentavos(d.total_faturamento_centavos) : null} tom="folha" icone={<Wallet className="size-4" aria-hidden />} detalhe="Itens dos pedidos entregues, com os filtros. O total do período está na ponte até o caixa." />
+              <StatCard rotulo="Pedidos" carregando={q.isPending} valor={d ? String(d.total_pedidos) : null} icone={<ShoppingBag className="size-4" aria-hidden />} />
+              <StatCard rotulo="Ticket médio" carregando={q.isPending} valor={d ? (d.total_pedidos > 0 ? formatarCentavos(Math.round(d.total_faturamento_centavos / d.total_pedidos)) : '-') : null} icone={<Receipt className="size-4" aria-hidden />} />
+              <StatCard
                 rotulo="Lucro (pela ficha técnica)"
                 carregando={q.isPending}
                 valor={d ? (d.total_lucro_centavos === null ? SEM_CUSTO : formatarCentavos(d.total_lucro_centavos)) : null}

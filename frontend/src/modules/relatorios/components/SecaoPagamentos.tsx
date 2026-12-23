@@ -1,11 +1,10 @@
 // Formas de pagamento: caixa (vendas por forma) + Pix online conciliado, sem dupla contagem.
 import { CreditCard } from 'lucide-react'
-import { Card, EmptyState, MeterBar, SectionHeader, Skeleton } from '@/shared/ui'
+import { Card, EmptyState, MeterBar, SectionHeader, Skeleton, StatCard } from '@/shared/ui'
 import { formatarCentavos, ROTULO_FORMA_PAGAMENTO as ROTULO_FORMA } from '@/shared/format'
 import { useFormasPagamento } from '../api'
 import type { Periodo } from '../periodo'
 import { ErroRelatorio } from './ErroRelatorio'
-import { Tile } from './Tile'
 
 export function SecaoPagamentos({ periodo }: { periodo: Periodo }) {
   const q = useFormasPagamento(periodo)
@@ -16,8 +15,8 @@ export function SecaoPagamentos({ periodo }: { periodo: Periodo }) {
   return (
     <div className="grid gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Tile rotulo="Total recebido" carregando={q.isPending} valor={d ? formatarCentavos(d.total_centavos) : null} tom="folha" icone={<CreditCard className="size-4" aria-hidden />} detalhe="Caixa e Pix online" />
-        <Tile rotulo="Transações" carregando={q.isPending} valor={d ? String(d.linhas.reduce((s, l) => s + l.transacoes, 0)) : null} />
+        <StatCard rotulo="Total recebido" carregando={q.isPending} valor={d ? formatarCentavos(d.total_centavos) : null} tom="folha" icone={<CreditCard className="size-4" aria-hidden />} detalhe="Caixa e Pix online" />
+        <StatCard rotulo="Transações" carregando={q.isPending} valor={d ? String(d.linhas.reduce((s, l) => s + l.transacoes, 0)) : null} />
       </div>
       <Card>
         <SectionHeader titulo="Formas de pagamento" />

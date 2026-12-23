@@ -34,13 +34,13 @@ import {
   cn,
   type ColunaTabela,
   AreaErroConsole,
+  StatCard,
 } from '@/shared/ui'
 import { brl, formatarData, formatarDataHora, formatarHora } from '@/shared/format'
 import type { PainelSerieMes } from '@/shared/contracts/_generated/plataforma_painel'
 import { usePainelResumo, usePainelSaude, usePainelSerie } from '../api'
 import { comConta, mesCurto, mesLongo, percentual, textoTrial } from '../formato'
 import { GraficoSerie } from '../components/GraficoSerie'
-import { Kpi } from '../components/Kpi'
 
 const PERIODOS = [
   { value: '6', label: '6 meses' },
@@ -231,29 +231,29 @@ export default function Painel() {
           <section aria-labelledby="sec-indicadores" className="flex flex-col gap-3">
             <h2 id="sec-indicadores" className="text-lg text-salvia">Indicadores do mês</h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <Kpi rotulo="MRR" tom="salvia" destaque icone={<Wallet className="size-4" aria-hidden />} carregando={resumo.isPending} valor={r && brl(r.mrr_centavos)} detalhe="Assinaturas ativas (trial e suspensas ficam de fora)" />
-              <Kpi rotulo="Ticket médio (ARPA)" icone={<Receipt className="size-4" aria-hidden />} carregando={resumo.isPending} valor={r && (r.arpa_centavos === null ? 'Sem base' : brl(r.arpa_centavos))} detalhe="MRR por conta ativa" />
-              <Kpi rotulo="Lojas ativas" tom="folha" icone={<Store className="size-4" aria-hidden />} carregando={resumo.isPending} valor={r?.lojas_ativas} detalhe={r ? 'Cadastradas e não suspensas' : undefined} />
-              <Kpi
+              <StatCard iconeEmChip rotulo="MRR" tom="salvia" destaque icone={<Wallet className="size-4" aria-hidden />} carregando={resumo.isPending} valor={r && brl(r.mrr_centavos)} detalhe="Assinaturas ativas (trial e suspensas ficam de fora)" />
+              <StatCard iconeEmChip rotulo="Ticket médio (ARPA)" icone={<Receipt className="size-4" aria-hidden />} carregando={resumo.isPending} valor={r && (r.arpa_centavos === null ? 'Sem base' : brl(r.arpa_centavos))} detalhe="MRR por conta ativa" />
+              <StatCard iconeEmChip rotulo="Lojas ativas" tom="folha" icone={<Store className="size-4" aria-hidden />} carregando={resumo.isPending} valor={r?.lojas_ativas} detalhe={r ? 'Cadastradas e não suspensas' : undefined} />
+              <StatCard iconeEmChip
                 rotulo="Pedidos hoje"
                 icone={<ShoppingBag className="size-4" aria-hidden />}
                 carregando={resumo.isPending}
                 valor={r?.pedidos.hoje}
                 detalhe={r ? `${r.pedidos.ultimos_7_dias} nos últimos 7 dias` : undefined}
               />
-              <Kpi rotulo="Novas contas no mês" icone={<UserPlus className="size-4" aria-hidden />} carregando={resumo.isPending} valor={r?.novas_contas_mes} />
-              <Kpi rotulo="Churn de contas" tom="ambar" icone={<UserMinus className="size-4" aria-hidden />} carregando={resumo.isPending} valor={r && percentual(r.churn_contas)} detalhe="Cancelamentos do mês sobre a base inicial" />
-              <Kpi rotulo="Churn de MRR" tom="ambar" icone={<TrendingDown className="size-4" aria-hidden />} carregando={resumo.isPending} valor={r && percentual(r.churn_mrr)} detalhe="Mesma conta, em valor" />
-              <Kpi rotulo="Conversão do funil" icone={<Filter className="size-4" aria-hidden />} carregando={resumo.isPending} valor={r && percentual(r.conversao_funil)} detalhe="Prospectos do mês que viraram clientes" />
-              <Kpi rotulo="Conversão do trial" icone={<Target className="size-4" aria-hidden />} carregando={resumo.isPending} valor={r && percentual(r.conversao_trial)} detalhe="Trials do mês que começaram a pagar" />
+              <StatCard iconeEmChip rotulo="Novas contas no mês" icone={<UserPlus className="size-4" aria-hidden />} carregando={resumo.isPending} valor={r?.novas_contas_mes} />
+              <StatCard iconeEmChip rotulo="Churn de contas" tom="ambar" icone={<UserMinus className="size-4" aria-hidden />} carregando={resumo.isPending} valor={r && percentual(r.churn_contas)} detalhe="Cancelamentos do mês sobre a base inicial" />
+              <StatCard iconeEmChip rotulo="Churn de MRR" tom="ambar" icone={<TrendingDown className="size-4" aria-hidden />} carregando={resumo.isPending} valor={r && percentual(r.churn_mrr)} detalhe="Mesma conta, em valor" />
+              <StatCard iconeEmChip rotulo="Conversão do funil" icone={<Filter className="size-4" aria-hidden />} carregando={resumo.isPending} valor={r && percentual(r.conversao_funil)} detalhe="Prospectos do mês que viraram clientes" />
+              <StatCard iconeEmChip rotulo="Conversão do trial" icone={<Target className="size-4" aria-hidden />} carregando={resumo.isPending} valor={r && percentual(r.conversao_trial)} detalhe="Trials do mês que começaram a pagar" />
             </div>
           </section>
 
           <section aria-labelledby="sec-receita" className="flex flex-col gap-3">
             <h2 id="sec-receita" className="text-lg text-salvia">Receita e inadimplência</h2>
             <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-              <Kpi rotulo="Receita realizada no mês" tom="folha" icone={<Banknote className="size-4" aria-hidden />} carregando={resumo.isPending} valor={r && brl(r.receita_realizada_centavos)} detalhe="Faturas baixadas como pagas no mês" />
-              <Kpi
+              <StatCard iconeEmChip rotulo="Receita realizada no mês" tom="folha" icone={<Banknote className="size-4" aria-hidden />} carregando={resumo.isPending} valor={r && brl(r.receita_realizada_centavos)} detalhe="Faturas baixadas como pagas no mês" />
+              <StatCard iconeEmChip
                 rotulo="Inadimplência"
                 tom={r && r.inadimplencia.valor_centavos > 0 ? 'barro' : 'neutro'}
                 icone={<Hourglass className="size-4" aria-hidden />}

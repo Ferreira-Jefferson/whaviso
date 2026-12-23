@@ -1,10 +1,10 @@
 // Ficha do cliente no CRM: segmento e notas RFM, metricas, o que ele mais pede, ultimos pedidos
 // e o consentimento de marketing (opt-out e primeira classe). Sem telefone (PII fica em clientes).
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { BellOff, BellRing } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { formatarData, formatarDataHora, rotuloCliente } from '@/shared/format'
-import { Badge, Button, Dialog, ErrorState, Field, Input, MoneyText, Skeleton, useToast } from '@/shared/ui'
+import { Badge, Button, Dialog, ErrorState, Field, Input, MoneyText, Skeleton, useToast, StatCard } from '@/shared/ui'
 import { useAlterarConsentimento, useCrmDetalhe, type CrmDetalhe } from '../api'
 import { DICA_SEGMENTO } from '../segmentos'
 import { SeloSegmento } from './SeloSegmento'
@@ -39,10 +39,10 @@ function Corpo({ ficha }: { ficha: CrmDetalhe }) {
       </div>
 
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        <Tile rotulo="Pedidos" valor={<span className="tabular-nums">{m.pedidos_total}</span>} />
-        <Tile rotulo="Gasto total" valor={<MoneyText centavos={m.gasto_total_centavos} />} />
-        <Tile rotulo="Ticket médio" valor={<MoneyText centavos={m.ticket_medio_centavos} />} />
-        <Tile
+        <StatCard compacto rotulo="Pedidos" valor={<span className="tabular-nums">{m.pedidos_total}</span>} />
+        <StatCard compacto rotulo="Gasto total" valor={<MoneyText centavos={m.gasto_total_centavos} />} />
+        <StatCard compacto rotulo="Ticket médio" valor={<MoneyText centavos={m.ticket_medio_centavos} />} />
+        <StatCard compacto
           rotulo="Última compra"
           valor={
             <span className="tabular-nums">
@@ -206,15 +206,6 @@ function Consentimento({ id, consentimento }: { id: string; consentimento: CrmDe
         </div>
       )}
     </section>
-  )
-}
-
-function Tile({ rotulo, valor }: { rotulo: string; valor: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-1 rounded-input border border-linha bg-papel-2 p-3">
-      <span className="text-xs text-tinta-2">{rotulo}</span>
-      <span className="text-base font-semibold text-tinta">{valor}</span>
-    </div>
   )
 }
 

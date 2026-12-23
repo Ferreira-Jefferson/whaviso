@@ -22,6 +22,6 @@ Cadastro de quem pede na loja ativa. Lista com busca (nome ou telefone), detalhe
 - `q` vazio lista todos; com termo, o backend busca por nome/telefone (hash). Busca com debounce.
 - O contrato nao tem campo "observacoes"; so `nome` e editavel (`ClienteAtualizarEntrada`).
 - Paginacao por cursor via `useInfiniteQuery` + botao "Ver mais".
-- Primitivos novos locais: `useDebounce` (pages/Clientes.tsx) e o `Tile` de metrica
-  (components/DetalheClienteDialog.tsx). Candidatos a promover ao design system se reusados.
+- Primitivo novo local: `useDebounce` (pages/Clientes.tsx). A metrica usa `StatCard compacto` de
+  `shared/ui`.
 - Cliente suspeito: a ficha marca e remove (`PATCH` com `suspeito` e `suspeito_motivo`, permissão `clientes:gerir`); a lista e a ficha mostram o selo de `@/shared/ui`.

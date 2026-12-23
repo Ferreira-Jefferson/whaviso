@@ -28,8 +28,8 @@ export function PainelUso({ uso }: { uso: Uso }) {
       )}
       <div className="grid gap-3 sm:grid-cols-3">
         <StatCard rotulo="Gasto estimado no mês" centavos={uso.total_mes_centavos} tom="salvia" />
-        <Contagem rotulo="Tokens de entrada" valor={uso.tokens_entrada_mes} />
-        <Contagem rotulo="Tokens de saída" valor={uso.tokens_saida_mes} />
+        <StatCard rotulo="Tokens de entrada" valor={nf.format(uso.tokens_entrada_mes)} />
+        <StatCard rotulo="Tokens de saída" valor={nf.format(uso.tokens_saida_mes)} />
       </div>
       <p className="text-xs text-tinta-2">O valor é uma estimativa; a cobrança real vem da sua conta no serviço de IA.</p>
 
@@ -57,15 +57,6 @@ export function PainelUso({ uso }: { uso: Uso }) {
         <Agregado titulo="Por origem" itens={uso.por_origem} />
         <Agregado titulo="Por modelo" itens={uso.por_modelo} />
       </div>
-    </div>
-  )
-}
-
-function Contagem({ rotulo, valor }: { rotulo: string; valor: number }) {
-  return (
-    <div className="rounded-card border border-linha bg-cartao p-5">
-      <span className="text-sm text-tinta-2">{rotulo}</span>
-      <p className="tabular mt-2 font-display text-2xl text-tinta">{nf.format(valor)}</p>
     </div>
   )
 }

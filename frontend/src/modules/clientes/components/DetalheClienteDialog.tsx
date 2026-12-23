@@ -1,6 +1,6 @@
 // Detalhe de um cliente num modal: nome (editavel), telefone MASCARADO (PII) com o botao
 // "Mostrar número" para quem pode ligar (dono/gerente), resumo de consumo (pedidos, gasto, ultimo pedido) e enderecos.
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { FileText, MapPin, Package, Wallet } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { usePodeNaLojaAtiva } from '@/shared/tenant'
@@ -20,6 +20,7 @@ import {
   Textarea,
   AlertaClienteSuspeito,
   useToast,
+  StatCard,
 } from '@/shared/ui'
 import { ReceberFiado } from '@/shared/fiado'
 import { FiadoEmAberto } from './FiadoEmAberto'
@@ -73,9 +74,9 @@ function Corpo({ cliente }: { cliente: ClienteDetalhe }) {
       <EditarDocumento id={cliente.id} resumo={cliente.documento_resumo} />
 
       <div className="grid grid-cols-3 gap-2.5">
-        <Tile icone={<Package className="size-4" aria-hidden />} rotulo="Pedidos" valor={<span className="tabular-nums">{total}</span>} />
-        <Tile icone={<Wallet className="size-4" aria-hidden />} rotulo="Gasto" valor={<MoneyText centavos={total_gasto_centavos} />} />
-        <Tile
+        <StatCard compacto icone={<Package className="size-4" aria-hidden />} rotulo="Pedidos" valor={<span className="tabular-nums">{total}</span>} />
+        <StatCard compacto icone={<Wallet className="size-4" aria-hidden />} rotulo="Gasto" valor={<MoneyText centavos={total_gasto_centavos} />} />
+        <StatCard compacto
           icone={<Package className="size-4" aria-hidden />}
           rotulo="Último pedido"
           valor={<span className="tabular-nums">{ultimo_pedido_em ? formatarData(ultimo_pedido_em) : 'Nenhum'}</span>}
@@ -404,18 +405,6 @@ function MarcaSuspeito({
         </Button>
       </div>
     </form>
-  )
-}
-
-function Tile({ icone, rotulo, valor }: { icone: ReactNode; rotulo: string; valor: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-1 rounded-input border border-linha bg-papel-2 p-3">
-      <span className="flex items-center gap-1 text-xs text-tinta-2">
-        {icone}
-        {rotulo}
-      </span>
-      <span className="text-base font-semibold text-tinta">{valor}</span>
-    </div>
   )
 }
 

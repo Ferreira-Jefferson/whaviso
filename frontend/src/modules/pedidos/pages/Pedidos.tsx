@@ -5,7 +5,7 @@ import { ApiError } from '@/shared/api_client'
 import { diaSaoPaulo, formatarCentavos, formatarData, precisaPerguntarForma } from '@/shared/format'
 import { useRealtime } from '@/shared/realtime'
 import { useLojaAtiva, usePodeNaLojaAtiva } from '@/shared/tenant'
-import { Button, cn, ConfirmDialog, EmptyState, ErrorState, FormaEntregaDialog, SegmentedControl, Skeleton, useToast, type FormaNaEntrega } from '@/shared/ui'
+import { Button, cn, ConfirmDialog, EmptyState, ErrorState, FormaEntregaDialog, SegmentedControl, Skeleton, useToast, type FormaNaEntrega, Contador } from '@/shared/ui'
 import { ClipboardList, Plus } from 'lucide-react'
 import { useKanban, useMudarStatus } from '../api'
 import { ColunaKanban } from '../components/ColunaKanban'
@@ -278,10 +278,10 @@ export default function Pedidos() {
           </Button>
         )}
         <dl className="flex w-full items-stretch divide-x divide-linha overflow-hidden rounded-card border border-linha bg-cartao md:w-auto" aria-label="Resumo do dia">
-          <Numero valor={total} rotulo="Pedidos" />
-          <Numero valor={abertos} rotulo="Abertos" />
-          <Numero valor={problemas} rotulo="Problemas" tom={problemas > 0 ? 'erro' : undefined} />
-          <Numero valor={cancelados} rotulo="Cancelados" />
+          <Contador denso valor={total} rotulo="Pedidos" />
+          <Contador denso valor={abertos} rotulo="Abertos" />
+          <Contador denso valor={problemas} rotulo="Problemas" alerta={problemas > 0} />
+          <Contador denso valor={cancelados} rotulo="Cancelados" />
         </dl>
       </header>
 
@@ -457,16 +457,6 @@ export default function Pedidos() {
         aoConfirmar={confirmarProblema}
         aoCancelar={() => setParaProblema(null)}
       />
-    </div>
-  )
-}
-
-function Numero({ valor, rotulo, tom }: { valor: number; rotulo: string; tom?: 'erro' }) {
-  const alerta = tom === 'erro' && valor > 0
-  return (
-    <div className={cn('flex min-w-0 flex-auto flex-col items-center gap-0.5 px-1.5 py-2 sm:px-4 md:flex-none md:items-end md:px-5', alerta && 'bg-barro/5')}>
-      <dt className="order-2 text-mini font-bold uppercase text-tinta-2 sm:tracking-[0.06em]">{rotulo}</dt>
-      <dd className={cn('order-1 font-display text-[22px] font-semibold leading-none tabular-nums', alerta ? 'text-barro' : 'text-tinta')}>{valor}</dd>
     </div>
   )
 }

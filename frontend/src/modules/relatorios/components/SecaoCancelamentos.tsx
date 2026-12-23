@@ -1,11 +1,10 @@
 // Pedidos com problema e pedidos cancelados, cada grupo separado e agrupado pelo motivo informado.
 import { Ban, CircleAlert, Percent, Wallet } from 'lucide-react'
-import { Card, EmptyState, MeterBar, SectionHeader, Skeleton } from '@/shared/ui'
+import { Card, EmptyState, MeterBar, SectionHeader, Skeleton, StatCard } from '@/shared/ui'
 import { formatarCentavos } from '@/shared/format'
 import { useCancelamentos } from '../api'
 import type { Periodo } from '../periodo'
 import { ErroRelatorio } from './ErroRelatorio'
-import { Tile } from './Tile'
 
 interface Motivo { motivo: string; pedidos: number; valor_centavos: number }
 
@@ -49,15 +48,15 @@ export function SecaoCancelamentos({ periodo }: { periodo: Periodo }) {
   return (
     <div className="grid gap-4">
       <div className="grid gap-4 sm:grid-cols-3">
-        <Tile rotulo="Pedidos com problema" carregando={q.isPending} valor={d ? String(d.total_problemas) : null} tom="barro" icone={<CircleAlert className="size-4" aria-hidden />} detalhe={d ? `de ${d.total_pedidos} no período` : undefined} />
-        <Tile rotulo="Taxa de problema" carregando={q.isPending} valor={d ? pct(d.taxa_problema) : null} icone={<Percent className="size-4" aria-hidden />} />
-        <Tile rotulo="Valor perdido" carregando={q.isPending} valor={d ? formatarCentavos(d.valor_perdido_centavos) : null} tom="barro" icone={<Wallet className="size-4" aria-hidden />} />
+        <StatCard rotulo="Pedidos com problema" carregando={q.isPending} valor={d ? String(d.total_problemas) : null} tom="barro" icone={<CircleAlert className="size-4" aria-hidden />} detalhe={d ? `de ${d.total_pedidos} no período` : undefined} />
+        <StatCard rotulo="Taxa de problema" carregando={q.isPending} valor={d ? pct(d.taxa_problema) : null} icone={<Percent className="size-4" aria-hidden />} />
+        <StatCard rotulo="Valor perdido" carregando={q.isPending} valor={d ? formatarCentavos(d.valor_perdido_centavos) : null} tom="barro" icone={<Wallet className="size-4" aria-hidden />} />
       </div>
       <ListaMotivos titulo="Motivos dos problemas" vazio="Nenhum problema no período" carregando={q.isPending} motivos={d?.motivos} />
       <div className="grid gap-4 sm:grid-cols-3">
-        <Tile rotulo="Pedidos cancelados" carregando={q.isPending} valor={d ? String(d.total_cancelados) : null} tom="barro" icone={<Ban className="size-4" aria-hidden />} detalhe={d ? `de ${d.total_pedidos} no período` : undefined} />
-        <Tile rotulo="Taxa de cancelamento" carregando={q.isPending} valor={d ? pct(d.taxa_cancelamento) : null} icone={<Percent className="size-4" aria-hidden />} />
-        <Tile rotulo="Valor cancelado" carregando={q.isPending} valor={d ? formatarCentavos(d.valor_cancelado_centavos) : null} tom="barro" icone={<Wallet className="size-4" aria-hidden />} />
+        <StatCard rotulo="Pedidos cancelados" carregando={q.isPending} valor={d ? String(d.total_cancelados) : null} tom="barro" icone={<Ban className="size-4" aria-hidden />} detalhe={d ? `de ${d.total_pedidos} no período` : undefined} />
+        <StatCard rotulo="Taxa de cancelamento" carregando={q.isPending} valor={d ? pct(d.taxa_cancelamento) : null} icone={<Percent className="size-4" aria-hidden />} />
+        <StatCard rotulo="Valor cancelado" carregando={q.isPending} valor={d ? formatarCentavos(d.valor_cancelado_centavos) : null} tom="barro" icone={<Wallet className="size-4" aria-hidden />} />
       </div>
       <ListaMotivos titulo="Motivos dos cancelamentos" vazio="Nenhum cancelamento no período" carregando={q.isPending} motivos={d?.motivos_cancelamento} />
     </div>

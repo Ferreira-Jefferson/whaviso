@@ -6,7 +6,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { LayoutGrid, Plus } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { useLojaAtiva } from '@/shared/tenant'
-import { Button, EmptyState, ErrorState, Skeleton, cn, useToast } from '@/shared/ui'
+import { Button, EmptyState, ErrorState, Skeleton, cn, useToast, Contador } from '@/shared/ui'
 import type { MesaSaida } from '@/shared/contracts/_generated/salao'
 import { useAbrirComanda, useMesas } from '../api'
 import { estadoDaMesa } from '../estados'
@@ -66,9 +66,9 @@ export default function Salao() {
           <p className="mt-1 text-sm text-tinta-2">Mesas e comandas. Abra uma comanda numa mesa livre e lance os itens do atendimento.</p>
         </div>
         <dl className="flex w-full justify-between gap-4 md:w-auto md:gap-6" aria-label="Resumo do salão">
-          <Numero valor={resumo.ativas} rotulo="Mesas" />
-          <Numero valor={resumo.livres} rotulo="Livres" cor="text-folha" />
-          <Numero valor={resumo.ocupadas} rotulo="Ocupadas" cor="text-ambar-texto" />
+          <Contador valor={resumo.ativas} rotulo="Mesas" />
+          <Contador valor={resumo.livres} rotulo="Livres" cor="text-folha" />
+          <Contador valor={resumo.ocupadas} rotulo="Ocupadas" cor="text-ambar-texto" />
         </dl>
       </header>
 
@@ -135,15 +135,6 @@ export default function Salao() {
         comandaId={comandaSelecionada}
         onFechar={() => setDlgLancar(false)}
       />
-    </div>
-  )
-}
-
-function Numero({ valor, rotulo, cor }: { valor: number; rotulo: string; cor?: string }) {
-  return (
-    <div className="grid md:text-right">
-      <dd className={cn('order-1 font-display text-[22px] font-semibold leading-tight tabular-nums', cor)}>{valor}</dd>
-      <dt className="order-2 text-xs font-bold uppercase tracking-[0.04em] text-tinta-2">{rotulo}</dt>
     </div>
   )
 }

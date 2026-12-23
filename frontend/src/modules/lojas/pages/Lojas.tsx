@@ -14,6 +14,7 @@ import {
   Skeleton,
   cn,
   useToast,
+  Contador,
 } from '@/shared/ui'
 import type { LojaSaida as Loja } from '@/shared/contracts/_generated/lojas'
 import { useAlterarAtivo, useLojas, useMinhasPermissoes } from '../api'
@@ -101,9 +102,9 @@ export default function Lojas() {
           <p className="mt-1 text-sm text-tinta-2">Perfil, horários e área de entrega de cada loja da sua conta.</p>
         </div>
         <dl className="flex w-full justify-between gap-4 md:w-auto md:gap-6" aria-label="Resumo das lojas">
-          <Numero valor={total} rotulo="Lojas" />
-          <Numero valor={abertas} rotulo="Abertas" />
-          <Numero valor={conectados} rotulo="Números" />
+          <Contador valor={total} rotulo="Lojas" />
+          <Contador valor={abertas} rotulo="Abertas" />
+          <Contador valor={conectados} rotulo="Números" />
         </dl>
       </header>
 
@@ -188,15 +189,6 @@ export default function Lojas() {
         A loja <strong className="text-tinta">{paraDesativar?.nome}</strong> deixa de aparecer no painel e para de
         receber pedidos. Nada é apagado: você pode reativar quando quiser.
       </ConfirmDialog>
-    </div>
-  )
-}
-
-function Numero({ valor, rotulo }: { valor: number; rotulo: string }) {
-  return (
-    <div className="grid md:text-right">
-      <dd className="order-1 font-display text-[22px] font-semibold leading-tight tabular-nums">{valor}</dd>
-      <dt className="order-2 text-xs font-bold uppercase tracking-[0.04em] text-tinta-2">{rotulo}</dt>
     </div>
   )
 }
