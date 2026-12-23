@@ -30,6 +30,8 @@ const MotoboyPublico = lazy(() => import('@/modules/motoboys_conta').then((m) =>
 const AceitarConvite = lazy(() => import('@/modules/equipe').then((m) => ({ default: m.AceitarConvite })))
 const PlataformaEvals = lazy(() => import('@/modules/plataforma_evals'))
 const PlataformaConfiguracoes = lazy(() => import('@/modules/plataforma_configuracoes'))
+// Catálogo da biblioteca: só em desenvolvimento. No build, DEV vira false e o import sai do bundle.
+const Kit = import.meta.env.DEV ? lazy(() => import('./kit/Kit')) : null
 // Paginas publicas de compliance ja em producao (politica e termos): seguem servidas pelo
 // modulo legado ate o FR de compliance reassumir. Unica dependencia de modules/** do shell.
 import { Landing } from '@/modules/landing'
@@ -113,6 +115,7 @@ export const rotas: RouteObject[] = [
           { path: '/plataforma/configuracoes', element: <RotaConsoleGuardada caminho="configuracoes"><PlataformaConfiguracoes /></RotaConsoleGuardada> },
         ],
       },
+      ...(Kit ? [{ path: '/_kit', element: <Kit /> }] : []),
       { path: '*', element: <NotFound /> },
     ],
   },
