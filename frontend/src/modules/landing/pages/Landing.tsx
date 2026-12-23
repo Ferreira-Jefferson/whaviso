@@ -1,7 +1,7 @@
 // Landing publica: apresenta o produto e leva ao login. Sem dado de servidor.
 import { useEffect } from 'react'
 import { Link } from 'react-router'
-import { BellLogo, RodapeSite } from '@/shared/ui'
+import { BellLogo, ID_CONTEUDO, PularConteudo, RodapeSite } from '@/shared/ui'
 import { Comparador } from '../components/Comparador'
 import { Planos } from '../components/Planos'
 
@@ -27,11 +27,12 @@ export default function Landing() {
 
   return (
     <div className="flex min-h-dvh flex-col">
+      <PularConteudo />
       <header className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-4">
-        <span className="inline-flex items-center gap-2 text-salvia">
+        <Link to="/" className="inline-flex items-center gap-2 text-salvia pointer-coarse:min-h-11">
           <BellLogo className="size-9 text-dourado" />
           <span className="font-display text-xl font-semibold">whaviso</span>
-        </span>
+        </Link>
         <nav className="flex items-center gap-1 sm:gap-2">
           <a
             href="#comparar"
@@ -54,7 +55,7 @@ export default function Landing() {
         </nav>
       </header>
 
-      <main className="flex-1">
+      <main id={ID_CONTEUDO} tabIndex={-1} className="flex-1 focus:outline-none">
         <section className="mx-auto flex w-full max-w-3xl flex-col items-center gap-6 px-4 py-16 text-center md:py-24">
           <BellLogo className="size-20 text-dourado" />
           <h1 className="font-display text-4xl text-salvia md:text-5xl">

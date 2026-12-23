@@ -14,7 +14,7 @@ import { chaveDoItemConsole, NAV_OPERADOR, type ItemOperador } from '../rotas_co
 import { AlertasConsole } from './AlertasConsole'
 import { tituloDaAba } from '../titulo_aba'
 import { MenuConsoleMovel } from './MenuConsoleMovel'
-import { ID_CONTEUDO, PularConteudo } from './PularConteudo'
+import { ID_CONTEUDO, PularConteudo } from '@/shared/ui/PularConteudo'
 
 const FOCO = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia'
 const PILULA = cn('inline-flex min-h-11 flex-none items-center whitespace-nowrap rounded-pill border px-3.5 text-sm font-medium', FOCO)

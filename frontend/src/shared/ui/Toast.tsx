@@ -131,7 +131,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           popover="manual"
           aria-live="polite"
           role="status"
-          className="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] top-auto z-50 m-0 flex h-auto w-auto flex-col items-center gap-2 overflow-visible border-0 bg-transparent p-0 px-4 md:bottom-4"
+          className="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] top-auto z-50 m-0 flex h-auto w-auto flex-col items-center gap-2 overflow-visible border-0 bg-transparent p-0 px-4 md:bottom-[max(1rem,env(safe-area-inset-bottom))]"
         >
           {itens.map((item) => (
             <div

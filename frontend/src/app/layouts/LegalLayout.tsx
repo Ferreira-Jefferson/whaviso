@@ -3,7 +3,7 @@
 // rodape do site (RodapeSite) para navegar entre as paginas legais e voltar a home.
 import { Outlet, Link } from 'react-router'
 import { BellLogo, RodapeSite } from '@/shared/ui'
-import { ID_CONTEUDO, PularConteudo } from './PularConteudo'
+import { ID_CONTEUDO, PularConteudo } from '@/shared/ui/PularConteudo'
 
 export function LegalLayout() {
   return (

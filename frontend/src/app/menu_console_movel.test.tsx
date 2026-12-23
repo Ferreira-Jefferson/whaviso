@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { MemoryRouter } from 'react-router'
 import { MenuConsoleMovel } from './layouts/MenuConsoleMovel'
-import { PularConteudo } from './layouts/PularConteudo'
+import { PularConteudo } from '@/shared/ui/PularConteudo'
 
 describe('menu do console no celular', () => {
   afterEach(cleanup)

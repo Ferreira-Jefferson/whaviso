@@ -1,7 +1,7 @@
 // PublicLayout: coluna única max-w-md, mobile-first (devedor chega pelo WhatsApp).
 import { Outlet, Link } from 'react-router'
 import { BellLogo } from '@/shared/ui'
-import { ID_CONTEUDO, PularConteudo } from './PularConteudo'
+import { ID_CONTEUDO, PularConteudo } from '@/shared/ui/PularConteudo'
 
 export function PublicLayout() {
   return (

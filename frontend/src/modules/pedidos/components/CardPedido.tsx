@@ -69,7 +69,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
       {arrastavel && (
         <GripVertical
           aria-hidden
-          className="pointer-events-none absolute right-1 top-3 hidden size-4 text-tinta-2 opacity-0 transition-opacity group-hover:opacity-70 md:block"
+          className="pointer-events-none absolute right-0 top-3 hidden size-3.5 text-tinta-2 opacity-0 transition-opacity group-hover:opacity-70 md:block"
         />
       )}
       <button

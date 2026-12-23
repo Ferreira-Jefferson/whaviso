@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ENTRADA_ESTADO } from '../guards'
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
-import { ArrowRight, ChevronRight, LayoutDashboard, MoreHorizontal, Plus, Rocket, Store, X } from 'lucide-react'
+import { ArrowRight, ChevronLeft, ChevronRight, LayoutDashboard, MoreHorizontal, Plus, Rocket, Store, X } from 'lucide-react'
 import { BotaoSair } from './BotaoSair'
 import { SeletorLoja, useTenant } from '@/shared/tenant'
 import { useEstadoRealtime } from '@/shared/realtime'
@@ -14,7 +14,7 @@ import { GRUPOS_NAV, ROTA_INICIAL, ROTAS, ROTAS_SEM_LOJA, podeVerRota, rotaDispo
 import { useEhOperador } from '../sonda_operador'
 import { usePermissoesLojaAtiva } from '../permissoes_loja'
 import { tituloDaAba } from '../titulo_aba'
-import { ID_CONTEUDO, PularConteudo } from './PularConteudo'
+import { ID_CONTEUDO, PularConteudo } from '@/shared/ui/PularConteudo'
 import { useOnboarding } from '@/modules/onboarding/api'
 import { INFO_ETAPA, proximaEtapaDoCargo } from '@/modules/onboarding/estados'
 
@@ -173,7 +173,8 @@ function Sidebar({ onRecolher }: { onRecolher: () => void }) {
       {/* Puxador de recolher: a borda direita inteira. Hover-intent no CSS (whv-edge): a cor so troca
           para verde depois de ~0,3s pousado; clicar em qualquer ponto recolhe. */}
       <div
-        className="whv-edge absolute right-[-6px] top-0 z-[16] h-full w-3.5 cursor-pointer"
+        // Com o dedo não há hover: a alça vira um botão de 44 px sobre a borda, com a seta à vista.
+        className="whv-edge absolute right-[-6px] top-0 z-[16] h-full w-3.5 cursor-pointer pointer-coarse:right-[-22px] pointer-coarse:top-1 pointer-coarse:flex pointer-coarse:size-11 pointer-coarse:items-center pointer-coarse:justify-center"
         role="button"
         tabIndex={0}
         title="Recolher menu"
@@ -185,7 +186,11 @@ function Sidebar({ onRecolher }: { onRecolher: () => void }) {
             onRecolher()
           }
         }}
-      />
+      >
+        <span aria-hidden className="hidden size-6 items-center justify-center rounded-full border border-linha bg-cartao text-tinta-2 pointer-coarse:flex">
+          <ChevronLeft className="size-4" />
+        </span>
+      </div>
     </aside>
   )
 }
@@ -300,7 +305,8 @@ function RailColapsado({ onExpandir }: { onExpandir: () => void }) {
         )
       })}
       <div
-        className="whv-edge absolute right-[-6px] top-0 z-[16] h-full w-3.5 cursor-pointer"
+        // Com o dedo não há hover: a alça vira um botão de 44 px sobre a borda, com a seta à vista.
+        className="whv-edge absolute right-[-6px] top-0 z-[16] h-full w-3.5 cursor-pointer pointer-coarse:right-[-22px] pointer-coarse:top-1 pointer-coarse:flex pointer-coarse:size-11 pointer-coarse:items-center pointer-coarse:justify-center"
         role="button"
         tabIndex={0}
         title="Expandir menu"
@@ -312,7 +318,11 @@ function RailColapsado({ onExpandir }: { onExpandir: () => void }) {
             onExpandir()
           }
         }}
-      />
+      >
+        <span aria-hidden className="hidden size-6 items-center justify-center rounded-full border border-linha bg-cartao text-tinta-2 pointer-coarse:flex">
+          <ChevronRight className="size-4" />
+        </span>
+      </div>
     </aside>
   )
 }
