@@ -26,7 +26,7 @@ export function EncomendasSemana({ aoAbrirDetalhe }: Props) {
   }
 
   return (
-    <section aria-label="Encomendas da semana" className="mt-4">
+    <section aria-label="Encomendas da semana" className="@container mt-4">
       <div className="mb-3 flex items-center gap-2">
         <BotaoIcone variante="borda" rotulo="Semana anterior" onClick={() => setAncora(somarDias(de, -7))}>
           <ChevronLeft className="size-4" aria-hidden />
@@ -46,7 +46,8 @@ export function EncomendasSemana({ aoAbrirDetalhe }: Props) {
       )}
 
       {consulta.isSuccess && consulta.data.itens.length > 0 && (
-        <div className="grid gap-3 md:grid-cols-7">
+        // A medida é a largura do bloco, não a da tela (há menu lateral): 7 dias lado a lado só quando cabem.
+        <div className="grid items-start gap-3 @md:grid-cols-2 @2xl:grid-cols-3 @5xl:grid-cols-7 @5xl:items-stretch">
           {NOMES.map((nome, i) => {
             const dia = somarDias(de, i)
             const cards = porDia.get(dia) ?? []
