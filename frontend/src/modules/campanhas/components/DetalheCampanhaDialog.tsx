@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Send, UsersRound } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { formatarDataHora } from '@/shared/format'
-import { Badge, Banner, Button, cn, ConfirmDialog, Dialog, ErrorState, Field, Select, Skeleton, useToast } from '@/shared/ui'
+import { Badge, Banner, Button, cn, ConfirmDialog, Dialog, ErrorState, Field, Select, Skeleton, useToast, Card } from '@/shared/ui'
 import {
   useCampanha, useCancelarCampanha, useDestinatarios, useDispararCampanha, useNumerosOrigem, useTemplates, type CampanhaDetalhe,
 } from '../api'
@@ -128,7 +128,7 @@ function Corpo({ campanha }: { campanha: CampanhaDetalhe }) {
       )}
 
       {rascunho && (
-        <section className="rounded-card border border-linha bg-papel-2 p-4">
+        <Card como="section" className="bg-papel-2 p-4">
           <h3 className="flex items-center gap-1.5 text-sm font-medium text-tinta">
             <UsersRound className="size-4 text-salvia" aria-hidden />
             Quem vai receber
@@ -186,7 +186,7 @@ function Corpo({ campanha }: { campanha: CampanhaDetalhe }) {
               Disparar campanha
             </Button>
           </div>
-        </section>
+        </Card>
       )}
 
       {!rascunho && <PainelEntrega campanha={campanha} aoCancelar={() => setConfirmaCancelar(true)} />}
