@@ -1,7 +1,7 @@
 // Cartao de uma categoria (estilo comanda): cabecalho com nome e estado, lista de itens e o botao
 // de adicionar item. As acoes borbulham para a pagina, que abre os dialogs e dispara as mutacoes.
 import { Copy, Pencil, Plus } from 'lucide-react'
-import { Badge, Button } from '@/shared/ui'
+import { Badge, Button, Card } from '@/shared/ui'
 import type { CategoriaResolvida, ItemResolvido } from '@/shared/contracts/_generated/cardapio'
 import { ItemLinha } from './ItemLinha'
 
@@ -29,7 +29,7 @@ export function CategoriaCard({
   podeEditar = true,
 }: Props) {
   return (
-    <section className="overflow-hidden rounded-card border border-linha bg-cartao">
+    <Card como="section" className="overflow-hidden p-0">
       <header className="flex items-center gap-3 border-b border-linha bg-papel-2 px-4 py-3">
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-2">
@@ -84,6 +84,6 @@ export function CategoriaCard({
           </Button>
         </div>
       )}
-    </section>
+    </Card>
   )
 }

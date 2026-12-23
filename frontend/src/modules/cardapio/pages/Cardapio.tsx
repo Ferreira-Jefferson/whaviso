@@ -5,7 +5,7 @@ import { useCallback, useState } from 'react'
 import { FileUp, Plus, UtensilsCrossed, SlidersHorizontal } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { usePodeNaLojaAtiva, useTenant, useTituloComLoja } from '@/shared/tenant'
-import { Button, EmptyState, ErrorState, SegmentedControl, Skeleton, useToast, Pagina } from '@/shared/ui'
+import { Button, EmptyState, ErrorState, SegmentedControl, Skeleton, useToast, Pagina, Card } from '@/shared/ui'
 import type {
   CategoriaResolvida,
   GrupoSaida,
@@ -256,13 +256,13 @@ function Esqueleto() {
   return (
     <div aria-busy="true" aria-label="Carregando cardápio" className="grid gap-4">
       {[0, 1].map((i) => (
-        <div key={i} className="rounded-card border border-linha bg-cartao p-4">
+        <Card key={i} className="p-4">
           <Skeleton className="h-6 w-1/3" />
           <div className="mt-4 grid gap-3">
             <Skeleton className="h-5" />
             <Skeleton className="h-5" />
           </div>
-        </div>
+        </Card>
       ))}
     </div>
   )

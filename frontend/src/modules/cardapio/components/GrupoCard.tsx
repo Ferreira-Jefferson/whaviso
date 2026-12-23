@@ -1,7 +1,7 @@
 // Cartao de um grupo de opcoes (biblioteca): cabecalho com nome/tipo/regra, lista de opcoes e
 // o botao de adicionar opcao. As acoes borbulham para a pagina.
 import { Pencil, Plus } from 'lucide-react'
-import { Badge, Button } from '@/shared/ui'
+import { Badge, Button, Card } from '@/shared/ui'
 import type { GrupoSaida, OpcaoSaida } from '@/shared/contracts/_generated/cardapio'
 import { regraEscolhas, ROTULO_TIPO_GRUPO } from '../estados'
 import { OpcaoLinha } from './OpcaoLinha'
@@ -33,7 +33,7 @@ export function GrupoCard({
   const bloqueiaVenda =
     (grupo.obrigatorio || grupo.min_escolhas >= 1) && !grupo.opcoes.some((o) => o.ativo)
   return (
-    <section className="overflow-hidden rounded-card border border-linha bg-cartao">
+    <Card como="section" className="overflow-hidden p-0">
       <header className="flex items-center gap-3 border-b border-linha bg-papel-2 px-4 py-3">
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-2">
@@ -85,6 +85,6 @@ export function GrupoCard({
           </Button>
         </div>
       )}
-    </section>
+    </Card>
   )
 }

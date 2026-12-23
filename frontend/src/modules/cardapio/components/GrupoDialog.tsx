@@ -2,7 +2,7 @@
 // As opcoes do grupo sao gerenciadas na lista (nao aqui).
 import { useEffect, useState } from 'react'
 import { ApiError } from '@/shared/api_client'
-import { Banner, Button, ConfirmDialog, Dialog, Field, Input, Select, CaixaMarcar } from '@/shared/ui'
+import { Banner, Button, ConfirmDialog, Dialog, Field, Input, Select, CaixaMarcar, Recolhivel } from '@/shared/ui'
 import type { TipoGrupo } from '@/shared/contracts/_generated/enums'
 import type { GrupoSaida } from '@/shared/contracts/_generated/cardapio'
 import { useApagarGrupo, useAtualizarGrupo, useCardapio, useCriarGrupo, useDefinirGruposDaCategoria, useDefinirGruposDoItem } from '../api'
@@ -202,8 +202,11 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
           }}
           rotulo="Obrigatória"
         />
-        <details className="rounded-input border border-linha px-3 py-2">
-          <summary className="cursor-pointer text-sm font-medium text-tinta">Mais opções (mínimo e máximo)</summary>
+        <Recolhivel
+          titulo="Mais opções (mínimo e máximo)"
+          className="rounded-input border border-linha px-3 py-2"
+          classNameTitulo="text-tinta"
+        >
         <div className="mt-3 grid grid-cols-2 gap-4">
           <Field label="Mínimo" dica="Quantas opções o cliente precisa escolher no mínimo.">
             <Input
@@ -227,7 +230,7 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
             </Field>
           )}
         </div>
-        </details>
+        </Recolhivel>
         <Field grupo label="Vale para estes itens" dica="O cliente responde este grupo ao pedir os itens marcados.">
           {itensMarcados.size === 0 && categoriasMarcadas.size === 0 && categorias.some((c) => c.itens.length > 0) && (
             <p className="mb-2 text-sm text-tinta-2">

@@ -2,7 +2,7 @@
 // rascunho e decide quando salvar. Campos com confianca baixa levam o selo "Revisar". Remover um
 // bloco tira so do rascunho; nada vai ao cardapio ate a aprovacao.
 import { Trash2 } from 'lucide-react'
-import { Badge, Button, Card, Field, Input, MoneyInput, CaixaMarcar } from '@/shared/ui'
+import { Badge, Button, Card, Field, Input, MoneyInput, CaixaMarcar, Recolhivel } from '@/shared/ui'
 import type { RascunhoCardapio } from '@/shared/contracts/_generated/cardapio_importacao'
 import { LIMIAR_CONFIANCA } from '../estados'
 
@@ -116,11 +116,12 @@ function ItemEditor({
         </Field>
       </div>
       {item.grupos.length > 0 && (
-        <details className="mt-3">
-          <summary className="cursor-pointer text-sm text-salvia">
-            {item.grupos.length === 1 ? '1 grupo de opções' : `${item.grupos.length} grupos de opções`}
-          </summary>
-          <div className="mt-3 grid gap-3">
+        <Recolhivel
+          tom="marca"
+          className="mt-3"
+          titulo={item.grupos.length === 1 ? '1 grupo de opções' : `${item.grupos.length} grupos de opções`}
+        >
+          <div className="mt-1 grid gap-3">
             {item.grupos.map((g, gi) => (
               <GrupoEditor
                 key={gi}
@@ -131,7 +132,7 @@ function ItemEditor({
               />
             ))}
           </div>
-        </details>
+        </Recolhivel>
       )}
       <div className="mt-3 flex items-center justify-between gap-2">
         <Revisar confianca={item.confianca} />

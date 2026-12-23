@@ -2,7 +2,7 @@
 // base64 e enfileira a leitura. O conteudo nunca e logado nem guardado fora desta chamada.
 import { useRef, useState } from 'react'
 import { FileText, FileUp, Image as ImageIcone, UploadCloud, X } from 'lucide-react'
-import { Banner, Button, Card, cn, useToast } from '@/shared/ui'
+import { Banner, Button, Card, cn, useToast, IconChip } from '@/shared/ui'
 import { useEnviarArquivo } from '../api'
 import { TIPOS_ACEITOS, arquivoParaBase64, formatarTamanho, validarArquivo } from '../estados'
 
@@ -70,6 +70,7 @@ export function UploadCard({ aoEnviar }: Props) {
 
       {erro && <Banner tom="erro">{erro}</Banner>}
 
+      {/* kit-excecao: envio de arquivo (arrastar ou escolher), que fica no módulo */}
       <input
         ref={entrada}
         type="file"
@@ -98,9 +99,9 @@ export function UploadCard({ aoEnviar }: Props) {
               : 'border-linha bg-papel-2/40 hover:border-salvia/60 hover:bg-papel-2',
           )}
         >
-          <span className="flex size-12 items-center justify-center rounded-pill bg-cartao text-salvia ring-1 ring-linha">
+          <IconChip className="size-12 bg-cartao ring-1 ring-linha">
             <UploadCloud strokeWidth={1.5} className="size-6" aria-hidden />
-          </span>
+          </IconChip>
           <span className="text-sm font-medium text-tinta">
             {arrastando ? 'Solte o arquivo para enviar' : 'Arraste a foto ou o PDF aqui'}
           </span>

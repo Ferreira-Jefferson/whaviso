@@ -16,8 +16,8 @@ export function OpcaoLinha({ opcao, ocupado, aoAlternar, aoEditar }: Props) {
   const esgotado = opcao.ativo && !opcao.disponivel
   return (
     <div className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-papel-2/50">
-      <div className={cn('flex min-w-0 flex-1 items-center gap-2', !opcao.disponivel && 'opacity-60')}>
-        <span className="min-w-0 truncate text-sm text-tinta">{opcao.nome}</span>
+      <div className="flex min-w-0 flex-1 items-center gap-2">
+        <span className={cn('min-w-0 truncate text-sm', opcao.disponivel ? 'text-tinta' : 'text-tinta-2')}>{opcao.nome}</span>
         {opcao.padrao && <Badge tom="marca" className="shrink-0">Padrão</Badge>}
         {!opcao.ativo && <Badge tom="neutro" className="shrink-0">Desligada</Badge>}
         {esgotado && <Badge tom="atencao" className="shrink-0">Esgotada</Badge>}
