@@ -3,7 +3,7 @@
 // por handle do contrato (direita), rotulada. Memoizado: só redesenha quando os dados mudam.
 import { memo } from 'react'
 import { Handle, Position, type NodeProps, type Node } from '@xyflow/react'
-import { Badge, IconChip, cn } from '@/shared/ui'
+import { Badge, Card, IconChip, cn } from '@/shared/ui'
 import { iconeDoTipo } from '../icones'
 import { TAMANHO_ROTULO_SAIDA } from './layout'
 
@@ -26,10 +26,9 @@ function NodeFluxoBase({ data, selected }: NodeProps<FluxoRFNode>) {
   const n = data.handles.length
 
   return (
-    // kit-excecao: nó do mapa do React Flow, com largura fixa e anel de seleção; não é um Card
-    <div
+    <Card
       className={cn(
-        'relative w-56 rounded-card border bg-cartao px-3 py-2.5 shadow-cartao transition-shadow',
+        'relative w-56 px-3 py-2.5 shadow-cartao transition-shadow',
         temErro ? 'border-barro/60' : selected ? 'border-salvia' : 'border-linha',
         selected && 'ring-2 ring-salvia',
       )}
@@ -82,7 +81,7 @@ function NodeFluxoBase({ data, selected }: NodeProps<FluxoRFNode>) {
       ) : (
         <div className="mt-2 border-t border-linha pt-2 text-right text-mini text-tinta-2">Etapa final</div>
       )}
-    </div>
+    </Card>
   )
 }
 
