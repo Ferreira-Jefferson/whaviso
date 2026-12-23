@@ -89,7 +89,6 @@ const CASOS = {
     validos: [
       tela('<Button onClick={x}>a</Button>'),
       tela('<input type="hidden" name="a" />'),
-      tela('<button type="submit" className="hidden" aria-hidden tabIndex={-1} />'),
       tela('<Janela role="dialog" />'),
     ],
     invalidos: [

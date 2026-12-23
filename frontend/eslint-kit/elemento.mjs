@@ -1,11 +1,11 @@
 // Elemento de interface escrito à mão quando a biblioteca tem (ou deve ter) a peça.
 import { atributo, nomeJsx, relator, valorFixo } from './comum.mjs'
 
-const FIM = 'Se nenhuma peça serve, acrescente uma prop ou variante à peça, ou crie a peça em src/shared/ui (veja frontend/GUIA-UI.md).'
+const FIM = 'Se nenhuma peça serve, acrescente uma prop ou variante à peça, ou crie a peça em src/shared/ui (veja frontend/GUIA-UI.md). Padrão que fica no módulo (mapa do ENXAME.md): comentário na linha com kit-excecao: <motivo>.'
 
 const INPUTS = {
   checkbox: 'Use CaixaMarcar (ou Switch para ligar e desligar).',
-  radio: 'Use SegmentedControl (poucas opções) ou ChipAlternar.',
+  radio: 'Opção com nome e preço: OpcaoComPreco. Poucas opções: SegmentedControl ou ChipAlternar.',
   date: 'Use DateInput.',
   tel: 'Use PhoneInput dentro de Field.',
   file: 'Use a peça de envio de arquivo de shared/ui.',
@@ -13,7 +13,7 @@ const INPUTS = {
 }
 
 const PECA_DE = {
-  button: 'Ação com texto: Button. Só ícone: BotaoIcone. Texto sublinhado: LinkTexto. Cartão inteiro clicável: CartaoClicavel. Linha de lista mestre e detalhe: ItemLista. Liga e desliga: ChipAlternar ou Switch. Opções: SegmentedControl ou Tabs. Abrir e fechar: Recolhivel. Carregar mais: CarregarMais.',
+  button: 'Ação com texto: Button (botão pequeno: tamanho="sm"; submit no rodapé de janela: <Button type="submit" form={id}>, sem botão escondido). Só ícone: BotaoIcone. Texto sublinhado: LinkTexto. Cartão inteiro clicável: CartaoClicavel. Linha de lista mestre e detalhe: ItemLista. Liga e desliga: ChipAlternar ou Switch. Opções: SegmentedControl ou Tabs. Abrir e fechar: Recolhivel. Carregar mais: CarregarMais.',
   select: 'Use Select, dentro de Field.',
   textarea: 'Use Textarea, dentro de Field. Resposta de conversa ou chamado: CampoMensagem.',
   table: 'Use TableResponsive (vira cartões no celular).',
@@ -36,8 +36,6 @@ export default {
       JSXOpeningElement(node) {
         const nome = nomeJsx(node.name)
         const papel = valorFixo(atributo(node, 'role'))
-        // Botão invisível só para o Enter enviar o formulário: não é peça de tela.
-        if (nome === 'button' && atributo(node, 'aria-hidden') && valorFixo(atributo(node, 'className')) === 'hidden') return
         if (nome === 'input') {
           const tipo = valorFixo(atributo(node, 'type'))
           if (tipo === 'hidden') return
