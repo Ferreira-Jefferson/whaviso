@@ -40,7 +40,7 @@ export default function Cozinha() {
     () => LANES.flatMap((l) => colunas?.[l.chave]?.itens ?? []),
     [colunas],
   )
-  const { porId, carregando: carregandoItens } = useDetalhesPedidos(cards.map((c) => c.id))
+  const { porId, falhas, carregando: carregandoItens } = useDetalhesPedidos(cards.map((c) => c.id))
 
   // Realtime: a invalidacao de ['pedidos'] ja vem do MAPA_INVALIDACAO; aqui so realcamos o que mudou.
   const [destacados, setDestacados] = useState<ReadonlySet<string>>(new Set())
@@ -135,6 +135,7 @@ export default function Cozinha() {
                         key={card.id}
                         card={card}
                         detalhe={porId.get(card.id)}
+                        aoTentarDeNovo={falhas.get(card.id)}
                         agora={agora}
                         ocupado={ocupadoId === card.id}
                         destacado={destacados.has(card.id)}

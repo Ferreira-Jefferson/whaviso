@@ -41,8 +41,14 @@ export function useDetalhesPedidos(ids: readonly string[]) {
     })),
   })
   const porId = new Map<string, PedidoDetalheSaida>()
-  for (const r of resultados) if (r.data) porId.set(r.data.id, r.data)
-  return { porId, carregando: resultados.some((r) => r.isPending) }
+  // Falha sem dado nenhum: quem já tem os itens continua mostrando os itens.
+  const falhas = new Map<string, () => void>()
+  resultados.forEach((r, i) => {
+    const id = ids[i]
+    if (r.data) porId.set(r.data.id, r.data)
+    else if (r.isError && id) falhas.set(id, () => void r.refetch())
+  })
+  return { porId, falhas, carregando: resultados.some((r) => r.isPending) }
 }
 
 /** POST /v1/pedidos/:id/status: avanca o pedido (iniciar preparo / marcar pronto). */

@@ -12,6 +12,8 @@ interface ErrorStateProps {
   aoTentarDeNovo?: () => void
   acao?: ReactNode
   className?: string
+  /** Dentro de um cartão estreito: sem ícone, com menos margem e letra menor. */
+  compacto?: boolean
 }
 
 /**
@@ -44,6 +46,7 @@ export function ErrorState({
   aoTentarDeNovo: aoTentarDeNovoProp,
   acao,
   className,
+  compacto = false,
 }: ErrorStateProps) {
   const semPermissao = useSoErroDePermissao()
   const titulo = tituloProp ?? (semPermissao ? 'Sem permissão' : 'Não foi possível carregar')
@@ -57,11 +60,11 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className={cn('flex items-start gap-4 rounded-card border border-barro/30 bg-barro/10 p-6', className)}
+      className={cn('flex items-start rounded-card border border-barro/30 bg-barro/10', compacto ? 'p-3' : 'gap-4 p-6', className)}
     >
-      <AlertCircle className="mt-0.5 size-7 flex-none text-barro-texto" strokeWidth={1.75} aria-hidden />
+      {!compacto && <AlertCircle className="mt-0.5 size-7 flex-none text-barro-texto" strokeWidth={1.75} aria-hidden />}
       <div className="min-w-0">
-        <h3 className="text-lg text-barro-texto">{titulo}</h3>
+        <h3 className={cn('text-barro-texto', compacto ? 'text-base' : 'text-lg')}>{titulo}</h3>
         <p className="mt-1 text-sm text-tinta">{descricao}</p>
         {(aoTentarDeNovo || acao) && (
           <div className="mt-3 flex flex-wrap gap-2">

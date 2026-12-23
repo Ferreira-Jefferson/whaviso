@@ -1,13 +1,15 @@
 import { Bike, CalendarClock, Check, ChefHat, Clock, ShoppingBag } from 'lucide-react'
 import type { PedidoCard, PedidoDetalheSaida } from '@/shared/contracts/_generated/pedidos'
 import { formatarCentavos, formatarData, formatarHora } from '@/shared/format'
-import { Badge, Button, Card, cn, Spinner } from '@/shared/ui'
+import { Badge, Button, Card, cn, ErrorState, Spinner } from '@/shared/ui'
 import { acaoPrincipal, minutosDesde, ROTULO_ORIGEM, rotuloTempo, tomDoTempo, type TomTempo } from '../estados'
 
 interface Props {
   card: PedidoCard
   /** Detalhe com os itens (undefined enquanto carrega). */
   detalhe: PedidoDetalheSaida | undefined
+  /** Presente quando a busca dos itens falhou. Chama a busca de novo. */
+  aoTentarDeNovo?: () => void
   agora: number
   /** Mutacao de avanco em andamento para este pedido. */
   ocupado: boolean
@@ -30,7 +32,7 @@ const TEXTO_TOM: Record<TomTempo, string> = {
 }
 
 /** Um ticket da cozinha: codigo, tempo, modalidade, itens e a acao grande para avancar. */
-export function CartaoCozinha({ card, detalhe, agora, ocupado, destacado, aoAvancar, lojaNome }: Props) {
+export function CartaoCozinha({ card, detalhe, aoTentarDeNovo, agora, ocupado, destacado, aoAvancar, lojaNome }: Props) {
   const minutos = minutosDesde(card.criado_em, agora)
   const tom = tomDoTempo(card.status, minutos)
   const acao = acaoPrincipal(card)
@@ -103,6 +105,8 @@ export function CartaoCozinha({ card, detalhe, agora, ocupado, destacado, aoAvan
               </li>
             ))}
           </ul>
+        ) : aoTentarDeNovo ? (
+          <ErrorState compacto titulo="Itens não carregaram" aoTentarDeNovo={aoTentarDeNovo} />
         ) : (
           <div className="flex items-center gap-2 py-2 text-sm text-tinta-2" aria-busy="true">
             <Spinner className="size-4" /> Carregando itens...
