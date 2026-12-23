@@ -66,6 +66,7 @@ export function SeletorLoja() {
   return (
     <div ref={raiz} className="relative min-w-0" onKeyDown={aoTeclar}>
       <Button
+        type="button"
         variante="secondary"
         aria-haspopup="menu"
         aria-expanded={aberto}
@@ -104,6 +105,7 @@ export function SeletorLoja() {
             return (
               <Button
                 key={l.id}
+                type="button"
                 variante="ghost"
                 role="menuitemradio"
                 aria-checked={ativa}

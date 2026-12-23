@@ -35,7 +35,7 @@ export class ErrorBoundary extends Component<Props, State> {
         <p className="max-w-sm text-tinta-2">
           Tivemos um contratempo ao montar esta tela. Recarregar costuma resolver.
         </p>
-        <Button className="px-6" onClick={() => window.location.reload()}>
+        <Button type="button" className="px-6" onClick={() => window.location.reload()}>
           Recarregar a página
         </Button>
         <LinkTexto href="/" className="text-sm">

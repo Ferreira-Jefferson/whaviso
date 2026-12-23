@@ -15,6 +15,7 @@ export function BotaoSair({ className }: { className?: string }) {
   return (
     <>
       <Button
+        type="button"
         variante="ghost"
         onClick={() => setAberto(true)}
         className={cn(
