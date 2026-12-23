@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import {
   Banknote,
+  BarChart3,
   ClipboardList,
   Clock,
   Filter,
@@ -291,6 +292,7 @@ export default function Painel() {
           <section aria-labelledby="sec-serie" className="flex flex-col gap-4">
             <SectionHeader
               id="sec-serie"
+              icone={<BarChart3 className="size-5" />}
               titulo="Evolução mensal"
               acao={<SegmentedControl ariaLabel="Período da série" value={meses} onChange={setMeses} options={PERIODOS} />}
             />
