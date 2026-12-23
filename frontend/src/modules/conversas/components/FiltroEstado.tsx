@@ -79,7 +79,7 @@ export function FiltroEstado({ value, onChange }: Props) {
         aria-expanded={aberto}
         aria-controls={menuId}
         onClick={() => setAberto((v) => !v)}
-        className="flex w-full items-center gap-2.5 rounded-input border border-linha bg-cartao py-2.5 pl-3 pr-3 text-left text-sm text-tinta pointer-coarse:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
+        className="flex w-full items-center gap-2.5 rounded-input border border-linha bg-cartao min-h-11 py-2.5 pl-3 pr-3 text-left text-sm text-tinta focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-salvia"
       >
         <Ponto status={value} />
         <span className="min-w-0 flex-1 truncate">{rotuloAtual}</span>
