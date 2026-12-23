@@ -44,7 +44,7 @@ describe('Toast e diálogo aberto', () => {
 
   it('o diálogo sai da tela junto com o aviso: o aviso vai para o body, sem erro', () => {
     // O jsdom não tem popover: simula o navegador, que lança erro num elemento fora da página.
-    const proto = HTMLElement.prototype as HTMLElement & { showPopover?: () => void }
+    const proto = HTMLElement.prototype as unknown as { showPopover?: (this: HTMLElement) => void }
     proto.showPopover = function (this: HTMLElement) {
       if (!this.isConnected) throw new DOMException('popover solto', 'InvalidStateError')
     }
