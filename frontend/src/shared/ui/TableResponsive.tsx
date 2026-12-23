@@ -77,8 +77,9 @@ export function TableResponsive<L>({
         <thead>
           <tr
             className={cn(
-              'border-b border-linha text-left text-xs text-tinta-2',
-              !denso && 'uppercase tracking-wide',
+              'border-b border-linha text-left text-xs uppercase text-tinta-2',
+              // Na grade densa o espaçamento entre letras alargaria colunas que já são justas.
+              !denso && 'tracking-wide',
             )}
           >
             {colunas.map((c) => (

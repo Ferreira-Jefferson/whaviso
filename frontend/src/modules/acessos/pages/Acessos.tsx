@@ -66,7 +66,7 @@ function GrupoGrade({ escopo, titulo, descricao, dados, valor, alterado, aoMudar
         <>
           {ROTULO_PAPEL[papel] ?? papel}
           {/* Só no cabeçalho da tabela: no modo estreito quebraria em toda linha, e o aviso do topo já diz. */}
-          {papel === fixo && <span className="hidden text-mini font-medium @md:block">sempre tudo</span>}
+          {papel === fixo && <span className="hidden text-mini font-medium normal-case @md:block">sempre tudo</span>}
         </>
       ),
       render: (p) => (
