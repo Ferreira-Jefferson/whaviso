@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react'
 import { FileUp, Plus, UtensilsCrossed, SlidersHorizontal } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { usePodeNaLojaAtiva, useTenant, useTituloComLoja } from '@/shared/tenant'
+import { TrazerDeLoja } from '@/shared/trazer_de_loja'
 import { Button, EmptyState, ErrorState, SegmentedControl, Skeleton, useToast, Pagina, Card } from '@/shared/ui'
 import type {
   CategoriaResolvida,
@@ -111,6 +112,7 @@ export default function Cardapio() {
       acoes={
         !podeEditar ? null : aba === 'cardapio' ? (
           <div className="flex flex-wrap gap-2 max-md:w-full">
+            <TrazerDeLoja areas={['cardapio']} className="max-md:w-full" />
             <Button data-guia="cardapio.importar" variante="secondary" onClick={() => setImportarAberto(true)} className="max-md:flex-1">
               <FileUp strokeWidth={1.75} className="size-4" aria-hidden />
               Importar
