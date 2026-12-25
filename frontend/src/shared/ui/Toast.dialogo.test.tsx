@@ -1,8 +1,9 @@
 // Um <dialog> modal deixa inerte o que está fora dele. O aviso com "Desfazer" precisa ficar DENTRO do
 // diálogo aberto para continuar clicável; sem diálogo aberto, fica no body.
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
+import { Dialog } from './Dialog'
 import { ToastProvider, useToast } from './Toast'
 
 function Disparo({ aoDesfazer }: { aoDesfazer: () => void }) {
@@ -29,6 +30,50 @@ describe('Toast e diálogo aberto', () => {
     expect(screen.getByTestId('dlg').contains(desfazer)).toBe(true)
     fireEvent.click(desfazer)
     expect(aoDesfazer).toHaveBeenCalledOnce()
+  })
+
+  it('outra janela abre por cima, mesmo escrita antes na página: o aviso vai para ela e volta', async () => {
+    HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) { this.setAttribute('open', '') }
+    HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) { this.removeAttribute('open') }
+    function Tela() {
+      const [cima, setCima] = useState(false)
+      return (
+        <>
+          <Dialog aberto={cima} onFechar={() => setCima(false)} titulo="De cima">
+            <button type="button" onClick={() => setCima(false)}>fechar de cima</button>
+          </Dialog>
+          <Dialog aberto onFechar={() => {}} titulo="De baixo">
+            <Disparo aoDesfazer={() => {}} />
+            <button type="button" onClick={() => setCima(true)}>abrir de cima</button>
+          </Dialog>
+        </>
+      )
+    }
+    render(<ToastProvider><Tela /></ToastProvider>)
+    const casa = () => screen.getByRole('button', { name: 'Desfazer' }).closest('dialog')?.querySelector('h2')?.textContent
+    fireEvent.click(screen.getByText('disparar'))
+    expect(casa()).toBe('De baixo')
+    fireEvent.click(screen.getByText('abrir de cima'))
+    await waitFor(() => expect(casa()).toBe('De cima'))
+    fireEvent.click(screen.getByText('fechar de cima'))
+    await waitFor(() => expect(casa()).toBe('De baixo'))
+  })
+
+  it('a janela sai da página depois do aviso: o aviso continua na tela', async () => {
+    function Tela() {
+      const [aberta, setAberta] = useState(true)
+      return (
+        <>
+          {aberta && <dialog open><Disparo aoDesfazer={() => {}} /></dialog>}
+          <button type="button" onClick={() => setAberta(false)}>tirar janela</button>
+        </>
+      )
+    }
+    render(<ToastProvider><Tela /></ToastProvider>)
+    fireEvent.click(screen.getByText('disparar'))
+    fireEvent.click(screen.getByText('tirar janela'))
+    const desfazer = await screen.findByRole('button', { name: 'Desfazer' })
+    expect(desfazer.closest('dialog')).toBeNull()
   })
 
   it('sem diálogo aberto, o aviso fica no body', () => {

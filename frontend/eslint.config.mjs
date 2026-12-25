@@ -155,6 +155,15 @@ export default tseslint.config(
       'no-restricted-imports': [
         'error',
         {
+          // Portal no body some atrás de um <dialog> modal e fica sem clique.
+          paths: [
+            {
+              name: 'react-dom',
+              importNames: ['createPortal'],
+              message:
+                'Portal fica atrás da janela modal (Dialog). Para abrir algo por cima da tela, use CamadaFlutuante, DateInput, InfoHint ou useToast de shared/ui.',
+            },
+          ],
           patterns: [
             {
               group: ['@whaviso/shared', '@whaviso/shared/*'],

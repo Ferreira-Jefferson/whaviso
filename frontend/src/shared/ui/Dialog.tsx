@@ -4,6 +4,7 @@
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Button } from './Button'
 import { cn } from './cn'
+import { abrirModal } from './janela_topo'
 
 const FecharCtx = createContext<(() => void) | null>(null)
 
@@ -78,7 +79,7 @@ export function Dialog({
   function continuarEditando() {
     setConfirmandoDescarte(false)
     const el = ref.current
-    if (abertoAgora.current && el && !el.open) el.showModal()
+    if (abertoAgora.current && el && !el.open) abrirModal(el)
   }
   function descartar() {
     setConfirmandoDescarte(false)
@@ -90,7 +91,7 @@ export function Dialog({
     if (!el) return
     if (aberto && !el.open) {
       retorno.current = document.activeElement as HTMLElement | null
-      el.showModal()
+      abrirModal(el)
       // showModal() foca por padrao o PRIMEIRO elemento focavel do dialog, que pode ser o
       // botao de dica (?) de um campo (InfoHint), antes do proprio input: isso abre a dica
       // sozinha ja na abertura. Move o foco pro primeiro controle de verdade, se houver.
@@ -177,7 +178,7 @@ function JanelaSimples({ aberto, onFechar, titulo, children, acoes }: Pick<Dialo
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    if (aberto && !el.open) el.showModal()
+    if (aberto && !el.open) abrirModal(el)
     else if (!aberto && el.open) el.close()
   }, [aberto])
   return (

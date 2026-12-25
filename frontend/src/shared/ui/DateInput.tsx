@@ -5,7 +5,7 @@
 // Calendário PRÓPRIO (design system "Calmo Editorial"), não o popup nativo do
 // navegador (que não dá para estilizar). Continua sendo um drop-in do antigo
 // <input type="date">: um <input> escondido segura o valor de verdade e recebe
-// `ref`/`name`/`onChange`; o popover só escreve nesse input. Suporta uso controlado
+// `ref`/`name`/`onChange`; o calendário (CamadaFlutuante) só escreve nesse input. Suporta uso controlado
 // (`value`+`onChange`) e não controlado (`defaultValue`).
 //
 // Com react-hook-form, prefira `Controller` (modo CONTROLADO), não `register`: o
@@ -20,8 +20,8 @@ import {
   useState,
   type InputHTMLAttributes,
 } from 'react'
-import { createPortal } from 'react-dom'
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
+import { CamadaFlutuante } from './CamadaFlutuante'
 import { cn } from './cn'
 
 type DateInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & {
@@ -135,7 +135,8 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
   ) => {
     const inputRef = useRef<HTMLInputElement>(null)
     const gatilhoRef = useRef<HTMLButtonElement>(null)
-    const popoverRef = useRef<HTMLDivElement>(null)
+    const campoRef = useRef<HTMLDivElement>(null)
+    const popoverRef = useRef<HTMLElement>(null)
 
     // ref encaminhado (RHF) + ref interno: precisamos do nó para escrever o valor.
     const setRefs = useCallback(
@@ -258,9 +259,6 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
       } else if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault()
         if (!(min0 && ativo < min0)) selecionar(ativo)
-      } else if (e.key === 'Escape') {
-        e.preventDefault()
-        fechar()
       }
     }
 
@@ -273,45 +271,6 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
       alvo?.focus()
       focoPendente.current = null
     })
-
-    // Fecha ao clicar fora (gatilho + popover) ou rolar para longe.
-    useEffect(() => {
-      if (!aberto) return
-      function aoClicarFora(e: MouseEvent) {
-        const alvo = e.target as Node
-        if (gatilhoRef.current?.contains(alvo) || popoverRef.current?.contains(alvo)) return
-        setAberto(false)
-      }
-      document.addEventListener('mousedown', aoClicarFora)
-      return () => document.removeEventListener('mousedown', aoClicarFora)
-    }, [aberto])
-
-    // Posiciona o popover (portal) ancorado no gatilho; reposiciona em scroll/resize.
-    const [coords, setCoords] = useState<{ top: number; left: number; width: number }>()
-    useLayoutEffect(() => {
-      if (!aberto) return
-      function posicionar() {
-        const g = gatilhoRef.current
-        if (!g) return
-        const r = g.getBoundingClientRect()
-        const larguraPopover = 288
-        const altura = 340
-        const abreParaCima = r.bottom + altura > window.innerHeight && r.top > altura
-        const left = Math.min(r.left, window.innerWidth - larguraPopover - 8)
-        setCoords({
-          top: abreParaCima ? r.top - altura - 6 : r.bottom + 6,
-          left: Math.max(8, left),
-          width: r.width,
-        })
-      }
-      posicionar()
-      window.addEventListener('scroll', posicionar, true)
-      window.addEventListener('resize', posicionar)
-      return () => {
-        window.removeEventListener('scroll', posicionar, true)
-        window.removeEventListener('resize', posicionar)
-      }
-    }, [aberto])
 
     return (
       <>
@@ -335,6 +294,7 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
 
         {/* Campo digitável (dd/mm/aaaa) + botão que abre o calendário do design system. */}
         <div
+          ref={campoRef}
           className={cn(
             'flex w-full items-center gap-2 rounded-input border bg-cartao px-3 text-sm',
             'focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-salvia',
@@ -371,17 +331,16 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
           >
             <CalendarDays strokeWidth={1.75} aria-hidden className="size-4 shrink-0" />
           </button>
-        </div>
 
-        {aberto &&
-          coords &&
-          createPortal(
-            <div
+          {aberto && (
+            <CamadaFlutuante
               ref={popoverRef}
               role="dialog"
               aria-label="Escolher data"
-              style={{ top: coords.top, left: coords.left, width: 288 }}
-              className="fixed z-[60] rounded-card border border-linha bg-cartao p-3 text-tinta shadow-janela"
+              ancora={campoRef}
+              gatilho={gatilhoRef}
+              aoFechar={(motivo) => fechar(motivo === 'esc')}
+              className="w-72 rounded-card border border-linha bg-cartao p-3 text-tinta shadow-janela"
             >
               {/* Cabeçalho: mês/ano + navegação. */}
               <div className="mb-2 flex items-center justify-between">
@@ -469,9 +428,9 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
                   Hoje
                 </button>
               </div>
-            </div>,
-            document.body,
+            </CamadaFlutuante>
           )}
+        </div>
       </>
     )
   },

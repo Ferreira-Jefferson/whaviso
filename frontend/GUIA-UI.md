@@ -54,7 +54,7 @@ Os tokens ficam no `@theme` de `src/index.css`. Use a classe do token. Não escr
 
 <!-- indice:inicio (gerado por npm run kit:indice, não edite) -->
 
-66 peças. Importe de `@/shared/ui`. O código de cada uma está em `src/shared/ui/`.
+67 peças. Importe de `@/shared/ui`. O código de cada uma está em `src/shared/ui/`.
 
 - **AlertaClienteSuspeito** (`ClienteSuspeito.tsx`): Alerta de cliente suspeito no pedido ou na conversa, com o motivo. Não: Lista densa: SeloSuspeito. Ex.: `<AlertaClienteSuspeito motivo={motivo} />`
 - **AreaErroConsole** (`AreaErroConsole.tsx`): Falha ao carregar uma área do console da plataforma. Não: Telas da loja: ErrorState. Ex.: `<AreaErroConsole erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />`
@@ -68,6 +68,7 @@ Os tokens ficam no `@theme` de `src/index.css`. Use a classe do token. Não escr
 - **BotaoIcone** (`BotaoIcone.tsx`): Ação em que só aparece o ícone: voltar, fechar, editar, remover, enviar, mais e menos. Não: Se há texto visível, use Button. Para ligar e desligar, use Switch ou ChipAlternar. Ex.: `<BotaoIcone rotulo="Voltar para a lista" onClick={voltar}><ArrowLeft className="size-5" aria-hidden /></BotaoIcone>`
 - **Button** (`Button.tsx`): Ação com texto visível: salvar, criar, confirmar, excluir. Não: Só ícone é BotaoIcone. Navegar é LinkBotao. Texto sublinhado é LinkTexto. Ex.: `<Button variante="secondary" tamanho="sm" loading={salvando}>Salvar</Button>`
 - **CaixaMarcar** (`CaixaMarcar.tsx`): Caixa de marcar com rótulo, dica e erro. Não: Ligar algo que vale na hora: Switch. Ex.: `<CaixaMarcar rotulo="Aceito" checked={v} onChange={(e) => setV(e.target.checked)} />`
+- **CamadaFlutuante** (`CamadaFlutuante.tsx`): Base de peça que abre por cima da tela presa a um elemento (calendário, dica, lista). Funciona dentro de Dialog. Monte só enquanto está aberta. Não: Data: DateInput. Dica: InfoHint. Janela: Dialog. Aviso: useToast. Ex.: `{aberto && <CamadaFlutuante ancora={botaoRef} aoFechar={() => setAberto(false)}>conteúdo</CamadaFlutuante>}`
 - **CampoBusca** (`CampoBusca.tsx`): Campo de busca com lupa, acima de uma lista ou no cabeçalho da tela. Não: Para buscar e escolher um só registro, use SeletorBusca. Ex.: `<CampoBusca rotulo="Buscar clientes" placeholder="Buscar por nome" valor={busca} aoMudar={setBusca} />`
 - **CampoMensagem** (`CampoMensagem.tsx`): Caixa de resposta no rodapé de uma conversa: Enter envia, Shift+Enter quebra a linha. Não: Para texto longo de formulário, use Field com Textarea. Ex.: `<CampoMensagem rotulo="Resposta ao chamado" maximo={2000} enviando={false} bloqueio={motivo} aoEnviar={enviar} />`
 - **Card** (`Card.tsx`): Caixa branca que agrupa um bloco de conteúdo. Não: Número de painel: StatCard. Não ponha Card dentro de Card. Ex.: `<Card>conteúdo</Card>`
@@ -482,6 +483,14 @@ Confira em 390 (celular), 820 (tablet) e 1440 (computador). O tablet é priorida
 - Nada depende só de hover. Cor nunca é o único sinal: escreva o texto junto.
 - Navegação por teclado com foco visível (`focus-visible:outline-salvia`). Ícone sem texto leva `aria-label`.
 - Use só recurso disponível em todos os navegadores há cerca de 2 anos e meio. Confirme no Modern Web Guidance.
+
+### O que abre por cima da tela
+
+O `Dialog` fica na camada superior do navegador: ele cobre e bloqueia tudo o que está fora dele, com qualquer `z-index`.
+
+- Calendário, dica, lista ou menu que abre dentro de uma janela: use `CamadaFlutuante` (o `DateInput` e o `InfoHint` já usam).
+- Não use `createPortal`: o lint reprova. Não use `absolute` dentro de janela: a rolagem da janela corta.
+- Teste dentro de um `Dialog`: aparece na frente, aceita clique, e o Esc fecha só o que está por cima.
 
 ## 7. Marca (descrição do que o app mostra hoje)
 

@@ -14,8 +14,11 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+// O aviso muda de casa sozinho: vai para dentro da janela aberta (ver ToastProvider).
+// eslint-disable-next-line no-restricted-imports
 import { createPortal } from 'react-dom'
 import { cn } from './cn'
+import { aoMudarJanela, janelaDoTopo } from './janela_topo'
 
 export type ToastTom = 'info' | 'sucesso' | 'atencao' | 'erro'
 
@@ -70,11 +73,6 @@ export function useToast(): ToastState {
   return ctx
 }
 
-function dialogoModalAberto(): HTMLElement | null {
-  const abertos = document.querySelectorAll<HTMLElement>('dialog[open]')
-  return abertos.length ? (abertos[abertos.length - 1] ?? null) : null
-}
-
 /**
  * @peca ToastProvider
  * @use Já está em app/providers. Numa tela, chame useToast().mostrarToast.
@@ -86,17 +84,17 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const proximoId = useRef(0)
   const caixa = useRef<HTMLDivElement>(null)
   // Onde o aviso mora. Um <dialog> modal torna inerte (sem clique nem foco) tudo o que está fora dele,
-  // inclusive um popover da camada superior. Com um modal aberto, o aviso vai para dentro dele.
+  // inclusive um popover da camada superior. Com um modal aberto, o aviso vai para dentro do que está no topo.
   const [alvo, setAlvo] = useState<HTMLElement | null>(null)
 
   // O <dialog> modal fica na camada superior e cobriria o aviso (e o Desfazer). O popover manual
-  // entra na mesma camada, por cima: reabre a cada aviso novo para ficar acima de um diálogo aberto depois.
+  // entra na mesma camada, por cima: reabre a cada aviso novo e a cada troca de casa.
   useEffect(() => {
     const el = caixa.current as (HTMLDivElement & { showPopover?: () => void; hidePopover?: () => void }) | null
     // O diálogo que hospedava o aviso saiu da tela no mesmo passo (ex.: criar e abrir o editor): o aviso
     // volta para o body. showPopover num elemento solto lança erro e derruba a tela.
     if (alvo && !alvo.isConnected) {
-      setAlvo(null)
+      setAlvo(janelaDoTopo())
       return
     }
     if (!el?.showPopover || itens.length === 0) return
@@ -108,13 +106,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     el.showPopover()
   }, [itens.length, alvo])
 
-  // Fechou o modal que hospeda o aviso: o aviso volta para o body e continua clicável.
+  // Enquanto há aviso na tela, ele acompanha a janela do topo: outra janela abriu por cima, ou a que o
+  // hospedava fechou ou saiu da página (levaria o aviso junto).
+  const temAviso = itens.length > 0
   useEffect(() => {
-    if (!alvo || alvo === document.body) return
-    const voltar = () => setAlvo(null)
-    alvo.addEventListener('close', voltar)
-    return () => alvo.removeEventListener('close', voltar)
-  }, [alvo])
+    if (!temAviso) return
+    return aoMudarJanela(() => setAlvo(janelaDoTopo()))
+  }, [temAviso])
 
   const remover = useCallback((id: number) => {
     setItens((atual) => atual.filter((item) => item.id !== id))
@@ -125,7 +123,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       const id = proximoId.current++
       const tom = opcoes?.tom ?? 'sucesso'
       const duracaoMs = opcoes?.duracaoMs ?? (opcoes?.acao ? DURACAO_COM_ACAO_MS : DURACAO_PADRAO_MS)
-      setAlvo(dialogoModalAberto())
+      setAlvo(janelaDoTopo())
       setItens((atual) => [...atual, { id, mensagem, tom, acao: opcoes?.acao }])
       window.setTimeout(() => remover(id), duracaoMs)
     },

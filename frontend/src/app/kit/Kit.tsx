@@ -310,13 +310,20 @@ export default function Kit() {
         </Secao>
 
         <Secao titulo="Janelas e navegação">
-          <Peca nome="Dialog, ConfirmDialog e FormaEntregaDialog">
+          <Peca nome="Dialog, ConfirmDialog, FormaEntregaDialog e CamadaFlutuante">
             <Button onClick={() => setJanela('dialogo')}>Janela</Button>
             <Button variante="secondary" onClick={() => setJanela('confirma')}>Confirmação</Button>
             <Button variante="secondary" onClick={() => setJanela('entrega')}>Forma de pagamento</Button>
           </Peca>
           <Dialog aberto={janela === 'dialogo'} onFechar={fechar} titulo="Janela" botaoFechar acoes={<BotaoFecharDialog />}>
-            Conteúdo da janela.
+            <div className="flex flex-col gap-4">
+              <Field label="Data" dica="O calendário e esta dica abrem por cima da janela, sem corte.">
+                <DateInput value={data} onChange={(e) => setData(e.target.value)} />
+              </Field>
+              <Field label="Situação">
+                <Select value={escolha} onChange={setEscolha} options={OPCOES} />
+              </Field>
+            </div>
           </Dialog>
           <ConfirmDialog aberto={janela === 'confirma'} titulo="Apagar o item?" variante="destructive" textoConfirmar="Apagar" onConfirmar={fechar} onCancelar={fechar}>
             Esta ação não volta.
