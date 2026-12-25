@@ -29,7 +29,7 @@ export function CategoriaCard({
   podeEditar = true,
 }: Props) {
   return (
-    <Card como="section" className="overflow-hidden p-0">
+    <Card como="section" data-guia="cardapio.categoria" className="overflow-hidden p-0">
       <header className="flex items-center gap-3 border-b border-linha bg-papel-2 px-4 py-3">
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-2">
@@ -43,6 +43,7 @@ export function CategoriaCard({
           <Button
             variante="ghost"
             aria-label={`Copiar categoria ${categoria.nome} para outra loja`}
+            data-guia="cardapio.copiar"
             onClick={() => aoCopiar(categoria.itens.map((i) => i.id), `a categoria ${categoria.nome}`)}
             className="flex-none px-2.5"
           >
@@ -52,6 +53,7 @@ export function CategoriaCard({
         {podeEditar && <Button
           variante="ghost"
           aria-label={`Editar categoria ${categoria.nome}`}
+          data-guia="cardapio.categoria-editar"
           onClick={() => aoEditarCategoria(categoria)}
           className="flex-none px-2.5"
         >
@@ -78,7 +80,7 @@ export function CategoriaCard({
 
       {podeEditar && (
         <div className="border-t border-linha p-3">
-          <Button variante="secondary" onClick={() => aoNovoItem(categoria.id)} className="w-full">
+          <Button data-guia="cardapio.item-novo" variante="secondary" onClick={() => aoNovoItem(categoria.id)} className="w-full">
             <Plus strokeWidth={1.75} className="size-4" aria-hidden />
             Adicionar item
           </Button>

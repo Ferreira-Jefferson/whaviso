@@ -57,6 +57,8 @@ interface StatCardProps {
    * poller de versão) mantém o valor anterior em tela, sem "piscar".
    */
   carregando?: boolean
+  /** Marca do Guia (`data-guia`): a parte que o modo Explorar explica. */
+  guia?: string
 }
 
 /**
@@ -79,6 +81,7 @@ export function StatCard({
   compacto = false,
   className,
   carregando = false,
+  guia,
 }: StatCardProps) {
   if (compacto) {
     return (
@@ -96,7 +99,7 @@ export function StatCard({
   const tamanho = destaque ? 'text-3xl' : 'text-2xl'
   const apoio = indisponivel && !carregando ? textoIndisponivel : detalhe
   return (
-    <Card className={cn('flex flex-col gap-2', destaque && 'ring-1 ring-salvia/15', className)}>
+    <Card data-guia={guia} className={cn('flex flex-col gap-2', destaque && 'ring-1 ring-salvia/15', className)}>
       <div className="flex items-center justify-between gap-2">
         <span className="text-sm text-tinta-2">{rotulo}</span>
         {icone &&

@@ -46,6 +46,7 @@ function Formulario({ cancelamento = false, sinalPagoCentavos = 0, carregando, e
         </Banner>
       )}
       <Textarea
+        data-guia="pedidos.motivo"
         aria-label={cancelamento ? 'Motivo do cancelamento' : 'Motivo do problema'}
         value={motivo}
         maxLength={300}
@@ -62,7 +63,7 @@ function Formulario({ cancelamento = false, sinalPagoCentavos = 0, carregando, e
         </Banner>
       )}
       <div className="mt-6 flex flex-col gap-2">
-        <Button variante="destructive" loading={carregando} disabled={limpo.length === 0} onClick={() => aoConfirmar(limpo)}>
+        <Button data-guia="pedidos.motivo-confirmar" variante="destructive" loading={carregando} disabled={limpo.length === 0} onClick={() => aoConfirmar(limpo)}>
           {cancelamento ? 'Cancelar pedido' : 'Marcar como problema'}
         </Button>
         <Button variante="secondary" disabled={carregando} onClick={aoCancelar}>

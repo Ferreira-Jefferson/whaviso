@@ -59,19 +59,21 @@ export function ItemLinha({ item, ocupado, aoAlternar, aoEditar, aoCopiar }: Pro
             Voltar a vender
           </Button>
         )}
-        <Switch
-          ligado={item.ativo}
-          carregando={ocupado}
-          onMudar={(ligado) => aoAlternar(item, ligado)}
-          rotulo={`${item.ativo ? 'Desligar' : 'Ligar'} ${item.nome}`}
-        />
+        <span data-guia="cardapio.disponivel" className="inline-flex flex-none rounded-pill">
+          <Switch
+            ligado={item.ativo}
+            carregando={ocupado}
+            onMudar={(ligado) => aoAlternar(item, ligado)}
+            rotulo={`${item.ativo ? 'Desligar' : 'Ligar'} ${item.nome}`}
+          />
+        </span>
         {aoCopiar && (
-          <Button variante="ghost" aria-label={`Copiar ${item.nome} para outra loja`} onClick={() => aoCopiar(item)} className="flex-none px-2.5">
+          <Button variante="ghost" data-guia="cardapio.copiar" aria-label={`Copiar ${item.nome} para outra loja`} onClick={() => aoCopiar(item)} className="flex-none px-2.5">
             <Copy strokeWidth={1.75} className="size-4" aria-hidden />
           </Button>
         )}
         {aoEditar && (
-          <Button variante="ghost" aria-label={`Editar ${item.nome}`} onClick={() => aoEditar(item)} className="flex-none px-2.5">
+          <Button variante="ghost" data-guia="cardapio.item-editar" aria-label={`Editar ${item.nome}`} onClick={() => aoEditar(item)} className="flex-none px-2.5">
             <Pencil strokeWidth={1.75} className="size-4" aria-hidden />
           </Button>
         )}

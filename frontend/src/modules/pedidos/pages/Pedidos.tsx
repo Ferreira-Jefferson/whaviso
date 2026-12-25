@@ -274,11 +274,11 @@ export default function Pedidos() {
           </p>
         </div>
         {podeGerir && (
-          <Button onClick={() => setNovoAberto(true)}>
+          <Button data-guia="pedidos.novo" onClick={() => setNovoAberto(true)}>
             <Plus className="size-4" aria-hidden /> Novo pedido
           </Button>
         )}
-        <dl className="flex w-full items-stretch divide-x divide-linha overflow-hidden rounded-card border border-linha bg-cartao md:w-auto" aria-label="Resumo do dia">
+        <dl data-guia="pedidos.resumo" className="flex w-full items-stretch divide-x divide-linha overflow-hidden rounded-card border border-linha bg-cartao md:w-auto" aria-label="Resumo do dia">
           <Contador denso valor={total} rotulo="Pedidos" />
           <Contador denso valor={abertos} rotulo="Abertos" />
           <Contador denso valor={problemas} rotulo="Problemas" alerta={problemas > 0} />
@@ -286,10 +286,12 @@ export default function Pedidos() {
         </dl>
       </header>
 
-      <SegmentedControl ariaLabel="Visão dos pedidos" value={visao} onChange={setVisao} options={OPCOES_VISAO} className="mt-3" />
+      <div data-guia="pedidos.visao" className="mt-3 w-fit max-w-full">
+        <SegmentedControl ariaLabel="Visão dos pedidos" value={visao} onChange={setVisao} options={OPCOES_VISAO} />
+      </div>
       {visao === 'encomendas' && <EncomendasSemana aoAbrirDetalhe={(c) => setDetalheId(c.id)} />}
 
-      <div hidden={visao !== 'quadro'} data-testid="filtros-quadro" className="mb-1 mt-3 flex flex-wrap gap-2.5 md:mb-4 md:mt-3.5">
+      <div hidden={visao !== 'quadro'} data-testid="filtros-quadro" data-guia="pedidos.filtros" className="mb-1 mt-3 flex flex-wrap gap-2.5 md:mb-4 md:mt-3.5">
         <SegmentedControl ariaLabel="Modalidade" value={modalidade} onChange={setModalidade} options={OPCOES_MODALIDADE} />
         {/* Cinco origens não cabem no celular: a pílula rola em vez de quebrar em duas linhas. */}
         <div className="max-w-full overflow-x-auto">
@@ -314,6 +316,7 @@ export default function Pedidos() {
           <div
             role="tablist"
             aria-label="Colunas do quadro"
+            data-guia="pedidos.etapas"
             onKeyDown={(e) => {
               const prox = proximaAba(e.key, COLUNAS.findIndex((c) => c.chave === colunaAtiva), COLUNAS.length)
               const coluna = prox === null ? undefined : COLUNAS[prox]

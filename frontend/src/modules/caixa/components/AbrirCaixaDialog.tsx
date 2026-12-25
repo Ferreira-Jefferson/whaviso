@@ -32,7 +32,7 @@ export function AbrirCaixaDialog({ aberto, carregando, erro, onConfirmar, onFech
       titulo="Abrir caixa"
       acoes={
         <>
-          <Button type="submit" form={idForm} variante="primary" className="w-full" loading={carregando}>
+          <Button data-guia="caixa.abrir-confirmar" type="submit" form={idForm} variante="primary" className="w-full" loading={carregando}>
             Abrir caixa
           </Button>
           <Button variante="secondary" className="w-full" disabled={carregando} onClick={onFechar}>
@@ -54,7 +54,7 @@ export function AbrirCaixaDialog({ aberto, carregando, erro, onConfirmar, onFech
         </p>
 
         <Field label="Saldo inicial" dica="Troco em dinheiro na gaveta ao abrir o caixa. Em dinheiro, não inclui cartão nem Pix.">
-          <MoneyInput value={saldo} onChange={setSaldo} autoFocus />
+          <MoneyInput data-guia="caixa.saldo-inicial" value={saldo} onChange={setSaldo} autoFocus />
         </Field>
 
         {erro && <Banner tom="erro">{erro}</Banner>}

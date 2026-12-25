@@ -54,7 +54,7 @@ export function CategoriaDialog({ aberto, categoria, onFechar }: Props) {
       titulo={categoria ? 'Editar categoria' : 'Nova categoria'}
       acoes={
         <>
-          <Button type="button" className="w-full" loading={salvando} onClick={() => void salvar()}>
+          <Button data-guia="cardapio.categoria-salvar" type="button" className="w-full" loading={salvando} onClick={() => void salvar()}>
             Salvar
           </Button>
           <Button type="button" variante="secondary" className="w-full" disabled={salvando} onClick={onFechar}>
@@ -66,7 +66,7 @@ export function CategoriaDialog({ aberto, categoria, onFechar }: Props) {
       <div className="flex flex-col gap-4">
         {erro && <Banner tom="erro">{erro}</Banner>}
         <Field label="Nome">
-          <Input value={nome} onChange={(e) => setNome(e.target.value)}
+          <Input data-guia="cardapio.categoria-nome" value={nome} onChange={(e) => setNome(e.target.value)}
             onKeyDown={(e) => {
               // Enter no Nome salva, como o botão (não há <form> em volta).
               if (e.key === 'Enter' && !salvando) {

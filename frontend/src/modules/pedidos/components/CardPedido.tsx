@@ -44,6 +44,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
     <Card
       como="article"
       aria-label={`Pedido ${card.codigo}`}
+      data-guia="pedidos.cartao"
       draggable={arrastavel}
       onDragStart={(e) => {
         e.dataTransfer.effectAllowed = 'move'
@@ -189,6 +190,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
             <BotaoIcone
               variante="borda"
               rotulo={`Cancelar ${card.codigo}`}
+              data-guia="pedidos.cancelar"
               disabled={ocupado}
               onClick={() => aoCancelarPedido(card)}
               className="border-barro/30 text-barro"
@@ -200,6 +202,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
             <BotaoIcone
               variante="borda"
               rotulo={`Marcar ${card.codigo} como problema`}
+              data-guia="pedidos.problema"
               disabled={ocupado}
               onClick={() => aoMarcarProblema(card)}
               className="border-barro/30 text-barro"
@@ -214,6 +217,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
               loading={ocupado}
               onClick={() => aoAbrirMover?.(card)}
               aria-label={`Mover pedido ${card.codigo}`}
+              data-guia="pedidos.mover"
               className="min-h-11 gap-1.5 whitespace-nowrap px-3 text-sm"
             >
               {!ocupado && <ArrowLeftRight className="size-[15px]" aria-hidden />}

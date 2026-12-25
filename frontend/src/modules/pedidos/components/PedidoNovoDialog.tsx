@@ -172,7 +172,7 @@ function EtapaCliente({ aoEscolher, aoFechar }: { aoEscolher: (id: string, nome:
   }
 
   return (
-    <div className="grid gap-5">
+    <div data-guia="pedidos.novo-cliente" className="grid gap-5">
       <section className="grid gap-2">
         <h3 className="text-sm font-bold text-tinta">1. Quem está pedindo?</h3>
         <Field label="Buscar cliente por nome ou telefone">
@@ -425,7 +425,9 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
         </Button>
       </div>
 
-      <SegmentedControl ariaLabel="Entrega ou retirada" value={modalidade} onChange={setModalidade} options={OPCOES_MODALIDADE} />
+      <div data-guia="pedidos.novo-modalidade" className="w-fit max-w-full">
+        <SegmentedControl ariaLabel="Entrega ou retirada" value={modalidade} onChange={setModalidade} options={OPCOES_MODALIDADE} />
+      </div>
 
       {modalidade === 'entrega' && (
         <section className="grid gap-2">
@@ -478,7 +480,7 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
         </section>
       )}
 
-      <section className="grid gap-3">
+      <section data-guia="pedidos.novo-itens" className="grid gap-3">
         <h3 className="text-sm font-bold text-tinta">Itens</h3>
         {cardapio.isPending && (
           <div aria-busy="true" aria-label="Carregando itens do cardápio">
@@ -579,7 +581,7 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
         </Button>
       </section>
 
-      <section className="grid gap-2">
+      <section data-guia="pedidos.novo-pagamento" className="grid gap-2">
         <Field label="Forma de pagamento">
           <Select value={forma} onChange={setForma} options={OPCOES_PAGAMENTO} />
         </Field>
@@ -658,7 +660,7 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
           <Button variante="secondary" onClick={aoFechar}>
             Cancelar
           </Button>
-          <Button className="flex-1" loading={criar.isPending || criarEndereco.isPending} onClick={() => void enviar()}>
+          <Button data-guia="pedidos.novo-lancar" className="flex-1" loading={criar.isPending || criarEndereco.isPending} onClick={() => void enviar()}>
             Lançar pedido
           </Button>
         </div>

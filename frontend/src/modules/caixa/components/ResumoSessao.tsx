@@ -56,6 +56,7 @@ export function ResumoSessao({ relatorio }: ResumoSessaoProps) {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
+          guia="caixa.esperado"
           rotulo="Esperado em dinheiro"
           centavos={relatorio.saldo_esperado_dinheiro_centavos}
           detalhe="Saldo inicial + suprimentos + dinheiro de vendas, pedidos e fiado - sangrias"
@@ -64,6 +65,7 @@ export function ResumoSessao({ relatorio }: ResumoSessaoProps) {
           className="border-salvia/30 bg-salvia-claro/40 ring-1 ring-salvia/10"
         />
         <StatCard
+          guia="caixa.recebido"
           rotulo="Total recebido"
           centavos={relatorio.total_recebido_centavos}
           detalhe="Caixa, pedidos e fiado recebido"
@@ -93,7 +95,7 @@ export function ResumoSessao({ relatorio }: ResumoSessaoProps) {
         />
       )}
 
-      <Card className="flex flex-col gap-3">
+      <Card data-guia="caixa.origem" className="flex flex-col gap-3">
         <h3 className="font-display text-base font-semibold text-tinta">De onde veio</h3>
         <dl className="grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-4">
           <Origem rotulo="Balcão" centavos={relatorio.por_origem.balcao} />

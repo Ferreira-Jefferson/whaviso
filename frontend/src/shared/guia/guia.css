@@ -1,0 +1,23 @@
+/* Marcas do Guia sobre a tela real. Sem o Guia ligado, nenhuma regra daqui vale. */
+[data-guia-explorar] {
+  cursor: help;
+}
+
+[data-guia-explorar] :is(button, a, [draggable='true']) {
+  cursor: help;
+}
+
+[data-guia-explorar] [data-guia] {
+  outline: 2px dashed var(--color-salvia);
+  outline-offset: 2px;
+}
+
+[data-guia-explorar] [data-guia]:hover {
+  outline-style: solid;
+}
+
+[data-guia-foco][data-guia-foco] {
+  outline: 3px solid var(--color-salvia);
+  outline-offset: 3px;
+  scroll-margin: 5rem;
+}

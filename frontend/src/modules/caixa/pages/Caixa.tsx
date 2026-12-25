@@ -147,7 +147,7 @@ export default function Caixa() {
       }
       acoes={
         caixa ? (
-          <Button ref={botaoVender} variante="primary" onClick={() => abrirDialog('venda')}>
+          <Button data-guia="caixa.venda" ref={botaoVender} variante="primary" onClick={() => abrirDialog('venda')}>
             <Plus strokeWidth={1.75} className="size-4" aria-hidden />
             Registrar venda
           </Button>
@@ -177,7 +177,7 @@ export default function Caixa() {
           titulo="Nenhum caixa aberto"
           descricao="Abra o caixa informando o troco que já está na gaveta. Ao fechar, o dia soma balcão, salão, delivery e fiado recebido."
           acao={
-            <Button ref={botaoAbrir} variante="primary" onClick={() => abrirDialog('abrir')}>
+            <Button data-guia="caixa.abrir" ref={botaoAbrir} variante="primary" onClick={() => abrirDialog('abrir')}>
               <Wallet strokeWidth={1.75} className="size-4" aria-hidden />
               Abrir caixa
             </Button>
@@ -188,15 +188,15 @@ export default function Caixa() {
       {sessao.isSuccess && caixa && (
         <div className="grid grid-cols-1 gap-5">
           <div className="flex flex-wrap items-center gap-2">
-            <Button variante="secondary" onClick={() => abrirDialog('suprimento')}>
+            <Button data-guia="caixa.suprimento" variante="secondary" onClick={() => abrirDialog('suprimento')}>
               <TrendingUp strokeWidth={1.75} className="size-4" aria-hidden />
               Suprimento
             </Button>
-            <Button variante="secondary" onClick={() => abrirDialog('sangria')}>
+            <Button data-guia="caixa.sangria" variante="secondary" onClick={() => abrirDialog('sangria')}>
               <Minus strokeWidth={1.75} className="size-4" aria-hidden />
               Sangria
             </Button>
-            <Button variante="secondary" className="sm:ml-auto" onClick={() => abrirDialog('fechar')}>
+            <Button data-guia="caixa.fechar" variante="secondary" className="sm:ml-auto" onClick={() => abrirDialog('fechar')}>
               <Lock strokeWidth={1.75} className="size-4" aria-hidden />
               Fechar caixa
             </Button>
@@ -226,7 +226,7 @@ export default function Caixa() {
       )}
 
       {sessao.isSuccess && (
-        <div className="mt-5">
+        <div data-guia="caixa.fiado" className="mt-5 rounded-card">
           <FiadoSecao />
         </div>
       )}

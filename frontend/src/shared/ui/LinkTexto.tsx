@@ -20,7 +20,7 @@ interface Comum {
 type LinkTextoProps = Comum &
   (
     | { para: string; href?: never; onClick?: () => void; disabled?: never }
-    | { href: string; para?: never; onClick?: () => void; disabled?: never; target?: string; rel?: string }
+    | { href: string; para?: never; onClick?: () => void; disabled?: never; target?: string; rel?: string; /** Baixa o arquivo com este nome. */ baixar?: string }
     | { onClick: () => void; para?: never; href?: never; disabled?: boolean }
   )
 
@@ -53,7 +53,7 @@ export function LinkTexto(props: LinkTextoProps) {
   if (props.href !== undefined) {
     const externo = props.target === '_blank'
     return (
-      <a href={props.href} target={props.target} rel={props.rel ?? (externo ? 'noopener noreferrer' : undefined)} onClick={props.onClick} className={classes}>
+      <a href={props.href} target={props.target} download={props.baixar} rel={props.rel ?? (externo ? 'noopener noreferrer' : undefined)} onClick={props.onClick} className={classes}>
         {children}
       </a>
     )

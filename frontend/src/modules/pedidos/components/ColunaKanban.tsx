@@ -79,6 +79,7 @@ export function ColunaKanban({
     <section
       id={`coluna-${chave}`}
       aria-label={titulo}
+      data-guia="pedidos.coluna"
       onDragOver={(e) => {
         if (!aceita) return
         e.preventDefault()

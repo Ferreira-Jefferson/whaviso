@@ -15,6 +15,7 @@ import { useEhOperador } from '../sonda_operador'
 import { usePermissoesLojaAtiva } from '../permissoes_loja'
 import { tituloDaAba } from '../titulo_aba'
 import { ID_CONTEUDO, PularConteudo } from '@/shared/ui/PularConteudo'
+import { BotaoGuia, GuiaProvider } from '@/shared/guia'
 import { useOnboarding } from '@/modules/onboarding/api'
 import { INFO_ETAPA, proximaEtapaDoCargo } from '@/modules/onboarding/estados'
 
@@ -588,7 +589,11 @@ function useLateralAberta() {
 export function AppShell() {
   const lateral = useLateralAberta()
   useTituloDaAba()
+  const granted = usePermissoesLojaAtiva()
+  const { lojaAtiva } = useTenant()
+  const semLoja = useSemLoja()
   return (
+    <GuiaProvider telas={granted ? rotasDoMenu(granted, semLoja, lojaAtiva) : []} pode={(p) => granted?.has(p) ?? false}>
     <div className={cn('grid min-h-dvh', lateral.aberta ? 'md:grid-cols-[248px_1fr]' : 'md:grid-cols-[60px_1fr]')}>
       <PularConteudo />
       {lateral.aberta ? <Sidebar onRecolher={lateral.alternar} /> : <RailColapsado onExpandir={lateral.alternar} />}
@@ -600,6 +605,7 @@ export function AppShell() {
             <SeletorLoja />
           </div>
           <span className="flex-1 max-md:hidden" />
+          {!semLoja && <BotaoGuia />}
           <EstadoAoVivo />
         </header>
         {/* Conteudo ocupa ~90% da largura util, com ~5% de respiro de cada lado no desktop
@@ -610,5 +616,6 @@ export function AppShell() {
       </div>
       <BarraInferior />
     </div>
+    </GuiaProvider>
   )
 }

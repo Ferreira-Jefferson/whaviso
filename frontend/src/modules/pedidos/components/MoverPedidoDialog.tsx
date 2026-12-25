@@ -27,7 +27,7 @@ export function MoverPedidoDialog({ card, ocupado, aoEscolher, aoCancelar }: Pro
   return (
     <Dialog aberto={card !== null} onFechar={aoCancelar} titulo={card ? `Mover ${card.codigo}` : 'Mover'}>
       {card && (
-        <div className="grid gap-2">
+        <div data-guia="pedidos.destinos" className="grid gap-2">
           <p>{textoIntro(card, destinos)}</p>
           {aguardaMotoboy(card) && (
             <LinkBotao

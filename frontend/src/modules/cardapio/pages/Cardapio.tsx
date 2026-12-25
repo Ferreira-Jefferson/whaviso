@@ -111,17 +111,17 @@ export default function Cardapio() {
       acoes={
         !podeEditar ? null : aba === 'cardapio' ? (
           <div className="flex flex-wrap gap-2 max-md:w-full">
-            <Button variante="secondary" onClick={() => setImportarAberto(true)} className="max-md:flex-1">
+            <Button data-guia="cardapio.importar" variante="secondary" onClick={() => setImportarAberto(true)} className="max-md:flex-1">
               <FileUp strokeWidth={1.75} className="size-4" aria-hidden />
               Importar
             </Button>
-            <Button onClick={() => setDlgCategoria({ aberto: true, categoria: null })} className="max-md:flex-1">
+            <Button data-guia="cardapio.categoria-nova" onClick={() => setDlgCategoria({ aberto: true, categoria: null })} className="max-md:flex-1">
               <Plus strokeWidth={1.75} className="size-4" aria-hidden />
               Nova categoria
             </Button>
           </div>
         ) : (
-          <Button onClick={() => setDlgGrupo({ aberto: true, grupo: null })} className="max-md:w-full">
+          <Button data-guia="cardapio.grupo-novo" onClick={() => setDlgGrupo({ aberto: true, grupo: null })} className="max-md:w-full">
             <Plus strokeWidth={1.75} className="size-4" aria-hidden />
             Novo grupo
           </Button>
@@ -130,7 +130,7 @@ export default function Cardapio() {
       classNameAcoes="max-md:w-full"
       classNameCabecalho="mb-0"
     >
-      <div className="mb-4 mt-3.5">
+      <div data-guia="cardapio.abas" className="mb-4 mt-3.5 w-fit max-w-full">
         <SegmentedControl ariaLabel="Seção do cardápio" value={aba} onChange={setAba} options={ABAS} />
       </div>
 
@@ -144,7 +144,7 @@ export default function Cardapio() {
               titulo="Seu cardápio está vazio"
               descricao="Crie a primeira categoria (ex.: Pizzas, Bebidas) e comece a adicionar itens."
               acao={
-                !podeEditar ? undefined : <Button onClick={() => setDlgCategoria({ aberto: true, categoria: null })}>
+                !podeEditar ? undefined : <Button data-guia="cardapio.categoria-nova" onClick={() => setDlgCategoria({ aberto: true, categoria: null })}>
                   <Plus strokeWidth={1.75} className="size-4" aria-hidden />
                   Nova categoria
                 </Button>
@@ -179,7 +179,7 @@ export default function Cardapio() {
               titulo="Nenhum grupo de opções"
               descricao="Grupos deixam o cliente escolher tamanho, adicionais e variações de um item."
               acao={
-                !podeEditar ? undefined : <Button onClick={() => setDlgGrupo({ aberto: true, grupo: null })}>
+                !podeEditar ? undefined : <Button data-guia="cardapio.grupo-novo" onClick={() => setDlgGrupo({ aberto: true, grupo: null })}>
                   <Plus strokeWidth={1.75} className="size-4" aria-hidden />
                   Novo grupo
                 </Button>

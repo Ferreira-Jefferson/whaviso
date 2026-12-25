@@ -3,6 +3,8 @@
 // como o apiClient fake ignora o schema Zod, o objetivo e so cobrir os campos que a UI le.
 // Nada aqui entra em producao (ver vite.config: alias so no mode 'qa'; qa.html nao e input do build).
 
+import { PADRAO_DA_LOJA } from '@/shared/permissoes'
+
 /** UUID v4 valido e estavel a partir de um numero. */
 export function u(n: number): string {
   const h = n.toString(16).padStart(12, '0')
@@ -584,6 +586,13 @@ export function mockFor(path: string): unknown {
   if (/^\/ficha-tecnica\/itens\/[^/]+$/.test(p)) return fichaTecnica(p.split('/')[3]!)
 
   switch (p) {
+    case '/acessos/minhas': {
+      // ?cargo=atendente mostra a tela como o cargo ve. Sem o parametro, dono.
+      const cargo = new URLSearchParams(window.location.search).get('cargo') ?? 'dono'
+      return { por_loja: { [LOJA_ATIVA_ID]: PADRAO_DA_LOJA[cargo as keyof typeof PADRAO_DA_LOJA] ?? [] } }
+    }
+    case '/onboarding':
+      return { etapas: [], concluidas: 0, total: 0, completo: true }
     case '/pedidos':
       return pedidosKanban
     case '/conversas':

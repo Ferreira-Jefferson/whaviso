@@ -73,7 +73,7 @@ export function FecharCaixaDialog({
       titulo="Fechar caixa"
       acoes={
         <>
-          <Button type="submit" form={idForm} variante="primary" className="w-full" loading={carregando} disabled={!podeEnviar}>
+          <Button data-guia="caixa.fechar-confirmar" type="submit" form={idForm} variante="primary" className="w-full" loading={carregando} disabled={!podeEnviar}>
             Fechar caixa
           </Button>
           <Button variante="secondary" className="w-full" disabled={carregando} onClick={onFechar}>
@@ -100,7 +100,7 @@ export function FecharCaixaDialog({
         </div>
 
         <Field label="Saldo conferido" dica="Total de dinheiro contado na gaveta ao fechar. Em dinheiro, não inclui cartão nem Pix.">
-          <MoneyInput value={saldo} onChange={setSaldo} autoFocus />
+          <MoneyInput data-guia="caixa.contado" value={saldo} onChange={setSaldo} autoFocus />
         </Field>
 
         {mostrarDiferenca && (

@@ -150,7 +150,7 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
       className="max-w-lg"
       acoes={
         <>
-          <Button className="w-full" loading={salvando} onClick={() => void salvar()}>
+          <Button data-guia="cardapio.item-salvar" className="w-full" loading={salvando} onClick={() => void salvar()}>
             Salvar
           </Button>
           <Button variante="secondary" className="w-full" disabled={salvando} onClick={onFechar}>
@@ -162,7 +162,7 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
       <div className="flex flex-col gap-4">
         {erro && <Banner tom="erro">{erro}</Banner>}
         <Field label="Nome">
-          <Input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: Pizza margherita" maxLength={80} autoFocus />
+          <Input data-guia="cardapio.item-nome" value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: Pizza margherita" maxLength={80} autoFocus />
         </Field>
         <Field label="Descrição" dica="Mostrada ao cliente junto do item. Opcional.">
           <Textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="Opcional" maxLength={500} />
@@ -170,6 +170,7 @@ export function ItemDialog({ aberto, item, categoriaIdInicial, categorias, onFec
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Preço">
             <MoneyInput
+              data-guia="cardapio.item-preco"
               value={preco}
               onChange={(v) => {
                 // O aviso de preço alto vale só para o valor que o motivou: mexer no campo apaga o aviso (patricia-r11-002).

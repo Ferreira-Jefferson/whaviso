@@ -59,7 +59,7 @@ export function MovimentoDialog({ aberto, tipo, carregando, erro, onConfirmar, o
       titulo={cfg.titulo}
       acoes={
         <>
-          <Button type="submit" form={idForm} variante="primary" className="w-full" loading={carregando} disabled={!podeEnviar}>
+          <Button data-guia="caixa.movimento-confirmar" type="submit" form={idForm} variante="primary" className="w-full" loading={carregando} disabled={!podeEnviar}>
             {cfg.confirmar}
           </Button>
           <Button variante="secondary" className="w-full" disabled={carregando} onClick={onFechar}>
@@ -79,18 +79,20 @@ export function MovimentoDialog({ aberto, tipo, carregando, erro, onConfirmar, o
         <p className="text-sm text-tinta-2">{cfg.descricao}</p>
 
         <Field label={cfg.rotuloValor}>
-          <MoneyInput value={valor} onChange={setValor} autoFocus />
+          <MoneyInput data-guia="caixa.valor" value={valor} onChange={setValor} autoFocus />
         </Field>
 
         {cfg.comForma && (
-          <Field grupo label="Forma de pagamento">
-            <SegmentedControl
-              value={forma}
-              onChange={setForma}
-              options={OPCOES_FORMA}
-              ariaLabel="Forma de pagamento da venda"
-            />
-          </Field>
+          <div data-guia="caixa.forma">
+            <Field grupo label="Forma de pagamento">
+              <SegmentedControl
+                value={forma}
+                onChange={setForma}
+                options={OPCOES_FORMA}
+                ariaLabel="Forma de pagamento da venda"
+              />
+            </Field>
+          </div>
         )}
 
         <Field label="Observação " dica="Anotação curta sobre este movimento. Ajuda a conferir o caixa depois.">
