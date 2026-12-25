@@ -4,6 +4,10 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+
+// Peça de várias lojas, com teste próprio em shared/trazer_de_loja.
+vi.mock('@/shared/trazer_de_loja', () => ({ TrazerDeLoja: () => null, AvisoSoDestaLoja: () => null }))
+vi.mock('@/shared/tenant', () => ({ useTenant: () => ({ lojas: [], lojaAtiva: null }) }))
 import { definirLojaAtiva } from '@/shared/api_client'
 import { ToastProvider } from '@/shared/ui'
 

@@ -1,6 +1,9 @@
 // joana-r8v-24: o atendente vê as zonas e as taxas, mas não gerencia. Sem a permissão de ver, a tela diz "Sem permissão".
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
+// Peça de várias lojas, com teste próprio em shared/trazer_de_loja.
+vi.mock('@/shared/trazer_de_loja', () => ({ TrazerDeLoja: () => null, AvisoSoDestaLoja: () => null }))
 import type { Zona } from './api'
 
 const zona = {

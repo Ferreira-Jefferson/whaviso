@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ApiError, lerLojaAtiva } from '@/shared/api_client'
 import { Banner, BotaoFecharDialog, Button, Dialog, ErrorState, Field, Input, PhoneInput, Select, Skeleton, TelefoneRevelavel, useToast, LinkTexto } from '@/shared/ui'
 import type { TipoVeiculo } from '@/shared/contracts/_generated/enums'
+import { AvisoMotoboyVariasLojas } from '@/shared/trazer_de_loja'
 import { LinkMotoboy } from './LinkMotoboy'
 import { revelarTelefoneMotoboy, useDetalheMotoboy, useMotoboysConta, useSalvarMotoboy } from '../api'
 
@@ -201,6 +202,7 @@ function Formulario({
       <Field label="Placa (opcional)">
         <Input value={placa} onChange={(e) => setPlaca(e.target.value)} maxLength={12} placeholder="ABC1D23" />
       </Field>
+      {editar && <AvisoMotoboyVariasLojas />}
       <p className="text-xs text-tinta-2">
         Pix, forma de pagamento e escala ficam em{' '}
         <LinkTexto para="/pessoas" tom="atual">Pessoas</LinkTexto>.

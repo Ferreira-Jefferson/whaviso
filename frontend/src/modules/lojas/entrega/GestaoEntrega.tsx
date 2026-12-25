@@ -17,6 +17,7 @@ import {
   StatCard,
 } from '@/shared/ui'
 import { formatarCentavos } from '@/shared/format'
+import { TrazerDeLoja } from '@/shared/trazer_de_loja'
 import { useZonas, type Zona } from './api'
 import { ROTULO_TIPO, resumoDaArea } from './estados'
 import { CobrancaZona } from './CobrancaZona'
@@ -168,6 +169,7 @@ export function GestaoEntrega() {
           </p>
         </div>
         {acesso.gerir && <div className="flex flex-wrap gap-2">
+          <TrazerDeLoja areas={['entrega']} />
           <Button variante="secondary" onClick={() => setImportando(true)}>
             <ListPlus className="size-4" aria-hidden />
             Importar bairros

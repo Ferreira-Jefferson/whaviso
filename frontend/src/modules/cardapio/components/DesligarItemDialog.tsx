@@ -1,5 +1,6 @@
 // Ao desligar um item, a equipe escolhe até quando: "Acabou hoje" (volta sozinho amanhã) é a opção padrão.
 import { Button, Dialog } from '@/shared/ui'
+import { AvisoSoDestaLoja } from '@/shared/trazer_de_loja'
 
 export type ModoDesligar = 'hoje' | 'ate_religar'
 
@@ -35,6 +36,7 @@ export function DesligarItemDialog({ aberto, nome, carregando = false, onEscolhe
       <p className="text-sm text-tinta-2">
         &quot;Acabou hoje&quot; tira o item do cardápio até o fim do dia. Amanhã ele volta sozinho, sem ninguém lembrar de ligar.
       </p>
+      <AvisoSoDestaLoja />
     </Dialog>
   )
 }

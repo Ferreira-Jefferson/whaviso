@@ -6,6 +6,7 @@ import { ApiError } from '@/shared/api_client'
 import { Banner, Button, ConfirmDialog, Dialog, Field, Input, MoneyInput, SegmentedControl, useToast } from '@/shared/ui'
 import { ehSaltoGrande } from '@/shared/ui/centavosDeTexto'
 import { brl } from '@/shared/format'
+import { AvisoSoDestaLoja } from '@/shared/trazer_de_loja'
 import { SeletorArea, useCentroLoja, type AreaGeo } from '@/shared/mapa'
 import type { ZonaNova, ZonaPatch } from '@/shared/contracts/_generated/zonas_entrega'
 import { useAlternarZona, useAtualizarZona, useCobrancaZonas, useCriarZona, type Zona } from './api'
@@ -290,6 +291,7 @@ function Formulario({ zona, aoFechar }: { zona: Zona | null; aoFechar: () => voi
           onCancelar={() => setConfirmarDesativar(false)}
         >
           Endereços desta zona deixam de ser atendidos até você reativá-la. Pedidos em andamento não mudam.
+          <AvisoSoDestaLoja />
         </ConfirmDialog>
       )}
     </div>

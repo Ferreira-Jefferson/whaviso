@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { ApiError } from '@/shared/api_client'
 import { formatarCentavos } from '@/shared/format'
 import { Badge, Card, LinkTexto, SegmentedControl, Skeleton } from '@/shared/ui'
+import { useTenant } from '@/shared/tenant'
 import { useAcertoDevido } from '../api'
 
 type Periodo = 'hoje' | 'mes'
@@ -24,6 +25,8 @@ function diaSeguinte(dia: string): string {
 
 export function AcertoDevido() {
   const [periodo, setPeriodo] = useState<Periodo>('hoje')
+  // Com mais de uma loja, todo valor diz de qual loja é, mesmo quando só uma deve.
+  const variasLojas = useTenant().lojas.length > 1
   const hoje = hojeSaoPaulo()
   const de = periodo === 'hoje' ? hoje : `${hoje.slice(0, 7)}-01`
   // A entrega concluída depois de um acerto pago cai no dia seguinte ao fim do pago. Por isso a consulta
@@ -38,7 +41,7 @@ export function AcertoDevido() {
   return (
     <section aria-labelledby="titulo-acerto" className="mb-6 flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="titulo-acerto" className="text-lg font-semibold text-tinta">Quanto você deve aos motoboys</h2>
+        <h2 id="titulo-acerto" className="text-lg font-semibold text-tinta">Quanto você deve aos motoboys{variasLojas && ', somando as lojas'}</h2>
         <SegmentedControl<Periodo>
           ariaLabel="Período do acerto"
           value={periodo}
@@ -90,11 +93,14 @@ export function AcertoDevido() {
                     Contas a pagar.
                   </p>
                 )}
-                {m.lojas.length > 1 && (
+                {(variasLojas || m.lojas.length > 1) && (
                   <ul className="flex flex-col gap-0.5 text-xs text-tinta-2">
                     {m.lojas.map((l) => (
                       <li key={l.motoboy_id} className="flex items-center gap-2">
-                        <span className="min-w-0 flex-1 truncate">{l.loja_nome}</span>
+                        <span className="min-w-0 flex-1 wrap-anywhere">
+                          {l.loja_nome}
+                          {l.fixo_centavos > 0 && ` (fixo do período: ${formatarCentavos(l.fixo_centavos)})`}
+                        </span>
                         {l.pago && <Badge tom="sucesso">Pago</Badge>}
                         <span className="tabular">{formatarCentavos(l.a_pagar_centavos)}</span>
                       </li>
@@ -105,7 +111,8 @@ export function AcertoDevido() {
             ))}
           </ul>
           <p className="text-xs text-tinta-2">
-            Regra da conta: o motoboy recebe pela taxa da zona de cada entrega concluída. Pedido que deu problema
+            Regra da conta: o motoboy recebe pela taxa da zona de cada entrega concluída, mais a diária ou o fixo
+            combinado em cada loja. Pedido que deu problema
             depois de entregue conta. Pedido com problema que o motoboy não chegou a entregar não conta. Entrega
             fora da área vale R$ 0,00. O que já foi pago em um acerto não aparece como a pagar.
           </p>

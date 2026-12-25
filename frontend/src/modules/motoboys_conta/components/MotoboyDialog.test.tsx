@@ -11,6 +11,7 @@ let detalhe: { isPending: boolean; isError: boolean; data?: unknown; refetch: ()
   isPending: false, isError: false, data: undefined, refetch: vi.fn(),
 }
 // O link do motoboy tem teste próprio (LinkMotoboy.test.tsx); aqui a api é toda simulada.
+vi.mock('@/shared/tenant', () => ({ useTenant: () => ({ lojas: [{ id: 'a' }, { id: 'b' }], lojaAtiva: null }) }))
 vi.mock('./LinkMotoboy', () => ({ LinkMotoboy: () => null }))
 vi.mock('../api', () => ({
   useSalvarMotoboy: () => ({ mutate: mutar, isPending: false }),

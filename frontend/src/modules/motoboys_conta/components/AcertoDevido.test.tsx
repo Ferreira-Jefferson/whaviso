@@ -12,6 +12,9 @@ vi.mock('@/shared/supabase', () => ({
   signOut: vi.fn(async () => undefined),
 }))
 
+const tenant = vi.hoisted(() => ({ lojas: [{ id: 'a', nome: 'Marmitaria' }] }))
+vi.mock('@/shared/tenant', () => ({ useTenant: () => ({ lojas: tenant.lojas, lojaAtiva: tenant.lojas[0] }) }))
+
 import { AcertoDevido } from './AcertoDevido'
 
 const L1 = '11111111-1111-4111-8111-111111111111'
@@ -66,6 +69,15 @@ describe('AcertoDevido', () => {
     expect(screen.queryByText(/ficou fora da conta|ficaram fora da conta/)).toBeNull()
   })
 
+  it('com mais de uma loja, diz de qual é a dívida e mostra o fixo, mesmo quando só uma deve', async () => {
+    tenant.lojas = [{ id: 'a', nome: 'Marmitaria' }, { id: 'b', nome: 'Centro' }]
+    const m = motoboy()
+    m.lojas[0]!.fixo_centavos = 1000
+    vi.stubGlobal('fetch', vi.fn(async () => resposta([m])))
+    montar()
+    expect(await screen.findByText(/^Marmitaria \(fixo do período: R\$\s*10,00\)$/)).toBeTruthy()
+    tenant.lojas = [{ id: 'a', nome: 'Marmitaria' }]
+  })
   it('explica a entrega sem taxa (fora da área) e o pedido com problema', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => resposta([motoboy({ entregas_sem_taxa: 1, pedidos_com_problema: 1 })])))
     montar()

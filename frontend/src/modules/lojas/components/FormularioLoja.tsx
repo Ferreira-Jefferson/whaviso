@@ -8,6 +8,7 @@
 import { useEffect, useState } from 'react'
 import { ApiError } from '@/shared/api_client'
 import { useTenant } from '@/shared/tenant'
+import { TrazerDeLoja } from '@/shared/trazer_de_loja'
 import { Banner, BotaoFecharDialog, Button, Dialog, Field, Input, Switch, Tabs, useToast, type TabItem, Card } from '@/shared/ui'
 import {
   LojaAtualizarEntrada,
@@ -246,9 +247,18 @@ export function FormularioLoja({
             ? 'Você mudou o perfil da loja e não salvou. Se fechar agora, a mudança se perde.'
             : 'Você começou a preencher a nova loja e não criou. Se fechar agora, o que digitou se perde.'
         }
-        titulo={lojaAtual ? 'Editar loja' : 'Nova loja'}
+        titulo={lojaAtual ? `Editar loja · ${lojaAtual.nome}` : 'Nova loja'}
         className="max-h-[88vh] max-w-3xl overflow-y-auto"
       >
+        {/* A loja nova nasce vazia: é a hora de reaproveitar o cadastro da outra. */}
+        {prontaParaConfig && lojas.length > 1 && (
+          <Card className="mb-4 flex flex-wrap items-center justify-between gap-3 bg-papel-2 p-4">
+            <p className="min-w-0 flex-1 basis-60 text-sm text-tinta-2">
+              Usa o mesmo cardápio, os mesmos preços de entrega ou a mesma equipe de outra loja? Traga sem digitar de novo.
+            </p>
+            <TrazerDeLoja />
+          </Card>
+        )}
         <Tabs itens={itens} ativa={aba} aoMudar={(id) => setAba(id as Aba)} ariaLabel="Seções da loja" />
         {/* Entrega e Horários não têm o rodapé do Perfil: sem este botão só o Esc fechava a janela. */}
         {aba !== 'perfil' && (

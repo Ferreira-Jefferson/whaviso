@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Bike, Plus } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
+import { TrazerDeLoja } from '@/shared/trazer_de_loja'
 import { Badge, Banner, Button, Card, EmptyState, ErrorState, Select, Skeleton, useToast, Pagina } from '@/shared/ui'
 import { AcertoDevido } from '../components/AcertoDevido'
 import { MotoboyDialog } from '../components/MotoboyDialog'
@@ -39,13 +40,16 @@ export default function MotoboysConta() {
   return (
     <Pagina
       titulo="Motoboys da conta"
-      descricao="Cadastre os motoboys e veja quanto pagar a cada um. Quem entrega em mais de uma loja tem um cadastro só."
+      descricao="Cadastre os motoboys e veja quanto pagar a cada um. Quem entrega em mais de uma loja tem um cadastro só, mas as entregas, a diária e o valor a pagar são de cada loja."
       acoes={
         lojasGerenciaveis.length > 0 ? (
-          <Button variante="primary" onClick={() => setDialogo({ editar: null })}>
-            <Plus strokeWidth={1.75} className="size-4" aria-hidden />
-            Novo motoboy
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <TrazerDeLoja areas={['motoboys']} />
+            <Button variante="primary" onClick={() => setDialogo({ editar: null })}>
+              <Plus strokeWidth={1.75} className="size-4" aria-hidden />
+              Novo motoboy
+            </Button>
+          </div>
         ) : undefined
       }
       className="animate-rise"
@@ -90,7 +94,9 @@ export default function MotoboysConta() {
                       {
                         onSuccess: () => {
                           setErro(null)
-                          mostrarToast(`${m.nome} desativado.`, {
+                          // Desativar vale numa loja só: o aviso diz qual, para ninguém achar que saiu das duas.
+                          const loja = m.lojas.find((l) => l.loja_id === lojaId)?.loja_nome
+                          mostrarToast(m.lojas.length > 1 && loja ? `${m.nome} desativado só em ${loja}.` : `${m.nome} desativado.`, {
                             tom: 'sucesso',
                             acao: {
                               rotulo: 'Desfazer',

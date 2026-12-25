@@ -17,12 +17,15 @@ import {
   Pagina,
   Avatar,
 } from '@/shared/ui'
+import { useTituloComLoja } from '@/shared/tenant'
+import { TrazerDeLoja } from '@/shared/trazer_de_loja'
 import { usePessoas, type Pessoa } from '../api'
 import { PessoaDialog } from '../components/PessoaDialog'
 import { PainelCargos } from '../components/PainelCargos'
 
 export default function Pessoas() {
   const [aba, setAba] = useState('equipe')
+  const titulo = useTituloComLoja('Pessoas')
 
   const abas: ReadonlyArray<TabItem> = [
     { id: 'equipe', rotulo: 'Equipe', conteudo: <PainelEquipe /> },
@@ -31,7 +34,7 @@ export default function Pessoas() {
 
   return (
     <Pagina
-      titulo="Pessoas"
+      titulo={titulo}
       descricao="Quem trabalha a favor da sua loja."
     >
       <Tabs itens={abas} ativa={aba} aoMudar={setAba} ariaLabel="Seções de pessoas" />
@@ -96,10 +99,13 @@ function PainelEquipe() {
             { value: 'todas', label: 'Todas' },
           ]}
         />
-        <Button onClick={() => setCriando(true)} className="max-sm:w-full">
-          <Plus className="size-4" aria-hidden />
-          Nova pessoa
-        </Button>
+        <div className="flex flex-wrap gap-2 max-sm:w-full">
+          <TrazerDeLoja areas={['pessoas', 'motoboys']} className="max-sm:w-full" />
+          <Button onClick={() => setCriando(true)} className="max-sm:w-full">
+            <Plus className="size-4" aria-hidden />
+            Nova pessoa
+          </Button>
+        </div>
       </div>
 
       {lista.isSuccess && itens.length > 0 && (

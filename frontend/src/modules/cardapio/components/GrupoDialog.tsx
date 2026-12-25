@@ -2,6 +2,7 @@
 // As opcoes do grupo sao gerenciadas na lista (nao aqui).
 import { useEffect, useState } from 'react'
 import { ApiError } from '@/shared/api_client'
+import { AvisoSoDestaLoja } from '@/shared/trazer_de_loja'
 import { Banner, Button, ConfirmDialog, Dialog, Field, Input, Select, CaixaMarcar, Recolhivel } from '@/shared/ui'
 import type { TipoGrupo } from '@/shared/contracts/_generated/enums'
 import type { GrupoSaida } from '@/shared/contracts/_generated/cardapio'
@@ -324,6 +325,7 @@ export function GrupoDialog({ aberto, grupo, onFechar }: Props) {
       >
         O grupo &quot;{grupo?.nome}&quot; e as opções dele saem do cardápio e das listas. Os pedidos antigos continuam
         mostrando o que o cliente escolheu.
+        <AvisoSoDestaLoja />
       </ConfirmDialog>
     </Dialog>
   )

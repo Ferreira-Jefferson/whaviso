@@ -23,6 +23,7 @@ import {
   Textarea,
 } from '@/shared/ui'
 import { useLojaAtiva, usePodeNaLojaAtiva } from '@/shared/tenant'
+import { AvisoSoDestaLoja } from '@/shared/trazer_de_loja'
 import type { PessoaEntregaNova, PessoaPatch } from '@/shared/contracts/_generated/pessoas'
 import {
   useAtualizarPessoa,
@@ -392,6 +393,7 @@ function Formulario({ pessoa, aoFechar }: { pessoa: PessoaDetalhe | null; aoFech
           onCancelar={() => setConfirmarArquivar(false)}
         >
           A pessoa sai da lista ativa, mas o histórico é mantido. Dá para reativar depois.
+          <AvisoSoDestaLoja />
         </ConfirmDialog>
       )}
     </div>

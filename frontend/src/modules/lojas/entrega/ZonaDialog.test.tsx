@@ -2,6 +2,9 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
+// Peça de várias lojas, com teste próprio em shared/trazer_de_loja.
+vi.mock('@/shared/trazer_de_loja', () => ({ TrazerDeLoja: () => null, AvisoSoDestaLoja: () => null }))
 import { Dialog, ToastProvider } from '@/shared/ui'
 
 const criar = vi.fn()

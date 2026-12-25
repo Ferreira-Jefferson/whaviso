@@ -22,7 +22,7 @@ export const INFO_ETAPA: Record<EtapaOnboarding, InfoEtapa> = {
   },
   cardapio: {
     titulo: 'Cardápio',
-    descricao: 'Cadastre ao menos um item ativo, à mão ou importando uma foto do cardápio.',
+    descricao: 'Cadastre ao menos um item ativo, à mão, importando uma foto do cardápio ou trazendo de outra loja sua.',
     destino: '/cardapio',
     acao: 'Montar cardápio',
     permissao: 'cardapio:gerir',

@@ -10,6 +10,7 @@ import type {
   TipoChavePix,
   TipoVeiculo,
 } from '@/shared/contracts/_generated/enums'
+import { AvisoMotoboyVariasLojas } from '@/shared/trazer_de_loja'
 import type { Entrega } from '../api'
 import {
   PERIODICIDADES,
@@ -41,6 +42,7 @@ export function EntregaSecao({ valor, aoMudar, entregaAtual, ehEdicao }: Props) 
   return (
     <div className="flex flex-col gap-4">
       <span className="text-sm font-semibold text-tinta">Entrega</span>
+      {ehEdicao && <AvisoMotoboyVariasLojas />}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Veículo">

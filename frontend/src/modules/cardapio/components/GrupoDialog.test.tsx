@@ -1,6 +1,9 @@
 // GrupoDialog: grupo novo sem nenhum item marcado avisa antes de salvar (cida-r3-003).
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
+// Peça de várias lojas, com teste próprio em shared/trazer_de_loja.
+vi.mock('@/shared/trazer_de_loja', () => ({ TrazerDeLoja: () => null, AvisoSoDestaLoja: () => null }))
 import { ApiError } from '@/shared/api_client'
 import type { GrupoSaida } from '@/shared/contracts/_generated/cardapio'
 import { GrupoDialog } from './GrupoDialog'

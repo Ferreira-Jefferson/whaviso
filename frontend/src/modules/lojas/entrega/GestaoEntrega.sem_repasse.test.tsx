@@ -1,6 +1,9 @@
 // Zona sem repasse de motoboy (loja que entrega por aplicativo): a tabela diz "Sem repasse", não "R$ 0,00".
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
+// Peça de várias lojas, com teste próprio em shared/trazer_de_loja.
+vi.mock('@/shared/trazer_de_loja', () => ({ TrazerDeLoja: () => null, AvisoSoDestaLoja: () => null }))
 import type { Zona } from './api'
 
 const zona = (o: Partial<Zona>): Zona =>
