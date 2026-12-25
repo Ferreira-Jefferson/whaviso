@@ -372,4 +372,43 @@ describe('Pedidos: aviso de pedido novo', () => {
     expect(await screen.findByRole('button', { name: 'Mover pedido 261215-001' })).toBeTruthy()
     expect(screen.getByRole('button', { name: /Novo pedido/ })).toBeTruthy()
   })
+
+  // Arrasta o cartão para a coluna e devolve os corpos enviados à api. `aoPostar` decide a resposta.
+  async function arrastar(coluna: string, aoPostar: () => Promise<Response>) {
+    grade = ['pedidos:ver', 'pedidos:gerir']
+    cards = [{ ...card(1, 'novo', 'Ana'), destinos: ['em_preparo', 'pronto', 'entregue', 'problema', 'cancelado'] } as unknown as ReturnType<typeof card>]
+    const posts: unknown[] = []
+    const base = globalThis.fetch as unknown as (url: string, init?: RequestInit) => Promise<Response>
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      if (init?.method !== 'POST' || !url.includes('/status')) return base(url, init)
+      posts.push(JSON.parse(String(init.body)))
+      return aoPostar()
+    }))
+    montar()
+    const dataTransfer = { setData: () => undefined, effectAllowed: '', dropEffect: '' }
+    const cartao = await screen.findByRole('article', { name: 'Pedido 261215-001' })
+    const alvo = document.getElementById(`coluna-${coluna}`) as HTMLElement
+    fireEvent.dragStart(cartao, { dataTransfer })
+    fireEvent.dragOver(alvo, { dataTransfer })
+    fireEvent.drop(alvo, { dataTransfer })
+    return { posts, alvo }
+  }
+
+  it('arrastar pula etapas: o cartão muda de coluna antes de a api responder e volta se ela recusa', async () => {
+    let responder: (r: Response) => void = () => undefined
+    const { posts, alvo } = await arrastar('pronto', () => new Promise((r) => { responder = r }))
+    expect(await within(alvo).findByText('261215-001')).toBeTruthy()
+    await waitFor(() => expect(posts).toEqual([{ para: 'pronto' }]))
+    await act(async () => {
+      responder(new Response(JSON.stringify({ error: { code: 'status_alterado', message: 'O pedido mudou de status, atualize a tela' } }), { status: 409 }))
+    })
+    expect(await screen.findByText(/O pedido mudou de status/)).toBeTruthy()
+    await waitFor(() => expect(within(document.getElementById('coluna-novo') as HTMLElement).getByText('261215-001')).toBeTruthy())
+  })
+
+  it('soltar em "Saiu para entrega" sem motoboy explica o que falta, sem chamar a api', async () => {
+    const { posts } = await arrastar('saiu_entrega', async () => new Response('{}', { status: 500 }))
+    expect(await screen.findByText(/Falta escolher quem entrega o pedido 261215-001/)).toBeTruthy()
+    expect(posts).toHaveLength(0)
+  })
 })

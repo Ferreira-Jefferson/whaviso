@@ -10,6 +10,8 @@ interface Props {
   /** Card recem chegado ou alterado ao vivo. */
   destacado: boolean
   ocupado: boolean
+  /** Este é o cartão que está sendo arrastado: fica apagado no lugar de origem. */
+  emArraste?: boolean
   /** Sem a função, o botão some (o cargo não tem `pedidos:gerir`). */
   aoMarcarProblema?: (card: PedidoCard) => void
   aoCancelarPedido?: (card: PedidoCard) => void
@@ -24,7 +26,7 @@ interface Props {
 const TOM_TEMPO = { normal: 'text-tinta-2', atencao: 'text-ambar-texto', urgente: 'text-barro-texto' } as const
 
 /** Comanda: codigo, cliente, modalidade, total e como mover (arrastar no desktop, botao Mover em qualquer lugar). */
-export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, aoCancelarPedido, aoAbrirMover, aoAbrirDetalhe, aoArrastarInicio, aoArrastarFim }: Props) {
+export function CardPedido({ card, agora, destacado, ocupado, emArraste = false, aoMarcarProblema, aoCancelarPedido, aoAbrirMover, aoAbrirDetalhe, aoArrastarInicio, aoArrastarFim }: Props) {
   const retiradaTexto = textoRetirada(card, formatarHora)
   const acoes = acoesDoCard(card)
   const minutos = minutosDesde(card.criado_em, agora)
@@ -33,7 +35,9 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
   const entrega = card.modalidade === 'entrega'
   const itens = `${card.qtd_itens} ${card.qtd_itens === 1 ? 'item' : 'itens'}`
   const podeMover = aoAbrirMover != null && temMover(card)
-  const arrastavel = aoAbrirMover != null && destinosMover(card).length > 0
+  const arrastavel = aoAbrirMover != null && !ocupado && destinosMover(card).length > 0
+  // A mão vale no cartão inteiro. O miolo é um botão, e botão não herda o cursor do cartão.
+  const mao = arrastavel && 'md:cursor-grab md:active:cursor-grabbing'
   const pagamento = textoPagamento(card, formatarCentavos)
   const troco = card.troco_centavos
   // Pix pago confirmado pelo banco; Pix sem pagamento confirmado ainda espera o cliente.
@@ -54,7 +58,8 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
       onDragEnd={aoArrastarFim}
       className={cn(
         'group relative p-0 transition-shadow',
-        arrastavel && 'md:cursor-grab md:active:cursor-grabbing',
+        mao,
+        emArraste && 'opacity-50',
         destacado
           ? 'border-salvia ring-2 ring-salvia shadow-elevado'
           : 'border-linha shadow-cartao',
@@ -70,7 +75,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
         type="button"
         onClick={() => aoAbrirDetalhe(card)}
         aria-label={`Ver detalhes do pedido ${card.codigo}`}
-        className="block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-salvia"
+        className={cn('block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-salvia', mao || 'cursor-pointer')}
       >
       {/* A loja não aparece aqui: o quadro só traz os pedidos da loja ativa, que já está no título.
           Na coluna estreita, o tempo longo ("1 h 14 min") desce para a linha de baixo, sem vazar do cartão. */}
@@ -185,7 +190,7 @@ export function CardPedido({ card, agora, destacado, ocupado, aoMarcarProblema, 
       </div>
       <div className="flex flex-wrap items-center gap-2 py-2.5 pl-3.5 pr-2.5">
         <span className="whitespace-nowrap text-lg font-bold tabular-nums">{formatarCentavos(card.total_centavos)}</span>
-        <div className="ml-auto flex flex-none gap-1.5">
+        <div className="ml-auto flex flex-none gap-1.5 [&_button]:cursor-pointer">
           {acoes.problema && aoCancelarPedido && (
             <BotaoIcone
               variante="borda"

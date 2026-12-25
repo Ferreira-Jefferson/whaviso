@@ -56,8 +56,10 @@ export function ColunaKanban({
 }: Props) {
   const problema = chave === 'problema'
   const [sobre, setSobre] = useState(false)
-  // So aceita o drop se o servidor permite esta transicao para o card arrastado (e nao e a mesma coluna).
-  const aceita = arrastando != null && arrastando.status !== chave && arrastando.destinos.includes(chave)
+  // Toda outra coluna recebe o cartão. Se o servidor não permite a etapa, a tela explica por quê ao soltar:
+  // antes o cartão voltava ao lugar sem dizer nada, e parecia defeito.
+  const recebe = arrastando != null && arrastando.status !== chave
+  const aceita = recebe && arrastando.destinos.includes(chave)
 
   const renderCard = (c: PedidoCard) => (
       <CardPedido
@@ -66,6 +68,7 @@ export function ColunaKanban({
         agora={agora}
         destacado={destacados.has(c.id)}
         ocupado={ocupadoId === c.id}
+        emArraste={arrastando?.id === c.id}
         aoMarcarProblema={aoMarcarProblema}
         aoCancelarPedido={aoCancelarPedido}
         aoAbrirMover={aoAbrirMover}
@@ -81,8 +84,9 @@ export function ColunaKanban({
       aria-label={titulo}
       data-guia="pedidos.coluna"
       onDragOver={(e) => {
-        if (!aceita) return
+        if (!recebe) return
         e.preventDefault()
+        e.dataTransfer.dropEffect = 'move'
         if (!sobre) setSobre(true)
       }}
       onDragLeave={(e) => {
@@ -90,7 +94,7 @@ export function ColunaKanban({
       }}
       onDrop={(e) => {
         setSobre(false)
-        if (!aceita) return
+        if (!recebe) return
         e.preventDefault()
         aoSoltar(chave)
       }}
@@ -99,7 +103,8 @@ export function ColunaKanban({
         ativaNoMobile ? 'flex' : 'hidden',
         problema ? 'md:border-barro/20 md:bg-barro-claro' : 'md:border-linha md:bg-papel-2',
         aceita && !sobre && 'md:border-salvia/50',
-        sobre && 'md:border-salvia md:bg-salvia/5 md:ring-2 ring-salvia',
+        sobre && aceita && 'md:border-salvia md:bg-salvia/5 md:ring-2 ring-salvia',
+        sobre && recebe && !aceita && 'md:border-ambar md:ring-2 ring-ambar',
       )}
     >
       <header className="relative hidden items-center gap-2 border-b border-linha px-3.5 pb-2.5 pt-3 md:flex">
@@ -118,8 +123,8 @@ export function ColunaKanban({
       </header>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5 md:p-2.5">
         {itens.length === 0 && (
-          <p className={cn('rounded-card border border-dashed border-linha px-2 py-7 text-center text-sm text-tinta-2', sobre && 'md:border-salvia md:text-salvia')}>
-            {sobre ? 'Solte aqui' : 'Nenhum pedido aqui'}
+          <p className={cn('rounded-card border border-dashed border-linha px-2 py-7 text-center text-sm text-tinta-2', sobre && aceita && 'md:border-salvia md:text-salvia')}>
+            {sobre && aceita ? 'Solte aqui' : 'Nenhum pedido aqui'}
           </p>
         )}
         {itens.map(renderCard)}

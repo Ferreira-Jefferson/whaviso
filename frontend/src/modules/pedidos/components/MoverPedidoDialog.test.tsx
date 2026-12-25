@@ -20,7 +20,7 @@ describe('MoverPedidoDialog', () => {
 
   it('só avanço: não diz que dá para voltar', () => {
     renderDialog(<MoverPedidoDialog card={card('novo', ['em_preparo'])} ocupado={false} aoEscolher={() => undefined} aoCancelar={() => undefined} />)
-    expect(screen.getByText('Para onde vai o pedido?')).toBeTruthy()
+    expect(screen.getByText(/Para onde vai o pedido/)).toBeTruthy()
     expect(screen.queryByText(/voltar/i)).toBeNull()
     expect(screen.getByText('Avançar')).toBeTruthy()
   })
@@ -48,12 +48,19 @@ describe('MoverPedidoDialog', () => {
   it('Mover livre: de Em preparo, mostra todas as etapas, voltando e avançando', () => {
     const chamadas: string[] = []
     renderDialog(<MoverPedidoDialog card={card('em_preparo', ['novo', 'pronto', 'saiu_entrega', 'entregue', 'problema'])} ocupado={false} aoEscolher={(s) => chamadas.push(s)} aoCancelar={() => undefined} />)
-    expect(screen.getByText(/dá para avançar ou voltar/)).toBeTruthy()
+    expect(screen.getByText('Está aqui').closest('[aria-current="step"]')?.textContent).toContain('Em preparo')
     for (const titulo of ['Novo', 'Pronto', 'Saiu para entrega', 'Entregue']) expect(screen.getByText(titulo)).toBeTruthy()
     expect(screen.getAllByText('Voltar')).toHaveLength(1)
     expect(screen.getAllByText('Avançar')).toHaveLength(3)
     fireEvent.click(screen.getByText('Novo'))
     expect(chamadas).toEqual(['novo'])
+  })
+
+  it('sem entregador: "Saiu para entrega" aparece com o que falta fazer, e as outras etapas seguem livres', () => {
+    renderDialog(<MoverPedidoDialog card={card('novo', ['em_preparo', 'pronto', 'entregue', 'problema', 'cancelado'])} ocupado={false} aoEscolher={() => undefined} aoCancelar={() => undefined} />)
+    expect(screen.getByText('Saiu para entrega').closest('button')).toBeNull()
+    expect(screen.getByText(/escolha o motoboy/)).toBeTruthy()
+    for (const titulo of ['Em preparo', 'Pronto', 'Entregue', 'Problema']) expect(screen.getByText(titulo).closest('button')).toBeTruthy()
   })
 
   it('pedido entregue pode voltar para qualquer etapa do fluxo', () => {

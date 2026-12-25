@@ -41,10 +41,44 @@ export function useKanban(filtros: FiltrosKanban) {
   })
 }
 
+/**
+ * O quadro com o cartão já na etapa nova, no topo da coluna. Os destinos continuam os antigos até a api
+ * responder, então a tela trava o cartão enquanto a mudança está em curso.
+ */
+export function comCartaoMovido(quadro: PedidoKanbanSaida, id: string, para: PedidoStatusEntrada['para']): PedidoKanbanSaida {
+  const cartao = Object.values(quadro.colunas).flatMap((c) => c?.itens ?? []).find((c) => c.id === id)
+  if (!cartao || cartao.status === para) return quadro
+  const colunas: PedidoKanbanSaida['colunas'] = {}
+  for (const [chave, coluna] of Object.entries(quadro.colunas)) {
+    if (coluna) colunas[chave as ColunaKanban] = { ...coluna, itens: coluna.itens.filter((c) => c.id !== id) }
+  }
+  const destino = colunas[para as ColunaKanban] ?? { itens: [], proximoCursor: null }
+  colunas[para as ColunaKanban] = { ...destino, itens: [{ ...cartao, status: para }, ...destino.itens] }
+  return { colunas }
+}
+
+/** A api vai pedir confirmação antes de mudar: o cartão só anda depois do sim. */
+function pedeConfirmacao(quadro: PedidoKanbanSaida, v: { id: string } & PedidoStatusEntrada): boolean {
+  if (quadro.colunas.entregue?.itens.some((c) => c.id === v.id) && !v.confirmar_voltar_entregue) return true
+  if (v.para !== 'saiu_entrega' || v.confirmar_fora_da_area) return false
+  return Object.values(quadro.colunas).some((c) => c?.itens.some((i) => i.id === v.id && i.fora_da_area))
+}
+
+type QuadrosAntes = [readonly unknown[], PedidoKanbanSaida | undefined][]
+
 /** POST /v1/pedidos/:id/status: leva o pedido a qualquer etapa (problema e cancelado levam motivo). */
 export function useMudarStatus() {
   const qc = useQueryClient()
-  return useMutation<PedidoDetalheSaida, Error, { id: string } & PedidoStatusEntrada>({
+  return useMutation<PedidoDetalheSaida, Error, { id: string } & PedidoStatusEntrada, { antes: QuadrosAntes }>({
+    // O cartão muda de coluna na hora; se a api recusa, volta para onde estava.
+    onMutate: async (v) => {
+      const queryKey = [RAIZ, 'kanban']
+      await qc.cancelQueries({ queryKey })
+      const antes = qc.getQueriesData<PedidoKanbanSaida>({ queryKey })
+      qc.setQueriesData<PedidoKanbanSaida>({ queryKey }, (q) => (!q || pedeConfirmacao(q, v) ? q : comCartaoMovido(q, v.id, v.para)))
+      return { antes }
+    },
+    onError: (_e, _v, ctx) => ctx?.antes.forEach(([chave, quadro]) => qc.setQueryData(chave, quadro)),
     mutationFn: ({ id, para, motivo, confirmar_fora_da_area, confirmar_voltar_entregue, forma_pagamento }) =>
       apiClient.post<PedidoDetalheSaida>(`/pedidos/${id}/status`, {
         body: {

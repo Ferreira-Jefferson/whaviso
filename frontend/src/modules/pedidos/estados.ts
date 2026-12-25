@@ -113,6 +113,48 @@ export function destinosMover(card: PedidoCard): DestinoMover[] {
   }))
 }
 
+/** Uma linha da janela Mover: toda etapa do quadro aparece, mesmo a que o pedido não pode usar agora. */
+export interface EtapaMover {
+  status: ColunaKanban
+  titulo: string
+  /** 'sem_entregador': falta escolher quem leva, na tela Entregas. */
+  situacao: 'atual' | 'livre' | 'sem_entregador'
+  direcao: DestinoMover['direcao'] | null
+}
+
+/** Falta escolher quem leva: é o único motivo para a api não oferecer "Saiu para entrega" numa entrega. */
+export function faltaEntregador(card: PedidoCard): boolean {
+  return card.modalidade === 'entrega' && card.status !== 'saiu_entrega' && !card.destinos.includes('saiu_entrega')
+}
+
+/**
+ * Todas as etapas do quadro, na ordem das colunas, para o dono escolher qualquer uma e ver onde o pedido está.
+ * O que pode vem do servidor (card.destinos). Retirada não tem "Saiu para entrega".
+ */
+export function etapasMover(card: PedidoCard): EtapaMover[] {
+  const livres = new Map(destinosMover(card).map((d) => [d.status, d]))
+  return COLUNAS.flatMap((c): EtapaMover[] => {
+    const titulo = c.chave === 'entregue' && card.modalidade === 'retirada' ? 'Cliente retirou' : c.titulo
+    if (c.chave === card.status) return [{ status: c.chave, titulo, situacao: 'atual', direcao: null }]
+    const livre = livres.get(c.chave)
+    if (livre) return [{ status: c.chave, titulo, situacao: 'livre', direcao: livre.direcao }]
+    if (c.chave === 'problema' && card.destinos.includes('problema')) return [{ status: c.chave, titulo, situacao: 'livre', direcao: null }]
+    if (c.chave === 'saiu_entrega' && faltaEntregador(card)) return [{ status: c.chave, titulo, situacao: 'sem_entregador', direcao: null }]
+    return []
+  })
+}
+
+/** Por que o cartão não pode ser solto nesta coluna; null quando pode (ou quando já está nela). */
+export function motivoNaoSoltar(card: PedidoCard, coluna: ColunaKanban): string | null {
+  if (card.status === coluna || card.destinos.includes(coluna)) return null
+  if (coluna === 'saiu_entrega') {
+    return card.modalidade === 'retirada'
+      ? `O pedido ${card.codigo} é de retirada: não sai para entrega.`
+      : `Falta escolher quem entrega o pedido ${card.codigo}. Escolha o motoboy na tela Entregas.`
+  }
+  return `O pedido ${card.codigo} não pode ir para esta etapa agora.`
+}
+
 export type TomTempo = 'normal' | 'atencao' | 'urgente'
 
 /** Limites (min) para destacar pedidos parados. So em novo/em_preparo; e apenas apresentacao. */

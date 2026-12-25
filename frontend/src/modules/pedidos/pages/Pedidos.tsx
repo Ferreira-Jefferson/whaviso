@@ -14,7 +14,7 @@ import { EncomendasSemana } from '../components/EncomendasSemana'
 import { PedidoNovoDialog } from '../components/PedidoNovoDialog'
 import { MotivoProblemaDialog } from '../components/MotivoProblemaDialog'
 import { MoverPedidoDialog } from '../components/MoverPedidoDialog'
-import { avisoConclusaoEncomenda, chegouPedidoNovo, COLUNAS, primeiraColunaComPedido } from '../estados'
+import { avisoConclusaoEncomenda, chegouPedidoNovo, COLUNAS, motivoNaoSoltar, primeiraColunaComPedido } from '../estados'
 import type { ColunaKanban as Coluna } from '@/shared/contracts/_generated/pedidos'
 
 type FiltroModalidade = 'todas' | ModalidadePedido
@@ -114,8 +114,11 @@ export default function Pedidos() {
   const [voltarEntregue, setVoltarEntregue] = useState<{ card: PedidoCard; para: StatusPedido; texto: string } | null>(null)
   // Entregue pede a forma de pagamento num toque, marcada com a que o cliente informou.
   const [formaEntrega, setFormaEntrega] = useState<PedidoCard | null>(null)
+  const movidosParaNovo = useRef(new Set<string>())
   const aoMudar = useCallback(
     (card: PedidoCard, para: StatusPedido, confirmarForaDaArea = false, confirmarVoltar = false, forma?: FormaNaEntrega) => {
+      // Voltar um pedido para Novo não é pedido chegando: a tela não avisa "Chegou um pedido novo".
+      if (para === 'novo') movidosParaNovo.current.add(card.id)
       mudar.mutate(
         {
           id: card.id,
@@ -129,6 +132,9 @@ export default function Pedidos() {
             setForaDaArea(null)
             setVoltarEntregue(null)
             setFormaEntrega(null)
+            // No celular o cartão some da aba: o aviso diz para onde ele foi.
+            const etapa = para === 'entregue' && card.modalidade === 'retirada' ? 'Entregue ou retirado' : COLUNAS.find((c) => c.chave === para)?.titulo
+            mostrarToast(`Pedido ${card.codigo} foi para ${etapa ?? 'a nova etapa'}.`)
           },
           onError: (e) => {
             if (e instanceof ApiError && e.code === 'fora_da_area_sem_taxa' && !confirmarForaDaArea) {
@@ -176,12 +182,14 @@ export default function Pedidos() {
     [aoMudar, entregar, hoje],
   )
 
-  // Soltar o card numa coluna: 'problema' pede motivo (abre o dialog); o resto muda direto.
-  const aoSoltar = useCallback(
-    (chave: Coluna) => {
-      const card = arrastando
-      setArrastando(null)
-      if (!card) return
+  // Vale para o arrastar e para a janela Mover: 'problema' pede motivo (abre o dialog); o resto muda direto.
+  const levarPara = useCallback(
+    (card: PedidoCard, chave: Coluna) => {
+      const motivo = motivoNaoSoltar(card, chave)
+      if (motivo) {
+        mostrarToast(motivo, { tom: 'erro' })
+        return
+      }
       if (chave === 'problema') {
         setErroProblema(null)
         setCancelando(false)
@@ -190,7 +198,15 @@ export default function Pedidos() {
       }
       pedirMudar(card, chave)
     },
-    [arrastando, pedirMudar],
+    [mostrarToast, pedirMudar],
+  )
+  const aoSoltar = useCallback(
+    (chave: Coluna) => {
+      const card = arrastando
+      setArrastando(null)
+      if (card) levarPara(card, chave)
+    },
+    [arrastando, levarPara],
   )
 
   const confirmarProblema = (motivo: string) => {
@@ -230,11 +246,12 @@ export default function Pedidos() {
     const agoraIds = new Set(idsNovos ? idsNovos.split(',') : [])
     const antes = novosVistos.current
     novosVistos.current = agoraIds
-    if (antes === null || !chegouPedidoNovo(antes, [...agoraIds])) return
+    const conhecidos = new Set([...(antes ?? []), ...movidosParaNovo.current])
+    if (antes === null || !chegouPedidoNovo(conhecidos, [...agoraIds])) return
     // O pedido que a própria dona acabou de lançar já tem o aviso "Pedido ... lançado".
     if (Date.now() - lancouEm.current < 6000) return
     if (colunaAtivaRef.current !== 'novo') setNovoNaoVisto(true)
-    const chegados = (cardsNovoRef.current ?? []).filter((c) => !antes.has(c.id))
+    const chegados = (cardsNovoRef.current ?? []).filter((c) => !conhecidos.has(c.id))
     const nome = chegados.length === 1 ? chegados[0]?.cliente_nome : null
     // Fica mais tempo na tela que o aviso comum: quem está na cozinha olha de relance.
     mostrarToast(
@@ -358,7 +375,7 @@ export default function Pedidos() {
             })}
           </div>
 
-          <div className="md:grid md:auto-cols-[minmax(284px,1fr)] md:grid-flow-col md:items-start md:gap-3.5 md:overflow-x-auto md:pb-3">
+          <div className="md:grid md:auto-cols-[minmax(284px,1fr)] md:grid-flow-col md:items-stretch md:gap-3.5 md:overflow-x-auto md:pb-3">
             {COLUNAS.map((c) => {
               const col = colunas?.[c.chave]
               return (
@@ -409,7 +426,7 @@ export default function Pedidos() {
         aoEscolher={(status) => {
           const card = paraMover
           setParaMover(null)
-          if (card) pedirMudar(card, status)
+          if (card) levarPara(card, status)
         }}
         aoCancelar={() => setParaMover(null)}
       />

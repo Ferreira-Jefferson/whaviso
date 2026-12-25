@@ -1,7 +1,7 @@
 # pedidos (frontend)
 
 ## Propósito
-Kanban operacional de pedidos da loja ativa: colunas novo, em preparo, saiu para entrega, entregue e problema.
+Kanban operacional de pedidos da loja ativa: colunas novo, em preparo, pronto, saiu para entrega, entregue e problema.
 Cards com código, cliente, total, tempo, modalidade e ações de transição. Rota `/pedidos`.
 
 ## Entry points
@@ -14,6 +14,8 @@ Cards com código, cliente, total, tempo, modalidade e ações de transição. R
   a página também assina o evento só para destacar o card que mudou.
 
 ## Notas
+- Mover e arrastar levam a qualquer etapa. A janela Mover mostra todas, marca a atual e diz o que falta
+  quando a etapa não pode ser usada (`etapasMover`). O cartão anda na hora e volta se a api recusa (`comCartaoMovido`).
 - Os destinos de cada card vêm do servidor (`destinos`); o cliente nunca decide a transição.
 - Motivo é obrigatório para `problema` (dialog próprio).
 - Mock aprovado: `docs/pivot/mocks/pedidos/index.html`.
