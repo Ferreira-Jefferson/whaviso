@@ -54,7 +54,7 @@ Os tokens ficam no `@theme` de `src/index.css`. Use a classe do token. Não escr
 
 <!-- indice:inicio (gerado por npm run kit:indice, não edite) -->
 
-67 peças. Importe de `@/shared/ui`. O código de cada uma está em `src/shared/ui/`.
+68 peças. Importe de `@/shared/ui`. O código de cada uma está em `src/shared/ui/`.
 
 - **AlertaClienteSuspeito** (`ClienteSuspeito.tsx`): Alerta de cliente suspeito no pedido ou na conversa, com o motivo. Não: Lista densa: SeloSuspeito. Ex.: `<AlertaClienteSuspeito motivo={motivo} />`
 - **AreaErroConsole** (`AreaErroConsole.tsx`): Falha ao carregar uma área do console da plataforma. Não: Telas da loja: ErrorState. Ex.: `<AreaErroConsole erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />`
@@ -100,6 +100,7 @@ Os tokens ficam no `@theme` de `src/index.css`. Use a classe do token. Não escr
 - **MoneyText** (`MoneyText.tsx`): Mostrar um valor em centavos como R$. Não: Quadro de painel: StatCard. Digitar: MoneyInput. Ex.: `<MoneyText centavos={1250} />`
 - **OpcaoComPreco** (`OpcaoComPreco.tsx`): Opção de item (adicional, tamanho, sabor) com o acréscimo no preço, em radio ou checkbox. Não: Sem preço: CaixaMarcar. Poucas escolhas lado a lado: SegmentedControl. Ex.: `<OpcaoComPreco tipo="radio" name="tamanho" nome="Grande" precoCentavos={500} checked={v} onChange={escolher} />`
 - **Pagina** (`Pagina.tsx`): Moldura de toda tela do app: título, descrição, ações e conteúdo. Não: Quadro de pedidos, cozinha, conversas, landing e páginas públicas têm desenho próprio. Ex.: `<Pagina titulo="Clientes" descricao="Quem já pediu.">conteúdo</Pagina>`
+- **PainelFlutuante** (`PainelFlutuante.tsx`): Painel de apoio no canto da tela, que não bloqueia a tela e segue usável sobre um Dialog (ex.: o Guia). Não: Pedir dado ou confirmar: Dialog. Aviso curto: useToast. Preso a um botão: CamadaFlutuante. Ex.: `{ligado && <PainelFlutuante rotulo="Guia">conteúdo</PainelFlutuante>}`
 - **PhoneInput** (`PhoneInput.tsx`): Digitar telefone com país. Entrega E.164. Não: Mostrar telefone protegido: TelefoneRevelavel. Ex.: `<PhoneInput value={fone} onChange={setFone} />`
 - **Placeholder** (`Placeholder.tsx`): Rota que ainda não tem tela. Não: Lista vazia: EmptyState. Ex.: `<Placeholder titulo="Relatórios" />`
 - **PularConteudo** (`PularConteudo.tsx`): Atalho de teclado para o conteúdo. Só nos layouts. Não: Telas não usam esta peça. Ex.: `<PularConteudo />`

@@ -7,7 +7,7 @@ import {
   AlertaClienteSuspeito, AreaErroConsole, Avatar, Badge, Banner, BellLogo, Button, CaixaMarcar, Card,
   ChavePixInput, ConfirmDialog, Contador, CopyLinkButton, DateInput, DicaTipoChave, Dialog, BotaoFecharDialog,
   EmptyState, ErrorState, Field, FormaEntregaDialog, GraficoBarras, GraficoColunas, IconChip, InfoHint, Input, MeterBar,
-  MoneyInput, MoneyText, OpcaoComPreco, Pagina, PhoneInput, Placeholder, RodapeSite, SecretField, SectionHeader,
+  MoneyInput, MoneyText, OpcaoComPreco, Pagina, PainelFlutuante, PhoneInput, Placeholder, RodapeSite, SecretField, SectionHeader,
   SegmentedControl, Select, SeletorPeriodo, SeloSuspeito, Skeleton, Spinner, StatCard, Switch, TableResponsive,
   Tabs, TelefoneRevelavel, Textarea, VerTaxas, useToast,
   BlocoPainel, BolhaMensagem, BotaoIcone, CampoBusca, CampoMensagem, CarregarMais, CartaoClicavel,
@@ -58,6 +58,7 @@ export default function Kit() {
   const [chave, setChave] = useState('')
   const [tipo, setTipo] = useState<Parameters<typeof ChavePixInput>[0]['escolha']>('')
   const [janela, setJanela] = useState<'dialogo' | 'confirma' | 'entrega' | null>(null)
+  const [painel, setPainel] = useState(false)
   const fechar = () => setJanela(null)
   const [busca, setBusca] = useState('')
   const [termo, setTermo] = useState('')
@@ -330,6 +331,10 @@ export default function Kit() {
           </ConfirmDialog>
           <FormaEntregaDialog aberto={janela === 'entrega'} codigo="A12" formaInformada={null} onEscolher={fechar} onCancelar={fechar} />
           <Tabs ariaLabel="Exemplo" ativa={aba} aoMudar={setAba} itens={[{ id: 'a', rotulo: 'Primeira', conteudo: <p className="py-3">Um.</p> }, { id: 'b', rotulo: 'Segunda', conteudo: <p className="py-3">Dois.</p> }]} />
+          <Peca nome="PainelFlutuante">
+            <Button variante="secondary" onClick={() => setPainel((v) => !v)}>Abrir ou fechar o painel</Button>
+            {painel && <PainelFlutuante rotulo="Exemplo de painel">Fica no canto e segue usável com uma janela aberta.</PainelFlutuante>}
+          </Peca>
           <Peca nome="BellLogo e Placeholder">
             <BellLogo className="size-8 text-dourado" />
             <div className="w-full"><Placeholder titulo="Placeholder" /></div>
