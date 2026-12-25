@@ -5,7 +5,6 @@ import { useCallback, useState } from 'react'
 import { FileUp, Plus, UtensilsCrossed, SlidersHorizontal } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { usePodeNaLojaAtiva, useTenant, useTituloComLoja } from '@/shared/tenant'
-import { TrazerDeLoja } from '@/shared/trazer_de_loja'
 import { Button, EmptyState, ErrorState, SegmentedControl, Skeleton, useToast, Pagina, Card } from '@/shared/ui'
 import type {
   CategoriaResolvida,
@@ -112,7 +111,6 @@ export default function Cardapio() {
       acoes={
         !podeEditar ? null : aba === 'cardapio' ? (
           <div className="flex flex-wrap gap-2 max-md:w-full">
-            <TrazerDeLoja areas={['cardapio']} className="max-md:w-full" />
             <Button variante="secondary" onClick={() => setImportarAberto(true)} className="max-md:flex-1">
               <FileUp strokeWidth={1.75} className="size-4" aria-hidden />
               Importar
@@ -208,6 +206,15 @@ export default function Cardapio() {
         </>
       )}
 
+      {/* Fora do bloco de edição: o atendente não edita o cardápio, mas desliga o item que acabou. */}
+      <DesligarItemDialog
+        aberto={itemADesligar !== null}
+        nome={itemADesligar?.nome ?? ''}
+        carregando={dispItem.isPending}
+        onEscolher={aoEscolherDesligar}
+        onCancelar={() => setItemADesligar(null)}
+      />
+
       {podeEditar && (
       <>
       <CategoriaDialog
@@ -239,13 +246,6 @@ export default function Cardapio() {
         grupoId={dlgOpcao.grupoId}
         grupos={grupos.data ?? []}
         onFechar={() => setDlgOpcao((s) => ({ ...s, aberto: false }))}
-      />
-      <DesligarItemDialog
-        aberto={itemADesligar !== null}
-        nome={itemADesligar?.nome ?? ''}
-        carregando={dispItem.isPending}
-        onEscolher={aoEscolherDesligar}
-        onCancelar={() => setItemADesligar(null)}
       />
       <ImportarCardapioDialog aberto={importarAberto} onFechar={() => setImportarAberto(false)} />
       </>
