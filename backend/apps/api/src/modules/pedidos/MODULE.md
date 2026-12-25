@@ -73,7 +73,8 @@ evento ao vivo.
   `ultima_linha`; cancelar o pedido inteiro = `problema`), recalcula totais na mesma transacao.
 - **Impressao:** so do snapshot, sem telefone, `Cache-Control: no-store`, auditoria `pedido.impresso`. Resposta JSON
   `{ formato, conteudo }`. Carimba o pagamento (G9): `Pagamento: <forma>` e, no dinheiro, `Troco para` e o troco a
-  devolver (`troco_para - total`, "sem troco" se nao sobra).
+  devolver (`troco_para - total`, "sem troco" se nao sobra). Pedido de entrega leva um QR Code que identifica o
+  pedido (`@whaviso/shared/comanda_qr`, só o id, sem dado do cliente); retirada e consumo no local saem sem QR.
 - **Pagamento (G9):** `forma_pagamento` (dinheiro/credito/debito/pix/outro) e `troco_para_centavos` (so com dinheiro;
   o servidor recusa `troco_so_dinheiro` 422, o banco tem o mesmo check) carimbados no pedido (migration 0056).
 - **Guarda de aceite (G7):** criar pedido novo e recusado com a loja pausada agora (409 `loja_pausada`) ou com a

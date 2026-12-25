@@ -2,12 +2,16 @@
 // de 58 mm (32 colunas) ou 80 mm (48) e HTML com CSS de impressao. Sem telefone; hora em SP.
 import { TZ, formatarValorBr } from '@whaviso/shared/datas'
 import { comandaEscPos, type LarguraBobina } from '@whaviso/shared/clientes'
+import { conteudoQrComanda, svgQrComanda } from '@whaviso/shared/comanda_qr'
 import type { PedidoDetalheSaida } from './schemas'
 
 const hora = new Intl.DateTimeFormat('pt-BR', {
   timeZone: TZ, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
 })
 export const horaSp = (iso: string): string => hora.format(new Date(iso))
+
+/** Só entrega leva QR: é ele que o motoboy fotografa para lançar a saída. Retirada não tem motoboy. */
+const levaQr = (p: PedidoDetalheSaida): boolean => p.modalidade === 'entrega'
 
 const ativos = (p: PedidoDetalheSaida) => p.itens.filter((i) => !i.cancelado)
 
@@ -97,7 +101,11 @@ export function comandaTexto(p: PedidoDetalheSaida, largura: number): string {
  * (`@whaviso/shared/clientes`): um agente local envia esses bytes direto a termica (porta RAW 9100).
  */
 export function comandaEscpos(p: PedidoDetalheSaida, largura: number): string {
-  const bytes = comandaEscPos({ texto: comandaTexto(p, largura), largura: largura as LarguraBobina })
+  const bytes = comandaEscPos({
+    texto: comandaTexto(p, largura),
+    largura: largura as LarguraBobina,
+    ...(levaQr(p) ? { qr: conteudoQrComanda(p.id) } : {}),
+  })
   return Buffer.from(bytes).toString('base64')
 }
 
@@ -116,13 +124,13 @@ export function comandaHtml(p: PedidoDetalheSaida): string {
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Pedido ${esc(p.codigo)}</title>
 <style>@page{margin:4mm}body{font-family:monospace;font-size:12px;width:76mm;margin:0}h1{font-size:16px;margin:0}
 .l{display:flex;justify-content:space-between}ul{margin:0;padding-left:14px}hr{border:0;border-top:1px dashed #000}
-.obs{margin:0}.tot{font-weight:bold}@media print{body{width:auto}}</style></head><body>
+.obs{margin:0}.tot{font-weight:bold}.qr{text-align:center;margin-top:2mm;break-inside:avoid}@media print{body{width:auto}}</style></head><body>
 <h1>PEDIDO ${esc(p.codigo)}</h1><div>${esc(horaSp(p.criado_em))}</div><div>${p.modalidade === 'retirada' ? 'RETIRADA' : 'ENTREGA'}</div>
 ${p.cliente?.nome ? `<div>Cliente: ${esc(p.cliente.nome)}</div>` : ''}${end}<hr>${linhas.join('')}<hr>
 <div class="l"><span>Subtotal</span><span>${esc(formatarValorBr(p.subtotal_centavos))}</span></div>
 ${p.modalidade === 'entrega' ? `<div class="l"><span>Entrega</span><span>${esc(formatarValorBr(p.taxa_entrega_centavos))}</span></div>` : ''}
 <div class="l tot"><span>TOTAL</span><span>${esc(formatarValorBr(p.total_centavos))}</span></div>
-${pagamentoHtml(p)}${p.observacao ? `<hr><div>Obs: ${esc(p.observacao)}</div>` : ''}</body></html>`
+${pagamentoHtml(p)}${p.observacao ? `<hr><div>Obs: ${esc(p.observacao)}</div>` : ''}${levaQr(p) ? `<div class="qr">${svgQrComanda(p.id)}</div>` : ''}</body></html>`
 }
 
 function pagamentoHtml(p: PedidoDetalheSaida): string {

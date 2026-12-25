@@ -25,6 +25,8 @@ export interface TrabalhoImpressao {
   cortar?: boolean
   /** Pulso na gaveta de dinheiro ao final (default false). */
   abrirGaveta?: boolean
+  /** Conteúdo do QR Code impresso centralizado depois do texto (só ASCII; ausente = sem QR). */
+  qr?: string
   /** Numero de vias impressas (default 1; ex.: cozinha + balcao). */
   vias?: number
 }
@@ -77,6 +79,22 @@ function bytesDaLinha(texto: string): number[] {
   return Array.from(texto, byteDeChar)
 }
 
+/** QR nativo da impressora (GS ( k): modelo 2, módulo 6, correção Q, grava os dados e imprime centralizado. */
+function bytesDoQr(conteudo: string): number[] {
+  if (!/^[\x20-\x7e]{1,200}$/.test(conteudo)) throw new Error('conteúdo inválido para o QR da comanda')
+  const dados = Array.from(conteudo, (c) => c.charCodeAt(0))
+  const tam = dados.length + 3
+  return [
+    ESC, 0x61, 0x01,
+    GS, 0x28, 0x6b, 0x04, 0x00, 0x31, 0x41, 0x32, 0x00,
+    GS, 0x28, 0x6b, 0x03, 0x00, 0x31, 0x43, 0x06,
+    GS, 0x28, 0x6b, 0x03, 0x00, 0x31, 0x45, 0x32,
+    GS, 0x28, 0x6b, tam & 0xff, tam >> 8, 0x31, 0x50, 0x30, ...dados,
+    GS, 0x28, 0x6b, 0x03, 0x00, 0x31, 0x51, 0x30,
+    LF, ESC, 0x61, 0x00,
+  ]
+}
+
 /**
  * Codifica a comanda em bytes ESC/POS. Puro e deterministico (sem rede, sem relogio). Inicializa a
  * impressora, seleciona CP860, imprime o cabecalho (primeira linha) em destaque centralizado e o
@@ -94,6 +112,7 @@ export function comandaEscPos(trabalho: TrabalhoImpressao): Uint8Array {
       b.push(...bytesDaLinha(linha), LF)
       if (i === 0) b.push(ESC, 0x45, 0x00, GS, 0x21, 0x00, ESC, 0x61, 0x00) // volta ao normal
     })
+    if (trabalho.qr) b.push(...bytesDoQr(trabalho.qr))
     b.push(ESC, 0x64, 0x03) // avanca 3 linhas
     if (cortar) b.push(GS, 0x56, 0x01) // corte parcial
   }

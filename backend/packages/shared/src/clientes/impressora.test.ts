@@ -69,6 +69,15 @@ describe('comandaEscPos (encoder puro)', () => {
     expect(contem(b, [0x73, 0x3f, LF])).toBe(true) // 's', '?'
   })
 
+  it('imprime o QR nativo com os dados do pedido, e nada de QR quando não pedido', () => {
+    const dados = Array.from('WV1:AB', (c) => c.charCodeAt(0))
+    const b = comandaEscPos(trabalho('x', { qr: 'WV1:AB' }))
+    expect(contem(b, [GS, 0x28, 0x6b, 9, 0, 0x31, 0x50, 0x30, ...dados])).toBe(true) // grava (tamanho = dados + 3)
+    expect(contem(b, [GS, 0x28, 0x6b, 3, 0, 0x31, 0x51, 0x30])).toBe(true) // imprime
+    expect(contem(comandaEscPos(trabalho('x')), [GS, 0x28, 0x6b])).toBe(false)
+    expect(() => comandaEscPos(trabalho('x', { qr: 'ação' }))).toThrow()
+  })
+
   it('repete o corpo por via (vias=2 => 2 cortes)', () => {
     const b = comandaEscPos(trabalho('x', { vias: 2 }))
     let cortes = 0

@@ -580,6 +580,9 @@ d('modulo pedidos (integracao)', () => {
       expect(h.corpo.formato).toBe('html')
       expect(h.corpo.conteudo).toContain('<!doctype html>')
       expect(h.corpo.conteudo).toContain('@media print')
+      // Entrega leva o QR que o motoboy fotografa; o id não aparece em texto.
+      expect(h.corpo.conteudo).toContain('aria-label="QR Code do pedido"')
+      expect(h.corpo.conteudo).not.toContain(p.id)
       const ev = await poolSuper.query("select 1 from public.eventos where tipo = 'pedido.impresso' and entidade_id = $1", [p.id])
       expect(ev.rowCount).toBeGreaterThanOrEqual(2)
       const ruim = await chamar(m, m.dono, m.A.loja, 'GET', `/${p.id}/impressao?largura=20`)

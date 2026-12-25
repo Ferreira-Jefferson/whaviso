@@ -12,6 +12,8 @@
     "./disponibilidade": "./src/disponibilidade/index.ts",
     "./pix": "./src/pix/index.ts",
     "./cifra": "./src/cifra/index.ts",
+    "./comanda_qr": "./src/comanda_qr/index.ts",
+    "./comanda_qr/leitor": "./src/comanda_qr/leitor.ts",
     "./pix_credencial": "./src/pix_credencial/index.ts",
     "./taxas": "./src/taxas/index.ts",
     "./sinal": "./src/sinal/index.ts",
@@ -31,7 +33,9 @@
     "date-fns": "^4.1.0",
     "pg": "^8.16.0",
     "pino": "^9.6.0",
-    "zod": "^4.0.0"
+    "qrcode-generator": "^2.0.4",
+    "zod": "^4.0.0",
+    "zxing-wasm": "^3.1.9"
   },
   "devDependencies": {
     "@types/pg": "^8.11.0"
