@@ -4,6 +4,7 @@
 // Nada aqui entra em producao (ver vite.config: alias so no mode 'qa'; qa.html nao e input do build).
 
 import { PADRAO_DA_LOJA } from '@/shared/permissoes'
+import { quadroFalso } from './pedidos_falsos'
 
 /** UUID v4 valido e estavel a partir de um numero. */
 export function u(n: number): string {
@@ -15,75 +16,6 @@ const agora = Date.now()
 /** ISO com offset, deslocado `min` minutos no passado. */
 function iso(minAtras = 0): string {
   return new Date(agora - minAtras * 60_000).toISOString()
-}
-
-// ---------------------------------------------------------------- pedidos
-function card(n: number, over: Record<string, unknown>) {
-  return {
-    id: u(1000 + n),
-    codigo: `#${1040 + n}`,
-    status: 'novo',
-    origem: 'whatsapp',
-    modalidade: 'entrega',
-    total_centavos: 4890,
-    qtd_itens: 2,
-    cliente_nome: 'Cliente',
-    cliente_suspeito: false,
-    cliente_suspeito_motivo: null,
-    problema_motivo: null,
-    motoboy_nome: null,
-    corrida_id: null,
-    ordem_parada: null,
-    zona_id: null,
-    forma_pagamento: null,
-    troco_para_centavos: null,
-    fiado: false,
-    observacao: null,
-    endereco_resumo: null,
-    agendado_para: null,
-    sinal_centavos: 0,
-    itens: [],
-    criado_em: iso(8),
-    destinos: ['em_preparo', 'problema'],
-    ...over,
-  }
-}
-
-const pedidosKanban = {
-  colunas: {
-    novo: {
-      itens: [
-        card(1, { codigo: '#1041', cliente_nome: 'Mariana Lopes', total_centavos: 5890, qtd_itens: 3, criado_em: iso(4) }),
-        card(2, { codigo: '#1042', cliente_nome: 'Joao Vitor', modalidade: 'retirada', total_centavos: 2990, qtd_itens: 1, criado_em: iso(11) }),
-      ],
-      proximoCursor: null,
-    },
-    em_preparo: {
-      itens: [
-        card(3, { codigo: '#1039', status: 'em_preparo', cliente_nome: 'Paula Reis', total_centavos: 7450, qtd_itens: 4, criado_em: iso(18), destinos: ['saiu_entrega', 'problema'] }),
-      ],
-      proximoCursor: null,
-    },
-    saiu_entrega: {
-      itens: [
-        card(4, { codigo: '#1037', status: 'saiu_entrega', cliente_nome: 'Carlos Henrique', motoboy_nome: 'Rafael (moto)', total_centavos: 6120, qtd_itens: 2, criado_em: iso(34), destinos: ['entregue', 'problema'] }),
-      ],
-      proximoCursor: null,
-    },
-    entregue: {
-      itens: [
-        card(5, { codigo: '#1033', status: 'entregue', origem: 'ifood', cliente_nome: 'Luiza Martins', total_centavos: 3990, qtd_itens: 1, criado_em: iso(62), destinos: [] }),
-        card(6, { codigo: '#1031', status: 'entregue', origem: 'manual', modalidade: 'retirada', cliente_nome: 'Pedro Alves', total_centavos: 8800, qtd_itens: 5, criado_em: iso(75), destinos: [] }),
-      ],
-      proximoCursor: null,
-    },
-    problema: {
-      itens: [
-        card(7, { codigo: '#1029', status: 'problema', cliente_nome: 'Sem nome', problema_motivo: 'Endereço não encontrado', total_centavos: 4500, qtd_itens: 2, criado_em: iso(90), destinos: ['em_preparo'] }),
-      ],
-      proximoCursor: null,
-    },
-  },
 }
 
 // ---------------------------------------------------------------- conversas
@@ -594,7 +526,7 @@ export function mockFor(path: string): unknown {
     case '/onboarding':
       return { etapas: [], concluidas: 0, total: 0, completo: true }
     case '/pedidos':
-      return pedidosKanban
+      return quadroFalso()
     case '/conversas':
       return conversasLista
     case '/cardapio':
