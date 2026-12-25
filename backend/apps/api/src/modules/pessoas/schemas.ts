@@ -17,6 +17,8 @@ export {
   PessoaEntregaEntrada,
   PessoaEntregaSaida,
   PessoaEntregaPixSaida,
+  TrazerDeLojaEntrada,
+  TrazerDeLojaSaida,
   EscalaCriarEntrada,
   EscalaAtualizarEntrada,
   EscalaSaida,

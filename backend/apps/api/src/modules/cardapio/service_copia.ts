@@ -5,9 +5,9 @@
 // (mesmo nome) não é duplicado: entra na contagem de ignorados. Nunca cruza contas: o destino
 // precisa estar no escopo do usuário (mesma conta) e ser gerido por ele.
 import { comTransacao, consultar, consultarUm, sql, type Executor, type Pool } from '@whaviso/shared/db'
-import type { EscopoLoja } from '@whaviso/shared/contracts'
+import type { EscopoLoja, TrazerDeLojaSaida } from '@whaviso/shared/contracts'
 import { naoEncontrado, regraNegocio } from '../../shared/http_errors'
-import { papelPermite } from '../../shared/tenant'
+import { papelPermite, prepararTrazerDeLoja } from '../../shared/tenant'
 import { carregarDados, type DadosCardapio, type GrupoRow } from './repo'
 import { auditar, inserirCategoria, inserirGrupo, inserirItem, inserirOpcao, upsertVinculoItem } from './repo_escrita'
 import { resolverGruposDoItem } from './resolvedor'
@@ -154,6 +154,32 @@ class Copiadora {
     await auditar(this.tx, this.destino, 'cardapio.item_alterado', 'item', novoId, { acao: 'copiado_de_outra_loja' })
     return novoId
   }
+}
+
+/**
+ * Traz o cardápio inteiro de outra loja para a loja ativa. Só o que está ligado lá: a cópia nasce
+ * ligada, então trazer item ou categoria desligados colocaria à venda o que a loja parou de vender.
+ */
+export async function trazerCardapioDeLoja(
+  pool: Pool,
+  escopo: EscopoLoja,
+  destino: string,
+  origem: string,
+): Promise<TrazerDeLojaSaida> {
+  return comTransacao(pool, async (tx) => {
+    await prepararTrazerDeLoja(tx, escopo, origem, destino, 'cardapio:ver')
+    const [orig, dest] = [await carregarDados(tx, origem), await carregarDados(tx, destino)]
+    const copiadora = new Copiadora(tx, destino, orig, dest)
+    let copiados = 0
+    let ignorados = 0
+    for (const c of orig.categorias.filter((x) => x.ativo)) {
+      for (const i of orig.itens.filter((x) => x.ativo && x.categoria_id === c.id)) {
+        if (await copiadora.item(i.id)) copiados++
+        else ignorados++
+      }
+    }
+    return { copiados, ignorados }
+  })
 }
 
 export async function copiarItensParaLoja(

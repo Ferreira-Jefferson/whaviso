@@ -1,9 +1,10 @@
 // Regras de zonas de entrega. Sem Fastify aqui: recebe pool e dados ja validados na borda.
 // Erros de dominio via shared/http_errors. Nenhum dado pessoal vai a log nem a evento.
 import { comTransacao, type Executor, type Pool } from '@whaviso/shared/db'
-import { ZonaAreaPoligono, ZonaAreaRaio } from '@whaviso/shared/contracts'
+import { ZonaAreaPoligono, ZonaAreaRaio, type EscopoLoja } from '@whaviso/shared/contracts'
 import { conflito, naoEncontrado, regraNegocio } from '../../shared/http_errors'
 import type { ClienteMapas } from '@whaviso/shared/clientes'
+import { nomeComparavel, prepararTrazerDeLoja } from '../../shared/tenant'
 import { escolherZona, modoCobrancaDaLoja } from '../../shared/area_entrega/casamento'
 import { coordenadaDaZona, type EnderecoGeo } from '../../shared/area_entrega/coordenadas'
 import { normalizarBairro } from './geo'
@@ -148,6 +149,46 @@ export async function criarLote(pool: Pool, a: Ator, l: ZonaLote) {
   const todas = await repo.listar(pool, a.lojaId, false)
   const conjunto = new Set(ids)
   return { itens: todas.filter((z) => conjunto.has(z.id)).map(paraSaida) }
+}
+
+/** Zona de bairro repete pelo bairro; raio e polígono, pelo nome. */
+const chaveDaZona = (z: Pick<repo.ZonaLinha, 'tipo' | 'bairro' | 'nome'>): string =>
+  z.tipo === 'bairro' && z.bairro ? `bairro:${normalizarBairro(z.bairro)}` : `${z.tipo}:${nomeComparavel(z.nome)}`
+
+/**
+ * Traz de outra loja da conta as zonas ativas, com os mesmos preços. Zona que a loja ativa já tem fica
+ * com o preço que está. É cópia: mudar ou desativar numa loja não mexe na outra. Loja ainda sem zona
+ * ativa também recebe o modo de cobrança (bairro ou distância) e o valor padrão do motoboy.
+ */
+export async function trazerDeLoja(pool: Pool, escopo: EscopoLoja, a: Ator, origem: string) {
+  return comTransacao(pool, async (tx) => {
+    await prepararTrazerDeLoja(tx, escopo, origem, a.lojaId, 'zonas_entrega:ver')
+    await repo.travarLoja(tx, a.lojaId)
+    const daOrigem = await repo.listarAtivas(tx, origem)
+    // A desativada também conta como "já existe": trazer não desfaz uma decisão desta loja.
+    const daqui = await repo.listar(tx, a.lojaId, true)
+    const semZonaAtiva = !daqui.some((z) => z.ativo)
+    const vistas = new Set(daqui.map(chaveDaZona))
+    let copiados = 0
+    for (const z of daOrigem) {
+      const chave = chaveDaZona(z)
+      if (vistas.has(chave)) continue
+      vistas.add(chave)
+      const id = await repo.inserir(tx, a.lojaId, z)
+      await repo.registrarEvento(tx, {
+        lojaId: a.lojaId,
+        tipo: 'zona.criada',
+        zonaId: id,
+        detalhes: { user_id: a.userId, tipo: z.tipo, origem_loja_id: origem },
+      })
+      copiados++
+    }
+    if (semZonaAtiva && copiados > 0) {
+      await repo.definirModoCobranca(tx, a.lojaId, await modoCobrancaDaLoja(tx, origem))
+      await repo.guardarValorMotoboyPadrao(tx, a.lojaId, (await repo.lerValorMotoboyPadrao(tx, origem)) ?? undefined)
+    }
+    return { copiados, ignorados: daOrigem.length - copiados }
+  })
 }
 
 export async function atualizar(pool: Pool, a: Ator, id: string, p: ZonaPatch): Promise<ZonaDto> {

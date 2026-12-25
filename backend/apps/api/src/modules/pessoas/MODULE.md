@@ -15,6 +15,8 @@ revelado sob permissao elevada.
   - Pessoas: `GET /`, `POST /`, `GET|PATCH /:id`, `POST /:id/telefone/revelar`.
   - Entrega (so cargo motoboy): `PUT /:id/entrega` (upsert veiculo/placa/Pix/regime),
     `POST /:id/entrega/pix/revelar` (papel dono/gerente, rate limit 10/min, `no-store`).
+  - `POST /trazer` `{ loja_origem_id }`: copia as pessoas ativas de outra loja da conta, menos motoboys (rota própria em
+    `motoboys_conta`). Vêm nome, cargo, telefone e observações; escala e acesso ao painel não vêm. Arquivar vale só na loja.
   - Escalas: `GET|POST /:id/escalas`, `PATCH /escalas/:id`, `POST /escalas/:id/desativar`.
 
 ## Permissoes

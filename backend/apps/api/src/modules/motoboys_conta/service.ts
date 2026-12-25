@@ -1,10 +1,10 @@
 // Regra do motoboy da conta. Sem Fastify aqui: recebe o escopo ja resolvido pelo kernel de tenant.
 // O que o usuario ve e muda e sempre limitado as lojas do escopo; gerir exige `pessoas:gerir` na loja
 // afetada. A identidade nunca cruza contas (a conta vem do escopo e o banco barra por trigger).
-import type { EscopoLoja } from '@whaviso/shared/contracts'
-import { comTransacao, type Pool } from '@whaviso/shared/db'
+import type { EscopoLoja, TrazerDeLojaSaida } from '@whaviso/shared/contracts'
+import { comTransacao, type Executor, type Pool } from '@whaviso/shared/db'
 import { conflito, naoEncontrado, proibido, regraNegocio } from '../../shared/http_errors'
-import { permite } from '../../shared/tenant'
+import { nomeComparavel, permite, prepararTrazerDeLoja } from '../../shared/tenant'
 import * as repo from './repo'
 import type { MotoboyContaListaDto } from './schemas'
 
@@ -27,6 +27,19 @@ export const atorDoEscopo = (e: EscopoLoja & { loja_ativa: string }): Ator => ({
 const podeGerir = (a: Ator, lojaId: string): boolean => {
   const papel = a.papelPorLoja[lojaId]
   return !!papel && permite('loja', papel, 'pessoas:gerir')
+}
+
+/** Cria na loja de destino o cadastro (pessoa e linha de entrega) da mesma identidade. */
+async function criarNaLoja(
+  tx: Executor,
+  origem: { motoboy_id: string; pessoa_id: string | null },
+  grupo: { id: string; nome: string },
+  destino: string,
+): Promise<void> {
+  const cargo = await repo.cargoMotoboyId(tx)
+  if (!cargo) throw regraNegocio('cargo_motoboy_ausente', 'Cargo motoboy não encontrado')
+  const pessoa = await repo.copiarPessoa(tx, origem.pessoa_id, grupo.nome, destino, cargo.id)
+  await repo.copiarMotoboy(tx, origem.motoboy_id, destino, pessoa!.id, grupo.id)
 }
 
 export function criarServicoMotoboysConta(pool: Pool) {
@@ -64,16 +77,41 @@ export function criarServicoMotoboysConta(pool: Pool) {
           // Origem dos dados: uma loja do grupo que o usuario enxerga (prefere a loja ativa).
           const origem = linhas.find((l) => l.loja_id === a.lojaAtiva) ?? linhas.find((l) => a.lojaIds.includes(l.loja_id))
           if (!origem) throw naoEncontrado('Motoboy não encontrado')
-          const cargo = await repo.cargoMotoboyId(tx)
-          if (!cargo) throw regraNegocio('cargo_motoboy_ausente', 'Cargo motoboy não encontrado')
-          const pessoa = await repo.copiarPessoa(tx, origem.pessoa_id, g.nome, lojaId, cargo.id)
-          await repo.copiarMotoboy(tx, origem.motoboy_id, lojaId, pessoa!.id, grupoId)
+          await criarNaLoja(tx, origem, g, lojaId)
         }
         await repo.registrarEvento(tx, {
           lojaId, tipo: 'motoboy_conta.loja_vinculada', entidadeId: grupoId, detalhes: { user_id: a.userId },
         })
       })
       return this.listar(a)
+    },
+
+    /**
+     * Traz para a loja ativa todos os motoboys ativos de outra loja, na MESMA identidade (um cadastro só).
+     * Quem já tem cadastro aqui fica como está, até o desativado: alguém o desligou desta loja de propósito.
+     * Homônimo de outro grupo também não entra: seria a mesma pessoa duas vezes (o dono une na tela).
+     */
+    async trazerDeLoja(escopo: EscopoLoja, a: Ator, origem: string): Promise<TrazerDeLojaSaida> {
+      return comTransacao(pool, async (tx) => {
+        await prepararTrazerDeLoja(tx, escopo, origem, a.lojaAtiva, 'pessoas:ver')
+        const daOrigem = await repo.ativosDaLoja(tx, origem)
+        const daqui = await repo.cadastradosNaLoja(tx, a.lojaAtiva)
+        const grupos = new Set(daqui.map((m) => m.grupo_id))
+        const nomes = new Set(daqui.map((m) => nomeComparavel(m.nome)))
+        let copiados = 0
+        for (const m of daOrigem) {
+          if (grupos.has(m.grupo_id) || nomes.has(nomeComparavel(m.nome))) continue
+          const g = await repo.travarGrupo(tx, m.grupo_id, a.contaId)
+          if (!g) continue
+          await criarNaLoja(tx, m, g, a.lojaAtiva)
+          await repo.registrarEvento(tx, {
+            lojaId: a.lojaAtiva, tipo: 'motoboy_conta.loja_vinculada', entidadeId: g.id,
+            detalhes: { user_id: a.userId, origem_loja_id: origem },
+          })
+          copiados++
+        }
+        return { copiados, ignorados: daOrigem.length - copiados }
+      })
     },
 
     /**

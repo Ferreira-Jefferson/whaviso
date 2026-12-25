@@ -6,6 +6,7 @@ export {
   criarLeitorEscopoSql,
 } from './leitor_escopo'
 export { comCoalescencia } from './cache_escopo'
+export { prepararTrazerDeLoja, nomeComparavel } from './trazer_loja'
 export { montarEscopoLoja, ErroEscopoAmbiguo } from './escopo'
 export {
   fragmentoLojaIds,

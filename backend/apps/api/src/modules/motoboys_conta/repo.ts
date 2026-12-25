@@ -47,6 +47,30 @@ export function linhasDoGrupo(ex: Executor, grupoId: string, contaId: string) {
   )
 }
 
+/**
+ * Motoboys ativos de uma loja (ordem fixa por grupo, para travar sem deadlock). Quem trocou de cargo
+ * fica de fora: vem como funcionário, e trazer os dois criaria a mesma pessoa duas vezes.
+ */
+export function ativosDaLoja(ex: Executor, lojaId: string) {
+  return consultar<{ grupo_id: string; motoboy_id: string; pessoa_id: string | null; nome: string }>(
+    ex,
+    sql`select m.motoboy_conta_id as grupo_id, m.id as motoboy_id, m.pessoa_id, m.nome
+          from public.motoboys m
+          left join public.pessoas p on p.id = m.pessoa_id
+          left join public.cargos c on c.id = p.cargo_id
+         where m.loja_id = ${lojaId} and m.ativo and (p.id is null or c.chave = 'motoboy')
+         order by m.motoboy_conta_id`,
+  )
+}
+
+/** Todos os motoboys de uma loja, inclusive os desativados (para não repetir cadastro). */
+export function cadastradosNaLoja(ex: Executor, lojaId: string) {
+  return consultar<{ grupo_id: string; nome: string }>(
+    ex,
+    sql`select motoboy_conta_id as grupo_id, nome from public.motoboys where loja_id = ${lojaId}`,
+  )
+}
+
 export function cargoMotoboyId(ex: Executor) {
   return consultarUm<{ id: string }>(
     ex,
@@ -74,17 +98,20 @@ export function copiarPessoa(ex: Executor, origemPessoaId: string | null, nome: 
   )
 }
 
-/** Cria a linha de entrega na loja de destino, na mesma identidade, copiando veiculo, placa e Pix. */
+/**
+ * Cria a linha de entrega na loja de destino, na mesma identidade, copiando veículo, placa e Pix.
+ * O regime NÃO vem junto: diária e fixo mensal são de uma loja só. Copiados, o acerto da conta
+ * somaria o mesmo fixo uma vez por loja. A linha nova nasce recebendo por entrega.
+ */
 export function copiarMotoboy(
   ex: Executor, origemMotoboyId: string, destinoLojaId: string, destinoPessoaId: string, grupoId: string,
 ) {
   return consultarUm<{ id: string }>(
     ex,
     sql`insert into public.motoboys
-          (loja_id, pessoa_id, nome, veiculo, placa, pix_tipo, pix_hash, pix_cifrado,
-           regime_pagamento, periodicidade_fixo, valor_fixo_centavos, motoboy_conta_id)
+          (loja_id, pessoa_id, nome, veiculo, placa, pix_tipo, pix_hash, pix_cifrado, motoboy_conta_id)
         select ${destinoLojaId}, ${destinoPessoaId}, o.nome, o.veiculo, o.placa, o.pix_tipo, o.pix_hash,
-               o.pix_cifrado, o.regime_pagamento, o.periodicidade_fixo, o.valor_fixo_centavos, ${grupoId}
+               o.pix_cifrado, ${grupoId}
           from public.motoboys o where o.id = ${origemMotoboyId}
         returning id`,
   )

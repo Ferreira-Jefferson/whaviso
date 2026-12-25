@@ -5,11 +5,12 @@ import { HttpError } from '../../shared/http_errors'
 import { cifraPadrao, type Cifra } from './cripto'
 import { criarServicoPessoas, type Ator } from './service'
 import { atualizarCargo, criarCargo, listarCargos } from './service_cargos'
+import { trazerPessoasDeLoja } from './service_trazer'
 import {
   CargoAtualizarEntrada, CargoCriarEntrada, CargoListaSaida, CargoSaida, EscalaAtualizarEntrada,
   EscalaCriarEntrada, EscalaListaSaida, EscalaSaida, PessoaAtualizarEntrada, PessoaCriarEntrada,
   PessoaDetalheSaida, PessoaEntregaEntrada, PessoaEntregaPixSaida, PessoaEntregaSaida, PessoaListaSaida,
-  PessoaSaida, PessoaTelefoneSaida, IdParams,
+  PessoaSaida, PessoaTelefoneSaida, IdParams, TrazerDeLojaEntrada, TrazerDeLojaSaida,
 } from './schemas'
 
 /** Loja efetiva = SO a do escopo resolvido (nunca corpo/query). */
@@ -57,6 +58,12 @@ export function criarPessoasRoutes(cifra?: Cifra): FastifyPluginAsync {
       ...loja(), preHandler: gerir,
       schema: { body: PessoaCriarEntrada, response: { 201: PessoaSaida } },
     }, async (req, reply) => reply.status(201).send(await svc.criar(ator(req), req.body)))
+
+    // Traz os funcionários de outra loja da conta. Destino = loja ativa.
+    app.post('/trazer', {
+      ...loja(), preHandler: gerir,
+      schema: { body: TrazerDeLojaEntrada, response: { 200: TrazerDeLojaSaida } },
+    }, async (req) => trazerPessoasDeLoja(app.pool, req.escopo!, ator(req), req.body.loja_origem_id))
 
     app.get('/:id', {
       ...loja(), preHandler: ver,

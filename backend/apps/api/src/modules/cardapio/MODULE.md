@@ -12,7 +12,11 @@ atendente le e liga/desliga disponibilidade.
   `POST /grupos/:id/opcoes`, `PUT /grupos/:id/opcoes/ordem`, `PATCH /opcoes/:id`,
   `POST /categorias`, `PUT /categorias/ordem`, `PATCH /categorias/:id`, `PUT /categorias/:id/grupos`,
   `POST /itens`, `PATCH /itens/:id`, `PUT /itens/:id/grupos`,
-  `POST /itens/:id/disponibilidade`, `POST /opcoes/:id/disponibilidade`
+  `POST /itens/:id/disponibilidade`, `POST /opcoes/:id/disponibilidade`,
+  `POST /trazer` `{ loja_origem_id }` (copia o cardápio ativo de outra loja da conta para a loja do header; o que já existe pelo nome fica como está)
+
+## Cópia entre lojas
+- É cópia, não ligação: depois dela, preço, disponibilidade e arquivamento valem só na loja em que foram feitos.
 
 ## Especialistas consumidos
 - `@whaviso/shared/db` (consultar/sql/comTransacao: unica via de dados), `@whaviso/shared/datas`

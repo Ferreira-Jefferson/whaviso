@@ -12,6 +12,8 @@ export {
   ZonaListaQuery,
   ZonaCobrancaEntrada,
   ZonaCobrancaSaida,
+  TrazerDeLojaEntrada,
+  TrazerDeLojaSaida,
   type ZonaCobrancaDto,
   ResolverZonaEntrada,
   ResolverZonaSaida,

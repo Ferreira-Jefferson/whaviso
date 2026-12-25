@@ -4,6 +4,7 @@ import { HttpError } from '../../shared/http_errors'
 import { atorDoEscopo, criarServicoMotoboysConta, type Ator } from './service'
 import {
   IdParams, LojaParams, MotoboyContaAtenderEntrada, MotoboyContaListaSaida, MotoboyContaUnirEntrada,
+  TrazerDeLojaEntrada, TrazerDeLojaSaida,
 } from './schemas'
 
 /** Escopo efetivo = SO o resolvido pelo kernel (lojas do usuario na conta); nunca corpo/query. */
@@ -25,6 +26,12 @@ export const motoboysContaRoutes: FastifyPluginAsync = async (instancia) => {
     ...loja(), preHandler: ver,
     schema: { response: { 200: MotoboyContaListaSaida } },
   }, async (req) => svc.listar(ator(req)))
+
+  // Traz todos os motoboys de outra loja da conta. Destino = loja ativa.
+  app.post('/trazer', {
+    ...escrita, preHandler: gerir,
+    schema: { body: TrazerDeLojaEntrada, response: { 200: TrazerDeLojaSaida } },
+  }, async (req) => svc.trazerDeLoja(req.escopo!, ator(req), req.body.loja_origem_id))
 
   app.post('/:id/lojas', {
     ...escrita, preHandler: gerir,

@@ -6,6 +6,8 @@ import {
   IdParams,
   ResolverZonaEntrada,
   ResolverZonaSaida,
+  TrazerDeLojaEntrada,
+  TrazerDeLojaSaida,
   ZonaAtualizarEntrada,
   ZonaCobrancaEntrada,
   ZonaCobrancaSaida,
@@ -58,6 +60,13 @@ async function registrar(instancia: Parameters<FastifyPluginAsync>[0], mapas: Cl
     '/lote',
     { ...gerir, schema: { body: ZonaLoteEntrada, response: { 201: ZonaListaSaida } } },
     async (req, reply) => reply.status(201).send(await service.criarLote(app.pool, ator(req), req.body)),
+  )
+
+  // Traz as zonas e os preços de outra loja da conta. Destino = loja ativa.
+  app.post(
+    '/trazer',
+    { ...gerir, schema: { body: TrazerDeLojaEntrada, response: { 200: TrazerDeLojaSaida } } },
+    async (req) => service.trazerDeLoja(app.pool, req.escopo!, ator(req), req.body.loja_origem_id),
   )
 
   // Como a loja cobra a entrega (bairro ou distância). Rota literal tem precedência sobre /:id.

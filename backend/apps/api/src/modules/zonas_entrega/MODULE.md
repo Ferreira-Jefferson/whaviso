@@ -12,6 +12,8 @@ Tambem resolve "este endereco cai em qual zona e quanto custa a entrega", que pr
   - `POST /`, `PATCH /:id`, `POST /:id/ativar`, `POST /:id/desativar`, `POST /lote`: `loja:gerir`
     (dono e gerente).
   - `POST /resolver`: qualquer papel (o atendente precifica a entrega na conversa).
+  - `POST /trazer` `{ loja_origem_id }`: copia as zonas ativas de outra loja da conta para a loja do header. O bairro
+    que já existe, mesmo desativado, fica como está. É cópia: mudar ou desativar depois vale só na loja.
 
 ## Permissoes
 Escrita exige `loja:gerir`; leitura e `resolver` so exigem escopo de loja (atendente le).

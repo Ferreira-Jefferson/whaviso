@@ -55,7 +55,8 @@
     "sessao.ts",
     "suporte.ts",
     "tool.ts",
+    "trazer_loja.ts",
     "zonas_entrega.ts"
   ],
-  "hash": "3fbbe7896b0814d7cf5594525312a54e88a192e0b2fe6b769eeb845b61281839"
+  "hash": "97be3ff45f404ef72d06583ec3fd52d55fb50f8ce09911569459bdac6726d25c"
 }

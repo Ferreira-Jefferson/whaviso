@@ -88,6 +88,18 @@ export async function listarPessoas(exec: Executor, lojaId: string, incluirInati
   )
 }
 
+/** Equipe sem os motoboys, com os arquivados e sem limite: base de "trazer de outra loja". */
+export async function listarPessoasParaTrazer(exec: Executor, lojaId: string) {
+  return consultar<PessoaLinha>(
+    exec,
+    sql`select ${COLS_PESSOA}
+          from public.pessoas p
+          join public.cargos c on c.id = p.cargo_id
+         where p.loja_id = ${lojaId} and c.chave is distinct from 'motoboy'
+         order by p.nome, p.id`,
+  )
+}
+
 export async function obterPessoa(exec: Executor, lojaId: string, id: string) {
   return consultarUm<PessoaLinha>(
     exec,

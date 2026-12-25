@@ -7,6 +7,8 @@ export {
   MotoboyContaAtenderEntrada,
   MotoboyContaListaSaida,
   MotoboyContaUnirEntrada,
+  TrazerDeLojaEntrada,
+  TrazerDeLojaSaida,
   type MotoboyContaListaSaida as MotoboyContaListaDto,
 } from '@whaviso/shared/contracts'
 

@@ -2,6 +2,7 @@
 import type { FastifyInstance } from 'fastify'
 import type { ZodTypeProvider } from 'fastify-type-provider-zod'
 import { z } from 'zod'
+import { TrazerDeLojaEntrada, TrazerDeLojaSaida } from '@whaviso/shared/contracts'
 import { ACESSO, aoEditar, lojaDoEscopo } from './contexto'
 import {
   CategoriaAtualizar,
@@ -26,7 +27,7 @@ import {
   definirGruposDaCategoria,
   reordenarCategorias,
 } from './service_categorias'
-import { copiarItensParaLoja } from './service_copia'
+import { copiarItensParaLoja, trazerCardapioDeLoja } from './service_copia'
 import { aplicarImportacao } from './service_importacao'
 import { atualizarItem, criarItem, definirExcecoesDoItem } from './service_itens'
 
@@ -82,6 +83,12 @@ export async function rotasCatalogo(instancia: FastifyInstance): Promise<void> {
     { ...editar, schema: { body: CopiarItensEntrada, response: { 200: CopiarItensSaida } } },
     async (req) =>
       copiarItensParaLoja(app.pool, req.escopo!, lojaDoEscopo(req), req.body.loja_destino_id, req.body.item_ids),
+  )
+  // Traz o cardápio inteiro de outra loja da conta. Destino = loja ativa.
+  app.post(
+    '/trazer',
+    { ...editar, schema: { body: TrazerDeLojaEntrada, response: { 200: TrazerDeLojaSaida } } },
+    async (req) => trazerCardapioDeLoja(app.pool, req.escopo!, lojaDoEscopo(req), req.body.loja_origem_id),
   )
   app.put(
     '/itens/:id/grupos',
