@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Users } from 'lucide-react'
-import { formatarData, rotuloCliente } from '@/shared/format'
+import { formatarData, rotuloCliente, telefoneDoCliente } from '@/shared/format'
 import { Avatar, SeloSuspeito, CampoBusca, CarregarMais, cn, EmptyState, ErrorState, Skeleton, TableResponsive, type ColunaTabela, Pagina, Card } from '@/shared/ui'
 import { useClientes, type ClienteItem } from '../api'
 import { CelulaPedidos } from '../components/CelulaPedidos'
@@ -25,7 +25,7 @@ const COLUNAS: ReadonlyArray<ColunaTabela<ClienteItem>> = [
     chave: 'telefone',
     titulo: 'Telefone',
     render: (c) => (
-      <span className="tabular-nums text-tinta-2">{c.telefone_mascarado ?? 'Não informado'}</span>
+      <span className="tabular-nums text-tinta-2">{telefoneDoCliente(c)}</span>
     ),
   },
   {

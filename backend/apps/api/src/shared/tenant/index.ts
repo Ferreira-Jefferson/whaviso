@@ -7,6 +7,7 @@ export {
 } from './leitor_escopo'
 export { comCoalescencia } from './cache_escopo'
 export { prepararTrazerDeLoja, nomeComparavel } from './trazer_loja'
+export { podeVerDadosSensiveis } from './dados_sensiveis'
 export { montarEscopoLoja, ErroEscopoAmbiguo } from './escopo'
 export {
   fragmentoLojaIds,

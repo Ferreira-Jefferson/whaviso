@@ -19,7 +19,7 @@ evento ao vivo.
 
 ## Especialistas consumidos
 - `@whaviso/shared/db` (sql, comTransacao, `notificar`), `@whaviso/shared/contracts`, `@whaviso/shared/datas`,
-  `@whaviso/shared/cifra` (so para mascarar telefone), `shared/http_errors`, `shared/tenant` (`escopoLoja`).
+  `@whaviso/shared/cifra` (só para o telefone do cliente), `shared/http_errors`, `shared/tenant` (`escopoLoja`).
 
 ## Tabelas
 - dono de escrita: `pedidos`, `itens_pedido`, `itens_pedido_opcoes` (sem DELETE; linha removida = `cancelado = true`).
@@ -32,7 +32,7 @@ evento ao vivo.
   sempre com `loja_id`. As regras PURAS do resolvedor (heranca categoria -> item, disponibilidade
   `ativo`/`esgotado_ate`, programacao em America/Sao_Paulo) estao replicadas em `cardapio_leitura.ts` porque o
   resolvedor ainda vive no modulo cardapio e nao subiu ao kernel. Quando subir, trocar a copia pelo kernel.
-- Clientes: `clientes` (existencia por loja, nome, `telefone_cifrado` so para MASCARAR) e `enderecos` (ativo e do cliente).
+- Clientes: `clientes` (existencia por loja, nome, `telefone_cifrado` para o telefone do detalhe) e `enderecos` (ativo e do cliente).
 
 ## Regras
 - Cliente suspeito: card (quadro e encomendas) e detalhe trazem `cliente_suspeito` e `cliente_suspeito_motivo`, lidos de `clientes` no join que já existe. O motivo é só para a equipe.
@@ -93,7 +93,7 @@ evento ao vivo.
 
 ## Contratos (espelhar no front)
 `schemas.ts`: `PedidoCriarManualEntrada`, `PedidoStatusEntrada`, `KanbanQuery`, `PedidoKanbanSaida` (colunas com
-`itens: PedidoCard[]` e `proximoCursor`), `PedidoDetalheSaida` (itens/opcoes em snapshot, cliente com telefone mascarado,
+`itens: PedidoCard[]` e `proximoCursor`), `PedidoDetalheSaida` (itens/opcoes em snapshot, cliente com telefone completo para dono/gerente e mascarado para os demais,
 endereco, `destinos`), `PedidoImpressaoSaida`.
 
 ## Fora de escopo

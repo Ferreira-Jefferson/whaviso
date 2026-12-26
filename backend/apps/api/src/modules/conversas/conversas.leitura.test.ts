@@ -11,7 +11,7 @@ if (!online) console.warn('[conversas] banco inacessivel: testes de integracao P
 
 d('conversas: leitura, isolamento e seguranca', () => {
   const h = criarHarness()
-  it('lista: contatos sem nome se distinguem pelo final do número, sem expor o número (joana-r11-001)', async () => {
+  it('lista: contato sem nome: dono vê o número completo; atendente, só o final (joana-r11-001)', async () => {
     process.env['MASTER_KEY'] ??= 'chave-mestra-so-de-teste-0123456789abcdef'
     const m = await h.novo()
     const a = await criarCliente(m.lojaId, null, '+5511999991111')
@@ -21,11 +21,25 @@ d('conversas: leitura, isolamento e seguranca', () => {
     await h.montar()
     const r = await h.app.inject({ method: 'GET', url: '/v1/conversas', headers: bearer(m.userId) })
     const rot = (id: string) => r.json().itens.find((i: { id: string }) => i.id === id).cliente.rotulo
-    expect(rot(ca)).toBe('Cliente sem nome · final 1111')
-    expect(rot(cb)).toBe('Cliente sem nome · final 2222')
-    expect(r.body).not.toContain('99999')
+    expect(rot(ca)).toBe('Cliente sem nome · +55 (11) 99999-1111')
+    expect(rot(cb)).toBe('Cliente sem nome · +55 (11) 99999-2222')
     const d1 = await h.app.inject({ method: 'GET', url: `/v1/conversas/${ca}`, headers: bearer(m.userId) })
-    expect(d1.json().cliente.rotulo).toBe('Cliente sem nome · final 1111')
+    expect(d1.json().cliente.rotulo).toBe('Cliente sem nome · +55 (11) 99999-1111')
+  })
+
+  it('atendente: contato sem nome aparece só com o final do número (joana-r11-001)', async () => {
+    process.env['MASTER_KEY'] ??= 'chave-mestra-so-de-teste-0123456789abcdef'
+    const m = await h.novo()
+    const a = await criarCliente(m.lojaId, null, '+5511999991111')
+    const ca = await criarConversa(m, a.id, { status: 'humano' })
+    await poolSuper.query("update public.membros set papel = 'atendente', loja_id = $2 where user_id = $1", [m.userId, m.lojaId])
+    await h.montar()
+    for (const url of ['/v1/conversas', `/v1/conversas/${ca}`]) {
+      const r = await h.app.inject({ method: 'GET', url, headers: bearer(m.userId) })
+      expect(r.statusCode, r.body).toBe(200)
+      expect(r.body).toContain('Cliente sem nome · final 1111')
+      expect(r.body).not.toContain('99999')
+    }
   })
 
   it('lista: previa, nao lidas, janela, cliente sem telefone, filtros e paginacao', async () => {

@@ -61,7 +61,12 @@ d('modulo pedidos (integracao)', () => {
       expect(c.itens[0].preco_unitario_centavos).toBe(2000)
       expect(c.itens[0].opcoes.map((o: { nome_snapshot: string }) => o.nome_snapshot).sort()).toEqual(['Bacon', 'Grande'])
       expect(c.cliente.telefone_mascarado).toMatch(/1234$/)
-      expect(JSON.stringify(c)).not.toContain(TELEFONE)
+      // Dono vê o número completo; atendente, só o final.
+      expect(c.cliente.telefone).toMatch(/^\+55\d+1234$/)
+      const doAtendente = await chamar(m, m.atendente, m.A.loja, 'GET', `/${p.id}`)
+      expect(doAtendente.status).toBe(200)
+      expect(doAtendente.corpo.cliente.telefone).toBeNull()
+      expect(JSON.stringify(doAtendente.corpo)).not.toContain(c.cliente.telefone)
       expect(c.destinos).toEqual(['em_preparo', 'pronto', 'entregue', 'problema', 'cancelado'])
     })
 

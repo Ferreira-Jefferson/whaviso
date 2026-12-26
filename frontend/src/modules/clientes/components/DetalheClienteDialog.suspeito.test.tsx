@@ -10,7 +10,6 @@ let detalhe: Record<string, unknown>
 vi.mock('../api', () => ({
   useClienteDetalhe: () => ({ data: detalhe, isPending: false, isError: false }),
   useAtualizarCliente: () => ({ mutate: mutar, isPending: false }),
-  revelarTelefoneCliente: vi.fn(),
 }))
 
 import { ToastProvider } from '@/shared/ui'
@@ -19,6 +18,7 @@ import { DetalheClienteDialog } from './DetalheClienteDialog'
 const base = {
   id: 'c1',
   nome: 'Ana',
+  telefone: null,
   telefone_mascarado: '+55 ** *****-1234',
   documento_resumo: null,
   criado_em: '2026-01-01T10:00:00Z',

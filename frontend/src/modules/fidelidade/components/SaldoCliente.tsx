@@ -2,7 +2,7 @@
 // e o extrato (acumulos e resgates). Somente leitura: acumular e resgatar sao do fluxo de pedidos.
 import { useEffect, useState } from 'react'
 import { Wallet } from 'lucide-react'
-import { formatarDataHora, brl, rotuloCliente } from '@/shared/format'
+import { formatarDataHora, brl, rotuloCliente, telefoneDoCliente } from '@/shared/format'
 import { Badge, Button, Card, EmptyState, ErrorState, Skeleton, CampoBusca, CartaoClicavel, Avatar, IconChip } from '@/shared/ui'
 import { useBuscaCliente, useMovimentos, useSaldo, type ClienteBusca, type Movimento, type Saldo } from '../api'
 
@@ -44,7 +44,7 @@ export function SaldoCliente() {
                 <li key={c.id}>
                   <CartaoClicavel denso onClick={() => setCliente(c)} className="justify-between">
                     <span className="font-medium text-tinta">{rotuloCliente(c.nome)}</span>
-                    <span className="tabular text-tinta-2">{c.telefone_mascarado ?? 'Sem telefone'}</span>
+                    <span className="tabular text-tinta-2">{telefoneDoCliente(c, 'Sem telefone')}</span>
                   </CartaoClicavel>
                 </li>
               ))}
@@ -82,7 +82,7 @@ function PainelSaldo({ cliente, aoTrocar }: { cliente: ClienteBusca; aoTrocar: (
           <Avatar nome={cliente.nome} className="size-10" />
           <div className="min-w-0">
             <p className="truncate font-display text-lg font-semibold text-tinta">{rotuloCliente(cliente.nome)}</p>
-            <p className="tabular text-sm text-tinta-2">{cliente.telefone_mascarado ?? 'Sem telefone'}</p>
+            <p className="tabular text-sm text-tinta-2">{telefoneDoCliente(cliente, 'Sem telefone')}</p>
           </div>
         </div>
         <Button variante="secondary" onClick={aoTrocar}>

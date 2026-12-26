@@ -97,14 +97,14 @@ d('modulo clientes (integracao)', () => {
 
   // --- CRUD de cliente ---
   let clienteId = ''
-  it('cria cliente: 201, telefone mascarado, sem claro/hash/cifrado na resposta', async () => {
+  it('cria cliente: 201, dono recebe o telefone completo, sem hash/cifrado na resposta', async () => {
     const r = await chamar(donoA, lojaA1, 'POST', '', { telefone: TEL, nome: 'Maria Silva' })
     expect(r.statusCode).toBe(201)
     const c = r.json()
     clienteId = c.id
     expect(c.telefone_mascarado).toBe('+55 ** *****-1234')
+    expect(c.telefone).toBe(TEL_E164)
     expect(c.nome).toBe('Maria Silva')
-    expect(r.body).not.toContain('99999')
     expect(r.body).not.toMatch(/telefone_hash|telefone_cifrado/)
   })
 
@@ -193,6 +193,7 @@ d('modulo clientes (integracao)', () => {
     expect(f.resumo_pedidos).toMatchObject({ total: 2, total_gasto_centavos: 7500 })
     expect(f.resumo_pedidos.ultimo_pedido_em).toMatch(/Z$/)
     expect(f.telefone_mascarado).toBe('+55 ** *****-1234')
+    expect(f.telefone).toBe(TEL_E164)
     expect(f.resumo_pedidos.ultima_forma_pagamento).toBeNull()
 
     // A forma sugerida vem do pedido mais recente que tem forma; cancelado e sem forma não entram.
@@ -264,11 +265,11 @@ d('modulo clientes (integracao)', () => {
   })
 
   // --- listagem e busca ---
-  it('lista com mascara e sem hash/cifrado (SEC-020); ordena por ultima atividade', async () => {
+  it('lista sem hash/cifrado (SEC-020); ordena por ultima atividade', async () => {
     await chamar(donoA, lojaA1, 'POST', '', { telefone: '(21) 98888-0000', nome: 'Joao' })
     const r = await chamar(donoA, lojaA1, 'GET', '')
     expect(r.statusCode).toBe(200)
-    expect(r.body).not.toMatch(/telefone_hash|telefone_cifrado|99999|98888/)
+    expect(r.body).not.toMatch(/telefone_hash|telefone_cifrado/)
     const itens = r.json().itens as { id: string; ultima_atividade: string; pedidos_total: number }[]
     expect(itens).toHaveLength(2)
     const datas = itens.map((i) => i.ultima_atividade)
@@ -361,9 +362,21 @@ d('modulo clientes (integracao)', () => {
     expect(neg.statusCode).toBe(403)
   })
 
-  it('atendente le a ficha e a lista (mascarado) e cria cliente', async () => {
-    expect((await chamar(atendA, lojaA1, 'GET', `/${clienteId}`)).statusCode).toBe(200)
-    expect((await chamar(atendA, lojaA1, 'GET', '')).statusCode).toBe(200)
+  it('telefone completo na lista, na busca e na ficha: dono vê; atendente só o final', async () => {
+    const pedidos = [
+      ['GET', `/${clienteId}`, undefined],
+      ['GET', '', undefined],
+      ['POST', '/buscar', { telefone: TEL }],
+    ] as const
+    for (const [metodo, url, corpo] of pedidos) {
+      const dono = await chamar(donoA, lojaA1, metodo, url, corpo)
+      expect(dono.statusCode, url).toBe(200)
+      expect(dono.body, url).toContain(TEL_E164)
+      const atendente = await chamar(atendA, lojaA1, metodo, url, corpo)
+      expect(atendente.statusCode, url).toBe(200)
+      expect(atendente.body, url).not.toContain(TEL_E164)
+      expect(atendente.body, url).toContain('+55 ** *****-1234')
+    }
   })
 
   // --- enderecos ---

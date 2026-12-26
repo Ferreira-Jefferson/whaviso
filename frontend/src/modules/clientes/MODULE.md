@@ -14,9 +14,8 @@ Cadastro de quem pede na loja ativa. Lista com busca (nome ou telefone), detalhe
 - Cache: raiz `['clientes']`; a mutacao de nome invalida essa raiz (lista + detalhe).
 
 ## PII (telefone)
-- O telefone so e exibido MASCARADO (`telefone_mascarado`, ja mascarado pelo backend).
-- A tela NAO usa `POST /:id/telefone/revelar` (revelacao em claro, so dono/gerente):
-  a operacao do dia a dia se faz com o numero mascarado.
+- Dono e gerente veem o número completo por padrão, sem botão: a api manda em `telefone`.
+- Os demais cargos recebem só o final (`telefone_mascarado`). A tela usa `telefoneDoCliente` de `shared/format`.
 
 ## Notas
 - `q` vazio lista todos; com termo, o backend busca por nome/telefone (hash). Busca com debounce.

@@ -17,7 +17,7 @@ import {
 } from './schemas'
 import { abrir, encerrar, historico, listar, marcarLida, responder, type Relogio } from './service'
 import { assumir, devolver } from './handoff'
-import { papelNaLojaAtiva } from '../../shared/tenant'
+import { papelNaLojaAtiva, podeVerDadosSensiveis } from '../../shared/tenant'
 
 export interface OpcoesConversas {
   /** Relogio injetavel (testes de borda da janela). Padrao: agora. */
@@ -66,13 +66,13 @@ export function criarConversasRoutes(opcoes: OpcoesConversas = {}): FastifyPlugi
         preHandler: guardasVer,
         schema: { querystring: ConversaListaEntrada, response: { 200: ConversaListaSaida } },
       },
-      async (req) => listar(app.pool, lojaDaRequisicao(req), req.query, agora()),
+      async (req) => listar(app.pool, lojaDaRequisicao(req), req.query, agora(), podeVerDadosSensiveis(req)),
     )
 
     app.get(
       '/:id',
       { config: acesso, preHandler: guardasVer, schema: { params: ParamConversa, response: { 200: ConversaDetalheSaida } } },
-      async (req) => abrir(app.pool, lojaDaRequisicao(req), req.params.id, usuarioDaRequisicao(req), agora()),
+      async (req) => abrir(app.pool, lojaDaRequisicao(req), req.params.id, usuarioDaRequisicao(req), agora(), podeVerDadosSensiveis(req)),
     )
 
     app.get(

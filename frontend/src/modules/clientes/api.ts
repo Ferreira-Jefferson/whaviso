@@ -4,11 +4,10 @@
 //
 // Mapa REAL do backend (backend/apps/api/src/modules/clientes/routes.ts):
 //   GET   /v1/clientes            ✔ lista paginada por cursor { itens, proximoCursor } (query: q, cursor, limite)
-//   GET   /v1/clientes/:id        ✔ detalhe { nome, telefone_mascarado, enderecos, resumo_pedidos }
+//   GET   /v1/clientes/:id        ✔ detalhe { nome, telefone, telefone_mascarado, enderecos, resumo_pedidos }
 //   PATCH /v1/clientes/:id        ✔ edita { nome?, documento? } -> ClienteSaida (documento null apaga)
-// PII: a lista e a ficha trazem o telefone MASCARADO (telefone_mascarado). Quem pode ligar
-// (dono/gerente, permissao dados_sensiveis:revelar) toca em "Mostrar número": a tela chama
-// POST /:id/telefone/revelar (auditado, no-store) e guarda o número só no componente.
+// Telefone: a api manda o número completo (`telefone`) para dono e gerente (dados_sensiveis:revelar);
+// para os demais vem só o final (`telefone_mascarado`). A tela mostra o que recebeu.
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { z } from 'zod'
 import { apiClient } from '@/shared/api_client'
@@ -17,7 +16,6 @@ import {
   ClienteListaItem,
   ClienteListaSaida,
   ClienteSaida,
-  TelefoneRevelarSaida,
 } from '@/shared/contracts/_generated/clientes'
 
 export const RAIZ = 'clientes'
@@ -53,14 +51,6 @@ export function useClienteDetalhe(id: string | null) {
     queryFn: ({ signal }) =>
       apiClient.get<ClienteDetalhe>(`/clientes/${id}`, { schema: ClienteDetalheSaida, signal }),
   })
-}
-
-/** POST /v1/clientes/:id/telefone/revelar: telefone em claro. Sem cache: o valor não passa pelo React Query. */
-export async function revelarTelefoneCliente(id: string): Promise<string> {
-  const r = await apiClient.post<z.infer<typeof TelefoneRevelarSaida>>(`/clientes/${id}/telefone/revelar`, {
-    schema: TelefoneRevelarSaida,
-  })
-  return r.telefone
 }
 
 /** PATCH /v1/clientes/:id: edita o nome, o CPF/CNPJ da nota (null apaga) e a marca de cliente suspeito. Invalida lista e detalhe. */

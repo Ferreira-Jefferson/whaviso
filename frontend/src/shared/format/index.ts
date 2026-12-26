@@ -53,6 +53,14 @@ export function telefone(e164: string | null | undefined): string {
   return `+${pais} (${ddd}) ${parte1}-${parte2}`
 }
 
+/** Telefone do cliente na tela: completo quando a api manda (dono e gerente); senão, só o final. */
+export function telefoneDoCliente(
+  c: { telefone: string | null; telefone_mascarado: string | null },
+  vazio = 'Não informado',
+): string {
+  return c.telefone ? telefone(c.telefone) : (c.telefone_mascarado ?? vazio)
+}
+
 // ---- Rótulos de status do envio (processando é exibido como agendado) ----
 export const ROTULO_STATUS_ENVIO: Record<StatusEnvio, string> = {
   agendado: 'Agendado',

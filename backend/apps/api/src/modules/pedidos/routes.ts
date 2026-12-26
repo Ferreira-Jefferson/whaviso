@@ -4,6 +4,7 @@ import type { Cifra } from '@whaviso/shared/cifra'
 import { cifraPadrao } from '@whaviso/shared/cifra'
 import type { ClienteMapas } from '@whaviso/shared/clientes'
 import { HttpError } from '../../shared/http_errors'
+import { podeVerDadosSensiveis } from '../../shared/tenant'
 import { mapasPadraoDeZona } from '../../shared/area_entrega/coordenadas'
 import { criarServicoPedidos, type Ator } from './service'
 import {
@@ -16,7 +17,7 @@ import {
 function ator(req: FastifyRequest): Ator {
   const e = req.escopo
   if (!e?.loja_ativa) throw new HttpError(422, 'loja_ativa_obrigatoria', 'Informe a loja (x-loja-id)')
-  return { lojaId: e.loja_ativa, userId: e.user_id }
+  return { lojaId: e.loja_ativa, userId: e.user_id, verTelefone: podeVerDadosSensiveis(req) }
 }
 
 /** Fabrica do plugin; `cifra` e `mapas` injetaveis (testes). Padrao: cifra da MASTER_KEY (lazy) e mapas do ambiente. */
@@ -87,6 +88,6 @@ export function criarPedidosRoutes(cifra?: Cifra, mapas: ClienteMapas = mapasPad
   }
 }
 
-/** Plugin do registry: a cifra vem da MASTER_KEY da env (so para mascarar telefone). */
+/** Plugin do registry: a cifra vem da MASTER_KEY da env (só para o telefone do cliente). */
 export const pedidosRoutes: FastifyPluginAsync = async (instancia, opts) =>
   criarPedidosRoutes()(instancia, opts)

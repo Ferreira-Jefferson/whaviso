@@ -10,6 +10,8 @@ import type { ClienteBusca, ClienteBuscaTelefone, EnderecoNovo, EnderecoPatch } 
 export interface Ator {
   lojaId: string
   userId: string
+  /** Tem `dados_sensiveis:revelar`: recebe o telefone completo nas respostas. */
+  verTelefone: boolean
 }
 
 const CursorSchema = z.tuple([z.string().min(1).max(40), z.uuid()])
@@ -39,8 +41,13 @@ export function criarServicoClientes(pool: Pool, cifra: Cifra) {
     resumo: resumoDocumento(digitos),
   })
 
-  const mascarar = (cifrado: Buffer | null): string | null =>
-    cifrado ? cifra.mascararTelefone(cifra.decifrar(cifrado).toString('utf8')) : null
+  function telefones(a: Ator, e164: string | null) {
+    return {
+      telefone: a.verTelefone ? e164 : null,
+      telefone_mascarado: e164 ? cifra.mascararTelefone(e164) : null,
+    }
+  }
+  const abrirTelefone = (cifrado: Buffer | null) => (cifrado ? cifra.decifrar(cifrado).toString('utf8') : null)
 
   const evento = (a: Ator, tipo: string, entidade: string, entidadeId: string) =>
     repo.registrarEvento(pool, { lojaId: a.lojaId, tipo, entidade, entidadeId, userId: a.userId })
@@ -72,7 +79,7 @@ export function criarServicoClientes(pool: Pool, cifra: Cifra) {
       itens: itens.map((l) => ({
         id: l.id,
         nome: l.nome,
-        telefone_mascarado: mascarar(l.telefone_cifrado),
+        ...telefones(a, abrirTelefone(l.telefone_cifrado)),
         pedidos_total: l.pedidos_total,
         ultima_atividade: l.ultima,
         suspeito: l.suspeito,
@@ -117,7 +124,7 @@ export function criarServicoClientes(pool: Pool, cifra: Cifra) {
       return {
         id: c.id,
         nome: c.nome,
-        telefone_mascarado: mascarar(c.telefone_cifrado),
+        ...telefones(a, abrirTelefone(c.telefone_cifrado)),
         documento_resumo: c.documento_resumo,
         criado_em: c.criado_em,
         suspeito: c.suspeito,
@@ -149,7 +156,7 @@ export function criarServicoClientes(pool: Pool, cifra: Cifra) {
         cliente: {
           id: novo.id,
           nome: novo.nome,
-          telefone_mascarado: cifra.mascararTelefone(e164),
+          ...telefones(a, e164),
           documento_resumo: novo.documento_resumo,
           criado_em: novo.criado_em,
           suspeito: novo.suspeito,
@@ -197,7 +204,7 @@ export function criarServicoClientes(pool: Pool, cifra: Cifra) {
       return {
         id: c.id,
         nome: c.nome,
-        telefone_mascarado: mascarar(c.telefone_cifrado),
+        ...telefones(a, abrirTelefone(c.telefone_cifrado)),
         documento_resumo: c.documento_resumo,
         criado_em: c.criado_em,
         suspeito: c.suspeito,

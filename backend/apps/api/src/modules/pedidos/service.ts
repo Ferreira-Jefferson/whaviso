@@ -45,6 +45,8 @@ interface PedidoParaInserir {
 export interface Ator {
   lojaId: string
   userId: string
+  /** Tem `dados_sensiveis:revelar`: recebe o telefone completo do cliente. */
+  verTelefone: boolean
 }
 
 const COLUNAS: readonly ColunaKanban[] = ['novo', 'em_preparo', 'pronto', 'saiu_entrega', 'entregue', 'problema', 'cancelado']
@@ -178,7 +180,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra, mapas: Clien
   async function detalhe(a: Ator, id: string): Promise<PedidoDetalheSaida> {
     const p = await repo.obterPedido(pool, a.lojaId, id)
     if (!p) throw naoEncontrado('Pedido não encontrado')
-    return carregarDetalhe(pool, cifra, a.lojaId, p)
+    return carregarDetalhe(pool, cifra, a.lojaId, p, a.verTelefone)
   }
 
   async function criarManual(a: Ator, b: PedidoCriarManualEntrada): Promise<PedidoDetalheSaida> {

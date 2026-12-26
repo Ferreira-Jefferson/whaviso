@@ -1,6 +1,7 @@
 import type { FastifyPluginAsync, FastifyRequest } from 'fastify'
 import type { ZodTypeProvider } from 'fastify-type-provider-zod'
 import { HttpError } from '../../shared/http_errors'
+import { podeVerDadosSensiveis } from '../../shared/tenant'
 import { cifraPadrao, type Cifra } from './cripto'
 import { criarServicoClientes, type Ator } from './service'
 import {
@@ -13,7 +14,7 @@ import {
 function ator(req: FastifyRequest): Ator {
   const e = req.escopo
   if (!e?.loja_ativa) throw new HttpError(422, 'loja_ativa_obrigatoria', 'Informe a loja (x-loja-id)')
-  return { lojaId: e.loja_ativa, userId: e.user_id }
+  return { lojaId: e.loja_ativa, userId: e.user_id, verTelefone: podeVerDadosSensiveis(req) }
 }
 
 /** Fabrica do plugin; `cifra` injetavel (testes). Padrao: cifra da MASTER_KEY (lazy). */

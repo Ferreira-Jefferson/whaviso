@@ -37,31 +37,37 @@ const naoAchou = () => new NaoEncontrado('Conversa não encontrada', 'conversa_n
 
 // Mesmo rótulo que a tela Clientes usa quando o contato não tem nome (joana-r10-005). O sufixo do
 // hash do telefone não tem relação com o número, então não serve de identificação. Para distinguir
-// contatos sem nome, soma o final do número já mascarado ("final 1234", joana-r11-001).
+// contatos sem nome, soma o número completo (dono e gerente) ou só o final ("final 1234", joana-r11-001).
 const ROTULO_SEM_NOME = 'Cliente sem nome'
 
-function finalDoTelefone(cifrado: Buffer | null): string | null {
+/** "+55 (11) 99999-1234", como nas outras telas. Fora do padrão BR, devolve como está. */
+function telefoneLegivel(e164: string): string {
+  const m = /^\+55(\d{2})(\d{4,5})(\d{4})$/.exec(e164)
+  return m ? `+55 (${m[1]}) ${m[2]}-${m[3]}` : e164
+}
+
+function identificacaoPeloTelefone(cifrado: Buffer | null, verTelefone: boolean): string | null {
   if (!cifrado) return null
   try {
-    const mascarado = mascararTelefone(cifraPadrao().decifrar(cifrado).toString('utf8'))
-    return mascarado.slice(-4)
+    const e164 = cifraPadrao().decifrar(cifrado).toString('utf8')
+    return verTelefone ? telefoneLegivel(e164) : `final ${mascararTelefone(e164).slice(-4)}`
   } catch {
     // Sem MASTER_KEY ou dado ilegível: mantém só o rótulo fixo (nunca expõe nem loga o número).
     return null
   }
 }
 
-function rotuloCliente(l: LinhaConversa): { id: string; nome: string | null; rotulo: string } {
-  const final = l.cliente_nome ? null : finalDoTelefone(l.telefone_cifrado)
-  const rotulo = l.cliente_nome ?? (final ? `${ROTULO_SEM_NOME} · final ${final}` : ROTULO_SEM_NOME)
+function rotuloCliente(l: LinhaConversa, verTelefone: boolean): { id: string; nome: string | null; rotulo: string } {
+  const numero = l.cliente_nome ? null : identificacaoPeloTelefone(l.telefone_cifrado, verTelefone)
+  const rotulo = l.cliente_nome ?? (numero ? `${ROTULO_SEM_NOME} · ${numero}` : ROTULO_SEM_NOME)
   return { id: l.cliente_id, nome: l.cliente_nome, rotulo }
 }
 
-function paraItem(l: LinhaConversa, agora: Date): ConversaListaItem {
+function paraItem(l: LinhaConversa, agora: Date, verTelefone: boolean): ConversaListaItem {
   return {
     id: l.id,
     status: l.status,
-    cliente: rotuloCliente(l),
+    cliente: rotuloCliente(l, verTelefone),
     cliente_suspeito: l.cliente_suspeito,
     cliente_suspeito_motivo: l.cliente_suspeito_motivo,
     ultima_mensagem:
@@ -93,6 +99,7 @@ export async function listar(
   lojaId: string,
   f: { status?: StatusConversa; busca?: string; cursor?: string; limite: number },
   agora: Date,
+  verTelefone: boolean,
 ) {
   const linhas = await listarConversas(exec, lojaId, {
     status: f.status,
@@ -104,7 +111,7 @@ export async function listar(
   const ultima = pagina[pagina.length - 1]
   const temMais = linhas.length > f.limite && ultima
   return {
-    itens: pagina.map((l) => paraItem(l, agora)),
+    itens: pagina.map((l) => paraItem(l, agora, verTelefone)),
     proximo_cursor: temMais ? codificarCursor({ instante: ultima.cursor_t, id: ultima.id }) : null,
   }
 }
@@ -115,6 +122,7 @@ export async function abrir(
   conversaId: string,
   userId: string,
   agora: Date,
+  verTelefone: boolean,
 ): Promise<ConversaDetalheSaida> {
   const l = await buscarConversa(exec, lojaId, conversaId)
   if (!l) throw naoAchou()
@@ -126,7 +134,7 @@ export async function abrir(
   return {
     id: l.id,
     status: l.status,
-    cliente: rotuloCliente(l),
+    cliente: rotuloCliente(l, verTelefone),
     cliente_suspeito: l.cliente_suspeito,
     cliente_suspeito_motivo: l.cliente_suspeito_motivo,
     numero_whatsapp: { id: l.numero_id, status: l.numero_status },

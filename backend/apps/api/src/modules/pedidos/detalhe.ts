@@ -1,4 +1,4 @@
-// Monta o DTO de detalhe do pedido a partir das linhas (snapshot). Telefone SEMPRE mascarado.
+// Monta o DTO de detalhe do pedido a partir das linhas (snapshot). Telefone completo só com `verTelefone`.
 import type { Executor } from '@whaviso/shared/db'
 import type { Cifra } from '@whaviso/shared/cifra'
 import { pedidoForaDaArea, zonasAtivasDaLoja } from '../../shared/area_entrega'
@@ -6,13 +6,15 @@ import { destinosDoPedido, temEntregador } from './estados'
 import * as repo from './repo'
 import type { PedidoDetalheSaida } from './schemas'
 
-function mascarar(cifra: Cifra, cifrado: Buffer | null): string | null {
-  if (!cifrado) return null
+function telefones(cifra: () => Cifra, cifrado: Buffer | null, verTelefone: boolean) {
+  if (!cifrado) return { telefone: null, telefone_mascarado: null }
   try {
-    return cifra.mascararTelefone(cifra.decifrar(cifrado).toString('utf8'))
+    const c = cifra()
+    const e164 = c.decifrar(cifrado).toString('utf8')
+    return { telefone: verTelefone ? e164 : null, telefone_mascarado: c.mascararTelefone(e164) }
   } catch {
-    // Cifra indisponivel ou dado corrompido: nunca cai para o claro.
-    return null
+    // Cifra indisponivel ou dado corrompido: sem telefone, a ficha abre assim mesmo.
+    return { telefone: null, telefone_mascarado: null }
   }
 }
 
@@ -21,6 +23,7 @@ export async function carregarDetalhe(
   cifra: () => Cifra,
   lojaId: string,
   p: repo.PedidoLinha,
+  verTelefone: boolean,
 ): Promise<PedidoDetalheSaida> {
   const { itens, opcoes } = await repo.itensDoPedido(exec, lojaId, p.id)
   const endereco = p.endereco_id ? await repo.obterEndereco(exec, lojaId, p.endereco_id) : null
@@ -65,7 +68,7 @@ export async function carregarDetalhe(
       ? {
           id: p.cliente_id,
           nome: p.cliente_nome,
-          telefone_mascarado: p.telefone_cifrado ? mascarar(cifra(), p.telefone_cifrado) : null,
+          ...telefones(cifra, p.telefone_cifrado, verTelefone),
         }
       : null,
     endereco,

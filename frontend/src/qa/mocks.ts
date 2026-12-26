@@ -191,10 +191,10 @@ const cardapioGrupos = {
 // ---------------------------------------------------------------- clientes
 const clientesLista = {
   itens: [
-    { id: u(5001), nome: 'Mariana Lopes', telefone_mascarado: '+55 ** *****-1234', pedidos_total: 12, ultima_atividade: iso(60) },
-    { id: u(5002), nome: 'Joao Vitor', telefone_mascarado: '+55 ** *****-9876', pedidos_total: 3, ultima_atividade: iso(1440) },
-    { id: u(5003), nome: null, telefone_mascarado: '+55 ** *****-2231', pedidos_total: 1, ultima_atividade: iso(2880) },
-    { id: u(5004), nome: 'Paula Reis', telefone_mascarado: '+55 ** *****-4410', pedidos_total: 27, ultima_atividade: iso(15) },
+    { id: u(5001), nome: 'Mariana Lopes', telefone: '+5511999991234', telefone_mascarado: '+55 ** *****-1234', pedidos_total: 12, ultima_atividade: iso(60) },
+    { id: u(5002), nome: 'Joao Vitor', telefone: '+5511999999876', telefone_mascarado: '+55 ** *****-9876', pedidos_total: 3, ultima_atividade: iso(1440) },
+    { id: u(5003), nome: null, telefone: '+5511999992231', telefone_mascarado: '+55 ** *****-2231', pedidos_total: 1, ultima_atividade: iso(2880) },
+    { id: u(5004), nome: 'Paula Reis', telefone: '+5511999994410', telefone_mascarado: '+55 ** *****-4410', pedidos_total: 27, ultima_atividade: iso(15) },
   ],
   proximoCursor: null,
 }
@@ -203,6 +203,7 @@ function clienteDetalhe(id: string) {
   return {
     id,
     nome: 'Mariana Lopes',
+    telefone: '+5511999991234',
     telefone_mascarado: '+55 ** *****-1234',
     criado_em: iso(43200),
     enderecos: [

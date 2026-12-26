@@ -236,7 +236,8 @@ export const EnderecoPedidoSaida = z.strictObject({
 export const ClientePedidoSaida = z.strictObject({
   id: UuidSchema,
   nome: z.string().nullable(),
-  /** Mascarado (`+55 ** *****-1234`); o telefone completo so por revelar (modulo clientes). */
+  /** Número completo (E.164). Null para quem não tem `dados_sensiveis:revelar`. */
+  telefone: z.string().nullable(),
   telefone_mascarado: z.string().nullable(),
 })
 

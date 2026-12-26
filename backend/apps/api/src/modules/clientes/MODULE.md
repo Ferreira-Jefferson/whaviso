@@ -2,7 +2,7 @@
 
 ## Proposito
 Clientes por loja (telefone em hash + cifra) e seus enderecos: lista/busca, ficha, cadastro manual,
-revelar telefone sob demanda (dono/gerente, auditado) e "ultimo endereco" para repetir pedido.
+telefone completo para dono/gerente e "ultimo endereco" para repetir pedido.
 
 ## Entry points
 - `index.ts`: `clientesRoutes` (registry, segredos de PII do ambiente) e `criarClientesRoutes(pii)` (injetavel em teste).
@@ -25,7 +25,7 @@ com separacao de dominio. A cifra e injetavel (`criarClientesRoutes(cifra)`) par
 - escreve: `eventos` (`cliente.criado`, `cliente.atualizado`, `cliente.telefone_revelado`, `cliente.suspeito_marcado`, `cliente.suspeito_desmarcado`, `endereco.alterado`; `detalhes` so com `user_id`).
 
 ## Contratos
-- Zod em `schemas.ts` (espelhar no front): telefone em claro so na entrada e em `TelefoneRevelarSaida`.
+- Zod em `schemas.ts` (espelhar no front): telefone em claro na entrada, em `TelefoneRevelarSaida` e no campo `telefone` das saídas.
 
 ## Contrato de uso do endereco (para API-pedidos / atendente, via SQL proprio, sem importar este modulo)
 Ao confirmar pedido com entrega: `update public.enderecos set ultimo_uso_em = now() where id = $1 and loja_id = $2`
@@ -39,4 +39,5 @@ Ao confirmar pedido com entrega: `update public.enderecos set ultimo_uso_em = no
 ## Regras
 - Telefone na URL nunca: `GET /?q=` com telefone devolve 422 `busca_telefone_use_post`.
 - Busca parcial por telefone nao existe (hash); parcial so por nome.
-- Revelar: papel dono/gerente, rate limit 10/min, `Cache-Control: no-store`, auditoria sem o numero.
+- Telefone completo (`telefone`) sai em lista, ficha e criar/editar para quem tem `dados_sensiveis:revelar` (dono e gerente). Para os demais e no acesso assistido vem null, e fica só o `telefone_mascarado`.
+- Revelar (a tela não usa mais; a rota segue para integrações e abas antigas): papel dono/gerente, rate limit 10/min, `Cache-Control: no-store`, auditoria sem o numero.

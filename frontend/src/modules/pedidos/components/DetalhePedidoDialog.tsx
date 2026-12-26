@@ -1,11 +1,10 @@
-import { formatarCentavos, formatarData, formatarHora, rotuloCliente, textoPagamento } from '@/shared/format'
+import { formatarCentavos, formatarData, formatarHora, rotuloCliente, telefoneDoCliente, textoPagamento } from '@/shared/format'
 import { useLojaAtiva, usePodeNaLojaAtiva } from '@/shared/tenant'
 import {
-  AlertaClienteSuspeito, Badge, Banner, Button, Dialog, ErrorState, LinkTexto, SecaoJanela, Skeleton, TelefoneRevelavel,
+  AlertaClienteSuspeito, Badge, Banner, Button, Dialog, ErrorState, LinkTexto, SecaoJanela, Skeleton,
 } from '@/shared/ui'
 import type { PedidoDetalheSaida } from '@/shared/contracts/_generated/pedidos'
 import { usePedido } from '../api'
-import { revelarTelefoneDoCliente } from '../api_manual'
 import { BotaoImprimirComanda } from './BotaoImprimirComanda'
 import { nomeDeQuemMarcou, ROTULO_ORIGEM } from '../estados'
 import { SinalEncomenda } from './SinalEncomenda'
@@ -43,7 +42,6 @@ export function DetalhePedidoDialog({ pedidoId, aoFechar }: Props) {
 }
 
 function Ficha({ p }: { p: PedidoDetalheSaida }) {
-  const podeRevelar = usePodeNaLojaAtiva('dados_sensiveis:revelar')
   // A tela /fiscal exige fiscal:ver; sem a permissão o atalho levaria a "Sem permissão".
   const podeFiscal = usePodeNaLojaAtiva('fiscal:ver')
   const troco = p.troco_centavos
@@ -66,13 +64,7 @@ function Ficha({ p }: { p: PedidoDetalheSaida }) {
       <SecaoJanela className="mt-0" titulo="Cliente">
         <p className="font-bold">{rotuloCliente(p.cliente?.nome)}</p>
         {p.cliente?.telefone_mascarado && (
-          <p className="text-tinta-2">
-            <TelefoneRevelavel
-              mascarado={p.cliente.telefone_mascarado}
-              aoRevelar={() => revelarTelefoneDoCliente(p.cliente!.id)}
-              podeRevelar={podeRevelar}
-            />
-          </p>
+          <p className="tabular-nums text-tinta-2">{telefoneDoCliente(p.cliente)}</p>
         )}
       </SecaoJanela>
 

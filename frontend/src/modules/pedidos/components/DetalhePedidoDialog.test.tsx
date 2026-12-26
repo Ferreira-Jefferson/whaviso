@@ -1,10 +1,7 @@
-// Cida l7: no detalhe do pedido à mão o telefone vinha mascarado e sem jeito de ver o número inteiro.
-// Agora usa o TelefoneRevelavel (mesmo cargo e mesma auditoria da ficha do cliente).
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+// Detalhe do pedido: o telefone do cliente aparece completo por padrão para dono e gerente.
+import { cleanup, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-
-const revelar = vi.fn<(id: string) => Promise<string>>(async () => '+5511966660000')
 
 let extra: Record<string, unknown> = {}
 vi.mock('../api', () => ({
@@ -15,13 +12,12 @@ vi.mock('../api', () => ({
       id: 'p-1', codigo: 'A-12', status: 'novo', origem: 'manual', modalidade: 'retirada',
       subtotal_centavos: 2200, taxa_entrega_centavos: 0, total_centavos: 2200, forma_pagamento: 'pix', troco_para_centavos: null, situacao_pagamento: 'quitado', falta_receber_centavos: 0, troco_centavos: null, dinheiro_com_motoboy_centavos: 0, troco_insuficiente: false,
       observacao: null, cliente_suspeito: false, cliente_suspeito_motivo: null, problema_motivo: null, entregue_em: null, agendado_para: null, sinal_centavos: 0,
-      motoboy_nome: null, cliente: { id: 'c-1', nome: 'Ana', telefone_mascarado: '+55 ** *****-0000' }, endereco: null, itens: [],
+      motoboy_nome: null, cliente: { id: 'c-1', nome: 'Ana', telefone: '+5511966660000', telefone_mascarado: '+55 ** *****-0000' }, endereco: null, itens: [],
       ...extra,
     },
   }),
   useRegistrarSinal: () => ({ mutate: vi.fn(), isPending: false }),
 }))
-vi.mock('../api_manual', () => ({ revelarTelefoneDoCliente: (id: string) => revelar(id) }))
 let sem: string[] = []
 vi.mock('@/shared/tenant', () => ({ useLojaAtiva: () => ({ nome: 'Loja' }), usePodeNaLojaAtiva: (c: string) => !sem.includes(c) }))
 
@@ -67,7 +63,20 @@ describe('DetalhePedidoDialog: telefone', () => {
     expect(screen.queryByText(/Bairro fora das zonas de entrega/)).toBeNull()
   })
 
-  it('mostra o mascarado e revela o número inteiro ao tocar em "Mostrar número"', async () => {
+  it('mostra o número completo, sem botão "Mostrar número"', () => {
+    render(
+      <MemoryRouter>
+        <ToastProvider>
+          <DetalhePedidoDialog pedidoId="p-1" aoFechar={() => undefined} />
+        </ToastProvider>
+      </MemoryRouter>,
+    )
+    expect(screen.getByText('+55 (11) 96666-0000')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /Mostrar número/ })).toBeNull()
+  })
+
+  it('sem o número completo (atendente), mostra só o final', () => {
+    extra = { cliente: { id: 'c-1', nome: 'Ana', telefone: null, telefone_mascarado: '+55 ** *****-0000' } }
     render(
       <MemoryRouter>
         <ToastProvider>
@@ -76,10 +85,6 @@ describe('DetalhePedidoDialog: telefone', () => {
       </MemoryRouter>,
     )
     expect(screen.getByText('+55 ** *****-0000')).toBeTruthy()
-    expect(revelar).not.toHaveBeenCalled()
-    fireEvent.click(screen.getByRole('button', { name: /Mostrar número/ }))
-    await waitFor(() => expect(screen.getByText('+5511966660000')).toBeTruthy())
-    expect(revelar).toHaveBeenCalledWith('c-1')
   })
 
   it('atalho "Emitir nota deste pedido" some para cargo sem fiscal:ver (joana-r10-001)', () => {

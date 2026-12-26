@@ -1,6 +1,6 @@
 // Contratos de borda do modulo clientes (fonte unica; o codegen reemite para o front).
-// Schemas Zod estritos (SEC-081). Telefone em claro so existe na ENTRADA (cadastro/busca)
-// e em TelefoneRevelarSaida.
+// Schemas Zod estritos (SEC-081). Telefone em claro: na ENTRADA (cadastro/busca) e no campo
+// `telefone` das saídas, preenchido só para quem tem `dados_sensiveis:revelar` (dono e gerente).
 import { z } from 'zod'
 import { DocumentoComprador } from './fiscal'
 import { formaPagamento } from './caixa'
@@ -50,6 +50,8 @@ export const ClienteAtualizarEntrada = z
 export const ClienteListaItem = z.strictObject({
   id: Uuid,
   nome: z.string().nullable(),
+  /** Número completo (E.164). Null para quem não tem `dados_sensiveis:revelar`. */
+  telefone: z.string().nullable(),
   telefone_mascarado: z.string().nullable(),
   pedidos_total: z.number().int(),
   ultima_atividade: DataHora,
@@ -131,6 +133,8 @@ export const UltimoEnderecoSaida = z.strictObject({ endereco: EnderecoSaida.null
 export const ClienteDetalheSaida = z.strictObject({
   id: Uuid,
   nome: z.string().nullable(),
+  /** Número completo (E.164). Null para quem não tem `dados_sensiveis:revelar`. */
+  telefone: z.string().nullable(),
   telefone_mascarado: z.string().nullable(),
   /** "CPF final 4725" ou "CNPJ final 0182": o número inteiro nunca sai da api. Null = sem documento. */
   documento_resumo: z.string().nullable(),
@@ -154,6 +158,8 @@ export const ClienteDetalheSaida = z.strictObject({
 export const ClienteSaida = z.strictObject({
   id: Uuid,
   nome: z.string().nullable(),
+  /** Número completo (E.164). Null para quem não tem `dados_sensiveis:revelar`. */
+  telefone: z.string().nullable(),
   telefone_mascarado: z.string().nullable(),
   documento_resumo: z.string().nullable(),
   criado_em: DataHora,

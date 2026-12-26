@@ -1,10 +1,10 @@
-// Detalhe de um cliente num modal: nome (editavel), telefone MASCARADO (PII) com o botao
-// "Mostrar número" para quem pode ligar (dono/gerente), resumo de consumo (pedidos, gasto, ultimo pedido) e enderecos.
+// Detalhe de um cliente num modal: nome (editavel), telefone (completo para dono e
+// gerente; só o final para os demais), resumo de consumo (pedidos, gasto, ultimo pedido) e enderecos.
 import { useEffect, useState } from 'react'
-import { FileText, MapPin, Package, Wallet } from 'lucide-react'
+import { FileText, MapPin, Package, Phone, Wallet } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
 import { usePodeNaLojaAtiva } from '@/shared/tenant'
-import { formatarData, rotuloCliente } from '@/shared/format'
+import { formatarData, rotuloCliente, telefoneDoCliente } from '@/shared/format'
 import {
   Avatar,
   Badge,
@@ -16,7 +16,6 @@ import {
   Input,
   MoneyText,
   Skeleton,
-  TelefoneRevelavel,
   Textarea,
   AlertaClienteSuspeito,
   useToast,
@@ -24,7 +23,7 @@ import {
 } from '@/shared/ui'
 import { ReceberFiado } from '@/shared/fiado'
 import { FiadoEmAberto } from './FiadoEmAberto'
-import { revelarTelefoneCliente, useAtualizarCliente, useClienteDetalhe, type ClienteDetalhe } from '../api'
+import { useAtualizarCliente, useClienteDetalhe, type ClienteDetalhe } from '../api'
 
 interface Props {
   /** Id do cliente aberto; null fecha o modal. */
@@ -48,7 +47,6 @@ export function DetalheClienteDialog({ id, aoFechar }: Props) {
 }
 
 function Corpo({ cliente }: { cliente: ClienteDetalhe }) {
-  const podeRevelar = usePodeNaLojaAtiva('dados_sensiveis:revelar')
   const podeReceber = usePodeNaLojaAtiva('caixa:gerir')
   const { total, total_gasto_centavos, ultimo_pedido_em } = cliente.resumo_pedidos
   return (
@@ -61,7 +59,8 @@ function Corpo({ cliente }: { cliente: ClienteDetalhe }) {
       </div>
 
       <div className="flex items-center gap-2 rounded-input border border-linha bg-papel-2 px-3 py-2 text-sm">
-        <TelefoneRevelavel mascarado={cliente.telefone_mascarado} aoRevelar={() => revelarTelefoneCliente(cliente.id)} podeRevelar={podeRevelar} />
+        <Phone className="size-4 flex-none text-tinta-2" aria-hidden />
+        <span className="tabular-nums text-tinta">{telefoneDoCliente(cliente, 'Telefone não informado')}</span>
       </div>
 
       <MarcaSuspeito

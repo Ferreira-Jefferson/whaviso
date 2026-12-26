@@ -8,7 +8,7 @@
 //   GET     /v1/fidelidade/clientes/:id/movimentos   extrato por cursor
 //   POST    /v1/fidelidade/acumular|resgatar         NAO usados aqui: sao do fluxo de pedidos
 //   GET     /v1/cardapio                             itens para escolher o que conta carimbo
-//   GET     /v1/clientes?q=                          busca de cliente (contrato clientes; telefone so mascarado)
+//   GET     /v1/clientes?q=                          busca de cliente (contrato clientes; telefone completo só para dono e gerente)
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { z } from 'zod'
 import { apiClient } from '@/shared/api_client'
