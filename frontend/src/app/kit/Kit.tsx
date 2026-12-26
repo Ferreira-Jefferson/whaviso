@@ -103,6 +103,9 @@ export default function Kit() {
             <Button loading>Salvando</Button>
             <Button disabled>Desabilitado</Button>
             <Button tamanho="sm">Pequeno</Button>
+            <Button tamanho="fino">Fino</Button>
+            <Button tamanho="fino" variante="contorno">+ Adicionais</Button>
+            <Button tamanho="fino" variante="repetir">Igual à anterior</Button>
             <Button tamanho="icone" variante="secondary" aria-label="Confirmar">
               <Check aria-hidden className="size-4" />
             </Button>
@@ -113,6 +116,9 @@ export default function Kit() {
                 {v === 'perigo' ? <Trash2 aria-hidden className="size-5" /> : <ArrowLeft aria-hidden className="size-5" />}
               </BotaoIcone>
             ))}
+            <BotaoIcone variante="perigoBorda" fino rotulo="Remover item">
+              <Trash2 aria-hidden className="size-4" />
+            </BotaoIcone>
             <BotaoIcone variante="borda" rotulo="Salvando" carregando>
               <Check aria-hidden className="size-5" />
             </BotaoIcone>
@@ -126,6 +132,8 @@ export default function Kit() {
           <Peca nome="ChipAlternar">
             <ChipAlternar marcado={marcado} aoMudar={setMarcado} rotulo="Segunda-feira">Seg</ChipAlternar>
             <ChipAlternar marcado={false} aoMudar={() => undefined} disabled>Ter</ChipAlternar>
+            <ChipAlternar fino marcado={marcado} aoMudar={setMarcado}>Farofa</ChipAlternar>
+            <ChipAlternar fino marcado alerta aoMudar={() => undefined}>Uma a mais</ChipAlternar>
           </Peca>
           <Peca nome="CarregarMais">
             <CarregarMais temMais carregando={false} aoCarregar={() => undefined} />

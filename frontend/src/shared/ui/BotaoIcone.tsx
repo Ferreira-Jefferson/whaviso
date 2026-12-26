@@ -2,13 +2,14 @@ import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
 import { cn } from './cn'
 import { Spinner } from './Spinner'
 
-type Variante = 'neutro' | 'borda' | 'cheio' | 'perigo'
+type Variante = 'neutro' | 'borda' | 'cheio' | 'perigo' | 'perigoBorda'
 
 const VARIANTES: Record<Variante, string> = {
   neutro: 'text-tinta-2 hover:bg-papel-2 hover:text-tinta',
   borda: 'border border-linha bg-cartao text-tinta hover:bg-papel-2',
   cheio: 'bg-salvia text-papel hover:bg-tinta disabled:bg-salvia/50 aria-disabled:bg-salvia/50',
   perigo: 'text-barro-texto hover:bg-barro/10',
+  perigoBorda: 'border border-barro bg-barro-claro text-barro-texto hover:bg-barro/20',
 }
 
 interface BotaoIconeProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label' | 'children'> {
@@ -18,6 +19,8 @@ interface BotaoIconeProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 
   children: ReactNode
   variante?: Variante
   carregando?: boolean
+  /** Botão baixo e de canto reto, para cartão com muitos botões. No toque continua com 44px. */
+  fino?: boolean
   ref?: Ref<HTMLButtonElement>
 }
 
@@ -32,6 +35,7 @@ export function BotaoIcone({
   children,
   variante = 'neutro',
   carregando = false,
+  fino = false,
   disabled,
   className,
   type = 'button',
@@ -53,6 +57,7 @@ export function BotaoIcone({
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-salvia',
         'disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60',
         VARIANTES[variante],
+        fino && 'size-9 rounded-input pointer-coarse:size-11',
         className,
       )}
       {...rest}

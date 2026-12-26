@@ -4,7 +4,7 @@ import { Spinner } from './Spinner'
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variante?: VarianteBotao
-  /** `sm`: barra de ações densa. `icone`: quadrado só com ícone (prefira BotaoIcone). */
+  /** `sm`: barra de ações densa. `fino`: muitos botões no mesmo cartão. `icone`: quadrado só com ícone (prefira BotaoIcone). */
   tamanho?: TamanhoBotao
   /**
    * Espera da ação. O botão usa `aria-disabled`, e não `disabled`, para o foco do teclado não cair
