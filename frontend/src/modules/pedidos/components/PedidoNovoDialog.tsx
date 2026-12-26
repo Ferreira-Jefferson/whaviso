@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Plus, Trash2 } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { formatarCentavos, OPCOES_FORMA_PAGAMENTO, ROTULO_FORMA_PAGAMENTO, rotuloCliente, rotuloPrecoItem, telefoneDoCliente, type FormaPagamentoChave } from '@/shared/format'
+import { formatarCentavos, OPCOES_FORMA_PAGAMENTO, ROTULO_FORMA_PAGAMENTO, rotuloCliente, telefoneDoCliente, type FormaPagamentoChave } from '@/shared/format'
 import {
-  AlertaClienteSuspeito, Banner, BotaoIcone, Button, CaixaMarcar, CartaoClicavel, DateInput, Dialog, Field, Input, MoneyInput,
-  OpcaoComPreco, PhoneInput, SegmentedControl, Select, SeloSuspeito, Skeleton, Textarea, useToast,
+  AlertaClienteSuspeito, Banner, Button, CaixaMarcar, CartaoClicavel, DateInput, Dialog, Field, Input, MoneyInput,
+  PhoneInput, SegmentedControl, Select, SeloSuspeito, Skeleton, Textarea, useToast,
 } from '@/shared/ui'
 import type { ItemResolvido } from '@/shared/contracts/_generated/cardapio'
 import type { PedidoCriarManualEntrada } from '@/shared/contracts/_generated/pedidos'
@@ -23,6 +22,9 @@ import {
   useTaxaDaEntrega,
   type LocalDaEntrega,
 } from '../api_manual'
+import type { ItemDaBusca } from '../busca_itens'
+import { faltando, precoUnitario, tituloDaLinha, type Linha } from '../itens_pedido'
+import { ItensDoPedido } from './ItensDoPedido'
 
 interface Props {
   aberto: boolean
@@ -32,14 +34,6 @@ interface Props {
 }
 
 type Forma = FormaPagamentoChave | 'fiado'
-interface Linha {
-  chave: number
-  itemId: string
-  quantidade: number
-  opcoes: ReadonlySet<string>
-  observacao: string
-}
-
 const OPCOES_MODALIDADE = [
   { value: 'entrega', label: 'Entrega' },
   { value: 'retirada', label: 'Retirada' },
@@ -88,15 +82,28 @@ const paraIsoSaoPaulo = (dia: string, hora: string): string => `${dia}T${hora}:0
 
 /** Lancamento manual (telefone/balcao): cliente, itens com opcoes, entrega ou retirada, pagamento e encomenda. */
 export function PedidoNovoDialog({ aberto, aoFechar, aoLancar }: Props) {
+  // A busca e o pedido ficam lado a lado: a janela alarga depois de escolher o cliente.
+  const [montando, setMontando] = useState(false)
+  const fechar = () => {
+    setMontando(false)
+    aoFechar()
+  }
   // O estado vive no corpo: ele e desmontado ao fechar, entao cada abertura comeca limpa.
   return (
-    <Dialog aberto={aberto} onFechar={aoFechar} titulo="Novo pedido" className="max-w-xl">
-      {aberto && <Formulario aoFechar={aoFechar} aoLancar={aoLancar} />}
+    <Dialog aberto={aberto} onFechar={fechar} titulo="Novo pedido" className={montando ? 'max-w-5xl' : 'max-w-xl'}>
+      {aberto && <Formulario aoFechar={fechar} aoLancar={aoLancar} aoMontar={setMontando} />}
     </Dialog>
   )
 }
 
-function Formulario({ aoFechar, aoLancar }: { aoFechar: () => void; aoLancar: (() => void) | undefined }) {
+interface FormularioProps {
+  aoFechar: () => void
+  aoLancar: (() => void) | undefined
+  /** true quando já há cliente e a pessoa monta o pedido. */
+  aoMontar: (montando: boolean) => void
+}
+
+function Formulario({ aoFechar, aoLancar, aoMontar }: FormularioProps) {
   const { mostrarToast } = useToast()
   const [clienteId, setClienteId] = useState<string | null>(null)
   const [clienteNome, setClienteNome] = useState('')
@@ -109,6 +116,7 @@ function Formulario({ aoFechar, aoLancar }: { aoFechar: () => void; aoLancar: ((
           setClienteId(id)
           setClienteNome(nome)
           setSuspeito(marca ?? null)
+          aoMontar(true)
         }}
         aoFechar={aoFechar}
       />
@@ -119,7 +127,10 @@ function Formulario({ aoFechar, aoLancar }: { aoFechar: () => void; aoLancar: ((
       clienteId={clienteId}
       clienteNome={clienteNome}
       suspeito={suspeito}
-      aoTrocarCliente={() => setClienteId(null)}
+      aoTrocarCliente={() => {
+        setClienteId(null)
+        aoMontar(false)
+      }}
       aoLancar={aoLancar}
       aoCriado={(codigo) => {
         mostrarToast(`Pedido ${codigo} lançado.`)
@@ -244,7 +255,8 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
   const enderecoId = enderecoEscolhido ?? enderecos.data?.itens[0]?.id ?? ''
   const [novoEndereco, setNovoEndereco] = useState({ logradouro: '', numero: '', bairro: '' })
   const [taxa, setTaxa] = useState<number | null>(null)
-  const [linhas, setLinhas] = useState<Linha[]>([{ chave: 1, itemId: '', quantidade: 1, opcoes: new Set(), observacao: '' }])
+  const [linhas, setLinhas] = useState<readonly Linha[]>([])
+  const [linhaAberta, setLinhaAberta] = useState<number | null>(null)
   // A forma começa na última que o cliente usou (se houver); a dona troca quando quiser.
   const detalhe = useClienteDetalhe(clienteId)
   const [formaEscolhida, setForma] = useState<Forma | null>(null)
@@ -259,11 +271,11 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
   const [erro, setErro] = useState<string | null>(null)
   const [chaveIdem] = useState(() => crypto.randomUUID())
 
-  const itens = useMemo(() => {
-    const mapa = new Map<string, ItemResolvido>()
-    for (const c of cardapio.data?.categorias ?? []) for (const i of c.itens) if (i.pedivel) mapa.set(i.id, i)
-    return mapa
-  }, [cardapio.data])
+  const daBusca = useMemo<ItemDaBusca[]>(
+    () => (cardapio.data?.categorias ?? []).flatMap((c) => c.itens.filter((i) => i.pedivel).map((item) => ({ item, categoria: c.nome }))),
+    [cardapio.data],
+  )
+  const itens = useMemo(() => new Map(daBusca.map((i) => [i.item.id, i.item])), [daBusca])
   // Item "só por encomenda" no pedido: abre direto como encomenda e a dona não consegue desmarcar.
   const nomesSoEncomenda = linhas
     .map((l) => itens.get(l.itemId))
@@ -298,10 +310,7 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
 
   const subtotal = linhas.reduce((s, l) => {
     const it = itens.get(l.itemId)
-    if (!it) return s
-    let unit = it.preco_centavos
-    for (const g of it.grupos) for (const o of g.opcoes) if (l.opcoes.has(o.id)) unit += o.preco_centavos
-    return s + unit * l.quantidade
+    return it ? s + precoUnitario(it, l.opcoes) * l.quantidade : s
   }, 0)
   const total = subtotal + taxaFinal
   const antecedencia = regras.data?.agendamento.antecedencia_min_horas ?? null
@@ -311,30 +320,15 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
   // Prévia do pedido ainda não salvo: a api refaz a conta (dinheiro_do_pedido) ao criar.
   const troco = !fiado && forma === 'dinheiro' && trocoPara != null && trocoPara > total ? trocoPara - total : null
 
-  const atualizar = (chave: number, p: Partial<Linha>) =>
-    setLinhas((ls) => ls.map((l) => (l.chave === chave ? { ...l, ...p } : l)))
-
-  function alternarOpcao(l: Linha, grupoOpcoes: string[], id: string, unica: boolean) {
-    const prox = new Set(l.opcoes)
-    if (prox.has(id)) prox.delete(id)
-    else {
-      if (unica) grupoOpcoes.forEach((o) => prox.delete(o))
-      prox.add(id)
-    }
-    atualizar(l.chave, { opcoes: prox })
-  }
-
   async function enviar() {
     setErro(null)
-    const validas = linhas.filter((l) => l.itemId)
-    if (validas.length === 0) return setErro('Adicione ao menos um item.')
-    for (const l of validas) {
+    if (linhas.length === 0) return setErro('Adicione ao menos um item.')
+    for (const l of linhas) {
       const it = itens.get(l.itemId)
-      if (!it) continue
-      for (const g of it.grupos) {
-        const n = g.opcoes.filter((o) => l.opcoes.has(o.id)).length
-        if (n < g.min_escolhas || (g.obrigatorio && n === 0)) return setErro(`Escolha as opções de "${g.nome}" em ${it.nome}.`)
-        if (g.max_escolhas != null && n > g.max_escolhas) return setErro(`"${g.nome}" aceita até ${g.max_escolhas} opções em ${it.nome}.`)
+      const falta = it && faltando(it, l)[0]
+      if (it && falta) {
+        setLinhaAberta(l.chave)
+        return setErro(`Escolha as opções de "${falta.nome}" em ${tituloDaLinha(it, l).nome}.`)
       }
     }
     if (encomenda && (!dia || !hora)) return setErro('Informe o dia e a hora da encomenda.')
@@ -366,7 +360,7 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
       ...(forma === 'dinheiro' && trocoPara != null ? { troco_para_centavos: trocoPara } : {}),
       ...(endId ? { endereco_id: endId } : {}),
       ...(observacao.trim() ? { observacao: observacao.trim() } : {}),
-      itens: validas.map((l) => ({
+      itens: linhas.map((l) => ({
         item_id: l.itemId,
         quantidade: l.quantidade,
         opcoes_ids: [...l.opcoes],
@@ -381,11 +375,6 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
       onError: (e) => setErro(e instanceof ApiError ? e.message : 'Não foi possível lançar o pedido.'),
     })
   }
-
-  const opcoesItem = [
-    { value: '', label: 'Escolha o item' },
-    ...[...itens.values()].map((i) => ({ value: i.id, label: `${i.nome} (${rotuloPrecoItem(i)})` })),
-  ]
 
   return (
     <div className="grid gap-4 text-sm">
@@ -404,7 +393,8 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
       </div>
 
       {modalidade === 'entrega' && (
-        <section className="grid gap-2">
+        <section className="grid items-start gap-2 md:grid-cols-[1fr_180px]">
+          <div className="grid gap-2">
           {(enderecos.data?.itens.length ?? 0) > 0 && (
             <Field label="Endereço do cliente">
               <Select
@@ -421,14 +411,14 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
             </Field>
           )}
           {enderecoId === '' && (
-            <div className="grid grid-cols-[1fr_88px] gap-2">
+            <div className="grid grid-cols-[1fr_88px] gap-2 md:grid-cols-[1fr_88px_1fr]">
               <Field label="Rua">
                 <Input value={novoEndereco.logradouro} onChange={(e) => setNovoEndereco((v) => ({ ...v, logradouro: e.target.value }))} />
               </Field>
               <Field label="Número">
                 <Input value={novoEndereco.numero} onChange={(e) => setNovoEndereco((v) => ({ ...v, numero: e.target.value }))} />
               </Field>
-              <div className="col-span-2">
+              <div className="col-span-2 md:col-span-1">
                 <Field label="Bairro">
                   <Input value={novoEndereco.bairro} onChange={(e) => setNovoEndereco((v) => ({ ...v, bairro: e.target.value }))} />
                 </Field>
@@ -445,6 +435,7 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
               Este endereço está fora da área de entrega. Confira o bairro ou digite a taxa.
             </Banner>
           )}
+          </div>
           <Field label="Taxa de entrega" dica="Vem da zona do endereço. Você pode corrigir o valor.">
             <MoneyInput value={taxa ?? taxaSugerida} onChange={setTaxa} aria-label="Taxa de entrega" />
           </Field>
@@ -469,75 +460,12 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
         {cardapio.isSuccess && itens.size === 0 && (
           <Banner tom="info">Nenhum item disponível no cardápio. Cadastre ou ative itens no Cardápio.</Banner>
         )}
-        {linhas.map((l) => {
-          const it = itens.get(l.itemId)
-          return (
-            <div key={l.chave} className="grid gap-2 rounded-input border border-linha p-2.5">
-              <div className="flex gap-2">
-                <div className="flex-1">
-                  <Select ariaLabel="Item" value={l.itemId} onChange={(v) => atualizar(l.chave, { itemId: v, opcoes: new Set() })} options={opcoesItem} />
-                </div>
-                <Input
-                  aria-label="Quantidade"
-                  type="number"
-                  min={1}
-                  max={99}
-                  value={l.quantidade}
-                  onChange={(e) => atualizar(l.chave, { quantidade: Math.min(99, Math.max(1, Number(e.target.value) || 1)) })}
-                  className="w-16"
-                />
-                {linhas.length > 1 && (
-                  <BotaoIcone
-                    variante="perigo"
-                    rotulo="Remover item"
-                    onClick={() => setLinhas((ls) => ls.filter((x) => x.chave !== l.chave))}
-                  >
-                    <Trash2 className="size-4" aria-hidden />
-                  </BotaoIcone>
-                )}
-              </div>
-              {it?.grupos.map((g) => {
-                const unica = g.max_escolhas === 1
-                const ids = g.opcoes.map((o) => o.id)
-                return (
-                  <fieldset key={g.id} className="grid gap-1">
-                    <legend className="text-xs font-bold text-tinta-2">
-                      {g.nome}
-                      {g.obrigatorio ? ' (obrigatório)' : ''}
-                    </legend>
-                    {g.opcoes.filter((o) => o.disponivel).map((o) => (
-                      <OpcaoComPreco
-                        key={o.id}
-                        tipo={unica ? 'radio' : 'checkbox'}
-                        name={`g-${l.chave}-${g.id}`}
-                        nome={o.nome}
-                        precoCentavos={o.preco_centavos}
-                        checked={l.opcoes.has(o.id)}
-                        onChange={() => alternarOpcao(l, ids, o.id, unica)}
-                      />
-                    ))}
-                  </fieldset>
-                )
-              })}
-              {it && (
-                <Input
-                  aria-label="Observação do item"
-                  placeholder="Observação do item (ex.: sem cebola)"
-                  value={l.observacao}
-                  onChange={(e) => atualizar(l.chave, { observacao: e.target.value })}
-                />
-              )}
-            </div>
-          )
-        })}
-        <Button
-          variante="secondary"
-          onClick={() => setLinhas((ls) => (ls[ls.length - 1]?.itemId === '' ? ls : [...ls, { chave: Date.now(), itemId: '', quantidade: 1, opcoes: new Set(), observacao: '' }]))}
-        >
-          <Plus className="size-4" aria-hidden /> Adicionar item
-        </Button>
+        {itens.size > 0 && (
+          <ItensDoPedido itens={daBusca} linhas={linhas} aoMudarLinhas={setLinhas} aberta={linhaAberta} aoAbrir={setLinhaAberta} subtotal={subtotal} />
+        )}
       </section>
 
+      <div className="grid items-start gap-4 md:grid-cols-2">
       <section data-guia="pedidos.novo-pagamento" className="grid gap-2">
         <Field label="Forma de pagamento">
           <Select value={forma} onChange={setForma} options={OPCOES_PAGAMENTO} />
@@ -600,6 +528,8 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
           </>
         )}
       </section>
+
+      </div>
 
       {/* Rodapé fixo: no celular o formulário é longo e o botão ficava no fim da rolagem
           (cida-r2-p3-lancar-rolagem). Total, erro e ações ficam sempre à vista.

@@ -1,6 +1,6 @@
 // Cida r4 (P3): "Novo pedido" abre em Entrega quando a loja entrega (ou na última escolha),
 // e o aviso de troco menor que o total aparece ao digitar.
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -205,7 +205,7 @@ describe('PedidoNovoDialog', () => {
       ],
     }
     await abrirNoFormulario()
-    await screen.findByRole('option', { name: /Marmita/ }, ESPERA)
+    await screen.findByRole('button', { name: /^Adicionar Marmita/ }, ESPERA)
     expect(screen.queryByText(/Pizza/)).toBeNull()
     expect(screen.queryByText(/Suco/)).toBeNull()
     expect(screen.queryByText(/não dá para vender/)).toBeNull()
@@ -223,8 +223,7 @@ describe('PedidoNovoDialog', () => {
   it('avisa ao digitar um troco menor que o total', async () => {
     zonas = []
     await abrirNoFormulario()
-    await screen.findByRole('option', { name: /Marmita/ })
-    fireEvent.change(screen.getByRole('combobox', { name: 'Item' }), { target: { value: U(2) } })
+    fireEvent.click(await screen.findByRole('button', { name: /^Adicionar Marmita/ }, ESPERA))
     const troco = await screen.findByLabelText('Troco para')
     fireEvent.change(troco, { target: { value: '10' } })
     expect(await screen.findByText(/O troco é para menos que o total do pedido/)).toBeTruthy()
@@ -235,8 +234,7 @@ describe('PedidoNovoDialog', () => {
   it('encomenda com sinal: diz "Falta receber" e pergunta a forma do sinal (patricia-l8)', async () => {
     zonas = []
     await abrirNoFormulario()
-    await screen.findByRole('option', { name: /Marmita/ })
-    fireEvent.change(screen.getByRole('combobox', { name: 'Item' }), { target: { value: U(2) } })
+    fireEvent.click(await screen.findByRole('button', { name: /^Adicionar Marmita/ }, ESPERA))
     fireEvent.click(screen.getByLabelText(/É uma encomenda/))
     fireEvent.change(await screen.findByLabelText('Sinal recebido'), { target: { value: '10' } })
     expect(await screen.findByText(/Falta receber: R\$ 12,00/)).toBeTruthy()
@@ -252,11 +250,11 @@ describe('PedidoNovoDialog', () => {
     }
     zonas = []
     await abrirNoFormulario()
-    await screen.findByRole('option', { name: /Bolo de festa/ })
+    await screen.findByRole('button', { name: /^Adicionar Bolo de festa/ }, ESPERA)
     const encomenda = screen.getByLabelText(/É uma encomenda/) as HTMLInputElement
-    fireEvent.change(screen.getByRole('combobox', { name: 'Item' }), { target: { value: U(2) } })
+    fireEvent.click(screen.getByRole('button', { name: /^Adicionar Marmita/ }))
     expect(encomenda.checked).toBe(false)
-    fireEvent.change(screen.getByRole('combobox', { name: 'Item' }), { target: { value: U(8) } })
+    fireEvent.click(screen.getByRole('button', { name: /^Adicionar Bolo de festa/ }))
     await waitFor(() => expect(encomenda.checked).toBe(true))
     expect(encomenda.disabled).toBe(true)
     expect(screen.getByText(/Bolo de festa só sai por encomenda/)).toBeTruthy()
@@ -265,17 +263,105 @@ describe('PedidoNovoDialog', () => {
     expect(await screen.findByText('Informe o dia e a hora da encomenda.')).toBeTruthy()
   })
 
-  it('Adicionar item não cria segunda linha vazia (cida-r5)', async () => {
-    zonas = []
-    await abrirNoFormulario()
-    await screen.findByRole('option', { name: /Marmita/ })
-    fireEvent.click(screen.getByRole('button', { name: /Adicionar item/ }))
-    expect(screen.getAllByRole('combobox', { name: 'Item' })).toHaveLength(1)
-    fireEvent.change(screen.getByRole('combobox', { name: 'Item' }), { target: { value: U(2) } })
-    fireEvent.click(screen.getByRole('button', { name: /Adicionar item/ }))
-    expect(screen.getAllByRole('combobox', { name: 'Item' })).toHaveLength(2)
-  })
+  describe('itens: busca, escolhas no cartão e repetir a anterior', () => {
+    const op = (n: number, grupo: string, nome: string, preco = 0) => ({ id: U(n).replace(/^0/, 'a'), grupo_id: grupo, nome, preco_centavos: preco, padrao: false, ativo: true, esgotado_ate: null, ordem: n, disponivel: true })
+    const gr = (n: number, nome: string, tipo: string, min: number, max: number | null, ops: Array<[number, string, number?]>) => {
+      const id = U(n).replace(/^0/, 'b')
+      return { id, nome, tipo, obrigatorio: min > 0, min_escolhas: min, max_escolhas: max, aplica_a_opcao_id: null, ordem: n, origem: 'item', opcoes: ops.map(([k, o, v]) => op(k, id, o, v)) }
+    }
+    const pedido = () => within(screen.getByRole('region', { name: 'Itens lançados' }))
+    const botao = (name: string | RegExp) => pedido().getByRole('button', { name })
+    const tocar = (name: string | RegExp) => fireEvent.click(botao(name))
+    const buscar = (texto: string) => fireEvent.change(screen.getByRole('searchbox', { name: 'Escreva o que o cliente pediu' }), { target: { value: texto } })
 
+    beforeEach(async () => {
+      zonas = []
+      cardapio = {
+        ...CARDAPIO,
+        categorias: [{
+          ...CARDAPIO.categorias[0]!,
+          itens: [{
+            ...CARDAPIO.categorias[0]!.itens[0]!, nome: 'Marmita especial', preco_centavos: 0,
+            grupos: [
+              gr(1, 'Tamanho', 'tamanho', 1, 1, [[1, 'P', 2200], [2, 'M', 2400]]),
+              gr(2, 'Mistura', 'customizado', 1, 1, [[3, 'Parmegiana de frango'], [4, 'Bife acebolado']]),
+              gr(3, 'Guarnições (até 2)', 'customizado', 0, 2, [[5, 'Farofa'], [6, 'Batata frita'], [7, 'Polenta']]),
+              gr(4, 'Adicionais', 'adicional', 0, null, [[8, 'Ovo frito', 300]]),
+            ],
+          }],
+        }],
+      }
+      await abrirNoFormulario()
+      await screen.findByRole('button', { name: /^Adicionar Marmita especial P/ }, ESPERA)
+      buscar('parmegiana')
+      fireEvent.click(await screen.findByRole('button', { name: /^Adicionar Parmegiana de frango P/ }))
+    })
+
+    it('guarnição recolhe ao completar, a terceira entra com aviso e o pedido vai com as escolhas', async () => {
+      tocar('Farofa')
+      expect(botao('Polenta')).toBeTruthy()
+      tocar('Batata frita')
+      expect(pedido().queryByRole('button', { name: 'Polenta' })).toBeNull()
+      tocar(/^Trocar ou pôr mais/)
+      tocar('Polenta')
+      expect(pedido().getByText('3, 1 a mais')).toBeTruthy()
+      tocar('Concluir')
+      expect(pedido().getByText('Farofa, Batata frita, Polenta')).toBeTruthy()
+
+      vi.mocked(fetch).mockClear()
+      fireEvent.click(screen.getByRole('button', { name: 'Lançar pedido' }))
+      await waitFor(() => expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).endsWith('/v1/pedidos'))).toBe(true))
+      const chamada = vi.mocked(fetch).mock.calls.find(([url]) => String(url).endsWith('/v1/pedidos'))
+      const corpo = JSON.parse(String(chamada?.[1]?.body)) as { itens: Array<{ opcoes_ids: string[]; quantidade: number }> }
+      expect(corpo.itens).toHaveLength(1)
+      expect(corpo.itens[0]?.opcoes_ids).toHaveLength(5)
+    })
+
+    it('observação só abre no toque, Enter termina e o texto fica no botão', () => {
+      expect(screen.queryByLabelText('Observação do item')).toBeNull()
+      tocar('+ Observação')
+      const campo = screen.getByLabelText('Observação do item')
+      fireEvent.change(campo, { target: { value: 'sem feijão' } })
+      fireEvent.keyDown(campo, { key: 'Enter' })
+      expect(screen.queryByLabelText('Observação do item')).toBeNull()
+      expect(botao('Mudar observação: sem feijão')).toBeTruthy()
+    })
+
+    it('segunda unidade: a voltinha do adicional só aparece com Adicionais aberto e repete só aquela parte', () => {
+      tocar('Farofa')
+      tocar('+ Adicionais')
+      tocar(/^Ovo frito/)
+      fireEvent.click(screen.getByRole('button', { name: /^Adicionar Parmegiana de frango M/ }))
+      expect(botao('Tudo igual à anterior')).toBeTruthy()
+      expect(botao('Repetir Guarnições: Farofa')).toBeTruthy()
+      expect(pedido().queryByRole('button', { name: /^Repetir Adicionais/ })).toBeNull()
+      tocar('+ Adicionais')
+      tocar('Repetir Adicionais: Ovo frito')
+      expect(pedido().queryByRole('button', { name: 'Tudo igual à anterior' })).toBeNull()
+      expect(botao('Repetir Guarnições: Farofa')).toBeTruthy()
+      expect(pedido().getByText('R$ 27,00')).toBeTruthy()
+      tocar('Concluir')
+      fireEvent.click(pedido().getAllByRole('button', { name: 'Editar Parmegiana de frango' })[0]!)
+      expect(pedido().queryByRole('button', { name: /^Repetir/ })).toBeNull()
+    })
+
+    it('falta escolher algo obrigatório: avisa pelo nome e abre o item', async () => {
+      tocar('Remover Parmegiana de frango')
+      buscar('marmita especial')
+      fireEvent.click(await screen.findByRole('button', { name: /^Adicionar Marmita especial M/ }))
+      tocar('Concluir')
+      fireEvent.click(screen.getByRole('button', { name: 'Lançar pedido' }))
+      expect(await screen.findByText('Escolha as opções de "Mistura" em Marmita especial.')).toBeTruthy()
+      expect(botao('Bife acebolado')).toBeTruthy()
+    })
+
+    it('Enter lança o primeiro resultado com quantidade, tamanho e escolhas do texto', () => {
+      buscar('2 bife acebolado m com farofa')
+      fireEvent.keyDown(screen.getByRole('searchbox', { name: 'Escreva o que o cliente pediu' }), { key: 'Enter' })
+      expect(pedido().getByText('R$ 48,00')).toBeTruthy()
+      expect(botao('Farofa').getAttribute('aria-pressed')).toBe('true')
+    })
+  })
   describe('taxa pela zona do endereço digitado (loja com zona por raio)', () => {
     const taxaInput = () => document.querySelector('input[aria-label="Taxa de entrega"]') as HTMLInputElement
     const digitarEndereco = async () => {

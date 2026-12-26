@@ -19,3 +19,10 @@ Cards com código, cliente, total, tempo, modalidade e ações de transição. R
 - Os destinos de cada card vêm do servidor (`destinos`); o cliente nunca decide a transição.
 - Motivo é obrigatório para `problema` (dialog próprio).
 - Mock aprovado: `docs/pivot/mocks/pedidos/index.html`.
+
+## Itens do Novo pedido
+
+- `components/ItensDoPedido.tsx` tem a busca de um lado e o pedido do outro; `components/ItemDoPedido.tsx` é o cartão com as escolhas.
+- `busca_itens.ts` procura também dentro das opções (o nome do prato pode ser uma opção) e entende quantidade e tamanho no texto.
+- `itens_pedido.ts` guarda as regras puras: o que vale, o que falta, o resumo e o que repete da unidade anterior.
+- Passar do máximo do grupo só avisa em amarelo. Falta de escolha obrigatória impede lançar.

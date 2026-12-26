@@ -26,7 +26,7 @@ export const PEDIDOS: ConteudoTela = {
         { alvo: 'pedidos.novo', texto: 'Toque em Novo pedido.', avancaSozinho: true },
         { alvo: 'pedidos.novo-cliente', texto: 'Busque o cliente. Toque no nome dele. Se o cliente é novo, preencha o nome e o telefone. Depois, toque em Cadastrar e continuar.', avancaSozinho: true },
         { alvo: 'pedidos.novo-modalidade', texto: 'Escolha Entrega ou Retirada. Se for entrega, confira o endereço e a taxa.' },
-        { alvo: 'pedidos.novo-itens', texto: 'Escolha o item e a quantidade. Para mais itens, toque em Adicionar item.' },
+        { alvo: 'pedidos.novo-itens', texto: 'Escreva o nome do item. Toque no tamanho. Marque as escolhas e toque em Concluir. Para mais itens, escreva outro nome.' },
         { alvo: 'pedidos.novo-pagamento', texto: 'Escolha a forma de pagamento.' },
         { alvo: 'pedidos.novo-lancar', texto: 'Confira o total. Toque em Lançar pedido.' },
       ],

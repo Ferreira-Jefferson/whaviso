@@ -117,6 +117,18 @@ function item(n: number, categoriaId: string, over: Record<string, unknown>) {
 const catPizzas = u(4001)
 const catBebidas = u(4002)
 
+/** Grupo já resolvido no item. `ops`: [nome, preço em centavos]. */
+function grupoDoItem(n: number, nome: string, tipo: string, min: number, max: number | null, ops: Array<[string, number]>) {
+  const id = u(4200 + n)
+  return {
+    id, nome, tipo, obrigatorio: min > 0, min_escolhas: min, max_escolhas: max, aplica_a_opcao_id: null, ordem: n, origem: 'item',
+    opcoes: ops.map(([o, preco], i) => opcao(1000 + n * 50 + i, { grupo_id: id, nome: o, preco_centavos: preco })),
+  }
+}
+const catMarmitas = u(4003)
+const GUARNICOES = grupoDoItem(1, 'Guarnições (até 2)', 'customizado', 0, 2, [['Farofa', 0], ['Batata frita', 0], ['Batata palha', 0], ['Macarrão alho e óleo', 0], ['Polenta cremosa', 0]])
+const ADICIONAIS = grupoDoItem(2, 'Adicionais', 'adicional', 0, null, [['Ovo frito', 300], ['Omelete', 1200], ['Salada P', 1000], ['Torresmo potinho', 700]])
+
 const cardapioArvore = {
   gerado_em: iso(0),
   categorias: [
@@ -147,6 +159,26 @@ const cardapioArvore = {
       itens: [
         item(4, catBebidas, { nome: 'Refrigerante lata', descricao: '350 ml', preco_centavos: 700 }),
         item(5, catBebidas, { nome: 'Suco natural', descricao: 'Laranja ou limao', preco_centavos: 1200 }),
+      ],
+    },
+    {
+      id: catMarmitas,
+      nome: 'Marmitas',
+      descricao: null,
+      programacao: null,
+      ativo: true,
+      ordem: 2,
+      grupos: [],
+      disponivel_agora: true,
+      itens: [
+        item(6, catMarmitas, {
+          nome: 'Marmita especial', descricao: null, preco_centavos: 0,
+          grupos: [
+            grupoDoItem(3, 'Tamanho', 'tamanho', 1, 1, [['P', 2200], ['M', 2400]]),
+            grupoDoItem(4, 'Mistura', 'customizado', 1, 1, [['Bife à parmegiana', 0], ['Parmegiana de frango', 0], ['Filé de frango recheado (peito de peru e queijo)', 0]]),
+            GUARNICOES, ADICIONAIS,
+          ],
+        }),
       ],
     },
   ],
