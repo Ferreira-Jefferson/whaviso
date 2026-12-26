@@ -136,6 +136,17 @@ d('modulo pedidos (integracao)', () => {
       expect(semEnd.corpo.error.code).toBe('endereco_obrigatorio')
     })
 
+    it('a loja pode pôr uma opção além do máximo do grupo: entra, cobra todas e dá para repetir o pedido', async () => {
+      const k = m.A.cardapio
+      const itens = [{ item_id: k.burger, quantidade: 1, opcoes_ids: [k.grande, k.bacon, k.ovo, k.queijo] }]
+      const r = await chamar(m, m.dono, m.A.loja, 'POST', '/', corpoPadrao(m.A, { itens }))
+      expect(r.status, JSON.stringify(r.corpo)).toBe(201)
+      expect(r.corpo.subtotal_centavos).toBe(2000 + 500 + 300 + 200 + 250)
+      const de_novo = await chamar(m, m.dono, m.A.loja, 'POST', `/${r.corpo.id}/repetir`, {})
+      expect(de_novo.status, JSON.stringify(de_novo.corpo)).toBe(201)
+      expect(de_novo.corpo.subtotal_centavos).toBe(r.corpo.subtotal_centavos)
+    })
+
     it('erros do montador viram 422 no envelope', async () => {
       const semTamanho = corpoPadrao(m.A, { itens: [{ item_id: m.A.cardapio.burger, quantidade: 1, opcoes_ids: [] }] })
       const r = await chamar(m, m.dono, m.A.loja, 'POST', '/', semTamanho)

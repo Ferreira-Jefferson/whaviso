@@ -207,7 +207,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra, mapas: Clien
     const cardapio = await repo.lerCardapio(pool, a.lojaId, [...new Set(b.itens.map((i) => i.item_id))])
     // Preco e nome vem SO do cardapio lido agora (snapshot); o corpo nao tem preco.
     exigirEncomendaParaItens(cardapio, b.itens.map((i) => i.item_id), b.agendado_para)
-    const m = montarPedido(cardapio, b.itens, b.taxa_entrega_centavos, new Date())
+    const m = montarPedido(cardapio, b.itens, b.taxa_entrega_centavos, new Date(), { aceitaAlemDoMaximo: true })
     if (m.total_centavos > TETO_TOTAL) throw regraNegocio('total_acima_do_teto', 'Total acima do limite')
     // Troco para menos que o total é digitação errada: o motoboy sairia sem saber quanto levar. A tela já
     // barra; a api repete a regra para o pedido não nascer errado por outro caminho.
@@ -357,7 +357,7 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra, mapas: Clien
         observacao: it.observacao,
       }
       try {
-        montadas.push(montarLinha(cardapio, entrada, agora))
+        montadas.push(montarLinha(cardapio, entrada, agora, { aceitaAlemDoMaximo: true }))
       } catch {
         indisponiveis.push(it.nome_snapshot)
       }

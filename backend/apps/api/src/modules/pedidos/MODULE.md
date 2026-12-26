@@ -47,6 +47,7 @@ evento ao vivo.
 - **Preco do servidor:** o corpo nao aceita preco; o montador (`montador.ts`, puro) valida item pedivel agora,
   opcoes dos grupos efetivos, `obrigatorio`/`min`/`max`, add-on com `aplica_a_opcao_id` e disponibilidade, e
   calcula `(base + opcoes) x quantidade`. `total = subtotal + taxa` (taxa digitada pelo operador; retirada exige 0).
+  No pedido lançado ou repetido pela loja, grupo de várias escolhas aceita passar do máximo e cobra todas.
 - **Snapshot:** nome do item, nome do grupo, nome e preco das opcoes gravados no pedido; mudar o cardapio depois
   nao altera pedido nem comanda.
 - **Estados** (`estados.ts`, puro): Mover e livre, como kanban (decisao de 15/12/2026): qualquer etapa para qualquer

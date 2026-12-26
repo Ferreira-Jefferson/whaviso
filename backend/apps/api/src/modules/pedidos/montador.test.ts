@@ -81,6 +81,15 @@ describe('montador de pedido', () => {
     expect(codigo(linha(c, 99, []))).toBe('item_invalido')
   })
 
+  it('pedido lançado pela loja: passa do máximo em grupo de várias escolhas, cobra cada opção e mantém escolha única', () => {
+    const c = cardapio()
+    const daLoja = (ops: number[]) => montarLinha(c, { item_id: id(1), quantidade: 1, opcoes_ids: ops.map(id) }, AGORA, { aceitaAlemDoMaximo: true })
+    const l = daLoja([21, 30, 31, 32])
+    expect(l.opcoes).toHaveLength(4)
+    expect(l.total_centavos).toBe(2000 + 500 + 300 + 200 + 250)
+    expect(codigo(() => daLoja([20, 21]))).toBe('grupo_excede_maximo')
+  })
+
   it('rejeita item esgotado/inativo, opcao esgotada e categoria fora da programacao', () => {
     expect(codigo(linha(cardapio({ itemAtivo: false }), 1, [20]))).toBe('item_indisponivel')
     expect(codigo(linha(cardapio({ itemEsgotado: futuro }), 1, [20]))).toBe('item_indisponivel')

@@ -40,7 +40,15 @@ export interface LinhaMontada {
 
 const invalida = (code: string, msg: string) => regraNegocio(code, msg)
 
-export function montarLinha(c: CardapioLido, entrada: LinhaEntrada, agora: Date): LinhaMontada {
+export interface RegrasDaMontagem {
+  /**
+   * Pedido lançado pela loja: passar do máximo de um grupo de várias escolhas (ex.: a terceira guarnição)
+   * é decisão de quem atende. Grupo de escolha única (tamanho, sabor) continua com uma só.
+   */
+  aceitaAlemDoMaximo?: boolean
+}
+
+export function montarLinha(c: CardapioLido, entrada: LinhaEntrada, agora: Date, regras: RegrasDaMontagem = {}): LinhaMontada {
   const item = c.itens.get(entrada.item_id)
   if (!item) throw invalida('item_invalido', 'Item inexistente neste cardápio')
   const cat = c.categorias.get(item.categoria_id)
@@ -76,7 +84,8 @@ export function montarLinha(c: CardapioLido, entrada: LinhaEntrada, agora: Date)
     }
     const minimo = g.obrigatorio ? Math.max(g.min_escolhas, 1) : g.min_escolhas
     if (doGrupo.length < minimo) throw invalida('grupo_obrigatorio', `Escolha as opções de "${g.nome}" em ${item.nome}.`)
-    if (g.max_escolhas !== null && doGrupo.length > g.max_escolhas) {
+    const aceitaMais = regras.aceitaAlemDoMaximo === true && g.max_escolhas !== null && g.max_escolhas > 1
+    if (g.max_escolhas !== null && doGrupo.length > g.max_escolhas && !aceitaMais) {
       throw invalida('grupo_excede_maximo', `"${g.nome}" aceita até ${g.max_escolhas} opções em ${item.nome}.`)
     }
   }
@@ -99,8 +108,10 @@ export function montarLinha(c: CardapioLido, entrada: LinhaEntrada, agora: Date)
   }
 }
 
-export function montarPedido(c: CardapioLido, linhas: readonly LinhaEntrada[], taxa: number, agora: Date) {
-  const montadas = linhas.map((l) => montarLinha(c, l, agora))
+export function montarPedido(
+  c: CardapioLido, linhas: readonly LinhaEntrada[], taxa: number, agora: Date, regras: RegrasDaMontagem = {},
+) {
+  const montadas = linhas.map((l) => montarLinha(c, l, agora, regras))
   const subtotal = montadas.reduce((s, l) => s + l.total_centavos, 0)
   return { linhas: montadas, subtotal_centavos: subtotal, taxa_entrega_centavos: taxa, total_centavos: subtotal + taxa }
 }
