@@ -11,7 +11,6 @@ import {
   EnderecoListaSaida,
   EnderecoSaida,
   EnderecoEntrada,
-  TelefoneRevelarSaida,
 } from '@/shared/contracts/_generated/clientes'
 import { AgendamentoGetSaida } from '@/shared/contracts/_generated/disponibilidade'
 import { ResolverZonaSaida, ZonaListaSaida } from '@/shared/contracts/_generated/zonas_entrega'
@@ -135,15 +134,6 @@ export function useTaxaDaEntrega(local: LocalDaEntrega | null) {
   })
 }
 
-/** GET /v1/zonas: as zonas da loja, para o "Ver taxas" do Novo pedido (leitura; mesma consulta de `useLojaTemZonaDeEntrega`). */
-export function useZonasParaTaxas(ativo: boolean) {
-  return useQuery({
-    queryKey: [RAIZ, 'zonas_ativas'],
-    enabled: ativo,
-    queryFn: ({ signal }) => apiClient.get<z.infer<typeof ZonaListaSaida>>('/zonas', { schema: ZonaListaSaida, signal }),
-  })
-}
-
 /** GET /v1/zonas: a loja entrega? (tem ao menos uma zona ativa). `null` enquanto carrega. */
 export function useLojaTemZonaDeEntrega(ativo: boolean): boolean | null {
   const q = useQuery({
@@ -162,12 +152,4 @@ export function useRegrasEncomenda(ativo: boolean) {
     queryFn: ({ signal }) =>
       apiClient.get<z.infer<typeof AgendamentoGetSaida>>('/disponibilidade/agendamento', { schema: AgendamentoGetSaida, signal }),
   })
-}
-
-/** POST /v1/clientes/:id/telefone/revelar: número inteiro do cliente (dono e gerente; a api audita). Sem cache. */
-export async function revelarTelefoneDoCliente(id: string): Promise<string> {
-  const r = await apiClient.post<z.infer<typeof TelefoneRevelarSaida>>(`/clientes/${id}/telefone/revelar`, {
-    schema: TelefoneRevelarSaida,
-  })
-  return r.telefone
 }

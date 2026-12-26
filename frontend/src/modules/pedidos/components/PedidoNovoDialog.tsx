@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { ApiError } from '@/shared/api_client'
-import { formatarCentavos, OPCOES_FORMA_PAGAMENTO, ROTULO_FORMA_PAGAMENTO, rotuloCliente, rotuloPrecoItem, type FormaPagamentoChave } from '@/shared/format'
+import { formatarCentavos, OPCOES_FORMA_PAGAMENTO, ROTULO_FORMA_PAGAMENTO, rotuloCliente, rotuloPrecoItem, telefoneDoCliente, type FormaPagamentoChave } from '@/shared/format'
 import {
   AlertaClienteSuspeito, Banner, BotaoIcone, Button, CaixaMarcar, CartaoClicavel, DateInput, Dialog, Field, Input, MoneyInput,
-  OpcaoComPreco, PhoneInput, SegmentedControl, Select, SeloSuspeito, Skeleton, Textarea, useToast, VerTaxas,
+  OpcaoComPreco, PhoneInput, SegmentedControl, Select, SeloSuspeito, Skeleton, Textarea, useToast,
 } from '@/shared/ui'
-import type { CategoriaResolvida, ItemResolvido } from '@/shared/contracts/_generated/cardapio'
+import type { ItemResolvido } from '@/shared/contracts/_generated/cardapio'
 import type { PedidoCriarManualEntrada } from '@/shared/contracts/_generated/pedidos'
 import { useCriarPedido } from '../api'
 import {
@@ -21,7 +21,6 @@ import {
   useLojaTemZonaDeEntrega,
   useRegrasEncomenda,
   useTaxaDaEntrega,
-  useZonasParaTaxas,
   type LocalDaEntrega,
 } from '../api_manual'
 
@@ -83,20 +82,6 @@ const OPCOES_PAGAMENTO: ReadonlyArray<{ value: Forma; label: string }> = [
   { value: 'fiado', label: 'Fiado (paga depois)' },
   { value: 'outro', label: ROTULO_FORMA_PAGAMENTO.outro },
 ]
-
-/** Por que o item não aparece na lista do pedido. Texto curto para a dona saber onde resolver. */
-function motivoDoBloqueio(item: ItemResolvido, categoria: Pick<CategoriaResolvida, 'disponivel_agora'>): string | null {
-  if (item.pedivel) return null
-  if (!item.ativo) return 'desligado no Cardápio'
-  if (item.esgotado_ate) return 'esgotado (volta a vender quando você liberar no Cardápio)'
-  if (!categoria.disponivel_agora) return 'a categoria está pausada ou fora do horário'
-  const grupo = item.grupos.find(
-    (g) => g.obrigatorio && g.aplica_a_opcao_id === null && g.opcoes.filter((o) => o.disponivel).length < Math.max(g.min_escolhas, 1),
-  )
-  if (grupo) return `o grupo obrigatório "${grupo.nome}" está sem opção disponível: cadastre ou libere uma opção no Cardápio`
-  if (!item.disponivel) return 'indisponível no Cardápio'
-  return 'fora do horário do item'
-}
 
 /** Sao Paulo nao tem horario de verao desde 2019: o offset fixo -03:00 vale para a data de negocio. */
 const paraIsoSaoPaulo = (dia: string, hora: string): string => `${dia}T${hora}:00-03:00`
@@ -200,7 +185,7 @@ function EtapaCliente({ aoEscolher, aoFechar }: { aoEscolher: (id: string, nome:
               >
                 <b>{rotuloCliente(c.nome)}</b>
                 {c.suspeito && <SeloSuspeito />}
-                <span className="ml-auto text-tinta-2">{c.telefone_mascarado}</span>
+                <span className="ml-auto text-tinta-2">{telefoneDoCliente(c, '')}</span>
               </CartaoClicavel>
             </li>
           ))}
@@ -248,7 +233,6 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
 
   // Abre na última escolha da dona; sem escolha, em Entrega quando a loja tem zona de entrega.
   const temZona = useLojaTemZonaDeEntrega(true)
-  const zonasDaLoja = useZonasParaTaxas(true)
   const [escolhida, setEscolhida] = useState<'entrega' | 'retirada' | null>(() => lerModalidadeLembrada())
   const modalidade = escolhida ?? (temZona ? 'entrega' : 'retirada')
   const setModalidade = (m: 'entrega' | 'retirada') => {
@@ -287,16 +271,6 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
     .map((i) => i.nome)
   const forcaEncomenda = nomesSoEncomenda.length > 0
   const encomenda = encomendaMarcada || forcaEncomenda
-  const bloqueados = useMemo(() => {
-    const lista: Array<{ id: string; nome: string; motivo: string }> = []
-    for (const c of cardapio.data?.categorias ?? []) {
-      for (const i of c.itens) {
-        const motivo = motivoDoBloqueio(i, c)
-        if (motivo) lista.push({ id: i.id, nome: i.nome, motivo })
-      }
-    }
-    return lista
-  }, [cardapio.data])
 
   // Endereco salvo: o servidor resolve pelo id. Endereco digitado: espera a pessoa parar de digitar
   // (a resolucao pode geocodificar) e manda o texto. So o bairro: resolve pelo bairro.
@@ -468,15 +442,12 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
           )}
           {zona.data?.fora_da_area === true && !semCoordenada && (
             <Banner tom="atencao">
-              Este endereço está fora da área de entrega. <VerTaxas zonas={zonasDaLoja.data?.itens} rotulo="Ver bairros e taxas" />
+              Este endereço está fora da área de entrega. Confira o bairro ou digite a taxa.
             </Banner>
           )}
           <Field label="Taxa de entrega" dica="Vem da zona do endereço. Você pode corrigir o valor.">
             <MoneyInput value={taxa ?? taxaSugerida} onChange={setTaxa} aria-label="Taxa de entrega" />
           </Field>
-          <div className="-mt-1">
-            <VerTaxas zonas={zonasDaLoja.data?.itens} />
-          </div>
         </section>
       )}
 
@@ -495,7 +466,7 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
             </Button>
           </div>
         )}
-        {cardapio.isSuccess && itens.size === 0 && bloqueados.length === 0 && (
+        {cardapio.isSuccess && itens.size === 0 && (
           <Banner tom="info">Nenhum item disponível no cardápio. Cadastre ou ative itens no Cardápio.</Banner>
         )}
         {linhas.map((l) => {
@@ -559,20 +530,6 @@ function EtapaPedido({ clienteId, clienteNome, suspeito, aoTrocarCliente, aoCria
             </div>
           )
         })}
-        {bloqueados.length > 0 && (
-          <Banner tom="atencao">
-            <p className="font-bold">
-              {bloqueados.length === 1 ? '1 item não aparece na lista' : `${bloqueados.length} itens não aparecem na lista`} porque não dá para vender agora:
-            </p>
-            <ul className="mt-1 grid gap-0.5" aria-label="Itens fora de venda">
-              {bloqueados.map((b) => (
-                <li key={b.id}>
-                  <b>{b.nome}</b>: {b.motivo}.
-                </li>
-              ))}
-            </ul>
-          </Banner>
-        )}
         <Button
           variante="secondary"
           onClick={() => setLinhas((ls) => (ls[ls.length - 1]?.itemId === '' ? ls : [...ls, { chave: Date.now(), itemId: '', quantidade: 1, opcoes: new Set(), observacao: '' }]))}

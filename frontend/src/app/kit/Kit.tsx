@@ -9,7 +9,7 @@ import {
   EmptyState, ErrorState, Field, FormaEntregaDialog, GraficoBarras, GraficoColunas, IconChip, InfoHint, Input, MeterBar,
   MoneyInput, MoneyText, OpcaoComPreco, Pagina, PainelFlutuante, PhoneInput, Placeholder, RodapeSite, SecretField, SectionHeader,
   SegmentedControl, Select, SeletorPeriodo, SeloSuspeito, Skeleton, Spinner, StatCard, Switch, TableResponsive,
-  Tabs, TelefoneRevelavel, Textarea, VerTaxas, useToast,
+  Tabs, TelefoneRevelavel, Textarea, useToast,
   BlocoPainel, BolhaMensagem, BotaoIcone, CampoBusca, CampoMensagem, CarregarMais, CartaoClicavel,
   ChipAlternar, Dado, ItemLista, LinkBotao, LinkTexto, Recolhivel, SecaoJanela, SeletorBusca,
 } from '@/shared/ui'
@@ -285,9 +285,8 @@ export default function Kit() {
               { chave: 'total', titulo: 'Total', alinhar: 'direita', render: (l) => <MoneyText centavos={l.total} /> },
             ]}
           />
-          <Peca nome="TelefoneRevelavel e VerTaxas">
+          <Peca nome="TelefoneRevelavel">
             <TelefoneRevelavel mascarado="•••• 0000" aoRevelar={() => Promise.resolve('(00) 00000-0000')} />
-            <VerTaxas zonas={[{ id: '1', nome: 'Centro', taxa_cliente_centavos: 500, frete_gratis_acima_centavos: 8000, pedido_minimo_centavos: null, ativo: true }]} />
           </Peca>
         </Secao>
 

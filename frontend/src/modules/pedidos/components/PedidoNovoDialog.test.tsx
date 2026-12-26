@@ -82,14 +82,14 @@ describe('PedidoNovoDialog', () => {
         if (url.endsWith('/v1/lojas')) return json(LOJAS)
         if (url.endsWith('/v1/clientes/buscar')) {
           chamadas.push(`POST ${url} ${String(init?.body)}`)
-          return buscaTelefone ? buscaTelefone() : json({ itens: [{ id: U(3), nome: 'Ana', telefone_mascarado: '(11) *****-1234', pedidos_total: 1, ultima_atividade: AGORA, suspeito: false, suspeito_motivo: null, suspeito_em: null }], proximoCursor: null })
+          return buscaTelefone ? buscaTelefone() : json({ itens: [{ id: U(3), nome: 'Ana', telefone: '+5511987651234', telefone_mascarado: '(11) *****-1234', pedidos_total: 1, ultima_atividade: AGORA, suspeito: false, suspeito_motivo: null, suspeito_em: null }], proximoCursor: null })
         }
         if (url.includes('/v1/clientes?')) {
           chamadas.push(`GET ${url}`)
-          return json({ itens: [{ id: U(3), nome: 'Ana', telefone_mascarado: '(11) *****-1234', pedidos_total: 1, ultima_atividade: AGORA, suspeito: false, suspeito_motivo: null, suspeito_em: null }], proximoCursor: null })
+          return json({ itens: [{ id: U(3), nome: 'Ana', telefone: '+5511987651234', telefone_mascarado: '(11) *****-1234', pedidos_total: 1, ultima_atividade: AGORA, suspeito: false, suspeito_motivo: null, suspeito_em: null }], proximoCursor: null })
         }
         if (url.endsWith(`/v1/clientes/${U(3)}`)) {
-          return json({ id: U(3), nome: 'Ana', telefone_mascarado: null, documento_resumo: null, criado_em: AGORA, suspeito: false, suspeito_motivo: null, suspeito_em: null, enderecos: [], resumo_pedidos: { total: 1, ultimo_pedido_em: AGORA, total_gasto_centavos: 0, fiado_em_aberto_centavos: 0, ultima_forma_pagamento: ultimaForma } })
+          return json({ id: U(3), nome: 'Ana', telefone: null, telefone_mascarado: null, documento_resumo: null, criado_em: AGORA, suspeito: false, suspeito_motivo: null, suspeito_em: null, enderecos: [], resumo_pedidos: { total: 1, ultimo_pedido_em: AGORA, total_gasto_centavos: 0, fiado_em_aberto_centavos: 0, ultima_forma_pagamento: ultimaForma } })
         }
         if (url.includes('/enderecos')) return json({ itens: enderecosDoCliente })
         if (url.endsWith('/v1/cardapio')) return json(cardapio)
@@ -145,7 +145,8 @@ describe('PedidoNovoDialog', () => {
 
   it('busca por telefone completo usa POST e nunca põe o número na URL (kenji-r16-001)', async () => {
     fireEvent.change(await abrirBusca(), { target: { value: '(11) 98765-1234' } })
-    await screen.findByRole('button', { name: /Ana/ }, ESPERA)
+    const ana = await screen.findByRole('button', { name: /Ana/ }, ESPERA)
+    expect(ana.textContent).toContain('+55 (11) 98765-1234')
     expect(chamadas.some((c) => c.startsWith('POST') && c.includes('"telefone":"(11) 98765-1234"'))).toBe(true)
     expect(chamadas.some((c) => c.startsWith('GET'))).toBe(false)
   })
@@ -166,6 +167,9 @@ describe('PedidoNovoDialog', () => {
   it('abre em Entrega quando a loja tem zona de entrega', async () => {
     await abrirNoFormulario()
     await waitFor(() => expect(marcado('Entrega')).toBe('true'))
+    // Só a taxa do endereço: a lista de todas as taxas não ajuda quem lança um pedido.
+    expect(screen.getByLabelText('Taxa de entrega')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /[Vv]er (bairros e )?taxas/ })).toBeNull()
   })
 
   it('abre em Retirada quando a loja não tem zona de entrega', async () => {
@@ -184,7 +188,7 @@ describe('PedidoNovoDialog', () => {
     expect(rodape.textContent).toContain('Total:')
   })
 
-  it('item bloqueado não some calado: aparece com o motivo (kenji-l7)', async () => {
+  it('item que não dá para vender agora só não aparece: nem na lista, nem em aviso', async () => {
     const base = CARDAPIO.categorias[0]!.itens[0]!
     const grupo = { id: U(7), nome: 'Molho', tipo: 'adicional', obrigatorio: true, min_escolhas: 1, max_escolhas: 1, aplica_a_opcao_id: null, ordem: 1, origem: 'item', opcoes: [] }
     cardapio = {
@@ -201,12 +205,10 @@ describe('PedidoNovoDialog', () => {
       ],
     }
     await abrirNoFormulario()
-    const lista = await screen.findByRole('list', { name: 'Itens fora de venda' }, ESPERA)
-    expect(lista.textContent).toContain('Pizza')
-    expect(lista.textContent).toContain('grupo obrigatório "Molho" está sem opção disponível')
-    expect(lista.textContent).toContain('Suco')
-    expect(lista.textContent).toContain('esgotado')
-    expect(lista.textContent).not.toContain('Marmita')
+    await screen.findByRole('option', { name: /Marmita/ }, ESPERA)
+    expect(screen.queryByText(/Pizza/)).toBeNull()
+    expect(screen.queryByText(/Suco/)).toBeNull()
+    expect(screen.queryByText(/não dá para vender/)).toBeNull()
   })
 
   it('lembra a última escolha da dona', async () => {

@@ -54,7 +54,7 @@ Os tokens ficam no `@theme` de `src/index.css`. Use a classe do token. Não escr
 
 <!-- indice:inicio (gerado por npm run kit:indice, não edite) -->
 
-68 peças. Importe de `@/shared/ui`. O código de cada uma está em `src/shared/ui/`.
+67 peças. Importe de `@/shared/ui`. O código de cada uma está em `src/shared/ui/`.
 
 - **AlertaClienteSuspeito** (`ClienteSuspeito.tsx`): Alerta de cliente suspeito no pedido ou na conversa, com o motivo. Não: Lista densa: SeloSuspeito. Ex.: `<AlertaClienteSuspeito motivo={motivo} />`
 - **AreaErroConsole** (`AreaErroConsole.tsx`): Falha ao carregar uma área do console da plataforma. Não: Telas da loja: ErrorState. Ex.: `<AreaErroConsole erro={lista.error} aoTentarDeNovo={() => void lista.refetch()} />`
@@ -123,7 +123,6 @@ Os tokens ficam no `@theme` de `src/index.css`. Use a classe do token. Não escr
 - **TelefoneRevelavel** (`TelefoneRevelavel.tsx`): Telefone mascarado com o botão Mostrar, auditado pela api. Não: Digitar telefone: PhoneInput. Ex.: `<TelefoneRevelavel mascarado="•••• 1234" aoRevelar={revelar} />`
 - **Textarea** (`Textarea.tsx`): Texto de várias linhas, dentro de um Field. Não: Uma linha: Input. Ex.: `<Textarea value={obs} onChange={(e) => setObs(e.target.value)} />`
 - **ToastProvider** (`Toast.tsx`): Já está em app/providers. Numa tela, chame useToast().mostrarToast. Não: Não monte outro. Aviso fixo: Banner. Ex.: `<ToastProvider><App /></ToastProvider>`
-- **VerTaxas** (`VerTaxas.tsx`): Ver as taxas de entrega da loja ao lançar um pedido. Não: Editar zonas: telas do módulo de despacho ou da loja. Ex.: `<VerTaxas zonas={zonas} />`
 
 <!-- indice:fim -->
 
