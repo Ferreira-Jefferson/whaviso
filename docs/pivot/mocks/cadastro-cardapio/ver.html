@@ -1,0 +1,12 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Tela</title></head><body style="margin:0"><div id="raiz"></div><script>
+class DCLogic{constructor(p){this.props=p||{};this.state={}}setState(u){const n=typeof u==='function'?u(this.state):u;this.state={...this.state,...n};pinta()}}
+let C,modelo,comp;const pega=(e,p)=>p==='true'?true:p==='false'?false:p.split('.').reduce((o,k)=>o==null?undefined:o[k],e);
+const RE=/\{\{\s*([\w.$]+)\s*\}\}/g;
+function faz(n,e,pai){if(n.nodeType===3){pai.append(n.textContent.replace(RE,(_,p)=>pega(e,p)??''));return}if(n.nodeType!==1)return;const t=n.localName;const val=a=>pega(e,n.getAttribute(a).replace(/[{}\s]/g,''));
+if(t==='sc-for'){(val('list')||[]).forEach((x,i)=>n.childNodes.forEach(c=>faz(c,{...e,[n.getAttribute('as')]:x,$index:i},pai)));return}
+if(t==='sc-if'){if(val('value'))n.childNodes.forEach(c=>faz(c,e,pai));return}if(t==='helmet'){n.childNodes.forEach(c=>faz(c,e,pai));return}
+const el=(t==='svg'||t==='path'?document.createElementNS('http://www.w3.org/2000/svg',t):document.createElement(t));for(const a of n.attributes){const m=a.value.match(/^\{\{\s*([\w.$]+)\s*\}\}$/);if(a.name.startsWith('on')&&m){const f=pega(e,m[1]);if(f)el.addEventListener({onchange:'input'}[a.name]||a.name.slice(2),f)}else if(a.name==='value'&&m)el.value=pega(e,m[1])??'';else el.setAttribute(a.name,a.value.replace(RE,(_,p)=>pega(e,p)??''))}
+n.childNodes.forEach(c=>faz(c,e,el));pai.append(el)}
+function pinta(){if(!comp)return;const r=document.getElementById('raiz'),campos=[...r.querySelectorAll('input,textarea')],k=campos.indexOf(document.activeElement),s=k>=0?campos[k].selectionStart:0,rol=[...r.querySelectorAll('div')].map(x=>x.scrollTop);const f=document.createElement('div');modelo.childNodes.forEach(c=>faz(c,comp.renderVals(),f));r.replaceChildren(...f.childNodes);const nv=r.querySelectorAll('input,textarea');if(k>=0&&nv[k]){nv[k].focus();try{nv[k].setSelectionRange(s,s)}catch(x){}}[...r.querySelectorAll('div')].forEach((x,i)=>{if(rol[i])x.scrollTop=rol[i]})}
+fetch(new URLSearchParams(location.search).get('t')+'.dc.html?'+Date.now()).then(r=>r.text()).then(t=>{const d=new DOMParser().parseFromString(t,'text/html');modelo=d.querySelector('x-dc');document.title=d.title;C=new Function('DCLogic',d.querySelector('[data-dc-script]').textContent+';return Component')(DCLogic);comp=new C({});pinta()});
+</script></body></html>

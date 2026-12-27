@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>7B. Voltinha ao lado do título</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@400;600;700&family=Lora:wght@600&display=swap">
+<style>
+body{margin:0}
+a{color:#1E4D3B}a:hover{color:#12352A}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #C98A1B;outline-offset:1px}
+</style>
+</helmet>
+<main style="width: 1200px; height: 900px; box-sizing: border-box; padding: 26px 32px; background: #FBFAF6; color: #22302A; font-family: Karla, system-ui, sans-serif; display: flex; flex-direction: column; gap: 16px">
+<header style="display: flex; align-items: flex-start; gap: 24px"><div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px"><h1 style="margin: 0; font-family: Lora, Georgia, serif; font-size: 30px; line-height: 1.2; font-weight: 600">7B. Voltinha ao lado do título</h1><p style="margin: 0; font-size: 16px; line-height: 1.45; color: #59645D">A voltinha usa a linha do título, então a parte não fica mais alta.</p></div><div style="display: flex; gap: 6px"><sc-for list="{{ lojas }}" as="o" hint-placeholder-count="4"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="font-family: Karla, system-ui, sans-serif; min-height: 34px; padding: 2px 11px; border: 1.5px solid {{ o.bd }}; border-radius: 9px; background: {{ o.bg }}; color: {{ o.fg }}; font-size: 15px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 7px">{{ o.nome }}<sc-if value="{{ o.temPreco }}" hint-placeholder-val="{{ false }}"><span style="font-size: 15px; font-weight: 400; color: {{ o.sub }}">{{ o.preco }}</span></sc-if></button></sc-for></div></header>
+<div style="display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 16px; border-radius: 12px; background: #EFECE2"><p style="margin: 0; flex: 1; min-width: 0; font-size: 16px; line-height: 1.4"><strong>O cliente pediu:</strong> {{ fala }}</p><button type="button" onClick="{{ outraFala }}" style="font-family: Karla, system-ui, sans-serif; min-height: 34px; padding: 0 14px; border: 0; border-radius: 9px; background: #E0EAE4; color: #163B2D; font-size: 15px; font-weight: 700; cursor: pointer">Outro pedido</button></div>
+<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 590px; gap: 28px"><div style="min-height: 0; overflow-y: auto; padding: 3px; display: flex; flex-direction: column; gap: 16px"><input aria-label="Escreva o que o cliente pediu" placeholder="Escreva o que o cliente pediu" autocomplete="off" value="{{ q }}" onChange="{{ digitar }}" onKeyDown="{{ enter }}" style="font-family: Karla, system-ui, sans-serif; box-sizing: border-box; width: 100%; min-height: 52px; padding: 0 16px; border: 2px solid #1E4D3B; border-radius: 13px; background: #FFFFFF; color: #22302A; font-size: 19px"><section style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 16px; font-weight: 700">{{ tituloBusca }}</h3><sc-for list="{{ res }}" as="r" hint-placeholder-count="5"><div style="border: 1.5px solid {{ r.bd }}; border-radius: 14px; background: {{ r.fundo }}; padding: 7px 10px 7px 14px; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; align-items: center; gap: 12px"><div style="flex: 1 0 100px; min-width: 0"><div style="font-size: 18px; line-height: 1.25; font-weight: 700">{{ r.nome }}</div><div style="font-size: 15px; color: #59645D">{{ r.cat }}</div></div><div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; min-width: 0; max-width: 450px"><sc-for list="{{ r.tams }}" as="o" hint-placeholder-count="2"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="font-family: Karla, system-ui, sans-serif; min-height: 34px; padding: 2px 11px; border: 1.5px solid {{ o.bd }}; border-radius: 9px; background: {{ o.bg }}; color: {{ o.fg }}; font-size: 15px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 7px">{{ o.nome }}<sc-if value="{{ o.temPreco }}" hint-placeholder-val="{{ false }}"><span style="font-size: 15px; font-weight: 400; color: {{ o.sub }}">{{ o.preco }}</span></sc-if></button></sc-for></div></div><sc-if value="{{ r.aberta }}" hint-placeholder-val="{{ false }}"><sc-if value="{{ r.temIgual }}" hint-placeholder-val="{{ false }}"><div><button type="button" onClick="{{ r.igual }}" style="font-family: Karla, system-ui, sans-serif; min-height: 34px; padding: 0 14px; border: 0; border-radius: 9px; background: #E0EAE4; color: #163B2D; font-size: 15px; font-weight: 700; cursor: pointer">{{ r.textoIgual }}</button></div></sc-if><sc-for list="{{ r.listas }}" as="g" hint-placeholder-count="2"><div style="border: 1.5px solid {{ g.bd }}; border-radius: 12px; background: {{ g.fundo }}; overflow: hidden"><sc-if value="{{ g.titulo }}" hint-placeholder-val="{{ true }}"><div style="padding: 9px 12px 0; display: flex; gap: 10px; align-items: baseline"><strong style="font-size: 16px">{{ g.t }}</strong><span style="font-size: 15px; font-weight: 600; color: {{ g.corConta }}">{{ g.conta }}</span></div></sc-if><sc-if value="{{ g.aba }}" hint-placeholder-val="{{ false }}"><button type="button" aria-expanded="{{ g.aberta }}" aria-label="{{ g.rotulo }}" onClick="{{ g.abre }}" style="font-family: Karla, system-ui, sans-serif; width: 100%; min-height: 34px; padding: 0 14px 0 12px; border: 0; background: none; color: #22302A; display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer"><strong style="font-size: 16px">{{ g.t }}</strong><span style="flex: 1; font-size: 15px; color: #59645D">{{ g.conta }}</span><span style="font-size: 24px; line-height: 1; font-weight: 600; color: #1E4D3B">{{ g.sinal }}</span></button></sc-if><sc-if value="{{ g.corpo }}" hint-placeholder-val="{{ false }}"><div style="padding: 8px 12px 10px"><div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-if value="{{ g.grande }}" hint-placeholder-val="{{ false }}"><input aria-label="Buscar na lista" placeholder="Buscar na lista" value="{{ filtro }}" onChange="{{ filtrar }}" style="font-family: Karla, system-ui, sans-serif; box-sizing: border-box; width: 100%; min-height: 52px; padding: 0 16px; border: 2px solid #1E4D3B; border-radius: 13px; background: #FFFFFF; color: #22302A; font-size: 19px; min-height: 34px; font-size: 16px; border-width: 1.5px"></sc-if><sc-for list="{{ g.vis }}" as="o" hint-placeholder-count="5"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="font-family: Karla, system-ui, sans-serif; min-height: 34px; padding: 2px 11px; border: 1.5px solid {{ o.bd }}; border-radius: 9px; background: {{ o.bg }}; color: {{ o.fg }}; font-size: 15px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 7px">{{ o.nome }}<sc-if value="{{ o.temPreco }}" hint-placeholder-val="{{ false }}"><span style="font-size: 15px; font-weight: 400; color: {{ o.sub }}">{{ o.preco }}</span></sc-if></button></sc-for><sc-if value="{{ g.temBotao }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="{{ g.botao }}" title="{{ g.botao }}" onClick="{{ g.abre }}" style="font-family: Karla, system-ui, sans-serif; min-height: 34px; border: 1.5px solid #BDB8A9; border-radius: 9px; background: #FFFFFF; color: #1E4D3B; font-weight: 700; cursor: pointer; width: 38px; padding: 0; font-size: 20px; line-height: 1">+</button></sc-if><sc-if value="{{ g.temPronto }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ g.abre }}" style="font-family: Karla, system-ui, sans-serif; min-height: 34px; padding: 0 14px; border: 0; border-radius: 9px; background: #E0EAE4; color: #163B2D; font-size: 15px; font-weight: 700; cursor: pointer">Pronto</button></sc-if></div></div></sc-if></div></sc-for></sc-if></div></sc-for></section></div><aside aria-label="Pedido" style="min-height: 0; background: #FFFFFF; border: 1px solid #D5D0C2; border-radius: 16px; display: flex; flex-direction: column; overflow: hidden"><div style="padding: 14px 18px; display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #D5D0C2"><h2 style="margin: 0; font-size: 19px; font-weight: 700">Pedido</h2><strong style="font-size: 21px">{{ total }}</strong></div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px"><sc-if value="{{ vazio }}" hint-placeholder-val="{{ true }}"><div style="padding: 10px"><p style="margin: 0; font-size: 16px; line-height: 1.45; color: #59645D">Nenhum item.</p></div></sc-if><sc-for list="{{ itens }}" as="i" hint-placeholder-count="0"><div style="flex: none; padding: 10px 12px; border: 1.5px solid {{ i.bdd }}; border-radius: 12px; background: {{ i.fundo }}; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; align-items: center; gap: 10px"><div style="flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px"><strong style="min-width: 0; font-size: 17px; line-height: 1.25">{{ i.nome }}</strong><sc-if value="{{ i.temTam }}" hint-placeholder-val="{{ false }}"><span style="flex: none; padding: 1px 8px; border-radius: 7px; background: #E0EAE4; color: #163B2D; font-size: 15px; font-weight: 700; white-space: nowrap">{{ i.tam }}</span></sc-if></div><sc-if value="{{ i.fechado }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="{{ i.rEditar }}" onClick="{{ i.abrir }}" style="font-family: Karla, system-ui, sans-serif; min-height: 34px; padding: 0 12px; border: 1.5px solid #BDB8A9; border-radius: 9px; background: #FFFFFF; color: #1E4D3B; font-size: 15px; font-weight: 700; cursor: pointer">Editar</button></sc-if><sc-if value="{{ i.temTudo }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ i.repetirTudo }}" style="font-family: Karla, system-ui, sans-serif; min-height: 34px; border: 1.5px dashed #1E4D3B; border-radius: 9px; background: #FFFFFF; color: #1E4D3B; font-size: 15px; line-height: 1.3; text-align: left; cursor: pointer; padding: 3px 11px; display: flex; align-items: center; gap: 7px; font-weight: 700; white-space: nowrap; flex: none"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"></path></svg>Tudo igual à anterior</button></sc-if><button type="button" aria-label="{{ i.rTirar }}" title="{{ i.rTirar }}" onClick="{{ i.tirar }}" style="font-family: Karla, system-ui, sans-serif; flex: none; width: 36px; height: 34px; padding: 0; border: 1.5px solid #A4543F; border-radius: 9px; background: #F8ECE7; color: #984D3A; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button></div><sc-if value="{{ i.aberto }}" hint-placeholder-val="{{ false }}"><sc-if value="{{ i.varios }}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Tamanho" style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ i.tams }}" as="o" hint-placeholder-count="0"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="font-family: Karla, system-ui, sans-serif; min-height: 34px; padding: 2px 11px; border: 1.5px solid {{ o.bd }}; border-radius: 9px; background: {{ o.bg }}; color: {{ o.fg }}; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; flex: 1 1 0; white-space: nowrap">{{ o.nome }}<span style="font-size: 15px; font-weight: 400; color: {{ o.sub }}">{{ o.preco }}</span></button></sc-for></div></sc-if></sc-if><sc-if value="{{ i.temResumo }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 5px; padding-left: 14px"><sc-for list="{{ i.resumo }}" as="r" hint-placeholder-count="0"><div><div style="display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="flex: none; width: 7px; height: 7px; border-radius: 50%; background: #1E4D3B"></span><strong style="font-size: 15px; line-height: 1.3; color: #22302A">{{ r.t }}</strong><sc-if value="{{ r.temAviso }}" hint-placeholder-val="{{ false }}"><span style="font-size: 15px; font-weight: 700; color: {{ r.cor }}">{{ r.aviso }}</span></sc-if></div><sc-if value="{{ r.temLinha }}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 7px; padding-left: 15px; font-size: 16px; line-height: 1.35; font-weight: 400; color: #3E4A43"><span aria-hidden="true" style="flex: none">–</span><span style="min-width: 0; overflow-wrap: anywhere">{{ r.linha }}</span></div></sc-if></div></sc-for></div></sc-if><sc-if value="{{ i.aberto }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ i.grupos }}" as="g" hint-placeholder-count="2"><sc-if value="{{ g.bloco }}" hint-placeholder-val="{{ true }}"><div style="flex: 1 1 100%; border: 1.5px solid {{ g.bd }}; border-radius: 10px; background: {{ g.fundo }}; padding: 7px 10px 9px; display: flex; flex-direction: column; gap: 5px"><div style="display: flex; align-items: center; gap: 8px"><sc-if value="{{ g.titulo }}" hint-placeholder-val="{{ true }}"><strong style="font-size: 15px">{{ g.t }}</strong></sc-if><sc-if value="{{ g.aba }}" hint-placeholder-val="{{ false }}"><button type="button" aria-expanded="{{ g.aberta }}" aria-label="{{ g.rotulo }}" onClick="{{ g.abre }}" style="font-family: Karla, system-ui, sans-serif; min-height: 34px; padding: 0; border: 0; background: none; color: #1E4D3B; display: flex; align-items: center; gap: 6px; text-align: left; font-size: 15px; font-weight: 700; cursor: pointer"><span style="width: 12px; font-size: 19px; line-height: 1">{{ g.sinal }}</span>{{ g.t }}</button></sc-if><span style="font-size: 15px; font-weight: 600; color: {{ g.corConta }}">{{ g.conta }}</span><sc-if value="{{ g.temRep }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="{{ g.repRotulo }}" onClick="{{ g.repetir }}" style="font-family: Karla, system-ui, sans-serif; min-height: 34px; border: 1.5px dashed #1E4D3B; border-radius: 9px; background: #FFFFFF; color: #1E4D3B; font-size: 15px; line-height: 1.3; text-align: left; cursor: pointer; padding: 3px 11px; display: flex; align-items: center; gap: 7px; overflow-wrap: anywhere; margin-left: auto"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"></path></svg>{{ g.repTxt }}</button></sc-if></div><div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-if value="{{ g.grande }}" hint-placeholder-val="{{ false }}"><input aria-label="Buscar na lista" placeholder="Buscar na lista" value="{{ filtro }}" onChange="{{ filtrar }}" style="font-family: Karla, system-ui, sans-serif; box-sizing: border-box; width: 100%; min-height: 52px; padding: 0 16px; border: 2px solid #1E4D3B; border-radius: 13px; background: #FFFFFF; color: #22302A; font-size: 19px; min-height: 34px; font-size: 16px; border-width: 1.5px"></sc-if><sc-for list="{{ g.vis }}" as="o" hint-placeholder-count="5"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="font-family: Karla, system-ui, sans-serif; min-height: 34px; padding: 2px 11px; border: 1.5px solid {{ o.bd }}; border-radius: 9px; background: {{ o.bg }}; color: {{ o.fg }}; font-size: 15px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 7px">{{ o.nome }}<sc-if value="{{ o.temPreco }}" hint-placeholder-val="{{ false }}"><span style="font-size: 15px; font-weight: 400; color: {{ o.sub }}">{{ o.preco }}</span></sc-if></button></sc-for><sc-if value="{{ g.temBotao }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="{{ g.botao }}" title="{{ g.botao }}" onClick="{{ g.abre }}" style="font-family: Karla, system-ui, sans-serif; min-height: 34px; border: 1.5px solid #BDB8A9; border-radius: 9px; background: #FFFFFF; color: #1E4D3B; font-weight: 700; cursor: pointer; width: 38px; padding: 0; font-size: 20px; line-height: 1">+</button></sc-if><sc-if value="{{ g.temPronto }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ g.abre }}" style="font-family: Karla, system-ui, sans-serif; min-height: 34px; padding: 0 14px; border: 0; border-radius: 9px; background: #E0EAE4; color: #163B2D; font-size: 15px; font-weight: 700; cursor: pointer">Pronto</button></sc-if></div></div></sc-if></sc-for><sc-if value="{{ i.obsBloco }}" hint-placeholder-val="{{ false }}"><div style="flex: 1 1 100%; border: 1.5px solid #DDD8CB; border-radius: 10px; background: #FFFFFF; padding: 7px 10px 9px; display: flex; flex-direction: column; gap: 5px"><div style="display: flex; align-items: center; gap: 10px"><strong style="font-size: 15px">Observação</strong><sc-if value="{{ i.obsRep.temRep }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="{{ i.obsRep.repRotulo }}" onClick="{{ i.obsRep.repetir }}" style="font-family: Karla, system-ui, sans-serif; min-height: 34px; border: 1.5px dashed #1E4D3B; border-radius: 9px; background: #FFFFFF; color: #1E4D3B; font-size: 15px; line-height: 1.3; text-align: left; cursor: pointer; padding: 3px 11px; display: flex; align-items: center; gap: 7px; overflow-wrap: anywhere; margin-left: auto"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"></path></svg>{{ i.obsRep.repTxt }}</button></sc-if></div><sc-if value="{{ i.obsEd }}" hint-placeholder-val="{{ false }}"><input aria-label="Observação" autocomplete="off" maxlength="200" value="{{ i.obs }}" onChange="{{ i.escreve }}" onKeyDown="{{ i.fimObs }}" style="font-family: Karla, system-ui, sans-serif; box-sizing: border-box; width: 100%; min-height: 36px; padding: 0 10px; border: 1.5px solid #1E4D3B; border-radius: 9px; background: #FFFFFF; color: #22302A; font-size: 16px"></sc-if></div></sc-if><sc-for list="{{ i.grupos }}" as="g" hint-placeholder-count="2"><sc-if value="{{ g.solto }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ g.abre }}" style="font-family: Karla, system-ui, sans-serif; min-height: 34px; border: 1.5px solid #BDB8A9; border-radius: 9px; background: #FFFFFF; color: #1E4D3B; font-weight: 700; cursor: pointer; padding: 2px 12px; font-size: 15px">+ {{ g.t }}</button></sc-if></sc-for><sc-if value="{{ i.obsSolto }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ i.abreObs }}" style="font-family: Karla, system-ui, sans-serif; min-height: 34px; border: 1.5px solid #BDB8A9; border-radius: 9px; background: #FFFFFF; color: #1E4D3B; font-weight: 700; cursor: pointer; padding: 2px 12px; font-size: 15px">+ Observação</button></sc-if><sc-if value="{{ i.obsTexto }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="Mudar observação: {{ i.obs }}" onClick="{{ i.abreObs }}" style="font-family: Karla, system-ui, sans-serif; max-width: 100%; min-height: 34px; border: 1.5px solid #1E4D3B; border-radius: 9px; background: #1E4D3B; color: #FFFFFF; font-weight: 700; cursor: pointer; padding: 4px 12px; font-size: 15px; line-height: 1.3; text-align: left; overflow-wrap: anywhere">Observação: <span style="font-weight: 400">{{ i.obs }}</span></button></sc-if></div></sc-if><div style="display: flex; align-items: center; gap: 10px; padding-top: 8px; border-top: 1px solid #DDD8CB"><div role="group" aria-label="Quantidade" style="flex: none; display: flex; align-items: center; border: 1.5px solid #BDB8A9; border-radius: 10px; background: #FFFFFF"><sc-if value="{{ i.temMenos }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="{{ i.rMenos }}" title="{{ i.rMenos }}" onClick="{{ i.menos }}" style="font-family: Karla, system-ui, sans-serif; width: 36px; height: 34px; padding: 0; border: 0; background: none; color: #1E4D3B; font-size: 21px; font-weight: 700; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center">−</button></sc-if><sc-if value="{{ i.umSo }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 36px; text-align: center; font-size: 21px; font-weight: 700; line-height: 1; color: #C9C4B6">−</span></sc-if><strong style="min-width: 22px; text-align: center; font-size: 16px">{{ i.n }}</strong><button type="button" aria-label="{{ i.rMais }}" title="{{ i.rMais }}" onClick="{{ i.mais }}" style="font-family: Karla, system-ui, sans-serif; width: 36px; height: 34px; padding: 0; border: 0; background: none; color: #1E4D3B; font-size: 21px; font-weight: 700; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center">+</button></div><div style="display: flex; align-items: center; gap: 14px; margin-left: auto"><span style="white-space: nowrap; display: flex; align-items: baseline; gap: 8px"><sc-if value="{{ i.temConta }}" hint-placeholder-val="{{ false }}"><span style="font-size: 15px; color: #59645D">{{ i.conta }}</span></sc-if><strong style="font-size: 17px">{{ i.preco }}</strong></span><sc-if value="{{ i.podeConcluir }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ i.concluir }}" style="font-family: Karla, system-ui, sans-serif; min-height: 36px; padding: 0 18px; border: 0; border-radius: 9px; background: #1E4D3B; color: #FFFFFF; font-size: 15px; font-weight: 700; cursor: pointer">Concluir</button></sc-if></div></div></div></sc-for></div>
+<div style="padding: 12px 18px; border-top: 1px solid #D5D0C2; display: flex; flex-direction: column; gap: 8px"><sc-if value="{{ faltam }}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0; font-size: 16px; font-weight: 700; color: #5E4300">{{ faltaTexto }}</p></sc-if><div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 16px; color: #59645D">{{ placar }}</span><button type="button" onClick="{{ zerar }}" style="font-family: Karla, system-ui, sans-serif; min-height: 34px; padding: 0 14px; border: 0; border-radius: 9px; background: #E0EAE4; color: #163B2D; font-size: 15px; font-weight: 700; cursor: pointer">Recomeçar</button></div></div></aside></div>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":900}}'>
+const L = (t, max, ops, extra) => ({ t, max, ops: ops.map((o) => (typeof o === 'string' ? { n:o, v:0 } : { n:o[0], v:o[1] })), ...extra });
+const P1 = (n, cat, p, g) => ({ n, cat, p, g:g || [] });
+const LOJAS = {
+  marmita: { nome:'Marmitaria', listas:{
+      gua:L('Guarnições', 2, ['Farofa','Batata frita','Batata palha','Macarrão alho e óleo','Polenta cremosa']),
+      adi:L('Adicionais', 9, [['Ovo frito',3],['Omelete',12],['Salada P',10],['Torresmo potinho',7]], { extra:true }) },
+    prod:[
+      ...['Linguiça com queijo','Iscas de carne acebolada','Filé de frango à milanesa','Frango grelhado com creme de milho','Bisteca suína com ovo'].map((n) => P1(n, 'Marmita simples', { P:20, M:22 }, ['gua','adi'])),
+      ...['Bife à parmegiana','Parmegiana de frango','Bife à milanesa','Bife a cavalo','Bife acebolado','Frango à milanesa com ovo','Filé de frango recheado'].map((n) => P1(n, 'Marmita especial', { P:22, M:24 }, ['gua','adi'])),
+      P1('Virado à paulista', 'Marmita', { P:25, M:28 }, ['adi']), P1('Feijoada', 'Marmita', { M:30, G:35 }, ['adi']), P1('Yakisoba', 'Marmita', { P:23, M:25 }, ['adi']), P1('Churrasco', 'Marmita', { M:35 }, ['adi']),
+      P1('Coca-Cola', 'Bebida', { 'Caçulinha':4, Lata:9.5, '600 ml':10.5, '2 L':18 }), P1('Coca-Cola zero', 'Bebida', { Lata:9.5, '600 ml':10.5 }), P1('Refrigerante de laranja', 'Bebida', { Lata:9.5 }), P1('Refrigerante de uva', 'Bebida', { Lata:9.5 }), P1('Guaraná Antarctica', 'Bebida', { '1 L':11 }), P1('Guaraná Jaboti', 'Bebida', { '2 L':12 }),
+      ...['acerola','maracujá','abacaxi'].map((n) => P1('Suco de ' + n, 'Bebida', { '500 ml':11.5 })) ],
+    top:['Parmegiana de frango','Bife acebolado','Bisteca suína com ovo','Feijoada','Virado à paulista','Coca-Cola'],
+    msg:'Boa tarde! Quero 2 marmitas de parmegiana de frango, uma P e uma M, com farofa e batata frita. E uma coca lata', outra:'Um virado M, um yakisoba P, uma bisteca P com polenta e macarrão, e um suco de acerola',
+    antes:[['Parmegiana de frango','M',['Farofa','Batata frita']],['Coca-Cola','Lata',[]]] },
+  lanche: { nome:'Lanchonete', listas:{
+      sem:L('Tirar', 9, ['Sem cebola','Sem tomate','Sem alface','Sem milho','Sem maionese'], { extra:true }),
+      mais:L('Acrescentar', 9, [['Bacon',5],['Ovo',3],['Queijo extra',4],['Cheddar',4],['Catupiry',5]], { extra:true }),
+      combo:L('Virar combo', 1, [['Batata e refrigerante',15]], { extra:true }) },
+    prod:[ ...[['X-burger',18],['X-salada',20],['X-bacon',24],['X-egg',22],['X-frango',23],['X-tudo',30]].map(([n, v]) => P1(n, 'Lanche', { Simples:v, Duplo:v + 8 }, ['sem','mais','combo'])),
+      P1('Batata frita', 'Porção', { P:14, M:22, G:30 }), P1('Frango a passarinho', 'Porção', { M:32, G:45 }), P1('Coca-Cola', 'Bebida', { Lata:7, '600 ml':9, '2 L':16 }), P1('Guaraná', 'Bebida', { Lata:7, '2 L':14 }), P1('Milk-shake de chocolate', 'Bebida', { '300 ml':14, '500 ml':19 }) ],
+    top:['X-salada','X-bacon','X-tudo','Batata frita','Coca-Cola'],
+    msg:'Oi, me vê 2 x-salada simples, sem cebola, com bacon. Uma batata frita M e uma coca 2 litros', outra:'Um x-tudo duplo sem tomate e sem milho, um x-frango simples com cheddar e um guaraná lata',
+    antes:[['X-bacon','Simples',['Sem cebola']],['Coca-Cola','Lata',[]]] },
+  pizza: { nome:'Pizzaria', meia:true, listas:{ borda:L('Borda', 1, [['Borda de catupiry',10],['Borda de cheddar',10]], { extra:true }), sem:L('Tirar', 9, ['Sem cebola','Sem azeitona'], { extra:true }) },
+    prod:[ ...[['Mussarela',0],['Calabresa',2],['Portuguesa',8],['Frango com catupiry',8],['Marguerita',4],['Quatro queijos',12],['Atum',10],['Pepperoni',14],['Brócolis com bacon',9],['Chocolate',6]].map(([n, v]) => P1(n, 'Pizza', { Broto:30 + v, 'Média':42 + v, Grande:52 + v }, ['borda','sem'])),
+      P1('Coca-Cola', 'Bebida', { Lata:7, '2 L':16 }), P1('Guaraná', 'Bebida', { Lata:7, '2 L':14 }) ],
+    top:['Calabresa','Mussarela','Portuguesa','Frango com catupiry','Coca-Cola'],
+    msg:'Boa noite, uma pizza grande meia calabresa meia portuguesa, sem cebola, borda de catupiry, e uma coca 2 litros', outra:'Uma mussarela broto e uma pizza média de quatro queijos com borda de cheddar',
+    antes:[['Calabresa','Grande',['Borda de catupiry']],['Coca-Cola','2 L',[]]] },
+  acai: { nome:'Açaí', listas:{ comp:L('Complementos', 12, ['Banana','Morango','Kiwi','Manga','Abacaxi','Uva','Leite em pó','Leite condensado','Granola','Paçoca','Amendoim','Castanha de caju','Flocos de arroz','Sucrilhos','Confete','Chocolate granulado','Gotas de chocolate','Coco ralado','Mel','Calda de morango','Calda de chocolate','Creme de avelã','Creme de ninho','Biscoito recheado','Marshmallow','Jujuba'], { gratis:3, acima:2.5 }) },
+    prod:[ P1('Açaí tradicional', 'Açaí', { '300 ml':16, '500 ml':21, '700 ml':27 }, ['comp']), P1('Açaí zero açúcar', 'Açaí', { '300 ml':19, '500 ml':25 }, ['comp']), P1('Cupuaçu', 'Açaí', { '300 ml':17, '500 ml':23 }, ['comp']), P1('Vitamina de banana', 'Bebida', { '300 ml':12, '500 ml':16 }), P1('Água', 'Bebida', { '500 ml':4 }) ],
+    top:['Açaí tradicional','Cupuaçu','Água'],
+    msg:'Quero um açaí tradicional de 500 com banana, granola, leite em pó e paçoca, e uma água', outra:'Dois cupuaçu de 300 com morango e granola, e um açaí zero de 500 com kiwi',
+    antes:[['Açaí tradicional','500 ml',['Banana','Granola','Leite em pó']]] }
+};
+const rs = (v) => 'R$ ' + v.toFixed(2).replace('.', ',');
+const lim = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[-–]/g, ' ').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+const VAZIAS = new Set('a o as os de da do das dos com e um uma uns umas para pra por favor quero queria me ve manda boa bom tarde noite dia oi ola mais no na marmita marmitas marmitex pizza pizzas lanche lanches tamanho'.split(' '));
+const NUM = { um:1, uma:1, dois:2, duas:2, tres:3, quatro:4, cinco:5, seis:6, outra:1, outro:1 };
+const TAM = { P:['p','pequena','pequeno'], M:['m','media','medio'], G:['g','grande'], Lata:['lata','latinha'], '600 ml':['600','600ml'], '2 L':['2l','2litros','2litro'], '1 L':['1l','1litro'], '500 ml':['500','500ml'], '300 ml':['300','300ml'], '700 ml':['700','700ml'], 'Caçulinha':['caculinha'], Simples:['simples'], Duplo:['duplo','dupla'], Broto:['broto','pequena'], 'Média':['media'], Grande:['grande','g'] };
+const palavras = (t) => lim(t).replace(/(\d+) (ml|litros?|l)\b/g, '$1$2').split(' ').filter(Boolean);
+const cabe = (alvo, w) => alvo.some((a) => a === w || (w.length > 1 && a.startsWith(w)) || (w.length > 4 && a.length > 3 && w.startsWith(a) && w.length - a.length < 2) || (w.length > 4 && a.length > 4 && quase(a, w)));
+function quase(a, b) { // uma letra trocada, sobrando ou faltando, no começo da palavra
+  a = a.slice(0, b.length + 1); if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, e = 0;
+  while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++e > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
+  return e + (a.length - i) + (b.length - j) <= 1;
+}
+const tamDe = (prod, w) => Object.keys(prod.p).find((k) => (TAM[k] || [lim(k)]).includes(w));
+const ehTam = (w) => Object.values(TAM).some((l) => l.includes(w));
+function buscar(loja, texto) {
+  const ws = palavras(texto); if (!ws.length) return [];
+  let qtd = 1; if (ws.length > 1 && (/^\d$/.test(ws[0]) || NUM[ws[0]])) qtd = Number(ws[0]) || NUM[ws[0]];
+  const res = [];
+  loja.prod.forEach((p, ordem) => {
+    const nome = lim(p.n).split(' '), cat = lim(p.cat).split(' ');
+    let tam = null, pts = 0, ruim = 0, achou = 0; const ops = [], ja = new Set();
+    ws.forEach((w, i) => {
+      if (ja.has(i) || (i === 0 && qtd > 1)) return;
+      if (cabe(nome, w)) { pts += nome[0].startsWith(w) ? 4 : 3; achou++; return; }
+      const t = tamDe(p, w); if (t) { tam = t; pts += 1; return; }
+      const o = acharOpcao(loja, p, ws, i); if (o) { ops.push(o.n); for (let k = 0; k < o.usa; k++) ja.add(i + k); pts += 2; return; }
+      if (cabe(cat, w)) { pts += 1; achou++; return; }
+      if (VAZIAS.has(w)) return;
+      if (w.length === 1 && i === ws.length - 1 && nome.some((x) => x.startsWith(w))) { pts += 1; return; }
+      ruim++;
+    });
+    if (achou && !ruim) res.push({ p, tam, ops, qtd, pts, ordem });
+  });
+  return res.sort((a, b) => b.pts - a.pts || a.ordem - b.ordem);
+}
+function acharOpcao(loja, p, ws, i) {
+  let melhor = null;
+  for (const g of p.g) for (const o of loja.listas[g].ops) {
+    const on = lim(o.n).split(' '); let u = 0, certas = 0;
+    while (i + u < ws.length && u < 4 && (cabe(on, ws[i + u]) || (u && ['de','e','a','com'].includes(ws[i + u])))) { if (ws[i + u].length > 2) certas++; u++; }
+    if (certas && ws[i].length > 2 && (on[0] !== 'sem' || ws[i] === 'sem') && (on[0] !== 'borda' || ws[i] === 'borda') && (!melhor || certas > melhor.c)) melhor = { n:o.n, usa:u, c:certas, g };
+  }
+  return melhor;
+}
+let SEQ = 1;
+const novo = (p, tam, ops, qtd) => ({ id:SEQ++, p:p.n, tam:tam || (Object.keys(p.p).length === 1 ? Object.keys(p.p)[0] : null), ops:ops || [], qtd:qtd || 1, meia:null });
+const prodDe = (loja, n) => loja.prod.find((p) => p.n === n);
+function valor(loja, it) {
+  const p = prodDe(loja, it.p); if (!p || !it.tam) return 0;
+  let v = p.p[it.tam]; if (it.meia) v = Math.max(v, prodDe(loja, it.meia).p[it.tam] || 0);
+  for (const g of p.g) { const l = loja.listas[g], q = l.ops.filter((o) => it.ops.includes(o.n)); v += q.reduce((a, o) => a + o.v, 0); if (l.gratis) v += Math.max(0, q.length - l.gratis) * l.acima; }
+  return v * it.qtd;
+}
+function alternar(loja, it, nome) {
+  if (it.ops.includes(nome)) return { ...it, ops:it.ops.filter((x) => x !== nome) };
+  const p = prodDe(loja, it.p), g = p.g.map((k) => loja.listas[k]).find((l) => l.ops.some((o) => o.n === nome)); if (!g) return it;
+  const doGrupo = it.ops.filter((x) => g.ops.some((o) => o.n === x)); let ops = it.ops;
+  if (g.max === 1 && doGrupo.length) ops = ops.filter((x) => x !== doGrupo[0]);
+  return { ...it, ops:[...ops, nome] };
+}
+function ler(loja, texto) {
+  const partes = String(texto).replace(/(\d+)\s*(litros?|ml|l)\b/gi, '$1$2').split(/[\n,;.!?+]| e (?=\S)| com (?=\S)/i).map((x) => x.trim()).filter(Boolean);
+  const itens = [], duvida = []; let alvo = [], tamSolto = null;
+  for (let i = 0; i < partes.length; i++) {
+    let t = partes[i];
+    if (partes[i + 1]) { const junto = t + ' ' + partes[i + 1], a = melhorProduto(loja, junto); if (a && /\b(com|e)\b/.test(lim(a.p.n))) { const nm = lim(a.p.n).split(' '), dentro = (x) => palavras(x).filter((w) => !VAZIAS.has(w) && !tamDe(a.p, w) && !/^\d$/.test(w)).every((w) => cabe(nm, w)); if (dentro(t) && dentro(partes[i + 1])) { t = junto; i++; } } }
+    const ws = palavras(t); let qtd = null, tam = null; const resto = [];
+    for (const w of ws) { if (qtd === null && resto.every((x) => VAZIAS.has(x)) && (NUM[w] || /^\d$/.test(w))) qtd = NUM[w] || Number(w); else resto.push(w); }
+    const uteis = resto.filter((w) => !VAZIAS.has(w)); if (!uteis.length) continue;
+    const meias = lim(t).split(/\bmeia\b|\bmeio\b|\bmetade\b/);
+    if (loja.meia && meias.length > 1) {
+      const sab = meias.slice(1).map((m) => melhorProduto(loja, m)).filter(Boolean), tt = sab[0] && uteis.map((w) => tamDe(sab[0].p, w)).find(Boolean);
+      if (sab.length) { const it = novo(sab[0].p, tt || tamSolto, [], qtd || 1); if (sab[1]) it.meia = sab[1].p.n; const todas = lim(t).split(' '); for (let k = 0; k < todas.length; k++) { const o = acharOpcao(loja, sab[0].p, todas, k); if (o && (o.g !== 'borda' || todas[k] === 'borda') && !it.ops.includes(o.n)) { Object.assign(it, alternar(loja, it, o.n)); k += o.usa - 1; } } itens.push(it); alvo = [it]; continue; }
+    }
+    if (alvo.length && uteis.every(ehTam)) {
+      const base = alvo[0], pr = prodDe(loja, base.p), tt = tamDe(pr, uteis[0]);
+      if (tt) { if (!base.tam) { base.tam = tt; if (qtd) base.qtd = qtd; } else { const so = base.ops.length > 0, c = { ...base, id:SEQ++, ops:[], tam:tt, qtd:qtd || 1 }; itens.push(c); if (so) alvo = [c]; else alvo.push(c); } continue; }
+    }
+    const op = alvo.length && acharOpcao(loja, prodDe(loja, alvo[0].p), uteis, 0), mp = melhorProduto(loja, t);
+    if (op && op.usa >= uteis.length && !(mp && mp.nome > op.c && qtd)) { alvo.forEach((a) => { if (!a.ops.includes(op.n)) Object.assign(a, alternar(loja, a, op.n)); }); continue; }
+    if (mp) { tam = uteis.map((w) => tamDe(mp.p, w)).find(Boolean); const it = novo(mp.p, tam || null, mp.ops, qtd || 1); itens.push(it); alvo = [it]; const nm = lim(mp.p.n).split(' '), ditas = mp.ops.flatMap((o) => lim(o).split(' ')), sobra = uteis.filter((w) => !cabe(nm, w) && !tamDe(mp.p, w) && !cabe(ditas, w)).filter((w) => { if (ehTam(w)) { it.semTam = w; return false; } return true; }); if (sobra.length && sobra.length < uteis.length) partes.splice(i + 1, 0, sobra.join(' ')); if (mp.empate) duvida.push({ id:it.id, outros:mp.empate }); }
+    else duvida.push({ texto:t });
+  }
+  return { itens, duvida };
+}
+function melhorProduto(loja, t) {
+  const ws = palavras(t).filter((w) => !VAZIAS.has(w) && !/^\d$/.test(w)); if (!ws.length) return null;
+  const c = loja.prod.map((p) => { const nome = lim(p.n).split(' ').filter((x) => !VAZIAS.has(x)); const k = ws.filter((w) => cabe(nome, w)).length; const ops = []; for (let i = 0; i < ws.length; i++) if (!cabe(nome, ws[i])) { const o = acharOpcao(loja, p, ws, i); if (o) ops.push(o.n); } return { p, nome:k, sobra:nome.length - k, ops }; }).filter((x) => x.nome).sort((a, b) => b.nome - a.nome || a.sobra - b.sobra);
+  if (!c.length) return null;
+  const emp = c.filter((x) => x.nome === c[0].nome && x.sobra === c[0].sobra); return { ...c[0], empate:emp.length > 1 ? emp.map((x) => x.p.n) : null };
+}
+const PRONTOS = {
+  marmita:[['Parmegiana de frango','M',['Farofa','Batata frita']],['Bisteca suína com ovo','P',['Farofa','Polenta cremosa']],['Bife acebolado','M',['Macarrão alho e óleo','Batata palha']],['Feijoada','G',[]],['Virado à paulista','M',[]],['Coca-Cola','Lata',[]]],
+  lanche:[['X-salada','Simples',[]],['X-bacon','Duplo',['Batata e refrigerante']],['X-tudo','Simples',['Sem cebola']],['Batata frita','M',[]],['X-burger','Simples',['Batata e refrigerante']],['Coca-Cola','Lata',[]]],
+  pizza:[['Calabresa','Grande',['Borda de catupiry']],['Mussarela','Grande',[]],['Calabresa','Grande',[],'Portuguesa'],['Frango com catupiry','Média',[]],['Chocolate','Broto',[]],['Coca-Cola','2 L',[]]],
+  acai:[['Açaí tradicional','500 ml',['Banana','Granola','Leite em pó']],['Açaí tradicional','300 ml',['Morango','Leite condensado','Paçoca']],['Cupuaçu','300 ml',['Banana','Granola']],['Água','500 ml',[]]]
+};
+function padrao(k, p) { const c = PRONTOS[k].find((x) => x[0] === p.n), ks = Object.keys(p.p); if (c) return { tam:c[1], ops:c[2] }; const tam = p.p.M ? 'M' : ks.length > 1 && k === 'pizza' && p.cat === 'Pizza' ? 'Grande' : ks.includes('Lata') ? 'Lata' : ks[0]; return { tam, ops:p.g.includes('gua') ? ['Farofa','Batata frita'] : [] }; }
+
+const cor = (on, aviso) => on ? { on:true, bg:'#1E4D3B', fg:'#FFFFFF', bd:'#1E4D3B', sub:'#DCE9E1' } : aviso ? { on:false, bg:'#FFF3D6', fg:'#5E4300', bd:'#C98A1B', sub:'#5E4300' } : { on:false, bg:'#FFFFFF', fg:'#22302A', bd:'#BDB8A9', sub:'#59645D' };
+class Base extends DCLogic {
+  constructor(p) { super(p); const a = { ...novo(prodDe(LOJAS.marmita, 'Parmegiana de frango'), 'P', ['Farofa','Batata frita','Ovo frito','Salada P'], 1), obs:'sem feijão, salada sem cebola', feito:true }, b = novo(prodDe(LOJAS.marmita, 'Parmegiana de frango'), 'M', [], 1);
+    this.state = { ...this.zero('marmita'), ...this.extra(), itens:[a, b], foco:[b.id] }; }
+  extra() { return {}; }
+  zero(k) { return { loja:k, itens:[], q:'', foco:[], filtro:'', toques:0, teclas:0, seg:false, sug:{}, fica:'', duv:[] }; }
+  get L() { return LOJAS[this.state.loja]; }
+  t(fn) { return () => { this.setState((s) => ({ toques:s.toques + 1 })); fn(); }; }
+  tecla(campo, depois) { return (e) => { const v = e.target.value; this.el = e.target; this.setState((s) => ({ [campo]:v, teclas:s.teclas + Math.max(1, Math.abs(v.length - String(s[campo] || '').length)) })); if (depois) depois(v); }; }
+  selecionar() { this.setState((s) => ({ q:'', fica:'' })); try { if (this.el) this.el.focus(); } catch (x) { /* sem foco */ } }
+  // Coloca no pedido. "junta": mesmo produto lançado em seguida divide as escolhas com o anterior.
+  por(p, tam, ops, qtd, junta) {
+    const it = novo(p, tam, ops, qtd);
+    this.setState((s) => {
+      const ult = s.itens.find((i) => i.id === s.foco[0]);
+      const une = junta && ult && ult.p === p.n && !ult.ops.length;
+      return { itens:[...s.itens, it], foco:une ? [...s.foco, it.id] : [it.id], filtro:'' };
+    });
+    return it.id;
+  }
+  muda(ids, f) { this.setState((s) => ({ itens:s.itens.map((i) => ids.includes(i.id) ? { ...i, ...f(i) } : i) })); }
+  tira(id) { this.setState((s) => ({ itens:s.itens.filter((i) => i.id !== id), foco:s.foco.filter((x) => x !== id) })); }
+  tamanhos(it, aviso) { const p = prodDe(this.L, it.p); return Object.keys(p.p).map((k) => ({ nome:k, preco:rs(p.p[k]), temPreco:true, ...cor(it.tam === k, aviso && !it.tam), pick:this.t(() => this.muda([it.id], () => ({ tam:k }))) })); }
+  // Listas de escolha dos itens em foco, sempre no mesmo lugar da tela.
+  listas(ids, filtro) {
+    const its = this.state.itens.filter((i) => ids.includes(i.id)); if (!its.length) return [];
+    const p = prodDe(this.L, its[0].p), out = [];
+    if (this.L.meia && p.cat === 'Pizza') out.push({ t:'Outra metade (opcional)', conta:its[0].meia ? '1' : '', max:1, grande:false, ops:this.L.prod.filter((x) => x.cat === 'Pizza' && x.n !== p.n).map((x) => ({ nome:x.n, temPreco:false, preco:'', ...cor(its[0].meia === x.n), pick:this.t(() => this.muda(ids, (i) => ({ meia:i.meia === x.n ? null : x.n }))) })) });
+    for (const g of p.g) {
+      const l = this.L.listas[g], tem = (o) => its.every((i) => i.ops.includes(o.n)), n = l.ops.filter(tem).length;
+      let ops = l.ops; if (filtro && l.ops.length > 12) ops = l.ops.filter((o) => tem(o) || palavras(filtro).every((w) => cabe(lim(o.n).split(' '), w)));
+      out.push({ t:l.t, conta:l.gratis ? n + ' escolhidos, ' + l.gratis + ' grátis, depois + ' + rs(l.acima) + ' cada' : l.extra ? (n ? String(n) : '') : n + ' de ' + l.max + ', opcional', grande:l.ops.length > 12,
+        ops:ops.map((o) => ({ nome:o.n, temPreco:!!o.v, preco:o.v ? '+ ' + rs(o.v) : '', ...cor(tem(o)), pick:this.t(() => { const on = tem(o); this.muda(ids, (i) => (on === i.ops.includes(o.n) ? alternar(this.L, i, o.n) : i)); }) })) });
+    }
+    return out;
+  }
+  painel() {
+    const s = this.state, its = s.itens.filter((i) => s.foco.includes(i.id)), listas = this.listas(s.foco, s.filtro);
+    return { temFoco:its.length > 0 && listas.length > 0, semFoco:!(its.length > 0 && listas.length > 0), focoNome:its.length ? its[0].p + (its.some((i) => i.tam) ? ' · ' + its.map((i) => i.tam || '?').join(' e ') : '') + (its.length > 1 ? ' (vale para os ' + its.length + ')' : '') : '', ...this.anterior(its), semTexto:its.length ? its[0].p + ' não tem mais nada para escolher.' : 'As escolhas do item aparecem aqui.', listas, filtro:s.filtro, filtrar:this.tecla('filtro') };
+  }
+  // Segunda unidade do mesmo produto: oferece copiar as escolhas da anterior.
+  anterior(its) { const t = this.state.itens, k = its.length === 1 ? t.findIndex((i) => i.id === its[0].id) : -1, a = k > 0 ? t.slice(0, k).reverse().find((i) => i.p === its[0].p && (i.ops.length || i.obs)) : null; return { temIgual:!!a && !its[0].ops.length && !its[0].obs, textoIgual:a ? 'Igual à anterior: ' + [...a.ops, ...(a.obs ? ['obs. ' + a.obs] : [])].join(', ').toLowerCase() : '', igual:this.t(() => a && this.muda([its[0].id], () => ({ ops:[...a.ops], meia:a.meia, obs:a.obs }))) }; }
+  linha(it) {
+    const s = this.state, p = prodDe(this.L, it.p), sg = s.sug[it.id];
+    return { nome:it.meia ? '½ ' + it.p + ' + ½ ' + it.meia : it.p, qtd:it.qtd + '×', preco:it.tam ? rs(valor(this.L, it)) : 'falta tamanho', fundo:s.foco.includes(it.id) ? '#EAF1ED' : '#FFFFFF', bdd:it.tam && !this.sobra(it) ? '#D5D0C2' : '#C98A1B', temSobra:!!this.sobra(it), sobra:this.sobra(it), aberto:!!this.naComanda && s.foco.includes(it.id), rAbrir:'Mudar', ...(s.foco.includes(it.id) ? this.abas(it) : { tabs:[], marcas:[], todas:[], painel:[] }), grupos:this.naComanda && s.foco.includes(it.id) ? this.doItem(it, {}) : [], ...(this.naComanda && s.foco.includes(it.id) ? this.anterior([it]) : { temIgual:false, textoIgual:'', igual:() => {} }),
+      varios:Object.keys(p.p).length > 1 || !!sg, tams:this.tamanhos(it, true), det:it.ops.join(', '), temDet:it.ops.length > 0, podeMudar:p.g.length > 0 || (this.L.meia && p.cat === 'Pizza'),
+      mais:this.t(() => this.muda([it.id], (i) => ({ qtd:i.qtd + 1 }))), menos:this.t(() => (it.qtd > 1 ? this.muda([it.id], (i) => ({ qtd:i.qtd - 1 })) : this.tira(it.id))), rMais:'Mais um ' + it.p, rMenos:it.qtd > 1 ? 'Menos um ' + it.p : 'Tirar ' + it.p, sMenos:it.qtd > 1 ? '−' : '×', abrir:this.t(() => this.setState((x) => ({ foco:this.naComanda && x.foco.includes(it.id) ? [] : [it.id], filtro:'', q:'', fica:'' }))), listas:[], sugerido:!!sg };
+  }
+  perguntas() { const s = this.state, l = this.L; return { ...(s.duv.length ? { ok:false, faltam:true, faltaTexto:'Responda o que está em amarelo.' } : {}), duvidas:s.duv.map((d, k) => { const it = d.id && s.itens.find((i) => i.id === d.id), fecha = () => this.setState((x) => ({ duv:x.duv.filter((_, j) => j !== k) }));
+        return d.outros ? { texto:'Qual destes o cliente quer?', ops:d.outros.slice(0, 6).map((n) => ({ nome:n, temPreco:false, preco:'', ...cor(false), pick:this.t(() => { if (it) this.muda([d.id], (i) => ({ p:n, tam:prodDe(l, n).p[i.tam] ? i.tam : novo(prodDe(l, n)).tam })); fecha(); }) })) } : { texto:'Não encontrei no cardápio: “' + d.texto + '”', ops:[{ nome:'Ignorar', temPreco:false, preco:'', ...cor(false), pick:this.t(fecha) }] }; }) }; }
+
+  // Cores: marcado = verde; marcado além do combinado = amarelo com borda; achado pela escrita = verde claro.
+  tom(on, extra, acha) { return on && extra ? { on:true, bg:'#FFF3D6', fg:'#5E4300', bd:'#C98A1B', sub:'#5E4300' } : on ? cor(true) : acha ? { on:false, bg:'#E0EAE4', fg:'#163B2D', bd:'#1E4D3B', sub:'#163B2D' } : cor(false); }
+  sobra(it) { const p = prodDe(this.L, it.p); return p.g.map((k) => this.L.listas[k]).filter((l) => l.max > 1 && !l.extra && !l.gratis).map((l) => ({ l, n:it.ops.filter((x) => l.ops.some((o) => o.n === x)).length - l.max })).filter((x) => x.n > 0).map((x) => x.n === 1 ? '1 guarnição a mais' : x.n + ' guarnições a mais').join(', '); }
+  // Grupos de um item. "aplica" recebe a mudança, então serve para item no pedido e para item ainda não lançado.
+  grupos(it, aplica, op = {}) {
+    if (!it) return [];
+    const L = this.L, p = prodDe(L, it.p), out = [], ab = this.state.ab || {}, dono = op.dono || it.id;
+    const fecha = (g) => { const ch = dono + ':' + g.k, marc = g.ops.filter((o) => o.on), aberto = ch in ab ? ab[ch] : !g.opc && !g.cheio, resta = marc.length < g.total;
+      const gira = this.t(() => this.setState((s) => ({ filtro:'', ab:{ ...s.ab, [ch]:!aberto } })));
+      return { ...g, marc, vis:aberto ? g.ops : marc, corpo:aberto || marc.length > 0, grande:g.grande && aberto, aba:!!g.opc, titulo:!g.opc, sinal:!resta ? '' : aberto ? '−' : '+', solto:!!g.opc && !aberto && !marc.length, bloco:!g.opc || aberto || marc.length > 0, rotulo:(aberto ? 'Fechar ' : 'Abrir ') + g.t, temBotao:!g.opc && !aberto && resta, botao:!g.cheio ? 'Escolher' : g.gratis ? 'Pôr mais ou trocar' : 'Trocar ou pôr mais', temPronto:!!g.gratis && aberto && g.cheio && resta, abre:gira }; };
+    for (const k of p.g) {
+      const l = L.listas[k], marc = it.ops.filter((x) => l.ops.some((o) => o.n === x)), n = marc.length, limite = !l.extra && !l.gratis && l.max > 1, passou = limite && n > l.max;
+      const f = this.state.filtro || '', acha = (o) => !!op.escrito && op.escrito.every((w) => cabe(lim(o.n).split(' '), w));
+      let ops = l.ops; if (f && l.ops.length > 12 && !op.escrito) ops = ops.filter((o) => marc.includes(o.n) || palavras(f).every((w) => cabe(lim(o.n).split(' '), w)));
+      if (op.escrito && ops.some(acha)) ops = ops.filter((o) => acha(o) || marc.includes(o.n));
+      out.push(fecha({ k, t:l.t, opc:!!l.extra, total:l.ops.length, gratis:!!l.gratis, passou, curto:{ gua:'Guarnição', adi:'Adicional', sem:'Tirar algo', mais:'Acrescentar', combo:'Combo', borda:'Borda', comp:'Complemento' }[k], cheio:l.gratis ? n >= l.gratis : n >= l.max, chama:'+ ' + l.t, conta:passou ? n + ', ' + (n - l.max) + ' a mais' : limite ? n + ' de ' + l.max : l.gratis ? n + ', ' + l.gratis + ' grátis' : n ? String(n) : '', corConta:passou ? '#5E4300' : '#59645D', bd:passou ? '#C98A1B' : '#DDD8CB', fundo:passou ? '#FFFAEC' : '#FFFFFF', grande:l.ops.length > 12 && !op.escrito,
+        ops:ops.map((o) => { const i = marc.indexOf(o.n); return { nome:o.n, temPreco:!!o.v, preco:o.v ? '+ ' + rs(o.v) : '', acha:acha(o), ...this.tom(i >= 0, limite && i >= l.max, acha(o)), pick:this.t(() => { aplica((x) => ({ ops:alternar(L, x, o.n).ops })); if (limite ? (i >= 0 ? n - 1 : n + 1) >= l.max : l.max === 1) this.solta(dono, k); }) }; }) }));
+    }
+    if (L.meia && p.cat === 'Pizza') out.unshift(fecha({ k:'meia', t:'Outra metade', opc:true, total:L.prod.length, gratis:false, passou:false, curto:'Meio a meio', cheio:!!it.meia, chama:'+ Meio a meio', conta:it.meia ? '1' : '', corConta:'#59645D', bd:'#DDD8CB', fundo:'#FFFFFF', grande:false, ops:L.prod.filter((x) => x.cat === 'Pizza' && x.n !== p.n).map((x) => ({ nome:x.n, temPreco:false, preco:'', acha:false, ...cor(it.meia === x.n), pick:this.t(() => { aplica((y) => ({ meia:y.meia === x.n ? null : x.n })); this.solta(dono, 'meia'); }) })) }));
+    return out;
+  }
+  solta(dono, k) { this.setState((s) => { const ab = { ...s.ab }; delete ab[dono + ':' + k]; delete ab[dono + ':aba']; return { ab }; }); }
+  // Um grupo aberto por vez. Sem escolha da pessoa, abre o que ainda falta; completou, fecha.
+  abas(it) {
+    const gs = this.doItem(it, {}), ab = this.state.ab || {}, ch = it.id + ':aba', falta = gs.find((g) => !g.opc && !g.cheio), ativa = ch in ab ? ab[ch] : falta ? falta.k : '';
+    return { tabs:gs.map((g) => { const on = g.k === ativa, tem = g.marc.length > 0; return { nome:g.t, curto:on ? 'Pronto' : '+ ' + g.curto, mostra:!on || g.opc || g.cheio, aberta:on, conta:g.passou ? g.conta : g.cheio && !g.opc && !on ? g.conta + ', trocar' : g.conta, bg:g.passou ? '#FFF3D6' : on ? '#FFFFFF' : tem ? '#E0EAE4' : '#F6F4EC', bd:g.passou ? '#C98A1B' : on ? '#1E4D3B' : '#CFCABB', fg:g.passou ? '#5E4300' : '#22302A', sub:g.passou ? '#5E4300' : '#59645D', pick:this.t(() => this.setState((s) => ({ filtro:'', ab:{ ...s.ab, [ch]:on ? '' : g.k } }))) }; }),
+      marcas:gs.filter((g) => g.k !== ativa).flatMap((g) => g.marc.map((o) => ({ ...o, rotulo:'Tirar ' + o.nome }))), todas:gs.flatMap((g) => g.marc.map((o) => ({ ...o, rotulo:'Tirar ' + o.nome }))), painel:gs.filter((g) => g.k === ativa).map((g) => ({ ...g, vis:g.ops, grande:g.ops.length > 12 || !!this.state.filtro })) };
+  }
+  doItem(it, op) { return it ? this.grupos(it, (f) => this.muda([it.id], f), op) : []; }
+  aberto() { return this.state.itens.find((i) => i.id === this.state.foco[0]); }
+  lanca(r, k) { const f = this.state.q.trim() || this.state.fica; this.por(r.p, k, r.ops, r.qtd, false); if (r.qtd > 0) setTimeout(() => { this.selecionar(); this.setState({ fica:f }); }, 0); }
+  // Linhas da busca. O item aberto abre embaixo do próprio nome.
+  linhas(op) {
+    const s = this.state, it = this.aberto(); let a = this.achados(6);
+    if (it && op.abre && !a.some((r) => r.p.n === it.p)) a = [{ p:prodDe(this.L, it.p), tam:null, ops:[], qtd:1 }, ...a].slice(0, 6);
+    return a.map((r) => { const meu = !!(op.abre && it && it.p === r.p.n), gs = meu ? this.doItem(it, op) : [];
+      return { nome:(r.qtd > 1 ? r.qtd + '× ' : '') + r.p.n, cat:r.p.cat + (r.ops.length ? ' · ' + r.ops.join(', ') : ''), aberta:gs.length > 0, listas:gs, bd:gs.length ? '#1E4D3B' : '#E3DFD3', fundo:gs.length ? '#EAF1ED' : '#FBFAF6', titulo:meu ? 'Nesta ' + it.tam : '', ...(meu ? this.anterior([it]) : { temIgual:false, textoIgual:'', igual:() => {} }),
+        tams:Object.keys(r.p.p).map((k) => ({ nome:k, preco:rs(r.p.p[k]), temPreco:true, ...cor(meu ? it.tam === k : r.tam === k), pick:this.t(() => this.lanca(r, k)) })) }; });
+  }
+  entra(e) { if (e.key !== 'Enter' || !this.state.q.trim()) return; const r = this.achados(1)[0]; if (!r) return; this.setState((s) => ({ teclas:s.teclas + 1 })); this.lanca(r, r.tam); }
+  leitura() { return this.state.itens.map((i) => i.qtd + ' ' + (i.meia ? 'meia ' + i.p + ', meia ' + i.meia : i.p) + (i.tam ? ' ' + i.tam : '') + (i.ops.length ? ' com ' + i.ops.join(', ').toLowerCase().replace(/com sem/g, 'sem') : '')).join('. '); }
+  casca() {
+    const s = this.state, l = this.L, falta = s.itens.filter((i) => !i.tam);
+    return { lojas:Object.keys(LOJAS).map((k) => ({ nome:LOJAS[k].nome, temPreco:false, preco:'', ...cor(k === s.loja), pick:() => this.setState({ ...this.zero(k), ...this.extra() }) })),
+      fala:s.seg ? l.outra : l.msg, outraFala:() => this.setState({ ...this.zero(s.loja), ...this.extra(), seg:!s.seg }), itens:s.itens.map((i) => this.linha(i)), vazio:!s.itens.length, cheio:s.itens.length > 0,
+      total:rs(s.itens.reduce((a, i) => a + valor(l, i), 0)), placar:s.toques + (s.toques === 1 ? ' toque' : ' toques') + ' e ' + s.teclas + (s.teclas === 1 ? ' tecla' : ' teclas'), zerar:() => this.setState({ ...this.zero(s.loja), ...this.extra(), seg:s.seg }),
+      faltam:falta.length > 0, faltaTexto:falta.length === 1 ? 'Falta o tamanho de ' + falta[0].p + '.' : 'Faltam ' + falta.length + ' tamanhos.', ok:s.itens.length > 0 && !falta.length, leitura:this.leitura() };
+  }
+  // Busca comum: nomes que combinam ou, sem texto, os mais pedidos.
+  achados(n) { const s = this.state, l = this.L; const q = s.q.trim() || s.fica; return q ? buscar(l, q).slice(0, n) : l.top.map((x) => ({ p:prodDe(l, x), tam:null, ops:[], qtd:1 })).slice(0, n); }
+  busca() { const s = this.state, a = this.achados(6); return { q:s.q, digitar:this.tecla('q'), tituloBusca:s.q.trim() || s.fica ? (a.length ? 'Encontrados' : 'Nada encontrado com esse nome') : 'Mais pedidos' }; }
+  renderVals() { return { ...this.casca(), ...this.painel(), ...this.busca(), ...this.ideia() }; }
+}
+
+class Component extends Base {
+
+  naComanda = true;
+  // Item já concluído ou deixado para trás não oferece mais a repetição.
+  feito() { this.setState((s) => ({ obsEd:null, itens:s.itens.map((i) => ({ ...i, feito:true })) })); }
+  por(...a) { this.feito(); return super.por(...a); }
+  // O que a unidade anterior do mesmo produto tinha, separado por parte.
+  partes(it) {
+    const t = this.state.itens, k = t.findIndex((i) => i.id === it.id); if (it.feito || k < 1) return [];
+    const a = t.slice(0, k).reverse().find((i) => i.p === it.p && (i.ops.length || i.obs || i.meia)); if (!a) return [];
+    const out = [];
+    if (a.meia) out.push({ k:'meia', t:'Outra metade', txt:a.meia, nomes:[a.meia], on:it.meia === a.meia, vazia:!it.meia, poe:() => ({ meia:a.meia }), tira:() => ({ meia:null }) });
+    for (const g of prodDe(this.L, it.p).g) {
+      const l = this.L.listas[g], meu = (n) => l.ops.some((o) => o.n === n), ops = a.ops.filter(meu), tem = it.ops.filter(meu);
+      if (ops.length) out.push({ k:g, t:l.t, txt:ops.join(', '), nomes:ops, on:tem.length === ops.length && ops.every((n) => tem.includes(n)), vazia:!tem.length, poe:(i) => ({ ops:[...i.ops.filter((n) => !meu(n)), ...ops] }), tira:(i) => ({ ops:i.ops.filter((n) => !meu(n)) }) });
+    }
+    if (a.obs) out.push({ k:'obs', t:'Observação', txt:a.obs, on:it.obs === a.obs, vazia:!it.obs, poe:() => ({ obs:a.obs }), tira:() => ({ obs:'' }) });
+    return out;
+  }
+  aplica(it, partes, poe) { this.muda([it.id], (i) => partes.reduce((x, q) => ({ ...x, ...(poe ? q.poe(x) : q.tira(x)) }), i)); partes.forEach((q) => this.solta(it.id, q.k)); if (partes.some((q) => q.k === 'obs')) this.setState({ obsEd:null }); }
+  extra() { return { ab:{} }; }
+  linha(it) { const l = super.linha(it), on = this.state.foco.includes(it.id); const ed = this.state.obsEd === it.id, obs = it.obs || '';
+    const o = { obs, obsEd:on && ed, obsTexto:on && !ed && !!obs, obsBloco:on && ed, obsSolto:on && !ed && !obs, obsLinha:!on && !!obs.trim(),
+      abreObs:this.t(() => { this.setState({ obsEd:it.id }); setTimeout(() => { try { document.querySelector('input[aria-label="Observação"]').focus(); } catch (x) { /* sem foco */ } }, 30); }),
+      escreve:(e) => { const v = e.target.value, d = Math.max(1, Math.abs(v.length - (it.obs || '').length)); this.muda([it.id], () => ({ obs:v })); this.setState((s) => ({ teclas:s.teclas + d })); },
+      fimObs:(e) => { if (e.key !== 'Enter' && e.key !== 'Escape') return; this.muda([it.id], (i) => ({ obs:(i.obs || '').trim() })); this.setState({ obsEd:null }); } };
+    const gr = on ? [] : prodDe(this.L, it.p).g.map((k) => { const g = this.L.listas[k], ops = it.ops.map((n) => g.ops.find((x) => x.n === n)).filter(Boolean), mais = g.max > 1 && !g.extra && !g.gratis ? ops.length - g.max : 0;
+      return { t:g.t, linha:ops.map((x) => x.n).join(', '), ops:ops.map((x) => ({ n:x.n, preco:x.v ? '+ ' + rs(x.v) : '' })), temAviso:mais > 0 || (mais < 0 && ops.length > 0), aviso:mais > 0 ? mais + ' a mais' : ops.length + ' de ' + g.max, cor:mais > 0 ? '#5E4300' : '#59645D', vazio:!ops.length, limite:mais !== 0 }; }).filter((g) => !g.vazio || g.limite).map((g) => ({ ...g, linha:g.vazio ? 'nenhuma' : g.linha, temLinha:true }));
+    if (!on && obs.trim()) gr.push({ t:'Observação', linha:obs.trim(), ops:[{ n:obs.trim(), preco:'' }], temAviso:false, aviso:'', temLinha:true });
+    const un = it.tam ? valor(this.L, it) / it.qtd : 0;
+    Object.assign(o, { abrir:() => { this.feito(); l.abrir(); }, n:String(it.qtd), temMenos:it.qtd > 1, umSo:it.qtd === 1, tam:it.tam || '', temTam:!!it.tam && (!on || !l.varios), fechado:!on, podeConcluir:on && !!it.tam, temConta:!!it.tam && it.qtd > 1, conta:it.qtd + ' × ' + rs(un), rEditar:'Editar ' + it.p, rTirar:'Remover ' + it.p, tirar:this.t(() => this.tira(it.id)),
+      concluir:this.t(() => { this.feito(); this.setState((s) => ({ foco:[], obsEd:null, filtro:'', ab:Object.fromEntries(Object.entries(s.ab || {}).filter(([k]) => !k.startsWith(it.id + ':'))), itens:s.itens.map((i) => (i.id === it.id && i.obs ? { ...i, obs:i.obs.trim() } : i)) })); }) });
+    const pt = on ? this.partes(it) : [], limpo = !it.ops.length && !it.obs && !it.meia, fora = (this.state.fora || {})[it.id] || [], vao = pt.filter((q) => !fora.includes(q.k)), todas = pt.length > 0 && pt.every((q) => q.on);
+    o.partes = pt.map((q) => { const sel = !fora.includes(q.k); return { ...q, sel, cbd:sel ? '#1E4D3B' : '#8C8778', cbg:sel ? '#1E4D3B' : '#FFFFFF', ctx:sel ? '#3E4A43' : '#7A8079', marca:this.t(() => this.setState((s) => ({ fora:{ ...s.fora, [it.id]:sel ? [...fora, q.k] : fora.filter((x) => x !== q.k) } }))) }; });
+    o.temPartes = pt.length > 0; o.temMarcada = vao.length > 0; o.rotuloRepetir = vao.length === pt.length ? 'Repetir' : 'Repetir ' + vao.length + ' de ' + pt.length; o.repetir = this.t(() => this.aplica(it, vao, true));
+    o.atalhos = [...(pt.length > 1 ? [{ t:'Tudo', txt:'', on:todas, ...cor(todas), troca:this.t(() => this.aplica(it, pt, !todas)) }] : []), ...pt.map((q) => ({ t:q.t, txt:q.txt, ...cor(q.on), on:q.on, troca:this.t(() => this.aplica(it, [q], !q.on)) }))];
+    o.temTudo = pt.length > 1 && limpo; o.repetirTudo = this.t(() => this.aplica(it, pt, true));
+    const rep = (k) => { const q = pt.find((x) => x.k === k && x.vazia); return { temRep:!!q, repTxt:q ? q.txt : '', repRotulo:q ? 'Repetir ' + q.t + ': ' + q.txt : '', repetir:this.t(() => q && this.aplica(it, [q], true)) }; };
+    o.grupos = l.grupos.map((g) => { const q = pt.find((x) => x.k === g.k), n = q ? q.nomes : [];
+      return { ...g, ...rep(g.k), repCurto:n.length > 1 ? 'Repetir as ' + n.length : 'Repetir', vis:g.vis.map((x) => { const antes = false && !x.on && n.includes(x.nome); return { ...x, antes, traco:antes ? 'dashed' : 'solid', bd:antes ? '#1E4D3B' : x.bd, fg:antes ? '#1E4D3B' : x.fg }; }) }; }); o.obsRep = rep('obs');
+    o.resumo = gr; o.temResumo = gr.length > 0;
+    return on ? { ...l, ...o, temDet:false, temSobra:false, podeMudar:false } : { ...l, ...o, podeMudar:true }; }
+  ideia() { return { res:this.linhas({}), itens:[...this.state.itens].reverse().map((i) => this.linha(i)), enter:(e) => this.entra(e) }; }
+}
+</script>
+</body>
+</html>
