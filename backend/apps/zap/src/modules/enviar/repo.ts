@@ -17,6 +17,7 @@ export interface EnvioReivindicado {
   conversa_id: string | null
   tentativas: number
   wamid: string | null
+  dedupe_chave: string | null
 }
 
 /**
@@ -53,7 +54,7 @@ export async function reivindicar(pool: Pool, tamanhoLote: number): Promise<Envi
       from devidos d
       where e.id = d.id
       returning e.id, e.loja_id, e.numero_whatsapp_id, e.cliente_id, e.motoboy_id,
-                e.template_chave, e.payload, e.conversa_id, e.tentativas, e.wamid`,
+                e.template_chave, e.payload, e.conversa_id, e.tentativas, e.wamid, e.dedupe_chave`,
   )
 }
 
@@ -85,6 +86,26 @@ export async function marcarEnviado(exec: Executor, id: string, wamid: string): 
     exec,
     sql`update public.envios
         set status = 'enviado', wamid = ${wamid}, enviado_em = now(), erro = null
+        where id = ${id}`,
+  )
+}
+
+/** O cliente recusou campanhas (pelo WhatsApp ou pela ficha na loja). So leitura (grant 0190). */
+export async function recusouCampanhas(exec: Executor, lojaId: string, clienteId: string): Promise<boolean> {
+  const linha = await consultarUm<{ recusou: boolean }>(
+    exec,
+    sql`select opt_out_marketing as recusou from public.cliente_consentimento
+        where loja_id = ${lojaId} and cliente_id = ${clienteId}`,
+  )
+  return linha?.recusou === true
+}
+
+/** Envio que nao deve mais sair: cancelado, com o motivo na coluna `erro`. */
+export async function marcarCancelado(exec: Executor, id: string, motivo: string): Promise<void> {
+  await consultar(
+    exec,
+    sql`update public.envios
+        set status = 'cancelado', erro = ${motivo}
         where id = ${id}`,
   )
 }

@@ -19,6 +19,8 @@ enfileira; este modulo nunca cria linha em `envios`.
 ## Tabelas
 - escreve de: `envios` (so `status`, `enviado_em`, `wamid`, `erro`, `proxima_tentativa_em`,
   `tentativas` -- grant por coluna, SEC-031) e `numeros_whatsapp` (so `status`, saude do numero).
+- cancela (`status` + motivo em `erro`) o envio de campanha a quem recusou, lido de
+  `cliente_consentimento` no momento do envio (grant 0190, so leitura).
 - le de: `envios`, `numeros_whatsapp` (`token_cifrado`), `clientes` (`telefone_cifrado`, para
   resolver o destino), `conversas` (`ultima_entrada_em`, base da janela de 24h), `templates`
   (nome aprovado + idioma + ordem das variaveis).

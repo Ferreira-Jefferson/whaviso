@@ -327,7 +327,7 @@ export async function entregaResumo(exec: Executor, lojaId: string, id: string):
   const r = await consultarUm<EntregaResumo>(
     exec,
     sql`select
-           count(*) filter (where ce.status = 'enfileirado')::int as enfileirados,
+           count(*) filter (where ce.status = 'enfileirado' and e.status is distinct from 'cancelado')::int as enfileirados,
            count(*) filter (where e.entrega_status = 'sent'
                               or (e.status = 'enviado' and e.entrega_status is null))::int as enviados,
            count(*) filter (where e.entrega_status = 'delivered')::int as entregues,

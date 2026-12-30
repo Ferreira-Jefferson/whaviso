@@ -18,7 +18,7 @@ import { CONFIG_PADRAO, type ConfigDreno, type DepsDreno, type ResumoDreno } fro
 const JANELA_MS = 24 * 60 * 60 * 1000
 const Variaveis = z.array(z.string())
 
-type Desfecho = 'enviado' | 'reagendado' | 'falhou'
+type Desfecho = 'enviado' | 'reagendado' | 'falhou' | 'cancelado'
 
 /** Codigo curto e estavel para a coluna `erro` (sem telefone, sem corpo, sem token). */
 function codigoErro(e: ErroProvedor): string {
@@ -62,6 +62,17 @@ async function processarEnvio(
   if (envio.wamid) {
     await repo.marcarEnviado(pool, envio.id, envio.wamid)
     return 'enviado'
+  }
+
+  // Campanha ja na fila nao sai para quem recusou depois. So campanha: aviso de pedido e resposta
+  // de atendimento nunca passam por aqui.
+  if (
+    envio.dedupe_chave?.startsWith('campanha:') &&
+    envio.cliente_id &&
+    (await repo.recusouCampanhas(pool, envio.loja_id, envio.cliente_id))
+  ) {
+    await repo.marcarCancelado(pool, envio.id, 'cliente_recusou')
+    return 'cancelado'
   }
 
   const tentativa = envio.tentativas + 1
@@ -148,7 +159,7 @@ async function processarEnvio(
 /** Um tick do dreno: recupera orfaos, reivindica um lote e processa cada envio. */
 export async function drenarEnvios(deps: DepsDreno): Promise<ResumoDreno> {
   const cfg: ConfigDreno = { ...CONFIG_PADRAO, ...deps.config }
-  const resumo: ResumoDreno = { orfaos: 0, reivindicados: 0, enviados: 0, reagendados: 0, falhas: 0 }
+  const resumo: ResumoDreno = { orfaos: 0, reivindicados: 0, enviados: 0, reagendados: 0, falhas: 0, cancelados: 0 }
 
   resumo.orfaos = await repo.recuperarOrfaos(deps.pool, cfg.orfaoAposMs)
   const lote = await repo.reivindicar(deps.pool, cfg.tamanhoLote)
@@ -159,6 +170,7 @@ export async function drenarEnvios(deps: DepsDreno): Promise<ResumoDreno> {
       const desfecho = await processarEnvio(deps, cfg, envio)
       if (desfecho === 'enviado') resumo.enviados += 1
       else if (desfecho === 'reagendado') resumo.reagendados += 1
+      else if (desfecho === 'cancelado') resumo.cancelados += 1
       else resumo.falhas += 1
     } catch (erro) {
       // Erro inesperado no processamento (ex.: cifra/banco corrompidos). Aplica o MESMO teto de

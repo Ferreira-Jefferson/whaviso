@@ -342,6 +342,20 @@ d('modulo campanhas (integracao)', () => {
     expect(env.rows.map((x: Reg) => x.status)).toEqual(['cancelado'])
   })
 
+  it('envio cancelado na hora de sair (cliente recusou) conta so como cancelado', async () => {
+    const r = await criarCamp(lojaA, { nome: 'Recusou na fila' })
+    const id = r.json().id
+    await dispararC(lojaA, dono, id)
+    await poolSuper.query(
+      `update public.envios set status = 'cancelado', erro = 'cliente_recusou'
+        where id = (select envio_id from public.campanha_envios where campanha_id = $1 limit 1)`,
+      [id],
+    )
+    const det = await chamar(dono, lojaA, 'GET', `/${id}`)
+    expect(det.json().entrega).toMatchObject({ enfileirados: 2, enviados: 0, cancelados: 1 })
+    await chamar(dono, lojaA, 'POST', `/${id}/cancelar`)
+  })
+
   it('limite de frequencia: cliente no teto da janela e suprimido (nao falha); abaixo do teto recebe', async () => {
     await poolSuper.query(
       'update public.lojas set campanha_freq_max = 2, campanha_freq_janela_dias = 7 where id = $1', [lojaC],

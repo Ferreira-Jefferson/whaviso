@@ -41,4 +41,5 @@ export interface ResumoDreno {
   enviados: number
   reagendados: number
   falhas: number
+  cancelados: number
 }

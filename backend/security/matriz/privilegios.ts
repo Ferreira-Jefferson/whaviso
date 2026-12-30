@@ -223,6 +223,11 @@ export const CASOS_ESPECIFICOS: readonly LinhaMatriz[] = [
   { role: 'whaviso_zap', tabela: 'numeros_whatsapp', coluna: 'loja_id', operacao: 'update', esperado: 'negado', sec: 'SEC-031' },
   { role: 'whaviso_api', tabela: 'envios', coluna: 'loja_id', operacao: 'update', esperado: 'permitido', sec: 'SEC-031', nota: 'api tem update pleno (espelho)' },
 
+  // Consentimento de campanha (0190): o zap so le, na hora de enviar.
+  { role: 'whaviso_zap', tabela: 'cliente_consentimento', coluna: 'opt_out_marketing', operacao: 'select', esperado: 'permitido', sec: 'SEC-031' },
+  { role: 'whaviso_zap', tabela: 'cliente_consentimento', coluna: 'opt_out_marketing', operacao: 'update', esperado: 'negado', sec: 'SEC-031' },
+  { role: 'whaviso_zap', tabela: 'cliente_consentimento', operacao: 'insert', esperado: 'negado', sec: 'SEC-031' },
+
   // SEC-032: whaviso_atendente fora de billing/plataforma e da chave Pix da loja.
   { role: 'whaviso_atendente', tabela: 'assinaturas', operacao: 'select', esperado: 'negado', sec: 'SEC-032' },
   { role: 'whaviso_atendente', tabela: 'faturas', operacao: 'select', esperado: 'negado', sec: 'SEC-032' },
