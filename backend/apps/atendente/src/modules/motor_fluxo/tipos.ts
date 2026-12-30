@@ -125,6 +125,8 @@ export interface ItemCtx {
   readonly preco_centavos: number
   /** true = o item só sai por encomenda com data: o pedido não pode ser para agora. */
   readonly so_encomenda?: boolean
+  /** Saldo do item com contador de estoque; ausente ou null = sem limite. */
+  readonly saldo?: number | null
 }
 export interface CategoriaCtx {
   readonly id: string

@@ -127,6 +127,15 @@ retira as linhas invalidas, avisa o cliente e volta a confirmar (ou a escolher, 
 esvaziou). Alem disso, um SAVEPOINT por turno garante que qualquer erro inesperado ainda consome a
 mensagem e passa a conversa para humano, sem deixar o cliente sem resposta.
 
+Uma mensagem cujo turno falha fora do savepoint (no commit ou no envio) conta uma tentativa
+(`falhas.ts`, em memória). Na passagem atual a fila pula a conversa e atende as outras. Na terceira
+falha o motor marca a mensagem como processada e passa a conversa para uma pessoa.
+
+**Saldo de estoque (`estoque.ts`).** O carrinho nunca pede mais do que o saldo do item. Quando pede,
+o motor corta até o saldo e pergunta ("Só temos 2 de X. Quer 2?"), ao escolher e antes de fechar.
+Se outro pedido levar o saldo no fechamento, o gatilho de baixa é conferido dentro do savepoint
+(`efeitos.ts`) e o cliente é perguntado de novo.
+
 ## Limitacoes conhecidas do motor-min (aceitas)
 
 - Apos o 1o pedido a conversa fica em `acompanhar` (nao ha 2o pedido na mesma conversa sem passar

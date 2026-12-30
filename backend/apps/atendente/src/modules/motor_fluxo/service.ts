@@ -19,7 +19,9 @@ import { aplicarEfeitos } from './efeitos'
 import { comLogGeocodificador } from './geocache'
 import { configDaEtapa } from './fluxo_fonte'
 import { BOTAO_CANCELAR, BOTAO_CONFIRMAR, BOTAO_MAIS, BOTAO_PAG_CARTAO, BOTAO_PAG_DINHEIRO, BOTAO_PAG_PIX } from './ids'
-import { claimMensagem, lerCardapioRaw, lockConversa } from './repo_leitura'
+import { claimMensagem, lerCardapioRaw, lockConversa, type MensagemClaim } from './repo_leitura'
+import { cortarAoSaldo, estadoComSaldo, perguntaDoSaldo, type CorteDeSaldo } from './estoque'
+import { contarFalha, degradarFalha, desistirDaMensagem, esquecerFalha, MAX_TENTATIVAS } from './falhas'
 import type { PixDecifra } from './pix'
 import * as escrita from './repo_escrita'
 import { resumoCarrinho } from './resumo'
@@ -33,7 +35,7 @@ import { escolherNoTurno, passoDeLista } from './opcoes'
 import { consultarHarness, elegivelNaSaudacao, elegivelParaHarness, validarRascunho, type LlmMotor } from './texto_livre'
 import { ETAPA_INICIAL, type EntradaTurno, type EstadoFluxo } from './tipos'
 
-export type Desfecho = 'processada' | 'suprimida' | 'descartada' | 'vazio'
+export type Desfecho = 'processada' | 'suprimida' | 'descartada' | 'falhou' | 'vazio'
 
 export interface DepsMotor {
   pool: Pool
@@ -51,12 +53,43 @@ export interface DepsMotor {
   conversaId?: string
 }
 
-/** Processa no maximo UMA mensagem de entrada. Devolve o desfecho. */
-export async function processarProximaMensagem(deps: DepsMotor): Promise<Desfecho> {
+/**
+ * Processa no maximo UMA mensagem de entrada. Devolve o desfecho. Erro que derruba a transacao nao sobe:
+ * a conversa entra em `falharam` (fica para a proxima passada) e a mensagem, na terceira falha, sai da
+ * fila com a conversa entregue a uma pessoa.
+ */
+export async function processarProximaMensagem(deps: DepsMotor, falharam = new Set<string>()): Promise<Desfecho> {
+  let claim: MensagemClaim | null = null
+  try {
+    const desfecho = await processarNaTransacao(deps, falharam, (c) => { claim = c })
+    if (claim) esquecerFalha((claim as MensagemClaim).id)
+    return desfecho
+  } catch (erro) {
+    const presa = claim as MensagemClaim | null
+    // Sem mensagem reivindicada o problema e do banco, nao da mensagem.
+    if (!presa) throw erro
+    falharam.add(presa.conversa_id)
+    const tentativa = contarFalha(presa.id)
+    deps.logger.error({ conversa_id: presa.conversa_id, tentativa, err: erro }, 'mensagem de entrada falhou')
+    if (tentativa >= MAX_TENTATIVAS) {
+      await desistirDaMensagem(deps.pool, deps.logger, presa).catch((e: unknown) => {
+        deps.logger.error({ conversa_id: presa.conversa_id, err: e }, 'não foi possível tirar a mensagem da fila')
+      })
+    }
+    return 'falhou'
+  }
+}
+
+async function processarNaTransacao(
+  deps: DepsMotor,
+  falharam: ReadonlySet<string>,
+  reivindicou: (claim: MensagemClaim) => void,
+): Promise<Desfecho> {
   const agora = deps.agora?.() ?? new Date()
   return comTransacao(deps.pool, async (tx: PoolClient) => {
-    const claim = await claimMensagem(tx, deps.conversaId)
+    const claim = await claimMensagem(tx, deps.conversaId, [...falharam])
     if (!claim) return 'vazio'
+    reivindicou(claim)
 
     // Cardapio lido ANTES de travar a conversa (so depende da loja do claim): encurta o tempo de
     // FOR UPDATE na conversa. Sem cache (preco/disponibilidade sempre vivos).
@@ -94,22 +127,6 @@ export async function processarProximaMensagem(deps: DepsMotor): Promise<Desfech
     }
     return 'processada'
   })
-}
-
-/** Falha inesperada no turno: avisa o cliente, passa para humano e marca a mensagem processada. */
-async function degradarFalha(tx: PoolClient, ctx: ContextoTurno, mensagemId: string): Promise<void> {
-  const corpo = 'Tivemos um problema técnico ao processar seu pedido. Vou te passar para uma pessoa da loja.'
-  await escrita.inserirMensagemSaida(tx, { lojaId: ctx.lojaId, conversaId: ctx.conversaId, tipo: 'texto', conteudo: corpo })
-  await escrita.enfileirarEnvio(tx, {
-    lojaId: ctx.lojaId, numeroId: ctx.numeroId, clienteId: ctx.clienteId, destinatarioHash: ctx.destinatarioHash,
-    conversaId: ctx.conversaId, payload: texto(corpo), dedupeChave: `${mensagemId}:falha`,
-  })
-  await escrita.marcarHumano(tx, ctx.conversaId)
-  await notificar(tx, {
-    tipo: 'conversa.handoff', loja_id: ctx.lojaId,
-    payload: { conversa_id: ctx.conversaId, loja_id: ctx.lojaId, status: 'humano' },
-  })
-  await escrita.marcarProcessada(tx, mensagemId)
 }
 
 /**
@@ -162,6 +179,12 @@ async function rodarTurno(deps: DepsMotor, tx: PoolClient, ctx: ContextoTurno, m
     await escrita.marcarProcessada(tx, mensagemId)
     deps.logger.info({ conversa_id: ctx.conversaId, etapa_ate: etapa, motivo: 'pediu_humano' }, 'turno transferido a pessoa')
     return
+  }
+
+  // O saldo pode ter mudado desde a escolha: confere de novo antes de avancar o pedido.
+  if (!entrada.estado.pedido_id && ETAPAS_COM_CARRINHO.has(etapa) && !estaDesistindo(entrada)) {
+    const corte = cortarAoSaldo(entrada.cardapio, entrada.estado.carrinho)
+    if (corte.faltas.length > 0) return perguntarSaldo(tx, ctx, entrada.estado, corte, mensagemId)
   }
 
   const node = deps.registry.get(etapa) ?? deps.registry.get(ETAPA_INICIAL)
@@ -223,6 +246,12 @@ async function rodarTurno(deps: DepsMotor, tx: PoolClient, ctx: ContextoTurno, m
     saida.efeitos,
   )
 
+  // Quantidade recem-escolhida acima do saldo: a pergunta do saldo entra no lugar da confirmacao.
+  if (!resultado.encerrar && !resultado.handoff && !resultado.estado.pedido_id && resultado.estado.etapa === 'confirmar') {
+    const corte = cortarAoSaldo(entrada.cardapio, resultado.estado.carrinho)
+    if (corte.faltas.length > 0) return perguntarSaldo(tx, ctx, resultado.estado, corte, mensagemId)
+  }
+
   await escrita.salvarContexto(tx, ctx.conversaId, resultado.estado)
 
   if (resultado.encerrar) {
@@ -240,6 +269,27 @@ async function rodarTurno(deps: DepsMotor, tx: PoolClient, ctx: ContextoTurno, m
     { conversa_id: ctx.conversaId, etapa_ate: resultado.estado.etapa, respostas: mensagens.length },
     'turno processado',
   )
+}
+
+/** Etapas em que o carrinho ja escolhido segue para virar pedido. */
+const ETAPAS_COM_CARRINHO: ReadonlySet<string> = new Set(['confirmar', 'endereco', 'pagamento'])
+
+function estaDesistindo({ evento, estado }: EntradaTurno): boolean {
+  if (evento.botaoId === BOTAO_CANCELAR) return true
+  return estado.etapa === 'confirmar' && evento.tipo === 'texto' && respostaSimNao(evento.texto) === 'nao'
+}
+
+/** Ajusta o carrinho ao saldo e pergunta ao cliente se serve assim. */
+async function perguntarSaldo(
+  tx: PoolClient,
+  ctx: ContextoTurno,
+  estado: EstadoFluxo,
+  corte: CorteDeSaldo,
+  mensagemId: string,
+): Promise<void> {
+  await escrita.salvarContexto(tx, ctx.conversaId, estadoComSaldo(estado, corte.carrinho))
+  await enfileirar(tx, ctx, perguntaDoSaldo(ctx.entrada.cardapio, corte), `${mensagemId}:0`)
+  await escrita.marcarProcessada(tx, mensagemId)
 }
 
 /** Texto na espera da data da encomenda que o leitor determinístico não lê (sem data ou sem hora). */
@@ -408,12 +458,13 @@ async function tentarHarness(
       const linhas = validarRascunho(entrada.cardapio, rascunho.dados)
       const carrinho = linhas ? [...entrada.estado.carrinho, ...linhas] : null
       if (!carrinho || carrinho.length > 50) return false
+      const corte = cortarAoSaldo(entrada.cardapio, carrinho)
       estado = {
-        ...entrada.estado, etapa: 'confirmar', carrinho, item_id: null, grupos_pendentes: [],
+        ...entrada.estado, etapa: 'confirmar', carrinho: corte.carrinho, item_id: null, grupos_pendentes: [],
         opcoes_grupo: [], opcoes_ids: [], apresentados: [], falhas: 0,
       }
       extras.push(
-        botoes(`${resumoCarrinho(entrada.cardapio, carrinho).texto}\n\nPosso confirmar o pedido?`, [
+        corte.faltas.length > 0 ? perguntaDoSaldo(entrada.cardapio, corte) : botoes(`${resumoCarrinho(entrada.cardapio, carrinho).texto}\n\nPosso confirmar o pedido?`, [
           { id: BOTAO_CONFIRMAR, rotulo: 'Confirmar' },
           { id: BOTAO_MAIS, rotulo: 'Adicionar mais' },
           { id: BOTAO_CANCELAR, rotulo: 'Cancelar' },
@@ -460,10 +511,11 @@ async function enfileirar(tx: PoolClient, ctx: ContextoTurno, msg: MensagemPropo
 
 /** Drena o inbound: processa ate `max` mensagens ou ate nao haver mais pendentes. */
 export async function drenarInbound(deps: DepsMotor, max = 50): Promise<{ processadas: number; suprimidas: number }> {
+  const falharam = new Set<string>()
   let processadas = 0
   let suprimidas = 0
   for (let i = 0; i < max; i++) {
-    const desfecho = await processarProximaMensagem(deps)
+    const desfecho = await processarProximaMensagem(deps, falharam)
     if (desfecho === 'vazio') break
     if (desfecho === 'processada') processadas += 1
     else if (desfecho === 'suprimida') suprimidas += 1

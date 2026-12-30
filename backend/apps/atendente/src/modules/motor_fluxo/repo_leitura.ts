@@ -19,7 +19,12 @@ export interface MensagemClaim {
   tipo: string
   conteudo: string | null
 }
-export async function claimMensagem(tx: Executor, conversaId?: string): Promise<MensagemClaim | null> {
+export async function claimMensagem(
+  tx: Executor,
+  conversaId?: string,
+  /** Conversas que acabaram de falhar: ficam para a próxima passada, sem segurar as outras. */
+  pular: readonly string[] = [],
+): Promise<MensagemClaim | null> {
   const filtro = conversaId ?? null
   return consultarUm<MensagemClaim>(
     tx,
@@ -27,6 +32,7 @@ export async function claimMensagem(tx: Executor, conversaId?: string): Promise<
           from public.mensagens
          where direcao = 'entrada' and processada_em is null
            and (${filtro}::uuid is null or conversa_id = ${filtro})
+           and not (conversa_id = any(${[...pular]}::uuid[]))
          order by criado_em
          for update skip locked
          limit 1`,

@@ -22,9 +22,11 @@ import { bairroDeZonaNoTexto, enderecoForaDeTodaZona } from './area'
 import { ErroMontagem, montarLinha, type LinhaSnapshot } from './cardapio'
 import { resumoCarrinho } from './resumo'
 import { BOTAO_CANCELAR, BOTAO_CONFIRMAR, BOTAO_MAIS } from './ids'
-import { lerCobrancaDaLoja, lerEnderecoParaZona, lerZonas } from './repo_leitura'
+import { lerCardapioRaw, lerCobrancaDaLoja, lerEnderecoParaZona, lerZonas } from './repo_leitura'
 import { montarCobrancaPix, type PixDecifra } from './pix'
 import * as escrita from './repo_escrita'
+import { cortarAoSaldo, estadoComSaldo, perguntaDoSaldo } from './estoque'
+import { montarCardapio } from './montar_cardapio'
 import { EstadoFluxo, type CardapioCtx, type LinhaCarrinho } from './tipos'
 import { geocodificarComCache } from './geocache'
 
@@ -190,7 +192,14 @@ async function criarPedido(deps: DepsEfeito, estado: EstadoFluxo, mensagensExtra
 
   const { taxa, zonaId } = await resolverZona(deps, estado.endereco_id)
   const total = subtotal + taxa
-  const { pedidoId, codigo } = await inserirComCodigo(deps, estado, { subtotal, taxa, total, zonaId, agendadoPara: estado.agendado_para, formaPagamento: formaDoEstado(estado.pagamento), trocoPara: estado.troco_para_centavos ?? null }, linhas)
+  let inserido: { pedidoId: string; codigo: string }
+  try {
+    inserido = await inserirComCodigo(deps, estado, { subtotal, taxa, total, zonaId, agendadoPara: estado.agendado_para, formaPagamento: formaDoEstado(estado.pagamento), trocoPara: estado.troco_para_centavos ?? null }, linhas)
+  } catch (erro) {
+    if ((erro as { code?: string }).code !== SEM_SALDO) throw erro
+    return refazerComSaldo(deps, estado, mensagensExtra)
+  }
+  const { pedidoId, codigo } = inserido
   if (estado.endereco_id) await escrita.marcarUsoEndereco(deps.tx, deps.lojaId, estado.endereco_id)
 
   await notificar(deps.tx, {
@@ -202,6 +211,21 @@ async function criarPedido(deps: DepsEfeito, estado: EstadoFluxo, mensagensExtra
 
   mensagensExtra.push({ tipo: 'texto', texto: mensagemPedidoRecebido(codigo, total, deps.modo, estado.agendado_para ? new Date(estado.agendado_para) : null) })
   return { ...estado, pedido_id: pedidoId, codigo }
+}
+
+/** Código do gatilho de estoque (migration 0138) para saldo insuficiente. */
+const SEM_SALDO = 'WHV01'
+
+/** Outro pedido levou o saldo no meio do fechamento: relê o cardápio e pergunta com o que sobrou. */
+async function refazerComSaldo(deps: DepsEfeito, estado: EstadoFluxo, mensagensExtra: MensagemProposta[]): Promise<EstadoFluxo> {
+  const cardapio = montarCardapio(await lerCardapioRaw(deps.tx, deps.lojaId), deps.agora)
+  const corte = cortarAoSaldo(cardapio, estado.carrinho)
+  if (corte.faltas.length > 0) {
+    mensagensExtra.push(perguntaDoSaldo(cardapio, corte))
+    return estadoComSaldo(estado, corte.carrinho)
+  }
+  // Saldo zerado: o item saiu do cardápio e vale a retirada de item indisponível.
+  return degradarCarrinho({ ...deps, cardapio }, estado, reprecificar(cardapio, estado.carrinho).carrinhoValido, mensagensExtra)
 }
 
 /** Degradacao: nao cria pedido divergente. Avisa o cliente e volta a confirmar (ou a escolher). */
@@ -296,6 +320,9 @@ async function inserirComCodigo(
         enderecoId: estado.endereco_id, codigo, ...valores,
       })
       for (const l of linhas) await escrita.inserirLinha(deps.tx, deps.lojaId, pedidoId, l)
+      // A baixa de estoque roda agora, dentro do savepoint, e não no COMMIT: sem saldo, o turno ainda responde.
+      await deps.tx.query('set constraints public.trg_pedido_baixa_estoque immediate')
+      await deps.tx.query('set constraints public.trg_pedido_baixa_estoque deferred')
       await deps.tx.query('release savepoint sp_pedido')
       return { pedidoId, codigo }
     } catch (erro) {

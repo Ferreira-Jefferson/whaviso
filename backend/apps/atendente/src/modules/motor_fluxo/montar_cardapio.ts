@@ -92,6 +92,7 @@ export function montarCardapio(raw: CardapioRaw, agora: Date): CardapioCtx {
       nome: it.nome,
       preco_centavos: it.preco_centavos,
       so_encomenda: it.so_encomenda === true,
+      saldo: it.controla_estoque ? it.quantidade_disponivel : null,
     }
     const lista = itensPorCategoria.get(it.categoria_id) ?? []
     lista.push(item)
