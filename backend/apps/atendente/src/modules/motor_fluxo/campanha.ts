@@ -6,15 +6,15 @@ import { consultar, consultarUm, sql, type Executor } from '@whaviso/shared/db'
 export type PedidoCampanha = 'sair' | 'sair_curto' | 'voltar'
 
 const CURTAS = new Set(['sair', 'sai', 'parar', 'pare', 'stop'])
-const OQUE = '(promocao|promocoes|oferta|ofertas|propaganda|propagandas|campanha|campanhas)'
+// Literais sem acento de propósito: a mensagem do cliente é normalizada antes de comparar.
 const SAIR = [
   /^descadastrar( me)?$/,
-  new RegExp(`^(parar|pare|para) (de (me )?(enviar|mandar) |com )?((as|essas) )?${OQUE}$`),
-  new RegExp(`^(quero )?(sair|me tira|me tirar|me remove|me remover) d(a|as) (lista( de ${OQUE})?|${OQUE})$`),
-  new RegExp(`^(eu )?nao quero (mais )?(receber )?(mais )?((as|essas|suas) )?(${OQUE}|mensagens)$`),
-  new RegExp(`^nao (me )?(mande|manda|envie|envia) mais ((as|essas) )?(${OQUE}|mensagens)$`),
+  /^(parar|pare|para) (de (me )?(enviar|mandar) |com )?((as|essas) )?(promocao|promocoes|oferta|ofertas|propaganda|propagandas|campanha|campanhas)$/,
+  /^(quero )?(sair|me tira|me tirar|me remove|me remover) d(a|as) (lista( de (promocao|promocoes|oferta|ofertas|propaganda|propagandas|campanha|campanhas))?|(promocao|promocoes|oferta|ofertas|propaganda|propagandas|campanha|campanhas))$/,
+  /^(eu )?nao quero (mais )?(receber )?(mais )?((as|essas|suas) )?((promocao|promocoes|oferta|ofertas|propaganda|propagandas|campanha|campanhas)|mensagens)$/,
+  /^nao (me )?(mande|manda|envie|envia) mais ((as|essas) )?((promocao|promocoes|oferta|ofertas|propaganda|propagandas|campanha|campanhas)|mensagens)$/,
 ]
-const VOLTAR = [new RegExp(`^(quero )?(voltar a )?(receber )?((as|suas) )?promocoes$`)]
+const VOLTAR = /^(quero )?(voltar a )?(receber )?((as|suas) )?promocoes$/
 
 export const MENSAGEM_SAIU =
   'Pronto, você não vai mais receber nossas promoções. Os avisos dos seus pedidos continuam. Para voltar, responda QUERO PROMOÇÕES.'
@@ -36,7 +36,7 @@ export function pedidoDeCampanha(tipo: string, conteudo: string | null): PedidoC
   const frase = normalizar(conteudo)
   if (CURTAS.has(frase)) return 'sair_curto'
   if (SAIR.some((r) => r.test(frase))) return 'sair'
-  return VOLTAR.some((r) => r.test(frase)) ? 'voltar' : null
+  return VOLTAR.test(frase) ? 'voltar' : null
 }
 
 /** A última mensagem que o cliente recebeu da loja foi de uma campanha, nos últimos 7 dias. */
