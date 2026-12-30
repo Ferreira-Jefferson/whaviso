@@ -15,6 +15,10 @@ import type { ResultadoHarness } from '../../shared/harness'
 import { botoes, texto } from './acoes'
 import { mensagemFechada, mensagemForaDoAr, mensagemPausada, promptPagamento, sinalDaConversa } from './comum'
 import { montarContexto, type ContextoTurno } from './contexto'
+import {
+  conversouHaPouco, estaForaDasCampanhas, gravarConsentimento, MENSAGEM_SAIU, MENSAGEM_VOLTOU,
+  pedidoDeCampanha, respondeACampanha,
+} from './campanha'
 import { agendamentoPendente } from './nodes/confirmar'
 import { aplicarEfeitos } from './efeitos'
 import { comLogGeocodificador } from './geocache'
@@ -102,8 +106,10 @@ async function processarNaTransacao(
       return 'descartada'
     }
 
-    // Handoff humano ou conversa encerrada: o motor nao responde (so consome a mensagem).
-    if (conversa.status !== 'ia') {
+    // Handoff humano ou conversa encerrada: o motor nao responde (so consome a mensagem). Excecao: o
+    // cliente que pede, com todas as letras, para parar de receber promocoes.
+    const parouPromocoes = conversa.status === 'humano' && pedidoDeCampanha(claim.tipo, claim.conteudo) === 'sair'
+    if (conversa.status !== 'ia' && !parouPromocoes) {
       await escrita.marcarProcessada(tx, claim.id)
       deps.logger.info({ conversa_id: conversa.id, status: conversa.status }, 'turno suprimido')
       return 'suprimida'
@@ -148,6 +154,8 @@ function configDoNode(node: NodeContract, ctx: ContextoTurno, etapa: string): un
 async function rodarTurno(deps: DepsMotor, tx: PoolClient, ctx: ContextoTurno, mensagemId: string): Promise<void> {
   const { entrada } = ctx
   const etapa = entrada.estado.etapa
+
+  if (await tratarCampanha(deps, tx, ctx, mensagemId)) return
 
   // Loja desativada ou suspensa: nenhum pedido novo. Aviso neutro, sem o motivo e uma vez só. Pedido já
   // feito segue sendo acompanhado.
@@ -309,6 +317,27 @@ async function pedirDataAntesDeFechar(deps: DepsMotor, tx: PoolClient, ctx: Cont
   await enfileirar(tx, ctx, mensagem, `${mensagemId}:0`)
   await escrita.marcarProcessada(tx, mensagemId)
   deps.logger.info({ conversa_id: ctx.conversaId, motivo: 'agendamento_sem_data' }, 'data pedida antes de fechar')
+}
+
+/** Parar ou voltar a receber campanhas. Nao mexe no carrinho nem nos avisos de pedido. */
+async function tratarCampanha(deps: DepsMotor, tx: PoolClient, ctx: ContextoTurno, mensagemId: string): Promise<boolean> {
+  const { evento, estado } = ctx.entrada
+  const pedido = pedidoDeCampanha(evento.tipo, evento.texto ?? null)
+  if (!pedido) return false
+  if (pedido === 'sair_curto') {
+    if (estado.aguardando !== null || !(await respondeACampanha(tx, ctx.lojaId, ctx.clienteId))) return false
+    const montando = !estado.pedido_id && estado.carrinho.length > 0
+    if (montando && (await conversouHaPouco(tx, ctx.lojaId, ctx.clienteId))) return false
+  }
+  if (pedido === 'voltar' && !(await estaForaDasCampanhas(tx, ctx.clienteId))) return false
+
+  const sair = pedido !== 'voltar'
+  await gravarConsentimento(tx, ctx.lojaId, ctx.clienteId, sair)
+  await escrita.salvarContexto(tx, ctx.conversaId, estado)
+  await enfileirar(tx, ctx, texto(sair ? MENSAGEM_SAIU : MENSAGEM_VOLTOU), `${mensagemId}:0`)
+  await escrita.marcarProcessada(tx, mensagemId)
+  deps.logger.info({ conversa_id: ctx.conversaId, motivo: sair ? 'saiu_das_campanhas' : 'voltou_as_campanhas' }, 'consentimento do cliente')
+  return true
 }
 
 function estaDesistindo({ evento, estado }: EntradaTurno): boolean {

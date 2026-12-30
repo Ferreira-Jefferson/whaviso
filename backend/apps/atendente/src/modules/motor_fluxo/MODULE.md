@@ -173,3 +173,6 @@ Se outro pedido levar o saldo no fechamento, o gatilho de baixa é conferido den
 - Nodes nao se importam entre si; o compartilhado e funcao/dado puro (`comum`, `ids`, `acoes`).
 - Criar pedido e idempotente por conversa (guarda `estado.pedido_id`); respostas deduplicam por
   `dedupe_chave = <mensagem_id>:<indice>`.
+- Sair das campanhas (`campanha.ts`): a frase que fala de promoções vale sempre, também com a conversa
+  nas mãos de uma pessoa. "sair" e "parar" soltos valem só em resposta a uma campanha, sem pedido em
+  montagem. Grava `cliente_consentimento` (grant 0190), o mesmo campo da ficha do cliente.
