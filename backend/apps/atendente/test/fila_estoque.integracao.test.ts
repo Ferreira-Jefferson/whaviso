@@ -54,6 +54,7 @@ function carrinhoNoPagamento(c: Cenario, quantidade: number) {
 
 /** Faz toda escrita da loja na tabela dar erro, para simular uma mensagem que sempre falha. */
 async function quebrar(tabela: 'pedidos' | 'envios', lojaId: string) {
+  // eslint-disable-next-line whaviso/sem-sql-interpolado -- DDL de teste não aceita parâmetro; o id vem da própria semente
   await poolSuper.query(`create or replace function public.teste_falha_loja() returns trigger language plpgsql as $f$
     begin if new.loja_id = '${lojaId}'::uuid then raise exception 'falha de teste'; end if; return new; end $f$`)
   await poolSuper.query(
