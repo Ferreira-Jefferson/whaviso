@@ -201,6 +201,14 @@ export function criarServicoSalao(pool: Pool) {
         const atual = await escrita.travarComanda(tx, a.lojaId, comandaId)
         if (!atual) throw naoEncontrado('Comanda não encontrada')
         if (atual.status !== 'aberta') throw conflito('comanda_fechada', 'Comanda já fechada')
+        const estoque = await repo.saldoDoItem(tx, a.lojaId, item.id)
+        if (estoque && b.quantidade > estoque.saldo - estoque.emComandas) {
+          const reservado = estoque.emComandas > 0 ? `, ${estoque.emComandas} já em comandas abertas` : ''
+          throw conflito(
+            'estoque_insuficiente',
+            `Estoque insuficiente de ${item.nome}: há ${estoque.saldo}${reservado}. Ajuste a quantidade ou o estoque do item no Cardápio.`,
+          )
+        }
         const { id } = await escrita.inserirItem(tx, {
           lojaId: a.lojaId, comandaId, itemId: item.id, nomeItem: item.nome,
           quantidade: b.quantidade, precoUnitarioCentavos: unitario, opcoes,
@@ -214,7 +222,7 @@ export function criarServicoSalao(pool: Pool) {
     },
 
     async fecharComanda(a: Ator, comandaId: string, b: ComandaFecharEntrada): Promise<ComandaSaida> {
-      await comTransacao(pool, async (tx) => {
+      const fechar = () => comTransacao(pool, async (tx) => {
         const atual = await escrita.travarComanda(tx, a.lojaId, comandaId)
         if (!atual) throw naoEncontrado('Comanda não encontrada')
         if (atual.status !== 'aberta') throw conflito('comanda_fechada', 'Comanda já fechada')
@@ -240,6 +248,18 @@ export function criarServicoSalao(pool: Pool) {
           payload: { caixa_id: caixa.id, loja_id: a.lojaId },
         })
       })
+      try {
+        await fechar()
+      } catch (e) {
+        // A baixa no banco recusa o fechamento sem saldo: a loja precisa saber o item e o que fazer.
+        if ((e as { code?: string }).code !== 'WHV01') throw e
+        const faltas = await repo.faltasDaComanda(pool, a.lojaId, comandaId)
+        const lista = faltas.map((f) => `${f.nome} (comanda: ${f.quantidade}, estoque: ${f.saldo})`).join(', ')
+        throw conflito(
+          'estoque_insuficiente',
+          `Falta estoque para fechar a comanda${lista ? `: ${lista}` : ''}. Ajuste o estoque do item no Cardápio e feche de novo.`,
+        )
+      }
       return montarComanda(a, comandaId)
     },
   }

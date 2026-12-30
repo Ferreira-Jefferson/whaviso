@@ -128,6 +128,43 @@ export async function itensDaComanda(exec: Executor, lojaId: string, comandaId: 
   )
 }
 
+/**
+ * Saldo do item e quanto dele já está em comandas abertas (ainda sem baixa). Trava o item, para dois
+ * lançamentos ao mesmo tempo não passarem do saldo. null = item sem contador.
+ */
+export async function saldoDoItem(exec: Executor, lojaId: string, itemId: string) {
+  const item = await consultarUm<{ saldo: number }>(
+    exec,
+    sql`select quantidade_disponivel as saldo from public.itens
+         where loja_id = ${lojaId} and id = ${itemId} and controla_estoque and quantidade_disponivel is not null
+           for update`,
+  )
+  if (!item) return null
+  const aberto = await consultarUm<{ quantidade: number }>(
+    exec,
+    sql`select coalesce(sum(ci.quantidade), 0)::int as quantidade
+          from public.comanda_itens ci
+          join public.comandas c on c.id = ci.comanda_id and c.loja_id = ci.loja_id
+         where ci.loja_id = ${lojaId} and ci.item_id = ${itemId} and c.status = 'aberta'`,
+  )
+  return { saldo: item.saldo, emComandas: aberto?.quantidade ?? 0 }
+}
+
+/** Itens da comanda que pedem mais do que o estoque tem. */
+export async function faltasDaComanda(exec: Executor, lojaId: string, comandaId: string) {
+  return consultar<{ nome: string; quantidade: number; saldo: number }>(
+    exec,
+    sql`select i.nome, sum(ci.quantidade)::int as quantidade, i.quantidade_disponivel as saldo
+          from public.comanda_itens ci
+          join public.itens i on i.id = ci.item_id and i.loja_id = ci.loja_id
+         where ci.loja_id = ${lojaId} and ci.comanda_id = ${comandaId}
+           and i.controla_estoque and i.quantidade_disponivel is not null
+         group by i.id, i.nome, i.quantidade_disponivel
+        having sum(ci.quantidade) > i.quantidade_disponivel
+         order by i.nome`,
+  )
+}
+
 /** Item do cardapio da loja (origem do snapshot de nome/preco no lancamento). */
 export async function itemDoCardapio(exec: Executor, lojaId: string, itemId: string): Promise<ItemCardapio | null> {
   return consultarUm<ItemCardapio>(
