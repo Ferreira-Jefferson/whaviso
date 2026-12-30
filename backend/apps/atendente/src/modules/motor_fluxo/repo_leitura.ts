@@ -62,11 +62,14 @@ export interface LojaRow {
   /** Pausa operacional (G7): liga/desliga. `pausada_ate` limita a pausa no tempo (null = indefinida). */
   pausada: boolean
   pausada_ate: Date | null
+  /** Controle do dono (ativo) e da plataforma (suspensa, migration 0035). */
+  ativo: boolean
+  suspensa: boolean
 }
 export async function lerLoja(tx: Executor, lojaId: string): Promise<LojaRow | null> {
   return consultarUm<LojaRow>(
     tx,
-    sql`select id, nome, pausada, pausada_ate from public.lojas where id = ${lojaId}`,
+    sql`select id, nome, ativo, suspensa, pausada, pausada_ate from public.lojas where id = ${lojaId}`,
   )
 }
 

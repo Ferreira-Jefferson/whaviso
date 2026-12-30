@@ -285,4 +285,19 @@ d('modulo canais (integracao)', () => {
       if (guardada !== undefined) process.env.CANAIS_MASTER_KEY = guardada
     }
   })
+
+  it('loja suspensa não importa pedido do canal (409 loja_desativada)', async () => {
+    fake.enfileirar(pedido('ext-suspensa'))
+    deps.clientes.ifood = fake
+    await poolSuper.query('update public.lojas set suspensa = true where id = $1', [lojaA])
+    try {
+      const r = await chamar(dono, lojaA, 'POST', '/ifood/sincronizar')
+      expect(r.statusCode, r.body).toBe(409)
+      expect(r.json().error.code).toBe('loja_desativada')
+      const { rows } = await poolSuper.query(`select count(*)::int as n from public.canal_pedidos where loja_id = $1 and id_externo = 'ext-suspensa'`, [lojaA])
+      expect(rows[0].n).toBe(0)
+    } finally {
+      await poolSuper.query('update public.lojas set suspensa = false where id = $1', [lojaA])
+    }
+  })
 })

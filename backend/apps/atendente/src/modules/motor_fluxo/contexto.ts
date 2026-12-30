@@ -71,6 +71,10 @@ export async function montarContexto(
     ? await enderecoForaDeTodaZona(tx, conversa.loja_id, ultimoEndereco.id, mapas)
     : false
   const encomenda = await leitura.lerEncomenda(tx, conversa.loja_id)
+  // Loja fora do ar: desativada pelo dono ou suspensa pela plataforma. Quando volta, o aviso já dado sai
+  // do estado, para o próximo período fora do ar avisar de novo.
+  const foraDoAr = !loja.ativo || loja.suspensa
+  if (!foraDoAr) delete estado.aviso_fora_do_ar
   let pedidoStatus = estado.pedido_id
     ? await leitura.lerStatusPedido(tx, conversa.loja_id, estado.pedido_id)
     : null
@@ -90,7 +94,7 @@ export async function montarContexto(
   const entrada: EntradaTurno = {
     evento,
     estado,
-    loja: { id: loja.id, nome: loja.nome, modo, pausada_agora: pausadaAgora(loja, agora) },
+    loja: { id: loja.id, nome: loja.nome, modo, pausada_agora: pausadaAgora(loja, agora), fora_do_ar: foraDoAr },
     cliente: { id: cliente.id, nome: cliente.nome, telefone_hash: cliente.telefone_hash, suspeito: cliente.suspeito },
     cardapio: montarCardapio(cardapioRaw, agora),
     ultimoEnderecoId: ultimoEndereco?.id ?? null,

@@ -12,6 +12,7 @@ import { HttpError, naoEncontrado, regraNegocio } from '../../shared/http_errors
 import { CredencialResolvida } from './cliente'
 import type { DepsCanais } from './config'
 import { zonaDoEndereco } from '../../shared/area_entrega/casamento'
+import { exigirLojaNoAr } from '../../shared/loja_no_ar'
 import * as repo from './repo'
 import {
   PedidoExterno,
@@ -145,6 +146,7 @@ export async function sincronizar(pool: Pool, deps: DepsCanais, lojaId: string, 
   const c = await repo.buscarCredencial(pool, lojaId, canal)
   if (!c) throw naoEncontrado('Canal não conectado')
   if (!c.ativo) throw regraNegocio('canal_inativo', 'Canal desativado')
+  await exigirLojaNoAr(pool, lojaId)
 
   let cred: CredencialResolvida
   try {

@@ -2,6 +2,7 @@
 // Nenhum dado pessoal vai para log/evento. Dinheiro em centavos; preco vem SO do cardapio.
 import { comTransacao, ErroBanco, notificar, type Executor, type Pool } from '@whaviso/shared/db'
 import { conflito, naoEncontrado, regraNegocio } from '../../shared/http_errors'
+import { exigirLojaNoAr } from '../../shared/loja_no_ar'
 import { lerCardapio, montarLinha } from '../../shared/cardapio_montador'
 import * as repo from './repo'
 import * as escrita from './repo_escrita'
@@ -152,6 +153,7 @@ export function criarServicoSalao(pool: Pool) {
     },
 
     async abrirComanda(a: Ator, b: ComandaAbrirEntrada): Promise<ComandaSaida> {
+      await exigirLojaNoAr(pool, a.lojaId)
       const mesa = await repo.mesaBasica(pool, a.lojaId, b.mesa_id)
       if (!mesa) throw naoEncontrado('Mesa não encontrada')
       if (!mesa.ativo) throw regraNegocio('mesa_inativa', 'Mesa desativada não pode receber comanda')

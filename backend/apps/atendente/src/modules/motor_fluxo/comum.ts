@@ -85,6 +85,10 @@ export function sinalDaConversa(entrada: EntradaTurno): number | null {
 }
 
 /** Aviso de loja com pedidos pausados agora (G7). Linguagem neutra; nao aceita pedido novo. */
+export function mensagemForaDoAr(): MensagemProposta {
+  return texto('Olá! No momento não estamos recebendo pedidos por aqui.')
+}
+
 export function mensagemPausada(nomeLoja: string): MensagemProposta {
   return texto(`Olá! No momento a ${nomeLoja} está com os pedidos pausados. Volte daqui a pouco, por favor.`)
 }

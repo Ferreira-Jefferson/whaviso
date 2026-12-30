@@ -8,6 +8,7 @@ import type { StatusPedido } from '@whaviso/shared/contracts'
 import type { Cifra } from '@whaviso/shared/cifra'
 import type { ClienteMapas } from '@whaviso/shared/clientes'
 import { HttpError, conflito, naoEncontrado, regraNegocio } from '../../shared/http_errors'
+import { exigirLojaNoAr } from '../../shared/loja_no_ar'
 import { pedidoForaDaArea, zonasAtivasDaLoja } from '../../shared/area_entrega'
 import { zonaDoEndereco } from '../../shared/area_entrega/casamento'
 import { coordenadaDaZona } from '../../shared/area_entrega/coordenadas'
@@ -98,8 +99,9 @@ export function criarServicoPedidos(pool: Pool, cifra: () => Cifra, mapas: Clien
       payload: { pedido_id: pedidoId, loja_id: lojaId, status },
     })
 
-  /** Barra o aceite de pedido novo quando a loja esta pausada agora ou lotou a janela. */
+  /** Barra o aceite de pedido novo com a loja desativada, suspensa, pausada ou com a janela lotada. */
   async function exigirAceiteDaLoja(exec: Executor, lojaId: string): Promise<void> {
+    await exigirLojaNoAr(exec, lojaId)
     const estado = await repo.estadoAceiteLoja(exec, lojaId)
     if (!estado) return // loja fora do escopo ja e tratada pelos demais guards
     if (estado.pausada_agora) {

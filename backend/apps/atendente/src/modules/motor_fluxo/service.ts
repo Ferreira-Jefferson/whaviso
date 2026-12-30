@@ -13,7 +13,7 @@ import type { Logger } from '@whaviso/shared/logger'
 import { SaidaNode, type MensagemProposta, type NodeContext, type NodeContract, type NodeRegistry } from '@whaviso/shared/contracts'
 import type { ResultadoHarness } from '../../shared/harness'
 import { botoes, texto } from './acoes'
-import { mensagemPausada, promptPagamento, sinalDaConversa } from './comum'
+import { mensagemForaDoAr, mensagemPausada, promptPagamento, sinalDaConversa } from './comum'
 import { montarContexto, type ContextoTurno } from './contexto'
 import { aplicarEfeitos } from './efeitos'
 import { comLogGeocodificador } from './geocache'
@@ -147,6 +147,16 @@ function configDoNode(node: NodeContract, ctx: ContextoTurno, etapa: string): un
 async function rodarTurno(deps: DepsMotor, tx: PoolClient, ctx: ContextoTurno, mensagemId: string): Promise<void> {
   const { entrada } = ctx
   const etapa = entrada.estado.etapa
+
+  // Loja desativada ou suspensa: nenhum pedido novo. Aviso neutro, sem o motivo e uma vez só. Pedido já
+  // feito segue sendo acompanhado.
+  if (entrada.loja.fora_do_ar && ETAPAS_ACEITE.has(etapa)) {
+    await escrita.salvarContexto(tx, ctx.conversaId, { ...entrada.estado, aviso_fora_do_ar: true })
+    if (!entrada.estado.aviso_fora_do_ar) await enfileirar(tx, ctx, mensagemForaDoAr(), `${mensagemId}:0`)
+    await escrita.marcarProcessada(tx, mensagemId)
+    deps.logger.info({ conversa_id: ctx.conversaId, etapa_ate: etapa, motivo: 'loja_fora_do_ar' }, 'turno suprimido (fora do ar)')
+    return
+  }
 
   // Loja pausada (G7): a trilha de aceite nao cria nem avanca pedido; so informa e consome a mensagem.
   // Fixa a versao do fluxo antes de encerrar o turno (conversa nova ja nasce ancorada numa versao).

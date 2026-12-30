@@ -63,6 +63,8 @@ export const EstadoFluxo = z
      * ao devolver a conversa, so muda o status: o contexto fica. Assim o robo nao passa de novo.
      */
     suspeito_tratado: z.boolean().optional(),
+    /** A conversa já recebeu o aviso de que a loja não está recebendo pedidos (um por período). */
+    aviso_fora_do_ar: z.boolean().optional(),
   })
   .strict()
 export type EstadoFluxo = z.infer<typeof EstadoFluxo>
@@ -90,6 +92,8 @@ export interface LojaCtx {
   readonly modo: ModoAtendente
   /** Pausa operacional em vigor agora (G7, migration 0053): nao aceita pedido novo enquanto durar. */
   readonly pausada_agora: boolean
+  /** Desativada pelo dono ou suspensa pela plataforma: não recebe pedido. */
+  readonly fora_do_ar?: boolean
 }
 
 /** Cliente no contexto do turno. */
