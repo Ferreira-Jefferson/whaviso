@@ -4,12 +4,13 @@
 //   Cancelar       -> encerra a conversa sem criar pedido
 // Texto livre "confirmar pedido" fora do botao NAO confirma (SEC-061, o motor nunca trata texto livre
 // como comando). Excecao: respostas curtas de uma lista fechada ("sim", "ok", "pode", "nao"), ver respostaSimNao. O node em si e SEM LLM: texto que a lista nao reconhece e classificado antes, em service.ts (confirmacao_llm.ts), e vira o clique equivalente.
-import type { NodeContract, SaidaNode } from '@whaviso/shared/contracts'
+import type { MensagemProposta, NodeContract, SaidaNode } from '@whaviso/shared/contracts'
 import { botoes, efeitoEncerrar, efeitoEstado, saida, texto } from '../acoes'
 import { iniciarEnderecoNovo, menuCategorias, reapresentar } from '../comum'
 import { botaoIgual, escolherBotao, respostaSimNao } from '../entrada'
 import { OPCOES_TIPO_ENCOMENDA } from '../opcoes'
 import { resumoCarrinho } from '../resumo'
+import { lojaAceitandoAgora } from '@whaviso/shared/disponibilidade'
 import { avaliarQuando, textoAntecedencia } from '@whaviso/shared/encomenda'
 import { formatarQuando, formatarQuandoComDia, lerQuando } from '../encomenda'
 import { BOTAO_CANCELAR, BOTAO_CONFIRMAR, BOTAO_DATA_OK, BOTAO_DATA_OUTRA, BOTAO_ENC_AGORA, BOTAO_ENC_DATA, BOTAO_END_NOVO, BOTAO_END_ULTIMO, BOTAO_MAIS } from '../ids'
@@ -63,6 +64,8 @@ export const confirmarNode: NodeContract<ConfigVazia, EntradaTurno> = {
       // Item só por encomenda: não há "para agora". Vai direto para a data, mesmo sem regra de encomenda na loja.
       const soEncomenda = nomesSoEncomenda(entrada)
       if (soEncomenda.length > 0) return exigirData(estado, soEncomenda, entrada.encomenda)
+      // Loja fechada que aceita agendamento: não existe "para agora", o pedido precisa de dia e hora.
+      if (entrada.loja.modo === 'agendamento') return pedirAgendamento(entrada)
       if (entrada.encomenda) return perguntarTipo(estado, entrada.encomenda)
       return irParaEndereco(estado, ultimoEnderecoId, entrada.zonasBairros)
     }
@@ -87,6 +90,30 @@ function nomesSoEncomenda(entrada: EntradaTurno): string[] {
     .filter((i) => i?.so_encomenda === true)
     .map((i) => i!.nome)
   return [...new Set(nomes)]
+}
+
+/** Pede dia e hora porque a loja está fechada agora. O carrinho fica. */
+export function pedirAgendamento(entrada: EntradaTurno): SaidaNode {
+  const { estado, mensagem } = agendamentoPendente(entrada)
+  return saida('confirmar', [mensagem], [efeitoEstado(estado)])
+}
+
+/** Estado e pergunta de quem precisa dar dia e hora antes de fechar o pedido. */
+export function agendamentoPendente({ estado, loja }: EntradaTurno): { estado: EstadoFluxo; mensagem: MensagemProposta } {
+  return {
+    estado: { ...estado, etapa: 'confirmar', aguardando: 'encomenda_data', agendado_para: null, apresentados: [], falhas: 0 },
+    mensagem: texto(`A ${loja.nome} está fechada agora, então o pedido precisa ser agendado. ${PEDIR_QUANDO}`),
+  }
+}
+
+/**
+ * Pedido agendado com a loja fechada vale só dentro do horário dela. Loja sem horário cadastrado aceita
+ * qualquer horário, para o cliente não ficar sem saída.
+ */
+function foraDoHorario(entrada: EntradaTurno, quando: Date): boolean {
+  const dados = entrada.disponibilidade
+  if (entrada.loja.modo !== 'agendamento' || !dados || dados.horarios.length === 0) return false
+  return !lojaAceitandoAgora(dados, quando)
 }
 
 /** Pula a pergunta "para agora ou encomenda" e pede a data, explicando o porquê. */
@@ -118,6 +145,7 @@ function escolherTipo(entrada: EntradaTurno): SaidaNode {
   const { evento, estado, ultimoEnderecoId, zonasBairros, encomenda } = entrada
   const escolha = escolherBotao(evento, OPCOES_TIPO_ENCOMENDA)
   if (escolha === BOTAO_ENC_AGORA) {
+    if (entrada.loja.modo === 'agendamento') return pedirAgendamento(entrada)
     return irParaEndereco({ ...estado, aguardando: null, agendado_para: null }, ultimoEnderecoId, zonasBairros)
   }
   if (escolha === BOTAO_ENC_DATA) {
@@ -163,6 +191,10 @@ function aceitarQuando(entrada: EntradaTurno, quando: Date, pedirConfirmacao: bo
           : `Só aceitamos encomenda com ${textoAntecedencia(horas ?? 0)} de antecedência. A primeira data possível é ${formatarQuando(r.primeira)}.`
     const sugestao = r.motivo === 'antecedencia' ? ' Responda com essa data ou outra mais distante.' : ' Informe outra data e horário.'
     return reapresentar({ ...estado, aguardando: 'encomenda_data', agendado_para: null }, texto(`${msg}${sugestao}`))
+  }
+  if (foraDoHorario(entrada, quando)) {
+    const msg = 'A loja não atende nesse dia e horário. Informe outra data e horário.'
+    return reapresentar({ ...estado, aguardando: 'encomenda_data', agendado_para: null }, texto(msg))
   }
   if (pedirConfirmacao) {
     const proximo: EstadoFluxo = { ...estado, aguardando: 'encomenda_data_ok', agendado_para: quando.toISOString(), falhas: 0 }

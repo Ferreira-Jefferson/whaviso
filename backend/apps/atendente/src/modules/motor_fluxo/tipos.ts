@@ -2,6 +2,7 @@
 // botao/regra. O node ENTENDE e PROPOE (SaidaNode: proximo + mensagens + efeitos); o MOTOR
 // efetiva (ver HARNESS-ATENDENTE.md, fronteira sagrada). Aqui ficam so os contratos de dados
 // do turno; a logica mora nos nodes e no service.
+import type { DadosDisponibilidade } from '@whaviso/shared/disponibilidade'
 import { z } from 'zod'
 import type { ModoAtendente } from '@whaviso/shared/disponibilidade'
 
@@ -178,6 +179,8 @@ export interface EntradaTurno {
   /** status VIVO do pedido corrente da conversa (estado.pedido_id); null se nao ha pedido. */
   readonly pedidoStatus: string | null
   readonly agora: Date
+  /** Horários e exceções da loja, para conferir a data de um pedido agendado. */
+  readonly disponibilidade?: DadosDisponibilidade
   /** Data e hora que a LLM leu da mensagem quando o leitor determinístico não entendeu. Só o motor preenche; o node pede a confirmação do cliente. */
   readonly quandoSugerido?: Date | null
 }

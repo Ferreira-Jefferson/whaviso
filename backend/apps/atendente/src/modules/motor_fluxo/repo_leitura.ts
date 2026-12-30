@@ -1,5 +1,6 @@
 // Leitura do motor: SO via @whaviso/shared/db (sql parametrizado, SEC-080). Todas as leituras
 // filtram pela loja_id da conversa (SEC-001/002). Nunca projeta telefone/conteudo em log.
+import { MAX_DIAS_ENCOMENDA } from '@whaviso/shared/encomenda'
 import { consultar, consultarUm, sql, sqlBruto, type Executor } from '@whaviso/shared/db'
 import type { TipoChavePix } from '@whaviso/shared/contracts'
 import {
@@ -78,7 +79,8 @@ const HM = (col: string) => sqlBruto(`to_char(${col}, 'HH24:MI')`)
 
 /**
  * Disponibilidade da loja (fonte unica, regras-negocio/05) para o motor derivar o modo do atendente:
- * faixas de atendimento ATIVAS + a excecao ativa da data de HOJE (America/Sao_Paulo). O calculo do
+ * faixas de atendimento ATIVAS + as excecoes ativas de HOJE ate o limite da data agendavel
+ * (America/Sao_Paulo). O calculo do
  * modo e puro e mora no kernel `@whaviso/shared/disponibilidade`; aqui so lemos e mapeamos.
  */
 export async function lerDisponibilidade(tx: Executor, lojaId: string, agora: Date): Promise<DadosDisponibilidade> {
@@ -88,15 +90,12 @@ export async function lerDisponibilidade(tx: Executor, lojaId: string, agora: Da
     sql`select dia_semana, ${HM('abre')} as abre, ${HM('fecha')} as fecha
           from public.horarios_funcionamento where loja_id = ${lojaId} and ativo`,
   )
-  const exc = await consultarUm<{ fechado: boolean; abre: string | null; fecha: string | null }>(
+  const excecoes = await consultar<Excecao>(
     tx,
-    sql`select fechado, ${HM('abre')} as abre, ${HM('fecha')} as fecha
+    sql`select to_char(data, 'YYYY-MM-DD') as data, fechado, ${HM('abre')} as abre, ${HM('fecha')} as fecha
           from public.excecoes_disponibilidade
-         where loja_id = ${lojaId} and ativo and data = ${hoje}::date`,
+         where loja_id = ${lojaId} and ativo and data between ${hoje}::date and ${hoje}::date + ${MAX_DIAS_ENCOMENDA + 1}::int`,
   )
-  const excecoes: Excecao[] = exc
-    ? [{ data: hoje, fechado: exc.fechado, abre: exc.abre, fecha: exc.fecha }]
-    : []
   return { horarios, excecoes }
 }
 

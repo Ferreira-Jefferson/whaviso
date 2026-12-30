@@ -113,6 +113,12 @@ zonas ativas (isso resolve a zona/taxa e restringe a area) e depois informa a ru
 configuradas, informa por texto (taxa 0, sem restricao). A taxa e calculada no motor pela zona do
 bairro na criacao do pedido.
 
+## Loja fechada no fechamento do pedido
+
+Vale o modo no momento de fechar, não o do começo da conversa. Modo `fechado`: avisa e não cria.
+Modo `agendamento`: exige dia e hora dentro do horário da loja (sem horário cadastrado, aceita
+qualquer um). Não há "para agora".
+
 ## Loja desativada ou suspensa
 
 Com `lojas.ativo = false` ou `lojas.suspensa = true`, a trilha de aceite não avança. O cliente recebe

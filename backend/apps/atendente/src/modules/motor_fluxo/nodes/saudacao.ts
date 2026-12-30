@@ -7,7 +7,7 @@
 import { z } from 'zod'
 import type { NodeContract } from '@whaviso/shared/contracts'
 import { efeitoEncerrar, efeitoEstado, saida, texto } from '../acoes'
-import { menuCategorias } from '../comum'
+import { mensagemFechada, menuCategorias } from '../comum'
 import { type EntradaTurno } from '../tipos'
 
 /** Config publicada pelo builder (espelha o catalogo do kernel): saudacao personalizada da loja. */
@@ -29,7 +29,7 @@ export const saudacaoNode: NodeContract<ConfigSaudacao, EntradaTurno> = {
     if (loja.modo === 'fechado') {
       return saida(
         null,
-        [texto(`Olá! No momento a ${loja.nome} está fechada. Volte dentro do horário de atendimento.`)],
+        [mensagemFechada(loja.nome)],
         [efeitoEncerrar()],
       )
     }

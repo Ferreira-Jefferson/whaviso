@@ -85,6 +85,10 @@ export function sinalDaConversa(entrada: EntradaTurno): number | null {
 }
 
 /** Aviso de loja com pedidos pausados agora (G7). Linguagem neutra; nao aceita pedido novo. */
+export function mensagemFechada(nomeLoja: string): MensagemProposta {
+  return texto(`Olá! No momento a ${nomeLoja} está fechada. Volte dentro do horário de atendimento.`)
+}
+
 export function mensagemForaDoAr(): MensagemProposta {
   return texto('Olá! No momento não estamos recebendo pedidos por aqui.')
 }

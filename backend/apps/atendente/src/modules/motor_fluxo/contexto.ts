@@ -94,6 +94,7 @@ export async function montarContexto(
   const entrada: EntradaTurno = {
     evento,
     estado,
+    disponibilidade: dados,
     loja: { id: loja.id, nome: loja.nome, modo, pausada_agora: pausadaAgora(loja, agora), fora_do_ar: foraDoAr },
     cliente: { id: cliente.id, nome: cliente.nome, telefone_hash: cliente.telefone_hash, suspeito: cliente.suspeito },
     cardapio: montarCardapio(cardapioRaw, agora),

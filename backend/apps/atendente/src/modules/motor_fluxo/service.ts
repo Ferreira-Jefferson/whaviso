@@ -13,8 +13,9 @@ import type { Logger } from '@whaviso/shared/logger'
 import { SaidaNode, type MensagemProposta, type NodeContext, type NodeContract, type NodeRegistry } from '@whaviso/shared/contracts'
 import type { ResultadoHarness } from '../../shared/harness'
 import { botoes, texto } from './acoes'
-import { mensagemForaDoAr, mensagemPausada, promptPagamento, sinalDaConversa } from './comum'
+import { mensagemFechada, mensagemForaDoAr, mensagemPausada, promptPagamento, sinalDaConversa } from './comum'
 import { montarContexto, type ContextoTurno } from './contexto'
+import { agendamentoPendente } from './nodes/confirmar'
 import { aplicarEfeitos } from './efeitos'
 import { comLogGeocodificador } from './geocache'
 import { configDaEtapa } from './fluxo_fonte'
@@ -191,6 +192,18 @@ async function rodarTurno(deps: DepsMotor, tx: PoolClient, ctx: ContextoTurno, m
     return
   }
 
+  // Vale a situação da loja no momento de fechar o pedido, não a do começo da conversa.
+  if (!entrada.estado.pedido_id && ETAPAS_COM_CARRINHO.has(etapa) && !estaDesistindo(entrada)) {
+    if (entrada.loja.modo === 'fechado') {
+      await escrita.salvarContexto(tx, ctx.conversaId, entrada.estado)
+      await enfileirar(tx, ctx, mensagemFechada(entrada.loja.nome), `${mensagemId}:0`)
+      await escrita.marcarProcessada(tx, mensagemId)
+      deps.logger.info({ conversa_id: ctx.conversaId, etapa_ate: etapa, motivo: 'loja_fechada' }, 'turno suprimido (fechada)')
+      return
+    }
+    if (semDataValida(entrada)) return pedirDataAntesDeFechar(deps, tx, ctx, mensagemId)
+  }
+
   // O saldo pode ter mudado desde a escolha: confere de novo antes de avancar o pedido.
   if (!entrada.estado.pedido_id && ETAPAS_COM_CARRINHO.has(etapa) && !estaDesistindo(entrada)) {
     const corte = cortarAoSaldo(entrada.cardapio, entrada.estado.carrinho)
@@ -283,6 +296,20 @@ async function rodarTurno(deps: DepsMotor, tx: PoolClient, ctx: ContextoTurno, m
 
 /** Etapas em que o carrinho ja escolhido segue para virar pedido. */
 const ETAPAS_COM_CARRINHO: ReadonlySet<string> = new Set(['confirmar', 'endereco', 'pagamento'])
+
+/** Depois da confirmação, com a loja fechada e agendamento aceito, o pedido precisa de data no futuro. */
+function semDataValida({ estado, loja, agora }: EntradaTurno): boolean {
+  if (loja.modo !== 'agendamento' || estado.etapa === 'confirmar') return false
+  return !estado.agendado_para || new Date(estado.agendado_para).getTime() <= agora.getTime()
+}
+
+async function pedirDataAntesDeFechar(deps: DepsMotor, tx: PoolClient, ctx: ContextoTurno, mensagemId: string): Promise<void> {
+  const { estado, mensagem } = agendamentoPendente(ctx.entrada)
+  await escrita.salvarContexto(tx, ctx.conversaId, estado)
+  await enfileirar(tx, ctx, mensagem, `${mensagemId}:0`)
+  await escrita.marcarProcessada(tx, mensagemId)
+  deps.logger.info({ conversa_id: ctx.conversaId, motivo: 'agendamento_sem_data' }, 'data pedida antes de fechar')
+}
 
 function estaDesistindo({ evento, estado }: EntradaTurno): boolean {
   if (evento.botaoId === BOTAO_CANCELAR) return true
